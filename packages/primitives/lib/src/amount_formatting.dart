@@ -106,6 +106,19 @@ class FormatAmount {
     }
   }
 
+  /// A percentage such as a provider's rate, in the locale's number format
+  /// with at most two decimals and no trailing zeros (0.25%, 0.4%, 1%).
+  ///
+  /// [percent] is in percent units: 0.25 means 0.25%. An unknown, negative or
+  /// non-finite rate has no text.
+  static String? percent(double? percent, {String? locale}) {
+    if (percent == null || !percent.isFinite || percent < 0) return null;
+    final format = NumberFormat.percentPattern(locale)
+      ..minimumFractionDigits = 0
+      ..maximumFractionDigits = 2;
+    return format.format(double.parse(percent.toStringAsFixed(2)) / 100);
+  }
+
   static String fiatMagnitude(double amount) =>
       NumberFormat('#,##0.00').format(amount);
 

@@ -13,6 +13,9 @@ final class SendReviewAmounts {
   final bool estimated;
   final List<({ReviewFeeKind kind, int sats})> components;
 
+  /// The provider's rate behind the service component, in percent units.
+  final double? providerFeePercent;
+
   const SendReviewAmounts({
     this.recipient,
     this.debit,
@@ -20,6 +23,7 @@ final class SendReviewAmounts {
     this.preparedOutputTotal,
     this.estimated = false,
     this.components = const [],
+    this.providerFeePercent,
   });
 
   factory SendReviewAmounts.swap({
@@ -27,6 +31,7 @@ final class SendReviewAmounts {
     required int? funding,
     required int? networkFee,
     SwapFees? fees,
+    double? providerPercent,
   }) {
     final providerFees = funding != null && credit != null && funding >= credit
         ? funding - credit
@@ -52,6 +57,9 @@ final class SendReviewAmounts {
         if (service != null && service > 0)
           (kind: ReviewFeeKind.service, sats: service),
       ],
+      providerFeePercent: itemized && service != null && service > 0
+          ? providerPercent
+          : null,
     );
   }
 

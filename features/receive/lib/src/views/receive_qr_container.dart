@@ -196,6 +196,7 @@ class ReceiveFeesContainer extends StatelessWidget {
       onClose: () => Navigator.of(context).pop(),
       pending: total == null,
       total: total == null ? null : _amount(state, total),
+      transferFeePercent: boltz ? fees?.boltzPercent : null,
       fees: [
         if (fees != null && boltz) ...[
           row(

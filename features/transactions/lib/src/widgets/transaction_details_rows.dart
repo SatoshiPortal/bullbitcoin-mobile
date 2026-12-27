@@ -320,7 +320,7 @@ class TransactionDetailsRowsBuilder {
             shorten: false,
           ),
       if (payment.feeSummary(pendingFeeSat: pending?.feeSat) case final fees?)
-        _feeRow(fees),
+        _feeRow(context, fees),
     ].whereType<TransactionDetailsRowItem>().toList();
   }
 
@@ -441,17 +441,28 @@ class TransactionDetailsRowsBuilder {
     ];
   }
 
-  TransactionDetailsRowItem _feeRow(TransactionFeeSummary summary) {
+  TransactionDetailsRowItem _feeRow(
+    BuildContext context,
+    TransactionFeeSummary summary,
+  ) {
     final payment = model.payment;
     final fees = summary.lines;
     TransactionDetailsAmount amount(int sats) => TransactionDetailsAmount.sats(
       sats,
       sign: sats < 0 ? BullAmountSign.credit : BullAmountSign.debit,
+      fiat: actions.watchFiatAmount?.call(context, sats.abs()),
     );
     return TransactionDetailsFeeRow(
       fees: [
         for (final fee in fees)
-          (label: _feeLabel(fee.fee), amount: amount(fee.sats)),
+          (
+            label: fee.fee == DetailsFee.service || fee.fee == DetailsFee.swap
+                ? TransactionDetailsLabel.transferFee(
+                    percent: summary.serviceFeePercent,
+                  )
+                : _feeLabel(fee.fee),
+            amount: amount(fee.sats),
+          ),
       ],
       afterTotal: [
         if (payment.sourceDebitSat case final source?)

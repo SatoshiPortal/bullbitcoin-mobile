@@ -349,5 +349,6 @@
   "transactionDetailsRetry": "Reintentar",
   "@transactionDetailsRetry": {
     "description": "Generic retry button label"
-  }
+  },
+  "transactionDetailLabelTransferFeeWithRate": "Comisión de intercambio ({rate})"
 }

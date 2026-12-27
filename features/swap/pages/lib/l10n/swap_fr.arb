@@ -269,5 +269,6 @@
   "sendFrom": "De",
   "sendTo": "À",
   "swapSegmentExternal": "Externe",
-  "swapSegmentInternal": "Interne"
+  "swapSegmentInternal": "Interne",
+  "transactionDetailLabelTransferFeeWithRate": "Frais d'échange ({rate})"
 }

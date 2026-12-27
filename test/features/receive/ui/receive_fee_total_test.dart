@@ -59,6 +59,8 @@ void main() {
         ),
       ),
     );
+    expect(find.text('Swap fee (0.5%)'), findsOneWidget);
+    expect(find.textContaining('CAD'), findsNothing);
     // The total closes the breakdown under its ink rule.
     final displayed = tester.widget<BullAmount>(find.byType(BullAmount).last);
     expect(displayed.magnitude.value.toInt(), 1300);

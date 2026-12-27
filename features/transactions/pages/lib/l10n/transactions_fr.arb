@@ -352,5 +352,6 @@
   "transactionDetailsRetry": "Réessayer",
   "@transactionDetailsRetry": {
     "description": "Generic retry button label"
-  }
+  },
+  "transactionDetailLabelTransferFeeWithRate": "Frais d'échange ({rate})"
 }

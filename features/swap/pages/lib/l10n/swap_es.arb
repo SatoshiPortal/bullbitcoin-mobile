@@ -278,5 +278,6 @@
   "amountSwitchToBtc": "Mostrar este importe en BTC",
   "amountSwitchToSats": "Mostrar este importe en sats",
   "sendFrom": "Desde",
-  "sendTo": "A"
+  "sendTo": "A",
+  "transactionDetailLabelTransferFeeWithRate": "Comisión de intercambio ({rate})"
 }

@@ -10,6 +10,9 @@ final class InternalSwapQuote {
   final int? serverFee;
   final int? serviceFee;
 
+  /// The provider's rate behind [serviceFee], in percent units.
+  final double? serviceFeePercent;
+
   InternalSwapQuote(ChainSwap swap, {int? preparedLockupFee, int? orderCredit})
     : sourcePrincipal = swap.paymentAmount,
       lockupFee = preparedLockupFee ?? swap.fees?.lockupFee,
@@ -26,7 +29,8 @@ final class InternalSwapQuote {
         ),
         final fees? => fees.boltzFee,
         null => null,
-      };
+      },
+      serviceFeePercent = swap.fees?.boltzPercent;
 
   const InternalSwapQuote.sameChain({int? principal, this.lockupFee})
     : sourcePrincipal = principal,
@@ -34,7 +38,8 @@ final class InternalSwapQuote {
       claimFee = null,
       refundFee = null,
       serverFee = null,
-      serviceFee = null;
+      serviceFee = null,
+      serviceFeePercent = null;
 
   int? get sourceDebit => switch ((sourcePrincipal, lockupFee)) {
     (final principal?, final fee?) => principal + fee,

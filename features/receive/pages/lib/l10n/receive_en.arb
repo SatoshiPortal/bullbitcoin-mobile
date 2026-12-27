@@ -403,5 +403,14 @@
   "viewerTapToCopy": "Tap to copy",
   "@viewerTapToCopy": {
     "description": "Hint text in viewer detail dialogs"
+  },
+  "receiveTransferFeeWithRate": "Swap fee ({rate})",
+  "@receiveTransferFeeWithRate": {
+    "description": "Swap provider fee label with the provider's percentage rate, already formatted for the locale (for example 0.25%)",
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
   }
 }

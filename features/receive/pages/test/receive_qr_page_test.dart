@@ -1,7 +1,10 @@
 import 'package:receive_pages/receive_pages.dart'
     show
         ReceiveAddressNumberRow,
+        ReceiveFeeKind,
+        ReceiveFeeReferenceKind,
         ReceiveFeeWarningKind,
+        ReceiveFeesSection,
         ReceiveInvoiceData,
         ReceiveLocalizations,
         ReceiveNetworkMethod,
@@ -228,6 +231,7 @@ void main() {
     expect(find.bySemanticsLabel('Copy invoice'), findsOneWidget);
     expect(find.text('You receive'), findsOneWidget);
     expect(find.text('~24.78 USD'), findsOneWidget);
+    expect(find.text('~0.22 USD'), findsOneWidget);
     expect(find.text('Lunch'), findsOneWidget);
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
@@ -436,6 +440,69 @@ void main() {
     expect(named.evaluate().length, resting + 1);
     await tester.pump(const Duration(seconds: 6));
     await tester.pumpAndSettle();
+  });
+
+  group('the fee breakdown', () {
+    ReceiveFeesSection section({double? percent, bool fiat = true}) {
+      ({int sats, double? fiat, String fiatCurrencyCode}) amount(
+        int sats,
+        double value,
+      ) => (sats: sats, fiat: fiat ? value : null, fiatCurrencyCode: 'USD');
+      return ReceiveFeesSection(
+        onClose: () {},
+        pending: false,
+        total: amount(400, 0.4),
+        transferFeePercent: percent,
+        fees: [
+          (kind: ReceiveFeeKind.transfer, amount: amount(250, 0.25)),
+          (kind: ReceiveFeeKind.network, amount: amount(150, 0.15)),
+        ],
+        referenceKind: ReceiveFeeReferenceKind.swapId,
+        reference: null,
+        onCopyReference: null,
+      );
+    }
+
+    Future<void> pump(
+      WidgetTester tester,
+      Widget child, {
+      String locale = 'en_US',
+    }) async {
+      final previous = Intl.defaultLocale;
+      addTearDown(() => Intl.defaultLocale = previous);
+      Intl.defaultLocale = locale;
+      await _pump(tester, Material(child: child), showAmounts: true);
+    }
+
+    testWidgets('names the provider rate and the fiat value of every fee', (
+      tester,
+    ) async {
+      await pump(tester, section(percent: 0.25));
+      expect(find.text('Swap fee (0.25%)'), findsOneWidget);
+      expect(find.text('Swap fee'), findsNothing);
+      expect(find.text('~0.25 USD'), findsOneWidget);
+      expect(find.text('~0.15 USD'), findsOneWidget);
+      expect(find.text('~0.40 USD'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('~0.40 USD')).dy,
+        greaterThan(tester.getTopLeft(find.text('Total fee')).dy - 1),
+      );
+    });
+
+    testWidgets('drops trailing zeros from the rate', (tester) async {
+      await pump(tester, section(percent: 1));
+      expect(find.text('Swap fee (1%)'), findsOneWidget);
+      await pump(tester, section(percent: 0.4));
+      expect(find.text('Swap fee (0.4%)'), findsOneWidget);
+    });
+
+    testWidgets('stays in sats without a rate or a price', (tester) async {
+      await pump(tester, section(fiat: false));
+      expect(find.text('Swap fee'), findsOneWidget);
+      expect(find.textContaining('%'), findsNothing);
+      expect(find.textContaining('USD'), findsNothing);
+      expect(find.text('Network fee'), findsOneWidget);
+    });
   });
 
   for (final locale in ['en', 'bn', 'ar', 'hi_Latn']) {

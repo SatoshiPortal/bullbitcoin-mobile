@@ -74,6 +74,7 @@ Iterable<String> _bitcoinMagnitudes(int sats) => [
 
 Widget _internalReview({
   ({String currency, double rate})? fiat,
+  double? transferFeePercent,
   bool hideAmounts = false,
   bool confirming = false,
   VoidCallback? onConfirm,
@@ -108,6 +109,7 @@ Widget _internalReview({
         ],
         totalSats: 468,
         afterTotal: [(kind: SwapFeeLineKind.expectedCredit, sats: 99549)],
+        transferFeePercent: transferFeePercent,
       ),
       warnings: [],
     ),
@@ -856,6 +858,60 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('the fee breakdown names the provider rate and the fiat value '
+      'of every fee', (tester) async {
+    const rate = 1000000.0;
+    String fiat(int sats) =>
+        FormatAmount.fiat(ConvertAmount.satsToFiat(sats, rate), 'CAD');
+    await tester.pumpWidget(
+      _app(
+        _internalReview(
+          fiat: (currency: 'CAD', rate: rate),
+          transferFeePercent: 0.25,
+        ),
+      ),
+    );
+    expect(find.text(fiat(468)), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Fees: −468 sats'));
+    await tester.pumpAndSettle();
+    expect(find.text('Swap fee (0.25%)'), findsOneWidget);
+    expect(find.text('Swap fee'), findsNothing);
+    for (final sats in [17, 23, 178, 250]) {
+      expect(find.text('−$sats sats'), findsOneWidget);
+      expect(find.text(fiat(sats)), findsOneWidget);
+    }
+    expect(find.text(fiat(468)), findsNWidgets(2));
+    expect(find.text(fiat(99549)), findsNothing);
+  });
+
+  testWidgets('the fee breakdown stays in sats without a rate, a price or '
+      'shown amounts', (tester) async {
+    await tester.pumpWidget(_app(_internalReview()));
+    await tester.tap(find.bySemanticsLabel('Fees: −468 sats'));
+    await tester.pumpAndSettle();
+    expect(find.text('Swap fee'), findsOneWidget);
+    expect(find.textContaining('%'), findsNothing);
+    expect(find.text('−250 sats'), findsOneWidget);
+    expect(find.textContaining('CAD'), findsNothing);
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+
+    await tester.pumpWidget(
+      _app(
+        _internalReview(
+          fiat: (currency: 'CAD', rate: 100000),
+          transferFeePercent: 0.25,
+          hideAmounts: true,
+        ),
+      ),
+    );
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^Fees: ')));
+    await tester.pumpAndSettle();
+    expect(find.text('Swap fee (0.25%)'), findsOneWidget);
+    expect(find.textContaining('0.25 CAD'), findsNothing);
+    expect(find.textContaining('250 sats'), findsNothing);
+  });
+
   testWidgets('confirmation fiat follows the raw rate and the hide setting', (
     tester,
   ) async {
@@ -969,6 +1025,7 @@ void main() {
                   afterTotal: [
                     (kind: SwapFeeLineKind.expectedCredit, sats: 1234567),
                   ],
+                  transferFeePercent: null,
                 ),
                 warnings: [],
               ),

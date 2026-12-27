@@ -261,6 +261,49 @@ void main() {
     await _dismissFeedback(tester);
   });
 
+  testWidgets('fee sheet shows a fiat detail under the lines that carry one', (
+    tester,
+  ) async {
+    await _openSheet(
+      tester,
+      const BullFeeSheet(
+        title: 'Fee details',
+        rows: [
+          BullFeeLine(
+            label: 'Swap fee (0.25%)',
+            value: '−250 sats',
+            detail: '0.25 CAD',
+          ),
+          BullFeeLine(label: 'Network fee', value: '−12 sats'),
+        ],
+        total: BullFeeLine(
+          label: 'Total',
+          value: '−262 sats',
+          detail: '0.26 CAD',
+        ),
+        explanation: '',
+      ),
+    );
+    expect(find.text('Swap fee (0.25%)'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('0.25 CAD')).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(find.text('−250 sats')).dy),
+    );
+    expect(
+      tester.getTopRight(find.text('0.25 CAD')).dx,
+      tester.getTopRight(find.text('−250 sats')).dx,
+    );
+    expect(
+      tester.getTopLeft(find.text('0.26 CAD')).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(find.text('−262 sats')).dy),
+    );
+    expect(
+      tester.widget<Text>(find.text('−262 sats')).style?.fontWeight,
+      FontWeight.w700,
+    );
+    expect(find.textContaining('CAD'), findsNWidgets(2));
+  });
+
   testWidgets('fee sheet renders signed items, bold total and explanation', (
     tester,
   ) async {

@@ -64,6 +64,7 @@ SwapConfirmInternalReview transferReview(
                 fee(SwapFeeLineKind.quoteAdjustment, value),
             ],
             totalSats: total,
+            transferFeePercent: quote?.serviceFeePercent,
             afterTotal: [
               if (principal != null)
                 fee(SwapFeeLineKind.originalFunding, principal),

@@ -2838,7 +2838,7 @@ void main() {
     await tester.pumpAndSettle();
     for (final (label, value) in [
       ('Send network fee', '−100 sats'),
-      ('Swap fee', '−140 sats'),
+      ('Swap fee (0.1%)', '−140 sats'),
     ]) {
       expect(find.text(label), findsOneWidget);
       expect(find.text(value), findsOneWidget);
@@ -5457,7 +5457,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      tester.getTopLeft(find.text('Swap fee')).dy,
+      tester.getTopLeft(find.text('Swap fee (0.25%)')).dy,
       lessThan(tester.getTopLeft(find.text('Network fee')).dy),
     );
     expect(
@@ -5701,7 +5701,7 @@ void main() {
       'Lockup network fee',
       'Receive network fee',
       'Server network fees',
-      'Swap fee',
+      'Swap fee (0.25%)',
       'Total fees',
       'Original funding',
       'Total debit',
@@ -6372,11 +6372,16 @@ void main() {
       final fee = page.rows.whereType<TransactionDetailsFeeRow>().single;
       expect(fee.estimate, totalLabel == 'Estimated total fees');
       expect(fee.total.resolve(context), total);
+      expect(fee.total.resolveFiat(context), endsWith(' CAD'));
+      expect(
+        fee.fees.map((line) => line.amount.resolveFiat(context)),
+        everyElement(endsWith(' CAD')),
+      );
       expect(_feeLines(context, fee.fees), [
         (label: 'Lockup network fee', value: '−400 sats'),
         (label: 'Receive network fee', value: '−23 sats'),
         (label: 'Server network fees', value: '−178 sats'),
-        (label: 'Swap fee', value: '−318 sats'),
+        (label: 'Swap fee (0.25%)', value: '−318 sats'),
         if (adjustment != null) (label: 'Fee adjustment', value: adjustment),
       ]);
       expect(_feeLines(context, fee.afterTotal), [

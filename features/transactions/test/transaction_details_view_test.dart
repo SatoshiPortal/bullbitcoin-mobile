@@ -146,26 +146,29 @@ class _MockActions {
   /// The addresses shown through the app's address viewer.
   static final viewed = <String>[];
 
-  static TransactionUiActions actions({BullShareIdentifier? shareIdentifier}) =>
-      TransactionUiActions(
-        openExchange: (_) => exchanges++,
-        openWalletHome: (context) {
-          homes++;
-          context.go('/home');
-        },
-        openReceive: (_) {},
-        openBuy: (_) {},
-        refreshWallets: (_) async {},
-        accelerateOrder: (_, _) => const SizedBox.shrink(),
-        showReceipt: (_, _) {},
-        shareIdentifier: shareIdentifier,
-        accelerateWalletTransaction: (_, _) {},
-        orderSwapUnderReview: (_) => const SizedBox.shrink(),
-        addressViewer: (address, {required style, required color}) {
-          viewed.add(address);
-          return Text(address, style: style.copyWith(color: color));
-        },
-      );
+  static TransactionUiActions actions({
+    BullShareIdentifier? shareIdentifier,
+    String? Function(BuildContext, int)? watchFiatAmount,
+  }) => TransactionUiActions(
+    watchFiatAmount: watchFiatAmount,
+    openExchange: (_) => exchanges++,
+    openWalletHome: (context) {
+      homes++;
+      context.go('/home');
+    },
+    openReceive: (_) {},
+    openBuy: (_) {},
+    refreshWallets: (_) async {},
+    accelerateOrder: (_, _) => const SizedBox.shrink(),
+    showReceipt: (_, _) {},
+    shareIdentifier: shareIdentifier,
+    accelerateWalletTransaction: (_, _) {},
+    orderSwapUnderReview: (_) => const SizedBox.shrink(),
+    addressViewer: (address, {required style, required color}) {
+      viewed.add(address);
+      return Text(address, style: style.copyWith(color: color));
+    },
+  );
 }
 
 void main() {
@@ -211,6 +214,7 @@ void main() {
     TransactionStatusCubit? statusOverride,
     BullShareIdentifier? shareIdentifier,
     MempoolLinks? mempoolLinks,
+    String? Function(BuildContext, int)? watchFiatAmount,
     bool showAmounts = false,
   }) async {
     details = _FakeDetailsCubit(
@@ -237,7 +241,10 @@ void main() {
             ),
           ],
           child: TransactionDetailsView(
-            actions: _MockActions.actions(shareIdentifier: shareIdentifier),
+            actions: _MockActions.actions(
+              shareIdentifier: shareIdentifier,
+              watchFiatAmount: watchFiatAmount,
+            ),
             pollSettlement:
                 pollOverride ??
                 (walletId, {required isActive}) async {
@@ -447,6 +454,39 @@ void main() {
     expect(sheet.rows.map((line) => line.value), ['−17 sats', '−3 sats']);
     expect(sheet.total.label, 'Total fees');
     expect(sheet.total.value, '−20 sats');
+    expect(sheet.rows.map((line) => line.detail), [null, null]);
+    expect(sheet.total.detail, isNull);
+  });
+
+  testWidgets('a Boltz swap names the provider rate and prices every fee', (
+    tester,
+  ) async {
+    final swap = (refundableSwap().swap as ChainSwap).copyWith(
+      status: SwapStatus.pending,
+      sendTxid: null,
+      receiveWalletId: 'destination',
+      paymentAmount: 100000,
+      fees: const SwapFees(lockupFee: 17, claimFee: 23, boltzPercent: 0.25),
+    );
+    await pump(
+      tester,
+      transaction: Transaction(swap: swap),
+      animationsEnabled: false,
+      showAmounts: true,
+      watchFiatAmount: (_, sats) => '$sats.00 CAD',
+    );
+    expect(find.text('290.00 CAD'), findsOneWidget);
+    await tester.tap(find.textContaining('290 sats'));
+    await tester.pumpAndSettle();
+    final sheet = tester.widget<BullFeeSheet>(find.byType(BullFeeSheet));
+    expect(sheet.rows.map((line) => (line.value, line.detail)), [
+      ('−17 sats', '17.00 CAD'),
+      ('−23 sats', '23.00 CAD'),
+      ('−250 sats', '250.00 CAD'),
+    ]);
+    expect(sheet.rows.last.label, 'Swap fee (0.25%)');
+    expect(sheet.total.detail, '290.00 CAD');
+    expect(sheet.afterTotal.map((line) => line.detail), everyElement(isNull));
   });
 
   testWidgets(
