@@ -247,6 +247,28 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_swap_whose_preimage_is_out_still_asks_boltz_first() {
+        let seen = std::sync::Mutex::new(Vec::new());
+        claim_with_script_path_retry(true, true, false, |options| {
+            let options = format!("{options:?}");
+            seen.lock().unwrap().push((
+                options.contains("cooperative: true"),
+                options.contains("claim_after_timeout: true"),
+            ));
+            let call = seen.lock().unwrap().len();
+            async move {
+                match call {
+                    1 => Err(Error::PreimageSent(Box::new(Error::HTTP("x".into())))),
+                    _ => Ok(empty_tx()),
+                }
+            }
+        })
+        .await
+        .unwrap();
+        assert_eq!(*seen.lock().unwrap(), vec![(true, true), (false, true)]);
+    }
+
+    #[tokio::test]
     async fn a_failed_script_path_retry_still_reports_preimage_sent() {
         let error = claim_with_script_path_retry(true, false, false, |options| {
             let cooperative = format!("{options:?}").contains("cooperative: true");

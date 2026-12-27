@@ -372,8 +372,10 @@ impl BtcLnSwap {
     }
     /// Used to claim a reverse swap. Boltz's lockup is verified to hold the
     /// stored expected amount first. A cooperative claim that fails after the
-    /// preimage went to Boltz is rebuilt on the script path in the same call;
-    /// once `preimage_sent` is set the swap is never claimed cooperatively.
+    /// preimage went to Boltz is rebuilt on the script path in the same call.
+    /// A swap whose preimage may already be out is still claimed with Boltz
+    /// first while its lockup has not timed out: asking again reveals nothing
+    /// new, and the script path stays the fallback.
     pub async fn claim(
         &self,
         out_address: String,
@@ -397,7 +399,7 @@ impl BtcLnSwap {
             bitcoin_chain_client(self.bitcoin_chain()?, electrum_settings, &self.electrum_url)?;
         let boltz_client = self.boltz_client();
         let swap = ReverseSwap::from_script(SwapScript::from_bitcoin(self.script()?), &self.id)?;
-        let cooperative = try_cooperate && !preimage_sent;
+        let cooperative = try_cooperate;
         let lockup = swap
             .verify_server_lockup(
                 &chain_client,

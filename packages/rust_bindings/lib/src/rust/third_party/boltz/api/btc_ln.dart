@@ -65,8 +65,10 @@ class BtcLnSwap {
 
   /// Used to claim a reverse swap. Boltz's lockup is verified to hold the
   /// stored expected amount first. A cooperative claim that fails after the
-  /// preimage went to Boltz is rebuilt on the script path in the same call;
-  /// once `preimage_sent` is set the swap is never claimed cooperatively.
+  /// preimage went to Boltz is rebuilt on the script path in the same call.
+  /// A swap whose preimage may already be out is still claimed with Boltz
+  /// first while its lockup has not timed out: asking again reveals nothing
+  /// new, and the script path stays the fallback.
   Future<ClaimTx> claim({
     required String outAddress,
     required TxFee minerFee,

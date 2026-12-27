@@ -178,8 +178,8 @@ void main() {
     verify(() => resolver.resolve(any())).called(2);
   });
 
-  test('a failed swap gets one retry by itself, then waits for the next '
-      'trigger', () async {
+  test('a failed swap gets one retry by itself and then no more, however '
+      'often its status is reported again', () async {
     final swap = chainSwap(SwapStatus.claimable);
     when(() => resolver.resolve(any()))
         .thenAnswer((_) async => const Err(SwapsUnexpectedFailure('x')));
@@ -196,9 +196,11 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 150));
     verify(() => resolver.resolve(any())).called(2);
 
-    await watcher.processSwap(swap);
-    await Future<void>.delayed(const Duration(milliseconds: 150));
-    verify(() => resolver.resolve(any())).called(2);
+    for (var replay = 0; replay < 5; replay++) {
+      await watcher.processSwap(swap);
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+    }
+    verifyNever(() => resolver.resolve(any()));
   });
 
   test('a claim whose lockup is not listed yet is tried again by itself, '
