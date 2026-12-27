@@ -16,18 +16,16 @@ Future<Uri?> readNfcUri() async {
   try {
     final records = await FlutterNfcKit.readNDEFRawRecords();
     if (records.isEmpty) return null;
-    return uriFromNdefRecord(NDEFRecordConvert.fromRaw(records.first));
+    return _uriFromNdefRecord(NDEFRecordConvert.fromRaw(records.first));
   } on FormatException {
     return null;
   }
 }
 
-Uri? uriFromNdefRecord(ndef.NDEFRecord record) {
+Uri? _uriFromNdefRecord(ndef.NDEFRecord record) {
   final value = switch (record) {
     ndef.UriRecord(:final iriString) => iriString,
-    // Absolute URI RTD stores the URI in the type bytes. In ndef 0.4,
-    // AbsoluteUriRecord.uri and decodedType recursively call each other.
-    ndef.AbsoluteUriRecord(encodedType: final type?) => utf8.decode(type),
+    ndef.AbsoluteUriRecord(:final uri) => uri,
     _ => null,
   };
   if (value == null || value.isEmpty) return null;

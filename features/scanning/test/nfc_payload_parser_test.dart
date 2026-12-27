@@ -166,4 +166,87 @@ void main() {
       expect(payloadFromNdefRecords([]), isNull);
     });
   });
+
+  group('raw NDEF messages', () {
+    String? roundTrip(List<ndef.NDEFRecord> records, {int? chunkSize}) =>
+        payloadFromNdefRecords(
+          ndef.decodeRawNdefMessage(
+            ndef.encodeNdefMessage(records, chunkSize: chunkSize),
+          ),
+        );
+
+    for (final encoding in ndef.TextEncoding.values) {
+      test('round-trips a $encoding text record', () {
+        const text = 'Données — ₿ 🐂';
+        expect(
+          roundTrip([ndef.TextRecord(text: text, encoding: encoding)]),
+          text,
+        );
+      });
+    }
+
+    test('round-trips a MIME JSON record', () {
+      const json = '{"label":"Données"}';
+      expect(
+        roundTrip([
+          ndef.MimeRecord(
+            decodedType: 'application/json',
+            payload: utf8.encode(json),
+          ),
+        ]),
+        json,
+      );
+    });
+
+    for (final type in ['bitcoin.org:psbt', 'bitcoin.org:txn']) {
+      test(
+        'joins chunked $type and verifies the separate Coldcard checksum',
+        () {
+          final payload = Uint8List.fromList([112, 115, 98, 116, 255, 1]);
+          final checksum = Uint8List.fromList(sha256.convert(payload).bytes);
+          String? importWith(Uint8List checksum) => roundTrip([
+            ndef.TextRecord(text: 'Coldcard'),
+            ndef.ExternalRecord(decodedType: type, payload: payload),
+            ndef.ExternalRecord(
+              decodedType: 'bitcoin.org:sha256',
+              payload: checksum,
+            ),
+          ], chunkSize: 4);
+          expect(
+            importWith(checksum),
+            type.endsWith(':psbt')
+                ? base64.encode(payload)
+                : hex.encode(payload),
+          );
+          checksum[0] ^= 0xff;
+          expect(importWith(checksum), isNull);
+        },
+      );
+    }
+
+    test('joins one logical chunked text record', () {
+      const text = 'Chunk boundaries can cut through UTF-8: 🐂';
+      final raw = ndef.encodeNdefMessage([
+        ndef.TextRecord(text: text),
+      ], chunkSize: 2);
+      final records = ndef.decodeRawNdefMessage(raw);
+      expect(records.single, isA<ndef.TextRecord>());
+      expect(payloadFromNdefRecords(records), text);
+
+      expect(
+        () => ndef.decodeRawNdefMessage(raw.sublist(0, raw.length - 1)),
+        throwsA(isA<ndef.NdefFormatException>()),
+      );
+    });
+
+    test('ignores empty and unknown records', () {
+      expect(
+        roundTrip([
+          ndef.EmptyRecord(),
+          ndef.UnknownRecord()..payload = Uint8List.fromList([1, 2]),
+        ]),
+        isNull,
+      );
+    });
+  });
 }

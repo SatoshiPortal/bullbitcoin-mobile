@@ -223,7 +223,7 @@ dependencies:
   sqlite3: ^3.5.2
   package_info_plus: ^10.2.2
   satoshifier:
-  flutter_nfc_kit: ^3.6.1
+  flutter_nfc_kit: ^3.7.1
   permission_handler: ^13.0.2
   workmanager: ^0.10.10
   path: ^1.9.1
