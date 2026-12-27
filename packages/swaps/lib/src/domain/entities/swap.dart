@@ -337,6 +337,15 @@ sealed class Swap with _$Swap {
           : SwapAction.none,
   };
 
+  /// Whether our lockup came back. Boltz also reports a swap as refunded when it
+  /// takes back its own lockup: ours is then still to be refunded.
+  bool get isRefundedToUs => switch (this) {
+    LnSendSwap(:final refundTxid) || ChainSwap(:final refundTxid) =>
+      refundTxid != null ||
+          (status == SwapStatus.refunded && nextAction != SwapAction.refund),
+    LnReceiveSwap() => false,
+  };
+
   /// Our lockup is in while the swap still waits on the provider, or on a
   /// claim or co-sign that keeps failing. Should it never finish, only the
   /// script-path refund recovers the funds once the timelock passes; the
