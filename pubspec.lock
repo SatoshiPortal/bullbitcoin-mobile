@@ -1443,26 +1443,26 @@ packages:
     dependency: transitive
     description:
       name: maplibre_gl
-      sha256: "52e5c873137f8bcb2646802cf1d811575cb4b5bab52d1373d8d23a48f656f166"
+      sha256: "9a2ad95061ba64a57a229cf551700ad4c47e0287ae64f8c9013a7213d183680a"
       url: "https://pub.dev"
     source: hosted
-    version: "0.27.1"
+    version: "0.28.1"
   maplibre_gl_platform_interface:
     dependency: transitive
     description:
       name: maplibre_gl_platform_interface
-      sha256: "476b1a8bd62465d7891218845118cb106df29c17f9034ff1a0cce7dd153179e3"
+      sha256: "49ac542430f97f3e369b4cb72c14eb3c56a4e5aef69387480f8f2a40ac50fe5f"
       url: "https://pub.dev"
     source: hosted
-    version: "0.27.1"
+    version: "0.28.2"
   maplibre_gl_web:
     dependency: transitive
     description:
       name: maplibre_gl_web
-      sha256: "3c0e9084edbe7d860f2366f8d6658722c79f3722a4e1234f3e49251a57f8297a"
+      sha256: b8a4aa854def0ae20b2221b36cfb16476567849a00292c0bcfacd664abbceb35
       url: "https://pub.dev"
     source: hosted
-    version: "0.27.1"
+    version: "0.28.2"
   matcher:
     dependency: transitive
     description:
