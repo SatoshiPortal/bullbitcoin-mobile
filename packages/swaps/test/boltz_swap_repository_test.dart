@@ -30,7 +30,12 @@ import 'package:swaps/src/data/swap_storage.dart';
 import 'package:swaps/src/domain/entities/swap_tx_outspend.dart';
 import 'package:swaps/src/data/models/swap_tx_outspend_model.dart';
 import 'package:swaps/src/util.dart';
+import 'package:drift/native.dart';
+import 'package:swaps/src/data/db/boltz_swaps_database.dart';
+import 'package:swaps/src/data/db/drift_swap_row_store.dart';
 import 'package:test/test.dart';
+
+import 'support/real_swap_backends.dart';
 
 class _MockBoltzDatasource extends Mock implements BoltzDatasource {}
 
@@ -255,15 +260,12 @@ void main() {
     when(() => storage.fetchUnique(any(), any())).thenAnswer((_) async => row);
   }
 
-  int countedRefusals() => stores
-      .whereType<ChainSwapModel>()
-      .where((row) => row.pendingClaimTx == null)
-      .fold(
-        0,
-        (most, row) => row.pendingClaimFailedBroadcasts > most
-            ? row.pendingClaimFailedBroadcasts
-            : most,
-      );
+  int countedRefusals() => stores.whereType<ChainSwapModel>().fold(
+    0,
+    (most, row) => row.pendingClaimFailedBroadcasts > most
+        ? row.pendingClaimFailedBroadcasts
+        : most,
+  );
 
   BoltzSwapRepository repo({
     int fastest = 50,
@@ -1069,7 +1071,7 @@ void main() {
         ),
       ).thenThrow(BoltzApiException(kind: kind, message: message));
 
-      test('that the node refuses is dropped and a new one is signed at the '
+      test('that the node refuses is replaced by a new one signed at the '
           'live fee and broadcast', () async {
         stubOutspends();
         stubClaimTxSize();
@@ -1106,7 +1108,8 @@ void main() {
             .claim(chainSwap(status: 'claimable'));
 
         expect((result as Ok<String, SwapsFailure>).value, signedClaim.txid);
-        expect((stores.last as ChainSwapModel).pendingClaimFailedBroadcasts, 1);
+        expect(countedRefusals(), 1);
+        expect((stores.last as ChainSwapModel).pendingClaimTx, isNull);
         expect(claimedFee(), const frb.TxFee.relative(600 / 300));
       });
 
@@ -1135,7 +1138,7 @@ void main() {
           repo(fastest: 600).claim(chainSwap(status: 'claimable')),
           throwsA(isA<SwapsException>()),
         );
-        expect(countedRefusals(), 1);
+        expect(countedRefusals(), 2);
         verify(
           () => boltz.broadcastChainSwapClaim(
             swapId: any(named: 'swapId'),
@@ -1144,6 +1147,76 @@ void main() {
             electrum: any(named: 'electrum'),
           ),
         ).called(2);
+      });
+
+      test('on the real swaps table, a claim nodes refused twice before is '
+          'replaced, broadcast and recorded', () async {
+        final db = BoltzSwapsDatabase(NativeDatabase.memory());
+        addTearDown(db.close);
+        final table = SwapStorage(
+          rows: DriftSwapRowStore(db),
+          secrets: ReproKeychainBackend().capability,
+        );
+        when(() => boltz.storage).thenReturn(table);
+        final start = chainModel(
+          status: 'claimable',
+          pendingClaim: stored,
+          refusedClaims: 2,
+        );
+        final network = start.networkObject;
+        await table.store(start);
+        stubOutspends();
+        stubClaimTxSize();
+        when(
+          () => boltz.claimLbtcToBtcChainSwap(
+            swapId: any(named: 'swapId'),
+            claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
+            fee: any(named: 'fee'),
+            tryCooperate: any(named: 'tryCooperate'),
+            acceptZeroConf: any(named: 'acceptZeroConf'),
+            counterpartyElectrum: any(named: 'counterpartyElectrum'),
+            electrum: any(named: 'electrum'),
+          ),
+        ).thenAnswer((_) async {
+          await table.mutate(network, start.id, () async {
+            final row = await table.fetchUnique({network}, start.id);
+            final swap = row!.toEntity() as ChainSwap;
+            await table.store(
+              SwapModel.fromEntity(
+                swap.copyWith(preimageSent: true, pendingClaim: signedClaim),
+              ),
+            );
+          });
+          return signedClaim;
+        });
+        when(
+          () => boltz.broadcastChainSwapClaim(
+            swapId: any(named: 'swapId'),
+            signedTxHex: any(named: 'signedTxHex'),
+            broadcastViaBoltz: any(named: 'broadcastViaBoltz'),
+            electrum: any(named: 'electrum'),
+          ),
+        ).thenAnswer((invocation) async {
+          if (invocation.namedArguments[#signedTxHex] == stored.txHex) {
+            throw BoltzApiException(
+              kind: 'BroadcastRejected',
+              message: 'Electrum(Protocol(String("min relay fee not met")))',
+            );
+          }
+          return signedClaim.txid;
+        });
+
+        final result = await repo(fastest: 600)
+            .claim(chainSwap(status: 'claimable'));
+
+        expect((result as Ok<String, SwapsFailure>).value, signedClaim.txid);
+        final row =
+            await table.fetchUnique({network}, start.id) as ChainSwapModel;
+        expect(row.status, SwapStatus.completed.name);
+        expect(row.receiveTxid, signedClaim.txid);
+        expect(row.pendingClaimTx, isNull);
+        expect(row.pendingClaimFailedBroadcasts, 0);
+        expect(row.preimageSent, isTrue);
       });
 
       test('that no server takes is kept and counts no refusal', () async {

@@ -19,8 +19,13 @@ class DriftSwapRowStore implements SwapRowStore {
   String _code(Network network) => _networkCode(network);
 
   @override
+  /// Writes the whole row. A null field clears its column: an upsert of the
+  /// row class alone would leave a column untouched where the model holds
+  /// null, and a cleared claim, txid or pending lockup would stay stored.
   Future<void> store(SwapModel swapModel) async {
-    await _db.into(_db.swaps).insertOnConflictUpdate(swapModel.toSqlite());
+    await _db
+        .into(_db.swaps)
+        .insertOnConflictUpdate(swapModel.toSqlite().toCompanion(false));
   }
 
   /// Migration-only write: inserts the row when absent and never overwrites

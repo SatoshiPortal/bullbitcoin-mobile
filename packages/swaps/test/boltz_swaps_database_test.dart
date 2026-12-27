@@ -98,6 +98,53 @@ void main() {
     expect(storedReverse.preimageSent, isTrue);
   });
 
+  test('a refusal count is kept beside a stored claim only: a swap whose '
+      'claim is gone is still written', () async {
+    final claimed = (chain('AAAAAAAAAAAA').toEntity() as ChainSwap).copyWith(
+      preimageSent: true,
+      refusedClaims: 2,
+    );
+
+    await rows.store(SwapModel.fromEntity(claimed));
+
+    final stored =
+        (await rows.fetch(LiquidNetwork.mainnet, 'AAAAAAAAAAAA'))?.toEntity()
+            as ChainSwap;
+    expect(stored.pendingClaim, isNull);
+    expect(stored.refusedClaims, 0);
+  });
+
+  test('writing a swap whose claim and txid were cleared clears them in the '
+      'table', () async {
+    const claim = PendingClaim(
+      txHex: 'signed-claim',
+      txid: 'claim-txid',
+      feeSat: 700,
+      address: 'bc1qclaim',
+    );
+    final held = (chain('AAAAAAAAAAAA').toEntity() as ChainSwap).copyWith(
+      preimageSent: true,
+      pendingClaim: claim,
+      refusedClaims: 2,
+      receiveTxid: 'recorded-by-mistake',
+    );
+    await rows.store(SwapModel.fromEntity(held));
+
+    await rows.store(
+      SwapModel.fromEntity(
+        held.copyWith(pendingClaim: null, receiveTxid: null),
+      ),
+    );
+
+    final stored =
+        (await rows.fetch(LiquidNetwork.mainnet, 'AAAAAAAAAAAA'))?.toEntity()
+            as ChainSwap;
+    expect(stored.pendingClaim, isNull);
+    expect(stored.refusedClaims, 0);
+    expect(stored.receiveTxid, isNull);
+    expect(stored.preimageSent, isTrue);
+  });
+
   test('a swap stored without a signed claim holds none and no mark', () async {
     await rows.store(chain('AAAAAAAAAAAA'));
 

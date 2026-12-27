@@ -2375,7 +2375,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   Future<Result<String, SwapsFailure>> claim(
     Swap swap, {
     bool scriptPathOnly = false,
-    bool afterRefusal = false,
+    bool replaceRefused = false,
   }) async {
     final stored = await getSwap(swapId: swap.id);
     final existing = switch (stored) {
@@ -2396,12 +2396,15 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
 
     // A stored claim is broadcast again before anything is signed: it may
     // already be out. One a node refuses while the lockup is unspent is
-    // dropped below, and the next attempt reads the lockup and signs anew.
-    var pending = switch (stored) {
-      LnReceiveSwap(:final pendingClaim) => pendingClaim,
-      ChainSwap(:final pendingClaim) => pendingClaim,
-      LnSendSwap() => null,
-    };
+    // replaced: the lockup and the fee are read again and a new claim is
+    // signed over it.
+    var pending = replaceRefused
+        ? null
+        : switch (stored) {
+            LnReceiveSwap(:final pendingClaim) => pendingClaim,
+            ChainSwap(:final pendingClaim) => pendingClaim,
+            LnSendSwap() => null,
+          };
     String? newClaimAddress;
     if (pending == null) {
       switch (await _resolveClaimAddress(swap)) {
@@ -2558,16 +2561,16 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
           await swapsLog.flush();
           return settled;
         }
-        // Refused, not out and the lockup unspent: this signed claim is
-        // not kept. The next attempt reads the lockup and the fee again and
-        // signs a new one; the first refusal is followed by one right away.
-        await _dropRefusedClaim(swap.id);
-        if (!afterRefusal) {
+        // Refused, not out and the lockup unspent: a new claim is signed
+        // over this one right away. One that is refused as well stays for
+        // the next attempt, which does the same.
+        await _countRefusedClaim(swap.id);
+        if (!replaceRefused) {
           await swapsLog.flush();
           return claim(
             swap,
             scriptPathOnly: scriptPathOnly,
-            afterRefusal: true,
+            replaceRefused: true,
           );
         }
       }
@@ -2753,30 +2756,29 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     }
   }
 
-  /// Drops the stored claim a node refused and counts the refusal. The
-  /// preimage mark stays: the next claim is signed on the script path.
-  Future<void> _dropRefusedClaim(String swapId) async {
+  /// Counts a stored claim a node refused. The claim stays in the row until
+  /// a newly signed one is written over it; the count lives beside a stored
+  /// claim only.
+  Future<void> _countRefusedClaim(String swapId) async {
     try {
       await _mutate<void>(swapId, () async {
         final swap = (await _fetchModel(swapId))?.toEntity();
-        final dropped = switch (swap) {
+        final counted = switch (swap) {
           LnReceiveSwap(pendingClaim: _?) => swap.copyWith(
-            pendingClaim: null,
             refusedClaims: swap.refusedClaims + 1,
           ),
           ChainSwap(pendingClaim: _?) => swap.copyWith(
-            pendingClaim: null,
             refusedClaims: swap.refusedClaims + 1,
           ),
           _ => null,
         };
-        if (dropped == null) return;
-        await _boltz.storage.store(SwapModel.fromEntity(dropped));
+        if (counted == null) return;
+        await _boltz.storage.store(SwapModel.fromEntity(counted));
       });
     } catch (e) {
       swapsLog.warning(
-        'SWAPS: refused claim not dropped '
-        'op=drop_refused_claim category=${swapDiagnosticCategory(e)}',
+        'SWAPS: refused claim not counted '
+        'op=count_refused_claim category=${swapDiagnosticCategory(e)}',
       );
     }
   }
