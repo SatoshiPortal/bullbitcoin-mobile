@@ -68,6 +68,35 @@ void main() {
     expect(stages.last, 'refresh-schedule');
   });
 
+  test('a pass reports the refreshes it has just scheduled', () async {
+    native.afterStage = (stage) {
+      if (stage == 'refresh-schedule') {
+        native.scheduledRefreshes = {FakeOpener.firstId};
+      }
+    };
+    final pass = requireOk(await client.synchronize(account, renew: false));
+    for (final snapshot in [
+      pass.snapshot,
+      requireOk(await client.read(account)),
+    ]) {
+      expect(
+        [
+          for (final v in snapshot.vtxos)
+            if (v.refreshScheduled) v.id,
+        ],
+        [FakeOpener.firstId],
+      );
+    }
+  });
+
+  test('a schedule that cannot be read does not fail the pass', () async {
+    native.failScheduledRefreshes = true;
+    final pass = requireOk(await client.synchronize(account, renew: false));
+    expect(pass.failedStages, isEmpty);
+    expect(pass.snapshot.stale, isFalse);
+    expect(pass.snapshot.vtxos.any((v) => v.refreshScheduled), isFalse);
+  });
+
   group('a payment', () {
     Future<ArkOperation> pay() async {
       final quote = requireOk(

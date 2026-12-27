@@ -163,6 +163,28 @@ Set<String> scuttleRoundInputs(List<scuttle.ScuttleRoundState> rounds) => {
     if (round.scheduledHeight == null) ...round.inputVtxoIds,
 };
 
+/// [vtxos], each marked with whether the server holds a refresh for it. A scheduled refresh is gone from the server once one of its inputs is, and one the server missed counts for nothing.
+List<ArkVtxo> markScuttleScheduledRefreshes(
+  List<ArkVtxo> vtxos,
+  List<scuttle.ScuttleRoundState> rounds,
+) {
+  final held = {
+    for (final v in vtxos)
+      if (v.state == ArkVtxoState.spendable || v.state == ArkVtxoState.locked)
+        v.id,
+  };
+  final scheduled = {
+    for (final round in rounds)
+      if (round.scheduledHeight != null &&
+          round.inputVtxoIds.every(held.contains))
+        ...round.inputVtxoIds,
+  };
+  return [
+    for (final v in vtxos)
+      v.withRefreshScheduled(scheduled.contains(v.id) && !v.refreshMissed),
+  ];
+}
+
 /// What the VTXOs still need: nothing while the server holds a refresh for each. One is due once the time of its refresh has come and none is scheduled for it.
 ArkRenewalStatus scuttleRenewalStatus(
   List<ArkVtxo> vtxos,

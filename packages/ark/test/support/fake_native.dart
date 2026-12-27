@@ -89,6 +89,8 @@ final class FakePreflight implements ArkChainPreflight {
 }
 
 final class FakeOpener implements ArkNativeOpener {
+  Set<String> scheduledRefreshes = {};
+  bool failScheduledRefreshes = false;
   bool exists = false;
   ArkRecoveryStatus recovery = ArkRecoveryStatus.complete;
   bool failBeforeRecoveryCallback = false;
@@ -409,6 +411,15 @@ final class FakeSession implements ArkNativeSession {
     'renewal-candidates',
     () async => [FakeOpener.firstId, FakeOpener.secondId],
   );
+  @override
+  Future<List<ArkVtxo>> markScheduledRefreshes(List<ArkVtxo> vtxos) =>
+      stages.run('scheduled-refreshes', () async {
+        if (owner.failScheduledRefreshes) throw Exception('unreadable');
+        return [
+          for (final v in vtxos)
+            v.withRefreshScheduled(owner.scheduledRefreshes.contains(v.id)),
+        ];
+      });
   @override
   Future<String> reserveAddress() =>
       stages.run('reserve-address', () async => 'reserve-address');

@@ -39,12 +39,18 @@ final class Reminders implements ArkReminderRepository {
   }
 }
 
-ArkVtxo vtxo(String id, int expiry, {bool delegated = false}) => ArkVtxo(
+ArkVtxo vtxo(
+  String id,
+  int expiry, {
+  bool delegated = false,
+  bool scheduled = false,
+}) => ArkVtxo(
   id: id,
   amount: Sats.fromInt(1000),
   expiryHeight: expiry,
   state: ArkVtxoState.spendable,
   pendingRound: delegated,
+  refreshScheduled: scheduled,
 );
 ArkSnapshot observed({
   bool stale = false,
@@ -135,6 +141,20 @@ void main() {
       expect(warning?.expiries, {'vtxo:later': 900, 'vtxo:first': 388});
     },
   );
+  test('only a VTXO without a scheduled refresh is warned about', () {
+    final warning = ArkExpiryWarning.fromSnapshot(
+      observed(vtxos: [vtxo('booked', 300, scheduled: true), vtxo('not', 388)]),
+    );
+    expect(warning?.expiries, {'vtxo:not': 388});
+    expect(warning?.retiredKeys, {'vtxo:booked'});
+    expect(warning?.notifyAt, DateTime.utc(2026, 11, 17));
+  });
+  test('a scheduled refresh read from an old observation retires nothing', () {
+    final warning = ArkExpiryWarning.fromSnapshot(
+      observed(stale: true, vtxos: [vtxo('booked', 300, scheduled: true)]),
+    );
+    expect(warning, isNull);
+  });
   test('unknown height never fabricates a schedule', () {
     expect(
       ArkExpiryWarning.fromSnapshot(

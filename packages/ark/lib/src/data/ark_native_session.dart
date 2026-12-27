@@ -55,6 +55,9 @@ abstract interface class ArkNativeSession {
   });
   Future<ArkOperation> execute(ArkQuote quote, String operationId);
   Future<List<String>> renewalCandidates();
+
+  /// [vtxos], each marked with whether the server holds a refresh for it. Reads no network.
+  Future<List<ArkVtxo>> markScheduledRefreshes(List<ArkVtxo> vtxos);
   Future<String> reserveAddress();
   Future<ArkBoardFundingDetails> boardFunding();
   Future<String> registerBoard(

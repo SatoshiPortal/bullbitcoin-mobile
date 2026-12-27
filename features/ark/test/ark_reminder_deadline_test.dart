@@ -8,7 +8,7 @@ import 'package:primitives/primitives.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'ark_operations_test.dart' show account;
-import 'ark_expiry_warning_test.dart' show vtxo;
+import 'ark_expiry_warning_test.dart' show observed, vtxo;
 import 'ark_durable_stores_test.dart' show value, Notifications;
 
 ArkExpiryWarning warning({
@@ -240,6 +240,28 @@ void main() {
       expect(gateway.scheduled.length, 1);
     },
   );
+  test('scheduling a refresh cancels the alarm, and losing it brings the '
+      'alarm back', () async {
+    ArkExpiryWarning at(int revision, {required bool scheduled}) {
+      final warning = ArkExpiryWarning.fromSnapshot(
+        observed(
+          revision: revision,
+          vtxos: [vtxo('coin', 500, scheduled: scheduled)],
+        ),
+      );
+      return warning ?? (throw StateError('Expected warning evidence'));
+    }
+
+    await apply(at(5, scheduled: false), 5);
+    final alarm = gateway.scheduled.single;
+    await apply(at(6, scheduled: true), 6);
+    expect(gateway.cancelled, [alarm.id]);
+    expect(gateway.scheduled, hasLength(1));
+    await apply(at(7, scheduled: false), 7);
+    expect(gateway.scheduled.last.at, alarm.at);
+    expect(gateway.scheduled, hasLength(2));
+  });
+
   test('unknown replacement state cannot retire the old bound', () async {
     final first = warning(tip: 100, at: initial, live: {'old': 500});
     await apply(first, 5);

@@ -188,7 +188,7 @@ void main() {
       held.complete();
       gateway.hold = null;
       await pending;
-      expect(committed, earlier.notifyAt.microsecondsSinceEpoch);
+      expect(committed, earlier.notifyAt?.microsecondsSinceEpoch);
     },
   );
 
@@ -265,7 +265,7 @@ void main() {
           isA<Err>(),
         );
         expect(secondGateway.actions, isEmpty);
-        expect(row()['scheduled_at'], earlier.notifyAt.microsecondsSinceEpoch);
+        expect(row()['scheduled_at'], earlier.notifyAt?.microsecondsSinceEpoch);
       } finally {
         held.complete();
         gateway.hold = null;
@@ -310,7 +310,7 @@ void main() {
       raw.close();
       expect(await apply(accelerate: true), isA<Err>());
       expect(gateway.actions, [(id: -1, at: later.notifyAt)]);
-      expect(row()['scheduled_at'], later.notifyAt.microsecondsSinceEpoch);
+      expect(row()['scheduled_at'], later.notifyAt?.microsecondsSinceEpoch);
     },
   );
 
@@ -329,7 +329,7 @@ void main() {
             isA<ArkReminderUnavailableFailure>(),
           ),
         );
-        expect(row()['scheduled_at'], earlier.notifyAt.microsecondsSinceEpoch);
+        expect(row()['scheduled_at'], earlier.notifyAt?.microsecondsSinceEpoch);
         await store.close();
         final restarted = Gateway();
         store = open(restarted);
@@ -576,7 +576,7 @@ void main() {
         );
         isolate.kill(priority: Isolate.immediate);
         await exited.first.timeout(const Duration(seconds: 5));
-        expect(row()['scheduled_at'], earlier.notifyAt.microsecondsSinceEpoch);
+        expect(row()['scheduled_at'], earlier.notifyAt?.microsecondsSinceEpoch);
         final count = gateway.actions.length;
         expect(await store.reapplyStored(), isA<Err>());
         expect(await apply(cancel: true), isA<Err>());

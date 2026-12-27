@@ -199,7 +199,7 @@ final class _ScuttleSession
       _wallet.history,
     );
     final pendingIds = scuttleRoundInputs(rounds);
-    final vtxos = [
+    final vtxos = markScuttleScheduledRefreshes([
       for (final vtxo in native.vtxos)
         ArkVtxo(
           id: vtxo.id,
@@ -225,7 +225,7 @@ final class _ScuttleSession
             null => null,
           },
         ),
-    ];
+    ], rounds);
     final liveExits = exitDetails.where(
       (item) =>
           item.status == ArkExitStatus.claimable ||
@@ -926,6 +926,13 @@ final class _ScuttleSession
       actualIds: quote.selectedIds,
     );
   }
+
+  @override
+  Future<List<ArkVtxo>> markScheduledRefreshes(List<ArkVtxo> vtxos) async =>
+      markScuttleScheduledRefreshes(
+        vtxos,
+        await _stages.run('scuttle-observe-rounds', _wallet.pendingRoundStates),
+      );
 
   @override
   Future<List<String>> renewalCandidates() =>

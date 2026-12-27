@@ -1278,7 +1278,22 @@ final class BarkArkClient implements ArkClient {
           }
         }
       }
-      if (!outOfDate()) await _scheduleRefreshes(session, account);
+      if (!outOfDate()) {
+        await _scheduleRefreshes(session, account);
+        // The inventory was read before the schedule: read again what is scheduled now, or a new VTXO would keep its expiry reminder.
+        if (_mayRun(account)) {
+          try {
+            snapshot = copySnapshot(
+              snapshot,
+              vtxos: await session.markScheduledRefreshes(snapshot.vtxos),
+            );
+          } on ArkStageDeferred {
+            // Out of budget: the next pass reads it.
+          } catch (error) {
+            if (error is Error) rethrow;
+          }
+        }
+      }
 
       if (outOfDate() || rounds.isNotEmpty) {
         snapshot = copySnapshot(snapshot, stale: true);

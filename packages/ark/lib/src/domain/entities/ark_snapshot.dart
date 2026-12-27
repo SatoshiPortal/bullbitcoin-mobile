@@ -41,6 +41,9 @@ final class ArkVtxo {
   final String? anchor;
   final bool pendingRound;
 
+  /// The server holds a refresh for this VTXO that is not late: nothing is left for its owner to do.
+  final bool refreshScheduled;
+
   /// The server has not run the refresh scheduled for this VTXO, past the delay the wallet allows it.
   final bool refreshMissed;
 
@@ -57,12 +60,26 @@ final class ArkVtxo {
     required this.state,
     this.anchor,
     this.pendingRound = false,
+    this.refreshScheduled = false,
     this.refreshMissed = false,
     this.expiryPayout = false,
     this.cosigners,
   }) {
     if (id.isEmpty || expiryHeight < 0) throw ArgumentError('Invalid VTXO');
   }
+
+  ArkVtxo withRefreshScheduled(bool scheduled) => ArkVtxo(
+    id: id,
+    amount: amount,
+    expiryHeight: expiryHeight,
+    state: state,
+    anchor: anchor,
+    pendingRound: pendingRound,
+    refreshScheduled: scheduled,
+    refreshMissed: refreshMissed,
+    expiryPayout: expiryPayout,
+    cosigners: cosigners,
+  );
 
   /// Without enough co-signers, the operator alone could take this VTXO back while its owner was away.
   bool get cosignersUnconfirmed =>

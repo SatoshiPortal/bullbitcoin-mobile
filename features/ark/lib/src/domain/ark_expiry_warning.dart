@@ -5,7 +5,9 @@ import 'package:ark/ark.dart';
 final class ArkExpiryWarning {
   final ArkAccountId account;
   final Map<String, int> expiries;
-  final DateTime notifyAt;
+
+  /// Null when every expiry has a refresh scheduled ahead of it.
+  final DateTime? notifyAt;
   final int revision;
   final int tipHeight;
   final Set<String> retiredKeys;
@@ -68,29 +70,44 @@ final class ArkExpiryWarning {
         retiredIds.addAll(movement.inputVtxoIds);
       }
     }
+    // The server refreshes these by itself, a day before they expire.
+    final scheduled = {
+      for (final v in live)
+        if (v.refreshScheduled) v.id,
+    };
+    if (mayRetire) retiredIds.addAll(scheduled);
     final retired = {for (final id in retiredIds) 'vtxo:$id'};
     final expiries = {
       for (final v in live)
-        if (admitsBound(v)) 'vtxo:${v.id}': v.expiryHeight,
+        if (admitsBound(v) && !scheduled.contains(v.id))
+          'vtxo:${v.id}': v.expiryHeight,
     };
-    if (expiries.isEmpty) return null;
-    final earliest = expiries.values.reduce((a, b) => a < b ? a : b);
-    final estimatedExpiry = snapshot.observedAt.add(
-      Duration(minutes: (earliest - tip) * 10),
-    );
+    if (expiries.isEmpty && retired.isEmpty) return null;
+    final notifyAt = expiries.isEmpty
+        ? null
+        : snapshot.observedAt.add(
+            Duration(
+              minutes:
+                  (expiries.values.reduce((a, b) => a < b ? a : b) - tip) * 10,
+              hours: -24,
+            ),
+          );
     return ArkExpiryWarning._(
       snapshot.account,
       Map.unmodifiable(expiries),
-      estimatedExpiry.subtract(const Duration(hours: 24)),
+      notifyAt,
       snapshot.revision,
       tip,
       Set.unmodifiable(retired),
     );
   }
 
-  /// Each obligation retains its earliest admitted deadline until positive
-  /// linked replacement, never just disappearance from the current inventory.
+  /// Each obligation retains its earliest admitted deadline until a scheduled
+  /// refresh or positive linked replacement, never just disappearance from the
+  /// current inventory.
   Map<String, DateTime> get deadlines {
+    final notifyAt = this.notifyAt;
+    if (notifyAt == null) return const {};
     final earliest = expiries.values.reduce((a, b) => a < b ? a : b);
     return Map.unmodifiable({
       for (final entry in expiries.entries)

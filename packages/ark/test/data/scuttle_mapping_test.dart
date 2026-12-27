@@ -500,6 +500,59 @@ void main() {
     );
   });
 
+  test('a VTXO counts as scheduled only while the server can still refresh '
+      'it', () {
+    List<String> scheduled({
+      int? height = 900,
+      ArkVtxoState other = ArkVtxoState.spendable,
+      bool missed = false,
+    }) => [
+      for (final v in markScuttleScheduledRefreshes(
+        [
+          ArkVtxo(
+            id: 'a',
+            amount: Sats.fromInt(1000),
+            expiryHeight: 1044,
+            state: ArkVtxoState.spendable,
+            refreshMissed: missed,
+          ),
+          ArkVtxo(
+            id: 'b',
+            amount: Sats.fromInt(1000),
+            expiryHeight: 1044,
+            state: other,
+          ),
+          ArkVtxo(
+            id: 'c',
+            amount: Sats.fromInt(1000),
+            expiryHeight: 1044,
+            state: ArkVtxoState.spendable,
+          ),
+        ],
+        [
+          ScuttleRoundState(
+            id: 1,
+            flow: ScuttleRoundFlow.delegatedPending,
+            scheduledHeight: height,
+            inputVtxoIds: ['a', 'b'],
+            inputSats: BigInt.from(2000),
+            pendingSats: BigInt.zero,
+          ),
+        ],
+      ))
+        if (v.refreshScheduled) v.id,
+    ];
+
+    expect(scheduled(), ['a', 'b']);
+    expect(scheduled(height: null), isEmpty);
+    expect(
+      scheduled(other: ArkVtxoState.spent),
+      isEmpty,
+      reason: 'the server drops a refresh that lost an input',
+    );
+    expect(scheduled(missed: true), ['b']);
+  });
+
   group('renewal reconciliation', () {
     final done = _movement(subsystem: 'bark.round', kind: 'refresh');
     ScuttleRoundState round(int id) => ScuttleRoundState(

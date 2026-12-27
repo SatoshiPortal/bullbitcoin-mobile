@@ -53,6 +53,7 @@ Map<String, Object?> vtxoToJson(ArkVtxo v) => {
   'state': v.state.name,
   'anchor': v.anchor,
   'round': v.pendingRound,
+  'scheduled': v.refreshScheduled,
   'missed': v.refreshMissed,
   'payout': v.expiryPayout,
   'cosigners': v.cosigners?.name,
@@ -65,6 +66,7 @@ ArkVtxo vtxoFromJson(Map<String, Object?> m) => _decode(
     state: ArkVtxoState.values.byName(m['state'] as String),
     anchor: m['anchor'] as String?,
     pendingRound: m['round'] as bool,
+    refreshScheduled: m['scheduled'] as bool? ?? false,
     refreshMissed: m['missed'] as bool? ?? false,
     expiryPayout: m['payout'] as bool? ?? false,
     cosigners: switch (m['cosigners']) {
