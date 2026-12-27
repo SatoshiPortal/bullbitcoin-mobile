@@ -375,19 +375,39 @@ impl ScuttleWallet {
             .map_err(|_| "Cannot read Lightning send state".into())
     }
 
-    /// Spendable VTXOs the wallet wants to refresh now.
+    /// Spendable VTXOs the wallet has to refresh itself, in the next round. The scheduled refresh is what renews a VTXO, so there are none before its time: only once one was missed, was never scheduled or would come too late, or when a VTXO cannot be sent again without a refresh. The library then refreshes every VTXO near its expiry along.
     pub async fn vtxos_to_refresh(&self) -> Result<Vec<String>, String> {
         let guard = self.wallet.lock().await;
         let wallet = guard.as_ref().ok_or("Wallet closed")?;
         let mut ids = overdue_refresh_inputs(wallet).await?;
-        ids.extend(
-            wallet
-                .get_vtxos_to_refresh()
+        let wanted = wallet
+            .get_vtxos_to_refresh()
+            .await
+            .map_err(|_| "Cannot read VTXOs to refresh")?;
+        if ids.is_empty() {
+            let tip = wallet
+                .chain()
+                .tip()
                 .await
-                .map_err(|_| "Cannot read VTXOs to refresh")?
+                .map_err(|_| "Cannot observe chain tip")?;
+            let max_depth = wallet
+                .ark_info()
+                .await
+                .map_err(|_| "Cannot read server limits")?
+                .map(|info| info.max_vtxo_exit_depth);
+            let config = wallet.config();
+            let due = tip
+                + config
+                    .vtxo_refresh_expiry_threshold
+                    .saturating_sub(config.vtxo_refresh_schedule_margin);
+            if !wanted
                 .iter()
-                .map(|v| v.vtxo_id()),
-        );
+                .any(|vtxo| vtxo.expiry_height() <= due || vtxo.needs_refresh(tip, max_depth))
+            {
+                return Ok(Vec::new());
+            }
+        }
+        ids.extend(wanted.iter().map(|vtxo| vtxo.vtxo_id()));
         Ok(ids.iter().map(|id| id.to_string()).collect())
     }
 
