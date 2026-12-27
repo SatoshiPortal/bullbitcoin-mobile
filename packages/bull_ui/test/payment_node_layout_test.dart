@@ -135,6 +135,23 @@ void main() {
       });
     }
 
+    test('a label too long for the column shrinks beside its node', () {
+      final layout = layoutBitcoin(
+        count: 4,
+        labels: const [
+          'PRÉPARATION PAYJOIN',
+          'ÉCHEC DU PAYJOIN',
+          'ENVOYÉ',
+          'CONFIRMÉ',
+        ],
+      );
+      for (final (i, box) in layout.labels.indexed) {
+        expect(layout.sides[i], PaymentLabelSide.right);
+        expect(box.center.dy, closeTo(layout.nodes[i].dy, .001));
+      }
+      _expectClean(layout, 'bitcoin translated');
+    });
+
     test('the obstacle covers the cube over its whole tilt travel', () {
       // Cube silhouette: ±52 × (cos .6 + sin .6) around the centre, slid by
       // at most the travel to the left.

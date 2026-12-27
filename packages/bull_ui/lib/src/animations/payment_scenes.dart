@@ -21,7 +21,7 @@ part 'recoverbull/onion_scene.dart';
 part 'recoverbull/vault_scene.dart';
 
 /// The diagram played for a payment. [boltz] stages a swap through Boltz
-/// (lockup, counter-lockup, claim); [payjoin] merges both parties' inputs.
+/// (lockup, counter-lockup, claim).
 ///
 /// [arkExit] draws an Ark unilateral exit: the round tree unrolls to the
 /// chain, a timelock runs, then the claim lands on the base line.
@@ -587,10 +587,10 @@ void _text(
   c.drawParagraph(paragraph, Offset(at.dx - dx, at.dy - size));
 }
 
-/// A step node (reference `drawNode`): there is no orange and no green on a
-/// node. Done and confirmed are solid white, awaited and broadcast a pulsing
-/// white square with a halo, held a grey outline with a dot, later a grey
-/// outline, failed red with a cross, skipped grey struck through.
+/// A step node: done is solid white, the status that ends a payment well solid
+/// green, awaited and broadcast a pulsing white square with a halo, held a grey
+/// outline with a dot, later a grey outline, failed solid red, skipped grey
+/// struck through.
 void _node(
   Canvas c,
   Offset at,
@@ -1089,6 +1089,18 @@ void _traceTo(
     }
   }
   _line(c, result, color, width);
+}
+
+/// The part of [points] between the distances [from] and [to].
+List<Offset> _stretch(List<Offset> points, double from, double to) {
+  final corners = <Offset>[];
+  var distance = 0.0;
+  for (var i = 1; i < points.length; i++) {
+    distance += (points[i] - points[i - 1]).distance;
+    if (distance >= to) break;
+    if (distance > from) corners.add(points[i]);
+  }
+  return [_point(points, from), ...corners, _point(points, to)];
 }
 
 Color _mix(Color a, Color b, double t) => Color.lerp(a, b, t) ?? a;

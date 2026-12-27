@@ -300,11 +300,21 @@ void _swap(
   Color flowColor(double d) => d >= targetFrom
       ? target
       : _mix(source, target, _progress(d, coilStart, coilEnd));
-  for (var d = 0.0; d < front; d += 3) {
-    final segment = [_point(path, d), _point(path, math.min(front, d + 3.4))];
-    _line(c, segment, _alpha(flowColor(d), .35), 7);
-    _line(c, segment, _alpha(flowColor(d), .95), 2);
+  void flow(List<Offset> stretch, Color color) {
+    _line(c, stretch, _alpha(color, .35), 7);
+    _line(c, stretch, _alpha(color, .95), 2);
   }
+
+  // Short pieces only where the colour changes; the rest is one line, as this
+  // scene plays for as long as the network takes to confirm.
+  final blendEnd = targetFrom.clamp(0.0, front);
+  for (var d = 0.0; d < blendEnd; d += 3) {
+    flow([
+      _point(path, d),
+      _point(path, math.min(blendEnd, d + 3.4)),
+    ], flowColor(d));
+  }
+  if (front > blendEnd) flow(_stretch(path, blendEnd, front), target);
   if (live && front > 0) {
     void packet(double d) {
       final at = _point(path, d);

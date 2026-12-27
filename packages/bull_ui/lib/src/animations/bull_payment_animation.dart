@@ -264,6 +264,13 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
       return;
     }
     if (!_ticker.isActive) _ticker.start();
+    if (_done) {
+      // Only the closing loop is left: it does not need the tilt sensor.
+      unawaited(_motion?.cancel());
+      _motion = null;
+      _targetRoll = 0;
+      return;
+    }
     if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
       _motion ??=
           accelerometerEventStream(samplingPeriod: SensorInterval.gameInterval)

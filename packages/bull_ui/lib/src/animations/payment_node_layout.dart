@@ -227,7 +227,8 @@ bool _clear(Rect r, List<Rect> blocked) =>
 /// at several vertical shifts, taking the first spot that stays inside the
 /// frame and clear of every obstacle, bracket, node and earlier label. A label
 /// that fits nowhere at full width is shortened (the painter ends it with an
-/// ellipsis) rather than allowed to touch a stroke.
+/// ellipsis) rather than allowed to touch a stroke. With [preferredOnly] it is
+/// shortened before it leaves its preferred side.
 List<(Rect, PaymentLabelSide)> placePaymentLabels({
   required List<Offset> anchors,
   required List<String> labels,
@@ -238,6 +239,7 @@ List<(Rect, PaymentLabelSide)> placePaymentLabels({
   List<double>? measuredWidths,
   List<double>? measuredHeights,
   bool searchFrame = false,
+  bool preferredOnly = false,
 }) {
   final blocked = [
     ...paymentBrackets,
@@ -265,8 +267,9 @@ List<(Rect, PaymentLabelSide)> placePaymentLabels({
         : _labelHeight;
     final order = [
       ...preferred[i],
-      for (final s in PaymentLabelSide.values)
-        if (!preferred[i].contains(s)) s,
+      if (!preferredOnly)
+        for (final s in PaymentLabelSide.values)
+          if (!preferred[i].contains(s)) s,
     ];
     (Rect, PaymentLabelSide)? choice;
     search:
@@ -330,6 +333,7 @@ PaymentNodeLayout _solve({
   required List<List<Offset>> strokes,
   double maxWidth = 100,
   List<Offset> extra = const [],
+  bool preferredOnly = false,
 }) {
   final placed = placePaymentLabels(
     anchors: nodes,
@@ -337,6 +341,7 @@ PaymentNodeLayout _solve({
     preferred: preferred,
     obstacles: [...obstacles, for (final s in strokes) ...strokeBoxes(s)],
     maxWidth: maxWidth,
+    preferredOnly: preferredOnly,
   );
   return PaymentNodeLayout(
     nodes: nodes,
@@ -380,6 +385,7 @@ PaymentNodeLayout _column({
     strokes: strokes,
     maxWidth: maxWidth,
     extra: extra,
+    preferredOnly: true,
   );
   return layout;
 }
