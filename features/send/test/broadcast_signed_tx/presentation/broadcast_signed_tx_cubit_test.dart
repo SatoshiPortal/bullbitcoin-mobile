@@ -165,6 +165,26 @@ void main() {
       }
     });
 
+    test('rejects a bad checksum before any transaction decoding', () async {
+      for (final bytes in [
+        [0],
+        hex.decode(rawTx),
+      ]) {
+        final checksum = sha256.convert(bytes).bytes.take(4).toList();
+        checksum[0] ^= 1;
+        readUri(
+          'https://example.invalid/push'
+          '#t=${encodePart(bytes)}&c=${encodePart(checksum)}',
+        );
+        await cubit.onNfcScanned();
+        // The malformed bytes would produce InvalidTransactionFailure if
+        // decoding ran before checksum verification.
+        expect(cubit.state.failure, isA<InvalidPushTxFailure>());
+        expect(cubit.state.transaction, isNull);
+        expect(cubit.state.pushTxUri, isNull);
+      }
+    });
+
     test(
       'invalid transaction with valid checksum clears the previous URI',
       () async {
