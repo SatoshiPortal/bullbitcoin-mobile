@@ -27,7 +27,7 @@ PayjoinSenderSession _session(PayjoinStatus status) => PayjoinSenderSession(
 );
 
 /// Pinned the way the Status and Details footers do.
-Widget _fallback(PayjoinSession payjoin) => PayjoinFallbackBuilder(
+Widget _fallback(PayjoinSession? payjoin) => PayjoinFallbackBuilder(
   payjoin: payjoin,
   builder: (context, fallback) => fallback == null
       ? const SizedBox.shrink()
@@ -224,7 +224,7 @@ void main() {
           value: cubit,
           child: Scaffold(
             body: BlocBuilder<TransactionDetailsCubit, TransactionDetailsState>(
-              builder: (context, current) => _fallback(current.payjoin!),
+              builder: (context, current) => _fallback(current.payjoin),
             ),
           ),
         ),
