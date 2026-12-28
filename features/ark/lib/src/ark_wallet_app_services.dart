@@ -1,6 +1,5 @@
 import 'package:address_view/address_view.dart' show AddressView;
 import 'package:bull_ui/bull_ui.dart' show BuildContext, Widget;
-import 'package:fees/fees.dart' show Fees;
 import 'package:get_it/get_it.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart'
@@ -8,10 +7,10 @@ import 'package:secrets/secrets.dart'
 import 'package:spend/spend.dart' show Spend;
 import 'package:sync/setup.dart'
     show ForegroundWalletSynchronization, WalletCatalogPort;
-import 'package:sync/sync.dart' show SyncReason, WalletKey;
+import 'package:sync/sync.dart' show Sync, SyncReason, WalletKey;
 
 import 'ark_app_services.dart';
-import 'data/ark_reserve_top_up.dart';
+import 'data/wallet_ark_exit_fees.dart';
 import 'domain/ark_display_data_port.dart';
 import 'domain/ark_failure.dart';
 
@@ -31,6 +30,12 @@ ArkAppServices arkWalletAppServices(
     String? transactionId,
   })?
   labelAutoswap,
+  Future<Result<void, ArkFailure>> Function(
+    String walletId, {
+    String? address,
+    String? transactionId,
+  })?
+  labelExitFee,
   Widget? confirmIcon,
   void Function(BuildContext context)? onHome,
 }) => ArkAppServices(
@@ -39,10 +44,19 @@ ArkAppServices arkWalletAppServices(
     Ok(:final value) => Ok(value.address),
     Err() => const Err(ArkServiceUnavailableFailure()),
   },
-  send: (walletId, address, amount) => arkReserveSend(
-    network: BitcoinNetwork.regtest,
-    spend: locator<Spend>(),
-    fees: locator<Fees>(),
+  exitFees: (sourceWallet) => WalletArkExitFees(
+    sourceWallet: sourceWallet,
+    spend: locator.call<Spend>,
+    wallet: (id) async =>
+        switch (await locator<WalletInventory>().readWallet(id)) {
+          Ok(:final value) => switch (await locator<Sync>().wallet(
+            WalletKey(id: value.id, network: value.network),
+          )) {
+            Ok(:final value) => value,
+            Err() => null,
+          },
+          Err() => null,
+        },
     synchronize: (id) async {
       // This is a best-effort refresh, not Spend authorization.
       if (await locator<WalletInventory>().readWallet(id) case Ok(
@@ -55,7 +69,8 @@ ArkAppServices arkWalletAppServices(
         );
       }
     },
-  )(walletId, address, amount),
+    label: labelExitFee,
+  ),
   labelExpiryPayout: labelExpiryPayout,
   labelAutoswap: labelAutoswap,
   bitcoinWallets: () async => switch (await locator<WalletInventory>()

@@ -17,6 +17,9 @@ import 'payouts.dart';
 
 // Rust type: RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ScuttleWallet>>
 abstract class ScuttleWallet implements RustOpaqueInterface {
+  /// Broadcasts what started exits can send, then lists the fees they wait for. Whoever pays signs a child of its own coins and hands it to [`Self::pay_exit_fee`].
+  Future<ScuttleExitFees> advanceExits();
+
   /// Checks the server identity, fee schedule and chain tip without initiating a board.
   Future<ScuttleBoardTerms> boardTerms({
     required BigInt amountSats,
@@ -29,27 +32,9 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
   /// Waits for an admitted operation to finish before dropping the wallet.
   Future<void> close();
 
-  /// Verifies the locally known confirmed reserve outputs without syncing or broadcasting. Once no exit is live, outputs a confirmed transaction spent, such as the claim of the last exit, are first taken off the reserve's books.
-  Future<List<ScuttleReserveCoin>> confirmedReserve();
-
   /// Stores a fresh BOLT11 invoice and returns it; the claim happens in a later pass.
   Future<ScuttleLightningInvoice> createLightningInvoice({
     required BigInt amountSats,
-  });
-
-  /// Delivers only the exact child previously admitted by the host. A
-  /// response error is not proof that the package failed to reach the chain.
-  Future<void> deliverRegtestExitCpfp({
-    required String vtxoId,
-    required String exitTxid,
-    required String childTxid,
-    required List<int> rawTransaction,
-    required BigInt admittedFeeSats,
-  });
-
-  /// Lists due first-attempt children without signing or broadcasting.
-  Future<List<ScuttleExitCpfpStep>> dueRegtestExitCpfp({
-    required List<String> vtxoIds,
   });
 
   Future<ScuttleFeeEstimate> estimateArkPaymentFee({
@@ -84,11 +69,6 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
   /// Returns persisted live and terminal exits. A missing VTXO fails the whole observation.
   Future<List<ScuttleExit>> exitInventory();
 
-  /// Capture a local review; the host must bind and persist it with its own admission.
-  Future<ScuttleExitProgressReview> exitProgressReview({
-    required BigInt feeRateSatPerVb,
-  });
-
   /// The address the server pays this wallet's expired VTXOs to, when the child reserve holds its key. `None` for a wallet bound to another payout key.
   Future<String?> expiryPayoutAddress();
 
@@ -107,21 +87,6 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
 
   /// Movements ordered from newest to oldest, from the local database.
   Future<List<ScuttleMovement>> history();
-
-  /// Imports confirmed change from the host's exact journaled child. This
-  /// updates only the reserve graph and never runs the native wallet sync.
-  Future<ScuttleReserveCoin?> importConfirmedRegtestCpfpChange({
-    required String childTxid,
-    required List<int> rawTransaction,
-  });
-
-  /// Imports only the initial, confirmed, host-journaled reserve funding.
-  /// Repeated imports of the same funding are safe; no transaction is broadcast.
-  Future<ScuttleReserveCoin?> importInitialRegtestReserveFunding({
-    required String txid,
-    required String destination,
-    required BigInt amountSats,
-  });
 
   /// Performs the native initial scan, which can also rebroadcast stored transactions.
   Future<void> initialScan();
@@ -166,6 +131,9 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
   /// parser may resolve other forms (LNURL, Lightning address) over the network.
   Future<ScuttlePaymentRequest> parsePaymentRequest({required String payment});
 
+  /// Broadcasts an exit transaction together with the signed child that pays for it. False when a coin of the child was already spent: nothing was kept, and another child can pay.
+  Future<bool> payExitFee({required String exitTxid, required List<int> child});
+
   /// Starts a BOLT11 payment without waiting for settlement and returns its payment hash. A
   /// failure after native admission must be treated as an unknown outcome, not retried.
   Future<String> payLightningInvoice({
@@ -195,34 +163,6 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
     required String destination,
   });
 
-  /// Builds a non-replacement child for one reviewed regtest exit without
-  /// broadcasting it. The host must durably admit the exact bytes and debit
-  /// its cumulative exit budget before any later delivery.
-  Future<ScuttleExitCpfpCandidate> prepareRegtestExitCpfp({
-    required String vtxoId,
-    required String exitTxid,
-    required BigInt feeRateSatPerVb,
-    required BigInt remainingFeeSats,
-  });
-
-  /// Signing is separate from review. The caller must first admit the quote
-  /// exclusively and must record the resulting bytes before delivering them.
-  Future<ScuttleMixedClaim> prepareRegtestMixedClaim({
-    required List<String> vtxoIds,
-    required String destination,
-    required List<String> reserveOutpoints,
-    required BigInt feeRateSatPerVb,
-    required BigInt expectedAmountSats,
-    required BigInt expectedFeeSats,
-  });
-
-  /// Compare the entire local review under admission, then progress at its exact rate.
-  /// Scuttle may use any confirmed reserve UTXOs and provides no hard fee cap.
-  /// An error after native admission must be treated as an unknown outcome.
-  Future<List<ScuttleExitProgress>?> progressExits({
-    required ScuttleExitProgressReview review,
-  });
-
   /// Resumes only the native offboard checkpoints from admitted payments. One that the server is slow to move on is not a failure.
   Future<void> progressPendingOffboards();
 
@@ -232,8 +172,7 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
   Future<ScuttleRecoveryStatus> recoveryStatus();
 
   /// Advances exit states from chain observations, then returns the inventory.
-  /// Never broadcasts, rebroadcasts, evicts or creates a CPFP: every
-  /// transaction is delivered through the host's admission journal.
+  /// Never broadcasts: only [`Self::advance_exits`] does.
   Future<List<ScuttleExit>> refreshExitInventory();
 
   /// Reconnects to the Ark server and refreshes its parameters.
@@ -248,18 +187,6 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
   Future<ScuttleBoardResult> registerBoard({
     required String fundingToken,
     required List<int> unsignedPsbt,
-  });
-
-  /// Reveals and persists a new BIP86 address for the dedicated child reserve.
-  Future<String> reserveAddress();
-
-  /// Reviews a single sweep of all claimable exits and the entire reserve,
-  /// without signing or broadcasting.
-  Future<ScuttleMixedClaimReview> reviewRegtestMixedClaim({
-    required List<String> vtxoIds,
-    required String destination,
-    required BigInt feeRateSatPerVb,
-    required BigInt maxFeeSats,
   });
 
   /// A failure after native admission must be treated as an unknown outcome, not retried.
@@ -286,16 +213,11 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
   /// retried from the same checkpoint by the next call.
   Future<void> syncMailbox();
 
+  /// Brings the coins of expiry payouts up to date with the chain. A wallet that holds none has nothing to look up.
+  Future<void> syncOnchain();
+
   /// Advances registered boards from their funding confirmations.
   Future<void> syncPendingBoards();
-
-  /// Verifies one host-journaled reserve funding transaction without running
-  /// a wallet sync. This is not an import into BDK or spending authority.
-  Future<ScuttleReserveCoin?> verifyRegtestReserveFunding({
-    required String txid,
-    required String destination,
-    required BigInt amountSats,
-  });
 
   /// Spendable VTXOs the wallet has to refresh itself, in the next round. The scheduled refresh is what renews a VTXO, so there are none before its time: only once one was missed, was never scheduled or would come too late, or when a VTXO cannot be sent again without a refresh. The library then refreshes every VTXO near its expiry along.
   Future<List<String>> vtxosToRefresh();

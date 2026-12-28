@@ -59,6 +59,9 @@ final class ArkForegroundRuntime {
   final ArkAccountConfig _config;
   final OwnedArkExitNotifier? _exitNotifier;
 
+  /// What this runtime's emergency exits need from the user.
+  final ArkExitFunding exitFunding;
+
   /// This runtime's Board funding, which releases a stuck reservation.
   final ArkBoardFundingPort _board;
   Future<void>? _closing;
@@ -78,6 +81,7 @@ final class ArkForegroundRuntime {
     this._config,
     this._board,
     this._exitNotifier,
+    this.exitFunding,
   );
 
   /// The selected account this runtime was opened for.
@@ -384,9 +388,6 @@ Future<Result<ArkForegroundRuntime, ArkFailure>> openArkForeground(
       _ => null,
     };
     final exitFunding = ArkExitFunding();
-    // Scuttle funds the exit reserve only through a journaled, reviewed
-    // transfer; the unjournaled automatic top-up is not wired.
-    const ArkReserveTopUpPort? exitTopUp = null;
     try {
       final openedMaintenance = await openArkForegroundMaintenance(
         path: '${directory.path}/reminders.sqlite',
@@ -395,9 +396,7 @@ Future<Result<ArkForegroundRuntime, ArkFailure>> openArkForeground(
         accounts: registry,
         initializeNew: initializeNew,
         permitsParent: inventory.mayNotifyArk,
-        // An exit's fees come from Secure Bitcoin when it needs them. Built
-        // on first use: opening Ark never needs the send stack.
-        exitTopUp: exitTopUp,
+        exitFees: services.exitFees?.call(selection.displaySourceWalletId),
         exitFunding: exitFunding,
         payoutDestination: switch ((
           services.nextReceiveAddress,
@@ -463,25 +462,6 @@ Future<Result<ArkForegroundRuntime, ArkFailure>> openArkForeground(
         boardFunding: board,
         displayData: displayData,
         exitFunding: exitFunding,
-        savedExitDestination: switch (board) {
-          WalletArkBoardFunding actor => (
-            ids,
-          ) => actor.readInitialExitDestination(config.id, ids),
-          _ => null,
-        },
-        fundInitialExit: switch (board) {
-          WalletArkBoardFunding actor => (quote, address) async {
-            if (!policy.active || quote.account != config.id) {
-              return const Err(ArkServiceUnavailableFailure());
-            }
-            return actor.fundInitialExit(
-              quote,
-              address,
-              isCurrent: () => policy.active,
-            );
-          },
-          _ => null,
-        },
         exitDestination: switch (services.nextReceiveAddress) {
           final nextAddress? => WalletArkExitDestination(
             sourceWallet: selection.displaySourceWalletId,
@@ -507,13 +487,14 @@ Future<Result<ArkForegroundRuntime, ArkFailure>> openArkForeground(
         config,
         board,
         exitNotifier,
+        exitFunding,
       );
       final registered = await registry.list();
       if (registered case Ok(:final value)
           when value.any((item) => item.id == config.id)) {
         unawaited(runtime.maintain());
-        runtime._pollExits();
       }
+      runtime._pollExits();
       return Ok(runtime);
     } catch (failure, stack) {
       // The binding may hold this client, so its admitted work must drain

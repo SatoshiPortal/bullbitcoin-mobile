@@ -1,27 +1,22 @@
 import 'package:ark/ark.dart';
 
-/// Candidates that can be priced individually when the full wallet inventory
-/// is stale. The client still verifies chain and fee evidence before spending.
+/// The VTXOs an emergency exit can take. A stale inventory offers them too: an unreachable server is when an exit is needed, and the client proves each one against the chain before it starts. Never one already exiting: it stays spendable until its own exit transaction is broadcast.
 Iterable<ArkVtxo> arkExitCandidates(ArkSnapshot snapshot) {
   final tip = snapshot.tipHeight;
-  if (tip == null) return const [];
-  final needsProof = snapshot.stale || !snapshot.vtxoInventoryComplete;
-  if (needsProof && snapshot.recovery != ArkRecoveryStatus.complete) {
+  if (tip == null || snapshot.recovery != ArkRecoveryStatus.complete) {
     return const [];
   }
-  final boards = {
-    if (needsProof)
-      for (final operation in snapshot.operations)
-        if (operation.kind == ArkOperationKind.board &&
-            operation.status == ArkOperationStatus.succeeded &&
-            operation.boardFunding?.scuttleToken != null)
-          ...operation.actualIds,
+  final exiting = {
+    for (final exit in snapshot.exitDetails)
+      if (exit.status != ArkExitStatus.none &&
+          exit.status != ArkExitStatus.failed)
+        exit.id,
   };
   return snapshot.vtxos.where(
     (vtxo) =>
+        !exiting.contains(vtxo.id) &&
         vtxo.state == ArkVtxoState.spendable &&
         !vtxo.pendingRound &&
-        vtxo.expiryHeight > tip &&
-        (!needsProof || boards.contains(vtxo.id)),
+        vtxo.expiryHeight > tip,
   );
 }

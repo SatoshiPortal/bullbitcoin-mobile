@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:ark/ark.dart';
 import 'package:primitives/primitives.dart';
 
@@ -15,7 +17,8 @@ final class FakeArkClient implements ArkClient {
   );
   Stream<Result<ArkSnapshot, ArkWalletFailure>> changes = const Stream.empty();
   Result<List<ArkOperation>, ArkWalletFailure> claimed = const Ok([]);
-  Result<ArkOperation?, ArkWalletFailure> progressed = const Ok(null);
+  Result<ArkExitFees, ArkWalletFailure> progressed = Ok(ArkExitFees.none);
+  Result<bool, ArkWalletFailure> paid = const Ok(true);
 
   /// What a sweep returns; when [sweepFindsPayout], after asking for a destination.
   Result<String?, ArkWalletFailure> swept = const Ok(null);
@@ -34,12 +37,23 @@ final class FakeArkClient implements ArkClient {
   }
 
   @override
-  Future<Result<ArkOperation?, ArkWalletFailure>> progressStartedExits(
+  Future<Result<ArkExitFees, ArkWalletFailure>> progressStartedExits(
     ArkAccountId account,
   ) async {
     calls.add('progressStartedExits');
     arguments.add(account);
     return progressed;
+  }
+
+  @override
+  Future<Result<bool, ArkWalletFailure>> payExitFee(
+    ArkAccountId account,
+    ArkExitFee fee, {
+    required Uint8List child,
+  }) async {
+    calls.add('payExitFee');
+    arguments.add(fee);
+    return paid;
   }
 
   @override

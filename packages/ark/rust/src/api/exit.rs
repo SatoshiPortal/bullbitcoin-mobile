@@ -1,17 +1,11 @@
 use std::collections::{HashMap, HashSet};
 use std::str::FromStr;
-use std::sync::Arc;
 
 use bark::exit::ExitState;
-use bark::onchain::bdk_wallet::{
-    Update,
-    chain::{BlockId, ConfirmationBlockTime},
-};
-use bark::onchain::{MakeCpfpFees, OnchainWallet, OnchainWalletTrait, TxBuilderExt};
-use bark::persist::BarkPersister;
+use bark::onchain::{MakeCpfpFees, DEFAULT_INCREMENTAL_RELAY_FEE};
 use bitcoin::address::NetworkUnchecked;
 use bitcoin::consensus::{deserialize, serialize};
-use bitcoin::{Address, FeeRate, Network, OutPoint, Psbt, Transaction, TxOut, Txid};
+use bitcoin::{Address, FeeRate, Network, OutPoint, Psbt, Transaction, TxOut, Txid, Weight};
 use flutter_rust_bridge::frb;
 
 use super::wallet::{ScuttleSession, ScuttleWallet};
@@ -39,25 +33,23 @@ pub struct ScuttleExit {
     pub claim_txid: Option<String>,
 }
 
+/// An exit transaction that waits for a fee: it only confirms with a child that spends its anchor and pays for both.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ScuttleReserveCoin {
-    pub outpoint: String,
-    pub amount_sats: u64,
-    pub confirmation_height: u32,
+pub struct ScuttleExitFee {
+    pub exit_txid: String,
+    pub anchor_vout: u32,
+    pub anchor_sats: u64,
+    /// What the child must pay when it spends 1, 2, 3… native SegWit coins besides the anchor.
+    pub fee_sats_by_coins: Vec<u64>,
 }
 
-/// A snapshot of local BDK state, not proof that the chain view is current.
+/// What the exits under way need paid from outside.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ScuttleExitProgressReview {
-    pub account_id: String,
-    pub fee_rate_sat_per_vb: u64,
-    pub active_exits: Vec<ScuttleExit>,
-    pub confirmed_coins: Vec<ScuttleReserveCoin>,
-}
-
-pub struct ScuttleExitProgress {
-    pub exit: ScuttleExit,
-    pub failed: bool,
+pub struct ScuttleExitFees {
+    /// Payable now.
+    pub due: Vec<ScuttleExitFee>,
+    /// Estimated for every transaction still to broadcast, those due included.
+    pub remaining_sats: u64,
 }
 
 pub struct ScuttleExitFeeEstimate {
@@ -81,452 +73,120 @@ pub struct ScuttleExitClaim {
     pub inputs: Vec<ScuttleExitClaimInput>,
 }
 
-pub struct ScuttleMixedClaimReview {
-    pub reserve: Vec<ScuttleReserveCoin>,
-    pub amount_sats: u64,
-    pub fee_sats: u64,
-}
+/// The coins one child may spend: more would near the size limit of a version 3 child.
+const MAX_FEE_COINS: u64 = 10;
 
-pub struct ScuttleMixedClaim {
-    pub signed_psbt: Vec<u8>,
-    pub raw_transaction: Vec<u8>,
-    pub txid: String,
-    pub fee_sats: u64,
-    pub inputs: Vec<ScuttleExitClaimInput>,
-}
+/// A version 3 child with the anchor's empty witness and one P2WPKH change output.
+const FEE_CHILD_WEIGHT: u64 = 42 + 165 + 124;
 
-pub struct ScuttleExitCpfpCandidate {
-    pub exit_txid: String,
-    pub child_txid: String,
-    pub raw_transaction: Vec<u8>,
-    pub fee_sats: u64,
-    pub reserve_inputs: Vec<String>,
-}
-
-pub struct ScuttleExitCpfpStep {
-    pub vtxo_id: String,
-    pub parent_txid: String,
-}
+/// A P2WPKH input with the longest signature.
+const FEE_COIN_WEIGHT: u64 = 272;
 
 impl ScuttleWallet {
-    /// Reveals and persists a new BIP86 address for the dedicated child reserve.
-    pub async fn reserve_address(&self) -> Result<String, String> {
+    /// Brings the coins of expiry payouts up to date with the chain. A wallet that holds none has nothing to look up.
+    #[allow(deprecated)]
+    pub async fn sync_onchain(&self) -> Result<(), String> {
         let guard = self.wallet.lock().await;
         let session = guard.as_ref().ok_or("Wallet closed")?;
         let mut onchain = session.onchain.write().await;
-        OnchainWalletTrait::address(&mut *onchain)
+        if onchain.list_unspent().is_empty() {
+            return Ok(());
+        }
+        onchain
+            .sync(session.chain())
             .await
-            .map(|address| address.to_string())
-            .map_err(|_| "Cannot create reserve address".into())
+            .map_err(|_| "Cannot synchronize payouts".into())
     }
 
-    /// Verifies the locally known confirmed reserve outputs without syncing or broadcasting. Once no exit is live, outputs a confirmed transaction spent, such as the claim of the last exit, are first taken off the reserve's books.
-    pub async fn confirmed_reserve(&self) -> Result<Vec<ScuttleReserveCoin>, String> {
+    /// Broadcasts what started exits can send, then lists the fees they wait for. Whoever pays signs a child of its own coins and hands it to [`Self::pay_exit_fee`].
+    pub async fn advance_exits(&self) -> Result<ScuttleExitFees, String> {
         let guard = self.wallet.lock().await;
         let session = guard.as_ref().ok_or("Wallet closed")?;
-        record_confirmed_reserve_spends(session).await?;
-        confirmed_coins(session).await
-    }
-
-    /// Verifies one host-journaled reserve funding transaction without running
-    /// a wallet sync. This is not an import into BDK or spending authority.
-    pub async fn verify_regtest_reserve_funding(
-        &self,
-        txid: String,
-        destination: String,
-        amount_sats: u64,
-    ) -> Result<Option<ScuttleReserveCoin>, String> {
-        self.regtest_reserve_funding(txid, destination, amount_sats, false)
+        let exits = session.exit_mgr();
+        let live = exits
+            .list_live(false, false)
             .await
-    }
-
-    /// Imports only the initial, confirmed, host-journaled reserve funding.
-    /// Repeated imports of the same funding are safe; no transaction is broadcast.
-    pub async fn import_initial_regtest_reserve_funding(
-        &self,
-        txid: String,
-        destination: String,
-        amount_sats: u64,
-    ) -> Result<Option<ScuttleReserveCoin>, String> {
-        self.regtest_reserve_funding(txid, destination, amount_sats, true)
-            .await
-    }
-
-    #[frb(ignore)]
-    async fn regtest_reserve_funding(
-        &self,
-        txid: String,
-        destination: String,
-        amount_sats: u64,
-        import: bool,
-    ) -> Result<Option<ScuttleReserveCoin>, String> {
-        let txid = Txid::from_str(&txid).map_err(|_| "Invalid reserve funding transaction")?;
-        let destination = parse_destination(&destination, Network::Regtest)?;
-        if amount_sats == 0 {
-            return Err("Invalid reserve funding amount".into());
-        }
-        let guard = self.wallet.lock().await;
-        let session = guard.as_ref().ok_or("Wallet closed")?;
-        if session.network().await.map_err(|_| "Cannot read network")? != Network::Regtest {
-            return Err("Reserve funding verification restricted to regtest".into());
-        }
-        let script = destination.script_pubkey();
-        if !session.onchain.read().await.inner.is_mine(script.clone()) {
-            return Err("Funding destination does not belong to this reserve".into());
-        }
-        let chain = session.chain();
-        let Some(block) = chain
-            .tx_status(txid)
-            .await
-            .map_err(|_| "Cannot observe reserve funding")?
-            .confirmed_in()
-        else {
-            return Ok(None);
-        };
-        let tx = chain
-            .get_tx(&txid)
-            .await
-            .map_err(|_| "Cannot read reserve funding transaction")?
-            .ok_or("Missing reserve funding transaction")?;
-        if tx.compute_txid() != txid {
-            return Err("Reserve funding transaction identity changed".into());
-        }
-        let mut outputs = tx
-            .output
-            .iter()
-            .enumerate()
-            .filter(|(_, output)| output.script_pubkey == script);
-        let (index, output) = outputs.next().ok_or("Missing reserve funding output")?;
-        if outputs.next().is_some() || output.value.to_sat() != amount_sats {
-            return Err("Reserve funding does not match the review".into());
-        }
-        let point = OutPoint::new(
-            txid,
-            index.try_into().map_err(|_| "Invalid reserve output")?,
-        );
-        let height = block.height.to_u32();
-        verify_confirmed_inputs(session, &[(point, output, Some(height))]).await?;
-        if import {
-            let mut onchain = session.onchain.write().await;
-            if onchain
-                .list_transactions()
-                .iter()
-                .any(|known| known.compute_txid() != txid)
-            {
-                return Err("Reserve already has other transactions".into());
-            }
-            persist_confirmed_reserve_transaction(session, &mut onchain, tx, height, block.hash)
-                .await?;
-        }
-        Ok(Some(ScuttleReserveCoin {
-            outpoint: point.to_string(),
-            amount_sats,
-            confirmation_height: height,
-        }))
-    }
-
-    /// Capture a local review; the host must bind and persist it with its own admission.
-    pub async fn exit_progress_review(
-        &self,
-        fee_rate_sat_per_vb: u64,
-    ) -> Result<ScuttleExitProgressReview, String> {
-        parse_rate(Some(fee_rate_sat_per_vb))?;
-        let mut guard = self.wallet.lock().await;
-        let session = guard.as_mut().ok_or("Wallet closed")?;
-        let review = progress_review(session, &self.account_id, fee_rate_sat_per_vb).await?;
-        session.progress_review = Some(review.clone());
-        Ok(review)
-    }
-
-    /// Compare the entire local review under admission, then progress at its exact rate.
-    /// Scuttle may use any confirmed reserve UTXOs and provides no hard fee cap.
-    /// An error after native admission must be treated as an unknown outcome.
-    pub async fn progress_exits(
-        &self,
-        review: ScuttleExitProgressReview,
-    ) -> Result<Option<Vec<ScuttleExitProgress>>, String> {
-        let rate = parse_rate(Some(review.fee_rate_sat_per_vb))?.ok_or("Invalid fee rate")?;
-        let mut guard = self.wallet.lock().await;
-        let session = guard.as_mut().ok_or("Wallet closed")?;
-        let current =
-            progress_review(session, &self.account_id, review.fee_rate_sat_per_vb).await?;
-        if !review_matches(&current, &review, session.progress_review.as_ref()) {
-            return Err("Stale exit review".into());
-        }
-        session.progress_review = None;
-        let statuses = session
-            .exit_mgr()
-            .progress_exits_with_cpfp(&session.wallet, Some(rate))
-            .await
-            .map_err(|_| "Exit progress outcome unknown")?;
-        let Some(statuses) = statuses else {
-            return Ok(None);
-        };
-        let mut result = Vec::with_capacity(statuses.len());
-        for status in statuses {
-            let vtxo = session
-                .get_vtxo_by_id(status.vtxo_id)
-                .await
-                .map_err(|_| "Exit progress outcome unknown")?;
-            result.push(ScuttleExitProgress {
-                exit: project_exit(
-                    status.vtxo_id.to_string(),
-                    vtxo.amount().to_sat(),
-                    &status.state,
-                ),
-                failed: status.error.is_some(),
+            .map_err(|_| "Cannot observe exits")?;
+        if live.is_empty() {
+            return Ok(ScuttleExitFees {
+                due: Vec::new(),
+                remaining_sats: 0,
             });
         }
-        Ok(Some(result))
-    }
-
-    /// Lists due first-attempt children without signing or broadcasting.
-    pub async fn due_regtest_exit_cpfp(
-        &self,
-        vtxo_ids: Vec<String>,
-    ) -> Result<Vec<ScuttleExitCpfpStep>, String> {
-        let selection = parse_selection(&vtxo_ids)?;
-        let guard = self.wallet.lock().await;
-        let session = guard.as_ref().ok_or("Wallet closed")?;
-        if session.network().await.map_err(|_| "Cannot read network")? != Network::Regtest {
-            return Err("Exit CPFP restricted to regtest".into());
-        }
-        Ok(session
-            .exit_mgr()
-            .exits_needing_cpfp()
+        exits
+            .progress_exits(&session.wallet)
             .await
-            .into_iter()
-            .filter(|request| {
-                request.rbf_requirement.is_none() && selection.contains(&request.vtxo_id.to_point())
-            })
-            .map(|request| ScuttleExitCpfpStep {
-                vtxo_id: request.vtxo_id.to_string(),
-                parent_txid: request.exit_tx.compute_txid().to_string(),
-            })
-            .collect())
-    }
-
-    /// Builds a non-replacement child for one reviewed regtest exit without
-    /// broadcasting it. The host must durably admit the exact bytes and debit
-    /// its cumulative exit budget before any later delivery.
-    pub async fn prepare_regtest_exit_cpfp(
-        &self,
-        vtxo_id: String,
-        exit_txid: String,
-        fee_rate_sat_per_vb: u64,
-        remaining_fee_sats: u64,
-    ) -> Result<ScuttleExitCpfpCandidate, String> {
-        let selection = parse_selection(std::slice::from_ref(&vtxo_id))?;
-        let expected_parent = Txid::from_str(&exit_txid).map_err(|_| "Invalid exit transaction")?;
-        let rate = parse_rate(Some(fee_rate_sat_per_vb))?.ok_or("Invalid fee rate")?;
-        let guard = self.wallet.lock().await;
-        let session = guard.as_ref().ok_or("Wallet closed")?;
-        if session.network().await.map_err(|_| "Cannot read network")? != Network::Regtest {
-            return Err("CPFP preparation restricted to regtest".into());
+            .map_err(|_| "Cannot advance exits")?;
+        let requests = exits.exits_needing_cpfp().await;
+        let rate = exits.default_exit_fee_rate().await;
+        let mut due: Vec<ScuttleExitFee> = Vec::new();
+        let mut waiting = Vec::new();
+        for request in requests {
+            if request.rbf_requirement.is_none() && !waiting.contains(&request.vtxo_id) {
+                waiting.push(request.vtxo_id);
+            }
+            // As in the library's own CPFP: replace only when the rate improves.
+            let fees = match request.rbf_requirement {
+                None => MakeCpfpFees::Effective(rate),
+                Some(paid) if rate > paid.min_fee_rate => MakeCpfpFees::Rbf {
+                    min_effective_fee_rate: rate,
+                    replaced_fee: paid.current_package_fee,
+                    replaced_fee_rate: paid.min_fee_rate,
+                    incremental_relay_fee: DEFAULT_INCREMENTAL_RELAY_FEE,
+                    parent_in_mempool: true,
+                },
+                Some(_) => continue,
+            };
+            let fee = exit_fee(&request.exit_tx, &fees)?;
+            // Exits can share a transaction: it is paid once.
+            if !due.iter().any(|other| other.exit_txid == fee.exit_txid) {
+                due.push(fee);
+            }
         }
-        let request = session
-            .exit_mgr()
-            .exits_needing_cpfp()
-            .await
-            .into_iter()
-            .find(|request| {
-                selection.contains(&request.vtxo_id.to_point())
-                    && request.exit_tx.compute_txid() == expected_parent
-            })
-            .ok_or("No matching exit step needs CPFP")?;
-        if request.rbf_requirement.is_some() {
-            return Err("CPFP replacement requires a new review".into());
-        }
-        let mut onchain = session.onchain.write().await;
-        let reserve = onchain.list_unspent();
-        let verified = reserve
-            .iter()
-            .filter_map(|coin| {
-                coin.chain_position
-                    .confirmation_height_upper_bound()
-                    .map(|height| (coin.outpoint, &coin.txout, Some(height)))
-            })
-            .collect::<Vec<_>>();
-        if verified.is_empty() {
-            return Err("No confirmed reserve input".into());
-        }
-        verify_confirmed_inputs(session, &verified).await?;
-        let child = onchain
-            .make_signed_p2a_cpfp(&request.exit_tx, MakeCpfpFees::Effective(rate))
-            .await
-            .map_err(|_| "Cannot prepare exit CPFP")?;
-        let coins = verified
-            .into_iter()
-            .map(|(point, output, _)| (point, output))
-            .collect();
-        let (fee, mut reserve_inputs) = verify_cpfp_candidate(
-            &request.exit_tx,
-            &child,
-            &coins,
-            remaining_fee_sats,
-            |change| onchain.inner.is_mine(change.script_pubkey.clone()),
-        )?;
-        // Preserve any derived change address before the bytes leave this
-        // method, but do not record the child as broadcast.
-        if let Some(changes) = onchain.inner.staged() {
-            session
-                .db
-                .store_bdk_wallet_changeset(changes)
+        let remaining_sats = if waiting.is_empty() {
+            0
+        } else {
+            exits
+                .estimate_emergency_exit_fee(&waiting, &session.wallet, Some(rate), None, None)
                 .await
-                .map_err(|_| "Cannot persist CPFP change address")?;
-            let _ = onchain.inner.take_staged();
-        }
-        reserve_inputs.sort_unstable();
-        Ok(ScuttleExitCpfpCandidate {
-            exit_txid,
-            child_txid: child.compute_txid().to_string(),
-            raw_transaction: serialize(&child),
-            fee_sats: fee,
-            reserve_inputs: reserve_inputs.iter().map(ToString::to_string).collect(),
+                .map_err(|_| "Cannot estimate exit")?
+                .exit_broadcast_fee
+                .to_sat()
+        };
+        Ok(ScuttleExitFees {
+            due,
+            remaining_sats,
         })
     }
 
-    /// Delivers only the exact child previously admitted by the host. A
-    /// response error is not proof that the package failed to reach the chain.
-    pub async fn deliver_regtest_exit_cpfp(
+    /// Broadcasts an exit transaction together with the signed child that pays for it. False when a coin of the child was already spent: nothing was kept, and another child can pay.
+    pub async fn pay_exit_fee(
         &self,
-        vtxo_id: String,
         exit_txid: String,
-        child_txid: String,
-        raw_transaction: Vec<u8>,
-        admitted_fee_sats: u64,
-    ) -> Result<(), String> {
-        let selection = parse_selection(&[vtxo_id])?;
-        let parent_id = Txid::from_str(&exit_txid).map_err(|_| "Invalid exit transaction")?;
-        let child_id = Txid::from_str(&child_txid).map_err(|_| "Invalid exit child")?;
-        let child: Transaction = deserialize(&raw_transaction).map_err(|_| "Invalid exit child")?;
-        if child.compute_txid() != child_id || serialize(&child) != raw_transaction {
-            return Err("Exit child does not match admission".into());
-        }
+        child: Vec<u8>,
+    ) -> Result<bool, String> {
+        let exit_txid = Txid::from_str(&exit_txid).map_err(|_| "Invalid exit transaction")?;
+        let child: Transaction = deserialize(&child).map_err(|_| "Invalid fee transaction")?;
         let guard = self.wallet.lock().await;
         let session = guard.as_ref().ok_or("Wallet closed")?;
-        if session.network().await.map_err(|_| "Cannot read network")? != Network::Regtest {
-            return Err("CPFP delivery restricted to regtest".into());
-        }
-        let chain = session.chain();
-        chain.invalidate_caches().await;
-        let status = chain
-            .tx_status(child_id)
-            .await
-            .map_err(|_| "Cannot observe exit child")?;
-        if status.is_known() {
-            let observed = chain
-                .get_tx(&child_id)
-                .await
-                .map_err(|_| "Cannot verify exit child")?;
-            return if observed.as_ref() == Some(&child) {
-                Ok(())
-            } else {
-                Err("Observed exit child does not match admission".into())
-            };
-        }
-        let request = session
-            .exit_mgr()
-            .exits_needing_cpfp()
-            .await
-            .into_iter()
-            .find(|request| {
-                selection.contains(&request.vtxo_id.to_point())
-                    && request.exit_tx.compute_txid() == parent_id
-            })
-            .ok_or("No matching exit step needs CPFP")?;
-        if request.rbf_requirement.is_some() {
-            return Err("CPFP replacement requires a new review".into());
-        }
-        let onchain = session.onchain.read().await;
-        let reserve = onchain.list_unspent();
-        let verified = reserve
-            .iter()
-            .filter_map(|coin| {
-                coin.chain_position
-                    .confirmation_height_upper_bound()
-                    .map(|height| (coin.outpoint, &coin.txout, Some(height)))
-            })
-            .collect::<Vec<_>>();
-        let coins = verified
-            .iter()
-            .map(|&(point, txout, _)| (point, txout))
-            .collect();
-        let (fee, selected) = verify_cpfp_candidate(
-            &request.exit_tx,
-            &child,
-            &coins,
-            admitted_fee_sats,
-            |change| onchain.inner.is_mine(change.script_pubkey.clone()),
-        )?;
-        if fee != admitted_fee_sats {
-            return Err("Exit child fee does not match admission".into());
-        }
-        let prevouts = verified
-            .into_iter()
-            .filter(|(point, _, _)| selected.contains(point))
-            .collect::<Vec<_>>();
-        verify_confirmed_inputs(session, &prevouts).await?;
-        chain
-            .broadcast_package(&[request.exit_tx, child])
-            .await
-            .map_err(|_| "Exit package delivery outcome unknown".into())
-    }
-
-    /// Imports confirmed change from the host's exact journaled child. This
-    /// updates only the reserve graph and never runs the native wallet sync.
-    pub async fn import_confirmed_regtest_cpfp_change(
-        &self,
-        child_txid: String,
-        raw_transaction: Vec<u8>,
-    ) -> Result<Option<ScuttleReserveCoin>, String> {
-        let txid = Txid::from_str(&child_txid).map_err(|_| "Invalid exit child")?;
-        let tx: Transaction = deserialize(&raw_transaction).map_err(|_| "Invalid exit child")?;
-        if tx.compute_txid() != txid || serialize(&tx) != raw_transaction || tx.output.len() != 1 {
-            return Err("Exit child does not match admission".into());
-        }
-        let guard = self.wallet.lock().await;
-        let session = guard.as_ref().ok_or("Wallet closed")?;
-        if session.network().await.map_err(|_| "Cannot read network")? != Network::Regtest {
-            return Err("CPFP change import restricted to regtest".into());
-        }
-        let chain = session.chain();
-        chain.invalidate_caches().await;
-        let Some(block) = chain
-            .tx_status(txid)
-            .await
-            .map_err(|_| "Cannot observe exit child")?
-            .confirmed_in()
-        else {
-            return Ok(None);
+        let exits = session.exit_mgr();
+        let waits = |requests: Vec<bark::exit::ExitCpfpRequest>| {
+            requests
+                .into_iter()
+                .find(|request| request.exit_tx.compute_txid() == exit_txid)
         };
-        let mut reserve = session.onchain.write().await;
-        if !reserve.inner.is_mine(tx.output[0].script_pubkey.clone())
-            || !tx.input.iter().any(|input| {
-                let point = input.previous_output;
-                reserve
-                    .inner
-                    .get_tx(point.txid)
-                    .and_then(|known| known.tx_node.tx.output.get(point.vout as usize).cloned())
-                    .is_some_and(|prevout| reserve.inner.is_mine(prevout.script_pubkey))
-            })
-        {
-            return Err("Exit child is not a reserve spend".into());
+        let request = waits(exits.exits_needing_cpfp().await).ok_or("Exit fee is not due")?;
+        let (vout, _) = fee_anchor(&request.exit_tx).ok_or("Exit has no fee anchor")?;
+        let anchor = OutPoint::new(exit_txid, vout);
+        if !child.input.iter().any(|input| input.previous_output == anchor) {
+            return Err("Invalid fee transaction".into());
         }
-        let coin = ScuttleReserveCoin {
-            outpoint: OutPoint::new(txid, 0).to_string(),
-            amount_sats: tx.output[0].value.to_sat(),
-            confirmation_height: block.height.to_u32(),
-        };
-        persist_confirmed_reserve_transaction(
-            session,
-            &mut reserve,
-            tx,
-            block.height.to_u32(),
-            block.hash,
-        )
-        .await?;
-        Ok(Some(coin))
+        exits
+            .provide_cpfp_tx(&session.wallet, exit_txid, child)
+            .await
+            .map_err(|_| "Exit fee outcome unknown")?;
+        Ok(!waits(exits.exits_needing_cpfp().await)
+            .is_some_and(|request| request.rbf_requirement.is_none()))
     }
 
     /// Returns persisted live and terminal exits. A missing VTXO fails the whole observation.
@@ -535,8 +195,7 @@ impl ScuttleWallet {
     }
 
     /// Advances exit states from chain observations, then returns the inventory.
-    /// Never broadcasts, rebroadcasts, evicts or creates a CPFP: every
-    /// transaction is delivered through the host's admission journal.
+    /// Never broadcasts: only [`Self::advance_exits`] does.
     pub async fn refresh_exit_inventory(&self) -> Result<Vec<ScuttleExit>, String> {
         self.exits(true).await
     }
@@ -719,392 +378,34 @@ impl ScuttleWallet {
             inputs: evidence,
         })
     }
-
-    /// Reviews a single sweep of all claimable exits and the entire reserve,
-    /// without signing or broadcasting.
-    pub async fn review_regtest_mixed_claim(
-        &self,
-        vtxo_ids: Vec<String>,
-        destination: String,
-        fee_rate_sat_per_vb: u64,
-        max_fee_sats: u64,
-    ) -> Result<ScuttleMixedClaimReview, String> {
-        let guard = self.wallet.lock().await;
-        let session = guard.as_ref().ok_or("Wallet closed")?;
-        let reserve = confirmed_coins(session).await?;
-        let draft = build_mixed_claim(
-            session,
-            &vtxo_ids,
-            &reserve,
-            &destination,
-            fee_rate_sat_per_vb,
-            max_fee_sats,
-            false,
-        )
-        .await?;
-        let fee = draft.fee().map_err(|_| "Cannot verify claim fee")?;
-        let amount = draft.unsigned_tx.output[0]
-            .value
-            .checked_add(fee)
-            .ok_or("Invalid claim amount")?;
-        Ok(ScuttleMixedClaimReview {
-            reserve,
-            amount_sats: amount.to_sat(),
-            fee_sats: fee.to_sat(),
-        })
-    }
-
-    /// Signing is separate from review. The caller must first admit the quote
-    /// exclusively and must record the resulting bytes before delivering them.
-    pub async fn prepare_regtest_mixed_claim(
-        &self,
-        vtxo_ids: Vec<String>,
-        destination: String,
-        reserve_outpoints: Vec<String>,
-        fee_rate_sat_per_vb: u64,
-        expected_amount_sats: u64,
-        expected_fee_sats: u64,
-    ) -> Result<ScuttleMixedClaim, String> {
-        let reviewed = parse_selection(&reserve_outpoints)?;
-        let guard = self.wallet.lock().await;
-        let session = guard.as_ref().ok_or("Wallet closed")?;
-        let reserve = confirmed_coins(session).await?;
-        if reserve.len() != reviewed.len()
-            || reserve.iter().any(|coin| {
-                OutPoint::from_str(&coin.outpoint).map_or(true, |point| !reviewed.contains(&point))
-            })
-        {
-            return Err("Reserve no longer matches the claim review".into());
-        }
-        let psbt = build_mixed_claim(
-            session,
-            &vtxo_ids,
-            &reserve,
-            &destination,
-            fee_rate_sat_per_vb,
-            expected_fee_sats,
-            true,
-        )
-        .await?;
-        let fee = psbt.fee().map_err(|_| "Cannot verify claim fee")?;
-        if fee.to_sat() != expected_fee_sats
-            || psbt.unsigned_tx.output[0]
-                .value
-                .checked_add(fee)
-                .is_none_or(|amount| amount.to_sat() != expected_amount_sats)
-        {
-            return Err("Claim no longer matches the reviewed amounts".into());
-        }
-        let inputs = psbt
-            .unsigned_tx
-            .input
-            .iter()
-            .zip(&psbt.inputs)
-            .map(|(txin, input)| {
-                let prevout = input.witness_utxo.as_ref().ok_or("Missing claim input")?;
-                Ok(ScuttleExitClaimInput {
-                    vtxo_id: txin.previous_output.to_string(),
-                    amount_sats: prevout.value.to_sat(),
-                })
-            })
-            .collect::<Result<Vec<_>, &str>>()?;
-        let tx = psbt
-            .clone()
-            .extract_tx()
-            .map_err(|_| "Cannot verify claim")?;
-        Ok(ScuttleMixedClaim {
-            signed_psbt: psbt.serialize(),
-            raw_transaction: serialize(&tx),
-            txid: tx.compute_txid().to_string(),
-            fee_sats: fee.to_sat(),
-            inputs,
-        })
-    }
 }
 
-/// While an exit is live, its journaled imports alone update the reserve.
+/// The anchor output of `transaction`, spendable by anyone.
 #[frb(ignore)]
-#[allow(deprecated)]
-async fn record_confirmed_reserve_spends(session: &ScuttleSession) -> Result<(), String> {
-    let mut onchain = session.onchain.write().await;
-    let mut known = Vec::new();
-    let mut since = u32::MAX;
-    for output in onchain.list_unspent() {
-        if let Some(height) = output.chain_position.confirmation_height_upper_bound() {
-            known.push(output.outpoint);
-            since = since.min(height);
-        }
-    }
-    if known.is_empty() {
-        return Ok(());
-    }
-    let live = session
-        .exit_mgr()
-        .list_live(false, false)
-        .await
-        .map_err(|_| "Cannot observe exits")?;
-    if !live.is_empty() {
-        return Ok(());
-    }
-    let chain = session.chain();
-    let spends: HashMap<_, _> = chain
-        .txs_spending_inputs(known, since.into())
-        .await
-        .map_err(|_| "Cannot read reserve spends")?
-        .confirmed_txids()
-        .collect();
-    for (txid, block) in spends {
-        let tx = chain
-            .get_tx(&txid)
-            .await
-            .map_err(|_| "Cannot read reserve spend")?
-            .ok_or("Missing reserve spend")?;
-        let height = block.height.to_u32();
-        persist_confirmed_reserve_transaction(session, &mut onchain, tx, height, block.hash)
-            .await?;
-    }
-    Ok(())
-}
-
-#[frb(ignore)]
-async fn persist_confirmed_reserve_transaction(
-    session: &ScuttleSession,
-    onchain: &mut OnchainWallet,
-    tx: Transaction,
-    height: u32,
-    hash: bitcoin::BlockHash,
-) -> Result<(), String> {
-    let chain = session.chain();
-    let block = chain
-        .block(hash)
-        .await
-        .map_err(|_| "Cannot read reserve block")?
-        .ok_or("Missing reserve block")?;
-    if block.block_hash() != hash || !block.check_merkle_root() || !block.txdata.contains(&tx) {
-        return Err("Reserve transaction not found in the confirmed block".into());
-    }
-    let previous = onchain.inner.latest_checkpoint();
-    let previous_block = chain
-        .block_ref(previous.height().into())
-        .await
-        .map_err(|_| "Cannot verify reserve checkpoint")?;
-    let canonical = chain
-        .block_ref(height.into())
-        .await
-        .map_err(|_| "Cannot recheck reserve block")?;
-    if canonical.hash != hash || previous_block.hash != previous.hash() {
-        return Err("Reserve chain changed during transaction import".into());
-    }
-    let block_id = BlockId { height, hash };
-    let txid = tx.compute_txid();
-    let mut update = Update {
-        chain: Some(previous.insert(block_id)),
-        ..Default::default()
-    };
-    update.tx_update.txs.push(Arc::new(tx));
-    update.tx_update.anchors.insert((
-        ConfirmationBlockTime {
-            block_id,
-            confirmation_time: u64::from(block.header.time),
-        },
-        txid,
-    ));
-    onchain
-        .inner
-        .apply_update(update)
-        .map_err(|_| "Cannot apply reserve graph update")?;
-    if let Some(changes) = onchain.inner.staged() {
-        session
-            .db
-            .store_bdk_wallet_changeset(changes)
-            .await
-            .map_err(|_| "Cannot persist reserve graph update")?;
-        let _ = onchain.inner.take_staged();
-    }
-    Ok(())
-}
-
-#[frb(ignore)]
-fn verify_cpfp_candidate(
-    parent: &Transaction,
-    child: &Transaction,
-    reserve: &HashMap<OutPoint, &TxOut>,
-    remaining_fee_sats: u64,
-    owns_change: impl FnOnce(&TxOut) -> bool,
-) -> Result<(u64, Vec<OutPoint>), String> {
-    if child.output.len() != 1 || !owns_change(&child.output[0]) {
-        return Err("Exit CPFP must return change to the reserve".into());
-    }
-    let parent_id = parent.compute_txid();
-    let p2a = bitcoin::ScriptBuf::new_p2a();
-    let mut anchor = false;
-    let mut selected = HashSet::new();
-    let mut total = 0u64;
-    for input in &child.input {
-        let point = input.previous_output;
-        let prevout = if point.txid == parent_id {
-            let output = parent
-                .output
-                .get(point.vout as usize)
-                .ok_or("Missing exit anchor")?;
-            if anchor || output.script_pubkey != p2a {
-                return Err("Invalid exit anchor".into());
-            }
-            anchor = true;
-            output
-        } else {
-            if !selected.insert(point) || input.witness.is_empty() {
-                return Err("Invalid signed reserve input".into());
-            }
-            reserve
-                .get(&point)
-                .copied()
-                .ok_or("Unreviewed reserve input")?
-        };
-        total = total
-            .checked_add(prevout.value.to_sat())
-            .ok_or("Invalid CPFP input value")?;
-    }
-    if !anchor || selected.is_empty() {
-        return Err("Exit CPFP requires an anchor and reserve input".into());
-    }
-    let fee = total
-        .checked_sub(child.output[0].value.to_sat())
-        .ok_or("Invalid CPFP fee")?;
-    if fee == 0 || fee > remaining_fee_sats {
-        return Err("CPFP fee exceeds remaining reviewed budget".into());
-    }
-    Ok((fee, selected.into_iter().collect()))
-}
-
-/// The caller owns admission, freshness, and exclusive reservation of both input sets.
-/// This function neither synchronizes nor records or broadcasts the resulting transaction.
-#[frb(ignore)]
-async fn build_mixed_claim(
-    session: &ScuttleSession,
-    exit_ids: &[String],
-    reserve: &[ScuttleReserveCoin],
-    destination: &str,
-    fee_rate_sat_per_vb: u64,
-    max_fee_sats: u64,
-    sign: bool,
-) -> Result<Psbt, String> {
-    let points = parse_selection(exit_ids)?;
-    if reserve.is_empty() {
-        return Err("Invalid reserve selection".into());
-    }
-    let rate = parse_rate(Some(fee_rate_sat_per_vb))?.ok_or("Invalid fee rate")?;
-    let network = session
-        .network()
-        .await
-        .map_err(|_| "Cannot prepare claim")?;
-    if network != Network::Regtest {
-        return Err("Mixed claim restricted to regtest".into());
-    }
-    let address = parse_destination(destination, network)?;
-    let live = session
-        .exit_mgr()
-        .list_live(false, false)
-        .await
-        .map_err(|_| "Cannot verify active exits")?;
-    if live.len() != points.len()
-        || live.iter().any(|status| {
-            !matches!(status.state, ExitState::Claimable(..))
-                || !points.contains(&status.vtxo_id.to_point())
-        })
-    {
-        return Err("Other active exits may need the reserve".into());
-    }
-    let claimable = session.exit_mgr().list_claimable().await;
-    let mut selected = Vec::with_capacity(points.len());
-    let mut expected = HashMap::new();
-    for point in points {
-        let exit = claimable
-            .iter()
-            .find(|exit| exit.id().to_point() == point)
-            .ok_or("Invalid claim selection")?;
-        if expected.insert(point, exit.amount().to_sat()).is_some() {
-            return Err("Invalid claim selection".into());
-        }
-        selected.push(exit);
-    }
-
-    let mut onchain = session.onchain.write().await;
-    let available = onchain.list_unspent();
-    // Wait for any unconfirmed change instead of silently leaving it behind.
-    if available.len() != reserve.len() {
-        return Err("Reserve selection does not cover the wallet".into());
-    }
-    let mut reserve_points = Vec::with_capacity(reserve.len());
-    for coin in reserve {
-        let point = OutPoint::from_str(&coin.outpoint).map_err(|_| "Invalid reserve selection")?;
-        let output = available
-            .iter()
-            .find(|output| output.outpoint == point)
-            .ok_or("Invalid reserve selection")?;
-        if output.txout.value.to_sat() != coin.amount_sats
-            || output.chain_position.confirmation_height_upper_bound()
-                != Some(coin.confirmation_height)
-            || expected.insert(point, coin.amount_sats).is_some()
-        {
-            return Err("Invalid reserve selection".into());
-        }
-        reserve_points.push(point);
-    }
-    let mut builder = onchain.build_tx();
-    builder.manually_selected_only();
-    builder
-        .add_utxos(&reserve_points)
-        .map_err(|_| "Cannot prepare claim")?;
-    builder
-        .add_exit_claim_inputs(&session.wallet, &selected)
-        .await
-        .map_err(|_| "Cannot prepare claim")?;
-    builder.drain_to(address.script_pubkey()).fee_rate(rate);
-    let mut psbt = builder.finish().map_err(|_| "Cannot prepare claim")?;
-    validate_claim_transaction_stage(&psbt, &expected, &address, max_fee_sats, false)?;
-    let inputs = psbt
-        .unsigned_tx
-        .input
+fn fee_anchor(transaction: &Transaction) -> Option<(u32, u64)> {
+    transaction
+        .output
         .iter()
-        .zip(&psbt.inputs)
-        .map(|(txin, input)| {
-            input
-                .witness_utxo
-                .as_ref()
-                .map(|output| (txin.previous_output, output, None))
-                .ok_or("Missing claim input evidence")
-        })
-        .collect::<Result<Vec<_>, _>>()?;
-    verify_confirmed_inputs(session, &inputs).await?;
-    if !sign {
-        return Ok(psbt);
-    }
-    let unsigned = psbt.unsigned_tx.clone();
-    session
-        .exit_mgr()
-        .sign_exit_claim_inputs(&mut psbt, &session.wallet)
-        .await
-        .map_err(|_| "Cannot sign claim")?;
-    for (txin, input) in psbt.unsigned_tx.input.iter().zip(&psbt.inputs) {
-        if !reserve_points.contains(&txin.previous_output)
-            && input
-                .final_script_witness
-                .as_ref()
-                .is_none_or(|witness| witness.is_empty())
-        {
-            return Err("Cannot sign claim".into());
-        }
-    }
-    let psbt = OnchainWalletTrait::sign_psbt(&mut *onchain, psbt)
-        .await
-        .map_err(|_| "Cannot sign claim")?;
-    if psbt.unsigned_tx != unsigned {
-        return Err("Cannot verify claim".into());
-    }
-    validate_claim_transaction(&psbt, &expected, &address, max_fee_sats)?;
-    Ok(psbt)
+        .position(|output| output.script_pubkey.as_bytes() == [0x51, 0x02, 0x4e, 0x73])
+        .map(|vout| (vout as u32, transaction.output[vout].value.to_sat()))
 }
+
+#[frb(ignore)]
+fn exit_fee(exit: &Transaction, fees: &MakeCpfpFees) -> Result<ScuttleExitFee, String> {
+    let (anchor_vout, anchor_sats) = fee_anchor(exit).ok_or("Exit has no fee anchor")?;
+    Ok(ScuttleExitFee {
+        exit_txid: exit.compute_txid().to_string(),
+        anchor_vout,
+        anchor_sats,
+        fee_sats_by_coins: (1..=MAX_FEE_COINS)
+            .map(|coins| {
+                let child = Weight::from_wu(FEE_CHILD_WEIGHT + coins * FEE_COIN_WEIGHT);
+                fees.package_fee(exit.weight(), child).to_sat()
+            })
+            .collect(),
+    })
+}
+
 
 /// Verify the specific reviewed inputs on-chain without syncing the native
 /// wallet (which may rebroadcast unrelated transactions).
@@ -1165,75 +466,6 @@ pub(super) async fn verify_confirmed_inputs(
         return Err("Claim chain changed during input verification".into());
     }
     Ok(())
-}
-
-#[frb(ignore)]
-fn review_matches(
-    current: &ScuttleExitProgressReview,
-    reviewed: &ScuttleExitProgressReview,
-    stored: Option<&ScuttleExitProgressReview>,
-) -> bool {
-    current == reviewed && stored == Some(reviewed) && !current.active_exits.is_empty()
-}
-
-#[frb(ignore)]
-async fn confirmed_coins(session: &ScuttleSession) -> Result<Vec<ScuttleReserveCoin>, String> {
-    let onchain = session.onchain.read().await;
-    let unspent = onchain.list_unspent();
-    let mut inputs = Vec::new();
-    let mut coins: Vec<_> = unspent
-        .iter()
-        .filter_map(|output| {
-            output
-                .chain_position
-                .confirmation_height_upper_bound()
-                .map(|height| {
-                    inputs.push((output.outpoint, &output.txout, Some(height)));
-                    ScuttleReserveCoin {
-                        outpoint: output.outpoint.to_string(),
-                        amount_sats: output.txout.value.to_sat(),
-                        confirmation_height: height,
-                    }
-                })
-        })
-        .collect();
-    if !inputs.is_empty() {
-        verify_confirmed_inputs(session, &inputs).await?;
-    }
-    coins.sort_by(|a, b| a.outpoint.cmp(&b.outpoint));
-    Ok(coins)
-}
-
-#[frb(ignore)]
-async fn progress_review(
-    session: &ScuttleSession,
-    account_id: &str,
-    fee_rate_sat_per_vb: u64,
-) -> Result<ScuttleExitProgressReview, String> {
-    let statuses = session
-        .exit_mgr()
-        .list_live(false, false)
-        .await
-        .map_err(|_| "Cannot observe exits")?;
-    let mut active_exits = Vec::with_capacity(statuses.len());
-    for status in statuses {
-        let vtxo = session
-            .get_vtxo_by_id(status.vtxo_id)
-            .await
-            .map_err(|_| "Cannot observe exits")?;
-        active_exits.push(project_exit(
-            status.vtxo_id.to_string(),
-            vtxo.amount().to_sat(),
-            &status.state,
-        ));
-    }
-    active_exits.sort_by(|a, b| a.vtxo_id.cmp(&b.vtxo_id));
-    Ok(ScuttleExitProgressReview {
-        account_id: account_id.to_owned(),
-        fee_rate_sat_per_vb,
-        active_exits,
-        confirmed_coins: confirmed_coins(session).await?,
-    })
 }
 
 #[frb(ignore)]
@@ -1386,67 +618,6 @@ mod tests {
     use bitcoin::{Amount, ScriptBuf, Sequence, Transaction, TxIn, TxOut, Witness};
 
     #[test]
-    fn cpfp_verifies_actual_fee_and_rejects_unreviewed_spends() {
-        let anchor_output = TxOut {
-            value: Amount::from_sat(10),
-            script_pubkey: ScriptBuf::new_p2a(),
-        };
-        let parent = Transaction {
-            version: Version(3),
-            lock_time: LockTime::ZERO,
-            input: vec![],
-            output: vec![anchor_output],
-        };
-        let coin = OutPoint::new(Txid::from_str(&"01".repeat(32)).unwrap(), 0);
-        let reserve_output = TxOut {
-            value: Amount::from_sat(1_000),
-            script_pubkey: ScriptBuf::from_bytes(vec![0x51]),
-        };
-        let reserve = HashMap::from([(coin, &reserve_output)]);
-        let input = |point, witness| TxIn {
-            previous_output: point,
-            script_sig: ScriptBuf::new(),
-            sequence: Sequence::ENABLE_RBF_NO_LOCKTIME,
-            witness,
-        };
-        let child = Transaction {
-            version: Version(3),
-            lock_time: LockTime::ZERO,
-            input: vec![
-                input(OutPoint::new(parent.compute_txid(), 0), Witness::new()),
-                input(coin, Witness::from_slice(&[[1_u8; 64]])),
-            ],
-            output: vec![TxOut {
-                value: Amount::from_sat(800),
-                script_pubkey: reserve_output.script_pubkey.clone(),
-            }],
-        };
-        let check = |tx: &Transaction, budget| {
-            verify_cpfp_candidate(&parent, tx, &reserve, budget, |change| {
-                change.script_pubkey == reserve_output.script_pubkey
-            })
-        };
-        assert_eq!(check(&child, 210).unwrap(), (210, vec![coin]));
-        assert!(check(&child, 209).is_err());
-
-        let mut invalid = child.clone();
-        invalid.input[1].previous_output.vout = 1;
-        assert!(check(&invalid, 210).is_err());
-        let mut invalid = child.clone();
-        invalid.input.push(child.input[1].clone());
-        assert!(check(&invalid, 2_000).is_err());
-        let mut invalid = child.clone();
-        invalid.input[1].witness = Witness::new();
-        assert!(check(&invalid, 210).is_err());
-        let mut invalid = child.clone();
-        invalid.output[0].script_pubkey = ScriptBuf::from_bytes(vec![0x52]);
-        assert!(check(&invalid, 210).is_err());
-        let mut invalid = child;
-        invalid.output.push(invalid.output[0].clone());
-        assert!(check(&invalid, 210).is_err());
-    }
-
-    #[test]
     fn selection_and_rates_reject_ambiguity() {
         let id = format!("{}:0", "01".repeat(32));
         assert_eq!(parse_selection(std::slice::from_ref(&id)).unwrap().len(), 1);
@@ -1459,45 +630,29 @@ mod tests {
     }
 
     #[test]
-    fn reviewed_exit_set_and_confirmed_reserve_must_both_remain_unchanged() {
-        let exit = ScuttleExit {
-            vtxo_id: "test:0".into(),
-            amount_sats: 1_000,
-            state: ScuttleExitState::Start,
-            tip_height: 100,
-            claimable_height: None,
-            claim_txid: None,
+    fn the_child_pays_for_the_exit_and_for_every_coin_it_spends() {
+        let mut exit = Transaction {
+            version: Version(3),
+            lock_time: LockTime::ZERO,
+            input: vec![TxIn::default()],
+            output: vec![TxOut {
+                value: Amount::from_sat(5_000),
+                script_pubkey: ScriptBuf::new(),
+            }],
         };
-        let coin = ScuttleReserveCoin {
-            outpoint: "coin:0".into(),
-            amount_sats: 500,
-            confirmation_height: 90,
-        };
-        let current = ScuttleExitProgressReview {
-            account_id: "account".into(),
-            fee_rate_sat_per_vb: 2,
-            active_exits: vec![exit],
-            confirmed_coins: vec![coin],
-        };
-        assert!(review_matches(&current, &current, Some(&current)));
-        assert!(!review_matches(&current, &current, None));
-        let mut stale = current.clone();
-        stale.confirmed_coins[0].amount_sats += 1;
-        assert!(!review_matches(&current, &stale, Some(&current)));
-        stale = current.clone();
-        stale.active_exits.clear();
-        assert!(!review_matches(&current, &stale, Some(&current)));
-        stale = current.clone();
-        stale.fee_rate_sat_per_vb += 1;
-        assert!(!review_matches(&current, &stale, Some(&current)));
-        stale = current.clone();
-        stale.account_id.push('x');
-        assert!(!review_matches(&current, &stale, Some(&current)));
-        // Even if a caller mutates the rate and the fresh snapshot agrees,
-        // it was not the stored review.
-        stale = current.clone();
-        stale.fee_rate_sat_per_vb += 1;
-        assert!(!review_matches(&stale, &stale, Some(&current)));
+        let rate = MakeCpfpFees::Effective(FeeRate::from_sat_per_vb_u32(1));
+        assert!(exit_fee(&exit, &rate).is_err());
+        exit.output.push(TxOut {
+            value: Amount::ZERO,
+            script_pubkey: ScriptBuf::from_bytes(vec![0x51, 0x02, 0x4e, 0x73]),
+        });
+        let fee = exit_fee(&exit, &rate).unwrap();
+        assert_eq!((fee.anchor_vout, fee.anchor_sats), (1, 0));
+        let package = |coins: u64| (exit.weight().to_wu() + 331 + 272 * coins).div_ceil(4);
+        assert_eq!(
+            fee.fee_sats_by_coins,
+            (1..=10).map(package).collect::<Vec<_>>()
+        );
     }
 
     #[test]

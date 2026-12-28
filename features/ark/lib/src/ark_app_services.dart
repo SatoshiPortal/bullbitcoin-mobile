@@ -1,8 +1,10 @@
+import 'package:ark/ark.dart' show ArkAccountId;
 import 'package:bull_ui/bull_ui.dart' show BuildContext, Widget;
 import 'package:primitives/primitives.dart';
 
 import 'domain/ark_autoswap_settings.dart';
 import 'domain/ark_display_data_port.dart';
+import 'domain/ark_exit_fee_port.dart';
 import 'domain/ark_failure.dart';
 
 /// The app's composition root supplies optional wallet operations, a confirmation icon, and navigation.
@@ -11,14 +13,12 @@ final class ArkAppServices {
   final Future<Result<String, ArkFailure>> Function(String walletId)?
   nextReceiveAddress;
 
-  /// Sends [amount] from [walletId] to [address], as the wallet's own sends
-  /// do; the txid. Pays an emergency exit's fees into the reserve.
-  final Future<Result<String, ArkFailure>> Function(
-    String walletId,
-    String address,
-    Sats amount,
+  /// Pays emergency exits' fees from the wallet the given lookup names.
+  final ArkExitFeePort Function(
+    Future<Result<String, ArkFailure>> Function(ArkAccountId account)
+    sourceWallet,
   )?
-  send;
+  exitFees;
 
   /// Labels an [address] of [walletId], or the transaction [transactionId] that pays it, as an Ark expiry payout.
   final Future<Result<void, ArkFailure>> Function(
@@ -51,7 +51,7 @@ final class ArkAppServices {
 
   const ArkAppServices({
     this.nextReceiveAddress,
-    this.send,
+    this.exitFees,
     this.labelExpiryPayout,
     this.labelAutoswap,
     this.bitcoinWallets,

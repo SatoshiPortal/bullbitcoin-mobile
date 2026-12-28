@@ -1,13 +1,14 @@
+import 'dart:typed_data';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:primitives/primitives.dart';
 
 import '../../ark.dart';
-import '../native_assets_library.dart';
 import '../rust/api/exit.dart' as exit;
 import '../rust/api/payments.dart' as scuttle;
 import '../rust/api/wallet.dart' as scuttle;
+import '../native_assets_library.dart';
 import '../rust/frb_generated.dart';
 import 'ark_native_session.dart';
 import 'scuttle_mapping.dart';
@@ -112,8 +113,6 @@ final class _ScuttleSession
     implements
         ArkNativeLiveBoardSession,
         ArkNativeOffboardSession,
-        ArkNativeExitReserveSession,
-        ArkNativeExitCpfpSession,
         ArkNativeExpiryPayoutSession {
   final scuttle.ScuttleWallet _wallet;
   final ArkStageRunner _stages;
@@ -160,9 +159,7 @@ final class _ScuttleSession
         // Not Scuttle's general sync: this submits scheduled refreshes to the Ark server and broadcasts nothing.
         await _stages.run(name, _wallet.flushRefreshSchedule);
       case 'onchain':
-        // The reserve is updated only by journaled imports; a general wallet
-        // sync would rebroadcast. Verify the locally known reserve instead.
-        await _stages.run(name, _wallet.confirmedReserve);
+        await _stages.run(name, _wallet.syncOnchain);
       default:
         _unsupported();
     }
@@ -303,10 +300,6 @@ final class _ScuttleSession
   }
 
   @override
-  Future<String> reserveAddress() =>
-      _stages.run('scuttle-reserve-address', _wallet.reserveAddress);
-
-  @override
   Future<bool> hasPaidExpiryPayout() =>
       _stages.run('scuttle-paid-payouts', _wallet.hasPaidExpiryPayout);
 
@@ -335,113 +328,33 @@ final class _ScuttleSession
   }
 
   @override
-  Future<bool> verifyInitialExitReserve(
-    ArkExitReserveFunding funding,
-    String reserveAddress,
-  ) async =>
-      await _stages.run(
-        'scuttle-verify-reserve',
-        () => _wallet.verifyRegtestReserveFunding(
-          txid: funding.txid,
-          destination: reserveAddress,
-          amountSats: funding.amount.value,
-        ),
-      ) !=
-      null;
-
-  @override
-  Future<bool> importInitialExitReserve(
-    ArkExitReserveFunding funding,
-    String reserveAddress,
-  ) async =>
-      await _stages.run(
-        'scuttle-import-reserve',
-        () => _wallet.importInitialRegtestReserveFunding(
-          txid: funding.txid,
-          destination: reserveAddress,
-          amountSats: funding.amount.value,
-        ),
-      ) !=
-      null;
-
-  @override
-  Future<List<ArkExitCpfpStep>> dueExitCpfp(List<String> exitIds) async => [
-    for (final step in await _stages.run(
-      'scuttle-due-exit-cpfp',
-      () => _wallet.dueRegtestExitCpfp(vtxoIds: exitIds),
-    ))
-      (vtxoId: step.vtxoId, parentTxid: step.parentTxid),
-  ];
-
-  @override
-  Future<ArkExitCpfpCandidate> prepareExitCpfp(
-    ArkExitCpfpStep step,
-    FeeRate rate,
-    Sats remainingFee,
-  ) async {
-    final child = await _stages.run(
-      'scuttle-prepare-exit-cpfp',
-      () => _wallet.prepareRegtestExitCpfp(
-        vtxoId: step.vtxoId,
-        exitTxid: step.parentTxid,
-        feeRateSatPerVb: _claimRate(rate),
-        remainingFeeSats: remainingFee.value,
-      ),
+  Future<ArkExitFees> advanceExits() async {
+    final fees = await _stages.run(
+      'scuttle-advance-exits',
+      _wallet.advanceExits,
     );
-    if (child.exitTxid != step.parentTxid) {
-      throw const ArkBoundaryException(ArkValidationFailure());
-    }
-    return (
-      evidence: (
-        txid: child.childTxid,
-        raw: _encodeTransaction(child.rawTransaction),
-        fee: Sats(child.feeSats),
-      ),
-      reserveInputs: child.reserveInputs,
+    return ArkExitFees(
+      due: [
+        for (final fee in fees.due)
+          ArkExitFee(
+            exitTxid: fee.exitTxid,
+            anchor: (txId: fee.exitTxid, vout: fee.anchorVout),
+            anchorAmount: Sats(fee.anchorSats),
+            feeByCoins: [for (final sats in fee.feeSatsByCoins) Sats(sats)],
+          ),
+      ],
+      remaining: Sats(fees.remainingSats),
     );
   }
 
   @override
-  Future<void> deliverExitCpfp(
-    ArkExitCpfpStep step,
-    ArkExitCpfpEvidence evidence,
-  ) => _stages.run(
-    'scuttle-deliver-exit-cpfp',
-    () => _wallet.deliverRegtestExitCpfp(
-      vtxoId: step.vtxoId,
-      exitTxid: step.parentTxid,
-      childTxid: evidence.txid,
-      rawTransaction: _decodeTransaction(evidence.raw),
-      admittedFeeSats: evidence.fee.value,
-    ),
+  Future<bool> payExitFee(String exitTxid, Uint8List child) => _stages.run(
+    'scuttle-pay-exit-fee',
+    () => _wallet.payExitFee(exitTxid: exitTxid, child: child),
   );
-
-  @override
-  Future<bool> importExitCpfpChange(ArkExitCpfpEvidence evidence) async =>
-      await _stages.run(
-        'scuttle-import-exit-change',
-        () => _wallet.importConfirmedRegtestCpfpChange(
-          childTxid: evidence.txid,
-          rawTransaction: _decodeTransaction(evidence.raw),
-        ),
-      ) !=
-      null;
 
   static String _encodeTransaction(List<int> bytes) =>
       bytes.map((byte) => byte.toRadixString(16).padLeft(2, '0')).join();
-
-  static List<int> _decodeTransaction(String raw) {
-    if (raw.isEmpty ||
-        raw.length.isOdd ||
-        raw.length > 200000 ||
-        !RegExp(r'^[0-9a-f]+$').hasMatch(raw)) {
-      throw const ArkBoundaryException(ArkValidationFailure());
-    }
-    return [
-      for (var i = 0; i < raw.length; i += 2)
-        int.parse(raw.substring(i, i + 2), radix: 16),
-    ];
-  }
 
   @override
   Future<ArkReceiveDestination> receive(ArkReceiveRequest request) async {
@@ -515,19 +428,15 @@ final class _ScuttleSession
         now: now,
       );
     }
-    if (request case ArkClaimQuoteRequest(reserveSweepFeeRate: final rate?)) {
-      final tip = snapshot.tipHeight;
-      if (tip == null || request.maxFee.value <= BigInt.zero) {
-        throw const ArkBoundaryException(ArkValidationFailure());
-      }
-      final review = await _stages.run(
-        'scuttle-review-mixed-claim',
-        () => _wallet.reviewRegtestMixedClaim(
-          vtxoIds: request.ids,
-          destination: request.destination,
-          feeRateSatPerVb: _claimRate(rate),
-          maxFeeSats: request.maxFee.value,
-        ),
+    if (request is ArkClaimQuoteRequest) {
+      final claim = await _signClaim(
+        request.ids,
+        request.destination,
+        request.maxFee,
+      );
+      final amount = claim.inputs.fold(
+        BigInt.zero,
+        (sum, input) => sum + input.amountSats,
       );
       return ArkQuote(
         id: id,
@@ -536,22 +445,14 @@ final class _ScuttleSession
         chainSource: chainSource,
         configGeneration: configGeneration,
         kind: ArkOperationKind.claim,
-        amount: Sats(review.amountSats),
-        fee: Sats(review.feeSats),
-        net: Sats(review.amountSats - review.feeSats),
+        amount: Sats(amount),
+        fee: Sats(claim.feeSats),
+        net: Sats(amount - claim.feeSats),
         selectedIds: request.ids,
-        reserveOutpoints: [for (final coin in review.reserve) coin.outpoint],
         destination: request.destination,
         destinationKind: ArkDestinationKind.bitcoin,
-        observedTip: tip,
+        observedTip: _tip(snapshot),
         validUntil: now.add(const Duration(minutes: 2)),
-        feeRate: rate,
-        confirmedReserveExposure: Sats(
-          review.reserve.fold(
-            BigInt.zero,
-            (sum, coin) => sum + coin.amountSats,
-          ),
-        ),
         maxClaimFee: request.maxFee,
       );
     }
@@ -738,6 +639,20 @@ final class _ScuttleSession
     );
   }
 
+  /// Signs a claim of [ids] alone, its fee out of what they recover. Broadcasts nothing.
+  Future<exit.ScuttleExitClaim> _signClaim(
+    List<String> ids,
+    String destination,
+    Sats maxFee,
+  ) => _stages.run(
+    'scuttle-prepare-claim',
+    () => _wallet.prepareExitClaim(
+      vtxoIds: ids,
+      destination: destination,
+      maxFeeSats: maxFee.value,
+    ),
+  );
+
   Future<ArkQuote> _estimateExit({
     required ArkSnapshot snapshot,
     required ArkEmergencyExitQuoteRequest request,
@@ -747,20 +662,9 @@ final class _ScuttleSession
     required DateTime now,
   }) async {
     final tip = snapshot.tipHeight;
-    // The smoke wallet can price individually proven, finalized boards. A
-    // cached spendable label alone is not sufficient to select an exit.
-    final finalized = {
-      for (final operation in snapshot.operations)
-        if (operation.kind == ArkOperationKind.board &&
-            operation.status == ArkOperationStatus.succeeded &&
-            operation.boardFunding?.scuttleToken != null &&
-            operation.chainSource == chainSource)
-          ...operation.actualIds,
-    };
     final selected = [
       for (final vtxo in snapshot.vtxos)
         if (request.ids.contains(vtxo.id) &&
-            finalized.contains(vtxo.id) &&
             vtxo.state == ArkVtxoState.spendable &&
             !vtxo.pendingRound &&
             tip != null &&
@@ -812,10 +716,6 @@ final class _ScuttleSession
         terms.broadcastRateSatPerKwu != exactRate * BigInt.from(250)) {
       throw const ArkBoundaryException(ArkValidationFailure());
     }
-    final confirmed = await _stages.run(
-      'scuttle-exit-reserve',
-      _wallet.confirmedReserve,
-    );
     return ArkQuote(
       id: id,
       account: snapshot.account,
@@ -834,9 +734,6 @@ final class _ScuttleSession
       feeRate: FeeRate(exactRate.toDouble()),
       claimFee: Sats(claimFee),
       maxClaimFee: Sats(ceiling),
-      confirmedReserveExposure: Sats(
-        confirmed.fold(BigInt.zero, (sum, coin) => sum + coin.amountSats),
-      ),
     );
   }
 
@@ -867,12 +764,9 @@ final class _ScuttleSession
       default:
         break;
     }
-    final exposure = quote.confirmedReserveExposure;
     if (quote.kind != ArkOperationKind.emergencyExit ||
         quote.account.network != BitcoinNetwork.regtest ||
-        quote.destination == null ||
-        exposure == null ||
-        exposure.value < quote.fee.value) {
+        quote.destination == null) {
       _unsupported();
     }
     await _stages.run(
@@ -976,47 +870,25 @@ final class _ScuttleSession
   @override
   Future<ArkClaimTransaction> prepareClaim(ArkQuote quote) async {
     final destination = quote.destination;
-    final rate = quote.feeRate;
+    final maxFee = quote.maxClaimFee;
     if (quote.kind != ArkOperationKind.claim ||
         destination == null ||
-        rate == null ||
-        quote.reserveOutpoints.isEmpty) {
+        maxFee == null) {
       _unsupported();
     }
-    final signed = await _stages.run(
-      'scuttle-prepare-mixed-claim',
-      () => _wallet.prepareRegtestMixedClaim(
-        vtxoIds: quote.selectedIds,
-        destination: destination,
-        reserveOutpoints: quote.reserveOutpoints,
-        feeRateSatPerVb: _claimRate(rate),
-        expectedAmountSats: quote.amount.value,
-        expectedFeeSats: quote.fee.value,
-      ),
-    );
+    final claim = await _signClaim(quote.selectedIds, destination, maxFee);
     return ArkClaimTransaction(
-      rawTransaction: _encodeTransaction(signed.rawTransaction),
-      signedPsbt: base64Encode(signed.signedPsbt),
+      rawTransaction: _encodeTransaction(claim.rawTransaction),
+      signedPsbt: base64Encode(claim.signedPsbt),
       actualIds: quote.selectedIds,
       skippedIds: [],
       inputAmounts: {
-        for (final input in signed.inputs)
+        for (final input in claim.inputs)
           input.vtxoId: input.amountSats.toString(),
       },
-      fee: signed.feeSats.toString(),
+      fee: claim.feeSats.toString(),
     );
   }
-
-  static BigInt _claimRate(FeeRate rate) {
-    final value = rate.satsPerVbyte;
-    if (value < 1 || value > 100000 || value != value.round()) {
-      throw const ArkBoundaryException(ArkValidationFailure());
-    }
-    return BigInt.from(value);
-  }
-
-  @override
-  Future<String> broadcast(String rawTransaction) async => _unsupported();
 
   Future<ArkOperationStatus?> _reconcileSpend(
     ArkOperation operation,

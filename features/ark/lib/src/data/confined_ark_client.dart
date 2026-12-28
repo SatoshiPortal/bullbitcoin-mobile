@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:ark/ark.dart';
 import 'package:primitives/primitives.dart';
 
@@ -60,9 +62,16 @@ final class _ConfinedArkClient implements ArkClient {
   ) async => const Err(_refused);
 
   @override
-  Future<Result<ArkOperation?, ArkWalletFailure>> progressStartedExits(
+  Future<Result<ArkExitFees, ArkWalletFailure>> progressStartedExits(
     ArkAccountId account,
   ) async => const Err(_refused);
+
+  @override
+  Future<Result<bool, ArkWalletFailure>> payExitFee(
+    ArkAccountId account,
+    ArkExitFee fee, {
+    required Uint8List child,
+  }) async => const Err(_refused);
 
   @override
   Future<Result<List<ArkOperation>, ArkWalletFailure>> claimAuthorized(

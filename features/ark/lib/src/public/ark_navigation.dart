@@ -11,6 +11,12 @@ final class ArkAccountEntry {
   const ArkAccountEntry(this.account);
 }
 
+/// Opens the emergency exits of [account], read-only like [ArkAccountEntry].
+final class ArkExitsEntry {
+  final ArkAccountId account;
+  const ArkExitsEntry(this.account);
+}
+
 /// Explicit Ark entry. General Receive and payment-route preferences are not
 /// part of this surface. The captured account survives subsequent UI changes.
 final class ArkPaymentEntry {
@@ -30,6 +36,8 @@ abstract final class ArkNavigation {
   static void open(BuildContext context) => context.push('/ark');
   static void account(BuildContext context, ArkAccountId account) =>
       context.push('/ark/account', extra: ArkAccountEntry(account));
+  static void exits(BuildContext context, ArkAccountId account) =>
+      context.push('/ark/exits', extra: ArkExitsEntry(account));
   static void reviewClaimRecovery(
     BuildContext context,
     ArkAccountId account,

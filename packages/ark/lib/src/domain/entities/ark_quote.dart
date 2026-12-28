@@ -36,7 +36,6 @@ sealed class ArkQuoteRequest {
     String? destination,
     FeeRate? feeRate,
     Sats? maxClaimFee,
-    ArkExitReserveFunding? reserveFunding,
   }) = ArkEmergencyExitQuoteRequest;
   factory ArkQuoteRequest.exitProgress({FeeRate? feeRate}) =
       ArkExitProgressQuoteRequest;
@@ -44,7 +43,6 @@ sealed class ArkQuoteRequest {
     required List<String> ids,
     required String destination,
     required Sats maxFee,
-    FeeRate? reserveSweepFeeRate,
   }) = ArkClaimQuoteRequest;
   factory ArkQuoteRequest.board({
     required Sats amount,
@@ -78,13 +76,11 @@ final class ArkEmergencyExitQuoteRequest extends ArkQuoteRequest {
   final String? destination;
   final FeeRate? feeRate;
   final Sats? maxClaimFee;
-  final ArkExitReserveFunding? reserveFunding;
   ArkEmergencyExitQuoteRequest({
     required List<String> ids,
     this.destination,
     this.feeRate,
     this.maxClaimFee,
-    this.reserveFunding,
   }) : ids = validateIds(ids) {
     final destination = this.destination;
     if (destination != null &&
@@ -95,22 +91,6 @@ final class ArkEmergencyExitQuoteRequest extends ArkQuoteRequest {
     if (maximum != null && maximum.value <= BigInt.zero) {
       throw ArgumentError('Positive claim fee ceiling required');
     }
-    if (reserveFunding != null && destination == null) {
-      throw ArgumentError('Reserve funding requires an exit destination');
-    }
-  }
-}
-
-/// An existing BIP84 payment to the reserve, not authorization to send another.
-final class ArkExitReserveFunding {
-  final String txid;
-  final Sats amount;
-
-  ArkExitReserveFunding({required this.txid, required this.amount}) {
-    if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(txid)) {
-      throw ArgumentError('Invalid reserve funding transaction');
-    }
-    requirePositive(amount);
   }
 }
 
@@ -127,13 +107,10 @@ final class ArkClaimQuoteRequest extends ArkQuoteRequest {
   final String destination;
   final Sats maxFee;
 
-  /// An explicit regtest sweep, not part of automatic exit maintenance.
-  final FeeRate? reserveSweepFeeRate;
   ArkClaimQuoteRequest({
     required List<String> ids,
     required this.destination,
     required this.maxFee,
-    this.reserveSweepFeeRate,
   }) : ids = validateIds(ids) {
     if (destination.isEmpty) throw ArgumentError('Missing claim destination');
   }

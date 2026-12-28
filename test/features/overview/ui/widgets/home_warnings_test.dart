@@ -43,6 +43,7 @@ Future<void> _pump(
   OverviewLoadFailure? failure,
   bool swapDown = false,
   List<Widget> swaps = const [],
+  Widget? exit,
   VoidCallback? onBackup,
   ValueChanged<HomeWarningDestination>? onOpen,
 }) async {
@@ -59,6 +60,7 @@ Future<void> _pump(
             loadFailure: failure,
             copy: _copy(context),
             swaps: swaps,
+            exit: exit,
             backup: onBackup == null
                 ? null
                 : BackupCard(
@@ -115,6 +117,21 @@ void main() {
         );
       }
     }
+  });
+
+  testWidgets('an exit that needs the user comes before everything', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      exit: const Text('exit'),
+      network: [_bitcoinDown],
+      onBackup: () {},
+    );
+    final cards = tester.widget<BullCarousel>(find.byType(BullCarousel));
+    expect(cards.children, hasLength(3));
+    expect(find.text('exit').hitTestable(), findsOneWidget);
+    expect(find.byType(BackupCard).hitTestable(), findsNothing);
   });
 
   testWidgets('each load failure uses its corresponding localized copy', (

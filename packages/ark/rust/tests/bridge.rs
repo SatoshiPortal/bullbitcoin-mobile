@@ -7,6 +7,15 @@ use bark::WalletSeed;
 use bitcoin::{Network, blockdata::constants::genesis_block};
 use rust_lib_scuttle::api::wallet::{OpenMode, ScuttleNetwork, ScuttleWallet};
 
+const WORDS: &str =
+    "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+
+fn seed() -> [u8; 64] {
+    bark::bip39::Mnemonic::parse_in_normalized(bark::bip39::Language::English, WORDS)
+        .unwrap()
+        .to_seed("")
+}
+
 #[tokio::test]
 async fn bridge_closes_and_reopens_existing_wallet() {
     let dir = tempfile::tempdir().unwrap();
@@ -61,7 +70,7 @@ async fn bridge_closes_and_reopens_existing_wallet() {
             path.clone(),
             "http://127.0.0.1:1".into(),
             format!("http://{address}"),
-            vec![0; 64],
+            WORDS.into(),
             true,
             Vec::new(),
             0,
@@ -74,15 +83,9 @@ async fn bridge_closes_and_reopens_existing_wallet() {
     assert_eq!(missing, "Wallet data not found");
     assert!(!dir.path().join("db.sqlite").exists());
     let wallet = open(OpenMode::New).await.unwrap();
-    assert!(wallet.confirmed_reserve().await.unwrap().is_empty());
-    let first_reserve_address = wallet.reserve_address().await.unwrap();
-    let review = wallet.exit_progress_review(2).await.unwrap();
-    assert!(review.active_exits.is_empty());
-    assert!(matches!(
-        wallet.progress_exits(review).await,
-        Err(error) if error == "Stale exit review"
-    ));
-    let expected = WalletSeed::new_from_seed(Network::Regtest, &[0; 64])
+    let idle = wallet.advance_exits().await.unwrap();
+    assert_eq!((idle.due.len(), idle.remaining_sats), (0, 0));
+    let expected = WalletSeed::new_from_seed(Network::Regtest, &seed())
         .fingerprint()
         .to_string();
     assert_eq!(wallet.fingerprint().await.unwrap(), expected);
@@ -112,7 +115,7 @@ async fn bridge_closes_and_reopens_existing_wallet() {
         path.clone(),
         "http://127.0.0.1:1".into(),
         format!("http://{address}"),
-        vec![0; 64],
+        WORDS.into(),
         true,
         Vec::new(),
         0,
@@ -121,11 +124,6 @@ async fn bridge_closes_and_reopens_existing_wallet() {
     assert!(matches!(wrong_network, Err(error) if error == "Cannot open wallet"));
     let reopened = open(OpenMode::Existing).await.unwrap();
     assert_eq!(reopened.fingerprint().await.unwrap(), expected);
-    assert!(reopened.confirmed_reserve().await.unwrap().is_empty());
-    assert_ne!(
-        reopened.reserve_address().await.unwrap(),
-        first_reserve_address
-    );
     reopened.close().await.unwrap();
     server.join().unwrap();
 }

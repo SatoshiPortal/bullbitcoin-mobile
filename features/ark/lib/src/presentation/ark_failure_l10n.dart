@@ -1,7 +1,6 @@
 import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 
-import '../ark_amount.dart' show formatArkObservedSats;
 import '../domain/ark_failure.dart';
 
 extension ArkFailureL10n on ArkFailure {
@@ -21,11 +20,7 @@ extension ArkFailureL10n on ArkFailure {
       ArkReviewExpiredFailure() => l10n.expired,
       ArkOperationBusyFailure() => l10n.busy,
       ArkAccountRecoveryFailure() => l10n.recovery,
-      ArkPaymentInsufficientFundsFailure() ||
-      ArkExitAwaitingFeesFailure() => l10n.insufficient,
-      ArkExitFeesUnfundedFailure(:final amount) => l10n.exitFeesUnfunded(
-        formatArkObservedSats(context, amount),
-      ),
+      ArkPaymentInsufficientFundsFailure() => l10n.insufficient,
       ArkBoardBelowMinimumFailure(:final minimum) => l10n.boardMinimum(
         minimum.value.toInt(),
       ),

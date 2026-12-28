@@ -24,6 +24,9 @@ class ArkExitsView extends StatefulWidget {
   /// can pay their next fees; null when they are not waiting for it.
   final Sats? waitingForFunds;
 
+  /// Whether started exits repeatedly failed to continue.
+  final bool stuck;
+
   /// Whether payment animations are on. Null: always on.
   final Future<bool> Function()? readPaymentAnimations;
 
@@ -35,6 +38,7 @@ class ArkExitsView extends StatefulWidget {
     this.onSendOnChain,
     this.displayData,
     this.waitingForFunds,
+    this.stuck = false,
     this.readPaymentAnimations,
   });
 
@@ -367,6 +371,7 @@ class _ArkExitsViewState extends State<ArkExitsView> {
         stale: snapshot.stale,
         recovery: snapshot.recovery != ArkRecoveryStatus.complete,
         waitingSats: widget.waitingForFunds?.value,
+        stuck: widget.stuck,
         rows: [
           for (final exit in _exits)
             _row(context, exit, count: _counts[exit.id] ?? 1),
@@ -401,6 +406,7 @@ class _ArkExitsViewState extends State<ArkExitsView> {
       showSteps: !offerStatus,
       stale: widget.snapshot.stale,
       waitingSats: widget.waitingForFunds?.value,
+      stuck: widget.stuck,
       offerStatus: offerStatus,
       onStatus: offerStatus ? () => setState(() => _showDetails = false) : null,
       onBack: _closeDetails,

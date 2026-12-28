@@ -12,7 +12,7 @@ import 'ark_notification_setup.dart';
 import 'src/domain/ark_exit_funding.dart';
 import 'src/domain/ark_bitcoin_destination_port.dart';
 import 'src/domain/ark_failure.dart';
-import 'src/domain/ark_reserve_top_up_port.dart';
+import 'src/domain/ark_exit_fee_port.dart';
 import 'src/domain/ark_expiry_warning.dart';
 import 'src/domain/repositories/ark_reminder_repository.dart';
 import 'src/domain/repositories/ark_account_registry_repository.dart';
@@ -76,7 +76,7 @@ openArkForegroundMaintenance({
   required ArkAccountRegistryRepository accounts,
   required bool initializeNew,
   required Future<bool> Function(Fingerprint parent) permitsParent,
-  ArkReserveTopUpPort? exitTopUp,
+  ArkExitFeePort? exitFees,
   ArkExitFunding? exitFunding,
   ArkBitcoinDestinationPort? payoutDestination,
   ArkAutoswapHost? autoswap,
@@ -113,7 +113,7 @@ openArkForegroundMaintenance({
         reminders: reminders,
         accounts: accounts,
         budget: const ArkUnlimitedStageBudget(),
-        exitTopUp: exitTopUp,
+        exitFees: exitFees,
         exitFunding: exitFunding,
         payoutDestination: payoutDestination,
         autoswapHost: autoswap,

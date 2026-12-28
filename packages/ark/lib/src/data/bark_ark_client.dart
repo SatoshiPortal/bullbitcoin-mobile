@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -240,7 +241,7 @@ final class BarkArkClient implements ArkClient {
   );
 
   @override
-  Future<Result<ArkOperation?, ArkWalletFailure>> progressStartedExits(
+  Future<Result<ArkExitFees, ArkWalletFailure>> progressStartedExits(
     ArkAccountId account,
   ) async {
     if (executionMode != ArkExecutionMode.foreground) {
@@ -254,7 +255,7 @@ final class BarkArkClient implements ArkClient {
             (exit) => exit.status == ArkExitStatus.pending,
           ):
         if (_hasClaimToObserve(value)) {
-          return _exclusive<ArkOperation?>(account, (store, path) async {
+          return _exclusive(account, (store, path) async {
             final snapshot = store.snapshot;
             if (snapshot == null ||
                 !_hasClaimToObserve(
@@ -263,104 +264,57 @@ final class BarkArkClient implements ArkClient {
                     operations: await _verifiedOperations(store, account),
                   ),
                 )) {
-              return const Ok(null);
+              return Ok(ArkExitFees.none);
             }
             return _session(store, path, account, (session, source, _) async {
               await session.synchronizeStage('exits-observe');
               await _observe(store, session, account, source);
-              return const Ok(null);
+              return Ok(ArkExitFees.none);
             });
           });
         }
-        return const Ok(null);
+        return Ok(ArkExitFees.none);
       case Ok():
     }
-    final progressed = await _exclusive<ArkOperation?>(account, (
-      store,
-      path,
-    ) async {
-      final operationId = store.get('initial-exit-start')?['operation'];
-      if (operationId is! String) return const Ok(null);
-      final record = store.operation(operationId);
-      final quote = record == null ? null : store.quote(record.binding);
-      final rate = quote?.feeRate;
-      if (record == null || quote == null || rate == null) {
-        return const Err(ArkStorageFailure());
-      }
-      if (record.operation.status != ArkOperationStatus.pending &&
-          record.operation.status != ArkOperationStatus.succeeded) {
-        return Err(ArkOutcomeUnknownFailure(operationId));
-      }
-      return _session(store, path, account, (session, source, _) async {
-        if (session is! ArkNativeExitCpfpSession) {
-          return const Err(ArkUnavailableFailure());
-        }
-        final history = store.exitCpfpHistory(operationId);
-        for (final child in history) {
-          await session.importExitCpfpChange(child);
-        }
-        await session.synchronizeStage('exits-observe');
-        final due = await session.dueExitCpfp(record.operation.actualIds);
-        for (final step in due) {
-          final saved = store.exitCpfpEvidence(
-            exitOperationId: operationId,
-            parentTxid: step.parentTxid,
-          );
-          if (saved != null) {
-            await session.deliverExitCpfp(step, saved);
-            continue;
-          }
-          final remaining =
-              quote.fee.value -
-              history.fold(BigInt.zero, (sum, child) => sum + child.fee.value);
-          if (remaining <= BigInt.zero) {
-            return const Err(ArkUnavailableFailure());
-          }
-          final candidate = await session.prepareExitCpfp(
-            step,
-            rate,
-            Sats(remaining),
-          );
-          if (!store.admitExitCpfp(
-            exitOperationId: operationId,
-            vtxoId: step.vtxoId,
-            parentTxid: step.parentTxid,
-            childTxid: candidate.evidence.txid,
-            raw: candidate.evidence.raw,
-            fee: candidate.evidence.fee,
-            reserveInputs: candidate.reserveInputs,
-          )) {
-            return const Err(ArkValidationFailure());
-          }
-          await session.deliverExitCpfp(step, candidate.evidence);
-          break; // Its change is only reusable after confirmation.
-        }
-        await _observe(store, session, account, source);
-        return Ok(record.operation);
-      }, requiredSource: quote.chainSource);
-    });
-    if (progressed is! Ok<ArkOperation?, ArkWalletFailure> ||
-        progressed.value != null) {
-      return progressed;
-    }
-    // Existing sessions without a journal use the ordinary quote path.
-    return _quoteAndConfirm(
+    return _exclusive(
       account,
-      ArkQuoteRequest.exitProgress(),
-      // Nothing to broadcast yet: the last transaction is still confirming.
-      skip: (reviewed) => reviewed.fee.value == BigInt.zero,
+      (store, path) =>
+          _session(store, path, account, (session, source, _) async {
+            final fees = await session.advanceExits();
+            await _observe(store, session, account, source);
+            return Ok(fees);
+          }),
+    );
+  }
+
+  @override
+  Future<Result<bool, ArkWalletFailure>> payExitFee(
+    ArkAccountId account,
+    ArkExitFee fee, {
+    required Uint8List child,
+  }) async {
+    if (executionMode != ArkExecutionMode.foreground) {
+      return const Err(ArkUnavailableFailure());
+    }
+    return _exclusive(
+      account,
+      (store, path) =>
+          _session(store, path, account, (session, source, _) async {
+            final paid = await session.payExitFee(fee.exitTxid, child);
+            await _observe(store, session, account, source);
+            return Ok(paid);
+          }),
     );
   }
 
   /// Quotes [request] and confirms that exact quote, for work the user
   /// authorized earlier and no one reviews now. A block landing between the
   /// two makes the quote stale; then it is quoted afresh, a few times, under
-  /// the same checks. Null when [skip] says there is nothing to do.
-  Future<Result<ArkOperation?, ArkWalletFailure>> _quoteAndConfirm(
+  /// the same checks.
+  Future<Result<ArkOperation, ArkWalletFailure>> _quoteAndConfirm(
     ArkAccountId account,
-    ArkQuoteRequest request, {
-    bool Function(ArkQuote reviewed)? skip,
-  }) async {
+    ArkQuoteRequest request,
+  ) async {
     ArkWalletFailure failure = const ArkStaleQuoteFailure();
     for (var attempt = 0; attempt < 3; attempt++) {
       switch (await quote(account, request)) {
@@ -368,8 +322,6 @@ final class BarkArkClient implements ArkClient {
           continue;
         case Err(failure: final refused):
           return Err(refused);
-        case Ok(value: final reviewed) when skip?.call(reviewed) ?? false:
-          return const Ok(null);
         case Ok(value: final reviewed):
           switch (await submit(
             account,
@@ -456,10 +408,8 @@ final class BarkArkClient implements ArkClient {
           maxFee: allowance.remainingFee,
         ),
       )) {
-        case Ok(:final value?):
+        case Ok(:final value):
           admitted.add(value);
-        case Ok():
-          break;
         case Err(:final failure):
           failed ??= failure;
       }
@@ -880,13 +830,6 @@ final class BarkArkClient implements ArkClient {
     if ((observed.serverInfo, previous?.serverInfo) case (null, final kept?)) {
       observed = copySnapshot(observed, serverInfo: kept);
     }
-    var reserveAddress = store.get('reserve-address')?['address'] as String?;
-    if (reserveAddress == null &&
-        executionMode == ArkExecutionMode.foreground) {
-      reserveAddress = await session.reserveAddress();
-      store.put('reserve-address', {'address': reserveAddress});
-    }
-    observed = copySnapshot(observed, reserveAddress: reserveAddress);
     final proofs = <String, ArkNeverSignedBoard?>{};
     final nativeIds = observed.vtxos
         .where(
@@ -1409,78 +1352,22 @@ final class BarkArkClient implements ArkClient {
         return const Err(ArkRecoveryRequiredFailure());
       }
       var needsClaimAuthority = false;
-      var pricedRequest = request;
       if (request case ArkClaimQuoteRequest(
         :final ids,
         :final destination,
         :final maxFee,
-        :final reserveSweepFeeRate,
       )) {
         needsClaimAuthority =
             store.claimAuthority(ids, destination, maxFee) == null;
-        if (reserveSweepFeeRate != null &&
-            (session is! ArkNativeExitReserveSession || needsClaimAuthority)) {
-          return const Err(ArkUnavailableFailure());
-        }
-        if (session is ArkNativeExitReserveSession &&
-            !needsClaimAuthority &&
-            reserveSweepFeeRate == null) {
-          final exitId = store.get('initial-exit-start')?['operation'];
-          final bound = exitId is String ? store.operation(exitId) : null;
-          final rate = bound == null
-              ? null
-              : store.quote(bound.binding)?.feeRate;
-          if (rate == null) return const Err(ArkUnavailableFailure());
-          pricedRequest = ArkQuoteRequest.claim(
-            ids: ids,
-            destination: destination,
-            maxFee: maxFee,
-            reserveSweepFeeRate: rate,
-          );
-        }
       }
-      final quoteId = _id();
-      Future<ArkQuote> price() => session.estimate(
+      final quote = await session.estimate(
         snapshot: snapshot,
-        request: pricedRequest,
-        id: quoteId,
+        request: request,
+        id: _id(),
         chainSource: source,
         configGeneration: 1,
         now: now(),
       );
-      var quote = await price();
-      if (request case ArkEmergencyExitQuoteRequest(:final reserveFunding)) {
-        if (session is ArkNativeExitReserveSession &&
-            snapshot.exits == ArkExitStatus.none) {
-          final saved = store.initialExitReserve(quote);
-          final funding = reserveFunding ?? saved?.funding;
-          if (funding != null) {
-            final reserveAddress = snapshot.reserveAddress;
-            if (reserveAddress == null ||
-                reserveAddress.isEmpty ||
-                (saved != null && saved.address != reserveAddress) ||
-                funding.amount.value < quote.fee.value ||
-                !await session.verifyInitialExitReserve(
-                  funding,
-                  reserveAddress,
-                ) ||
-                !store.bindInitialExitReserve(
-                  quote: quote,
-                  reserveAddress: reserveAddress,
-                  funding: funding,
-                ) ||
-                !await session.importInitialExitReserve(
-                  funding,
-                  reserveAddress,
-                )) {
-              return const Err(ArkUnavailableFailure());
-            }
-            quote = await price();
-          }
-        } else if (reserveFunding != null) {
-          return const Err(ArkUnavailableFailure());
-        }
-      }
       if (liveBoard && quote.boardEvidence == null) {
         return const Err(ArkUnavailableFailure());
       }
@@ -1704,6 +1591,15 @@ final class BarkArkClient implements ArkClient {
         return _claim(store, session, quote, operationId);
       }
       final operation = await _executeQuote(store, session, quote, operationId);
+      // The exit pass reads the last observation: it must show this exit.
+      if (quote.kind == ArkOperationKind.emergencyExit) {
+        try {
+          await _observe(store, session, account, quote.chainSource);
+        } catch (error) {
+          if (error is Error) rethrow;
+          // The exit is recorded either way: the next sync shows it.
+        }
+      }
       // Before the app can be closed on a change that nothing would renew.
       if (quote.kind == ArkOperationKind.payment) {
         await _scheduleRefreshes(session, account);
@@ -1728,10 +1624,6 @@ final class BarkArkClient implements ArkClient {
     final verified = await _verifiedOperation(store, account, record.operation);
     if (verified.claimRecovery == null) {
       return const Err(ArkValidationFailure());
-    }
-    if (executionMode == ArkExecutionMode.backgroundExisting &&
-        (store.quote(record.binding)?.reserveOutpoints.isNotEmpty ?? false)) {
-      return const Err(ArkUnavailableFailure());
     }
     bool settled(ArkOperation value) =>
         value.status == ArkOperationStatus.succeeded ||
@@ -1814,27 +1706,9 @@ final class BarkArkClient implements ArkClient {
       await _reprice(storeSnapshot: previous, session: session, quote: quote);
       return quote.observedTip;
     }
-    if (quote.kind == ArkOperationKind.claim &&
-        quote.reserveOutpoints.isNotEmpty &&
-        session is ArkNativeExitReserveSession) {
-      // Repricing independently proves this exact sweep against the active
-      // chain; it confers no freshness on the rest of the wallet.
-      await _reprice(storeSnapshot: previous, session: session, quote: quote);
-      return quote.observedTip;
-    }
-    if (quote.kind == ArkOperationKind.emergencyExit &&
-        session is ArkNativeExitReserveSession) {
-      final reserve = store.initialExitReserve(quote);
-      if (reserve == null ||
-          previous.reserveAddress != reserve.address ||
-          previous.exits != ArkExitStatus.none ||
-          quote.confirmedReserveExposure != reserve.funding.amount ||
-          !await session.verifyInitialExitReserve(
-            reserve.funding,
-            reserve.address,
-          )) {
-        throw const ArkBoundaryException(ArkStaleQuoteFailure());
-      }
+    if (quote.kind == ArkOperationKind.claim ||
+        quote.kind == ArkOperationKind.emergencyExit) {
+      // An exit must work without the Ark server. Repricing, and the native start itself, prove these VTXOs against the chain; that confers no freshness on the rest of the wallet.
       await _reprice(storeSnapshot: previous, session: session, quote: quote);
       return quote.observedTip;
     }
@@ -1857,10 +1731,7 @@ final class BarkArkClient implements ArkClient {
       revision: quote.generation,
       onNativeStaleness: (stale) => nativeStale = stale,
     );
-    final protective =
-        quote.kind == ArkOperationKind.emergencyExit ||
-        quote.kind == ArkOperationKind.exitProgress ||
-        quote.kind == ArkOperationKind.claim;
+    final protective = quote.kind == ArkOperationKind.exitProgress;
     // A VTXO that left without a record since the quote was reviewed: what was reviewed no longer describes the wallet.
     final lost = fresh.vtxos.any(
       (v) =>
@@ -1939,9 +1810,6 @@ final class BarkArkClient implements ArkClient {
           ids: quote.selectedIds,
           destination: destination,
           maxFee: maxClaimFee,
-          reserveSweepFeeRate: quote.reserveOutpoints.isEmpty
-              ? null
-              : quote.feeRate,
         ),
       _ => throw const ArkBoundaryException(ArkValidationFailure()),
     };
@@ -1977,11 +1845,7 @@ final class BarkArkClient implements ArkClient {
       actualIds: quote.selectedIds,
     );
     if (quote.kind == ArkOperationKind.emergencyExit) {
-      if (!store.admitExit(
-        quote,
-        admitted,
-        requireInitialReserve: session is ArkNativeExitReserveSession,
-      )) {
+      if (!store.admitExit(quote, admitted)) {
         throw const ArkBoundaryException(ArkValidationFailure());
       }
     } else {
@@ -2017,12 +1881,6 @@ final class BarkArkClient implements ArkClient {
     }
     if (!_mayRun(quote.account)) {
       return const Err(ArkUnavailableFailure(ArkFailureReason.budgetExhausted));
-    }
-    if (session is ArkNativeExitReserveSession &&
-        (quote.reserveOutpoints.isEmpty ||
-            store.claimAuthority(quote.selectedIds, destination, maximum) ==
-                null)) {
-      return const Err(ArkUnavailableFailure());
     }
     final admitted = _operation(
       quote,
@@ -2124,31 +1982,22 @@ final class BarkArkClient implements ArkClient {
           summary: summary,
         ),
       );
-      final String txid;
-      if (session is ArkNativeExitReserveSession) {
-        store.beginClaimDelivery(pending, quote.id, now().toUtc());
-        if (!_mayRun(quote.account)) {
-          throw const ArkBoundaryException(
-            ArkUnavailableFailure(ArkFailureReason.budgetExhausted),
-          );
-        }
-        await claimDelivery.post(
-          quote.chainSource,
-          claim.rawTransaction,
-          facts.txid,
+      store.beginClaimDelivery(pending, quote.id, now().toUtc());
+      if (!_mayRun(quote.account)) {
+        throw const ArkBoundaryException(
+          ArkUnavailableFailure(ArkFailureReason.budgetExhausted),
         );
-        txid = facts.txid;
-      } else {
-        txid = await session.broadcast(claim.rawTransaction);
       }
-      if (txid != facts.txid) {
-        throw const ArkBoundaryException(ArkValidationFailure());
-      }
+      await claimDelivery.post(
+        quote.chainSource,
+        claim.rawTransaction,
+        facts.txid,
+      );
       final result = _operation(
         quote,
         id,
         ArkOperationStatus.pending,
-        reference: txid,
+        reference: facts.txid,
         claimRecovery: summary,
         actualIds: claim.actualIds,
         skippedIds: claim.skippedIds,
@@ -2269,7 +2118,6 @@ ArkSnapshot copySnapshot(
   List<ArkOperation>? operations,
   ArkRenewalStatus? renewal,
   ArkSectionCompleteness? vtxoCompleteness,
-  String? reserveAddress,
   List<ArkVtxo>? vtxos,
   Sats? pending,
   Sats? pendingBoardBalance,
@@ -2295,7 +2143,6 @@ ArkSnapshot copySnapshot(
   pendingBoardCount: value.pendingBoardCount,
   pendingLightningCount: value.pendingLightningCount,
   pendingRoundCount: value.pendingRoundCount,
-  reserveAddress: reserveAddress ?? value.reserveAddress,
   usingFallback: value.usingFallback,
   exitDetails: value.exitDetails,
   pendingBoards: value.pendingBoards,

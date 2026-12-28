@@ -39,13 +39,18 @@ class _Wallet {
   );
 }
 
-class _NoAccounts implements ArkAccountRegistryRepository {
+class _Accounts implements ArkAccountRegistryRepository {
   @override
   Future<Result<void, ArkFailure>> publish(ArkAccountConfig config) async =>
       const Ok(null);
   @override
-  Future<Result<List<ArkAccountConfig>, ArkFailure>> list() async =>
-      const Ok([]);
+  Future<Result<List<ArkAccountConfig>, ArkFailure>> list() async => Ok([
+    ArkAccountConfig(
+      id: account(),
+      arkUrl: Uri.parse('https://ark.test'),
+      primaryEsploraUrl: Uri.parse('https://esplora.test'),
+    ),
+  ]);
 }
 
 void main() {
@@ -139,7 +144,7 @@ void main() {
         ArkMaintenance(
           client: client,
           reminders: Reminders(),
-          accounts: _NoAccounts(),
+          accounts: _Accounts(),
           budget: budget,
           payoutDestination: payouts,
         );

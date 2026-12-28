@@ -38,6 +38,7 @@ void main() {
       executionMode: ArkExecutionMode.foreground,
       stageBudget: FakeBudget(),
       opener: native,
+      claimDelivery: FakeClaimDelivery(native),
       preflight: FakePreflight(),
       clock: () => DateTime.utc(2026, 11, 17),
     );
@@ -104,7 +105,8 @@ void main() {
         expect(ok(await client.read(account)).stale, true);
       },
     );
-    test('$kind still refuses native staleness', () async {
+    if (kind == 'progress') continue;
+    test('$kind goes ahead on a stale wallet, as with no Ark server', () async {
       unknownUnrelated(kind);
       final reviewed = ok(await client.quote(account, request(kind)));
       native.observationStale = true;
@@ -113,13 +115,28 @@ void main() {
           account,
           ArkSubmission.confirmQuote(quoteId: reviewed.id, operationId: kind),
         ),
-        isA<Err<ArkOperation, ArkWalletFailure>>(),
+        isA<Ok<ArkOperation, ArkWalletFailure>>(),
       );
-      expect(native.executes, 0);
-      expect(native.preparations, 0);
-      expect(native.broadcasts, 0);
     });
   }
+  test('exit progress still refuses native staleness', () async {
+    unknownUnrelated('progress');
+    final reviewed = ok(await client.quote(account, request('progress')));
+    native.observationStale = true;
+    expect(
+      await client.submit(
+        account,
+        ArkSubmission.confirmQuote(
+          quoteId: reviewed.id,
+          operationId: 'progress',
+        ),
+      ),
+      isA<Err<ArkOperation, ArkWalletFailure>>(),
+    );
+    expect(native.executes, 0);
+    expect(native.preparations, 0);
+    expect(native.broadcasts, 0);
+  });
   for (final kind in ['board', 'payment']) {
     test(
       '$kind still refuses an unrelated unknown during submission',

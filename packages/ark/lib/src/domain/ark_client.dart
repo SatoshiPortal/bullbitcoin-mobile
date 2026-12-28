@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 
@@ -25,14 +27,25 @@ abstract interface class ArkClient {
     ArkSubmission submission,
   );
 
-  /// Broadcasts the due transactions of every exit in progress, at the fee
-  /// rate the native wallet picks, paid from the on-chain fee reserve the
-  /// user agreed to when starting the exit. Nothing due, nothing happens.
-  /// Foreground only. Returns the progress operation, if one was admitted.
+  /// Broadcasts what every exit in progress can send, and returns the fees
+  /// they wait for: another wallet pays each with [payExitFee].
+  /// Foreground only.
   @useResult
-  Future<Result<ArkOperation?, ArkWalletFailure>> progressStartedExits(
+  Future<Result<ArkExitFees, ArkWalletFailure>> progressStartedExits(
     ArkAccountId account,
   );
+
+  /// Broadcasts the exit transaction of [fee] together with [child], the
+  /// signed transaction that pays for it. False when a coin of [child] was
+  /// already spent: nothing was sent and another child can pay. After a
+  /// failure [child] may still have been sent; paying again is safe, as every
+  /// child spends the same anchor. Foreground only.
+  @useResult
+  Future<Result<bool, ArkWalletFailure>> payExitFee(
+    ArkAccountId account,
+    ArkExitFee fee, {
+    required Uint8List child,
+  });
 
   /// Claims every claimable exit within what the user authorized when they
   /// started it: its destination and the fee ceiling left. A claim whose fee

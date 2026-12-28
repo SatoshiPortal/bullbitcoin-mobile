@@ -20,7 +20,6 @@ use flutter_rust_bridge::frb;
 use tokio::sync::{Mutex, RwLock};
 use zeroize::Zeroizing;
 
-use super::exit::ScuttleExitProgressReview;
 
 /// About 30 days, the longest a server allows by default. The library's own default is only three days on mainnet, shorter than the seven the app calls near expiry.
 const BOARD_LIFETIME_BLOCKS: u16 = 4320;
@@ -115,7 +114,6 @@ pub(super) struct ScuttleSession {
     pub(super) wallet: Wallet,
     pub(super) db: Arc<bark::persist::sqlite::SqliteClient>,
     pub(super) onchain: Arc<RwLock<OnchainWallet>>,
-    pub(super) progress_review: Option<ScuttleExitProgressReview>,
     pub(super) recovery_status: ScuttleRecoveryStatus,
 }
 
@@ -310,7 +308,6 @@ impl ScuttleWallet {
                 wallet,
                 db,
                 onchain,
-                progress_review: None,
                 recovery_status,
             })),
             account_id,

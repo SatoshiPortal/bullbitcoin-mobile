@@ -72,7 +72,7 @@ void main() {
       final wallet = await open(OpenMode.new_);
       final fingerprint = await wallet.fingerprint();
       expect(await wallet.exitInventory(), isEmpty);
-      expect(await wallet.confirmedReserve(), isEmpty);
+      expect((await wallet.advanceExits()).due, isEmpty);
       await expectLater(wallet.startExit(vtxoIds: []), throwsA(anything));
       expect(await wallet.exitInventory(), isEmpty);
       expect(handler.sawOpen, isTrue);

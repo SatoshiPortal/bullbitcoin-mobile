@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:background_tasks/background_tasks.dart';
-import 'package:ark/ark.dart' show ArkSnapshot;
+import 'package:ark/ark.dart' show ArkAccountId, ArkSnapshot;
 
 import 'ark_app_services.dart';
 import 'ark_availability.dart';
@@ -78,6 +78,12 @@ final class ArkForegroundHost {
   /// [homeObservation] again then, instead of waiting for a navigation.
   Stream<void> get homeChanges => _homeChanges.stream;
 
+  final _exitAttention = ValueNotifier<ArkAccountId?>(null);
+  StreamSubscription<void>? _watchingExits;
+
+  /// The account whose emergency exits need the user, for home to say so.
+  ValueListenable<ArkAccountId?> get exitAttention => _exitAttention;
+
   void _homeChanged() {
     if (!_homeChanges.isClosed) _homeChanges.add(null);
   }
@@ -87,6 +93,16 @@ final class ArkForegroundHost {
     _watching = runtime?.feature.facade
         .watch(runtime.account)
         .listen((_) => _homeChanged());
+    unawaited(_watchingExits?.cancel());
+    void exits() {
+      if (_closed) return;
+      _exitAttention.value = runtime != null && runtime.exitFunding.needsUser
+          ? runtime.account
+          : null;
+    }
+
+    _watchingExits = runtime?.exitFunding.changes.listen((_) => exits());
+    exits();
     _homeChanged();
   }
 
@@ -424,6 +440,8 @@ final class ArkForegroundHost {
     _runtime = null;
     await _watching?.cancel();
     _watching = null;
+    await _watchingExits?.cancel();
+    _watchingExits = null;
     await _homeChanges.close();
     if (runtime != null) _retire(runtime);
     final failure = await _drain();

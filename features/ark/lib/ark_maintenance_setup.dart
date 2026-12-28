@@ -12,7 +12,7 @@ import 'src/data/ark_repository_impl.dart';
 import 'src/domain/ark_bitcoin_destination_port.dart';
 import 'src/domain/ark_exit_funding.dart';
 import 'src/domain/ark_failure.dart';
-import 'src/domain/ark_reserve_top_up_port.dart';
+import 'src/domain/ark_exit_fee_port.dart';
 import 'src/domain/repositories/ark_account_registry_repository.dart';
 import 'src/domain/repositories/ark_autoswap_repository.dart';
 import 'src/domain/repositories/ark_preferences_repository.dart';
@@ -44,7 +44,7 @@ final class ArkMaintenance {
   final ArkStageBudget budget;
 
   /// Pays waiting exits' fees from Secure Bitcoin; foreground only.
-  final ArkReserveTopUpPort? _exitTopUp;
+  final ArkExitFeePort? _exitFees;
 
   /// What waiting exits need, for the screens to show.
   final ArkExitFunding? _exitFunding;
@@ -60,7 +60,7 @@ final class ArkMaintenance {
     required this.reminders,
     required this.accounts,
     required this.budget,
-    this._exitTopUp,
+    this._exitFees,
     this._exitFunding,
     this._payoutDestination,
     this._autoswapHost,
@@ -124,10 +124,15 @@ final class ArkMaintenance {
   /// Moves started exits forward, then claims the finished ones, within what
   /// the user authorized when starting them. Foreground only.
   Future<Result<void, ArkFailure>> runExits(ArkAccountId account) async {
+    // Nothing to do until Ark is turned on.
+    if (await accounts.list() case Ok(:final value)
+        when !value.any((config) => config.id == account)) {
+      return const Ok(null);
+    }
     final progress = await ProgressArkExitsUsecase(
       _repository,
       budget,
-      topUp: _exitTopUp,
+      fees: _exitFees,
       funding: _exitFunding,
     ).execute(account);
     final claims = await ClaimArkExitsUsecase(

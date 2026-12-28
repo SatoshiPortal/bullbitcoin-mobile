@@ -30,15 +30,6 @@ class ArkExitRequestView extends StatefulWidget {
   /// An exit was started, or may have been.
   final ValueChanged<ArkExitOutcome>? onStarted;
 
-  /// Funds the reserve for a fresh exit quote before it starts.
-  final Future<Result<ArkExitReserveFunding, ArkFailure>> Function(
-    ArkQuote quote,
-  )?
-  fundFees;
-
-  final Future<Result<String?, ArkFailure>> Function(List<String>)?
-  savedDestination;
-
   const ArkExitRequestView({
     super.key,
     required this.snapshot,
@@ -47,8 +38,6 @@ class ArkExitRequestView extends StatefulWidget {
     this.quote,
     this.secureBitcoinAddress,
     this.onStarted,
-    this.fundFees,
-    this.savedDestination,
   });
 
   @override
@@ -84,12 +73,13 @@ class _ArkExitRequestViewState extends State<ArkExitRequestView> {
     _estimate = null;
   }
 
-  /// Prices the exit of the VTXOs now chosen, once per distinct choice.
+  /// Prices the exit of the VTXOs now chosen, once per distinct choice and block. A quote publishes a snapshot of its own, so a new snapshot alone must not ask for another.
   void _reestimate() {
     final quote = widget.quote;
     final snapshot = widget.snapshot;
     final ids = _ids;
-    final key = '${snapshot.account.canonical}|${ids.join(',')}';
+    final key =
+        '${snapshot.account.canonical}|${snapshot.tipHeight}|${ids.join(',')}';
     if (widget.claimIds != null || quote == null) return;
     if (_estimate != null && key == _estimatedFor) return;
     _dropEstimate();
@@ -124,10 +114,6 @@ class _ArkExitRequestViewState extends State<ArkExitRequestView> {
         ? value
         : null;
   }
-
-  Iterable<ArkVtxo> get _eligible => widget.snapshot.vtxos.where(
-    (vtxo) => vtxo.state == ArkVtxoState.spendable && !vtxo.pendingRound,
-  );
 
   List<String> get _ids =>
       widget.claimIds ??
@@ -208,24 +194,17 @@ class _ArkExitRequestViewState extends State<ArkExitRequestView> {
       estimate: estimate,
       quote: quote,
       secureBitcoinAddress: rendered.secureBitcoinAddress,
-      fundFees: rendered.fundFees,
-      savedDestination: switch (rendered.savedDestination) {
-        final read? => () => read(_ids),
-        null => null,
-      },
     );
-    if (outcome == null || !_current(rendered, revision)) return;
+    // The exit started whatever the wallet published meanwhile.
+    if (outcome == null || !mounted || _consumed) return;
     setState(() => _consumed = true);
-    rendered.onStarted?.call(outcome);
+    widget.onStarted?.call(outcome);
   }
 
-  /// Unknown stays unknown: stale or incomplete inventories have no total.
+  /// What the chosen VTXOs are worth. A claim of a stale inventory has no total; an exit always does, an unreachable server is what it is for.
   Sats? _value() {
     final ids = _ids;
-    if (widget.snapshot.stale ||
-        (widget.claimIds == null && !widget.snapshot.vtxoInventoryComplete)) {
-      return null;
-    }
+    if (widget.claimIds != null && widget.snapshot.stale) return null;
     final values = widget.claimIds == null
         ? widget.snapshot.vtxos
               .where((vtxo) => ids.contains(vtxo.id))
@@ -245,10 +224,7 @@ class _ArkExitRequestViewState extends State<ArkExitRequestView> {
       _selected.clear();
       ++_revision;
     }
-    if (!identical(oldWidget.snapshot, widget.snapshot)) {
-      _estimatedFor = null;
-      _reestimate();
-    }
+    if (!identical(oldWidget.snapshot, widget.snapshot)) _reestimate();
   }
 
   @override
@@ -259,7 +235,7 @@ class _ArkExitRequestViewState extends State<ArkExitRequestView> {
     final claim = widget.claimIds != null;
     final ready =
         !_consumed && (claim ? _request() != null : _estimated != null);
-    final eligible = _eligible.toList();
+    final eligible = arkExitCandidates(rendered.snapshot).toList();
     final tip = rendered.snapshot.stale ? null : rendered.snapshot.tipHeight;
     final quote = _estimated;
     final claimFee = quote?.claimFee;

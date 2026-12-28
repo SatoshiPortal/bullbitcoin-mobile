@@ -49,6 +49,7 @@ void main() {
         executionMode: mode,
         stageBudget: FakeBudget(),
         opener: native,
+        claimDelivery: FakeClaimDelivery(native),
         preflight: FakePreflight(),
         exitObserver: observer,
       );

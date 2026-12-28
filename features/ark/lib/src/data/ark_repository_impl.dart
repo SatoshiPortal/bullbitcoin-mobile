@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'dart:async';
 
 import 'package:ark/ark.dart';
@@ -85,9 +87,15 @@ final class ArkRepositoryImpl implements ArkRepository {
     ArkReceiveRequest request,
   ) => _run(() => _client.receive(account, request));
   @override
-  Future<Result<ArkOperation?, ArkFailure>> progressStartedExits(
+  Future<Result<ArkExitFees, ArkFailure>> progressStartedExits(
     ArkAccountId account,
   ) => _run(() => _client.progressStartedExits(account));
+  @override
+  Future<Result<bool, ArkFailure>> payExitFee(
+    ArkAccountId account,
+    ArkExitFee fee, {
+    required Uint8List child,
+  }) => _run(() => _client.payExitFee(account, fee, child: child));
 
   // A claim interrupted after admission is journalled; saved-claim delivery
   // reconciles it on the next pass, so a lost reply is not a lost claim.
@@ -116,8 +124,6 @@ final class ArkRepositoryImpl implements ArkRepository {
     ArkStaleQuoteFailure() => const ArkReviewExpiredFailure(),
     ArkRecoveryRequiredFailure() => const ArkAccountRecoveryFailure(),
     ArkInsufficientFundsFailure() => const ArkPaymentInsufficientFundsFailure(),
-    ArkExitFeesShortFailure(:final missing, :final incoming) =>
-      ArkExitAwaitingFeesFailure(missing: missing, incoming: incoming),
     ArkOutcomeUnknownFailure(:final operationId) =>
       ArkSubmissionUncertainFailure(operationId),
     ArkNativeFailure() => const ArkUnexpectedFailure(),

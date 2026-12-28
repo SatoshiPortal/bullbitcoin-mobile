@@ -96,15 +96,10 @@ async fn a_new_wallet_is_paid_at_the_first_address_of_its_reserve() {
     let wallet = open(OpenMode::New, &path, chain).await.unwrap();
     let payout = wallet.expiry_payout_address().await.unwrap();
     assert_eq!(payout, Some(first_reserve_address()));
-    // The payout address is never handed out to fund the reserve.
-    let funding = wallet.reserve_address().await.unwrap();
-    assert_ne!(Some(&funding), payout.as_ref());
     wallet.close().await.unwrap();
 
     let reopened = open(OpenMode::Existing, &path, chain).await.unwrap();
     assert_eq!(reopened.expiry_payout_address().await.unwrap(), payout);
-    let next = reopened.reserve_address().await.unwrap();
-    assert!(next != funding && Some(&next) != payout.as_ref());
     reopened.close().await.unwrap();
 
     stop.store(true, Ordering::Relaxed);

@@ -4,6 +4,7 @@ library;
 export 'src/domain/ark_client.dart';
 export 'src/domain/ark_wallet_failure.dart';
 export 'src/domain/entities/ark_account.dart';
+export 'src/domain/entities/ark_exit_fees.dart';
 export 'src/domain/entities/ark_snapshot.dart';
 export 'src/domain/entities/ark_quote.dart';
 export 'src/domain/entities/ark_operation.dart';

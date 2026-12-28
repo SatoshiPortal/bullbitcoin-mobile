@@ -64,17 +64,9 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   );
 
   @protected
-  ScuttleExitProgressReview dco_decode_box_autoadd_scuttle_exit_progress_review(
-    dynamic raw,
-  );
-
-  @protected
   ScuttleExpiryPayoutSweep dco_decode_box_autoadd_scuttle_expiry_payout_sweep(
     dynamic raw,
   );
-
-  @protected
-  ScuttleReserveCoin dco_decode_box_autoadd_scuttle_reserve_coin(dynamic raw);
 
   @protected
   ScuttleServerInfo dco_decode_box_autoadd_scuttle_server_info(dynamic raw);
@@ -95,6 +87,9 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   List<String> dco_decode_list_String(dynamic raw);
 
   @protected
+  Uint64List dco_decode_list_prim_u_64_strict(dynamic raw);
+
+  @protected
   List<int> dco_decode_list_prim_u_8_loose(dynamic raw);
 
   @protected
@@ -109,10 +104,7 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   );
 
   @protected
-  List<ScuttleExitCpfpStep> dco_decode_list_scuttle_exit_cpfp_step(dynamic raw);
-
-  @protected
-  List<ScuttleExitProgress> dco_decode_list_scuttle_exit_progress(dynamic raw);
+  List<ScuttleExitFee> dco_decode_list_scuttle_exit_fee(dynamic raw);
 
   @protected
   List<ScuttleLightningReceive> dco_decode_list_scuttle_lightning_receive(
@@ -131,9 +123,6 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   List<ScuttlePaymentOption> dco_decode_list_scuttle_payment_option(
     dynamic raw,
   );
-
-  @protected
-  List<ScuttleReserveCoin> dco_decode_list_scuttle_reserve_coin(dynamic raw);
 
   @protected
   List<ScuttleRoundState> dco_decode_list_scuttle_round_state(dynamic raw);
@@ -165,11 +154,6 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   dco_decode_opt_box_autoadd_scuttle_expiry_payout_sweep(dynamic raw);
 
   @protected
-  ScuttleReserveCoin? dco_decode_opt_box_autoadd_scuttle_reserve_coin(
-    dynamic raw,
-  );
-
-  @protected
   ScuttleServerInfo? dco_decode_opt_box_autoadd_scuttle_server_info(
     dynamic raw,
   );
@@ -179,11 +163,6 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
 
   @protected
   BigInt? dco_decode_opt_box_autoadd_u_64(dynamic raw);
-
-  @protected
-  List<ScuttleExitProgress>? dco_decode_opt_list_scuttle_exit_progress(
-    dynamic raw,
-  );
 
   @protected
   ScuttleBoardAnchor dco_decode_scuttle_board_anchor(dynamic raw);
@@ -213,21 +192,13 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   ScuttleExitClaimInput dco_decode_scuttle_exit_claim_input(dynamic raw);
 
   @protected
-  ScuttleExitCpfpCandidate dco_decode_scuttle_exit_cpfp_candidate(dynamic raw);
-
-  @protected
-  ScuttleExitCpfpStep dco_decode_scuttle_exit_cpfp_step(dynamic raw);
+  ScuttleExitFee dco_decode_scuttle_exit_fee(dynamic raw);
 
   @protected
   ScuttleExitFeeEstimate dco_decode_scuttle_exit_fee_estimate(dynamic raw);
 
   @protected
-  ScuttleExitProgress dco_decode_scuttle_exit_progress(dynamic raw);
-
-  @protected
-  ScuttleExitProgressReview dco_decode_scuttle_exit_progress_review(
-    dynamic raw,
-  );
+  ScuttleExitFees dco_decode_scuttle_exit_fees(dynamic raw);
 
   @protected
   ScuttleExitState dco_decode_scuttle_exit_state(dynamic raw);
@@ -258,12 +229,6 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   );
 
   @protected
-  ScuttleMixedClaim dco_decode_scuttle_mixed_claim(dynamic raw);
-
-  @protected
-  ScuttleMixedClaimReview dco_decode_scuttle_mixed_claim_review(dynamic raw);
-
-  @protected
   ScuttleMovement dco_decode_scuttle_movement(dynamic raw);
 
   @protected
@@ -289,9 +254,6 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
 
   @protected
   ScuttleRecoveryStatus dco_decode_scuttle_recovery_status(dynamic raw);
-
-  @protected
-  ScuttleReserveCoin dco_decode_scuttle_reserve_coin(dynamic raw);
 
   @protected
   ScuttleRoundFlow dco_decode_scuttle_round_flow(dynamic raw);
@@ -364,17 +326,7 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   );
 
   @protected
-  ScuttleExitProgressReview sse_decode_box_autoadd_scuttle_exit_progress_review(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   ScuttleExpiryPayoutSweep sse_decode_box_autoadd_scuttle_expiry_payout_sweep(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  ScuttleReserveCoin sse_decode_box_autoadd_scuttle_reserve_coin(
     SseDeserializer deserializer,
   );
 
@@ -399,6 +351,9 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   List<String> sse_decode_list_String(SseDeserializer deserializer);
 
   @protected
+  Uint64List sse_decode_list_prim_u_64_strict(SseDeserializer deserializer);
+
+  @protected
   List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer);
 
   @protected
@@ -413,12 +368,7 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   );
 
   @protected
-  List<ScuttleExitCpfpStep> sse_decode_list_scuttle_exit_cpfp_step(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  List<ScuttleExitProgress> sse_decode_list_scuttle_exit_progress(
+  List<ScuttleExitFee> sse_decode_list_scuttle_exit_fee(
     SseDeserializer deserializer,
   );
 
@@ -439,11 +389,6 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
 
   @protected
   List<ScuttlePaymentOption> sse_decode_list_scuttle_payment_option(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  List<ScuttleReserveCoin> sse_decode_list_scuttle_reserve_coin(
     SseDeserializer deserializer,
   );
 
@@ -481,11 +426,6 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   );
 
   @protected
-  ScuttleReserveCoin? sse_decode_opt_box_autoadd_scuttle_reserve_coin(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   ScuttleServerInfo? sse_decode_opt_box_autoadd_scuttle_server_info(
     SseDeserializer deserializer,
   );
@@ -495,11 +435,6 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
 
   @protected
   BigInt? sse_decode_opt_box_autoadd_u_64(SseDeserializer deserializer);
-
-  @protected
-  List<ScuttleExitProgress>? sse_decode_opt_list_scuttle_exit_progress(
-    SseDeserializer deserializer,
-  );
 
   @protected
   ScuttleBoardAnchor sse_decode_scuttle_board_anchor(
@@ -543,14 +478,7 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   );
 
   @protected
-  ScuttleExitCpfpCandidate sse_decode_scuttle_exit_cpfp_candidate(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  ScuttleExitCpfpStep sse_decode_scuttle_exit_cpfp_step(
-    SseDeserializer deserializer,
-  );
+  ScuttleExitFee sse_decode_scuttle_exit_fee(SseDeserializer deserializer);
 
   @protected
   ScuttleExitFeeEstimate sse_decode_scuttle_exit_fee_estimate(
@@ -558,14 +486,7 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   );
 
   @protected
-  ScuttleExitProgress sse_decode_scuttle_exit_progress(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  ScuttleExitProgressReview sse_decode_scuttle_exit_progress_review(
-    SseDeserializer deserializer,
-  );
+  ScuttleExitFees sse_decode_scuttle_exit_fees(SseDeserializer deserializer);
 
   @protected
   ScuttleExitState sse_decode_scuttle_exit_state(SseDeserializer deserializer);
@@ -602,16 +523,6 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
 
   @protected
   ScuttleLightningSendStatus sse_decode_scuttle_lightning_send_status(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  ScuttleMixedClaim sse_decode_scuttle_mixed_claim(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  ScuttleMixedClaimReview sse_decode_scuttle_mixed_claim_review(
     SseDeserializer deserializer,
   );
 
@@ -653,11 +564,6 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
 
   @protected
   ScuttleRecoveryStatus sse_decode_scuttle_recovery_status(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  ScuttleReserveCoin sse_decode_scuttle_reserve_coin(
     SseDeserializer deserializer,
   );
 
@@ -730,17 +636,6 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   }
 
   @protected
-  ffi.Pointer<wire_cst_scuttle_exit_progress_review>
-  cst_encode_box_autoadd_scuttle_exit_progress_review(
-    ScuttleExitProgressReview raw,
-  ) {
-    // Codec=Cst (C-struct based), see doc to use other codecs
-    final ptr = wire.cst_new_box_autoadd_scuttle_exit_progress_review();
-    cst_api_fill_to_wire_scuttle_exit_progress_review(raw, ptr.ref);
-    return ptr;
-  }
-
-  @protected
   ffi.Pointer<wire_cst_scuttle_expiry_payout_sweep>
   cst_encode_box_autoadd_scuttle_expiry_payout_sweep(
     ScuttleExpiryPayoutSweep raw,
@@ -748,15 +643,6 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
     // Codec=Cst (C-struct based), see doc to use other codecs
     final ptr = wire.cst_new_box_autoadd_scuttle_expiry_payout_sweep();
     cst_api_fill_to_wire_scuttle_expiry_payout_sweep(raw, ptr.ref);
-    return ptr;
-  }
-
-  @protected
-  ffi.Pointer<wire_cst_scuttle_reserve_coin>
-  cst_encode_box_autoadd_scuttle_reserve_coin(ScuttleReserveCoin raw) {
-    // Codec=Cst (C-struct based), see doc to use other codecs
-    final ptr = wire.cst_new_box_autoadd_scuttle_reserve_coin();
-    cst_api_fill_to_wire_scuttle_reserve_coin(raw, ptr.ref);
     return ptr;
   }
 
@@ -794,6 +680,16 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
     for (var i = 0; i < raw.length; ++i) {
       ans.ref.ptr[i] = cst_encode_String(raw[i]);
     }
+    return ans;
+  }
+
+  @protected
+  ffi.Pointer<wire_cst_list_prim_u_64_strict> cst_encode_list_prim_u_64_strict(
+    Uint64List raw,
+  ) {
+    // Codec=Cst (C-struct based), see doc to use other codecs
+    final ans = wire.cst_new_list_prim_u_64_strict(raw.length);
+    ans.ref.ptr.asTypedList(raw.length).setAll(0, raw.inner);
     return ans;
   }
 
@@ -841,23 +737,13 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   }
 
   @protected
-  ffi.Pointer<wire_cst_list_scuttle_exit_cpfp_step>
-  cst_encode_list_scuttle_exit_cpfp_step(List<ScuttleExitCpfpStep> raw) {
+  ffi.Pointer<wire_cst_list_scuttle_exit_fee> cst_encode_list_scuttle_exit_fee(
+    List<ScuttleExitFee> raw,
+  ) {
     // Codec=Cst (C-struct based), see doc to use other codecs
-    final ans = wire.cst_new_list_scuttle_exit_cpfp_step(raw.length);
+    final ans = wire.cst_new_list_scuttle_exit_fee(raw.length);
     for (var i = 0; i < raw.length; ++i) {
-      cst_api_fill_to_wire_scuttle_exit_cpfp_step(raw[i], ans.ref.ptr[i]);
-    }
-    return ans;
-  }
-
-  @protected
-  ffi.Pointer<wire_cst_list_scuttle_exit_progress>
-  cst_encode_list_scuttle_exit_progress(List<ScuttleExitProgress> raw) {
-    // Codec=Cst (C-struct based), see doc to use other codecs
-    final ans = wire.cst_new_list_scuttle_exit_progress(raw.length);
-    for (var i = 0; i < raw.length; ++i) {
-      cst_api_fill_to_wire_scuttle_exit_progress(raw[i], ans.ref.ptr[i]);
+      cst_api_fill_to_wire_scuttle_exit_fee(raw[i], ans.ref.ptr[i]);
     }
     return ans;
   }
@@ -903,17 +789,6 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
     final ans = wire.cst_new_list_scuttle_payment_option(raw.length);
     for (var i = 0; i < raw.length; ++i) {
       cst_api_fill_to_wire_scuttle_payment_option(raw[i], ans.ref.ptr[i]);
-    }
-    return ans;
-  }
-
-  @protected
-  ffi.Pointer<wire_cst_list_scuttle_reserve_coin>
-  cst_encode_list_scuttle_reserve_coin(List<ScuttleReserveCoin> raw) {
-    // Codec=Cst (C-struct based), see doc to use other codecs
-    final ans = wire.cst_new_list_scuttle_reserve_coin(raw.length);
-    for (var i = 0; i < raw.length; ++i) {
-      cst_api_fill_to_wire_scuttle_reserve_coin(raw[i], ans.ref.ptr[i]);
     }
     return ans;
   }
@@ -986,15 +861,6 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   }
 
   @protected
-  ffi.Pointer<wire_cst_scuttle_reserve_coin>
-  cst_encode_opt_box_autoadd_scuttle_reserve_coin(ScuttleReserveCoin? raw) {
-    // Codec=Cst (C-struct based), see doc to use other codecs
-    return raw == null
-        ? ffi.nullptr
-        : cst_encode_box_autoadd_scuttle_reserve_coin(raw);
-  }
-
-  @protected
   ffi.Pointer<wire_cst_scuttle_server_info>
   cst_encode_opt_box_autoadd_scuttle_server_info(ScuttleServerInfo? raw) {
     // Codec=Cst (C-struct based), see doc to use other codecs
@@ -1013,15 +879,6 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   ffi.Pointer<ffi.Uint64> cst_encode_opt_box_autoadd_u_64(BigInt? raw) {
     // Codec=Cst (C-struct based), see doc to use other codecs
     return raw == null ? ffi.nullptr : cst_encode_box_autoadd_u_64(raw);
-  }
-
-  @protected
-  ffi.Pointer<wire_cst_list_scuttle_exit_progress>
-  cst_encode_opt_list_scuttle_exit_progress(List<ScuttleExitProgress>? raw) {
-    // Codec=Cst (C-struct based), see doc to use other codecs
-    return raw == null
-        ? ffi.nullptr
-        : cst_encode_list_scuttle_exit_progress(raw);
   }
 
   @protected
@@ -1045,27 +902,11 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   }
 
   @protected
-  void cst_api_fill_to_wire_box_autoadd_scuttle_exit_progress_review(
-    ScuttleExitProgressReview apiObj,
-    ffi.Pointer<wire_cst_scuttle_exit_progress_review> wireObj,
-  ) {
-    cst_api_fill_to_wire_scuttle_exit_progress_review(apiObj, wireObj.ref);
-  }
-
-  @protected
   void cst_api_fill_to_wire_box_autoadd_scuttle_expiry_payout_sweep(
     ScuttleExpiryPayoutSweep apiObj,
     ffi.Pointer<wire_cst_scuttle_expiry_payout_sweep> wireObj,
   ) {
     cst_api_fill_to_wire_scuttle_expiry_payout_sweep(apiObj, wireObj.ref);
-  }
-
-  @protected
-  void cst_api_fill_to_wire_box_autoadd_scuttle_reserve_coin(
-    ScuttleReserveCoin apiObj,
-    ffi.Pointer<wire_cst_scuttle_reserve_coin> wireObj,
-  ) {
-    cst_api_fill_to_wire_scuttle_reserve_coin(apiObj, wireObj.ref);
   }
 
   @protected
@@ -1170,26 +1011,16 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   }
 
   @protected
-  void cst_api_fill_to_wire_scuttle_exit_cpfp_candidate(
-    ScuttleExitCpfpCandidate apiObj,
-    wire_cst_scuttle_exit_cpfp_candidate wireObj,
+  void cst_api_fill_to_wire_scuttle_exit_fee(
+    ScuttleExitFee apiObj,
+    wire_cst_scuttle_exit_fee wireObj,
   ) {
     wireObj.exit_txid = cst_encode_String(apiObj.exitTxid);
-    wireObj.child_txid = cst_encode_String(apiObj.childTxid);
-    wireObj.raw_transaction = cst_encode_list_prim_u_8_strict(
-      apiObj.rawTransaction,
+    wireObj.anchor_vout = cst_encode_u_32(apiObj.anchorVout);
+    wireObj.anchor_sats = cst_encode_u_64(apiObj.anchorSats);
+    wireObj.fee_sats_by_coins = cst_encode_list_prim_u_64_strict(
+      apiObj.feeSatsByCoins,
     );
-    wireObj.fee_sats = cst_encode_u_64(apiObj.feeSats);
-    wireObj.reserve_inputs = cst_encode_list_String(apiObj.reserveInputs);
-  }
-
-  @protected
-  void cst_api_fill_to_wire_scuttle_exit_cpfp_step(
-    ScuttleExitCpfpStep apiObj,
-    wire_cst_scuttle_exit_cpfp_step wireObj,
-  ) {
-    wireObj.vtxo_id = cst_encode_String(apiObj.vtxoId);
-    wireObj.parent_txid = cst_encode_String(apiObj.parentTxid);
   }
 
   @protected
@@ -1211,25 +1042,12 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   }
 
   @protected
-  void cst_api_fill_to_wire_scuttle_exit_progress(
-    ScuttleExitProgress apiObj,
-    wire_cst_scuttle_exit_progress wireObj,
+  void cst_api_fill_to_wire_scuttle_exit_fees(
+    ScuttleExitFees apiObj,
+    wire_cst_scuttle_exit_fees wireObj,
   ) {
-    cst_api_fill_to_wire_scuttle_exit(apiObj.exit, wireObj.exit);
-    wireObj.failed = cst_encode_bool(apiObj.failed);
-  }
-
-  @protected
-  void cst_api_fill_to_wire_scuttle_exit_progress_review(
-    ScuttleExitProgressReview apiObj,
-    wire_cst_scuttle_exit_progress_review wireObj,
-  ) {
-    wireObj.account_id = cst_encode_String(apiObj.accountId);
-    wireObj.fee_rate_sat_per_vb = cst_encode_u_64(apiObj.feeRateSatPerVb);
-    wireObj.active_exits = cst_encode_list_scuttle_exit(apiObj.activeExits);
-    wireObj.confirmed_coins = cst_encode_list_scuttle_reserve_coin(
-      apiObj.confirmedCoins,
-    );
+    wireObj.due = cst_encode_list_scuttle_exit_fee(apiObj.due);
+    wireObj.remaining_sats = cst_encode_u_64(apiObj.remainingSats);
   }
 
   @protected
@@ -1283,30 +1101,6 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
     wire_cst_scuttle_lightning_send wireObj,
   ) {
     wireObj.payment_hash = cst_encode_String(apiObj.paymentHash);
-    wireObj.amount_sats = cst_encode_u_64(apiObj.amountSats);
-    wireObj.fee_sats = cst_encode_u_64(apiObj.feeSats);
-  }
-
-  @protected
-  void cst_api_fill_to_wire_scuttle_mixed_claim(
-    ScuttleMixedClaim apiObj,
-    wire_cst_scuttle_mixed_claim wireObj,
-  ) {
-    wireObj.signed_psbt = cst_encode_list_prim_u_8_strict(apiObj.signedPsbt);
-    wireObj.raw_transaction = cst_encode_list_prim_u_8_strict(
-      apiObj.rawTransaction,
-    );
-    wireObj.txid = cst_encode_String(apiObj.txid);
-    wireObj.fee_sats = cst_encode_u_64(apiObj.feeSats);
-    wireObj.inputs = cst_encode_list_scuttle_exit_claim_input(apiObj.inputs);
-  }
-
-  @protected
-  void cst_api_fill_to_wire_scuttle_mixed_claim_review(
-    ScuttleMixedClaimReview apiObj,
-    wire_cst_scuttle_mixed_claim_review wireObj,
-  ) {
-    wireObj.reserve = cst_encode_list_scuttle_reserve_coin(apiObj.reserve);
     wireObj.amount_sats = cst_encode_u_64(apiObj.amountSats);
     wireObj.fee_sats = cst_encode_u_64(apiObj.feeSats);
   }
@@ -1376,16 +1170,6 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   ) {
     wireObj.amount_sats = cst_encode_opt_box_autoadd_u_64(apiObj.amountSats);
     wireObj.options = cst_encode_list_scuttle_payment_option(apiObj.options);
-  }
-
-  @protected
-  void cst_api_fill_to_wire_scuttle_reserve_coin(
-    ScuttleReserveCoin apiObj,
-    wire_cst_scuttle_reserve_coin wireObj,
-  ) {
-    wireObj.outpoint = cst_encode_String(apiObj.outpoint);
-    wireObj.amount_sats = cst_encode_u_64(apiObj.amountSats);
-    wireObj.confirmation_height = cst_encode_u_32(apiObj.confirmationHeight);
   }
 
   @protected
@@ -1549,20 +1333,8 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   );
 
   @protected
-  void sse_encode_box_autoadd_scuttle_exit_progress_review(
-    ScuttleExitProgressReview self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_box_autoadd_scuttle_expiry_payout_sweep(
     ScuttleExpiryPayoutSweep self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_scuttle_reserve_coin(
-    ScuttleReserveCoin self,
     SseSerializer serializer,
   );
 
@@ -1588,6 +1360,12 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   void sse_encode_list_String(List<String> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_prim_u_64_strict(
+    Uint64List self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_prim_u_8_loose(List<int> self, SseSerializer serializer);
 
   @protected
@@ -1609,14 +1387,8 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   );
 
   @protected
-  void sse_encode_list_scuttle_exit_cpfp_step(
-    List<ScuttleExitCpfpStep> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_scuttle_exit_progress(
-    List<ScuttleExitProgress> self,
+  void sse_encode_list_scuttle_exit_fee(
+    List<ScuttleExitFee> self,
     SseSerializer serializer,
   );
 
@@ -1641,12 +1413,6 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   @protected
   void sse_encode_list_scuttle_payment_option(
     List<ScuttlePaymentOption> self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_list_scuttle_reserve_coin(
-    List<ScuttleReserveCoin> self,
     SseSerializer serializer,
   );
 
@@ -1693,12 +1459,6 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_scuttle_reserve_coin(
-    ScuttleReserveCoin? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_opt_box_autoadd_scuttle_server_info(
     ScuttleServerInfo? self,
     SseSerializer serializer,
@@ -1709,12 +1469,6 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_u_64(BigInt? self, SseSerializer serializer);
-
-  @protected
-  void sse_encode_opt_list_scuttle_exit_progress(
-    List<ScuttleExitProgress>? self,
-    SseSerializer serializer,
-  );
 
   @protected
   void sse_encode_scuttle_board_anchor(
@@ -1768,14 +1522,8 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   );
 
   @protected
-  void sse_encode_scuttle_exit_cpfp_candidate(
-    ScuttleExitCpfpCandidate self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_scuttle_exit_cpfp_step(
-    ScuttleExitCpfpStep self,
+  void sse_encode_scuttle_exit_fee(
+    ScuttleExitFee self,
     SseSerializer serializer,
   );
 
@@ -1786,14 +1534,8 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   );
 
   @protected
-  void sse_encode_scuttle_exit_progress(
-    ScuttleExitProgress self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_scuttle_exit_progress_review(
-    ScuttleExitProgressReview self,
+  void sse_encode_scuttle_exit_fees(
+    ScuttleExitFees self,
     SseSerializer serializer,
   );
 
@@ -1842,18 +1584,6 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   @protected
   void sse_encode_scuttle_lightning_send_status(
     ScuttleLightningSendStatus self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_scuttle_mixed_claim(
-    ScuttleMixedClaim self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_scuttle_mixed_claim_review(
-    ScuttleMixedClaimReview self,
     SseSerializer serializer,
   );
 
@@ -1908,12 +1638,6 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   @protected
   void sse_encode_scuttle_recovery_status(
     ScuttleRecoveryStatus self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_scuttle_reserve_coin(
-    ScuttleReserveCoin self,
     SseSerializer serializer,
   );
 
@@ -2029,23 +1753,6 @@ class ScuttleCoreWire implements BaseWire {
       _cst_new_box_autoadd_scuttle_cosigner_verdictPtr
           .asFunction<ffi.Pointer<ffi.Int32> Function(int)>();
 
-  ffi.Pointer<wire_cst_scuttle_exit_progress_review>
-  cst_new_box_autoadd_scuttle_exit_progress_review() {
-    return _cst_new_box_autoadd_scuttle_exit_progress_review();
-  }
-
-  late final _cst_new_box_autoadd_scuttle_exit_progress_reviewPtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Pointer<wire_cst_scuttle_exit_progress_review> Function()
-        >
-      >('frbgen_ark_cst_new_box_autoadd_scuttle_exit_progress_review');
-  late final _cst_new_box_autoadd_scuttle_exit_progress_review =
-      _cst_new_box_autoadd_scuttle_exit_progress_reviewPtr
-          .asFunction<
-            ffi.Pointer<wire_cst_scuttle_exit_progress_review> Function()
-          >();
-
   ffi.Pointer<wire_cst_scuttle_expiry_payout_sweep>
   cst_new_box_autoadd_scuttle_expiry_payout_sweep() {
     return _cst_new_box_autoadd_scuttle_expiry_payout_sweep();
@@ -2062,21 +1769,6 @@ class ScuttleCoreWire implements BaseWire {
           .asFunction<
             ffi.Pointer<wire_cst_scuttle_expiry_payout_sweep> Function()
           >();
-
-  ffi.Pointer<wire_cst_scuttle_reserve_coin>
-  cst_new_box_autoadd_scuttle_reserve_coin() {
-    return _cst_new_box_autoadd_scuttle_reserve_coin();
-  }
-
-  late final _cst_new_box_autoadd_scuttle_reserve_coinPtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Pointer<wire_cst_scuttle_reserve_coin> Function()
-        >
-      >('frbgen_ark_cst_new_box_autoadd_scuttle_reserve_coin');
-  late final _cst_new_box_autoadd_scuttle_reserve_coin =
-      _cst_new_box_autoadd_scuttle_reserve_coinPtr
-          .asFunction<ffi.Pointer<wire_cst_scuttle_reserve_coin> Function()>();
 
   ffi.Pointer<wire_cst_scuttle_server_info>
   cst_new_box_autoadd_scuttle_server_info() {
@@ -2125,6 +1817,21 @@ class ScuttleCoreWire implements BaseWire {
       >('frbgen_ark_cst_new_list_String');
   late final _cst_new_list_String = _cst_new_list_StringPtr
       .asFunction<ffi.Pointer<wire_cst_list_String> Function(int)>();
+
+  ffi.Pointer<wire_cst_list_prim_u_64_strict> cst_new_list_prim_u_64_strict(
+    int len,
+  ) {
+    return _cst_new_list_prim_u_64_strict(len);
+  }
+
+  late final _cst_new_list_prim_u_64_strictPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Pointer<wire_cst_list_prim_u_64_strict> Function(ffi.Int32)
+        >
+      >('frbgen_ark_cst_new_list_prim_u_64_strict');
+  late final _cst_new_list_prim_u_64_strict = _cst_new_list_prim_u_64_strictPtr
+      .asFunction<ffi.Pointer<wire_cst_list_prim_u_64_strict> Function(int)>();
 
   ffi.Pointer<wire_cst_list_prim_u_8_loose> cst_new_list_prim_u_8_loose(
     int len,
@@ -2188,39 +1895,20 @@ class ScuttleCoreWire implements BaseWire {
             ffi.Pointer<wire_cst_list_scuttle_exit_claim_input> Function(int)
           >();
 
-  ffi.Pointer<wire_cst_list_scuttle_exit_cpfp_step>
-  cst_new_list_scuttle_exit_cpfp_step(int len) {
-    return _cst_new_list_scuttle_exit_cpfp_step(len);
+  ffi.Pointer<wire_cst_list_scuttle_exit_fee> cst_new_list_scuttle_exit_fee(
+    int len,
+  ) {
+    return _cst_new_list_scuttle_exit_fee(len);
   }
 
-  late final _cst_new_list_scuttle_exit_cpfp_stepPtr =
+  late final _cst_new_list_scuttle_exit_feePtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Pointer<wire_cst_list_scuttle_exit_cpfp_step> Function(ffi.Int32)
+          ffi.Pointer<wire_cst_list_scuttle_exit_fee> Function(ffi.Int32)
         >
-      >('frbgen_ark_cst_new_list_scuttle_exit_cpfp_step');
-  late final _cst_new_list_scuttle_exit_cpfp_step =
-      _cst_new_list_scuttle_exit_cpfp_stepPtr
-          .asFunction<
-            ffi.Pointer<wire_cst_list_scuttle_exit_cpfp_step> Function(int)
-          >();
-
-  ffi.Pointer<wire_cst_list_scuttle_exit_progress>
-  cst_new_list_scuttle_exit_progress(int len) {
-    return _cst_new_list_scuttle_exit_progress(len);
-  }
-
-  late final _cst_new_list_scuttle_exit_progressPtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Pointer<wire_cst_list_scuttle_exit_progress> Function(ffi.Int32)
-        >
-      >('frbgen_ark_cst_new_list_scuttle_exit_progress');
-  late final _cst_new_list_scuttle_exit_progress =
-      _cst_new_list_scuttle_exit_progressPtr
-          .asFunction<
-            ffi.Pointer<wire_cst_list_scuttle_exit_progress> Function(int)
-          >();
+      >('frbgen_ark_cst_new_list_scuttle_exit_fee');
+  late final _cst_new_list_scuttle_exit_fee = _cst_new_list_scuttle_exit_feePtr
+      .asFunction<ffi.Pointer<wire_cst_list_scuttle_exit_fee> Function(int)>();
 
   ffi.Pointer<wire_cst_list_scuttle_lightning_receive>
   cst_new_list_scuttle_lightning_receive(int len) {
@@ -2288,23 +1976,6 @@ class ScuttleCoreWire implements BaseWire {
       _cst_new_list_scuttle_payment_optionPtr
           .asFunction<
             ffi.Pointer<wire_cst_list_scuttle_payment_option> Function(int)
-          >();
-
-  ffi.Pointer<wire_cst_list_scuttle_reserve_coin>
-  cst_new_list_scuttle_reserve_coin(int len) {
-    return _cst_new_list_scuttle_reserve_coin(len);
-  }
-
-  late final _cst_new_list_scuttle_reserve_coinPtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Pointer<wire_cst_list_scuttle_reserve_coin> Function(ffi.Int32)
-        >
-      >('frbgen_ark_cst_new_list_scuttle_reserve_coin');
-  late final _cst_new_list_scuttle_reserve_coin =
-      _cst_new_list_scuttle_reserve_coinPtr
-          .asFunction<
-            ffi.Pointer<wire_cst_list_scuttle_reserve_coin> Function(int)
           >();
 
   ffi.Pointer<wire_cst_list_scuttle_round_state>
@@ -2393,6 +2064,21 @@ class ScuttleCoreWire implements BaseWire {
   late final _store_dart_post_cobject = _store_dart_post_cobjectPtr
       .asFunction<void Function(DartPostCObjectFnType)>();
 
+  void wire__crate__api__wallet__ScuttleWallet_advance_exits(
+    int port_,
+    int that,
+  ) {
+    return _wire__crate__api__wallet__ScuttleWallet_advance_exits(port_, that);
+  }
+
+  late final _wire__crate__api__wallet__ScuttleWallet_advance_exitsPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Int64, ffi.UintPtr)>>(
+        'frbgen_ark_wire__crate__api__wallet__ScuttleWallet_advance_exits',
+      );
+  late final _wire__crate__api__wallet__ScuttleWallet_advance_exits =
+      _wire__crate__api__wallet__ScuttleWallet_advance_exitsPtr
+          .asFunction<void Function(int, int)>();
+
   void wire__crate__api__wallet__ScuttleWallet_board_terms(
     int port_,
     int that,
@@ -2459,24 +2145,6 @@ class ScuttleCoreWire implements BaseWire {
       _wire__crate__api__wallet__ScuttleWallet_closePtr
           .asFunction<void Function(int, int)>();
 
-  void wire__crate__api__wallet__ScuttleWallet_confirmed_reserve(
-    int port_,
-    int that,
-  ) {
-    return _wire__crate__api__wallet__ScuttleWallet_confirmed_reserve(
-      port_,
-      that,
-    );
-  }
-
-  late final _wire__crate__api__wallet__ScuttleWallet_confirmed_reservePtr =
-      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Int64, ffi.UintPtr)>>(
-        'frbgen_ark_wire__crate__api__wallet__ScuttleWallet_confirmed_reserve',
-      );
-  late final _wire__crate__api__wallet__ScuttleWallet_confirmed_reserve =
-      _wire__crate__api__wallet__ScuttleWallet_confirmed_reservePtr
-          .asFunction<void Function(int, int)>();
-
   void wire__crate__api__wallet__ScuttleWallet_create_lightning_invoice(
     int port_,
     int that,
@@ -2500,86 +2168,6 @@ class ScuttleCoreWire implements BaseWire {
   late final _wire__crate__api__wallet__ScuttleWallet_create_lightning_invoice =
       _wire__crate__api__wallet__ScuttleWallet_create_lightning_invoicePtr
           .asFunction<void Function(int, int, int)>();
-
-  void wire__crate__api__wallet__ScuttleWallet_deliver_regtest_exit_cpfp(
-    int port_,
-    int that,
-    ffi.Pointer<wire_cst_list_prim_u_8_strict> vtxo_id,
-    ffi.Pointer<wire_cst_list_prim_u_8_strict> exit_txid,
-    ffi.Pointer<wire_cst_list_prim_u_8_strict> child_txid,
-    ffi.Pointer<wire_cst_list_prim_u_8_loose> raw_transaction,
-    int admitted_fee_sats,
-  ) {
-    return _wire__crate__api__wallet__ScuttleWallet_deliver_regtest_exit_cpfp(
-      port_,
-      that,
-      vtxo_id,
-      exit_txid,
-      child_txid,
-      raw_transaction,
-      admitted_fee_sats,
-    );
-  }
-
-  late final _wire__crate__api__wallet__ScuttleWallet_deliver_regtest_exit_cpfpPtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Void Function(
-            ffi.Int64,
-            ffi.UintPtr,
-            ffi.Pointer<wire_cst_list_prim_u_8_strict>,
-            ffi.Pointer<wire_cst_list_prim_u_8_strict>,
-            ffi.Pointer<wire_cst_list_prim_u_8_strict>,
-            ffi.Pointer<wire_cst_list_prim_u_8_loose>,
-            ffi.Uint64,
-          )
-        >
-      >(
-        'frbgen_ark_wire__crate__api__wallet__ScuttleWallet_deliver_regtest_exit_cpfp',
-      );
-  late final _wire__crate__api__wallet__ScuttleWallet_deliver_regtest_exit_cpfp =
-      _wire__crate__api__wallet__ScuttleWallet_deliver_regtest_exit_cpfpPtr
-          .asFunction<
-            void Function(
-              int,
-              int,
-              ffi.Pointer<wire_cst_list_prim_u_8_strict>,
-              ffi.Pointer<wire_cst_list_prim_u_8_strict>,
-              ffi.Pointer<wire_cst_list_prim_u_8_strict>,
-              ffi.Pointer<wire_cst_list_prim_u_8_loose>,
-              int,
-            )
-          >();
-
-  void wire__crate__api__wallet__ScuttleWallet_due_regtest_exit_cpfp(
-    int port_,
-    int that,
-    ffi.Pointer<wire_cst_list_String> vtxo_ids,
-  ) {
-    return _wire__crate__api__wallet__ScuttleWallet_due_regtest_exit_cpfp(
-      port_,
-      that,
-      vtxo_ids,
-    );
-  }
-
-  late final _wire__crate__api__wallet__ScuttleWallet_due_regtest_exit_cpfpPtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Void Function(
-            ffi.Int64,
-            ffi.UintPtr,
-            ffi.Pointer<wire_cst_list_String>,
-          )
-        >
-      >(
-        'frbgen_ark_wire__crate__api__wallet__ScuttleWallet_due_regtest_exit_cpfp',
-      );
-  late final _wire__crate__api__wallet__ScuttleWallet_due_regtest_exit_cpfp =
-      _wire__crate__api__wallet__ScuttleWallet_due_regtest_exit_cpfpPtr
-          .asFunction<
-            void Function(int, int, ffi.Pointer<wire_cst_list_String>)
-          >();
 
   void wire__crate__api__wallet__ScuttleWallet_estimate_ark_payment_fee(
     int port_,
@@ -2790,30 +2378,6 @@ class ScuttleCoreWire implements BaseWire {
       _wire__crate__api__wallet__ScuttleWallet_exit_inventoryPtr
           .asFunction<void Function(int, int)>();
 
-  void wire__crate__api__wallet__ScuttleWallet_exit_progress_review(
-    int port_,
-    int that,
-    int fee_rate_sat_per_vb,
-  ) {
-    return _wire__crate__api__wallet__ScuttleWallet_exit_progress_review(
-      port_,
-      that,
-      fee_rate_sat_per_vb,
-    );
-  }
-
-  late final _wire__crate__api__wallet__ScuttleWallet_exit_progress_reviewPtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Void Function(ffi.Int64, ffi.UintPtr, ffi.Uint64)
-        >
-      >(
-        'frbgen_ark_wire__crate__api__wallet__ScuttleWallet_exit_progress_review',
-      );
-  late final _wire__crate__api__wallet__ScuttleWallet_exit_progress_review =
-      _wire__crate__api__wallet__ScuttleWallet_exit_progress_reviewPtr
-          .asFunction<void Function(int, int, int)>();
-
   void wire__crate__api__wallet__ScuttleWallet_expiry_payout_address(
     int port_,
     int that,
@@ -2924,88 +2488,6 @@ class ScuttleCoreWire implements BaseWire {
   late final _wire__crate__api__wallet__ScuttleWallet_history =
       _wire__crate__api__wallet__ScuttleWallet_historyPtr
           .asFunction<void Function(int, int)>();
-
-  void
-  wire__crate__api__wallet__ScuttleWallet_import_confirmed_regtest_cpfp_change(
-    int port_,
-    int that,
-    ffi.Pointer<wire_cst_list_prim_u_8_strict> child_txid,
-    ffi.Pointer<wire_cst_list_prim_u_8_loose> raw_transaction,
-  ) {
-    return _wire__crate__api__wallet__ScuttleWallet_import_confirmed_regtest_cpfp_change(
-      port_,
-      that,
-      child_txid,
-      raw_transaction,
-    );
-  }
-
-  late final _wire__crate__api__wallet__ScuttleWallet_import_confirmed_regtest_cpfp_changePtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Void Function(
-            ffi.Int64,
-            ffi.UintPtr,
-            ffi.Pointer<wire_cst_list_prim_u_8_strict>,
-            ffi.Pointer<wire_cst_list_prim_u_8_loose>,
-          )
-        >
-      >(
-        'frbgen_ark_wire__crate__api__wallet__ScuttleWallet_import_confirmed_regtest_cpfp_change',
-      );
-  late final _wire__crate__api__wallet__ScuttleWallet_import_confirmed_regtest_cpfp_change =
-      _wire__crate__api__wallet__ScuttleWallet_import_confirmed_regtest_cpfp_changePtr
-          .asFunction<
-            void Function(
-              int,
-              int,
-              ffi.Pointer<wire_cst_list_prim_u_8_strict>,
-              ffi.Pointer<wire_cst_list_prim_u_8_loose>,
-            )
-          >();
-
-  void
-  wire__crate__api__wallet__ScuttleWallet_import_initial_regtest_reserve_funding(
-    int port_,
-    int that,
-    ffi.Pointer<wire_cst_list_prim_u_8_strict> txid,
-    ffi.Pointer<wire_cst_list_prim_u_8_strict> destination,
-    int amount_sats,
-  ) {
-    return _wire__crate__api__wallet__ScuttleWallet_import_initial_regtest_reserve_funding(
-      port_,
-      that,
-      txid,
-      destination,
-      amount_sats,
-    );
-  }
-
-  late final _wire__crate__api__wallet__ScuttleWallet_import_initial_regtest_reserve_fundingPtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Void Function(
-            ffi.Int64,
-            ffi.UintPtr,
-            ffi.Pointer<wire_cst_list_prim_u_8_strict>,
-            ffi.Pointer<wire_cst_list_prim_u_8_strict>,
-            ffi.Uint64,
-          )
-        >
-      >(
-        'frbgen_ark_wire__crate__api__wallet__ScuttleWallet_import_initial_regtest_reserve_funding',
-      );
-  late final _wire__crate__api__wallet__ScuttleWallet_import_initial_regtest_reserve_funding =
-      _wire__crate__api__wallet__ScuttleWallet_import_initial_regtest_reserve_fundingPtr
-          .asFunction<
-            void Function(
-              int,
-              int,
-              ffi.Pointer<wire_cst_list_prim_u_8_strict>,
-              ffi.Pointer<wire_cst_list_prim_u_8_strict>,
-              int,
-            )
-          >();
 
   void wire__crate__api__wallet__ScuttleWallet_initial_scan(
     int port_,
@@ -3191,6 +2673,42 @@ class ScuttleCoreWire implements BaseWire {
       _wire__crate__api__wallet__ScuttleWallet_parse_payment_requestPtr
           .asFunction<
             void Function(int, int, ffi.Pointer<wire_cst_list_prim_u_8_strict>)
+          >();
+
+  void wire__crate__api__wallet__ScuttleWallet_pay_exit_fee(
+    int port_,
+    int that,
+    ffi.Pointer<wire_cst_list_prim_u_8_strict> exit_txid,
+    ffi.Pointer<wire_cst_list_prim_u_8_loose> child,
+  ) {
+    return _wire__crate__api__wallet__ScuttleWallet_pay_exit_fee(
+      port_,
+      that,
+      exit_txid,
+      child,
+    );
+  }
+
+  late final _wire__crate__api__wallet__ScuttleWallet_pay_exit_feePtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Void Function(
+            ffi.Int64,
+            ffi.UintPtr,
+            ffi.Pointer<wire_cst_list_prim_u_8_strict>,
+            ffi.Pointer<wire_cst_list_prim_u_8_loose>,
+          )
+        >
+      >('frbgen_ark_wire__crate__api__wallet__ScuttleWallet_pay_exit_fee');
+  late final _wire__crate__api__wallet__ScuttleWallet_pay_exit_fee =
+      _wire__crate__api__wallet__ScuttleWallet_pay_exit_feePtr
+          .asFunction<
+            void Function(
+              int,
+              int,
+              ffi.Pointer<wire_cst_list_prim_u_8_strict>,
+              ffi.Pointer<wire_cst_list_prim_u_8_loose>,
+            )
           >();
 
   void wire__crate__api__wallet__ScuttleWallet_pay_lightning_invoice(
@@ -3380,138 +2898,6 @@ class ScuttleCoreWire implements BaseWire {
             )
           >();
 
-  void wire__crate__api__wallet__ScuttleWallet_prepare_regtest_exit_cpfp(
-    int port_,
-    int that,
-    ffi.Pointer<wire_cst_list_prim_u_8_strict> vtxo_id,
-    ffi.Pointer<wire_cst_list_prim_u_8_strict> exit_txid,
-    int fee_rate_sat_per_vb,
-    int remaining_fee_sats,
-  ) {
-    return _wire__crate__api__wallet__ScuttleWallet_prepare_regtest_exit_cpfp(
-      port_,
-      that,
-      vtxo_id,
-      exit_txid,
-      fee_rate_sat_per_vb,
-      remaining_fee_sats,
-    );
-  }
-
-  late final _wire__crate__api__wallet__ScuttleWallet_prepare_regtest_exit_cpfpPtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Void Function(
-            ffi.Int64,
-            ffi.UintPtr,
-            ffi.Pointer<wire_cst_list_prim_u_8_strict>,
-            ffi.Pointer<wire_cst_list_prim_u_8_strict>,
-            ffi.Uint64,
-            ffi.Uint64,
-          )
-        >
-      >(
-        'frbgen_ark_wire__crate__api__wallet__ScuttleWallet_prepare_regtest_exit_cpfp',
-      );
-  late final _wire__crate__api__wallet__ScuttleWallet_prepare_regtest_exit_cpfp =
-      _wire__crate__api__wallet__ScuttleWallet_prepare_regtest_exit_cpfpPtr
-          .asFunction<
-            void Function(
-              int,
-              int,
-              ffi.Pointer<wire_cst_list_prim_u_8_strict>,
-              ffi.Pointer<wire_cst_list_prim_u_8_strict>,
-              int,
-              int,
-            )
-          >();
-
-  void wire__crate__api__wallet__ScuttleWallet_prepare_regtest_mixed_claim(
-    int port_,
-    int that,
-    ffi.Pointer<wire_cst_list_String> vtxo_ids,
-    ffi.Pointer<wire_cst_list_prim_u_8_strict> destination,
-    ffi.Pointer<wire_cst_list_String> reserve_outpoints,
-    int fee_rate_sat_per_vb,
-    int expected_amount_sats,
-    int expected_fee_sats,
-  ) {
-    return _wire__crate__api__wallet__ScuttleWallet_prepare_regtest_mixed_claim(
-      port_,
-      that,
-      vtxo_ids,
-      destination,
-      reserve_outpoints,
-      fee_rate_sat_per_vb,
-      expected_amount_sats,
-      expected_fee_sats,
-    );
-  }
-
-  late final _wire__crate__api__wallet__ScuttleWallet_prepare_regtest_mixed_claimPtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Void Function(
-            ffi.Int64,
-            ffi.UintPtr,
-            ffi.Pointer<wire_cst_list_String>,
-            ffi.Pointer<wire_cst_list_prim_u_8_strict>,
-            ffi.Pointer<wire_cst_list_String>,
-            ffi.Uint64,
-            ffi.Uint64,
-            ffi.Uint64,
-          )
-        >
-      >(
-        'frbgen_ark_wire__crate__api__wallet__ScuttleWallet_prepare_regtest_mixed_claim',
-      );
-  late final _wire__crate__api__wallet__ScuttleWallet_prepare_regtest_mixed_claim =
-      _wire__crate__api__wallet__ScuttleWallet_prepare_regtest_mixed_claimPtr
-          .asFunction<
-            void Function(
-              int,
-              int,
-              ffi.Pointer<wire_cst_list_String>,
-              ffi.Pointer<wire_cst_list_prim_u_8_strict>,
-              ffi.Pointer<wire_cst_list_String>,
-              int,
-              int,
-              int,
-            )
-          >();
-
-  void wire__crate__api__wallet__ScuttleWallet_progress_exits(
-    int port_,
-    int that,
-    ffi.Pointer<wire_cst_scuttle_exit_progress_review> review,
-  ) {
-    return _wire__crate__api__wallet__ScuttleWallet_progress_exits(
-      port_,
-      that,
-      review,
-    );
-  }
-
-  late final _wire__crate__api__wallet__ScuttleWallet_progress_exitsPtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Void Function(
-            ffi.Int64,
-            ffi.UintPtr,
-            ffi.Pointer<wire_cst_scuttle_exit_progress_review>,
-          )
-        >
-      >('frbgen_ark_wire__crate__api__wallet__ScuttleWallet_progress_exits');
-  late final _wire__crate__api__wallet__ScuttleWallet_progress_exits =
-      _wire__crate__api__wallet__ScuttleWallet_progress_exitsPtr
-          .asFunction<
-            void Function(
-              int,
-              int,
-              ffi.Pointer<wire_cst_scuttle_exit_progress_review>,
-            )
-          >();
-
   void wire__crate__api__wallet__ScuttleWallet_progress_pending_offboards(
     int port_,
     int that,
@@ -3662,70 +3048,6 @@ class ScuttleCoreWire implements BaseWire {
               int,
               ffi.Pointer<wire_cst_list_prim_u_8_strict>,
               ffi.Pointer<wire_cst_list_prim_u_8_loose>,
-            )
-          >();
-
-  void wire__crate__api__wallet__ScuttleWallet_reserve_address(
-    int port_,
-    int that,
-  ) {
-    return _wire__crate__api__wallet__ScuttleWallet_reserve_address(
-      port_,
-      that,
-    );
-  }
-
-  late final _wire__crate__api__wallet__ScuttleWallet_reserve_addressPtr =
-      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Int64, ffi.UintPtr)>>(
-        'frbgen_ark_wire__crate__api__wallet__ScuttleWallet_reserve_address',
-      );
-  late final _wire__crate__api__wallet__ScuttleWallet_reserve_address =
-      _wire__crate__api__wallet__ScuttleWallet_reserve_addressPtr
-          .asFunction<void Function(int, int)>();
-
-  void wire__crate__api__wallet__ScuttleWallet_review_regtest_mixed_claim(
-    int port_,
-    int that,
-    ffi.Pointer<wire_cst_list_String> vtxo_ids,
-    ffi.Pointer<wire_cst_list_prim_u_8_strict> destination,
-    int fee_rate_sat_per_vb,
-    int max_fee_sats,
-  ) {
-    return _wire__crate__api__wallet__ScuttleWallet_review_regtest_mixed_claim(
-      port_,
-      that,
-      vtxo_ids,
-      destination,
-      fee_rate_sat_per_vb,
-      max_fee_sats,
-    );
-  }
-
-  late final _wire__crate__api__wallet__ScuttleWallet_review_regtest_mixed_claimPtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Void Function(
-            ffi.Int64,
-            ffi.UintPtr,
-            ffi.Pointer<wire_cst_list_String>,
-            ffi.Pointer<wire_cst_list_prim_u_8_strict>,
-            ffi.Uint64,
-            ffi.Uint64,
-          )
-        >
-      >(
-        'frbgen_ark_wire__crate__api__wallet__ScuttleWallet_review_regtest_mixed_claim',
-      );
-  late final _wire__crate__api__wallet__ScuttleWallet_review_regtest_mixed_claim =
-      _wire__crate__api__wallet__ScuttleWallet_review_regtest_mixed_claimPtr
-          .asFunction<
-            void Function(
-              int,
-              int,
-              ffi.Pointer<wire_cst_list_String>,
-              ffi.Pointer<wire_cst_list_prim_u_8_strict>,
-              int,
-              int,
             )
           >();
 
@@ -3880,6 +3202,21 @@ class ScuttleCoreWire implements BaseWire {
       _wire__crate__api__wallet__ScuttleWallet_sync_mailboxPtr
           .asFunction<void Function(int, int)>();
 
+  void wire__crate__api__wallet__ScuttleWallet_sync_onchain(
+    int port_,
+    int that,
+  ) {
+    return _wire__crate__api__wallet__ScuttleWallet_sync_onchain(port_, that);
+  }
+
+  late final _wire__crate__api__wallet__ScuttleWallet_sync_onchainPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Int64, ffi.UintPtr)>>(
+        'frbgen_ark_wire__crate__api__wallet__ScuttleWallet_sync_onchain',
+      );
+  late final _wire__crate__api__wallet__ScuttleWallet_sync_onchain =
+      _wire__crate__api__wallet__ScuttleWallet_sync_onchainPtr
+          .asFunction<void Function(int, int)>();
+
   void wire__crate__api__wallet__ScuttleWallet_sync_pending_boards(
     int port_,
     int that,
@@ -3897,48 +3234,6 @@ class ScuttleCoreWire implements BaseWire {
   late final _wire__crate__api__wallet__ScuttleWallet_sync_pending_boards =
       _wire__crate__api__wallet__ScuttleWallet_sync_pending_boardsPtr
           .asFunction<void Function(int, int)>();
-
-  void wire__crate__api__wallet__ScuttleWallet_verify_regtest_reserve_funding(
-    int port_,
-    int that,
-    ffi.Pointer<wire_cst_list_prim_u_8_strict> txid,
-    ffi.Pointer<wire_cst_list_prim_u_8_strict> destination,
-    int amount_sats,
-  ) {
-    return _wire__crate__api__wallet__ScuttleWallet_verify_regtest_reserve_funding(
-      port_,
-      that,
-      txid,
-      destination,
-      amount_sats,
-    );
-  }
-
-  late final _wire__crate__api__wallet__ScuttleWallet_verify_regtest_reserve_fundingPtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Void Function(
-            ffi.Int64,
-            ffi.UintPtr,
-            ffi.Pointer<wire_cst_list_prim_u_8_strict>,
-            ffi.Pointer<wire_cst_list_prim_u_8_strict>,
-            ffi.Uint64,
-          )
-        >
-      >(
-        'frbgen_ark_wire__crate__api__wallet__ScuttleWallet_verify_regtest_reserve_funding',
-      );
-  late final _wire__crate__api__wallet__ScuttleWallet_verify_regtest_reserve_funding =
-      _wire__crate__api__wallet__ScuttleWallet_verify_regtest_reserve_fundingPtr
-          .asFunction<
-            void Function(
-              int,
-              int,
-              ffi.Pointer<wire_cst_list_prim_u_8_strict>,
-              ffi.Pointer<wire_cst_list_prim_u_8_strict>,
-              int,
-            )
-          >();
 
   void wire__crate__api__wallet__ScuttleWallet_vtxos_to_refresh(
     int port_,
@@ -3983,6 +3278,21 @@ final class wire_cst_list_String extends ffi.Struct {
     required ffi.Pointer<ffi.Pointer<wire_cst_list_prim_u_8_strict>> ptr,
     required int len,
   }) => $allocator<wire_cst_list_String>()
+    ..ref.ptr = ptr
+    ..ref.len = len;
+}
+
+final class wire_cst_list_prim_u_64_strict extends ffi.Struct {
+  external ffi.Pointer<ffi.Uint64> ptr;
+
+  @ffi.Int32()
+  external int len;
+
+  static ffi.Pointer<wire_cst_list_prim_u_64_strict> $allocate(
+    ffi.Allocator $allocator, {
+    required ffi.Pointer<ffi.Uint64> ptr,
+    required int len,
+  }) => $allocator<wire_cst_list_prim_u_64_strict>()
     ..ref.ptr = ptr
     ..ref.len = len;
 }
@@ -4047,32 +3357,17 @@ final class wire_cst_list_scuttle_exit_claim_input extends ffi.Struct {
     ..ref.len = len;
 }
 
-final class wire_cst_list_scuttle_exit_cpfp_step extends ffi.Struct {
-  external ffi.Pointer<wire_cst_scuttle_exit_cpfp_step> ptr;
+final class wire_cst_list_scuttle_exit_fee extends ffi.Struct {
+  external ffi.Pointer<wire_cst_scuttle_exit_fee> ptr;
 
   @ffi.Int32()
   external int len;
 
-  static ffi.Pointer<wire_cst_list_scuttle_exit_cpfp_step> $allocate(
+  static ffi.Pointer<wire_cst_list_scuttle_exit_fee> $allocate(
     ffi.Allocator $allocator, {
-    required ffi.Pointer<wire_cst_scuttle_exit_cpfp_step> ptr,
+    required ffi.Pointer<wire_cst_scuttle_exit_fee> ptr,
     required int len,
-  }) => $allocator<wire_cst_list_scuttle_exit_cpfp_step>()
-    ..ref.ptr = ptr
-    ..ref.len = len;
-}
-
-final class wire_cst_list_scuttle_exit_progress extends ffi.Struct {
-  external ffi.Pointer<wire_cst_scuttle_exit_progress> ptr;
-
-  @ffi.Int32()
-  external int len;
-
-  static ffi.Pointer<wire_cst_list_scuttle_exit_progress> $allocate(
-    ffi.Allocator $allocator, {
-    required ffi.Pointer<wire_cst_scuttle_exit_progress> ptr,
-    required int len,
-  }) => $allocator<wire_cst_list_scuttle_exit_progress>()
+  }) => $allocator<wire_cst_list_scuttle_exit_fee>()
     ..ref.ptr = ptr
     ..ref.len = len;
 }
@@ -4133,21 +3428,6 @@ final class wire_cst_list_scuttle_payment_option extends ffi.Struct {
     required ffi.Pointer<wire_cst_scuttle_payment_option> ptr,
     required int len,
   }) => $allocator<wire_cst_list_scuttle_payment_option>()
-    ..ref.ptr = ptr
-    ..ref.len = len;
-}
-
-final class wire_cst_list_scuttle_reserve_coin extends ffi.Struct {
-  external ffi.Pointer<wire_cst_scuttle_reserve_coin> ptr;
-
-  @ffi.Int32()
-  external int len;
-
-  static ffi.Pointer<wire_cst_list_scuttle_reserve_coin> $allocate(
-    ffi.Allocator $allocator, {
-    required ffi.Pointer<wire_cst_scuttle_reserve_coin> ptr,
-    required int len,
-  }) => $allocator<wire_cst_list_scuttle_reserve_coin>()
     ..ref.ptr = ptr
     ..ref.len = len;
 }
@@ -4370,45 +3650,28 @@ final class wire_cst_scuttle_exit_claim_input extends ffi.Struct {
     ..ref.amount_sats = amount_sats;
 }
 
-final class wire_cst_scuttle_exit_cpfp_candidate extends ffi.Struct {
+final class wire_cst_scuttle_exit_fee extends ffi.Struct {
   external ffi.Pointer<wire_cst_list_prim_u_8_strict> exit_txid;
 
-  external ffi.Pointer<wire_cst_list_prim_u_8_strict> child_txid;
-
-  external ffi.Pointer<wire_cst_list_prim_u_8_strict> raw_transaction;
+  @ffi.Uint32()
+  external int anchor_vout;
 
   @ffi.Uint64()
-  external int fee_sats;
+  external int anchor_sats;
 
-  external ffi.Pointer<wire_cst_list_String> reserve_inputs;
+  external ffi.Pointer<wire_cst_list_prim_u_64_strict> fee_sats_by_coins;
 
-  static ffi.Pointer<wire_cst_scuttle_exit_cpfp_candidate> $allocate(
+  static ffi.Pointer<wire_cst_scuttle_exit_fee> $allocate(
     ffi.Allocator $allocator, {
     required ffi.Pointer<wire_cst_list_prim_u_8_strict> exit_txid,
-    required ffi.Pointer<wire_cst_list_prim_u_8_strict> child_txid,
-    required ffi.Pointer<wire_cst_list_prim_u_8_strict> raw_transaction,
-    required int fee_sats,
-    required ffi.Pointer<wire_cst_list_String> reserve_inputs,
-  }) => $allocator<wire_cst_scuttle_exit_cpfp_candidate>()
+    required int anchor_vout,
+    required int anchor_sats,
+    required ffi.Pointer<wire_cst_list_prim_u_64_strict> fee_sats_by_coins,
+  }) => $allocator<wire_cst_scuttle_exit_fee>()
     ..ref.exit_txid = exit_txid
-    ..ref.child_txid = child_txid
-    ..ref.raw_transaction = raw_transaction
-    ..ref.fee_sats = fee_sats
-    ..ref.reserve_inputs = reserve_inputs;
-}
-
-final class wire_cst_scuttle_exit_cpfp_step extends ffi.Struct {
-  external ffi.Pointer<wire_cst_list_prim_u_8_strict> vtxo_id;
-
-  external ffi.Pointer<wire_cst_list_prim_u_8_strict> parent_txid;
-
-  static ffi.Pointer<wire_cst_scuttle_exit_cpfp_step> $allocate(
-    ffi.Allocator $allocator, {
-    required ffi.Pointer<wire_cst_list_prim_u_8_strict> vtxo_id,
-    required ffi.Pointer<wire_cst_list_prim_u_8_strict> parent_txid,
-  }) => $allocator<wire_cst_scuttle_exit_cpfp_step>()
-    ..ref.vtxo_id = vtxo_id
-    ..ref.parent_txid = parent_txid;
+    ..ref.anchor_vout = anchor_vout
+    ..ref.anchor_sats = anchor_sats
+    ..ref.fee_sats_by_coins = fee_sats_by_coins;
 }
 
 final class wire_cst_scuttle_exit_fee_estimate extends ffi.Struct {
@@ -4442,34 +3705,19 @@ final class wire_cst_scuttle_exit_fee_estimate extends ffi.Struct {
     ..ref.transactions_to_broadcast = transactions_to_broadcast;
 }
 
-final class wire_cst_scuttle_exit_progress extends ffi.Struct {
-  external wire_cst_scuttle_exit exit;
-
-  @ffi.Bool()
-  external bool failed;
-}
-
-final class wire_cst_scuttle_exit_progress_review extends ffi.Struct {
-  external ffi.Pointer<wire_cst_list_prim_u_8_strict> account_id;
+final class wire_cst_scuttle_exit_fees extends ffi.Struct {
+  external ffi.Pointer<wire_cst_list_scuttle_exit_fee> due;
 
   @ffi.Uint64()
-  external int fee_rate_sat_per_vb;
+  external int remaining_sats;
 
-  external ffi.Pointer<wire_cst_list_scuttle_exit> active_exits;
-
-  external ffi.Pointer<wire_cst_list_scuttle_reserve_coin> confirmed_coins;
-
-  static ffi.Pointer<wire_cst_scuttle_exit_progress_review> $allocate(
+  static ffi.Pointer<wire_cst_scuttle_exit_fees> $allocate(
     ffi.Allocator $allocator, {
-    required ffi.Pointer<wire_cst_list_prim_u_8_strict> account_id,
-    required int fee_rate_sat_per_vb,
-    required ffi.Pointer<wire_cst_list_scuttle_exit> active_exits,
-    required ffi.Pointer<wire_cst_list_scuttle_reserve_coin> confirmed_coins,
-  }) => $allocator<wire_cst_scuttle_exit_progress_review>()
-    ..ref.account_id = account_id
-    ..ref.fee_rate_sat_per_vb = fee_rate_sat_per_vb
-    ..ref.active_exits = active_exits
-    ..ref.confirmed_coins = confirmed_coins;
+    required ffi.Pointer<wire_cst_list_scuttle_exit_fee> due,
+    required int remaining_sats,
+  }) => $allocator<wire_cst_scuttle_exit_fees>()
+    ..ref.due = due
+    ..ref.remaining_sats = remaining_sats;
 }
 
 final class wire_cst_scuttle_expiry_payout_sweep extends ffi.Struct {
@@ -4578,53 +3826,6 @@ final class wire_cst_scuttle_lightning_send extends ffi.Struct {
     required int fee_sats,
   }) => $allocator<wire_cst_scuttle_lightning_send>()
     ..ref.payment_hash = payment_hash
-    ..ref.amount_sats = amount_sats
-    ..ref.fee_sats = fee_sats;
-}
-
-final class wire_cst_scuttle_mixed_claim extends ffi.Struct {
-  external ffi.Pointer<wire_cst_list_prim_u_8_strict> signed_psbt;
-
-  external ffi.Pointer<wire_cst_list_prim_u_8_strict> raw_transaction;
-
-  external ffi.Pointer<wire_cst_list_prim_u_8_strict> txid;
-
-  @ffi.Uint64()
-  external int fee_sats;
-
-  external ffi.Pointer<wire_cst_list_scuttle_exit_claim_input> inputs;
-
-  static ffi.Pointer<wire_cst_scuttle_mixed_claim> $allocate(
-    ffi.Allocator $allocator, {
-    required ffi.Pointer<wire_cst_list_prim_u_8_strict> signed_psbt,
-    required ffi.Pointer<wire_cst_list_prim_u_8_strict> raw_transaction,
-    required ffi.Pointer<wire_cst_list_prim_u_8_strict> txid,
-    required int fee_sats,
-    required ffi.Pointer<wire_cst_list_scuttle_exit_claim_input> inputs,
-  }) => $allocator<wire_cst_scuttle_mixed_claim>()
-    ..ref.signed_psbt = signed_psbt
-    ..ref.raw_transaction = raw_transaction
-    ..ref.txid = txid
-    ..ref.fee_sats = fee_sats
-    ..ref.inputs = inputs;
-}
-
-final class wire_cst_scuttle_mixed_claim_review extends ffi.Struct {
-  external ffi.Pointer<wire_cst_list_scuttle_reserve_coin> reserve;
-
-  @ffi.Uint64()
-  external int amount_sats;
-
-  @ffi.Uint64()
-  external int fee_sats;
-
-  static ffi.Pointer<wire_cst_scuttle_mixed_claim_review> $allocate(
-    ffi.Allocator $allocator, {
-    required ffi.Pointer<wire_cst_list_scuttle_reserve_coin> reserve,
-    required int amount_sats,
-    required int fee_sats,
-  }) => $allocator<wire_cst_scuttle_mixed_claim_review>()
-    ..ref.reserve = reserve
     ..ref.amount_sats = amount_sats
     ..ref.fee_sats = fee_sats;
 }
@@ -4785,26 +3986,6 @@ final class wire_cst_scuttle_payment_request extends ffi.Struct {
   }) => $allocator<wire_cst_scuttle_payment_request>()
     ..ref.amount_sats = amount_sats
     ..ref.options = options;
-}
-
-final class wire_cst_scuttle_reserve_coin extends ffi.Struct {
-  external ffi.Pointer<wire_cst_list_prim_u_8_strict> outpoint;
-
-  @ffi.Uint64()
-  external int amount_sats;
-
-  @ffi.Uint32()
-  external int confirmation_height;
-
-  static ffi.Pointer<wire_cst_scuttle_reserve_coin> $allocate(
-    ffi.Allocator $allocator, {
-    required ffi.Pointer<wire_cst_list_prim_u_8_strict> outpoint,
-    required int amount_sats,
-    required int confirmation_height,
-  }) => $allocator<wire_cst_scuttle_reserve_coin>()
-    ..ref.outpoint = outpoint
-    ..ref.amount_sats = amount_sats
-    ..ref.confirmation_height = confirmation_height;
 }
 
 final class wire_cst_scuttle_round_state extends ffi.Struct {

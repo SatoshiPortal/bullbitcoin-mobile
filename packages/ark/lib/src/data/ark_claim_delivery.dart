@@ -4,7 +4,7 @@ import 'dart:io';
 
 /// One keyless POST. The deadline aborts owned HTTP and awaits its settlement;
 /// it never detaches a native future or retries an ambiguous delivery.
-final class HttpArkClaimDelivery {
+class HttpArkClaimDelivery {
   final Duration deadline;
   const HttpArkClaimDelivery({this.deadline = const Duration(seconds: 15)});
 

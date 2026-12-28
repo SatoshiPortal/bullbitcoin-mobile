@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'dart:async';
 
 import 'package:ark/ark.dart';
@@ -8,6 +10,7 @@ import 'package:ark/src/domain/ark_execution_policy.dart'
         ArkExecutionMode,
         ArkStageBudget;
 import 'package:ark/src/data/ark_chain_preflight.dart';
+import 'package:ark/src/data/ark_claim_delivery.dart';
 import 'package:ark/src/data/ark_native_session.dart';
 import 'package:primitives/primitives.dart';
 
@@ -111,7 +114,6 @@ final class FakeOpener implements ArkNativeOpener {
   int boardExpiry = 2000;
   int tip = 100;
   String? liveBoardTipHash;
-  bool explicitExitReserve = false;
   bool offboardSession = false;
 
   /// Opens a session whose server pays expired VTXOs to the reserve.
@@ -120,9 +122,9 @@ final class FakeOpener implements ArkNativeOpener {
   String? payoutAddress = 'payout-address';
   ArkExpiryPayoutSweep? Function(List<String> outpoints, String destination)?
   payoutSweep;
-  bool reserveConfirmed = false;
-  bool failReserveImport = false;
-  Sats? importedReserve;
+  int advances = 0;
+  ArkExitFees exitFees = ArkExitFees.none;
+  final paidExits = <String>[];
 
   /// Runs right after a quote is priced, e.g. to mine a block before its
   /// confirmation.
@@ -183,9 +185,6 @@ final class FakeOpener implements ArkNativeOpener {
         throw Exception('open interrupted');
       }
       onOpened(opens == 1 ? recovery : ArkRecoveryStatus.notRun, 'cafefeed');
-      if (explicitExitReserve) {
-        return FakeExitReserveSession(this, config, stages);
-      }
       if (offboardSession) {
         return FakeOffboardSession(this, config, stages);
       }
@@ -363,9 +362,6 @@ final class FakeSession implements ArkNativeSession {
       reserveOutpoints: kind == ArkOperationKind.claim
           ? owner.claimReserveInputs
           : const [],
-      confirmedReserveExposure: kind == ArkOperationKind.emergencyExit
-          ? owner.importedReserve
-          : null,
       destination: destination,
       destinationKind: switch (request) {
         ArkPaymentQuoteRequest(:final destination) => destination.kind,
@@ -421,8 +417,11 @@ final class FakeSession implements ArkNativeSession {
         ];
       });
   @override
-  Future<String> reserveAddress() =>
-      stages.run('reserve-address', () async => 'reserve-address');
+  Future<bool> payExitFee(String exitTxid, Uint8List child) =>
+      stages.run('pay-exit-fee', () async {
+        owner.paidExits.add(exitTxid);
+        return true;
+      });
   @override
   Future<ArkBoardFundingDetails> boardFunding() =>
       stages.run('funding', () async {
@@ -471,11 +470,10 @@ final class FakeSession implements ArkNativeSession {
     },
   );
   @override
-  Future<String> broadcast(String rawTransaction) =>
-      stages.run('broadcast', () async {
-        owner.broadcasts++;
-        return 'd' * 64;
-      });
+  Future<ArkExitFees> advanceExits() => stages.run('advance-exits', () async {
+    owner.advances++;
+    return owner.exitFees;
+  });
   @override
   Future<DateTime> nextRoundStart() =>
       stages.run('next-round', () async => DateTime.utc(2026, 11, 19, 12));
@@ -504,30 +502,6 @@ final class FakeSession implements ArkNativeSession {
           boardFunding: operation.boardFunding,
         );
       });
-}
-
-final class FakeExitReserveSession extends FakeSession
-    implements ArkNativeExitReserveSession {
-  FakeExitReserveSession(super.owner, super.config, super.stages);
-
-  @override
-  Future<bool> verifyInitialExitReserve(
-    ArkExitReserveFunding funding,
-    String reserveAddress,
-  ) async => owner.reserveConfirmed && reserveAddress == 'reserve-address';
-
-  @override
-  Future<bool> importInitialExitReserve(
-    ArkExitReserveFunding funding,
-    String reserveAddress,
-  ) async {
-    if (owner.failReserveImport ||
-        !await verifyInitialExitReserve(funding, reserveAddress)) {
-      return false;
-    }
-    owner.importedReserve = funding.amount;
-    return true;
-  }
 }
 
 final class FakeLiveBoardSession extends FakeSession
@@ -609,4 +583,16 @@ final class FakeVerifier implements ArkTransactionVerifierPort {
       fee: Sats.fromInt(fee),
     ),
   );
+}
+
+/// Counts the claims it is handed; sends nothing.
+final class FakeClaimDelivery implements HttpArkClaimDelivery {
+  final FakeOpener native;
+  FakeClaimDelivery(this.native);
+  @override
+  Duration get deadline => const Duration(seconds: 15);
+  @override
+  Future<void> post(Uri source, String raw, String expectedTxid) async {
+    native.broadcasts++;
+  }
 }

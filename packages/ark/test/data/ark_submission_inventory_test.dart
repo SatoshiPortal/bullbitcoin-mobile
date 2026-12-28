@@ -35,6 +35,7 @@ void main() {
     executionMode: ArkExecutionMode.foreground,
     stageBudget: FakeBudget(),
     opener: native,
+    claimDelivery: FakeClaimDelivery(native),
     preflight: FakePreflight(),
     clock: () => DateTime.utc(2026, 11, 17),
   );
@@ -48,59 +49,30 @@ void main() {
     await client.close();
     temp.deleteSync(recursive: true);
   });
-  test(
-    'explicit exit starts only with the same still-confirmed reserve',
-    () async {
-      native
-        ..explicitExitReserve = true
-        ..observationStale = true;
-      final funding = ArkExitReserveFunding(
-        txid: 'f' * 64,
-        amount: Sats.fromInt(1000),
-      );
-      final request = ArkQuoteRequest.emergencyExit(
-        ids: [FakeOpener.firstId],
-        destination: 'destination',
-        maxClaimFee: Sats.fromInt(100),
-        reserveFunding: funding,
-      );
-      expect(await client.quote(account, request), isA<Err>());
-      expect(native.importedReserve, isNull);
-      native.reserveConfirmed = true;
-      native.failReserveImport = true;
-      expect(await client.quote(account, request), isA<Err>());
-      expect(native.importedReserve, isNull);
-      native.failReserveImport = false;
-      final quote = ok(
-        await client.quote(
-          account,
-          ArkQuoteRequest.emergencyExit(
-            ids: [FakeOpener.firstId],
-            destination: 'destination',
-            maxClaimFee: Sats.fromInt(100),
-          ),
+  test('an exit starts without a fee reserve and on a stale wallet', () async {
+    native.observationStale = true;
+    final quote = ok(
+      await client.quote(
+        account,
+        ArkQuoteRequest.emergencyExit(
+          ids: [FakeOpener.firstId],
+          destination: 'destination',
+          maxClaimFee: Sats.fromInt(100),
         ),
-      );
-      expect(native.importedReserve, funding.amount);
-      final submit = ArkSubmission.confirmQuote(
-        quoteId: quote.id,
-        operationId: 'exit',
-      );
-      native.reserveConfirmed = false;
-      expect(await client.submit(account, submit), isA<Err>());
-      expect(native.executes, 0);
-      native.reserveConfirmed = true;
+      ),
+    );
+    final submit = ArkSubmission.confirmQuote(
+      quoteId: quote.id,
+      operationId: 'exit',
+    );
+    for (var attempt = 0; attempt < 2; attempt++) {
       expect(
         ok(await client.submit(account, submit)).status,
         ArkOperationStatus.pending,
       );
-      expect(
-        ok(await client.submit(account, submit)).status,
-        ArkOperationStatus.pending,
-      );
-      expect(native.executes, 1);
-    },
-  );
+    }
+    expect(native.executes, 1, reason: 'the same exit never starts twice');
+  });
 
   test(
     'submission refuses unexplained disappearance since the reviewed quote',

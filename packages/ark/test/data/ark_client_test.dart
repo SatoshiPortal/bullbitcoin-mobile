@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'dart:async';
 import 'dart:io';
 
@@ -40,6 +42,7 @@ void main() {
         executionMode: mode,
         stageBudget: budget,
         opener: native,
+        claimDelivery: FakeClaimDelivery(native),
         preflight: preflight,
         clock: () => clock,
       );
@@ -415,33 +418,60 @@ void main() {
     expect(await client.synchronize(account, renew: false), isA<Ok>());
   }
 
+  final pendingExit = ArkExit(
+    id: FakeOpener.firstId,
+    amount: Sats.fromInt(10000),
+    status: ArkExitStatus.pending,
+  );
   Future<void> exitInProgress() async {
-    native.exitDetails = [
-      ArkExit(
-        id: FakeOpener.firstId,
-        amount: Sats.fromInt(10000),
-        status: ArkExitStatus.pending,
-      ),
-    ];
+    native.exitDetails = [pendingExit];
     expect(await client.synchronize(account, renew: false), isA<Ok>());
   }
 
   test('an exit in progress moves forward at the rate Bark picks', () async {
     await startExit();
-    final executed = native.executes;
     await exitInProgress();
-    final progressed = await client.progressStartedExits(account);
-    final operation = (progressed as Ok<ArkOperation?, ArkWalletFailure>).value;
-    expect(operation?.kind, ArkOperationKind.exitProgress);
-    expect(native.executes, executed + 1);
+    expect(await client.progressStartedExits(account), isA<Ok>());
+    expect(native.advances, 1);
+  });
+
+  test('a started exit moves at the next pass, without a sync', () async {
+    native.afterEstimate = () => native.exitDetails = [pendingExit];
+    await startExit();
+    expect(await client.progressStartedExits(account), isA<Ok>());
+    expect(native.advances, 1);
+  });
+
+  test('an exit says which fees are due, and takes their payment', () async {
+    await startExit();
+    await exitInProgress();
+    final fee = ArkExitFee(
+      exitTxid: 'exit',
+      anchor: (txId: 'exit', vout: 1),
+      anchorAmount: Sats.zero,
+      feeByCoins: [Sats.fromInt(300)],
+    );
+    native.exitFees = ArkExitFees(due: [fee], remaining: Sats.fromInt(900));
+    final fees = await client.progressStartedExits(account);
+    expect(
+      (fees as Ok<ArkExitFees, ArkWalletFailure>).value,
+      same(native.exitFees),
+    );
+    expect(
+      await client.payExitFee(account, fee, child: Uint8List(1)),
+      isA<Ok<bool, ArkWalletFailure>>().having((r) => r.value, 'paid', true),
+    );
+    expect(native.paidExits, ['exit']);
   });
 
   test('without an exit in progress nothing is broadcast', () async {
     await client.create(config);
-    final executed = native.executes;
     final progressed = await client.progressStartedExits(account);
-    expect((progressed as Ok<ArkOperation?, ArkWalletFailure>).value, isNull);
-    expect(native.executes, executed);
+    expect(
+      (progressed as Ok<ArkExitFees, ArkWalletFailure>).value.due,
+      isEmpty,
+    );
+    expect(native.advances, 0);
   });
 
   test('exit polling observes a submitted claim becoming confirmed', () async {

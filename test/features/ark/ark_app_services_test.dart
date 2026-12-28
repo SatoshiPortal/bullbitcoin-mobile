@@ -1,8 +1,7 @@
-import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:address_view/address_view.dart';
-import 'package:ark/ark.dart' show ArkAccountId;
-import 'package:ark/funding.dart';
+import 'package:ark/ark.dart' show ArkAccountId, ArkExitFee;
 import 'package:bull_ark/ark_foreground_setup.dart';
 import 'package:bull_ark/ark_wallet_setup.dart' show WalletArkExitDestination;
 import 'package:bull_ark/ark_setup.dart';
@@ -15,19 +14,13 @@ import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:secrets/testing.dart';
-import 'package:spend/setup.dart';
 import 'package:spend/spend.dart';
 import 'package:spend/testing.dart';
 import 'package:sync/setup.dart';
 import 'package:sync/sync.dart';
+import 'package:sync/testing.dart' show testRevision;
 
 class _AddressView extends Mock implements AddressView {}
-
-class _Reserved extends Mock implements ReservedAddressPort {}
-
-class _InputReservations extends Mock implements InputReservationPort {}
-
-class _Freezes extends Mock implements FreezeStorePort {}
 
 class _Inventory extends Mock implements WalletInventory {}
 
@@ -43,8 +36,11 @@ final fundingKey = WalletKey(
   id: fundingWalletId,
   network: BitcoinNetwork.regtest,
 );
-const _address = 'reserve-address';
-final _amount = Sats.fromInt(42);
+final account = ArkAccountId(
+  parent: Fingerprint('00112233'),
+  network: BitcoinNetwork.regtest,
+  serverIdentity: 'server',
+);
 
 final class _Spend extends FakeSpend {
   final List<String> calls;
@@ -52,28 +48,30 @@ final class _Spend extends FakeSpend {
     unsignedPsbt: 'unsigned-fixture',
     fee: Sats.fromInt(1),
   );
-  final signed = SpendFixtures.signedBitcoin('signed-fixture');
+  final signed = SpendFixtures.signedBitcoin(
+    'signed-fixture',
+    native: UnsignedSpend(
+      revision: testRevision(key: fundingKey),
+      encoded: 'unsigned-fixture',
+      inputs: const [],
+    ).signed(SignedBitcoinTransaction(Uint8List.fromList([1, 2]))),
+  );
   SpendFailure? prepareFailure;
   SpendFailure? signFailure;
   SpendFailure? broadcastFailure;
 
   _Spend(this.calls);
 
+  SpendFeeAnchor? anchor;
+
   @override
-  Future<Result<PreparedBitcoinSpend, SpendFailure>> prepareBitcoin({
+  Future<Result<PreparedBitcoinSpend, SpendFailure>> prepareBitcoinFeeFor({
     required String walletId,
-    required List<BitcoinTransactionRecipient> recipients,
-    required NetworkFee networkFee,
-    Set<Outpoint>? selectedInputs,
-    bool selectedOnly = false,
-    bool replaceByFee = true,
+    required SpendFeeAnchor anchor,
   }) async {
     calls.add('prepare');
     expect(walletId, fundingWalletId);
-    expect(networkFee, _fastest);
-    expect(recipients, hasLength(1));
-    expect(recipients.single.address, _address);
-    expect(recipients.single.amountSat, _amount);
+    this.anchor = anchor;
     return switch (prepareFailure) {
       final failure? => Err(failure),
       null => Ok(prepared),
@@ -117,7 +115,7 @@ void main() {
   late List<WalletKey> synced;
   late _Spend spend;
   late Future<ArkSourceWalletName?> Function(String) walletName;
-  late Future<Result<String, ArkFailure>> Function(String, String, Sats) send;
+  late ArkExitFeePort exitFees;
   late Result<WalletRegistration, SecretFailure> selection;
   late bool throwDuringSync;
   late ElectrumSync electrum;
@@ -195,10 +193,18 @@ void main() {
         ),
       );
     });
-    final services = arkWalletAppServices(locator);
+    final services = arkWalletAppServices(
+      locator,
+      labelExitFee: (walletId, {address, transactionId}) async {
+        calls.add('label $walletId $transactionId');
+        return const Ok(null);
+      },
+    );
     walletName =
         services.walletName ?? fail('Missing Ark wallet-name callback');
-    send = services.send ?? fail('Missing Ark reserve-send callback');
+    exitFees =
+        services.exitFees?.call((_) async => const Ok(fundingWalletId)) ??
+        fail('Missing Ark exit fees');
   });
 
   test('an invisible row has no name or Spend lookup', () async {
@@ -257,178 +263,102 @@ void main() {
     );
   }
 
-  for (final throws in [false, true]) {
-    test(
-      'Spend still owns reserve top-up after a pre-sync ${throws ? 'exception' : 'refusal'}',
-      () async {
-        expect(calls, isEmpty);
-        expect(spendLookups, 0);
-        showRow();
-        throwDuringSync = throws;
-        final result = await send(fundingWalletId, _address, _amount);
-        expect(
-          result,
-          isA<Ok<String, ArkFailure>>().having(
-            (r) => r.value,
-            'txid',
-            'published',
-          ),
-        );
-        expect(synced, [fundingKey]);
-        expect(calls, [
-          'inventory',
-          'pre-sync',
-          'regtest fee',
-          'prepare',
-          'sign',
-          'broadcast',
-        ]);
-      },
-    );
-  }
-
-  test('a missing refresh row does not block an admitted Spend', () async {
-    expect(await send(fundingWalletId, _address, _amount), isA<Ok>());
-    expect(synced, isEmpty);
-    expect(calls, ['inventory', 'regtest fee', 'prepare', 'sign', 'broadcast']);
+  test('the wallet that pays exit fees is brought up to date first', () async {
+    showRow();
+    for (final throws in [false, true]) {
+      throwDuringSync = throws;
+      await exitFees.synchronize(account);
+    }
+    expect(synced, [fundingKey, fundingKey]);
+    selection = const Err(WalletRegistrationNotFoundFailure());
+    await exitFees.synchronize(account);
+    expect(synced, hasLength(2));
+    expect(spendLookups, 0);
   });
 
-  test('unavailable Regtest fees stop before preparation', () async {
-    showRow();
-    when(() => fees.estimate(BitcoinNetwork.regtest)).thenAnswer((_) async {
-      calls.add('regtest fee');
-      return const Err(FeeEstimateUnavailableFailure());
+  group('paying an exit fee', () {
+    final fee = ArkExitFee(
+      exitTxid: 'ab' * 32,
+      anchor: (txId: 'ab' * 32, vout: 1),
+      anchorAmount: Sats.fromInt(3),
+      feeByCoins: [Sats.fromInt(300), Sats.fromInt(400)],
+    );
+    late Result<bool, ArkFailure> relayed;
+    setUp(() => relayed = const Ok(true));
+    Future<Result<bool, ArkFailure>> pay() => exitFees.pay(
+      account,
+      fee,
+      broadcast: (child) async {
+        calls.add('relay $child');
+        return relayed;
+      },
+    );
+
+    bool? paid(Result<bool, ArkFailure> result) => switch (result) {
+      Ok(:final value) => value,
+      Err() => null,
+    };
+
+    test('relays the signed payment with the exit, then records it', () async {
+      expect(paid(await pay()), true);
+      expect(calls, [
+        'prepare',
+        'sign',
+        'relay [1, 2]',
+        'broadcast',
+        'label $fundingWalletId published',
+      ]);
+      expect(spend.anchor!.outpoint, fee.anchor);
+      expect(spend.anchor!.amountSat, 3);
+      expect(spend.anchor!.feeSatByCoins, [300, 400]);
     });
-    expect(
-      await send(fundingWalletId, _address, _amount),
-      isA<Err<String, ArkFailure>>().having(
-        (result) => result.failure,
-        'failure',
-        isA<ArkNetworkUnavailableFailure>(),
+
+    test('a payment whose coins were spent is not recorded', () async {
+      relayed = const Ok(false);
+      expect(paid(await pay()), false);
+      expect(calls, isNot(contains('broadcast')));
+    });
+
+    test('a payment the wallet could not record says so', () async {
+      spend.broadcastFailure = const SpendBroadcastOutcomeUnknownFailure();
+      expect(paid(await pay()), false);
+    });
+
+    test('a refused relay is reported and records nothing', () async {
+      relayed = const Err(ArkNetworkUnavailableFailure());
+      expect(await pay(), isA<Err<bool, ArkFailure>>());
+      expect(calls, isNot(contains('broadcast')));
+    });
+
+    for (final (prepare, sign, expected) in [
+      (
+        const SpendDeveloperAuthorizationFailure(),
+        null,
+        isA<ArkServiceUnavailableFailure>(),
       ),
-    );
-    expect(calls, ['inventory', 'pre-sync', 'regtest fee']);
-  });
-
-  for (final (prepareFailure, signFailure, expected, extraCalls) in [
-    (
-      const SpendDeveloperAuthorizationFailure(),
-      null,
-      isA<ArkServiceUnavailableFailure>(),
-      <String>[],
-    ),
-    (
-      null,
-      const SpendSigningRefusedFailure(),
-      isA<ArkServiceUnavailableFailure>(),
-      ['sign'],
-    ),
-    for (final failure in [
-      const SpendInsufficientFundsFailure(),
-      const SpendInsufficientFundsForFeesFailure(),
-      const SpendNoSpendableInputsFailure(),
-    ])
-      (failure, null, isA<ArkPaymentInsufficientFundsFailure>(), <String>[]),
-  ]) {
-    test(
-      '${prepareFailure ?? signFailure} is refused before broadcast',
-      () async {
-        spend.prepareFailure = prepareFailure;
-        spend.signFailure = signFailure;
-        final result = await send(fundingWalletId, _address, _amount);
-        expect(
-          result,
-          isA<Err<String, ArkFailure>>().having(
-            (r) => r.failure,
-            'failure',
-            expected,
-          ),
-        );
-        expect(synced, isEmpty);
-        expect(calls, ['inventory', 'regtest fee', 'prepare', ...extraCalls]);
-      },
-    );
-  }
-
-  test('an uncertain relay is reported without broadcasting again', () async {
-    showRow();
-    spend.broadcastFailure = const SpendBroadcastOutcomeUnknownFailure();
-    expect(
-      await send(fundingWalletId, _address, _amount),
-      isA<Err<String, ArkFailure>>().having(
-        (r) => r.failure,
-        'failure',
-        isA<ArkSubmissionUncertainFailure>(),
+      (
+        null,
+        const SpendSigningRefusedFailure(),
+        isA<ArkServiceUnavailableFailure>(),
       ),
-    );
-    expect(calls, [
-      'inventory',
-      'pre-sync',
-      'regtest fee',
-      'prepare',
-      'sign',
-      'broadcast',
-    ]);
-  });
-
-  for (final pauseDuringSync in [true, false]) {
-    test(
-      'Spend refuses the source revoked during ${pauseDuringSync ? 'sync' : 'fees'}',
-      () async {
-        final entered = Completer<void>();
-        final release = Completer<void>();
-        Future<void> pause() {
-          entered.complete();
-          return release.future;
-        }
-
-        showRow();
-        if (pauseDuringSync) {
-          waitForSync = pause;
-        } else {
-          waitForFee = pause;
-        }
-        final runtime = openSync(
-          catalog: catalog,
-          reserved: _Reserved(),
-          inputReservations: _InputReservations(),
-          deleteCatalogEntry: (_) => throw StateError('No delete expected'),
-          electrum: electrum,
-          documentsDirectory: () => throw StateError('No wallet may be opened'),
-          freezes: _Freezes(),
-          connections: connections,
-        );
-        addTearDown(runtime.close);
-        final secrets = Secrets(
-          authority: unlockedSessionAuthority(),
-          scratchDirectory: () => throw StateError('No signer may be opened'),
-        );
-        await locator.unregister<Spend>();
-        locator.registerSingleton(
-          Spend.open(
-            sync: runtime,
-            secrets: secrets,
-            arkFunding: const ArkFundingSigningGuard(authority: null),
-            catalog: SpendCatalog.fromInventory(inventory),
-          ),
-        );
-
-        final pending = send(fundingWalletId, _address, _amount);
-        await entered.future;
-        selection = const Err(WalletRegistrationNotFoundFailure());
-        release.complete();
+      for (final failure in [
+        const SpendInsufficientFundsFailure(),
+        const SpendInsufficientFundsForFeesFailure(),
+        const SpendNoSpendableInputsFailure(),
+      ])
+        (failure, null, isA<ArkPaymentInsufficientFundsFailure>()),
+    ]) {
+      test('${prepare ?? sign} is refused before the relay', () async {
+        spend.prepareFailure = prepare;
+        spend.signFailure = sign;
         expect(
-          await pending,
-          isA<Err<String, ArkFailure>>().having(
-            (r) => r.failure,
-            'failure',
-            isA<ArkServiceUnavailableFailure>(),
-          ),
+          await pay(),
+          isA<Err<bool, ArkFailure>>().having((r) => r.failure, '', expected),
         );
-        expect(calls, ['inventory', 'pre-sync', 'regtest fee', 'inventory']);
-      },
-    );
-  }
+        expect(calls.where((call) => call.startsWith('relay')), isEmpty);
+      });
+    }
+  });
 
   test(
     'the admitted account gets a fresh address from its bound source',

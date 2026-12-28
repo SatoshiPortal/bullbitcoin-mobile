@@ -27,6 +27,7 @@ ArkSnapshot inventory({
   bool stale = false,
   bool complete = true,
   List<ArkOperation> operations = const [],
+  ArkExitStatus? exiting,
 }) => ArkSnapshot(
   account: account(),
   revision: 1,
@@ -59,6 +60,8 @@ ArkSnapshot inventory({
       amount: Sats.fromInt(1000),
       status: ArkExitStatus.claimable,
     ),
+    if (exiting != null)
+      ArkExit(id: 'selected', amount: Sats.fromInt(1000), status: exiting),
   ],
 );
 
@@ -147,17 +150,12 @@ ArkExitRequestView exitScreen(
   ArkSnapshot? snapshot,
   Future<Result<String, ArkFailure>> Function()? secureBitcoinAddress = secure,
   List<ArkExitOutcome>? started,
-  Future<Result<ArkExitReserveFunding, ArkFailure>> Function(ArkQuote)?
-  fundFees,
-  Future<Result<String?, ArkFailure>> Function(List<String>)? savedDestination,
 }) => ArkExitRequestView(
   snapshot: snapshot ?? inventory(),
   onReview: (_) => fail('An exit never opens the claim review'),
   quote: quotes(client),
   secureBitcoinAddress: secureBitcoinAddress,
   onStarted: started?.add,
-  fundFees: fundFees,
-  savedDestination: savedDestination,
 );
 
 BullButton action(WidgetTester tester, String label) =>
@@ -206,92 +204,56 @@ Future<void> fill(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('a stale inventory can price an individually finalized board', (
-    tester,
-  ) async {
+  testWidgets('a VTXO already exiting is not offered again', (tester) async {
     final client = ExitClient();
-    final board = ArkOperation(
-      id: 'finalized-board',
-      kind: ArkOperationKind.board,
-      status: ArkOperationStatus.succeeded,
-      chainSource: Uri.parse('http://localhost:3000'),
-      configGeneration: 1,
-      actualIds: ['selected'],
-      boardFunding: ArkBoardFundingDetails.scuttle(
-        address: 'board-address',
-        token: 'board-token',
-        expiryHeight: 200,
-      ),
-    );
+    for (final exiting in [
+      ArkExitStatus.pending,
+      ArkExitStatus.claimable,
+      ArkExitStatus.submitted,
+      ArkExitStatus.claimed,
+    ]) {
+      await tester.pumpWidget(
+        app(exitScreen(client, snapshot: inventory(exiting: exiting))),
+      );
+      await tester.pumpAndSettle();
+      expect(client.requests, isEmpty, reason: '$exiting');
+      expect(review(tester).disabled, true, reason: '$exiting');
+    }
+    // A canceled exit leaves its VTXO as it was.
     await tester.pumpWidget(
-      app(
-        exitScreen(
-          client,
-          snapshot: inventory(stale: true, operations: [board]),
-        ),
-      ),
+      app(exitScreen(client, snapshot: inventory(exiting: ArkExitStatus.none))),
     );
     await tester.pumpAndSettle();
     expect(client.requests.single.ids, ['selected']);
-    await openSheet(tester);
-    expect(client.requests.last.destination, secureAddress);
   });
 
-  testWidgets('restores the funded exit destination on reopen', (tester) async {
-    final client = ExitClient();
-    const destination = 'bcrt1-existing-destination';
-    await tester.pumpWidget(
-      app(
-        exitScreen(
-          client,
-          savedDestination: (ids) async {
-            expect(ids, ['selected']);
-            return const Ok(destination);
-          },
-          secureBitcoinAddress: () async {
-            fail('An existing exit already has a destination');
-          },
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await openSheet(tester);
-    expect(client.requests.last.destination, destination);
-    final input = tester.widget<BullInputText>(find.byType(BullInputText));
-    expect(input.value, destination);
-    expect(input.disabled, isTrue);
-  });
+  // Both are what an unreachable Ark server leaves behind.
+  for (final (name, snapshot) in [
+    ('outdated', inventory(stale: true)),
+    ('incomplete', inventory(complete: false)),
+  ]) {
+    testWidgets('an exit is offered on an $name view of the wallet', (
+      tester,
+    ) async {
+      final client = ExitClient();
+      await tester.pumpWidget(app(exitScreen(client, snapshot: snapshot)));
+      await tester.pumpAndSettle();
+      expect(client.requests.single.ids, isNotEmpty);
+      expect(find.text('Unavailable'), findsNothing);
+      await openSheet(tester);
+      expect(client.requests.last.destination, secureAddress);
+    });
+  }
 
-  testWidgets('waits for reserve confirmation and requotes the reviewed exit', (
+  testWidgets('a new snapshot at the same block asks for no other estimate', (
     tester,
   ) async {
     final client = ExitClient();
-    final funding = ArkExitReserveFunding(
-      txid: 'f' * 64,
-      amount: Sats.fromInt(1000),
-    );
-    var confirmed = false;
-    await tester.pumpWidget(
-      app(
-        exitScreen(
-          client,
-          fundFees: (_) async =>
-              confirmed ? Ok(funding) : const Err(ArkOperationBusyFailure()),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await openSheet(tester);
-    await hold(tester);
-    expect(client.submits, isEmpty);
-    expect(client.requests.last.reserveFunding, isNull);
-
-    confirmed = true;
-    await hold(tester);
-    expect(client.requests.last.reserveFunding, same(funding));
-    expect(client.requests.last.destination, secureAddress);
-    expect(client.requests.last.ids, ['selected']);
-    expect(client.submits, ['submit']);
+    for (var pass = 0; pass < 3; pass++) {
+      await tester.pumpWidget(app(exitScreen(client, snapshot: inventory())));
+      await tester.pumpAndSettle();
+    }
+    expect(client.requests, hasLength(1));
   });
 
   testWidgets('the choose screen shows the automatic exit estimate', (
@@ -440,6 +402,23 @@ void main() {
     expect(confirmed.quoteId, 'quote-${client.requests.length}');
   });
 
+  testWidgets('a start is reported when the wallet changed meanwhile', (
+    tester,
+  ) async {
+    final client = ExitClient();
+    final started = <ArkExitOutcome>[];
+    await tester.pumpWidget(app(exitScreen(client, started: started)));
+    await tester.pumpAndSettle();
+    await openSheet(tester);
+    // A sync publishes a new observation under the open sheet.
+    await tester.pumpWidget(
+      app(exitScreen(client, snapshot: inventory(), started: started)),
+    );
+    await tester.pumpAndSettle();
+    await hold(tester);
+    expect(started, [ArkExitOutcome.started]);
+  });
+
   testWidgets('another wallet quotes the typed address once typing stops', (
     tester,
   ) async {
@@ -567,21 +546,6 @@ void main() {
       expect(request.maxFee, Sats.fromInt(500));
     },
   );
-  for (final snapshot in [inventory(stale: true), inventory(complete: false)]) {
-    testWidgets(
-      'stale or incomplete inventory refuses exit ${snapshot.stale}',
-      (tester) async {
-        final client = ExitClient();
-        await tester.pumpWidget(app(exitScreen(client, snapshot: snapshot)));
-        await tester.pumpAndSettle();
-        expect(client.requests, isEmpty);
-        expect(review(tester).disabled, true);
-        await openSheet(tester);
-        expect(find.byType(ArkExitStartSheet), findsNothing);
-      },
-    );
-  }
-
   testWidgets(
     'old callbacks cannot cross a replaced snapshot or disposed form',
     (tester) async {

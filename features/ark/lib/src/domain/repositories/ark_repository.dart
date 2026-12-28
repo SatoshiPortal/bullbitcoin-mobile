@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:ark/ark.dart';
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
@@ -26,11 +28,19 @@ abstract interface class ArkRepository {
     ArkSubmission submission,
   );
 
-  /// Broadcasts the due transactions of exits in progress.
+  /// Broadcasts what exits in progress can send; the fees they wait for.
   @useResult
-  Future<Result<ArkOperation?, ArkFailure>> progressStartedExits(
+  Future<Result<ArkExitFees, ArkFailure>> progressStartedExits(
     ArkAccountId account,
   );
+
+  /// Broadcasts an exit transaction with the signed [child] paying its [fee].
+  @useResult
+  Future<Result<bool, ArkFailure>> payExitFee(
+    ArkAccountId account,
+    ArkExitFee fee, {
+    required Uint8List child,
+  });
 
   /// Claims claimable exits within the authority recorded when each started.
   @useResult

@@ -1,11 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:ark/ark.dart';
 import 'package:ark/ark_setup.dart' show ArkUnlimitedStageBudget;
 import 'package:bull_ark/src/data/ark_repository_impl.dart';
+import 'package:bull_ark/src/domain/ark_exit_fee_port.dart';
 import 'package:bull_ark/src/domain/ark_exit_funding.dart';
 import 'package:bull_ark/src/domain/ark_failure.dart';
-import 'package:bull_ark/src/domain/ark_reserve_top_up_port.dart';
-import 'package:bull_ark/src/domain/usecases/fund_ark_exit_fees_usecase.dart';
-import 'package:bull_ark/src/domain/usecases/fund_ark_exit_start_usecase.dart';
 import 'package:bull_ark/src/domain/usecases/run_ark_exits_usecase.dart';
 import 'package:primitives/primitives.dart';
 import 'package:test/test.dart';
@@ -13,274 +13,180 @@ import 'package:test/test.dart';
 import 'ark_operations_test.dart' show account;
 import 'fake_ark_client.dart';
 
-const reserve = 'bcrt1qpublicreservefixture';
-
-final class _TopUp implements ArkReserveTopUpPort {
-  final sent = <(String, Sats)>[];
-  Result<String, ArkFailure> result = const Ok('top-up-txid');
+/// Secure Bitcoin: refuses with [refusal], or sends what it signed.
+final class _SecureBitcoin implements ArkExitFeePort {
+  final calls = <String>[];
+  ArkFailure? refusal;
+  bool recorded = true;
+  int total = 0, unconfirmed = 0;
 
   @override
-  Future<Result<String, ArkFailure>> topUp(
-    ArkAccountId account, {
-    required String address,
-    required Sats amount,
+  Future<Result<bool, ArkFailure>> pay(
+    ArkAccountId account,
+    ArkExitFee fee, {
+    required Future<Result<bool, ArkFailure>> Function(Uint8List child)
+    broadcast,
   }) async {
-    sent.add((address, amount));
-    return result;
+    calls.add('pay ${fee.exitTxid}');
+    if (refusal case final failure?) return Err(failure);
+    return switch (await broadcast(Uint8List.fromList([1]))) {
+      Ok(value: true) => Ok(recorded),
+      final other => other,
+    };
   }
+
+  @override
+  Future<void> synchronize(ArkAccountId account) async => calls.add('sync');
+
+  @override
+  Future<Result<({Sats total, Sats unconfirmed}), ArkFailure>> funds(
+    ArkAccountId account,
+  ) async =>
+      Ok((total: Sats.fromInt(total), unconfirmed: Sats.fromInt(unconfirmed)));
 }
 
-ArkExitAwaitingFeesFailure short(int missing, [int incoming = 0]) =>
-    ArkExitAwaitingFeesFailure(
-      missing: Sats.fromInt(missing),
-      incoming: Sats.fromInt(incoming),
-    );
+ArkExitFees due(List<String> exits, {int remaining = 3000}) => ArkExitFees(
+  due: [
+    for (final exit in exits)
+      ArkExitFee(
+        exitTxid: exit,
+        anchor: (txId: exit, vout: 1),
+        anchorAmount: Sats.zero,
+        feeByCoins: [Sats.fromInt(300)],
+      ),
+  ],
+  remaining: Sats.fromInt(remaining),
+);
 
 void main() {
-  late _TopUp port;
+  late _SecureBitcoin wallet;
   late ArkExitFunding funding;
-  var now = DateTime.utc(2026, 11, 23, 12);
-  FundArkExitFeesUsecase usecase() =>
-      FundArkExitFeesUsecase(port, funding, now: () => now);
+  late FakeArkClient client;
+  late Future<void> Function() wait;
+  Future<Result<void, ArkFailure>> pass() => ProgressArkExitsUsecase(
+    ArkRepositoryImpl(client),
+    const ArkUnlimitedStageBudget(),
+    fees: wallet,
+    funding: funding,
+    wait: (_) => wait(),
+  ).execute(account());
 
   setUp(() {
-    port = _TopUp();
+    wallet = _SecureBitcoin();
     funding = ArkExitFunding();
-    now = DateTime.utc(2026, 11, 23, 12);
+    client = FakeArkClient();
+    wait = () async {};
   });
 
-  group('funding a waiting exit from Secure Bitcoin', () {
-    test(
-      'sends what the reserve lacks, never below a spendable coin',
-      () async {
-        expect(
-          await usecase().execute(
-            account(),
-            reserveAddress: reserve,
-            short: short(4000),
-          ),
-          isA<Ok<void, ArkFailure>>(),
-        );
-        expect(port.sent, [(reserve, Sats.fromInt(4000))]);
-        expect(funding.needed, isNull);
-
-        now = now.add(FundArkExitFeesUsecase.settling);
-        await usecase().execute(
-          account(),
-          reserveAddress: reserve,
-          short: short(10),
-        );
-        expect(port.sent.last, (reserve, Sats.fromInt(1000)));
-      },
-    );
-
-    test('counts what is already on its way', () async {
-      await usecase().execute(
-        account(),
-        reserveAddress: reserve,
-        short: short(4000, 4000),
-      );
-      expect(port.sent, isEmpty);
-      await usecase().execute(
-        account(),
-        reserveAddress: reserve,
-        short: short(4000, 1500),
-      );
-      expect(port.sent, [(reserve, Sats.fromInt(2500))]);
-    });
-
-    test('never sends twice while a top-up may still be showing up', () async {
-      await usecase().execute(
-        account(),
-        reserveAddress: reserve,
-        short: short(4000),
-      );
-      now = now.add(const Duration(minutes: 1));
-      await usecase().execute(
-        account(),
-        reserveAddress: reserve,
-        short: short(4000),
-      );
-      expect(port.sent, hasLength(1));
-    });
-
-    test('an uncertain send also blocks a second one', () async {
-      port.result = const Err(ArkSubmissionUncertainFailure('reserve-top-up'));
-      expect(
-        await usecase().execute(
-          account(),
-          reserveAddress: reserve,
-          short: short(4000),
-        ),
-        isA<Err<void, ArkFailure>>(),
-      );
-      await usecase().execute(
-        account(),
-        reserveAddress: reserve,
-        short: short(4000),
-      );
-      expect(port.sent, hasLength(1));
-    });
-
-    test(
-      'an empty Secure Bitcoin makes the exit wait, saying how much',
-      () async {
-        port.result = const Err(ArkPaymentInsufficientFundsFailure());
-        final changes = <void>[];
-        funding.changes.listen(changes.add);
-        expect(
-          await usecase().execute(
-            account(),
-            reserveAddress: reserve,
-            short: short(4000),
-          ),
-          isA<Ok<void, ArkFailure>>(),
-        );
-        expect(funding.needed, Sats.fromInt(4000));
-        // Not marked as sent: the next pass tries again.
-        await usecase().execute(
-          account(),
-          reserveAddress: reserve,
-          short: short(4000),
-        );
-        expect(port.sent, hasLength(2));
-        await pumpEventQueue();
-        expect(changes, hasLength(1));
-      },
-    );
-
-    test('without the reserve address nothing is sent', () async {
-      expect(
-        await usecase().execute(
-          account(),
-          reserveAddress: null,
-          short: short(4000),
-        ),
-        isA<Err<void, ArkFailure>>(),
-      );
-      expect(port.sent, isEmpty);
-    });
+  test('every fee due is paid by Secure Bitcoin, once up to date', () async {
+    client.progressed = Ok(due(['a', 'b']));
+    expect(await pass(), isA<Ok>());
+    expect(wallet.calls, ['sync', 'pay a', 'pay b']);
+    expect(client.calls.where((call) => call == 'payExitFee'), hasLength(2));
+    expect(funding.needsUser, isFalse);
   });
 
-  group('moving exits forward', () {
-    late FakeArkClient client;
-    ProgressArkExitsUsecase progress() => ProgressArkExitsUsecase(
-      ArkRepositoryImpl(client),
-      const ArkUnlimitedStageBudget(),
-      topUp: port,
-      funding: funding,
-    );
+  test('a pass waits for another one to let go of the wallet', () async {
+    client.progressed = const Err(ArkWriterBusyFailure());
+    var waits = 0;
+    wait = () async {
+      if (++waits == 3) client.progressed = Ok(due(['a']));
+    };
+    expect(await pass(), isA<Ok>());
+    expect(waits, 3);
+    expect(wallet.calls, ['sync', 'pay a']);
+  });
 
+  test('a fee waits for another pass to let go of the wallet', () async {
+    client.progressed = Ok(due(['a']));
+    client.paid = const Err(ArkWriterBusyFailure());
+    wait = () async => client.paid = const Ok(true);
+    expect(await pass(), isA<Ok>());
+    // Prepared once: the same payment is offered again.
+    expect(wallet.calls, ['sync', 'pay a']);
+    expect(client.calls.where((call) => call == 'payExitFee'), hasLength(2));
+  });
+
+  test('without a fee due the wallet is left alone', () async {
+    funding.waitFor(Sats.fromInt(3000));
+    client.progressed = Ok(ArkExitFees.none);
+    expect(await pass(), isA<Ok>());
+    expect(wallet.calls, isEmpty);
+    expect(funding.needed, isNull);
+  });
+
+  test('a payment the wallet could not record stops the pass', () async {
+    wallet.recorded = false;
+    client.progressed = Ok(due(['a', 'b']));
+    expect(await pass(), isA<Ok>());
+    expect(wallet.calls, ['sync', 'pay a']);
+    expect(funding.needsUser, isFalse);
+  });
+
+  group('when Secure Bitcoin cannot pay', () {
     setUp(() {
-      client = FakeArkClient()
-        ..snapshot = Ok(
-          ArkSnapshot(
-            account: account(),
-            revision: 1,
-            observedAt: DateTime.utc(2026),
-            reserveAddress: reserve,
-          ),
-        );
+      wallet.refusal = const ArkPaymentInsufficientFundsFailure();
+      client.progressed = Ok(due(['a']));
     });
 
-    test('a short reserve is funded and the exit waits, not fails', () async {
-      client.progressed = Err(
-        ArkExitFeesShortFailure(
-          missing: Sats.fromInt(3000),
-          incoming: Sats.zero,
-        ),
-      );
-      expect(
-        await progress().execute(account()),
-        const Ok<ArkOperation?, ArkFailure>(null),
-      );
-      expect(port.sent, [(reserve, Sats.fromInt(3000))]);
+    test('an empty wallet asks for what the whole exit still needs', () async {
+      wallet.total = 500;
+      expect(await pass(), isA<Ok>());
+      expect(funding.needed, Sats.fromInt(3500));
+      expect(funding.needsUser, isTrue);
     });
 
-    test('progress clears what the screens show as missing', () async {
-      funding.waitFor(Sats.fromInt(3000));
-      client.progressed = const Ok(null);
-      await progress().execute(account());
-      expect(funding.needed, isNull);
+    test('change that has yet to confirm is waited for silently', () async {
+      wallet
+        ..total = 50000
+        ..unconfirmed = 50000;
+      expect(await pass(), isA<Ok>());
+      expect(funding.needsUser, isFalse);
     });
 
-    test('another failure is reported and funds nothing', () async {
-      client.progressed = const Err(ArkStorageFailure());
-      expect(
-        await progress().execute(account()),
-        isA<Err<ArkOperation?, ArkFailure>>(),
-      );
-      expect(port.sent, isEmpty);
+    test('coins that cannot be used ask for more bitcoin', () async {
+      wallet.total = 50000;
+      expect(await pass(), isA<Ok>());
+      expect(funding.needed, Sats.fromInt(1000));
+    });
+
+    test('a raise it cannot pay is not asked for', () async {
+      client.progressed = Ok(due(['a'], remaining: 0));
+      expect(await pass(), isA<Ok>());
+      expect(funding.needsUser, isFalse);
+    });
+
+    test('adding bitcoin resumes the exit without the user', () async {
+      await pass();
+      expect(funding.needsUser, isTrue);
+      wallet.refusal = null;
+      await pass();
+      expect(funding.needsUser, isFalse);
     });
   });
 
-  group('funding an exit before it starts', () {
-    ArkQuote quote({required int fee, int? reserve}) => ArkQuote(
-      id: 'quote',
-      account: account(),
-      generation: 1,
-      chainSource: Uri.parse('http://localhost:3000'),
-      configGeneration: 1,
-      kind: ArkOperationKind.emergencyExit,
-      amount: Sats.fromInt(50000),
-      fee: Sats.fromInt(fee),
-      net: Sats.fromInt(49900),
-      observedTip: 100,
-      validUntil: DateTime.utc(2100),
-      confirmedReserveExposure: reserve == null ? null : Sats.fromInt(reserve),
-    );
-    FundArkExitStartUsecase start() =>
-        FundArkExitStartUsecase(port, funding, now: () => now);
-
-    test('a reserve that covers the fees sends nothing', () async {
-      expect(
-        await start().execute(
-          account(),
-          quote: quote(fee: 500, reserve: 900),
-          reserveAddress: reserve,
-        ),
-        isA<Ok<void, ArkFailure>>(),
-      );
-      expect(port.sent, isEmpty);
+  group('when a pass fails', () {
+    test('the user is told only when it fails again', () async {
+      final changes = <bool>[];
+      funding.changes.listen((_) => changes.add(funding.needsUser));
+      wallet.refusal = const ArkServiceUnavailableFailure();
+      client.progressed = Ok(due(['a']));
+      expect(await pass(), isA<Err>());
+      expect(funding.needsUser, isFalse);
+      expect(await pass(), isA<Err>());
+      expect(funding.stuck, isTrue);
+      wallet.refusal = null;
+      expect(await pass(), isA<Ok>());
+      await pumpEventQueue();
+      expect(changes, [true, false]);
     });
 
-    test('a short reserve is topped up, and only once', () async {
-      await start().execute(
-        account(),
-        quote: quote(fee: 500, reserve: 100),
-        reserveAddress: reserve,
-      );
-      expect(port.sent, [(reserve, Sats.fromInt(1000))]);
-      // The background check sees it was just sent.
-      await usecase().execute(
-        account(),
-        reserveAddress: reserve,
-        short: short(400),
-      );
-      expect(port.sent, hasLength(1));
+    test('a wallet busy with another pass is not a failure', () async {
+      client.progressed = const Err(ArkWriterBusyFailure());
+      await pass();
+      await pass();
+      await pass();
+      expect(funding.needsUser, isFalse);
     });
-
-    test(
-      'without the funds in Secure Bitcoin the exit does not start',
-      () async {
-        port.result = const Err(ArkPaymentInsufficientFundsFailure());
-        expect(
-          await start().execute(
-            account(),
-            quote: quote(fee: 5000),
-            reserveAddress: reserve,
-          ),
-          isA<Err<void, ArkFailure>>().having(
-            (r) => r.failure,
-            'failure',
-            isA<ArkExitFeesUnfundedFailure>().having(
-              (f) => f.amount,
-              'amount',
-              Sats.fromInt(5000),
-            ),
-          ),
-        );
-      },
-    );
   });
 }

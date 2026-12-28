@@ -73,6 +73,7 @@ class Harness {
   int exits = 0, sends = 0;
   final bool withSend;
   final Sats? waitingForFunds;
+  final bool stuck;
 
   /// The payment animation preference; the tests of the page keep it off.
   final Future<bool> Function()? readAnimations;
@@ -80,6 +81,7 @@ class Harness {
     this.snapshot, {
     this.withSend = false,
     this.waitingForFunds,
+    this.stuck = false,
     this.readAnimations = _off,
   });
   static Future<bool> _off() async => false;
@@ -88,6 +90,7 @@ class Harness {
     onReviewExit: () => exits++,
     onSendOnChain: withSend ? () => sends++ : null,
     waitingForFunds: waitingForFunds,
+    stuck: stuck,
     readPaymentAnimations: readAnimations,
   );
   bool get untouched => exits == 0;
@@ -229,6 +232,18 @@ void main() {
     );
     await tester.pumpWidget(app(h.screen));
     const message = 'Add at least 4,000 sats to your Secure Bitcoin wallet';
+    expect(find.textContaining(message), findsOneWidget);
+    await openDetail(tester);
+    expect(find.textContaining(message), findsOneWidget);
+  });
+
+  testWidgets('an exit that keeps failing says what to check', (tester) async {
+    final h = Harness(
+      view(rows: [exitRow(status: ArkExitStatus.pending)]),
+      stuck: true,
+    );
+    await tester.pumpWidget(app(h.screen));
+    const message = 'Your emergency exit could not continue.';
     expect(find.textContaining(message), findsOneWidget);
     await openDetail(tester);
     expect(find.textContaining(message), findsOneWidget);

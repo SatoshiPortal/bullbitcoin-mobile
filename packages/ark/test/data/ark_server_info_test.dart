@@ -40,6 +40,7 @@ void main() {
       executionMode: ArkExecutionMode.foreground,
       stageBudget: FakeBudget(),
       opener: native,
+      claimDelivery: FakeClaimDelivery(native),
       preflight: FakePreflight(),
       clock: () => DateTime.utc(2026, 11, 17),
     );

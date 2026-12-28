@@ -2,11 +2,12 @@ import 'package:ark/ark.dart';
 import 'package:ark/ark_setup.dart' show ArkStageBudget;
 import 'package:primitives/primitives.dart';
 
+import '../ark_busy_wait.dart';
+import '../ark_exit_fee_port.dart';
 import '../ark_exit_funding.dart';
 import '../ark_failure.dart';
-import '../ark_reserve_top_up_port.dart';
 import '../repositories/ark_repository.dart';
-import 'fund_ark_exit_fees_usecase.dart';
+import 'pay_ark_exit_fees_usecase.dart';
 
 /// Claims finished emergency exits to the wallet chosen when they started,
 /// within the fee ceiling recorded then. A claim above that ceiling is not
@@ -29,51 +30,51 @@ final class ClaimArkExitsUsecase {
 }
 
 /// Moves started emergency exits forward: broadcasts the transactions that
-/// are due, at the rate the native wallet picks, from the fee reserve. When
-/// the reserve cannot pay yet, Secure Bitcoin funds it and the exit waits;
-/// a wait is not a failure.
+/// are due and pays their fees from Secure Bitcoin, at the rate the native
+/// wallet picks. An exit that waits for funds is not a failure.
 final class ProgressArkExitsUsecase {
   final ArkRepository _repository;
   final ArkStageBudget _budget;
-  final ArkReserveTopUpPort? _topUp;
+  final ArkExitFeePort? _fees;
   final ArkExitFunding? _funding;
+  final Future<void> Function(Duration)? _wait;
 
   const ProgressArkExitsUsecase(
     this._repository,
     this._budget, {
-    this._topUp,
+    this._fees,
     this._funding,
+    this._wait,
   });
 
-  Future<Result<ArkOperation?, ArkFailure>> execute(
-    ArkAccountId account,
-  ) async {
+  Future<Result<void, ArkFailure>> execute(ArkAccountId account) async {
     if (!_budget.mayAdmitNextStage) return const Err(ArkOperationBusyFailure());
     if (!NetworkCapabilities.supports(account.network, NetworkCapability.ark)) {
       return const Err(ArkNetworkUnavailableFailure());
     }
-    final progressed = await _repository.progressStartedExits(account);
-    final topUp = _topUp, funding = _funding;
-    switch (progressed) {
-      case Err(failure: final ArkExitAwaitingFeesFailure short)
-          when topUp != null && funding != null:
-        final address = switch (await _repository.read(account)) {
-          Ok(:final value) => value.reserveAddress,
-          Err() => null,
-        };
-        final funded = await FundArkExitFeesUsecase(
-          topUp,
+    final fees = _fees, funding = _funding;
+    final Result<void, ArkFailure> result;
+    switch (await waitWhileArkBusy(
+      () => _repository.progressStartedExits(account),
+      wait: _wait,
+    )) {
+      case Err(:final failure):
+        result = Err(failure);
+      case Ok(:final value) when fees != null && funding != null:
+        result = await PayArkExitFeesUsecase(
+          _repository,
+          fees,
           funding,
-        ).execute(account, reserveAddress: address, short: short);
-        return switch (funded) {
-          Ok() => const Ok(null),
-          Err(:final failure) => Err(failure),
-        };
+          wait: _wait,
+        ).execute(account, value);
       case Ok():
-        // Nothing waits for fees any more.
-        funding?.waitFor(null);
-      case Err():
+        result = const Ok(null);
     }
-    return progressed;
+    // Busy only means that another pass holds the wallet.
+    if (result case Err(:final failure)
+        when failure is! ArkOperationBusyFailure) {
+      funding?.failed();
+    }
+    return result;
   }
 }

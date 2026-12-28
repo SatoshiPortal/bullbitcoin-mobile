@@ -7,7 +7,7 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `build_mixed_claim`, `confirmed_coins`, `exits`, `parse_destination`, `parse_rate`, `parse_selection`, `persist_confirmed_reserve_transaction`, `progress_review`, `project_exit`, `record_confirmed_reserve_spends`, `regtest_reserve_funding`, `review_matches`, `validate_claim_transaction_stage`, `validate_claim_transaction`, `validate_claim`, `verify_confirmed_inputs`, `verify_cpfp_candidate`
+// These functions are ignored because they are not marked as `pub`: `exit_fee`, `exits`, `fee_anchor`, `parse_destination`, `parse_rate`, `parse_selection`, `project_exit`, `validate_claim_transaction_stage`, `validate_claim_transaction`, `validate_claim`, `verify_confirmed_inputs`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`
 
 class ScuttleExit {
@@ -102,57 +102,38 @@ class ScuttleExitClaimInput {
           amountSats == other.amountSats;
 }
 
-class ScuttleExitCpfpCandidate {
+/// An exit transaction that waits for a fee: it only confirms with a child that spends its anchor and pays for both.
+class ScuttleExitFee {
   final String exitTxid;
-  final String childTxid;
-  final Uint8List rawTransaction;
-  final BigInt feeSats;
-  final List<String> reserveInputs;
+  final int anchorVout;
+  final BigInt anchorSats;
 
-  const ScuttleExitCpfpCandidate({
+  /// What the child must pay when it spends 1, 2, 3… native SegWit coins besides the anchor.
+  final Uint64List feeSatsByCoins;
+
+  const ScuttleExitFee({
     required this.exitTxid,
-    required this.childTxid,
-    required this.rawTransaction,
-    required this.feeSats,
-    required this.reserveInputs,
+    required this.anchorVout,
+    required this.anchorSats,
+    required this.feeSatsByCoins,
   });
 
   @override
   int get hashCode =>
       exitTxid.hashCode ^
-      childTxid.hashCode ^
-      rawTransaction.hashCode ^
-      feeSats.hashCode ^
-      reserveInputs.hashCode;
+      anchorVout.hashCode ^
+      anchorSats.hashCode ^
+      feeSatsByCoins.hashCode;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is ScuttleExitCpfpCandidate &&
+      other is ScuttleExitFee &&
           runtimeType == other.runtimeType &&
           exitTxid == other.exitTxid &&
-          childTxid == other.childTxid &&
-          rawTransaction == other.rawTransaction &&
-          feeSats == other.feeSats &&
-          reserveInputs == other.reserveInputs;
-}
-
-class ScuttleExitCpfpStep {
-  final String vtxoId;
-  final String parentTxid;
-
-  const ScuttleExitCpfpStep({required this.vtxoId, required this.parentTxid});
-
-  @override
-  int get hashCode => vtxoId.hashCode ^ parentTxid.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ScuttleExitCpfpStep &&
-          runtimeType == other.runtimeType &&
-          vtxoId == other.vtxoId &&
-          parentTxid == other.parentTxid;
+          anchorVout == other.anchorVout &&
+          anchorSats == other.anchorSats &&
+          feeSatsByCoins == other.feeSatsByCoins;
 }
 
 class ScuttleExitFeeEstimate {
@@ -190,54 +171,26 @@ class ScuttleExitFeeEstimate {
           transactionsToBroadcast == other.transactionsToBroadcast;
 }
 
-class ScuttleExitProgress {
-  final ScuttleExit exit;
-  final bool failed;
+/// What the exits under way need paid from outside.
+class ScuttleExitFees {
+  /// Payable now.
+  final List<ScuttleExitFee> due;
 
-  const ScuttleExitProgress({required this.exit, required this.failed});
+  /// Estimated for every transaction still to broadcast, those due included.
+  final BigInt remainingSats;
 
-  @override
-  int get hashCode => exit.hashCode ^ failed.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ScuttleExitProgress &&
-          runtimeType == other.runtimeType &&
-          exit == other.exit &&
-          failed == other.failed;
-}
-
-/// A snapshot of local BDK state, not proof that the chain view is current.
-class ScuttleExitProgressReview {
-  final String accountId;
-  final BigInt feeRateSatPerVb;
-  final List<ScuttleExit> activeExits;
-  final List<ScuttleReserveCoin> confirmedCoins;
-
-  const ScuttleExitProgressReview({
-    required this.accountId,
-    required this.feeRateSatPerVb,
-    required this.activeExits,
-    required this.confirmedCoins,
-  });
+  const ScuttleExitFees({required this.due, required this.remainingSats});
 
   @override
-  int get hashCode =>
-      accountId.hashCode ^
-      feeRateSatPerVb.hashCode ^
-      activeExits.hashCode ^
-      confirmedCoins.hashCode;
+  int get hashCode => due.hashCode ^ remainingSats.hashCode;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is ScuttleExitProgressReview &&
+      other is ScuttleExitFees &&
           runtimeType == other.runtimeType &&
-          accountId == other.accountId &&
-          feeRateSatPerVb == other.feeRateSatPerVb &&
-          activeExits == other.activeExits &&
-          confirmedCoins == other.confirmedCoins;
+          due == other.due &&
+          remainingSats == other.remainingSats;
 }
 
 enum ScuttleExitState {
@@ -250,88 +203,4 @@ enum ScuttleExitState {
   vtxoAlreadySpent,
   vtxoSwept,
   canceled,
-}
-
-class ScuttleMixedClaim {
-  final Uint8List signedPsbt;
-  final Uint8List rawTransaction;
-  final String txid;
-  final BigInt feeSats;
-  final List<ScuttleExitClaimInput> inputs;
-
-  const ScuttleMixedClaim({
-    required this.signedPsbt,
-    required this.rawTransaction,
-    required this.txid,
-    required this.feeSats,
-    required this.inputs,
-  });
-
-  @override
-  int get hashCode =>
-      signedPsbt.hashCode ^
-      rawTransaction.hashCode ^
-      txid.hashCode ^
-      feeSats.hashCode ^
-      inputs.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ScuttleMixedClaim &&
-          runtimeType == other.runtimeType &&
-          signedPsbt == other.signedPsbt &&
-          rawTransaction == other.rawTransaction &&
-          txid == other.txid &&
-          feeSats == other.feeSats &&
-          inputs == other.inputs;
-}
-
-class ScuttleMixedClaimReview {
-  final List<ScuttleReserveCoin> reserve;
-  final BigInt amountSats;
-  final BigInt feeSats;
-
-  const ScuttleMixedClaimReview({
-    required this.reserve,
-    required this.amountSats,
-    required this.feeSats,
-  });
-
-  @override
-  int get hashCode => reserve.hashCode ^ amountSats.hashCode ^ feeSats.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ScuttleMixedClaimReview &&
-          runtimeType == other.runtimeType &&
-          reserve == other.reserve &&
-          amountSats == other.amountSats &&
-          feeSats == other.feeSats;
-}
-
-class ScuttleReserveCoin {
-  final String outpoint;
-  final BigInt amountSats;
-  final int confirmationHeight;
-
-  const ScuttleReserveCoin({
-    required this.outpoint,
-    required this.amountSats,
-    required this.confirmationHeight,
-  });
-
-  @override
-  int get hashCode =>
-      outpoint.hashCode ^ amountSats.hashCode ^ confirmationHeight.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ScuttleReserveCoin &&
-          runtimeType == other.runtimeType &&
-          outpoint == other.outpoint &&
-          amountSats == other.amountSats &&
-          confirmationHeight == other.confirmationHeight;
 }

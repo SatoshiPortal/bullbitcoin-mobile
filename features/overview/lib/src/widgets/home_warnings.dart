@@ -27,6 +27,7 @@ class OverviewHomeWarnings extends StatelessWidget {
   final HomeWarningsCopy copy;
   final List<Widget> swaps;
   final Widget? backup;
+  final Widget? exit;
   final ValueChanged<HomeWarningDestination> onOpen;
 
   const OverviewHomeWarnings({
@@ -37,6 +38,7 @@ class OverviewHomeWarnings extends StatelessWidget {
     required this.copy,
     this.swaps = const [],
     required this.backup,
+    this.exit,
     required this.onOpen,
   });
 
@@ -44,6 +46,7 @@ class OverviewHomeWarnings extends StatelessWidget {
   Widget build(BuildContext context) {
     final failure = loadFailure;
     return HomeWarningCarousel(
+      exit: exit,
       network: [
         for (final warning in network)
           switch (warning.action) {

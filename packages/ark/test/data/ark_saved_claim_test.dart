@@ -48,6 +48,7 @@ void main() {
       executionMode: ArkExecutionMode.foreground,
       stageBudget: FakeBudget(),
       opener: native,
+      claimDelivery: FakeClaimDelivery(native),
       preflight: FakePreflight(),
       clock: () => clock,
     );
@@ -340,7 +341,8 @@ void main() {
         store.operation('claim')?.operation.status,
         ArkOperationStatus.outcomeUnknown,
       );
-      expect(store.get('claim-delivery:claim')?['count'], 1);
+      // Sent once when it was signed, and once more here.
+      expect(store.get('claim-delivery:claim')?['count'], 2);
       expect(
         store.claimAuthority(
           [FakeOpener.firstId],

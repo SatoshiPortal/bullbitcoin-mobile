@@ -36,6 +36,7 @@ void main() {
     executionMode: ArkExecutionMode.foreground,
     stageBudget: budget,
     opener: native,
+    claimDelivery: FakeClaimDelivery(native),
     preflight: FakePreflight(),
     clock: () => clock,
   );
@@ -348,6 +349,7 @@ void main() {
         executionMode: ArkExecutionMode.foreground,
         stageBudget: budget,
         opener: native,
+        claimDelivery: FakeClaimDelivery(native),
         preflight: transport,
         clock: () => clock,
       );

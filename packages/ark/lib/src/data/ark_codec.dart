@@ -180,7 +180,6 @@ Map<String, Object?> snapshotToJson(ArkSnapshot v) => {
   'boards': v.pendingBoardCount,
   'lightning': v.pendingLightningCount,
   'rounds': v.pendingRoundCount,
-  'reserveAddress': v.reserveAddress,
   'fallback': v.usingFallback,
 };
 ArkSnapshot snapshotFromJson(Map<String, Object?> m) => _decode(
@@ -231,7 +230,6 @@ ArkSnapshot snapshotFromJson(Map<String, Object?> m) => _decode(
     pendingBoardCount: m['boards'] as int?,
     pendingLightningCount: m['lightning'] as int?,
     pendingRoundCount: m['rounds'] as int?,
-    reserveAddress: m['reserveAddress'] as String?,
     usingFallback: m['fallback'] as bool,
   ),
 );

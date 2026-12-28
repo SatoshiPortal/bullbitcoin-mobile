@@ -130,13 +130,6 @@ final class ArkFeature {
   final ArkExitFunding? _exitFunding;
 
   /// Sends the exit fees from Secure Bitcoin to the reserve when it is short.
-  final Future<Result<ArkExitReserveFunding, ArkFailure>> Function(
-    ArkQuote quote,
-    String? reserveAddress,
-  )?
-  _fundInitialExit;
-  final Future<Result<String?, ArkFailure>> Function(List<String>)?
-  _savedExitDestination;
   final ArkScanner? _scanner;
   final ArkAutoswapRepository? _autoswap;
   final Future<Result<List<ArkAutoswapWallet>, ArkFailure>> Function()?
@@ -181,8 +174,6 @@ final class ArkFeature {
     this._confirmIcon,
     this._exitDestination,
     this._exitFunding,
-    this._fundInitialExit,
-    this._savedExitDestination,
     this._autoswap,
     this._autoswapWallets,
     PaymentAnimationPreferencesReader? paymentAnimations,
@@ -342,6 +333,9 @@ class _ArkViewState extends State<_ArkView> {
               entry.amount.value <= BigInt.from(2100000000000000),
         final ArkAccountEntry entry =>
           widget.kind == _Kind.account &&
+              entry.account == widget.feature._config.id,
+        final ArkExitsEntry entry =>
+          widget.kind == _Kind.exits &&
               entry.account == widget.feature._config.id,
         final ArkPaymentEntry entry =>
           widget.kind == _Kind.payment &&
@@ -664,11 +658,6 @@ class _ArkViewState extends State<_ArkView> {
           null => null,
         },
         onStarted: (outcome) => _exitStarted(owner, outcome),
-        savedDestination: widget.feature._savedExitDestination,
-        fundFees: switch (widget.feature._fundInitialExit) {
-          final fund? => (quote) => fund(quote, snapshot.reserveAddress),
-          null => null,
-        },
       ),
       _Kind.info => ArkInformationView(
         snapshot: snapshot,
@@ -677,35 +666,39 @@ class _ArkViewState extends State<_ArkView> {
       _ => switch (widget.feature._exitFunding) {
         final funding? => StreamBuilder<void>(
           stream: funding.changes,
-          builder: (_, _) => _exits(owner, snapshot, funding.needed),
+          builder: (_, _) => _exits(owner, snapshot, funding),
         ),
         null => _exits(owner, snapshot, null),
       },
     };
   }
 
-  Widget _exits(ArkCubit owner, ArkSnapshot snapshot, Sats? waitingForFunds) =>
-      ArkExitsView(
-        snapshot: snapshot,
-        displayData: switch (_displayOwner?.state) {
-          ArkDisplayDataReady(:final source)
-              when source.account == snapshot.account =>
-            source,
-          _ => null,
-        },
-        waitingForFunds: waitingForFunds,
-        readPaymentAnimations: widget.feature._readPaymentAnimations?.execute,
-        onRefresh: () {
-          if (_live(owner)) unawaited(owner.refresh());
-        },
-        // Back from a new exit, the list shows it.
-        onReviewExit: () => unawaited(
-          _push(owner, _Kind.exitRequest)?.then((_) {
-            if (_live(owner)) unawaited(owner.refresh());
-          }),
-        ),
-        onSendOnChain: () => _open(owner, _Kind.payment),
-      );
+  Widget _exits(
+    ArkCubit owner,
+    ArkSnapshot snapshot,
+    ArkExitFunding? funding,
+  ) => ArkExitsView(
+    snapshot: snapshot,
+    displayData: switch (_displayOwner?.state) {
+      ArkDisplayDataReady(:final source)
+          when source.account == snapshot.account =>
+        source,
+      _ => null,
+    },
+    waitingForFunds: funding?.needed,
+    stuck: funding?.stuck ?? false,
+    readPaymentAnimations: widget.feature._readPaymentAnimations?.execute,
+    onRefresh: () {
+      if (_live(owner)) unawaited(owner.refresh());
+    },
+    // Back from a new exit, the list shows it.
+    onReviewExit: () => unawaited(
+      _push(owner, _Kind.exitRequest)?.then((_) {
+        if (_live(owner)) unawaited(owner.refresh());
+      }),
+    ),
+    onSendOnChain: () => _open(owner, _Kind.payment),
+  );
 
   /// The app's home when the host offers one, else just this page closed.
   void _home() {

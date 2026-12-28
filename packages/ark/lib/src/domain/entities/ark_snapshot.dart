@@ -210,7 +210,6 @@ final class ArkSnapshot {
   final int? pendingBoardCount;
   final int? pendingLightningCount;
   final int? pendingRoundCount;
-  final String? reserveAddress;
   final bool usingFallback;
 
   ArkSnapshot({
@@ -237,7 +236,6 @@ final class ArkSnapshot {
     this.pendingBoardCount,
     this.pendingLightningCount,
     this.pendingRoundCount,
-    this.reserveAddress,
     this.usingFallback = false,
   }) : vtxos = List.unmodifiable(vtxos),
        movements = List.unmodifiable(movements),

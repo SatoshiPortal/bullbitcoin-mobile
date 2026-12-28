@@ -88,8 +88,13 @@ class Accounts implements ArkAccountRegistryRepository {
   Future<Result<void, ArkFailure>> publish(ArkAccountConfig config) async =>
       const Ok(null);
   @override
-  Future<Result<List<ArkAccountConfig>, ArkFailure>> list() async =>
-      const Ok([]);
+  Future<Result<List<ArkAccountConfig>, ArkFailure>> list() async => Ok([
+    ArkAccountConfig(
+      id: account(),
+      arkUrl: Uri.parse('https://ark.test'),
+      primaryEsploraUrl: Uri.parse('https://esplora.test'),
+    ),
+  ]);
 }
 
 /// Prices a payment as the native wallet does: the fee comes on top and the soonest expiring VTXOs are taken first.

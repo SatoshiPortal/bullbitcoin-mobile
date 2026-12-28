@@ -624,6 +624,28 @@ void main() {
       expect(await second.isCurrent(), true);
     });
 
+    test('home learns when an exit needs the user, and when not', () async {
+      final subject = host();
+      addTearDown(subject.close);
+      expect(subject.exitAttention.value, isNull);
+      final runtime =
+          (await subject.current() as Ok<ArkForegroundRuntime, ArkFailure>)
+              .value;
+      final seen = <ArkAccountId?>[];
+      subject.exitAttention.addListener(
+        () => seen.add(subject.exitAttention.value),
+      );
+      runtime.exitFunding.waitFor(Sats.fromInt(1000));
+      await pumpEventQueue();
+      runtime.exitFunding.proceeds();
+      await pumpEventQueue();
+      runtime.exitFunding.waitFor(Sats.fromInt(1000));
+      await pumpEventQueue();
+      // A retired runtime no longer speaks for the exits.
+      subject.invalidate();
+      expect(seen, [runtime.account, null, runtime.account, null]);
+    });
+
     test('a runtime still opening when invalidated is not published', () async {
       final subject = host();
       addTearDown(subject.close);

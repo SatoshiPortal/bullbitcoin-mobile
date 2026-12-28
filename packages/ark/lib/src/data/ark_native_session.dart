@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:primitives/primitives.dart';
 
 import '../../ark.dart';
@@ -58,14 +60,18 @@ abstract interface class ArkNativeSession {
 
   /// [vtxos], each marked with whether the server holds a refresh for it. Reads no network.
   Future<List<ArkVtxo>> markScheduledRefreshes(List<ArkVtxo> vtxos);
-  Future<String> reserveAddress();
   Future<ArkBoardFundingDetails> boardFunding();
   Future<String> registerBoard(
     ArkRegisterBoard submission,
     ArkBoardFundingDetails funding,
   );
+
+  /// Broadcasts what started exits can send. Returns the fees they wait for.
+  Future<ArkExitFees> advanceExits();
+
+  /// Broadcasts [exitTxid] with the signed [child] that pays for it. False when a coin of [child] was already spent.
+  Future<bool> payExitFee(String exitTxid, Uint8List child);
   Future<ArkClaimTransaction> prepareClaim(ArkQuote quote);
-  Future<String> broadcast(String rawTransaction);
   Future<ArkReceiveDestination> receive(ArkReceiveRequest request);
 
   /// When the Ark server schedules the next round, as reported by the server
@@ -84,28 +90,15 @@ abstract interface class ArkNativeOffboardSession implements ArkNativeSession {}
 abstract interface class ArkNativeLiveBoardSession
     implements ArkNativeSession {}
 
-/// Imports one existing payment into the dedicated regtest exit reserve.
-abstract interface class ArkNativeExitReserveSession
-    implements ArkNativeSession {
-  Future<bool> verifyInitialExitReserve(
-    ArkExitReserveFunding funding,
-    String reserveAddress,
-  );
-  Future<bool> importInitialExitReserve(
-    ArkExitReserveFunding funding,
-    String reserveAddress,
-  );
-}
-
 typedef ArkExpiryPayoutSweep = ({String txid, String raw, List<String> inputs});
 
-/// Native backend whose server pays expired VTXOs to an address of its own reserve.
+/// Native backend whose server pays expired VTXOs to an on-chain address of its own.
 abstract interface class ArkNativeExpiryPayoutSession
     implements ArkNativeSession {
   /// Whether the local inventory holds a VTXO the server paid out on-chain. Reads no network.
   Future<bool> hasPaidExpiryPayout();
 
-  /// The address those payouts go to, or null when the reserve does not hold its key.
+  /// The address those payouts go to, or null when it does not hold its key.
   Future<String?> expiryPayoutAddress();
 
   /// Signs, without recording or broadcasting, one transaction that moves [outpoints] of the payout address to [destination]. Null when none is confirmed deeply enough or the fee would take them.
@@ -113,27 +106,6 @@ abstract interface class ArkNativeExpiryPayoutSession
     List<String> outpoints,
     String destination,
   );
-}
-
-typedef ArkExitCpfpEvidence = ({String txid, String raw, Sats fee});
-typedef ArkExitCpfpStep = ({String vtxoId, String parentTxid});
-typedef ArkExitCpfpCandidate = ({
-  ArkExitCpfpEvidence evidence,
-  List<String> reserveInputs,
-});
-
-abstract interface class ArkNativeExitCpfpSession implements ArkNativeSession {
-  Future<List<ArkExitCpfpStep>> dueExitCpfp(List<String> exitIds);
-  Future<ArkExitCpfpCandidate> prepareExitCpfp(
-    ArkExitCpfpStep step,
-    FeeRate rate,
-    Sats remainingFee,
-  );
-  Future<void> deliverExitCpfp(
-    ArkExitCpfpStep step,
-    ArkExitCpfpEvidence evidence,
-  );
-  Future<bool> importExitCpfpChange(ArkExitCpfpEvidence evidence);
 }
 
 final class ArkClaimTransaction {

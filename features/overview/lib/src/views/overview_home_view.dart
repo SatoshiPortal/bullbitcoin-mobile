@@ -44,6 +44,9 @@ class OverviewHomeView extends StatelessWidget {
   /// Built by the caller (RecoverBull owns the artwork and route); rendered
   /// only while the controller reports a needed backup.
   final Widget backupWarning;
+
+  /// Supplied by the caller while an Ark emergency exit needs the user.
+  final Widget? exitWarning;
   final Widget Function(int refresh, String arkScope) ark;
   final Widget bottomActions;
 
@@ -66,6 +69,7 @@ class OverviewHomeView extends StatelessWidget {
     required this.consolidation,
     required this.empty,
     required this.backupWarning,
+    this.exitWarning,
     required this.ark,
     required this.bottomActions,
     required this.walletPickerCopy,
@@ -108,6 +112,7 @@ class OverviewHomeView extends StatelessWidget {
                 HomeSwapNotice(key: ValueKey(swap.id), swap: swap),
             ],
             backup: state.backupCard ? backupWarning : null,
+            exit: exitWarning,
             onOpen: onOpenWarning,
           ),
           consolidation: consolidation,
