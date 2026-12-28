@@ -1174,5 +1174,6 @@
   "exchangeShowOnWalletHome": "Показвай борсата на началния екран на портфейла",
   "exchangeAccessResetBody": "Нулирането изключва борсата и изчиства влизането в акаунта на това устройство.",
   "exchangeDashboardAccountTooltip": "Профил в борсата",
-  "sellNotEnoughFunds": "Няма достатъчно средства в този портфейл, включително таксите. Можеш да продадеш до {amount}."
+  "sellNotEnoughFunds": "Няма достатъчно средства в този портфейл, включително таксите. Можеш да продадеш до {amount}.",
+  "withdrawInteracSecurityIntro": "Отговорът е нужен, за да се приеме e-Transfer преводът."
 }

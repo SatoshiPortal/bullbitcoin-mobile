@@ -1072,5 +1072,6 @@
   "exchangeShowOnWalletHome": "ৱালেটৰ মুখ্য স্ক্ৰীনত এক্সচেঞ্জ দেখুৱাওক",
   "exchangeAccessResetBody": "ৰিছেট কৰিলে এই ডিভাইচত এক্সচেঞ্জ বন্ধ হ’ব আৰু ছাইন-ইন তথ্য মচি যাব।",
   "exchangeDashboardAccountTooltip": "এক্সচেঞ্জ একাউণ্ট",
-  "sellNotEnoughFunds": "এই ৱালেটত মাচুলসহ পৰ্যাপ্ত পুঁজি নাই। আপুনি {amount} লৈকে বিক্ৰী কৰিব পাৰে।"
+  "sellNotEnoughFunds": "এই ৱালেটত মাচুলসহ পৰ্যাপ্ত পুঁজি নাই। আপুনি {amount} লৈকে বিক্ৰী কৰিব পাৰে।",
+  "withdrawInteracSecurityIntro": "ই-ট্ৰান্সফাৰ গ্ৰহণ কৰিবলৈ উত্তৰটো প্ৰয়োজন।"
 }

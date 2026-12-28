@@ -1276,5 +1276,6 @@
   "exchangeShowOnWalletHome": "Mostrar a exchange na tela inicial da carteira",
   "exchangeAccessResetBody": "A redefinição desativa a exchange e apaga os dados de login neste dispositivo.",
   "exchangeDashboardAccountTooltip": "Conta da exchange",
-  "sellNotEnoughFunds": "Saldo insuficiente nesta carteira, incluindo as taxas. Você pode vender até {amount}."
+  "sellNotEnoughFunds": "Saldo insuficiente nesta carteira, incluindo as taxas. Você pode vender até {amount}.",
+  "withdrawInteracSecurityIntro": "A resposta é necessária para aceitar a transferência eletrônica."
 }

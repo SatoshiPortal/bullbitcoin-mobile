@@ -1276,5 +1276,6 @@
   "exchangeShowOnWalletHome": "نمایش صرافی در صفحهٔ اصلی کیف پول",
   "exchangeAccessResetBody": "بازنشانی، صرافی را خاموش می‌کند و اطلاعات ورود را از این دستگاه پاک می‌کند.",
   "exchangeDashboardAccountTooltip": "حساب صرافی",
-  "sellNotEnoughFunds": "موجودی این کیف پول با احتساب کارمزد کافی نیست. می‌توانید تا {amount} بفروشید."
+  "sellNotEnoughFunds": "موجودی این کیف پول با احتساب کارمزد کافی نیست. می‌توانید تا {amount} بفروشید.",
+  "withdrawInteracSecurityIntro": "برای پذیرش انتقال الکترونیکی به این پاسخ نیاز است."
 }

@@ -935,5 +935,6 @@
   "exchangeShowOnWalletHome": "Mostra l’exchange nella schermata iniziale del portafoglio",
   "exchangeAccessResetBody": "Il ripristino disattiva l’exchange e cancella l’accesso su questo dispositivo.",
   "exchangeDashboardAccountTooltip": "Account dell'exchange",
-  "sellNotEnoughFunds": "Fondi insufficienti in questo wallet, commissioni incluse. Puoi vendere fino a {amount}."
+  "sellNotEnoughFunds": "Fondi insufficienti in questo wallet, commissioni incluse. Puoi vendere fino a {amount}.",
+  "withdrawInteracSecurityIntro": "La risposta serve per accettare l'e-Transfer."
 }

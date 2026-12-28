@@ -1149,5 +1149,6 @@
   "exchangeShowOnWalletHome": "지갑 홈 화면에 거래소 표시",
   "exchangeAccessResetBody": "재설정하면 거래소가 꺼지고 이 기기의 로그인 정보가 지워집니다.",
   "exchangeDashboardAccountTooltip": "거래소 계정",
-  "sellNotEnoughFunds": "수수료를 포함하면 이 지갑의 잔액이 부족합니다. 최대 {amount}까지 판매할 수 있습니다."
+  "sellNotEnoughFunds": "수수료를 포함하면 이 지갑의 잔액이 부족합니다. 최대 {amount}까지 판매할 수 있습니다.",
+  "withdrawInteracSecurityIntro": "e-Transfer를 받으려면 이 답변이 필요합니다."
 }

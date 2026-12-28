@@ -1279,5 +1279,6 @@
   "exchangeShowOnWalletHome": "Wallet ki home screen par Exchange dikhayein",
   "exchangeAccessResetBody": "Reset karne se is device par Exchange band ho jayega aur sign-in ki jaankari mit jayegi.",
   "exchangeDashboardAccountTooltip": "Exchange account",
-  "sellNotEnoughFunds": "Is wallet mein fees sahit paryapt fund nahi hai. Aap {amount} tak bech sakte hain."
+  "sellNotEnoughFunds": "Is wallet mein fees sahit paryapt fund nahi hai. Aap {amount} tak bech sakte hain.",
+  "withdrawInteracSecurityIntro": "e-Transfer accept karne ke liye jawab zaroori hai."
 }

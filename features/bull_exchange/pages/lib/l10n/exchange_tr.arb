@@ -1276,5 +1276,6 @@
   "exchangeShowOnWalletHome": "Borsayı cüzdanın ana ekranında göster",
   "exchangeAccessResetBody": "Sıfırlama, borsayı kapatır ve bu cihazdaki oturum açma bilgilerini siler.",
   "exchangeDashboardAccountTooltip": "Borsa hesabı",
-  "sellNotEnoughFunds": "Bu cüzdanda ücretler dahil yeterli bakiye yok. En fazla {amount} satabilirsin."
+  "sellNotEnoughFunds": "Bu cüzdanda ücretler dahil yeterli bakiye yok. En fazla {amount} satabilirsin.",
+  "withdrawInteracSecurityIntro": "e-Transfer'i kabul etmek için bu yanıt gerekir."
 }

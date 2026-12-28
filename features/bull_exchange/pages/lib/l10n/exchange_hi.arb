@@ -1279,5 +1279,6 @@
   "exchangeShowOnWalletHome": "वॉलेट की होम स्क्रीन पर एक्सचेंज दिखाएँ",
   "exchangeAccessResetBody": "रीसेट करने से इस डिवाइस पर एक्सचेंज बंद हो जाएगा और साइन-इन की जानकारी मिट जाएगी।",
   "exchangeDashboardAccountTooltip": "एक्सचेंज खाता",
-  "sellNotEnoughFunds": "इस वॉलेट में शुल्क सहित पर्याप्त फंड नहीं है। आप {amount} तक बेच सकते हैं।"
+  "sellNotEnoughFunds": "इस वॉलेट में शुल्क सहित पर्याप्त फंड नहीं है। आप {amount} तक बेच सकते हैं।",
+  "withdrawInteracSecurityIntro": "ई-ट्रांसफर स्वीकार करने के लिए उत्तर ज़रूरी है।"
 }

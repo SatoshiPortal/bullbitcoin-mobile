@@ -1236,5 +1236,6 @@
   "exchangeShowOnWalletHome": "แสดงบริการซื้อขายบนหน้าหลักของกระเป๋าเงิน",
   "exchangeAccessResetBody": "การรีเซ็ตจะปิดบริการซื้อขายและล้างข้อมูลการเข้าสู่ระบบบนอุปกรณ์นี้",
   "exchangeDashboardAccountTooltip": "บัญชี exchange",
-  "sellNotEnoughFunds": "เงินในกระเป๋านี้ไม่พอเมื่อรวมค่าธรรมเนียม คุณขายได้สูงสุด {amount}"
+  "sellNotEnoughFunds": "เงินในกระเป๋านี้ไม่พอเมื่อรวมค่าธรรมเนียม คุณขายได้สูงสุด {amount}",
+  "withdrawInteracSecurityIntro": "ต้องใช้คำตอบนี้เพื่อรับ e-Transfer"
 }

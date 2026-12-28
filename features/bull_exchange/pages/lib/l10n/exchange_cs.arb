@@ -1171,5 +1171,6 @@
   "exchangeShowOnWalletHome": "Zobrazit burzu na domovské obrazovce peněženky",
   "exchangeAccessResetBody": "Obnovením nastavení se burza vypne a přihlášení na tomto zařízení se smaže.",
   "exchangeDashboardAccountTooltip": "Účet na burze",
-  "sellNotEnoughFunds": "V této peněžence není dost prostředků včetně poplatků. Můžeš prodat až {amount}."
+  "sellNotEnoughFunds": "V této peněžence není dost prostředků včetně poplatků. Můžeš prodat až {amount}.",
+  "withdrawInteracSecurityIntro": "Odpověď je potřeba k přijetí převodu e-Transfer."
 }

@@ -935,5 +935,6 @@
   "exchangeShowOnWalletHome": "Mostrar el exchange en la pantalla de inicio de la cartera",
   "exchangeAccessResetBody": "Al restablecer el acceso, el exchange se desactiva y se borra el inicio de sesión en este dispositivo.",
   "exchangeDashboardAccountTooltip": "Cuenta del exchange",
-  "sellNotEnoughFunds": "No hay fondos suficientes en esta billetera, comisiones incluidas. Puedes vender hasta {amount}."
+  "sellNotEnoughFunds": "No hay fondos suficientes en esta billetera, comisiones incluidas. Puedes vender hasta {amount}.",
+  "withdrawInteracSecurityIntro": "La respuesta es necesaria para aceptar la transferencia electrónica."
 }

@@ -902,5 +902,6 @@
   "exchangeShowOnWalletHome": "Hiển thị sàn giao dịch trên màn hình chính của ví",
   "exchangeAccessResetBody": "Đặt lại sẽ tắt sàn giao dịch và xóa thông tin đăng nhập trên thiết bị này.",
   "exchangeDashboardAccountTooltip": "Tài khoản sàn",
-  "sellNotEnoughFunds": "Ví này không đủ tiền, kể cả phí. Bạn có thể bán tối đa {amount}."
+  "sellNotEnoughFunds": "Ví này không đủ tiền, kể cả phí. Bạn có thể bán tối đa {amount}.",
+  "withdrawInteracSecurityIntro": "Cần câu trả lời này để nhận khoản e-Transfer."
 }

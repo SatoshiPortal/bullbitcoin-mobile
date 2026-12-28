@@ -895,5 +895,6 @@
   "exchangeShowOnWalletHome": "在钱包首页显示交易平台",
   "exchangeAccessResetBody": "重置会关闭交易平台并清除此设备上的登录信息。",
   "exchangeDashboardAccountTooltip": "交易所账户",
-  "sellNotEnoughFunds": "此钱包余额不足（含手续费）。你最多可以卖出 {amount}。"
+  "sellNotEnoughFunds": "此钱包余额不足（含手续费）。你最多可以卖出 {amount}。",
+  "withdrawInteracSecurityIntro": "接受 e-Transfer 时需要此答案。"
 }

@@ -935,5 +935,6 @@
   "exchangeShowOnWalletHome": "Afficher l’exchange sur l’accueil du portefeuille",
   "exchangeAccessResetBody": "La réinitialisation désactive l’exchange et efface la connexion sur cet appareil.",
   "exchangeDashboardAccountTooltip": "Compte de l'exchange",
-  "sellNotEnoughFunds": "Fonds insuffisants dans ce portefeuille, frais compris. Vous pouvez vendre jusqu'à {amount}."
+  "sellNotEnoughFunds": "Fonds insuffisants dans ce portefeuille, frais compris. Vous pouvez vendre jusqu'à {amount}.",
+  "withdrawInteracSecurityIntro": "La réponse est nécessaire pour accepter le virement Interac."
 }

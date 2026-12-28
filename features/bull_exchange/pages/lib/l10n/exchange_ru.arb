@@ -912,5 +912,6 @@
   "exchangeShowOnWalletHome": "Показывать биржу на главном экране кошелька",
   "exchangeAccessResetBody": "Сброс отключит биржу и удалит данные входа на этом устройстве.",
   "exchangeDashboardAccountTooltip": "Аккаунт на бирже",
-  "sellNotEnoughFunds": "В этом кошельке недостаточно средств с учётом комиссии. Можно продать не более {amount}."
+  "sellNotEnoughFunds": "В этом кошельке недостаточно средств с учётом комиссии. Можно продать не более {amount}.",
+  "withdrawInteracSecurityIntro": "Ответ нужен, чтобы принять перевод e-Transfer."
 }

@@ -874,5 +874,6 @@
   "exchangeShowOnWalletHome": "Показувати біржу на головному екрані гаманця",
   "exchangeAccessResetBody": "Скидання вимикає біржу й видаляє дані входу на цьому пристрої.",
   "exchangeDashboardAccountTooltip": "Акаунт на біржі",
-  "sellNotEnoughFunds": "У цьому гаманці недостатньо коштів з урахуванням комісії. Можна продати не більше {amount}."
+  "sellNotEnoughFunds": "У цьому гаманці недостатньо коштів з урахуванням комісії. Можна продати не більше {amount}.",
+  "withdrawInteracSecurityIntro": "Відповідь потрібна, щоб прийняти переказ e-Transfer."
 }

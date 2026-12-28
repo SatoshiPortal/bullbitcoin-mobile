@@ -1279,5 +1279,6 @@
   "exchangeShowOnWalletHome": "ওয়ালেটের হোম স্ক্রিনে এক্সচেঞ্জ দেখান",
   "exchangeAccessResetBody": "রিসেট করলে এই ডিভাইসে এক্সচেঞ্জ বন্ধ হবে এবং সাইন-ইন তথ্য মুছে যাবে।",
   "exchangeDashboardAccountTooltip": "এক্সচেঞ্জ অ্যাকাউন্ট",
-  "sellNotEnoughFunds": "এই ওয়ালেটে ফি সহ যথেষ্ট তহবিল নেই। আপনি {amount} পর্যন্ত বিক্রি করতে পারেন।"
+  "sellNotEnoughFunds": "এই ওয়ালেটে ফি সহ যথেষ্ট তহবিল নেই। আপনি {amount} পর্যন্ত বিক্রি করতে পারেন।",
+  "withdrawInteracSecurityIntro": "ই-ট্রান্সফার গ্রহণ করতে উত্তরটি প্রয়োজন।"
 }

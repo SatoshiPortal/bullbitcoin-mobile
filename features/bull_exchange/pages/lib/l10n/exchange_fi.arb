@@ -912,5 +912,6 @@
   "exchangeShowOnWalletHome": "Näytä pörssi lompakon etusivulla",
   "exchangeAccessResetBody": "Nollaus poistaa pörssin käytöstä ja tyhjentää tämän laitteen kirjautumistiedot.",
   "exchangeDashboardAccountTooltip": "Pörssitili",
-  "sellNotEnoughFunds": "Lompakossa ei ole tarpeeksi varoja kuluineen. Voit myydä enintään {amount}."
+  "sellNotEnoughFunds": "Lompakossa ei ole tarpeeksi varoja kuluineen. Voit myydä enintään {amount}.",
+  "withdrawInteracSecurityIntro": "Vastausta tarvitaan e-Transfer-siirron vastaanottamiseen."
 }

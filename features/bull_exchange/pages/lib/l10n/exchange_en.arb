@@ -3923,5 +3923,9 @@
         "type": "String"
       }
     }
+  },
+  "withdrawInteracSecurityIntro": "The answer is needed to accept the e-Transfer.",
+  "@withdrawInteracSecurityIntro": {
+    "description": "Line under the title of the Interac e-Transfer security question and answer step: why the answer matters."
   }
 }

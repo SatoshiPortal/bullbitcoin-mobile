@@ -912,5 +912,6 @@
   "exchangeShowOnWalletHome": "Mostrar a exchange no ecrã inicial da carteira",
   "exchangeAccessResetBody": "A reposição desativa a exchange e apaga os dados de início de sessão neste dispositivo.",
   "exchangeDashboardAccountTooltip": "Conta da exchange",
-  "sellNotEnoughFunds": "Fundos insuficientes nesta carteira, incluindo as taxas. Pode vender até {amount}."
+  "sellNotEnoughFunds": "Fundos insuficientes nesta carteira, incluindo as taxas. Pode vender até {amount}.",
+  "withdrawInteracSecurityIntro": "A resposta é necessária para aceitar a transferência eletrónica."
 }

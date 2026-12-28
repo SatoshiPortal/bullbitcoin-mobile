@@ -902,5 +902,6 @@
   "exchangeShowOnWalletHome": "Ցույց տալ բորսան դրամապանակի գլխավոր էկրանին",
   "exchangeAccessResetBody": "Վերակայումը կանջատի բորսան և կմաքրի այս սարքի մուտքի տվյալները։",
   "exchangeDashboardAccountTooltip": "Բորսայի հաշիվ",
-  "sellNotEnoughFunds": "Այս դրամապանակում վճարներով հանդերձ բավարար միջոցներ չկան։ Կարող եք վաճառել մինչև {amount}։"
+  "sellNotEnoughFunds": "Այս դրամապանակում վճարներով հանդերձ բավարար միջոցներ չկան։ Կարող եք վաճառել մինչև {amount}։",
+  "withdrawInteracSecurityIntro": "Պատասխանն անհրաժեշտ է e-Transfer-ն ընդունելու համար։"
 }

@@ -5,6 +5,8 @@ import 'package:bull_exchange/src/payin/exchange_payin_ui.dart';
 import 'package:bull_exchange/src/payin/payin_runner.dart';
 import 'package:bull_exchange/src/payin/views/payin_view.dart';
 import 'package:bull_exchange/src/payin/views/quote_review_view.dart';
+import 'package:bull_exchange/src/payout/payout_requirement_view.dart'
+    show InteracSubmittingView;
 import 'package:bull_exchange/src/sell/presentation/sell_flow.dart';
 import 'package:bull_exchange/src/sell/views/sell_amount_view.dart';
 import 'package:bull_exchange/src/sell/views/sell_payout_view.dart';
@@ -20,7 +22,9 @@ import 'package:bull_ui/bull_ui.dart'
         BullButton,
         BullDetailsTable,
         BullDetailsTableItem,
+        BullFadingLinearProgress,
         BullIdentifierSheet,
+        BullInputText,
         BullQrCode,
         BullTextLink,
         bullUiLocalizationsDelegate;
@@ -53,6 +57,7 @@ Future<ExchangeLocalizations> _pump(
   WidgetTester tester,
   SellFlowState state, {
   List<SellFlowEvent>? events,
+  bool topOnly = false,
   List<String>? opened,
   bool showAmounts = false,
 }) async {
@@ -75,20 +80,28 @@ Future<ExchangeLocalizations> _pump(
         child: child ?? const SizedBox.shrink(),
       ),
       home: Navigator(
-        pages: sellPagesFor(
-          state,
-          ui: _ui,
-          unit: unit,
-          openOrder: (_, order) => opened?.add(order.orderId),
-          onEvent: (event) => events?.add(event),
-          now: () => sellNow,
-        ),
+        pages: [
+          ...sellPagesFor(
+            state,
+            ui: _ui,
+            unit: unit,
+            openOrder: (_, order) => opened?.add(order.orderId),
+            onEvent: (event) => events?.add(event),
+            now: () => sellNow,
+          ),
+        ].skipWhileNotTop(topOnly),
         onDidRemovePage: (_) {},
       ),
     ),
   );
   await tester.pump();
   return ExchangeLocalizations.of(tester.element(find.byType(Navigator).last));
+}
+
+extension on List<Page<Object?>> {
+  /// Only the page on top: the recipient pages below need their scope.
+  List<Page<Object?>> skipWhileNotTop(bool topOnly) =>
+      topOnly && this.isNotEmpty ? [last] : this;
 }
 
 SellFlowState _reviewWith(QuoteStatus status) {
@@ -135,6 +148,50 @@ void main() {
     // The order is on its way: a second choice waits.
     await tester.tap(find.text(labels.sellPayoutBalance), warnIfMissed: false);
     expect(events, isEmpty);
+  });
+
+  testWidgets('creating the order keeps the Interac page, locked and loading', (
+    tester,
+  ) async {
+    final ordering = applySell(sellRequirementsState, const [
+      SellRequirementsChanged(
+        RequirementInteracEvent(InteracContinuePressed()),
+      ),
+    ]);
+    expect(ordering, isA<SellOrdering>());
+    final pages = sellPagesFor(
+      ordering,
+      ui: _ui,
+      unit: BitcoinUnit.sats,
+      openOrder: (_, _) {},
+      onEvent: (_) {},
+      now: () => sellNow,
+    );
+    // Same key as the requirement step: the page stays put, no new push.
+    expect(pages.last.key, const ValueKey('sell-requirement'));
+    final labels = await _pump(tester, ordering, topOnly: true);
+    // The answered question stays on top, not the recipient list.
+    expect(find.byType(InteracSubmittingView), findsOneWidget);
+    expect(find.text('Pet name?'), findsOneWidget);
+    expect(
+      tester
+          .widgetList<BullFadingLinearProgress>(
+            find.byType(BullFadingLinearProgress),
+          )
+          .map((bar) => bar.trigger),
+      contains(isTrue),
+    );
+    for (final field in tester.widgetList<BullInputText>(
+      find.byType(BullInputText),
+    )) {
+      expect(field.disabled, isTrue);
+    }
+    expect(
+      tester
+          .widget<BullButton>(buttonLabeled(labels.recipientsContinue))
+          .disabled,
+      isTrue,
+    );
   });
 
   testWidgets('the amount page picks the source beside the amount', (

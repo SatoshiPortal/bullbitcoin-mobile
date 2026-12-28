@@ -932,5 +932,6 @@
   "exchangeShowOnWalletHome": "Börse auf der Wallet-Startseite anzeigen",
   "exchangeAccessResetBody": "Beim Zurücksetzen wird die Börse auf diesem Gerät deaktiviert und deine Anmeldung entfernt.",
   "exchangeDashboardAccountTooltip": "Börsenkonto",
-  "sellNotEnoughFunds": "In dieser Wallet ist nicht genug Guthaben, Gebühren eingeschlossen. Du kannst bis zu {amount} verkaufen."
+  "sellNotEnoughFunds": "In dieser Wallet ist nicht genug Guthaben, Gebühren eingeschlossen. Du kannst bis zu {amount} verkaufen.",
+  "withdrawInteracSecurityIntro": "Die Antwort wird benötigt, um den e-Transfer anzunehmen."
 }

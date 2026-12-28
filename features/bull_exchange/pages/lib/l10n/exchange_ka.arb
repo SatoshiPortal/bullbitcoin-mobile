@@ -902,5 +902,6 @@
   "exchangeShowOnWalletHome": "ბირჟის ჩვენება საფულის მთავარ ეკრანზე",
   "exchangeAccessResetBody": "განულება გამორთავს ბირჟას და წაშლის ამ მოწყობილობაზე შესვლის მონაცემებს.",
   "exchangeDashboardAccountTooltip": "ბირჟის ანგარიში",
-  "sellNotEnoughFunds": "ამ საფულეში საკომისიოს ჩათვლით საკმარისი თანხა არ არის. შეგიძლიათ გაყიდოთ {amount}-მდე."
+  "sellNotEnoughFunds": "ამ საფულეში საკომისიოს ჩათვლით საკმარისი თანხა არ არის. შეგიძლიათ გაყიდოთ {amount}-მდე.",
+  "withdrawInteracSecurityIntro": "პასუხი საჭიროა e-Transfer-ის მისაღებად."
 }

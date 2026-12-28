@@ -507,7 +507,21 @@ List<Page<void>> sellPagesFor(
           message: (context) => context.loc.exchangeStepVerifying,
           busy: true,
         ),
-        OrderCreating() ||
+        // Interac: the answered security page stays, locked with its loading
+        // bar, until the review opens; without it the recipients show.
+        OrderCreating() => switch (request.payout) {
+          SellToRecipient(:final recipient) => switch (recipient.interac) {
+            final evidence? => page(
+              _requirementKey,
+              InteracSubmittingView(
+                evidence: evidence,
+                onBack: () => onEvent(const SellBackPressed()),
+              ),
+            ),
+            null => null,
+          },
+          SellToBalance() => null,
+        },
         OrderPlaced() ||
         OrderCommitted() ||
         OrderSessionEnded() ||
