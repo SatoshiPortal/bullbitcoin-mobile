@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ark/ark.dart';
+import 'package:bull_ark/src/domain/ark_busy_wait.dart';
 import 'package:bull_ark/src/data/ark_repository_impl.dart';
 import 'package:bull_ark/src/domain/ark_failure.dart';
 import 'package:bull_ark/src/domain/repositories/ark_preferences_repository.dart';
@@ -160,9 +161,7 @@ void main() {
         expect(client.calls, [
           'quote',
           ...List.filled(
-            failure is ArkWriterBusyFailure
-                ? ConfirmArkOperationUsecase.busyRetries + 1
-                : 1,
+            failure is ArkWriterBusyFailure ? arkBusyRetries + 1 : 1,
             'submit',
           ),
         ]);

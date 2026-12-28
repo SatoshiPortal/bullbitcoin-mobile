@@ -1,0 +1,23 @@
+import 'package:primitives/primitives.dart';
+
+import 'ark_failure.dart';
+
+/// How often [waitWhileArkBusy] asks again, a second apart.
+const arkBusyRetries = 20;
+
+/// Ark's writer lock is held by its own work, such as a quote still running when the user changes the selection, or a sync, longest when the server cannot be reached. A busy refusal comes before anything is done, so [action] is simply asked again.
+Future<Result<T, ArkFailure>> waitWhileArkBusy<T>(
+  Future<Result<T, ArkFailure>> Function() action, {
+  Future<void> Function(Duration)? wait,
+}) async {
+  var result = await action();
+  for (var attempt = 0; attempt < arkBusyRetries; attempt++) {
+    if (result case Err(failure: ArkOperationBusyFailure())) {
+      await (wait ?? Future<void>.delayed)(const Duration(seconds: 1));
+      result = await action();
+    } else {
+      break;
+    }
+  }
+  return result;
+}

@@ -1,4 +1,5 @@
 import 'package:ark/ark.dart';
+import 'package:bull_ark/src/domain/ark_busy_wait.dart';
 import 'package:bull_ark/src/data/ark_repository_impl.dart';
 import 'package:bull_ark/src/domain/ark_failure.dart';
 import 'package:bull_ark/src/domain/usecases/confirm_ark_operation_usecase.dart';
@@ -102,7 +103,7 @@ void main() {
         isA<ArkOperationBusyFailure>(),
       ),
     );
-    expect(client.submits, ConfirmArkOperationUsecase.busyRetries + 1);
+    expect(client.submits, arkBusyRetries + 1);
   });
 
   test(

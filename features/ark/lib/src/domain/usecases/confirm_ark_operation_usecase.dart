@@ -1,6 +1,7 @@
 import 'package:ark/ark.dart';
 import 'package:primitives/primitives.dart';
 
+import '../ark_busy_wait.dart';
 import '../ark_failure.dart';
 import '../repositories/ark_preferences_repository.dart';
 import '../repositories/ark_repository.dart';
@@ -10,11 +11,6 @@ final class ConfirmArkOperationUsecase {
   final ArkPreferencesRepository _preferences;
   final DateTime Function() _now;
   final Future<void> Function(Duration) _wait;
-
-  /// Ark's writer lock is held briefly by its own background checks; a busy
-  /// refusal is retried this many times before it is reported.
-  static const busyRetries = 5;
-  static const busyDelay = Duration(seconds: 1);
 
   ConfirmArkOperationUsecase(
     this._repository,
@@ -52,30 +48,23 @@ final class ConfirmArkOperationUsecase {
           break;
       }
     }
-    for (var attempt = 0; ; attempt++) {
-      final result = await _repository.submit(
+    // Each retry reuses [operationId], so an attempt that did take effect is
+    // returned, never run twice; busy that persists falls through to the
+    // unknown outcome below, like any other.
+    final result = await waitWhileArkBusy(
+      () => _repository.submit(
         account,
         ArkSubmission.confirmQuote(
           quoteId: reviewedQuote.id,
           operationId: operationId,
         ),
-      );
-      // Busy is usually Ark's own background check holding the writer lock
-      // for a moment: wait it out. Each retry reuses [operationId], so an
-      // attempt that did take effect is returned, never run twice; busy that
-      // persists falls through to the unknown outcome below, like any other.
-      if (result case Err(failure: ArkOperationBusyFailure())
-          when attempt < busyRetries) {
-        await _wait(busyDelay);
-        continue;
-      }
-      switch (result) {
-        case Ok():
-          return result;
-        case Err(:final failure):
-          return Err(await _settled(account, operationId, failure));
-      }
-    }
+      ),
+      wait: _wait,
+    );
+    return switch (result) {
+      Ok() => result,
+      Err(:final failure) => Err(await _settled(account, operationId, failure)),
+    };
   }
 
   /// A typed failure does not by itself prove nothing was sent. The client
