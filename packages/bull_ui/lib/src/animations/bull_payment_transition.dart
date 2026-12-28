@@ -535,17 +535,20 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
                                         padding: const EdgeInsets.only(
                                           top: BullSpacing.xxs,
                                         ),
-                                        child: Text(
-                                          line,
-                                          style: type.subtitle.copyWith(
-                                            color:
-                                                phase ==
-                                                        BullPaymentPhase
-                                                            .success ||
-                                                    widget.progress?.refund ==
-                                                        BullPaymentRefund.done
-                                                ? palette.success
-                                                : palette.foreground,
+                                        child: Semantics(
+                                          liveRegion: true,
+                                          child: Text(
+                                            line,
+                                            style: type.subtitle.copyWith(
+                                              color:
+                                                  phase ==
+                                                          BullPaymentPhase
+                                                              .success ||
+                                                      widget.progress?.refund ==
+                                                          BullPaymentRefund.done
+                                                  ? palette.success
+                                                  : palette.foreground,
+                                            ),
                                           ),
                                         ),
                                       ),

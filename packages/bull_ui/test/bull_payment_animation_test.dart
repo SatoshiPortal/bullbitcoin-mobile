@@ -288,6 +288,11 @@ void main() {
       const palette = PaymentAnimationPalette.standard;
       Color? colorOf(String text) =>
           tester.widget<Text>(find.text(text)).style?.color;
+      // The headline stays the same as the payout moves on: it says so itself.
+      expect(
+        tester.getSemantics(find.text('Payout')),
+        isSemantics(isLiveRegion: true),
+      );
       expect(
         colorOf('YOU BOUGHT BITCOIN'),
         headline ? palette.success : palette.foreground,
