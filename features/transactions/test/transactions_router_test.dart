@@ -97,6 +97,7 @@ final _actions = TransactionUiActions(
   openBuy: (_) {},
   refreshWallets: (_) async {},
   accelerateOrder: (_, _) => const SizedBox.shrink(),
+  withdrawInstantly: (_, _) {},
   showReceipt: (_, _) {},
   accelerateWalletTransaction: (_, _) {},
   orderSwapUnderReview: (_) => const SizedBox.shrink(),
@@ -281,13 +282,13 @@ void main() {
       await tester.pump();
 
       final expired = order.isExpired();
-      expect(find.text(expired ? 'EXPIRED' : 'FAILED'), findsOneWidget);
       expect(
-        find.text(expired ? 'Not funded · Expired' : 'Not funded'),
+        find.text(expired ? 'ORDER EXPIRED' : 'PAYMENT FAILED'),
         findsOneWidget,
       );
       final amount = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
-      expect(amount.amount, r'$100.00');
+      expect(amount.amount, '100.00');
+      expect(amount.unit, 'CAD');
       expect(amount.sign, BullAmountSign.none);
       expect(amount.muted, isTrue);
       final renderedAmount = find.text(amount.amount);

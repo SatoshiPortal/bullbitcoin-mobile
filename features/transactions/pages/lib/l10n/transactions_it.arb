@@ -83,7 +83,6 @@
   "coreSwapsLnSendFailed": "Lo swap è fallito.",
   "coreSwapsChainRefundable": "Lo swap è pronto per il rimborso.",
   "transactionFeesTotalDeducted": "Questa è la commissione totale detratta dall'importo inviato",
-  "transactionStatusPayjoinRequested": "Payjoin richiesto",
   "transactionSwapInfoRefundableTransfer": "Questo swap verrà rimborsato automaticamente entro pochi secondi. In caso contrario, puoi provare un rimborso manuale toccando il pulsante “Retry Swap Refund”.",
   "transactionSwapDescLnReceiveCompleted": "Il tuo swap è stato completato con successo! Ora i fondi dovrebbero essere disponibili nel portafoglio.",
   "transactionDetailLabelPayoutStatus": "Stato del pagamento",

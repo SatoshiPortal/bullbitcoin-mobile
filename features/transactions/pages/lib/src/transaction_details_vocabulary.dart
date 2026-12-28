@@ -340,6 +340,7 @@ enum TransactionDetailsActionKind {
   sendWithoutPayjoin,
   receiveWithoutPayjoin,
   accelerate,
+  instantWithdrawal,
   viewStatus,
   viewReceipt,
   askAboutOrder;
@@ -355,6 +356,7 @@ enum TransactionDetailsActionKind {
       sendWithoutPayjoin => loc.transactionPayjoinSendWithout,
       receiveWithoutPayjoin => loc.receivePaymentNormally,
       accelerate => loc.transactionDetailAccelerate,
+      instantWithdrawal => loc.transactionDetailInstantWithdrawal,
       viewStatus => loc.paymentStatusViewStatus,
       viewReceipt => loc.payViewReceipt,
       askAboutOrder => loc.txDetailsAskAboutOrder,

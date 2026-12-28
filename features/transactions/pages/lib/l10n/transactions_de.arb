@@ -80,7 +80,6 @@
   "coreSwapsLnSendFailed": "Swap fehlgeschlagen.",
   "coreSwapsChainRefundable": "Der Swap kann zurückerstattet werden.",
   "transactionFeesTotalDeducted": "Dies ist die Gesamtgebühr, die vom gesendeten Betrag abgezogen wird",
-  "transactionStatusPayjoinRequested": "Payjoin angefordert",
   "transactionSwapInfoRefundableTransfer": "Dieser Swap wird innerhalb weniger Sekunden automatisch zurückerstattet. Ist dies nicht der Fall, kannst du eine manuelle Rückerstattung versuchen, indem du auf die Schaltfläche „Swap-Rückerstattung wiederholen“ tippst.",
   "transactionSwapDescLnReceiveCompleted": "Dein Swap wurde erfolgreich abgeschlossen! Das Guthaben sollte nun in deiner Wallet verfügbar sein.",
   "transactionDetailLabelPayoutStatus": "Auszahlungsstatus",

@@ -1,146 +1,142 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:exchange/exchange.dart';
 
-/// The network a buy pays out over.
-BullPaymentNetwork buyPaymentNetwork(BuyOrder order) =>
-    switch (order.payoutMethod) {
-      OrderPaymentMethod.liquid => BullPaymentNetwork.liquid,
-      OrderPaymentMethod.lnAddress ||
-      OrderPaymentMethod.lnInvoice ||
-      OrderPaymentMethod.lnUrl => BullPaymentNetwork.lightning,
-      _ => BullPaymentNetwork.bitcoin,
-    };
+import 'exchange_order_status.dart';
 
-bool _isLightning(BuyOrder order) =>
-    buyPaymentNetwork(order) == BullPaymentNetwork.lightning;
-
-/// What the Exchange scene draws for a buy: the fiat balance, Bull, then the
-/// wallet of the payout network. The payout is Bull's own work until it is
-/// out, so the first statuses belong to the seal.
-BullExchangeScene buyOrderExchangeScene(BuyOrder order) {
-  final lightning = _isLightning(order);
-  return BullExchangeScene(
-    kind: BullExchangeKind.buy,
-    wallet: switch (buyPaymentNetwork(order)) {
-      BullPaymentNetwork.liquid => BullExchangeWallet.liquid,
-      BullPaymentNetwork.lightning => BullExchangeWallet.lightning,
-      _ => BullExchangeWallet.bitcoin,
-    },
-    legs: [
-      BullExchangeLeg.seal,
-      BullExchangeLeg.seal,
-      BullExchangeLeg.payout,
-      if (!lightning) BullExchangeLeg.payout,
-    ],
-  );
-}
-
-/// The payout is delivered once the exchange reports it completed. This app
-/// cannot observe the payout in the destination wallet, so there is no
-/// confirmed status.
-bool _delivered(BuyOrder order) =>
-    order.payoutStatus == OrderPayoutStatus.completed;
-
-/// The order or its payout ended without completing.
-bool _ended(BuyOrder order) {
-  final orderEnded = switch (order.orderStatus) {
-    OrderStatus.canceled ||
-    OrderStatus.expired ||
-    OrderStatus.orderExpired ||
-    OrderStatus.rejected ||
-    OrderStatus.failed => true,
-    OrderStatus.inProgress ||
-    OrderStatus.awaitingConfirmation ||
-    OrderStatus.completed ||
-    OrderStatus.unknown => false,
-  };
-  return orderEnded || order.payoutStatus.isTerminal;
-}
-
-/// The payout stopped with nothing in flight. A transaction already sent keeps
-/// the payment open: it can still reach its destination. [failed] forces the
-/// stop when the caller knows the order failed from elsewhere.
-bool _stopped(BuyOrder order, {required bool failed}) =>
-    !_delivered(order) &&
-    order.transactionId == null &&
-    (failed || _ended(order));
-
-/// Index of the status the payout is in. A payout that failed or was canceled
-/// had started: the failure is the status after "payout in progress".
-int _reached(BuyOrder order) {
-  if (_isLightning(order)) {
-    return switch (order.payoutStatus) {
-      OrderPayoutStatus.completed => 2,
-      OrderPayoutStatus.inProgress ||
-      OrderPayoutStatus.awaitingClaim ||
-      OrderPayoutStatus.canceled ||
-      OrderPayoutStatus.failed => 1,
-      OrderPayoutStatus.notStarted ||
-      OrderPayoutStatus.scheduled ||
-      OrderPayoutStatus.unknown => 0,
-    };
-  }
-  if (order.transactionId != null) {
-    return order.payoutStatus == OrderPayoutStatus.completed ? 3 : 2;
-  }
-  return switch (order.payoutStatus) {
-    OrderPayoutStatus.inProgress ||
-    OrderPayoutStatus.awaitingClaim ||
-    OrderPayoutStatus.canceled ||
-    OrderPayoutStatus.failed => 1,
-    OrderPayoutStatus.completed => 3,
-    OrderPayoutStatus.notStarted ||
-    OrderPayoutStatus.scheduled ||
-    OrderPayoutStatus.unknown => 0,
-  };
-}
-
-/// Statuses of a buy payout, in order, computed from the order alone.
-/// On-chain (4): order placed, payout in progress, payout broadcast (waiting
-/// for its confirmation), payout sent. Lightning (3): order placed, payout in
-/// progress, paid. [steps] holds the labels of the order's own payout kind.
+/// Where a buy stands. Confirming one takes the money from the balance at once:
+/// that is the purchase, and what follows is its payout.
 ///
-/// [held] marks the payout as no longer followed live (outcome unknown);
-/// [failed] forces a stop the order alone does not show.
-BullPaymentProgress buyOrderPaymentProgress({
-  required List<String> steps,
-  required BuyOrder order,
-  bool held = false,
-  bool failed = false,
+/// [confirming] is set while this app confirms the order, before the exchange
+/// reports it, and [received] once this wallet sees the payout. [payjoin] is
+/// what it knows of the order's Payjoin.
+ExchangeOrderStatus buyOrderStatus(
+  BuyOrder order, {
+  bool confirming = false,
+  bool received = false,
+  ExchangeOrderPayjoin payjoin = ExchangeOrderPayjoin.none,
 }) {
-  assert(steps.length == (_isLightning(order) ? 3 : 4));
-  final exchange = buyOrderExchangeScene(order);
-  if (_delivered(order)) {
-    return BullPaymentProgress(
-      steps: steps,
-      completed: steps.length,
-      exchange: exchange,
-    );
-  }
-  final reached = _reached(order);
-  if (_stopped(order, failed: failed)) {
-    final failedAt = (reached + 1).clamp(0, steps.length - 1);
-    return BullPaymentProgress(
-      steps: steps,
-      completed: failedAt,
-      failedAt: failedAt,
-      exchange: exchange,
-    );
-  }
-  return BullPaymentProgress(
+  final outcome = _payjoin(order, payjoin);
+  final stage = _stage(
+    order,
+    outcome,
+    confirming: confirming,
+    received: received,
+  );
+  final wallet = exchangeWalletOf(order.payoutMethod);
+  final steps = [
+    ExchangeOrderStep.bought,
+    ...switch (wallet) {
+      BullExchangeWallet.lightning => [
+        order.payoutMethod == OrderPaymentMethod.lnUrl
+            ? ExchangeOrderStep.awaitingClaim
+            : ExchangeOrderStep.sendingPayout,
+        ExchangeOrderStep.bitcoinReceived,
+      ],
+      BullExchangeWallet.liquid => const [
+        ExchangeOrderStep.preparing,
+        ExchangeOrderStep.bitcoinSent,
+      ],
+      _ when outcome != ExchangeOrderPayjoin.none => [
+        ExchangeOrderStep.payjoinSetup,
+        outcome == ExchangeOrderPayjoin.failed
+            ? ExchangeOrderStep.payjoinFailed
+            : ExchangeOrderStep.payjoinReady,
+        ExchangeOrderStep.bitcoinSent,
+      ],
+      _ => [
+        ExchangeOrderStep.preparing,
+        // Once sent, only a batched payout still has its schedule.
+        if (stage != ExchangeOrderStage.done ||
+            order.scheduledPayoutTime != null)
+          ExchangeOrderStep.inBatch,
+        ExchangeOrderStep.bitcoinSent,
+      ],
+    },
+  ];
+  return ExchangeOrderStatus(
+    stage: stage,
+    payjoin: outcome,
     steps: steps,
-    exchange: exchange,
-    completed: reached,
-    currentState: held
-        ? BullPaymentStepState.held
-        : !_isLightning(order) && reached == 2
-        ? BullPaymentStepState.broadcast
-        : BullPaymentStepState.active,
+    scene: BullExchangeScene(
+      kind: BullExchangeKind.buy,
+      wallet: wallet ?? BullExchangeWallet.bitcoin,
+      fiatBalance: order.payinMethod.isBalance,
+      legs: [
+        BullExchangeLeg.payin,
+        for (var i = 1; i < steps.length - 1; i++)
+          wallet == BullExchangeWallet.lightning
+              ? BullExchangeLeg.payout
+              : BullExchangeLeg.seal,
+        BullExchangeLeg.payout,
+      ],
+    ),
+    completed: switch (stage) {
+      ExchangeOrderStage.done => steps.length,
+      ExchangeOrderStage.inBatch || ExchangeOrderStage.payjoinReady => 2,
+      ExchangeOrderStage.payjoinFailed ||
+      ExchangeOrderStage.payoutFailed => steps.length - 1,
+      ExchangeOrderStage.preparing ||
+      ExchangeOrderStage.payjoinSetup ||
+      ExchangeOrderStage.sendingLightning ||
+      ExchangeOrderStage.awaitingClaim => 1,
+      _ => 0,
+    },
   );
 }
 
-BullPaymentPhase buyOrderPaymentPhase(BuyOrder order, {bool failed = false}) {
-  if (_delivered(order)) return BullPaymentPhase.success;
-  if (_stopped(order, failed: failed)) return BullPaymentPhase.failed;
-  return BullPaymentPhase.sending;
+/// The exchange has the last word on a Payjoin once it paid the order out.
+ExchangeOrderPayjoin _payjoin(BuyOrder order, ExchangeOrderPayjoin known) =>
+    switch (order.payjoinOutcome) {
+      OrderPayjoinOutcome.none => ExchangeOrderPayjoin.none,
+      OrderPayjoinOutcome.succeeded => ExchangeOrderPayjoin.ready,
+      OrderPayjoinOutcome.plainSend => ExchangeOrderPayjoin.failed,
+      OrderPayjoinOutcome.inProgress ||
+      OrderPayjoinOutcome.abandoned => switch (known) {
+        ExchangeOrderPayjoin.ready => ExchangeOrderPayjoin.ready,
+        ExchangeOrderPayjoin.failed ||
+        ExchangeOrderPayjoin.expired => ExchangeOrderPayjoin.failed,
+        _ => ExchangeOrderPayjoin.setup,
+      },
+    };
+
+ExchangeOrderStage _stage(
+  BuyOrder order,
+  ExchangeOrderPayjoin payjoin, {
+  required bool confirming,
+  required bool received,
+}) {
+  // On the network counts as sent: its confirmation is certain. A transaction
+  // already sent can still arrive whatever became of the order.
+  if (order.isPayoutCompleted || order.transactionId != null || received) {
+    return ExchangeOrderStage.done;
+  }
+  if (order.isCancelled()) return ExchangeOrderStage.cancelled;
+  final paid = order.isPayinCompleted;
+  if (exchangeOrderBroke(order)) {
+    return paid
+        ? ExchangeOrderStage.payoutFailed
+        : ExchangeOrderStage.paymentFailed;
+  }
+  if (!paid) {
+    if (confirming) return ExchangeOrderStage.buying;
+    if (order.isExpired()) return ExchangeOrderStage.expired;
+    return order.isPending()
+        ? ExchangeOrderStage.unconfirmed
+        : ExchangeOrderStage.buying;
+  }
+  if (order.payoutStatus == OrderPayoutStatus.awaitingClaim) {
+    return ExchangeOrderStage.awaitingClaim;
+  }
+  if (exchangeWalletOf(order.payoutMethod) == BullExchangeWallet.lightning) {
+    return ExchangeOrderStage.sendingLightning;
+  }
+  return switch (payjoin) {
+    ExchangeOrderPayjoin.none =>
+      order.payoutStatus == OrderPayoutStatus.scheduled
+          ? ExchangeOrderStage.inBatch
+          : ExchangeOrderStage.preparing,
+    ExchangeOrderPayjoin.ready => ExchangeOrderStage.payjoinReady,
+    ExchangeOrderPayjoin.failed => ExchangeOrderStage.payjoinFailed,
+    _ => ExchangeOrderStage.payjoinSetup,
+  };
 }

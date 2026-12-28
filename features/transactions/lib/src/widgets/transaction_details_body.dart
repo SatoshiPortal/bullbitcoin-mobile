@@ -22,6 +22,7 @@ import '../transaction_ui_actions.dart';
 import '../transactions_navigation.dart';
 import 'transaction_details_rows.dart';
 
+import 'package:transactions/src/widgets/exchange_order_action.dart';
 import 'package:transactions/src/widgets/swap_recovery_action.dart';
 
 /// One scroll surface for the transaction facts and one pinned action stack.
@@ -97,7 +98,6 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
                 sign: DetailsSign.debit,
                 qualifier: null,
               ));
-    final askAboutOrder = actions.askAboutOrder;
     final actionList = <TransactionDetailsAction>[
       ?swapRecoveryAction(context, state),
       if (model.canAddNote)
@@ -119,21 +119,10 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
       if (onStatus case final showStatus?)
         (kind: .viewStatus, onPressed: showStatus),
       ?widget.payjoinFallback,
-      if (order is FiatPaymentOrder &&
-          order.payoutMethod == OrderPaymentMethod.sinpe &&
-          order.payoutCurrency == 'CRC')
-        (
-          kind: .viewReceipt,
-          onPressed: () => actions.showReceipt(context, order),
-        ),
-      if (order != null && askAboutOrder != null)
-        (
-          kind: .askAboutOrder,
-          onPressed: () => askAboutOrder(
-            context,
-            '${loc.transactionDetailLabelOrderNumber}: ${order.orderNumber}',
-          ),
-        ),
+      if (order != null) ...[
+        ?viewReceiptAction(context, order, actions),
+        ?askAboutOrderAction(context, order, actions),
+      ],
     ];
     final notices = _notice(context);
     return TransactionDetailsViewPage(

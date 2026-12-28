@@ -94,7 +94,6 @@
   "transactionStatusSwapFailed": "Swap Imeshindwa",
   "transactionStatusTransferExpired": "Muda wa Swap Umeisha",
   "transactionStatusSwapExpired": "Muda wa Swap Umeisha",
-  "transactionStatusPayjoinRequested": "Payjoin imeombwa",
   "transactionNotesLabel": "Dokezo za muamala",
   "transactionNoteAddTitle": "Ongeza dokezo",
   "transactionNoteHint": "Dokezo",

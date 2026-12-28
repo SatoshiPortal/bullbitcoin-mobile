@@ -294,10 +294,6 @@
   "@retry": {
     "description": "Generic retry button label"
   },
-  "transactionStatusPayjoinRequested": "Pedir desculpa",
-  "@transactionStatusPayjoinRequested": {
-    "description": "Status label for payjoin transaction requests"
-  },
   "coreSwapsLnReceiveClaimable": "Swap está pronto para ser reivindicado.",
   "@coreSwapsLnReceiveClaimable": {
     "description": "Status message for claimable Lightning receive swap"

@@ -21,6 +21,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:transactions/src/widgets/status_action_failure.dart';
+import 'package:transactions/src/widgets/exchange_order_action.dart';
 import 'package:transactions/src/widgets/swap_recovery_action.dart';
 
 /// The transaction facts and (when available) its animated status scene.
@@ -305,6 +306,7 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
           detailsState,
           context.loc,
           settlement: statusState.settlement,
+          paying: _pendingOrder != null,
           payinSent: _pendingOrder?.payinTxId.value != null,
           payjoinRequested: _pendingOrder?.payjoinRequested ?? false,
         ) ??
@@ -362,6 +364,17 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
                 : context.read<TransactionDetailsCubit>().retryPayjoinProposal,
           )
         : null;
+    final details = TransactionDetailsModel(
+      waiting ? detailsState.copyWith(failure: null) : detailsState,
+      settlement: statusState.settlement,
+      reviewedRecipient: pending == null
+          ? null
+          : (
+              address: pending.recipient,
+              walletId: pending.walletId,
+              txId: pending.txId.value,
+            ),
+    );
     return BlocListener<TransactionDetailsCubit, TransactionDetailsState>(
       listenWhen: (previous, current) =>
           previous.transaction != current.transaction,
@@ -400,10 +413,13 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
                               phase: animation.phase,
                               progress: animation.progress,
                               status: animation.status,
+                              statusLine: animation.statusLine,
                               payjoin: animation.payjoin,
                               route: animation.route,
                               explanation: animation.explanation,
                               amountSat: animation.amountSat,
+                              amountIsFunded: animation.amountIsFunded,
+                              fiatAmount: animation.fiatAmount,
                             ))
                       : null,
                   statusBottom: switch ((
@@ -417,22 +433,16 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
                   statusAction:
                       payjoinRetry ??
                       payjoinFallback ??
-                      swapRecoveryAction(context, detailsState),
+                      swapRecoveryAction(context, detailsState) ??
+                      exchangeOrderAction(
+                        context,
+                        details,
+                        stage: animation?.orderStage,
+                        actions: actions,
+                      ),
                   onViewDetails: () => _showStatus(false),
                   details: TransactionDetailsBody(
-                    model: TransactionDetailsModel(
-                      waiting
-                          ? detailsState.copyWith(failure: null)
-                          : detailsState,
-                      settlement: statusState.settlement,
-                      reviewedRecipient: pending == null
-                          ? null
-                          : (
-                              address: pending.recipient,
-                              walletId: pending.walletId,
-                              txId: pending.txId.value,
-                            ),
-                    ),
+                    model: details,
                     pending: waiting ? pending : null,
                     actions: actions,
                     fromHistory: fromHistory,

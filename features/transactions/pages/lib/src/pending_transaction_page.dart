@@ -4,6 +4,7 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show Sats;
 
+import 'transaction_date_format.dart';
 import 'transaction_payment_text.dart';
 
 /// Presentation data for a transaction's ordered, observed milestones.
@@ -35,6 +36,7 @@ final class TransactionPaymentStatusData {
     this.title,
     this.payjoin,
     this.route = const [],
+    this.statusLine,
     this.explanation,
     this.amountSat,
     this.amountIsFunded = true,
@@ -54,13 +56,18 @@ final class TransactionPaymentStatusData {
 
   /// The networks a swap goes through, source first.
   final List<BullPaymentNetwork> route;
+
+  /// Where the payout of an order stands, under the headline.
+  final TransactionPaymentText? statusLine;
   final TransactionPaymentText? explanation;
   final int? amountSat;
 
   /// False for a quoted amount nobody paid yet, which reads muted.
   final bool amountIsFunded;
   final String? fiatEquivalent;
-  final String? fiatAmount;
+
+  /// What an order is worth, shown big over its bitcoin.
+  final ({num value, String currency})? fiatAmount;
   final TransactionPaymentText? amountQualifier;
 
   /// A refund's own amount, independent of the original payment amount.
@@ -111,7 +118,7 @@ class TransactionPaymentStatus extends StatelessWidget {
       BullPaymentRefund.done => TransactionPaymentWord.refunded.resolve(
         context,
       ),
-      null => null,
+      null => data.statusLine?.resolve(context),
     },
     route: [
       for (final network in data.route)
@@ -130,15 +137,16 @@ class TransactionPaymentStatus extends StatelessWidget {
       },
       BullPaymentRefund.available => null,
       null => switch ((data.amountSat, data.fiatAmount)) {
+        (final sats, final fiat?) => _FiatStatusAmount(
+          fiat: fiat,
+          sats: sats,
+          muted: !data.amountIsFunded,
+          qualifier: data.amountQualifier?.resolve(context),
+        ),
         (final sats?, _) => BullAmount.statusHero(
           magnitude: Sats.fromInt(sats),
           sign: BullAmountSign.none,
           fiatEquivalent: data.fiatEquivalent,
-          qualifier: data.amountQualifier?.resolve(context),
-        ),
-        (_, final fiat?) => _FiatStatusAmount(
-          value: fiat,
-          muted: !data.amountIsFunded,
           qualifier: data.amountQualifier?.resolve(context),
         ),
         _ => null,
@@ -152,12 +160,14 @@ class TransactionPaymentStatus extends StatelessWidget {
 
 class _FiatStatusAmount extends StatelessWidget {
   const _FiatStatusAmount({
-    required this.value,
+    required this.fiat,
+    required this.sats,
     required this.muted,
     required this.qualifier,
   });
 
-  final String value;
+  final ({num value, String currency}) fiat;
+  final int? sats;
   final bool muted;
   final String? qualifier;
 
@@ -173,10 +183,13 @@ class _FiatStatusAmount extends StatelessWidget {
         BullAmountHero(
           compact: true,
           amount: visible
-              ? value
+              ? bullFiatMagnitude(context, fiat.value, fiat.currency)
               : TransactionsLocalizations.of(context).amountHidden,
-          unit: null,
-          sign: BullAmountSign.none,
+          unit: fiat.currency,
+          fiat: switch (sats) {
+            final sats? when visible => transactionBitcoinText(context, sats),
+            _ => null,
+          },
           muted: muted,
         ),
         if (qualifier case final note?)

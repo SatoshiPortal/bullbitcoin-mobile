@@ -292,10 +292,6 @@
   "@transactionStatusSwapExpired": {
     "description": "Status label for expired swaps"
   },
-  "transactionStatusPayjoinRequested": "Payjoin requested",
-  "@transactionStatusPayjoinRequested": {
-    "description": "Status label for payjoin transaction requests"
-  },
   "transactionNotesLabel": "Transaction notes",
   "@transactionNotesLabel": {
     "description": "Label for transaction notes section"
@@ -864,10 +860,6 @@
   "@paymentStatusViewDetails": {
     "description": "Label of the switch showing the details of a payment"
   },
-  "paymentStatusSigning": "Signing",
-  "@paymentStatusSigning": {
-    "description": "Payment status: the transaction is being signed"
-  },
   "paymentStatusConfirmed": "Confirmed",
   "@paymentStatusConfirmed": {
     "description": "Payment status: the transaction is confirmed"
@@ -928,26 +920,6 @@
   "@paymentStatusOrderPlaced": {
     "description": "Buy order status: the order was placed"
   },
-  "paymentStatusPayingInvoice": "Paying invoice",
-  "@paymentStatusPayingInvoice": {
-    "description": "Exchange sell or pay order status: the app is paying the Lightning invoice Bull issued"
-  },
-  "paymentStatusPayinReceived": "Payin received",
-  "@paymentStatusPayinReceived": {
-    "description": "Exchange sell or pay order status: Bull received the Lightning or fiat payin"
-  },
-  "paymentStatusPayinConfirmed": "Payin confirmed",
-  "@paymentStatusPayinConfirmed": {
-    "description": "Exchange sell or pay order status: the on-chain payin is confirmed"
-  },
-  "paymentStatusFiatCredited": "Fiat credited",
-  "@paymentStatusFiatCredited": {
-    "description": "Exchange sell order status: the fiat balance was credited"
-  },
-  "paymentStatusRecipientPaid": "Recipient paid",
-  "@paymentStatusRecipientPaid": {
-    "description": "Exchange pay order status: the recipient was paid"
-  },
   "paymentTitleBuy": "Buy",
   "@paymentTitleBuy": {
     "description": "Title of the payment status view of an Exchange buy order"
@@ -959,14 +931,6 @@
   "paymentTitlePay": "Pay",
   "@paymentTitlePay": {
     "description": "Title of the payment status view of an Exchange pay order"
-  },
-  "paymentStatusBuyPayoutInProgress": "Payout in progress",
-  "@paymentStatusBuyPayoutInProgress": {
-    "description": "Buy order status: the payout is in progress"
-  },
-  "paymentStatusBuyPayoutBroadcast": "Payout broadcast",
-  "@paymentStatusBuyPayoutBroadcast": {
-    "description": "Buy order status: the payout is on the network"
   },
   "paymentStatusBuyPayoutSent": "Payout sent",
   "@paymentStatusBuyPayoutSent": {
@@ -1640,5 +1604,295 @@
   "paymentStatusTryAgain": "Try again",
   "@paymentStatusTryAgain": {
     "description": "Button that retries a paused Payjoin send"
+  },
+  "paymentStepBought": "Bought",
+  "@paymentStepBought": {
+    "description": "Buy status: the money left the balance, the purchase is made"
+  },
+  "paymentStepPreparing": "Preparing",
+  "@paymentStepPreparing": {
+    "description": "Buy status: the payout is being readied"
+  },
+  "paymentStepInBatch": "In batch",
+  "@paymentStepInBatch": {
+    "description": "Buy status: the payout waits for the next batch"
+  },
+  "paymentStepReceived": "Received",
+  "@paymentStepReceived": {
+    "description": "Status: the Lightning payment arrived"
+  },
+  "paymentStepPaying": "Paying",
+  "@paymentStepPaying": {
+    "description": "Sell status: the Lightning invoice is being paid"
+  },
+  "paymentStepInYourBalance": "In your balance",
+  "@paymentStepInYourBalance": {
+    "description": "Sell status and line under You sold bitcoin: the money is in the fiat balance"
+  },
+  "paymentOrderBuying": "Buying bitcoin…",
+  "@paymentOrderBuying": {
+    "description": "Headline while a buy is paid from the balance"
+  },
+  "paymentOrderBought": "You bought bitcoin",
+  "@paymentOrderBought": {
+    "description": "Headline of a buy once the money left the balance"
+  },
+  "paymentOrderSending": "Sending your bitcoin…",
+  "@paymentOrderSending": {
+    "description": "Headline of a sell or a pay while its bitcoin is sent"
+  },
+  "paymentOrderSold": "You sold bitcoin",
+  "@paymentOrderSold": {
+    "description": "Headline of a sell once its bitcoin was sent"
+  },
+  "paymentOrderPayoutFailed": "Payout failed",
+  "@paymentOrderPayoutFailed": {
+    "description": "Headline when the exchange could not pay an order out"
+  },
+  "paymentOrderExpired": "Order expired",
+  "@paymentOrderExpired": {
+    "description": "Headline of a buy that was not confirmed in time"
+  },
+  "paymentOrderDeadlineExpired": "Deadline expired",
+  "@paymentOrderDeadlineExpired": {
+    "description": "Headline of a sell or a pay whose bitcoin did not come in time"
+  },
+  "paymentOrderCancelled": "Order cancelled",
+  "@paymentOrderCancelled": {
+    "description": "Headline of a cancelled order"
+  },
+  "paymentOrderPayoutScheduled": "Payout scheduled for {time}",
+  "@paymentOrderPayoutScheduled": {
+    "description": "Under You bought bitcoin, while the payout waits for its batch",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "3:50 PM"
+      }
+    }
+  },
+  "paymentOrderWaitingConfirmation": "Waiting for confirmation",
+  "@paymentOrderWaitingConfirmation": {
+    "description": "Under the headline, while the network has not confirmed the bitcoin of a sell or a pay"
+  },
+  "paymentOrderBitcoinSent": "Bitcoin sent",
+  "@paymentOrderBitcoinSent": {
+    "description": "Under You bought bitcoin, once the payout is on the network"
+  },
+  "paymentOrderBitcoinReceived": "Bitcoin received",
+  "@paymentOrderBitcoinReceived": {
+    "description": "Under You bought bitcoin, once the Lightning payout arrived"
+  },
+  "paymentOrderBillPaid": "Bill payment sent",
+  "@paymentOrderBillPaid": {
+    "description": "Under Payment sent, once the bill payment left"
+  },
+  "paymentOrderPayoutDelayed": "Payout delayed",
+  "@paymentOrderPayoutDelayed": {
+    "description": "Under Payment sent, when the exchange says the payout is late"
+  },
+  "paymentOrderBuyingDetails": "Paying from your balance.",
+  "@paymentOrderBuyingDetails": {
+    "description": "Under Buying bitcoin…"
+  },
+  "paymentOrderUnconfirmedDetails": "You must confirm this order before it can be completed. You haven’t been charged.",
+  "@paymentOrderUnconfirmedDetails": {
+    "description": "Under Awaiting confirmation, for a buy the user has not confirmed"
+  },
+  "paymentOrderPreparingDetails": "Nothing left for you to do. We’re getting your bitcoin ready to send.",
+  "@paymentOrderPreparingDetails": {
+    "description": "Under You bought bitcoin, before the payout joins a batch"
+  },
+  "paymentOrderInBatchDetails": "Nothing left for you to do. It goes out with the next batch.",
+  "@paymentOrderInBatchDetails": {
+    "description": "Under You bought bitcoin, when the batch can no longer be skipped"
+  },
+  "paymentOrderInBatchInstantDetails": "Nothing left for you to do. It goes out with the next batch. Instant withdrawal sends it now, less the network fee.",
+  "@paymentOrderInBatchInstantDetails": {
+    "description": "Under You bought bitcoin, above the Instant withdrawal button"
+  },
+  "paymentOrderSendingLightning": "We’re sending your bitcoin over Lightning.",
+  "@paymentOrderSendingLightning": {
+    "description": "Under You bought bitcoin, during a Lightning payout"
+  },
+  "paymentOrderAwaitingClaimDetails": "You must claim your bitcoin.",
+  "@paymentOrderAwaitingClaimDetails": {
+    "description": "Under Awaiting claim, for a Lightning voucher"
+  },
+  "paymentOrderBitcoinSentDetails": "The {network} network will confirm it soon.",
+  "@paymentOrderBitcoinSentDetails": {
+    "description": "Under Bitcoin sent",
+    "placeholders": {
+      "network": {
+        "type": "String",
+        "example": "Bitcoin"
+      }
+    }
+  },
+  "paymentOrderBitcoinReceivedDetails": "Your bitcoin is in your wallet.",
+  "@paymentOrderBitcoinReceivedDetails": {
+    "description": "Under Bitcoin received"
+  },
+  "paymentOrderLightningPayoutFailedDetails": "You bought bitcoin, but it couldn’t be sent over Lightning. Your order is still open and nothing has been paid out.",
+  "@paymentOrderLightningPayoutFailedDetails": {
+    "description": "Under Payout failed, for a buy paid out over Lightning"
+  },
+  "paymentOrderBuyPayoutFailedDetails": "You bought bitcoin, but it couldn’t be sent.",
+  "@paymentOrderBuyPayoutFailedDetails": {
+    "description": "Under Payout failed, for any other buy"
+  },
+  "paymentOrderBuyExpiredDetails": "It wasn’t confirmed in time. You haven’t been charged.",
+  "@paymentOrderBuyExpiredDetails": {
+    "description": "Under Order expired"
+  },
+  "paymentOrderBuyPayjoinSetup": "Arranging Payjoin with your wallet…",
+  "@paymentOrderBuyPayjoinSetup": {
+    "description": "Under You bought bitcoin, first step of a Payjoin payout"
+  },
+  "paymentOrderPayjoinReady": "Payjoin is ready. Sending your bitcoin.",
+  "@paymentOrderPayjoinReady": {
+    "description": "Second step of the Payjoin of an order"
+  },
+  "paymentOrderPayjoinFailed": "Payjoin failed, so this is a regular payment.",
+  "@paymentOrderPayjoinFailed": {
+    "description": "Under You bought bitcoin, when the Payjoin failed and the regular payout is still to come"
+  },
+  "paymentOrderPayjoinFailedSent": "Payjoin failed, so this is a regular payment. The {network} network will confirm it soon.",
+  "@paymentOrderPayjoinFailedSent": {
+    "description": "Under Bitcoin sent, when the Payjoin failed",
+    "placeholders": {
+      "network": {
+        "type": "String",
+        "example": "Bitcoin"
+      }
+    }
+  },
+  "paymentOrderSendingDetails": "Signing and sending it to Bull Bitcoin.",
+  "@paymentOrderSendingDetails": {
+    "description": "Under Sending your bitcoin…"
+  },
+  "paymentOrderPayingInvoice": "Paying the Bull Bitcoin invoice.",
+  "@paymentOrderPayingInvoice": {
+    "description": "Under Sending your bitcoin…, over Lightning"
+  },
+  "paymentOrderPayjoinSetup": "Arranging Payjoin with Bull Bitcoin…",
+  "@paymentOrderPayjoinSetup": {
+    "description": "Under Sending your bitcoin…, first step of a Payjoin"
+  },
+  "paymentOrderPayjoinFailedWaiting": "Payjoin failed, so this is a regular payment. Nothing left for you to do.",
+  "@paymentOrderPayjoinFailedWaiting": {
+    "description": "Under Waiting for confirmation, when the Payjoin failed"
+  },
+  "paymentOrderAwaitingPaymentDetails": "We haven’t received your bitcoin yet.",
+  "@paymentOrderAwaitingPaymentDetails": {
+    "description": "Under Awaiting payment"
+  },
+  "paymentOrderDeadlineExpiredDetails": "Your order has timed out. If you’ve already sent your bitcoin, ask us about this order.",
+  "@paymentOrderDeadlineExpiredDetails": {
+    "description": "Under Deadline expired"
+  },
+  "paymentOrderCancelledDetails": "If you’ve already sent your bitcoin, ask us about this order.",
+  "@paymentOrderCancelledDetails": {
+    "description": "Under Order cancelled, for a sell or a pay"
+  },
+  "paymentOrderSellSentDetails": "Nothing left for you to do. We’ll add the money to your balance once the {network} network confirms it.",
+  "@paymentOrderSellSentDetails": {
+    "description": "Under You sold bitcoin, until the network confirms the bitcoin",
+    "placeholders": {
+      "network": {
+        "type": "String",
+        "example": "Bitcoin"
+      }
+    }
+  },
+  "paymentOrderSellAmountChanged": "We’re receiving {received} instead of {requested}, so we updated your order to match. Nothing left for you to do.",
+  "@paymentOrderSellAmountChanged": {
+    "description": "Under You sold bitcoin, when a different amount arrived",
+    "placeholders": {
+      "received": {
+        "type": "String",
+        "example": "100,000 sats"
+      },
+      "requested": {
+        "type": "String",
+        "example": "125,000 sats"
+      }
+    }
+  },
+  "paymentOrderSellCrediting": "Nothing left for you to do. We’re adding the money to your balance.",
+  "@paymentOrderSellCrediting": {
+    "description": "Under You sold bitcoin, once the bitcoin is confirmed"
+  },
+  "paymentOrderSellCredited": "We’ve added the money to your balance.",
+  "@paymentOrderSellCredited": {
+    "description": "Under In your balance"
+  },
+  "paymentOrderSellPayoutFailedDetails": "We have your bitcoin, but the money wasn’t added to your balance.",
+  "@paymentOrderSellPayoutFailedDetails": {
+    "description": "Under Payout failed, for a sell"
+  },
+  "paymentOrderPaySentDetails": "Nothing left for you to do. We’ll pay your recipient once the {network} network confirms it.",
+  "@paymentOrderPaySentDetails": {
+    "description": "Under Payment sent, until the network confirms the bitcoin",
+    "placeholders": {
+      "network": {
+        "type": "String",
+        "example": "Bitcoin"
+      }
+    }
+  },
+  "paymentOrderBillSentDetails": "Nothing left for you to do. We’ll pay the bill once the {network} network confirms it.",
+  "@paymentOrderBillSentDetails": {
+    "description": "Under Payment sent for a bill, until the network confirms the bitcoin",
+    "placeholders": {
+      "network": {
+        "type": "String",
+        "example": "Bitcoin"
+      }
+    }
+  },
+  "paymentOrderPayAmountChanged": "We’re receiving {received} instead of {requested}, so your recipient will get less. Nothing left for you to do.",
+  "@paymentOrderPayAmountChanged": {
+    "description": "Under Payment sent, when less than expected arrived",
+    "placeholders": {
+      "received": {
+        "type": "String",
+        "example": "100,000 sats"
+      },
+      "requested": {
+        "type": "String",
+        "example": "125,000 sats"
+      }
+    }
+  },
+  "paymentOrderPayingOut": "{rail, select, bankTransfer{Nothing left for you to do. We’re sending the bank transfer to your recipient.} eTransfer{Nothing left for you to do. We’re sending the e-Transfer to your recipient.} sepa{Nothing left for you to do. We’re sending the SEPA transfer to your recipient.} spei{Nothing left for you to do. We’re sending the SPEI transfer to your recipient.} sinpe{Nothing left for you to do. We’re sending the SINPE transfer to your recipient.} cop{Nothing left for you to do. We’re sending the payment to your recipient. It may take up to 3 business days.} bill{Nothing left for you to do. We’re paying the bill.} other{Nothing left for you to do. We’re sending the payment to your recipient.}}",
+  "@paymentOrderPayingOut": {
+    "description": "Under Payout in progress, by how the recipient is paid",
+    "placeholders": {
+      "rail": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentOrderPaidOut": "{rail, select, bankTransfer{We’ve sent the bank transfer to your recipient.} eTransfer{We’ve sent the e-Transfer to your recipient.} sepa{We’ve sent the SEPA transfer to your recipient.} spei{We’ve sent the SPEI transfer to your recipient.} sinpe{We’ve sent the SINPE transfer to your recipient.} bill{We’ve sent the payment.} other{We’ve sent the payment to your recipient.}}",
+  "@paymentOrderPaidOut": {
+    "description": "Under Payout sent, by how the recipient is paid",
+    "placeholders": {
+      "rail": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentOrderPayoutDelayedDetails": "Paying your recipient is taking longer than usual. Please ask us about this order.",
+  "@paymentOrderPayoutDelayedDetails": {
+    "description": "Under Payout delayed"
+  },
+  "paymentOrderPayoutFailedDetails": "We have your bitcoin, but your recipient wasn’t paid.",
+  "@paymentOrderPayoutFailedDetails": {
+    "description": "Under Payout failed, for a pay"
+  },
+  "transactionDetailInstantWithdrawal": "Instant withdrawal",
+  "@transactionDetailInstantWithdrawal": {
+    "description": "Button that sends the payout of a buy now instead of with the next batch"
   }
 }

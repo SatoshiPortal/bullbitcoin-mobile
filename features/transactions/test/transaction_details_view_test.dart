@@ -158,6 +158,7 @@ class _MockActions {
         openBuy: (_) {},
         refreshWallets: (_) async {},
         accelerateOrder: (_, _) => const SizedBox.shrink(),
+        withdrawInstantly: (_, _) {},
         showReceipt: (_, _) {},
         shareIdentifier: shareIdentifier,
         accelerateWalletTransaction: (_, _) {},
@@ -1614,22 +1615,23 @@ void main() {
       final transition = find.byType(BullPaymentTransition);
       String status() =>
           tester.widget<BullPaymentTransition>(transition).status;
-      expect(status(), 'Signing');
+      String? firstStep() => tester
+          .widget<BullPaymentTransition>(transition)
+          .progress
+          ?.steps
+          .first;
+      expect(status(), 'Sending your bitcoin…');
       expect(find.byTooltip('Close'), findsNothing);
 
       // Signed and handed to the session: it goes out whatever happens here.
       pending.confirmed(order, payjoinRequested: true);
       await tester.pump();
-      expect(status(), 'Payjoin requested');
+      expect(firstStep(), 'Payjoin setup');
       expect(find.byTooltip('Close'), findsOneWidget);
 
       pending.confirmed(order, payinTxId: 'payin');
       await tester.pump();
-      expect(status(), isNot('Payjoin requested'));
-      expect(
-        tester.widget<BullPaymentTransition>(transition).progress?.completed,
-        1,
-      );
+      expect(status(), 'You sold bitcoin');
     });
 
     testWidgets('a pending order follows its flow, then closes on failure', (
@@ -1672,14 +1674,14 @@ void main() {
       // The payin went out before the exchange reports it.
       pending.confirmed(order, payinTxId: 'payin');
       await tester.pump();
-      expect(progress()?.completed, 1);
+      expect(progress()?.completed, 2);
       expect(details.loadedOrders, [order.orderId]);
 
       final received = sellOrder(payin: OrderPayinStatus.completed);
       pending.confirmed(received);
       await tester.pump();
       expect(details.state.transaction?.order, received);
-      expect(progress()?.completed, 2);
+      expect(progress()?.completed, 3);
 
       // Once sent, Close returns to the exchange, not the flow below.
       await tester.tap(find.byTooltip('Close'));

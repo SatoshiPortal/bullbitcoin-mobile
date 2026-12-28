@@ -52,7 +52,6 @@ void main() {
         TransactionPaymentWord.refundInProgress: 'Refund in progress',
         TransactionPaymentWord.failed: 'Failed',
         TransactionPaymentWord.pendingMempool: 'Pending in the mempool',
-        TransactionPaymentWord.swapExpired: 'Expired',
         TransactionPaymentWord.sendingPayment: 'Sending payment…',
         TransactionPaymentWord.sendingPaymentDetails:
             'Signing and broadcasting your transaction.',
@@ -123,9 +122,6 @@ void main() {
             TransactionsLocalizations.of(context)
                 .paymentAmountRequestedNotReceived,
         TransactionPaymentWord.amountRequested: 'Requested amount',
-        TransactionPaymentWord.notFundedExpired: TransactionsLocalizations.of(
-          context,
-        ).txDetailsNotFundedExpired,
         TransactionPaymentWord.amountUnfunded: TransactionsLocalizations.of(
           context,
         ).paymentAmountUnfunded,

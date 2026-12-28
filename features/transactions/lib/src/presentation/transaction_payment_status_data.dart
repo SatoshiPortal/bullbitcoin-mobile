@@ -2,7 +2,6 @@ import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:transactions_pages/transactions_pages.dart'
     show TransactionPaymentStatusData;
-import 'package:intl/intl.dart';
 
 import 'transaction_payment_animation.dart';
 
@@ -12,7 +11,6 @@ TransactionPaymentStatusData transactionPaymentStatusData(
   TransactionPaymentAnimation animation,
 ) {
   final sats = animation.amountSat;
-  final fiat = animation.fiatAmount;
   final refund = animation.progress.refund == BullPaymentRefund.done
       ? animation.refundCreditSat
       : null;
@@ -25,10 +23,14 @@ TransactionPaymentStatusData transactionPaymentStatusData(
     status: animation.status,
     payjoin: animation.payjoin,
     route: animation.route,
+    statusLine: animation.statusLine,
     explanation: animation.explanation,
     amountSat: sats,
     amountIsFunded: animation.amountIsFunded,
-    fiatEquivalent: sats == null || animation.progress.refund != null
+    fiatEquivalent:
+        sats == null ||
+            animation.fiatAmount != null ||
+            animation.progress.refund != null
         ? null
         : BitcoinPriceFeature.watchFiatAmount(context, sats),
     refundCredit: refund == null
@@ -40,12 +42,7 @@ TransactionPaymentStatusData transactionPaymentStatusData(
               refund,
             ),
           ),
-    fiatAmount: fiat == null
-        ? null
-        : NumberFormat.simpleCurrency(
-            locale: Localizations.localeOf(context).toString(),
-            name: fiat.currency,
-          ).format(fiat.value),
+    fiatAmount: animation.fiatAmount,
     amountQualifier: animation.amountQualifier,
   );
 }

@@ -1,15 +1,16 @@
 import '../generated/l10n/transactions_localizations.dart';
 
 import 'package:bull_ui/bull_ui.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 /// The sentences of the payment status scene that are not a step of its
-/// progress: the status headline, a flow's own title, the status's explanation and the qualifier of the amount.
+/// progress: the headline, a flow's own title, the explanation and the
+/// qualifier of the amount.
 enum TransactionPaymentWord {
   refunded,
   refundInProgress,
   failed,
   pendingMempool,
-  swapExpired,
   sendingPayment,
   sendingPaymentDetails,
   paymentSent,
@@ -62,7 +63,6 @@ enum TransactionPaymentWord {
   amountExpectedCredit,
   amountRequestedNotReceived,
   amountRequested,
-  notFundedExpired,
   amountUnfunded;
 
   String resolve(BuildContext context) {
@@ -72,7 +72,6 @@ enum TransactionPaymentWord {
       refundInProgress => loc.paymentStatusRefundInProgress,
       failed => loc.paymentStatusFailed,
       pendingMempool => loc.paymentStatusPendingMempool,
-      swapExpired => loc.coreSwapsStatusExpired,
       sendingPayment => loc.paymentStatusSendingPayment,
       sendingPaymentDetails => loc.paymentStatusSendingPaymentDetails,
       paymentSent => loc.paymentStatusPaymentSent,
@@ -125,7 +124,6 @@ enum TransactionPaymentWord {
       amountExpectedCredit => loc.paymentAmountExpectedCredit,
       amountRequestedNotReceived => loc.paymentAmountRequestedNotReceived,
       amountRequested => loc.txDetailsRequested,
-      notFundedExpired => loc.txDetailsNotFundedExpired,
       amountUnfunded => loc.paymentAmountUnfunded,
     };
   }
@@ -175,6 +173,17 @@ String transactionNetworkName(
   };
 }
 
+/// [sats] in the user's own unit, hidden with every other amount.
+String transactionBitcoinText(BuildContext context, int sats) {
+  final preferences = BullAmountScope.maybeOf(context)?.snapshot;
+  final unit = preferences?.unit ?? BitcoinUnit.btc;
+  final amount =
+      preferences == null || !preferences.isReady || preferences.hideAmounts
+      ? TransactionsLocalizations.of(context).amountHidden
+      : bullSatsMagnitude(sats, unit, bullDateLocale(context));
+  return '$amount ${unit.code}';
+}
+
 /// A sentence of the payment status scene: one the page words, or the label
 /// of a step of the progress, which the app still supplies.
 sealed class TransactionPaymentText {
@@ -190,6 +199,17 @@ sealed class TransactionPaymentText {
   ) = _PaymentChainWord;
 
   const factory TransactionPaymentText.text(String text) = _PaymentLabel;
+
+  /// When the payout of a buy leaves with its batch.
+  const factory TransactionPaymentText.scheduled(DateTime time) =
+      _PayoutScheduled;
+
+  /// Another bitcoin amount than a sell, or a [pay], asked for came in.
+  const factory TransactionPaymentText.amountChanged({
+    required int receivedSat,
+    required int requestedSat,
+    required bool pay,
+  }) = _AmountChanged;
 
   String resolve(BuildContext context);
 }
@@ -251,4 +271,61 @@ final class _PaymentLabel extends TransactionPaymentText {
 
   @override
   String toString() => 'TransactionPaymentText.text($text)';
+}
+
+final class _PayoutScheduled extends TransactionPaymentText {
+  final DateTime time;
+
+  const _PayoutScheduled(this.time);
+
+  @override
+  String resolve(BuildContext context) =>
+      TransactionsLocalizations.of(context)
+          .paymentOrderPayoutScheduled(bullTimeOfDay(context, time));
+
+  @override
+  bool operator ==(Object other) =>
+      other is _PayoutScheduled && other.time == time;
+
+  @override
+  int get hashCode => time.hashCode;
+
+  @override
+  String toString() => 'TransactionPaymentText.scheduled($time)';
+}
+
+final class _AmountChanged extends TransactionPaymentText {
+  final int receivedSat;
+  final int requestedSat;
+  final bool pay;
+
+  const _AmountChanged({
+    required this.receivedSat,
+    required this.requestedSat,
+    required this.pay,
+  });
+
+  @override
+  String resolve(BuildContext context) {
+    final loc = TransactionsLocalizations.of(context);
+    final received = transactionBitcoinText(context, receivedSat);
+    final requested = transactionBitcoinText(context, requestedSat);
+    return pay
+        ? loc.paymentOrderPayAmountChanged(received, requested)
+        : loc.paymentOrderSellAmountChanged(received, requested);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is _AmountChanged &&
+      other.receivedSat == receivedSat &&
+      other.requestedSat == requestedSat &&
+      other.pay == pay;
+
+  @override
+  int get hashCode => Object.hash(receivedSat, requestedSat, pay);
+
+  @override
+  String toString() =>
+      'TransactionPaymentText.amountChanged($receivedSat, $requestedSat)';
 }

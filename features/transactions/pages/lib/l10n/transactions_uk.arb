@@ -52,7 +52,6 @@
   "transactionStatusTransferCompleted": "Обмін завершено",
   "transactionStatusTransferFailed": "Обмін не вдався",
   "transactionStatusTransferExpired": "Термін дії обміну минув",
-  "transactionStatusPayjoinRequested": "Payjoin запитав",
   "transactionNotesLabel": "Примітки транзакцій",
   "transactionNoteAddTitle": "Додати замітку",
   "transactionPayjoinSendWithout": "Відправлення без плати",

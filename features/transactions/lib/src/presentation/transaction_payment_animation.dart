@@ -11,9 +11,7 @@ import 'package:transactions_pages/transactions_pages.dart'
         TransactionPaymentText,
         TransactionPaymentWord,
         TransactionsLocalizations;
-import 'package:exchange/exchange.dart'
-    show BuyOrder, Order, OrderPayinStatus, OrderType;
-import 'package:primitives/primitives.dart' show ConvertAmount;
+import 'package:exchange/exchange.dart' show Order, OrderPayinStatus;
 import 'package:swaps/swaps.dart';
 import 'package:transactions/payment_status.dart';
 import 'package:transactions/src/domain/entities/transaction.dart';
@@ -21,6 +19,7 @@ import 'package:transactions/src/domain/entities/wallet_transaction.dart';
 import 'package:transactions/src/domain/transaction_payment_projection.dart';
 import 'package:transactions/src/domain/transaction_settlement.dart';
 import 'package:transactions/src/presentation/blocs/transaction_details/transaction_details_cubit.dart';
+import 'package:transactions/src/presentation/exchange_order_animation.dart';
 
 /// What the payment status view plays for one transaction.
 final class TransactionPaymentAnimation {
@@ -31,6 +30,12 @@ final class TransactionPaymentAnimation {
 
   /// Headline: the real status in words.
   final TransactionPaymentText status;
+
+  /// Where the payout of an order stands, under the headline.
+  final TransactionPaymentText? statusLine;
+
+  /// Where a buy, sell or pay order stands, null for any other payment.
+  final ExchangeOrderStage? orderStage;
 
   /// Translated title replacing the direction's own, when the flow has its
   /// own name (an Exchange buy, sell or pay).
@@ -47,6 +52,8 @@ final class TransactionPaymentAnimation {
 
   /// Magnitude to show in the payment scene, not the wallet's balance delta.
   final int? amountSat;
+
+  /// What an order is worth in fiat, never today's price of its bitcoin.
   final ({num value, String currency})? fiatAmount;
   final TransactionPaymentText? amountQualifier;
 
@@ -62,6 +69,8 @@ final class TransactionPaymentAnimation {
     required this.phase,
     required this.progress,
     required this.status,
+    this.statusLine,
+    this.orderStage,
     this.title,
     this.payjoin,
     this.route = const [],
@@ -141,22 +150,22 @@ final class TransactionPaymentAnimation {
 }
 
 /// Maps the transaction on screen to its payment animation, or null when it has
-/// none (Ark movements, fiat-only orders with no dedicated scene, legacy items, a transaction still
-/// loading): the screen then shows the details alone.
+/// none (Ark movements, fiat-only orders with no dedicated scene, legacy items,
+/// a transaction still loading): the screen then shows the details alone.
 ///
 /// A transaction can hold several records; the first that applies wins: order
-/// swap, Boltz swap, Payjoin, Buy order, sell or pay order, wallet
+/// swap, Boltz swap, buy, sell or pay order, Payjoin, any other order, wallet
 /// transaction. [settlement] is the observed settlement transaction (see
 /// [settlementTargetOf]); only a confirmed observation of that exact
 /// transaction completes the last status.
-/// A Buy order is shown from its snapshot alone, never a fabricated watch.
-/// [payinSent] marks a sell or pay payin this app has broadcast, before the
-/// exchange reports it; [payjoinRequested] one signed and held by a payjoin
-/// session, which names its first status.
+///
+/// [paying], [payinSent] and [payjoinRequested] tell what this app does for an
+/// order before the exchange reports it, see [exchangeOrderAnimation].
 TransactionPaymentAnimation? transactionPaymentAnimation(
   TransactionDetailsState state,
   TransactionsLocalizations labels, {
   WalletTransaction? settlement,
+  bool paying = false,
   bool payinSent = false,
   bool payjoinRequested = false,
 }) {
@@ -185,6 +194,14 @@ TransactionPaymentAnimation? transactionPaymentAnimation(
       observed: observed,
     );
   }
+  final exchange = exchangeOrderAnimation(
+    payment,
+    labels,
+    paying: paying,
+    payinSent: payinSent,
+    payjoinRequested: payjoinRequested,
+  );
+  if (exchange != null) return exchange;
   final payjoin = transaction.payjoin;
   if (payjoin != null) {
     return _payjoin(
@@ -196,17 +213,7 @@ TransactionPaymentAnimation? transactionPaymentAnimation(
     );
   }
   final order = transaction.order;
-  if (order is BuyOrder) {
-    return _buy(order, labels, isExpiredUnfunded: payment.isExpiredUnfundedBuy);
-  }
-  if (order != null) {
-    return _payinOrder(
-      order,
-      labels,
-      payinSent: payinSent,
-      payjoinRequested: payjoinRequested,
-    );
-  }
+  if (order != null) return _genericOrder(order, labels);
   final walletTransaction = transaction.walletTransaction;
   if (walletTransaction != null) {
     return _directWallet(walletTransaction, labels);
@@ -905,49 +912,6 @@ TransactionPaymentAnimation _payjoin(
   ),
 };
 
-TransactionPaymentAnimation _buy(
-  BuyOrder order,
-  TransactionsLocalizations labels, {
-  required bool isExpiredUnfunded,
-}) {
-  final lightning = buyPaymentNetwork(order) == BullPaymentNetwork.lightning;
-  final steps = [
-    labels.paymentStatusOrderPlaced,
-    labels.paymentStatusBuyPayoutInProgress,
-    if (!lightning) ...[
-      labels.paymentStatusBuyPayoutBroadcast,
-      labels.paymentStatusBuyPayoutSent,
-    ] else
-      labels.paymentStatusPaid,
-  ];
-  final progress = buyOrderPaymentProgress(steps: steps, order: order);
-  final phase = buyOrderPaymentPhase(order);
-  final showExpired = isExpiredUnfunded && phase == BullPaymentPhase.failed;
-  final funded = _orderPayinObserved(order) || order.transactionId != null;
-  final showUnfundedFiat =
-      phase == BullPaymentPhase.failed && _orderPayinPending(order);
-  return TransactionPaymentAnimation(
-    network: BullPaymentNetwork.exchange,
-    direction: BullPaymentDirection.incoming,
-    phase: phase,
-    progress: progress,
-    status: showExpired
-        ? TransactionPaymentText.word(TransactionPaymentWord.swapExpired)
-        : _status(progress, phase, labels),
-    title: TransactionPaymentText.word(TransactionPaymentWord.titleBuy),
-    amountSat: showUnfundedFiat ? null : _orderDisplaySats(order),
-    fiatAmount: showUnfundedFiat
-        ? _positiveFiat(order.payinAmount, order.payinCurrency)
-        : null,
-    amountIsFunded: funded,
-    amountQualifier: showExpired
-        ? TransactionPaymentText.word(TransactionPaymentWord.notFundedExpired)
-        : !funded && _orderPayinPending(order)
-        ? TransactionPaymentText.word(TransactionPaymentWord.amountUnfunded)
-        : null,
-  );
-}
-
 /// An order with no dedicated scene (funding, withdraw, reward, …) keeps the
 /// generic network scene, or the details alone when both legs are fiat.
 TransactionPaymentAnimation? _genericOrder(
@@ -965,7 +929,7 @@ TransactionPaymentAnimation? _genericOrder(
         : labels.paymentStatusCompleted,
   ];
   final progress = genericOrderPaymentProgress(steps: steps, order: order);
-  final phase = payinOrderPaymentPhase(order);
+  final phase = genericOrderPaymentPhase(order);
   return TransactionPaymentAnimation(
     network: network,
     direction: BullPaymentDirection.outgoing,
@@ -981,89 +945,20 @@ TransactionPaymentAnimation? _genericOrder(
   );
 }
 
-/// A sell or a pay: the user's funds leave for the exchange, which then pays
-/// the order out. Both legs are read from the order alone.
-TransactionPaymentAnimation? _payinOrder(
-  Order order,
-  TransactionsLocalizations labels, {
-  required bool payinSent,
-  required bool payjoinRequested,
-}) {
-  final kind = payinOrderKind(order);
-  if (kind == null) return _genericOrder(order, labels);
-  final wallet = payinOrderWallet(order);
-  // A sell credits a fiat balance, or is paid out to a bank account.
-  final last = kind == BullExchangeKind.sell
-      ? (order.isBalancePayout
-            ? labels.paymentStatusFiatCredited
-            : labels.paymentStatusPaid)
-      : labels.paymentStatusRecipientPaid;
-  final steps = switch (wallet) {
-    BullExchangeWallet.lightning => [
-      labels.paymentStatusPayingInvoice,
-      labels.paymentStatusPayinReceived,
-      last,
-    ],
-    null => [
-      labels.paymentStatusOrderPlaced,
-      labels.paymentStatusPayinReceived,
-      last,
-    ],
-    _ => [
-      // Signed already: the payjoin session negotiates, then broadcasts.
-      payjoinRequested
-          ? labels.transactionStatusPayjoinRequested
-          : labels.paymentStatusSigning,
-      labels.paymentStatusPayinBroadcast,
-      labels.paymentStatusPayinConfirmed,
-      last,
-    ],
-  };
-  final progress = payinOrderPaymentProgress(
-    steps: steps,
-    order: order,
-    payinSent: payinSent,
-  );
-  final phase = payinOrderPaymentPhase(order);
-  return TransactionPaymentAnimation(
-    network: BullPaymentNetwork.exchange,
-    direction: BullPaymentDirection.outgoing,
-    phase: phase,
-    progress: progress,
-    status: _status(progress, phase, labels),
-    title: kind == BullExchangeKind.sell
-        ? TransactionPaymentText.word(TransactionPaymentWord.titleSell)
-        : TransactionPaymentText.word(TransactionPaymentWord.titlePay),
-    amountSat: wallet == null
-        ? _orderDisplaySats(order)
-        : _bitcoinPayinSats(order),
-    fiatAmount: wallet == null ? _orderDisplayFiat(order) : null,
-    amountIsFunded: payinSent || _orderPayinObserved(order),
-    amountQualifier: !payinSent && _orderPayinPending(order)
-        ? TransactionPaymentText.word(TransactionPaymentWord.amountUnfunded)
-        : null,
-  );
-}
-
 int? _orderDisplaySats(Order order) {
-  final (value, unit) = orderAmountInDisplayUnit(
-    order,
-    order.orderType == OrderType.sell
-        ? DetailsOrderLeg.payin
-        : DetailsOrderLeg.payout,
-  );
+  final (value, unit) = orderAmountInDisplayUnit(order, DetailsOrderLeg.payout);
   return unit == 'sats' && value.isFinite && value > 0 ? value.toInt() : null;
 }
 
 ({num value, String currency})? _orderDisplayFiat(Order order) {
   final (value, currency) = order.amountAndCurrencyToDisplay();
-  return _positiveFiat(value, currency);
+  return currency != 'sats' &&
+          currency.isNotEmpty &&
+          value.isFinite &&
+          value > 0
+      ? (value: value, currency: currency)
+      : null;
 }
-
-({num value, String currency})? _positiveFiat(num value, String currency) =>
-    currency != 'sats' && currency.isNotEmpty && value.isFinite && value > 0
-    ? (value: value, currency: currency)
-    : null;
 
 bool _orderPayinObserved(Order order) =>
     order.isPayoutCompleted ||
@@ -1078,12 +973,3 @@ bool _orderPayinPending(Order order) =>
     !order.isPayoutCompleted &&
     (order.payinStatus == OrderPayinStatus.awaitingPayment ||
         order.payinStatus == OrderPayinStatus.notStarted);
-
-int? _bitcoinPayinSats(Order order) {
-  final amount = order.payinAmount;
-  return switch (order.payinCurrency) {
-    'BTC' || 'LBTC' || 'L-BTC' when amount.isFinite && amount > 0 =>
-      ConvertAmount.btcToSats(amount),
-    _ => null,
-  };
-}

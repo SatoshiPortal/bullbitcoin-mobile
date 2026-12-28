@@ -206,10 +206,6 @@
   "@coreSwapsChainRefundable": {
     "description": "Status message for refundable chain swap"
   },
-  "transactionStatusPayjoinRequested": "Payjoin ζήτησε",
-  "@transactionStatusPayjoinRequested": {
-    "description": "Status label for payjoin transaction requests"
-  },
   "transactionDetailLabelPayoutStatus": "Payout status",
   "@transactionDetailLabelPayoutStatus": {
     "description": "Label for payout status"
