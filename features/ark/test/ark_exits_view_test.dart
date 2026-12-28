@@ -70,10 +70,10 @@ ArkSnapshot view({
 
 class Harness {
   ArkSnapshot snapshot;
-  int exits = 0, sends = 0;
+  int exits = 0, sends = 0, refreshes = 0;
   final bool withSend;
   final Sats? waitingForFunds;
-  final bool stuck;
+  final bool stuck, unreached;
 
   /// The payment animation preference; the tests of the page keep it off.
   final Future<bool> Function()? readAnimations;
@@ -82,6 +82,7 @@ class Harness {
     this.withSend = false,
     this.waitingForFunds,
     this.stuck = false,
+    this.unreached = false,
     this.readAnimations = _off,
   });
   static Future<bool> _off() async => false;
@@ -91,6 +92,8 @@ class Harness {
     onSendOnChain: withSend ? () => sends++ : null,
     waitingForFunds: waitingForFunds,
     stuck: stuck,
+    unreached: unreached,
+    onRefresh: () => refreshes++,
     readPaymentAnimations: readAnimations,
   );
   bool get untouched => exits == 0;
@@ -964,10 +967,21 @@ void main() {
   testWidgets('the server banner shows whether the server answers', (
     tester,
   ) async {
-    await tester.pumpWidget(app(Harness(view()).screen));
-    expect(find.text('Ark server is offline'), findsOneWidget);
-    await tester.pumpWidget(app(Harness(view(online: true)).screen));
+    final answers = Harness(view(online: true));
+    await tester.pumpWidget(app(answers.screen));
     expect(find.text('Ark server is online'), findsOneWidget);
+    expect(answers.refreshes, 0);
+    await tester.pumpWidget(app(Harness(view(), unreached: true).screen));
+    expect(find.text('Ark server is offline'), findsOneWidget);
+  });
+  testWidgets('out-of-date data is refreshed before the server is called '
+      'offline', (tester) async {
+    final h = Harness(view(online: true, stale: true));
+    await tester.pumpWidget(app(h.screen));
+    await tester.pump();
+    expect(find.text('Loading Ark…'), findsOneWidget);
+    expect(find.text('Ark server is offline'), findsNothing);
+    expect(h.refreshes, 1);
   });
   testWidgets('hidden amounts stay hidden in rows and detail', (tester) async {
     await tester.pumpWidget(

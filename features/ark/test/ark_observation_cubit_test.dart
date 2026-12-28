@@ -46,6 +46,19 @@ ArkCubit controller(FakeArkClient client) {
 }
 
 void main() {
+  test('only a refresh that failed says the server was not reached', () async {
+    Future<bool> after(Result<ArkPassOutcome, ArkWalletFailure> reply) async {
+      final owner = controller(DelayedRefresh()..reply.complete(reply));
+      expect(owner.unreached, isFalse);
+      await owner.refresh();
+      final unreached = owner.unreached;
+      await owner.close();
+      return unreached;
+    }
+
+    expect(await after(const Err(ArkUnavailableFailure())), isTrue);
+    expect(await after(const Err(ArkWriterBusyFailure())), isFalse);
+  });
   test(
     'watch keeps the newest revision when an older read completes',
     () async {

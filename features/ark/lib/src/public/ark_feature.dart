@@ -687,6 +687,7 @@ class _ArkViewState extends State<_ArkView> {
     },
     waitingForFunds: funding?.needed,
     stuck: funding?.stuck ?? false,
+    unreached: owner.unreached,
     readPaymentAnimations: widget.feature._readPaymentAnimations?.execute,
     onRefresh: () {
       if (_live(owner)) unawaited(owner.refresh());

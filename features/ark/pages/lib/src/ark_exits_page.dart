@@ -8,7 +8,8 @@ import 'ark_exit_steps.dart';
 import 'ark_l10n.dart' show arkLocalizationsOf;
 
 final class ArkExitsData {
-  final bool online;
+  /// Null while it is not known yet.
+  final bool? online;
   final bool empty;
   final bool available;
   final bool hidden;
@@ -214,12 +215,20 @@ class ArkExitsPage extends StatelessWidget {
       Row(
         children: [
           BullStatusDot(
-            tone: data.online ? BullStatusTone.success : BullStatusTone.error,
+            tone: switch (data.online) {
+              true => BullStatusTone.success,
+              false => BullStatusTone.error,
+              null => BullStatusTone.neutral,
+            },
           ),
           const Gap(BullSpacing.xs),
           Expanded(
             child: BullText(
-              data.online ? loc.arkExitServerOnline : loc.arkExitServerOffline,
+              switch (data.online) {
+                true => loc.arkExitServerOnline,
+                false => loc.arkExitServerOffline,
+                null => loc.arkLoading,
+              },
               role: BullTextRole.label,
               fontWeight: FontWeight.w600,
             ),

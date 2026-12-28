@@ -24,6 +24,9 @@ class ArkExitsView extends StatefulWidget {
   /// can pay their next fees; null when they are not waiting for it.
   final Sats? waitingForFunds;
 
+  /// Whether the last attempt to refresh failed.
+  final bool unreached;
+
   /// Whether started exits repeatedly failed to continue.
   final bool stuck;
 
@@ -39,6 +42,7 @@ class ArkExitsView extends StatefulWidget {
     this.displayData,
     this.waitingForFunds,
     this.stuck = false,
+    this.unreached = false,
     this.readPaymentAnimations,
   });
 
@@ -75,6 +79,12 @@ class _ArkExitsViewState extends State<ArkExitsView> {
   void initState() {
     super.initState();
     unawaited(_readAnimations());
+    // Whether the server answers decides if an exit is needed: ask it now rather than show what is out of date.
+    if (widget.snapshot.stale) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onRefresh?.call();
+      });
+    }
   }
 
   @override
@@ -364,7 +374,11 @@ class _ArkExitsViewState extends State<ArkExitsView> {
     if (detail != null) return _exitDetails(context, detail);
     return ArkExitsPage(
       data: ArkExitsData(
-        online: !snapshot.stale && snapshot.serverInfo != null,
+        online: !snapshot.stale && snapshot.serverInfo != null
+            ? true
+            : widget.unreached
+            ? false
+            : null,
         empty: _exits.isEmpty && snapshot.exits == ArkExitStatus.none,
         available: _current,
         hidden: !arkAmountsVisible(context),

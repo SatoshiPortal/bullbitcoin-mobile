@@ -37,6 +37,11 @@ final class ArkCubit extends Cubit<ArkViewState> {
   bool _again = false, _againRenews = false;
   bool _reading = false;
   int _epoch = 0;
+  bool _unreached = false;
+
+  /// Whether the last refresh asked for here failed. One refused because Ark was busy says nothing about the server.
+  bool get unreached => _unreached;
+
   ArkCubit(this._read, this._synchronize, {required this.account})
     : super(const ArkLoading());
 
@@ -74,11 +79,13 @@ final class ArkCubit extends Cubit<ArkViewState> {
     _refreshing = true;
     final epoch = ++_epoch;
     try {
-      final result = (await _synchronize.execute(
-        account,
-        renew: renew,
-      )).map((value) => value.snapshot);
-      if (epoch == _epoch) _publish(result);
+      final pass = await _synchronize.execute(account, renew: renew);
+      _unreached = switch (pass) {
+        Ok(:final value) => value.failedStages.isNotEmpty,
+        Err(failure: ArkOperationBusyFailure()) => _unreached,
+        Err() => true,
+      };
+      if (epoch == _epoch) _publish(pass.map((value) => value.snapshot));
     } finally {
       _refreshing = false;
     }
