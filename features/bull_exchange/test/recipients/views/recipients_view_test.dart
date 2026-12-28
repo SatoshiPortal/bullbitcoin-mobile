@@ -118,6 +118,32 @@ void main() {
     expect(backs, 0);
   });
 
+  testWidgets('returning from the details keeps the search in its field', (
+    tester,
+  ) async {
+    whenListen(
+      bloc,
+      const Stream<RecipientsState>.empty(),
+      initialState: RecipientsState(
+        allowedRecipientFilters: RecipientFilterCriteria(
+          types: const [RecipientType.sepaEur],
+        ),
+        searchQuery: 'satoshi',
+        recipients: [_recipient],
+      ),
+    );
+    final loc = await pumpView(tester);
+    await tester.tap(find.byTooltip(loc.recipientsShowDetails));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pump();
+
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+      'satoshi',
+    );
+  });
+
   testWidgets('one country leaves nothing to filter', (tester) async {
     final loc = await pumpView(tester);
     expect(find.text(loc.recipientsSearchHint), findsOneWidget);
