@@ -77,6 +77,7 @@ void main() {
       PayjoinLogCode.pollReplayFailed,
       PayjoinLogCode.pollRequestFailed,
       PayjoinLogCode.pollParseFailed,
+      PayjoinLogCode.pollStoppedFatal,
       PayjoinLogCode.pollRecovered,
     ]) {
       adapter.write(
@@ -93,6 +94,7 @@ void main() {
       'Payjoin receiver pollReplayFailed: Poll failed stage=replay',
       'Payjoin receiver pollRequestFailed: Poll failed stage=request',
       'Payjoin receiver pollParseFailed: Poll failed stage=parse',
+      'Payjoin receiver pollStoppedFatal: Directory polling stopped after a fatal protocol error',
       'Payjoin receiver pollRecovered: Poll state recovered',
     ]);
   });

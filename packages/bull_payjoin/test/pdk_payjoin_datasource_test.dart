@@ -5,11 +5,17 @@ import 'package:bull_payjoin/src/engine/payjoin_engine_exception.dart';
 
 import 'dart:core';
 import 'dart:core' as core;
+import 'dart:io' show File;
 import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:bull_payjoin/bull_payjoin.dart'
-    show PayjoinLogCode, PayjoinLogEvent, PayjoinLogLevel, PayjoinLogPort;
+    show
+        PayjoinLogCode,
+        PayjoinLogEvent,
+        PayjoinLogLevel,
+        PayjoinLogPort,
+        PayjoinLogRole;
 import 'package:bull_payjoin/src/data/payjoin_model.dart';
 import 'package:bull_payjoin/src/engine/payjoin_constants.dart';
 import 'package:bull_payjoin/src/engine/payjoin_logger.dart';
@@ -796,6 +802,92 @@ void main() {
 
     PayjoinSenderModel expiredSender() =>
         sender(createdAt: 0, expireAfterSec: 300);
+
+    for (final role in [PayjoinLogRole.receiver, PayjoinLogRole.sender]) {
+      test('fatal ${role.name} poll warns once and leaves expiry armed', () {
+        fakeAsync((async) {
+          final clock = DateTime.now();
+          final logs = _CaptureLogPort();
+          final dio = relayDio();
+          var posts = 0;
+          when(
+            () => dio.post<List<int>>(
+              any(),
+              data: any(named: 'data'),
+              options: any(named: 'options'),
+              cancelToken: any(named: 'cancelToken'),
+            ),
+          ).thenAnswer((_) async {
+            posts++;
+            throw switch (role) {
+              PayjoinLogRole.receiver => FatalReceiverPersistedException(
+                UnexpectedReceiverException(),
+              ),
+              PayjoinLogRole.sender => FatalSenderPersistedException(
+                UnexpectedSenderException(),
+              ),
+            };
+          });
+          final datasource = PdkPayjoinDatasource(
+            codec: const TestPayjoinCodec(),
+            log: PayjoinLogger(logs),
+            dio: dio,
+            now: () => clock.add(async.elapsed),
+          );
+          final PayjoinModel model;
+          if (role == PayjoinLogRole.receiver) {
+            model = initializedReceiver(expireAfterSec: 3600)
+                .copyWith(id: '0123456789abcdef');
+          } else {
+            final fixture = jsonDecode(
+              File('test/fixtures/payjoin_026_events.json').readAsStringSync(),
+            ) as Map<String, dynamic>;
+            model =
+                sender(
+                  createdAt: clock.millisecondsSinceEpoch ~/ 1000,
+                  expireAfterSec: 3600,
+                ).copyWith(
+                  uri: fixture['uri'] as String,
+                  sender: jsonEncode(fixture['senderEvents']),
+                );
+          }
+
+          void startPolling() => switch (model) {
+            PayjoinReceiverModel() => datasource.startListeningForRequest(
+              model,
+            ),
+            PayjoinSenderModel() => datasource.startListeningForProposal(model),
+          };
+
+          final expired = <PayjoinModel>[];
+          datasource.expiredPayjoins.listen(expired.add);
+          startPolling();
+          async.elapse(retryDelay * 3);
+          startPolling();
+          async.elapse(retryDelay * 3);
+
+          expect(posts, 1);
+          expect(logs.events, hasLength(1));
+          final event = logs.events.single;
+          expect(event.level, PayjoinLogLevel.warning);
+          expect(event.code, PayjoinLogCode.pollStoppedFatal);
+          expect(event.role, role);
+          expect(event.sessionRef, model.toEntity().logRef);
+          expect(event.sessionRef, matches(RegExp(r'^[0-9a-f]{16}$')));
+          expect(event.error, isNull);
+          expect(event.trace, isNull);
+          expect(event.server, isNull);
+          expect(expired, isEmpty);
+
+          async.elapse(const Duration(hours: 1));
+          expect(expired.single.isExpired, isTrue);
+          expect(posts, 1);
+          expect(logs.events, hasLength(1));
+          datasource.dispose();
+          async.flushMicrotasks();
+        });
+      });
+    }
 
     test('stopPolling prevents a pending expiry event', () {
       fakeAsync((async) {

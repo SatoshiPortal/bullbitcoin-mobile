@@ -1173,6 +1173,11 @@ class PdkPayjoinDatasource {
       return const DirectoryPollResult(DirectoryPollOutcome.expired);
     } on FatalReceiverPersistedException {
       // No further poll can help. Keep the independent session expiry armed.
+      _pollFailed(
+        receiverModel,
+        PayjoinLogRole.receiver,
+        PayjoinLogCode.pollStoppedFatal,
+      );
       return const DirectoryPollResult(DirectoryPollOutcome.stale);
     } catch (_) {
       if (cancelToken.isCancelled) {
@@ -1259,6 +1264,11 @@ class PdkPayjoinDatasource {
     } on PayjoinExpiredException {
       return const DirectoryPollResult(DirectoryPollOutcome.expired);
     } on FatalSenderPersistedException {
+      _pollFailed(
+        senderModel,
+        PayjoinLogRole.sender,
+        PayjoinLogCode.pollStoppedFatal,
+      );
       return const DirectoryPollResult(DirectoryPollOutcome.stale);
     } catch (_) {
       if (cancelToken.isCancelled) {
