@@ -27,6 +27,7 @@ String hash(String key) => sha256.convert(utf8.encode(key)).toString();
 class Gateway extends Notifications {
   final actions = <String>[];
   bool fail = false;
+  bool denied = false;
   int? failId;
   @override
   Future<Result<void, NotificationsFailure>> schedule(
@@ -42,6 +43,7 @@ class Gateway extends Notifications {
       at: at,
       cancelExisting: cancelExisting,
     );
+    if (denied) return const Err(NotificationsPermissionDeniedFailure());
     return fail || failId == platformId
         ? const Err(NotificationsGatewayFailure())
         : const Ok(null);
@@ -259,6 +261,19 @@ void main() {
       expect(await apply(observed(revision: 6, operations: [op])), isA<Ok>());
       expect(payload(rows().single)['funding'], [hash('funding:op')]);
       expect(gateway.actions, ['cancel:-1', 'cancel:-1']);
+    },
+  );
+  test(
+    'denied notifications are not a failure, and apply once allowed',
+    () async {
+      gateway.denied = true;
+      expect(await apply(observed(vtxos: [vtxo('v', 900)])), isA<Ok>());
+      expect(await store.reapplyStored(), isA<Ok>());
+      gateway.denied = false;
+      gateway.actions.clear();
+      expect(await store.reapplyStored(), isA<Ok>());
+      expect(gateway.actions, hasLength(1));
+      expect(gateway.actions.single, startsWith('schedule:'));
     },
   );
   test('mixed intent commits before held failed schedule; reopen applies replacement before cancel', () async {

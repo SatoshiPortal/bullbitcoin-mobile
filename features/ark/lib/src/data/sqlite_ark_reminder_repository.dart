@@ -338,7 +338,12 @@ final class SqliteArkReminderRepository implements ArkReminderRepository {
               platformId: id,
               at: at,
             );
-      return result.mapErr((_) => const ArkReminderUnavailableFailure());
+      return switch (result) {
+        // The user said no to notifications: nothing failed, and the stored reminder is applied again on every pass.
+        Ok() ||
+        Err(failure: NotificationsPermissionDeniedFailure()) => const Ok(null),
+        Err() => const Err(ArkReminderUnavailableFailure()),
+      };
     } on Exception catch (_) {
       return const Err(ArkReminderUnavailableFailure());
     }
