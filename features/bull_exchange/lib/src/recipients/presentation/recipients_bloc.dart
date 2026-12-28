@@ -47,8 +47,8 @@ class RecipientsBloc extends Bloc<RecipientsEvent, RecipientsState> {
       _onConfidentialSepaAvailabilityRetried,
       transformer: droppable(),
     );
-    on<RecipientsJurisdictionChanged>(
-      _onJurisdictionChanged,
+    on<RecipientsJurisdictionsChanged>(
+      _onJurisdictionsChanged,
       transformer: restartable(),
     );
     on<RecipientsSearchChanged>(_onSearchChanged, transformer: restartable());
@@ -65,6 +65,7 @@ class RecipientsBloc extends Bloc<RecipientsEvent, RecipientsState> {
   }
 
   static const pageSize = 50;
+  static const searchDebounce = Duration(milliseconds: 300);
   // Monotonic token: a first-page load only commits its result if no newer
   // filter/refresh load has started meanwhile. Guards against out-of-order
   // responses racing across event types (e.g. jurisdiction vs search).
@@ -92,7 +93,7 @@ class RecipientsBloc extends Bloc<RecipientsEvent, RecipientsState> {
 
     final jurisdictions = state.availableJurisdictions;
     if (jurisdictions.length == 1) {
-      emit(state.copyWith(jurisdictionFilter: jurisdictions.first));
+      emit(state.copyWith(jurisdictionFilter: jurisdictions));
     }
     await _loadFirstPage(emit, clearList: true);
 
@@ -233,23 +234,41 @@ class RecipientsBloc extends Bloc<RecipientsEvent, RecipientsState> {
     await _loadFirstPage(emit, clearList: true);
   }
 
-  Future<void> _onJurisdictionChanged(
-    RecipientsJurisdictionChanged event,
+  Future<void> _onJurisdictionsChanged(
+    RecipientsJurisdictionsChanged event,
     Emitter<RecipientsState> emit,
   ) async {
-    emit(state.copyWith(jurisdictionFilter: event.jurisdiction));
-    await _loadFirstPage(emit, clearList: true);
+    emit(
+      state.copyWith(
+        jurisdictionFilter: event.jurisdictions,
+        isListOutdated: true,
+      ),
+    );
+    await _loadFirstPage(emit, clearList: false);
   }
 
   Future<void> _onSearchChanged(
     RecipientsSearchChanged event,
     Emitter<RecipientsState> emit,
   ) async {
+    // Taking the generation drops a page still loading for the last query.
+    final generation = ++_loadGeneration;
+    // The loaded rows are narrowed at once; the server then answers for the
+    // whole list.
+    emit(
+      state.copyWith(
+        searchQuery: event.query,
+        isListOutdated: true,
+        isLoadingRecipients: true,
+        failedToLoadRecipients: null,
+      ),
+    );
     if (event.query.isNotEmpty) {
-      await Future.delayed(const Duration(milliseconds: 600));
+      await Future<void>.delayed(searchDebounce);
+      // Another filter loaded this query meanwhile.
+      if (generation != _loadGeneration || emit.isDone) return;
     }
-    emit(state.copyWith(searchQuery: event.query));
-    await _loadFirstPage(emit, clearList: true);
+    await _loadFirstPage(emit, clearList: false);
   }
 
   Future<void> _loadFirstPage(
@@ -281,11 +300,19 @@ class RecipientsBloc extends Bloc<RecipientsEvent, RecipientsState> {
             state.copyWith(
               totalRecipients: value.totalRecipients,
               loadedPages: 1,
+              isListOutdated: false,
               recipients: _toViewModels(value.recipients),
             ),
           );
         case Err(:final failure):
-          emit(state.copyWith(failedToLoadRecipients: failure));
+          emit(
+            state.copyWith(
+              failedToLoadRecipients: failure,
+              // Rows of an earlier filter do not answer this one.
+              recipients: state.isListOutdated ? null : state.recipients,
+              isListOutdated: false,
+            ),
+          );
       }
     } finally {
       if (generation == _loadGeneration && !emit.isDone) {

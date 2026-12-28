@@ -19,6 +19,12 @@ final class RecipientViewModel {
   String? get displayName => recipient.onRail.displayName;
   List<AccountRow> get accountRows => recipient.onRail.accountRows;
 
+  /// Whether the name or label contains every word of [search].
+  bool matches(String search) {
+    final text = '${displayName ?? ''} ${label ?? ''}'.toLowerCase();
+    return search.toLowerCase().split(RegExp(r'\s+')).every(text.contains);
+  }
+
   @override
   bool operator ==(Object other) =>
       other is RecipientViewModel &&
