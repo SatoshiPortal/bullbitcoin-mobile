@@ -250,6 +250,7 @@ class CiCacheKeysTest(unittest.TestCase):
             ".dart_tool/hooks_runner/*/*/hook.dill.d",
             ".dart_tool/hooks_runner/shared/*/build/*/target/*/release/*.so",
             ".dart_tool/hooks_runner/shared/*/build/download-*/*.so",
+            ".dart_tool/hooks_runner/shared/flutter_zxing/build/*/libfzx.so",
         ]
         blocks = [
             _extract_block(ACTION_YML.read_text(encoding="utf-8"), "- name: Restore Native Assets hook outputs"),

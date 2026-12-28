@@ -244,6 +244,7 @@ jobs:
             .dart_tool/hooks_runner/*/*/hook.dill.d
             .dart_tool/hooks_runner/shared/*/build/*/target/*/release/*.so
             .dart_tool/hooks_runner/shared/*/build/download-*/*.so
+            .dart_tool/hooks_runner/shared/flutter_zxing/build/*/libfzx.so
           )
           test "${#native_files[@]}" -gt 0
           printf '%s\0' "${native_files[@]}" >> "$RUNNER_TEMP/flutter-codegen-files"
