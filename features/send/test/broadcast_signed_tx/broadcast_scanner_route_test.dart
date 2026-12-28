@@ -4,6 +4,7 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:electrum/electrum.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +13,7 @@ import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
 import 'package:scanning/scanning.dart';
 import 'package:send/setup.dart' show SendLocalizations;
+import 'package:send/src/broadcast_signed_tx/presentation/broadcast_signed_tx_cubit.dart';
 import 'package:send/src/broadcast_signed_tx/presentation/views/broadcast_signed_tx_view.dart';
 import 'package:send/src/broadcast_signed_tx/router.dart';
 import 'package:spend/testing.dart';
@@ -22,10 +24,12 @@ class _MockTransactions extends Mock implements ElectrumTransactions {}
 
 class _MockEnvironment extends Mock implements ActiveEnvironmentReader {}
 
+const _tx =
+    '020000000111111111111111111111111111111111111111111111111111111111111111110000000000fdffffff'
+    '01a086010000000000160014222222222222222222222222222222222222222200000000';
+
 void main() {
-  testWidgets('a second delivery during QR exit keeps broadcast on screen', (
-    tester,
-  ) async {
+  Future<void> openScanner(WidgetTester tester) async {
     final camera = const MethodChannel('plugins.flutter.io/camera');
     final messenger = tester.binding.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(
@@ -73,12 +77,14 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
+  }
 
-    const tx =
-        '020000000111111111111111111111111111111111111111111111111111111111111111110000000000fdffffff'
-        '01a086010000000000160014222222222222222222222222222222222222222200000000';
+  testWidgets('a second delivery during QR exit keeps broadcast on screen', (
+    tester,
+  ) async {
+    await openScanner(tester);
     final scanner = find.byType(QrScannerWidget, skipOffstage: false);
-    tester.widget<QrScannerWidget>(scanner).onScanned(tx);
+    tester.widget<QrScannerWidget>(scanner).onScanned(_tx);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 16));
 
@@ -87,11 +93,38 @@ void main() {
     expect(find.byType(BroadcastSignedTxView), findsOneWidget);
     expect(scanner, findsOneWidget);
     expect(ModalRoute.of(tester.element(scanner))?.isCurrent, isFalse);
-    tester.widget<QrScannerWidget>(scanner).onScanned(tx);
+    tester.widget<QrScannerWidget>(scanner).onScanned(_tx);
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
     expect(scanner, findsNothing);
     expect(find.byType(BroadcastSignedTxView), findsOneWidget);
+  });
+
+  testWidgets('an import completing under another route cannot pop it', (
+    tester,
+  ) async {
+    await openScanner(tester);
+    final scanner = find.byType(QrScannerWidget, skipOffstage: false);
+    final context = tester.element(scanner);
+    final cubit = context.read<BroadcastSignedTxCubit>();
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const Text('Cover route')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Cover route'), findsOneWidget);
+    expect(ModalRoute.of(context)?.isCurrent, isFalse);
+    expect(cubit.state.transaction, isNull);
+
+    // The scanner is still mounted and its camera can deliver a result.
+    tester.widget<QrScannerWidget>(scanner).onScanned(_tx);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(cubit.state.transaction?.data, _tx);
+    expect(find.text('Cover route'), findsOneWidget);
+    expect(ModalRoute.of(context)?.isCurrent, isFalse);
   });
 }
