@@ -128,10 +128,21 @@ class RecipientsListTabState extends State<RecipientsListTab> {
         if (mounted) _onScroll();
       });
     }
+    final searching = widget.showSearch || _searchQuery.isNotEmpty;
+    final jurisdictions = {
+      for (final type in state.allowedRecipientFilters.types) type.jurisdiction,
+    }.toList();
+    // Something sits between the page's top gap and the list: the search,
+    // the country chips or the SEPA choice. Without it the page's own gap is
+    // enough, and a second one pushes the first recipient down.
+    final filtersShown =
+        searching ||
+        (widget.showFilters &&
+            (jurisdictions.length >= 2 || state.canChooseSepaType));
     return ExchangeRecipientsListLayout(
       onNew: widget.onNewRecipient,
       above: [
-        if (widget.showSearch || _searchQuery.isNotEmpty) ...[
+        if (searching) ...[
           BullSearchBar(
             hint: context.loc.recipientsSearchHint,
             value: _searchQuery,
@@ -144,10 +155,7 @@ class RecipientsListTabState extends State<RecipientsListTab> {
         if (widget.showFilters) ...[
           _JurisdictionChips(
             selected: state.jurisdictionFilter,
-            jurisdictions: {
-              for (final type in state.allowedRecipientFilters.types)
-                type.jurisdiction,
-            }.toList(),
+            jurisdictions: jurisdictions,
             onSelected: (jurisdiction) => context.read<RecipientsBloc>().add(
               RecipientsEvent.jurisdictionChanged(jurisdiction),
             ),
@@ -196,7 +204,7 @@ class RecipientsListTabState extends State<RecipientsListTab> {
             },
           ),
         ],
-        const Gap(16.0),
+        if (filtersShown) const Gap(16.0),
         if (recipients.isNotEmpty)
           ConfidentialSepaAvailabilityStatus(
             failure: state.failedToLoadRecipients,

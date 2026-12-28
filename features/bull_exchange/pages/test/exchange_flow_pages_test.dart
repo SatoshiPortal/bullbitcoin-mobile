@@ -6,10 +6,12 @@ import 'package:exchange_pages/exchange_pages.dart'
         ExchangeLocalizations,
         ExchangeOrderAmountInput,
         ExchangePayRecipientsPage,
+        ExchangeRecipientDetailsContent,
         ExchangeRecipientResults,
         ExchangeRecipientTile,
         ExchangeSecureFileUploadPage,
         ExchangeUploadStatus;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -122,6 +124,76 @@ void main() {
     await tester.tap(find.text('Demo recipient'));
     await tester.tap(find.bySemanticsLabel(loc.recipientsShowDetails));
     expect(events, ['selected', 'details']);
+  });
+
+  testWidgets('the recipients back arrow sits where every page has it', (
+    tester,
+  ) async {
+    await mount(
+      tester,
+      BullPageShell(
+        title: 'Get paid in',
+        onBack: () {},
+        body: const SizedBox(),
+      ),
+    );
+    final standard = tester.getTopLeft(find.byType(BullTopBar));
+    final standardBack = tester.getCenter(find.byTooltip('Back'));
+    await mount(
+      tester,
+      ExchangePayRecipientsPage(
+        onBack: () {},
+        onSearch: () {},
+        content: const SizedBox(),
+      ),
+    );
+    // The top bar is not padded twice: the arrow lines up across pages.
+    expect(tester.getTopLeft(find.byType(BullTopBar)), standard);
+    expect(tester.getCenter(find.byTooltip('Back')), standardBack);
+  });
+
+  testWidgets('recipient account details are red text that copies, no icon', (
+    tester,
+  ) async {
+    final copied = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied.add((call.arguments as Map)['text'] as String);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await mount(
+      tester,
+      Scaffold(
+        body: ExchangeRecipientDetailsContent(
+          name: 'Demo recipient',
+          method: 'Interac e-Transfer',
+          accountFields: const [
+            (label: 'Email', value: 'demo.recipient@example.com'),
+          ],
+          country: 'Canada',
+          onUse: () {},
+        ),
+      ),
+    );
+    expect(find.byType(BullCopyAction), findsNothing);
+    expect(
+      tester.widget<BullCopyValue>(find.byType(BullCopyValue)).value,
+      'demo.recipient@example.com',
+    );
+    await tester.tap(find.text('demo.recipient@example.com'));
+    await tester.pump();
+    expect(copied, ['demo.recipient@example.com']);
+    await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('rejected upload offers a labeled reupload action', (

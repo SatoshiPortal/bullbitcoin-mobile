@@ -5,6 +5,7 @@ import 'package:bull_exchange/src/recipients/public/recipient_filter_criteria.da
 import 'package:bull_exchange/src/recipients/recipients_scope.dart';
 import 'package:bull_exchange/src/recipients/views/recipients_view.dart';
 import 'package:bull_exchange/src/recipients/widgets/new_recipient_tab.dart';
+import 'package:bull_ui/bull_ui.dart' show BullCopyValue;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -82,7 +83,12 @@ void main() {
 
     expect(find.text('Rent'), findsOneWidget);
     expect(find.text('FR7616958000016918327146718'), findsOneWidget);
-    expect(find.byTooltip(loc.copyDialogButton), findsOneWidget);
+    // Copyable as the app marks it: red text, no separate copy icon.
+    expect(find.byTooltip(loc.copyDialogButton), findsNothing);
+    expect(
+      tester.widget<BullCopyValue>(find.byType(BullCopyValue)).value,
+      'FR7616958000016918327146718',
+    );
     await tester.tap(buttonLabeled(loc.recipientsContinue));
     verify(() => bloc.add(RecipientsEvent.selected(_recipient))).called(1);
 
