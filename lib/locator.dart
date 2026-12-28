@@ -21,7 +21,7 @@ import 'package:bull_exchange/bull_exchange.dart'
         BullExchangeNavigation,
         BuyRoute,
         ExchangeSupportChatNavigation,
-        showSinpeReceiptBottomSheet;
+        openSinpeReceipt;
 
 import 'package:backups/backups.dart';
 import 'package:notifications/payment_store.dart' show PaymentNotifications;
@@ -643,7 +643,7 @@ class AppLocator {
               pathParameters: {'orderId': orderId},
             ),
           ),
-          showReceipt: showSinpeReceiptBottomSheet,
+          showReceipt: openSinpeReceipt,
           askAboutOrder: (context, draft) => ExchangeSupportChatNavigation.open(
             context,
             initialMessage: draft,
