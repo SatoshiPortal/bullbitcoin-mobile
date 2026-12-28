@@ -807,6 +807,33 @@ void main() {
       },
     );
 
+    test('the runtime a lock closed is back after the unlock', () async {
+      final bindings = <_Binding>[];
+      final subject = gated(bindings, Completer<void>()..complete());
+      addTearDown(subject.close);
+      await subject.current();
+      await subject.suspend();
+      await subject.resume();
+      expect(bindings, hasLength(1), reason: 'still locked');
+
+      subject.reopen();
+      await subject.resume();
+      expect(bindings, hasLength(2));
+      await subject.refresh();
+      expect(bindings, hasLength(2), reason: 'open already');
+    });
+
+    test('an unlock opens no runtime that was not open before', () async {
+      final bindings = <_Binding>[];
+      final subject = gated(bindings, Completer<void>()..complete());
+      addTearDown(subject.close);
+      await subject.suspend();
+      subject.reopen();
+      await subject.resume();
+      await subject.refresh();
+      expect(bindings, isEmpty);
+    });
+
     test('suspending while a runtime opens leaves none running', () async {
       final bindings = <_Binding>[];
       final subject = gated(bindings, Completer<void>()..complete());

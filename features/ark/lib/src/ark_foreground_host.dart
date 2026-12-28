@@ -70,6 +70,9 @@ final class ArkForegroundHost {
   bool _closed = false;
   bool _suspended = false;
 
+  /// A runtime was open when [suspend] closed it and none has opened since.
+  bool _reopens = false;
+
   final _homeChanges = StreamController<void>.broadcast();
   StreamSubscription<Object?>? _watching;
 
@@ -239,14 +242,23 @@ final class ArkForegroundHost {
 
   /// Renew when the app returns to the foreground, if a runtime is open.
   Future<void> resume() async {
+    if (_reopens) return _reopen();
     final runtime = _runtime;
     if (isAvailable && !_closed && !_suspended && runtime != null) {
       await runtime.maintain();
     }
   }
 
+  /// Opening a runtime starts its maintenance. One that fails to open is tried again with the next [resume] or [refresh].
+  Future<void> _reopen() async {
+    if (await current() case Err(:final failure)) {
+      log.warning('Ark did not reopen: ${failure.runtimeType}');
+    }
+  }
+
   /// Synchronize along with home's other wallets, if a runtime is open.
   Future<void> refresh() async {
+    if (_reopens) return _reopen();
     final runtime = _runtime;
     if (isAvailable && !_closed && !_suspended && runtime != null) {
       await runtime.refresh();
@@ -388,6 +400,7 @@ final class ArkForegroundHost {
         return const Err(ArkServiceUnavailableFailure());
       }
       _runtime = value;
+      _reopens = false;
       _watch(value);
     }
     return opened;
@@ -399,6 +412,7 @@ final class ArkForegroundHost {
   /// the host then refuses to open another runtime.
   Future<void> suspend() async {
     _suspended = true;
+    _reopens |= _runtime != null || _pending != null;
     invalidate();
     final pending = _pending;
     if (pending != null) {
@@ -412,7 +426,7 @@ final class ArkForegroundHost {
     if (failure != null) Error.throwWithStackTrace(failure.$1, failure.$2);
   }
 
-  /// Lets the next navigation open a runtime again. Opens nothing itself.
+  /// Lets a runtime open again. Opens nothing itself: [resume] brings back the one [suspend] closed.
   void reopen() {
     if (!_suspended) return;
     _suspended = false;
