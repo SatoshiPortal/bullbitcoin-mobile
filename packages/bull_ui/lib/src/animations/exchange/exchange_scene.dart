@@ -229,7 +229,6 @@ void _exchange(
       s,
       phase,
       p,
-      wallet,
       .55 + .45 * math.sin(time * 5),
       ownEnd: x.paidInStep - 1,
     );

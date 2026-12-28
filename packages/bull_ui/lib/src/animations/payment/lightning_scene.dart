@@ -127,11 +127,7 @@ void _lightning(
   }
   if (s.tracked) {
     final pulse = .55 + .45 * math.sin(time * 5);
-    _faded(
-      c,
-      hide,
-      () => _drawColumn(c, layout, s, phase, p, p.lightning, pulse),
-    );
+    _faded(c, hide, () => _drawColumn(c, layout, s, phase, p, pulse));
   }
   if ((phase == BullPaymentPhase.sending ||
           phase == BullPaymentPhase.initiated) &&

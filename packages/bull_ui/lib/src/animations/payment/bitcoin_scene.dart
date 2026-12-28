@@ -208,15 +208,7 @@ void _bitcoin(
     _faded(
       c,
       _flashHide(se),
-      () => _drawColumn(
-        c,
-        layout,
-        s,
-        phase,
-        p,
-        p.bitcoin,
-        .55 + .45 * math.sin(time * 5),
-      ),
+      () => _drawColumn(c, layout, s, phase, p, .55 + .45 * math.sin(time * 5)),
     );
   }
 }

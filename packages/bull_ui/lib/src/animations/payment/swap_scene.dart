@@ -440,6 +440,6 @@ void _swap(
     incoming: incoming,
   );
   if (s.tracked) {
-    _faded(c, hide, () => _drawColumn(c, layout, s, phase, p, p.boltz, pulse));
+    _faded(c, hide, () => _drawColumn(c, layout, s, phase, p, pulse));
   }
 }

@@ -530,7 +530,6 @@ void _recoverBullOnion(
       steps,
       phase,
       p,
-      p.foreground,
       still ? 1 : .55 + .45 * math.sin(search * 5),
       stateOf: (index) => switch (states[index]) {
         BullConnectionStepState.waiting => _NodeState.later,

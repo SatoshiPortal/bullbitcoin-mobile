@@ -601,7 +601,6 @@ void _node(
   Offset at,
   _NodeState node,
   PaymentAnimationPalette p,
-  Color signal,
   double pulse, {
   double size = 10,
 }) {
@@ -766,8 +765,8 @@ enum _BadgeKind { ok, refund, fail }
 
 /// A success is a green tick; a refunded swap a white return arrow (nothing
 /// was lost); a failure with nothing to recover a red cross. A refund that is
-/// still available is not terminal: no badge. Bitcoin, Lightning and swap
-/// payments never stamp one: their drawing breaks where the payment failed.
+/// still available is not terminal: no badge. Only the Ark, setup and vault
+/// scenes stamp one: the others break where the payment failed.
 _BadgeKind? _badgeKind(BullPaymentPhase phase, _Steps s) => switch (phase) {
   BullPaymentPhase.success => _BadgeKind.ok,
   BullPaymentPhase.failed => switch (s.refund) {
@@ -985,7 +984,6 @@ void _drawColumn(
   _Steps s,
   BullPaymentPhase phase,
   PaymentAnimationPalette p,
-  Color signal,
   double pulse, {
   double size = 10,
   String Function(int)? labelOf,
@@ -1025,7 +1023,7 @@ void _drawColumn(
         );
       }
     }
-    _node(c, layout.nodes[k], state, p, signal, pulse, size: size);
+    _node(c, layout.nodes[k], state, p, pulse, size: size);
     _labelBox(
       c,
       labelOf?.call(k) ?? s.label(k),

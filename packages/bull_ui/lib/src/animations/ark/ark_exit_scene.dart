@@ -204,7 +204,6 @@ void _arkExit(
     s,
     phase,
     p,
-    p.ark,
     pulse,
     labelOf: (k) =>
         layout.labels[k].isEmpty ? '' : s.label(arkExitStep(k, s.count)),

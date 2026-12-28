@@ -148,7 +148,12 @@ void _blockGlyph(_GlyphPen pen, double t) {
 final _drop = Path()
   ..moveTo(0, -22)
   ..cubicTo(6.16, -11, 16.28, -2.64, 16.28, 6.6)
-  ..arcToPoint(const Offset(-16.28, 6.6), radius: const Radius.circular(16.28))
+  ..arcTo(
+    Rect.fromCircle(center: const Offset(0, 6.6), radius: 16.28),
+    0,
+    math.pi,
+    false,
+  )
   ..cubicTo(-16.28, -2.64, -6.16, -11, 0, -22)
   ..close();
 

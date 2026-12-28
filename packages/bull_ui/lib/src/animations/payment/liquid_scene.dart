@@ -152,15 +152,7 @@ void _liquid(
     _faded(
       c,
       hide,
-      () => _drawColumn(
-        c,
-        layout,
-        s,
-        phase,
-        p,
-        p.liquid,
-        .55 + .45 * math.sin(time * 5),
-      ),
+      () => _drawColumn(c, layout, s, phase, p, .55 + .45 * math.sin(time * 5)),
     );
   }
 }
