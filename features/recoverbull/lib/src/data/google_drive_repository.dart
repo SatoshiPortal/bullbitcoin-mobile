@@ -1,23 +1,23 @@
-import 'mappers/encrypted_vault_mapper.dart';
-
 import 'dart:convert';
 
-import 'datasources/google_drive_datasource.dart';
+import 'package:backup_storage/backup_storage.dart' show StorageAccount;
+import 'package:bull_logger/bull_logger.dart';
+import 'package:primitives/primitives.dart';
+
 import '../domain/entities/drive_file_metadata.dart';
 import '../domain/entities/drive_vault_read_receipt.dart';
 import '../domain/entities/encrypted_vault.dart';
 import '../domain/recoverbull_failure.dart';
 import '../domain/repositories/google_drive_repository.dart';
-
-import 'package:backup_storage/backup_storage.dart' show StorageAccount;
-import 'package:bull_logger/bull_logger.dart';
-import 'package:primitives/primitives.dart';
+import 'datasources/google_drive_datasource.dart';
+import 'mappers/encrypted_vault_mapper.dart';
 
 /// Data boundary for Google Drive vault storage. Catches Drive/auth/IO
 /// exceptions, logs safe classifications, and returns a [RecoverBullFailure].
 final class GoogleDriveRepositoryImpl implements GoogleDriveRepository {
   final GoogleDriveAppDatasource _dataSource;
   Future<void> _queue = Future<void>.value();
+  String? _account;
   int _accountGeneration = 0;
   bool _disposed = false;
   final _selections = Expando<({String account, int generation})>();
@@ -28,9 +28,8 @@ final class GoogleDriveRepositoryImpl implements GoogleDriveRepository {
   @override
   Future<Result<StorageAccount, RecoverBullFailure>> connect() async {
     return _serialized(() async {
-      _accountGeneration++;
       try {
-        return Ok(await _dataSource.connect());
+        return Ok(await _connectInteractively());
       } on Exception {
         log.warning('recoverbull.drive.operation.failed');
         return const Err(RecoverBullUnexpectedFailure());
@@ -39,37 +38,32 @@ final class GoogleDriveRepositoryImpl implements GoogleDriveRepository {
   }
 
   @override
-  Future<String?> connectSilently() => _serialized(_dataSource.connectSilently);
-
-  @override
   Future<void> disconnect() => _serialized(() async {
     _accountGeneration++;
+    _account = null;
     await _dataSource.disconnect();
   });
 
   @override
-  Future<T> withDiscoverySession<T>(
-    Future<T> Function(GoogleDriveDiscoverySession? session) action,
-  ) async {
-    final session = await _serialized(() async {
-      final account = await _dataSource.connectSilently();
-      return account == null
-          ? null
-          : _Session(this, account, _accountGeneration);
-    });
-    try {
-      return await action(session);
-    } finally {
-      session?._active = false;
-    }
-  }
-
-  @override
-  Future<Result<List<DriveFileMetadata>, RecoverBullFailure>>
-  fetchAllMetadata() async {
+  Future<Result<List<DriveFileMetadata>, RecoverBullFailure>> fetchAllMetadata({
+    required bool interactive,
+  }) async {
     return _serialized(() async {
       try {
-        return Ok(await _fetchAllMetadata());
+        final account = interactive
+            ? (await _connectInteractively()).id
+            : await _currentOrSilentAccount();
+        if (account == null) return const Err(VaultStorageFailure());
+        final generation = _accountGeneration;
+        final files = await _dataSource.fetchAllMetadata();
+        if (_disposed) return const Err(VaultCancelledFailure());
+        return Ok(
+          files.map((file) {
+            final entity = file.toEntity();
+            _selections[entity] = (account: account, generation: generation);
+            return entity;
+          }).toList(),
+        );
       } on Exception {
         log.warning('recoverbull.drive.operation.failed');
         return const Err(RecoverBullUnexpectedFailure());
@@ -113,29 +107,6 @@ final class GoogleDriveRepositoryImpl implements GoogleDriveRepository {
     });
   }
 
-  /// Fetches the most recently created vault. (The "pick latest" shaping lives
-  /// here, not in the use-case, and an empty Drive surfaces as a failure rather
-  /// than the `StateError` `reduce` would throw.)
-  @override
-  Future<Result<EncryptedVault, RecoverBullFailure>> fetchLatestVault() async {
-    return _serialized(() async {
-      try {
-        final backups = await _fetchAllMetadata();
-        if (backups.isEmpty) {
-          return const Err(RecoverBullUnexpectedFailure());
-        }
-        final latest = backups.reduce(
-          (a, b) => a.createdTime.compareTo(b.createdTime) > 0 ? a : b,
-        );
-        await _checkSelection(latest);
-        return Ok(EncryptedVaultMapper.parse(await _fetchContent(latest.id)));
-      } on Exception {
-        log.warning('recoverbull.drive.operation.failed');
-        return const Err(RecoverBullUnexpectedFailure());
-      }
-    });
-  }
-
   @override
   Future<Result<StorageAccount, RecoverBullFailure>> store(
     EncryptedVault vault, {
@@ -168,24 +139,29 @@ final class GoogleDriveRepositoryImpl implements GoogleDriveRepository {
     });
   }
 
-  Future<List<DriveFileMetadata>> _fetchAllMetadata() async {
-    final account = await _dataSource.connectSilently();
-    if (account == null) throw const _DiscoverySessionExpiredException();
-    final generation = _accountGeneration;
-    final files = await _dataSource.fetchAllMetadata();
-    return files.map((file) {
-      final entity = file.toEntity();
-      _selections[entity] = (account: account, generation: generation);
-      return entity;
-    }).toList();
+  Future<StorageAccount> _connectInteractively() async {
+    _accountGeneration++;
+    _account = null;
+    final account = await _dataSource.connect();
+    _account = account.id;
+    return account;
+  }
+
+  Future<String?> _currentOrSilentAccount() async {
+    final account =
+        _dataSource.currentAccount ?? await _dataSource.connectSilently();
+    if (account != _account) _accountGeneration++;
+    _account = account;
+    return account;
   }
 
   Future<void> _checkSelection(DriveFileMetadata file) async {
     final selection = _selections[file];
     if (selection == null ||
         selection.generation != _accountGeneration ||
-        await _dataSource.connectSilently() != selection.account) {
-      throw const _DiscoverySessionExpiredException();
+        await _currentOrSilentAccount() != selection.account ||
+        selection.generation != _accountGeneration) {
+      throw const _DriveSessionExpiredException();
     }
   }
 
@@ -194,7 +170,7 @@ final class GoogleDriveRepositoryImpl implements GoogleDriveRepository {
     return utf8.decode(bytes);
   }
 
-  /// Cancels queued discovery capabilities and releases the storage session.
+  /// Cancels queued operations and releases the storage session.
   void dispose() {
     if (_disposed) return;
     _disposed = true;
@@ -206,7 +182,7 @@ final class GoogleDriveRepositoryImpl implements GoogleDriveRepository {
     if (_disposed) throw StateError('Drive repository is disposed');
     final start = _queue;
     Future<T> run() {
-      if (_disposed) throw const _DiscoverySessionExpiredException();
+      if (_disposed) throw const _DriveSessionExpiredException();
       return action();
     }
 
@@ -214,58 +190,8 @@ final class GoogleDriveRepositoryImpl implements GoogleDriveRepository {
     _queue = result.then<void>((_) {}, onError: (_, _) {});
     return result;
   }
-
-  Future<T> _withCurrentAccount<T>(
-    _Session session,
-    Future<T> Function() action,
-  ) => _serialized(() async {
-    _checkDiscoverySession(session);
-    final account = await _dataSource.connectSilently();
-    _checkDiscoverySession(session);
-    if (account != session.account) {
-      throw const _DiscoverySessionExpiredException();
-    }
-    return action();
-  });
-
-  void _checkDiscoverySession(_Session session) {
-    if (_disposed ||
-        !session._active ||
-        session._generation != _accountGeneration) {
-      throw const _DiscoverySessionExpiredException();
-    }
-  }
-
-  Future<List<DriveFileMetadata>> _sessionMetadata(_Session session) =>
-      _withCurrentAccount(session, () async {
-        final files = await _dataSource.fetchAllMetadata();
-        _checkDiscoverySession(session);
-        return files.map((file) => file.toEntity()).toList();
-      });
 }
 
-final class _Session implements GoogleDriveDiscoverySession {
-  final GoogleDriveRepositoryImpl _repository;
-  @override
-  final String account;
-  final int _generation;
-  bool _active = true;
-
-  _Session(this._repository, this.account, this._generation);
-
-  @override
-  Future<T> withCurrentAccount<T>(Future<T> Function() action) =>
-      _repository._withCurrentAccount(this, action);
-
-  @override
-  Future<List<DriveFileMetadata>> fetchAllMetadata() =>
-      _repository._sessionMetadata(this);
-
-  @override
-  Future<String> fetchRawFile(String fileId) =>
-      withCurrentAccount(() => _repository._fetchContent(fileId));
-}
-
-final class _DiscoverySessionExpiredException implements Exception {
-  const _DiscoverySessionExpiredException();
+final class _DriveSessionExpiredException implements Exception {
+  const _DriveSessionExpiredException();
 }

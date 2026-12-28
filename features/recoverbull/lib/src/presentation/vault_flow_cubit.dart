@@ -274,9 +274,12 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
     if (value != null) adoptSelectedVault(value);
   }
 
-  Future<void> list() async {
-    final value = await _run(_files.list.execute);
+  Future<List<DriveFileMetadata>?> list({required bool interactive}) async {
+    final value = await _run(
+      () => _files.list.execute(interactive: interactive),
+    );
     if (value != null) _publish(files: value);
+    return value;
   }
 
   Future<void> select(DriveFileMetadata file) async {
@@ -301,8 +304,10 @@ final class VaultFlowCubit extends Cubit<VaultFlowState> {
   Future<Result<EncryptedVault, RecoverBullFailure>?> openPickedVault() =>
       _openVaultOperation(_files.pick.execute);
 
-  Future<Result<List<DriveFileMetadata>, RecoverBullFailure>?>
-  openDriveList() => _openVaultOperation(_files.list.execute);
+  Future<Result<List<DriveFileMetadata>, RecoverBullFailure>?> openDriveList({
+    required bool interactive,
+  }) =>
+      _openVaultOperation(() => _files.list.execute(interactive: interactive));
 
   Future<Result<DriveVaultReadReceipt, RecoverBullFailure>?> openDriveVault(
     DriveFileMetadata file,
