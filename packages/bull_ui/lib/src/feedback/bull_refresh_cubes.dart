@@ -15,7 +15,7 @@ class BullRefreshCubes extends StatefulWidget {
     this.opacity = 1,
   });
 
-  static const double defaultSize = 36;
+  static const double defaultSize = 48;
   static const loopDuration = Duration(milliseconds: 710);
   static const _image = AssetImage(
     'assets/cubes_loading.gif',

@@ -779,7 +779,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 650));
         position.jumpTo(235);
         await tester.pump();
-        expect(tester.getRect(heading).top, closeTo(base.top + 15, .1));
+        expect(tester.getRect(heading).top, closeTo(base.top + 18.75, .1));
         expect(tester.getSize(heading).height, base.height);
         work.complete();
         await tester.pumpAndSettle();
