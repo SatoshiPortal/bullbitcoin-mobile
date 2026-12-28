@@ -117,6 +117,7 @@ final class _Repository implements BackupMetadataRepository {
   Future<Result<BackupRunStatus, BackupMetadataFailure>> run({
     BackupSessionRef? session,
     bool automatic = false,
+    bool verifyRemote = false,
   }) async {
     calls.add('run');
     return Ok(_status);

@@ -1,7 +1,9 @@
 import 'dart:typed_data';
 
-import 'package:backup_metadata/backup_metadata.dart';
-import 'package:backup_metadata/setup.dart';
+import 'package:backup_metadata/src/domain/backup_metadata_failure.dart';
+import 'package:backup_metadata/src/domain/entities/backup_content.dart';
+import 'package:backup_metadata/src/domain/entities/backup_inventory.dart';
+import 'package:backup_metadata/src/domain/ports/backup_secrets_port.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/metadata_backup.dart' show BackupSession;
 
