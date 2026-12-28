@@ -6,8 +6,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullFadingLinearProgress,
         BullIcons,
         BullIdentifierSheet,
-        BullListGroup,
-        BullListRow,
         BullScaffold,
         BullSpacing,
         BullText,
@@ -115,28 +113,45 @@ class WalletDetailsPage extends StatelessWidget {
     final entries = fields;
     if (entries == null) return const SizedBox.shrink();
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        BullSpacing.page,
-        BullSpacing.sm,
-        BullSpacing.page,
-        BullSpacing.xl,
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        BullDetailsTable(
-          framed: false,
-          items: [for (final field in entries) _row(context, field)],
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.symmetric(
+              horizontal: BullSpacing.page,
+              vertical: BullSpacing.sm,
+            ),
+            children: [
+              BullDetailsTable(
+                framed: false,
+                items: [for (final field in entries) _row(context, field)],
+              ),
+            ],
+          ),
         ),
-        const Gap(BullSpacing.lg),
-        BullListGroup(
-          children: [
-            BullListRow(title: addressesLabel, onTap: onOpenAddresses),
-          ],
+        // The actions stay in reach at the foot while the details scroll.
+        Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: BullSpacing.page,
+            vertical: BullSpacing.sm,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              BullTextLink(
+                text: addressesLabel,
+                uppercase: true,
+                textAlign: TextAlign.center,
+                onTap: onOpenAddresses,
+              ),
+              if (discovery case final control?) ...[
+                const Gap(BullSpacing.xs),
+                control,
+              ],
+            ],
+          ),
         ),
-        if (discovery case final control?) ...[
-          const Gap(BullSpacing.lg),
-          control,
-        ],
       ],
     );
   }
