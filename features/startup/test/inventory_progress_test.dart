@@ -27,7 +27,7 @@ void main() {
     final controller = StartupProgressController(mount: (_) {});
     controller.showPreparing();
     var openings = 0;
-    final result = await admitInventory<Object, Object>(
+    final admission = admitInventory<Object, Object>(
       prepare: () async => Ok(Object()),
       openInventory: (_) async => ++openings == 1
           ? const Err(DatabaseFileUnavailable(DatabaseFileProblem.contended))
@@ -38,7 +38,9 @@ void main() {
       onFailed: controller.inventoryFailed,
       onOpened: controller.inventoryOpened,
     );
-    expect(result, isA<Ok>());
+    // Contention is waited for before the inventory is opened again.
+    await tester.pump(const Duration(seconds: 1));
+    expect(await admission, isA<Ok>());
     var finished = false;
     controller.finish().then((_) => finished = true);
     await tester.pump();
