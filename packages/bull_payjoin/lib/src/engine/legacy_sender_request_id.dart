@@ -1,5 +1,13 @@
 part of 'pdk_payjoin_datasource.dart';
 
+// The binding serializes a v2 endpoint as one canonical ShortId path segment
+// followed by validated fragment fields sorted with '-' delimiters (including
+// for inputs that used '+' or a different order). A v1 fragment is opaque.
+final _v2EndpointWithPq = RegExp(
+  r'^(/[QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L]{13}'
+  r'#EX1[A-Z0-9]+-OH1[A-Z0-9]+)-PQ1[A-Z0-9]*(-RK1[A-Z0-9]+)$',
+);
+
 /// Freezes the BIP21 serialization used by Payjoin 0.26. Only call after
 /// validating the original request with the protocol parser: this isn't a
 /// parser and must not make an unknown required parameter optional.
@@ -46,8 +54,14 @@ String _legacySenderRequestId(String bip21, PjUri pjUri) {
     endpoint.indexOf('://') + 3,
   );
   final split = authorityEnd == -1 ? endpoint.length : authorityEnd;
+  final pathAndFragment = endpoint
+      .substring(split)
+      .replaceFirstMapped(
+        _v2EndpointWithPq,
+        (match) => '${match[1]}${match[2]}',
+      );
   final renderedEndpoint =
-      '${endpoint.substring(0, split).toUpperCase()}${endpoint.substring(split)}';
+      '${endpoint.substring(0, split).toUpperCase()}$pathAndFragment';
   final result = <String>[
     if (includeAmount && amount != null)
       'amount=${_legacyBitcoinAmount(amount)}',

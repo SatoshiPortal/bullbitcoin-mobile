@@ -53,6 +53,29 @@
       "payjoinSupported": true
     },
     {
+      "id": "v2_pq_flag_with_legacy_delimiter_and_parameter_order",
+      "input": "bitcoin:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?pj=https://payjo.in:443/TXJCGKTKXLUUZ%23PQ1+RK1Q0DJS3VVDXWQQTLQ8022QGXSX7ML9PHZ6EDSF6AKEWQG758JPS2EV+EX1WKV8CEC+OH1QYPM59NK2LXXS4890SUAXXYT25Z2VAPHP0X7YEYCJXGWAG6UG9ZU6NQ",
+      "canonical": "bitcoin:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?pj=HTTPS://PAYJO.IN:443/TXJCGKTKXLUUZ%23EX1WKV8CEC-OH1QYPM59NK2LXXS4890SUAXXYT25Z2VAPHP0X7YEYCJXGWAG6UG9ZU6NQ-RK1Q0DJS3VVDXWQQTLQ8022QGXSX7ML9PHZ6EDSF6AKEWQG758JPS2EV",
+      "protocolFragmentParameter": "PQ1",
+      "canonicalIsIdempotent": true,
+      "payjoinSupported": true
+    },
+    {
+      "id": "v2_pq_flag_with_reserved_data",
+      "input": "bitcoin:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?pj=https://payjo.in:443/TXJCGKTKXLUUZ%23EX1WKV8CEC-OH1QYPM59NK2LXXS4890SUAXXYT25Z2VAPHP0X7YEYCJXGWAG6UG9ZU6NQ-PQ1DATA-RK1Q0DJS3VVDXWQQTLQ8022QGXSX7ML9PHZ6EDSF6AKEWQG758JPS2EV",
+      "canonical": "bitcoin:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?pj=HTTPS://PAYJO.IN:443/TXJCGKTKXLUUZ%23EX1WKV8CEC-OH1QYPM59NK2LXXS4890SUAXXYT25Z2VAPHP0X7YEYCJXGWAG6UG9ZU6NQ-RK1Q0DJS3VVDXWQQTLQ8022QGXSX7ML9PHZ6EDSF6AKEWQG758JPS2EV",
+      "protocolFragmentParameter": "PQ1DATA",
+      "canonicalIsIdempotent": true,
+      "payjoinSupported": true
+    },
+    {
+      "id": "v1_pq_like_fragment",
+      "input": "bitcoin:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?pj=https://payjo.in/MixedCase%23PQ1DATA",
+      "canonical": "bitcoin:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?pj=HTTPS://PAYJO.IN/MixedCase%23PQ1DATA",
+      "canonicalIsIdempotent": true,
+      "payjoinSupported": true
+    },
+    {
       "id": "uppercase_bitcoin_and_endpoint_scheme_host",
       "input": "BITCOIN:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?pj=HTTPS://PAYJO.IN/MixedCase",
       "canonical": "bitcoin:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?pj=HTTPS://PAYJO.IN/MixedCase",

@@ -59,7 +59,12 @@ void main() {
         return;
       }
       final expected = vector['canonical'] as String;
-      expect(datasource.prepareSenderRequest(input).id, expected);
+      final request = datasource.prepareSenderRequest(input);
+      if (vector['protocolFragmentParameter'] case final String parameter) {
+        final endpoint = Uri.parse(request.pjUri.pjEndpoint());
+        expect(endpoint.fragment.split('-'), contains(parameter));
+      }
+      expect(request.id, expected);
       expect(datasource.prepareSenderRequest(expected).id, expected);
     });
   }
