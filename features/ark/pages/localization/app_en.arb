@@ -2213,5 +2213,7 @@
   "arkCosignersNote": "Without this confirmation you rely on the Ark server alone for these funds. You can renew them again or move them to Bitcoin.",
   "@arkCosignersNote": {
     "description": "VTXO details: explains a missing co-signer confirmation"
-  }
+  },
+  "invoiceExpired": "This invoice is expired. Ask the recipient for a new invoice.",
+  "@invoiceExpired": {}
 }

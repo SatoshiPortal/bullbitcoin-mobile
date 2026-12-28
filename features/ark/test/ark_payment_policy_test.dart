@@ -9,6 +9,7 @@ import 'package:bull_ark/src/domain/usecases/review_ark_payment_usecase.dart';
 import 'package:primitives/primitives.dart';
 import 'package:test/test.dart';
 
+import 'ark_invoice_amount_test.dart' show expiringInvoice;
 import 'ark_operations_test.dart' show account, quote, Preferences;
 import 'fake_ark_client.dart';
 
@@ -122,6 +123,21 @@ void main() {
       ).execute(id, q, 'funding-operation'),
       isA<Err>(),
     );
+    expect(client.calls, isEmpty);
+  });
+  test('an expired invoice is refused before a protocol quote', () async {
+    final client = FakeArkClient();
+    final review = ReviewArkPaymentUsecase(
+      const ParseArkDestinationUsecase(),
+      QuoteArkOperationUsecase(ArkRepositoryImpl(client), Preferences()),
+      now: () => DateTime.utc(2100),
+    );
+    final result = await review.execute(
+      account(),
+      destination: expiringInvoice,
+      amount: '2000',
+    );
+    expect((result as Err).failure, isA<ArkInvoiceExpiredFailure>());
     expect(client.calls, isEmpty);
   });
   test('bad UI amount is a typed failure before a protocol quote', () async {

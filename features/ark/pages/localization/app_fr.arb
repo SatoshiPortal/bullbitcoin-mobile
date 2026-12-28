@@ -597,5 +597,6 @@
   "arkCosignersMet": "Confirmé",
   "arkCosignersUnmet": "Trop peu de signatures",
   "arkCosignersInvalid": "Preuve invalide",
-  "arkCosignersNote": "Sans cette confirmation, vous dépendez du seul serveur Ark pour ces fonds. Vous pouvez les renouveler de nouveau ou les envoyer vers Bitcoin."
+  "arkCosignersNote": "Sans cette confirmation, vous dépendez du seul serveur Ark pour ces fonds. Vous pouvez les renouveler de nouveau ou les envoyer vers Bitcoin.",
+  "invoiceExpired": "Cette facture a expiré. Demandez une nouvelle facture au destinataire."
 }

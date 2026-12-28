@@ -17,6 +17,7 @@ extension ArkFailureL10n on ArkFailure {
     return switch (this) {
       ArkChildCollisionFailure() || ArkInvalidRequestFailure() => l10n.invalid,
       ArkDisabledFailure() => l10n.disabled,
+      ArkInvoiceExpiredFailure() => l10n.invoiceExpired,
       ArkReviewExpiredFailure() => l10n.expired,
       ArkOperationBusyFailure() => l10n.busy,
       ArkAccountRecoveryFailure() => l10n.recovery,

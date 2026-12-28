@@ -20,6 +20,10 @@ final class ArkInvalidRequestFailure extends ArkFailure {
   const ArkInvalidRequestFailure();
 }
 
+final class ArkInvoiceExpiredFailure extends ArkFailure {
+  const ArkInvoiceExpiredFailure();
+}
+
 final class ArkReviewExpiredFailure extends ArkFailure {
   const ArkReviewExpiredFailure();
 }
