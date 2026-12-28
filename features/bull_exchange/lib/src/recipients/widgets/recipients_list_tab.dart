@@ -38,7 +38,8 @@ class RecipientsListTabState extends State<RecipientsListTab> {
   Key _sepaTypeSelectorKey = const ValueKey(0);
   int _sepaTypeSelectorGeneration = 0;
   late ScrollController _scrollController;
-  String _searchQuery = '';
+  // The list is still searched when the user returns to it.
+  late String _searchQuery = context.read<RecipientsBloc>().state.searchQuery;
 
   @override
   void initState() {
