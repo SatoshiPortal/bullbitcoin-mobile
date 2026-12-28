@@ -475,7 +475,7 @@ void main() {
       showAmounts: true,
       watchFiatAmount: (_, sats) => '$sats.00 CAD',
     );
-    expect(find.text('290.00 CAD'), findsOneWidget);
+    expect(find.text('290.00 CAD'), findsNothing);
     await tester.tap(find.textContaining('290 sats'));
     await tester.pumpAndSettle();
     final sheet = tester.widget<BullFeeSheet>(find.byType(BullFeeSheet));

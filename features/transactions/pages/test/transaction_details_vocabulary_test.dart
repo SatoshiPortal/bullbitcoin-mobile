@@ -286,7 +286,7 @@ void main() {
 
     testWidgets('names the rate and shows each fiat value', (tester) async {
       await _pump(tester, rows(percent: 0.25), amounts: _snapshot(hide: false));
-      expect(find.text('0.35 CAD'), findsOneWidget);
+      expect(find.text('0.35 CAD'), findsNothing);
       await tester.tap(find.text('−350 sats'));
       await tester.pumpAndSettle();
       expect(find.text('Swap fee (0.25%)'), findsOneWidget);
@@ -294,7 +294,7 @@ void main() {
       expect(find.text('−250 sats'), findsOneWidget);
       expect(find.text('0.25 CAD'), findsOneWidget);
       expect(find.text('0.10 CAD'), findsOneWidget);
-      expect(find.text('0.35 CAD'), findsNWidgets(2));
+      expect(find.text('0.35 CAD'), findsOneWidget);
     });
 
     testWidgets('formats the rate for the locale', (tester) async {

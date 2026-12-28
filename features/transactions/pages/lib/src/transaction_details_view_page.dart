@@ -224,7 +224,7 @@ final class TransactionDetailsFeeRow extends TransactionDetailsRowItem {
       value: row.amount.resolve(context),
       detail: row.amount.resolveFiat(context),
     );
-    final link = BullTextLink(
+    return BullTextLink(
       text: totalValue,
       semanticsLabel: '$label: $totalValue',
       textAlign: TextAlign.end,
@@ -246,21 +246,6 @@ final class TransactionDetailsFeeRow extends TransactionDetailsRowItem {
           explanation: explanation.resolve(context),
         ),
       ),
-    );
-    if (totalFiat == null) return link;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        link,
-        Text(
-          totalFiat,
-          textAlign: TextAlign.end,
-          style: context.bullType.caption.copyWith(
-            color: context.bull.textMuted,
-          ),
-        ),
-      ],
     );
   }
 }
