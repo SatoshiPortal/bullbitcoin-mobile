@@ -5518,7 +5518,7 @@ void main() {
       await tester.tap(find.text('MORE OPTIONS'));
       await tester.pumpAndSettle();
       expect(find.byType(ReceiveAdvancedSettingsSheet), findsOneWidget);
-      expect(find.textContaining('Message to the recipient'), findsOneWidget);
+      expect(find.textContaining('Private label'), findsOneWidget);
       expect(find.text('Applies to all your receives'), findsOneWidget);
       expect(
         tester.getTopLeft(find.text('Payjoin')).dy,

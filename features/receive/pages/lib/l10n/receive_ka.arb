@@ -77,5 +77,8 @@
   "receiveSwapId": "სვოპის ID",
   "receiveTitle": "მიღება",
   "receiveTotalFee": "ჯამური საკომისიო",
-  "viewerTapToCopy": "კოპირებისთვის შეეხეთ ღილაკს"
+  "viewerTapToCopy": "კოპირებისთვის შეეხეთ ღილაკს",
+  "receivePrivateLabel": "პირადი ჭდე",
+  "receiveRecipientMessage": "პირადი ჭდე",
+  "receiveRecipientMessageHint": "არასავალდებულო, ხედავთ მხოლოდ თქვენ"
 }

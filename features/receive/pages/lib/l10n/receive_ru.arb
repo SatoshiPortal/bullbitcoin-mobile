@@ -94,5 +94,8 @@
   "receiveSwapId": "ID свопа",
   "receiveTitle": "Получить",
   "receiveTotalFee": "Итого",
-  "viewerTapToCopy": "Нажмите для копирования"
+  "viewerTapToCopy": "Нажмите для копирования",
+  "receivePrivateLabel": "Личная метка",
+  "receiveRecipientMessage": "Личная метка",
+  "receiveRecipientMessageHint": "Необязательно, видна только вам"
 }

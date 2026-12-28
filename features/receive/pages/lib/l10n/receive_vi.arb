@@ -77,5 +77,8 @@
   "receiveSwapId": "Mã swap",
   "receiveTitle": "Nhận",
   "receiveTotalFee": "Tổng phí",
-  "viewerTapToCopy": "Nhấn để sao chép"
+  "viewerTapToCopy": "Nhấn để sao chép",
+  "receivePrivateLabel": "Nhãn riêng tư",
+  "receiveRecipientMessage": "Nhãn riêng tư",
+  "receiveRecipientMessageHint": "Không bắt buộc, chỉ bạn thấy được"
 }

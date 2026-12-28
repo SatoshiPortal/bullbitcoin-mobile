@@ -171,5 +171,8 @@
   "@receiveTotalFee": {
     "description": "Label for the total fee in a receive transaction"
   },
-  "viewerTapToCopy": "Натиснете за копиране"
+  "viewerTapToCopy": "Натиснете за копиране",
+  "receivePrivateLabel": "Личен етикет",
+  "receiveRecipientMessage": "Личен етикет",
+  "receiveRecipientMessageHint": "По избор, виждате го само вие"
 }

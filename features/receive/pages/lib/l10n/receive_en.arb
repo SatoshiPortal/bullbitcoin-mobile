@@ -316,8 +316,10 @@
   "@receiveLiquidRiskDisclosureLabel": {
     "description": "Small link label opening the Liquid Bitcoin risk disclosure on the Lightning receive screen"
   },
-  "receiveMessage": "Message",
-  "@receiveMessage": {},
+  "receivePrivateLabel": "Private label",
+  "@receivePrivateLabel": {
+    "description": "Receive advanced settings summary: a private label is set on this request"
+  },
   "receiveMoreOptions": "More options",
   "@receiveMoreOptions": {
     "description": "Opens the less used receive options: receiving wallet, message, payjoin and a new address"
@@ -366,9 +368,11 @@
   "@receiveQrCode": {
     "description": "Names the receive QR for screen readers"
   },
-  "receiveRecipientMessage": "Message to the recipient",
-  "@receiveRecipientMessage": {},
-  "receiveRecipientMessageHint": "Optional, visible to the payer",
+  "receiveRecipientMessage": "Private label",
+  "@receiveRecipientMessage": {
+    "description": "Receive advanced settings field: a private label saved on the address, never sent to the payer"
+  },
+  "receiveRecipientMessageHint": "Optional, only you can see it",
   "@receiveRecipientMessageHint": {},
   "receiveRequestAmount": "Request an amount",
   "@receiveRequestAmount": {
@@ -403,5 +407,9 @@
   "viewerTapToCopy": "Tap to copy",
   "@viewerTapToCopy": {
     "description": "Hint text in viewer detail dialogs"
+  },
+  "receiveMessage": "Message",
+  "@receiveMessage": {
+    "description": "Lightning invoice row: the description carried in the invoice, visible to the payer"
   }
 }

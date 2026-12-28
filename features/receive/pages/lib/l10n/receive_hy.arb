@@ -77,5 +77,8 @@
   "receiveSwapId": "Swap-ի ID",
   "receiveTitle": "Ստանալ",
   "receiveTotalFee": "Ընդհանուր վճար",
-  "viewerTapToCopy": "Հպեք պատճենելու համար"
+  "viewerTapToCopy": "Հպեք պատճենելու համար",
+  "receivePrivateLabel": "Անձնական պիտակ",
+  "receiveRecipientMessage": "Անձնական պիտակ",
+  "receiveRecipientMessageHint": "Ըստ ցանկության, տեսանելի է միայն ձեզ"
 }

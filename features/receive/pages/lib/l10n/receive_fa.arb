@@ -177,5 +177,8 @@
   "@receiveTotalFee": {
     "description": "Label for the total fee in a receive transaction"
   },
-  "viewerTapToCopy": "برای کپی ضربه بزنید"
+  "viewerTapToCopy": "برای کپی ضربه بزنید",
+  "receivePrivateLabel": "برچسب خصوصی",
+  "receiveRecipientMessage": "برچسب خصوصی",
+  "receiveRecipientMessageHint": "اختیاری، فقط شما آن را می‌بینید"
 }

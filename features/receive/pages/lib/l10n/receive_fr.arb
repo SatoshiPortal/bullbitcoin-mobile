@@ -86,7 +86,7 @@
   "receiveLimits": "Min {min} sats · Max {max} sats",
   "receiveLiquid": "Liquid",
   "receiveLiquidRiskDisclosureLabel": "Les paiements seront convertis en Liquid L-BTC (pas en BTC). En savoir plus.",
-  "receiveMessage": "Message",
+  "receivePrivateLabel": "Étiquette privée",
   "receiveMoreOptions": "Plus d'options",
   "receiveNetworkFee": "Frais de réseau",
   "receiveNoteErrorForbiddenCharacter": "La note ne peut pas contenir le caractère {character}",
@@ -118,8 +118,8 @@
   "receivePayjoinSettings": "Paramètres Payjoin",
   "receivePayjoinStartsWithFunds": "Démarre lorsque ce portefeuille est approvisionné",
   "receiveQrCode": "Code QR",
-  "receiveRecipientMessage": "Message au destinataire",
-  "receiveRecipientMessageHint": "Facultatif, visible par le payeur",
+  "receiveRecipientMessage": "Étiquette privée",
+  "receiveRecipientMessageHint": "Facultatif, visible par vous seul",
   "receiveRequestAmount": "Demander un montant",
   "receiveSendNetworkFee": "Frais de réseau d'envoi",
   "receiveServerNetworkFees": "Frais de réseau du serveur",
@@ -128,5 +128,6 @@
   "receiveTitle": "Recevoir",
   "receiveTotalFee": "Frais totaux",
   "receiveYouReceive": "Vous recevez",
-  "viewerTapToCopy": "Appuyez pour copier"
+  "viewerTapToCopy": "Appuyez pour copier",
+  "receiveMessage": "Message"
 }

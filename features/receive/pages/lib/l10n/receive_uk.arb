@@ -83,5 +83,8 @@
   "receiveSwapId": "ID свопу",
   "receiveTitle": "Отримати",
   "receiveTotalFee": "Всього Фе",
-  "viewerTapToCopy": "Натисніть для копіювання"
+  "viewerTapToCopy": "Натисніть для копіювання",
+  "receivePrivateLabel": "Особиста мітка",
+  "receiveRecipientMessage": "Особиста мітка",
+  "receiveRecipientMessageHint": "Необов’язково, бачите лише ви"
 }

@@ -29,7 +29,7 @@ class ReceiveAdvancedSettingsTile extends StatelessWidget {
     final summary = [
       if (walletLabel case final wallet? when wallet.isNotEmpty) wallet,
       if (payjoinOn) loc.receivePayjoinOn,
-      if (hasMessage) loc.receiveMessage,
+      if (hasMessage) loc.receivePrivateLabel,
     ].join(' · ');
     return link
         ? BullMoreOptionsLink(

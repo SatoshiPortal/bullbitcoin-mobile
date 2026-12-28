@@ -94,5 +94,8 @@
   "receiveSwapId": "ID do swap",
   "receiveTitle": "Receber",
   "receiveTotalFee": "Taxa total",
-  "viewerTapToCopy": "Toque para copiar"
+  "viewerTapToCopy": "Toque para copiar",
+  "receivePrivateLabel": "Etiqueta privada",
+  "receiveRecipientMessage": "Etiqueta privada",
+  "receiveRecipientMessageHint": "Opcional, só tu a vês"
 }

@@ -145,5 +145,8 @@
   "@receiveTotalFee": {
     "description": "Label for the total fee in a receive transaction"
   },
-  "viewerTapToCopy": "Klepněte pro kopírování"
+  "viewerTapToCopy": "Klepněte pro kopírování",
+  "receivePrivateLabel": "Soukromý štítek",
+  "receiveRecipientMessage": "Soukromý štítek",
+  "receiveRecipientMessageHint": "Volitelné, vidíte jen vy"
 }

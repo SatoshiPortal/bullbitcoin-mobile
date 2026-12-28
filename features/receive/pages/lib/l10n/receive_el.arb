@@ -177,5 +177,8 @@
   "@receiveTotalFee": {
     "description": "Label for the total fee in a receive transaction"
   },
-  "viewerTapToCopy": "Πατήστε για αντιγραφή"
+  "viewerTapToCopy": "Πατήστε για αντιγραφή",
+  "receivePrivateLabel": "Ιδιωτική ετικέτα",
+  "receiveRecipientMessage": "Ιδιωτική ετικέτα",
+  "receiveRecipientMessageHint": "Προαιρετικό, τη βλέπετε μόνο εσείς"
 }

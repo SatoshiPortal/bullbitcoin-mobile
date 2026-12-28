@@ -100,5 +100,8 @@
   "receiveSwapId": "Swap-ID",
   "receiveTitle": "Empfangen",
   "receiveTotalFee": "Gesamtgebühren",
-  "viewerTapToCopy": "Zum Kopieren tippen"
+  "viewerTapToCopy": "Zum Kopieren tippen",
+  "receivePrivateLabel": "Private Bezeichnung",
+  "receiveRecipientMessage": "Private Bezeichnung",
+  "receiveRecipientMessageHint": "Optional, nur für dich sichtbar"
 }
