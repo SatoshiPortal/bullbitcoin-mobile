@@ -236,6 +236,19 @@ void main() {
       expect(storage.created, 2);
     });
 
+    test('all selected groups missing leaves Drive untouched', () async {
+      inventory.extraParents = 1;
+      await select({'extra-0'});
+      inventory.extraParents = 0;
+      var listings = 0;
+      storage.onList = () async => listings++;
+
+      await automatic();
+
+      expect(storage.scopes, isEmpty);
+      expect(listings, 0);
+    });
+
     test('an ambiguous selected group prevents the shortcut', () async {
       await select({'group'});
       await automatic();
