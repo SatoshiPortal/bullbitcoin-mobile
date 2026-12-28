@@ -156,14 +156,6 @@
   "@exchangeReferralsTitle": {
     "description": "Title for the referral codes section"
   },
-  "exchangeSecurityAccessSettingsButton": "Access Settings",
-  "@exchangeSecurityAccessSettingsButton": {
-    "description": "Button label for accessing security settings in exchange"
-  },
-  "exchangeSecurityManage2FAPasswordLabel": "Manage 2FA and password",
-  "@exchangeSecurityManage2FAPasswordLabel": {
-    "description": "Label for managing 2FA and password in exchange security settings"
-  },
   "exchangeSettingsErrorDocumentAlreadySubmitted": "A document has already been submitted.",
   "@exchangeSettingsErrorDocumentAlreadySubmitted": {
     "description": "exchange_settings user-facing failure message (#1895)."
@@ -1476,10 +1468,6 @@
   "recipientsJurisdictionAll": "All Jurisdictions",
   "@recipientsJurisdictionAll": {
     "description": "Dropdown option to show recipients from all jurisdictions."
-  },
-  "recipientsFilterAll": "All",
-  "@recipientsFilterAll": {
-    "description": "Country filter chip that shows recipients of every country"
   },
   "recipientsJurisdictionCanada": "🇨🇦 Canada",
   "@recipientsJurisdictionCanada": {
