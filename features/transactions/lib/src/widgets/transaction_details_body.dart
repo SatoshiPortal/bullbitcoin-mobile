@@ -4,6 +4,7 @@ import 'package:transactions_pages/transactions_pages.dart';
 import 'package:clock/clock.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:label_editor/label_editor.dart' show LabelsWidget;
 import 'package:labels/labels.dart';
 import 'package:primitives/primitives.dart';
 import 'package:swaps/swaps.dart';
@@ -68,7 +69,6 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
 
   @override
   Widget build(BuildContext context) {
-    final loc = context.loc;
     final state = model.state;
     final tx = model.transaction;
     final failure = state.loadFailure;
@@ -150,14 +150,15 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
         if (walletTx != null && walletTx.labels.isNotEmpty)
           TransactionDetailsNotes(
             children: [
+              // What the app wrote itself: a tag, not a note to edit or copy.
+              LabelsWidget(
+                labels: [
+                  for (final label in walletTx.labels)
+                    if (LabelSystem.isSystemLabel(label.label)) label,
+                ],
+              ),
               for (final label in walletTx.labels)
-                if (LabelSystem.isSystemLabel(label.label))
-                  BullCopyValue(
-                    key: ValueKey(label.id),
-                    value: label.label,
-                    copiedMessage: loc.copiedToClipboard,
-                  )
-                else
+                if (!LabelSystem.isSystemLabel(label.label))
                   TransactionDetailsNote(
                     key: ValueKey(label.id),
                     note: label.label,
