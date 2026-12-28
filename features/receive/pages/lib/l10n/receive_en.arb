@@ -350,6 +350,8 @@
   },
   "receivePayjoinAppliesGlobally": "Applies to all your receives",
   "@receivePayjoinAppliesGlobally": {},
+  "receivePayjoinNeedsFunds": "This wallet needs bitcoin before it can use Payjoin",
+  "@receivePayjoinNeedsFunds": {},
   "receivePayjoinNotUsedForAmount": "Payjoin is not used for this amount",
   "@receivePayjoinNotUsedForAmount": {},
   "receivePayjoinOn": "Payjoin on",

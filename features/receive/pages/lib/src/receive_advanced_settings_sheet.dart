@@ -309,6 +309,8 @@ class ReceivePayjoinTile extends StatelessWidget {
       ReceivePayjoinSubtitle.belowMinimum => loc.receivePayjoinNotUsedForAmount,
       ReceivePayjoinSubtitle.global => loc.receivePayjoinAppliesGlobally,
     };
+    // Whatever the setting, an empty wallet has no coin to contribute.
+    final needsFunds = subtitle == ReceivePayjoinSubtitle.awaitingFunds;
     return Padding(
       padding: EdgeInsets.only(top: topGap),
       child: Semantics(
@@ -319,11 +321,20 @@ class ReceivePayjoinTile extends StatelessWidget {
           contentPadding: EdgeInsets.zero,
           title: loc.receivePayjoinQrBadge,
           subtitle: subtitleText,
+          onTap: needsFunds
+              ? () => BullSnackBar.show(
+                  context,
+                  message: loc.receivePayjoinNeedsFunds,
+                )
+              : null,
           onLongPress: onLongPress,
           trailing: SizedBox(
             width: 52,
             height: 48,
-            child: BullSwitch(value: enabled, onChanged: onChanged),
+            child: BullSwitch(
+              value: enabled && !needsFunds,
+              onChanged: needsFunds ? null : onChanged,
+            ),
           ),
         ),
       ),
