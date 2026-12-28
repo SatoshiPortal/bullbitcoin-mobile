@@ -1349,17 +1349,20 @@ final class BarkArkClient implements ArkClient {
       final snapshot = await _observe(store, session, account, source);
       if (request is! ArkEmergencyExitQuoteRequest &&
           request is! ArkExitProgressQuoteRequest &&
-          request is! ArkClaimQuoteRequest &&
-          (snapshot.recovery != ArkRecoveryStatus.complete ||
-              (!liveBoard &&
-                  (snapshot.stale || !snapshot.vtxoInventoryComplete)))) {
-        return const Err(ArkRecoveryRequiredFailure());
+          request is! ArkClaimQuoteRequest) {
+        if (snapshot.recovery != ArkRecoveryStatus.complete) {
+          return const Err(ArkRecoveryRequiredFailure());
+        }
+        // Out-of-date data usually means a server that does not answer, not a recovery.
+        if (!liveBoard && (snapshot.stale || !snapshot.vtxoInventoryComplete)) {
+          return const Err(ArkUnavailableFailure());
+        }
       }
       // Funding a Board waits for every stage to have passed.
       if (request is ArkBoardQuoteRequest &&
           !liveBoard &&
           _SyncFailures.load(store, account).causes.isNotEmpty) {
-        return const Err(ArkRecoveryRequiredFailure());
+        return const Err(ArkUnavailableFailure());
       }
       var needsClaimAuthority = false;
       if (request case ArkClaimQuoteRequest(

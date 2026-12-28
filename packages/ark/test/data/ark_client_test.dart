@@ -1269,6 +1269,39 @@ void main() {
       },
     );
   }
+  test(
+    'a payment asks for recovery only when recovery is not finished',
+    () async {
+      native.inventoryOverride = [item('a')];
+      await client.create(config);
+      Future<ArkWalletFailure> refusal() async {
+        final result = await client.quote(
+          account,
+          ArkQuoteRequest.payment(
+            destination: ArkPaymentDestination(
+              kind: ArkDestinationKind.ark,
+              value: 'recipient',
+            ),
+            amount: Sats.fromInt(1000),
+          ),
+        );
+        return (result as Err<ArkQuote, ArkWalletFailure>).failure;
+      }
+
+      native.observationStale = true;
+      expect(await refusal(), isA<ArkUnavailableFailure>());
+
+      await client.close();
+      final store = ArkStore.open(
+        '${ArkStore.accountPath(temp.path, account)}/state.sqlite',
+        create: false,
+      );
+      store.put('recovery', {'status': ArkRecoveryStatus.failed.name});
+      store.close();
+      client = build();
+      expect(await refusal(), isA<ArkRecoveryRequiredFailure>());
+    },
+  );
   group('a wallet opened after its renewal was followed by', () {
     ArkMovement renewed(String from, String to) => ArkMovement(
       id: 'renew-$from',

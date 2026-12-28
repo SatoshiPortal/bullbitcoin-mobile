@@ -364,7 +364,7 @@ void main() {
       isA<Err<ArkQuote, ArkWalletFailure>>().having(
         (r) => r.failure,
         'failure',
-        isA<ArkRecoveryRequiredFailure>(),
+        isA<ArkUnavailableFailure>(),
       ),
     );
   });
