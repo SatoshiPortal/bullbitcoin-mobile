@@ -2,6 +2,7 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui_catalogue/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:widgetbook/widgetbook.dart' show runWidgetbook;
 
 void main() {
   final previews = <String, Type>{
@@ -23,8 +24,9 @@ void main() {
       tester.view.physicalSize = const Size(1400, 1000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        BullUiCatalogue(initialRoute: '/?path=transactions/$path&preview'),
+      await tester.pumpWidget(const SizedBox());
+      runWidgetbook(
+        catalogueConfig(initialRoute: '/?path=transactions/$path&preview'),
       );
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pump(const Duration(milliseconds: 500));

@@ -1,7 +1,6 @@
-import 'dart:convert';
-
 import 'package:satoshifier/bbqr.dart';
 import 'package:send/src/broadcast_signed_tx/domain/broadcast_imported_bitcoin_usecase.dart';
+import 'package:send/src/broadcast_signed_tx/domain/read_push_tx_nfc_uri_usecase.dart';
 import 'package:sync/sync.dart' show BitcoinTx;
 import 'package:primitives/primitives.dart';
 import 'package:spend/spend.dart';
@@ -13,20 +12,22 @@ import 'package:sync/sync.dart'
     show SyncNotFinalizableFailure, finalizeBitcoinPsbts;
 import 'package:bitcoin_base/bitcoin_base.dart' show Psbt, PsbtBuilder;
 import 'package:convert/convert.dart';
-import 'package:crypto/crypto.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_nfc_kit/flutter_nfc_kit.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class BroadcastSignedTxCubit extends Cubit<BroadcastSignedTxState> {
   final BroadcastImportedBitcoinUsecase _broadcastImportedBitcoin;
   final Future<BitcoinNetwork?> capturedNetwork;
   final VerifyBroadcastSignedTxUsecase _verifySignedTxUsecase;
+  final ReadPushTxNfcUriUsecase _readPushTxNfcUri;
   final PreparedBitcoinSpend? _prepared;
+  int _importAttempt = 0;
+  Set<String>? _queuedQrFrames;
 
   BroadcastSignedTxCubit({
     required this._broadcastImportedBitcoin,
     required this._verifySignedTxUsecase,
+    this._readPushTxNfcUri = const ReadPushTxNfcUriUsecase(),
     PreparedBitcoinSpend? prepared,
     BitcoinNetwork? network,
   }) : _prepared = prepared,
@@ -41,8 +42,32 @@ class BroadcastSignedTxCubit extends Cubit<BroadcastSignedTxState> {
        );
 
   Future<void> onQrScanned(String payload) async {
+    // The camera can deliver again before the accepted scan's route exits.
+    // A new scan starts with resetState; incomplete and invalid scans can retry.
+    if (isClosed || state.transaction != null) return;
+    if (_queuedQrFrames case final pending?) {
+      pending.add(payload);
+      return;
+    }
+    // Serialize BBQR assembly. A distinct fragment delivered while an
+    // incomplete frame is being handled still belongs to this scan.
+    final pending = <String>{payload};
+    _queuedQrFrames = pending;
+    final attempt = _startImport();
     try {
-      emit(state.copyWith(failure: null));
+      while (_isCurrentImport(attempt) && pending.isNotEmpty) {
+        final frame = pending.first;
+        pending.remove(frame);
+        await _scanQrFrame(frame, attempt);
+        if (state.transaction != null || state.failure != null) return;
+      }
+    } finally {
+      if (identical(_queuedQrFrames, pending)) _queuedQrFrames = null;
+    }
+  }
+
+  Future<void> _scanQrFrame(String payload, int attempt) async {
+    try {
       if (payload.startsWith('cHN')) {
         // Jade returns a non-finalized PSBT, but BDK doesn't finalize transactions it did not sign itself
         // So here we have to finalize the PSBT with bitcoin_base before we broadcast it
@@ -76,31 +101,37 @@ class BroadcastSignedTxCubit extends Cubit<BroadcastSignedTxState> {
               return;
           }
         }
-        if (!await _verifyAgainstOriginal(finalTx)) return;
+        if (!await _verifyAgainstOriginal(finalTx, attempt: attempt)) return;
+        final tx = await BitcoinTx.fromBytes(hex.decode(finalTx));
+        if (!_isCurrentImport(attempt)) return;
 
         emit(
           state.copyWith(
             transaction: ScannedTransaction(
               format: TxFormat.hex,
               data: finalTx,
-              tx: await BitcoinTx.fromBytes(hex.decode(finalTx)),
+              tx: tx,
             ),
           ),
         );
       } else {
         final (tx, bbqr) = await state.bbqr.scanTransaction(payload);
+        if (!_isCurrentImport(attempt)) return;
         emit(state.copyWith(bbqr: bbqr));
         if (tx != null) {
           if (!await _verifyAgainstOriginal(
             tx.data,
+            attempt: attempt,
             isPsbt: tx.format == TxFormat.psbt,
           )) {
             return;
           }
+          if (!_isCurrentImport(attempt)) return;
           emit(state.copyWith(transaction: tx));
         }
       }
     } on Exception catch (e, st) {
+      if (!_isCurrentImport(attempt)) return;
       log.warning(
         'Failed to scan QR transaction',
         error: e.runtimeType,
@@ -114,69 +145,27 @@ class BroadcastSignedTxCubit extends Cubit<BroadcastSignedTxState> {
     }
   }
 
-  Future<void> resetState() async => emit(
-    BroadcastSignedTxState(bbqr: Bbqr(), unsignedPsbt: state.unsignedPsbt),
-  );
+  Future<void> resetState() async {
+    _importAttempt++;
+    _queuedQrFrames = null;
+    emit(
+      BroadcastSignedTxState(bbqr: Bbqr(), unsignedPsbt: state.unsignedPsbt),
+    );
+  }
 
-  Future<void> onNfcScanned(NFCTag tag) async {
-    emit(state.copyWith(failure: null));
-    try {
-      final ndefRecords = await FlutterNfcKit.readNDEFRecords();
-
-      if (ndefRecords.isEmpty) {
-        emit(state.copyWith(failure: const InvalidPushTxFailure()));
-        return;
-      }
-
-      final payload = ndefRecords.first.toString();
-      final uriRegex = RegExp('uri=([^ ]+)');
-      final match = uriRegex.firstMatch(payload);
-
-      if (match == null) {
-        emit(state.copyWith(failure: const InvalidPushTxFailure()));
-        return;
-      }
-
-      final uriString = match.group(1)!;
-      final pushTx = Uri.parse(uriString);
-      if (pushTx.scheme != 'https') {
-        throw FormatException('PushTx URI must use HTTPS');
-      }
-      final fragmentParams = Uri.splitQueryString(pushTx.fragment);
-
-      if (fragmentParams.isEmpty ||
-          !fragmentParams.keys.contains('t') ||
-          !fragmentParams.keys.contains('c')) {
-        emit(state.copyWith(failure: const InvalidPushTxFailure()));
-        return;
-      }
-
-      final txBase64Url = base64Url.normalize(fragmentParams['t']!);
-      final checksum = base64Url.normalize(fragmentParams['c']!);
-
-      final txBytes = base64Url.decode(txBase64Url);
-      final expectedChecksum = base64Url.encode(
-        sha256.convert(txBytes).bytes.sublist(0, 4),
-      );
-      if (checksum != expectedChecksum) {
-        throw FormatException('Invalid PushTx checksum');
-      }
-      final txBytesHex = hex.encode(txBytes);
-
-      await tryParseTransaction(txBytesHex);
-
-      emit(state.copyWith(pushTxUri: pushTx));
-    } on Exception catch (e, st) {
-      log.warning(
-        'Failed to scan NFC PushTx tag',
-        error: e.runtimeType,
-        trace: st,
-      );
-      emit(
-        state.copyWith(
-          failure: BroadcastUnexpectedFailure(e.runtimeType.toString()),
-        ),
-      );
+  Future<void> onNfcScanned() async {
+    final attempt = _startImport();
+    final result = await _readPushTxNfcUri.execute();
+    if (!_isCurrentImport(attempt)) return;
+    switch (result) {
+      case Ok(value: final pushTx):
+        await _parseTransaction(
+          pushTx.transactionHex,
+          attempt: attempt,
+          pushTxUri: pushTx.uri,
+        );
+      case Err(:final failure):
+        emit(state.copyWith(failure: failure));
     }
   }
 
@@ -202,8 +191,22 @@ class BroadcastSignedTxCubit extends Cubit<BroadcastSignedTxState> {
     }
   }
 
-  Future<void> tryParseTransaction(String input) async {
-    emit(state.copyWith(failure: null));
+  int _startImport() {
+    final attempt = ++_importAttempt;
+    emit(state.copyWith(failure: null, transaction: null, pushTxUri: null));
+    return attempt;
+  }
+
+  bool _isCurrentImport(int attempt) => !isClosed && attempt == _importAttempt;
+
+  Future<void> tryParseTransaction(String input) =>
+      _parseTransaction(input, attempt: _startImport());
+
+  Future<void> _parseTransaction(
+    String input, {
+    required int attempt,
+    Uri? pushTxUri,
+  }) async {
     late final BitcoinTx tx;
     late final TxFormat format;
     try {
@@ -214,6 +217,7 @@ class BroadcastSignedTxCubit extends Cubit<BroadcastSignedTxState> {
         tx = await BitcoinTx.fromBytes(hex.decode(input));
         format = TxFormat.hex;
       } on Exception catch (e, st) {
+        if (!_isCurrentImport(attempt)) return;
         log.warning(
           'Pasted input is not a valid PSBT or tx',
           error: e.runtimeType,
@@ -243,12 +247,15 @@ class BroadcastSignedTxCubit extends Cubit<BroadcastSignedTxState> {
 
     if (!await _verifyAgainstOriginal(
       data,
+      attempt: attempt,
       isPsbt: parsedFormat == TxFormat.psbt,
     )) {
       return;
     }
+    if (!_isCurrentImport(attempt)) return;
     emit(
       state.copyWith(
+        pushTxUri: pushTxUri,
         transaction: ScannedTransaction(
           format: parsedFormat,
           data: data,
@@ -270,8 +277,10 @@ class BroadcastSignedTxCubit extends Cubit<BroadcastSignedTxState> {
 
   Future<bool> _verifyAgainstOriginal(
     String signedTransaction, {
+    required int attempt,
     bool isPsbt = false,
   }) async {
+    if (!_isCurrentImport(attempt)) return false;
     final unsignedPsbt = state.unsignedPsbt;
     if (unsignedPsbt == null) return true;
     final result = await _verifySignedTxUsecase.execute(
@@ -279,7 +288,7 @@ class BroadcastSignedTxCubit extends Cubit<BroadcastSignedTxState> {
       signedTransaction: signedTransaction,
       isPsbt: isPsbt,
     );
-    if (isClosed || state.unsignedPsbt != unsignedPsbt) return false;
+    if (!_isCurrentImport(attempt)) return false;
     switch (result) {
       case Ok():
         return true;

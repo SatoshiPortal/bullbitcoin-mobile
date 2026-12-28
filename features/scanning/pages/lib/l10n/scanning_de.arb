@@ -27,5 +27,8 @@
   "nfcFailed": "Ups! Etwas ist schief gelaufen",
   "nfcInvalidData": "Es wurden keine unterstützten NFC-Daten gefunden",
   "broadcastSignedTxColdcardNfcSheetTitle": "Halte dein Telefon direkt an die Coldcard, um die signierte Transaktion per NFC zu empfangen.",
-  "importColdcardScanNfcSheetTitle": "Halte dein Telefon direkt an dein {deviceName}, um den Wallet-Deskriptor per NFC zu importieren"
+  "importColdcardScanNfcSheetTitle": "Halte dein Telefon direkt an dein {deviceName}, um den Wallet-Deskriptor per NFC zu importieren",
+  "qrScanGallery": "Bild aus der Galerie scannen",
+  "qrScanTorch": "Taschenlampe",
+  "qrScanSwitchCamera": "Kamera wechseln"
 }

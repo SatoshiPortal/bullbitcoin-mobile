@@ -12,9 +12,11 @@ export 'src/inputs/bull_qr_viewfinder.dart'
         BullQrViewfinder,
         QrViewfinderController,
         kQrAcquireDuration,
+        kQrActionButtonSize,
+        kQrActionStripPadding,
         kQrAssumedPreviewAspectRatio,
         kQrCropPercent,
-        qrPreviewAspectRatio;
+        qrScanAreaForPreview;
 export 'src/payments/bull_action_bar_surface.dart';
 export 'src/animations/bull_payment_animation.dart';
 export 'src/animations/bull_payment_progress.dart';

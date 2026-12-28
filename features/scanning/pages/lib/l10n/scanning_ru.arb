@@ -27,5 +27,8 @@
   "nfcFailed": "Упс! Что-то не так",
   "nfcInvalidData": "Поддерживаемые данные NFC не найдены",
   "broadcastSignedTxColdcardNfcSheetTitle": "Поднесите Coldcard, чтобы получить подписанную транзакцию через NFC",
-  "importColdcardScanNfcSheetTitle": "Поднесите {deviceName}, чтобы импортировать дескриптор кошелька через NFC"
+  "importColdcardScanNfcSheetTitle": "Поднесите {deviceName}, чтобы импортировать дескриптор кошелька через NFC",
+  "qrScanGallery": "Сканировать изображение из галереи",
+  "qrScanTorch": "Фонарик",
+  "qrScanSwitchCamera": "Переключить камеру"
 }

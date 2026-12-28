@@ -4,7 +4,7 @@
 
 | Tool | Version | Install |
 |---|---|---|
-| Rust | 1.100.0 for SatoshiPortal hooks; 1.85.1 for official Payjoin | `rustup toolchain install 1.100.0 1.85.1 --profile minimal` |
+| Rust | 1.101.0 for the in-tree hooks and BDK; 1.85.1 for official Payjoin | `rustup toolchain install 1.101.0 1.85.1 --profile minimal` |
 | Flutter | 3.50.4 via fvm (pinned in `.fvmrc`) | `fvm install` in repo root |
 | Dart | bundled with Flutter (SDK 3.14.4, per `pubspec.yaml`) | comes with Flutter |
 | Java | JDK 21 (matches `android.jvmTarget`) | system package manager or [SDKMAN](https://sdkman.io) |
@@ -13,7 +13,7 @@
 
 The bwk bindings the SP feature calls come from the `rust_bindings` workspace package (its `rust/crates/bwk` crate). Its native Rust library (`rust_lib_bull_sdk`) is compiled by Native Assets hooks during the Android/iOS build, which is why the pinned Rust toolchains and platform targets are required. The accepted wrappers use Flutter Rust Bridge 2.13 and hooks 2; BDK uses UniFFI through its own Native Assets hook.
 
-`rust_bindings` builds from its own locked Cargo graph (`packages/rust_bindings/rust/Cargo.lock`); `make deps` enforces the shared Dart lockfile. Official hosted Payjoin selects Rust 1.85.1 explicitly; `RUSTUP_TOOLCHAIN=1.100.0` does not override that explicit selection. The makefile exports the SatoshiPortal compiler pin and disables implicit Rust toolchain installation.
+`rust_bindings` builds from its own locked Cargo graph (`packages/rust_bindings/rust/Cargo.lock`); `make deps` enforces the shared Dart lockfile. BDK explicitly selects the same compiler as the in-tree hooks; official hosted Payjoin explicitly selects its separate compiler. The makefile exports the shared compiler pin and disables implicit Rust toolchain installation.
 
 Run `make fvm-check` to install the pinned Flutter, then `make deps` to fetch dependencies before starting.
 

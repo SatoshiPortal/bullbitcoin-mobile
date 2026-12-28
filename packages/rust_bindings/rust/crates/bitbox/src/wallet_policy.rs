@@ -8,7 +8,7 @@ use bitcoin::bip32::{ChildNumber, DerivationPath, Fingerprint, Xpub};
 use bitcoin::secp256k1::Secp256k1;
 use bitcoin::NetworkKind;
 use miniscript::descriptor::{DescriptorPublicKey, ShInner, Wildcard, WshInner};
-use miniscript::{Descriptor, TranslatePk, Translator};
+use miniscript::{Descriptor, Translator};
 
 const MAX_MULTISIG_KEYS: usize = 15;
 const MAX_POLICY_KEYS: usize = 20;
@@ -300,8 +300,8 @@ fn validate_miniscript_depth(descriptor: &Descriptor<DescriptorPublicKey>) -> Re
             WshInner::SortedMulti(_) => false,
         },
         Descriptor::Tr(taproot) => taproot
-            .iter_scripts()
-            .any(|(_, miniscript)| miniscript.ext.tree_height >= MAX_MINISCRIPT_TREE_HEIGHT),
+            .leaves()
+            .any(|leaf| leaf.miniscript().ext.tree_height >= MAX_MINISCRIPT_TREE_HEIGHT),
         _ => false,
     };
     if too_deep {
@@ -443,7 +443,10 @@ impl PolicyTranslator {
     }
 }
 
-impl Translator<DescriptorPublicKey, String, anyhow::Error> for PolicyTranslator {
+impl Translator<DescriptorPublicKey> for PolicyTranslator {
+    type TargetPk = String;
+    type Error = anyhow::Error;
+
     fn pk(&mut self, key: &DescriptorPublicKey) -> Result<String> {
         let (account_key, branches, derivation) = wallet_policy_key(key, self.expected_network)?;
         let index = self.key_role(account_key, branches)?;
@@ -660,7 +663,7 @@ mod tests {
             policy.policy,
             "wsh(or_d(pk(@0/**),and_v(v:older(20),pk(@0/<2;3>/*))))"
         );
-        assert_eq!(policy.keys.len(), 1);
+        assert_eq!(policy.keys, vec![first.key_origin_info()]);
         assert_eq!(matching_keys, vec![0]);
         assert_eq!(
             prepared
@@ -745,6 +748,45 @@ mod tests {
         assert_eq!(matching_keys, vec![1]);
         assert!(prepared.is_taproot());
         assert_eq!(prepared.registration_keypath, None);
+    }
+
+    #[test]
+    fn keeps_key_slots_in_asymmetric_taproot_policy() {
+        let internal = test_account_key(1, "m/48'/1'/0'/2'");
+        let first = test_account_key(2, "m/48'/1'/0'/2'");
+        let second = test_account_key(3, "m/48'/1'/0'/2'");
+        let recovery = first.descriptor.replace("<0;1>", "<2;3>");
+        let descriptor = format!(
+            "tr({},{{pk({}),{{and_v(v:older(10),pk({recovery})),pk({})}}}})",
+            internal.descriptor, first.descriptor, second.descriptor
+        );
+        let parsed = ParsedWalletPolicy::parse(&descriptor, NetworkKind::Test).unwrap();
+        let device_xpubs = HashMap::from([(first.keypath.clone(), first.xpub)]);
+        let matching_keys = parsed.matching_device_key_indices(first.fingerprint, &device_xpubs);
+        let prepared = parsed.prepare(&matching_keys).unwrap();
+
+        let policy = match prepared.script_config.config.as_ref().unwrap() {
+            pb::btc_script_config::Config::Policy(policy) => policy,
+            _ => panic!("expected wallet policy configuration"),
+        };
+        assert_eq!(
+            policy.policy,
+            "tr(@0/**,{pk(@1/**),{and_v(v:older(10),pk(@1/<2;3>/*)),pk(@2/**)}})"
+        );
+        assert_eq!(
+            policy.keys,
+            vec![
+                internal.key_origin_info(),
+                first.key_origin_info(),
+                second.key_origin_info()
+            ]
+        );
+        assert_eq!(matching_keys, vec![1]);
+        assert_eq!(prepared.device_keys.len(), 1);
+        assert_eq!(
+            prepared.device_keys[0].derivation_branches,
+            vec![0, 1, 2, 3]
+        );
     }
 
     #[test]
@@ -965,6 +1007,17 @@ mod tests {
         fingerprint: Fingerprint,
         keypath: DerivationPath,
         xpub: Xpub,
+    }
+
+    impl TestAccountKey {
+        fn key_origin_info(&self) -> pb::KeyOriginInfo {
+            KeyOriginInfo {
+                root_fingerprint: Some(self.fingerprint),
+                keypath: Some((&self.keypath).into()),
+                xpub: self.xpub,
+            }
+            .into()
+        }
     }
 
     fn test_account_key(seed_byte: u8, keypath: &str) -> TestAccountKey {

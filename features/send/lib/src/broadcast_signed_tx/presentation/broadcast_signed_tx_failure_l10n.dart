@@ -9,6 +9,7 @@ extension BroadcastSignedTxFailureL10n on BroadcastSignedTxFailure {
     InvalidTransactionFailure() => BroadcastSignedTxIssue.invalidTransaction,
     PsbtFinalizationFailure() => BroadcastSignedTxIssue.psbtFinalization,
     InvalidPushTxFailure() => BroadcastSignedTxIssue.invalidPushTx,
+    PushTxReadFailure() => BroadcastSignedTxIssue.unexpected,
     BroadcastFailedFailure() => BroadcastSignedTxIssue.failed,
     TransactionAlreadyInChainFailure() => BroadcastSignedTxIssue.alreadyInChain,
     TransactionRejectedFailure() => BroadcastSignedTxIssue.rejected,

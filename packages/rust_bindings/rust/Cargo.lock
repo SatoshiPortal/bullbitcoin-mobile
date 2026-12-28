@@ -260,9 +260,9 @@ dependencies = [
 
 [[package]]
 name = "async-trait"
-version = "0.1.92"
+version = "0.1.95"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "82f6aeea286b8eb4dd3431a1be1b59d290ace00f5bfd8e2a159bc2a05e2c1667"
+checksum = "1e479a42d1e9018dfd6bc42c7c719078ec5a9f697a53520cbdf076569af6fcf9"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -322,7 +322,7 @@ dependencies = [
  "miniz_oxide",
  "object",
  "rustc-demangle",
- "windows-link",
+ "windows-link 0.2.1",
 ]
 
 [[package]]
@@ -403,7 +403,7 @@ dependencies = [
  "flate2",
  "log",
  "radix_fmt",
- "thiserror 2.0.21",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -461,7 +461,7 @@ dependencies = [
  "bitcoin",
  "flutter_rust_bridge",
  "lazy_static",
- "miniscript",
+ "miniscript 13.2.0",
  "tokio",
 ]
 
@@ -487,7 +487,7 @@ dependencies = [
  "semver",
  "serde",
  "serde_json",
- "thiserror 2.0.21",
+ "thiserror 2.0.24",
  "tokio",
  "zeroize",
 ]
@@ -776,7 +776,7 @@ dependencies = [
  "bwk-tx",
  "bwk-utils",
  "log",
- "miniscript",
+ "miniscript 12.3.8",
  "serde",
  "serde_json",
 ]
@@ -806,7 +806,7 @@ source = "git+https://github.com/SatoshiPortal/bwk?rev=22e9a796d890e4949fb038d52
 dependencies = [
  "bitcoin",
  "bwk-error",
- "miniscript",
+ "miniscript 12.3.8",
  "serde",
 ]
 
@@ -817,7 +817,7 @@ source = "git+https://github.com/SatoshiPortal/bwk?rev=22e9a796d890e4949fb038d52
 dependencies = [
  "bwk-error",
  "bwk-keys",
- "miniscript",
+ "miniscript 12.3.8",
 ]
 
 [[package]]
@@ -834,7 +834,7 @@ dependencies = [
  "bwk-utils",
  "hex-conservative 0.2.3",
  "log",
- "miniscript",
+ "miniscript 12.3.8",
  "native-tls",
  "serde",
  "serde_json",
@@ -886,7 +886,7 @@ dependencies = [
  "bwk-utils",
  "crossbeam",
  "log",
- "miniscript",
+ "miniscript 12.3.8",
  "serde",
  "serde_json",
 ]
@@ -911,7 +911,7 @@ dependencies = [
  "getrandom 0.2.17",
  "hex",
  "log",
- "miniscript",
+ "miniscript 12.3.8",
  "secp256k1 0.29.100",
  "secp256k1_spscan-sys",
  "serde",
@@ -929,7 +929,7 @@ dependencies = [
  "bwk-coin",
  "bwk-descriptor",
  "bwk-error",
- "miniscript",
+ "miniscript 12.3.8",
  "rand 0.9.5",
  "serde",
 ]
@@ -941,7 +941,7 @@ source = "git+https://github.com/SatoshiPortal/bwk?rev=22e9a796d890e4949fb038d52
 dependencies = [
  "bitcoin",
  "log",
- "miniscript",
+ "miniscript 12.3.8",
  "rand 0.9.5",
  "ureq",
 ]
@@ -1110,7 +1110,7 @@ dependencies = [
  "js-sys",
  "num-traits",
  "wasm-bindgen",
- "windows-link",
+ "windows-link 0.2.1",
 ]
 
 [[package]]
@@ -1489,7 +1489,6 @@ dependencies = [
  "log",
  "serde",
  "serde_json",
- "thiserror 1.0.69",
  "ureq",
  "zeroize",
 ]
@@ -1648,7 +1647,7 @@ checksum = "0c18e931c81e6e7e58d63b6fea1c57f5534717f0e6721741c4fce72a6c547e19"
 dependencies = [
  "bitcoin",
  "elements",
- "miniscript",
+ "miniscript 12.3.8",
  "serde",
 ]
 
@@ -1898,7 +1897,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "54f0d287c53ffd184d04d8677f590f4ac5379785529e5e08b1c8083acdd5c198"
 dependencies = [
  "memchr",
- "thiserror 2.0.21",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -3128,14 +3127,14 @@ dependencies = [
  "lwk_signer",
  "lwk_wollet",
  "rustls",
- "thiserror 2.0.21",
+ "thiserror 2.0.24",
  "zeroize",
 ]
 
 [[package]]
 name = "lwk_common"
-version = "0.21.0"
-source = "git+https://github.com/SatoshiPortal/lwk?rev=2029196071468011826f78273104c47ac833bdbf#2029196071468011826f78273104c47ac833bdbf"
+version = "0.22.0"
+source = "git+https://github.com/SatoshiPortal/lwk?rev=c90c2723cd54e20ea19d6147eb5095dfe0fdd337#c90c2723cd54e20ea19d6147eb5095dfe0fdd337"
 dependencies = [
  "aes-gcm-siv",
  "base64 0.22.1",
@@ -3147,13 +3146,13 @@ dependencies = [
  "serde",
  "serde_json",
  "tempfile",
- "thiserror 2.0.21",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
 name = "lwk_jade"
-version = "0.21.0"
-source = "git+https://github.com/SatoshiPortal/lwk?rev=2029196071468011826f78273104c47ac833bdbf#2029196071468011826f78273104c47ac833bdbf"
+version = "0.22.0"
+source = "git+https://github.com/SatoshiPortal/lwk?rev=c90c2723cd54e20ea19d6147eb5095dfe0fdd337#c90c2723cd54e20ea19d6147eb5095dfe0fdd337"
 dependencies = [
  "elements",
  "elements-miniscript",
@@ -3167,27 +3166,27 @@ dependencies = [
  "serde_bytes",
  "serde_cbor",
  "serde_json",
- "thiserror 2.0.21",
+ "thiserror 2.0.24",
  "web-time",
 ]
 
 [[package]]
 name = "lwk_prices"
-version = "0.21.0"
-source = "git+https://github.com/SatoshiPortal/lwk?rev=2029196071468011826f78273104c47ac833bdbf#2029196071468011826f78273104c47ac833bdbf"
+version = "0.22.0"
+source = "git+https://github.com/SatoshiPortal/lwk?rev=c90c2723cd54e20ea19d6147eb5095dfe0fdd337#c90c2723cd54e20ea19d6147eb5095dfe0fdd337"
 dependencies = [
  "futures",
  "reqwest",
  "serde",
  "serde_json",
- "thiserror 2.0.21",
+ "thiserror 2.0.24",
  "web-time",
 ]
 
 [[package]]
 name = "lwk_registry"
-version = "0.21.0"
-source = "git+https://github.com/SatoshiPortal/lwk?rev=2029196071468011826f78273104c47ac833bdbf#2029196071468011826f78273104c47ac833bdbf"
+version = "0.22.0"
+source = "git+https://github.com/SatoshiPortal/lwk?rev=c90c2723cd54e20ea19d6147eb5095dfe0fdd337#c90c2723cd54e20ea19d6147eb5095dfe0fdd337"
 dependencies = [
  "elements",
  "futures",
@@ -3197,27 +3196,27 @@ dependencies = [
  "reqwest",
  "serde",
  "serde_json",
- "thiserror 2.0.21",
+ "thiserror 2.0.24",
  "tokio",
 ]
 
 [[package]]
 name = "lwk_signer"
-version = "0.21.0"
-source = "git+https://github.com/SatoshiPortal/lwk?rev=2029196071468011826f78273104c47ac833bdbf#2029196071468011826f78273104c47ac833bdbf"
+version = "0.22.0"
+source = "git+https://github.com/SatoshiPortal/lwk?rev=c90c2723cd54e20ea19d6147eb5095dfe0fdd337#c90c2723cd54e20ea19d6147eb5095dfe0fdd337"
 dependencies = [
  "bip39",
  "elements-miniscript",
  "lwk_common",
  "lwk_jade",
- "thiserror 2.0.21",
+ "thiserror 2.0.24",
  "zeroize",
 ]
 
 [[package]]
 name = "lwk_wollet"
-version = "0.21.0"
-source = "git+https://github.com/SatoshiPortal/lwk?rev=2029196071468011826f78273104c47ac833bdbf#2029196071468011826f78273104c47ac833bdbf"
+version = "0.22.0"
+source = "git+https://github.com/SatoshiPortal/lwk?rev=c90c2723cd54e20ea19d6147eb5095dfe0fdd337#c90c2723cd54e20ea19d6147eb5095dfe0fdd337"
 dependencies = [
  "aes 0.8.4",
  "aes-gcm",
@@ -3249,7 +3248,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.10.9",
- "thiserror 2.0.21",
+ "thiserror 2.0.24",
  "tokio",
  "tokio-tungstenite",
  "url",
@@ -3297,6 +3296,17 @@ dependencies = [
  "bech32 0.11.1",
  "bitcoin",
  "serde",
+]
+
+[[package]]
+name = "miniscript"
+version = "13.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4d79651cdf97eaf4d1e4478bfdf49fed1d8df3b24f8e60349e154ba156032a8b"
+dependencies = [
+ "bech32 0.11.1",
+ "bitcoin",
+ "hex-conservative 1.3.0",
 ]
 
 [[package]]
@@ -3605,7 +3615,7 @@ dependencies = [
  "libc",
  "redox_syscall",
  "smallvec",
- "windows-link",
+ "windows-link 0.2.1",
 ]
 
 [[package]]
@@ -3879,7 +3889,7 @@ dependencies = [
  "rustc-hash",
  "rustls",
  "socket2",
- "thiserror 2.0.21",
+ "thiserror 2.0.24",
  "tokio",
  "tracing",
  "web-time",
@@ -3901,7 +3911,7 @@ dependencies = [
  "rustls",
  "rustls-pki-types",
  "slab",
- "thiserror 2.0.21",
+ "thiserror 2.0.24",
  "tinyvec",
  "tracing",
  "web-time",
@@ -4175,7 +4185,7 @@ version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "353b74f9810d5b085b6c42c9d86a5f0fdb795553235cdd48753b32e3809d18a7"
 dependencies = [
- "thiserror 2.0.21",
+ "thiserror 2.0.24",
 ]
 
 [[package]]
@@ -4241,7 +4251,7 @@ dependencies = [
  "flutter_rust_bridge",
  "log",
  "lwk",
- "miniscript",
+ "miniscript 13.2.0",
 ]
 
 [[package]]
@@ -4855,11 +4865,11 @@ dependencies = [
 
 [[package]]
 name = "thiserror"
-version = "2.0.21"
+version = "2.0.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e"
+checksum = "c21300cb2a837045128c2d4c73955e9e85128ad08d789c1b41c24ee1b116d8d6"
 dependencies = [
- "thiserror-impl 2.0.21",
+ "thiserror-impl 2.0.24",
 ]
 
 [[package]]
@@ -4875,9 +4885,9 @@ dependencies = [
 
 [[package]]
 name = "thiserror-impl"
-version = "2.0.21"
+version = "2.0.24"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fe5197923287db20a58125f0bc85c062f7f2c892de97b18c356f9efb14b28524"
+checksum = "a34eeede7ab47a68da2c8682932c532f95f05d48040854615b1abea0beb3f2a1"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -4912,9 +4922,9 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 
 [[package]]
 name = "tokio"
-version = "1.54.2"
+version = "1.55.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f7702d3d4e86c25d85d951165f46c3ca888d603a63ed730268bec62f60d67312"
+checksum = "ecb21a858e7bdbe77dd1bc4a733743458aa1264d26f127ee7de297c57de2af1e"
 dependencies = [
  "bytes",
  "libc",
@@ -4922,7 +4932,7 @@ dependencies = [
  "pin-project-lite",
  "socket2",
  "tokio-macros",
- "windows-sys 0.61.2",
+ "windows-link 0.101.0",
 ]
 
 [[package]]
@@ -5132,7 +5142,7 @@ dependencies = [
  "rustls",
  "rustls-pki-types",
  "sha1",
- "thiserror 2.0.21",
+ "thiserror 2.0.24",
  "utf-8",
 ]
 
@@ -5227,9 +5237,9 @@ checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
 
 [[package]]
 name = "ureq"
-version = "3.5.2"
+version = "3.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3ac5cecf619ca81f66a96482db09687c9f7465af65f4300a8c30cca05bd5a59d"
+checksum = "b019e091c7f0b7d69ff216293c10bfaffc2073516b55ee4bb38e897fbed17559"
 dependencies = [
  "base64 0.23.1",
  "der 0.8.3",
@@ -5237,19 +5247,17 @@ dependencies = [
  "log",
  "native-tls",
  "percent-encoding",
- "rustls",
  "rustls-pki-types",
  "ureq-proto",
  "utf8-zero",
  "webpki-root-certs",
- "webpki-roots 1.0.12",
 ]
 
 [[package]]
 name = "ureq-proto"
-version = "0.7.1"
+version = "0.7.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "622dce33c252115466d83f63e9744a18f12b4406aae51a01c15ad8fcf1185eb3"
+checksum = "c52bf72dd94070b2931265ffa590a5a6db92a6878e1795ce0c5591196edb0704"
 dependencies = [
  "base64 0.23.1",
  "http",
@@ -5503,7 +5511,7 @@ checksum = "b8e83a14d34d0623b51dce9581199302a221863196a1dde71a7663a4c2be9deb"
 dependencies = [
  "windows-implement",
  "windows-interface",
- "windows-link",
+ "windows-link 0.2.1",
  "windows-result",
  "windows-strings",
 ]
@@ -5537,12 +5545,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5"
 
 [[package]]
+name = "windows-link"
+version = "0.101.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f4e57b2aae53a240c62b65069a63eaf8d5fa747f5d0d8e670c5210a98847bce4"
+
+[[package]]
 name = "windows-registry"
 version = "0.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "02752bf7fbdcce7f2a27a742f798510f3e5ad88dbe84871e5168e2120c3d5720"
 dependencies = [
- "windows-link",
+ "windows-link 0.2.1",
  "windows-result",
  "windows-strings",
 ]
@@ -5553,7 +5567,7 @@ version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7781fa89eaf60850ac3d2da7af8e5242a5ea78d1a11c49bf2910bb5a73853eb5"
 dependencies = [
- "windows-link",
+ "windows-link 0.2.1",
 ]
 
 [[package]]
@@ -5562,7 +5576,7 @@ version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7837d08f69c77cf6b07689544538e017c1bfcf57e34b4c0ff58e6c2cd3b37091"
 dependencies = [
- "windows-link",
+ "windows-link 0.2.1",
 ]
 
 [[package]]
@@ -5589,7 +5603,7 @@ version = "0.61.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc"
 dependencies = [
- "windows-link",
+ "windows-link 0.2.1",
 ]
 
 [[package]]

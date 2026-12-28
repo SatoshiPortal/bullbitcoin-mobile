@@ -385,18 +385,14 @@ class _BullMapViewState extends State<BullMapView> {
   Future<void> _onMapClick(Point<double> point, LatLng _) async {
     final map = _map;
     if (map == null || !_layersReady) return;
-    // MapLibre on Android reports the tap, and reads the query rectangle, in
-    // physical pixels; iOS uses points. The tolerance is in logical pixels.
-    final tolerance = Theme.of(context).platform == TargetPlatform.android
-        ? _tapTolerance * MediaQuery.devicePixelRatioOf(context)
-        : _tapTolerance;
+    // MapLibre reports taps and accepts query rectangles in logical pixels.
     final List<Object?> features;
     try {
       features = await map.queryRenderedFeaturesInRect(
         Rect.fromCenter(
           center: Offset(point.x, point.y),
-          width: tolerance,
-          height: tolerance,
+          width: _tapTolerance,
+          height: _tapTolerance,
         ),
         const [_clusterLayerId, _merchantLayerId],
         null,

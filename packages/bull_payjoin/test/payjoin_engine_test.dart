@@ -2547,6 +2547,83 @@ void main() {
     },
   );
 
+  for (final variant in ['BIP321 alias', 'PQ offer']) {
+    test(
+      'a fresh engine refuses a $variant for a stored 0.26 sender',
+      () async {
+        final fixture = jsonDecode(
+          File('test/fixtures/payjoin_026_events.json').readAsStringSync(),
+        ) as Map<String, dynamic>;
+        final legacyUri = fixture['uri'] as String;
+        final model =
+            sender(
+              uri: legacyUri,
+              originalPsbt: fixture['originalPsbt'] as String,
+              originalTxId: fixture['fallbackTxId'] as String,
+            ).copyWith(
+              sender: jsonEncode(fixture['senderEvents']),
+              hasNetworkEvidence: true,
+            );
+        await local.storeSender(model);
+        await engine.dispose();
+
+        final dio = Dio();
+        addTearDown(dio.close);
+        var posts = 0;
+        dio.interceptors.add(
+          InterceptorsWrapper(
+            onRequest: (options, handler) {
+              posts++;
+              handler.reject(DioException(requestOptions: options));
+            },
+          ),
+        );
+        engine = PayjoinRepositoryImpl(
+          codec: const TestPayjoinCodec(),
+          localPayjoinDatasource: LocalPayjoinDatasource(db: database),
+          pdkPayjoinDatasource: PdkPayjoinDatasource(
+            codec: const TestPayjoinCodec(),
+            dio: dio,
+            log: PayjoinLogger.silent,
+          ),
+          wallet: wallet,
+          blockchain: blockchain,
+          transactions: transactions,
+          policy: policy,
+          labels: labels,
+          log: PayjoinLogger.silent,
+        );
+        final alias = variant == 'PQ offer'
+            ? legacyUri.replaceFirst('-RK1', '-PQ1-RK1')
+            : legacyUri
+                  .replaceFirst('pj=', 'req-PJ=')
+                  .replaceFirst('pjos=', 'req-pjos=')
+                  .replaceFirst('HTTPS://LOCALHOST', 'https://localhost');
+        final resumed = await engine.senderByRequestUri(
+          network: model.network,
+          requestUri: alias,
+        );
+        await expectLater(
+          engine.createPayjoinSender(
+            walletId: model.walletId,
+            network: model.network,
+            bip21: alias,
+            originalPsbt: model.originalPsbt,
+            amountSat: model.amountSat,
+            networkFeesSatPerVb: 1,
+          ),
+          throwsA(isA<PayjoinSessionConflictException>()),
+        );
+        expect(posts, 0);
+        expect(resumed?.id, model.id);
+        expect(
+          await local.fetchSender(network: model.network, uri: legacyUri),
+          model,
+        );
+      },
+    );
+  }
+
   test('duplicate sender is rejected before directory publication', () async {
     final model = sender();
     await local.storeSender(model);

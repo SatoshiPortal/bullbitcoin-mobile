@@ -30,7 +30,7 @@ dev_dependencies:
   freezed: ^4.0.1
   json_serializable: ^6.15.2
   convert: ^3.1.2
-  analyzer: ^13.0.0
+  analyzer: ^14.8.0
   flutter_test:
     sdk: flutter
   test: ^1.26.3

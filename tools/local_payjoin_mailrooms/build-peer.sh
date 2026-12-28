@@ -8,5 +8,5 @@ destination=${1:?Pass an absolute temporary installation directory}
 # The private TLS feature trusts only the disposable local test certificate.
 cargo install --locked \
   --git https://github.com/payjoin/rust-payjoin.git \
-  --rev 7ca4b1b57964008b772de5c6139c79733ab20730 \
+  --rev e04260e360994073087d850a4fcf386d33d1b5a2 \
   --features _manual-tls --root "$destination" payjoin-cli

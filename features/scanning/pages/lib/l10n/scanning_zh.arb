@@ -26,5 +26,8 @@
   "nfcFailed": "Oops! 某些错误",
   "nfcInvalidData": "未找到受支持的 NFC 数据",
   "broadcastSignedTxColdcardNfcSheetTitle": "轻触您的 Coldcard 以通过 NFC 接收已签名的交易",
-  "importColdcardScanNfcSheetTitle": "轻触您的 {deviceName} 以通过 NFC 导入钱包描述符"
+  "importColdcardScanNfcSheetTitle": "轻触您的 {deviceName} 以通过 NFC 导入钱包描述符",
+  "qrScanGallery": "扫描相册中的图片",
+  "qrScanTorch": "手电筒",
+  "qrScanSwitchCamera": "切换摄像头"
 }

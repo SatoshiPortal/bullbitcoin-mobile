@@ -16,7 +16,7 @@ class ScanNfcView extends StatelessWidget {
       scanner: BlocBuilder<BroadcastSignedTxCubit, BroadcastSignedTxState>(
         builder: (context, state) {
           final cubit = context.read<BroadcastSignedTxCubit>();
-          return NfcScannerWidget(onScanned: cubit.onNfcScanned);
+          return NfcScannerWidget(onScanned: (_) => cubit.onNfcScanned());
         },
       ),
     );

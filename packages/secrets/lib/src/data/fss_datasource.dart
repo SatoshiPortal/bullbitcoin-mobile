@@ -8,6 +8,7 @@ import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:synchronized/synchronized.dart';
 import 'package:primitives/primitives.dart';
+import 'package:secrets/src/data/android_storage_options.dart';
 import 'package:secrets/src/data/exceptions.dart';
 import 'package:secrets/src/data/models/key_model.dart';
 import 'package:secrets/src/data/models/secret_model.dart';
@@ -89,13 +90,7 @@ class FlutterSecureStorageDatasource {
   @internal
   FlutterSecureStorageDatasource()
     : _storage = const FlutterSecureStorage(
-        aOptions: AndroidOptions(
-          // Never auto-delete on error and never migrate: both defaults
-          // would risk destroying seed material, and the v10 line has a
-          // history of migrations that could not be undone.
-          resetOnError: false,
-          migrateOnAlgorithmChange: false,
-        ),
+        aOptions: androidStorageOptions,
         iOptions: IOSOptions(
           accessibility: KeychainAccessibility.first_unlock_this_device,
         ),

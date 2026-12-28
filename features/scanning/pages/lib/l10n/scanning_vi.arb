@@ -13,5 +13,8 @@
   "nfcFailed": "Rất tiếc! Đã xảy ra lỗi",
   "nfcInvalidData": "Không tìm thấy dữ liệu NFC được hỗ trợ",
   "broadcastSignedTxColdcardNfcSheetTitle": "Chạm Coldcard của bạn để nhận giao dịch đã ký qua NFC",
-  "importColdcardScanNfcSheetTitle": "Chạm {deviceName} của bạn để nhập descriptor ví qua NFC"
+  "importColdcardScanNfcSheetTitle": "Chạm {deviceName} của bạn để nhập descriptor ví qua NFC",
+  "qrScanGallery": "Quét ảnh từ thư viện",
+  "qrScanTorch": "Đèn pin",
+  "qrScanSwitchCamera": "Đổi camera"
 }

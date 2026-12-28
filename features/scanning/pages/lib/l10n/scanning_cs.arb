@@ -40,5 +40,8 @@
   },
   "nfcInvalidData": "Nebyla nalezena žádná podporovaná data NFC",
   "broadcastSignedTxColdcardNfcSheetTitle": "Přiložte Coldcard, abyste přijali podepsanou transakci přes NFC",
-  "importColdcardScanNfcSheetTitle": "Přiložte {deviceName} pro import deskriptoru peněženky přes NFC"
+  "importColdcardScanNfcSheetTitle": "Přiložte {deviceName} pro import deskriptoru peněženky přes NFC",
+  "qrScanGallery": "Naskenovat obrázek z galerie",
+  "qrScanTorch": "Svítilna",
+  "qrScanSwitchCamera": "Přepnout kameru"
 }

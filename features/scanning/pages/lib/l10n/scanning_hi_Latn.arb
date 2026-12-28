@@ -44,5 +44,8 @@
   },
   "nfcInvalidData": "Koi supported NFC data nahi mila",
   "broadcastSignedTxColdcardNfcSheetTitle": "Signed transaction NFC se receive karne ke liye apna Coldcard tap karo",
-  "importColdcardScanNfcSheetTitle": "Wallet descriptor NFC se import karne ke liye apna {deviceName} tap karo"
+  "importColdcardScanNfcSheetTitle": "Wallet descriptor NFC se import karne ke liye apna {deviceName} tap karo",
+  "qrScanGallery": "Gallery se tasveer scan karein",
+  "qrScanTorch": "Torch",
+  "qrScanSwitchCamera": "Camera badlein"
 }
