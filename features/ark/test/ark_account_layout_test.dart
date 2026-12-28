@@ -35,8 +35,8 @@ void main() {
     final calls = <String>[];
     await tester.pumpWidget(app(wallet.screen(cubit, calls)));
     await tester.pump();
-    final receive = find.widgetWithText(BullButton, 'Receive');
-    final send = find.widgetWithText(BullButton, 'Send');
+    final receive = find.widgetWithText(BullButton, 'RECEIVE');
+    final send = find.widgetWithText(BullButton, 'SEND');
     final receiveBefore = tester.getRect(receive);
     final sendBefore = tester.getRect(send);
     expect(receiveBefore.top, sendBefore.top);
