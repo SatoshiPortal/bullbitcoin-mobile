@@ -138,7 +138,7 @@ class _ArkAccountViewState extends State<ArkAccountView> {
       fiat: spendable == null ? null : arkFiat(context, spendable, price),
       activity: snapshot == null
           ? null
-          : ArkActivityList(movements: snapshot.movements),
+          : ArkActivityList(movements: snapshot.shownMovements),
       onBack: () => Navigator.pop(context),
       onSend: () => _open(owner, account, _AccountAction.send),
       onReceive: () => _open(owner, account, _AccountAction.receive),

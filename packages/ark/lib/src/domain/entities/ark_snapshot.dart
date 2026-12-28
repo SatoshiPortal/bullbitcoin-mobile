@@ -248,6 +248,21 @@ final class ArkSnapshot {
     }
   }
 
+  /// The history without the Boards whose review was left before funding was signed: no funds moved, and Bark keeps them pending until they near their expiry.
+  List<ArkMovement> get shownMovements {
+    final abandoned = {
+      for (final v in vtxos)
+        if (v.state == ArkVtxoState.abandonedBoard) v.id,
+    };
+    return [
+      for (final m in movements)
+        if (m.kind != ArkMovementKind.board ||
+            m.outputVtxoIds.isEmpty ||
+            !m.outputVtxoIds.every(abandoned.contains))
+          m,
+    ];
+  }
+
   bool get vtxoInventoryComplete =>
       vtxoCompleteness == ArkSectionCompleteness.complete;
 

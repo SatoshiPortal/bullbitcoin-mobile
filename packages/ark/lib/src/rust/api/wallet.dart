@@ -369,6 +369,7 @@ class ScuttleObservation {
   final BigInt confirmedReserveSats;
   final ScuttleServerInfo? server;
   final List<ScuttleVtxo> vtxos;
+  final List<ScuttlePendingBoard> pendingBoards;
 
   const ScuttleObservation({
     required this.tipHeight,
@@ -379,6 +380,7 @@ class ScuttleObservation {
     required this.confirmedReserveSats,
     this.server,
     required this.vtxos,
+    required this.pendingBoards,
   });
 
   @override
@@ -390,7 +392,8 @@ class ScuttleObservation {
       pendingBoardSats.hashCode ^
       confirmedReserveSats.hashCode ^
       server.hashCode ^
-      vtxos.hashCode;
+      vtxos.hashCode ^
+      pendingBoards.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -404,7 +407,34 @@ class ScuttleObservation {
           pendingBoardSats == other.pendingBoardSats &&
           confirmedReserveSats == other.confirmedReserveSats &&
           server == other.server &&
-          vtxos == other.vtxos;
+          vtxos == other.vtxos &&
+          pendingBoards == other.pendingBoards;
+}
+
+/// A registered board that is not spendable yet, whether or not its funding was ever sent.
+class ScuttlePendingBoard {
+  final String vtxoId;
+  final String fundingTxid;
+  final BigInt amountSats;
+
+  const ScuttlePendingBoard({
+    required this.vtxoId,
+    required this.fundingTxid,
+    required this.amountSats,
+  });
+
+  @override
+  int get hashCode =>
+      vtxoId.hashCode ^ fundingTxid.hashCode ^ amountSats.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScuttlePendingBoard &&
+          runtimeType == other.runtimeType &&
+          vtxoId == other.vtxoId &&
+          fundingTxid == other.fundingTxid &&
+          amountSats == other.amountSats;
 }
 
 /// Outcome reported by this open only, not a durable recovery receipt.

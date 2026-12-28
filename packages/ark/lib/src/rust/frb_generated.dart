@@ -2377,6 +2377,14 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   }
 
   @protected
+  List<ScuttlePendingBoard> dco_decode_list_scuttle_pending_board(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_scuttle_pending_board)
+        .toList();
+  }
+
+  @protected
   List<ScuttleRoundState> dco_decode_list_scuttle_round_state(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_scuttle_round_state).toList();
@@ -2743,8 +2751,8 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   ScuttleObservation dco_decode_scuttle_observation(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 8)
-      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
     return ScuttleObservation(
       tipHeight: dco_decode_u_32(arr[0]),
       spendableSats: dco_decode_u_64(arr[1]),
@@ -2754,6 +2762,7 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
       confirmedReserveSats: dco_decode_u_64(arr[5]),
       server: dco_decode_opt_box_autoadd_scuttle_server_info(arr[6]),
       vtxos: dco_decode_list_scuttle_vtxo(arr[7]),
+      pendingBoards: dco_decode_list_scuttle_pending_board(arr[8]),
     );
   }
 
@@ -2796,6 +2805,19 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     return ScuttlePaymentRequest(
       amountSats: dco_decode_opt_box_autoadd_u_64(arr[0]),
       options: dco_decode_list_scuttle_payment_option(arr[1]),
+    );
+  }
+
+  @protected
+  ScuttlePendingBoard dco_decode_scuttle_pending_board(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return ScuttlePendingBoard(
+      vtxoId: dco_decode_String(arr[0]),
+      fundingTxid: dco_decode_String(arr[1]),
+      amountSats: dco_decode_u_64(arr[2]),
     );
   }
 
@@ -3138,6 +3160,20 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     var ans_ = <ScuttlePaymentOption>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_scuttle_payment_option(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<ScuttlePendingBoard> sse_decode_list_scuttle_pending_board(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ScuttlePendingBoard>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_scuttle_pending_board(deserializer));
     }
     return ans_;
   }
@@ -3619,6 +3655,7 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
       deserializer,
     );
     var var_vtxos = sse_decode_list_scuttle_vtxo(deserializer);
+    var var_pendingBoards = sse_decode_list_scuttle_pending_board(deserializer);
     return ScuttleObservation(
       tipHeight: var_tipHeight,
       spendableSats: var_spendableSats,
@@ -3628,6 +3665,7 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
       confirmedReserveSats: var_confirmedReserveSats,
       server: var_server,
       vtxos: var_vtxos,
+      pendingBoards: var_pendingBoards,
     );
   }
 
@@ -3670,6 +3708,21 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     return ScuttlePaymentRequest(
       amountSats: var_amountSats,
       options: var_options,
+    );
+  }
+
+  @protected
+  ScuttlePendingBoard sse_decode_scuttle_pending_board(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_vtxoId = sse_decode_String(deserializer);
+    var var_fundingTxid = sse_decode_String(deserializer);
+    var var_amountSats = sse_decode_u_64(deserializer);
+    return ScuttlePendingBoard(
+      vtxoId: var_vtxoId,
+      fundingTxid: var_fundingTxid,
+      amountSats: var_amountSats,
     );
   }
 
@@ -4176,6 +4229,18 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   }
 
   @protected
+  void sse_encode_list_scuttle_pending_board(
+    List<ScuttlePendingBoard> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_scuttle_pending_board(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_scuttle_round_state(
     List<ScuttleRoundState> self,
     SseSerializer serializer,
@@ -4575,6 +4640,7 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     sse_encode_u_64(self.confirmedReserveSats, serializer);
     sse_encode_opt_box_autoadd_scuttle_server_info(self.server, serializer);
     sse_encode_list_scuttle_vtxo(self.vtxos, serializer);
+    sse_encode_list_scuttle_pending_board(self.pendingBoards, serializer);
   }
 
   @protected
@@ -4614,6 +4680,17 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_opt_box_autoadd_u_64(self.amountSats, serializer);
     sse_encode_list_scuttle_payment_option(self.options, serializer);
+  }
+
+  @protected
+  void sse_encode_scuttle_pending_board(
+    ScuttlePendingBoard self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.vtxoId, serializer);
+    sse_encode_String(self.fundingTxid, serializer);
+    sse_encode_u_64(self.amountSats, serializer);
   }
 
   @protected

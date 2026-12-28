@@ -246,6 +246,14 @@ final class _ScuttleSession
           : null,
       pending: Sats(native.pendingSats),
       pendingBoardBalance: Sats(native.pendingBoardSats),
+      pendingBoards: [
+        for (final board in native.pendingBoards)
+          ArkPendingBoard(
+            vtxoId: board.vtxoId,
+            fundingTxid: board.fundingTxid,
+            amount: Sats(board.amountSats),
+          ),
+      ],
       confirmedReserve: Sats(native.confirmedReserveSats),
       vtxoCompleteness: previousRecovery == ArkRecoveryStatus.complete
           ? ArkSectionCompleteness.complete

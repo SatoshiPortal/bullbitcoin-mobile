@@ -2812,6 +2812,20 @@ impl SseDecode for Vec<crate::api::payments::ScuttlePaymentOption> {
     }
 }
 
+impl SseDecode for Vec<crate::api::wallet::ScuttlePendingBoard> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::wallet::ScuttlePendingBoard>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::payments::ScuttleRoundState> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -3336,6 +3350,8 @@ impl SseDecode for crate::api::wallet::ScuttleObservation {
         let mut var_server =
             <Option<crate::api::wallet::ScuttleServerInfo>>::sse_decode(deserializer);
         let mut var_vtxos = <Vec<crate::api::wallet::ScuttleVtxo>>::sse_decode(deserializer);
+        let mut var_pendingBoards =
+            <Vec<crate::api::wallet::ScuttlePendingBoard>>::sse_decode(deserializer);
         return crate::api::wallet::ScuttleObservation {
             tip_height: var_tipHeight,
             spendable_sats: var_spendableSats,
@@ -3345,6 +3361,7 @@ impl SseDecode for crate::api::wallet::ScuttleObservation {
             confirmed_reserve_sats: var_confirmedReserveSats,
             server: var_server,
             vtxos: var_vtxos,
+            pending_boards: var_pendingBoards,
         };
     }
 }
@@ -3395,6 +3412,20 @@ impl SseDecode for crate::api::payments::ScuttlePaymentRequest {
         return crate::api::payments::ScuttlePaymentRequest {
             amount_sats: var_amountSats,
             options: var_options,
+        };
+    }
+}
+
+impl SseDecode for crate::api::wallet::ScuttlePendingBoard {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_vtxoId = <String>::sse_decode(deserializer);
+        let mut var_fundingTxid = <String>::sse_decode(deserializer);
+        let mut var_amountSats = <u64>::sse_decode(deserializer);
+        return crate::api::wallet::ScuttlePendingBoard {
+            vtxo_id: var_vtxoId,
+            funding_txid: var_fundingTxid,
+            amount_sats: var_amountSats,
         };
     }
 }
@@ -4155,6 +4186,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::wallet::ScuttleObservation {
             self.confirmed_reserve_sats.into_into_dart().into_dart(),
             self.server.into_into_dart().into_dart(),
             self.vtxos.into_into_dart().into_dart(),
+            self.pending_boards.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -4252,6 +4284,28 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::payments::ScuttlePaymentReque
     for crate::api::payments::ScuttlePaymentRequest
 {
     fn into_into_dart(self) -> crate::api::payments::ScuttlePaymentRequest {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::wallet::ScuttlePendingBoard {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.vtxo_id.into_into_dart().into_dart(),
+            self.funding_txid.into_into_dart().into_dart(),
+            self.amount_sats.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::wallet::ScuttlePendingBoard
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::wallet::ScuttlePendingBoard>
+    for crate::api::wallet::ScuttlePendingBoard
+{
+    fn into_into_dart(self) -> crate::api::wallet::ScuttlePendingBoard {
         self
     }
 }
@@ -4546,6 +4600,16 @@ impl SseEncode for Vec<crate::api::payments::ScuttlePaymentOption> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::payments::ScuttlePaymentOption>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::wallet::ScuttlePendingBoard> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::wallet::ScuttlePendingBoard>::sse_encode(item, serializer);
         }
     }
 }
@@ -4965,6 +5029,7 @@ impl SseEncode for crate::api::wallet::ScuttleObservation {
         <u64>::sse_encode(self.confirmed_reserve_sats, serializer);
         <Option<crate::api::wallet::ScuttleServerInfo>>::sse_encode(self.server, serializer);
         <Vec<crate::api::wallet::ScuttleVtxo>>::sse_encode(self.vtxos, serializer);
+        <Vec<crate::api::wallet::ScuttlePendingBoard>>::sse_encode(self.pending_boards, serializer);
     }
 }
 
@@ -5006,6 +5071,15 @@ impl SseEncode for crate::api::payments::ScuttlePaymentRequest {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Option<u64>>::sse_encode(self.amount_sats, serializer);
         <Vec<crate::api::payments::ScuttlePaymentOption>>::sse_encode(self.options, serializer);
+    }
+}
+
+impl SseEncode for crate::api::wallet::ScuttlePendingBoard {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.vtxo_id, serializer);
+        <String>::sse_encode(self.funding_txid, serializer);
+        <u64>::sse_encode(self.amount_sats, serializer);
     }
 }
 
@@ -5365,6 +5439,18 @@ mod io {
             vec.into_iter().map(CstDecode::cst_decode).collect()
         }
     }
+    impl CstDecode<Vec<crate::api::wallet::ScuttlePendingBoard>>
+        for *mut wire_cst_list_scuttle_pending_board
+    {
+        // Codec=Cst (C-struct based), see doc to use other codecs
+        fn cst_decode(self) -> Vec<crate::api::wallet::ScuttlePendingBoard> {
+            let vec = unsafe {
+                let wrap = flutter_rust_bridge::for_generated::box_from_leak_ptr(self);
+                flutter_rust_bridge::for_generated::vec_from_leak_ptr(wrap.ptr, wrap.len)
+            };
+            vec.into_iter().map(CstDecode::cst_decode).collect()
+        }
+    }
     impl CstDecode<Vec<crate::api::payments::ScuttleRoundState>>
         for *mut wire_cst_list_scuttle_round_state
     {
@@ -5598,6 +5684,7 @@ mod io {
                 confirmed_reserve_sats: self.confirmed_reserve_sats.cst_decode(),
                 server: self.server.cst_decode(),
                 vtxos: self.vtxos.cst_decode(),
+                pending_boards: self.pending_boards.cst_decode(),
             }
         }
     }
@@ -5625,6 +5712,16 @@ mod io {
             crate::api::payments::ScuttlePaymentRequest {
                 amount_sats: self.amount_sats.cst_decode(),
                 options: self.options.cst_decode(),
+            }
+        }
+    }
+    impl CstDecode<crate::api::wallet::ScuttlePendingBoard> for wire_cst_scuttle_pending_board {
+        // Codec=Cst (C-struct based), see doc to use other codecs
+        fn cst_decode(self) -> crate::api::wallet::ScuttlePendingBoard {
+            crate::api::wallet::ScuttlePendingBoard {
+                vtxo_id: self.vtxo_id.cst_decode(),
+                funding_txid: self.funding_txid.cst_decode(),
+                amount_sats: self.amount_sats.cst_decode(),
             }
         }
     }
@@ -5940,6 +6037,7 @@ mod io {
                 confirmed_reserve_sats: Default::default(),
                 server: core::ptr::null_mut(),
                 vtxos: core::ptr::null_mut(),
+                pending_boards: core::ptr::null_mut(),
             }
         }
     }
@@ -5983,6 +6081,20 @@ mod io {
         }
     }
     impl Default for wire_cst_scuttle_payment_request {
+        fn default() -> Self {
+            Self::new_with_null_ptr()
+        }
+    }
+    impl NewWithNullPtr for wire_cst_scuttle_pending_board {
+        fn new_with_null_ptr() -> Self {
+            Self {
+                vtxo_id: core::ptr::null_mut(),
+                funding_txid: core::ptr::null_mut(),
+                amount_sats: Default::default(),
+            }
+        }
+    }
+    impl Default for wire_cst_scuttle_pending_board {
         fn default() -> Self {
             Self::new_with_null_ptr()
         }
@@ -6757,6 +6869,20 @@ mod io {
     }
 
     #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_ark_cst_new_list_scuttle_pending_board(
+        len: i32,
+    ) -> *mut wire_cst_list_scuttle_pending_board {
+        let wrap = wire_cst_list_scuttle_pending_board {
+            ptr: flutter_rust_bridge::for_generated::new_leak_vec_ptr(
+                <wire_cst_scuttle_pending_board>::new_with_null_ptr(),
+                len,
+            ),
+            len,
+        };
+        flutter_rust_bridge::for_generated::new_leak_box_ptr(wrap)
+    }
+
+    #[unsafe(no_mangle)]
     pub extern "C" fn frbgen_ark_cst_new_list_scuttle_round_state(
         len: i32,
     ) -> *mut wire_cst_list_scuttle_round_state {
@@ -6848,6 +6974,12 @@ mod io {
     #[derive(Clone, Copy)]
     pub struct wire_cst_list_scuttle_payment_option {
         ptr: *mut wire_cst_scuttle_payment_option,
+        len: i32,
+    }
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    pub struct wire_cst_list_scuttle_pending_board {
+        ptr: *mut wire_cst_scuttle_pending_board,
         len: i32,
     }
     #[repr(C)]
@@ -7015,6 +7147,7 @@ mod io {
         confirmed_reserve_sats: u64,
         server: *mut wire_cst_scuttle_server_info,
         vtxos: *mut wire_cst_list_scuttle_vtxo,
+        pending_boards: *mut wire_cst_list_scuttle_pending_board,
     }
     #[repr(C)]
     #[derive(Clone, Copy)]
@@ -7033,6 +7166,13 @@ mod io {
     pub struct wire_cst_scuttle_payment_request {
         amount_sats: *mut u64,
         options: *mut wire_cst_list_scuttle_payment_option,
+    }
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    pub struct wire_cst_scuttle_pending_board {
+        vtxo_id: *mut wire_cst_list_prim_u_8_strict,
+        funding_txid: *mut wire_cst_list_prim_u_8_strict,
+        amount_sats: u64,
     }
     #[repr(C)]
     #[derive(Clone, Copy)]

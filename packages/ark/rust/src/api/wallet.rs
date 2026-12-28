@@ -92,6 +92,14 @@ pub struct ScuttleObservation {
     pub confirmed_reserve_sats: u64,
     pub server: Option<ScuttleServerInfo>,
     pub vtxos: Vec<ScuttleVtxo>,
+    pub pending_boards: Vec<ScuttlePendingBoard>,
+}
+
+/// A registered board that is not spendable yet, whether or not its funding was ever sent.
+pub struct ScuttlePendingBoard {
+    pub vtxo_id: String,
+    pub funding_txid: String,
+    pub amount_sats: u64,
 }
 
 pub struct ScuttleServerInfo {
@@ -401,6 +409,25 @@ impl ScuttleWallet {
             .balance()
             .await
             .map_err(|_| "Cannot observe wallet balance")?;
+        let pending_boards = session
+            .wallet
+            .pending_boards()
+            .await
+            .map_err(|_| "Cannot observe pending boards")?
+            .into_iter()
+            .flat_map(|board| {
+                let funding_txid = board.funding_tx.compute_txid().to_string();
+                let amount_sats = board.amount.to_sat();
+                board
+                    .vtxos
+                    .into_iter()
+                    .map(move |vtxo_id| ScuttlePendingBoard {
+                        vtxo_id: vtxo_id.to_string(),
+                        funding_txid: funding_txid.clone(),
+                        amount_sats,
+                    })
+            })
+            .collect();
         let missed = overdue_refresh_inputs(&session.wallet).await?;
         let ids: Vec<_> = vtxos.iter().map(|vtxo| vtxo.id()).collect();
         let mut verdicts = if session.wallet.config().refresh_cosigners.is_some() {
@@ -435,6 +462,7 @@ impl ScuttleWallet {
             pending_board_sats: balance.pending_board.to_sat(),
             confirmed_reserve_sats,
             server,
+            pending_boards,
             vtxos: vtxos
                 .into_iter()
                 .map(|vtxo| ScuttleVtxo {

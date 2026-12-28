@@ -125,6 +125,9 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   );
 
   @protected
+  List<ScuttlePendingBoard> dco_decode_list_scuttle_pending_board(dynamic raw);
+
+  @protected
   List<ScuttleRoundState> dco_decode_list_scuttle_round_state(dynamic raw);
 
   @protected
@@ -251,6 +254,9 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
 
   @protected
   ScuttlePaymentRequest dco_decode_scuttle_payment_request(dynamic raw);
+
+  @protected
+  ScuttlePendingBoard dco_decode_scuttle_pending_board(dynamic raw);
 
   @protected
   ScuttleRecoveryStatus dco_decode_scuttle_recovery_status(dynamic raw);
@@ -389,6 +395,11 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
 
   @protected
   List<ScuttlePaymentOption> sse_decode_list_scuttle_payment_option(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<ScuttlePendingBoard> sse_decode_list_scuttle_pending_board(
     SseDeserializer deserializer,
   );
 
@@ -559,6 +570,11 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
 
   @protected
   ScuttlePaymentRequest sse_decode_scuttle_payment_request(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ScuttlePendingBoard sse_decode_scuttle_pending_board(
     SseDeserializer deserializer,
   );
 
@@ -789,6 +805,17 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
     final ans = wire.cst_new_list_scuttle_payment_option(raw.length);
     for (var i = 0; i < raw.length; ++i) {
       cst_api_fill_to_wire_scuttle_payment_option(raw[i], ans.ref.ptr[i]);
+    }
+    return ans;
+  }
+
+  @protected
+  ffi.Pointer<wire_cst_list_scuttle_pending_board>
+  cst_encode_list_scuttle_pending_board(List<ScuttlePendingBoard> raw) {
+    // Codec=Cst (C-struct based), see doc to use other codecs
+    final ans = wire.cst_new_list_scuttle_pending_board(raw.length);
+    for (var i = 0; i < raw.length; ++i) {
+      cst_api_fill_to_wire_scuttle_pending_board(raw[i], ans.ref.ptr[i]);
     }
     return ans;
   }
@@ -1143,6 +1170,9 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
       apiObj.server,
     );
     wireObj.vtxos = cst_encode_list_scuttle_vtxo(apiObj.vtxos);
+    wireObj.pending_boards = cst_encode_list_scuttle_pending_board(
+      apiObj.pendingBoards,
+    );
   }
 
   @protected
@@ -1170,6 +1200,16 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   ) {
     wireObj.amount_sats = cst_encode_opt_box_autoadd_u_64(apiObj.amountSats);
     wireObj.options = cst_encode_list_scuttle_payment_option(apiObj.options);
+  }
+
+  @protected
+  void cst_api_fill_to_wire_scuttle_pending_board(
+    ScuttlePendingBoard apiObj,
+    wire_cst_scuttle_pending_board wireObj,
+  ) {
+    wireObj.vtxo_id = cst_encode_String(apiObj.vtxoId);
+    wireObj.funding_txid = cst_encode_String(apiObj.fundingTxid);
+    wireObj.amount_sats = cst_encode_u_64(apiObj.amountSats);
   }
 
   @protected
@@ -1417,6 +1457,12 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   );
 
   @protected
+  void sse_encode_list_scuttle_pending_board(
+    List<ScuttlePendingBoard> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_scuttle_round_state(
     List<ScuttleRoundState> self,
     SseSerializer serializer,
@@ -1632,6 +1678,12 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   @protected
   void sse_encode_scuttle_payment_request(
     ScuttlePaymentRequest self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_scuttle_pending_board(
+    ScuttlePendingBoard self,
     SseSerializer serializer,
   );
 
@@ -1976,6 +2028,23 @@ class ScuttleCoreWire implements BaseWire {
       _cst_new_list_scuttle_payment_optionPtr
           .asFunction<
             ffi.Pointer<wire_cst_list_scuttle_payment_option> Function(int)
+          >();
+
+  ffi.Pointer<wire_cst_list_scuttle_pending_board>
+  cst_new_list_scuttle_pending_board(int len) {
+    return _cst_new_list_scuttle_pending_board(len);
+  }
+
+  late final _cst_new_list_scuttle_pending_boardPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Pointer<wire_cst_list_scuttle_pending_board> Function(ffi.Int32)
+        >
+      >('frbgen_ark_cst_new_list_scuttle_pending_board');
+  late final _cst_new_list_scuttle_pending_board =
+      _cst_new_list_scuttle_pending_boardPtr
+          .asFunction<
+            ffi.Pointer<wire_cst_list_scuttle_pending_board> Function(int)
           >();
 
   ffi.Pointer<wire_cst_list_scuttle_round_state>
@@ -3450,6 +3519,21 @@ final class wire_cst_list_scuttle_payment_option extends ffi.Struct {
     ..ref.len = len;
 }
 
+final class wire_cst_list_scuttle_pending_board extends ffi.Struct {
+  external ffi.Pointer<wire_cst_scuttle_pending_board> ptr;
+
+  @ffi.Int32()
+  external int len;
+
+  static ffi.Pointer<wire_cst_list_scuttle_pending_board> $allocate(
+    ffi.Allocator $allocator, {
+    required ffi.Pointer<wire_cst_scuttle_pending_board> ptr,
+    required int len,
+  }) => $allocator<wire_cst_list_scuttle_pending_board>()
+    ..ref.ptr = ptr
+    ..ref.len = len;
+}
+
 final class wire_cst_list_scuttle_round_state extends ffi.Struct {
   external ffi.Pointer<wire_cst_scuttle_round_state> ptr;
 
@@ -3940,6 +4024,8 @@ final class wire_cst_scuttle_observation extends ffi.Struct {
 
   external ffi.Pointer<wire_cst_list_scuttle_vtxo> vtxos;
 
+  external ffi.Pointer<wire_cst_list_scuttle_pending_board> pending_boards;
+
   static ffi.Pointer<wire_cst_scuttle_observation> $allocate(
     ffi.Allocator $allocator, {
     required int tip_height,
@@ -3950,6 +4036,7 @@ final class wire_cst_scuttle_observation extends ffi.Struct {
     required int confirmed_reserve_sats,
     required ffi.Pointer<wire_cst_scuttle_server_info> server,
     required ffi.Pointer<wire_cst_list_scuttle_vtxo> vtxos,
+    required ffi.Pointer<wire_cst_list_scuttle_pending_board> pending_boards,
   }) => $allocator<wire_cst_scuttle_observation>()
     ..ref.tip_height = tip_height
     ..ref.spendable_sats = spendable_sats
@@ -3958,7 +4045,8 @@ final class wire_cst_scuttle_observation extends ffi.Struct {
     ..ref.pending_board_sats = pending_board_sats
     ..ref.confirmed_reserve_sats = confirmed_reserve_sats
     ..ref.server = server
-    ..ref.vtxos = vtxos;
+    ..ref.vtxos = vtxos
+    ..ref.pending_boards = pending_boards;
 }
 
 final class wire_cst_scuttle_onchain_send extends ffi.Struct {
@@ -4004,6 +4092,25 @@ final class wire_cst_scuttle_payment_request extends ffi.Struct {
   }) => $allocator<wire_cst_scuttle_payment_request>()
     ..ref.amount_sats = amount_sats
     ..ref.options = options;
+}
+
+final class wire_cst_scuttle_pending_board extends ffi.Struct {
+  external ffi.Pointer<wire_cst_list_prim_u_8_strict> vtxo_id;
+
+  external ffi.Pointer<wire_cst_list_prim_u_8_strict> funding_txid;
+
+  @ffi.Uint64()
+  external int amount_sats;
+
+  static ffi.Pointer<wire_cst_scuttle_pending_board> $allocate(
+    ffi.Allocator $allocator, {
+    required ffi.Pointer<wire_cst_list_prim_u_8_strict> vtxo_id,
+    required ffi.Pointer<wire_cst_list_prim_u_8_strict> funding_txid,
+    required int amount_sats,
+  }) => $allocator<wire_cst_scuttle_pending_board>()
+    ..ref.vtxo_id = vtxo_id
+    ..ref.funding_txid = funding_txid
+    ..ref.amount_sats = amount_sats;
 }
 
 final class wire_cst_scuttle_round_state extends ffi.Struct {
