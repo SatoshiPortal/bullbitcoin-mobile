@@ -1773,13 +1773,6 @@ class ReceiveBloc extends Bloc<ReceiveEvent, ReceiveState> {
         );
         return true;
       case Err(:final failure):
-        if (wallet.isLiquid && route.fallsBackToExchangeAfter(failure)) {
-          log.fine(
-            '[Receive] Boltz unavailable, falling back to the exchange '
-            '(${failure.runtimeType})',
-          );
-          return false;
-        }
         emit(
           state.copyWith(
             creatingSwap: false,

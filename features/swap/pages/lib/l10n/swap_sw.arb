@@ -158,5 +158,14 @@
   "swapSettingsRecovery": "Urejeshaji",
   "swapSettingsRecover": "Rejesha swap",
   "sendFrom": "Kutoka",
-  "sendTo": "Kwenda"
+  "sendTo": "Kwenda",
+  "swapSettingsZeroConfHeading": "Swap ambazo hazijathibitishwa",
+  "swapSettingsZeroConfLiquidLabel": "Kubali malipo ya Liquid ambayo hayajathibitishwa",
+  "swapSettingsZeroConfLiquidDescription": "Kamilisha swap kwenda Liquid mara tu malipo ya mtoa huduma wa swap yanapoonekana, bila kusubiri yathibitishwe.",
+  "swapSettingsZeroConfBitcoinLabel": "Kubali malipo ya Bitcoin ambayo hayajathibitishwa",
+  "swapSettingsZeroConfBitcoinDescription": "Kamilisha swap kwenda Bitcoin mara tu malipo ya mtoa huduma wa swap yanapoonekana, bila kusubiri yathibitishwe.",
+  "swapSettingsZeroConfWarningTitle": "Ukubali malipo ambayo hayajathibitishwa?",
+  "swapSettingsZeroConfWarningMessage": "Swap yako inakamilishwa kabla malipo ya mtoa huduma wa swap hayajathibitishwa. Hadi yathibitishwe, malipo hayo bado yanaweza kubadilishwa, na unaweza kupoteza fedha za swap.",
+  "swapSettingsZeroConfWarningConfirm": "Kubali hatari",
+  "swapSettingsZeroConfWarningCancel": "Acha ikiwa imezimwa"
 }

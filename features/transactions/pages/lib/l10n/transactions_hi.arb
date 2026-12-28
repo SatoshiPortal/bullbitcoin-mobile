@@ -331,10 +331,6 @@
   "@transactionFeesTotalDeducted": {
     "description": "Fee deduction explanation for sending swaps"
   },
-  "transactionStatusPayjoinRequested": "Payjoin अनुरोध किया गया",
-  "@transactionStatusPayjoinRequested": {
-    "description": "Status label for payjoin transaction requests"
-  },
   "transactionSwapInfoRefundableTransfer": "यह स्वैप कुछ ही सेकंड में स्वचालित रूप से वापस हो जाएगा। यदि नहीं, तो आप \"Retry Swap Refund\" बटन पर क्लिक करके मैन्युअल रिफंड का प्रयास कर सकते हैं।",
   "@transactionSwapInfoRefundableTransfer": {
     "description": "Additional info for refundable transfers"

@@ -9,7 +9,6 @@
   "paymentNetworkArk": "ARK // ROUND",
   "paymentNetworkArkExit": "ARK // SORTIE UNILATÉRALE",
   "paymentNetworkBoltz": "BOLTZ // SWAP",
-  "paymentNetworkPayjoin": "PAYJOIN // BIP 77",
   "paymentNetworkExchange": "EXCHANGE",
   "paymentNodeFiatBalance": "SOLDE FIAT",
   "paymentNodeBank": "BANQUE",
@@ -142,5 +141,6 @@
   "viewsPageUnprotected": "Sans PIN",
   "viewsPageAdd": "Ajouter une vue",
   "copyDialogButton": "Copier",
-  "sendErrorAmountBelowDust": "Le montant est inférieur au minimum autorisé pour cette transaction."
+  "sendErrorAmountBelowDust": "Le montant est inférieur au minimum autorisé pour cette transaction.",
+  "paymentTagPayjoin": "Payjoin"
 }

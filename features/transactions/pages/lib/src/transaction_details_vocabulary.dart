@@ -127,6 +127,11 @@ sealed class TransactionDetailsLabel {
 
   const factory TransactionDetailsLabel.text(String text) = _TextLabel;
 
+  /// The swap provider's fee, naming its rate when [percent] is known.
+  /// [percent] is in percent units: 0.25 means 0.25%.
+  const factory TransactionDetailsLabel.transferFee({double? percent}) =
+      _TransferFeeLabel;
+
   String resolve(BuildContext context);
 
   /// Whether the longer wording takes the wider label column.
@@ -146,6 +151,24 @@ final class _KnownLabel extends TransactionDetailsLabel {
       kind == TransactionDetailsLabelKind.liquidTxId ||
       kind == TransactionDetailsLabelKind.bitcoinTxId ||
       kind == TransactionDetailsLabelKind.originalFunding;
+}
+
+final class _TransferFeeLabel extends TransactionDetailsLabel {
+  final double? percent;
+
+  const _TransferFeeLabel({this.percent});
+
+  @override
+  String resolve(BuildContext context) {
+    final loc = TransactionsLocalizations.of(context);
+    return switch (FormatAmount.percent(
+      percent,
+      locale: bullDateLocale(context),
+    )) {
+      final rate? => loc.transactionDetailLabelTransferFeeWithRate(rate),
+      null => loc.transactionDetailLabelTransferFee,
+    };
+  }
 }
 
 final class _FromWalletLabel extends TransactionDetailsLabel {
@@ -336,7 +359,11 @@ enum TransactionDetailsActionKind {
   retryClaim,
   addNote,
   retry,
+  tryAgain,
+  sendWithoutPayjoin,
+  receiveWithoutPayjoin,
   accelerate,
+  instantWithdrawal,
   viewStatus,
   viewReceipt,
   askAboutOrder;
@@ -348,7 +375,11 @@ enum TransactionDetailsActionKind {
       retryClaim => loc.txDetailsRetryClaim,
       addNote => loc.transactionDetailAddNote,
       retry => loc.transactionDetailsRetry,
+      tryAgain => loc.paymentStatusTryAgain,
+      sendWithoutPayjoin => loc.transactionPayjoinSendWithout,
+      receiveWithoutPayjoin => loc.receivePaymentNormally,
       accelerate => loc.transactionDetailAccelerate,
+      instantWithdrawal => loc.transactionDetailInstantWithdrawal,
       viewStatus => loc.paymentStatusViewStatus,
       viewReceipt => loc.payViewReceipt,
       askAboutOrder => loc.txDetailsAskAboutOrder,
@@ -363,15 +394,23 @@ enum TransactionDetailsActionKind {
 sealed class TransactionDetailsAmount {
   const TransactionDetailsAmount();
 
-  /// Satoshis, shown in sats with their [sign].
-  const factory TransactionDetailsAmount.sats(int sats, {BullAmountSign sign}) =
-      _SatsAmount;
+  /// Satoshis, shown in sats with their [sign]. [fiat] is the already
+  /// formatted fiat equivalent, when a price is known.
+  const factory TransactionDetailsAmount.sats(
+    int sats, {
+    BullAmountSign sign,
+    String? fiat,
+  }) = _SatsAmount;
 
   /// A fiat or exchange-currency amount followed by its [currency] code.
   const factory TransactionDetailsAmount.currency(num amount, String currency) =
       _CurrencyAmount;
 
   String resolve(BuildContext context);
+
+  /// The fiat equivalent shown under the amount, or null when there is none
+  /// or amounts are hidden.
+  String? resolveFiat(BuildContext context) => null;
 }
 
 bool _amountsHidden(BuildContext context) {
@@ -382,8 +421,13 @@ bool _amountsHidden(BuildContext context) {
 final class _SatsAmount extends TransactionDetailsAmount {
   final int sats;
   final BullAmountSign sign;
+  final String? fiat;
 
-  const _SatsAmount(this.sats, {this.sign = BullAmountSign.none});
+  const _SatsAmount(this.sats, {this.sign = BullAmountSign.none, this.fiat});
+
+  @override
+  String? resolveFiat(BuildContext context) =>
+      _amountsHidden(context) ? null : fiat;
 
   @override
   String resolve(BuildContext context) {

@@ -470,5 +470,14 @@
   "sendTo": "Ko",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  }
+  },
+  "swapSettingsZeroConfHeading": "Unconfirmed swaps",
+  "swapSettingsZeroConfLiquidLabel": "Unconfirmed Liquid payments accept karo",
+  "swapSettingsZeroConfLiquidDescription": "Swap provider ka payment dikhte hi Liquid mein swap poora karo, uske confirm hone ka intezaar kiye bina.",
+  "swapSettingsZeroConfBitcoinLabel": "Unconfirmed Bitcoin payments accept karo",
+  "swapSettingsZeroConfBitcoinDescription": "Swap provider ka payment dikhte hi Bitcoin mein swap poora karo, uske confirm hone ka intezaar kiye bina.",
+  "swapSettingsZeroConfWarningTitle": "Unconfirmed payments accept karein?",
+  "swapSettingsZeroConfWarningMessage": "Swap provider ka payment confirm hone se pehle hi aapka swap poora ho jaata hai. Confirm hone tak woh payment ab bhi badla ja sakta hai, aur aap swap ke funds kho sakte hain.",
+  "swapSettingsZeroConfWarningConfirm": "Risk accept karo",
+  "swapSettingsZeroConfWarningCancel": "Band hi rakho"
 }

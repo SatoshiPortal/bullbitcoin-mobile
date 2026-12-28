@@ -2335,7 +2335,7 @@
   "@buyPayoutWillBeSentIn": {
     "description": "Text before countdown timer for payout"
   },
-  "buyAccelerateTransaction": "Accelerate Transaction",
+  "buyAccelerateTransaction": "Instant withdrawal",
   "@buyAccelerateTransaction": {
     "description": "Title for transaction acceleration option"
   },
@@ -3891,7 +3891,7 @@
   "@buyAccelerateMessage": {
     "description": "Under the accelerate headline"
   },
-  "buyAccelerateTitle": "Accelerate",
+  "buyAccelerateTitle": "Instant withdrawal",
   "@buyAccelerateTitle": {
     "description": "Top bar of the screen that pays the network fee to send a batched buy payout now"
   },

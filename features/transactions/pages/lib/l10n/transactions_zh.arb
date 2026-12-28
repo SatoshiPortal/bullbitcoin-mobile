@@ -77,7 +77,6 @@
   "coreSwapsLnSendFailed": "Swap Failed.",
   "coreSwapsChainRefundable": "Swap 已可退款。",
   "transactionFeesTotalDeducted": "这是从发出的款项中扣除的总费用",
-  "transactionStatusPayjoinRequested": "Payjoin",
   "transactionSwapInfoRefundableTransfer": "此 Swap 将在几秒内自动退款。如果没有，您可以点击“重试 Swap 退款”按钮尝试手动退款。",
   "transactionSwapDescLnReceiveCompleted": "你的wa子已经成功完成! 这些资金现在应当放在你的墙上.",
   "transactionDetailLabelPayoutStatus": "薪金状况",

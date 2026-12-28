@@ -128,5 +128,6 @@
   "receiveTitle": "Recevoir",
   "receiveTotalFee": "Frais totaux",
   "receiveYouReceive": "Vous recevez",
-  "viewerTapToCopy": "Appuyez pour copier"
+  "viewerTapToCopy": "Appuyez pour copier",
+  "receiveTransferFeeWithRate": "Frais d'échange ({rate})"
 }

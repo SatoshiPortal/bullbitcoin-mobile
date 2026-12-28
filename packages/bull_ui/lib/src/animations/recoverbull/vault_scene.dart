@@ -660,7 +660,7 @@ class _VaultArt {
         VaultNodeState.failed => _NodeState.failed,
         VaultNodeState.later => _NodeState.later,
       };
-      _node(c, Offset(30, y), state, p, p.foreground, _pulse);
+      _node(c, Offset(30, y), state, p, _pulse);
       _labelBox(
         c,
         i < steps.length ? steps[i] : '',

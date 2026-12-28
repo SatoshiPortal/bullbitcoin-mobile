@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart' show BullButton;
 import 'package:transactions/testing.dart';
 import 'package:bb_mobile/localizations.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
@@ -25,8 +26,19 @@ PayjoinSenderSession _session(PayjoinStatus status) => PayjoinSenderSession(
   expiresAt: DateTime(2026).add(const Duration(minutes: 1)),
 );
 
+/// Pinned the way the Status and Details footers do.
+Widget _fallback(PayjoinSession? payjoin) => PayjoinFallbackBuilder(
+  payjoin: payjoin,
+  builder: (context, fallback) => fallback == null
+      ? const SizedBox.shrink()
+      : BullButton.secondary(
+          label: fallback.kind.resolve(context),
+          onPressed: fallback.onPressed,
+        ),
+);
+
 void main() {
-  test('fallback verification failures reach the inline button error', () {
+  test('fallback verification failures reach the payment notes', () {
     const failure = TransactionPayjoinVerificationFailure(
       'preflight unavailable',
     );
@@ -69,19 +81,17 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: BlocProvider<TransactionDetailsCubit>.value(
           value: cubit,
-          child: Scaffold(
-            body: BroadcastPayjoinOriginalTxButton(payjoin: session),
-          ),
+          child: Scaffold(body: _fallback(session)),
         ),
       ),
     );
     await tester.pump();
-    expect(find.text('Receive payment normally'), findsNothing);
+    expect(find.text('Receive without Payjoin'), findsNothing);
     verify(() => cubit.canBroadcastPayjoinOriginalTx()).called(1);
     available = true;
     await tester.pump(const Duration(seconds: 61));
     await tester.pump();
-    expect(find.text('Receive payment normally'), findsOneWidget);
+    expect(find.text('Receive without Payjoin'), findsOneWidget);
     verify(() => cubit.canBroadcastPayjoinOriginalTx()).called(1);
   });
 
@@ -120,23 +130,21 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: BlocProvider<TransactionDetailsCubit>.value(
           value: cubit,
-          child: Scaffold(
-            body: BroadcastPayjoinOriginalTxButton(payjoin: session),
-          ),
+          child: Scaffold(body: _fallback(session)),
         ),
       ),
     );
     await tester.pump();
     expect(checks, 1);
-    expect(find.text('Receive payment normally'), findsNothing);
+    expect(find.text('Receive without Payjoin'), findsNothing);
     await tester.pump(const Duration(seconds: 60));
     await tester.pump();
     expect(checks, 2);
-    expect(find.text('Receive payment normally'), findsNothing);
+    expect(find.text('Receive without Payjoin'), findsNothing);
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
     expect(checks, 3);
-    expect(find.text('Receive payment normally'), findsOneWidget);
+    expect(find.text('Receive without Payjoin'), findsOneWidget);
   });
 
   testWidgets('retries a failed eligibility check without a session change', (
@@ -175,23 +183,21 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: BlocProvider<TransactionDetailsCubit>.value(
           value: cubit,
-          child: Scaffold(
-            body: BroadcastPayjoinOriginalTxButton(payjoin: session),
-          ),
+          child: Scaffold(body: _fallback(session)),
         ),
       ),
     );
     await tester.pump();
-    expect(find.text('Receive payment normally'), findsNothing);
+    expect(find.text('Receive without Payjoin'), findsNothing);
     expect(checks, 1);
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
     expect(checks, 2);
-    expect(find.text('Receive payment normally'), findsNothing);
+    expect(find.text('Receive without Payjoin'), findsNothing);
     await tester.pump(const Duration(seconds: 2));
     await tester.pump();
     expect(checks, 3);
-    expect(find.text('Receive payment normally'), findsOneWidget);
+    expect(find.text('Receive without Payjoin'), findsOneWidget);
   });
 
   testWidgets('shows processing feedback then hides when payjoin aborts', (
@@ -218,8 +224,7 @@ void main() {
           value: cubit,
           child: Scaffold(
             body: BlocBuilder<TransactionDetailsCubit, TransactionDetailsState>(
-              builder: (context, current) =>
-                  BroadcastPayjoinOriginalTxButton(payjoin: current.payjoin!),
+              builder: (context, current) => _fallback(current.payjoin),
             ),
           ),
         ),
@@ -227,7 +232,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Send without payjoin'), findsOneWidget);
+    expect(find.text('Send without Payjoin'), findsOneWidget);
     state = TransactionDetailsState(
       transaction: Transaction(payjoin: _session(PayjoinStatus.requested)),
     );
@@ -235,7 +240,7 @@ void main() {
     await tester.pump();
     verify(() => cubit.canBroadcastPayjoinOriginalTx()).called(1);
 
-    await tester.tap(find.text('Send without payjoin'));
+    await tester.tap(find.text('Send without Payjoin'));
     await tester.pump();
     expect(find.text('Processing as a regular transaction…'), findsOneWidget);
 
@@ -245,7 +250,7 @@ void main() {
     updates.add(state);
     await tester.pump();
 
-    expect(find.text('Send without payjoin'), findsNothing);
+    expect(find.text('Send without Payjoin'), findsNothing);
     await tester.pump(const Duration(seconds: 3));
     await updates.close();
   });

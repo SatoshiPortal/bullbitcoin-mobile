@@ -9,6 +9,7 @@ final transactionUiActions = TransactionUiActions(
   openBuy: (_) {},
   refreshWallets: (_) async {},
   accelerateOrder: (_, _) => const SizedBox.shrink(),
+  withdrawInstantly: (_, _) {},
   showReceipt: (_, _) {},
   accelerateWalletTransaction: (_, _) {},
   orderSwapUnderReview: (_) => const SizedBox.shrink(),

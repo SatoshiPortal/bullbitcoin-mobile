@@ -55,9 +55,10 @@ import 'swap_router.dart';
 import 'domain/usecases/get_swap_route_settings_usecase.dart';
 import 'domain/usecases/check_swap_server_usecase.dart';
 import 'domain/usecases/get_swap_server_usecase.dart';
-import 'domain/usecases/set_swap_exchange_fallback_usecase.dart';
 import 'domain/usecases/set_swap_route_override_usecase.dart';
 import 'domain/usecases/set_swap_server_usecase.dart';
+import 'domain/usecases/get_zero_conf_policy_usecase.dart';
+import 'domain/usecases/set_zero_conf_policy_usecase.dart';
 import 'presentation/swap_settings_cubit.dart';
 import 'presentation/swap_restore_cubit.dart';
 import 'presentation/swap_rescue_cubit.dart';
@@ -223,6 +224,7 @@ abstract interface class SwapFeature implements SwapActivity {
         swaps,
         swaps,
         swaps.boltz,
+        zeroConf: swaps,
         createAutoSwapSettings: createAutoSwapSettings,
       ),
     ];
@@ -390,15 +392,13 @@ abstract final class SwapNavigation {
   static Iterable<String> settingsSearchTerms(
     String localeName, {
     required bool includeAutoSwap,
-    required bool includeProviderOverride,
   }) {
     final copy = swapCopy(localeName);
     return [
       copy.swapSettingsTitle,
-      copy.swapSettingsExchangeFallbackLabel,
       copy.swapServerTitle,
       copy.swapSettingsRecover,
-      if (includeProviderOverride) copy.swapSettingsProviderOverride,
+      copy.swapSettingsProviderOverride,
       if (includeAutoSwap) ...[
         copy.swapSettingsAutoSwap,
         copy.autoswapSettingsTitle,
@@ -414,6 +414,7 @@ GoRoute swapSettingsRoute(
   SwapRouting routing,
   SwapServerSettings servers,
   BoltzSwaps boltz, {
+  required ZeroConfPolicySettings zeroConf,
   required AutoSwapSettingsCubit Function() createAutoSwapSettings,
 }) => GoRoute(
   name: _settingsRoute,
@@ -424,13 +425,12 @@ GoRoute swapSettingsRoute(
       BlocProvider(
         create: (_) => SwapSettingsCubit(
           getSwapRouteSettingsUsecase: GetSwapRouteSettingsUsecase(routing),
-          setSwapExchangeFallbackUsecase: SetSwapExchangeFallbackUsecase(
-            routing,
-          ),
           setSwapRouteOverrideUsecase: SetSwapRouteOverrideUsecase(routing),
           getSwapServerUsecase: GetSwapServerUsecase(servers),
           setSwapServerUsecase: SetSwapServerUsecase(servers),
           checkSwapServerUsecase: CheckSwapServerUsecase(boltz),
+          getZeroConfPolicyUsecase: GetZeroConfPolicyUsecase(zeroConf),
+          setZeroConfPolicyUsecase: SetZeroConfPolicyUsecase(zeroConf),
         )..load(),
       ),
     ],

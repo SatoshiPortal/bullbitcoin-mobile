@@ -14,7 +14,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'secrets.dart';
 import 'types.dart';
 
-// These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `LnRestoreDetails`
+// These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `LnRestoreDetails`, `RestoredLnHandle`
 
 /// One restore POST returning a summary per swap (id, kind, status, amount).
 Future<List<RestoredSwapSummary>> restoreSwapSummaries({
@@ -25,13 +25,13 @@ Future<List<RestoredSwapSummary>> restoreSwapSummaries({
   boltzUrl: boltzUrl,
 );
 
-/// Highest swap-key derivation index boltz has on record for this wallet's
-/// swap xpub. Returns -1 when boltz knows of no swaps. Use it on seed recovery
-/// to continue the swap index after the last one already used.
-Future<PlatformInt64> restoreSwapIndex({
+/// The first swap-key index after every index Boltz has a swap for with this
+/// wallet's swap xpub, or 0 when it has none. Use it on seed recovery, when
+/// there is no local counter yet, to continue after the last index used.
+Future<BigInt> nextSwapIndex({
   required SwapMasterKey swapMasterKey,
   required String boltzUrl,
-}) => BullSdk.instance.api.boltzApiRestoreRestoreSwapIndex(
+}) => BullSdk.instance.api.boltzApiRestoreNextSwapIndex(
   swapMasterKey: swapMasterKey,
   boltzUrl: boltzUrl,
 );
@@ -66,6 +66,30 @@ Future<RestoredChainSwaps> restoreChainSwaps({
   btcElectrumUrl: btcElectrumUrl,
   lbtcElectrumUrl: lbtcElectrumUrl,
   boltzUrl: boltzUrl,
+);
+
+/// Sats in Boltz's lockup of a restored reverse or chain swap, read through
+/// the user's own Electrum servers on the handle Boltz's restore entry
+/// rebuilds, trusting Boltz for the amount. `None` while the lockup is not
+/// visible or, on Bitcoin, not confirmed yet: ask again later. `None` once
+/// it is spent, and for a submarine swap, where Boltz locks nothing. Read
+/// past the lockup timeout too: reading reveals nothing.
+Future<BigInt?> restoredServerLockupAmount({
+  required SwapMasterKey swapMasterKey,
+  required String boltzUrl,
+  required String swapId,
+  required String btcElectrumUrl,
+  required String lbtcElectrumUrl,
+  ElectrumSettings? btcElectrumSettings,
+  ElectrumSettings? lbtcElectrumSettings,
+}) => BullSdk.instance.api.boltzApiRestoreRestoredServerLockupAmount(
+  swapMasterKey: swapMasterKey,
+  boltzUrl: boltzUrl,
+  swapId: swapId,
+  btcElectrumUrl: btcElectrumUrl,
+  lbtcElectrumUrl: lbtcElectrumUrl,
+  btcElectrumSettings: btcElectrumSettings,
+  lbtcElectrumSettings: lbtcElectrumSettings,
 );
 
 class RestoredBtcLnSwaps {

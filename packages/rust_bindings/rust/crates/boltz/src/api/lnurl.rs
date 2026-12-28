@@ -2,7 +2,8 @@ use boltz_client::util::lnurl as boltz_lnurl;
 use lnurl::{lightning_address::LightningAddress, lnurl::LnUrl};
 use std::{str::FromStr, time::Duration};
 
-use super::error::BoltzError;
+use super::{error::BoltzError, types::Chain};
+use boltz_client::network::{Chain as AllChains, Network as BoltzNetwork};
 
 // Leave room for the LNURL-pay metadata image allowed by LUD-06.
 const MAX_PAY_RESPONSE_BYTES: usize = 256 * 1024;
@@ -139,9 +140,11 @@ impl Lnurl {
         }
         parse_pay_bounds(&body)
     }
-    /// LNURL helper to get an invoice from an lnurl string
-    pub async fn fetch_invoice(&self, msats: u64) -> Result<String, BoltzError> {
-        Ok(boltz_lnurl::fetch_invoice(&self.value, msats).await?)
+    /// Fetches an invoice for `msats` that must be for the network of `chain`.
+    pub async fn fetch_invoice(&self, msats: u64, chain: Chain) -> Result<String, BoltzError> {
+        let chain: AllChains = chain.into();
+        let network = BoltzNetwork::from(chain);
+        Ok(boltz_lnurl::fetch_invoice_for_network(&self.value, msats, network).await?)
     }
     /// LNURL helper to get an lnurl-w voucher amount
     pub async fn get_voucher_max_amount(&self) -> Result<u64, BoltzError> {

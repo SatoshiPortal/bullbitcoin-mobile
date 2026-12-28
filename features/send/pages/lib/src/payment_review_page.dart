@@ -54,6 +54,10 @@ final class PaymentReviewData {
   final int? preparedOutputSat;
   final bool estimated;
   final List<({PaymentReviewFeeKind kind, int sats})> feeComponents;
+
+  /// The swap provider's rate in percent units (0.25 is 0.25%), named on the
+  /// service fee line. Null when the payment carries no rate.
+  final double? providerFeePercent;
   final PaymentReviewFeePriority? feePriority;
   final String? walletLabel;
   final List<PaymentReviewRecipient> recipients;
@@ -78,6 +82,7 @@ final class PaymentReviewData {
     this.preparedOutputSat,
     required this.estimated,
     required this.feeComponents,
+    this.providerFeePercent,
     this.feePriority,
     this.walletLabel,
     required this.lightning,
@@ -195,16 +200,21 @@ Widget sendReviewLink(
 
 BullFeeSheet sendReviewFeeSheet({
   required String title,
-  required List<({String label, String value})> rows,
-  required ({String label, String value}) total,
+  required List<({String label, String value, String? fiat})> rows,
+  required ({String label, String value, String? fiat}) total,
   required String explanation,
   String? closeLabel,
 }) => BullFeeSheet(
   title: title,
   rows: [
-    for (final row in rows) BullFeeLine(label: row.label, value: row.value),
+    for (final row in rows)
+      BullFeeLine(label: row.label, value: row.value, detail: row.fiat),
   ],
-  total: BullFeeLine(label: total.label, value: total.value),
+  total: BullFeeLine(
+    label: total.label,
+    value: total.value,
+    detail: total.fiat,
+  ),
   explanation: explanation,
   closeLabel: closeLabel,
 );
@@ -353,18 +363,18 @@ Widget _reviewWarnings(
   crossAxisAlignment: CrossAxisAlignment.stretch,
   spacing: BullSpacing.sm,
   children: [
-    if (warnings.feePercent case final percent?)
-      BullNotice(
-        title: copy.sendHighFeeWarning,
-        body: copy.sendHighFeeWarningDescription(percent.toStringAsFixed(2)),
-        tone: BullNoticeTone.error,
-      ),
     if (warnings.providerFeePercent case final percent?)
       BullNotice(
         title: copy.sendHighProviderFeeWarning,
         body: copy.sendHighProviderFeeWarningDescription(
           percent.toStringAsFixed(2),
         ),
+        tone: BullNoticeTone.error,
+      ),
+    if (warnings.feePercent case final percent?)
+      BullNotice(
+        title: copy.sendHighFeeWarning,
+        body: copy.sendHighFeeWarningDescription(percent.toStringAsFixed(2)),
         tone: BullNoticeTone.error,
       ),
     if (warnings.slow)
@@ -543,7 +553,11 @@ final class _PaymentReviewDisplay {
         },
         approximate: approximate,
         unavailable: unavailable,
-        detail: _feeDetail,
+        detail: switch ((_feeDetail, data.feeSat)) {
+          (final detail?, _) => detail,
+          (null, final fee?) => fiat(fee),
+          _ => null,
+        },
       ),
       if (data.estimated)
         sendReviewText(
@@ -575,6 +589,10 @@ final class _PaymentReviewDisplay {
         copy.sendReviewSwapFeeExplanation(money(debit), wallet, money(credit)),
       _ => copy.txDetailsFeeExplanation,
     };
+    final providerFeeRate = FormatAmount.percent(
+      data.providerFeePercent,
+      locale: bullDateLocale(context),
+    );
     return sendReviewFeeSheet(
       title: copy.txDetailsFeeDetails,
       rows: [
@@ -585,11 +603,17 @@ final class _PaymentReviewDisplay {
               .lockup => copy.sendReviewSendNetworkFee,
               .claim => copy.transactionLabelReceiveNetworkFee,
               .server => copy.transactionLabelServerNetworkFees,
-              .service => copy.transactionDetailLabelTransferFee,
+              .service => switch (providerFeeRate) {
+                final rate? => copy.transactionDetailLabelTransferFeeWithRate(
+                  rate,
+                ),
+                null => copy.transactionDetailLabelTransferFee,
+              },
               .original => copy.sendReviewOriginalFee,
               .sender => copy.sendReviewSenderFee,
             },
             value: money(row.sats, debit: true),
+            fiat: fiat(row.sats),
           ),
       ],
       total: (
@@ -599,6 +623,7 @@ final class _PaymentReviewDisplay {
             ? copy.sendReviewTotalFee
             : copy.txDetailsTotalFees,
         value: money(fee, debit: true),
+        fiat: fiat(fee),
       ),
       explanation: data.estimated
           ? copy.sendReviewPayjoinEstimate

@@ -55,8 +55,9 @@ void main() {
       (api) => api.claimBtcReverseSwap(
         swapId: 's',
         claimAddress: 'unused',
-        absoluteFees: 1,
+        fee: const native.TxFee.relative(1),
         tryCooperate: true,
+        acceptZeroConf: false,
       ),
     ),
     'Liquid claim': (
@@ -64,8 +65,9 @@ void main() {
       (api) => api.claimLBtcReverseSwap(
         swapId: 's',
         claimAddress: 'unused',
-        absoluteFees: 1,
+        fee: const native.TxFee.relative(1),
         tryCooperate: true,
+        acceptZeroConf: false,
       ),
     ),
     'Bitcoin refund': (
@@ -105,8 +107,9 @@ void main() {
       (api) => api.claimBtcToLbtcChainSwap(
         swapId: 's',
         claimLiquidAddress: 'unused',
-        absoluteFees: 1,
+        fee: const native.TxFee.relative(1),
         tryCooperate: true,
+        acceptZeroConf: false,
         counterpartyElectrum: counterpartyElectrum,
       ),
     ),
@@ -115,8 +118,9 @@ void main() {
       (api) => api.claimLbtcToBtcChainSwap(
         swapId: 's',
         claimBitcoinAddress: 'unused',
-        absoluteFees: 1,
+        fee: const native.TxFee.relative(1),
         tryCooperate: true,
+        acceptZeroConf: false,
         counterpartyElectrum: counterpartyElectrum,
       ),
     ),
@@ -151,10 +155,9 @@ void main() {
         final btc = _BtcSwap();
         final liquid = _LiquidSwap();
         final chain = _ChainSwap();
-        if (entry.value.$1 == 'chain') {
-          when(() => storage.fetchUnique(any(), 's'))
-              .thenAnswer((_) async => chainRow);
-        }
+        when(
+          () => storage.fetchUnique(any(), 's'),
+        ).thenAnswer((_) async => entry.value.$1 == 'chain' ? chainRow : null);
         when(
           () =>
               storage.fetchBtcLnSwap(any(), 's', onLoad: any(named: 'onLoad')),
@@ -198,6 +201,7 @@ void main() {
             required environment,
           }) async => 1,
           wallets: ({required environment}) async => const [],
+          zeroConf: () async => const ZeroConfPolicy(),
           swapMasterKeySource: ({required environment}) async => null,
         );
         addTearDown(repository.close);

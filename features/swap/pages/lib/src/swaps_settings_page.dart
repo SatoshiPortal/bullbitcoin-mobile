@@ -22,14 +22,19 @@ typedef SwapProviderOverrideData = ({
 
 typedef SwapServerSettingData = ({String? customHost, VoidCallback? onTap});
 
+typedef SwapZeroConfData = ({
+  SwapSettingToggleData liquid,
+  SwapSettingToggleData bitcoin,
+});
+
 class SwapsSettingsPage extends StatelessWidget {
   final VoidCallback onBack;
   final SwapSettingToggleData? autoSwap;
   final SwapAutoSwapEditorData? autoSwapEditor;
   final Widget? autoSwapStatus;
-  final SwapSettingToggleData fallback;
   final SwapProviderOverrideData? providerOverride;
   final SwapServerSettingData? server;
+  final SwapZeroConfData? zeroConf;
   final VoidCallback onRecover;
 
   const SwapsSettingsPage({
@@ -38,9 +43,9 @@ class SwapsSettingsPage extends StatelessWidget {
     this.autoSwap,
     this.autoSwapEditor,
     this.autoSwapStatus,
-    required this.fallback,
     this.providerOverride,
     this.server,
+    this.zeroConf,
     required this.onRecover,
   });
 
@@ -81,19 +86,11 @@ class SwapsSettingsPage extends StatelessWidget {
             const Gap(BullSpacing.lg),
           ],
           _SectionHeading(copy.swapSettingsRouting),
-          _ToggleRow(
-            icon: Icons.alt_route,
-            title: copy.swapSettingsExchangeFallbackLabel,
-            detail: copy.swapSettingsExchangeFallbackDescription,
-            value: fallback.value,
-            onChanged: fallback.onChanged,
-          ),
           if (providerOverride case final override?)
             _ActionRow(
               icon: Icons.alt_route,
               title: copy.swapSettingsProviderOverride,
               detail: [
-                copy.swapSettingsRouteOverrideAuto,
                 copy.swapSettingsRouteOverrideBoltzOnly,
                 copy.swapSettingsRouteOverrideExchangeOnly,
               ][override.selectedIndex],
@@ -103,7 +100,6 @@ class SwapsSettingsPage extends StatelessWidget {
                       context,
                       title: copy.swapSettingsProviderOverride,
                       options: [
-                        copy.swapSettingsRouteOverrideAuto,
                         copy.swapSettingsRouteOverrideBoltzOnly,
                         copy.swapSettingsRouteOverrideExchangeOnly,
                       ],
@@ -119,6 +115,24 @@ class SwapsSettingsPage extends StatelessWidget {
               onTap: server.onTap,
             ),
           const Gap(BullSpacing.lg),
+          if (zeroConf case final zeroConf?) ...[
+            _SectionHeading(copy.swapSettingsZeroConfHeading),
+            _ToggleRow(
+              icon: Icons.bolt_outlined,
+              title: copy.swapSettingsZeroConfLiquidLabel,
+              detail: copy.swapSettingsZeroConfLiquidDescription,
+              value: zeroConf.liquid.value,
+              onChanged: zeroConf.liquid.onChanged,
+            ),
+            _ToggleRow(
+              icon: Icons.bolt_outlined,
+              title: copy.swapSettingsZeroConfBitcoinLabel,
+              detail: copy.swapSettingsZeroConfBitcoinDescription,
+              value: zeroConf.bitcoin.value,
+              onChanged: zeroConf.bitcoin.onChanged,
+            ),
+            const Gap(BullSpacing.lg),
+          ],
           _SectionHeading(copy.swapSettingsRecovery),
           _ActionRow(
             icon: Icons.restore,

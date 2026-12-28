@@ -94,7 +94,6 @@
   "transactionStatusSwapFailed": "Swap thất bại",
   "transactionStatusTransferExpired": "Swap đã hết hạn",
   "transactionStatusSwapExpired": "Swap đã hết hạn",
-  "transactionStatusPayjoinRequested": "Đã yêu cầu payjoin",
   "transactionNotesLabel": "Ghi chú giao dịch",
   "transactionNoteAddTitle": "Thêm ghi chú",
   "transactionNoteHint": "Ghi chú",

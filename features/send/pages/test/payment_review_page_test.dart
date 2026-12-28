@@ -136,4 +136,126 @@ void main() {
       handle.dispose();
     }
   });
+
+  PaymentReviewData swapData({
+    double? providerFeePercent,
+    ({String currency, double rate})? fiat,
+  }) => PaymentReviewData(
+    recipientSat: 100000,
+    debitSat: 100350,
+    feeSat: 350,
+    recipients: const [
+      (value: 'lnbc1invoice', amountSat: null, conversion: null, onOpen: null),
+    ],
+    estimated: false,
+    feeComponents: const [
+      (kind: PaymentReviewFeeKind.lockup, sats: 100),
+      (kind: PaymentReviewFeeKind.service, sats: 250),
+    ],
+    providerFeePercent: providerFeePercent,
+    lightning: true,
+    multipleRecipients: false,
+    isSelfTransfer: false,
+    fiat: fiat,
+    awaitingAmounts: false,
+    swapFeeSheet: true,
+    lightningSwapExplanation: false,
+  );
+
+  Future<void> openFees(
+    WidgetTester tester,
+    PaymentReviewData data, {
+    Locale locale = const Locale('en'),
+  }) async {
+    final previous = Intl.defaultLocale;
+    addTearDown(() => Intl.defaultLocale = previous);
+    Intl.defaultLocale = 'en_US';
+    await tester.pumpWidget(
+      app(
+        PaymentReviewPage(
+          data: data,
+          unit: BitcoinUnit.sats,
+          loading: false,
+          working: false,
+          warnings: const (
+            feePercent: null,
+            providerFeePercent: null,
+            slow: false,
+            unconfidential: false,
+          ),
+          onBack: () {},
+          footer: const SizedBox.shrink(),
+        ),
+        locale: locale,
+      ),
+    );
+    await tester.ensureVisible(find.text('−350 sats'));
+    await tester.tap(find.text('−350 sats'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the fee breakdown names the provider rate and the fiat value '
+      'of every fee', (tester) async {
+    final data = swapData(
+      providerFeePercent: 0.25,
+      fiat: (currency: 'USD', rate: 100000),
+    );
+    await tester.pumpWidget(
+      app(
+        PaymentReviewPage(
+          data: data,
+          unit: BitcoinUnit.sats,
+          loading: false,
+          working: false,
+          warnings: const (
+            feePercent: null,
+            providerFeePercent: null,
+            slow: false,
+            unconfidential: false,
+          ),
+          onBack: () {},
+          footer: const SizedBox.shrink(),
+        ),
+      ),
+    );
+    expect(find.text('≈ 0.35 USD'), findsOneWidget);
+    await openFees(tester, data);
+    expect(find.text('Swap fee (0.25%)'), findsOneWidget);
+    expect(find.text('Swap fee'), findsNothing);
+    expect(find.text('−250 sats'), findsOneWidget);
+    expect(find.text('≈ 0.25 USD'), findsOneWidget);
+    expect(find.text('−100 sats'), findsOneWidget);
+    expect(find.text('≈ 0.10 USD'), findsOneWidget);
+    expect(find.text('≈ 0.35 USD'), findsNWidgets(2));
+  });
+
+  testWidgets('the provider rate follows the locale number format', (
+    tester,
+  ) async {
+    await openFees(
+      tester,
+      swapData(providerFeePercent: 0.4),
+      locale: const Locale('fr'),
+    );
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Text &&
+            RegExp(r"^Frais d'échange \(0,4\s?%\)$")
+                .hasMatch(widget.data ?? ''),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the fee breakdown stays in sats without a rate or a price', (
+    tester,
+  ) async {
+    await openFees(tester, swapData());
+    expect(find.text('Swap fee'), findsOneWidget);
+    expect(find.textContaining('%'), findsNothing);
+    expect(find.text('−250 sats'), findsOneWidget);
+    expect(find.textContaining('USD'), findsNothing);
+    expect(find.textContaining('≈'), findsNothing);
+  });
 }

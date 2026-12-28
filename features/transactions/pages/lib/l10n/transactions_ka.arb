@@ -149,7 +149,6 @@
   "transactionStatusSwapFailed": "სვაპი ვერ შესრულდა",
   "transactionStatusTransferExpired": "სვაპს ვადა გაუვიდა",
   "transactionStatusSwapExpired": "სვაპს ვადა გაუვიდა",
-  "transactionStatusPayjoinRequested": "Payjoin მოთხოვნილია",
   "transactionNotesLabel": "ტრანზაქციის შენიშვნები",
   "transactionSwapDescLnReceiveClaimable": "ჯაჭვში ტრანზაქცია დადასტურებულია. ჩვენ ახლა ვითხოვთ თანხას თქვენი სვაპის დასასრულებლად.",
   "transactionSwapDescLnReceiveCompleted": "თქვენი სვაპი წარმატებით დასრულდა! თანხა უკვე ხელმისაწვდომი უნდა იყოს თქვენს საფულეში.",

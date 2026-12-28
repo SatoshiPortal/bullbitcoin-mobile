@@ -113,12 +113,11 @@ void main() {
       final image = await boundary.toImage();
       return image.toByteData();
     }))!;
-    // The framed canvas shows scene y 169..471 over 302 px. Labels sit to the
-    // right of the node column (x = 64 for Bitcoin), left of the cube. Without labels only a
-    // trace crosses this area (124 bright pixels); with them 566.
+    // The framed canvas shows scene y 169..471 over 302 px. Labels sit between
+    // the node column and the cube, where nothing else is drawn.
     var bright = 0;
     for (var y = 8; y < 296; y++) {
-      for (var x = 76; x < 140; x++) {
+      for (var x = 44; x < 130; x++) {
         final i = (y * 336 + x) * 4;
         if (data.getUint8(i) > 0x80) bright++;
       }

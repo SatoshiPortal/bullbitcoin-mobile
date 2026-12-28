@@ -342,11 +342,7 @@ class _ReceiveQrPageState extends State<ReceiveQrPage> {
             label: loc.receiveFees,
             onTap: widget.onShowFees,
             value: switch (invoice.fees) {
-              final fees? => BullAmount.signedSats(
-                fees.sats,
-                textAlign: TextAlign.end,
-                interactive: false,
-              ),
+              final fees? => _ReceiveAmountValue(fees),
               null => const BullShimmerLine(width: 90, height: 16),
             },
           ),
@@ -498,11 +494,16 @@ class ReceiveFeesSection extends StatelessWidget {
     required this.reference,
     required this.onCopyReference,
     this.total,
+    this.transferFeePercent,
   });
 
   final VoidCallback onClose;
   final bool pending;
   final List<ReceiveFeeItem> fees;
+
+  /// The swap provider's rate in percent units (0.25 is 0.25%), named on the
+  /// transfer fee line. Null when the swap carries no rate.
+  final double? transferFeePercent;
 
   /// The sum, closing the list with an ink rule.
   final ReceiveAmountData? total;
@@ -515,6 +516,10 @@ class ReceiveFeesSection extends StatelessWidget {
     final loc = ReceiveLocalizations.of(context);
     final total = this.total;
     final reference = this.reference;
+    final transferFeeRate = FormatAmount.percent(
+      transferFeePercent,
+      locale: bullDateLocale(context),
+    );
     final referenceLabel = switch (referenceKind) {
       ReceiveFeeReferenceKind.swapId => loc.receiveSwapId,
       ReceiveFeeReferenceKind.transfer => loc.swapTransferTitle,
@@ -539,22 +544,24 @@ class ReceiveFeesSection extends StatelessWidget {
           ),
           const Gap(BullSpacing.sm),
           if (pending) const BullShimmerLine(width: 90, height: 16),
-          // Sats only (prototype `r-ln-fees`): the fees are small and exact.
           for (final fee in fees)
             BullSummaryRow(
               label: switch (fee.kind) {
-                ReceiveFeeKind.transfer => loc.receiveTransferFee,
+                ReceiveFeeKind.transfer => switch (transferFeeRate) {
+                  final rate? => loc.receiveTransferFeeWithRate(rate),
+                  null => loc.receiveTransferFee,
+                },
                 ReceiveFeeKind.sendNetwork => loc.receiveSendNetworkFee,
                 ReceiveFeeKind.network => loc.receiveNetworkFee,
                 ReceiveFeeKind.serverNetwork => loc.receiveServerNetworkFees,
               },
-              value: _sats(fee.amount),
+              value: _ReceiveAmountValue(fee.amount),
             ),
           if (total != null)
             BullSummaryRow(
               label: loc.receiveTotalFee,
               total: true,
-              value: _sats(total),
+              value: _ReceiveAmountValue(total),
             ),
           if (reference != null && reference.isNotEmpty)
             Semantics(
@@ -605,12 +612,6 @@ class ReceiveFeesSection extends StatelessWidget {
     );
   }
 }
-
-Widget _sats(ReceiveAmountData amount) => BullAmount.signedSats(
-  amount.sats,
-  textAlign: TextAlign.end,
-  interactive: false,
-);
 
 class _ReceiveAmountValue extends StatelessWidget {
   const _ReceiveAmountValue(this.amount);

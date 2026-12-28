@@ -634,12 +634,10 @@ List<SettingsItem> buildSettingsItems({
           ...SwapNavigation.settingsSearchTerms(
             localization.localeName,
             includeAutoSwap: includeAutoSwap,
-            includeProviderOverride: isDevModeEnabled,
           ),
           ...SwapNavigation.settingsSearchTerms(
             english.localeName,
             includeAutoSwap: includeAutoSwap,
-            includeProviderOverride: isDevModeEnabled,
           ),
           ...localization.settingsSearchSwapRestoreKeywords.split('|'),
           ...english.settingsSearchSwapRestoreKeywords.split('|'),

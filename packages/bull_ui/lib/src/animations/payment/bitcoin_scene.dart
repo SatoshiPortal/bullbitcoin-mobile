@@ -1,11 +1,9 @@
 part of '../payment_scenes.dart';
 
-const bitcoinFailureBadgeAt = 1.5;
-
 /// Bitcoin, cube V2 (reference `sceneBitcoinV2`, HTML l. 1771): white only; the
 /// block breathes while broadcasting, echoes itself along the direction of
-/// travel, snaps and flashes when the value is sent, then keeps a light green
-/// front face that fills and locks at confirmation, without a success badge.
+/// travel, snaps and flashes when the value is sent, then keeps a light
+/// orange front face that fills at confirmation.
 ///
 /// [sentElapsed] is the time since the observed "sent" moment, kept across
 /// the success phase so the flash plays once.
@@ -35,7 +33,7 @@ void _bitcoin(
   final x =
       centerX +
       (gx * 30).clamp(-bitcoinCubeTravel, bitcoinCubeTravel).toDouble();
-  _directionSignal(c, p, p.bitcoin, e, incoming);
+  _directionSignal(c, p, p.bitcoin, e, incoming, moving: !s.halted);
   final rx = -.55 + spring * .3;
   Offset at(int i, double size, {double dy = 0}) {
     final vx = i < 4 ? -1.0 : 1.0,
@@ -69,7 +67,9 @@ void _bitcoin(
   final ff = se != null && !_still && se < 1.3
       ? (se < .06 ? se / .06 : math.max(0.0, 1 - (se - .06) / 1.24))
       : 0.0;
-  if (ff > 0 && se != null) _cubeFlash(c, p, x, y, size, rx, se, ff);
+  if (ff > 0 && se != null) {
+    _cubeFlash(c, p, x, y, size, rx, se, ff, signal: p.bitcoin);
+  }
 
   const edges = [
     (0, 1),
@@ -127,13 +127,13 @@ void _bitcoin(
       _line(
         c,
         [Offset.lerp(va, vb, t) ?? va, Offset.lerp(vd, cc, t) ?? vd],
-        _alpha(p.foreground, .45 * (1 - grey * .5)),
+        _alpha(p.foreground, .45 * (1 - grey)),
         1,
       );
       _line(
         c,
         [Offset.lerp(va, vd, t) ?? va, Offset.lerp(vb, cc, t) ?? vb],
-        _alpha(p.foreground, .45 * (1 - grey * .5)),
+        _alpha(p.foreground, .45 * (1 - grey)),
         1,
       );
     }
@@ -150,6 +150,19 @@ void _bitcoin(
     final t = (draw * edges.length - i).clamp(0.0, 1.0);
     if (t <= 0) continue;
     final va = at(a, size), vb = at(b, size);
+    if (failed) {
+      // The block never closed: its edges draw back to the corners.
+      final reach = .5 - .28 * _ease(_progress(e, .3, 1.1));
+      for (final (from, to) in [(va, vb), (vb, va)]) {
+        _line(
+          c,
+          [from, Offset.lerp(from, to, reach) ?? from],
+          _alpha(edgeColor, .85),
+          1.5,
+        );
+      }
+      continue;
+    }
     _line(
       c,
       [va, Offset.lerp(va, vb, t) ?? va],
@@ -172,8 +185,7 @@ void _bitcoin(
         2.5,
       );
     }
-    // Light green front face at Sent, greener and more solid at Confirmed;
-    // no check mark (HTML l. 1844).
+    // The front face takes a light orange at Sent, more solid at Confirmed.
     final q = success ? 1.0 : ((se ?? 0) - 1) / .4;
     if (q > 0) {
       final alpha =
@@ -187,38 +199,16 @@ void _bitcoin(
         ..lineTo(cc.dx, cc.dy)
         ..lineTo(d.dx, d.dy)
         ..close();
-      c.drawPath(face, _fill(_alpha(p.success, alpha)));
+      c.drawPath(face, _fill(_alpha(p.bitcoin, alpha)));
     }
   }
 
   final layout = layoutBitcoin(count: n, labels: s.labels, incoming: incoming);
   if (s.tracked) {
-    _drawColumn(
+    _faded(
       c,
-      layout,
-      s,
-      phase,
-      p,
-      p.bitcoin,
-      .55 + .45 * math.sin(time * 5),
-    );
-  }
-  if (failed) {
-    _badge(
-      c,
-      phase,
-      e,
-      bitcoinFailureBadgeAt,
-      p,
-      s,
-      key: 'btc|$n|$incoming|${s.labels.join(',')}',
-      ink: () => [
-        for (final node in layout.nodes)
-          Rect.fromCenter(center: node, width: 14, height: 14),
-        for (final label in layout.labels)
-          if (!label.isEmpty) label,
-      ],
-      preferred: const Offset(centerX, y),
+      _flashHide(se),
+      () => _drawColumn(c, layout, s, phase, p, .55 + .45 * math.sin(time * 5)),
     );
   }
 }

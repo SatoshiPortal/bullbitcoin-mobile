@@ -242,10 +242,6 @@
   "@coreSwapsChainRefundable": {
     "description": "Status message for refundable chain swap"
   },
-  "transactionStatusPayjoinRequested": "Payjoin درخواست",
-  "@transactionStatusPayjoinRequested": {
-    "description": "Status label for payjoin transaction requests"
-  },
   "transactionDetailLabelPayoutStatus": "وضعیت پرداخت",
   "@transactionDetailLabelPayoutStatus": {
     "description": "Label for payout status"
