@@ -200,5 +200,14 @@
   "swapSettingsRecovery": "Восстановление",
   "swapSettingsRecover": "Восстановить своп",
   "sendFrom": "Из",
-  "sendTo": "В"
+  "sendTo": "В",
+  "swapSettingsZeroConfHeading": "Неподтверждённые свопы",
+  "swapSettingsZeroConfLiquidLabel": "Принимать неподтверждённые платежи Liquid",
+  "swapSettingsZeroConfLiquidDescription": "Завершать своп в Liquid, как только платёж провайдера свопа виден, не дожидаясь его подтверждения.",
+  "swapSettingsZeroConfBitcoinLabel": "Принимать неподтверждённые платежи Bitcoin",
+  "swapSettingsZeroConfBitcoinDescription": "Завершать своп в Bitcoin, как только платёж провайдера свопа виден, не дожидаясь его подтверждения.",
+  "swapSettingsZeroConfWarningTitle": "Принимать неподтверждённые платежи?",
+  "swapSettingsZeroConfWarningMessage": "Ваш своп завершается до того, как платёж провайдера свопа подтверждён. Пока он не подтверждён, этот платёж ещё может быть заменён, и вы можете потерять средства свопа.",
+  "swapSettingsZeroConfWarningConfirm": "Принять риск",
+  "swapSettingsZeroConfWarningCancel": "Оставить выключенным"
 }

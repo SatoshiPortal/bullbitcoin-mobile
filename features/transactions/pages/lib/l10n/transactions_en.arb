@@ -1894,5 +1894,14 @@
   "transactionDetailInstantWithdrawal": "Instant withdrawal",
   "@transactionDetailInstantWithdrawal": {
     "description": "Button that sends the payout of a buy now instead of with the next batch"
+  },
+  "transactionDetailLabelTransferFeeWithRate": "Swap fee ({rate})",
+  "@transactionDetailLabelTransferFeeWithRate": {
+    "description": "Swap provider fee label with the provider's percentage rate, already formatted for the locale (for example 0.25%)",
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
   }
 }

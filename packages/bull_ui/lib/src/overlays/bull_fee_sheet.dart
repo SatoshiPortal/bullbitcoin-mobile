@@ -13,7 +13,11 @@ final class BullFeeLine {
   final String label;
   final String value;
 
-  const BullFeeLine({required this.label, required this.value});
+  /// The already formatted fiat equivalent, shown under [value]. Null when
+  /// there is no price or amounts are hidden.
+  final String? detail;
+
+  const BullFeeLine({required this.label, required this.value, this.detail});
 }
 
 /// Fee breakdown, total and explanation. Open with [BullBottomSheet.show].
@@ -37,6 +41,52 @@ final class BullFeeSheet extends StatelessWidget {
     this.closeLabel,
   });
 
+  Widget _item(
+    BuildContext context,
+    BullFeeLine line, {
+    bool emphasized = false,
+  }) {
+    final detail = line.detail;
+    if (detail == null || detail.isEmpty) {
+      return BullDetailsTableItem(
+        label: line.label,
+        displayValue: line.value,
+        emphasized: emphasized,
+        mutedLabel: true,
+        wideLabel: true,
+      );
+    }
+    final colors = context.bull;
+    return BullDetailsTableItem(
+      label: line.label,
+      emphasized: emphasized,
+      mutedLabel: true,
+      wideLabel: true,
+      displayWidget: Padding(
+        padding: const EdgeInsets.symmetric(vertical: BullSpacing.xxs),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              line.value,
+              textAlign: TextAlign.end,
+              style: context.bullType.body.copyWith(
+                fontWeight: emphasized ? FontWeight.w700 : FontWeight.w500,
+                color: colors.onSurface,
+              ),
+            ),
+            Text(
+              detail,
+              textAlign: TextAlign.end,
+              style: context.bullType.caption.copyWith(color: colors.textMuted),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
@@ -46,35 +96,19 @@ final class BullFeeSheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final row in rows) ...[
-            BullDetailsTableItem(
-              label: row.label,
-              displayValue: row.value,
-              mutedLabel: true,
-              wideLabel: true,
-            ),
+            _item(context, row),
             Divider(
               height: BullSizes.borderHairline,
               color: colors.outlineVariant,
             ),
           ],
-          BullDetailsTableItem(
-            label: total.label,
-            displayValue: total.value,
-            emphasized: true,
-            mutedLabel: true,
-            wideLabel: true,
-          ),
+          _item(context, total, emphasized: true),
           Divider(
             height: BullSizes.borderHairline,
             color: colors.outlineVariant,
           ),
           for (final row in afterTotal) ...[
-            BullDetailsTableItem(
-              label: row.label,
-              displayValue: row.value,
-              mutedLabel: true,
-              wideLabel: true,
-            ),
+            _item(context, row),
             Divider(
               height: BullSizes.borderHairline,
               color: colors.outlineVariant,

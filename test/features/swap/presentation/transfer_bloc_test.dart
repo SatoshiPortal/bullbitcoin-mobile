@@ -3122,63 +3122,19 @@ void main() {
       });
     });
 
-    test('Boltz unavailable without the opt-in surfaces a failure', () async {
-      when(() => getSwapRoute.execute())
-          .thenAnswer((_) async => SwapRoute.boltz);
-      stubCreateChain(const Err(SwapsBoltzUnavailableFailure()));
-      bloc.emit(crossChain());
-
-      bloc.add(const TransferEvent.swapCreated('1000'));
-      await bloc.stream.firstWhere((state) => !state.isCreatingSwap);
-
-      expect(bloc.state.swapFailure, isA<SwapNetworkFailure>());
-      verifyNever(
-        () => orders.getQuote(
-          network: any(named: 'network'),
-          amountSat: any(named: 'amountSat'),
-          isInAmountFixed: any(named: 'isInAmountFixed'),
-          inNetwork: any(named: 'inNetwork'),
-          outNetwork: any(named: 'outNetwork'),
-        ),
-      );
-    });
-
     test(
-      'falls back to the exchange when the creation request failed',
+      'Boltz unavailable surfaces the failure and never asks the exchange',
       () async {
         when(() => getSwapRoute.execute())
-            .thenAnswer((_) async => SwapRoute.boltzWithExchangeFallback);
+            .thenAnswer((_) async => SwapRoute.boltz);
         stubCreateChain(const Err(SwapsBoltzUnavailableFailure()));
-        when(
-          () => getReceiveAddress.receiveAddress(
-            walletId: any(named: 'walletId'),
-          ),
-        ).thenAnswer(
-          (_) async => Ok(
-            WalletAddress(
-              walletId: 'wallet-2',
-              index: 0,
-              address: 'lq1destination',
-              createdAt: DateTime.utc(2026),
-              updatedAt: DateTime.utc(2026),
-            ),
-          ),
-        );
-        when(
-          () => orders.getQuote(
-            network: any(named: 'network'),
-            amountSat: any(named: 'amountSat'),
-            isInAmountFixed: any(named: 'isInAmountFixed'),
-            inNetwork: any(named: 'inNetwork'),
-            outNetwork: any(named: 'outNetwork'),
-          ),
-        ).thenAnswer((_) async => const Err(SwapNetworkFailure()));
         bloc.emit(crossChain());
 
         bloc.add(const TransferEvent.swapCreated('1000'));
         await bloc.stream.firstWhere((state) => !state.isCreatingSwap);
 
-        verify(
+        expect(bloc.state.swapFailure, isA<SwapNetworkFailure>());
+        verifyNever(
           () => orders.getQuote(
             network: any(named: 'network'),
             amountSat: any(named: 'amountSat'),
@@ -3186,13 +3142,13 @@ void main() {
             inNetwork: any(named: 'inNetwork'),
             outNetwork: any(named: 'outNetwork'),
           ),
-        ).called(1);
+        );
       },
     );
 
-    test('an amount Boltz refused never falls back', () async {
+    test('an amount Boltz refused never asks the exchange', () async {
       when(() => getSwapRoute.execute())
-          .thenAnswer((_) async => SwapRoute.boltzWithExchangeFallback);
+          .thenAnswer((_) async => SwapRoute.boltz);
       stubCreateChain(
         const Err(
           SwapsAmountOutOfLimitsFailure(minSat: 25000, maxSat: 1000000),
@@ -3215,9 +3171,9 @@ void main() {
       );
     });
 
-    test('a preflight limits failure never falls back', () async {
+    test('a preflight limits failure never asks the exchange', () async {
       when(() => getSwapRoute.execute())
-          .thenAnswer((_) async => SwapRoute.boltzWithExchangeFallback);
+          .thenAnswer((_) async => SwapRoute.boltz);
       when(() => getLimitsAndFees.execute(SwapType.bitcoinToLiquid))
           .thenAnswer((_) async => const Err(SwapsNetworkFailure()));
       bloc.emit(crossChain(receiveExactAmount: true));
@@ -3244,9 +3200,9 @@ void main() {
       );
     });
 
-    test('a Boltz refusal never falls back', () async {
+    test('a Boltz refusal never asks the exchange', () async {
       when(() => getSwapRoute.execute())
-          .thenAnswer((_) async => SwapRoute.boltzWithExchangeFallback);
+          .thenAnswer((_) async => SwapRoute.boltz);
       stubCreateChain(const Err(SwapsBoltzRejectedFailure()));
       bloc.emit(crossChain());
 

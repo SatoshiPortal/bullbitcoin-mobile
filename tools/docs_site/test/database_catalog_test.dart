@@ -97,7 +97,7 @@ final class ExampleDatabase {}
       expect(boltz.tables['swaps']?.primaryKey, ['network', 'id']);
       expect(
         boltz.tables['swaps']?.columns.first.constraints,
-        contains('Length: 12 to 12'),
+        contains('Length: 1 to 16'),
       );
 
       final secrets = DriftSchema.parse(_secrets, 1, _fixture(_secrets));

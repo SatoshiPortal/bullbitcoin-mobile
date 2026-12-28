@@ -1,6 +1,7 @@
 import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/boltz.dart' as boltz;
 import 'package:swaps/src/data/models/swap_model.dart';
+import 'package:swaps/src/domain/entities/zero_conf_policy.dart';
 import 'package:swaps/src/data/swap_status_mapper.dart';
 import 'package:swaps/src/domain/entities/swap.dart';
 import 'package:swaps/src/data/models/swap_network.dart';
@@ -35,6 +36,7 @@ void main() {
       boltzStatus: boltz.SwapStatus.txnMempool,
       transactionId: 'boltz-saw-lockup',
       now: now,
+      zeroConf: const ZeroConfPolicy(),
     );
 
     final updated = (mapping as SwapUpdated).swap as LnSendSwapModel;
@@ -48,6 +50,7 @@ void main() {
       boltzStatus: boltz.SwapStatus.txnConfirmed,
       transactionId: 'boltz-saw-different',
       now: now,
+      zeroConf: const ZeroConfPolicy(),
     );
 
     final updated = (mapping as SwapUpdated).swap as LnSendSwapModel;
@@ -61,6 +64,7 @@ void main() {
       boltzStatus: boltz.SwapStatus.txnMempool,
       transactionId: 'boltz-saw-lockup',
       now: now,
+      zeroConf: const ZeroConfPolicy(),
     );
     final paid = (withTxid as SwapUpdated).swap as LnSendSwapModel;
 
@@ -68,6 +72,7 @@ void main() {
       swap: paid,
       boltzStatus: boltz.SwapStatus.txnLockupFailed,
       now: now,
+      zeroConf: const ZeroConfPolicy(),
     );
 
     final outcome = (failure as SwapUpdated).swap as LnSendSwapModel;
@@ -80,6 +85,7 @@ void main() {
       boltzStatus: boltz.SwapStatus.txnMempool,
       transactionId: 'boltz-saw-lockup',
       now: now,
+      zeroConf: const ZeroConfPolicy(),
     );
 
     final updated = (mapping as SwapUpdated).swap as LnSendSwapModel;
@@ -96,6 +102,7 @@ void main() {
       boltzStatus: boltz.SwapStatus.txnMempool,
       transactionId: 'boltz-saw-lockup',
       now: now,
+      zeroConf: const ZeroConfPolicy(),
     );
 
     expect(mapping, isA<SwapUnchanged>());
@@ -114,6 +121,7 @@ void main() {
         boltzStatus: boltz.SwapStatus.txnMempool,
         transactionId: 'boltz-saw-lockup',
         now: now,
+        zeroConf: const ZeroConfPolicy(),
       );
 
       final updated = (mapping as SwapUpdated).swap as LnSendSwapModel;
@@ -128,6 +136,7 @@ void main() {
         boltzStatus: boltz.SwapStatus.txnMempool,
         transactionId: 'boltz-saw-other',
         now: now,
+        zeroConf: const ZeroConfPolicy(),
       );
 
       final updated = (mapping as SwapUpdated).swap as LnSendSwapModel;

@@ -212,5 +212,14 @@
   "swapSettingsRecovery": "Wiederherstellung",
   "swapSettingsRecover": "Einen Swap wiederherstellen",
   "sendFrom": "Von",
-  "sendTo": "An"
+  "sendTo": "An",
+  "swapSettingsZeroConfHeading": "Unbestätigte Swaps",
+  "swapSettingsZeroConfLiquidLabel": "Unbestätigte Liquid-Zahlungen akzeptieren",
+  "swapSettingsZeroConfLiquidDescription": "Einen Swap zu Liquid abschließen, sobald die Zahlung des Swap-Anbieters sichtbar ist, ohne auf ihre Bestätigung zu warten.",
+  "swapSettingsZeroConfBitcoinLabel": "Unbestätigte Bitcoin-Zahlungen akzeptieren",
+  "swapSettingsZeroConfBitcoinDescription": "Einen Swap zu Bitcoin abschließen, sobald die Zahlung des Swap-Anbieters sichtbar ist, ohne auf ihre Bestätigung zu warten.",
+  "swapSettingsZeroConfWarningTitle": "Unbestätigte Zahlungen akzeptieren?",
+  "swapSettingsZeroConfWarningMessage": "Dein Swap wird abgeschlossen, bevor die Zahlung des Swap-Anbieters bestätigt ist. Bis zur Bestätigung kann diese Zahlung noch ersetzt werden, und du könntest das Guthaben des Swaps verlieren.",
+  "swapSettingsZeroConfWarningConfirm": "Risiko akzeptieren",
+  "swapSettingsZeroConfWarningCancel": "Ausgeschaltet lassen"
 }

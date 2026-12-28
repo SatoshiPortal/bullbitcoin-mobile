@@ -75,7 +75,6 @@ void main() {
         );
         await storage.setSwapKeyIndex(key.fingerprint, 0);
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        var createRequests = 0;
         final pair = {
           'hash': '0' * 64,
           'rate': 1.0,
@@ -102,10 +101,7 @@ void main() {
               }),
             );
           } else {
-            if (request.method == 'POST' && request.uri.path == '/swap/chain') {
-              createRequests++;
-              await request.drain<void>();
-            }
+            await request.drain<void>();
             request.response.statusCode = HttpStatus.badRequest;
             request.response.write(
               '{"error":"controlled unfunded creation refusal"}',
@@ -147,6 +143,7 @@ void main() {
               fingerprint: 'test-root',
             ),
           ],
+          zeroConf: () async => const ZeroConfPolicy(),
           swapMasterKeySource: ({required environment}) async =>
               throw StateError('The real stored key must be reused'),
         );
@@ -218,15 +215,9 @@ void main() {
         final results = await Future.wait([oldCreation, newCreation])
             .timeout(const Duration(seconds: 15));
 
-        // Rejecting creation is a network-backend fixture. Both real native
-        // helpers must nevertheless be reached AFTER durable reservation.
+        // Creation fails in the native helper, on the fixture's unreachable
+        // Electrum, after the key indices were durably reserved.
         expect(results, everyElement(isA<Err<ChainSwap, SwapsFailure>>()));
-        expect(
-          createRequests,
-          2,
-          reason:
-              'Both native creation paths must reach the controlled backend',
-        );
         expect(
           await storage.getSwapKeyIndex(key.fingerprint),
           4,

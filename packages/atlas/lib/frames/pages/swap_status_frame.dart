@@ -137,6 +137,16 @@ class SwapStatusFrame extends StatelessWidget {
         rate: swapDemoCadPerBitcoin,
         showAmount: !hidden,
       );
+      TransactionDetailsAmount fee(int sats) => .sats(
+        sats,
+        sign: BullAmountSign.debit,
+        fiat: FormatAmount.reviewFiat(
+          sats,
+          'CAD',
+          rate: swapDemoCadPerBitcoin,
+          showAmount: true,
+        ),
+      );
       final qualifier = quote.external
           ? (funded ? null : copy.txDetailsRequested)
           : observedCredit != null
@@ -247,34 +257,27 @@ class SwapStatusFrame extends StatelessWidget {
               fees: [
                 (
                   label: const .kind(.lockupNetworkFee),
-                  amount: .sats(
-                    SwapQuoteFixture.lockupFee(quote.fromLiquid),
-                    sign: BullAmountSign.debit,
-                  ),
+                  amount: fee(SwapQuoteFixture.lockupFee(quote.fromLiquid)),
                 ),
                 (
                   label: const .kind(.receiveNetworkFee),
-                  amount: .sats(quote.claimFee, sign: BullAmountSign.debit),
+                  amount: fee(quote.claimFee),
                 ),
                 (
                   label: const .kind(.serverNetworkFees),
-                  amount: .sats(quote.serverFee, sign: BullAmountSign.debit),
+                  amount: fee(quote.serverFee),
                 ),
                 (
-                  label: const .kind(.transferFee),
-                  amount: .sats(quote.providerFee, sign: BullAmountSign.debit),
+                  label: const .transferFee(
+                    percent: SwapQuoteFixture.providerFeePercent,
+                  ),
+                  amount: fee(quote.providerFee),
                 ),
                 if (adjusted)
-                  (
-                    label: const .kind(.feeAdjustment),
-                    amount: .sats(17, sign: BullAmountSign.debit),
-                  ),
+                  (label: const .kind(.feeAdjustment), amount: fee(17)),
               ],
               estimate: !funded,
-              total: .sats(
-                adjusted ? quote.adjustedTotalFees : quote.totalFees,
-                sign: BullAmountSign.debit,
-              ),
+              total: fee(adjusted ? quote.adjustedTotalFees : quote.totalFees),
               afterTotal: [
                 (
                   label: const .kind(.lockupAmount),

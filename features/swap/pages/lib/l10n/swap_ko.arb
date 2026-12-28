@@ -414,5 +414,14 @@
   "sendTo": "으로",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  }
+  },
+  "swapSettingsZeroConfHeading": "미확인 스왑",
+  "swapSettingsZeroConfLiquidLabel": "미확인 Liquid 결제 허용",
+  "swapSettingsZeroConfLiquidDescription": "스왑 제공업체의 결제가 보이는 즉시, 확인을 기다리지 않고 Liquid로의 스왑을 완료합니다.",
+  "swapSettingsZeroConfBitcoinLabel": "미확인 Bitcoin 결제 허용",
+  "swapSettingsZeroConfBitcoinDescription": "스왑 제공업체의 결제가 보이는 즉시, 확인을 기다리지 않고 Bitcoin으로의 스왑을 완료합니다.",
+  "swapSettingsZeroConfWarningTitle": "미확인 결제를 허용할까요?",
+  "swapSettingsZeroConfWarningMessage": "스왑 제공업체의 결제가 확인되기 전에 스왑이 완료됩니다. 확인되기 전까지 그 결제는 여전히 대체될 수 있으며, 스왑 자금을 잃을 수 있습니다.",
+  "swapSettingsZeroConfWarningConfirm": "위험 감수",
+  "swapSettingsZeroConfWarningCancel": "끈 상태로 두기"
 }

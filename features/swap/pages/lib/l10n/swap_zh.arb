@@ -197,5 +197,14 @@
   "swapSettingsRecovery": "恢复",
   "swapSettingsRecover": "恢复兑换",
   "sendFrom": "摘自",
-  "sendTo": "致"
+  "sendTo": "致",
+  "swapSettingsZeroConfHeading": "未确认的 Swap",
+  "swapSettingsZeroConfLiquidLabel": "接受未确认的 Liquid 付款",
+  "swapSettingsZeroConfLiquidDescription": "一看到 Swap 服务商的付款就完成到 Liquid 的 Swap，无需等待其确认。",
+  "swapSettingsZeroConfBitcoinLabel": "接受未确认的 Bitcoin 付款",
+  "swapSettingsZeroConfBitcoinDescription": "一看到 Swap 服务商的付款就完成到 Bitcoin 的 Swap，无需等待其确认。",
+  "swapSettingsZeroConfWarningTitle": "接受未确认的付款？",
+  "swapSettingsZeroConfWarningMessage": "您的 Swap 会在 Swap 服务商的付款确认之前完成。在确认之前，该付款仍可能被替换，您可能会损失该 Swap 的资金。",
+  "swapSettingsZeroConfWarningConfirm": "接受风险",
+  "swapSettingsZeroConfWarningCancel": "保持关闭"
 }

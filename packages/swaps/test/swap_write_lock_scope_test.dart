@@ -94,6 +94,7 @@ void main() {
       required NetworkEnv environment,
     }) async => 1,
     wallets: ({required NetworkEnv environment}) async => const [],
+    zeroConf: () async => const ZeroConfPolicy(),
     swapMasterKeySource: ({required NetworkEnv environment}) async => null,
   );
 

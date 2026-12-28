@@ -218,9 +218,11 @@ final class TransactionDetailsFeeRow extends TransactionDetailsRowItem {
   Widget _link(BuildContext context, String label) {
     final loc = TransactionsLocalizations.of(context);
     final totalValue = total.resolve(context);
+    final totalFiat = total.resolveFiat(context);
     BullFeeLine line(TransactionDetailsFeeLine row) => BullFeeLine(
       label: row.label.resolve(context),
       value: row.amount.resolve(context),
+      detail: row.amount.resolveFiat(context),
     );
     return BullTextLink(
       text: totalValue,
@@ -238,6 +240,7 @@ final class TransactionDetailsFeeRow extends TransactionDetailsRowItem {
                         : TransactionDetailsLabelKind.totalFees)
                     .resolve(context),
             value: totalValue,
+            detail: totalFiat,
           ),
           afterTotal: [for (final row in afterTotal) line(row)],
           explanation: explanation.resolve(context),

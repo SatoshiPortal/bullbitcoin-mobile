@@ -2,6 +2,7 @@ import 'package:bolt11_decoder/bolt11_decoder.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:primitives/primitives.dart'
     show ConversionConstants, Network, calculatePercentage;
+import 'package:swaps/src/domain/entities/pending_claim.dart';
 
 part 'swap.freezed.dart';
 
@@ -156,6 +157,14 @@ sealed class Swap with _$Swap {
     String? receiveAddress,
     String? receiveTxid,
     @Default(false) bool wasDirectPayment,
+    // Set once the preimage may have left the device: a claim was signed, or
+    // a cooperative claim failed after the preimage went to Boltz. From then
+    // on the swap is only claimed on the script path, also after the timeout.
+    @Default(false) bool preimageSent,
+    // Our signed claim, stored before it is broadcast and dropped once
+    // [receiveTxid] is recorded: it is rebroadcast, never signed again.
+    PendingClaim? pendingClaim,
+    @Default(0) int refusedClaims,
     SwapFees? fees,
     int? expectedOnchainAmount,
     DateTime? completionTime,
@@ -227,6 +236,14 @@ sealed class Swap with _$Swap {
     String? receiveWalletId,
     String? receiveAddress,
     String? receiveTxid,
+    // Set once the preimage may have left the device: a claim was signed, or
+    // a cooperative claim failed after the preimage went to Boltz. From then
+    // on the swap is only claimed on the script path, also after the timeout.
+    @Default(false) bool preimageSent,
+    // Our signed claim, stored before it is broadcast and dropped once
+    // [receiveTxid] is recorded: it is rebroadcast, never signed again.
+    PendingClaim? pendingClaim,
+    @Default(0) int refusedClaims,
     String? refundAddress,
     String? refundTxid,
     SwapFees? fees,
@@ -337,6 +354,26 @@ sealed class Swap with _$Swap {
           : SwapAction.none,
   };
 
+  /// The provider has reported its lockup only as unconfirmed, or not yet,
+  /// while nothing of ours resolves the swap: a claim is tried against the
+  /// user's own chain source rather than waiting on the provider to report
+  /// the lockup confirmed.
+  bool get awaitsServerLockupConfirmation => switch (this) {
+    LnReceiveSwap(:final status, :final receiveTxid, :final wasDirectPayment) =>
+      status == SwapStatus.paid && receiveTxid == null && !wasDirectPayment,
+    ChainSwap(
+      :final status,
+      :final sendTxid,
+      :final receiveTxid,
+      :final refundTxid,
+    ) =>
+      status == SwapStatus.paid &&
+          sendTxid != null &&
+          receiveTxid == null &&
+          refundTxid == null,
+    LnSendSwap() => false,
+  };
+
   /// Whether our lockup came back. Boltz also reports a swap as refunded when it
   /// takes back its own lockup: ours is then still to be refunded.
   bool get isRefundedToUs => switch (this) {
@@ -346,26 +383,24 @@ sealed class Swap with _$Swap {
     LnReceiveSwap() => false,
   };
 
-  /// Our lockup is in while the swap still waits on the provider, or on a
-  /// claim or co-sign that keeps failing. Should it never finish, only the
+  /// Our lockup is in while the swap still waits on the provider, with
+  /// nothing of the provider's to claim. Should it never finish, only the
   /// script-path refund recovers the funds once the timelock passes; the
-  /// chain itself refuses the refund until then, so attempting is safe.
+  /// chain itself refuses the refund until then, so attempting is safe. A
+  /// swap whose provider lockup can be claimed or co-signed is never given up
+  /// for a refund.
   bool awaitsTimeoutRefund(DateTime now) =>
       now.difference(creationTime) >= const Duration(hours: 24) &&
       switch (this) {
         LnSendSwap(:final status, :final sendTxid, :final refundTxid) =>
-          (status == SwapStatus.paid || status == SwapStatus.canCoop) &&
-              sendTxid != null &&
-              refundTxid == null,
+          status == SwapStatus.paid && sendTxid != null && refundTxid == null,
         ChainSwap(
           :final status,
           :final sendTxid,
           :final refundTxid,
           :final receiveTxid,
         ) =>
-          (status == SwapStatus.paid ||
-                  status == SwapStatus.claimable ||
-                  status == SwapStatus.canCoop) &&
+          status == SwapStatus.paid &&
               sendTxid != null &&
               refundTxid == null &&
               receiveTxid == null,
@@ -378,13 +413,21 @@ sealed class Swap with _$Swap {
   bool mayStillNeedProvider(DateTime now) =>
       now.difference(creationTime) < const Duration(hours: 24);
 
-  /// Whether the user can push this swap forward by hand. Any lockup of ours
-  /// still to be refunded counts, whatever status the provider reports.
+  /// Signed claims of this swap a node refused before the engine offers the
+  /// user a retry of their own.
+  static const refusedClaimsBeforeUserRetry = 2;
+
+  /// The engine claims and refunds on its own. The user is offered a claim
+  /// retry only once nodes keep refusing the claims it signs, and a refund of
+  /// any lockup of ours still to be refunded, whatever status the provider
+  /// reports.
   bool get requiresAction =>
       nextAction == SwapAction.refund ||
       switch (this) {
-        LnReceiveSwap(:final status) ||
-        ChainSwap(:final status) => status == SwapStatus.claimable,
+        LnReceiveSwap(:final status, :final refusedClaims) ||
+        ChainSwap(:final status, :final refusedClaims) =>
+          status == SwapStatus.claimable &&
+              refusedClaims >= refusedClaimsBeforeUserRetry,
         LnSendSwap(:final status) => status == SwapStatus.canCoop,
       };
 
@@ -555,13 +598,17 @@ extension SwapFeePercent on Swap {
   static const double highTotalFeePercent = 5.0;
   static const int highProviderFeePercent = 1;
 
+  /// The provider's own fee, as a share of the amount, above which the user
+  /// is warned before they decide.
+  static const double providerFeeWarningPercent = 1.5;
+
   static bool isHighTotalFee({required int amountSat, required int feeSat}) =>
       feeSat * 100 > amountSat * highTotalFeePercent;
 
   static bool isHighProviderFee({
     required int amountSat,
     required int feeSat,
-  }) => feeSat > (amountSat * highProviderFeePercent / 100).ceil();
+  }) => feeSat * 100 > amountSat * providerFeeWarningPercent;
 
   int? get totalFeesSat {
     final fees = this.fees;

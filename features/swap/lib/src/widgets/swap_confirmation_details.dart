@@ -304,18 +304,6 @@ class SwapConfirmationDetails extends StatelessWidget {
           _SwapFeeBreakdown(fees: swap.fees, fiatOf: fiatOf),
 
           _divider(context),
-          if (showFeeWarnings && swap.showFeeWarning()) ...[
-            const SizedBox(height: 16),
-            BullInfoCard(
-              title: context.swapCopyForLocale.swapHighFeeWarning,
-              description: context.swapCopyForLocale
-                  .swapHighFeeWarningDescription(
-                    swap.getFeeAsPercentOfAmount().toStringAsFixed(2),
-                  ),
-              tagColor: context.appColors.error,
-              bgColor: context.appColors.errorContainer,
-            ),
-          ],
           if (showFeeWarnings && swap.isProviderFeeHigh) ...[
             const SizedBox(height: 16),
             BullInfoCard(
@@ -323,6 +311,18 @@ class SwapConfirmationDetails extends StatelessWidget {
               description: context.swapCopyForLocale
                   .swapHighProviderFeeWarningDescription(
                     swap.providerFeePercent.toStringAsFixed(2),
+                  ),
+              tagColor: context.appColors.error,
+              bgColor: context.appColors.errorContainer,
+            ),
+          ],
+          if (showFeeWarnings && swap.showFeeWarning()) ...[
+            const SizedBox(height: 16),
+            BullInfoCard(
+              title: context.swapCopyForLocale.swapHighFeeWarning,
+              description: context.swapCopyForLocale
+                  .swapHighFeeWarningDescription(
+                    swap.getFeeAsPercentOfAmount().toStringAsFixed(2),
                   ),
               tagColor: context.appColors.error,
               bgColor: context.appColors.errorContainer,

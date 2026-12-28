@@ -452,5 +452,6 @@
   "paymentOrderPaidOut": "{rail, select, bankTransfer{Nous avons envoyé le virement bancaire à votre destinataire.} eTransfer{Nous avons envoyé le virement Interac à votre destinataire.} sepa{Nous avons envoyé le virement SEPA à votre destinataire.} spei{Nous avons envoyé le virement SPEI à votre destinataire.} sinpe{Nous avons envoyé le virement SINPE à votre destinataire.} bill{Nous avons envoyé le paiement.} other{Nous avons envoyé le paiement à votre destinataire.}}",
   "paymentOrderPayoutDelayedDetails": "Le paiement de votre destinataire prend plus de temps que d’habitude. Contactez-nous au sujet de cette commande.",
   "paymentOrderPayoutFailedDetails": "Nous avons votre bitcoin, mais votre destinataire n’a pas été payé.",
-  "transactionDetailInstantWithdrawal": "Retrait instantané"
+  "transactionDetailInstantWithdrawal": "Retrait instantané",
+  "transactionDetailLabelTransferFeeWithRate": "Frais d'échange ({rate})"
 }

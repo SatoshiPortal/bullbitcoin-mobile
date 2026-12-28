@@ -3,83 +3,51 @@ import 'package:test/test.dart';
 
 void main() {
   group('SwapRoute.resolve', () {
-    test('is Boltz only until the user turns the fallback on', () {
+    test('uses the provider the user chose', () {
       expect(
-        SwapRoute.resolve(
-          exchangeFallbackEnabled: false,
-          devModeEnabled: false,
-          override: SwapRouteOverride.auto,
-        ),
+        SwapRoute.resolve(override: SwapRouteOverride.boltz),
         SwapRoute.boltz,
       );
       expect(
-        SwapRoute.resolve(
-          exchangeFallbackEnabled: true,
-          devModeEnabled: false,
-          override: SwapRouteOverride.auto,
-        ),
-        SwapRoute.boltzWithExchangeFallback,
-      );
-    });
-
-    test('ignores the override outside dev mode', () {
-      expect(
-        SwapRoute.resolve(
-          exchangeFallbackEnabled: false,
-          devModeEnabled: false,
-          override: SwapRouteOverride.exchangeOnly,
-        ),
-        SwapRoute.boltz,
-      );
-    });
-
-    test('pins the provider in dev mode', () {
-      expect(
-        SwapRoute.resolve(
-          exchangeFallbackEnabled: true,
-          devModeEnabled: true,
-          override: SwapRouteOverride.boltzOnly,
-        ),
-        SwapRoute.boltz,
-      );
-      expect(
-        SwapRoute.resolve(
-          exchangeFallbackEnabled: false,
-          devModeEnabled: true,
-          override: SwapRouteOverride.exchangeOnly,
-        ),
+        SwapRoute.resolve(override: SwapRouteOverride.exchange),
         SwapRoute.exchange,
       );
-      expect(
-        SwapRoute.resolve(
-          exchangeFallbackEnabled: true,
-          devModeEnabled: true,
-          override: SwapRouteOverride.auto,
-        ),
-        SwapRoute.boltzWithExchangeFallback,
-      );
+    });
+
+    test('no route combines both providers', () {
+      expect(SwapRoute.values, [SwapRoute.boltz, SwapRoute.exchange]);
+      expect(SwapRoute.boltz.startsWithBoltz, isTrue);
+      expect(SwapRoute.exchange.startsWithBoltz, isFalse);
     });
   });
 
-  group('SwapRoute.fallsBackToExchangeAfter', () {
-    const unavailable = SwapsBoltzUnavailableFailure();
-    const creationUnconfirmed = SwapsBoltzCreationUnconfirmedFailure();
-    const outOfLimits = SwapsAmountOutOfLimitsFailure(minSat: 1, maxSat: 2);
-    const rejected = SwapsBoltzRejectedFailure();
-    const network = SwapsNetworkFailure();
-
-    test('falls back only when the creation request to Boltz failed', () {
-      const route = SwapRoute.boltzWithExchangeFallback;
-      expect(route.fallsBackToExchangeAfter(unavailable), isTrue);
-      expect(route.fallsBackToExchangeAfter(outOfLimits), isFalse);
-      expect(route.fallsBackToExchangeAfter(creationUnconfirmed), isFalse);
-      expect(route.fallsBackToExchangeAfter(rejected), isFalse);
-      expect(route.fallsBackToExchangeAfter(network), isFalse);
+  group('SwapRouteOverride.fromStored', () {
+    test('nothing stored is Boltz', () {
+      expect(SwapRouteOverride.fromStored(null), SwapRouteOverride.boltz);
     });
 
-    test('never falls back without the user opt-in', () {
-      expect(SwapRoute.boltz.fallsBackToExchangeAfter(unavailable), isFalse);
-      expect(SwapRoute.boltz.fallsBackToExchangeAfter(outOfLimits), isFalse);
+    test('reads the current names', () {
+      expect(SwapRouteOverride.fromStored('boltz'), SwapRouteOverride.boltz);
+      expect(
+        SwapRouteOverride.fromStored('exchange'),
+        SwapRouteOverride.exchange,
+      );
+    });
+
+    test('still reads the names stored before the choice was the user\'s', () {
+      expect(SwapRouteOverride.fromStored('auto'), SwapRouteOverride.boltz);
+      expect(
+        SwapRouteOverride.fromStored('boltzOnly'),
+        SwapRouteOverride.boltz,
+      );
+      expect(
+        SwapRouteOverride.fromStored('exchangeOnly'),
+        SwapRouteOverride.exchange,
+      );
+    });
+
+    test('an unknown name is Boltz', () {
+      expect(SwapRouteOverride.fromStored('nope'), SwapRouteOverride.boltz);
     });
   });
 }
