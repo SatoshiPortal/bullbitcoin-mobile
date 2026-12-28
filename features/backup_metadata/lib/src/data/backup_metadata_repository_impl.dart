@@ -193,7 +193,6 @@ final class BackupMetadataRepositoryImpl
       inventory,
       selection,
       prepared,
-      automaticDrive: automaticDrive,
     );
     return (status: status, localOnly: false);
   }
@@ -322,15 +321,14 @@ final class BackupMetadataRepositoryImpl
     bool write,
     BackupInventory inventory,
     BackupSelection selection,
-    Map<BackupGroup, _GroupCapture> captures, {
-    required bool automaticDrive,
-  }) async {
+    Map<BackupGroup, _GroupCapture> captures,
+  ) async {
     final seen = <String>{};
     final destination = selection.destination;
     final hasSelectedGroup = inventory.groups.any(
       (group) => selection.groups.contains(group.id),
     );
-    if (destination == null || (!hasSelectedGroup && !automaticDrive)) {
+    if (destination == null || !hasSelectedGroup) {
       return BackupRunStatus(
         destination: destination,
         groups: [
@@ -344,6 +342,8 @@ final class BackupMetadataRepositoryImpl
       );
     }
 
+    // Only the automatic Drive preflight populates captures before inspection.
+    final ranDrivePreflight = captures.isNotEmpty;
     StorageSession? authorized;
     try {
       final session = await _authorize(
@@ -462,7 +462,7 @@ final class BackupMetadataRepositoryImpl
               );
             }
             _admit(live);
-            if (automaticDrive &&
+            if (ranDrivePreflight &&
                 skippable &&
                 state.metadataPath(scope) != null) {
               // The verified copy already has the current content.
