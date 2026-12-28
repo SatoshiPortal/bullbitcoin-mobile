@@ -1,14 +1,24 @@
 import 'package:atlas/frames/ark_demo.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullButton, BullFeeSheet, BullIdentifierSheet, BullTopBar;
+    show
+        BullAddressCard,
+        BullButton,
+        BullFeeSheet,
+        BullIdentifierSheet,
+        BullTopBar;
 import 'package:ark_pages/ark_pages.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:receive_pages/receive_pages.dart'
+    show ReceiveInvoiceData, ReceiveQrPage;
 
 import 'ark_frame_checks.dart';
 import 'refresh_frame_checks.dart';
+
+ReceiveInvoiceData? _invoice(WidgetTester tester) =>
+    tester.widget<ReceiveQrPage>(find.byType(ReceiveQrPage)).invoice;
 
 void main() {
   test('Ark fixtures have regtest prefixes and reject both Bech32 checksums', () {
@@ -61,35 +71,30 @@ void main() {
     final clipboard = _mockClipboard(tester);
     final selected = await mountArkVariant(tester, 'ark-receive');
     await tester.pumpAndSettle();
-    await tester.tap(find.text(demoArkAddress));
+    tester.widget<BullAddressCard>(find.byType(BullAddressCard)).onCopy?.call();
     await tester.pumpAndSettle();
     expect(clipboard(), demoArkAddress);
     expect(find.text('Copied to clipboard'), findsOneWidget);
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Lightning'));
+    await tester.tap(find.text('LIGHTNING'));
     await tester.pumpAndSettle();
     expect(selected['ark-receive'], 'lightning-amount');
     expect(
-      tester.widget<BullButton>(_button('Create request')).disabled,
+      tester.widget<BullButton>(_button('Create invoice')).disabled,
       isFalse,
     );
-    await tester.tap(_button('Create request'));
+    await tester.tap(_button('Create invoice'));
     await tester.pumpAndSettle();
     expect(selected['ark-receive'], 'lightning-invoice');
     final invoice = demoArkInvoice25000;
-    await tester.tap(find.text(invoice));
+    await tester.tap(find.text('COPY INVOICE'));
     await tester.pumpAndSettle();
     expect(clipboard(), invoice);
-    final page = tester.widget<ArkReceivePage>(find.byType(ArkReceivePage));
-    expect(page.data.feeSats, 40);
-    expect(page.data.netSats, 24960);
-    expect(page.data.netFiat?.value, 24.96);
-    expect(page.data.netFiat?.currencyCode, 'USD');
-    expect(find.text('24960'), findsOneWidget);
-    expect(find.text('~24.96 USD'), findsOneWidget);
-    expect(find.text('Invoice expires'), findsNothing);
+    expect(_invoice(tester)?.fees?.sats, 40);
+    expect(_invoice(tester)?.net?.sats, 24960);
+    expect(_invoice(tester)?.net?.fiat, 24.96);
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
   });
@@ -99,7 +104,7 @@ void main() {
   ) async {
     final selected = await mountArkVariant(tester, 'ark-receive');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Lightning'));
+    await tester.tap(find.text('LIGHTNING'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(EditableText), '369');
     await tester.pumpAndSettle();
@@ -109,17 +114,16 @@ void main() {
       '369',
     );
     expect(find.text('Check the destination and amount.'), findsNothing);
-    await tester.tap(_button('Create request'));
+    await tester.tap(_button('Create invoice'));
     await tester.pumpAndSettle();
     expect(selected['ark-receive'], 'lightning-rejected');
-    final rejected = tester.widget<ArkReceivePage>(find.byType(ArkReceivePage));
-    expect(rejected.data.destination, isNull);
+    expect(find.byType(ReceiveQrPage), findsNothing);
     expect(find.text('Check the destination and amount.'), findsOneWidget);
     expect(
       tester.widget<EditableText>(find.byType(EditableText)).controller.text,
       '369',
     );
-    await tester.tap(_button('Create request'));
+    await tester.tap(_button('Create invoice'));
     await tester.pumpAndSettle();
     expect(selected['ark-receive'], 'lightning-rejected');
     await tester.enterText(find.byType(EditableText), '370');
@@ -130,13 +134,15 @@ void main() {
       '370',
     );
     expect(find.text('Check the destination and amount.'), findsNothing);
-    await tester.tap(_button('Create request'));
+    await tester.tap(_button('Create invoice'));
     await tester.pumpAndSettle();
     expect(selected['ark-receive'], 'lightning-invoice-low');
-    final page = tester.widget<ArkReceivePage>(find.byType(ArkReceivePage));
-    expect(page.data.destination, demoArkInvoice370);
-    expect(page.data.feeSats, 40);
-    expect(page.data.netSats, 330);
+    expect(
+      tester.widget<ReceiveQrPage>(find.byType(ReceiveQrPage)).qrPayload,
+      demoArkInvoice370,
+    );
+    expect(_invoice(tester)?.fees?.sats, 40);
+    expect(_invoice(tester)?.net?.sats, 330);
     await tester.pump(const Duration(seconds: 4));
   });
 
@@ -145,7 +151,7 @@ void main() {
   ) async {
     final selected = await mountArkVariant(tester, 'ark-receive');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Lightning'));
+    await tester.tap(find.text('LIGHTNING'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(EditableText), '1234');
     await tester.pumpAndSettle();
@@ -154,7 +160,7 @@ void main() {
     await tester.enterText(find.byType(EditableText), '');
     await tester.pumpAndSettle();
     expect(selected['ark-receive'], 'lightning-empty');
-    await tester.tap(_button('Create request'));
+    await tester.tap(_button('Create invoice'));
     await tester.pumpAndSettle();
     expect(selected['ark-receive'], 'lightning-empty');
   });
@@ -164,20 +170,20 @@ void main() {
   ) async {
     final selected = await mountArkVariant(tester, 'ark-receive');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Lightning'));
+    await tester.tap(find.text('LIGHTNING'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(EditableText), '100000');
     await tester.pumpAndSettle();
     expect(selected['ark-receive'], 'lightning-large');
-    await tester.tap(_button('Create request'));
+    await tester.tap(_button('Create invoice'));
     await tester.pumpAndSettle();
     expect(selected['ark-receive'], 'lightning-invoice-large');
-    final page = tester.widget<ArkReceivePage>(find.byType(ArkReceivePage));
-    expect(page.data.destination, demoArkInvoice100000);
-    expect(page.data.feeSats, 40);
-    expect(page.data.netSats, 99960);
-    expect(find.text('99960'), findsOneWidget);
-    expect(find.text('~99.96 USD'), findsOneWidget);
+    expect(
+      tester.widget<ReceiveQrPage>(find.byType(ReceiveQrPage)).qrPayload,
+      demoArkInvoice100000,
+    );
+    expect(_invoice(tester)?.fees?.sats, 40);
+    expect(_invoice(tester)?.net?.sats, 99960);
     await tester.pump(const Duration(seconds: 4));
   });
 

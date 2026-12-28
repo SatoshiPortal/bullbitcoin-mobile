@@ -35,6 +35,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
+import 'package:receive_pages/receive_pages.dart' show ReceiveLocalizations;
 
 import 'ark_account_view_test.dart' as account_test;
 import 'ark_exit_request_view_test.dart' as exit_input;
@@ -239,7 +240,10 @@ class Rig {
 
   Widget app() => MaterialApp.router(
     theme: ThemeData(extensions: testBullExtensions),
-    localizationsDelegates: BullUiLocalizations.localizationsDelegates,
+    localizationsDelegates: [
+      ReceiveLocalizations.delegate,
+      ...BullUiLocalizations.localizationsDelegates,
+    ],
     supportedLocales: BullUiLocalizations.supportedLocales,
     routerConfig: router,
     // The loading bar animates until the owner is admitted; disabled

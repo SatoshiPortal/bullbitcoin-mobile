@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:ark/ark.dart';
-import 'package:ark_pages/ark_pages.dart' show ArkReviewFact;
 import 'package:bull_ark/src/data/ark_repository_impl.dart';
 import 'package:bull_ark/src/domain/ark_failure.dart';
 import 'package:bull_ark/src/domain/usecases/create_ark_receive_usecase.dart';
@@ -9,11 +8,13 @@ import 'package:bull_ark/src/domain/usecases/request_ark_receive_usecase.dart';
 import 'package:bull_ark/src/presentation/ark_receive_cubit.dart';
 import 'package:bull_ark/src/views/ark_receive_view.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullAmountSnapshot, BullBorderedTile, BullButton, BullQrCode;
+    show BullAddressCard, BullAmountSnapshot, BullButton, BullQrCode;
 import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
+import 'package:receive_pages/receive_pages.dart'
+    show ReceiveInvoiceData, ReceiveQrPage;
 
 import 'ark_information_widget_test.dart' show app;
 import 'ark_operations_test.dart' show account, Preferences;
@@ -54,9 +55,10 @@ ArkReceiveCubit controller(
   account: id ?? account(),
 );
 
-BullButton createRequest(WidgetTester tester) => tester.widget<BullButton>(
-  find.widgetWithText(BullButton, 'Create request'),
-);
+final createInvoice = find.widgetWithText(BullButton, 'CREATE INVOICE');
+
+ReceiveInvoiceData? invoiceData(WidgetTester tester) =>
+    tester.widget<ReceiveQrPage>(find.byType(ReceiveQrPage)).invoice;
 
 /// Answers busy [busyFor] times, then its destination.
 class BusyReceive extends FakeArkClient {
@@ -69,6 +71,18 @@ class BusyReceive extends FakeArkClient {
   ) async => busyFor-- > 0
       ? const Err(ArkWriterBusyFailure())
       : await super.receive(account, request);
+}
+
+/// Holds back the invoice only.
+class DelayedInvoice extends FakeArkClient {
+  final invoice = Completer<Result<ArkReceiveDestination, ArkWalletFailure>>();
+  @override
+  Future<Result<ArkReceiveDestination, ArkWalletFailure>> receive(
+    ArkAccountId account,
+    ArkReceiveRequest request,
+  ) => request is ArkBolt11ReceiveRequest
+      ? invoice.future
+      : super.receive(account, request);
 }
 
 void main() {
@@ -96,16 +110,9 @@ void main() {
       await tester.pumpAndSettle();
       // Already ready: nothing is requested again on open.
       expect(client.calls, ['receive']);
-      expect(find.text('Invoice'), findsOneWidget);
-      final tile = find.byType(BullBorderedTile);
-      expect(
-        find.descendant(of: tile, matching: find.text(destination().value)),
-        findsOneWidget,
-      );
       final qr = tester.widget<BullQrCode>(find.byType(BullQrCode));
       expect(qr.data, destination().value);
-      expect(qr.semanticsLabel, 'Lightning invoice');
-      // A tap copies exactly the displayed value.
+      // The button copies exactly the displayed value.
       final copied = <Object?>[];
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         SystemChannels.platform,
@@ -120,10 +127,7 @@ void main() {
           null,
         ),
       );
-      // The full-width QR can push the tile below the fold.
-      await tester.ensureVisible(tile);
-      await tester.pumpAndSettle();
-      await tester.tap(tile);
+      await tester.tap(find.text('COPY INVOICE'));
       await tester.pump();
       expect(copied, [
         {'text': destination().value},
@@ -157,7 +161,7 @@ void main() {
       // The old owner's automatic Ark address request stays pending.
       await tester.pump();
       expect(oldClient.calls, ['receive']);
-      await tester.tap(find.text('Lightning'));
+      await tester.tap(find.text('LIGHTNING'));
       await tester.pump();
       expect(find.byType(TextField), findsOneWidget);
       await tester.pumpWidget(app(ArkReceiveView(cubit: replacement)));
@@ -171,8 +175,10 @@ void main() {
       oldClient.reply.complete(Ok(destination()));
       await tester.pumpAndSettle();
       expect(amountFieldsAfterReplacement, 0);
-      expect(find.text('new-public-ark-address'), findsOneWidget);
-      expect(find.text('lnbcrt1public-test-invoice'), findsNothing);
+      expect(
+        tester.widget<BullQrCode>(find.byType(BullQrCode)).data,
+        'new-public-ark-address',
+      );
       final command = newClient.arguments
           .whereType<(ArkAccountId, ArkReceiveRequest)>()
           .single;
@@ -194,8 +200,7 @@ void main() {
       await tester.pumpWidget(app(ArkReceiveView(cubit: cubit)));
       await tester.pumpAndSettle();
       expect(find.text('Ark is unavailable. Try again.'), findsOneWidget);
-      expect(find.byType(ArkReviewFact), findsNothing);
-      expect(find.byType(BullBorderedTile), findsNothing);
+      expect(find.byType(BullAddressCard), findsNothing);
       expect(find.byType(BullQrCode), findsNothing);
       expect(client.calls, ['receive']);
     },
@@ -304,24 +309,19 @@ void main() {
       // Opening asked for the Ark address only.
       expect(client.calls, ['receive']);
       client.destination = Ok(destination());
-      await tester.tap(find.text('Lightning'));
+      await tester.tap(find.text('LIGHTNING'));
       await tester.pump();
-      expect(createRequest(tester).disabled, true);
+      expect(tester.widget<BullButton>(createInvoice).disabled, true);
       await tester.enterText(find.byType(TextField), '1000');
       await tester.pump();
       expect(client.calls, ['receive']);
-      await tester.tap(find.text('Create request'));
+      await tester.tap(createInvoice);
       await tester.pumpAndSettle();
-      expect(find.text('lnbcrt1public-test-invoice'), findsOneWidget);
-      expect(find.text('Create request'), findsNothing);
-      final rows = {
-        for (final fact in tester.widgetList<ArkReviewFact>(
-          find.byType(ArkReviewFact),
-        ))
-          fact.label: fact.value,
-      };
-      expect(rows['Fee (sats)'], '100');
-      expect(rows['Net amount (sats)'], '900');
+      expect(createInvoice, findsNothing);
+      final invoice = invoiceData(tester);
+      expect(invoice?.amount.sats, 1000);
+      expect(invoice?.fees?.sats, 100);
+      expect(invoice?.net?.sats, 900);
       expect(client.calls, ['receive', 'receive']);
       expect(
         client.arguments.whereType<(ArkAccountId, ArkReceiveRequest)>().last.$2,
@@ -358,20 +358,45 @@ void main() {
     );
     await tester.pumpAndSettle();
     client.destination = Ok(destination());
-    await tester.tap(find.text('Lightning'));
+    await tester.tap(find.text('LIGHTNING'));
     await tester.pump();
     await tester.enterText(find.byType(TextField), '1000');
     await tester.pump();
-    await tester.tap(find.text('Create request'));
+    await tester.tap(createInvoice);
     await tester.pumpAndSettle();
-    expect(find.text('lnbcrt1public-test-invoice'), findsOneWidget);
-    final rows = {
-      for (final fact in tester.widgetList<ArkReviewFact>(
-        find.byType(ArkReviewFact),
-      ))
-        fact.label: fact.value,
-    };
-    expect(rows['Fee (sats)'], '••••');
-    expect(rows['Net amount (sats)'], '••••');
+    expect(find.text('COPY INVOICE'), findsOneWidget);
+    for (final amount in ['100', '900', '1,000']) {
+      expect(find.textContaining(amount), findsNothing);
+    }
+  });
+
+  testWidgets('leaving an unfinished invoice still shows the address', (
+    tester,
+  ) async {
+    final client = DelayedInvoice()
+      ..destination = Ok(
+        ArkReceiveDestination(
+          kind: ArkDestinationKind.ark,
+          value: 'public-ark-address',
+        ),
+      );
+    final cubit = controller(client);
+    addTearDown(cubit.close);
+    await tester.pumpWidget(app(ArkReceiveView(cubit: cubit)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('LIGHTNING'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), '1000');
+    await tester.pump();
+    await tester.tap(createInvoice);
+    await tester.pump();
+    await tester.tap(find.text('ARK'));
+    await tester.pump();
+    client.invoice.complete(Ok(destination()));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<BullQrCode>(find.byType(BullQrCode)).data,
+      'public-ark-address',
+    );
   });
 }

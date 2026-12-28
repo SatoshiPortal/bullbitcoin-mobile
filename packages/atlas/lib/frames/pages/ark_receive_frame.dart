@@ -3,10 +3,11 @@ import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/ark_demo.dart';
 import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
-import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/receive_fixture.dart';
+import 'package:atlas/viewer/atlas_amount_preview.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:receive_pages/receive_pages.dart';
 
 /// What each Lightning variant of the receive route shows: the amount typed,
 /// the invoice made from it and what the wallet keeps once the fee is paid.
@@ -75,55 +76,98 @@ class ArkReceiveFrame extends StatelessWidget {
         null || 0 => '',
         final sats => sats.toString(),
       };
+      final invoice = amount?.invoice;
       return ArkReceivePage(
-        data: ArkReceiveData(
-          lightning: lightning,
-          loading: false,
-          hidden: AtlasWalletScope.of(context).hideAmounts,
-          failure: amount?.rejected == true ? const ArkRequestRejected() : null,
-          destination: !lightning ? demoArkAddress : amount.invoice,
-          destinationKind: !lightning
-              ? ArkReceiveDestinationKind.ark
-              : amount.invoice == null
-              ? null
-              : ArkReceiveDestinationKind.lightning,
-          feeSats: amount?.invoice == null ? null : demoArkLightningReceiveFee,
-          netSats: amount?.net,
-          netFiat: switch (amount?.net) {
-            final net? => demoArkFiatValue(net),
-            null => null,
-          },
-        ),
-        amountInput: lightning && amount.invoice == null
-            ? ArkReceiveAmountField(
-                input: shown,
-                readOnly: false,
-                equivalent: amount.sats == 0
-                    ? null
-                    : demoArkFiatValue(amount.sats),
-                // The field reports its initial text too; only an edit moves on.
-                onAmountChanged: (value) {
-                  if (_typed[value] case final next? when value != shown) {
-                    AtlasFixtureVariants.select(context, entry.id, next);
-                  }
-                },
-              )
-            : null,
+        lightning: lightning,
+        loading: false,
         onBack: () => AtlasLink.back(context, fallbackEntryId: 'ark-account'),
         onSelect: (value) => AtlasFixtureVariants.select(
           context,
           entry.id,
           value ? 'lightning-amount' : 'ark',
         ),
-        onCopy: (value) => copyReceiveFixture(context, value),
-        onGenerate: switch (amount?.sats) {
-          null || 0 => null,
-          _ => () => AtlasFixtureVariants.select(
-            context,
-            entry.id,
-            _created[variant] ?? 'lightning-invoice',
-          ),
-        },
+        child: amount == null
+            ? ReceiveQrPage(
+                isLightning: false,
+                qrPayload: demoArkAddress,
+                addressText: demoArkAddress,
+                address: const SizedBox.shrink(),
+                onOpenAddress: () => ReceiveAddressSheet.show(
+                  context,
+                  builder: (_) => ReceiveAddressSheet(
+                    address: demoArkAddress,
+                    request: demoArkAddress,
+                    onShare: () {},
+                  ),
+                ),
+                onCopyAddress: () =>
+                    copyReceiveFixture(context, demoArkAddress),
+              )
+            : invoice == null
+            ? ReceiveAmountPage(
+                amountInput: AtlasAmountPreview(
+                  key: ValueKey(variant),
+                  initialSat: amount.sats == 0 ? null : amount.sats,
+                  editable: true,
+                  builder: (controller) => ReceiveAmountField(
+                    controller:
+                        controller ??
+                        (throw StateError('Missing preview controller')),
+                    readOnly: false,
+                    isLiquid: false,
+                    framed: false,
+                    hero: true,
+                    defaultCurrencyCode: 'USD',
+                    currencies: receiveQuotes,
+                    // The field reports its initial text too; only an edit moves on.
+                    onEntryChanged: (entered) {
+                      final typed = entered.sats?.toString() ?? '';
+                      if (_typed[typed] case final next?
+                          when entered.isEdit && typed != shown) {
+                        AtlasFixtureVariants.select(context, entry.id, next);
+                      }
+                    },
+                  ),
+                ),
+                advancedSettings: const SizedBox.shrink(),
+                failure: amount.rejected
+                    ? const ArkRequestRejected().text(context)
+                    : null,
+                action: ReceiveAmountAction.createInvoice,
+                onContinue: amount.sats == 0
+                    ? null
+                    : () => AtlasFixtureVariants.select(
+                        context,
+                        entry.id,
+                        _created[variant] ?? 'lightning-invoice',
+                      ),
+              )
+            : ReceiveQrPage(
+                isLightning: true,
+                qrPayload: invoice,
+                addressText: invoice,
+                address: const SizedBox.shrink(),
+                onOpenAddress: () => ReceiveInvoicePreview.showDetail(
+                  context,
+                  data: invoice,
+                  clipboardText: invoice,
+                ),
+                onCopyAddress: () => copyReceiveFixture(context, invoice),
+                invoice: ReceiveInvoiceData(
+                  amount: receiveFixtureAmount(amount.sats),
+                  fees: receiveFixtureAmount(demoArkLightningReceiveFee),
+                  net: switch (amount.net) {
+                    final net? => receiveFixtureAmount(net),
+                    null => null,
+                  },
+                  note: '',
+                ),
+                onEditAmount: () => AtlasFixtureVariants.select(
+                  context,
+                  entry.id,
+                  'lightning-amount',
+                ),
+              ),
       );
     },
   );

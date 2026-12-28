@@ -78,12 +78,7 @@ export 'src/ark_operation_review_page.dart'
     show ArkOperationReviewData, ArkOperationReviewPage;
 export 'src/ark_payment_page.dart'
     show ArkPaymentData, ArkPaymentPage, ArkPaymentPageStep;
-export 'src/ark_receive_page.dart'
-    show
-        ArkReceiveAmountField,
-        ArkReceiveData,
-        ArkReceiveDestinationKind,
-        ArkReceivePage;
+export 'src/ark_receive_page.dart' show ArkReceivePage;
 export 'src/ark_request_failure.dart'
     show ArkRequestFailed, ArkRequestFailure, ArkRequestRejected;
 export 'src/ark_review_facts.dart'

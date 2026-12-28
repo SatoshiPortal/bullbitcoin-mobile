@@ -20,6 +20,7 @@ import 'package:bb_mobile/generated/novlang/novlang_settings_localizations.dart'
 import 'package:bb_mobile/locator.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:ark_pages/ark_pages.dart' show ArkLocalizations;
+import 'package:receive_pages/receive_pages.dart' show ReceiveLocalizations;
 import 'package:shortcuts/shortcuts.dart';
 import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegate;
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -233,6 +234,7 @@ class ArkShellVisualFixtures {
             ...novlangLocalizationsDelegates(NovlangPolicy.apple),
             bullUiLocalizationsDelegate,
             ArkLocalizations.delegate,
+            ReceiveLocalizations.delegate,
             const NovlangShortcutsLocalizationsDelegate(
               NovlangPolicy.apple,
               ShortcutsFallbackDelegate(),

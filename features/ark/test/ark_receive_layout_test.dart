@@ -1,7 +1,6 @@
 import 'package:ark/ark.dart';
 import 'package:bull_ark/src/views/ark_receive_view.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullBorderedTile, BullQrCode, ValueKey;
+import 'package:bull_ui/bull_ui.dart' show BullAddressCard, BullQrCode;
 import 'package:ark_pages/ark_pages.dart' show ArkReceivePage;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Size;
@@ -37,27 +36,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ArkReceivePage), findsOneWidget);
       final qr = tester.widget<BullQrCode>(find.byType(BullQrCode));
-      // The QR spans the content width: the 390 screen less 16 each side.
-      expect(qr.size, 358);
-      final square = find.byKey(const ValueKey('ark-receive-qr'));
-      expect(tester.getSize(square), const Size(358, 358));
-      expect(tester.getCenter(square).dx, 195);
       expect(qr.data, 'public-layout-fixture-$kind');
-      // The published kind names the value under the QR, in its tile.
-      final label = find.text(
-        kind == ArkDestinationKind.ark ? 'Address' : 'Invoice',
-      );
-      expect(label, findsOneWidget);
+      // As on the app's receive screen: the address has its card, an invoice its copy button.
       expect(
-        tester.getTopLeft(label).dy,
-        greaterThan(tester.getBottomLeft(square).dy),
+        find.byType(BullAddressCard),
+        kind == ArkDestinationKind.ark ? findsOneWidget : findsNothing,
       );
       expect(
-        find.descendant(
-          of: find.byType(BullBorderedTile),
-          matching: find.text('public-layout-fixture-$kind'),
-        ),
-        findsOneWidget,
+        find.text('COPY INVOICE'),
+        kind == ArkDestinationKind.ark ? findsNothing : findsOneWidget,
       );
       expect(tester.takeException(), isNull);
       expect(client.calls, ['receive']);

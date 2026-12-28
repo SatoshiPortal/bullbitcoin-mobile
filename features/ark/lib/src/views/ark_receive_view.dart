@@ -1,12 +1,15 @@
 import 'dart:async';
 
-import 'package:ark/ark.dart' show ArkDestinationKind;
+import 'package:address_view/address_view.dart' show AddressIdentifierSheet;
+import 'package:ark/ark.dart' show ArkDestinationKind, ArkReceiveDestination;
 import 'package:ark_pages/ark_pages.dart';
+import 'package:bull_pricer/bull_pricer.dart' show BitcoinPrice;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
+import 'package:material_ui/material_ui.dart' show Builder, Image;
 import 'package:primitives/primitives.dart' show Sats;
+import 'package:receive_pages/receive_pages.dart';
 
-import '../ark_amount.dart';
 import '../domain/ark_display_data_port.dart';
 import '../presentation/ark_failure_l10n.dart';
 import '../presentation/ark_receive_cubit.dart';
@@ -21,17 +24,31 @@ class ArkReceiveView extends StatefulWidget {
 }
 
 class _ArkReceiveViewState extends State<ArkReceiveView> {
-  String _amount = '';
-  bool _lightning = false;
+  final _amount = TextEditingController();
+
+  /// The typed amount, null while it cannot be requested.
+  BigInt? _sats;
+  late bool _lightning = _showsInvoice;
   late StreamSubscription<ArkReceiveState> _subscription;
   @override
   void initState() {
     super.initState();
-    _subscription = widget.cubit.stream.listen((_) {
-      if (mounted) setState(() {});
-    });
+    _subscription = widget.cubit.stream.listen(_changed);
     // Like the app's Receive: the address is there when the screen opens.
     WidgetsBinding.instance.addPostFrameCallback((_) => _requestAddress());
+  }
+
+  bool get _showsInvoice => switch (widget.cubit.state) {
+    ArkReceiveReady(:final destination) =>
+      destination.kind == ArkDestinationKind.bolt11,
+    _ => false,
+  };
+
+  void _changed(ArkReceiveState state) {
+    if (!mounted) return;
+    setState(() {});
+    // An invoice left unfinished held back the address.
+    if (state is ArkReceiveEditing && state.failure == null) _requestAddress();
   }
 
   void _requestAddress() {
@@ -53,11 +70,10 @@ class _ArkReceiveViewState extends State<ArkReceiveView> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.cubit != widget.cubit) {
       _subscription.cancel();
-      _subscription = widget.cubit.stream.listen((_) {
-        if (mounted) setState(() {});
-      });
-      _amount = '';
-      _lightning = false;
+      _subscription = widget.cubit.stream.listen(_changed);
+      _amount.clear();
+      _sats = null;
+      _lightning = _showsInvoice;
       // A new account shows its own address, as when the screen opens.
       WidgetsBinding.instance.addPostFrameCallback((_) => _requestAddress());
     }
@@ -66,80 +82,157 @@ class _ArkReceiveViewState extends State<ArkReceiveView> {
   @override
   void dispose() {
     _subscription.cancel();
+    _amount.dispose();
     super.dispose();
   }
 
+  BitcoinPrice? get _price =>
+      widget.displayData?.account == widget.cubit.account
+      ? widget.displayData?.price
+      : null;
+
+  ReceiveAmountData _data(Sats amount) => (
+    sats: amount.value.toInt(),
+    fiat: _price?.fiatValueOf(amount.value),
+    fiatCurrencyCode: _price?.currency.code ?? '',
+  );
+
   @override
   Widget build(BuildContext context) {
-    final owner = widget.cubit;
-    final account = owner.account;
-    final state = owner.state;
-    final ready = state is ArkReceiveReady ? state : null;
-    final destination = ready?.destination;
-    final net = destination?.net;
+    final state = widget.cubit.state;
+    final destination = state is ArkReceiveReady ? state.destination : null;
+    final failure = switch (state) {
+      ArkReceiveEditing(:final failure?) =>
+        failure.toRequestFailure(context).text(context),
+      _ => null,
+    };
     return ArkReceivePage(
-      data: ArkReceiveData(
-        hidden: !arkAmountsVisible(context),
-        lightning: _lightning,
-        loading: state is ArkReceiveLoading,
-        destination: destination?.value,
-        destinationKind: switch (destination?.kind) {
-          ArkDestinationKind.ark => ArkReceiveDestinationKind.ark,
-          ArkDestinationKind.bolt11 => ArkReceiveDestinationKind.lightning,
-          ArkDestinationKind.bitcoin => ArkReceiveDestinationKind.unknown,
-          null => null,
-        },
-        failure: switch (state) {
-          ArkReceiveEditing(:final failure?) => failure.toRequestFailure(
-            context,
-          ),
-          _ => null,
-        },
-        feeSats: destination?.fee?.value.toInt(),
-        netSats: net?.value.toInt(),
-        netFiat: net == null
-            ? null
-            : arkFiat(
-                context,
-                net,
-                widget.displayData?.account == account
-                    ? widget.displayData?.price
-                    : null,
-              ),
-        expiresAt: destination?.expiresAt,
-      ),
-      amountInput: _lightning && destination == null
-          ? ArkReceiveAmountField(
-              input: _amount,
-              readOnly: state is ArkReceiveLoading,
-              equivalent: switch (BigInt.tryParse(_amount)) {
-                final sats? when !sats.isNegative => arkFiat(
-                  context,
-                  Sats(sats),
-                  widget.displayData?.account == account
-                      ? widget.displayData?.price
-                      : null,
-                ),
-                _ => null,
-              },
-              onAmountChanged: (text) {
-                if (text == _amount) return;
-                widget.cubit.edit();
-                setState(() => _amount = text);
-              },
-            )
-          : null,
-      onBack: () => Navigator.pop(context),
+      lightning: _lightning,
+      loading: state is ArkReceiveLoading,
       onSelect: _select,
-      onCopy: _copy,
-      onGenerate: state is ArkReceiveLoading || _amount.isEmpty
+      onBack: () => Navigator.pop(context),
+      child: !_lightning
+          ? _addressPage(context, destination, failure)
+          : destination == null
+          ? _amountPage(state is ArkReceiveLoading, failure)
+          : _invoicePage(context, destination),
+    );
+  }
+
+  Widget _qrLogo(BuildContext context) =>
+      Image(image: BullBrandAssets.mark, color: context.bull.onSurfaceFixed);
+
+  Widget _addressPage(
+    BuildContext context,
+    ArkReceiveDestination? destination,
+    String? failure,
+  ) {
+    final address = destination?.value ?? '';
+    return ReceiveQrPage(
+      key: const ValueKey('ark-receive-address'),
+      isLightning: false,
+      qrPayload: address,
+      addressText: address,
+      address: const SizedBox.shrink(),
+      onOpenAddress: () => ReceiveAddressSheet.show(
+        context,
+        builder: (_) => ReceiveAddressSheet(
+          address: address,
+          request: address,
+          onShare: AddressIdentifierSheet.shareAction(
+            context,
+            address: address,
+            failureMessage: context.loc.unavailable,
+          ),
+        ),
+      ),
+      onCopyAddress: () => _copy(address),
+      qrLogo: _qrLogo(context),
+      addressFailure: failure,
+      onRetry: _requestAddress,
+    );
+  }
+
+  Widget _amountPage(bool loading, String? failure) => ReceiveAmountPage(
+    amountInput: ReceiveAmountField(
+      controller: _amount,
+      readOnly: loading,
+      isLiquid: false,
+      framed: false,
+      hero: true,
+      defaultCurrencyCode: _price?.currency.code,
+      currencies: [
+        if (_price case final price?)
+          (
+            code: price.currency.code,
+            decimals: price.currency.decimals,
+            price: price.fiatAmount,
+            priceAt: price.fetchedAt,
+          ),
+      ],
+      onEntryChanged: (entry) {
+        final sats = entry.isValid ? entry.sats : null;
+        if (entry.isEdit) widget.cubit.edit();
+        setState(() => _sats = (sats?.sign ?? 0) > 0 ? sats : null);
+      },
+    ),
+    advancedSettings: const SizedBox.shrink(),
+    failure: failure,
+    action: loading
+        ? ReceiveAmountAction.creatingInvoice
+        : ReceiveAmountAction.createInvoice,
+    onContinue: loading || _sats == null
+        ? null
+        : () => widget.cubit.request(lightning: true, amount: '$_sats'),
+  );
+
+  Widget _invoicePage(BuildContext context, ArkReceiveDestination destination) {
+    final invoice = destination.value;
+    final net = destination.net;
+    final fee = destination.fee;
+    return ReceiveQrPage(
+      key: const ValueKey('ark-receive-invoice'),
+      isLightning: true,
+      qrPayload: invoice,
+      addressText: invoice,
+      address: const SizedBox.shrink(),
+      onOpenAddress: () => ReceiveInvoicePreview.showDetail(
+        context,
+        data: invoice,
+        clipboardText: invoice,
+      ),
+      onCopyAddress: () => _copy(invoice),
+      invoice: net == null || fee == null
           ? null
-          : () => widget.cubit.request(lightning: true, amount: _amount),
+          : ReceiveInvoiceData(
+              amount: _data(Sats(net.value + fee.value)),
+              fees: _data(fee),
+              net: _data(net),
+              note: '',
+            ),
+      onEditAmount: widget.cubit.edit,
+      onShowFees: fee == null
+          ? null
+          : () => ReceiveFeesSection.show(
+              context,
+              child: Builder(
+                builder: (context) => ReceiveFeesSection(
+                  onClose: () => Navigator.of(context).pop(),
+                  pending: false,
+                  fees: const [],
+                  total: _data(fee),
+                  referenceKind: ReceiveFeeReferenceKind.transfer,
+                  reference: null,
+                  onCopyReference: null,
+                ),
+              ),
+            ),
+      qrLogo: _qrLogo(context),
     );
   }
 
   void _copy(String value) {
     Clipboard.setData(ClipboardData(text: value));
-    BullSnackBar.show(context, message: context.loc.copied);
+    showReceiveCopiedMessage(context);
   }
 }

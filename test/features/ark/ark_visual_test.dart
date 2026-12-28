@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:bull_ui/app_theme.dart';
 import 'package:ark_pages/ark_pages.dart' show ArkLocalizations;
+import 'package:receive_pages/receive_pages.dart' show ReceiveLocalizations;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -52,6 +53,7 @@ void main() {
             supportedLocales: ArkLocalizations.supportedLocales,
             localizationsDelegates: const [
               ArkLocalizations.delegate,
+              ReceiveLocalizations.delegate,
               ...GlobalMaterialLocalizations.delegates,
             ],
             // Around the navigator, so a sheet over the screen is captured

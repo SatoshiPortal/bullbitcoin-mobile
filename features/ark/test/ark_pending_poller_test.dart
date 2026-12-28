@@ -82,7 +82,8 @@ void main() {
 
     rig.client.destination = Ok(destination());
     final cubit = page<ArkReceiveView>(tester).cubit;
-    cubit.edit();
+    await tester.tap(find.text('LIGHTNING'));
+    await tester.pump();
     await cubit.request(lightning: true, amount: '1000');
     await tester.pump();
     await tester.pump();

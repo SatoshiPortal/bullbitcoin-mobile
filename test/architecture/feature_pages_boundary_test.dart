@@ -9,7 +9,12 @@ import 'workspace_sources.dart';
 
 /// Reviewed direct dependencies between visual members, not runtime features.
 const kAllowedCrossPagesEdges = <String, Set<String>>{
-  'ark_pages': {'bitcoin_price_pages', 'overview_pages', 'transactions_pages'},
+  'ark_pages': {
+    'bitcoin_price_pages',
+    'overview_pages',
+    'receive_pages',
+    'transactions_pages',
+  },
   'backup_metadata_pages': {'transactions_pages'},
   'coins_pages': {'overview_pages'},
   'exchange_pages': {'overview_pages'},
