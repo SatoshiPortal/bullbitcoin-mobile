@@ -78,6 +78,18 @@ class Client extends FakeArkClient {
   }
 }
 
+/// Answers busy [busyFor] times, then creates.
+class BusyClient extends Client {
+  int busyFor;
+  BusyClient(this.busyFor);
+  @override
+  Future<Result<ArkSnapshot, ArkWalletFailure>> create(
+    ArkAccountConfig config,
+  ) => busyFor-- > 0
+      ? Future.value(const Err(ArkWriterBusyFailure()))
+      : super.create(config);
+}
+
 class Fixture {
   Fixture() {
     // The page closes its next-round helper; tests stand in for the page.
@@ -126,6 +138,20 @@ class Fixture {
 }
 
 void main() {
+  test('turning Ark on waits for a synchronization in progress', () async {
+    final client = BusyClient(2)..snapshot = Ok(snapshot(account()));
+    final preferences = Preferences();
+    final waits = <Duration>[];
+    final result = await EnableArkUsecase(
+      ArkRepositoryImpl(client),
+      preferences,
+      Provisioner(),
+      wait: (delay) async => waits.add(delay),
+    ).execute(config(), privacyDisclosureAccepted: true);
+    expect(result, isA<Ok<ArkSnapshot, ArkFailure>>());
+    expect(waits, hasLength(2));
+    expect(preferences.enabled, isTrue);
+  });
   for (final (recovery, enabled) in [
     (ArkRecoveryStatus.incomplete, true),
     (ArkRecoveryStatus.failed, false),
@@ -449,6 +475,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Ark is unavailable. Try again.'), findsOneWidget);
       expect(identical(f.cubit.state.settings?.config, captured), true);
+      expect(
+        tester.widget<BullSwitch>(find.byType(BullSwitch)).onChanged,
+        isNotNull,
+      );
       f.preferences.failEnable = false;
       await f.cubit.enable(privacyDisclosureAccepted: true);
       expect(f.walletCalls, ['create', 'create']);

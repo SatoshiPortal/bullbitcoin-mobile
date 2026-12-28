@@ -183,7 +183,7 @@ class _ArkSettingsViewState extends State<ArkSettingsView> {
       autoswap: _autoswap(context, guarded(widget.onAutoswap)),
       onBack: () => Navigator.pop(context),
       onRetry: owner.load,
-      onToggle: state is ArkSettingsReady && settings != null
+      onToggle: !state.busy && settings != null
           ? (value) {
               if (!current() || value == owner.state.settings?.enabled) return;
               if (value) {
