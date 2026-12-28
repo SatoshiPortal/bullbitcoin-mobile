@@ -45,5 +45,6 @@
   "bip329LabelsImportSubtitle": "Depuis un fichier .jsonl",
   "bip329LabelsTitle": "Étiquettes",
   "systemLabelArkExpiryPayout": "Versement d’expiration Ark",
-  "systemLabelArkAutoswap": "Transfert automatique Ark"
+  "systemLabelArkAutoswap": "Transfert automatique Ark",
+  "systemLabelArkExitFee": "Frais de sortie d’urgence"
 }

@@ -9,6 +9,7 @@ const exchangeBuyLabelSystem = 'exchange_buy';
 const exchangeSellLabelSystem = 'exchange_sell';
 const arkExpiryPayoutLabelSystem = 'ark-expiry-payout';
 const arkAutoswapLabelSystem = 'ark-autoswap';
+const arkExitFeeLabelSystem = 'ark-exit-fee';
 
 enum LabelTypeColumn { tx, address, pubkey, input, output, xpub }
 

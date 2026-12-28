@@ -152,5 +152,9 @@
   "systemLabelArkAutoswap": "Ark autoswap",
   "@systemLabelArkAutoswap": {
     "description": "System label for an address or transaction that brings an automatic transfer from Ark into a Bitcoin wallet"
+  },
+  "systemLabelArkExitFee": "Emergency exit fee",
+  "@systemLabelArkExitFee": {
+    "description": "System label for a transaction that pays the network fee of an Ark emergency exit"
   }
 }
