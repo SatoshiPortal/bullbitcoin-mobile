@@ -16,6 +16,8 @@ class CheckError extends Error {
   }
 }
 
+class TransientCheckError extends CheckError {}
+
 export function createTokenSigner(env) {
   const keyId = env.APP_STORE_CONNECT_API_KEY_ID?.trim();
   const issuerId = env.APP_STORE_CONNECT_ISSUER_ID?.trim();
@@ -24,9 +26,8 @@ export function createTokenSigner(env) {
   let key;
   try {
     // The pinned upload action passes its PKCS#8 PEM input straight to Node
-    // crypto (and writes that same input to .p8). Also accept escaped line
-    // breaks here; the action itself still needs literal PEM line breaks.
-    const pem = env.APP_STORE_CONNECT_API_PRIVATE_KEY.trim().replace(/\\r\\n|\\n/g, '\n');
+    // crypto (and writes that same input to .p8), without unescaping it.
+    const pem = env.APP_STORE_CONNECT_API_PRIVATE_KEY.trim();
     key = createPrivateKey(pem);
     if (key.asymmetricKeyType !== 'ec' || key.asymmetricKeyDetails.namedCurve !== 'prime256v1') {
       throw new Error('Expected a P-256 key');
@@ -54,21 +55,25 @@ function createClient(request, token, remaining) {
       if (visited.has(url.href)) throw new CheckError(`GET ${label} returned invalid pagination.`);
       visited.add(url.href);
       const timeout = Math.min(15_000, Math.floor(remaining()));
-      if (timeout <= 0) throw new CheckError(`GET ${label} exceeded the time limit.`);
+      if (timeout <= 0) throw new TransientCheckError(`GET ${label} exceeded the time limit.`);
 
+      const authorization = `Bearer ${token()}`;
       let response;
       try {
         response = await request(url, {
           method: 'GET',
           redirect: 'error',
-          headers: { Authorization: `Bearer ${token()}` },
+          headers: { Authorization: authorization },
           signal: AbortSignal.timeout(timeout),
         });
       } catch {
-        throw new CheckError(`GET ${label} could not be completed.`);
+        throw new TransientCheckError(`GET ${label} could not be completed.`);
       }
       if (response.status !== 200) {
-        throw new CheckError(`GET ${label} returned HTTP ${response.status}.`, response.status);
+        const status = response.status;
+        const transient = status === 408 || status === 429 || (status >= 500 && status < 600);
+        const Failure = transient ? TransientCheckError : CheckError;
+        throw new Failure(`GET ${label} returned HTTP ${status}.`, status);
       }
 
       let page;
@@ -97,7 +102,8 @@ function createClient(request, token, remaining) {
 async function findApp(list) {
   let id;
   for await (const app of list('/v1/apps', { 'filter[bundleId]': bundleId })) {
-    if (id || app?.attributes?.bundleId !== bundleId || !/^[a-zA-Z0-9_-]+$/.test(app?.id ?? '')) {
+    if (app?.attributes?.bundleId !== bundleId) continue;
+    if (id || typeof app.id !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(app.id)) {
       throw new CheckError('GET /v1/apps did not identify exactly one matching application.');
     }
     id = app.id;
@@ -169,16 +175,20 @@ async function preflight(list, log, id, version, number) {
 async function poll(list, id, version, number, remaining, wait, log) {
   const filters = { ...buildFilters(id, version), 'filter[version]': number };
   while (remaining() > 0) {
-    for await (const build of list('/v1/builds', filters)) {
-      const state = build?.attributes?.processingState;
-      if (state === 'VALID') {
-        log('App Store Connect processing is VALID.');
-        return 0;
+    try {
+      for await (const build of list('/v1/builds', filters)) {
+        const state = build?.attributes?.processingState;
+        if (state === 'VALID') {
+          log('App Store Connect processing is VALID.');
+          return 0;
+        }
+        if (state === 'INVALID' || state === 'FAILED') {
+          log(`::error::App Store Connect rejected the uploaded IPA: processing is ${state}.`);
+          return 1;
+        }
       }
-      if (state === 'INVALID' || state === 'FAILED') {
-        log(`::error::App Store Connect rejected the uploaded IPA: processing is ${state}.`);
-        return 1;
-      }
+    } catch (error) {
+      if (!(error instanceof TransientCheckError)) throw error;
     }
     const delay = Math.min(30_000, remaining());
     if (delay > 0) await wait(delay);

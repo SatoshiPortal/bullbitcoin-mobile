@@ -16,8 +16,7 @@ const env = {
 
 test('JWTs use ES256 with a 64-byte IEEE-P1363 signature and a short lifetime', () => {
   const now = 1_800_000_000;
-  for (const value of [pem, pem.replace(/\n/g, '\r\n'), pem.replace(/\n/g, '\\n'),
-    pem.replace(/\n/g, '\\r\\n')]) {
+  for (const value of [pem, pem.replace(/\n/g, '\r\n')]) {
     const sign = createTokenSigner({ ...env, APP_STORE_CONNECT_API_PRIVATE_KEY: value });
     const [header, payload, signature] = sign(now).split('.');
     const decode = part => JSON.parse(Buffer.from(part, 'base64url'));
@@ -31,6 +30,14 @@ test('JWTs use ES256 with a 64-byte IEEE-P1363 signature and a short lifetime', 
     assert.equal(bytes.length, 64);
     assert.ok(verify('sha256', Buffer.from(`${header}.${payload}`),
       { key: publicKey, dsaEncoding: 'ieee-p1363' }, bytes));
+  }
+});
+
+test('JWT signing rejects PEMs with escaped line breaks', () => {
+  for (const newline of ['\\n', '\\r\\n']) {
+    const value = pem.replace(/\n/g, newline);
+    assert.throws(() => createTokenSigner({ ...env, APP_STORE_CONNECT_API_PRIVATE_KEY: value }),
+      /Could not load the App Store Connect P-256 private key/);
   }
 });
 
@@ -49,6 +56,7 @@ function harness(overrides = {}, environment = env) {
   const urls = [];
   const messages = [];
   const tokens = [];
+  const delays = [];
   let time = 0;
   const defaults = {
     '/v1/apps': apps,
@@ -57,10 +65,10 @@ function harness(overrides = {}, environment = env) {
     [localizations]: () => json([{ attributes: { locale: 'en-US' } }]),
   };
   return {
-    urls, messages, tokens,
+    urls, messages, tokens, delays,
     run: mode => run(mode, environment, {
       now: () => time,
-      sleep: async ms => { time += ms; },
+      sleep: async ms => { delays.push(ms); time += ms; },
       pollDuration: 65_000,
       log: message => messages.push(message),
       fetch: async (url, options) => {
@@ -109,10 +117,21 @@ test('preflight fails immediately and does not leak credentials or raw error bod
   assert.equal(invalid.urls.length, 0);
 });
 
-test('preflight rejects zero, multiple (including paginated), or mismatched apps', async () => {
+test('preflight ignores apps with a bundle ID that only shares the requested prefix', async () => {
+  const h = harness({ '/v1/apps': () => json([
+    { id: 'beta-app-id', attributes: { bundleId: `${bundleId}.beta` } },
+    { id: 'app-id', attributes: { bundleId } },
+  ]) });
+  assert.equal(await h.run('preflight'), 0);
+  assert.equal(h.urls[1].searchParams.get('filter[app]'), 'app-id');
+});
+
+test('preflight rejects zero or multiple exact matches and malformed exact-match IDs', async () => {
   for (const handler of [
     () => json([]),
-    () => json([{ id: 'app-id', attributes: { bundleId: 'another.app' } }]),
+    () => json([{ id: 'beta-app-id', attributes: { bundleId: `${bundleId}.beta` } }]),
+    () => json([{ id: 'invalid/id', attributes: { bundleId } }]),
+    () => json([{ id: 42, attributes: { bundleId } }]),
     url => json([{ id: 'app-id', attributes: { bundleId } }],
       url.searchParams.has('cursor') ? undefined : `${api}/v1/apps?cursor=next`),
   ]) {
@@ -195,19 +214,35 @@ test('poll fails on INVALID or FAILED without retrying', async () => {
   }
 });
 
+test('poll retries transient network and HTTP failures before a VALID build', async () => {
+  for (const handler of [
+    () => { throw new Error('Network timeout'); },
+    () => new Response(null, { status: 429 }),
+    () => new Response(null, { status: 502 }),
+  ]) {
+    let attempts = 0;
+    const h = harness({ '/v1/builds': () => ++attempts === 1 ? handler() : json([build('42', 'VALID')]) });
+    assert.equal(await h.run('poll'), 0);
+    assert.deepEqual(h.messages, ['App Store Connect processing is VALID.']);
+    assert.deepEqual(h.delays, [30_000]);
+    assert.equal(attempts, 2);
+  }
+});
+
 test('poll exits successfully with a sanitized warning on timeout, network failure or HTTP failure', async () => {
   for (const [handler, count] of [
     [() => json([]), 4],
     [() => json([build('42', 'PROCESSING')]), 4],
-    [() => { throw new Error('SECRET_BODY'); }, 2],
-    [() => new Response('SECRET_BODY', { status: 503 }), 2],
-    [() => new Response('SECRET_BODY', { status: 429 }), 2],
+    [() => { throw new Error('SECRET_BODY'); }, 4],
+    [() => new Response('SECRET_BODY', { status: 503 }), 4],
+    [() => new Response('SECRET_BODY', { status: 429 }), 4],
     [() => new Response('SECRET_BODY', { status: 401 }), 2],
     [() => new Response('SECRET_BODY', { status: 200 }), 2],
   ]) {
     const h = harness({ '/v1/builds': handler });
     assert.equal(await h.run('poll'), 0);
     assert.equal(h.urls.length, count);
+    assert.deepEqual(h.delays, count === 4 ? [30_000, 30_000, 5_000] : []);
     assert.match(h.messages[0], /^::warning::IPA uploaded and accepted by App Store Connect; processing still in progress or unconfirmed/);
     assert.ok(!h.messages.join().includes('SECRET_BODY'));
     for (const token of h.tokens) assert.ok(!h.messages.join().includes(token));
