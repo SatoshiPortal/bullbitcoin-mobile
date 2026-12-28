@@ -1691,8 +1691,10 @@ final class BarkArkClient implements ArkClient {
     ArkQuote quote,
   ) async {
     final previous = store.snapshot;
+    // A payment is priced again below from the wallet as it is now, so a pass that ran or a block that arrived while the user read the review refuses it only when it changed what they reviewed.
+    final payment = quote.kind == ArkOperationKind.payment;
     if (previous == null ||
-        previous.revision != quote.generation ||
+        (!payment && previous.revision != quote.generation) ||
         !quote.validUntil.isAfter(now())) {
       throw const ArkBoundaryException(ArkStaleQuoteFailure());
     }
@@ -1745,7 +1747,7 @@ final class BarkArkClient implements ArkClient {
             (fresh.recovery != ArkRecoveryStatus.complete ||
                 !fresh.vtxoInventoryComplete ||
                 lost)) ||
-        fresh.tipHeight != quote.observedTip ||
+        (!payment && fresh.tipHeight != quote.observedTip) ||
         (previous.serverInfo?.publicKey != fresh.serverInfo?.publicKey)) {
       throw const ArkBoundaryException(ArkStaleQuoteFailure());
     }
@@ -1766,8 +1768,14 @@ final class BarkArkClient implements ArkClient {
       configGeneration: quote.configGeneration,
       now: now(),
     );
-    final oldJson = quoteToJson(quote)..remove('until');
-    final nextJson = quoteToJson(renewed)..remove('until');
+    Map<String, Object?> terms(ArkQuote value) {
+      final json = quoteToJson(value)..remove('until');
+      if (value.kind == ArkOperationKind.payment) json.remove('tip');
+      return json;
+    }
+
+    final oldJson = terms(quote);
+    final nextJson = terms(renewed);
     if (!quote.validUntil.isAfter(now()) ||
         jsonEncode(oldJson) != jsonEncode(nextJson)) {
       throw const ArkBoundaryException(ArkStaleQuoteFailure());

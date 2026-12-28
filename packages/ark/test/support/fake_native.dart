@@ -112,6 +112,7 @@ final class FakeOpener implements ArkNativeOpener {
   int registrations = 0;
   int fundings = 0;
   int boardExpiry = 2000;
+  int paymentFee = 10;
   int tip = 100;
   String? liveBoardTipHash;
   bool offboardSession = false;
@@ -340,11 +341,15 @@ final class FakeSession implements ArkNativeSession {
       ArkClaimQuoteRequest(:final maxFee) => maxFee,
       _ => null,
     };
-    final estimatedFee = kind == ArkOperationKind.claim ? owner.claimFee : 10;
+    final estimatedFee = switch (kind) {
+      ArkOperationKind.claim => owner.claimFee,
+      ArkOperationKind.payment => owner.paymentFee,
+      _ => 10,
+    };
     final gross =
         amount.value +
         BigInt.from(switch (kind) {
-          ArkOperationKind.payment => 10,
+          ArkOperationKind.payment => owner.paymentFee,
           ArkOperationKind.claim => 10000 * owner.claimReserveInputs.length,
           _ => 0,
         });

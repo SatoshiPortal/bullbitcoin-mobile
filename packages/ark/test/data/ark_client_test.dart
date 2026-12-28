@@ -174,10 +174,25 @@ void main() {
     );
     expect(native.executes, 1);
   });
-  test('tip change invalidates review before native spend', () async {
+  test('a reviewed payment survives a pass and a block in between', () async {
     await client.create(config);
     final quote = await paymentQuote();
     native.tip++;
+    expect(await client.synchronize(account, renew: false), isA<Ok>());
+    native.tip++;
+    expect(
+      await client.submit(
+        account,
+        ArkSubmission.confirmQuote(quoteId: quote.id, operationId: 'payment'),
+      ),
+      isA<Ok>(),
+    );
+    expect(native.executes, 1);
+  });
+  test('a payment whose fee changed since its review is refused', () async {
+    await client.create(config);
+    final quote = await paymentQuote();
+    native.paymentFee++;
     expect(
       await client.submit(
         account,
@@ -186,6 +201,22 @@ void main() {
       isA<Err>(),
     );
     expect(native.executes, 0);
+  });
+  test('tip change invalidates a board review before funding', () async {
+    await client.create(config);
+    final quote = (await client.quote(
+      account,
+      ArkQuoteRequest.board(amount: Sats.fromInt(20000)),
+    ) as Ok<ArkQuote, ArkWalletFailure>).value;
+    native.tip++;
+    expect(
+      await client.submit(
+        account,
+        ArkSubmission.boardFunding(quoteId: quote.id, operationId: 'stale'),
+      ),
+      isA<Err>(),
+    );
+    expect(native.fundings, 0);
   });
   test(
     'close waits for admitted stage; another client cannot open concurrently',
