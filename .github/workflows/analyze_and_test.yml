@@ -73,14 +73,16 @@ jobs:
               echo "Changed-file API returned a non-array response" >&2
               exit 1
             fi
-            if ! jq -e 'all(.[]; type == "object" and (.filename | type == "string"))' >/dev/null <<<"$response"; then
+            if ! jq -e 'all(.[]; type == "object" and (.filename | type == "string") and (.previous_filename | type == "string" or type == "null"))' >/dev/null <<<"$response"; then
               echo "Changed-file API returned an invalid file entry" >&2
               exit 1
             fi
 
             page_count=$(jq 'length' <<<"$response")
-            while IFS= read -r path; do
-              file_count=$((file_count + 1))
+            file_count=$((file_count + page_count))
+            # A rename out of an application path still changes the app. Use
+            # NUL delimiters so embedded newlines do not split a filename.
+            while IFS= read -r -d '' path; do
               case "$path" in
                 WORKSPACE.md|DEPENDENCIES.md)
                   run_app_checks=true
@@ -91,7 +93,7 @@ jobs:
                   run_app_checks=true
                   ;;
               esac
-            done < <(jq -r '.[].filename // empty' <<<"$response")
+            done < <(jq -j '.[] | (.filename, (.previous_filename // empty)) | ., "\u0000"' <<<"$response")
 
             (( page_count < 100 )) && break
             page=$((page + 1))

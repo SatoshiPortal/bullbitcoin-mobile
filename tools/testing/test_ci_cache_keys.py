@@ -1,7 +1,11 @@
 from __future__ import annotations
 
 import importlib.util
+import json
+import os
 import re
+import subprocess
+import textwrap
 import unittest
 from pathlib import Path
 
@@ -356,6 +360,32 @@ class CiCacheKeysTest(unittest.TestCase):
         self.assertIn("github.event_name == 'push' && github.ref == 'refs/heads/develop'", save)
         self.assertIn("steps.payjoin-fixtures-cache.outputs.cache-hit != 'true'", save)
         self.assertIn("steps.payjoin-fixtures-cache.outputs.cache-primary-key", save)
+
+    def test_classify_considers_both_sides_of_a_rename(self):
+        classification = _extract_top_job(ANALYZE_YML.read_text(encoding="utf-8"), "classification")
+        step = _extract_block(classification, "- name: Classify pull request files")
+        script = textwrap.dedent(step.split("run: |\n", 1)[1])
+        for filename, previous, expected in (
+            ("docs/example.md", "lib/example.dart", "true"),
+            ("lib/example.dart", "docs/example.md", "true"),
+            ("docs/new.md", "docs/old.md", "false"),
+            ("docs/example.md", "WORKSPACE.md", "true"),
+            ("docs/example.md", None, "false"),
+            ("lib/example.dart", None, "true"),
+        ):
+            with self.subTest(filename=filename, previous=previous):
+                file = {"filename": filename}
+                if previous is not None:
+                    file["previous_filename"] = previous
+                result = subprocess.run(
+                    ["bash", "-c", 'curl() { printf "%s" "$RESPONSE"; }\n' + script],
+                    env={**os.environ, "RESPONSE": json.dumps([file]), "EVENT_NAME": "pull_request",
+                         "REPOSITORY": "test/repo", "PR_NUMBER": "1", "GH_TOKEN": "unused",
+                         "GITHUB_OUTPUT": "/dev/stdout"},
+                    capture_output=True, text=True, check=True,
+                )
+                self.assertIn(f"run_app_checks={expected}", result.stdout.splitlines())
+                self.assertIn("Enumerated 1 changed file(s)", result.stdout)
 
     def test_governance_docs_and_android_workflow_invariants(self):
         analyze_text = ANALYZE_YML.read_text(encoding="utf-8")
