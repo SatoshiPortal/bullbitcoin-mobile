@@ -94,10 +94,10 @@ ExchangeOrderStatus? payinOrderStatus(
       ExchangeOrderStage.payjoinReady ||
       ExchangeOrderStage.payjoinPaused ||
       ExchangeOrderStage.payjoinExpired => 1,
-      // The status after the one it never got past.
-      ExchangeOrderStage.expired ||
-      ExchangeOrderStage.cancelled ||
+      // The bitcoin was sent, but never made it into the order.
       ExchangeOrderStage.paymentFailed => own.length - 1,
+      ExchangeOrderStage.cancelled when payinSent || _seen(order.payinStatus) =>
+        own.length - 1,
       _ => 0,
     },
   );
