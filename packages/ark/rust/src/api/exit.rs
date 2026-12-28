@@ -1,5 +1,6 @@
 use std::collections::{HashMap, HashSet};
 use std::str::FromStr;
+use std::sync::{LazyLock, Mutex};
 
 use bark::exit::ExitState;
 use bark::onchain::{MakeCpfpFees, DEFAULT_INCREMENTAL_RELAY_FEE};
@@ -107,16 +108,23 @@ impl ScuttleWallet {
             .list_live(false, false)
             .await
             .map_err(|_| "Cannot observe exits")?;
+        let none = ScuttleExitFees {
+            due: Vec::new(),
+            remaining_sats: 0,
+        };
         if live.is_empty() {
-            return Ok(ScuttleExitFees {
-                due: Vec::new(),
-                remaining_sats: 0,
-            });
+            return Ok(none);
         }
+        let tip = exit_tip(&session.wallet).await?;
+        if exit_checks(&self.account_id).advanced_at == Some(tip) {
+            return Ok(none);
+        }
+        let before = exit_states(session).await?;
         exits
             .progress_exits(&session.wallet)
             .await
             .map_err(|_| "Cannot advance exits")?;
+        let settled = before == exit_states(session).await?;
         let requests = exits.exits_needing_cpfp().await;
         let rate = exits.default_exit_fee_rate().await;
         let mut due: Vec<ScuttleExitFee> = Vec::new();
@@ -143,6 +151,14 @@ impl ScuttleWallet {
                 due.push(fee);
             }
         }
+        // Nothing moved and nothing is owed: only a new block can change that.
+        set_exit_checks(
+            &self.account_id,
+            ExitChecks {
+                observed_at: Some(tip),
+                advanced_at: (settled && due.is_empty() && waiting.is_empty()).then_some(tip),
+            },
+        );
         let remaining_sats = if waiting.is_empty() {
             0
         } else {
@@ -181,6 +197,7 @@ impl ScuttleWallet {
         if !child.input.iter().any(|input| input.previous_output == anchor) {
             return Err("Invalid fee transaction".into());
         }
+        set_exit_checks(&self.account_id, ExitChecks::default());
         exits
             .provide_cpfp_tx(&session.wallet, exit_txid, child)
             .await
@@ -205,11 +222,22 @@ impl ScuttleWallet {
         let guard = self.wallet.lock().await;
         let wallet = guard.as_ref().ok_or("Wallet closed")?;
         if refresh {
-            wallet
-                .exit_mgr()
-                .progress_exits_without_broadcast(wallet)
-                .await
-                .map_err(|_| "Cannot refresh exits")?;
+            let tip = exit_tip(wallet).await?;
+            let checks = exit_checks(&self.account_id);
+            if checks.observed_at != Some(tip) {
+                wallet
+                    .exit_mgr()
+                    .progress_exits_without_broadcast(wallet)
+                    .await
+                    .map_err(|_| "Cannot refresh exits")?;
+                set_exit_checks(
+                    &self.account_id,
+                    ExitChecks {
+                        observed_at: Some(tip),
+                        ..checks
+                    },
+                );
+            }
         }
         let statuses = wallet
             .exit_mgr()
@@ -321,6 +349,7 @@ impl ScuttleWallet {
         {
             return Err("Exit chain changed during validation".into());
         }
+        set_exit_checks(&self.account_id, ExitChecks::default());
         wallet
             .exit_mgr()
             .start_exit_for_vtxos(&selected)
@@ -360,6 +389,7 @@ impl ScuttleWallet {
                 amount_sats: exit.amount().to_sat(),
             });
         }
+        set_exit_checks(&self.account_id, ExitChecks::default());
         let psbt = wallet
             .exit_mgr()
             .drain_exits(&selected, wallet, address.clone(), None)
@@ -378,6 +408,47 @@ impl ScuttleWallet {
             inputs: evidence,
         })
     }
+}
+
+/// The block heights at which an account's exits were last checked. The library asks the chain source about every transaction of every exit, one by one, which takes many seconds during which the wallet can do nothing else, while between two blocks nothing moves. Kept for the process, because a wallet is opened for each operation.
+#[frb(ignore)]
+#[derive(Clone, Copy, Default)]
+struct ExitChecks {
+    observed_at: Option<u32>,
+    advanced_at: Option<u32>,
+}
+
+static EXIT_CHECKS: LazyLock<Mutex<HashMap<String, ExitChecks>>> = LazyLock::new(Mutex::default);
+
+#[frb(ignore)]
+fn exit_checks(account: &str) -> ExitChecks {
+    EXIT_CHECKS
+        .lock()
+        .ok()
+        .and_then(|checks| checks.get(account).copied())
+        .unwrap_or_default()
+}
+
+#[frb(ignore)]
+fn set_exit_checks(account: &str, checks: ExitChecks) {
+    if let Ok(mut all) = EXIT_CHECKS.lock() {
+        all.insert(account.to_owned(), checks);
+    }
+}
+
+#[frb(ignore)]
+async fn exit_tip(wallet: &bark::Wallet) -> Result<u32, String> {
+    let tip = wallet.chain().tip().await;
+    tip.map(Into::into)
+        .map_err(|_| "Cannot observe chain tip".into())
+}
+
+#[frb(ignore)]
+async fn exit_states(session: &ScuttleSession) -> Result<String, String> {
+    let exits = session.exit_mgr().list_all(false, false).await;
+    let exits = exits.map_err(|_| "Cannot observe exits")?;
+    let states = exits.iter().map(|exit| (exit.vtxo_id, &exit.state));
+    Ok(format!("{:?}", states.collect::<Vec<_>>()))
 }
 
 /// The anchor output of `transaction`, spendable by anyone.
