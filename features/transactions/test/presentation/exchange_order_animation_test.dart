@@ -440,7 +440,7 @@ void main() {
         _sell(),
         payjoin: senderSession(PayjoinStatus.requested),
       );
-      expect(setup.title, isNot(isNull));
+      expect(setup.title, isNotNull);
       expect(setup.orderStage, ExchangeOrderStage.payjoinSetup);
       expect(setup.payjoin, BullPayjoinTag.arranging);
       expect(setup.progress.steps, [
