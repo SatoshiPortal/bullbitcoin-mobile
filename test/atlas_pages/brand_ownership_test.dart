@@ -99,7 +99,11 @@ Widget _splash() => const OnboardingSplashPage(
 );
 
 Widget _wallet() => const Scaffold(
-  appBar: WalletHomeAppBar(settingsTooltip: 'Settings', onOpenSettings: _noop),
+  appBar: WalletHomeAppBar(
+    settingsTooltip: 'Settings',
+    supportTooltip: 'Support',
+    onOpenSettings: _noop,
+  ),
 );
 
 Widget _backup() => const BackupOptionsPage(

@@ -5,8 +5,6 @@ import 'package:go_router/go_router.dart';
 void main() {
   test('publishes the legacy swap recovery routes', () {
     final routeNames = AppRouter.settingsChildren(
-      exchangeShortcuts: () =>
-          fail('Unexpected Exchange Quick Actions resolution'),
       shortcuts: () => fail('Unexpected Quick Actions resolution'),
       swapRecoveryRoutes: [
         GoRoute(

@@ -19,8 +19,8 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Receive'));
-    await tester.tap(find.text('Send'));
+    await tester.tap(find.text('RECEIVE'));
+    await tester.tap(find.text('SEND'));
     expect(receives, [null]);
     expect(sends, [null]);
   });

@@ -24,7 +24,7 @@ void main() {
     );
     expect(
       find.byType(LongPressDraggable<Shortcut>, skipOffstage: false),
-      findsNWidgets(ShortcutsSurface.wallet.actions.toList().length),
+      findsNWidgets(Shortcut.values.length),
     );
     expect(
       find.descendant(

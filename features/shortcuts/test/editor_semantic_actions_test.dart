@@ -17,6 +17,7 @@ void main() {
           storage: MemoryStorage(),
           warning: (_) {},
           exchangeVisible: Stream.value(true),
+          exchangeEntry: Stream.value(true),
         ),
         locale: Locale(locale),
       );
@@ -37,6 +38,7 @@ void main() {
           storage: storage,
           warning: (_) {},
           exchangeVisible: Stream.value(true),
+          exchangeEntry: Stream.value(true),
         ),
       );
       final l10n = localizations(tester);
@@ -71,7 +73,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(homeValue(storage.value), '["transfer","history","support"]');
+      expect(homeValue(storage.value), '["transfer","history","exchange"]');
     } finally {
       semantics.dispose();
     }
