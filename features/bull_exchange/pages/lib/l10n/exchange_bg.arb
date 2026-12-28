@@ -895,6 +895,7 @@
   "@sellOrderNumber": {
     "description": "Label for order number"
   },
+  "sellNotEnoughFundsForFee": "Няма достатъчно средства в този портфейл за тази сума и мрежовата такса.",
   "payDone": "Готово",
   "@payDone": {
     "description": "Button to close bottom sheet"
@@ -1184,5 +1185,6 @@
   "exchangeLandingCreateAccount": "Създай акаунт",
   "exchangeShowOnWalletHome": "Показвай борсата на началния екран на портфейла",
   "exchangeAccessResetBody": "Нулирането изключва борсата и изчиства влизането в акаунта на това устройство.",
-  "exchangeDashboardAccountTooltip": "Профил в борсата"
+  "exchangeDashboardAccountTooltip": "Профил в борсата",
+  "sellNotEnoughFunds": "Няма достатъчно средства в този портфейл, включително таксите. Можеш да продадеш до {amount}."
 }

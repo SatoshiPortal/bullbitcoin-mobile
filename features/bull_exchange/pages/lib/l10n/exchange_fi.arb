@@ -598,6 +598,7 @@
   "sellLiquidNetwork": "Liquid-verkko",
   "sellConfirmPayment": "Vahvista maksu",
   "sellOrderNumber": "Tilausnumero",
+  "sellNotEnoughFundsForFee": "Lompakossa ei ole tarpeeksi varoja tähän summaan ja verkkomaksuun.",
   "sellPayoutRecipient": "Maksun saaja",
   "sellCadBalance": "CAD-saldo",
   "sellCrcBalance": "CRC-saldo",
@@ -913,5 +914,6 @@
   "exchangeLandingCreateAccount": "Luo tili",
   "exchangeShowOnWalletHome": "Näytä pörssi lompakon etusivulla",
   "exchangeAccessResetBody": "Nollaus poistaa pörssin käytöstä ja tyhjentää tämän laitteen kirjautumistiedot.",
-  "exchangeDashboardAccountTooltip": "Pörssitili"
+  "exchangeDashboardAccountTooltip": "Pörssitili",
+  "sellNotEnoughFunds": "Lompakossa ei ole tarpeeksi varoja kuluineen. Voit myydä enintään {amount}."
 }

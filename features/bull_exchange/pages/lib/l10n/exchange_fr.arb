@@ -623,6 +623,7 @@
   "sellLiquidNetwork": "Réseau Liquid",
   "sellConfirmPayment": "Confirmer le paiement",
   "sellOrderNumber": "Numéro de commande",
+  "sellNotEnoughFundsForFee": "Fonds insuffisants dans ce portefeuille pour ce montant et les frais de réseau.",
   "sellPayoutRecipient": "Bénéficiaire du paiement",
   "sellCadBalance": "Solde CAD",
   "sellCrcBalance": "Solde CRC",
@@ -936,5 +937,6 @@
   "exchangeLandingCreateAccount": "Créer un compte",
   "exchangeShowOnWalletHome": "Afficher l’exchange sur l’accueil du portefeuille",
   "exchangeAccessResetBody": "La réinitialisation désactive l’exchange et efface la connexion sur cet appareil.",
-  "exchangeDashboardAccountTooltip": "Compte de l'exchange"
+  "exchangeDashboardAccountTooltip": "Compte de l'exchange",
+  "sellNotEnoughFunds": "Fonds insuffisants dans ce portefeuille, frais compris. Vous pouvez vendre jusqu'à {amount}."
 }

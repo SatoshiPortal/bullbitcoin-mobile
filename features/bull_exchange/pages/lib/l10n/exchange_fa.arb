@@ -987,6 +987,7 @@
   "@sellOrderNumber": {
     "description": "Label for order number"
   },
+  "sellNotEnoughFundsForFee": "موجودی این کیف پول برای پرداخت این مبلغ و کارمزد شبکه کافی نیست.",
   "payDone": "انجام کارها",
   "@payDone": {
     "description": "Button to close bottom sheet"
@@ -1286,5 +1287,6 @@
   "exchangeLandingCreateAccount": "ایجاد حساب",
   "exchangeShowOnWalletHome": "نمایش صرافی در صفحهٔ اصلی کیف پول",
   "exchangeAccessResetBody": "بازنشانی، صرافی را خاموش می‌کند و اطلاعات ورود را از این دستگاه پاک می‌کند.",
-  "exchangeDashboardAccountTooltip": "حساب صرافی"
+  "exchangeDashboardAccountTooltip": "حساب صرافی",
+  "sellNotEnoughFunds": "موجودی این کیف پول با احتساب کارمزد کافی نیست. می‌توانید تا {amount} بفروشید."
 }

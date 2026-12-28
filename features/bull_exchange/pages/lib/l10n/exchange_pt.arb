@@ -648,6 +648,7 @@
   "sellLiquidNetwork": "Rede líquida",
   "payAdvancedOptions": "Opções avançadas",
   "sellOrderNumber": "Número de ordem",
+  "sellNotEnoughFundsForFee": "Fundos insuficientes nesta carteira para este montante e a taxa de rede.",
   "payDone": "Feito",
   "payAdvancedSettings": "Configurações avançadas",
   "sellSendPaymentNetworkFees": "Taxas de rede",
@@ -913,5 +914,6 @@
   "exchangeLandingCreateAccount": "Criar conta",
   "exchangeShowOnWalletHome": "Mostrar a exchange no ecrã inicial da carteira",
   "exchangeAccessResetBody": "A reposição desativa a exchange e apaga os dados de início de sessão neste dispositivo.",
-  "exchangeDashboardAccountTooltip": "Conta da exchange"
+  "exchangeDashboardAccountTooltip": "Conta da exchange",
+  "sellNotEnoughFunds": "Fundos insuficientes nesta carteira, incluindo as taxas. Pode vender até {amount}."
 }

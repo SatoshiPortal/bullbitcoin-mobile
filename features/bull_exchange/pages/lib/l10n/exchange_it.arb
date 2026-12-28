@@ -657,6 +657,7 @@
   "sellLiquidNetwork": "Rete Liquid",
   "payAdvancedOptions": "Opzioni avanzate",
   "sellOrderNumber": "Numero d'ordine",
+  "sellNotEnoughFundsForFee": "Fondi insufficienti in questo wallet per questo importo e la commissione di rete.",
   "payDone": "Fatto",
   "payAdvancedSettings": "Impostazioni avanzate",
   "sellSendPaymentNetworkFees": "Commissioni di rete",
@@ -936,5 +937,6 @@
   "exchangeLandingCreateAccount": "Crea un account",
   "exchangeShowOnWalletHome": "Mostra l’exchange nella schermata iniziale del portafoglio",
   "exchangeAccessResetBody": "Il ripristino disattiva l’exchange e cancella l’accesso su questo dispositivo.",
-  "exchangeDashboardAccountTooltip": "Account dell'exchange"
+  "exchangeDashboardAccountTooltip": "Account dell'exchange",
+  "sellNotEnoughFunds": "Fondi insufficienti in questo wallet, commissioni incluse. Puoi vendere fino a {amount}."
 }

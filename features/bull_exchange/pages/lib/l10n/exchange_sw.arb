@@ -597,6 +597,7 @@
   "sellLiquidNetwork": "Mtandao wa Liquid",
   "sellConfirmPayment": "Thibitisha malipo",
   "sellOrderNumber": "Nambari ya agizo",
+  "sellNotEnoughFundsForFee": "Hakuna fedha za kutosha kwenye pochi hii kulipa kiasi hiki na ada ya mtandao.",
   "sellPayoutRecipient": "Mpokeaji wa malipo",
   "sellCadBalance": "Salio la CAD",
   "sellCrcBalance": "Salio la CRC",
@@ -903,5 +904,6 @@
   "exchangeLandingCreateAccount": "Fungua akaunti",
   "exchangeShowOnWalletHome": "Onyesha soko la kubadilishana kwenye skrini kuu ya pochi",
   "exchangeAccessResetBody": "Kuweka upya huzima soko la kubadilishana na kufuta taarifa za kuingia kwenye kifaa hiki.",
-  "exchangeDashboardAccountTooltip": "Akaunti ya exchange"
+  "exchangeDashboardAccountTooltip": "Akaunti ya exchange",
+  "sellNotEnoughFunds": "Hakuna fedha za kutosha kwenye pochi hii, ada zikijumuishwa. Unaweza kuuza hadi {amount}."
 }

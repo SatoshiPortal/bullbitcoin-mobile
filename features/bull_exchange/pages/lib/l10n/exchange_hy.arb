@@ -597,6 +597,7 @@
   "sellLiquidNetwork": "Liquid ցանց",
   "sellConfirmPayment": "Հաստատել վճարումը",
   "sellOrderNumber": "Պատվերի համար",
+  "sellNotEnoughFundsForFee": "Այս դրամապանակում բավարար միջոցներ չկան այս գումարի և ցանցի վճարի համար։",
   "sellPayoutRecipient": "Վճարման ստացող",
   "sellCadBalance": "CAD մնացորդ",
   "sellCrcBalance": "CRC մնացորդ",
@@ -903,5 +904,6 @@
   "exchangeLandingCreateAccount": "Ստեղծել հաշիվ",
   "exchangeShowOnWalletHome": "Ցույց տալ բորսան դրամապանակի գլխավոր էկրանին",
   "exchangeAccessResetBody": "Վերակայումը կանջատի բորսան և կմաքրի այս սարքի մուտքի տվյալները։",
-  "exchangeDashboardAccountTooltip": "Բորսայի հաշիվ"
+  "exchangeDashboardAccountTooltip": "Բորսայի հաշիվ",
+  "sellNotEnoughFunds": "Այս դրամապանակում վճարներով հանդերձ բավարար միջոցներ չկան։ Կարող եք վաճառել մինչև {amount}։"
 }

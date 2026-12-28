@@ -987,6 +987,7 @@
   "@sellOrderNumber": {
     "description": "Label for order number"
   },
+  "sellNotEnoughFundsForFee": "Δεν υπάρχουν αρκετά κεφάλαια σε αυτό το πορτοφόλι για αυτό το ποσό και τη χρέωση δικτύου.",
   "payDone": "Έγινε",
   "@payDone": {
     "description": "Button to close bottom sheet"
@@ -1286,5 +1287,6 @@
   "exchangeLandingCreateAccount": "Δημιουργία λογαριασμού",
   "exchangeShowOnWalletHome": "Εμφάνιση του ανταλλακτηρίου στην αρχική οθόνη του πορτοφολιού",
   "exchangeAccessResetBody": "Η επαναφορά απενεργοποιεί το ανταλλακτήριο και διαγράφει τη σύνδεση σε αυτή τη συσκευή.",
-  "exchangeDashboardAccountTooltip": "Λογαριασμός ανταλλακτηρίου"
+  "exchangeDashboardAccountTooltip": "Λογαριασμός ανταλλακτηρίου",
+  "sellNotEnoughFunds": "Δεν υπάρχουν αρκετά κεφάλαια σε αυτό το πορτοφόλι, μαζί με τις χρεώσεις. Μπορείτε να πουλήσετε έως {amount}."
 }

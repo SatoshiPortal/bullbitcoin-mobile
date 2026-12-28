@@ -879,6 +879,7 @@
   "@sellOrderNumber": {
     "description": "Label for order number"
   },
+  "sellNotEnoughFundsForFee": "V této peněžence není dost prostředků na tuto částku a síťový poplatek.",
   "payAdvancedSettings": "Pokročilé nastavení",
   "@payAdvancedSettings": {
     "description": "Button for advanced settings"
@@ -1177,5 +1178,6 @@
   "exchangeLandingCreateAccount": "Vytvořit účet",
   "exchangeShowOnWalletHome": "Zobrazit burzu na domovské obrazovce peněženky",
   "exchangeAccessResetBody": "Obnovením nastavení se burza vypne a přihlášení na tomto zařízení se smaže.",
-  "exchangeDashboardAccountTooltip": "Účet na burze"
+  "exchangeDashboardAccountTooltip": "Účet na burze",
+  "sellNotEnoughFunds": "V této peněžence není dost prostředků včetně poplatků. Můžeš prodat až {amount}."
 }

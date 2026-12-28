@@ -17,6 +17,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullAmountScope,
         BullAmountSign,
         BullAmountSnapshot,
+        BullButton,
         BullDetailsTableItem,
         BullIdentifierSheet,
         BullQrCode,
@@ -185,6 +186,47 @@ void main() {
       SellAmount(amount.open, amount.amount, amount.source, true),
     );
     expect(find.text(labels.sellMaxUnavailable), findsOneWidget);
+  });
+
+  testWidgets('Continue waits while the wallet funds are read', (tester) async {
+    await _pump(tester, sellCheckingFundsState);
+    final buttons = tester.widgetList<BullButton>(find.byType(BullButton));
+    expect(buttons.where((button) => button.loading), hasLength(1));
+  });
+
+  testWidgets('a wallet short of funds says how much it can sell', (
+    tester,
+  ) async {
+    final amount = sellAmountState as SellAmount;
+    final labels = await _pump(
+      tester,
+      SellAmount(
+        amount.open,
+        amount.amount,
+        amount.source,
+        false,
+        const SellFundsShort(12345),
+      ),
+      showAmounts: true,
+    );
+    expect(find.text(labels.sellNotEnoughFunds('12,345 sats')), findsOneWidget);
+  });
+
+  testWidgets('with no max to name it never says "up to 0"', (tester) async {
+    final amount = sellAmountState as SellAmount;
+    final labels = await _pump(
+      tester,
+      SellAmount(
+        amount.open,
+        amount.amount,
+        amount.source,
+        false,
+        const SellFundsShort(null),
+      ),
+      showAmounts: true,
+    );
+    expect(find.text(labels.sellNotEnoughFundsForFee), findsOneWidget);
+    expect(find.text(labels.sellNotEnoughFunds('0 sats')), findsNothing);
   });
 
   testWidgets('each step shows its page on top', (tester) async {

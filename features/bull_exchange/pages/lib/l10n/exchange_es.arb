@@ -625,6 +625,7 @@
   "sellLiquidNetwork": "Red Liquid",
   "sellConfirmPayment": "Confirmar pago",
   "sellOrderNumber": "Número de orden",
+  "sellNotEnoughFundsForFee": "No hay fondos suficientes en esta billetera para este importe y la comisión de red.",
   "sellPayoutRecipient": "Destinatario del pago",
   "sellCadBalance": "Saldo CAD",
   "sellCrcBalance": "Saldo CRC",
@@ -936,5 +937,6 @@
   "exchangeLandingCreateAccount": "Crear cuenta",
   "exchangeShowOnWalletHome": "Mostrar el exchange en la pantalla de inicio de la cartera",
   "exchangeAccessResetBody": "Al restablecer el acceso, el exchange se desactiva y se borra el inicio de sesión en este dispositivo.",
-  "exchangeDashboardAccountTooltip": "Cuenta del exchange"
+  "exchangeDashboardAccountTooltip": "Cuenta del exchange",
+  "sellNotEnoughFunds": "No hay fondos suficientes en esta billetera, comisiones incluidas. Puedes vender hasta {amount}."
 }

@@ -648,6 +648,7 @@
   "sellLiquidNetwork": "Жидкая сеть",
   "payAdvancedOptions": "Дополнительные варианты",
   "sellOrderNumber": "Номер заказа",
+  "sellNotEnoughFundsForFee": "В этом кошельке недостаточно средств на эту сумму и комиссию сети.",
   "payDone": "Дон",
   "payAdvancedSettings": "Дополнительные настройки",
   "sellSendPaymentNetworkFees": "Сетевые сборы",
@@ -913,5 +914,6 @@
   "exchangeLandingCreateAccount": "Создать аккаунт",
   "exchangeShowOnWalletHome": "Показывать биржу на главном экране кошелька",
   "exchangeAccessResetBody": "Сброс отключит биржу и удалит данные входа на этом устройстве.",
-  "exchangeDashboardAccountTooltip": "Аккаунт на бирже"
+  "exchangeDashboardAccountTooltip": "Аккаунт на бирже",
+  "sellNotEnoughFunds": "В этом кошельке недостаточно средств с учётом комиссии. Можно продать не более {amount}."
 }

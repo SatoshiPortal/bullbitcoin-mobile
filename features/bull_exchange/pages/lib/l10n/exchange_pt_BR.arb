@@ -955,6 +955,7 @@
   "@sellOrderNumber": {
     "description": "Label for order number"
   },
+  "sellNotEnoughFundsForFee": "Saldo insuficiente nesta carteira para este valor e a taxa de rede.",
   "sellPayoutRecipient": "Receptor de pagamento",
   "@sellPayoutRecipient": {
     "description": "Label for payout recipient"
@@ -1286,5 +1287,6 @@
   "exchangeLandingCreateAccount": "Criar conta",
   "exchangeShowOnWalletHome": "Mostrar a exchange na tela inicial da carteira",
   "exchangeAccessResetBody": "A redefinição desativa a exchange e apaga os dados de login neste dispositivo.",
-  "exchangeDashboardAccountTooltip": "Conta da exchange"
+  "exchangeDashboardAccountTooltip": "Conta da exchange",
+  "sellNotEnoughFunds": "Saldo insuficiente nesta carteira, incluindo as taxas. Você pode vender até {amount}."
 }

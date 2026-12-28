@@ -862,6 +862,7 @@
   "@sellOrderNumber": {
     "description": "Label for order number"
   },
+  "sellNotEnoughFundsForFee": "이 금액과 네트워크 수수료를 지불하기에 이 지갑의 잔액이 부족합니다.",
   "payAdvancedSettings": "고급 설정",
   "@payAdvancedSettings": {
     "description": "Button for advanced settings"
@@ -1155,5 +1156,6 @@
   "exchangeLandingCreateAccount": "계정 만들기",
   "exchangeShowOnWalletHome": "지갑 홈 화면에 거래소 표시",
   "exchangeAccessResetBody": "재설정하면 거래소가 꺼지고 이 기기의 로그인 정보가 지워집니다.",
-  "exchangeDashboardAccountTooltip": "거래소 계정"
+  "exchangeDashboardAccountTooltip": "거래소 계정",
+  "sellNotEnoughFunds": "수수료를 포함하면 이 지갑의 잔액이 부족합니다. 최대 {amount}까지 판매할 수 있습니다."
 }

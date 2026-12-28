@@ -2683,6 +2683,10 @@
   "@sellOrderNumber": {
     "description": "Label for order number"
   },
+  "sellNotEnoughFundsForFee": "Not enough funds in this wallet to pay this amount and the network fee.",
+  "@sellNotEnoughFundsForFee": {
+    "description": "Under the sell amount when the wallet cannot pay the amount plus the network fee and no maximum can be named."
+  },
   "sellPayoutRecipient": "Payout recipient",
   "@sellPayoutRecipient": {
     "description": "Label for payout recipient"
@@ -3922,5 +3926,14 @@
   "exchangeDashboardAccountTooltip": "Exchange account",
   "@exchangeDashboardAccountTooltip": {
     "description": "Tooltip of the account settings button on the Exchange dashboard."
+  },
+  "sellNotEnoughFunds": "Not enough funds in this wallet, fees included. You can sell up to {amount}.",
+  "@sellNotEnoughFunds": {
+    "description": "Under the sell amount when the picked app wallet cannot pay it with fees: the most it can sell.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -14,7 +14,7 @@ import 'package:exchange_pages/exchange_pages.dart'
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show BitcoinUnit;
+import 'package:primitives/primitives.dart' show BitcoinUnit, FormatAmount;
 
 /// The amount step of the sell flow while it is editing, laid out as the buy
 /// entry: the amount in fiat or in the user's bitcoin unit (Max from the
@@ -27,6 +27,7 @@ class SellAmountView extends StatefulWidget {
     required this.editing,
     required this.source,
     this.maxUnavailable = false,
+    this.funds = const SellFundsNotChecked(),
     required this.unit,
     required this.onEvent,
   });
@@ -37,6 +38,9 @@ class SellAmountView extends StatefulWidget {
 
   /// Max was pressed and the wallet's maximum could not be read.
   final bool maxUnavailable;
+
+  /// The picked wallet's funds, checked on Continue.
+  final SellFunds funds;
 
   final BitcoinUnit unit;
   final void Function(SellFlowEvent event) onEvent;
@@ -122,6 +126,14 @@ class _SellAmountViewState extends State<SellAmountView> {
       notices: [
         if (widget.maxUnavailable)
           ExchangeAmountProblem(context.loc.sellMaxUnavailable),
+        if (widget.funds case SellFundsShort(:final availableSats))
+          ExchangeAmountProblem(switch (availableSats) {
+            final max? => context.loc.sellNotEnoughFunds(
+              _bitcoinAmount(max, widget.unit),
+            ),
+            // Never "up to 0": no max can be named.
+            null => context.loc.sellNotEnoughFundsForFee,
+          }),
         if (problem != null)
           ExchangeAmountProblem(
             problem.toTranslated(context, editing.draft.market.currency.code),
@@ -130,6 +142,7 @@ class _SellAmountViewState extends State<SellAmountView> {
           ExchangeAmountProblem(problem.toTranslated(context)),
       ],
       actionLabel: context.loc.exchangeReviewButton,
+      actionLoading: widget.funds is SellFundsChecking,
       onAction: widget.source == null
           ? null
           : () => widget.onEvent(
@@ -228,6 +241,12 @@ class _SellAmountViewState extends State<SellAmountView> {
     );
   }
 }
+
+/// [sats] in the user's bitcoin [unit], with the unit: `12,000 sats`.
+String _bitcoinAmount(int sats, BitcoinUnit unit) => switch (unit) {
+  BitcoinUnit.sats => FormatAmount.sats(sats),
+  BitcoinUnit.btc => FormatAmount.btc(sats / 100000000),
+};
 
 String _keyOf(PayinSource source) => switch (source) {
   PayinFromAppWallet(:final walletId, :final rail) =>

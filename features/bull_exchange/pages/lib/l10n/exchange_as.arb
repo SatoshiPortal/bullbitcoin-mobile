@@ -718,6 +718,7 @@
   "sellLiquidNetwork": "Liquid Network",
   "sellConfirmPayment": "পৰিশোধ নিশ্চিত কৰক",
   "sellOrderNumber": "অৰ্ডাৰ নম্বৰ",
+  "sellNotEnoughFundsForFee": "এই পৰিমাণ আৰু নেটৱৰ্ক মাচুল দিবলৈ এই ৱালেটত পৰ্যাপ্ত পুঁজি নাই।",
   "sellPayoutRecipient": "পেআউট প্ৰাপক",
   "sellCadBalance": "CAD ব্যালেন্স",
   "sellCrcBalance": "CRC ব্যালেন্স",
@@ -1073,5 +1074,6 @@
   "exchangeLandingCreateAccount": "একাউণ্ট সৃষ্টি কৰক",
   "exchangeShowOnWalletHome": "ৱালেটৰ মুখ্য স্ক্ৰীনত এক্সচেঞ্জ দেখুৱাওক",
   "exchangeAccessResetBody": "ৰিছেট কৰিলে এই ডিভাইচত এক্সচেঞ্জ বন্ধ হ’ব আৰু ছাইন-ইন তথ্য মচি যাব।",
-  "exchangeDashboardAccountTooltip": "এক্সচেঞ্জ একাউণ্ট"
+  "exchangeDashboardAccountTooltip": "এক্সচেঞ্জ একাউণ্ট",
+  "sellNotEnoughFunds": "এই ৱালেটত মাচুলসহ পৰ্যাপ্ত পুঁজি নাই। আপুনি {amount} লৈকে বিক্ৰী কৰিব পাৰে।"
 }

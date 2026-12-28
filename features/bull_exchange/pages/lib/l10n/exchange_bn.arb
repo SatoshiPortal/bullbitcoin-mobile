@@ -987,6 +987,7 @@
   "@sellOrderNumber": {
     "description": "Label for order number"
   },
+  "sellNotEnoughFundsForFee": "এই পরিমাণ এবং নেটওয়ার্ক ফি দেওয়ার জন্য এই ওয়ালেটে যথেষ্ট তহবিল নেই।",
   "payDone": "সম্পন্ন",
   "@payDone": {
     "description": "Button to close bottom sheet"
@@ -1289,5 +1290,6 @@
   "exchangeLandingCreateAccount": "অ্যাকাউন্ট তৈরি করুন",
   "exchangeShowOnWalletHome": "ওয়ালেটের হোম স্ক্রিনে এক্সচেঞ্জ দেখান",
   "exchangeAccessResetBody": "রিসেট করলে এই ডিভাইসে এক্সচেঞ্জ বন্ধ হবে এবং সাইন-ইন তথ্য মুছে যাবে।",
-  "exchangeDashboardAccountTooltip": "এক্সচেঞ্জ অ্যাকাউন্ট"
+  "exchangeDashboardAccountTooltip": "এক্সচেঞ্জ অ্যাকাউন্ট",
+  "sellNotEnoughFunds": "এই ওয়ালেটে ফি সহ যথেষ্ট তহবিল নেই। আপনি {amount} পর্যন্ত বিক্রি করতে পারেন।"
 }

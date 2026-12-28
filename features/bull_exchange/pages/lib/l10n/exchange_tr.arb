@@ -1220,6 +1220,7 @@
   "exchangeWebsiteOnlyButton": "Borsa web sitesine git",
   "exchangeBuyTitle": "Satın Al",
   "exchangeSellTitle": "Sat",
+  "sellNotEnoughFundsForFee": "Bu cüzdanda bu tutar ve ağ ücreti için yeterli bakiye yok.",
   "exchangePayWith": "Ödeme kaynağı",
   "exchangePayWithSummary": "{fiat} ≈ {sats} artı ağ ücreti",
   "exchangeSendTo": "Gönderilecek yer",
@@ -1286,5 +1287,6 @@
   "exchangeLandingCreateAccount": "Hesap oluştur",
   "exchangeShowOnWalletHome": "Borsayı cüzdanın ana ekranında göster",
   "exchangeAccessResetBody": "Sıfırlama, borsayı kapatır ve bu cihazdaki oturum açma bilgilerini siler.",
-  "exchangeDashboardAccountTooltip": "Borsa hesabı"
+  "exchangeDashboardAccountTooltip": "Borsa hesabı",
+  "sellNotEnoughFunds": "Bu cüzdanda ücretler dahil yeterli bakiye yok. En fazla {amount} satabilirsin."
 }

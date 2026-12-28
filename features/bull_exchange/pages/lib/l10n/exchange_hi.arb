@@ -987,6 +987,7 @@
   "@sellOrderNumber": {
     "description": "Label for order number"
   },
+  "sellNotEnoughFundsForFee": "इस राशि और नेटवर्क शुल्क के लिए इस वॉलेट में पर्याप्त फंड नहीं है।",
   "payDone": "हो गया",
   "@payDone": {
     "description": "Button to close bottom sheet"
@@ -1289,5 +1290,6 @@
   "exchangeLandingCreateAccount": "खाता बनाएँ",
   "exchangeShowOnWalletHome": "वॉलेट की होम स्क्रीन पर एक्सचेंज दिखाएँ",
   "exchangeAccessResetBody": "रीसेट करने से इस डिवाइस पर एक्सचेंज बंद हो जाएगा और साइन-इन की जानकारी मिट जाएगी।",
-  "exchangeDashboardAccountTooltip": "एक्सचेंज खाता"
+  "exchangeDashboardAccountTooltip": "एक्सचेंज खाता",
+  "sellNotEnoughFunds": "इस वॉलेट में शुल्क सहित पर्याप्त फंड नहीं है। आप {amount} तक बेच सकते हैं।"
 }

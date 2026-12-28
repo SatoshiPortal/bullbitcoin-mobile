@@ -831,6 +831,7 @@
   "exchangeWebsiteOnlyButton": "前往交易所网站",
   "exchangeBuyTitle": "购买",
   "exchangeSellTitle": "出售",
+  "sellNotEnoughFundsForFee": "此钱包余额不足以支付此金额和网络手续费。",
   "exchangePayWith": "支付方式",
   "exchangePayWithSummary": "{fiat} ≈ {sats}，另加网络费",
   "exchangeSendTo": "发送至",
@@ -896,5 +897,6 @@
   "exchangeLandingCreateAccount": "创建账户",
   "exchangeShowOnWalletHome": "在钱包首页显示交易平台",
   "exchangeAccessResetBody": "重置会关闭交易平台并清除此设备上的登录信息。",
-  "exchangeDashboardAccountTooltip": "交易所账户"
+  "exchangeDashboardAccountTooltip": "交易所账户",
+  "sellNotEnoughFunds": "此钱包余额不足（含手续费）。你最多可以卖出 {amount}。"
 }

@@ -654,6 +654,7 @@
   "sellLiquidNetwork": "Liquid Network",
   "payAdvancedOptions": "Erweiterte Optionen",
   "sellOrderNumber": "Bestellnummer",
+  "sellNotEnoughFundsForFee": "In dieser Wallet ist nicht genug Guthaben für diesen Betrag und die Netzwerkgebühr.",
   "payDone": "Fertig",
   "sellSendPaymentNetworkFees": "Netzwerkgebühren",
   "payAdvancedSettings": "Erweiterte Einstellungen",
@@ -933,5 +934,6 @@
   "exchangeLandingCreateAccount": "Konto erstellen",
   "exchangeShowOnWalletHome": "Börse auf der Wallet-Startseite anzeigen",
   "exchangeAccessResetBody": "Beim Zurücksetzen wird die Börse auf diesem Gerät deaktiviert und deine Anmeldung entfernt.",
-  "exchangeDashboardAccountTooltip": "Börsenkonto"
+  "exchangeDashboardAccountTooltip": "Börsenkonto",
+  "sellNotEnoughFunds": "In dieser Wallet ist nicht genug Guthaben, Gebühren eingeschlossen. Du kannst bis zu {amount} verkaufen."
 }

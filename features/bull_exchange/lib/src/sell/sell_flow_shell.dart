@@ -240,6 +240,7 @@ List<Page<void>> sellPagesFor(
     AmountEntryState amount,
     PayinSource? source, {
     bool maxUnavailable = false,
+    SellFunds funds = const SellFundsNotChecked(),
   }) => switch (amount) {
     final AmountEditing editing => [
       page(
@@ -249,6 +250,7 @@ List<Page<void>> sellPagesFor(
           editing: editing,
           source: source,
           maxUnavailable: maxUnavailable,
+          funds: funds,
           unit: unit,
           onEvent: onEvent,
         ),
@@ -343,8 +345,15 @@ List<Page<void>> sellPagesFor(
       :final amount,
       :final source,
       :final maxUnavailable,
+      :final funds,
     ) =>
-      amountPages(open, amount, source, maxUnavailable: maxUnavailable),
+      amountPages(
+        open,
+        amount,
+        source,
+        maxUnavailable: maxUnavailable,
+        funds: funds,
+      ),
     SellPayoutPick(:final open, :final amount, :final source) => payoutPages(
       open,
       amount,

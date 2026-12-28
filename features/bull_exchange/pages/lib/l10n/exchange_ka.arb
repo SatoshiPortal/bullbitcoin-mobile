@@ -597,6 +597,7 @@
   "sellLiquidNetwork": "Liquid ქსელი",
   "sellConfirmPayment": "გადახდის დადასტურება",
   "sellOrderNumber": "შეკვეთის ნომერი",
+  "sellNotEnoughFundsForFee": "ამ საფულეში არ არის საკმარისი თანხა ამ ოდენობისა და ქსელის საკომისიოსთვის.",
   "sellPayoutRecipient": "გადახდის მიმღები",
   "sellCadBalance": "CAD ბალანსი",
   "sellCrcBalance": "CRC ბალანსი",
@@ -903,5 +904,6 @@
   "exchangeLandingCreateAccount": "ანგარიშის შექმნა",
   "exchangeShowOnWalletHome": "ბირჟის ჩვენება საფულის მთავარ ეკრანზე",
   "exchangeAccessResetBody": "განულება გამორთავს ბირჟას და წაშლის ამ მოწყობილობაზე შესვლის მონაცემებს.",
-  "exchangeDashboardAccountTooltip": "ბირჟის ანგარიში"
+  "exchangeDashboardAccountTooltip": "ბირჟის ანგარიში",
+  "sellNotEnoughFunds": "ამ საფულეში საკომისიოს ჩათვლით საკმარისი თანხა არ არის. შეგიძლიათ გაყიდოთ {amount}-მდე."
 }

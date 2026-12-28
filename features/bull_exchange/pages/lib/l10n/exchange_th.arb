@@ -1181,6 +1181,7 @@
   "exchangeWebsiteOnlyButton": "ไปที่เว็บไซต์เอ็กซ์เชนจ์",
   "exchangeBuyTitle": "ซื้อ",
   "exchangeSellTitle": "ขาย",
+  "sellNotEnoughFundsForFee": "เงินในกระเป๋านี้ไม่พอสำหรับจำนวนนี้และค่าธรรมเนียมเครือข่าย",
   "exchangePayWith": "ชำระด้วย",
   "exchangePayWithSummary": "{fiat} ≈ {sats} บวกค่าธรรมเนียมเครือข่าย",
   "exchangeSendTo": "ส่งไปยัง",
@@ -1246,5 +1247,6 @@
   "exchangeLandingCreateAccount": "สร้างบัญชี",
   "exchangeShowOnWalletHome": "แสดงบริการซื้อขายบนหน้าหลักของกระเป๋าเงิน",
   "exchangeAccessResetBody": "การรีเซ็ตจะปิดบริการซื้อขายและล้างข้อมูลการเข้าสู่ระบบบนอุปกรณ์นี้",
-  "exchangeDashboardAccountTooltip": "บัญชี exchange"
+  "exchangeDashboardAccountTooltip": "บัญชี exchange",
+  "sellNotEnoughFunds": "เงินในกระเป๋านี้ไม่พอเมื่อรวมค่าธรรมเนียม คุณขายได้สูงสุด {amount}"
 }

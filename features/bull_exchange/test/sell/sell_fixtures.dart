@@ -1,5 +1,6 @@
 import 'package:bull_exchange/src/payin/spend_options.dart';
 import 'package:fees/fees.dart';
+import 'package:bull_exchange/src/sell/domain/sell_wallet_funds.dart';
 import 'package:bull_exchange/src/sell/presentation/sell_flow.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
@@ -95,9 +96,25 @@ final sellAmountState = applySell(sellLoadingState, [
     AmountRateArrived(ExchangeCatalog.cad, ReadGot(50000.0)),
   ),
 ]);
-final sellPayoutState = applySell(sellAmountState, const [
+
+/// Continue on 10 CAD from the app wallet: its funds are being read.
+final sellCheckingFundsState = applySell(sellAmountState, const [
   SellAmountChanged(AmountTyped('10')),
   SellAmountChanged(AmountContinuePressed()),
+]);
+
+/// The amount [sellCheckingFundsState] checks the wallet's funds for.
+EnteredAmount get sellCheckedAmount => switch (sellCheckingFundsState) {
+  SellAmount(funds: SellFundsChecking(:final amount)) => amount,
+  _ => throw StateError('not checking funds'),
+};
+
+final sellPayoutState = applySell(sellCheckingFundsState, [
+  SellFundsRead(
+    sellAppWallet,
+    sellCheckedAmount,
+    const SellWalletBalance(balanceSats: 150000, maxSats: 140000),
+  ),
 ]);
 final sellRecipientState = applySell(sellPayoutState, const [
   SellPayoutPicked(SellPayoutChoice.recipient),

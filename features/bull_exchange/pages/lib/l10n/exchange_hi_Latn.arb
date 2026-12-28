@@ -793,6 +793,7 @@
   "@sellOrderNumber": {
     "description": "Label for order number"
   },
+  "sellNotEnoughFundsForFee": "Is rashi aur network fees ke liye is wallet mein paryapt fund nahi hai.",
   "sellPayoutRecipient": "Payout praaptakarta",
   "@sellPayoutRecipient": {
     "description": "Label for payout recipient"
@@ -1289,5 +1290,6 @@
   "exchangeLandingCreateAccount": "Account banayein",
   "exchangeShowOnWalletHome": "Wallet ki home screen par Exchange dikhayein",
   "exchangeAccessResetBody": "Reset karne se is device par Exchange band ho jayega aur sign-in ki jaankari mit jayegi.",
-  "exchangeDashboardAccountTooltip": "Exchange account"
+  "exchangeDashboardAccountTooltip": "Exchange account",
+  "sellNotEnoughFunds": "Is wallet mein fees sahit paryapt fund nahi hai. Aap {amount} tak bech sakte hain."
 }
