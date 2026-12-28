@@ -1,5 +1,5 @@
 use std::str::FromStr;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use bark::actions::lightning::pay::LightningSendState;
 use bark::actions::lightning::receive::{LightningReceiveState, Progress};
@@ -12,8 +12,12 @@ use bark::round::RoundFlowKind;
 use bark::{FeeEstimate, Wallet};
 use bitcoin::Amount;
 use flutter_rust_bridge::frb;
+use tokio::time::timeout;
 
 use super::wallet::{ScuttleWallet, overdue_refresh_inputs};
+
+/// How long a send or a sync waits for the server to move a bitcoin payment on. Past it the payment stays as the library saved it, with its VTXOs locked, and the next sync resumes it.
+const OFFBOARD_WAIT: Duration = Duration::from_secs(15);
 
 /// Amounts are in sats. For sends, `gross_sats` is what leaves the wallet and `net_sats` what
 /// the recipient gets; for receives and refreshes, `net_sats` is what the wallet ends up with.
@@ -41,6 +45,11 @@ pub struct ScuttlePaymentOption {
 pub struct ScuttlePaymentRequest {
     pub amount_sats: Option<u64>,
     pub options: Vec<ScuttlePaymentOption>,
+}
+
+pub struct ScuttleOnchainSend {
+    pub txid: String,
+    pub movement_id: u32,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -242,24 +251,34 @@ impl ScuttleWallet {
             .map_err(|_| "Payment outcome unknown".into())
     }
 
-    /// Offboards `amount_sats` to a bitcoin address and returns the id of the movement that records it. When the server is slow the payment is returned while still pending, and goes on in the background. A failure after native admission must be treated as an unknown outcome, not retried.
-    pub async fn send_onchain(&self, address: String, amount_sats: u64) -> Result<u32, String> {
+    /// Offboards `amount_sats` to a bitcoin address. A failure after native admission must be
+    /// treated as an unknown outcome, not retried: so must a server that is slow to answer.
+    pub async fn send_onchain(
+        &self,
+        address: String,
+        amount_sats: u64,
+    ) -> Result<ScuttleOnchainSend, String> {
         let amount = amount(amount_sats)?;
         let guard = self.wallet.lock().await;
-        let session = guard.as_ref().ok_or("Wallet closed")?;
-        let address = bitcoin_address(session, &address).await?;
-        crate::offboards::send(&session.shared, address, amount)
-            .await
-            .map_err(|_| "Payment outcome unknown".into())
+        let wallet = guard.as_ref().ok_or("Wallet closed")?;
+        let address = bitcoin_address(wallet, &address).await?;
+        match timeout(OFFBOARD_WAIT, wallet.send_onchain(address, amount)).await {
+            Ok(Ok(result)) => Ok(ScuttleOnchainSend {
+                txid: result.txid.to_string(),
+                movement_id: result.movement_id.0,
+            }),
+            _ => Err("Payment outcome unknown".into()),
+        }
     }
 
-    /// Makes sure the saved bitcoin payments are followed up in the background, without waiting for the server to answer any of them.
+    /// Resumes only the native offboard checkpoints from admitted payments. One that the server is slow to move on is not a failure.
     pub async fn progress_pending_offboards(&self) -> Result<(), String> {
         let guard = self.wallet.lock().await;
-        let session = guard.as_ref().ok_or("Wallet closed")?;
-        crate::offboards::follow_up(&session.shared)
-            .await
-            .map_err(|_| "Cannot progress offboards".into())
+        let wallet = guard.as_ref().ok_or("Wallet closed")?;
+        match timeout(OFFBOARD_WAIT, wallet.sync_pending_offboards()).await {
+            Ok(synced) => synced.map_err(|_| "Cannot progress offboards".into()),
+            Err(_) => Ok(()),
+        }
     }
 
     /// Stores a fresh BOLT11 invoice and returns it; the claim happens in a later pass.

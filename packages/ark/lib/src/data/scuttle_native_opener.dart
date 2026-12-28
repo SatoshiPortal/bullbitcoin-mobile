@@ -30,12 +30,6 @@ final class ScuttleNativeOpener implements ArkNativeOpener {
       Directory(datadir).listSync().isNotEmpty;
 
   @override
-  Future<void> release(String storagePath) async {
-    if (_initialization == null) return;
-    await scuttle.stopOffboardFollowUps(directory: storagePath);
-  }
-
-  @override
   Future<ArkNativeSession> open({
     required ArkAccountConfig config,
     required String datadir,
@@ -920,7 +914,7 @@ final class _ScuttleSession
       ArkDestinationKind.bitcoin => (await _stages.run(
         'scuttle-send-onchain',
         () => _wallet.sendOnchain(address: destination, amountSats: amount),
-      )).toString(),
+      )).movementId.toString(),
     };
     return ArkOperation(
       id: operationId,

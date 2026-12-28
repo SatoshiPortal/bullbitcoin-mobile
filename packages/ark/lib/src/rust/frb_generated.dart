@@ -73,7 +73,7 @@ class ScuttleCore
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -657502669;
+  int get rustContentHash => -888683418;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -359,7 +359,7 @@ abstract class ScuttleCoreApi extends BaseApi {
     required BigInt amountSats,
   });
 
-  Future<int> crateApiWalletScuttleWalletSendOnchain({
+  Future<ScuttleOnchainSend> crateApiWalletScuttleWalletSendOnchain({
     required ScuttleWallet that,
     required String address,
     required BigInt amountSats,
@@ -397,8 +397,6 @@ abstract class ScuttleCoreApi extends BaseApi {
   Future<List<String>> crateApiWalletScuttleWalletVtxosToRefresh({
     required ScuttleWallet that,
   });
-
-  Future<void> crateApiWalletStopOffboardFollowUps({required String directory});
 
   RustArcIncrementStrongCountFnType
   get rust_arc_increment_strong_count_ScuttleWallet;
@@ -2388,7 +2386,7 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
       );
 
   @override
-  Future<int> crateApiWalletScuttleWalletSendOnchain({
+  Future<ScuttleOnchainSend> crateApiWalletScuttleWalletSendOnchain({
     required ScuttleWallet that,
     required String address,
     required BigInt amountSats,
@@ -2410,7 +2408,7 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
           );
         },
         codec: DcoCodec(
-          decodeSuccessData: dco_decode_u_32,
+          decodeSuccessData: dco_decode_scuttle_onchain_send,
           decodeErrorData: dco_decode_String,
         ),
         constMeta: kCrateApiWalletScuttleWalletSendOnchainConstMeta,
@@ -2674,36 +2672,6 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
       const TaskConstMeta(
         debugName: "ScuttleWallet_vtxos_to_refresh",
         argNames: ["that"],
-      );
-
-  @override
-  Future<void> crateApiWalletStopOffboardFollowUps({
-    required String directory,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          var arg0 = cst_encode_String(directory);
-          return wire.wire__crate__api__wallet__stop_offboard_follow_ups(
-            port_,
-            arg0,
-          );
-        },
-        codec: DcoCodec(
-          decodeSuccessData: dco_decode_unit,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiWalletStopOffboardFollowUpsConstMeta,
-        argValues: [directory],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiWalletStopOffboardFollowUpsConstMeta =>
-      const TaskConstMeta(
-        debugName: "stop_offboard_follow_ups",
-        argNames: ["directory"],
       );
 
   RustArcIncrementStrongCountFnType
@@ -3372,6 +3340,18 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
       confirmedReserveSats: dco_decode_u_64(arr[5]),
       server: dco_decode_opt_box_autoadd_scuttle_server_info(arr[6]),
       vtxos: dco_decode_list_scuttle_vtxo(arr[7]),
+    );
+  }
+
+  @protected
+  ScuttleOnchainSend dco_decode_scuttle_onchain_send(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return ScuttleOnchainSend(
+      txid: dco_decode_String(arr[0]),
+      movementId: dco_decode_u_32(arr[1]),
     );
   }
 
@@ -4378,6 +4358,16 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
       server: var_server,
       vtxos: var_vtxos,
     );
+  }
+
+  @protected
+  ScuttleOnchainSend sse_decode_scuttle_onchain_send(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_txid = sse_decode_String(deserializer);
+    var var_movementId = sse_decode_u_32(deserializer);
+    return ScuttleOnchainSend(txid: var_txid, movementId: var_movementId);
   }
 
   @protected
@@ -5437,6 +5427,16 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   }
 
   @protected
+  void sse_encode_scuttle_onchain_send(
+    ScuttleOnchainSend self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.txid, serializer);
+    sse_encode_u_32(self.movementId, serializer);
+  }
+
+  @protected
   void sse_encode_scuttle_payment_kind(
     ScuttlePaymentKind self,
     SseSerializer serializer,
@@ -5619,7 +5619,7 @@ class ScuttleWalletImpl extends RustOpaque implements ScuttleWallet {
       .api
       .crateApiWalletScuttleWalletClaimLightningReceives(that: this);
 
-  /// Waits for an admitted operation to finish before dropping the wallet. A bitcoin payment the server has not finished goes on after it: see [stop_offboard_follow_ups].
+  /// Waits for an admitted operation to finish before dropping the wallet.
   Future<void> close() =>
       ScuttleCore.instance.api.crateApiWalletScuttleWalletClose(that: this);
 
@@ -5916,7 +5916,7 @@ class ScuttleWalletImpl extends RustOpaque implements ScuttleWallet {
     review: review,
   );
 
-  /// Makes sure the saved bitcoin payments are followed up in the background, without waiting for the server to answer any of them.
+  /// Resumes only the native offboard checkpoints from admitted payments. One that the server is slow to move on is not a failure.
   Future<void> progressPendingOffboards() => ScuttleCore.instance.api
       .crateApiWalletScuttleWalletProgressPendingOffboards(that: this);
 
@@ -5984,8 +5984,9 @@ class ScuttleWalletImpl extends RustOpaque implements ScuttleWallet {
         amountSats: amountSats,
       );
 
-  /// Offboards `amount_sats` to a bitcoin address and returns the id of the movement that records it. When the server is slow the payment is returned while still pending, and goes on in the background. A failure after native admission must be treated as an unknown outcome, not retried.
-  Future<int> sendOnchain({
+  /// Offboards `amount_sats` to a bitcoin address. A failure after native admission must be
+  /// treated as an unknown outcome, not retried: so must a server that is slow to answer.
+  Future<ScuttleOnchainSend> sendOnchain({
     required String address,
     required BigInt amountSats,
   }) => ScuttleCore.instance.api.crateApiWalletScuttleWalletSendOnchain(

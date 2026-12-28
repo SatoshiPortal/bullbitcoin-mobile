@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueNom,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -657502669;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -888683418;
 
 // Section: executor
 
@@ -2842,32 +2842,6 @@ fn wire__crate__api__wallet__ScuttleWallet_vtxos_to_refresh_impl(
         },
     )
 }
-fn wire__crate__api__wallet__stop_offboard_follow_ups_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    directory: impl CstDecode<String>,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::DcoCodec, _, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "stop_offboard_follow_ups",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let api_directory = directory.cst_decode();
-            move |context| async move {
-                transform_result_dco::<_, _, ()>(
-                    (move || async move {
-                        let output_ok = Ok::<_, ()>({
-                            crate::api::wallet::stop_offboard_follow_ups(api_directory).await;
-                        })?;
-                        std::result::Result::Ok(output_ok)
-                    })()
-                    .await,
-                )
-            }
-        },
-    )
-}
 
 // Section: dart2rust
 
@@ -3879,6 +3853,18 @@ impl SseDecode for crate::api::wallet::ScuttleObservation {
     }
 }
 
+impl SseDecode for crate::api::payments::ScuttleOnchainSend {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_txid = <String>::sse_decode(deserializer);
+        let mut var_movementId = <u32>::sse_decode(deserializer);
+        return crate::api::payments::ScuttleOnchainSend {
+            txid: var_txid,
+            movement_id: var_movementId,
+        };
+    }
+}
+
 impl SseDecode for crate::api::payments::ScuttlePaymentKind {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -4794,6 +4780,27 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::wallet::ScuttleObservation>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::payments::ScuttleOnchainSend {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.txid.into_into_dart().into_dart(),
+            self.movement_id.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::payments::ScuttleOnchainSend
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::payments::ScuttleOnchainSend>
+    for crate::api::payments::ScuttleOnchainSend
+{
+    fn into_into_dart(self) -> crate::api::payments::ScuttleOnchainSend {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::payments::ScuttlePaymentKind {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
@@ -5661,6 +5668,14 @@ impl SseEncode for crate::api::wallet::ScuttleObservation {
     }
 }
 
+impl SseEncode for crate::api::payments::ScuttleOnchainSend {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.txid, serializer);
+        <u32>::sse_encode(self.movement_id, serializer);
+    }
+}
+
 impl SseEncode for crate::api::payments::ScuttlePaymentKind {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -6375,6 +6390,15 @@ mod io {
             }
         }
     }
+    impl CstDecode<crate::api::payments::ScuttleOnchainSend> for wire_cst_scuttle_onchain_send {
+        // Codec=Cst (C-struct based), see doc to use other codecs
+        fn cst_decode(self) -> crate::api::payments::ScuttleOnchainSend {
+            crate::api::payments::ScuttleOnchainSend {
+                txid: self.txid.cst_decode(),
+                movement_id: self.movement_id.cst_decode(),
+            }
+        }
+    }
     impl CstDecode<crate::api::payments::ScuttlePaymentOption> for wire_cst_scuttle_payment_option {
         // Codec=Cst (C-struct based), see doc to use other codecs
         fn cst_decode(self) -> crate::api::payments::ScuttlePaymentOption {
@@ -6778,6 +6802,19 @@ mod io {
         }
     }
     impl Default for wire_cst_scuttle_observation {
+        fn default() -> Self {
+            Self::new_with_null_ptr()
+        }
+    }
+    impl NewWithNullPtr for wire_cst_scuttle_onchain_send {
+        fn new_with_null_ptr() -> Self {
+            Self {
+                txid: core::ptr::null_mut(),
+                movement_id: Default::default(),
+            }
+        }
+    }
+    impl Default for wire_cst_scuttle_onchain_send {
         fn default() -> Self {
             Self::new_with_null_ptr()
         }
@@ -7529,14 +7566,6 @@ mod io {
     }
 
     #[unsafe(no_mangle)]
-    pub extern "C" fn frbgen_ark_wire__crate__api__wallet__stop_offboard_follow_ups(
-        port_: i64,
-        directory: *mut wire_cst_list_prim_u_8_strict,
-    ) {
-        wire__crate__api__wallet__stop_offboard_follow_ups_impl(port_, directory)
-    }
-
-    #[unsafe(no_mangle)]
     pub extern "C" fn frbgen_ark_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerScuttleWallet(
         ptr: *const std::ffi::c_void,
     ) {
@@ -8072,6 +8101,12 @@ mod io {
         confirmed_reserve_sats: u64,
         server: *mut wire_cst_scuttle_server_info,
         vtxos: *mut wire_cst_list_scuttle_vtxo,
+    }
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    pub struct wire_cst_scuttle_onchain_send {
+        txid: *mut wire_cst_list_prim_u_8_strict,
+        movement_id: u32,
     }
     #[repr(C)]
     #[derive(Clone, Copy)]

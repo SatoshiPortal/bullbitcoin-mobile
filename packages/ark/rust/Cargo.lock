@@ -2731,8 +2731,6 @@ dependencies = [
 name = "rust_lib_scuttle"
 version = "0.1.0"
 dependencies = [
- "anyhow",
- "async-trait",
  "bark-wallet",
  "bitcoin",
  "flutter_rust_bridge",

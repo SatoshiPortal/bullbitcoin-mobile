@@ -15,12 +15,6 @@ import 'payouts.dart';
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `ScuttleSession`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `deref`, `eq`, `eq`, `fmt`, `fmt`
 
-/// Stops the payments that go on after their wallet was closed, for every wallet under `directory`. They stay saved and are resumed by the next sync.
-Future<void> stopOffboardFollowUps({required String directory}) => ScuttleCore
-    .instance
-    .api
-    .crateApiWalletStopOffboardFollowUps(directory: directory);
-
 // Rust type: RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ScuttleWallet>>
 abstract class ScuttleWallet implements RustOpaqueInterface {
   /// Checks the server identity, fee schedule and chain tip without initiating a board.
@@ -32,7 +26,7 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
   /// Drives every pending Lightning receive once without waiting.
   Future<ScuttleClaimReport> claimLightningReceives();
 
-  /// Waits for an admitted operation to finish before dropping the wallet. A bitcoin payment the server has not finished goes on after it: see [stop_offboard_follow_ups].
+  /// Waits for an admitted operation to finish before dropping the wallet.
   Future<void> close();
 
   /// Verifies the locally known confirmed reserve outputs without syncing or broadcasting. Once no exit is live, outputs a confirmed transaction spent, such as the claim of the last exit, are first taken off the reserve's books.
@@ -229,7 +223,7 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
     required ScuttleExitProgressReview review,
   });
 
-  /// Makes sure the saved bitcoin payments are followed up in the background, without waiting for the server to answer any of them.
+  /// Resumes only the native offboard checkpoints from admitted payments. One that the server is slow to move on is not a failure.
   Future<void> progressPendingOffboards();
 
   Future<void> progressPendingRounds();
@@ -271,8 +265,9 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
   /// A failure after native admission must be treated as an unknown outcome, not retried.
   Future<int> sendArk({required String address, required BigInt amountSats});
 
-  /// Offboards `amount_sats` to a bitcoin address and returns the id of the movement that records it. When the server is slow the payment is returned while still pending, and goes on in the background. A failure after native admission must be treated as an unknown outcome, not retried.
-  Future<int> sendOnchain({
+  /// Offboards `amount_sats` to a bitcoin address. A failure after native admission must be
+  /// treated as an unknown outcome, not retried: so must a server that is slow to answer.
+  Future<ScuttleOnchainSend> sendOnchain({
     required String address,
     required BigInt amountSats,
   });

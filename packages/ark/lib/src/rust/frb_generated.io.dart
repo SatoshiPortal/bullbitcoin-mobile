@@ -276,6 +276,9 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   ScuttleObservation dco_decode_scuttle_observation(dynamic raw);
 
   @protected
+  ScuttleOnchainSend dco_decode_scuttle_onchain_send(dynamic raw);
+
+  @protected
   ScuttlePaymentKind dco_decode_scuttle_payment_kind(dynamic raw);
 
   @protected
@@ -625,6 +628,11 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
 
   @protected
   ScuttleObservation sse_decode_scuttle_observation(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ScuttleOnchainSend sse_decode_scuttle_onchain_send(
     SseDeserializer deserializer,
   );
 
@@ -1344,6 +1352,15 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   }
 
   @protected
+  void cst_api_fill_to_wire_scuttle_onchain_send(
+    ScuttleOnchainSend apiObj,
+    wire_cst_scuttle_onchain_send wireObj,
+  ) {
+    wireObj.txid = cst_encode_String(apiObj.txid);
+    wireObj.movement_id = cst_encode_u_32(apiObj.movementId);
+  }
+
+  @protected
   void cst_api_fill_to_wire_scuttle_payment_option(
     ScuttlePaymentOption apiObj,
     wire_cst_scuttle_payment_option wireObj,
@@ -1861,6 +1878,12 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   @protected
   void sse_encode_scuttle_observation(
     ScuttleObservation self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_scuttle_onchain_send(
+    ScuttleOnchainSend self,
     SseSerializer serializer,
   );
 
@@ -3934,31 +3957,6 @@ class ScuttleCoreWire implements BaseWire {
   late final _wire__crate__api__wallet__ScuttleWallet_vtxos_to_refresh =
       _wire__crate__api__wallet__ScuttleWallet_vtxos_to_refreshPtr
           .asFunction<void Function(int, int)>();
-
-  void wire__crate__api__wallet__stop_offboard_follow_ups(
-    int port_,
-    ffi.Pointer<wire_cst_list_prim_u_8_strict> directory,
-  ) {
-    return _wire__crate__api__wallet__stop_offboard_follow_ups(
-      port_,
-      directory,
-    );
-  }
-
-  late final _wire__crate__api__wallet__stop_offboard_follow_upsPtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Void Function(
-            ffi.Int64,
-            ffi.Pointer<wire_cst_list_prim_u_8_strict>,
-          )
-        >
-      >('frbgen_ark_wire__crate__api__wallet__stop_offboard_follow_ups');
-  late final _wire__crate__api__wallet__stop_offboard_follow_ups =
-      _wire__crate__api__wallet__stop_offboard_follow_upsPtr
-          .asFunction<
-            void Function(int, ffi.Pointer<wire_cst_list_prim_u_8_strict>)
-          >();
 }
 
 typedef DartPort = ffi.Int64;
@@ -4742,6 +4740,21 @@ final class wire_cst_scuttle_observation extends ffi.Struct {
     ..ref.confirmed_reserve_sats = confirmed_reserve_sats
     ..ref.server = server
     ..ref.vtxos = vtxos;
+}
+
+final class wire_cst_scuttle_onchain_send extends ffi.Struct {
+  external ffi.Pointer<wire_cst_list_prim_u_8_strict> txid;
+
+  @ffi.Uint32()
+  external int movement_id;
+
+  static ffi.Pointer<wire_cst_scuttle_onchain_send> $allocate(
+    ffi.Allocator $allocator, {
+    required ffi.Pointer<wire_cst_list_prim_u_8_strict> txid,
+    required int movement_id,
+  }) => $allocator<wire_cst_scuttle_onchain_send>()
+    ..ref.txid = txid
+    ..ref.movement_id = movement_id;
 }
 
 final class wire_cst_scuttle_payment_option extends ffi.Struct {

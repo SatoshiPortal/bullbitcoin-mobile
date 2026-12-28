@@ -96,7 +96,6 @@ final class FakeOpener implements ArkNativeOpener {
   bool failBeforeRecoveryCallback = false;
   bool failInitialScan = false;
   int opens = 0;
-  final released = <String>[];
   int creates = 0;
   int closes = 0;
   Future<void> Function()? beforeClose;
@@ -152,9 +151,6 @@ final class FakeOpener implements ArkNativeOpener {
   static final secondId = '${'b' * 64}:1';
   List<String> claimActual = [firstId];
   List<String> claimSkipped = [];
-  @override
-  Future<void> release(String storagePath) async => released.add(storagePath);
-
   @override
   bool datadirExists(String path) => exists;
   @override

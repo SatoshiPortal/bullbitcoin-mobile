@@ -225,6 +225,24 @@ class ScuttleMovement {
 
 enum ScuttleMovementStatus { pending, successful, failed, canceled }
 
+class ScuttleOnchainSend {
+  final String txid;
+  final int movementId;
+
+  const ScuttleOnchainSend({required this.txid, required this.movementId});
+
+  @override
+  int get hashCode => txid.hashCode ^ movementId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScuttleOnchainSend &&
+          runtimeType == other.runtimeType &&
+          txid == other.txid &&
+          movementId == other.movementId;
+}
+
 enum ScuttlePaymentKind { ark, bolt11, bitcoin }
 
 class ScuttlePaymentOption {
