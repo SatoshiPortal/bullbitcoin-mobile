@@ -29,11 +29,12 @@ import 'workspace_sources.dart';
 // Sell and Pay use the public Coins and Fees UI inside Bull Exchange.
 // Settings consumes Receive's disclaimer and typed Wallet Import navigation.
 // Wallet details read device associations through Signers' public storage API.
+// Ark awaits a Lightning payment with Transactions' public settlement poller.
 // Wallet Import owns mnemonic input and scanning.
 const _allowedTargets = <String, String>{
   'backup_metadata': 'silent',
   'address_view': 'label_editor scanning silent',
-  'ark': 'address_view scanning',
+  'ark': 'address_view scanning transactions',
   'all_seed_view': 'access',
   'backups': 'access label_editor physical_backup_verification recoverbull',
   'bull_exchange': 'address_view coins fees transactions',

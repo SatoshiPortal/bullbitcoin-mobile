@@ -20,6 +20,11 @@ const _knownExceptions = <String, Set<String>>{
     'package:bull_ark/src/domain/ark_failure.dart',
     'package:bull_ark/src/domain/repositories/ark_account_registry_repository.dart',
   },
+  // Opens the real native wallet in a second isolate; the opener is deliberately not a public library.
+  'test/core_test/native/ark_isolate_exit_test.dart': {
+    'package:ark/src/data/ark_native_session.dart',
+    'package:ark/src/data/scuttle_native_opener.dart',
+  },
   // Runs the real background sync of a locked view against the fixture.
   'test/features/sync/public_sync_locked_view_test.dart': {
     'package:background_tasks/src/data/background_wallet_sync_impl.dart',
