@@ -453,11 +453,61 @@ class CiCacheKeysTest(unittest.TestCase):
         self.assertNotIn("jlumbroso/free-disk-space", android_text)
         self.assertIn("/usr/local/lib/android", android_text)
 
-    def test_upload_app_store_connect_includes_ark_cargo_lock(self):
-        cargo_step = _extract_block(UPLOAD_ASC_YML.read_text(encoding="utf-8"), "- name: Cache Cargo sources")
-        self.assertIn("packages/ark/rust/Cargo.lock", cargo_step)
-        self.assertIn("packages/onion/rust/Cargo.lock", cargo_step)
-        self.assertIn("packages/rust_bindings/rust/Cargo.lock", cargo_step)
+    def test_upload_app_store_connect_has_no_caches_and_simulator_is_opt_in(self):
+        text = UPLOAD_ASC_YML.read_text(encoding="utf-8")
+        self.assertNotIn("actions/cache", text)
+        dispatch = _extract_block(text, "workflow_dispatch:")
+        options = _extract_block(_extract_block(dispatch, "inputs:"), "include_simulator:")
+        self.assertIn("type: boolean", options)
+        self.assertIn("default: false", options)
+        for name in ("Build iOS Simulator app", "Verify and package iOS Simulator app",
+                     "Preserve iOS Simulator app"):
+            self.assertIn("if: ${{ inputs.include_simulator }}", _extract_block(text, f"- name: {name}"))
+        for name in ("Build signed IPA", "Verify signed IPA", "Preserve IPA and dSYMs",
+                     "Upload build to App Store Connect"):
+            self.assertNotIn("if:", _extract_block(text, f"- name: {name}"))
+        hashes = _extract_block(text, "- name: Record artifact hashes")
+        self.assertIn("INCLUDE_SIMULATOR: ${{ inputs.include_simulator }}", hashes)
+        script = textwrap.dedent(hashes.split("run: |\n", 1)[1]).replace(
+            "${{ steps.metadata.outputs.version_name }}", "6.13.0",
+        )
+        stubs = 'xcodebuild() { echo "Xcode 26.6"; }\nshasum() { test -n "$3" && echo "hash $3"; }\n'
+        for include in ("true", "false"):
+            with self.subTest(include_simulator=include):
+                result = subprocess.run(
+                    ["bash", "-e", "-c", stubs + script],
+                    env={**os.environ, "INCLUDE_SIMULATOR": include, "IPA_PATH": "/mock/store.ipa",
+                         "SIMULATOR_PATH": "/mock/simulator.zip" if include == "true" else "",
+                         "BUILD_NUMBER": "42", "GITHUB_STEP_SUMMARY": "/dev/stdout"},
+                    capture_output=True, text=True, check=True,
+                )
+                self.assertIn("- Store: `store.ipa`", result.stdout)
+                self.assertIn("hash /mock/store.ipa", result.stdout)
+                self.assertEqual("- Simulator: `simulator.zip`" in result.stdout, include == "true")
+                self.assertEqual("hash /mock/simulator.zip" in result.stdout, include == "true")
+
+    def test_upload_app_store_connect_preflight_and_poll_wrap_upload(self):
+        text = UPLOAD_ASC_YML.read_text(encoding="utf-8")
+        names = (
+            "Validate App Store Connect configuration",
+            "Resolve release metadata",
+            "Preflight App Store Connect API",
+            "Select Xcode 26.6",
+            "Upload build to App Store Connect",
+            "Check App Store Connect processing",
+            "Remove provisioning profile",
+        )
+        positions = [text.index(f"- name: {name}") for name in names]
+        self.assertEqual(positions, sorted(positions))
+        preflight = _extract_block(text, f"- name: {names[2]}")
+        poll = _extract_block(text, f"- name: {names[5]}")
+        for mode, step in (("preflight", preflight), ("poll", poll)):
+            self.assertIn(f"run: node tools/ci/app_store_connect.mjs {mode}", step)
+            self.assertNotIn("if:", step)
+        self.assertIn("wait-for-processing: 'false'", _extract_block(text, f"- name: {names[4]}"))
+        self.assertIn("if: always()", _extract_block(text, f"- name: {names[6]}"))
+        host_checks = _extract_top_job(ANALYZE_YML.read_text(encoding="utf-8"), "host-checks")
+        self.assertIn("node --test tools/testing/test_app_store_connect.mjs", host_checks)
 
     def test_isolated_integration_jobs_prepare_linux_build(self):
         analyze_text = ANALYZE_YML.read_text(encoding="utf-8")
