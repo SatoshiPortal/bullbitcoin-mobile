@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:primitives/primitives.dart';
 
 import '../../ark.dart';
+import '../native_assets_library.dart';
 import '../rust/api/exit.dart' as exit;
 import '../rust/api/payments.dart' as scuttle;
 import '../rust/api/wallet.dart' as scuttle;
@@ -53,7 +54,9 @@ final class ScuttleNativeOpener implements ArkNativeOpener {
       throw const ArkBoundaryException(ArkRecoveryRequiredFailure());
     }
     await stages.run('scuttle-init', () async {
-      await (_initialization ??= ScuttleCore.init());
+      await (_initialization ??= ScuttleCore.init().then(
+        (_) => countIsolate(),
+      ));
     });
     final wallet = await stages.run('scuttle-open', () async {
       onNativeAdmission();
