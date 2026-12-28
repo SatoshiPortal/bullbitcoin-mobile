@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 
 import 'package:bull_logger/bull_logger.dart';
 import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:scanning_pages/scanning_pages.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_nfc_kit/flutter_nfc_kit.dart';
@@ -152,8 +153,7 @@ class NfcBottomSheet {
 
   static Future<String?> _readNfcPayload() async {
     try {
-      final records = await FlutterNfcKit.readNDEFRecords();
-      return payloadFromNdefRecords(records);
+      return await _readNdefPayload();
     } finally {
       await _finishNfcSession();
     }
@@ -166,9 +166,8 @@ class NfcBottomSheet {
     try {
       for (var attempt = 1; attempt <= _iosReadAttempts; attempt++) {
         try {
-          final records = await FlutterNfcKit.readNDEFRecords();
-          return payloadFromNdefRecords(records);
-        } catch (e) {
+          return await _readNdefPayload();
+        } on PlatformException catch (e) {
           if (_isUserCancelled(e)) rethrow;
 
           final isReadInterrupted = _isNfcReadInterrupted(e);
@@ -193,6 +192,17 @@ class NfcBottomSheet {
       return null;
     } finally {
       await _finishNfcSession(iosErrorMessage: iosErrorMessage);
+    }
+  }
+
+  static Future<String?> _readNdefPayload() async {
+    try {
+      final records = await FlutterNfcKit.readNDEFRecords();
+      return payloadFromNdefRecords(records);
+    } on FormatException {
+      // Unreadable NDEF data is not a transport interruption and must not
+      // restart polling. The caller reports the existing invalid-data state.
+      return null;
     }
   }
 

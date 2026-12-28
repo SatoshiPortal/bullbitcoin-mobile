@@ -44,5 +44,8 @@
   },
   "nfcInvalidData": "कोई समर्थित NFC डेटा नहीं मिला",
   "broadcastSignedTxColdcardNfcSheetTitle": "हस्ताक्षरित लेनदेन को NFC के ज़रिए प्राप्त करने के लिए अपने कोल्डकार्ड को टैप करें",
-  "importColdcardScanNfcSheetTitle": "वॉलेट descriptor को NFC के ज़रिए आयात करने के लिए अपने {deviceName} को टैप करें"
+  "importColdcardScanNfcSheetTitle": "वॉलेट descriptor को NFC के ज़रिए आयात करने के लिए अपने {deviceName} को टैप करें",
+  "qrScanGallery": "गैलरी से कोई चित्र स्कैन करें",
+  "qrScanTorch": "टॉर्च",
+  "qrScanSwitchCamera": "कैमरा बदलें"
 }

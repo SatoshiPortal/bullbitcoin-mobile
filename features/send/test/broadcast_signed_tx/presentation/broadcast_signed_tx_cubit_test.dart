@@ -1,6 +1,10 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:bull_logger/bull_logger.dart';
+import 'package:crypto/crypto.dart';
+import 'package:flutter/services.dart';
 import 'package:satoshifier/bbqr.dart';
 
 import 'package:preferences/preferences.dart';
@@ -10,7 +14,10 @@ import 'package:primitives/primitives.dart';
 import 'package:send/src/broadcast_signed_tx/domain/broadcast_signed_tx_failure.dart';
 import 'package:send/src/broadcast_signed_tx/domain/verify_broadcast_signed_tx_usecase.dart';
 import 'package:send/src/broadcast_signed_tx/presentation/broadcast_signed_tx_cubit.dart';
+import 'package:send/src/broadcast_signed_tx/presentation/broadcast_signed_tx_failure_l10n.dart';
+import 'package:send_pages/send_pages.dart' show BroadcastSignedTxIssue;
 import 'package:rust_bindings/bdk.dart' as bdk;
+import 'package:rust_bindings/rust_bindings.dart';
 import 'package:convert/convert.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -67,10 +74,324 @@ final class _VerifyingSpend extends FakeSpend {
 class _MockEnvironment extends Mock implements ActiveEnvironmentReader {}
 
 void main() {
+  setUpAll(BullSdk.init);
+
   const psbt =
       'cHNidP8BAFICAAAAARERERERERERERERERERERERERERERERERERERERERERAAAAAAD9////'
       'AaCGAQAAAAAAFgAUIiIiIiIiIiIiIiIiIiIiIiIiIiIAAAAAAAEBH2iHAQAAAAAAFgAUMzMz'
       'MzMzMzMzMzMzMzMzMzMzMzMAAA==';
+  const tx =
+      '020000000111111111111111111111111111111111111111111111111111111111111111110000000000fdffffff'
+      '01a086010000000000160014222222222222222222222222222222222222222200000000';
+
+  group('NFC PushTx', () {
+    const channel = MethodChannel('flutter_nfc_kit/method');
+    final messenger =
+        TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
+    late BroadcastSignedTxCubit cubit;
+    late String rawTx;
+    late String fragment;
+
+    String encodePart(List<int> bytes) =>
+        base64Url.encode(bytes).replaceAll('=', '');
+    List<int> checksumOf(List<int> bytes) =>
+        sha256.convert(bytes).bytes.sublist(24);
+    String pushTxFragment(List<int> bytes) =>
+        't=${encodePart(bytes)}&c=${encodePart(checksumOf(bytes))}';
+
+    void readUri(String uri) {
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        expect(call.method, 'readNDEF');
+        return jsonEncode([
+          {
+            'identifier': '',
+            'type': '55',
+            // URI RTD prefix byte 0: the remainder contains the full URI.
+            'payload': hex.encode([0, ...utf8.encode(uri)]),
+            'typeNameFormat': 'nfcWellKnown',
+          },
+        ]);
+      });
+    }
+
+    setUp(() {
+      final parsedPsbt = bdk.Psbt(psbtBase64: psbt);
+      final transaction = parsedPsbt.extractTx();
+      final bytes = transaction.serialize();
+      rawTx = hex.encode(bytes);
+      fragment = pushTxFragment(bytes);
+      transaction.dispose();
+      parsedPsbt.dispose();
+      cubit = BroadcastSignedTxCubit(
+        network: BitcoinNetwork.testnet,
+        broadcastImportedBitcoin: _MockBroadcastImportedBitcoin(),
+        verifySignedTxUsecase: _MockVerifySignedTxUsecase(),
+      );
+      addTearDown(cubit.close);
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    });
+
+    test(
+      'only publishes a URI with its successfully parsed transaction',
+      () async {
+        final uri = 'https://example.invalid/push#$fragment';
+        readUri(uri);
+        final states = cubit.stream.toList();
+        await cubit.onNfcScanned();
+
+        expect(cubit.state.transaction?.data, rawTx);
+        expect(cubit.state.pushTxUri, Uri.parse(uri));
+
+        await cubit.tryParseTransaction('not a transaction');
+        expect(cubit.state.failure, isA<InvalidTransactionFailure>());
+        expect(cubit.state.pushTxUri, isNull, reason: 'stale PushTx URI');
+        expect(cubit.state.transaction, isNull);
+
+        await cubit.close();
+        expect(
+          (await states)
+              .where((state) => state.transaction?.data == rawTx)
+              .map((state) => state.pushTxUri),
+          everyElement(Uri.parse(uri)),
+        );
+      },
+    );
+
+    test('rejects missing host, HTTP, bad and ambiguous parameters', () async {
+      for (final uri in [
+        'https:/push#$fragment',
+        'http://example.invalid/push#$fragment',
+        'https://example.invalid/push#$fragment&t=AA',
+        'https://example.invalid/push#$fragment&%63=AAAAAA',
+        'https://example.invalid/push#t=%25&c=AAAAAA',
+        'https://example.invalid/push#t=AA&c=AAAAAA',
+      ]) {
+        readUri(uri);
+        await cubit.onNfcScanned();
+        expect(cubit.state.failure, isA<InvalidPushTxFailure>());
+        expect(cubit.state.pushTxUri, isNull);
+        expect(cubit.state.transaction, isNull);
+      }
+    });
+
+    test('rejects a bad checksum before any transaction decoding', () async {
+      for (final bytes in [
+        [0],
+        hex.decode(rawTx),
+      ]) {
+        final checksum = checksumOf(bytes);
+        checksum[0] ^= 1;
+        readUri(
+          'https://example.invalid/push'
+          '#t=${encodePart(bytes)}&c=${encodePart(checksum)}',
+        );
+        await cubit.onNfcScanned();
+        // The malformed bytes would produce InvalidTransactionFailure if
+        // decoding ran before checksum verification.
+        expect(cubit.state.failure, isA<InvalidPushTxFailure>());
+        expect(cubit.state.transaction, isNull);
+        expect(cubit.state.pushTxUri, isNull);
+      }
+    });
+
+    test(
+      'invalid transaction with valid checksum clears the previous URI',
+      () async {
+        readUri('https://example.invalid/push#$fragment');
+        await cubit.onNfcScanned();
+        expect(cubit.state.pushTxUri, isNotNull);
+
+        readUri('https://example.invalid/push#${pushTxFragment([0])}');
+        await cubit.onNfcScanned();
+        expect(cubit.state.failure, isA<InvalidTransactionFailure>());
+        expect(cubit.state.pushTxUri, isNull);
+        expect(cubit.state.transaction, isNull);
+      },
+    );
+
+    test('a transport failure clears the previous URI and payload', () async {
+      readUri('https://example.invalid/push#$fragment');
+      await cubit.onNfcScanned();
+      expect(cubit.state.pushTxUri, isNotNull);
+
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        expect(call.method, 'readNDEF');
+        throw PlatformException(code: 'tag_lost', message: 'private-tag-data');
+      });
+      await cubit.onNfcScanned();
+
+      expect(cubit.state.failure, isA<PushTxReadFailure>());
+      expect(cubit.state.failure?.logMessage, isNull);
+      expect(cubit.state.failure?.issue, BroadcastSignedTxIssue.unexpected);
+      expect(cubit.state.pushTxUri, isNull);
+      expect(cubit.state.transaction, isNull);
+    });
+
+    test('malformed NFC URI maps to the invalid PushTx message', () async {
+      readUri('https://[invalid');
+      await cubit.onNfcScanned();
+
+      expect(cubit.state.failure, isA<InvalidPushTxFailure>());
+      expect(cubit.state.failure?.issue, BroadcastSignedTxIssue.invalidPushTx);
+      expect(cubit.state.pushTxUri, isNull);
+      expect(cubit.state.transaction, isNull);
+    });
+  });
+
+  test(
+    'accepts one QR result per scan and allows a fresh scan after reset',
+    () async {
+      final cubit = BroadcastSignedTxCubit(
+        network: BitcoinNetwork.testnet,
+        broadcastImportedBitcoin: _MockBroadcastImportedBitcoin(),
+        verifySignedTxUsecase: _MockVerifySignedTxUsecase(),
+      );
+      addTearDown(cubit.close);
+      final imported = cubit.stream
+          .where((state) => state.transaction != null)
+          .toList();
+      await cubit.onQrScanned('invalid QR data');
+      expect(cubit.state.transaction, isNull);
+      await cubit.onQrScanned(tx);
+      final first = cubit.state.transaction;
+      expect(first?.data, tx);
+      await cubit.onQrScanned(tx);
+      expect(cubit.state.transaction, same(first));
+
+      await cubit.resetState();
+      await cubit.onQrScanned(tx);
+      expect(cubit.state.transaction?.data, tx);
+      await cubit.close();
+      expect(await imported, hasLength(2));
+    },
+  );
+
+  for (final firstSucceeds in [true, false]) {
+    test(
+      'animated QR repeats cannot replace a pending verification ($firstSucceeds)',
+      () async {
+        final verificationStarted = Completer<void>();
+        final verification =
+            Completer<Result<void, BroadcastSignedTxFailure>>();
+        final verifier = _MockVerifySignedTxUsecase();
+        var attempts = 0;
+        when(
+          () => verifier.execute(
+            unsignedPsbt: psbt,
+            signedTransaction: tx,
+            isPsbt: false,
+          ),
+        ).thenAnswer((_) {
+          if (++attempts == 1) {
+            verificationStarted.complete();
+            return verification.future;
+          }
+          return Future.value(const Ok(null));
+        });
+        final cubit = BroadcastSignedTxCubit(
+          network: BitcoinNetwork.testnet,
+          broadcastImportedBitcoin: _MockBroadcastImportedBitcoin(),
+          verifySignedTxUsecase: verifier,
+          prepared: SpendFixtures.preparedBitcoin(
+            unsignedPsbt: psbt,
+            fee: Sats.zero,
+          ),
+        );
+        addTearDown(cubit.close);
+        final imported = cubit.stream
+            .where((state) => state.transaction != null)
+            .toList();
+        final first = 'B\$HT0200${tx.substring(0, 80).toUpperCase()}';
+        final second = 'B\$HT0201${tx.substring(80).toUpperCase()}';
+
+        // Both distinct fragments can arrive before the first callback unwinds.
+        final firstDelivery = cubit.onQrScanned(first);
+        final secondDelivery = cubit.onQrScanned(second);
+        final deliveries = Future.wait([firstDelivery, secondDelivery]);
+        await Future.any([
+          verificationStarted.future,
+          deliveries.then((_) => fail('The BBQR did not reach verification')),
+        ]);
+        await cubit.onQrScanned(first);
+        await cubit.onQrScanned(second);
+        verification.complete(
+          firstSucceeds
+              ? const Ok(null)
+              : const Err(InvalidTransactionFailure()),
+        );
+        await deliveries;
+
+        expect(attempts, 1);
+        if (firstSucceeds) {
+          expect(cubit.state.transaction?.data, tx);
+          await cubit.onQrScanned(tx);
+          expect(attempts, 1);
+        } else {
+          expect(cubit.state.failure, isA<InvalidTransactionFailure>());
+          expect(cubit.state.transaction, isNull);
+          await cubit.onQrScanned(tx);
+          expect(cubit.state.transaction?.data, tx);
+          expect(cubit.state.failure, isNull);
+          expect(attempts, 2);
+        }
+        await cubit.close();
+        expect(await imported, hasLength(1));
+      },
+    );
+  }
+
+  for (final replacement in ['reset', 'manual', 'nfc']) {
+    test('$replacement still supersedes a pending QR import', () async {
+      final started = Completer<void>();
+      final result = Completer<Result<void, BroadcastSignedTxFailure>>();
+      final verifier = _MockVerifySignedTxUsecase();
+      var attempts = 0;
+      when(
+        () => verifier.execute(
+          unsignedPsbt: psbt,
+          signedTransaction: tx,
+          isPsbt: false,
+        ),
+      ).thenAnswer((_) {
+        if (++attempts > 1) return Future.value(const Ok(null));
+        started.complete();
+        return result.future;
+      });
+      final cubit = BroadcastSignedTxCubit(
+        network: BitcoinNetwork.testnet,
+        broadcastImportedBitcoin: _MockBroadcastImportedBitcoin(),
+        verifySignedTxUsecase: verifier,
+        prepared: SpendFixtures.preparedBitcoin(
+          unsignedPsbt: psbt,
+          fee: Sats.zero,
+        ),
+      );
+      addTearDown(cubit.close);
+      final qr = cubit.onQrScanned(tx);
+      await started.future;
+
+      switch (replacement) {
+        case 'reset':
+          await cubit.resetState();
+          expect(cubit.state.transaction, isNull);
+        case 'manual':
+          await cubit.tryParseTransaction(tx);
+          expect(cubit.state.transaction?.data, tx);
+        case 'nfc':
+          const channel = MethodChannel('flutter_nfc_kit/method');
+          final messenger = TestWidgetsFlutterBinding.ensureInitialized()
+              .defaultBinaryMessenger;
+          messenger.setMockMethodCallHandler(channel, (_) async => '[]');
+          addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+          await cubit.onNfcScanned();
+          expect(cubit.state.failure, isA<InvalidPushTxFailure>());
+      }
+      final replacementState = cubit.state;
+      result.complete(const Ok(null));
+      await qr;
+      expect(cubit.state, same(replacementState));
+    });
+  }
 
   test(
     'a pasted input that fails to parse keeps its text out of the logs',

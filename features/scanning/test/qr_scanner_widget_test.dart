@@ -1,12 +1,15 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:convert';
 import 'dart:ui' as ui;
 
 import 'package:bull_ui/bull_ui.dart'
-    show BullQrViewfinder, QrViewfinderController, kQrCropPercent;
+    show BullQrViewfinder, QrViewfinderController;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_zxing/flutter_zxing.dart';
+import 'package:flutter_zxing/scanner.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scanning/scanning.dart';
 
@@ -40,6 +43,7 @@ Future<List<String>> _pump(
   WidgetTester tester, {
   bool reducedMotion = false,
   List<String>? haptics,
+  ValueNotifier<Duration>? delay,
 }) async {
   const cameraChannel = MethodChannel('plugins.flutter.io/camera');
   final messenger = tester.binding.defaultBinaryMessenger;
@@ -74,7 +78,15 @@ Future<List<String>> _pump(
       home: Scaffold(
         body: RepaintBoundary(
           key: _captureKey,
-          child: QrScannerWidget(onScanned: scans.add),
+          child: delay == null
+              ? QrScannerWidget(onScanned: scans.add, scanDelay: Duration.zero)
+              : ValueListenableBuilder(
+                  valueListenable: delay,
+                  builder: (context, scanDelay, _) => QrScannerWidget(
+                    onScanned: scans.add,
+                    scanDelay: scanDelay,
+                  ),
+                ),
         ),
       ),
     ),
@@ -83,10 +95,28 @@ Future<List<String>> _pump(
   return scans;
 }
 
-void _scan(WidgetTester tester, String text) {
-  final reader = tester.widget<ReaderWidget>(find.byType(ReaderWidget));
-  reader.onScan!(Code(text: text, isValid: true));
-}
+BarcodeScanner _scanner(WidgetTester tester) =>
+    tester.widget<BarcodeScanner>(find.byType(BarcodeScanner));
+
+void _scan(WidgetTester tester, String text) => _scanner(tester).onDetect?.call(
+  BarcodeCapture(
+    barcodes: [
+      Barcode(
+        format: BarcodeFormat.qrCode,
+        text: text,
+        bytes: Uint8List.fromList(utf8.encode(text)),
+        position: const BarcodePosition(
+          topLeft: Offset.zero,
+          topRight: Offset.zero,
+          bottomRight: Offset.zero,
+          bottomLeft: Offset.zero,
+        ),
+      ),
+    ],
+    imageSize: const Size(720, 1280),
+    time: DateTime(2026),
+  ),
+);
 
 QrViewfinderController _viewfinder(WidgetTester tester) =>
     tester.widget<BullQrViewfinder>(find.byType(BullQrViewfinder)).controller;
@@ -109,13 +139,16 @@ void main() {
   ) async {
     await _pump(tester);
 
-    final reader = tester.widget<ReaderWidget>(find.byType(ReaderWidget));
+    final reader = _scanner(tester);
     final viewfinder = tester.widget<BullQrViewfinder>(
       find.byType(BullQrViewfinder),
     );
-    expect(reader.showScannerOverlay, isFalse);
-    expect(reader.cropPercent, kQrCropPercent);
-    expect(viewfinder.cropPercent, reader.cropPercent);
+    expect(reader.template, isNull);
+    final readerSize = tester.getSize(find.byType(BarcodeScanner));
+    expect(
+      reader.controller?.scanWindow.resolve(readerSize),
+      rectMoreOrLessEquals(viewfinder.scanArea ?? Rect.zero),
+    );
 
     // The viewfinder takes no touch and exposes nothing to accessibility.
     final ignore = find.descendant(
@@ -161,7 +194,6 @@ void main() {
         );
       }
     }
-    final readerSize = tester.getSize(find.byType(ReaderWidget));
     expect(
       painters.whereType<QrViewfinderPainter>().single.geometry.size,
       readerSize,
@@ -172,10 +204,81 @@ void main() {
     );
   });
 
+  testWidgets('projects the same crop across a resize and rotation', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await _pump(tester);
+    final controller = _scanner(tester).controller;
+    expect(controller, isNotNull);
+
+    for (final (viewport, preview, expectedSide) in [
+      (const Size(390, 844), const Size(720, 1280), 237.375),
+      (const Size(844, 390), const Size(1280, 720), 237.375),
+      (const Size(300, 920), const Size(1280, 720), 300.0),
+    ]) {
+      await tester.binding.setSurfaceSize(viewport);
+      if (controller != null) {
+        controller.value = ScannerState(previewSize: preview);
+      }
+      await tester.pump();
+      await tester.pump();
+      final finder = tester.widget<BullQrViewfinder>(
+        find.byType(BullQrViewfinder),
+      );
+      final expected = Rect.fromCenter(
+        center: viewport.center(Offset.zero),
+        width: expectedSide,
+        height: expectedSide,
+      );
+      expect(finder.scanArea, rectMoreOrLessEquals(expected));
+      expect(
+        controller?.scanWindow.resolve(viewport),
+        rectMoreOrLessEquals(expected),
+      );
+    }
+  });
+
+  testWidgets('exposes localized camera actions with full tap targets', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(tester, reducedMotion: true);
+    final controller = _scanner(tester).controller;
+    controller?.value = const ScannerState(
+      torch: TorchState.on,
+      canSwitchCamera: true,
+    );
+    await tester.pump();
+    final labels = ScanningLocalizations.of(
+      tester.element(find.byType(BarcodeScanner)),
+    );
+    for (final label in [
+      labels.qrScanGallery,
+      labels.qrScanTorch,
+      labels.qrScanSwitchCamera,
+    ]) {
+      final action = find.byTooltip(label);
+      expect(action, findsOneWidget);
+      expect(tester.getSemantics(action).getSemanticsData().tooltip, label);
+    }
+    expect(
+      tester
+          .getSemantics(find.byTooltip(labels.qrScanTorch))
+          .flagsCollection
+          .isToggled,
+      ui.Tristate.isTrue,
+    );
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    semantics.dispose();
+  });
+
   group('frame cost', () {
     testWidgets('searching repaints only the animated layer', (tester) async {
       await _pump(tester);
-      final reader = tester.widget<ReaderWidget>(find.byType(ReaderWidget));
+      final reader = _scanner(tester);
       await tester.pump();
       final staticBefore = QrViewfinderStaticPainter.paintCount;
       final animatedBefore = QrViewfinderPainter.paintCount;
@@ -186,20 +289,14 @@ void main() {
       expect(QrViewfinderPainter.paintCount - animatedBefore, greaterThan(30));
       expect(QrViewfinderStaticPainter.paintCount, staticBefore);
       // The Stack and the camera widget are never rebuilt by the clock.
-      expect(
-        identical(
-          tester.widget<ReaderWidget>(find.byType(ReaderWidget)),
-          reader,
-        ),
-        isTrue,
-      );
+      expect(identical(_scanner(tester), reader), isTrue);
     });
 
     testWidgets('locking repaints the static layer once, then rests', (
       tester,
     ) async {
       final scans = await _pump(tester);
-      final reader = tester.widget<ReaderWidget>(find.byType(ReaderWidget));
+      final reader = _scanner(tester);
       await tester.pump();
       final staticBefore = QrViewfinderStaticPainter.paintCount;
 
@@ -208,13 +305,7 @@ void main() {
       expect(scans, isEmpty);
       // One repaint for the frame going from 65% to full.
       expect(QrViewfinderStaticPainter.paintCount - staticBefore, 1);
-      expect(
-        identical(
-          tester.widget<ReaderWidget>(find.byType(ReaderWidget)),
-          reader,
-        ),
-        isTrue,
-      );
+      expect(identical(_scanner(tester), reader), isTrue);
     });
 
     testWidgets('the reticle does not move while searching', (tester) async {
@@ -328,5 +419,127 @@ void main() {
       expect(scans, isEmpty);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('drops an in-flight acquisition when backgrounded', (
+      tester,
+    ) async {
+      final scans = await _pump(tester);
+      _scan(tester, 'first');
+      await tester.pump(const Duration(milliseconds: 100));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump(const Duration(milliseconds: 500));
+      _scan(tester, 'background');
+      expect(scans, isEmpty);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      _scan(tester, 'foreground');
+      await _play(tester, _acquire);
+      expect(scans, ['foreground']);
+    });
+
+    testWidgets('continuous captures honor a changing scan delay', (
+      tester,
+    ) async {
+      final delay = ValueNotifier(const Duration(minutes: 1));
+      addTearDown(delay.dispose);
+      final scans = await _pump(tester, reducedMotion: true, delay: delay);
+
+      // Multipart BBQR fragments stay untouched for the downstream assembler.
+      const first = 'B\$HT02000200000001111111';
+      const second = 'B\$HT020111111111111111';
+      _scan(tester, first);
+      _scan(tester, second);
+      expect(scans, [first]);
+      delay.value = Duration.zero;
+      await tester.pump();
+      _scan(tester, second);
+      expect(scans, [first, second]);
+      expect(_scanner(tester).controller?.detection, DetectionMode.continuous);
+    });
+  });
+
+  testWidgets('uses the actual gallery decoder and delivers only once', (
+    tester,
+  ) async {
+    final scans = await _pump(tester, reducedMotion: true);
+    final id = ScanningLocalizations.of(
+      tester.element(find.byType(BarcodeScanner)),
+    ).qrScanGallery;
+    expect(find.byTooltip(id), findsOneWidget);
+    final button = find.ancestor(
+      of: find.byIcon(Icons.photo_library),
+      matching: find.byType(IconButton),
+    );
+    const channel = MethodChannel('plugins.flutter.io/image_picker');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    final temp = Directory.systemTemp.createTempSync('scanner-gallery-');
+    addTearDown(() => temp.deleteSync(recursive: true));
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+    // A real PNG fixture exercises the new native code asset as well as
+    // controller.readImage's emission to the capture stream.
+    final image = File('${temp.path}/fixture.png');
+    final blank = File('${temp.path}/blank.png');
+    await tester.runAsync(() async {
+      const barcodeWriter = BarcodeWriter(BarcodeFormat.qrCode);
+      await image.writeAsBytes(
+        await barcodeWriter.toPng('bitcoin:gallery', size: 300),
+      );
+      final recorder = ui.PictureRecorder();
+      Canvas(recorder)
+          .drawColor(ThemeData.light().colorScheme.surface, BlendMode.src);
+      final picture = recorder.endRecording();
+      final bitmap = await picture.toImage(20, 20);
+      final data = await bitmap.toByteData(format: ui.ImageByteFormat.png);
+      bitmap.dispose();
+      picture.dispose();
+      if (data == null) fail('Could not encode the blank image');
+      await blank.writeAsBytes(data.buffer.asUint8List());
+    });
+
+    for (final (path, expected) in [
+      (null, <String>[]),
+      (blank.path, <String>[]),
+      (image.path, ['bitcoin:gallery']),
+    ]) {
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        expect(call.method, 'pickImage');
+        return path;
+      });
+      await tester.runAsync(() async {
+        final pressed = tester.widget<IconButton>(button).onPressed;
+        if (pressed case Future<void> Function() pick) {
+          await pick();
+        } else {
+          fail(
+            'Expected the gallery action to await image selection and decoding',
+          );
+        }
+      });
+      await tester.pump();
+      expect(scans, expected);
+    }
+  });
+
+  testWidgets('ignores a gallery picker result after disposal', (tester) async {
+    final scans = await _pump(tester, reducedMotion: true);
+    final id = ScanningLocalizations.of(
+      tester.element(find.byType(BarcodeScanner)),
+    ).qrScanGallery;
+    final reply = Completer<String?>();
+    const channel = MethodChannel('plugins.flutter.io/image_picker');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) => reply.future);
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    await tester.tap(find.byTooltip(id));
+    await tester.pumpWidget(const SizedBox());
+    reply.complete('unused-after-unmount.png');
+    await tester.pump();
+    expect(scans, isEmpty);
+    expect(tester.takeException(), isNull);
   });
 }

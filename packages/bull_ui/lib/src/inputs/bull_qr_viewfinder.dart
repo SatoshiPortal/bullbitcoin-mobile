@@ -3,12 +3,11 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart'
     show ValueListenable, visibleForTesting;
 import 'package:flutter/scheduler.dart' show Ticker;
-import 'package:flutter/services.dart' show DeviceOrientation;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/bull_theme.dart' show BullThemeX;
 
-/// The share of the camera frame's shorter side that `ReaderWidget` decodes.
+/// The share of the camera frame's shorter side the scanner decodes.
 ///
 /// One value feeds both the decoder and the viewfinder, so the red brackets
 /// cannot drift away from the area that is really scanned.
@@ -16,51 +15,49 @@ const double kQrCropPercent = 0.5;
 
 /// The preview ratio (width / height) assumed until the camera reports its own.
 ///
-/// `ResolutionPreset.high` is 720p, so a portrait preview is 9:16. Nothing is
-/// decoded before the camera is ready, so this only shapes the first frames.
+/// A typical portrait HD preview is 9:16. Nothing is decoded before the
+/// camera is ready, so this only shapes the first frames.
 const double kQrAssumedPreviewAspectRatio = 9 / 16;
 
 /// How long the acquisition plays before a decoded code is handed over.
 const Duration kQrAcquireDuration = Duration(milliseconds: 400);
 
-/// The zxing action row: 48 dp buttons with 10 dp of padding, above the safe
-/// area.
-const double kQrActionRowHeight = 10 + 48;
+const double kQrActionButtonSize = 48;
+const double kQrActionStripPadding = 10;
+const double kQrActionRowHeight = kQrActionStripPadding + kQrActionButtonSize;
 
 /// The top of the host's close glyph above `height * 0.02`: a 64 dp icon with
 /// 8 dp of padding.
 const double kQrCloseGlyphTop = 72;
 
-/// Distance from the bottom edge of the screen to the top of the tallest real
-/// control: the zxing buttons or the host's close button.
+/// Distance from the bottom edge to the top of the tallest real control.
 double qrControlsTop(Size size, EdgeInsets safeArea) => math.max(
   safeArea.bottom + kQrActionRowHeight,
   size.height * 0.02 + kQrCloseGlyphTop,
 );
 
-/// The preview aspect ratio (width / height) `ReaderWidget` lays out for a
-/// camera whose sensor ratio is [sensorAspectRatio] in [orientation]: the sensor
-/// ratio in landscape, its inverse otherwise.
-///
-/// Mirrors `ReaderWidget._previewSizeIn` (flutter_zxing 3.1.1), which picks the
-/// orientation the same way `CameraPreview` does.
-double qrPreviewAspectRatio({
-  required double sensorAspectRatio,
-  required DeviceOrientation orientation,
+/// Projects the scanner's centred crop from an already-oriented preview into
+/// a [BoxFit.cover] viewport, without extending into the cropped-off preview.
+Rect qrScanAreaForPreview({
+  required Size viewport,
+  required Size previewSize,
+  double cropPercent = kQrCropPercent,
 }) {
-  final isLandscape =
-      orientation == DeviceOrientation.landscapeLeft ||
-      orientation == DeviceOrientation.landscapeRight;
-  return isLandscape ? sensorAspectRatio : 1 / sensorAspectRatio;
+  if (viewport.isEmpty || previewSize.isEmpty) return Rect.zero;
+  final cover = applyBoxFit(BoxFit.cover, previewSize, viewport);
+  final scale = cover.destination.width / cover.source.width;
+  final side = math.min(
+    previewSize.shortestSide * scale * cropPercent.clamp(0.0, 1.0),
+    viewport.shortestSide,
+  );
+  return Rect.fromCenter(
+    center: viewport.center(Offset.zero),
+    width: side,
+    height: side,
+  );
 }
 
 /// Where the decoder looks and where the viewfinder is drawn, from layout alone.
-///
-/// `ReaderWidget` scans a centred square of `cropPercent` of the camera
-/// frame's shorter side. The preview covers the widget (`BoxFit.cover`) with
-/// the camera's aspect ratio, so that square lands on the screen with side
-/// `min(preview.shortestSide * cropPercent, size.shortestSide)`, centred. The
-/// stock overlay cut-out uses the same formula.
 ///
 /// The outer frame follows the screen, not the square: its side inset comes
 /// from the screen width, its bottom clears the real controls and its top
@@ -68,9 +65,11 @@ double qrPreviewAspectRatio({
 /// motif without room is left out rather than overlapping another.
 @immutable
 class QrScanGeometry {
-  /// 48 dp buttons, three of them at most, as `ReaderWidget` lays them out.
-  static const Size actionStripSize = Size(144, 48);
-  static const double actionStripPadding = 10;
+  /// Three fixed-size actions at most, above the bottom safe area.
+  static const Size actionStripSize = Size(
+    3 * kQrActionButtonSize,
+    kQrActionButtonSize,
+  );
 
   final Size size;
   final EdgeInsets safeArea;
@@ -107,19 +106,14 @@ class QrScanGeometry {
     required EdgeInsets safeArea,
     required double cropPercent,
     required double previewAspectRatio,
+    Rect? scanArea,
   }) {
-    final preview = size.width / size.height > previewAspectRatio
-        ? Size(size.width, size.width / previewAspectRatio)
-        : Size(size.height * previewAspectRatio, size.height);
-    final side = math.min(
-      preview.shortestSide * cropPercent.clamp(0.0, 1.0),
-      size.shortestSide,
+    scanArea ??= qrScanAreaForPreview(
+      viewport: size,
+      previewSize: Size(previewAspectRatio, 1),
+      cropPercent: cropPercent,
     );
-    final scanArea = Rect.fromCenter(
-      center: size.center(Offset.zero),
-      width: side,
-      height: side,
-    );
+    final side = scanArea.shortestSide;
     final unit = (size.shortestSide / 360).clamp(0.85, 1.4);
     final inset = math.max(
       (size.width * 0.05).clamp(12.0, 28.0),
@@ -156,10 +150,13 @@ class QrScanGeometry {
 
   Offset get center => scanArea.center;
 
-  /// Where `ReaderWidget` puts its gallery, flash and camera buttons.
+  /// Where the scanner puts its torch, gallery and camera buttons.
   Rect get actionStrip => Rect.fromLTWH(
-    safeArea.left + actionStripPadding,
-    size.height - safeArea.bottom - actionStripPadding - actionStripSize.height,
+    safeArea.left + kQrActionStripPadding,
+    size.height -
+        safeArea.bottom -
+        kQrActionStripPadding -
+        actionStripSize.height,
     actionStripSize.width,
     actionStripSize.height,
   );
@@ -496,12 +493,14 @@ class BullQrViewfinder extends StatefulWidget {
   final QrViewfinderController controller;
   final double cropPercent;
   final double previewAspectRatio;
+  final Rect? scanArea;
 
   const BullQrViewfinder({
     super.key,
     required this.controller,
     this.cropPercent = kQrCropPercent,
     this.previewAspectRatio = kQrAssumedPreviewAspectRatio,
+    this.scanArea,
   });
 
   @override
@@ -573,6 +572,7 @@ class _QrViewfinderState extends State<BullQrViewfinder>
               safeArea: safeArea,
               cropPercent: widget.cropPercent,
               previewAspectRatio: widget.previewAspectRatio,
+              scanArea: widget.scanArea,
             );
             final halo = colors.onSurfaceFixed.withValues(alpha: 0.65);
             return Stack(

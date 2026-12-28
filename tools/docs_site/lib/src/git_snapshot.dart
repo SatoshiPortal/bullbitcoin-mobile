@@ -145,6 +145,8 @@ final class GitBlobs {
   Future<String> readText(String source) async =>
       utf8.decode(await _read(source));
 
+  bool hasFile(String source) => _snapshot.blobs.containsKey(source);
+
   Future<Uint8List> _read(String source) async {
     final oid = _snapshot.blobs[source];
     if (oid == null) throw StateError('Not a regular committed file: $source');

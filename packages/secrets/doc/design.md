@@ -419,8 +419,8 @@ the whole sequence prevents that.
 Single calls are not locked. The plugin serialises them itself on every
 platform — Android posts each call to one `HandlerThread`, Darwin uses a
 serial `DispatchQueue`, Linux runs on the platform thread, Windows takes
-a mutex — verified against `flutter_secure_storage` 10.3.3 and unchanged
-in 11.1.1. That is an implementation property, not a contract; if it
+a mutex — verified against `flutter_secure_storage` 10.3.3. That is an
+implementation property, not a contract; if it
 changed, wrapping the four primitives is one line each.
 
 This lock does **not** close

@@ -39,7 +39,7 @@ flutter_rust_bridge_codegen = "=2.13.0"
 
 [dev-dependencies]
 async-trait = "0.1"
-bip39 = "2"
+bip39 = "3.0.0"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 [build]

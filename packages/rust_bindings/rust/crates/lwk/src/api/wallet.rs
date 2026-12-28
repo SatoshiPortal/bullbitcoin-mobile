@@ -181,6 +181,7 @@ impl Wallet {
         let descriptor = WolletDescriptor::from_str(&desc_str)?;
         let wollet = WolletBuilder::new(network, descriptor)
             .with_legacy_fs_store(dbpath.clone())?
+            .with_merge_threshold(None)
             .build()?;
         let opaque = RustOpaque::new(Mutex::new(wollet));
         let wallet = Wallet { inner: opaque };
@@ -196,8 +197,7 @@ impl Wallet {
     ) -> anyhow::Result<Option<Wallet>, LwkError> {
         let network = network.elements_network(policy_asset)?;
         let descriptor = WolletDescriptor::from_str(&descriptor.ct_descriptor)?;
-        // The pinned legacy builder creates missing directories, but only
-        // replays updates in memory for an existing cache (merging is off).
+        // Check first because the legacy builder creates missing directories.
         let directory_id = DirectoryIdHash::hash(descriptor.to_string().as_bytes());
         let path = Path::new(&dbpath)
             .join(network.as_str())
@@ -214,6 +214,8 @@ impl Wallet {
         }
         let wollet = WolletBuilder::new(network, descriptor)
             .with_legacy_fs_store(dbpath)?
+            // Replay existing updates without rewriting the cache.
+            .with_merge_threshold(None)
             .build()?;
         Ok(Some(Wallet {
             inner: RustOpaque::new(Mutex::new(wollet)),
@@ -698,6 +700,82 @@ mod tests {
             wallet: Some(wallet),
             dbpath,
         }
+    }
+
+    #[test]
+    fn reopening_wallet_preserves_existing_cache_updates() {
+        use lwk_wollet::elements::{BlockExtData, BlockHash, BlockHeader, TxMerkleNode, Txid};
+
+        let network = LiquidNetwork::Testnet;
+        let descriptor = || {
+            Descriptor::new_confidential(network, ABANDON_MNEMONIC.to_owned()).unwrap()
+        };
+        let mut fixture = offline_wallet("reopen-cache-updates", descriptor());
+        drop(fixture.wallet.take());
+        let wollet_descriptor = WolletDescriptor::from_str(&descriptor().ct_descriptor).unwrap();
+        let directory_id = DirectoryIdHash::hash(wollet_descriptor.to_string().as_bytes());
+        let elements_network = network.elements_network(None).unwrap();
+        let cache = fixture
+            .dbpath
+            .join(elements_network.as_str())
+            .join("enc_cache")
+            .join(directory_id.to_string());
+        let mut wollet = WolletBuilder::new(elements_network, wollet_descriptor)
+            .with_legacy_fs_store(&fixture.dbpath)
+            .unwrap()
+            .with_merge_threshold(None)
+            .build()
+            .unwrap();
+        for height in 1..=2 {
+            wollet
+                .apply_update(Update {
+                    version: 4,
+                    wollet_status: wollet.status(),
+                    new_txs: Default::default(),
+                    txid_height_new: vec![],
+                    // Non-tip updates, so tip-only coalescing does not affect the fixture.
+                    txid_height_delete: vec![Txid::from_byte_array([height as u8; 32])],
+                    timestamps: vec![],
+                    scripts_with_blinding_pubkey: vec![],
+                    tip: BlockHeader {
+                        version: 0,
+                        prev_blockhash: BlockHash::from_byte_array([0; 32]),
+                        merkle_root: TxMerkleNode::from_byte_array([0; 32]),
+                        time: 0,
+                        height,
+                        ext: BlockExtData::default(),
+                    },
+                    unspent: vec![],
+                    last_unused: Default::default(),
+                })
+                .unwrap();
+        }
+        drop(wollet);
+
+        let snapshot = || {
+            std::fs::read_dir(&cache)
+                .unwrap()
+                .map(|entry| {
+                    let entry = entry.unwrap();
+                    (entry.file_name(), std::fs::read(entry.path()).unwrap())
+                })
+                .collect::<std::collections::BTreeMap<_, _>>()
+        };
+        let before = snapshot();
+        assert_eq!(before.len(), 2, "fixture must contain two separate updates");
+        let dbpath = fixture.dbpath.display().to_string();
+
+        let reopened = Wallet::open_existing(network, dbpath.clone(), descriptor(), None)
+            .unwrap()
+            .expect("wallet cache exists");
+        assert_eq!(reopened.get_wallet().unwrap().tip().height(), 2);
+        drop(reopened);
+        assert_eq!(snapshot(), before, "open_existing rewrote the cache");
+
+        let initialized = Wallet::init(network, dbpath, descriptor(), None).unwrap();
+        assert_eq!(initialized.get_wallet().unwrap().tip().height(), 2);
+        drop(initialized);
+        assert_eq!(snapshot(), before, "init rewrote the cache");
     }
 
     /// One explicit input paying the wallet's first receive address, keyed for signing, and

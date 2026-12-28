@@ -25,8 +25,8 @@ dependencies:
   bull_logger:
   bull_ui:
   dio: ^5.9.0
-  # Map renderer, pinned exactly because it pins the native MapLibre SDKs (Android 13.5.0, iOS SPM 6.28.0). Not 0.28.x: its iOS SDK 7.0.0 needs iOS 15.5 and the app supports 15.0. Not the newer `maplibre` package: it needs jni >=0.15, which conflicts with sentry_flutter 9.x (jni 0.14.x).
-  maplibre_gl: 0.27.1
+  # Pin the renderer exactly because it pins the native MapLibre SDKs.
+  maplibre_gl: 0.28.1
   material_ui: ^1.11.0
   meta: ^1.17.0
   primitives:

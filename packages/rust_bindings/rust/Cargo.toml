@@ -9,10 +9,10 @@ crate-type = ["cdylib", "staticlib"]
 [dependencies]
 flutter_rust_bridge = "=2.13.0"
 log = "0.4"
-# Transaction signature verification (GHSA-6jp4-8v48-cc5v guard); versions
-# already unified in the graph via boltz/lwk.
+# Transaction signature verification (GHSA-6jp4-8v48-cc5v guard).
+# LWK still uses Miniscript 12 through elements-miniscript.
 bitcoin = "0.32"
-miniscript = "12"
+miniscript = "13.2.0"
 # Binding crates live in this package; their upstream libraries stay pinned by
 # immutable revisions inside each crate so clean builds remain reproducible.
 bitbox = { path = "crates/bitbox", features = ["bull_sdk"] }
@@ -44,10 +44,10 @@ resolver = "2"
 # each LWK crate (two lwk_common copies make their `Signer` traits
 # incompatible). Keep these revs equal to crates/lwk's.
 [patch.crates-io]
-lwk_common = { git = "https://github.com/SatoshiPortal/lwk", rev = "2029196071468011826f78273104c47ac833bdbf" }
-lwk_jade = { git = "https://github.com/SatoshiPortal/lwk", rev = "2029196071468011826f78273104c47ac833bdbf" }
-lwk_prices = { git = "https://github.com/SatoshiPortal/lwk", rev = "2029196071468011826f78273104c47ac833bdbf" }
-lwk_registry = { git = "https://github.com/SatoshiPortal/lwk", rev = "2029196071468011826f78273104c47ac833bdbf" }
+lwk_common = { git = "https://github.com/SatoshiPortal/lwk", rev = "c90c2723cd54e20ea19d6147eb5095dfe0fdd337" }
+lwk_jade = { git = "https://github.com/SatoshiPortal/lwk", rev = "c90c2723cd54e20ea19d6147eb5095dfe0fdd337" }
+lwk_prices = { git = "https://github.com/SatoshiPortal/lwk", rev = "c90c2723cd54e20ea19d6147eb5095dfe0fdd337" }
+lwk_registry = { git = "https://github.com/SatoshiPortal/lwk", rev = "c90c2723cd54e20ea19d6147eb5095dfe0fdd337" }
 
 [profile.dev]
 debug = false

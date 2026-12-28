@@ -27,5 +27,8 @@
   "nfcFailed": "Oops! Algo correu mal",
   "nfcInvalidData": "Não foram encontrados dados NFC suportados",
   "broadcastSignedTxColdcardNfcSheetTitle": "Toque no seu Coldcard para receber a transação assinada via NFC",
-  "importColdcardScanNfcSheetTitle": "Toque no seu {deviceName} para importar o descritor da carteira via NFC"
+  "importColdcardScanNfcSheetTitle": "Toque no seu {deviceName} para importar o descritor da carteira via NFC",
+  "qrScanGallery": "Digitalizar uma imagem da galeria",
+  "qrScanTorch": "Lanterna",
+  "qrScanSwitchCamera": "Mudar de câmara"
 }

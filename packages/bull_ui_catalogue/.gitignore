@@ -33,11 +33,6 @@ migrate_working_dir/
 /build/
 /coverage/
 
-# The root .gitignore ignores all *.g.dart, but the Widgetbook directories
-# file is generated codegen we deliberately commit-to-tree so the catalogue
-# runs locally without a build_runner pass. Negate the parent rule for it.
-!lib/main.directories.g.dart
-
 # Symbolication related
 app.*.symbols
 

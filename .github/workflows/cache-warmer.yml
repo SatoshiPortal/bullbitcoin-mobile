@@ -94,10 +94,9 @@ jobs:
             **/*.gr.dart
             **/*.config.dart
             features/*/pages/lib/generated/**
-            !packages/bull_ui_catalogue/lib/main.directories.g.dart
           key: ${{ steps.setup.outputs.buildrunner-cache-key }}
 
-      # Reuse the content-addressed key computed in the composite action so warm hook hits are not re-uploaded.
+      # Reuse the composite action's content, host-toolchain and UTC-week key so exact hook hits are not re-uploaded.
       - name: Save Native Assets hook outputs
         if: ${{ steps.setup.outputs.hooks-cache-hit != 'true' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -108,4 +107,5 @@ jobs:
             .dart_tool/hooks_runner/*/*/hook.dill.d
             .dart_tool/hooks_runner/shared/*/build/*/target/*/release/*.so
             .dart_tool/hooks_runner/shared/*/build/download-*/*.so
+            .dart_tool/hooks_runner/shared/flutter_zxing/build/*/libfzx.so
           key: ${{ steps.setup.outputs.hooks-cache-key }}

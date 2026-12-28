@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/src/inputs/bull_qr_viewfinder.dart';
@@ -34,8 +33,7 @@ QrScanGeometry _resolve(
 
 /// The square flutter_zxing decodes, mapped onto the screen from pixels.
 ///
-/// Follows `ReaderWidget.processImageStream` (crop of `cropPercent` of the
-/// frame's shorter side, centred) and `CameraPreview` under `BoxFit.cover`.
+/// Projects a crop of the frame's shorter side through `BoxFit.cover`.
 Rect _decodedRectOnScreen(Size screen, {required Size frame}) {
   const cropPercent = kQrCropPercent;
   final cropSize = (math.min(frame.width, frame.height) * cropPercent)
@@ -135,22 +133,36 @@ void main() {
       }
     });
 
-    test('derives the preview ratio like ReaderWidget does', () {
-      expect(
-        qrPreviewAspectRatio(
-          sensorAspectRatio: 16 / 9,
-          orientation: DeviceOrientation.portraitUp,
-        ),
-        closeTo(9 / 16, 1e-9),
-      );
-      expect(
-        qrPreviewAspectRatio(
-          sensorAspectRatio: 16 / 9,
-          orientation: DeviceOrientation.landscapeLeft,
-        ),
-        closeTo(16 / 9, 1e-9),
-      );
-    });
+    test(
+      'keeps the explicit window through orientation and aspect changes',
+      () {
+        for (final (viewport, preview) in [
+          (const Size(412, 915), const Size(720, 1280)),
+          (const Size(915, 412), const Size(1280, 720)),
+          (const Size(270, 900), const Size(1280, 720)),
+        ]) {
+          final scanArea = qrScanAreaForPreview(
+            viewport: viewport,
+            previewSize: preview,
+          );
+          final geometry = QrScanGeometry.resolve(
+            size: viewport,
+            safeArea: EdgeInsets.zero,
+            cropPercent: kQrCropPercent,
+            previewAspectRatio: kQrAssumedPreviewAspectRatio,
+            scanArea: scanArea,
+          );
+          expect(
+            scanArea,
+            rectMoreOrLessEquals(
+              _decodedRectOnScreen(viewport, frame: preview),
+            ),
+          );
+          expect(geometry.scanArea, scanArea);
+          _expectContains(Offset.zero & viewport, scanArea);
+        }
+      },
+    );
   });
 
   group('red brackets', () {

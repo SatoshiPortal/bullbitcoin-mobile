@@ -44,6 +44,10 @@ class FakeSecureStoragePlatform extends FlutterSecureStoragePlatform {
 
   int reads = 0;
 
+  /// Plugin calls as attempted, including failures, without any stored values.
+  final platformCalls =
+      <({String operation, String? key, Map<String, String> options})>[];
+
   FakeSecureStoragePlatform({
     Map<String, String>? entries,
     this.locked = false,
@@ -75,6 +79,7 @@ class FakeSecureStoragePlatform extends FlutterSecureStoragePlatform {
     required String key,
     required Map<String, String> options,
   }) async {
+    _record('read', key, options);
     reads++;
     if (locked) throw lockedError;
     if (scripted.isNotEmpty) {
@@ -89,6 +94,7 @@ class FakeSecureStoragePlatform extends FlutterSecureStoragePlatform {
   Future<Map<String, String>> readAll({
     required Map<String, String> options,
   }) async {
+    _record('readAll', null, options);
     reads++;
     if (locked) throw lockedError;
     return Map<String, String>.from(entries);
@@ -110,6 +116,7 @@ class FakeSecureStoragePlatform extends FlutterSecureStoragePlatform {
     required String value,
     required Map<String, String> options,
   }) async {
+    _record('write', key, options);
     _guardMutation();
     entries[key] = value;
   }
@@ -119,12 +126,14 @@ class FakeSecureStoragePlatform extends FlutterSecureStoragePlatform {
     required String key,
     required Map<String, String> options,
   }) async {
+    _record('delete', key, options);
     _guardMutation();
     entries.remove(key);
   }
 
   @override
   Future<void> deleteAll({required Map<String, String> options}) async {
+    _record('deleteAll', null, options);
     _guardMutation();
     entries.clear();
   }
@@ -133,5 +142,15 @@ class FakeSecureStoragePlatform extends FlutterSecureStoragePlatform {
   Future<bool> containsKey({
     required String key,
     required Map<String, String> options,
-  }) async => entries.containsKey(key);
+  }) async {
+    _record('containsKey', key, options);
+    return entries.containsKey(key);
+  }
+
+  void _record(String operation, String? key, Map<String, String> options) =>
+      platformCalls.add((
+        operation: operation,
+        key: key,
+        options: Map.unmodifiable(options),
+      ));
 }

@@ -13,13 +13,11 @@ The wallet-home use case renders the `bull_ui` wallet-home page with fixed balan
 
 ## Why use-cases live here
 
-`bull_ui` stays codegen-free and Widgetbook-free. All `@widgetbook.UseCase`
-functions live in this package (`lib/use_cases/use_cases.dart`), so the design
-system carries no Widgetbook annotations or generated files.
+`bull_ui` stays codegen-free and Widgetbook-free. Declare previews in this package and register them in `lib/catalogue_components.dart` as Widgetbook 4 stories. A static preview takes just a builder; one with controls registers the same typed args that its builder reads.
 
 The `bull_ui` pages let the catalogue show the real Receive QR composition with fixture data, without loading the wallet feature.
 
-Widgetbook's chrome projects the public `AppTheme` Material roles into Flutter's Material theme and is dark by default. The existing catalogue-local use-case themes in `lib/catalogue_theme.dart` remain independent: the Theme addon starts on Dark and can show a Light preview inside the dark chrome.
+Widgetbook's chrome uses the public dark `AppTheme`. The catalogue-local use-case themes in `lib/catalogue_theme.dart` remain independent: the Theme addon starts on Dark and can show a Light preview inside the dark chrome.
 
 The catalogue temporarily copies the app's Bebas Neue and Golos Text fonts into `assets/fonts/` and declares them in its own pubspec. Each Flutter host currently bundles its own fonts. Keep the copies in sync with the app until `bull_ui` can supply the fonts to its hosts.
 
@@ -45,15 +43,9 @@ Frames and storyboards paint with the production painters through
 ## Run locally
 
 ```bash
-fvm flutter pub get                       # from repo root (workspace resolve)
-cd packages/bull_ui_catalogue
-fvm dart run build_runner build           # regenerate main.directories.g.dart
-fvm flutter run -d chrome                 # browse the catalogue
+make deps
+make catalogue
 ```
-
-`lib/main.directories.g.dart` is committed to the tree (the root `.gitignore`
-ignores `*.g.dart`; this package's `.gitignore` negates that for the directories
-file) so the catalogue runs without a build_runner pass.
 
 ## Publishing
 

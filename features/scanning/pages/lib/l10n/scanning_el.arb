@@ -44,5 +44,8 @@
   },
   "nfcInvalidData": "Δεν βρέθηκαν υποστηριζόμενα δεδομένα NFC",
   "broadcastSignedTxColdcardNfcSheetTitle": "Πλησιάστε το Coldcard σας για να λάβετε την υπογεγραμμένη συναλλαγή μέσω NFC",
-  "importColdcardScanNfcSheetTitle": "Πλησιάστε το {deviceName} σας για εισαγωγή του descriptor πορτοφολιού μέσω NFC"
+  "importColdcardScanNfcSheetTitle": "Πλησιάστε το {deviceName} σας για εισαγωγή του descriptor πορτοφολιού μέσω NFC",
+  "qrScanGallery": "Σάρωση εικόνας από τη συλλογή",
+  "qrScanTorch": "Φακός",
+  "qrScanSwitchCamera": "Αλλαγή κάμερας"
 }

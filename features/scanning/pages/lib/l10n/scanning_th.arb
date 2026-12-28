@@ -44,5 +44,8 @@
   },
   "nfcInvalidData": "ไม่พบข้อมูล NFC ที่รองรับ",
   "broadcastSignedTxColdcardNfcSheetTitle": "แตะ Coldcard ของคุณเพื่อรับธุรกรรมที่เซ็นแล้วผ่าน NFC",
-  "importColdcardScanNfcSheetTitle": "แตะ {deviceName} เพื่อนำเข้า wallet descriptor ผ่าน NFC"
+  "importColdcardScanNfcSheetTitle": "แตะ {deviceName} เพื่อนำเข้า wallet descriptor ผ่าน NFC",
+  "qrScanGallery": "สแกนรูปภาพจากแกลเลอรี",
+  "qrScanTorch": "ไฟฉาย",
+  "qrScanSwitchCamera": "สลับกล้อง"
 }

@@ -219,9 +219,6 @@ jobs:
       - name: Fingerprint the Native Assets hook environment
         run: python3 tools/trace_access_hooks.py --fingerprint
 
-      - name: Widgetbook registry matches generated directories
-        run: make catalogue-registry-check
-
       - name: Pack generated code and Native Assets
         shell: bash
         run: |
@@ -247,6 +244,7 @@ jobs:
             .dart_tool/hooks_runner/*/*/hook.dill.d
             .dart_tool/hooks_runner/shared/*/build/*/target/*/release/*.so
             .dart_tool/hooks_runner/shared/*/build/download-*/*.so
+            .dart_tool/hooks_runner/shared/flutter_zxing/build/*/libfzx.so
           )
           test "${#native_files[@]}" -gt 0
           printf '%s\0' "${native_files[@]}" >> "$RUNNER_TEMP/flutter-codegen-files"
@@ -602,7 +600,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            clang lld cmake ninja-build pkg-config \
+            clang lld llvm cmake ninja-build pkg-config \
             libgtk-3-dev liblzma-dev libstdc++-12-dev \
             libsecret-1-dev libsecret-tools libcurl4-openssl-dev \
             dbus gnome-keyring \
@@ -649,7 +647,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            clang lld cmake ninja-build pkg-config \
+            clang lld llvm cmake ninja-build pkg-config \
             libgtk-3-dev liblzma-dev libstdc++-12-dev \
             libsecret-1-dev libsecret-tools libcurl4-openssl-dev \
             dbus gnome-keyring \
@@ -714,7 +712,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            clang lld cmake ninja-build pkg-config \
+            clang lld llvm cmake ninja-build pkg-config \
             libgtk-3-dev liblzma-dev libstdc++-12-dev \
             libsecret-1-dev libsecret-tools libcurl4-openssl-dev \
             dbus gnome-keyring \

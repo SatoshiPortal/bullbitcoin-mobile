@@ -4,7 +4,6 @@ import 'package:send/src/broadcast_signed_tx/presentation/broadcast_signed_tx_cu
 import 'package:send/src/broadcast_signed_tx/presentation/broadcast_signed_tx_state.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_zxing/flutter_zxing.dart';
 import 'package:go_router/go_router.dart';
 
 class ScanQrView extends StatelessWidget {
@@ -21,7 +20,6 @@ class ScanQrView extends StatelessWidget {
         return BroadcastScanQrPage(
           scanner: QrScannerWidget(
             onScanned: cubit.onQrScanned,
-            resolution: ResolutionPreset.high,
             // If scanning BBQR, reduce the delay.
             scanDelay: parts.isNotEmpty
                 ? const Duration(milliseconds: 50)

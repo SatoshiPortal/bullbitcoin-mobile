@@ -18,8 +18,8 @@ ARG ANDROID_CMDLINE_TOOLS_VERSION="14742923"
 
 # Native Assets hooks select exact Rust versions. RUSTUP_TOOLCHAIN covers
 # inherited cargo/rustc calls; explicit rustup run requests use the preinstalled
-# SatoshiPortal and Payjoin toolchains below.
-ARG RUST_VERSION="1.100.0"
+# shared SDK/BDK and separate Payjoin toolchains below.
+ARG RUST_VERSION="1.101.0"
 
 # Android versions (passed via --build-arg from Makefile, defaults as fallback)
 ARG JVM_TARGET="21"
@@ -86,6 +86,7 @@ RUN apt-get update && apt-get install -y \
 RUN apt-get update && apt-get install -y \
     clang \
     lld \
+    llvm \
     cmake \
     ninja-build \
     pkg-config \
@@ -157,18 +158,16 @@ RUN rustup target add x86_64-linux-android
 RUN rustup target add i686-linux-android
 RUN rustc --version && cargo --version
 
-# SatoshiPortal's BDK Native Assets hook pins Rust 1.100.0.
-ARG BDK_RUST_VERSION="1.100.0"
-RUN rustup toolchain install ${BDK_RUST_VERSION}
-RUN rustup component add --toolchain ${BDK_RUST_VERSION} clippy rustfmt
-RUN rustup target add --toolchain ${BDK_RUST_VERSION} aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android
-
 # Official hosted Payjoin 0.26 explicitly invokes rustup run 1.85.1; this
 # upstream compiler pin overrides RUSTUP_TOOLCHAIN and stays separate from SP.
 ARG PAYJOIN_RUST_VERSION="1.85.1"
 RUN rustup toolchain install ${PAYJOIN_RUST_VERSION} --profile minimal
 RUN rustup component add --toolchain ${PAYJOIN_RUST_VERSION} clippy rustfmt
 RUN rustup target add --toolchain ${PAYJOIN_RUST_VERSION} aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android
+RUN set -e; \
+    for version in "$RUST_VERSION" "$PAYJOIN_RUST_VERSION"; do \
+      rustup run "$version" rustc --version | grep -F "rustc $version "; \
+    done
 
 # Belt-and-suspenders verification: abort if the installed Rust does not match
 # EXPECTED_RUST_VERSION when provided.
@@ -240,10 +239,11 @@ RUN sdkmanager --sdk_root=${ANDROID_HOME} "platforms;android-${ANDROID_API_LEVEL
 RUN sdkmanager --sdk_root=${ANDROID_HOME} "build-tools;${ANDROID_BUILD_TOOLS}"
 RUN sdkmanager --sdk_root=${ANDROID_HOME} "ndk;${ANDROID_NDK}"
 
-# AGP resolves an NDK/CMake version per-subproject: flutter_zxing pins NDK
-# 27.0.12077973 for its vendored C++ build, and any plugin without an explicit
-# ndkVersion falls back to the Flutter Gradle plugin's default (28.2.13676358
-# for this Flutter version), which also needs CMake 3.22.1. Without these
+# AGP resolves an NDK/CMake version per-subproject. ZXing now uses a native
+# asset build hook; retain its former NDK 27 pin until all remaining native
+# consumers are audited. A plugin without an explicit ndkVersion falls back
+# to the Flutter Gradle plugin's default (28.2.13676358 for this Flutter
+# version), which also needs CMake 3.22.1. Without these
 # pre-installed, AGP silently fetches ~2GB from dl.google.com mid-build —
 # content-pinned so it doesn't change output bytes, but it makes the build
 # depend on Google continuing to serve them and adds an unpinned network step.
