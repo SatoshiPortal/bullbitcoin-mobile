@@ -34,7 +34,14 @@ void main() {
     RecoverBullFlow.testVault,
     RecoverBullFlow.recoverVault,
   ]) {
-    for (final scenario in ['exit', 'exit_read', 'drive', 'cancel']) {
+    for (final scenario in [
+      'exit',
+      'exit_read',
+      'drive',
+      'cancel',
+      'see_more',
+      'delete_refresh',
+    ]) {
       testWidgets('$flow opening ($scenario)', (tester) async {
         tester.view.physicalSize = const Size(1080, 2340);
         tester.view.devicePixelRatio = 2.75;
@@ -126,6 +133,7 @@ void main() {
         await tester.tap(find.text('Google Drive').first);
         await tester.pump();
         expect(drive.listStarted, isTrue);
+        expect(drive.interactiveConnections, 1);
         if (scenario == 'exit') {
           router.pop();
           await tester.pumpAndSettle();
@@ -156,6 +164,24 @@ void main() {
           expect(drive.readId, 'a');
           expect(cubit.state.vault, same(drive.vault));
           expect(find.byType(VaultSelectedView), findsOneWidget);
+          if (scenario == 'see_more' || scenario == 'delete_refresh') {
+            await tester.tap(find.text('See more vaults'));
+            await tester.pumpAndSettle();
+            expect(find.byType(DriveVaultsListView), findsOneWidget);
+            expect(drive.listings, 2);
+            if (scenario == 'delete_refresh') {
+              await tester.tap(find.byTooltip('More actions'));
+              await tester.pumpAndSettle();
+              await tester.tap(find.text('DELETE'));
+              await tester.pumpAndSettle();
+              await tester.tap(find.text('DELETE'));
+              await tester.pumpAndSettle();
+              expect(drive.trashes, 1);
+              expect(drive.listings, 3);
+              expect(find.byTooltip('More actions'), findsNothing);
+            }
+            expect(drive.interactiveConnections, 1);
+          }
         }
       });
     }
@@ -180,7 +206,10 @@ final class _Wallets extends Fake implements RecoverBullWalletPort {}
 final class _Drive extends Fake implements GoogleDriveRepository {
   final bool holdRead;
   _Drive({this.holdRead = false});
-  bool listStarted = false;
+  int listings = 0;
+  bool get listStarted => listings > 0;
+  int interactiveConnections = 0;
+  int trashes = 0;
   int reads = 0;
   final readAnswer =
       Completer<Result<DriveVaultReadReceipt, RecoverBullFailure>>();
@@ -196,13 +225,18 @@ final class _Drive extends Fake implements GoogleDriveRepository {
   final answer =
       Completer<Result<List<DriveFileMetadata>, RecoverBullFailure>>();
   @override
-  Future<Result<StorageAccount, RecoverBullFailure>> connect() async =>
-      const Ok(StorageAccount(id: 'drive'));
+  Future<Result<List<DriveFileMetadata>, RecoverBullFailure>> fetchAllMetadata({
+    required bool interactive,
+  }) {
+    if (interactive) interactiveConnections++;
+    listings++;
+    return trashes > 0 ? Future.value(const Ok([])) : answer.future;
+  }
+
   @override
-  Future<Result<List<DriveFileMetadata>, RecoverBullFailure>>
-  fetchAllMetadata() {
-    listStarted = true;
-    return answer.future;
+  Future<Result<Null, RecoverBullFailure>> trash(DriveFileMetadata file) async {
+    trashes++;
+    return const Ok(null);
   }
 
   @override

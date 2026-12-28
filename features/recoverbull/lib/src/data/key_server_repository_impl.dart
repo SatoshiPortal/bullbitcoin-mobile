@@ -89,7 +89,7 @@ final class KeyServerRepositoryImpl implements KeyServerRepository {
     Set<String> digests,
   ) => _guard(() async {
     // A cold-start-only check has no need for a persistent ETag. Always request
-    // a fresh projection: newly discovered digests cannot inherit a cached 304.
+    // a fresh projection: newly enrolled digests cannot inherit a cached 304.
     final snapshot = await _server.attempts(backupIdHashes: digests.toList());
     if (snapshot is! client.AttemptsModified) {
       throw const FormatException('Missing attempt snapshot');

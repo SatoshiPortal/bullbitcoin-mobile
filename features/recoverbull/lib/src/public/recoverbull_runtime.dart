@@ -36,7 +36,6 @@ import '../domain/usecases/check_backup_server_usecase.dart';
 import '../domain/usecases/complete_vault_usecase.dart';
 import '../domain/usecases/create_and_store_vault_usecase.dart';
 import '../domain/usecases/create_vault_usecase.dart';
-import '../domain/usecases/discover_drive_backups_usecase.dart';
 import '../domain/usecases/fetch_vault_key_usecase.dart';
 import '../domain/usecases/manage_backup_settings_usecase.dart';
 import '../domain/usecases/pick_vault_usecase.dart';
@@ -142,6 +141,7 @@ final class RecoverBullRuntime {
 
   static Future<RecoverBullRuntime> openWithStorage({
     required RecoverBullStorage storage,
+    GoogleDriveAppDatasource? driveDatasource,
     required Secrets secrets,
     required SecretsInventory inventory,
     required RecoverBullWalletPort wallets,
@@ -155,7 +155,7 @@ final class RecoverBullRuntime {
   }) async {
     final vaults = SecretsVaultRepository(secrets, inventory);
     final drive = GoogleDriveRepositoryImpl(
-      datasource: GoogleDriveAppDatasource(),
+      datasource: driveDatasource ?? GoogleDriveAppDatasource(),
     );
     const files = FileSystem.open();
     final sessions = KeyServerSessionRepositoryImpl(routes, clients);
@@ -181,7 +181,6 @@ final class RecoverBullRuntime {
     StartBackupMonitoringUsecase? coldStart;
     if (metadata != null && monitoring != null) {
       coldStart = StartBackupMonitoringUsecase(
-        DiscoverDriveBackupsUsecase(drive, vaults, metadata, monitoring),
         CheckBackupMonitoringUsecase(
           monitoring,
           OpenKeyServerUsecase(metadata, sessions),

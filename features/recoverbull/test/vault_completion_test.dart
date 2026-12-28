@@ -8,14 +8,24 @@ import 'package:backup_storage/backup_storage.dart'
         BackupDestination,
         FolderBackupStorage,
         FolderGrantStore,
-        StorageAccount;
+        BackupStorage,
+        BackupStorageFailure,
+        BackupStorageUnavailableFailure,
+        Durability,
+        StorageAccount,
+        StorageSession,
+        StoredObject;
 import 'package:bull_recoverbull/bull_recoverbull.dart';
+import 'package:bull_recoverbull/testing.dart';
 import 'package:recoverbull_pages/recoverbull_pages.dart';
 import 'package:bull_recoverbull/src/data/attempt_monitoring_repository_impl.dart';
 import 'package:bull_recoverbull/src/data/backup_metadata_repository_impl.dart';
 import 'package:bull_recoverbull/src/data/database/recoverbull_database.dart';
+import 'package:bull_recoverbull/src/data/datasources/google_drive_datasource.dart';
+import 'package:bull_recoverbull/src/data/google_drive_repository.dart';
 import 'package:bull_recoverbull/src/data/secrets_vault_repository.dart';
 import 'package:bull_recoverbull/src/domain/entities/vault_key_fetch.dart';
+import 'package:bull_recoverbull/src/domain/entities/attempt_observation.dart';
 import 'package:bull_recoverbull/src/domain/entities/vault_provider.dart';
 import 'package:bull_recoverbull/src/domain/repositories/google_drive_repository.dart';
 import 'package:bull_recoverbull/src/domain/repositories/key_server_repository.dart';
@@ -23,6 +33,8 @@ import 'package:bull_recoverbull/src/domain/repositories/key_server_session_repo
 import 'package:file_system/file_system.dart';
 import 'package:bull_recoverbull/src/data/mappers/encrypted_vault_mapper.dart';
 import 'package:bull_recoverbull/src/domain/usecases/complete_vault_usecase.dart';
+import 'package:bull_recoverbull/src/domain/usecases/check_backup_monitoring_usecase.dart';
+import 'package:bull_recoverbull/src/domain/usecases/start_backup_monitoring_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/back_up_drive_vault_data_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/back_up_folder_vault_data_usecase.dart';
 import 'package:bull_recoverbull/src/domain/usecases/create_and_store_vault_usecase.dart';
@@ -47,6 +59,8 @@ import 'package:bull_recoverbull/src/recoverbull_flow_navigator.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:drift/native.dart';
+import 'package:convert/convert.dart';
+import 'package:crypto/crypto.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -73,10 +87,12 @@ void main() {
   late BackupSettings settings;
   late CreateAndStoreVaultUsecase create;
   late CompleteVaultUsecase complete;
+  late String fixturePath;
 
   setUp(() async {
     FakeSecureStoragePlatform().install();
     final fixture = await VaultInventoryFixture.open();
+    fixturePath = fixture.directory.path;
     final secrets = custody.Secrets(
       authority: fixture.authority,
       scratchDirectory: () async => '.',
@@ -115,6 +131,143 @@ void main() {
     );
   });
   tearDown(() => database.close());
+
+  for (final scenario in ['create', 'retry', 'PIN', 'manual key']) {
+    test(
+      'cold start checks a Drive vault enrolled by $scenario from disk',
+      () async {
+        final path = '$fixturePath/rb.sqlite';
+        final storage = _EnrollmentDrive();
+        final drive = GoogleDriveRepositoryImpl(
+          datasource: GoogleDriveAppDatasource(storage: storage),
+        );
+        addTearDown(drive.dispose);
+        final enrolled = openRecoverBullDatabaseForTesting(path);
+        final EncryptedVault vault;
+        try {
+          await enrolled.forceOpen();
+          final localMetadata = BackupMetadataRepositoryImpl(enrolled);
+          final localMonitoring = AttemptMonitoringRepositoryImpl(
+            enrolled,
+            durable: true,
+          );
+          final endpoint = ok(await localMetadata.settings()).server;
+          ok(await localMetadata.acceptServer(endpoint));
+          final accepted = ok(await localMetadata.settings());
+          expect(
+            await enrolled.select(enrolled.recoverbullMonitoredVaults).get(),
+            isEmpty,
+          );
+
+          if (scenario == 'create' || scenario == 'retry') {
+            final creation = CreateAndStoreVaultUsecase(
+              CreateVaultUsecase(vaults, wallets),
+              SaveVaultUsecase(files, drive),
+              localMetadata,
+              localMonitoring,
+              FetchVaultKeyUsecase(localMonitoring),
+            );
+            storage.failWrite = scenario == 'retry';
+            final result = await creation.execute(
+              settings: accepted,
+              server: server,
+              provider: VaultProvider.googleDrive,
+              password: 'test-password',
+            );
+            if (scenario == 'retry') {
+              expect(result, isA<Err>());
+              expect(creation.hasPendingProviderSave, isTrue);
+              storage.failWrite = false;
+              vault = ok(await creation.retryProviderSave()).vault;
+            } else {
+              vault = ok(result).vault;
+            }
+            expect(server.stores, 1);
+            expect(storage.writes, scenario == 'retry' ? 2 : 1);
+            expect(storage.bytes, isNotNull);
+          } else {
+            final unknown = ok(await vaults.create(context));
+            storage.bytes = utf8.encode(
+              EncryptedVaultMapper.fromEntity(unknown.vault).toFile(),
+            );
+            final selection = ok(
+              await drive.fetchAllMetadata(interactive: true),
+            ).single;
+            vault = ok(await ReadDriveVaultUsecase(drive).execute(selection))
+                .vault;
+            expect(vault.id, unknown.vault.id);
+            expect(storage.reads, 1);
+            expect(
+              await enrolled.select(enrolled.recoverbullMonitoredVaults).get(),
+              isEmpty,
+            );
+            final usePin = scenario == 'PIN';
+            final VaultKey key;
+            if (usePin) {
+              server.pendingFetch.complete(
+                Ok(VaultKeyFetch(unknown.key, null)),
+              );
+              key = ok(
+                await FetchVaultKeyUsecase(localMonitoring).execute(
+                  settings: accepted,
+                  server: server,
+                  vault: vault,
+                  password: 'test-password',
+                ),
+              ).key;
+            } else {
+              key = unknown.key;
+            }
+            final result = ok(
+              await CompleteVaultUsecase(
+                TestVaultUsecase(vaults, wallets),
+                RestoreVaultUsecase(vaults, wallets),
+                localMetadata,
+                localMonitoring,
+              ).execute(
+                vault: vault,
+                key: key,
+                recoveryNetwork: null,
+                cancelled: () => false,
+                capturedSettings: usePin ? accepted : null,
+              ),
+            );
+            expect(result.verifiedContext?.fingerprint, context.fingerprint);
+            expect(result.warning, isNull);
+            expect(server.fetchStarted.isCompleted, usePin);
+          }
+        } finally {
+          await enrolled.close();
+        }
+
+        final reopened = openRecoverBullDatabaseForTesting(path);
+        addTearDown(reopened.close);
+        final digest = sha256.convert(hex.decode(vault.id)).toString();
+        final rows = await reopened
+            .select(reopened.recoverbullMonitoredVaults)
+            .get();
+        expect(rows.map((row) => hex.encode(row.digest)), [digest]);
+        final localMetadata = BackupMetadataRepositoryImpl(reopened);
+        final localMonitoring = AttemptMonitoringRepositoryImpl(
+          reopened,
+          durable: true,
+        );
+        final sessions = _Sessions(server);
+        final coldStart = StartBackupMonitoringUsecase(
+          CheckBackupMonitoringUsecase(
+            localMonitoring,
+            OpenKeyServerUsecase(localMetadata, sessions),
+          ),
+        );
+        await coldStart.execute();
+        await coldStart.execute();
+        expect(sessions.opens, 1);
+        expect(server.monitoringChecks, [
+          {digest},
+        ]);
+      },
+    );
+  }
 
   test(
     'folder vault scan orders valid vaults and rejects an all-corrupt folder',
@@ -1784,6 +1937,60 @@ final class _Drive extends Fake implements GoogleDriveRepository {
   }
 }
 
+final class _EnrollmentDrive extends Fake
+    implements BackupStorage, StorageSession {
+  bool failWrite = false;
+  Uint8List? bytes;
+  int writes = 0;
+  int reads = 0;
+
+  @override
+  final account = const StorageAccount(id: 'fixture');
+
+  @override
+  Future<Result<StorageSession, BackupStorageFailure>> authorize({
+    required bool interactive,
+    String scope = '',
+  }) async => Ok(this);
+
+  StoredObject get _object => StoredObject(
+    id: 'vault',
+    name: 'vault.json',
+    createdAt: DateTime.utc(2026),
+    durability: Durability.durable,
+  );
+
+  @override
+  Future<Result<StoredObject, BackupStorageFailure>> create({
+    required String name,
+    required String mimeType,
+    required Uint8List bytes,
+  }) async {
+    writes++;
+    if (failWrite) return const Err(BackupStorageUnavailableFailure());
+    this.bytes = bytes;
+    return Ok(_object);
+  }
+
+  @override
+  Future<Result<List<StoredObject>, BackupStorageFailure>> list({
+    required String mimeType,
+    String? namePrefix,
+  }) async => Ok([if (bytes != null) _object]);
+
+  @override
+  Future<Result<Uint8List, BackupStorageFailure>> read(
+    StoredObject object, {
+    required int maxBytes,
+  }) async {
+    reads++;
+    return Ok(bytes ?? (throw StateError('No stored vault')));
+  }
+
+  @override
+  void dispose() {}
+}
+
 final class _Server extends Fake implements KeyServerRepository {
   final started = Completer<void>();
   Completer<Result<void, RecoverBullFailure>>? pendingStore;
@@ -1793,6 +2000,18 @@ final class _Server extends Fake implements KeyServerRepository {
   int closes = 0;
   final fetchStarted = Completer<void>();
   final pendingFetch = Completer<Result<VaultKeyFetch, RecoverBullFailure>>();
+  final monitoringChecks = <Set<String>>[];
+
+  @override
+  Future<Result<AttemptSnapshot, RecoverBullFailure>> attempts(
+    Set<String> digests,
+  ) async {
+    monitoringChecks.add(digests);
+    return Ok(
+      AttemptSnapshot(collectionStartedAt: DateTime.utc(2026), entries: {}),
+    );
+  }
+
   @override
   Future<void> close() async {
     closes++;

@@ -16,10 +16,14 @@ abstract interface class BackupMetadataRepository {
   /// announce itself once per incident, while a failure the user asked for
   /// never does. A completed run that saves every included wallet clears the
   /// announcement latch, whichever intent it had.
+  ///
+  /// Manual runs always verify the destination.
+  /// [verifyRemote] also forces verification when a queued run combines manual and automatic callers.
   @useResult
   Future<Result<BackupRunStatus, BackupMetadataFailure>> run({
     BackupSessionRef? session,
     bool automatic = false,
+    bool verifyRemote = false,
   });
 
   @useResult

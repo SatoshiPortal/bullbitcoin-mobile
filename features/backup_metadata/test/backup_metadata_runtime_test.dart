@@ -102,6 +102,357 @@ void main() {
     },
   );
 
+  group('automatic Drive verification', () {
+    late BackupMetadataRepositoryImpl engine;
+    late BackupMetadataStore store;
+
+    Future<BackupRunStatus> automatic() async =>
+        (await engine.run(automatic: true)).fold(
+          (status) => status,
+          (failure) => throw StateError(failure.runtimeType.toString()),
+        );
+
+    Future<void> select(Set<String> groups) async {
+      expect(
+        await engine.configure(
+          destination: BackupDestination.googleDrive,
+          groups: groups,
+          deleteOwnedFiles: false,
+        ),
+        isA<Ok>(),
+      );
+      storage.scopes.clear();
+    }
+
+    setUp(() {
+      engine = repository();
+      store = BackupMetadataStore(path: path, key: testJournalKey);
+    });
+
+    test('the first run authorizes and writes every selected group', () async {
+      inventory.extraParents = 1;
+      await select({'group', 'extra-0'});
+
+      final status = await automatic();
+
+      expect(storage.scopes, ['scope']);
+      expect(storage.created, 2);
+      expect(status.groups, hasLength(2));
+      expect(status.groups.every((group) => !group.pendingChanges), isTrue);
+    });
+
+    test(
+      'every unchanged group keeps its verified timestamp locally',
+      () async {
+        inventory.extraParents = 1;
+        await select({'group', 'extra-0'});
+        final original = await automatic();
+        storage.scopes.clear();
+        var listings = 0;
+        storage.onList = () async => listings++;
+        final priorCaptures = labels.captures;
+
+        final unchanged = await automatic();
+
+        expect(storage.scopes, isEmpty);
+        expect(listings, 0);
+        expect(storage.created, 2);
+        expect(labels.captures - priorCaptures, 2);
+        expect(
+          unchanged.groups.every((group) => !group.pendingChanges),
+          isTrue,
+        );
+        expect(
+          unchanged.groups.map((group) => group.lastDurableBackup),
+          original.groups.map((group) => group.lastDurableBackup),
+        );
+      },
+    );
+
+    test(
+      'a change in one group authorizes and uploads only that group',
+      () async {
+        inventory.extraParents = 1;
+        await select({'group', 'extra-0'});
+        await automatic();
+        inventory.descriptor = 'changed descriptor';
+        storage.scopes.clear();
+        final priorCaptures = labels.captures;
+
+        final status = await automatic();
+
+        expect(storage.scopes, ['scope']);
+        expect(storage.created, 3);
+        expect(
+          labels.captures - priorCaptures,
+          2,
+          reason: 'reuses local capture',
+        );
+        expect(status.groups.every((group) => !group.pendingChanges), isTrue);
+      },
+    );
+
+    test('an older matching digest does not satisfy the local check', () async {
+      await select({'group'});
+      await automatic();
+      labels.revision = 1;
+      await automatic();
+      storage.scopes.clear();
+      labels.revision = 0;
+
+      await automatic();
+
+      expect(storage.scopes, ['scope']);
+      expect(storage.created, 3);
+    });
+
+    test('a capture error still authorizes and reports the failure', () async {
+      await select({'group'});
+      await automatic();
+      storage.scopes.clear();
+      labels.skipped = 1;
+
+      final status = await automatic();
+
+      expect(storage.scopes, ['scope']);
+      expect(storage.created, 1);
+      expect(status.groups.single.skippedCount, 1);
+      expect(
+        status.groups.single.actionNeeded,
+        BackupActionReason.incompleteCapture,
+      );
+    });
+
+    test('a missing selected group prevents the shortcut', () async {
+      inventory.extraParents = 1;
+      await select({'group', 'extra-0'});
+      await automatic();
+      storage.scopes.clear();
+      inventory.extraParents = 0;
+
+      await automatic();
+
+      expect(storage.scopes, ['scope']);
+      expect(storage.created, 2);
+    });
+
+    test('all selected groups missing leaves Drive untouched', () async {
+      inventory.extraParents = 1;
+      await select({'extra-0'});
+      inventory.extraParents = 0;
+      var listings = 0;
+      storage.onList = () async => listings++;
+
+      await automatic();
+
+      expect(storage.scopes, isEmpty);
+      expect(listings, 0);
+    });
+
+    test('an ambiguous selected group prevents the shortcut', () async {
+      await select({'group'});
+      await automatic();
+      storage.scopes.clear();
+      inventory.ambiguous = true;
+
+      final status = await automatic();
+
+      expect(storage.scopes, ['scope']);
+      expect(status.groups.single.actionNeeded, BackupActionReason.ambiguous);
+    });
+
+    test('a replacement selection cannot reuse an older generation', () async {
+      await select({'group'});
+      await automatic();
+      expect(
+        await engine.configure(
+          destination: null,
+          groups: {},
+          deleteOwnedFiles: false,
+        ),
+        isA<Ok>(),
+      );
+      await select({'group'});
+
+      await automatic();
+
+      expect(storage.scopes, ['scope']);
+      expect(storage.created, 2);
+    });
+
+    for (final hasPick in [false, true]) {
+      test('a staged selection ${hasPick ? 'with' : 'without'} a pick verifies '
+          'remotely without discarding the stage', () async {
+        await select({'group'});
+        await automatic();
+        storage.scopes.clear();
+        if (hasPick) storage.leavePending('scope', 'a');
+        final pick = storage.pendingPick('scope');
+        final token = await store.locked(
+          (state) async => state.stage(BackupDestination.googleDrive, 'a', {
+            'group',
+          }, pick: pick),
+          view: 'scope',
+        );
+
+        await automatic();
+
+        expect(storage.scopes, ['scope']);
+        expect(storage.pendingPick('scope'), pick);
+        expect(
+          await store.locked(
+            (state) async => state.selection.pendingToken,
+            view: 'scope',
+          ),
+          token,
+        );
+      });
+    }
+
+    test(
+      'an interrupted replacement is reconciled at the same digest',
+      () async {
+        await select({'group'});
+        await automatic();
+        storage.objects.clear();
+        storage.failAfterCreate = true;
+        expect((await run()).failure, isNotNull);
+        storage.failAfterCreate = false;
+        storage.scopes.clear();
+
+        final resumed = await automatic();
+
+        expect(storage.scopes, ['scope']);
+        expect(storage.created, 2, reason: 'acknowledges the interrupted copy');
+        expect(resumed.groups.single.pendingChanges, isFalse);
+        storage.scopes.clear();
+        await automatic();
+        expect(
+          storage.scopes,
+          isEmpty,
+          reason: 'the intent has been reconciled',
+        );
+      },
+    );
+
+    test('a reserved retry is settled even when content reverted', () async {
+      await select({'group'});
+      await automatic();
+      labels.revision = 1;
+      storage.failCreate = true;
+      expect((await run()).failure, isNotNull);
+      storage.failCreate = false;
+      labels.revision = 0;
+      await store.locked((state) async {
+        final selection = state.selection;
+        // A failed seal can leave a reservation before any intent exists.
+        state.discardIntent((
+          destination: BackupDestination.googleDrive,
+          account: 'a',
+          group: 'group',
+          lineage: selection.lineage,
+          generation: selection.generation,
+        ));
+      }, view: 'scope');
+      storage.scopes.clear();
+
+      final status = await automatic();
+
+      expect(storage.scopes, ['scope']);
+      expect(storage.created, 1);
+      expect(status.groups.single.pendingChanges, isFalse);
+      storage.scopes.clear();
+      await automatic();
+      expect(storage.scopes, isEmpty);
+    });
+
+    test(
+      'an unresolved alert is cleared only after remote verification',
+      () async {
+        await select({'group'});
+        await automatic();
+        storage.scopes.clear();
+        expect(
+          await store.locked(
+            (state) async => state.claimAttention(),
+            view: 'scope',
+          ),
+          isTrue,
+        );
+
+        await automatic();
+
+        expect(storage.scopes, ['scope']);
+        expect(
+          await store.locked(
+            (state) async => state.attentionClaimed,
+            view: 'scope',
+          ),
+          isFalse,
+        );
+      },
+    );
+
+    test('a journal-only result does not log a remote recovery', () async {
+      await select({'group'});
+      await automatic();
+      storage.failAuthorize = const BackupStorageUnavailableFailure();
+      final messages = <String>[];
+      final subscription = log.logger.logger.onRecord.listen(
+        (record) => messages.add(record.message),
+      );
+      addTearDown(subscription.cancel);
+      // A manual failure is logged, but never claims an alert.
+      expect(await engine.run(), isA<Ok>());
+      await pumpEventQueue();
+      expect(
+        messages.where((message) => message.contains('run.failed')),
+        hasLength(1),
+      );
+      storage.failAuthorize = null;
+      storage.scopes.clear();
+
+      await automatic();
+
+      await pumpEventQueue();
+      expect(storage.scopes, isEmpty);
+      expect(
+        messages.where((message) => message.contains('run.recovered')),
+        isEmpty,
+      );
+
+      expect(await engine.run(), isA<Ok>());
+      await pumpEventQueue();
+      expect(
+        messages.where((message) => message.contains('run.recovered')),
+        hasLength(1),
+      );
+    });
+
+    test('status verifies and Back up now repairs a deleted copy', () async {
+      await select({'group'});
+      await automatic();
+      storage.objects.clear();
+      storage.scopes.clear();
+
+      final status = (await engine.status()).fold(
+        (status) => status,
+        (failure) => throw StateError(failure.runtimeType.toString()),
+      );
+      expect(storage.scopes, ['scope']);
+      expect(status.groups.single.pendingChanges, isTrue);
+      expect(storage.created, 1);
+      storage.scopes.clear();
+
+      final repaired = await run();
+
+      expect(storage.scopes, ['scope']);
+      expect(storage.created, 2);
+      expect(repaired.pendingChanges, isFalse);
+      expect(storage.objects, hasLength(1));
+    });
+  });
+
   group('confirmed Drive backup', () {
     const account = StorageAccount(id: 'a');
     const other = StorageAccount(id: 'b');
@@ -646,7 +997,9 @@ void main() {
     expect(storage.deleted, isEmpty);
 
     storage.failDelete = false;
-    await run();
+    storage.scopes.clear();
+    expect(await repository().run(automatic: true), isA<Ok>());
+    expect(storage.scopes, ['scope'], reason: 'retention still needs cleanup');
     expect(storage.deleted, ['1']);
     expect(storage.objects, hasLength(3));
     expect(storage.created, 4);
@@ -3449,9 +3802,8 @@ void main() {
 
       // The first group uploads, the second one fails: a partial run keeps the
       // latch claimed.
-      var captured = 0;
-      labels.onCapture = () {
-        if (++captured == 2) storage.failCreate = true;
+      storage.onList = () async {
+        if (storage.created == 1) storage.failCreate = true;
       };
       storage.failCreate = false;
       labels.revision = 1;
@@ -3460,10 +3812,11 @@ void main() {
         partial.groups.where((group) => group.failure != null),
         hasLength(1),
       );
+      expect(storage.created, 1);
       expect(await claimed('scope'), isTrue);
 
       // Every selected group succeeds: the latch rearms.
-      labels.onCapture = null;
+      storage.onList = null;
       storage.failCreate = false;
       labels.revision = 2;
       expect(

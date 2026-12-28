@@ -202,7 +202,7 @@ class _VaultProviderSelectionViewState
         _attempt == attempt &&
         ModalRoute.of(context)?.isCurrent == true;
     if (provider == VaultProvider.googleDrive) {
-      final result = await cubit.openDriveList();
+      final result = await cubit.openDriveList(interactive: true);
       if (!mounted || !current() || result == null) return;
       switch (result) {
         case Err(:final failure):
