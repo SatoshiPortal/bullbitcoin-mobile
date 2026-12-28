@@ -3,8 +3,8 @@ import 'package:bull_ui/bull_ui.dart';
 
 /// Shared mono/multi settings content. The owner applies each change and owns
 /// navigation into the custom fee and change subviews.
-class SendPaymentSettings extends StatelessWidget {
-  const SendPaymentSettings({
+class FeeSettingsSheet extends StatelessWidget {
+  const FeeSettingsSheet({
     super.key,
     required this.title,
     required this.closeLabel,

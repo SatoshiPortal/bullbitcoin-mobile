@@ -1,5 +1,4 @@
-// Keep new Send tests independent of the application package namespace.
-import 'package:send/src/payment/widgets/send_custom_fee_editor.dart';
+import 'package:fees_feature/fee_ui.dart';
 
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
@@ -21,7 +20,7 @@ void main() {
     ValueChanged<String>? submit,
     FocusNode? focus,
     VoidCallback? back,
-  }) => SendCustomFeeEditor(
+  }) => CustomFeeEditor(
     title: 'Custom fee',
     switchLabel: 'Total (sats)',
     value: '',
@@ -189,7 +188,7 @@ void main() {
     var switches = 0;
     await tester.pumpWidget(
       shell(
-        SendCustomFeeEditor(
+        CustomFeeEditor(
           title: 'Custom fee',
           switchLabel: 'Total (sats)',
           value: '',
