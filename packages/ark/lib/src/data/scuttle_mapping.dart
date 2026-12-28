@@ -188,7 +188,7 @@ Set<String> scuttleRoundInputs(List<scuttle.ScuttleRoundState> rounds) => {
     if (round.scheduledHeight == null) ...round.inputVtxoIds,
 };
 
-/// [vtxos], each marked with whether the server holds a refresh for it. A scheduled refresh is gone from the server once one of its inputs is, and one the server missed counts for nothing.
+/// [vtxos], each marked with whether the server holds a refresh for it, at a later height or in the next round. A refresh is gone from the server once one of its inputs is, and one the server missed counts for nothing.
 List<ArkVtxo> markScuttleScheduledRefreshes(
   List<ArkVtxo> vtxos,
   List<scuttle.ScuttleRoundState> rounds,
@@ -200,9 +200,7 @@ List<ArkVtxo> markScuttleScheduledRefreshes(
   };
   final scheduled = {
     for (final round in rounds)
-      if (round.scheduledHeight != null &&
-          round.inputVtxoIds.every(held.contains))
-        ...round.inputVtxoIds,
+      if (round.inputVtxoIds.every(held.contains)) ...round.inputVtxoIds,
   };
   return [
     for (final v in vtxos)

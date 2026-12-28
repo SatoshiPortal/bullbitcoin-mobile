@@ -572,7 +572,7 @@ void main() {
     ];
 
     expect(scheduled(), ['a', 'b']);
-    expect(scheduled(height: null), isEmpty);
+    expect(scheduled(height: null), ['a', 'b'], reason: 'the next round');
     expect(
       scheduled(other: ArkVtxoState.spent),
       isEmpty,
