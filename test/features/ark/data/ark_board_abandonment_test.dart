@@ -24,9 +24,9 @@ void main() {
   });
   tearDown(() => fixture.close());
 
-  Future<ArkFundingBinding> prepared() async {
+  Future<ArkFundingBinding> prepared({int version = 1}) async {
     final context = jsonEncode({
-      'version': 1,
+      'version': version,
       'account': account.canonical,
       'amount': '100000',
       'net': '99670',
@@ -50,7 +50,7 @@ void main() {
         jsonEncode({
           'request': context,
           'address': address,
-          'keypairIndex': 7,
+          if (version == 1) 'keypairIndex': 7,
           'expiryHeight': 5000,
           'minerFee': facts.feeSat,
         }),
@@ -141,6 +141,28 @@ void main() {
       }
     },
   );
+
+  test('a version 2 review is proven without a derivation index', () async {
+    final binding = await prepared(version: 2);
+    sourceOk(
+      await fixture.store.tombstoneNeverSigned(
+        expected: binding,
+        admittedRevision: fundingStamp,
+      ),
+    );
+    final proof = switch (await adapter.readNeverSigned(
+      account: account,
+      operationId: 'op',
+      fundingTxid: binding.unsignedTxid,
+    )) {
+      Ok(:final value) => value,
+      Err() => null,
+    };
+    expect(proof, isNotNull);
+    expect(proof?.keypairIndex, isNull);
+    expect(proof?.expiryHeight, 5000);
+    expect(proof?.netAmount, Sats.fromInt(99670));
+  });
 
   test('missing operation and missing configured authority never prove abandonment', () async {
     final binding = await prepared();

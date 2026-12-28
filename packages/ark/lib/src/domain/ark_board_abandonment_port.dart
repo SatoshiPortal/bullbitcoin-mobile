@@ -9,7 +9,9 @@ final class ArkNeverSignedBoard {
   final String operationId;
   final String fundingTxid;
   final String address;
-  final int keypairIndex;
+
+  /// Null for a Board whose address was made without one.
+  final int? keypairIndex;
   final int expiryHeight;
   final Sats grossAmount;
   final Sats netAmount;

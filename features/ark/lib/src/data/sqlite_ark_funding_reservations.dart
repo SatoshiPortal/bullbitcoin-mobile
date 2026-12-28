@@ -1220,10 +1220,6 @@ final class SqliteArkFundingReservations
         context['account'] != accountIdentity) {
       _storage();
     }
-    // The Bark-specific abandonment proof contains a derivation index. A
-    // Scuttle reservation can be safely released by the same host CAS, but
-    // cannot be translated into this package-facing proof.
-    if (context['version'] == 2) return null;
     final address = payload['address'],
         index = payload['keypairIndex'],
         expiry = payload['expiryHeight'],
@@ -1232,9 +1228,10 @@ final class SqliteArkFundingReservations
         address.isEmpty ||
         address.length > 512 ||
         address.trim() != address ||
-        index is! int ||
-        index < 0 ||
-        index > 0xffffffff ||
+        // Only a version 1 review names the derivation index of its address.
+        (context['version'] == 2
+            ? index != null
+            : index is! int || index < 0 || index > 0xffffffff) ||
         expiry is! int ||
         expiry < 0 ||
         expiry > 0xffffffff ||
@@ -1268,7 +1265,7 @@ final class SqliteArkFundingReservations
       operationId: binding.operationId,
       fundingTxid: binding.unsignedTxid,
       address: address,
-      keypairIndex: index,
+      keypairIndex: index is int ? index : null,
       expiryHeight: expiry,
       grossAmount: Sats(gross),
       netAmount: Sats(net),
@@ -1957,7 +1954,7 @@ typedef ArkNeverSignedBoardFacts = ({
   String operationId,
   String fundingTxid,
   String address,
-  int keypairIndex,
+  int? keypairIndex,
   int expiryHeight,
   Sats grossAmount,
   Sats netAmount,
