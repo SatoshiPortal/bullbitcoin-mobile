@@ -275,7 +275,6 @@ class TransactionHistoryPage extends StatelessWidget {
     final showEmpty =
         !loading && !hasActivity && failure == null && notice == null;
     final filter = hasActivity ? onFilter : null;
-    final colors = context.bull;
     final body = BullRefreshBody.pullOnly(
       onRefresh: onRefresh,
       slivers: [
@@ -306,17 +305,7 @@ class TransactionHistoryPage extends StatelessWidget {
         if (loading)
           SliverFillRemaining(
             hasScrollBody: false,
-            child: Center(
-              child: ExcludeSemantics(
-                child: CustomPaint(
-                  size: const Size(42, 42 / BullRefreshMark.aspectRatio),
-                  painter: BullRefreshMark(
-                    color: colors.onSurface,
-                    ink: BullRefreshMark.solid,
-                  ),
-                ),
-              ),
-            ),
+            child: const Center(child: BullRefreshCubes(looping: true)),
           )
         else if (showEmpty)
           SliverFillRemaining(

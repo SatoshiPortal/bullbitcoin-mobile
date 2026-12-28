@@ -204,6 +204,6 @@ void main() {
           .having((event) => event.movedFromListIndex, 'old index', 0)
           .having((event) => event.movedToListIndex, 'new index', 2),
     );
-    expect(find.byKey(const ValueKey('bull-refresh-mark')), findsNothing);
+    expect(find.byKey(const ValueKey('bull-refresh-cubes')), findsNothing);
   });
 }

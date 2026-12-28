@@ -39,7 +39,7 @@ void main() {
     final line = find.byType(LinearProgressIndicator);
     expect(line, findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    final mark = find.byKey(const ValueKey('bull-refresh-mark'));
+    final mark = find.byKey(const ValueKey('bull-refresh-cubes'));
     expect(
       tester.getTopLeft(line).dy,
       tester.getTopLeft(find.byType(BullRefreshIndicator)).dy,

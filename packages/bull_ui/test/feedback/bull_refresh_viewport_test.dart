@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 const _row = ValueKey('first item');
 const _footer = ValueKey('footer');
-const _mark = ValueKey('bull-refresh-mark');
+const _mark = ValueKey('bull-refresh-cubes');
 
 void main() {
   testWidgets('plain pull opens space above the first item', (tester) async {
@@ -31,38 +31,6 @@ void main() {
     await drag.up();
     await tester.pumpAndSettle();
     expect(tester.getRect(row), base);
-  });
-
-  testWidgets('the mark contrasts with an inverse scaffold background', (
-    tester,
-  ) async {
-    final theme = ThemeData.light();
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: theme,
-        home: Scaffold(
-          backgroundColor: theme.colorScheme.inverseSurface,
-          body: BullPullableBody(
-            onRefresh: () async {},
-            slivers: const [
-              SliverToBoxAdapter(child: SizedBox(key: _row, height: 1400)),
-            ],
-          ),
-        ),
-      ),
-    );
-    final drag = await _pull(tester, 300);
-    final painter = tester.widget<CustomPaint>(find.byKey(_mark)).painter;
-    expect(
-      painter,
-      isA<BullRefreshMark>().having(
-        (mark) => mark.color,
-        'color',
-        theme.colorScheme.onInverseSurface,
-      ),
-    );
-    await drag.cancel();
-    await tester.pumpAndSettle();
   });
 
   for (final withFooter in [false, true]) {

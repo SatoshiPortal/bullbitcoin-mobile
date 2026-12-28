@@ -85,7 +85,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(milliseconds: 350));
     expect(syncing.value, isTrue);
-    expect(find.byKey(const ValueKey('bull-refresh-mark')), findsOneWidget);
+    expect(find.byKey(const ValueKey('bull-refresh-cubes')), findsOneWidget);
     expect(find.byKey(const ValueKey('bull-refresh-progress')), findsNothing);
     final progress = find.descendant(
       of: card,
@@ -161,7 +161,7 @@ void main() {
     expect(tester.getRect(header), headerAtRest);
     expect(tester.getRect(wallets), walletsAtRest);
     expect(tester.getRect(actions), actionsAtRest);
-    expect(find.byKey(const ValueKey('bull-refresh-mark')), findsNothing);
+    expect(find.byKey(const ValueKey('bull-refresh-cubes')), findsNothing);
     expect(find.byKey(const ValueKey('bull-refresh-progress')), findsNothing);
     expect(
       find.descendant(

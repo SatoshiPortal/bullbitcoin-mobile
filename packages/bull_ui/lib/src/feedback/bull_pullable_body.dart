@@ -16,7 +16,6 @@ class BullPullableBody extends StatelessWidget {
     this.showProgress = true,
     this.slowPlane,
     this.pinSlowPlane = false,
-    this.markColor,
   });
 
   /// Forwarded to [BullRefreshIndicator.showProgress].
@@ -32,14 +31,11 @@ class BullPullableBody extends StatelessWidget {
   final List<Widget> slivers;
 
   /// An optional header above [slivers] that moves more slowly than the body
-  /// during a pull. The refresh mark appears in the gap after the header.
+  /// during a pull. The refresh cubes appear in the gap after the header.
   final Widget? slowPlane;
 
   /// Whether [slowPlane] pins to the leading edge while scrolling.
   final bool pinSlowPlane;
-
-  /// Overrides the default contrasting mark colour for a custom backdrop.
-  final Color? markColor;
 
   /// Optional footer pinned to the bottom of the viewport.
   final Widget? bottomChild;
@@ -61,7 +57,6 @@ class BullPullableBody extends StatelessWidget {
       key: indicatorKey,
       onRefresh: onRefresh,
       showProgress: showProgress,
-      markColor: markColor,
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
