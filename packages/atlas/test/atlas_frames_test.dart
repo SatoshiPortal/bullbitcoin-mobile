@@ -2038,8 +2038,7 @@ void main() {
     expect(_location(tester), '/settings/wallet-details/atlas-btc');
     expect(find.byType(WalletDetailsPage), findsOneWidget);
     expect(find.byTooltip('Delete Wallet'), findsNothing);
-    await tester.scrollUntilVisible(find.text('Addresses'), 200);
-    await tester.tap(find.text('Addresses'));
+    await tester.tap(find.text('ADDRESSES'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/wallet-details/atlas-btc/addresses');
     expect(find.byType(AddressesPage), findsOneWidget);
@@ -3410,8 +3409,7 @@ void main() {
         .value;
     expect(xpub, matches(RegExp(r'^xpub[1-9A-HJ-NP-Za-km-z]{107}$')));
     expect(descriptor, "wpkh([b011b011/84'/0'/0']$xpub/0/*)");
-    await tester.scrollUntilVisible(find.text('Addresses'), 200);
-    await tester.tap(find.text('Addresses'));
+    await tester.tap(find.text('ADDRESSES'));
     await tester.pumpAndSettle();
     expect(
       _location(tester),
@@ -3459,8 +3457,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.byTooltip('Wallet Settings'));
         await tester.pumpAndSettle();
-        await tester.scrollUntilVisible(find.text('Addresses'), 200);
-        await tester.tap(find.text('Addresses'));
+        await tester.tap(find.text('ADDRESSES'));
         await tester.pumpAndSettle();
         final accountCoins = demoCoins[id] ?? [];
         final firstReceive = accountCoins.firstWhere((coin) => coin.isReceive);
