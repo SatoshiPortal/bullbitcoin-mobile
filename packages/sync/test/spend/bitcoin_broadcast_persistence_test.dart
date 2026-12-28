@@ -182,6 +182,91 @@ void main() {
     dir.deleteSync(recursive: true);
   });
 
+  group('paying for another transaction', () {
+    final parent = (txId: 'ab' * 32, vout: 3);
+    BitcoinSpendRequest pay(
+      List<int> fees, {
+      int anchorSat = 0,
+      Set<Outpoint> exclude = const {},
+    }) => BitcoinSpendRequest.feeFor(
+      SpendFeeAnchor(
+        outpoint: parent,
+        amountSat: anchorSat,
+        feeSatByCoins: fees,
+      ),
+      exclude: exclude,
+    );
+    Future<Result<UnsignedSpend, SyncFailure>> build(
+      BitcoinSpendRequest request,
+    ) async =>
+        stores.spend.build(descriptor.key, await currentRevision(), request);
+
+    int satOf(Outpoint coin) => onStore(
+      (store) => store.wallet
+          .listUnspent()
+          .singleWhere(
+            (output) =>
+                output.outpoint.txid.toString() == coin.txId &&
+                output.outpoint.vout == coin.vout,
+          )
+          .txout
+          .value
+          .toSat(),
+    );
+
+    test('spends the smallest coin that is enough, and keeps the rest', () async {
+      await seedWallet();
+      final spend = ok(await build(pay([700, 900], anchorSat: 10)));
+      final coin = spend.inputs.singleWhere((input) => input != parent);
+      expect(spend.inputs, contains(parent));
+      expect(satOf(coin), 30000);
+      expect(spend.isToSelf, isTrue);
+
+      final signed = SignedPsbt(signWithVector(spend.encoded));
+      final transaction = ok(
+        finalizeBitcoinPsbts(
+          unsignedBase64: spend.encoded,
+          signedBase64: signed.psbt,
+        ),
+      );
+      expect(transaction.version, 3);
+      expect(transaction.outputs.single.valueSat, 30000 + 10 - 700);
+
+      // Once sent, the next one spends another coin: its change is unconfirmed.
+      ok(await stores.spend.broadcast(spend.signed(signed)));
+      final next = ok(await build(pay([700])));
+      expect(satOf(next.inputs.singleWhere((i) => i != parent)), 50000);
+    });
+
+    test('spends several coins when none is enough, at their fee', () async {
+      await seedWallet();
+      final spend = ok(await build(pay([110000, 120000, 130000])));
+      expect(spend.inputs, hasLength(3));
+      expect(
+        decodeBitcoinPsbt(spend.encoded).outputs.single.valueSat,
+        100000 + 50000 - 120000,
+      );
+    });
+
+    test('refuses protected and insufficient coins', () async {
+      await seedWallet();
+      final coins = listUnspent();
+      final spare = coins.firstWhere((coin) => satOf(coin) == 100000);
+      final spend = ok(
+        await build(pay([700], exclude: coins.difference({spare}))),
+      );
+      expect(spend.inputs.toSet(), {parent, spare});
+      expect(
+        err(await build(pay([700], exclude: coins))),
+        isA<SyncNoSpendableInputsFailure>(),
+      );
+      expect(
+        err(await build(pay([200000, 210000]))),
+        isA<SyncInsufficientFundsFailure>(),
+      );
+    });
+  });
+
   test('1. No self-double-spend: next build skips spent inputs and sees change without sync', () async {
     await seedWallet();
     final key = descriptor.key;

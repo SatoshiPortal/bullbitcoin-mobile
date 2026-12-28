@@ -233,6 +233,9 @@ final class SdkSpendSessions implements NativeSpendSessions {
   ) => codec.liquidAddressNetwork(address);
 }
 
+/// BIP433's pay-to-anchor script.
+const _payToAnchor = [0x51, 0x02, 0x4e, 0x73];
+
 Outpoint _outpoint(bdk.OutPoint outpoint) =>
     (txId: outpoint.txid.toString(), vout: outpoint.vout);
 
@@ -293,8 +296,110 @@ final class _BitcoinSpend implements NativeBitcoinSpend {
     vout: outpoint.vout,
   );
 
+  /// The change of a fee child must stay spendable at any output type.
+  static const _minimumChangeSat = 546;
+
+  /// The wallet's coins for a child paying [anchor]: the smallest that is
+  /// enough alone, else the largest together. A version 3 child may only
+  /// spend confirmed coins besides its parent.
+  ({List<bdk.OutPoint> coins, int feeSat}) _feeCoins(
+    SpendFeeAnchor anchor,
+    Set<Outpoint> protected,
+  ) {
+    final coins = [
+      for (final output in _wallet.listUnspent())
+        if (output.chainPosition is bdk.ConfirmedChainPosition &&
+            !protected.contains(_outpoint(output.outpoint)))
+          (outpoint: output.outpoint, sat: output.txout.value.toSat()),
+    ]..sort((a, b) => b.sat.compareTo(a.sat));
+    if (coins.isEmpty) throw const SpendRefusal(SyncNoSpendableInputsFailure());
+    bool pays(int sat, int fee) =>
+        sat + anchor.amountSat >= fee + _minimumChangeSat;
+    final fees = anchor.feeSatByCoins;
+    final enough = coins.where((coin) => pays(coin.sat, fees.first));
+    if (enough.isNotEmpty) {
+      return (coins: [enough.last.outpoint], feeSat: fees.first);
+    }
+    var total = 0;
+    for (var count = 0; count < coins.length && count < fees.length; count++) {
+      total += coins[count].sat;
+      if (pays(total, fees[count])) {
+        return (
+          coins: [for (final coin in coins.take(count + 1)) coin.outpoint],
+          feeSat: fees[count],
+        );
+      }
+    }
+    throw const SpendRefusal(SyncInsufficientFundsFailure());
+  }
+
+  BuiltTransaction _payFor(SpendFeeAnchor anchor, Set<Outpoint> excluded) {
+    final (:coins, :feeSat) = _feeCoins(anchor, {
+      ...excluded,
+      ...lockedOutpoints(),
+    });
+    final change = _wallet
+        .nextUnusedAddress(keychain: bdk.KeychainKind.internal)
+        .address;
+    final bdk.Psbt psbt;
+    try {
+      psbt = bdk.TxBuilder()
+          .version(version: 3)
+          .addForeignUtxo(
+            outpoint: _native(anchor.outpoint),
+            psbtInput: bdk.Input(
+              witnessUtxo: bdk.TxOut(
+                value: bdk.Amount.fromSat(satoshi: anchor.amountSat),
+                scriptPubkey: bdk.Script(
+                  rawOutputScript: Uint8List.fromList(_payToAnchor),
+                ),
+              ),
+              // Anyone may spend it: an empty witness is final.
+              finalScriptWitness: const [],
+              partialSigs: const {},
+              bip32Derivation: const {},
+              ripemd160Preimages: const {},
+              sha256Preimages: const {},
+              hash160Preimages: const {},
+              hash256Preimages: const {},
+              tapScriptSigs: const {},
+              tapScripts: const {},
+              tapKeyOrigins: const {},
+              proprietary: const {},
+              unknown: const {},
+            ),
+            satisfactionWeight: 1,
+          )
+          // BDK otherwise wants the whole exit transaction, not just its output.
+          .onlyWitnessUtxo()
+          .addUtxos(outpoints: coins)
+          .manuallySelectedOnly()
+          .drainTo(script: change.scriptPubkey())
+          .feeAbsolute(feeAmount: bdk.Amount.fromSat(satoshi: feeSat))
+          .finish(wallet: _wallet);
+    } on bdk.InsufficientFundsCreateTxException {
+      throw const SpendRefusal(SyncInsufficientFundsFailure());
+    } on bdk.CoinSelectionCreateTxException {
+      throw const SpendRefusal(SyncInsufficientFundsFailure());
+    } on bdk.CreateTxException {
+      throw const SpendRefusal(SyncSpendRefusedFailure());
+    } finally {
+      change.dispose();
+    }
+    try {
+      return BuiltTransaction(
+        psbt.serialize(),
+        decodeNativePsbt(psbt).inputs,
+        isToSelf: true,
+      );
+    } finally {
+      psbt.dispose();
+    }
+  }
+
   @override
   BuiltTransaction build(BitcoinSpendRequest request, Set<Outpoint> excluded) {
+    if (request.anchor case final anchor?) return _payFor(anchor, excluded);
     final scripts = [
       for (final recipient in request.recipients) _script(recipient.address),
     ];

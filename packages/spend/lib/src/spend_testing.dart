@@ -44,7 +44,8 @@ abstract final class SpendFixtures {
   static SignedBitcoinSpend signedBitcoin(
     String transaction, {
     int txSize = 0,
-  }) => SignedBitcoinSpend._(null, transaction, txSize);
+    SignedSpend? native,
+  }) => SignedBitcoinSpend._(native, transaction, txSize);
 
   static SignedLiquidSpend signedLiquid(String pset) =>
       SignedLiquidSpend._(null, pset);

@@ -70,6 +70,27 @@ final class SpendRecipient {
   }
 }
 
+/// The output of another transaction that anyone may spend, to pay for it.
+final class SpendFeeAnchor {
+  final Outpoint outpoint;
+  final int amountSat;
+
+  /// What the child must pay for both transactions when it spends 1, 2, 3…
+  /// coins of the wallet.
+  final List<int> feeSatByCoins;
+
+  SpendFeeAnchor({
+    required this.outpoint,
+    required this.amountSat,
+    required List<int> feeSatByCoins,
+  }) : feeSatByCoins = List.unmodifiable(feeSatByCoins) {
+    if (amountSat < 0) throw ArgumentError.value(amountSat, 'amountSat');
+    if (feeSatByCoins.isEmpty || feeSatByCoins.any((fee) => fee <= 0)) {
+      throw ArgumentError.value(feeSatByCoins, 'feeSatByCoins');
+    }
+  }
+}
+
 /// A transaction to build. [exclude] only ever narrows the coins sync may
 /// use: freezes and other sessions' reservations are always excluded.
 sealed class SpendRequest {
@@ -93,6 +114,21 @@ final class BitcoinSpendRequest extends SpendRequest {
   /// Signals BIP125 replaceability, BDK's default.
   final bool replaceable;
 
+  /// The transaction this one only exists to pay for. It has no recipients:
+  /// what the fee leaves returns to the wallet.
+  final SpendFeeAnchor? anchor;
+
+  /// Pays for the transaction of [anchor] with confirmed coins.
+  BitcoinSpendRequest.feeFor(
+    SpendFeeAnchor this.anchor, {
+    super.exclude,
+    super.owner,
+  }) : recipients = const [],
+       fee = SpendAbsoluteFee(anchor.feeSatByCoins.first),
+       selected = null,
+       selectedOnly = false,
+       replaceable = true;
+
   BitcoinSpendRequest({
     required List<SpendRecipient> recipients,
     required this.fee,
@@ -102,6 +138,7 @@ final class BitcoinSpendRequest extends SpendRequest {
     super.exclude,
     super.owner,
   }) : recipients = List.unmodifiable(recipients),
+       anchor = null,
        selected = selected == null ? null : List.unmodifiable(selected) {
     if (recipients.isEmpty) throw ArgumentError('A spend needs a recipient');
     if (recipients.where((recipient) => recipient.amountSat == null).length >

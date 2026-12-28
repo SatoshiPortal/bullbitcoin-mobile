@@ -59,6 +59,12 @@ final class SignedBitcoinSpend {
   final int txSize;
 
   const SignedBitcoinSpend._(this._native, this.signedTransaction, this.txSize);
+
+  /// The final transaction, for a protocol that relays it with another one.
+  Uint8List? get transactionBytes => switch (_native?.transaction) {
+    SignedBitcoinTransaction(:final bytes) => bytes,
+    _ => null,
+  };
 }
 
 final class SignedLiquidSpend {
@@ -107,6 +113,15 @@ abstract interface class Spend {
     Set<Outpoint>? selectedInputs,
     bool selectedOnly = false,
     bool replaceByFee = true,
+  });
+
+  /// Prepares the transaction that pays for the one [anchor] belongs to, with
+  /// the wallet's confirmed coins; the rest returns to the wallet. Its parent
+  /// must be broadcast with it.
+  @useResult
+  Future<Result<PreparedBitcoinSpend, SpendFailure>> prepareBitcoinFeeFor({
+    required String walletId,
+    required SpendFeeAnchor anchor,
   });
 
   @useResult

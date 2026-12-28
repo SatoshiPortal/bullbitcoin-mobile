@@ -164,47 +164,72 @@ final class _Spend extends _SpendPreviews {
             return const Err(SpendNetworkMismatchFailure());
           }
         }
-        switch (await wallet.tx.build(request)) {
-          case Err(:final failure):
-            return Err(_syncFailure(failure));
-          case Ok(value: final built):
-            final fee = bitcoinPsbtFee(built.encoded);
-            if (fee case Err(:final failure)) return Err(_syncFailure(failure));
-            final amounts = await bitcoinRecipientAmounts(
-              psbt: built.encoded,
-              network: network,
-              recipients: [
-                for (final target in request.recipients)
-                  (address: target.address, amountSat: target.amountSat),
-              ],
-            );
-            if (amounts case Err(:final failure)) {
-              return Err(_syncFailure(failure));
-            }
-            final values = (amounts as Ok<List<int>, SyncFailure>).value;
-            final feeSat = (fee as Ok<int, SyncFailure>).value;
-            if (feeSat < 0 || values.any((amount) => amount < 0)) {
-              return const Err(SpendInvalidTransactionFailure());
-            }
-            try {
-              final transaction = decodeBitcoinPsbt(built.encoded);
-              return Ok(
-                PreparedBitcoinSpend._(
-                  built,
-                  unsignedPsbt: built.encoded,
-                  fee: Sats.fromInt(feeSat),
-                  txSize: transaction.vsize,
-                  isToSelf: built.isToSelf,
-                  recipientAmountsSat: values.map(Sats.fromInt).toList(),
-                  totalOutputsSat: transaction.outputs.fold<int>(
-                    0,
-                    (sum, output) => sum + output.valueSat,
-                  ),
-                ),
-              );
-            } on FormatException {
-              return const Err(SpendInvalidTransactionFailure());
-            }
+        return _prepared(wallet, network, request);
+    }
+  }
+
+  @override
+  Future<Result<PreparedBitcoinSpend, SpendFailure>> prepareBitcoinFeeFor({
+    required String walletId,
+    required SpendFeeAnchor anchor,
+  }) async {
+    switch (await _wallet(walletId)) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok(value: final wallet):
+        final network = wallet.key.network;
+        if (network is! BitcoinNetwork) {
+          return const Err(SpendNetworkMismatchFailure());
+        }
+        return _prepared(wallet, network, BitcoinSpendRequest.feeFor(anchor));
+    }
+  }
+
+  Future<Result<PreparedBitcoinSpend, SpendFailure>> _prepared(
+    Wallet wallet,
+    BitcoinNetwork network,
+    BitcoinSpendRequest request,
+  ) async {
+    switch (await wallet.tx.build(request)) {
+      case Err(:final failure):
+        return Err(_syncFailure(failure));
+      case Ok(value: final built):
+        final fee = bitcoinPsbtFee(built.encoded);
+        if (fee case Err(:final failure)) return Err(_syncFailure(failure));
+        final amounts = await bitcoinRecipientAmounts(
+          psbt: built.encoded,
+          network: network,
+          recipients: [
+            for (final target in request.recipients)
+              (address: target.address, amountSat: target.amountSat),
+          ],
+        );
+        if (amounts case Err(:final failure)) {
+          return Err(_syncFailure(failure));
+        }
+        final values = (amounts as Ok<List<int>, SyncFailure>).value;
+        final feeSat = (fee as Ok<int, SyncFailure>).value;
+        if (feeSat < 0 || values.any((amount) => amount < 0)) {
+          return const Err(SpendInvalidTransactionFailure());
+        }
+        try {
+          final transaction = decodeBitcoinPsbt(built.encoded);
+          return Ok(
+            PreparedBitcoinSpend._(
+              built,
+              unsignedPsbt: built.encoded,
+              fee: Sats.fromInt(feeSat),
+              txSize: transaction.vsize,
+              isToSelf: built.isToSelf,
+              recipientAmountsSat: values.map(Sats.fromInt).toList(),
+              totalOutputsSat: transaction.outputs.fold<int>(
+                0,
+                (sum, output) => sum + output.valueSat,
+              ),
+            ),
+          );
+        } on FormatException {
+          return const Err(SpendInvalidTransactionFailure());
         }
     }
   }
