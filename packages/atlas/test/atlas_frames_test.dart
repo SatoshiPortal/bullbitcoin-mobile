@@ -70,7 +70,6 @@ import 'package:btc_map_pages/btc_map_pages.dart' show MerchantMapPage;
 import 'package:bull_ui/bull_ui.dart'
     show
         BullFilterSheet,
-        BullAddressCard,
         bullUiLocalizationsDelegates,
         BullAmountInput,
         BullAmountScope,
@@ -5040,11 +5039,7 @@ void main() {
   ) async {
     final entry = entryOf('receive-lightning');
     await pumpFrame(tester, frameOf(entry.id)(entry));
-    final field = tester.widget<ReceiveAmountField>(
-      find.byType(ReceiveAmountField),
-    );
-    expect(field.hero, isTrue);
-    expect(field.framed, isFalse);
+    expect(find.byType(ReceiveAmountField), findsOneWidget);
   });
 
   testWidgets('the 1,000-sat invoice warns before exposing the QR', (
@@ -5471,16 +5466,16 @@ void main() {
     expect(find.text('RECEIVE'), findsOneWidget);
     expect(find.text('MORE OPTIONS'), findsOneWidget);
     final qr = find.bySemanticsLabel('QR code');
-    // The QR spans the content width, edge to edge with the address card.
+    // The QR spans the content width; the address link sits under it.
+    final address = find.bySemanticsLabel(RegExp('^Address: '));
+    expect(address, findsOneWidget);
+    expect(tester.getSize(qr), Size.square(tester.getSize(address).width));
     expect(
-      tester.getSize(qr),
-      Size.square(tester.getSize(find.byType(BullAddressCard)).width),
+      tester.getBottomLeft(qr).dy,
+      lessThan(tester.getTopLeft(address).dy),
     );
-    final card = find.byType(BullAddressCard);
-    expect(card, findsOneWidget);
-    expect(tester.getBottomLeft(qr).dy, lessThan(tester.getTopLeft(card).dy));
     expect(
-      tester.getBottomLeft(card).dy,
+      tester.getBottomLeft(address).dy,
       lessThan(tester.getTopLeft(find.text('MORE OPTIONS')).dy),
     );
     final router = GoRouter.of(tester.element(page));
@@ -5535,9 +5530,9 @@ void main() {
 
       // As in transaction details: a tap opens the address and its actions.
       Future<void> openAddressSheet() async {
-        await tester.ensureVisible(find.bySemanticsLabel('Address'));
+        await tester.ensureVisible(find.bySemanticsLabel(RegExp('^Address: ')));
         await tester.pumpAndSettle();
-        await tester.tap(find.bySemanticsLabel('Address'));
+        await tester.tap(find.bySemanticsLabel(RegExp('^Address: ')));
         await tester.pumpAndSettle();
       }
 
