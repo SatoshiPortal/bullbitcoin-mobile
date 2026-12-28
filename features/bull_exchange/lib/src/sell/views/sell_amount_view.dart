@@ -152,6 +152,7 @@ class _SellAmountViewState extends State<SellAmountView> {
         if (editing.quote is RateFailed)
           BullButton.secondary(
             label: context.loc.retry,
+            uppercase: true,
             onPressed: () => widget.onEvent(
               const SellAmountChanged(AmountRateRetryPressed()),
             ),

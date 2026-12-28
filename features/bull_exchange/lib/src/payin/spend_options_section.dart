@@ -124,6 +124,7 @@ class SpendOptionsSection extends StatelessWidget {
             const Gap(8),
             BullButton.secondary(
               label: context.loc.retry,
+              uppercase: true,
               onPressed: () => onEvent(const SpendRetryPressed()),
             ),
           ],
@@ -657,6 +658,7 @@ class _CoinsSheet extends StatelessWidget {
                 const Gap(16),
                 BullButton.secondary(
                   label: context.loc.retry,
+                  uppercase: true,
                   onPressed: () => onEvent(const SpendCoinsRequested()),
                 ),
               ],

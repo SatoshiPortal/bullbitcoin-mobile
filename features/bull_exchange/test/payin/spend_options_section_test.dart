@@ -16,6 +16,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sync/sync.dart' show BitcoinCoin, Keychain;
 
+import '../support/button_finder.dart';
+
 const _fees = FeeOptions(
   fastest: RelativeFee(2500),
   economic: RelativeFee(1250),
@@ -251,7 +253,7 @@ void main() {
     );
     expect(find.text('Fees unavailable'), findsOneWidget);
     expect(find.text('Fees'), findsNothing);
-    await tester.tap(find.text(labels.retry));
+    await tester.tap(buttonLabeled(labels.retry));
     expect(events.single, isA<SpendRetryPressed>());
   });
 
