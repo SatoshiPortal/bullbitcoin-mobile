@@ -38,6 +38,7 @@ class ArkHomeCard extends StatefulWidget {
 
 class _ArkHomeCardState extends State<ArkHomeCard> with WidgetsBindingObserver {
   late ArkHomeCubit _owner;
+  bool _opening = false;
 
   /// The balance shown last time, until Ark has one of its own.
   Sats? _remembered;
@@ -130,12 +131,25 @@ class _ArkHomeCardState extends State<ArkHomeCard> with WidgetsBindingObserver {
     ),
   );
 
-  void _open() {
-    final snapshot = _owner.state;
-    if (snapshot == null || snapshot.stale) {
-      ArkNavigation.open(context);
-    } else {
-      ArkNavigation.account(context, snapshot.account);
+  /// The Ark wallet, like the card of any other wallet; its settings only when it cannot be opened. An out-of-date balance is no reason: the wallet's page says so itself.
+  Future<void> _open() async {
+    if (_opening) return;
+    _opening = true;
+    try {
+      var account = _owner.state?.account;
+      if (account == null) {
+        if (await widget.host.current() case Ok(:final value)) {
+          account = value.account;
+        }
+      }
+      if (!mounted) return;
+      if (account == null) {
+        ArkNavigation.open(context);
+      } else {
+        ArkNavigation.account(context, account);
+      }
+    } finally {
+      _opening = false;
     }
   }
 
