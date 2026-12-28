@@ -252,14 +252,49 @@ runs:
         restore-keys: buildrunner-${{ hashFiles('.github/actions/flutter-setup/action.yml', '.github/workflows/cache-warmer.yml') }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pubspec.lock', 'features/*/pages/l10n.yaml', 'features/*/pages/lib/l10n/**', 'features/*/pages/localization/**') }}-
 
     # A restored snapshot can reference outputs of files deleted since it was saved (e.g. a source removed from a workspace package): build_runner then aborts with InvalidOutputException instead of rebuilding. Retry once from scratch so a stale snapshot never breaks the job.
+    - name: Install host C/C++ tools
+      if: ${{ inputs.codegen-artifact == '' }}
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y clang lld llvm
+
+    - name: Fingerprint host C/C++ tools
+      id: host-cc
+      if: ${{ inputs.codegen-artifact == '' }}
+      shell: bash
+      run: |
+        tool_version() {
+          printf '%s\n' "$1" "$(readlink -f "$1")"
+          "$1" --version
+        }
+        clang_path="$(command -v clang)"
+        clang_dir="$(dirname "$(readlink -f "$clang_path")")"
+        fingerprint="$(
+          {
+            for tool in clang clang++ ld.lld llvm-ar ld ar; do
+              tool_path="$(command -v "$tool")" || exit 1
+              tool_version "$tool_path" || exit 1
+            done
+            # The Dart hook resolver also checks for a linker and archiver
+            # alongside the resolved Clang, not just on PATH.
+            for tool in ld.lld llvm-ar ld ar; do
+              if [[ -x "$clang_dir/$tool" ]]; then
+                tool_version "$clang_dir/$tool" || exit 1
+              fi
+            done
+          } | sha256sum
+        )"
+        echo "fingerprint=${fingerprint%% *}" >> "$GITHUB_OUTPUT"
+
     # build_runner runs the Native Assets hooks, which compile every Rust crate
     # for the host (~17 min on a 4-vCPU runner). The hooks skip that work when
     # their recorded inputs, sources and environment (HOME, PATH, RUSTUP_*) are
     # unchanged and the built libraries exist, so only those records and the
     # final libraries are cached (~130 MB), not Cargo's multi-GB target dirs.
-    # Keyed by content hashes, Rust compiler pins, and a weekly UTC bucket (so
-    # cache-warmer skips redundant uploads while compiler bumps or silent runner
-    # drift self-heal cleanly). Keep in sync with cache-warmer.yml.
+    # Reuse outputs only within the same Rust and host C/C++ toolchains and
+    # UTC week, even on a prefix hit. A new week forces a fresh native build.
+    # Keep in sync with cache-warmer.yml.
     - name: Restore Native Assets hook outputs
       id: hooks-cache
       if: ${{ inputs.codegen-artifact == '' }}
@@ -272,10 +307,9 @@ runs:
           .dart_tool/hooks_runner/shared/*/build/*/target/*/release/*.so
           .dart_tool/hooks_runner/shared/*/build/download-*/*.so
           .dart_tool/hooks_runner/shared/flutter_zxing/build/*/libfzx.so
-        key: hooks-${{ hashFiles('.github/actions/flutter-setup/action.yml', '.fvmrc') }}-${{ runner.os }}-${{ runner.arch }}-${{ env.RUST_VERSION }}-${{ env.PAYJOIN_RUST_VERSION }}-${{ steps.cache-date.outputs.week }}-${{ hashFiles('pubspec.lock', 'packages/rust_bindings/hook/**', 'packages/rust_bindings/rust/Cargo.toml', 'packages/rust_bindings/rust/Cargo.lock', 'packages/rust_bindings/rust/rust-toolchain.toml', 'packages/rust_bindings/rust/src/**', 'packages/rust_bindings/rust/crates/**', 'packages/onion/hook/**', 'packages/onion/rust/Cargo.toml', 'packages/onion/rust/Cargo.lock', 'packages/onion/rust/rust-toolchain.toml', 'packages/onion/rust/src/**', 'packages/ark/hook/**', 'packages/ark/rust/Cargo.toml', 'packages/ark/rust/Cargo.lock', 'packages/ark/rust/rust-toolchain.toml', 'packages/ark/rust/src/**') }}
+        key: hooks-${{ hashFiles('.github/actions/flutter-setup/action.yml', '.fvmrc') }}-${{ runner.os }}-${{ runner.arch }}-${{ env.RUST_VERSION }}-${{ env.PAYJOIN_RUST_VERSION }}-${{ steps.host-cc.outputs.fingerprint }}-${{ steps.cache-date.outputs.week }}-${{ hashFiles('pubspec.lock', 'packages/rust_bindings/hook/**', 'packages/rust_bindings/rust/Cargo.toml', 'packages/rust_bindings/rust/Cargo.lock', 'packages/rust_bindings/rust/rust-toolchain.toml', 'packages/rust_bindings/rust/src/**', 'packages/rust_bindings/rust/crates/**', 'packages/onion/hook/**', 'packages/onion/rust/Cargo.toml', 'packages/onion/rust/Cargo.lock', 'packages/onion/rust/rust-toolchain.toml', 'packages/onion/rust/src/**', 'packages/ark/hook/**', 'packages/ark/rust/Cargo.toml', 'packages/ark/rust/Cargo.lock', 'packages/ark/rust/rust-toolchain.toml', 'packages/ark/rust/src/**') }}
         restore-keys: |
-          hooks-${{ hashFiles('.github/actions/flutter-setup/action.yml', '.fvmrc') }}-${{ runner.os }}-${{ runner.arch }}-${{ env.RUST_VERSION }}-${{ env.PAYJOIN_RUST_VERSION }}-
-          hooks-${{ hashFiles('.github/actions/flutter-setup/action.yml', '.fvmrc') }}-${{ runner.os }}-${{ runner.arch }}-
+          hooks-${{ hashFiles('.github/actions/flutter-setup/action.yml', '.fvmrc') }}-${{ runner.os }}-${{ runner.arch }}-${{ env.RUST_VERSION }}-${{ env.PAYJOIN_RUST_VERSION }}-${{ steps.host-cc.outputs.fingerprint }}-${{ steps.cache-date.outputs.week }}-
 
     - name: Generate code (build_runner)
       if: ${{ inputs.codegen-artifact == '' }}

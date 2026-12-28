@@ -96,7 +96,7 @@ jobs:
             features/*/pages/lib/generated/**
           key: ${{ steps.setup.outputs.buildrunner-cache-key }}
 
-      # Reuse the content-addressed key computed in the composite action so warm hook hits are not re-uploaded.
+      # Reuse the composite action's content, host-toolchain and UTC-week key so exact hook hits are not re-uploaded.
       - name: Save Native Assets hook outputs
         if: ${{ steps.setup.outputs.hooks-cache-hit != 'true' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

@@ -182,6 +182,31 @@ class CiCacheKeysTest(unittest.TestCase):
         self.assertIn("features/*/pages/lib/generated/**",
                       _extract_block(text, "- name: Save build_runner cache"))
 
+    def test_native_assets_restore_is_scoped_to_host_toolchain_and_week(self):
+        text = ACTION_YML.read_text(encoding="utf-8")
+        hooks_step = _extract_block(text, "- name: Restore Native Assets hook outputs")
+        key = next(line.strip().removeprefix("key: ") for line in hooks_step.splitlines()
+                   if line.strip().startswith("key:"))
+        restore_keys = hooks_step.split("restore-keys: |", 1)[1].strip().splitlines()
+        self.assertTrue(restore_keys)
+        for cache_key in [key, *map(str.strip, restore_keys)]:
+            self.assertIn("steps.host-cc.outputs.fingerprint", cache_key)
+            self.assertIn("steps.cache-date.outputs.week", cache_key)
+            self.assertIn("env.RUST_VERSION", cache_key)
+            self.assertIn("env.PAYJOIN_RUST_VERSION", cache_key)
+        for prefix in map(str.strip, restore_keys):
+            self.assertTrue(key.startswith(prefix))
+
+        install = "- name: Install host C/C++ tools"
+        fingerprint = "- name: Fingerprint host C/C++ tools"
+        self.assertLess(text.index(install), text.index(fingerprint))
+        self.assertLess(text.index(fingerprint),
+                        text.index("- name: Restore Native Assets hook outputs"))
+        step = _extract_block(text, fingerprint)
+        for token in ("id: host-cc", "clang", "ld.lld", "llvm-ar", "--version",
+                      "sha256sum", "GITHUB_OUTPUT"):
+            self.assertIn(token, step)
+
     def test_analyze_and_test_enables_prepare_cargo_cache_and_packs_l10n(self):
         text = ANALYZE_YML.read_text(encoding="utf-8")
         prepare_job = _extract_top_job(text, "prepare-x64")
