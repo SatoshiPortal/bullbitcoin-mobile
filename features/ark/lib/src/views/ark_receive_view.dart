@@ -176,7 +176,6 @@ class _ArkReceiveViewState extends State<ArkReceiveView> {
         setState(() => _sats = (sats?.sign ?? 0) > 0 ? sats : null);
       },
     ),
-    advancedSettings: const SizedBox.shrink(),
     failure: failure,
     action: loading
         ? ReceiveAmountAction.creatingInvoice

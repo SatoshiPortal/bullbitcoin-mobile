@@ -16,7 +16,7 @@ class ReceiveAmountPage extends StatelessWidget {
   const ReceiveAmountPage({
     super.key,
     required this.amountInput,
-    required this.advancedSettings,
+    this.advancedSettings,
     required this.action,
     required this.onContinue,
     this.limits,
@@ -26,7 +26,7 @@ class ReceiveAmountPage extends StatelessWidget {
   });
 
   final Widget amountInput;
-  final Widget advancedSettings;
+  final Widget? advancedSettings;
   final ReceiveAmountAction action;
   final VoidCallback? onContinue;
   final ReceiveAmountLimits? limits;
@@ -148,7 +148,7 @@ class ReceiveAmountPage extends StatelessWidget {
                         ],
                       ),
                     ),
-                    advancedSettings,
+                    ?advancedSettings,
                   ],
                 ),
               ),

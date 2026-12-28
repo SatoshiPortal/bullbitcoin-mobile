@@ -1,3 +1,4 @@
+import 'package:address_view_pages/address_view_pages.dart';
 import 'package:ark_pages/ark_pages.dart';
 import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/ark_demo.dart';
@@ -77,6 +78,15 @@ class ArkReceiveFrame extends StatelessWidget {
         final sats => sats.toString(),
       };
       final invoice = amount?.invoice;
+      void openAddress() => ReceiveAddressSheet.show(
+        context,
+        builder: (_) => ReceiveAddressSheet(
+          address: demoArkAddress,
+          request: demoArkAddress,
+          onShare: () {},
+        ),
+      );
+      void copyAddress() => copyReceiveFixture(context, demoArkAddress);
       return ArkReceivePage(
         lightning: lightning,
         loading: false,
@@ -91,17 +101,13 @@ class ArkReceiveFrame extends StatelessWidget {
                 isLightning: false,
                 qrPayload: demoArkAddress,
                 addressText: demoArkAddress,
-                address: const SizedBox.shrink(),
-                onOpenAddress: () => ReceiveAddressSheet.show(
-                  context,
-                  builder: (_) => ReceiveAddressSheet(
-                    address: demoArkAddress,
-                    request: demoArkAddress,
-                    onShare: () {},
-                  ),
+                address: ReceiveAddressText(
+                  demoArkAddress,
+                  onOpen: openAddress,
+                  onCopy: copyAddress,
                 ),
-                onCopyAddress: () =>
-                    copyReceiveFixture(context, demoArkAddress),
+                onOpenAddress: openAddress,
+                onCopyAddress: copyAddress,
               )
             : invoice == null
             ? ReceiveAmountPage(
@@ -129,7 +135,6 @@ class ArkReceiveFrame extends StatelessWidget {
                     },
                   ),
                 ),
-                advancedSettings: const SizedBox.shrink(),
                 failure: amount.rejected
                     ? const ArkRequestRejected().text(context)
                     : null,
@@ -146,7 +151,10 @@ class ArkReceiveFrame extends StatelessWidget {
                 isLightning: true,
                 qrPayload: invoice,
                 addressText: invoice,
-                address: const SizedBox.shrink(),
+                address: ReceiveInvoicePreview(
+                  data: invoice,
+                  clipboardText: invoice,
+                ),
                 onOpenAddress: () => ReceiveInvoicePreview.showDetail(
                   context,
                   data: invoice,

@@ -1322,18 +1322,6 @@
   "@arkAmountLabel": {
     "description": "Ark payment journey label"
   },
-  "arkGenerate": "Create request",
-  "@arkGenerate": {},
-  "arkReceiveInvoiceLabel": "Invoice",
-  "arkReceiveAddressLabel": "Address",
-  "arkLightningInvoice": "Lightning invoice",
-  "@arkLightningInvoice": {},
-  "arkFeeInSats": "Fee (sats)",
-  "@arkFeeInSats": {},
-  "arkNetInSats": "Net amount (sats)",
-  "@arkNetInSats": {},
-  "arkInvoiceExpires": "Invoice expires",
-  "@arkInvoiceExpires": {},
   "arkSend": "Send",
   "@arkSend": {},
   "arkWalletArkSettings": "Ark settings",
