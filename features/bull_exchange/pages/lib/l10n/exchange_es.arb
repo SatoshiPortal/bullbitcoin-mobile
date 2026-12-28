@@ -817,7 +817,6 @@
   "exchangePayinLeaveTitle": "¿Salir de este pago?",
   "exchangePayinLeaveMessage": "Si ya pagaste, el exchange lo recibirá igualmente. Si no, la orden caduca en su plazo.",
   "exchangePayinStay": "Quedarme",
-  "exchangePayinExternalTitle": "Envía exactamente este monto a la dirección de abajo",
   "exchangePayinExternalWaiting": "Esperando tu pago…",
   "exchangePayinRefusedByExchange": "El exchange no aceptó este pago. Contacta con soporte indicando el número de orden.",
   "exchangePayinOrderEnded": "Esta orden terminó antes de que se enviara tu pago. No se envió nada.",
@@ -936,5 +935,7 @@
   "exchangeAccessResetBody": "Al restablecer el acceso, el exchange se desactiva y se borra el inicio de sesión en este dispositivo.",
   "exchangeDashboardAccountTooltip": "Cuenta del exchange",
   "sellNotEnoughFunds": "No hay fondos suficientes en esta billetera, comisiones incluidas. Puedes vender hasta {amount}.",
-  "withdrawInteracSecurityIntro": "La respuesta es necesaria para aceptar la transferencia electrónica."
+  "withdrawInteracSecurityIntro": "La respuesta es necesaria para aceptar la transferencia electrónica.",
+  "exchangePayinExternalForRecipient": "por {amount} a {recipient}",
+  "exchangeCopyAmount": "Copiar monto"
 }

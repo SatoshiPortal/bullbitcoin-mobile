@@ -44,12 +44,13 @@ const sellAppWallet = PayinFromAppWallet('w-1', BtcNetwork.bitcoin);
 SellOrder sellOrder({
   OrderPayinStatus payinStatus = OrderPayinStatus.awaitingPayment,
   String? bip21URI,
+  double payinAmount = 0.0002,
 }) => Order.sell(
   orderId: 's-1',
   orderType: OrderType.sell,
   message: OrderMessage(code: '', message: ''),
   orderNumber: 1,
-  payinAmount: 0.0002,
+  payinAmount: payinAmount,
   payinCurrency: 'BTC',
   payoutAmount: 10,
   payoutCurrency: 'CAD',

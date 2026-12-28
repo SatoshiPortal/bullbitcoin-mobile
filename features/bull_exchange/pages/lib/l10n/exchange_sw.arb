@@ -783,7 +783,6 @@
   "exchangePayinLeaveTitle": "Ondoka kwenye malipo haya?",
   "exchangePayinLeaveMessage": "Ikiwa tayari umelipa, exchange bado itayapokea. Ikiwa hujalipa, agizo litaisha muda wake ukifika.",
   "exchangePayinStay": "Baki",
-  "exchangePayinExternalTitle": "Tuma kiasi hiki kamili kwenye anwani iliyo hapa chini",
   "exchangePayinExternalWaiting": "Inasubiri malipo yako…",
   "exchangePayinRefusedByExchange": "Exchange haikukubali malipo haya. Wasiliana na usaidizi ukiwa na nambari ya agizo.",
   "exchangePayinOrderEnded": "Agizo hili liliisha kabla malipo yako hayajatumwa. Hakuna kilichotumwa.",
@@ -903,5 +902,7 @@
   "exchangeAccessResetBody": "Kuweka upya huzima soko la kubadilishana na kufuta taarifa za kuingia kwenye kifaa hiki.",
   "exchangeDashboardAccountTooltip": "Akaunti ya exchange",
   "sellNotEnoughFunds": "Hakuna fedha za kutosha kwenye pochi hii, ada zikijumuishwa. Unaweza kuuza hadi {amount}.",
-  "withdrawInteracSecurityIntro": "Jibu linahitajika ili kupokea e-Transfer."
+  "withdrawInteracSecurityIntro": "Jibu linahitajika ili kupokea e-Transfer.",
+  "exchangePayinExternalForRecipient": "kwa {amount} kwa {recipient}",
+  "exchangeCopyAmount": "Nakili kiasi"
 }

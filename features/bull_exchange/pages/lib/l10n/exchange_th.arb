@@ -1117,7 +1117,6 @@
   "exchangePayinLeaveTitle": "ออกจากการชำระเงินนี้หรือไม่?",
   "exchangePayinLeaveMessage": "หากคุณชำระเงินแล้ว แพลตฟอร์มซื้อขายจะยังคงได้รับเงิน หากยังไม่ได้ชำระ คำสั่งจะหมดอายุเมื่อถึงกำหนดเวลา",
   "exchangePayinStay": "อยู่ต่อ",
-  "exchangePayinExternalTitle": "ส่งจำนวนเงินนี้ให้ตรงทุกหน่วยไปยังที่อยู่ด้านล่าง",
   "exchangePayinExternalWaiting": "กำลังรอการชำระเงินของคุณ…",
   "exchangePayinRefusedByExchange": "แพลตฟอร์มซื้อขายไม่รับการชำระเงินนี้ โปรดติดต่อฝ่ายสนับสนุนพร้อมหมายเลขคำสั่ง",
   "exchangePayinOrderEnded": "คำสั่งนี้สิ้นสุดก่อนที่จะส่งการชำระเงินของคุณ ไม่มีสิ่งใดถูกส่ง",
@@ -1237,5 +1236,7 @@
   "exchangeAccessResetBody": "การรีเซ็ตจะปิดบริการซื้อขายและล้างข้อมูลการเข้าสู่ระบบบนอุปกรณ์นี้",
   "exchangeDashboardAccountTooltip": "บัญชี exchange",
   "sellNotEnoughFunds": "เงินในกระเป๋านี้ไม่พอเมื่อรวมค่าธรรมเนียม คุณขายได้สูงสุด {amount}",
-  "withdrawInteracSecurityIntro": "ต้องใช้คำตอบนี้เพื่อรับ e-Transfer"
+  "withdrawInteracSecurityIntro": "ต้องใช้คำตอบนี้เพื่อรับ e-Transfer",
+  "exchangePayinExternalForRecipient": "สำหรับ {amount} ถึง {recipient}",
+  "exchangeCopyAmount": "คัดลอกจำนวน"
 }

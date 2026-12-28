@@ -1157,7 +1157,6 @@
   "exchangePayinLeaveTitle": "مغادرة هذه الدفعة؟",
   "exchangePayinLeaveMessage": "إذا كنت قد دفعت بالفعل، فستستلمها المنصة. وإن لم تدفع، تنتهي صلاحية الطلب عند موعده النهائي.",
   "exchangePayinStay": "البقاء",
-  "exchangePayinExternalTitle": "أرسل هذا المبلغ بالضبط إلى العنوان أدناه",
   "exchangePayinExternalWaiting": "في انتظار دفعتك…",
   "exchangePayinRefusedByExchange": "لم تقبل المنصة هذه الدفعة. تواصل مع الدعم وأرسل رقم الطلب.",
   "exchangePayinOrderEnded": "انتهى هذا الطلب قبل إرسال دفعتك. لم يُرسَل أي شيء.",
@@ -1277,5 +1276,7 @@
   "exchangeAccessResetBody": "تؤدي إعادة التعيين إلى إيقاف التداول ومسح تسجيل الدخول على هذا الجهاز.",
   "exchangeDashboardAccountTooltip": "حساب المنصة",
   "sellNotEnoughFunds": "لا توجد أموال كافية في هذه المحفظة، بما في ذلك الرسوم. يمكنك بيع ما يصل إلى {amount}.",
-  "withdrawInteracSecurityIntro": "الإجابة مطلوبة لقبول التحويل الإلكتروني."
+  "withdrawInteracSecurityIntro": "الإجابة مطلوبة لقبول التحويل الإلكتروني.",
+  "exchangePayinExternalForRecipient": "مقابل {amount} إلى {recipient}",
+  "exchangeCopyAmount": "نسخ المبلغ"
 }

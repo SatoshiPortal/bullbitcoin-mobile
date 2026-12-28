@@ -1156,7 +1156,6 @@
   "exchangePayinLeaveTitle": "Bu ödemeden çıkılsın mı?",
   "exchangePayinLeaveMessage": "Zaten ödediyseniz borsa ödemeyi yine de alır. Ödemediyseniz emrin süresi son tarihinde dolar.",
   "exchangePayinStay": "Kal",
-  "exchangePayinExternalTitle": "Tam olarak bu tutarı aşağıdaki adrese gönderin",
   "exchangePayinExternalWaiting": "Ödemeniz bekleniyor…",
   "exchangePayinRefusedByExchange": "Borsa bu ödemeyi kabul etmedi. Emir numarasıyla destekle iletişime geçin.",
   "exchangePayinOrderEnded": "Bu emir, ödemeniz gönderilmeden önce sona erdi. Hiçbir şey gönderilmedi.",
@@ -1277,5 +1276,7 @@
   "exchangeAccessResetBody": "Sıfırlama, borsayı kapatır ve bu cihazdaki oturum açma bilgilerini siler.",
   "exchangeDashboardAccountTooltip": "Borsa hesabı",
   "sellNotEnoughFunds": "Bu cüzdanda ücretler dahil yeterli bakiye yok. En fazla {amount} satabilirsin.",
-  "withdrawInteracSecurityIntro": "e-Transfer'i kabul etmek için bu yanıt gerekir."
+  "withdrawInteracSecurityIntro": "e-Transfer'i kabul etmek için bu yanıt gerekir.",
+  "exchangePayinExternalForRecipient": "{recipient} için {amount} karşılığında",
+  "exchangeCopyAmount": "Tutarı kopyala"
 }

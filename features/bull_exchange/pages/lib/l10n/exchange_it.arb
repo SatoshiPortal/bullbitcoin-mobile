@@ -817,7 +817,6 @@
   "exchangePayinLeaveTitle": "Lasciare questo pagamento?",
   "exchangePayinLeaveMessage": "Se hai già pagato, l'exchange riceverà comunque il pagamento. In caso contrario, l'ordine scadrà al termine previsto.",
   "exchangePayinStay": "Resta",
-  "exchangePayinExternalTitle": "Invia esattamente questo importo all'indirizzo qui sotto",
   "exchangePayinExternalWaiting": "In attesa del tuo pagamento…",
   "exchangePayinRefusedByExchange": "L'exchange non ha accettato questo pagamento. Contatta l'assistenza indicando il numero d'ordine.",
   "exchangePayinOrderEnded": "Questo ordine è terminato prima dell'invio del pagamento. Non è stato inviato nulla.",
@@ -936,5 +935,7 @@
   "exchangeAccessResetBody": "Il ripristino disattiva l’exchange e cancella l’accesso su questo dispositivo.",
   "exchangeDashboardAccountTooltip": "Account dell'exchange",
   "sellNotEnoughFunds": "Fondi insufficienti in questo wallet, commissioni incluse. Puoi vendere fino a {amount}.",
-  "withdrawInteracSecurityIntro": "La risposta serve per accettare l'e-Transfer."
+  "withdrawInteracSecurityIntro": "La risposta serve per accettare l'e-Transfer.",
+  "exchangePayinExternalForRecipient": "per {amount} a {recipient}",
+  "exchangeCopyAmount": "Copia importo"
 }

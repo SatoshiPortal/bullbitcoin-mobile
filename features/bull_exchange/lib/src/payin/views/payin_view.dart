@@ -4,6 +4,8 @@ import 'package:address_view/address_view.dart' show AddressViewer;
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/payin/payin_l10n.dart';
 import 'package:bull_exchange/src/payin/payin_runner.dart';
+import 'package:bull_exchange/src/payin/views/exchange_order_result.dart'
+    show exchangeDetailsFiat;
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/widgets/flow_status_view.dart';
 import 'package:bip21_uri/bip21_uri.dart';
@@ -12,9 +14,11 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullActionStack,
         BullAmountHero,
+        BullBrandAssets,
+        BullCopyValue,
         BullCountdown,
         BullPageShell,
-        BullQrCode,
+        BullQrCard,
         BullSnackBar,
         BullSpacing,
         BullStackAction,
@@ -37,6 +41,11 @@ typedef PayinExternalLabels = ({
   String refreshIn,
   String copyInvoice,
   String qrTitle,
+  String depositAddress,
+
+  /// Under the exact amount (prototype `ex-sell-external`): what it buys,
+  /// as "for US$61.01", from the formatted fiat amount.
+  String Function(String fiat) payoutFor,
 });
 
 class PayinView extends StatelessWidget {
@@ -72,6 +81,7 @@ class PayinView extends StatelessWidget {
       bool busy = false,
       bool isError = false,
       List<FlowAction> actions = const [],
+      bool inkPrimary = false,
     }) => FlowStatusView(
       title: title,
       onBack: onBack,
@@ -80,6 +90,7 @@ class PayinView extends StatelessWidget {
       busy: busy,
       isError: isError,
       actions: actions,
+      inkPrimary: inkPrimary,
     );
     return switch (state) {
       PayinBuilding() || PayinBroadcasting() => page(
@@ -182,6 +193,8 @@ class PayinView extends StatelessWidget {
       PayinExternalLeaving() => page(
         headline: context.loc.exchangePayinLeaveTitle,
         message: context.loc.exchangePayinLeaveMessage,
+        // Prototype `ex-sell-leave`: Stay in ink, as it commits nothing.
+        inkPrimary: true,
         actions: [
           FlowAction(
             context.loc.exchangePayinStay,
@@ -223,6 +236,11 @@ class _ExternalPayin extends StatelessWidget {
   final DepositTarget target;
   final VoidCallback onBack;
 
+  /// The exact amount to send, as the hero shows it and as Copy amount
+  /// copies it: up to 8 decimals, never in exponent form (1e-7).
+  String get _amount =>
+      order.payinAmount.toStringAsFixed(8).replaceFirst(RegExp(r'\.?0+$'), '');
+
   /// What another wallet pays: a payment link with the amount on chain and
   /// on Liquid (with the L-BTC asset), the invoice itself on Lightning.
   String get _invoice => switch (target) {
@@ -246,8 +264,8 @@ class _ExternalPayin extends StatelessWidget {
       LiquidDeposit(:final address) => address,
       LightningInvoiceDeposit(:final invoice) => invoice,
     };
-    void copyInvoice() {
-      unawaited(Clipboard.setData(ClipboardData(text: _invoice)));
+    void copy(String text) {
+      unawaited(Clipboard.setData(ClipboardData(text: text)));
       BullSnackBar.show(context, message: context.loc.copiedToClipboard);
     }
 
@@ -281,20 +299,38 @@ class _ExternalPayin extends StatelessWidget {
             ),
           const Gap(BullSpacing.xs),
           BullAmountHero(
-            amount: '${order.payinAmount}',
+            amount: _amount,
             unit: order.payinCurrency,
-            fiat: context.loc.exchangePayinExternalTitle,
+            // Formatted as the review shows it (C$10.00, US$61.01).
+            fiat: labels.payoutFor(
+              exchangeDetailsFiat(
+                context,
+                order.payoutAmount,
+                order.payoutCurrency,
+              ),
+            ),
           ),
           const Gap(BullSpacing.lg),
-          Center(
-            child: BullQrCode(
+          // As Receive draws it: the white card with the Bull mark, edge to
+          // edge with the rows below.
+          LayoutBuilder(
+            builder: (context, constraints) => BullQrCard(
               data: _invoice,
-              size: 200,
+              size: constraints.maxWidth,
+              logo: Image(
+                image: BullBrandAssets.mark,
+                color: context.bull.onSurfaceFixed,
+              ),
               semanticsLabel: labels.qrTitle,
             ),
           ),
           const Gap(BullSpacing.md),
-          AddressViewer(deposit),
+          switch (target) {
+            OnchainDeposit(:final address) ||
+            LiquidDeposit(:final address) => _depositAddress(context, address),
+            // An invoice is not read: the short line, its sheet on a tap.
+            LightningInvoiceDeposit() => AddressViewer(deposit),
+          },
           const Gap(BullSpacing.sm),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -314,18 +350,50 @@ class _ExternalPayin extends StatelessWidget {
           ),
         ],
       ),
-      footer: BullActionStack(
-        primary: BullStackAction(
-          label: labels.copyInvoice,
-          onPressed: copyInvoice,
-        ),
-        secondary: [
-          BullStackAction(
-            label: context.loc.exchangePaymentSentLeave,
-            onPressed: onBack,
+      // On chain and on Liquid the address copies from itself (a tap or a
+      // long press); the exact amount has its own copy, so it is never
+      // retyped in the other wallet. A Lightning invoice holds its amount and
+      // is not shown whole, so it keeps its copy. Ink, not red: the order is
+      // placed and copying commits nothing.
+      footer: switch (target) {
+        OnchainDeposit() || LiquidDeposit() => BullActionStack(
+          ink: true,
+          primary: BullStackAction(
+            label: context.loc.exchangeCopyAmount,
+            onPressed: () => copy(_amount),
           ),
-        ],
-      ),
+          secondary: [
+            BullStackAction(
+              label: context.loc.exchangePaymentSentLeave,
+              onPressed: onBack,
+            ),
+          ],
+        ),
+        LightningInvoiceDeposit() => BullActionStack(
+          ink: true,
+          primary: BullStackAction(
+            label: labels.copyInvoice,
+            onPressed: () => copy(_invoice),
+          ),
+          secondary: [
+            BullStackAction(
+              label: context.loc.exchangePaymentSentLeave,
+              onPressed: onBack,
+            ),
+          ],
+        ),
+      },
     );
   }
+
+  /// The address as a copyable value is marked in transaction details: red
+  /// and underlined, on one line with "…" in the middle when it does not fit;
+  /// a tap or a long press copies the whole address.
+  Widget _depositAddress(BuildContext context, String address) => BullCopyValue(
+    value: address,
+    textAlign: TextAlign.center,
+    oneLine: true,
+    semanticsLabel: '${labels.depositAddress}: $address',
+    copiedMessage: context.loc.copiedToClipboard,
+  );
 }

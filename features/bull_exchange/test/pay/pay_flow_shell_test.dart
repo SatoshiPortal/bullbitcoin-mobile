@@ -4,6 +4,7 @@ import 'package:bull_exchange/src/pay/pay_flow_shell.dart';
 import 'package:bull_exchange/src/pay/pay_amount_view.dart';
 import 'package:bull_exchange/src/pay/widgets/sinpe_receipt_card.dart';
 import 'package:bull_exchange/src/payin/exchange_payin_ui.dart';
+import 'package:bull_exchange/src/payin/payin_runner.dart';
 import 'package:bull_exchange/src/payin/spend_options.dart';
 import 'package:bull_exchange/src/payin/views/payin_source_view.dart';
 import 'package:bull_exchange/src/payin/views/payin_view.dart';
@@ -233,6 +234,68 @@ void main() {
           .value,
       account,
     );
+  });
+
+  testWidgets('paying from another wallet names the fiat and who gets it', (
+    tester,
+  ) async {
+    final paying = payPayingState as PayPaying;
+    final labels = await _pump(
+      tester,
+      PayPaying(
+        paying.open,
+        paying.request,
+        paying.quoted,
+        PayinExternal<PayinSpend>(
+          payOrder(),
+          const OnchainDeposit('bc1qdeposit'),
+          WatchWatching<Order>(payOrder(), 0, 0, 1),
+        ),
+        paying.spend,
+      ),
+    );
+    expect(
+      find.text(
+        labels.exchangePayinExternalForRecipient(
+          r'C$10.00',
+          'Satoshi Nakamoto',
+        ),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a failed payment leaves through an outlined button', (
+    tester,
+  ) async {
+    final paying = payPayingState as PayPaying;
+    for (final failed in <PayinState<PayinSpend>>[
+      PayinRefusedByExchange<PayinSpend>(payOrder(), 'tx-1'),
+      PayinOrderEnded<PayinSpend>(payOrder()),
+      PayinDepositRefused<PayinSpend>(payOrder()),
+    ]) {
+      final events = <PayFlowEvent>[];
+      final labels = await _pump(
+        tester,
+        PayPaying(
+          paying.open,
+          paying.request,
+          paying.quoted,
+          failed,
+          paying.spend,
+        ),
+        events: events,
+      );
+      // A dead end: its one way out is outlined, never red.
+      final leave = tester.widget<BullButton>(
+        buttonLabeled(labels.exchangePaymentSentLeave),
+      );
+      expect(leave.outlined, isTrue, reason: '$failed');
+      expect(leave.uppercase, isTrue, reason: '$failed');
+      expect(find.byType(BullActionStack), findsNothing, reason: '$failed');
+      await tester.tap(buttonLabeled(labels.exchangePaymentSentLeave));
+      expect(events.single, isA<PayDonePressed>(), reason: '$failed');
+    }
   });
 
   testWidgets('the description is sent to the amount step', (tester) async {

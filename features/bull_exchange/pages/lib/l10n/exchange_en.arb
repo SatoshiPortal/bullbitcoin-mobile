@@ -3365,10 +3365,6 @@
   "@exchangePayinStay": {
     "description": "Payin from an external wallet: cancel leaving"
   },
-  "exchangePayinExternalTitle": "Send exactly this amount to the address below",
-  "@exchangePayinExternalTitle": {
-    "description": "Payin from an external wallet: instruction"
-  },
   "exchangePayinExternalWaiting": "Waiting for your payment…",
   "@exchangePayinExternalWaiting": {
     "description": "Payin from an external wallet: the order watch is running"
@@ -3927,5 +3923,23 @@
   "withdrawInteracSecurityIntro": "The answer is needed to accept the e-Transfer.",
   "@withdrawInteracSecurityIntro": {
     "description": "Line under the title of the Interac e-Transfer security question and answer step: why the answer matters."
+  },
+  "exchangePayinExternalForRecipient": "for {amount} to {recipient}",
+  "@exchangePayinExternalForRecipient": {
+    "description": "Pay from another wallet, under the exact bitcoin amount to send: the fiat amount the recipient gets and who, such as for C$33.00 to Sam Lee.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "C$33.00"
+      },
+      "recipient": {
+        "type": "String",
+        "example": "Sam Lee"
+      }
+    }
+  },
+  "exchangeCopyAmount": "Copy amount",
+  "@exchangeCopyAmount": {
+    "description": "Button that copies the exact bitcoin amount to send from another wallet."
   }
 }

@@ -804,7 +804,6 @@
   "exchangePayinLeaveTitle": "Quitter ce paiement ?",
   "exchangePayinLeaveMessage": "Si vous avez déjà payé, la plateforme le recevra quand même. Sinon, l’ordre expire à son échéance.",
   "exchangePayinStay": "Rester",
-  "exchangePayinExternalTitle": "Envoyez exactement ce montant à l’adresse ci-dessous",
   "exchangePayinExternalWaiting": "En attente de votre paiement…",
   "exchangePayinRefusedByExchange": "La plateforme n’a pas accepté ce paiement. Contactez le support avec le numéro d’ordre.",
   "exchangePayinOrderEnded": "Cet ordre a pris fin avant l’envoi de votre paiement. Rien n’a été envoyé.",
@@ -936,5 +935,7 @@
   "exchangeAccessResetBody": "La réinitialisation désactive l’exchange et efface la connexion sur cet appareil.",
   "exchangeDashboardAccountTooltip": "Compte de l'exchange",
   "sellNotEnoughFunds": "Fonds insuffisants dans ce portefeuille, frais compris. Vous pouvez vendre jusqu'à {amount}.",
-  "withdrawInteracSecurityIntro": "La réponse est nécessaire pour accepter le virement Interac."
+  "withdrawInteracSecurityIntro": "La réponse est nécessaire pour accepter le virement Interac.",
+  "exchangePayinExternalForRecipient": "pour {amount} à {recipient}",
+  "exchangeCopyAmount": "Copier le montant"
 }

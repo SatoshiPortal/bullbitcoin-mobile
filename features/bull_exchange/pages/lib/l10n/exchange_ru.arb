@@ -793,7 +793,6 @@
   "exchangePayinLeaveTitle": "Покинуть этот платёж?",
   "exchangePayinLeaveMessage": "Если вы уже заплатили, биржа всё равно получит платёж. Если нет, заказ истечёт в установленный срок.",
   "exchangePayinStay": "Остаться",
-  "exchangePayinExternalTitle": "Отправьте ровно эту сумму на адрес ниже",
   "exchangePayinExternalWaiting": "Ожидание вашего платежа…",
   "exchangePayinRefusedByExchange": "Биржа не приняла этот платёж. Обратитесь в поддержку, указав номер заказа.",
   "exchangePayinOrderEnded": "Этот заказ завершился до отправки вашего платежа. Ничего не отправлено.",
@@ -913,5 +912,7 @@
   "exchangeAccessResetBody": "Сброс отключит биржу и удалит данные входа на этом устройстве.",
   "exchangeDashboardAccountTooltip": "Аккаунт на бирже",
   "sellNotEnoughFunds": "В этом кошельке недостаточно средств с учётом комиссии. Можно продать не более {amount}.",
-  "withdrawInteracSecurityIntro": "Ответ нужен, чтобы принять перевод e-Transfer."
+  "withdrawInteracSecurityIntro": "Ответ нужен, чтобы принять перевод e-Transfer.",
+  "exchangePayinExternalForRecipient": "за {amount} для {recipient}",
+  "exchangeCopyAmount": "Копировать сумму"
 }

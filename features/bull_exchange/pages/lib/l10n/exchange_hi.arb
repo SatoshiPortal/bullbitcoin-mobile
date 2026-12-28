@@ -1160,7 +1160,6 @@
   "exchangePayinLeaveTitle": "यह भुगतान छोड़ें?",
   "exchangePayinLeaveMessage": "अगर आप भुगतान कर चुके हैं, तो एक्सचेंज को यह फिर भी मिल जाएगा। अगर नहीं, तो ऑर्डर अपनी समय-सीमा पर समाप्त हो जाएगा।",
   "exchangePayinStay": "रुकें",
-  "exchangePayinExternalTitle": "नीचे दिए गए पते पर ठीक यही राशि भेजें",
   "exchangePayinExternalWaiting": "आपके भुगतान की प्रतीक्षा है…",
   "exchangePayinRefusedByExchange": "एक्सचेंज ने यह भुगतान स्वीकार नहीं किया। ऑर्डर नंबर के साथ सहायता से संपर्क करें।",
   "exchangePayinOrderEnded": "आपका भुगतान भेजे जाने से पहले यह ऑर्डर समाप्त हो गया। कुछ नहीं भेजा गया।",
@@ -1280,5 +1279,7 @@
   "exchangeAccessResetBody": "रीसेट करने से इस डिवाइस पर एक्सचेंज बंद हो जाएगा और साइन-इन की जानकारी मिट जाएगी।",
   "exchangeDashboardAccountTooltip": "एक्सचेंज खाता",
   "sellNotEnoughFunds": "इस वॉलेट में शुल्क सहित पर्याप्त फंड नहीं है। आप {amount} तक बेच सकते हैं।",
-  "withdrawInteracSecurityIntro": "ई-ट्रांसफर स्वीकार करने के लिए उत्तर ज़रूरी है।"
+  "withdrawInteracSecurityIntro": "ई-ट्रांसफर स्वीकार करने के लिए उत्तर ज़रूरी है।",
+  "exchangePayinExternalForRecipient": "{recipient} को {amount} के लिए",
+  "exchangeCopyAmount": "राशि कॉपी करें"
 }

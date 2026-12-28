@@ -1055,7 +1055,6 @@
   "exchangePayinLeaveTitle": "Напускане на това плащане?",
   "exchangePayinLeaveMessage": "Ако вече сте платили, борсата пак ще го получи. Ако не, поръчката изтича в крайния си срок.",
   "exchangePayinStay": "Остани",
-  "exchangePayinExternalTitle": "Изпратете точно тази сума на адреса по-долу",
   "exchangePayinExternalWaiting": "Изчакваме плащането ви…",
   "exchangePayinRefusedByExchange": "Борсата не прие това плащане. Свържете се с поддръжката, като посочите номера на поръчката.",
   "exchangePayinOrderEnded": "Тази поръчка приключи, преди плащането ви да бъде изпратено. Нищо не е изпратено.",
@@ -1175,5 +1174,7 @@
   "exchangeAccessResetBody": "Нулирането изключва борсата и изчиства влизането в акаунта на това устройство.",
   "exchangeDashboardAccountTooltip": "Профил в борсата",
   "sellNotEnoughFunds": "Няма достатъчно средства в този портфейл, включително таксите. Можеш да продадеш до {amount}.",
-  "withdrawInteracSecurityIntro": "Отговорът е нужен, за да се приеме e-Transfer преводът."
+  "withdrawInteracSecurityIntro": "Отговорът е нужен, за да се приеме e-Transfer преводът.",
+  "exchangePayinExternalForRecipient": "за {amount} към {recipient}",
+  "exchangeCopyAmount": "Копирай сумата"
 }

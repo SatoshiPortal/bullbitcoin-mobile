@@ -783,7 +783,6 @@
   "exchangePayinLeaveTitle": "დატოვებთ ამ გადახდას?",
   "exchangePayinLeaveMessage": "თუ უკვე გადაიხადეთ, ბირჟა მაინც მიიღებს თანხას. თუ არა, შეკვეთას ვადა გაუვა დადგენილ დროს.",
   "exchangePayinStay": "დარჩენა",
-  "exchangePayinExternalTitle": "გაგზავნეთ ზუსტად ეს თანხა ქვემოთ მოცემულ მისამართზე",
   "exchangePayinExternalWaiting": "ველოდებით თქვენს გადახდას…",
   "exchangePayinRefusedByExchange": "ბირჟამ ეს გადახდა არ მიიღო. დაუკავშირდით მხარდაჭერას შეკვეთის ნომრით.",
   "exchangePayinOrderEnded": "ეს შეკვეთა თქვენი გადახდის გაგზავნამდე დასრულდა. არაფერი გაიგზავნა.",
@@ -903,5 +902,7 @@
   "exchangeAccessResetBody": "განულება გამორთავს ბირჟას და წაშლის ამ მოწყობილობაზე შესვლის მონაცემებს.",
   "exchangeDashboardAccountTooltip": "ბირჟის ანგარიში",
   "sellNotEnoughFunds": "ამ საფულეში საკომისიოს ჩათვლით საკმარისი თანხა არ არის. შეგიძლიათ გაყიდოთ {amount}-მდე.",
-  "withdrawInteracSecurityIntro": "პასუხი საჭიროა e-Transfer-ის მისაღებად."
+  "withdrawInteracSecurityIntro": "პასუხი საჭიროა e-Transfer-ის მისაღებად.",
+  "exchangePayinExternalForRecipient": "{amount} {recipient}-ისთვის",
+  "exchangeCopyAmount": "თანხის კოპირება"
 }

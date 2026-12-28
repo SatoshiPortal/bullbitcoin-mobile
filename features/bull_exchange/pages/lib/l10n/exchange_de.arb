@@ -814,7 +814,6 @@
   "exchangePayinLeaveTitle": "Diese Zahlung verlassen?",
   "exchangePayinLeaveMessage": "Wenn du bereits bezahlt hast, erhält die Börse die Zahlung trotzdem. Andernfalls läuft der Auftrag zu seiner Frist ab.",
   "exchangePayinStay": "Bleiben",
-  "exchangePayinExternalTitle": "Sende genau diesen Betrag an die Adresse unten",
   "exchangePayinExternalWaiting": "Warten auf deine Zahlung…",
   "exchangePayinRefusedByExchange": "Die Börse hat diese Zahlung nicht angenommen. Wende dich mit der Auftragsnummer an den Support.",
   "exchangePayinOrderEnded": "Dieser Auftrag wurde beendet, bevor deine Zahlung gesendet wurde. Es wurde nichts gesendet.",
@@ -933,5 +932,7 @@
   "exchangeAccessResetBody": "Beim Zurücksetzen wird die Börse auf diesem Gerät deaktiviert und deine Anmeldung entfernt.",
   "exchangeDashboardAccountTooltip": "Börsenkonto",
   "sellNotEnoughFunds": "In dieser Wallet ist nicht genug Guthaben, Gebühren eingeschlossen. Du kannst bis zu {amount} verkaufen.",
-  "withdrawInteracSecurityIntro": "Die Antwort wird benötigt, um den e-Transfer anzunehmen."
+  "withdrawInteracSecurityIntro": "Die Antwort wird benötigt, um den e-Transfer anzunehmen.",
+  "exchangePayinExternalForRecipient": "für {amount} an {recipient}",
+  "exchangeCopyAmount": "Betrag kopieren"
 }

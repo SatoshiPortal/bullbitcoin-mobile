@@ -31,11 +31,17 @@ final class BullActionStack extends StatelessWidget {
   /// actions come and go above it.
   final bool primaryLast;
 
+  /// Fills [primary] in ink rather than red (prototype `.btn.ink`): for a
+  /// screen that already shows the payment, whose main action only helps act
+  /// on it (Copy address, Copy invoice) and commits nothing.
+  final bool ink;
+
   const BullActionStack({
     super.key,
     required this.primary,
     this.secondary = const [],
     this.primaryLast = false,
+    this.ink = false,
   });
 
   @override
@@ -71,7 +77,7 @@ final class BullActionStack extends StatelessWidget {
           if (measured > height) height = measured;
         }
         painter.dispose();
-        final filled = BullButton.primary(
+        final filled = (ink ? BullButton.ink : BullButton.primary)(
           label: primary.label,
           onPressed: primary.onPressed,
           iconData: primary.icon,

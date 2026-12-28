@@ -755,7 +755,6 @@
   "exchangePayinLeaveTitle": "Залишити цей платіж?",
   "exchangePayinLeaveMessage": "Якщо ви вже заплатили, біржа все одно отримає платіж. Якщо ні, термін дії замовлення спливе у визначений час.",
   "exchangePayinStay": "Залишитися",
-  "exchangePayinExternalTitle": "Надішліть рівно цю суму на адресу нижче",
   "exchangePayinExternalWaiting": "Очікування вашого платежу…",
   "exchangePayinRefusedByExchange": "Біржа не прийняла цей платіж. Зверніться до підтримки, вказавши номер замовлення.",
   "exchangePayinOrderEnded": "Це замовлення завершилося до надсилання вашого платежу. Нічого не надіслано.",
@@ -875,5 +874,7 @@
   "exchangeAccessResetBody": "Скидання вимикає біржу й видаляє дані входу на цьому пристрої.",
   "exchangeDashboardAccountTooltip": "Акаунт на біржі",
   "sellNotEnoughFunds": "У цьому гаманці недостатньо коштів з урахуванням комісії. Можна продати не більше {amount}.",
-  "withdrawInteracSecurityIntro": "Відповідь потрібна, щоб прийняти переказ e-Transfer."
+  "withdrawInteracSecurityIntro": "Відповідь потрібна, щоб прийняти переказ e-Transfer.",
+  "exchangePayinExternalForRecipient": "за {amount} для {recipient}",
+  "exchangeCopyAmount": "Копіювати суму"
 }

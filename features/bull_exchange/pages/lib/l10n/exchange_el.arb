@@ -1157,7 +1157,6 @@
   "exchangePayinLeaveTitle": "Έξοδος από αυτή την πληρωμή;",
   "exchangePayinLeaveMessage": "Αν έχετε ήδη πληρώσει, το ανταλλακτήριο θα τη λάβει κανονικά. Αν όχι, η εντολή λήγει στην προθεσμία της.",
   "exchangePayinStay": "Παραμονή",
-  "exchangePayinExternalTitle": "Στείλτε ακριβώς αυτό το ποσό στην παρακάτω διεύθυνση",
   "exchangePayinExternalWaiting": "Αναμονή για την πληρωμή σας…",
   "exchangePayinRefusedByExchange": "Το ανταλλακτήριο δεν αποδέχτηκε αυτή την πληρωμή. Επικοινωνήστε με την υποστήριξη αναφέροντας τον αριθμό εντολής.",
   "exchangePayinOrderEnded": "Αυτή η εντολή έληξε πριν σταλεί η πληρωμή σας. Δεν στάλθηκε τίποτα.",
@@ -1277,5 +1276,7 @@
   "exchangeAccessResetBody": "Η επαναφορά απενεργοποιεί το ανταλλακτήριο και διαγράφει τη σύνδεση σε αυτή τη συσκευή.",
   "exchangeDashboardAccountTooltip": "Λογαριασμός ανταλλακτηρίου",
   "sellNotEnoughFunds": "Δεν υπάρχουν αρκετά κεφάλαια σε αυτό το πορτοφόλι, μαζί με τις χρεώσεις. Μπορείτε να πουλήσετε έως {amount}.",
-  "withdrawInteracSecurityIntro": "Η απάντηση χρειάζεται για την αποδοχή του e-Transfer."
+  "withdrawInteracSecurityIntro": "Η απάντηση χρειάζεται για την αποδοχή του e-Transfer.",
+  "exchangePayinExternalForRecipient": "για {amount} προς {recipient}",
+  "exchangeCopyAmount": "Αντιγραφή ποσού"
 }

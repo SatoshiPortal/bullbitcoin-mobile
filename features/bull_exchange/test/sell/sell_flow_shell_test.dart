@@ -15,22 +15,27 @@ import 'package:bull_exchange/src/widgets/flow_busy.dart';
 import 'package:bull_exchange/src/widgets/flow_status_view.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
+        BullActionStack,
+        BullAddressCard,
         BullAmountHero,
         BullAmountScope,
         BullAmountSign,
         BullAmountSnapshot,
         BullButton,
+        BullCopyValue,
         BullDetailsTable,
         BullDetailsTableItem,
         BullFadingLinearProgress,
         BullIdentifierSheet,
         BullInputText,
+        BullQrCard,
         BullQrCode,
         BullTextLink,
         bullUiLocalizationsDelegate;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/button_finder.dart';
@@ -483,13 +488,142 @@ void main() {
       ),
     );
     expect(find.text(labels.exchangePriceHeldFor), findsOneWidget);
-    expect(buttonLabeled(labels.sellCopyInvoice), findsOneWidget);
-    expect(
-      tester.widget<AddressViewer>(find.byType(AddressViewer)).data,
-      'bc1qdeposit',
+    // What the bitcoin buys, formatted as the review shows it.
+    expect(find.text(labels.exchangeReviewFor(r'C$10.00')), findsOneWidget);
+    // As transaction details mark a copyable value: the whole address in
+    // red, never cut short.
+    final address = find.byWidgetPredicate(
+      (w) => w is BullCopyValue && w.value == 'bc1qdeposit',
     );
+    expect(address, findsOneWidget);
+    expect(find.byType(BullAddressCard), findsNothing);
+    expect(find.byType(AddressViewer), findsNothing);
     // The QR code is on the page, no longer behind a button.
     expect(find.byType(BullQrCode), findsOneWidget);
+    // On its white card with the mark, as Receive draws it.
+    expect(find.byType(BullQrCard), findsOneWidget);
+    // Edge to edge, as on Receive: as wide as the amount above it.
+    expect(
+      tester.getSize(find.byType(BullQrCard)).width,
+      tester.getSize(find.byType(BullAmountHero)).width,
+    );
+
+    // The address copies from itself; the exact amount has its own copy, so
+    // it is never retyped in the other wallet.
+    final copied = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied.add((call.arguments as Map)['text'] as String);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    expect(buttonLabeled(labels.sellCopyInvoice), findsNothing);
+    final stack = tester.widget<BullActionStack>(find.byType(BullActionStack));
+    // Ink, not red: copying commits nothing.
+    expect(stack.ink, isTrue);
+    expect(stack.primary.label, labels.exchangeCopyAmount);
+    expect(stack.secondary.map((a) => a.label), [
+      labels.exchangePaymentSentLeave,
+    ]);
+    expect(tester.widget<BullCopyValue>(address).oneLine, isTrue);
+    await tester.ensureVisible(address);
+    await tester.pumpAndSettle();
+    await tester.tap(address);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 5));
+    await tester.tap(buttonLabeled(labels.exchangeCopyAmount));
+    await tester.pump();
+    // The amount exactly as the hero shows it.
+    expect(copied, ['bc1qdeposit', '${sellOrder().payinAmount}']);
+    expect(
+      find.descendant(
+        of: find.byType(BullAmountHero),
+        matching: find.text('${sellOrder().payinAmount}', findRichText: true),
+      ),
+      findsWidgets,
+    );
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('Copy amount never copies exponent form', (tester) async {
+    final paying = sellPayingState as SellPaying;
+    // 10 sats: Dart prints this double as 1e-7.
+    final order = sellOrder(payinAmount: 0.0000001);
+    final labels = await _pump(
+      tester,
+      SellPaying(
+        paying.open,
+        paying.request,
+        paying.quoted,
+        PayinExternal<PayinSpend>(
+          order,
+          const OnchainDeposit('bc1qdeposit'),
+          WatchWatching<Order>(order, 0, 0, 1),
+        ),
+        paying.spend,
+      ),
+    );
+    final copied = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied.add((call.arguments as Map)['text'] as String);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    expect(
+      tester.widget<BullAmountHero>(find.byType(BullAmountHero)).amount,
+      '0.0000001',
+    );
+    await tester.tap(buttonLabeled(labels.exchangeCopyAmount));
+    await tester.pump();
+    expect(copied, ['0.0000001']);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('leaving an external payin asks first, Stay in ink', (
+    tester,
+  ) async {
+    final paying = sellPayingState as SellPaying;
+    final labels = await _pump(
+      tester,
+      SellPaying(
+        paying.open,
+        paying.request,
+        paying.quoted,
+        PayinExternalLeaving<PayinSpend>(
+          sellOrder(),
+          const OnchainDeposit('bc1qdeposit'),
+          WatchWatching<Order>(sellOrder(), 0, 0, 1),
+        ),
+        paying.spend,
+      ),
+    );
+    expect(find.text(labels.exchangePayinLeaveTitle), findsOneWidget);
+    final stack = tester.widget<BullActionStack>(find.byType(BullActionStack));
+    // Prototype `ex-sell-leave`: Stay commits nothing, so ink, not red.
+    expect(stack.ink, isTrue);
+    expect(stack.primary.label, labels.exchangePayinStay);
+    expect(stack.secondary.map((a) => a.label), [
+      labels.exchangePaymentSentLeave,
+    ]);
   });
 
   testWidgets('a refused payin shows Leave, never a send', (tester) async {
@@ -508,6 +642,13 @@ void main() {
     );
     expect(find.text(labels.exchangePayinRefusedByExchange), findsOneWidget);
     expect(buttonLabeled(labels.exchangeSendAndSell), findsNothing);
+    // A dead end: its one way out is outlined, never red.
+    final leave = tester.widget<BullButton>(
+      buttonLabeled(labels.exchangePaymentSentLeave),
+    );
+    expect(leave.outlined, isTrue);
+    expect(leave.uppercase, isTrue);
+    expect(find.byType(BullActionStack), findsNothing);
     await tester.tap(buttonLabeled(labels.exchangePaymentSentLeave));
     expect(events.single, isA<SellDonePressed>());
   });

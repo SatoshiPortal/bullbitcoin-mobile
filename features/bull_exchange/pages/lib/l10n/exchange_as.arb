@@ -953,7 +953,6 @@
   "exchangePayinLeaveTitle": "এই পৰিশোধ এৰি যাবনে?",
   "exchangePayinLeaveMessage": "আপুনি যদি ইতিমধ্যে পৰিশোধ কৰিছে, Exchange-এ তথাপি সেয়া পাব। যদি কৰা নাই, তেন্তে নিৰ্ধাৰিত সময়সীমাত অৰ্ডাৰটোৰ ম্যাদ উকলিব।",
   "exchangePayinStay": "থাকক",
-  "exchangePayinExternalTitle": "তলৰ ঠিকনালৈ ঠিক এই পৰিমাণ পঠিয়াওক",
   "exchangePayinExternalWaiting": "আপোনাৰ পৰিশোধৰ বাবে অপেক্ষা কৰি থকা হৈছে…",
   "exchangePayinRefusedByExchange": "Exchange-এ এই পৰিশোধ গ্ৰহণ নকৰিলে। অৰ্ডাৰ নম্বৰটোসহ সহায় দলৰ সৈতে যোগাযোগ কৰক।",
   "exchangePayinOrderEnded": "আপোনাৰ পৰিশোধ পঠোৱাৰ আগতেই এই অৰ্ডাৰটো শেষ হ'ল। একো পঠোৱা হোৱা নাই।",
@@ -1073,5 +1072,7 @@
   "exchangeAccessResetBody": "ৰিছেট কৰিলে এই ডিভাইচত এক্সচেঞ্জ বন্ধ হ’ব আৰু ছাইন-ইন তথ্য মচি যাব।",
   "exchangeDashboardAccountTooltip": "এক্সচেঞ্জ একাউণ্ট",
   "sellNotEnoughFunds": "এই ৱালেটত মাচুলসহ পৰ্যাপ্ত পুঁজি নাই। আপুনি {amount} লৈকে বিক্ৰী কৰিব পাৰে।",
-  "withdrawInteracSecurityIntro": "ই-ট্ৰান্সফাৰ গ্ৰহণ কৰিবলৈ উত্তৰটো প্ৰয়োজন।"
+  "withdrawInteracSecurityIntro": "ই-ট্ৰান্সফাৰ গ্ৰহণ কৰিবলৈ উত্তৰটো প্ৰয়োজন।",
+  "exchangePayinExternalForRecipient": "{recipient}লৈ {amount}ৰ বাবে",
+  "exchangeCopyAmount": "পৰিমাণ কপি কৰক"
 }

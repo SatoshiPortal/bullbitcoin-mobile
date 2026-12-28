@@ -1160,7 +1160,6 @@
   "exchangePayinLeaveTitle": "এই পেমেন্ট ছেড়ে যাবেন?",
   "exchangePayinLeaveMessage": "আপনি যদি ইতিমধ্যে পেমেন্ট করে থাকেন, এক্সচেঞ্জ তবুও তা পাবে। না করে থাকলে, অর্ডারটি নির্ধারিত সময়সীমায় মেয়াদোত্তীর্ণ হবে।",
   "exchangePayinStay": "থাকুন",
-  "exchangePayinExternalTitle": "নিচের ঠিকানায় ঠিক এই পরিমাণ পাঠান",
   "exchangePayinExternalWaiting": "আপনার পেমেন্টের অপেক্ষায়…",
   "exchangePayinRefusedByExchange": "এক্সচেঞ্জ এই পেমেন্টটি গ্রহণ করেনি। অর্ডার নম্বরসহ সহায়তার সাথে যোগাযোগ করুন।",
   "exchangePayinOrderEnded": "আপনার পেমেন্ট পাঠানোর আগেই এই অর্ডারটি শেষ হয়ে গেছে। কিছুই পাঠানো হয়নি।",
@@ -1280,5 +1279,7 @@
   "exchangeAccessResetBody": "রিসেট করলে এই ডিভাইসে এক্সচেঞ্জ বন্ধ হবে এবং সাইন-ইন তথ্য মুছে যাবে।",
   "exchangeDashboardAccountTooltip": "এক্সচেঞ্জ অ্যাকাউন্ট",
   "sellNotEnoughFunds": "এই ওয়ালেটে ফি সহ যথেষ্ট তহবিল নেই। আপনি {amount} পর্যন্ত বিক্রি করতে পারেন।",
-  "withdrawInteracSecurityIntro": "ই-ট্রান্সফার গ্রহণ করতে উত্তরটি প্রয়োজন।"
+  "withdrawInteracSecurityIntro": "ই-ট্রান্সফার গ্রহণ করতে উত্তরটি প্রয়োজন।",
+  "exchangePayinExternalForRecipient": "{recipient}-কে {amount}-এর জন্য",
+  "exchangeCopyAmount": "পরিমাণ কপি করুন"
 }

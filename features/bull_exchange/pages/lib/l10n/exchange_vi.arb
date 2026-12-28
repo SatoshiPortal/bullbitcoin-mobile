@@ -782,7 +782,6 @@
   "exchangePayinLeaveTitle": "Rời khỏi khoản thanh toán này?",
   "exchangePayinLeaveMessage": "Nếu bạn đã thanh toán, sàn giao dịch vẫn sẽ nhận được. Nếu chưa, lệnh sẽ hết hạn khi đến thời hạn.",
   "exchangePayinStay": "Ở lại",
-  "exchangePayinExternalTitle": "Gửi đúng số tiền này đến địa chỉ bên dưới",
   "exchangePayinExternalWaiting": "Đang chờ khoản thanh toán của bạn…",
   "exchangePayinRefusedByExchange": "Sàn giao dịch không chấp nhận khoản thanh toán này. Hãy liên hệ bộ phận hỗ trợ kèm số lệnh.",
   "exchangePayinOrderEnded": "Lệnh này đã kết thúc trước khi khoản thanh toán của bạn được gửi. Chưa có gì được gửi.",
@@ -903,5 +902,7 @@
   "exchangeAccessResetBody": "Đặt lại sẽ tắt sàn giao dịch và xóa thông tin đăng nhập trên thiết bị này.",
   "exchangeDashboardAccountTooltip": "Tài khoản sàn",
   "sellNotEnoughFunds": "Ví này không đủ tiền, kể cả phí. Bạn có thể bán tối đa {amount}.",
-  "withdrawInteracSecurityIntro": "Cần câu trả lời này để nhận khoản e-Transfer."
+  "withdrawInteracSecurityIntro": "Cần câu trả lời này để nhận khoản e-Transfer.",
+  "exchangePayinExternalForRecipient": "cho {amount} tới {recipient}",
+  "exchangeCopyAmount": "Sao chép số tiền"
 }

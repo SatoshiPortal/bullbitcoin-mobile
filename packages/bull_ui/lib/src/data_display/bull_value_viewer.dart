@@ -85,8 +85,8 @@ class BullValueViewer extends StatelessWidget {
   /// Fits [data] on one line inside [maxWidth], keeping both ends visible.
   ///
   /// [measure] exists so tests can count the layout passes instead of timing
-  /// them; production always measures with the real text style.
-  @visibleForTesting
+  /// them; production always measures with the real text style. Also keeps
+  /// a [BullCopyValue] on one line.
   static String fitToWidth(
     String data,
     TextStyle style,

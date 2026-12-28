@@ -1157,7 +1157,6 @@
   "exchangePayinLeaveTitle": "این پرداخت را ترک می‌کنید؟",
   "exchangePayinLeaveMessage": "اگر قبلاً پرداخت کرده‌اید، صرافی همچنان آن را دریافت می‌کند. در غیر این صورت، سفارش در مهلت خود منقضی می‌شود.",
   "exchangePayinStay": "ماندن",
-  "exchangePayinExternalTitle": "دقیقاً همین مبلغ را به آدرس زیر بفرستید",
   "exchangePayinExternalWaiting": "در انتظار پرداخت شما…",
   "exchangePayinRefusedByExchange": "صرافی این پرداخت را نپذیرفت. با شماره سفارش با پشتیبانی تماس بگیرید.",
   "exchangePayinOrderEnded": "این سفارش پیش از ارسال پرداخت شما به پایان رسید. چیزی ارسال نشد.",
@@ -1277,5 +1276,7 @@
   "exchangeAccessResetBody": "بازنشانی، صرافی را خاموش می‌کند و اطلاعات ورود را از این دستگاه پاک می‌کند.",
   "exchangeDashboardAccountTooltip": "حساب صرافی",
   "sellNotEnoughFunds": "موجودی این کیف پول با احتساب کارمزد کافی نیست. می‌توانید تا {amount} بفروشید.",
-  "withdrawInteracSecurityIntro": "برای پذیرش انتقال الکترونیکی به این پاسخ نیاز است."
+  "withdrawInteracSecurityIntro": "برای پذیرش انتقال الکترونیکی به این پاسخ نیاز است.",
+  "exchangePayinExternalForRecipient": "برای {amount} به {recipient}",
+  "exchangeCopyAmount": "کپی مبلغ"
 }

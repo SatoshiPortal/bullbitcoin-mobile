@@ -222,9 +222,12 @@ List<Page<void>> payPagesFor(
   );
   FlowAction retry(BuildContext context) =>
       FlowAction(context.loc.retry, () => onEvent(const PayRetryPressed()));
+
+  /// The one way out of a payment that failed: outlined, never red.
   FlowAction leave(BuildContext context) => FlowAction(
     context.loc.exchangePaymentSentLeave,
     () => onEvent(const PayDonePressed()),
+    primary: false,
   );
 
   List<Page<void>> recipientPages({Recipient? refused}) => [
@@ -474,7 +477,7 @@ List<Page<void>> payPagesFor(
           OrderLeft() => null,
         },
       ),
-    PayPaying(:final payin) => [
+    PayPaying(:final payin, :final request) => [
       switch (payin) {
         PayinRefusedByExchange(:final order, :final txid) => status(
           _payinKey,
@@ -528,6 +531,18 @@ List<Page<void>> payPagesFor(
               externalLabels: (
                 refreshIn: context.loc.exchangePriceHeldFor,
                 copyInvoice: context.loc.payCopyInvoice,
+                depositAddress: context.loc.payDepositAddress,
+                // Who the fiat goes to, when the recipient has a name.
+                payoutFor: (fiat) => switch (request
+                    .recipient
+                    .chosen
+                    .recipient
+                    .onRail
+                    .displayName) {
+                  final name? when name.trim().isNotEmpty =>
+                    context.loc.exchangePayinExternalForRecipient(fiat, name),
+                  _ => context.loc.exchangeReviewFor(fiat),
+                },
                 qrTitle: context.loc.payQrCode,
               ),
             ),

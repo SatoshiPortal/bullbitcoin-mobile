@@ -230,9 +230,12 @@ List<Page<void>> sellPagesFor(
   );
   FlowAction retry(BuildContext context) =>
       FlowAction(context.loc.retry, () => onEvent(const SellRetryPressed()));
+
+  /// The one way out of a payment that failed: outlined, never red.
   FlowAction leave(BuildContext context) => FlowAction(
     context.loc.exchangePaymentSentLeave,
     () => onEvent(const SellDonePressed()),
+    primary: false,
   );
 
   List<Page<void>> amountPages(
@@ -582,6 +585,8 @@ List<Page<void>> sellPagesFor(
               externalLabels: (
                 refreshIn: context.loc.exchangePriceHeldFor,
                 copyInvoice: context.loc.sellCopyInvoice,
+                depositAddress: context.loc.sellDepositAddress,
+                payoutFor: context.loc.exchangeReviewFor,
                 qrTitle: context.loc.sellQrCode,
               ),
             ),
