@@ -963,10 +963,23 @@ void main() {
       expect(native.creates, 1);
     },
   );
+  test('a recovery an earlier open left in progress is complete once it no longer is', () async {
+    native.recovery = ArkRecoveryStatus.incomplete;
+    final created = await client.create(config);
+    expect(
+      (created as Ok<ArkSnapshot, ArkWalletFailure>).value.recovery,
+      ArkRecoveryStatus.incomplete,
+    );
+    await client.synchronize(account, renew: false);
+    final read = await client.read(account);
+    expect(
+      (read as Ok<ArkSnapshot, ArkWalletFailure>).value.recovery,
+      ArkRecoveryStatus.complete,
+    );
+  });
   for (final recovery in [
     ArkRecoveryStatus.complete,
     ArkRecoveryStatus.failed,
-    ArkRecoveryStatus.incomplete,
   ]) {
     test(
       'open outcome $recovery persists before scan and snapshot failure',
@@ -1239,7 +1252,7 @@ void main() {
             '${ArkStore.accountPath(temp.path, account)}/state.sqlite',
             create: false,
           );
-          store.put('recovery', {'status': ArkRecoveryStatus.incomplete.name});
+          store.put('recovery', {'status': ArkRecoveryStatus.failed.name});
           store.close();
         }
         for (var i = 0; i < 2; i++) {

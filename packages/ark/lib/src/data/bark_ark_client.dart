@@ -646,6 +646,12 @@ final class BarkArkClient implements ArkClient {
             store.put('native-identity', {'fingerprint': fingerprint});
             if (recovery != ArkRecoveryStatus.notRun) {
               store.put('recovery', {'status': recovery.name});
+            } else if (store.get('recovery')?['status'] ==
+                ArkRecoveryStatus.incomplete.name) {
+              // An earlier open left it in progress, and it no longer is.
+              store.put('recovery', {
+                'status': ArkRecoveryStatus.complete.name,
+              });
             } else if (store.get('recovery') == null) {
               store.put('recovery', {
                 'status': ArkRecoveryStatus.unknown.name,

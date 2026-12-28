@@ -35,7 +35,9 @@ final class EnableArkUsecase {
     );
     if (result case Ok(:final value)) {
       if (value.account != config.id) return const Err(ArkUnexpectedFailure());
-      if (value.recovery != ArkRecoveryStatus.complete) {
+      // A recovery in progress goes on with each synchronization, which only an enabled account gets.
+      if (value.recovery != ArkRecoveryStatus.complete &&
+          value.recovery != ArkRecoveryStatus.incomplete) {
         return const Err(ArkAccountRecoveryFailure());
       }
       final stored = await _preferences.setEnabled(config.id, true);

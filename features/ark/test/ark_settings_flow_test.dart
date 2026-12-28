@@ -126,6 +126,30 @@ class Fixture {
 }
 
 void main() {
+  for (final (recovery, enabled) in [
+    (ArkRecoveryStatus.incomplete, true),
+    (ArkRecoveryStatus.failed, false),
+  ]) {
+    test(
+      'a $recovery recovery ${enabled ? 'lets' : 'does not let'} Ark be turned on',
+      () async {
+        final f = Fixture();
+        f.client.snapshot = Ok(
+          ArkSnapshot(
+            account: account(),
+            revision: 1,
+            observedAt: DateTime.utc(2026),
+            stale: true,
+            recovery: recovery,
+          ),
+        );
+        addTearDown(f.cubit.close);
+        await f.cubit.load();
+        await f.cubit.enable(privacyDisclosureAccepted: true);
+        expect(f.preferences.enabled, enabled);
+      },
+    );
+  }
   group('autoswap', () {
     Future<(Fixture, Store)> open(
       WidgetTester tester, {

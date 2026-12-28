@@ -123,10 +123,8 @@ fn map_recovery(status: bark::RecoveryStatus) -> ScuttleRecoveryStatus {
         bark::RecoveryStatus::NotRun => ScuttleRecoveryStatus::NotRun,
         bark::RecoveryStatus::Failed(_) => ScuttleRecoveryStatus::Failed,
         bark::RecoveryStatus::InProgress(_) => ScuttleRecoveryStatus::Incomplete,
-        bark::RecoveryStatus::Completed(report) if report.is_complete() => {
-            ScuttleRecoveryStatus::Complete
-        }
-        bark::RecoveryStatus::Completed(_) => ScuttleRecoveryStatus::Incomplete,
+        // What a finished recovery left out stays out: a VTXO that is not this wallet's, which any sender can deliver to its mailbox, or one the server never gave a status for, which is kept locked. Neither may hold back the VTXOs it found.
+        bark::RecoveryStatus::Completed(_) => ScuttleRecoveryStatus::Complete,
     }
 }
 
@@ -300,9 +298,16 @@ impl ScuttleWallet {
         if wallet.network().await.map_err(|_| "Cannot open wallet")? != network {
             return Err("Cannot open wallet".into());
         }
-        let recovery_status = *recovery_status
+        let mut recovery_status = *recovery_status
             .lock()
             .map_err(|_| "Cannot read recovery status")?;
+        if db_exists && matches!(recovery_status, ScuttleRecoveryStatus::Incomplete) {
+            // Scuttle resumes a recovery in its general sync, which this bridge does not run. A failure leaves it for the next open.
+            let _ = wallet.sync_pending_recovery().await;
+            if matches!(wallet.pending_recovery().await, Ok(None)) {
+                recovery_status = ScuttleRecoveryStatus::Complete;
+            }
+        }
         Ok(Self {
             wallet: Mutex::new(Some(ScuttleSession {
                 wallet,
@@ -910,7 +915,7 @@ mod tests {
     use std::sync::Arc;
 
     #[test]
-    fn recovery_callback_does_not_invent_completeness() {
+    fn a_finished_recovery_is_complete_whatever_it_left_out() {
         assert_eq!(
             map_recovery(bark::RecoveryStatus::NotRun),
             ScuttleRecoveryStatus::NotRun
@@ -927,14 +932,15 @@ mod tests {
             )),
             ScuttleRecoveryStatus::Complete
         );
-        let mut incomplete = bark::RecoveryReport::default();
-        incomplete.push_failed(
+        let mut missing = bark::RecoveryReport::default();
+        missing.push_failed(
             bitcoin::OutPoint::new(bitcoin::Txid::all_zeros(), 0).into(),
             None,
         );
+        assert!(!missing.is_complete());
         assert_eq!(
-            map_recovery(bark::RecoveryStatus::Completed(incomplete)),
-            ScuttleRecoveryStatus::Incomplete
+            map_recovery(bark::RecoveryStatus::Completed(missing)),
+            ScuttleRecoveryStatus::Complete
         );
     }
 
