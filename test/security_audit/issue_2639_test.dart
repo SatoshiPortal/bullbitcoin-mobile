@@ -13,7 +13,7 @@ void main() {
       final parser = File('$feature/domain/push_tx.dart').readAsStringSync();
       final verify = parser.indexOf('sha256.convert(bytes)');
       final reject = parser.indexOf(
-        'if (checksumBytes[i] != digest[i]) return null;',
+        'if (checksumBytes[i] != digest[offset + i]) return null;',
       );
       final encode = parser.indexOf('hex.encode(bytes)');
       expect(parser, contains("uri.scheme != 'https'"));

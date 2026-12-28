@@ -87,8 +87,10 @@ void main() {
 
     String encodePart(List<int> bytes) =>
         base64Url.encode(bytes).replaceAll('=', '');
+    List<int> checksumOf(List<int> bytes) =>
+        sha256.convert(bytes).bytes.sublist(24);
     String pushTxFragment(List<int> bytes) =>
-        't=${encodePart(bytes)}&c=${encodePart(sha256.convert(bytes).bytes.take(4).toList())}';
+        't=${encodePart(bytes)}&c=${encodePart(checksumOf(bytes))}';
 
     void readUri(String uri) {
       messenger.setMockMethodCallHandler(channel, (call) async {
@@ -170,7 +172,7 @@ void main() {
         [0],
         hex.decode(rawTx),
       ]) {
-        final checksum = sha256.convert(bytes).bytes.take(4).toList();
+        final checksum = checksumOf(bytes);
         checksum[0] ^= 1;
         readUri(
           'https://example.invalid/push'

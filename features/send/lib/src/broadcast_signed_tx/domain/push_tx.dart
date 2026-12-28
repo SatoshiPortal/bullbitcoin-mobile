@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:convert/convert.dart';
 import 'package:crypto/crypto.dart';
 
-/// A PushTx URI whose fragment contains a checksum-verified raw transaction.
+/// A PushTx URI containing a checksum-verified raw transaction.
 final class PushTx {
   final Uri uri;
   final String transactionHex;
@@ -19,8 +19,16 @@ final class PushTx {
     }
 
     try {
+      // Coldcard appends the payload to a fragment or a query prefix. Never
+      // merge the two or let one override PushTx parameters in the other.
+      if (uri.hasFragment &&
+          (uri.queryParameters.containsKey('t') ||
+              uri.queryParameters.containsKey('c'))) {
+        return null;
+      }
+      final encodedParameters = uri.hasFragment ? uri.fragment : uri.query;
       final parameters = <String, String>{};
-      for (final pair in uri.fragment.split('&')) {
+      for (final pair in encodedParameters.split('&')) {
         final separator = pair.indexOf('=');
         if (separator < 1) return null;
         final key = Uri.decodeQueryComponent(pair.substring(0, separator));
@@ -34,11 +42,12 @@ final class PushTx {
 
       final bytes = _decodeBase64Url(payload);
       final checksumBytes = _decodeBase64Url(checksum);
-      if (checksumBytes.length != 4) return null;
+      if (checksumBytes.length != 8) return null;
 
       final digest = sha256.convert(bytes).bytes;
+      final offset = digest.length - checksumBytes.length;
       for (var i = 0; i < checksumBytes.length; i++) {
-        if (checksumBytes[i] != digest[i]) return null;
+        if (checksumBytes[i] != digest[offset + i]) return null;
       }
       return PushTx._(uri, hex.encode(bytes));
     } on FormatException {
