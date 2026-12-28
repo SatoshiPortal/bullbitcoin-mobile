@@ -440,20 +440,31 @@ void main() {
       sendTxid: 'lockup-txid',
     );
 
-    SwapModel directReceive() => SwapModel.lnReceive(
-      id: 'receive-1',
-      type: SwapType.lightningToBitcoin.name,
-      status: 'paid',
-      network: swapNetworkForType(
-        SwapType.lightningToBitcoin,
-        NetworkEnv.mainnet,
-      ).persistenceCode,
-      keyIndex: 0,
-      creationTime: DateTime.now().millisecondsSinceEpoch,
-      receiveWalletId: 'w-btc',
-      invoice: invoice,
-      receiveTxid: 'direct-txid',
-      wasDirectPayment: true,
+    SwapModel directReceive({int? expectedOnchainAmount = 10000}) =>
+        SwapModel.lnReceive(
+          id: 'receive-1',
+          type: SwapType.lightningToBitcoin.name,
+          status: 'paid',
+          network: swapNetworkForType(
+            SwapType.lightningToBitcoin,
+            NetworkEnv.mainnet,
+          ).persistenceCode,
+          keyIndex: 0,
+          creationTime: DateTime.now().millisecondsSinceEpoch,
+          receiveWalletId: 'w-btc',
+          invoice: invoice,
+          receiveTxid: 'direct-txid',
+          wasDirectPayment: true,
+          expectedOnchainAmount: expectedOnchainAmount,
+          boltzFees: 25,
+          lockupFees: 150,
+          claimFees: 111,
+        );
+
+    void walletReceives(int sat) => walletTxs['direct-txid'] = SwapWalletTx(
+      txId: 'direct-txid',
+      isIncoming: true,
+      receivedSat: sat,
     );
 
     Future<void> resolve(SwapModel model) async {
@@ -482,24 +493,45 @@ void main() {
       verifyNever(() => storage.store(any()));
     });
 
-    test('a direct payment completes once the wallet holds it', () async {
-      walletTxs['direct-txid'] = const SwapWalletTx(
-        txId: 'direct-txid',
-        isIncoming: true,
-      );
+    test('a direct payment of the expected amount completes once the wallet '
+        'holds it', () async {
+      walletReceives(10000 - 111);
 
       await resolve(directReceive());
 
       expect(stores.last.status, SwapStatus.completed.name);
     });
 
+    test('a direct payment of more than expected completes', () async {
+      walletReceives(12000);
+
+      await resolve(directReceive());
+
+      expect(stores.last.status, SwapStatus.completed.name);
+    });
+
+    test('a direct payment one sat short of expected stays paid', () async {
+      walletReceives(10000 - 111 - 1);
+
+      await resolve(directReceive());
+
+      verifyNever(() => storage.store(any()));
+    });
+
+    test('a direct payment with no amount to hold it to stays paid', () async {
+      final model = directReceive(expectedOnchainAmount: null);
+      expect(model.toEntity().receieveAmount, lessThanOrEqualTo(0));
+      walletReceives(12000);
+
+      await resolve(model);
+
+      verifyNever(() => storage.store(any()));
+    });
+
     test(
       'a direct payment already recorded on another swap stays paid',
       () async {
-        walletTxs['direct-txid'] = const SwapWalletTx(
-          txId: 'direct-txid',
-          isIncoming: true,
-        );
+        walletReceives(12000);
         final other = SwapModel.lnReceive(
           id: 'receive-2',
           type: SwapType.lightningToBitcoin.name,
@@ -1563,6 +1595,7 @@ void main() {
             walletTxs['our-unstored-claim'] = const SwapWalletTx(
               txId: 'our-unstored-claim',
               isIncoming: true,
+              receivedSat: 0,
             );
             stubSpenders([(txid: 'our-unstored-claim', confirmed: true)]);
 
@@ -1699,6 +1732,7 @@ void main() {
         walletTxs['stored-txid'] = const SwapWalletTx(
           txId: 'stored-txid',
           isIncoming: true,
+          receivedSat: 0,
         );
         storedClaimIs(() => stored);
         stubBroadcastFails(
@@ -2380,6 +2414,146 @@ void main() {
     });
   });
 
+  group('a lockup the provider reports only as unconfirmed', () {
+    late SwapModel row;
+
+    setUp(() {
+      row = (chainModel(status: 'paid') as ChainSwapModel).copyWith(
+        creationTime: DateTime.now().millisecondsSinceEpoch,
+      );
+      when(() => storage.store(any())).thenAnswer((invocation) async {
+        row = invocation.positionalArguments.first as SwapModel;
+        stores.add(row);
+      });
+      when(() => storage.fetchUnique(any(), any()))
+          .thenAnswer((_) async => row);
+      when(
+        () => boltz.getChainClaimTxSize(
+          swapId: any(named: 'swapId'),
+          claimAddress: any(named: 'claimAddress'),
+          isCooperative: any(named: 'isCooperative'),
+          counterpartyElectrum: any(named: 'counterpartyElectrum'),
+          electrum: any(named: 'electrum'),
+        ),
+      ).thenAnswer((_) async => 200);
+      when(
+        () => boltz.broadcastChainSwapClaim(
+          swapId: any(named: 'swapId'),
+          signedTxHex: any(named: 'signedTxHex'),
+          broadcastViaBoltz: any(named: 'broadcastViaBoltz'),
+          electrum: any(named: 'electrum'),
+        ),
+      ).thenAnswer((_) async => 'claim-txid');
+    });
+
+    Future<Object?> signing() => boltz.claimLbtcToBtcChainSwap(
+      swapId: any(named: 'swapId'),
+      claimBitcoinAddress: any(named: 'claimBitcoinAddress'),
+      fee: any(named: 'fee'),
+      tryCooperate: any(named: 'tryCooperate'),
+      acceptZeroConf: any(named: 'acceptZeroConf'),
+      counterpartyElectrum: any(named: 'counterpartyElectrum'),
+      electrum: any(named: 'electrum'),
+    );
+
+    test('is claimed once the user\'s server holds it confirmed', () async {
+      when(signing).thenAnswer(
+        (_) async => PendingClaim(
+          txHex: 'claim-hex',
+          txid: 'claim-txid',
+          feeSat: 900,
+          address: 'bc1qclaim',
+        ),
+      );
+
+      final result = await repo().resolve(row.toEntity());
+
+      expect(result, isA<Ok<Swap, SwapsFailure>>());
+      final claimed = row as ChainSwapModel;
+      expect(claimed.receiveTxid, 'claim-txid');
+      expect(claimed.status, SwapStatus.completed.name);
+    });
+
+    for (final (what, kind, failsAt) in [
+      ('not confirmed there yet', 'LockupNotConfirmed', 'signing'),
+      ('not on the user\'s server yet', 'LockupNotVisible', 'sizing'),
+    ]) {
+      test('waits quietly while it is $what', () async {
+        final error = BoltzApiException(kind: kind, message: kind);
+        if (failsAt == 'sizing') {
+          when(
+            () => boltz.getChainClaimTxSize(
+              swapId: any(named: 'swapId'),
+              claimAddress: any(named: 'claimAddress'),
+              isCooperative: any(named: 'isCooperative'),
+              counterpartyElectrum: any(named: 'counterpartyElectrum'),
+              electrum: any(named: 'electrum'),
+            ),
+          ).thenThrow(error);
+        } else {
+          when(signing).thenThrow(error);
+        }
+
+        final result = await repo().resolve(row.toEntity());
+
+        expect(result, isA<Ok<Swap, SwapsFailure>>());
+        final waiting = row as ChainSwapModel;
+        expect(waiting.receiveTxid, isNull);
+        expect(waiting.status, SwapStatus.paid.name);
+        expect(waiting.preimageSent, isFalse);
+        if (failsAt == 'sizing') verifyNever(signing);
+      });
+    }
+
+    Future<Object?> refunding() => boltz.refundLbtcToBtcChainSwap(
+      swapId: any(named: 'swapId'),
+      refundLiquidAddress: any(named: 'refundLiquidAddress'),
+      absoluteFees: any(named: 'absoluteFees'),
+      tryCooperate: any(named: 'tryCooperate'),
+      counterpartyElectrum: any(named: 'counterpartyElectrum'),
+      electrum: any(named: 'electrum'),
+    );
+
+    test('a day on, a lockup the user\'s server holds is still claimed, '
+        'never refunded', () async {
+      row = chainModel(status: 'paid');
+      when(signing).thenAnswer(
+        (_) async => PendingClaim(
+          txHex: 'claim-hex',
+          txid: 'claim-txid',
+          feeSat: 900,
+          address: 'bc1qclaim',
+        ),
+      );
+
+      await repo().resolve(row.toEntity());
+
+      expect((row as ChainSwapModel).receiveTxid, 'claim-txid');
+      verifyNever(refunding);
+    });
+
+    test('a day on with no provider lockup at all, our lockup is refunded '
+        'once the chain allows it', () async {
+      row = chainModel(status: 'paid');
+      when(
+        () => boltz.getChainClaimTxSize(
+          swapId: any(named: 'swapId'),
+          claimAddress: any(named: 'claimAddress'),
+          isCooperative: any(named: 'isCooperative'),
+          counterpartyElectrum: any(named: 'counterpartyElectrum'),
+          electrum: any(named: 'electrum'),
+        ),
+      ).thenThrow(BoltzApiException(kind: 'LockupNotVisible', message: 'none'));
+      when(refunding)
+          .thenThrow(BoltzApiException(kind: 'Timelock', message: 'non-final'));
+
+      await repo().resolve(row.toEntity());
+
+      verifyNever(signing);
+      verify(refunding).called(1);
+    });
+  });
+
   group('refund', () {
     test(
       'an unavailable destination never persists or broadcasts a refund',
@@ -2552,6 +2726,7 @@ void main() {
       walletTxs['change-spend'] = const SwapWalletTx(
         txId: 'change-spend',
         isIncoming: false,
+        receivedSat: 0,
       );
 
       await expectLater(
@@ -2651,8 +2826,8 @@ void main() {
   });
 
   group('resolveScriptPath (zero Boltz)', () {
-    test('a claim that keeps failing a day later falls back to the '
-        'script-path refund', () async {
+    test('a claimable swap whose claim keeps failing a day later is never '
+        'given up for a refund', () async {
       when(() => storage.fetchUnique(any(), any())).thenAnswer(
         (_) async =>
             stores.isEmpty ? chainModel(status: 'claimable') : stores.last,
@@ -2709,18 +2884,17 @@ void main() {
         chainModel(status: 'claimable').toEntity(),
       );
 
-      expect(result, isA<Ok<Swap, SwapsFailure>>());
-      expect((stores.last as ChainSwapModel).refundTxid, 'refund-txid');
-      verify(
+      expect(result, isA<Err<Swap, SwapsFailure>>());
+      verifyNever(
         () => boltz.refundLbtcToBtcChainSwap(
           swapId: any(named: 'swapId'),
           refundLiquidAddress: any(named: 'refundLiquidAddress'),
           absoluteFees: any(named: 'absoluteFees'),
-          tryCooperate: false,
+          tryCooperate: any(named: 'tryCooperate'),
           counterpartyElectrum: any(named: 'counterpartyElectrum'),
           electrum: any(named: 'electrum'),
         ),
-      ).called(1);
+      );
     });
 
     test('refunds a stuck swap script-path only — never requests a Boltz '
@@ -2823,7 +2997,13 @@ void main() {
           walletTx: (t, {required walletId}) async => null,
           walletTxs: (walletId, {bool sync = false}) async {
             if (sync) syncRequested = true;
-            return const [SwapWalletTx(txId: 'claim-txid', isIncoming: true)];
+            return const [
+              SwapWalletTx(
+                txId: 'claim-txid',
+                isIncoming: true,
+                receivedSat: 0,
+              ),
+            ];
           },
           fastestFee: ({
             required int txSize,
@@ -2872,6 +3052,7 @@ void main() {
         walletTxs['some-other-tx'] = const SwapWalletTx(
           txId: 'some-other-tx',
           isIncoming: true,
+          receivedSat: 0,
         );
 
         await repo().verifyCompletions();
@@ -2900,6 +3081,7 @@ void main() {
         walletTxs['unrelated'] = const SwapWalletTx(
           txId: 'unrelated',
           isIncoming: true,
+          receivedSat: 0,
         );
         refreshedHistoryUnavailable = true;
 
@@ -2955,6 +3137,7 @@ void main() {
       walletTxs['unrelated'] = const SwapWalletTx(
         txId: 'unrelated',
         isIncoming: true,
+        receivedSat: 0,
       );
 
       await repo().verifyCompletions();
@@ -3028,6 +3211,7 @@ void main() {
       walletTxs['historical-claim'] = const SwapWalletTx(
         txId: 'historical-claim',
         isIncoming: true,
+        receivedSat: 0,
         spendsTxIds: ['lockup-txid'],
       );
       when(
@@ -3070,6 +3254,7 @@ void main() {
         walletTxs['foreign-incoming'] = const SwapWalletTx(
           txId: 'foreign-incoming',
           isIncoming: true,
+          receivedSat: 0,
           spendsTxIds: ['someone-elses-tx'],
         );
 
@@ -3089,6 +3274,7 @@ void main() {
         walletTxs['true-refund'] = const SwapWalletTx(
           txId: 'true-refund',
           isIncoming: true,
+          receivedSat: 0,
           spendsTxIds: ['lockup-txid'],
         );
 
@@ -3429,6 +3615,23 @@ void main() {
 
       expect(index, 9);
       verify(() => storage.reserveSwapKeyIndex('f00dbabe', 2, 9)).called(1);
+    });
+
+    test('a rescued swap whose row no longer decodes still counts', () async {
+      stubCreation(storedCounter: 5, localTop: 7);
+      when(
+        () => storage.fetchAll(
+          walletId: any(named: 'walletId'),
+          networks: any(named: 'networks'),
+        ),
+      ).thenAnswer(
+        (_) async => [
+          (storedChain(keyIndex: 7, recovered: true) as ChainSwapModel)
+              .copyWith(status: 'limbo'),
+        ],
+      );
+
+      expect(await createAndCaptureIndex(), 9);
     });
 
     test('a counter ahead of local swaps is used as-is', () async {
@@ -4085,6 +4288,7 @@ void main() {
       walletTxs[canaryClaimSpenderTxid] = const SwapWalletTx(
         txId: canaryClaimSpenderTxid,
         isIncoming: true,
+        receivedSat: 0,
       );
 
       final repository = BoltzSwapRepository(

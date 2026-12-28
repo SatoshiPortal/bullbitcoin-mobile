@@ -928,9 +928,9 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     // this key, and their indices would push new swaps past the range
     // Boltz's gap-limited restore scans. Chain swaps occupy two indices.
     var localHighest = -1;
-    for (final swap in await getAllSwaps()) {
-      if (!swap.recovered) continue;
-      final top = swap is ChainSwap ? swap.keyIndex + 1 : swap.keyIndex;
+    for (final row in await _allStoredRows()) {
+      if (!row.recovered) continue;
+      final top = row is ChainSwapModel ? row.keyIndex + 1 : row.keyIndex;
       if (top > localHighest) localHighest = top;
     }
     final int seedFloor;
@@ -1087,11 +1087,11 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       walletId: walletId,
       networks: _networks,
     );
-    final allSwaps = allSwapModels
-        .map((swapModel) => swapModel.toEntity())
-        .toList();
-    return allSwaps;
+    return readableSwaps(allSwapModels);
   }
+
+  Future<List<SwapModel>> _allStoredRows() =>
+      _boltz.storage.fetchAll(networks: _networks);
 
   /// Restores all swaps derivable from the dedicated swap master key via Boltz,
   /// across BTC-LN, LBTC-LN and chain. Identification only (Phase 1); importing
@@ -1847,19 +1847,11 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     current = await resolvePendingLockup(current);
     current = await reconcileLockupTxid(current);
     final Result<Object?, SwapsFailure>? action = switch (current.nextAction) {
-      SwapAction.claim => await _orTimeoutRefund(
-        current,
-        () => _claimToTheEnd(current),
-      ),
+      SwapAction.claim => await _claimToTheEnd(current),
       SwapAction.refund => await refund(current),
-      SwapAction.coopSign => await _orTimeoutRefund(current, () async {
-        await coopSign(current);
-        return const Ok(null);
-      }),
+      SwapAction.coopSign => await _coopSigned(current),
       SwapAction.none when await _settleOnEvidence(current) => const Ok(null),
-      SwapAction.none when current.awaitsTimeoutRefund(DateTime.now()) =>
-        await refund(current, scriptPathOnly: true),
-      SwapAction.none => null,
+      SwapAction.none => await _claimOrTimeoutRefund(current),
     };
     return switch (action) {
       Err(:final failure) => Err(failure),
@@ -1885,27 +1877,35 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     return result;
   }
 
-  /// Runs [action]; when it fails on a swap still holding our lockup a day
-  /// later, falls back to the script-path refund, which the chain refuses
-  /// until our timelock passes.
-  Future<Result<Object?, SwapsFailure>> _orTimeoutRefund(
-    Swap swap,
-    Future<Result<Object?, SwapsFailure>> Function() action,
-  ) async {
-    final Result<Object?, SwapsFailure> result;
-    try {
-      result = await action();
-    } catch (error) {
-      if (error is SwapsFailure) rethrow;
-      if (!swap.awaitsTimeoutRefund(DateTime.now())) rethrow;
+  Future<Result<Object?, SwapsFailure>> _coopSigned(Swap swap) async {
+    await coopSign(swap);
+    return const Ok(null);
+  }
+
+  /// A swap with nothing to act on yet. One whose provider lockup was
+  /// reported only unconfirmed is claimed once the user's own chain source
+  /// holds it; a claim always comes first. Only when there is no provider
+  /// lockup to claim does a swap holding our lockup a day on fall back to
+  /// the script-path refund, which the chain refuses until our timelock
+  /// passes.
+  Future<Result<Object?, SwapsFailure>?> _claimOrTimeoutRefund(
+    Swap swap, {
+    bool scriptPathOnly = false,
+  }) async {
+    if (swap.awaitsServerLockupConfirmation) {
+      final claimed = await _claimToTheEnd(
+        swap,
+        scriptPathOnly: scriptPathOnly,
+      );
+      if (claimed is! Err<Object?, SwapsFailure> ||
+          claimed.failure is! SwapsLockupNotVisibleFailure) {
+        return claimed;
+      }
+    }
+    if (swap.awaitsTimeoutRefund(DateTime.now())) {
       return refund(swap, scriptPathOnly: true);
     }
-    // Address lookup failures used to enter the same timeout fallback as
-    // the legacy exception path. Keep that decision when they are typed.
-    if (result is Err && swap.awaitsTimeoutRefund(DateTime.now())) {
-      return refund(swap, scriptPathOnly: true);
-    }
-    return result;
+    return null;
   }
 
   /// The id of another stored swap that already records [txid], if any.
@@ -1913,29 +1913,31 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     String txid, {
     required String except,
   }) async {
-    for (final swap in await getAllSwaps()) {
-      if (swap.id == except) continue;
-      final recorded = switch (swap) {
-        LnReceiveSwap(:final receiveTxid) => [receiveTxid],
-        LnSendSwap(:final sendTxid, :final refundTxid) => [
+    for (final row in await _allStoredRows()) {
+      if (row.id == except) continue;
+      final recorded = switch (row) {
+        LnReceiveSwapModel(:final receiveTxid) => [receiveTxid],
+        LnSendSwapModel(:final sendTxid, :final refundTxid) => [
           sendTxid,
           refundTxid,
         ],
-        ChainSwap(:final sendTxid, :final receiveTxid, :final refundTxid) => [
-          sendTxid,
-          receiveTxid,
-          refundTxid,
-        ],
+        ChainSwapModel(
+          :final sendTxid,
+          :final receiveTxid,
+          :final refundTxid,
+        ) =>
+          [sendTxid, receiveTxid, refundTxid],
       };
-      if (recorded.contains(txid)) return swap.id;
+      if (recorded.contains(txid)) return row.id;
     }
     return null;
   }
 
   /// Completes a swap Boltz reported settled once our own evidence agrees: a
   /// send on a preimage that hashes to the invoice's payment hash, a direct
-  /// payment on its incoming transaction in the receiving wallet (and on no
-  /// other swap). Returns whether the swap was completed.
+  /// payment on its incoming transaction in the receiving wallet paying at
+  /// least the amount the swap promised (and on no other swap). Returns
+  /// whether the swap was completed.
   Future<bool> _settleOnEvidence(Swap swap) async {
     switch (swap) {
       case LnSendSwap(status: SwapStatus.paid, sendTxid: _?, :final invoice):
@@ -1968,6 +1970,20 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         if (txs == null) return false;
         final tx = txs.where((tx) => tx.txId == receiveTxid).firstOrNull;
         if (tx == null || !tx.isIncoming) return false;
+        final expectedSat = swap.receieveAmount;
+        if (expectedSat == null || expectedSat <= 0) {
+          swapsLog.warning(
+            'SWAPS: direct payment has no expected amount — not completed',
+          );
+          return false;
+        }
+        if (tx.receivedSat < expectedSat) {
+          swapsLog.warning(
+            'SWAPS: direct payment below the expected amount — not completed '
+            'received=${tx.receivedSat} expected=$expectedSat',
+          );
+          return false;
+        }
         final recordedOn = await _swapRecordingTxid(
           receiveTxid,
           except: swap.id,
@@ -2001,9 +2017,11 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
             scriptPathOnly: true,
           ),
           SwapAction.refund => await refund(current, scriptPathOnly: true),
-          SwapAction.none when current.awaitsTimeoutRefund(DateTime.now()) =>
-            await refund(current, scriptPathOnly: true),
-          SwapAction.coopSign || SwapAction.none => null,
+          SwapAction.none => await _claimOrTimeoutRefund(
+            current,
+            scriptPathOnly: true,
+          ),
+          SwapAction.coopSign => null,
         };
         return switch (action) {
           Err(:final failure) => Err(failure),
@@ -2498,7 +2516,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
                 }
                 return boltz.TxFee.relative(liveRate);
               } catch (e) {
-                if (e is! SwapsFailure) {
+                if (e is! SwapsFailure && !_isLockupNotVisible(e)) {
                   swapsLog.warning(
                     'SWAPS: live claim fee unavailable; claim retried later '
                     'op=claim_fee category=${swapDiagnosticCategory(e)}',

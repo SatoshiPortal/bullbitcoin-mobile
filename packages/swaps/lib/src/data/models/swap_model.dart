@@ -7,6 +7,7 @@ import 'package:primitives/primitives.dart'
         tryNetworkFromPersistenceCode;
 import 'package:swaps/src/domain/entities/pending_claim.dart';
 import 'package:swaps/src/domain/entities/swap.dart';
+import 'package:swaps/src/log.dart';
 
 part 'swap_model.freezed.dart';
 part 'swap_model.g.dart';
@@ -271,8 +272,9 @@ sealed class SwapModel with _$SwapModel {
   }
 
   Swap toEntity() {
-    final swapType = SwapType.values.byName(type);
-    final swapStatus = SwapStatus.values.byName(status);
+    final swapType = _stored(SwapType.values, type, 'type');
+    final swapStatus = _stored(SwapStatus.values, status, 'status');
+    final swapProvider = _stored(SwapProvider.values, provider, 'provider');
     final resolvedNetwork = tryNetworkFromPersistenceCode(network);
     if (resolvedNetwork == null) {
       throw const FormatException('Stored swap has an unknown network');
@@ -300,7 +302,6 @@ sealed class SwapModel with _$SwapModel {
         :final expectedOnchainAmount,
         :final completionTime,
         :final recovered,
-        :final provider,
       ) =>
         Swap.lnReceive(
           id: id,
@@ -332,7 +333,7 @@ sealed class SwapModel with _$SwapModel {
               ? DateTime.fromMillisecondsSinceEpoch(completionTime)
               : null,
           recovered: recovered,
-          provider: SwapProvider.values.byName(provider),
+          provider: swapProvider,
         ),
       LnSendSwapModel(
         :final id,
@@ -353,7 +354,6 @@ sealed class SwapModel with _$SwapModel {
         :final refundFees,
         :final completionTime,
         :final recovered,
-        :final provider,
       ) =>
         Swap.lnSend(
           id: id,
@@ -382,7 +382,7 @@ sealed class SwapModel with _$SwapModel {
               ? DateTime.fromMillisecondsSinceEpoch(completionTime)
               : null,
           recovered: recovered,
-          provider: SwapProvider.values.byName(provider),
+          provider: swapProvider,
         ),
       ChainSwapModel(
         :final id,
@@ -412,7 +412,6 @@ sealed class SwapModel with _$SwapModel {
         :final expectedOnchainAmount,
         :final completionTime,
         :final recovered,
-        :final provider,
       ) =>
         Swap.chain(
           id: id,
@@ -452,7 +451,7 @@ sealed class SwapModel with _$SwapModel {
               ? DateTime.fromMillisecondsSinceEpoch(completionTime)
               : null,
           recovered: recovered,
-          provider: SwapProvider.values.byName(provider),
+          provider: swapProvider,
         ),
     };
   }
@@ -463,6 +462,14 @@ sealed class SwapModel with _$SwapModel {
     LnSendSwapModel(:final id) => id,
     ChainSwapModel(:final id) => id,
   };
+
+  static T _stored<T extends Enum>(List<T> values, String name, String what) {
+    final value = values.asNameMap()[name];
+    if (value == null) {
+      throw FormatException('Stored swap has an unknown $what');
+    }
+    return value;
+  }
 
   /// The chain-qualified network this persisted swap belongs to.
   ///
@@ -491,3 +498,23 @@ PendingClaim? _pendingClaim(
 ) => txHex == null || txid == null || feeSat == null || address == null
     ? null
     : PendingClaim(txHex: txHex, txid: txid, feeSat: feeSat, address: address);
+
+/// The swaps of [models] that decode; a row that does not is left in storage
+/// and out of the list, so one damaged row never hides the others.
+List<Swap> readableSwaps(Iterable<SwapModel> models) {
+  final swaps = <Swap>[];
+  var unreadable = 0;
+  for (final model in models) {
+    try {
+      swaps.add(model.toEntity());
+    } on FormatException {
+      unreadable++;
+    }
+  }
+  if (unreadable > 0) {
+    swapsLog.warning(
+      'SWAPS: unreadable stored swap(s) skipped count=$unreadable',
+    );
+  }
+  return swaps;
+}

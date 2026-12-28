@@ -44,21 +44,24 @@ class ElectrumConnection {
   });
 }
 
-/// The wallet facts the engine acts on: a transaction's presence, direction
-/// and inputs. `isIncoming` is load-bearing — an on-chain settle is only
+/// The wallet facts the engine acts on: a transaction's presence, direction,
+/// what it pays the wallet and its inputs. `isIncoming` is load-bearing — an on-chain settle is only
 /// accepted when the spender PAYS the wallet, never for the wallet's own
 /// outgoing/change spend. `spendsTxIds` (the previous txids of the tx's
 /// inputs) lets a refund-side settle additionally require that the candidate
 /// actually spends OUR lockup transaction, not some other tx a hostile
-/// backend pointed at.
+/// backend pointed at. `receivedSat` is what the transaction pays the wallet
+/// net of what it spends from it, in bitcoin or L-BTC only.
 class SwapWalletTx {
   final String txId;
   final bool isIncoming;
+  final int receivedSat;
   final List<String> spendsTxIds;
 
   const SwapWalletTx({
     required this.txId,
     required this.isIncoming,
+    required this.receivedSat,
     this.spendsTxIds = const [],
   });
 }
