@@ -1,12 +1,9 @@
 import 'package:bull_exchange/bull_exchange.dart';
 import 'package:bull_exchange/src/settings/exchange_settings_router.dart';
 import 'package:bull_exchange/src/settings/views/security_view.dart';
-import 'package:bull_ui/bull_ui.dart' show BullButton;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import '../support/button_finder.dart';
 
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,16 +11,10 @@ import 'package:primitives/primitives.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 void main() {
-  for (final (network, expected) in <(NetworkEnv?, String?)>[
-    (NetworkEnv.mainnet, 'https://accounts.bullbitcoin.com/settings'),
-    (NetworkEnv.testnet, 'https://accounts05.bullbitcoin.dev/settings'),
-    (null, null),
-    (NetworkEnv.regtest, null),
-    (NetworkEnv.signet, null),
-  ]) {
-    testWidgets('security route uses the exact endpoint for $network', (
-      tester,
-    ) async {
+  // Mainnet and Testnet load the web settings: the app's settings navigation
+  // test covers their addresses with a fake web view.
+  for (final network in [null, NetworkEnv.regtest, NetworkEnv.signet]) {
+    testWidgets('security opens no web page for $network', (tester) async {
       final exchange = exchangeForTesting();
       final routes = ExchangeSettingsRouter.routes(
         ExchangeSettingsHost(
@@ -71,17 +62,12 @@ void main() {
       final screen = tester.widget<ExchangeSecurityView>(
         find.byType(ExchangeSecurityView),
       );
-      expect(screen.securityUrl?.toString(), expected);
-      final context = tester.element(find.byType(ExchangeSecurityView));
-      final button = buttonLabeled(
-        ExchangeLocalizations.of(context).exchangeSecurityAccessSettingsButton,
+      expect(screen.securityUrl, isNull);
+      expect(
+        find.text('This feature is unavailable on the selected network.'),
+        findsOneWidget,
       );
-      expect(tester.widget<BullButton>(button).disabled, expected == null);
-      if (expected == null) {
-        await tester.tap(button, warnIfMissed: false);
-        await tester.pumpAndSettle();
-        expect(find.byType(WebViewWidget), findsNothing);
-      }
+      expect(find.byType(WebViewWidget), findsNothing);
     });
   }
 }
