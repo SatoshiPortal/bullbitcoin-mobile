@@ -1,4 +1,5 @@
 import 'package:bull_payjoin/bull_payjoin.dart';
+import 'package:clock/clock.dart';
 import 'package:exchange/exchange.dart';
 import 'package:primitives/primitives.dart';
 import 'package:swaps/order_swaps.dart';
@@ -195,6 +196,16 @@ final class TransactionPaymentProjection {
           order.completedAt == null &&
           order.transactionId == null &&
           transaction?.walletTransaction == null,
+    _ => false,
+  };
+
+  /// Whether a payout waiting for its batch can still leave before it.
+  bool get canWithdrawInstantly => switch (transaction?.order) {
+    BuyOrder(
+      payoutStatus: OrderPayoutStatus.scheduled,
+      :final scheduledPayoutTime?,
+    ) =>
+      canAccelerateBuy && scheduledPayoutTime.isAfter(clock.now()),
     _ => false,
   };
 

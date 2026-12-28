@@ -384,6 +384,9 @@ class TransactionDetailsStatusSwitcher extends StatelessWidget {
   final VoidCallback? onClose;
   final TransactionPaymentStatusData? statusData;
   final Widget? statusBottom;
+
+  /// What the user can do about the payment itself, pinned above Details.
+  final TransactionDetailsAction? statusAction;
   final VoidCallback onViewDetails;
   final Widget details;
 
@@ -396,6 +399,7 @@ class TransactionDetailsStatusSwitcher extends StatelessWidget {
     this.onClose,
     this.statusData,
     this.statusBottom,
+    this.statusAction,
   });
 
   @override
@@ -451,16 +455,27 @@ class TransactionDetailsStatusSwitcher extends StatelessWidget {
                             data: data,
                             onClose: onClose,
                             bottom: statusBottom,
+                            extraFooterHeight: statusAction == null
+                                ? 0
+                                : BullSizes.button + BullSpacing.xs,
                           ),
                         ),
                       ),
                       BullActionBarSurface(
                         onScene: true,
                         child: BullActionStack(
+                          primaryLast: true,
                           primary: BullStackAction(
                             label: loc.paymentStatusViewDetails,
                             onPressed: onViewDetails,
                           ),
+                          secondary: [
+                            if (statusAction case final action?)
+                              BullStackAction(
+                                label: action.kind.resolve(context),
+                                onPressed: action.onPressed,
+                              ),
+                          ],
                         ),
                       ),
                     ],

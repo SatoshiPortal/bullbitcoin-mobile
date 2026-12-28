@@ -275,10 +275,6 @@
   "@transactionStatusSwapExpired": {
     "description": "Status label for expired swaps"
   },
-  "transactionStatusPayjoinRequested": "Payjoin maanga gaya",
-  "@transactionStatusPayjoinRequested": {
-    "description": "Status label for payjoin transaction requests"
-  },
   "transactionNotesLabel": "Transaction ke notes",
   "@transactionNotesLabel": {
     "description": "Label for transaction notes section"

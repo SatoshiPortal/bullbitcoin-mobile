@@ -40,6 +40,7 @@ BullPaymentProgress receivePayjoinProgress({
     return BullPaymentProgress(
       steps: steps,
       completed: confirmed ? 3 : 2,
+      sentStep: 2,
       currentState: confirmed
           ? BullPaymentStepState.active
           : BullPaymentStepState.broadcast,
@@ -64,10 +65,10 @@ BullPaymentPhase receivePayjoinPhase({
     ? BullPaymentPhase.success
     : BullPaymentPhase.sending;
 
-/// Statuses of a Lightning receive. A Boltz reverse swap goes through the
-/// Boltz lockup and the claim broadcast, then it is complete; a direct
-/// payment (paid straight to the chain address) is detected, then confirmed.
-/// [steps] holds three labels for a swap and two for a direct payment.
+/// Statuses of a Lightning receive, two labels in [steps]. A Boltz reverse swap
+/// goes through the Boltz lockup and is complete at the claim broadcast; a
+/// direct payment (paid straight to the chain address) is detected, then
+/// confirmed. An invoice nobody paid yet waits before the first status.
 ///
 /// A swap is complete once our claim is broadcast: the store then holds the
 /// `receiveTxid` with the swap `completed`, and the payer's invoice is
@@ -82,7 +83,7 @@ BullPaymentProgress receiveLightningProgress({
   required bool hasReceiveTxid,
   required bool confirmed,
 }) {
-  assert(steps.length == (wasDirectPayment ? 2 : 3));
+  assert(steps.length == 2);
   if (wasDirectPayment) {
     final settled = confirmed && status == SwapStatus.completed;
     return BullPaymentProgress(
@@ -108,17 +109,15 @@ BullPaymentProgress receiveLightningProgress({
       status == SwapStatus.refundable;
   return BullPaymentProgress(
     steps: steps,
-    completed: claimed
-        ? 2
-        : claimBroadcast
-        ? 1
-        : 0,
+    completed: claimBroadcast ? 1 : 0,
     currentState: claimed
         ? BullPaymentStepState.active
         : held
         ? BullPaymentStepState.held
         : claimBroadcast
         ? BullPaymentStepState.broadcast
+        : status == SwapStatus.pending
+        ? BullPaymentStepState.waiting
         : BullPaymentStepState.active,
   );
 }

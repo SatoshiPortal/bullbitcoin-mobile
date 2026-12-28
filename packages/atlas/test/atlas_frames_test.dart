@@ -3075,7 +3075,7 @@ void main() {
       await tester.tap(find.text('STATUS'));
       await tester.pump();
       expect(find.byType(TransactionPaymentStatus), findsOneWidget);
-      expect(find.text('WITHOUT PAYJOIN'), findsOneWidget);
+      expect(find.text('PAYMENT SENT'), findsOneWidget);
       expect(find.byTooltip('Close'), findsOneWidget);
       expect(
         tester.getSize(find.byTooltip('Close')).shortestSide,
@@ -5730,7 +5730,7 @@ void main() {
     );
     expect(
       status.data.status,
-      const TransactionPaymentText.text('Sending lockup'),
+      const TransactionPaymentText.word(.swapInProgress),
     );
     expect(status.data.progress.completed, 0);
     expect(status.data.progress.steps, [
@@ -6011,8 +6011,8 @@ void main() {
   });
 
   for (final (fixture, label, completed, failedAt) in [
-    ('completed', TransactionPaymentText.text('Confirmed'), 4, null),
-    ('failed', TransactionPaymentText.word(.failed), 1, 1),
+    ('completed', TransactionPaymentText.word(.swapConfirmed), 4, null),
+    ('failed', TransactionPaymentText.word(.swapFailed), 1, 1),
   ]) {
     testWidgets('swap Status preserves the $fixture terminal projection', (
       tester,

@@ -70,7 +70,6 @@
   "transactionStatusSwapFailed": "Swap বিফল হৈছে",
   "transactionStatusTransferExpired": "Swap মেয়াদ উত্তীৰ্ণ",
   "transactionStatusSwapExpired": "Swap মেয়াদ উত্তীৰ্ণ হৈছে",
-  "transactionStatusPayjoinRequested": "Payjoin অনুৰোধ কৰা হৈছে",
   "transactionNotesLabel": "লেনদেনৰ টোকা",
   "transactionNoteAddTitle": "টোকা যোগ কৰক",
   "transactionNoteHint": "টোকা",

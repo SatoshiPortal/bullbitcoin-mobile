@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../layout/gap.dart';
 import '../theme/bull_tokens.dart';
 import '../theme/bull_typography.dart';
 import 'bull_button.dart';
@@ -20,17 +19,23 @@ final class BullStackAction {
   });
 }
 
-/// Footer with exactly one filled action first, followed by outlined actions.
+/// Footer with exactly one filled action first, followed by outlined actions, or
+/// last under them with [primaryLast].
 ///
 /// Place in the page or sheet's pinned footer slot; the host owns insets.
 final class BullActionStack extends StatelessWidget {
   final BullStackAction primary;
   final List<BullStackAction> secondary;
 
+  /// Puts the filled action at the bottom, where it stays put while outlined
+  /// actions come and go above it.
+  final bool primaryLast;
+
   const BullActionStack({
     super.key,
     required this.primary,
     this.secondary = const [],
+    this.primaryLast = false,
   });
 
   @override
@@ -66,34 +71,34 @@ final class BullActionStack extends StatelessWidget {
           if (measured > height) height = measured;
         }
         painter.dispose();
-        final actions = Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            BullButton.primary(
-              label: primary.label,
-              onPressed: primary.onPressed,
-              iconData: primary.icon,
+        final filled = BullButton.primary(
+          label: primary.label,
+          onPressed: primary.onPressed,
+          iconData: primary.icon,
+          iconFirst: true,
+          height: height,
+          textStyle: style,
+          uppercase: true,
+          wrapLabel: true,
+        );
+        final outlined = [
+          for (final action in secondary)
+            BullButton.secondary(
+              label: action.label,
+              onPressed: action.onPressed,
+              iconData: action.icon,
               iconFirst: true,
               height: height,
               textStyle: style,
               uppercase: true,
               wrapLabel: true,
             ),
-            for (final action in secondary) ...[
-              const Gap(BullSpacing.xs),
-              BullButton.secondary(
-                label: action.label,
-                onPressed: action.onPressed,
-                iconData: action.icon,
-                iconFirst: true,
-                height: height,
-                textStyle: style,
-                uppercase: true,
-                wrapLabel: true,
-              ),
-            ],
-          ],
+        ];
+        final actions = Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: BullSpacing.xs,
+          children: primaryLast ? [...outlined, filled] : [filled, ...outlined],
         );
         final totalHeight =
             height * (1 + secondary.length) + BullSpacing.xs * secondary.length;

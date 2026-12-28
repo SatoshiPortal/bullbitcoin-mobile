@@ -337,6 +337,15 @@ sealed class Swap with _$Swap {
           : SwapAction.none,
   };
 
+  /// Whether our lockup came back. Boltz also reports a swap as refunded when it
+  /// takes back its own lockup: ours is then still to be refunded.
+  bool get isRefundedToUs => switch (this) {
+    LnSendSwap(:final refundTxid) || ChainSwap(:final refundTxid) =>
+      refundTxid != null ||
+          (status == SwapStatus.refunded && nextAction != SwapAction.refund),
+    LnReceiveSwap() => false,
+  };
+
   /// Our lockup is in while the swap still waits on the provider, or on a
   /// claim or co-sign that keeps failing. Should it never finish, only the
   /// script-path refund recovers the funds once the timelock passes; the
@@ -369,15 +378,15 @@ sealed class Swap with _$Swap {
   bool mayStillNeedProvider(DateTime now) =>
       now.difference(creationTime) < const Duration(hours: 24);
 
-  bool get requiresAction => switch (this) {
-    LnReceiveSwap(:final status) => status == SwapStatus.claimable,
-    LnSendSwap(:final status) =>
-      status == SwapStatus.canCoop ||
-          status == SwapStatus.failed ||
-          status == SwapStatus.refundable,
-    ChainSwap(:final status) =>
-      status == SwapStatus.claimable || status == SwapStatus.refundable,
-  };
+  /// Whether the user can push this swap forward by hand. Any lockup of ours
+  /// still to be refunded counts, whatever status the provider reports.
+  bool get requiresAction =>
+      nextAction == SwapAction.refund ||
+      switch (this) {
+        LnReceiveSwap(:final status) ||
+        ChainSwap(:final status) => status == SwapStatus.claimable,
+        LnSendSwap(:final status) => status == SwapStatus.canCoop,
+      };
 
   String? get txId => switch (this) {
     LnReceiveSwap(:final receiveTxid) => receiveTxid,

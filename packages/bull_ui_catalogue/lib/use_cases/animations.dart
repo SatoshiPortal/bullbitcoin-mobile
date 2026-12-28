@@ -249,10 +249,10 @@ List<String> animationStepLabels(BullPaymentNetwork network) =>
         'Confirmed in a block',
       ],
       BullPaymentNetwork.lightning => const [
-        'Invoice decoded',
-        'Route found',
-        'Payment sent',
-        'Preimage received',
+        'Sending lockup',
+        'Lockup sent',
+        'Invoice paid',
+        'Completed',
       ],
       BullPaymentNetwork.liquid => const [
         'Transaction prepared',
@@ -261,18 +261,11 @@ List<String> animationStepLabels(BullPaymentNetwork network) =>
         'Confirmed in a block',
       ],
       BullPaymentNetwork.boltz => const [
-        'Swap created',
-        'Lockup broadcast',
-        'Lockup confirmed',
-        'Invoice paid',
-        'Claimed',
-      ],
-      BullPaymentNetwork.payjoin => const [
-        'Original PSBT sent',
-        'Proposal received',
-        'Proposal signed',
-        'Broadcast to the network',
-        'Confirmed in a block',
+        'Sending lockup',
+        'Lockup sent',
+        'Claimable',
+        'Claim broadcast',
+        'Confirmed',
       ],
       BullPaymentNetwork.ark => const [
         'Round joined',
@@ -286,10 +279,10 @@ List<String> animationStepLabels(BullPaymentNetwork network) =>
         'Claimed',
       ],
       BullPaymentNetwork.exchange => const [
-        'Order placed',
-        'Payment received',
-        'Order processing',
-        'Payout sent',
+        'Bought',
+        'Preparing',
+        'In batch',
+        'Sent',
       ],
       BullPaymentNetwork.appSetup => const [
         'Migration',
@@ -325,6 +318,7 @@ BullPaymentProgress animationProgress(
   int? skippedAt,
   BullPaymentStepState state = BullPaymentStepState.active,
   BullPaymentRefund? refund,
+  BullSwapRoute swapRoute = BullSwapRoute.bitcoinToLiquid,
   double? fraction,
   bool setupFault = false,
   BullExchangeKind exchangeKind = BullExchangeKind.buy,
@@ -332,8 +326,8 @@ BullPaymentProgress animationProgress(
   BullSetupSecretState secret = BullSetupSecretState.resolved,
   BullSetupBackupState backup = BullSetupBackupState.active,
 }) {
-  final steps = animationStepLabels(network);
-  final total = steps.length;
+  final labels = animationStepLabels(network);
+  final total = labels.length;
   final done = switch (phase) {
     BullPaymentPhase.initiated => 0,
     BullPaymentPhase.success => total,
@@ -342,6 +336,11 @@ BullPaymentProgress animationProgress(
   final failed = phase == BullPaymentPhase.failed
       ? (failedAt ?? done.clamp(0, total - 1))
       : null;
+  // A refund replaces the statuses the payment never reached.
+  final refunding = failed != null && refund != null;
+  final steps = refunding
+      ? [...labels.take(failed), 'Failed', 'Refund in progress', 'Refunded']
+      : labels;
   final fault = setupFault || phase == BullPaymentPhase.failed;
   BullSetupScene? setup;
   if (network == BullPaymentNetwork.appSetup) {
@@ -424,7 +423,6 @@ BullPaymentProgress animationProgress(
             BullExchangeLeg.seal,
             BullExchangeLeg.payout,
           ],
-          broadcastSteps: const {1},
         )
       : null;
   return BullPaymentProgress(
@@ -435,9 +433,14 @@ BullPaymentProgress animationProgress(
     currentState: state,
     failedAt: failed,
     skippedAt: phase == BullPaymentPhase.success ? null : skippedAt,
-    refund: phase == BullPaymentPhase.failed ? refund : null,
+    refund: refunding ? refund : null,
+    swapRoute: network == BullPaymentNetwork.boltz ? swapRoute : null,
     currentFraction: network == BullPaymentNetwork.arkExit ? fraction : null,
-    sentStep: network == BullPaymentNetwork.bitcoin ? 2 : null,
+    sentStep: switch (network) {
+      BullPaymentNetwork.bitcoin => 2,
+      BullPaymentNetwork.liquid => 1,
+      _ => null,
+    },
   );
 }
 
@@ -483,7 +486,7 @@ AnimationPaymentState _paymentKnobs(
     max: total - 1,
   );
   final state = _pick(context, 'current step', BullPaymentStepState.values);
-  final skippedAt = network == BullPaymentNetwork.payjoin
+  final skippedAt = network == BullPaymentNetwork.bitcoin
       ? context.knobs.int.slider(
           label: 'skipped at (-1 = none)',
           initialValue: -1,
@@ -491,9 +494,16 @@ AnimationPaymentState _paymentKnobs(
           max: total - 1,
         )
       : -1;
-  final refund = network == BullPaymentNetwork.boltz
+  final swaps = switch (network) {
+    BullPaymentNetwork.boltz || BullPaymentNetwork.lightning => true,
+    _ => false,
+  };
+  final refund = swaps
       ? _pickOrNone(context, 'refund', BullPaymentRefund.values)
       : null;
+  final swapRoute = network == BullPaymentNetwork.boltz
+      ? _pick(context, 'route', BullSwapRoute.values)
+      : BullSwapRoute.bitcoinToLiquid;
   final fraction = network == BullPaymentNetwork.arkExit
       ? context.knobs.double.slider(
           label: 'timelock elapsed',
@@ -540,6 +550,7 @@ AnimationPaymentState _paymentKnobs(
       skippedAt: skippedAt < 0 ? null : skippedAt,
       state: state,
       refund: refund,
+      swapRoute: swapRoute,
       fraction: fraction,
       setupFault: setupFault,
       exchangeKind: kind,
@@ -721,7 +732,6 @@ const _paymentNetworks = [
   BullPaymentNetwork.lightning,
   BullPaymentNetwork.liquid,
   BullPaymentNetwork.boltz,
-  BullPaymentNetwork.payjoin,
 ];
 const _arkNetworks = [BullPaymentNetwork.ark, BullPaymentNetwork.arkExit];
 const _onboardingNetworks = [

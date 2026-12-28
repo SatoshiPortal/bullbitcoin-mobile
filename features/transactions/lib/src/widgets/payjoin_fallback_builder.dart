@@ -1,30 +1,37 @@
 import 'dart:async';
 
-import 'package:bull_ui/bull_ui.dart' show BullThemeX;
 import 'package:transactions/src/presentation/transactions_localizations_x.dart';
 import 'package:primitives/primitives.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:clock/clock.dart';
-import 'package:transactions/src/presentation/transaction_failure_l10n.dart';
+import 'package:transactions_pages/transactions_pages.dart';
 import 'package:transactions/src/presentation/blocs/transaction_details/transaction_details_cubit.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullButton, BullSnackBar, Gap, BullTypographyX;
+import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
 
-class BroadcastPayjoinOriginalTxButton extends StatefulWidget {
-  final PayjoinSession payjoin;
+/// Builds with the action that settles [payjoin] as a regular payment, or null
+/// while that is not possible. Status and Details pin it in their own footer.
+class PayjoinFallbackBuilder extends StatefulWidget {
+  final PayjoinSession? payjoin;
+  final Widget Function(
+    BuildContext context,
+    TransactionDetailsAction? fallback,
+  )
+  builder;
 
-  const BroadcastPayjoinOriginalTxButton({required this.payjoin, super.key});
+  const PayjoinFallbackBuilder({
+    required this.payjoin,
+    required this.builder,
+    super.key,
+  });
 
   @override
-  State<BroadcastPayjoinOriginalTxButton> createState() =>
-      _BroadcastPayjoinOriginalTxButtonState();
+  State<PayjoinFallbackBuilder> createState() => _PayjoinFallbackBuilderState();
 }
 
-class _BroadcastPayjoinOriginalTxButtonState
-    extends State<BroadcastPayjoinOriginalTxButton> {
+class _PayjoinFallbackBuilderState extends State<PayjoinFallbackBuilder> {
   static const _maxRetries = 3;
 
   late bool _isVisible;
@@ -36,10 +43,13 @@ class _BroadcastPayjoinOriginalTxButtonState
   @override
   void initState() {
     super.initState();
-    _isVisible = widget.payjoin.canManuallyBroadcastOriginalAt(clock.now());
+    _isVisible = _initiallyVisible;
     _scheduleSenderWait();
     _refreshVisibility();
   }
+
+  bool get _initiallyVisible =>
+      widget.payjoin?.canManuallyBroadcastOriginalAt(clock.now()) ?? false;
 
   @override
   void dispose() {
@@ -51,20 +61,21 @@ class _BroadcastPayjoinOriginalTxButtonState
   void _scheduleSenderWait() {
     _senderWaitTimer?.cancel();
     if (widget.payjoin case PayjoinReceiverSession(
+      isOngoing: true,
       :final fallbackAvailableAt?,
     )) {
       final remaining = fallbackAvailableAt.difference(clock.now());
-      if (widget.payjoin.isOngoing && remaining > Duration.zero) {
+      if (remaining > Duration.zero) {
         _senderWaitTimer = Timer(remaining, _refreshVisibility);
       }
     }
   }
 
   @override
-  void didUpdateWidget(BroadcastPayjoinOriginalTxButton oldWidget) {
+  void didUpdateWidget(PayjoinFallbackBuilder oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (_visibilityKey(oldWidget.payjoin) != _visibilityKey(widget.payjoin)) {
-      _isVisible = widget.payjoin.canManuallyBroadcastOriginalAt(clock.now());
+      _isVisible = _initiallyVisible;
       _retryTimer?.cancel();
       _retries = 0;
       _scheduleSenderWait();
@@ -72,19 +83,24 @@ class _BroadcastPayjoinOriginalTxButtonState
     }
   }
 
-  Object _visibilityKey(PayjoinSession payjoin) => (
-    payjoin.id,
-    payjoin.status,
-    payjoin.txId,
-    payjoin.originalTxId,
-    payjoin.hasProposal,
-    payjoin is PayjoinReceiverSession ? payjoin.fallbackAvailableAt : null,
-    payjoin is PayjoinReceiverSession && payjoin.hasOriginalTransaction,
-  );
+  Object? _visibilityKey(PayjoinSession? payjoin) => payjoin == null
+      ? null
+      : (
+          payjoin.id,
+          payjoin.status,
+          payjoin.txId,
+          payjoin.originalTxId,
+          payjoin.hasProposal,
+          payjoin is PayjoinReceiverSession
+              ? payjoin.fallbackAvailableAt
+              : null,
+          payjoin is PayjoinReceiverSession && payjoin.hasOriginalTransaction,
+        );
 
   Future<void> _refreshVisibility() async {
     final requestId = ++_requestId;
     _retryTimer?.cancel();
+    if (widget.payjoin == null) return;
     final result = await context
         .read<TransactionDetailsCubit>()
         .canBroadcastPayjoinOriginalTx();
@@ -117,7 +133,8 @@ class _BroadcastPayjoinOriginalTxButtonState
   }
 
   void _scheduleRetry() {
-    if (!widget.payjoin.isOngoing || _retries >= _maxRetries) return;
+    final ongoing = widget.payjoin?.isOngoing ?? false;
+    if (!ongoing || _retries >= _maxRetries) return;
     _retries++;
     _retryTimer = Timer(
       Duration(seconds: 1 << (_retries - 1)),
@@ -125,52 +142,36 @@ class _BroadcastPayjoinOriginalTxButtonState
     );
   }
 
+  void _broadcast() {
+    log.info('Broadcast regular transaction after payjoin abort');
+    final started = context
+        .read<TransactionDetailsCubit>()
+        .broadcastPayjoinOriginalTx();
+    if (started) {
+      BullSnackBar.show(
+        context,
+        message: context.loc.transactionPayjoinFallbackProcessing,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (!_isVisible) return const SizedBox.shrink();
-
-    final isBroadcastingPayjoinOriginalTx = context.select(
-      (TransactionDetailsCubit bloc) =>
-          bloc.state.isBroadcastingPayjoinOriginalTx,
-    );
-    final broadcastFailure = context.select(
-      (TransactionDetailsCubit bloc) => bloc.state.payjoinBroadcastFailure,
-    );
-    final isSender = context.select(
+    final broadcasting = context.select(
       (TransactionDetailsCubit cubit) =>
-          cubit.state.payjoin is PayjoinSenderSession,
+          cubit.state.isBroadcastingPayjoinOriginalTx,
     );
-    return Column(
-      children: [
-        BullButton.secondary(
-          label: isSender
-              ? context.loc.transactionPayjoinSendWithout
-              : context.loc.receivePaymentNormally,
-          onPressed: (isBroadcastingPayjoinOriginalTx)
-              ? null
-              : () {
-                  log.info('Broadcast regular transaction after payjoin abort');
-                  final started = context
-                      .read<TransactionDetailsCubit>()
-                      .broadcastPayjoinOriginalTx();
-                  if (started) {
-                    BullSnackBar.show(
-                      context,
-                      message: context.loc.transactionPayjoinFallbackProcessing,
-                    );
-                  }
-                },
-        ),
-        const Gap(16),
-        if (broadcastFailure != null) ...[
-          Text(
-            broadcastFailure.toTranslated(context),
-            style: context.bullType.body.copyWith(color: context.bull.error),
-            textAlign: .center,
-          ),
-          const Gap(16),
-        ],
-      ],
+    final payjoin = widget.payjoin;
+    return widget.builder(
+      context,
+      payjoin == null || !_isVisible
+          ? null
+          : (
+              kind: payjoin is PayjoinSenderSession
+                  ? .sendWithoutPayjoin
+                  : .receiveWithoutPayjoin,
+              onPressed: broadcasting ? null : _broadcast,
+            ),
     );
   }
 }

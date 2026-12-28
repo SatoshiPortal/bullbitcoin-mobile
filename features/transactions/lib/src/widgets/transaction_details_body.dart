@@ -20,8 +20,10 @@ import '../presentation/transaction_failure_l10n.dart';
 import '../presentation/transactions_localizations_x.dart';
 import '../transaction_ui_actions.dart';
 import '../transactions_navigation.dart';
-import 'broadcast_payjoin_original_tx_button.dart';
 import 'transaction_details_rows.dart';
+
+import 'package:transactions/src/widgets/exchange_order_action.dart';
+import 'package:transactions/src/widgets/swap_recovery_action.dart';
 
 /// One scroll surface for the transaction facts and one pinned action stack.
 class TransactionDetailsBody extends StatefulWidget {
@@ -33,6 +35,7 @@ class TransactionDetailsBody extends StatefulWidget {
   final VoidCallback? onStatus;
   final TransactionDetailsNoticeText? waitingMessage;
   final VoidCallback? retryWaiting;
+  final TransactionDetailsAction? payjoinFallback;
 
   const TransactionDetailsBody({
     super.key,
@@ -44,6 +47,7 @@ class TransactionDetailsBody extends StatefulWidget {
     this.onStatus,
     this.waitingMessage,
     this.retryWaiting,
+    this.payjoinFallback,
   });
 
   @override
@@ -76,7 +80,6 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
         failure == null &&
         retryWaiting == null;
     final walletTx = state.walletTransaction;
-    final swap = state.swap;
     final order = tx?.order;
     final payjoin = tx?.payjoin;
     final title = pending != null
@@ -95,24 +98,8 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
                 sign: DetailsSign.debit,
                 qualifier: null,
               ));
-    final askAboutOrder = actions.askAboutOrder;
     final actionList = <TransactionDetailsAction>[
-      if (swap != null && swap.requiresAction)
-        (
-          kind: swap.nextAction == SwapAction.refund
-              ? .retryRefund
-              : .retryClaim,
-          onPressed: state.retryingSwap
-              ? null
-              : () {
-                  if (cubit.retrySwap()) {
-                    BullSnackBar.show(
-                      context,
-                      message: loc.transactionDetailSwapRetryStarted,
-                    );
-                  }
-                },
-        ),
+      ?swapRecoveryAction(context, state),
       if (model.canAddNote)
         (kind: .addNote, onPressed: () => _addNote(context)),
       if (retryWaiting case final retry?) (kind: .retry, onPressed: retry),
@@ -131,21 +118,11 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
         ),
       if (onStatus case final showStatus?)
         (kind: .viewStatus, onPressed: showStatus),
-      if (order is FiatPaymentOrder &&
-          order.payoutMethod == OrderPaymentMethod.sinpe &&
-          order.payoutCurrency == 'CRC')
-        (
-          kind: .viewReceipt,
-          onPressed: () => actions.showReceipt(context, order),
-        ),
-      if (order != null && askAboutOrder != null)
-        (
-          kind: .askAboutOrder,
-          onPressed: () => askAboutOrder(
-            context,
-            '${loc.transactionDetailLabelOrderNumber}: ${order.orderNumber}',
-          ),
-        ),
+      ?widget.payjoinFallback,
+      if (order != null) ...[
+        ?viewReceiptAction(context, order, actions),
+        ?askAboutOrderAction(context, order, actions),
+      ],
     ];
     final notices = _notice(context);
     return TransactionDetailsViewPage(
@@ -166,7 +143,6 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
       ).build(context),
       extras: [
         ?notices,
-        if (payjoin != null) BroadcastPayjoinOriginalTxButton(payjoin: payjoin),
         if (order is BuyOrder && model.payment.canAccelerateBuy)
           actions.accelerateOrder(context, order.orderId),
         if (tx?.orderSwap case final orderSwap? when tx?.isOngoingSwap == true)
@@ -213,6 +189,7 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
         : null;
     final swapFailure = state.swapRetryFailure;
     final payjoinFailure = state.payjoinProposalRetryFailure;
+    final fallbackFailure = state.payjoinBroadcastFailure;
     TransactionDetailsNoticeText? text(String message) => message.trim().isEmpty
         ? null
         : TransactionDetailsNoticeText.text(message);
@@ -230,6 +207,7 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
         ?text(
           payjoinFailure?.toTranslated(context) ?? loc.transactionPayjoinPaused,
         ),
+      if (fallbackFailure != null) ?text(fallbackFailure.toTranslated(context)),
       if (payjoin is PayjoinSenderSession &&
           payjoinStatus == PayjoinStatus.aborted)
         const TransactionDetailsNoticeText.kind(.payjoinSentWithout),
@@ -260,7 +238,11 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
     if (messages.isEmpty && !countdownVisible) return null;
     return TransactionDetailsNotice(
       messages: messages,
-      tone: isFailedSwap || swapFailure != null || payjoinFailure != null
+      tone:
+          isFailedSwap ||
+              swapFailure != null ||
+              payjoinFailure != null ||
+              fallbackFailure != null
           ? BullNoticeTone.error
           : BullNoticeTone.warning,
       action: payjoin != null && countdownVisible

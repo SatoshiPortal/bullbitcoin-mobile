@@ -48,15 +48,16 @@ class ActivityPendingFrame extends StatelessWidget {
                 phase: .sending,
                 progress: transactionPaymentProgress(
                   steps: [
-                    copy.paymentStatusSigning,
-                    copy.paymentStatusBroadcasted,
+                    copy.paymentStatusSending,
+                    copy.paymentStatusSent,
                     copy.paymentStatusConfirmed,
                   ],
                   completed: 1,
                   sentStep: 1,
                   currentState: .broadcast,
                 ),
-                status: .word(.pendingMempool),
+                status: .word(.paymentSent),
+                explanation: .on(.bitcoin, .paymentSentDetails),
                 amountSat: 125000,
               )
             : null,

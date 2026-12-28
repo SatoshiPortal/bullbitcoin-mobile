@@ -98,11 +98,10 @@ BullPaymentProgress swapTransitionProgress({
       ? _boltzStatusIndex(swap)
       : _orderStatusIndex(order, swap, observable: observable);
   final refundDone =
-      swap.refundTxid != null ||
-      swap.status == SwapStatus.refunded ||
+      swap.isRefundedToUs ||
       order?.localStatus == OrderSwapLocalStatus.refunded;
   final refundAvailable =
-      !refundDone && order == null && swap.status == SwapStatus.refundable;
+      !refundDone && order == null && swap.nextAction == SwapAction.refund;
   if (phase == BullPaymentPhase.failed || refundAvailable) {
     final failedAt = (reached + 1).clamp(0, last);
     return transactionPaymentProgress(
@@ -133,6 +132,8 @@ BullPaymentProgress swapTransitionProgress({
         : broadcast
         ? BullPaymentStepState.broadcast
         : BullPaymentStepState.active,
+    // The claim or payout is out and only waits for its confirmation.
+    sentStep: observable ? 3 : null,
   );
 }
 
@@ -197,8 +198,7 @@ BullPaymentPhase swapTransitionPhase({
   )) {
     return BullPaymentPhase.success;
   }
-  if (swap.refundTxid != null ||
-      swap.status == SwapStatus.refunded ||
+  if (swap.isRefundedToUs ||
       order?.localStatus == OrderSwapLocalStatus.refunded) {
     return BullPaymentPhase.failed;
   }

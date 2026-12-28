@@ -82,7 +82,6 @@
   "coreSwapsLnSendFailed": "Неудачно.",
   "coreSwapsChainRefundable": "Своп готов к возврату.",
   "transactionFeesTotalDeducted": "Это общая плата, вычтенная из суммы, отправленной",
-  "transactionStatusPayjoinRequested": "Запрошена оплата",
   "transactionSwapInfoRefundableTransfer": "Этот своп будет возвращён автоматически в течение нескольких секунд. Если этого не произошло, вы можете попробовать выполнить возврат вручную, нажав кнопку \"Retry Swap Refund\".",
   "transactionSwapDescLnReceiveCompleted": "Ваш обмен был успешно завершен! Средства теперь должны быть доступны в вашем кошельке.",
   "transactionDetailLabelPayoutStatus": "Состояние выплат",

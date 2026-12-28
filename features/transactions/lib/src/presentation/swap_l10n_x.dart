@@ -47,6 +47,8 @@ extension SwapStatusMessage on Swap {
         ),
         SwapStatus.completed when refundTxid == null =>
           TransactionDetailsNoticeText.text(loc.coreSwapsChainCompletedSuccess),
+        SwapStatus.refunded when !isRefundedToUs =>
+          TransactionDetailsNoticeText.text(loc.coreSwapsChainFailedRefunding),
         SwapStatus.completed ||
         SwapStatus.refunded => TransactionDetailsNoticeText.text(
           loc.coreSwapsChainCompletedRefunded,
@@ -109,7 +111,9 @@ extension SwapStatusMessage on Swap {
             return context.loc.coreSwapsLnSendCompletedSuccess;
           }
         case SwapStatus.refunded:
-          return context.loc.coreSwapsLnSendCompletedRefunded;
+          return isRefundedToUs
+              ? context.loc.coreSwapsLnSendCompletedRefunded
+              : context.loc.coreSwapsLnSendFailedRefunding;
         case SwapStatus.expired:
           return context.loc.coreSwapsLnSendExpired;
         case SwapStatus.failed:

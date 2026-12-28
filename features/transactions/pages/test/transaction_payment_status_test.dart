@@ -45,7 +45,6 @@ void main() {
               ),
               status: const TransactionPaymentText.text('Confirmed'),
               amountSat: 100016,
-              amountSign: BullAmountSign.debit,
               fiatEquivalent: '60.41 USD',
             ),
             onClose: () {},
@@ -63,7 +62,7 @@ void main() {
       await pumpStatus(tester, theme: theme, hideAmounts: false);
 
       final headline = find.text('CONFIRMED');
-      final amountText = find.text('−100,016');
+      final amountText = find.text('100,016');
       expect(amountText, findsOneWidget);
       expect(
         tester.widget<BullAmountHero>(find.byType(BullAmountHero)).compact,
@@ -85,13 +84,11 @@ void main() {
       expect(changeUnit, findsOneWidget);
       await tester.tap(changeUnit);
       await tester.pump();
-      expect(find.text('−0.00100016'), findsOneWidget);
+      expect(find.text('0.00100016'), findsOneWidget);
     });
   }
 
-  testWidgets('privacy settings mask the signed value and its quote', (
-    tester,
-  ) async {
+  testWidgets('privacy settings mask the value and its quote', (tester) async {
     await pumpStatus(tester, theme: Brightness.light, hideAmounts: true);
 
     expect(find.textContaining('100,016'), findsNothing);

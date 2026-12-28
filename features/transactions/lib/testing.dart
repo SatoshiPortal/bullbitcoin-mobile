@@ -62,8 +62,8 @@ export 'src/presentation/order_swap_status_l10n.dart';
 export 'src/presentation/transaction_payment_animation.dart';
 export 'src/presentation/transaction_failure_l10n.dart';
 export 'src/views/transaction_details_view.dart';
-export 'src/widgets/broadcast_payjoin_original_tx_button.dart';
-export 'src/widgets/payjoin_sender_recovery.dart';
+export 'src/widgets/payjoin_fallback_builder.dart';
+export 'src/widgets/payjoin_status_notes.dart';
 export 'src/widgets/transaction_details_table.dart';
 
 WalletHistoryEvents walletHistoryEvents(
