@@ -94,7 +94,6 @@ void main() {
           BullExchangeLeg.seal,
           BullExchangeLeg.payout,
         ]);
-        expect(progress.exchange?.broadcastSteps, {1});
         expect(progress.exchange?.wallet, BullExchangeWallet.bitcoin);
       });
     }
@@ -202,7 +201,6 @@ void main() {
         BullExchangeLeg.seal,
         BullExchangeLeg.payout,
       ]);
-      expect(progress.exchange?.broadcastSteps, isEmpty);
       expect(progress.exchange?.wallet, BullExchangeWallet.lightning);
     });
 
@@ -286,7 +284,6 @@ void main() {
         BullExchangeLeg.payout,
         BullExchangeLeg.payout,
       ]);
-      expect(onChain.exchange?.broadcastSteps, {2});
       expect(
         _buyProgress(_buy(method: OrderPaymentMethod.liquid)).exchange?.wallet,
         BullExchangeWallet.liquid,
@@ -349,7 +346,6 @@ void main() {
         BullExchangeLeg.seal,
         BullExchangeLeg.payout,
       ]);
-      expect(progress(record).exchange?.broadcastSteps, {1});
     });
 
     test(
@@ -361,7 +357,6 @@ void main() {
         );
         expect(progress(record).exchange?.wallet, BullExchangeWallet.liquid);
         expect(progress(record).exchange?.legs.length, 5);
-        expect(progress(record).exchange?.broadcastSteps, {1, 3});
       },
     );
 

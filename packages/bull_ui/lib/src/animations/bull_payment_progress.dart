@@ -1,6 +1,6 @@
 import 'dart:ui' show Color;
 
-import 'package:flutter/foundation.dart' show listEquals, setEquals;
+import 'package:flutter/foundation.dart' show listEquals;
 
 import '../theme/payment_animation_palette.dart';
 
@@ -241,19 +241,12 @@ final class BullExchangeScene {
   final List<BullExchangeLeg> legs;
   final bool fiatBalance;
 
-  /// Statuses that mean a transaction is on the network and waits for a
-  /// block. They light their leg orange, and still light it once a later
-  /// status failed.
-  final Set<int> broadcastSteps;
-
   BullExchangeScene({
     required this.kind,
     required this.wallet,
     required List<BullExchangeLeg> legs,
     this.fiatBalance = true,
-    Set<int> broadcastSteps = const {},
   }) : legs = List.unmodifiable(legs),
-       broadcastSteps = Set.unmodifiable(broadcastSteps),
        assert(legs.isNotEmpty),
        assert(
          wallet != null ||
@@ -262,23 +255,22 @@ final class BullExchangeScene {
          'Only a payment can have no crypto end.',
        );
 
+  /// How many statuses are the user's own part, the ones that bring the money
+  /// into Bull. Those after them are the payout, which needs nothing from the
+  /// user.
+  int get paidInStep => legs.lastIndexOf(BullExchangeLeg.payin) + 1;
+
   @override
   bool operator ==(Object other) =>
       other is BullExchangeScene &&
       other.kind == kind &&
       other.wallet == wallet &&
       other.fiatBalance == fiatBalance &&
-      setEquals(other.broadcastSteps, broadcastSteps) &&
       listEquals(other.legs, legs);
 
   @override
-  int get hashCode => Object.hash(
-    kind,
-    wallet,
-    fiatBalance,
-    Object.hashAll(legs),
-    Object.hashAllUnordered(broadcastSteps),
-  );
+  int get hashCode =>
+      Object.hash(kind, wallet, fiatBalance, Object.hashAll(legs));
 }
 
 /// Which way the value travels relative to this device.
@@ -405,6 +397,12 @@ final class BullPaymentProgress {
 
   /// The step currently awaited, or null when every step is complete.
   int? get current => isComplete ? null : completed;
+
+  /// Whether an order has its money: only the payout is still to come.
+  bool get isPaidIn {
+    final step = exchange?.paidInStep ?? 0;
+    return step > 0 && failedAt == null && completed >= step;
+  }
 
   bool get hasReachedSent {
     final step = sentStep, skipped = skippedAt;

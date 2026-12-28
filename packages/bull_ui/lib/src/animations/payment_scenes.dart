@@ -9,6 +9,7 @@ import 'recoverbull/vault_timeline.dart';
 
 part 'ark/ark_exit_scene.dart';
 part 'ark/ark_scene.dart';
+part 'exchange/exchange_glyphs.dart';
 part 'exchange/exchange_scene.dart';
 part 'onboarding/app_setup_scene.dart';
 part 'onboarding/setup_placement.dart';
@@ -498,12 +499,15 @@ class PaymentScenes {
           elapsed,
           time,
           gx,
+          springRoll,
           palette,
           steps,
           incoming,
           exchange,
           text.ends,
           exchangeMark,
+          sentElapsed,
+          _motion,
         );
       case BullPaymentNetwork.arkExit:
         _arkExit(
@@ -973,7 +977,8 @@ void _badge(
 
 /// The step column shared by the scenes whose geometry cannot host labels:
 /// a spine, one node per row and its label to the right. [leaders] are
-/// dotted lines from a label to the drawing element it names.
+/// dotted lines from a label to the drawing element it names. The step [ownEnd]
+/// ends the user's own part of an order: it reads green once done.
 void _drawColumn(
   Canvas c,
   PaymentNodeLayout layout,
@@ -986,6 +991,7 @@ void _drawColumn(
   String Function(int)? labelOf,
   _NodeState Function(int)? stateOf,
   List<Offset>? leaders,
+  int? ownEnd,
 }) {
   // A payment that stopped has no later statuses, but its refund's.
   final stopped = stateOf == null && s.refund == null ? s.failed : null;
@@ -999,7 +1005,10 @@ void _drawColumn(
     );
   }
   for (var k = 0; k <= last; k++) {
-    final state = stateOf?.call(k) ?? s.node(k, phase);
+    final observed = stateOf?.call(k) ?? s.node(k, phase);
+    final state = k == ownEnd && observed == _NodeState.done
+        ? _NodeState.settled
+        : observed;
     final box = layout.labels[k];
     if (leaders != null && !box.isEmpty) {
       final from = Offset(box.right + 6, leaders[k].dy);
@@ -1043,7 +1052,7 @@ void _dashed(
   for (var d = from; d < to; d += on + off) {
     _line(
       c,
-      [_point(points, d), _point(points, math.min(d + on, to))],
+      [_point(points, math.max(0, d)), _point(points, (d + on).clamp(0, to))],
       color,
       width,
     );

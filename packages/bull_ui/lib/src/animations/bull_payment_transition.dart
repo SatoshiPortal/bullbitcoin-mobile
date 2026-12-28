@@ -61,9 +61,10 @@ class BullPaymentTransition extends StatefulWidget {
   /// Setup and other hosts keep their existing presentation.
   final bool useStatusCaption;
 
-  /// Translated status of the refund, shown under the headline of a failed
-  /// payment.
-  final String? refundStatus;
+  /// Translated status of what follows the headline, shown under it: the
+  /// refund of a failed payment, or the payout of an order whose headline tells
+  /// the user's own part. It reads green once that is done too.
+  final String? statusLine;
 
   /// The networks a swap goes through, source first, or the single one a
   /// payment ended up using.
@@ -97,7 +98,7 @@ class BullPaymentTransition extends StatefulWidget {
     this.amount,
     this.fiat,
     this.useStatusCaption = false,
-    this.refundStatus,
+    this.statusLine,
     this.route = const [],
     this.explanation,
     this.bottom,
@@ -351,7 +352,11 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
     final palette =
         Theme.of(context).extension<PaymentAnimationPalette>() ??
         PaymentAnimationPalette.standard;
-    final successful = phase == BullPaymentPhase.success;
+    final successful =
+        phase == BullPaymentPhase.success ||
+        (!showIntro &&
+            widget.statusLine != null &&
+            widget.progress?.isPaidIn == true);
     final headline = masked ? _initialStatus : widget.status;
     final failed =
         phase == BullPaymentPhase.failed ||
@@ -525,17 +530,20 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
                                     ),
                                   ),
                                   if (!masked)
-                                    if (widget.refundStatus case final refund?)
+                                    if (widget.statusLine case final line?)
                                       Padding(
                                         padding: const EdgeInsets.only(
                                           top: BullSpacing.xxs,
                                         ),
                                         child: Text(
-                                          refund,
+                                          line,
                                           style: type.subtitle.copyWith(
                                             color:
-                                                widget.progress?.refund ==
-                                                    BullPaymentRefund.done
+                                                phase ==
+                                                        BullPaymentPhase
+                                                            .success ||
+                                                    widget.progress?.refund ==
+                                                        BullPaymentRefund.done
                                                 ? palette.success
                                                 : palette.foreground,
                                           ),
@@ -544,7 +552,7 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
                                   if (widget.route.isNotEmpty)
                                     Padding(
                                       padding: EdgeInsets.only(
-                                        top: widget.refundStatus == null
+                                        top: widget.statusLine == null
                                             ? BullSpacing.xxs
                                             : BullSpacing.sm,
                                       ),
@@ -552,7 +560,13 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
                                     ),
                                   if (amount != null)
                                     Padding(
-                                      padding: const EdgeInsets.only(top: 4),
+                                      padding: EdgeInsets.only(
+                                        top:
+                                            widget.statusLine == null ||
+                                                widget.route.isNotEmpty
+                                            ? 4
+                                            : BullSpacing.sm,
+                                      ),
                                       child: DefaultTextStyle(
                                         style: type.headline.copyWith(
                                           color: palette.foreground,

@@ -395,8 +395,8 @@ PaymentNodeLayout _column({
 /// Centre line of the swap pump, on the right of the frame.
 const swapPumpCenterX = paymentSceneCenterX;
 
-/// Fits the longest status of a swap, a refund in progress.
-const _swapLabelWidth = 104.0;
+/// Fits the longest statuses, a refund or a payout in progress.
+const _wideLabelWidth = 104.0;
 
 /// The step that opens the pump's valve: the swap became claimable.
 const swapValveStep = 2;
@@ -410,7 +410,7 @@ PaymentNodeLayout layoutSwap({
 }) => _column(
   rows: _directedRows(count, incoming),
   labels: labels,
-  maxWidth: _swapLabelWidth,
+  maxWidth: _wideLabelWidth,
   obstacles: const [Rect.fromLTRB(150, 176, 302, 466)],
   strokes: const [],
 );
@@ -443,7 +443,7 @@ PaymentNodeLayout layoutLightning({
   return _column(
     rows: _directedRows(count, incoming),
     labels: labels,
-    maxWidth: _swapLabelWidth,
+    maxWidth: _wideLabelWidth,
     obstacles: const [],
     strokes: [lightningTrace(incoming: incoming, gx: gx)],
   );
@@ -539,14 +539,31 @@ PaymentNodeLayout layoutBitcoin({
 /// between them, on the right of the frame.
 const exchangeCenterX = paymentSceneCenterX;
 
-/// The step column on the left; the tiles, the seal and their captions take
-/// the right of the frame.
+/// Centre of the Bull seal, which the step column is centred on.
+const exchangeSealCenterY = 321.0;
+
+/// The step column on the left; the two ends, the seal and their captions take
+/// the right of the frame. A gap sets the [paidIn] first statuses, the user's
+/// own part, apart from the payout.
 PaymentNodeLayout layoutExchange({
   required int count,
   required List<String> labels,
+  required bool incoming,
+  int paidIn = 0,
 }) => _column(
-  rows: paymentColumnRows(count),
+  rows: [
+    for (var i = 0; i < count; i++)
+      exchangeSealCenterY +
+          (incoming ? 1 : -1) *
+              ((i - (count - 1) / 2) * (count > 4 ? 35 : 38) +
+                  (paidIn <= 0 || paidIn >= count
+                      ? 0
+                      : i < paidIn
+                      ? -10
+                      : 10)),
+  ],
   labels: labels,
+  maxWidth: _wideLabelWidth,
   obstacles: const [Rect.fromLTRB(150, 176, 302, 464)],
   strokes: const [],
 );

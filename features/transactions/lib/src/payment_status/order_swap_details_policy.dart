@@ -22,7 +22,6 @@ BullExchangeScene orderSwapExchangeScene(OrderSwapRecord record) {
       BullExchangeLeg.payout,
       if (observable) BullExchangeLeg.payout,
     ],
-    broadcastSteps: observable ? const {1, 3} : const {1},
   );
 }
 

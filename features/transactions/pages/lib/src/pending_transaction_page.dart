@@ -105,7 +105,7 @@ class TransactionPaymentStatus extends StatelessWidget {
     status: data.status.resolve(context),
     statusTag: data.status.resolve(context),
     payjoin: data.payjoin,
-    refundStatus: switch (data.progress.refund) {
+    statusLine: switch (data.progress.refund) {
       BullPaymentRefund.available =>
         TransactionPaymentWord.refundInProgress.resolve(context),
       BullPaymentRefund.done => TransactionPaymentWord.refunded.resolve(

@@ -227,7 +227,7 @@ void main() {
               refund: BullPaymentRefund.done,
             ),
             status: 'Payment failed',
-            refundStatus: 'Refunded',
+            statusLine: 'Refunded',
             route: const [
               (network: BullPaymentNetwork.bitcoin, name: 'Bitcoin'),
               (network: BullPaymentNetwork.liquid, name: 'Liquid'),
@@ -247,6 +247,54 @@ void main() {
       lessThan(tester.getCenter(find.text('Liquid')).dx),
     );
   });
+
+  for (final (completed, phase, headline, payout) in [
+    (0, BullPaymentPhase.sending, false, false),
+    (1, BullPaymentPhase.sending, true, false),
+    (3, BullPaymentPhase.success, true, true),
+  ]) {
+    testWidgets('an order with $completed statuses done reads green on what is '
+        'done', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(AppThemeType.dark),
+          localizationsDelegates: const [bullUiLocalizationsDelegate],
+          home: MediaQuery(
+            data: const MediaQueryData(disableAnimations: true),
+            child: BullPaymentTransition(
+              network: BullPaymentNetwork.exchange,
+              direction: BullPaymentDirection.incoming,
+              phase: phase,
+              progress: BullPaymentProgress(
+                steps: const ['Bought', 'Preparing', 'Sent'],
+                completed: completed,
+                exchange: BullExchangeScene(
+                  kind: BullExchangeKind.buy,
+                  wallet: BullExchangeWallet.liquid,
+                  legs: const [
+                    BullExchangeLeg.payin,
+                    BullExchangeLeg.seal,
+                    BullExchangeLeg.payout,
+                  ],
+                ),
+              ),
+              status: 'You bought bitcoin',
+              statusLine: 'Payout',
+              onDone: () {},
+            ),
+          ),
+        ),
+      );
+      const palette = PaymentAnimationPalette.standard;
+      Color? colorOf(String text) =>
+          tester.widget<Text>(find.text(text)).style?.color;
+      expect(
+        colorOf('YOU BOUGHT BITCOIN'),
+        headline ? palette.success : palette.foreground,
+      );
+      expect(colorOf('Payout'), payout ? palette.success : palette.foreground);
+    });
+  }
 
   for (final network in BullPaymentNetwork.values) {
     for (final phase in BullPaymentPhase.values) {

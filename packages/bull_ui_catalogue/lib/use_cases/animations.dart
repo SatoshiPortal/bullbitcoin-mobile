@@ -279,10 +279,10 @@ List<String> animationStepLabels(BullPaymentNetwork network) =>
         'Claimed',
       ],
       BullPaymentNetwork.exchange => const [
-        'Order placed',
-        'Payment received',
-        'Order processing',
-        'Payout sent',
+        'Bought',
+        'Preparing',
+        'In batch',
+        'Sent',
       ],
       BullPaymentNetwork.appSetup => const [
         'Migration',
@@ -423,7 +423,6 @@ BullPaymentProgress animationProgress(
             BullExchangeLeg.seal,
             BullExchangeLeg.payout,
           ],
-          broadcastSteps: const {1},
         )
       : null;
   return BullPaymentProgress(

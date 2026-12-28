@@ -32,7 +32,6 @@ BullExchangeScene buyOrderExchangeScene(BuyOrder order) {
       BullExchangeLeg.payout,
       if (!lightning) BullExchangeLeg.payout,
     ],
-    broadcastSteps: lightning ? const {} : const {2},
   );
 }
 

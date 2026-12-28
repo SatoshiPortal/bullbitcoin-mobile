@@ -54,7 +54,6 @@ BullExchangeScene? payinOrderExchangeScene(Order order) {
       BullExchangeLeg.seal,
       BullExchangeLeg.payout,
     ],
-    broadcastSteps: onChain ? const {1} : const {},
   );
 }
 

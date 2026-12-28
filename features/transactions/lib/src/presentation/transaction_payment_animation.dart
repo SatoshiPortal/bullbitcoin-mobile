@@ -260,7 +260,6 @@ BullPaymentProgress _stopped(
             kind: exchange.kind,
             wallet: exchange.wallet,
             fiatBalance: exchange.fiatBalance,
-            broadcastSteps: exchange.broadcastSteps,
             legs: [
               ...exchange.legs.take(failedAt + 1),
               BullExchangeLeg.payout,

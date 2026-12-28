@@ -29,6 +29,10 @@ class PaymentAnimationPalette extends ThemeExtension<PaymentAnimationPalette> {
   Color get ark => const Color(0xff6d9bff);
   Color get boltz => const Color(0xffb38cff);
   Color get payjoin => const Color(0xff9be3ff);
+
+  /// Value moving through Bull: a light tint of the brand red, kept well apart
+  /// from [failure].
+  Color get exchange => const Color(0xffff9c94);
   Color get tor => const Color(0xffa07ccc);
 
   /// The kit's error tone; the brand red is kept for actions.

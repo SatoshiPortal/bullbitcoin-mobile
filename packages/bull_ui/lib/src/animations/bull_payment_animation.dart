@@ -97,7 +97,7 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
       BullPaymentPhase.success,
     ) =>
       setupImpactAt,
-    (BullPaymentNetwork.exchange, BullPaymentPhase.success) => 1.1,
+    (BullPaymentNetwork.exchange, BullPaymentPhase.success) => exchangeFlashAt,
     (BullPaymentNetwork.lightning, BullPaymentPhase.success) => 1,
     (BullPaymentNetwork.liquid, BullPaymentPhase.success) => 1.2,
     (
@@ -207,6 +207,8 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
         progress.completed >= 3 &&
             progress.failedAt == null &&
             progress.currentState != BullPaymentStepState.held,
+      // The money is in: it strikes the seal.
+      BullPaymentNetwork.exchange => progress.isPaidIn,
       _ => false,
     };
   }
@@ -215,6 +217,7 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
   ({double moment, double success}) get _settleTime => switch (widget.network) {
     BullPaymentNetwork.lightning => (moment: 1.7, success: 0),
     BullPaymentNetwork.boltz => (moment: 7.5, success: 3),
+    BullPaymentNetwork.exchange => (moment: 0, success: 2.5),
     _ => (moment: 0, success: 0),
   };
 
@@ -224,6 +227,14 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
     } else if (widget.phase != BullPaymentPhase.success) {
       _sentAt = null;
     }
+    final progress = widget.progress;
+    if (_sentAt == _frame.time &&
+        progress != null &&
+        progress.completed >
+            (progress.exchange?.paidInStep ?? progress.total)) {
+      // An order opened after its money went in has nothing new to announce.
+      _sentAt = _frame.time - _settledSentElapsed;
+    }
     if (_reduced && _sentAt != null) {
       // Once shown in its settled pose, this observation must not flash on resume.
       _sentAt = _frame.time - _settledSentElapsed;
@@ -232,7 +243,8 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
 
   /// Whether the scene keeps moving after its payment went through.
   bool get _loops =>
-      widget.network == BullPaymentNetwork.lightning &&
+      (widget.network == BullPaymentNetwork.lightning ||
+          widget.network == BullPaymentNetwork.exchange) &&
       widget.phase == BullPaymentPhase.success;
 
   bool get _setupFailure =>
