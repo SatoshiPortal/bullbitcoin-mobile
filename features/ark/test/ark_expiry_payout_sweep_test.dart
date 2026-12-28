@@ -2,9 +2,8 @@ import 'package:ark/ark.dart';
 import 'package:ark/ark_setup.dart' show ArkStageBudget;
 import 'package:bull_ark/ark_maintenance_setup.dart';
 import 'package:bull_ark/ark_wallet_setup.dart'
-    show WalletArkExpiryPayoutDestination;
+    show WalletArkBitcoinDestination;
 import 'package:bull_ark/src/data/ark_repository_impl.dart';
-import 'package:bull_ark/src/domain/ark_expiry_payout_destination_port.dart';
 import 'package:bull_ark/src/domain/ark_failure.dart';
 import 'package:bull_ark/src/domain/repositories/ark_account_registry_repository.dart';
 import 'package:bull_ark/src/domain/usecases/sweep_ark_expiry_payouts_usecase.dart';
@@ -22,20 +21,22 @@ class _Budget implements ArkStageBudget {
   bool get mayAdmitNextStage => allowed;
 }
 
-class _Destination implements ArkExpiryPayoutDestinationPort {
+/// The wallet the account belongs to, as the app hands it to Ark.
+class _Wallet {
   final calls = <String>[];
-  Result<String, ArkFailure> address = const Ok('bcrt1qsecure');
-  @override
-  Future<Result<String, ArkFailure>> labelledAddress(
-    ArkAccountId account,
-  ) async {
-    calls.add('address');
-    return address;
-  }
-
-  @override
-  Future<void> labelTransaction(ArkAccountId account, String txid) async =>
-      calls.add('label $txid');
+  Result<String, ArkFailure> selected = const Ok('secure-wallet');
+  Result<void, ArkFailure> labelled = const Ok(null);
+  late final destination = WalletArkBitcoinDestination(
+    sourceWallet: (id) async => selected,
+    nextAddress: (walletId) async {
+      calls.add('next $walletId');
+      return const Ok('bcrt1qfresh');
+    },
+    label: (walletId, {address, transactionId}) async {
+      calls.add('label $walletId $address $transactionId');
+      return labelled;
+    },
+  );
 }
 
 class _NoAccounts implements ArkAccountRegistryRepository {
@@ -51,7 +52,7 @@ void main() {
   const txid = 'sweep-txid';
   late FakeArkClient client;
   late _Budget budget;
-  late _Destination destination;
+  late _Wallet wallet;
   late SweepArkExpiryPayoutsUsecase usecase;
 
   setUp(() {
@@ -63,11 +64,11 @@ void main() {
       )
       ..swept = const Ok(txid);
     budget = _Budget();
-    destination = _Destination();
+    wallet = _Wallet();
     usecase = SweepArkExpiryPayoutsUsecase(
       ArkRepositoryImpl(client),
       budget,
-      destination,
+      wallet.destination,
     );
   });
 
@@ -76,7 +77,7 @@ void main() {
       client.swept = const Ok(null);
       expect(await usecase.execute(account()), isA<Ok<String?, ArkFailure>>());
       expect(client.calls, ['sweepExpiryPayouts']);
-      expect(destination.calls, isEmpty);
+      expect(wallet.calls, isEmpty);
     });
 
     test('a found payout goes to a labelled address and its transaction is '
@@ -86,19 +87,37 @@ void main() {
         await usecase.execute(account()),
         isA<Ok<String?, ArkFailure>>().having((r) => r.value, 'txid', txid),
       );
-      expect(client.sweepDestination, 'bcrt1qsecure');
-      expect(destination.calls, ['address', 'label $txid']);
+      expect(client.sweepDestination, 'bcrt1qfresh');
+      expect(wallet.calls, [
+        'next secure-wallet',
+        'label secure-wallet bcrt1qfresh null',
+        'label secure-wallet null $txid',
+      ]);
     });
 
     test('nothing is sent to an address that could not be labelled', () async {
       client.sweepFindsPayout = true;
-      destination.address = const Err(ArkFeatureStorageFailure());
+      wallet.labelled = const Err(ArkFeatureStorageFailure());
       expect(
         await usecase.execute(account()),
         isA<Ok<String?, ArkFailure>>().having((r) => r.value, 'txid', isNull),
       );
       expect(client.sweepDestination, isNull);
-      expect(destination.calls, ['address']);
+      expect(wallet.calls, [
+        'next secure-wallet',
+        'label secure-wallet bcrt1qfresh null',
+      ]);
+    });
+
+    test('a changed wallet selection reveals no address', () async {
+      client.sweepFindsPayout = true;
+      wallet.selected = const Err(ArkDisabledFailure());
+      expect(
+        await usecase.execute(account()),
+        isA<Ok<String?, ArkFailure>>().having((r) => r.value, 'txid', isNull),
+      );
+      expect(client.sweepDestination, isNull);
+      expect(wallet.calls, isEmpty);
     });
 
     test('an exhausted budget asks nothing', () async {
@@ -115,69 +134,8 @@ void main() {
     });
   });
 
-  group('destination', () {
-    late List<Object?> asked;
-    WalletArkExpiryPayoutDestination build({
-      Result<String, ArkFailure> wallet = const Ok('secure-wallet'),
-      Result<void, ArkFailure> labelled = const Ok(null),
-    }) => WalletArkExpiryPayoutDestination(
-      sourceWallet: (id) async => wallet,
-      nextAddress: (walletId) async {
-        asked.add('next $walletId');
-        return const Ok('bcrt1qfresh');
-      },
-      label: (walletId, {address, transactionId}) async {
-        asked.add('label $walletId $address $transactionId');
-        return labelled;
-      },
-    );
-    setUp(() => asked = []);
-
-    test('the address of the account\'s own wallet is labelled before it is '
-        'given', () async {
-      expect(
-        await build().labelledAddress(account()),
-        isA<Ok<String, ArkFailure>>().having(
-          (r) => r.value,
-          'value',
-          'bcrt1qfresh',
-        ),
-      );
-      expect(asked, [
-        'next secure-wallet',
-        'label secure-wallet bcrt1qfresh null',
-      ]);
-    });
-
-    test('an address that could not be labelled is not given', () async {
-      expect(
-        await build(labelled: const Err(ArkFeatureStorageFailure()))
-            .labelledAddress(account()),
-        isA<Err<String, ArkFailure>>(),
-      );
-    });
-
-    test('a changed wallet selection reveals no address', () async {
-      expect(
-        await build(wallet: const Err(ArkDisabledFailure()))
-            .labelledAddress(account()),
-        isA<Err<String, ArkFailure>>().having(
-          (r) => r.failure,
-          'failure',
-          isA<ArkDisabledFailure>(),
-        ),
-      );
-      expect(asked, isEmpty);
-    });
-
-    test('the sweep transaction is labelled in the same wallet', () async {
-      await build().labelTransaction(account(), txid);
-      expect(asked, ['label secure-wallet null $txid']);
-    });
-  });
-
   group('maintenance', () {
-    ArkMaintenance maintenance({ArkExpiryPayoutDestinationPort? payouts}) =>
+    ArkMaintenance maintenance({WalletArkBitcoinDestination? payouts}) =>
         ArkMaintenance(
           client: client,
           reminders: Reminders(),
@@ -189,7 +147,7 @@ void main() {
     test('the foreground sweeps last, after the pass that records '
         'payouts', () async {
       expect(
-        await maintenance(payouts: destination).runForeground(account()),
+        await maintenance(payouts: wallet.destination).runForeground(account()),
         isA<Ok<void, ArkFailure>>(),
       );
       expect(client.calls.last, 'sweepExpiryPayouts');
@@ -210,7 +168,7 @@ void main() {
     test('a failed sweep is reported after the other lanes ran', () async {
       client.swept = const Err(ArkUnavailableFailure());
       expect(
-        await maintenance(payouts: destination).runForeground(account()),
+        await maintenance(payouts: wallet.destination).runForeground(account()),
         isA<Err<void, ArkFailure>>(),
       );
       expect(client.calls, contains('claimAuthorized'));

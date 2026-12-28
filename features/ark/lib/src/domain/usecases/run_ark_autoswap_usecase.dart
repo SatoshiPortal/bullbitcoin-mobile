@@ -1,7 +1,7 @@
 import 'package:ark/ark.dart';
 import 'package:primitives/primitives.dart';
 
-import '../ark_autoswap_destination_port.dart';
+import '../ark_bitcoin_destination_port.dart';
 import '../ark_autoswap_settings.dart';
 import '../ark_failure.dart';
 import '../repositories/ark_autoswap_repository.dart';
@@ -14,7 +14,7 @@ import 'read_ark_usecase.dart';
 /// Whatever stops a transfer leaves the VTXOs where they are and the renewal that follows protects them; the next pass tries again.
 final class RunArkAutoswapUsecase {
   final ArkAutoswapRepository _autoswap;
-  final ArkAutoswapDestinationPort _destination;
+  final ArkBitcoinDestinationPort _destination;
   final ReadArkUsecase _read;
   final SynchronizeArkUsecase _synchronize;
   final QuoteArkOperationUsecase _quote;

@@ -1,7 +1,7 @@
 import 'package:ark/ark.dart';
 import 'package:ark/ark_setup.dart' show ArkUnlimitedStageBudget;
 import 'package:bull_ark/ark_maintenance_setup.dart';
-import 'package:bull_ark/src/domain/ark_autoswap_destination_port.dart';
+import 'package:bull_ark/src/domain/ark_bitcoin_destination_port.dart';
 import 'package:bull_ark/src/domain/ark_autoswap_settings.dart';
 import 'package:bull_ark/src/domain/ark_failure.dart';
 import 'package:bull_ark/src/domain/repositories/ark_account_registry_repository.dart';
@@ -58,7 +58,7 @@ class Store implements ArkAutoswapRepository {
   }
 }
 
-class Destination implements ArkAutoswapDestinationPort {
+class Destination implements ArkBitcoinDestinationPort {
   final calls = <String>[];
   bool refuses = false;
   @override

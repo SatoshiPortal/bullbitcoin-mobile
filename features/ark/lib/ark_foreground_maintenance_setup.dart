@@ -10,7 +10,7 @@ import 'package:primitives/primitives.dart';
 import 'ark_maintenance_setup.dart';
 import 'ark_notification_setup.dart';
 import 'src/domain/ark_exit_funding.dart';
-import 'src/domain/ark_expiry_payout_destination_port.dart';
+import 'src/domain/ark_bitcoin_destination_port.dart';
 import 'src/domain/ark_failure.dart';
 import 'src/domain/ark_reserve_top_up_port.dart';
 import 'src/domain/ark_expiry_warning.dart';
@@ -78,7 +78,7 @@ openArkForegroundMaintenance({
   required Future<bool> Function(Fingerprint parent) permitsParent,
   ArkReserveTopUpPort? exitTopUp,
   ArkExitFunding? exitFunding,
-  ArkExpiryPayoutDestinationPort? payoutDestination,
+  ArkBitcoinDestinationPort? payoutDestination,
   ArkAutoswapHost? autoswap,
 }) async {
   final copy = arkExpiryCopy(locale);

@@ -4,13 +4,13 @@ import 'package:primitives/primitives.dart';
 
 import 'ark_failure.dart';
 
-/// Host capability: where an autoswap arrives in the user's own Bitcoin wallets.
-abstract interface class ArkAutoswapDestinationPort {
+/// Host capability: where funds that leave Ark arrive in the user's own Bitcoin wallets, under one label.
+abstract interface class ArkBitcoinDestinationPort {
   /// The Secure Bitcoin wallet that [account] belongs to.
   @useResult
   Future<Result<String, ArkFailure>> defaultWallet(ArkAccountId account);
 
-  /// A fresh receive address of [walletId], already labelled as an Ark autoswap. Each call may reveal a new address.
+  /// A fresh receive address of [walletId], already labelled. Each call may reveal a new address.
   @useResult
   Future<Result<String, ArkFailure>> labelledAddress(String walletId);
 

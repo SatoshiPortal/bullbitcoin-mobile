@@ -364,7 +364,7 @@ Future<Result<ArkForegroundRuntime, ArkFailure>> openArkForeground(
     )) {
       (final nextAddress?, final label?) => (
         autoswap: SharedPreferencesArkAutoswapRepository(),
-        destination: WalletArkAutoswapDestination(
+        destination: WalletArkBitcoinDestination(
           sourceWallet: selection.displaySourceWalletId,
           nextAddress: nextAddress,
           label: label,
@@ -393,12 +393,11 @@ Future<Result<ArkForegroundRuntime, ArkFailure>> openArkForeground(
           services.nextReceiveAddress,
           services.labelExpiryPayout,
         )) {
-          (final nextAddress?, final label?) =>
-            WalletArkExpiryPayoutDestination(
-              sourceWallet: selection.displaySourceWalletId,
-              nextAddress: nextAddress,
-              label: label,
-            ),
+          (final nextAddress?, final label?) => WalletArkBitcoinDestination(
+            sourceWallet: selection.displaySourceWalletId,
+            nextAddress: nextAddress,
+            label: label,
+          ),
           _ => null,
         },
         autoswap: autoswap,

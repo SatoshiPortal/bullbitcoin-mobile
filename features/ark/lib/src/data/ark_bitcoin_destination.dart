@@ -1,10 +1,11 @@
 import 'package:ark/ark.dart';
 import 'package:primitives/primitives.dart';
 
-import '../domain/ark_autoswap_destination_port.dart';
+import '../domain/ark_bitcoin_destination_port.dart';
 import '../domain/ark_failure.dart';
 
-final class WalletArkAutoswapDestination implements ArkAutoswapDestinationPort {
+/// Funds that leave Ark arrive at a fresh address of the user's wallet, labelled before anything is sent to it.
+final class WalletArkBitcoinDestination implements ArkBitcoinDestinationPort {
   final Future<Result<String, ArkFailure>> Function(ArkAccountId account)
   _sourceWallet;
   final Future<Result<String, ArkFailure>> Function(String walletId)
@@ -16,7 +17,7 @@ final class WalletArkAutoswapDestination implements ArkAutoswapDestinationPort {
   })
   _label;
 
-  const WalletArkAutoswapDestination({
+  const WalletArkBitcoinDestination({
     required this._sourceWallet,
     required this._nextAddress,
     required this._label,

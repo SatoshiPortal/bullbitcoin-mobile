@@ -9,9 +9,8 @@ import 'package:primitives/primitives.dart';
 import 'src/data/ark_background_task.dart';
 import 'src/data/ark_operation_id.dart';
 import 'src/data/ark_repository_impl.dart';
-import 'src/domain/ark_autoswap_destination_port.dart';
+import 'src/domain/ark_bitcoin_destination_port.dart';
 import 'src/domain/ark_exit_funding.dart';
-import 'src/domain/ark_expiry_payout_destination_port.dart';
 import 'src/domain/ark_failure.dart';
 import 'src/domain/ark_reserve_top_up_port.dart';
 import 'src/domain/repositories/ark_account_registry_repository.dart';
@@ -32,7 +31,7 @@ export 'src/data/sqlite_ark_reminder_repository.dart';
 /// What an autoswap needs besides the client.
 typedef ArkAutoswapHost = ({
   ArkAutoswapRepository autoswap,
-  ArkAutoswapDestinationPort destination,
+  ArkBitcoinDestinationPort destination,
   ArkPreferencesRepository preferences,
 });
 
@@ -51,7 +50,7 @@ final class ArkMaintenance {
   final ArkExitFunding? _exitFunding;
 
   /// Where expiry payouts go on to in Secure Bitcoin; foreground only.
-  final ArkExpiryPayoutDestinationPort? _payoutDestination;
+  final ArkBitcoinDestinationPort? _payoutDestination;
 
   /// Moves a large balance to Bitcoin; foreground only.
   final ArkAutoswapHost? _autoswapHost;
