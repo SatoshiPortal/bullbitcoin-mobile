@@ -144,7 +144,10 @@ final class _ScuttleSession
       case 'ark':
         await _stages.run(name, _wallet.syncMailbox);
       case 'lightning':
-        await _stages.run(name, _wallet.claimLightningReceives);
+        await _stages.run(name, () async {
+          await _wallet.progressPendingLightningSends();
+          await _wallet.claimLightningReceives();
+        });
       case 'rounds':
         await _stages.run(name, _wallet.progressPendingRounds);
       case 'offboards':

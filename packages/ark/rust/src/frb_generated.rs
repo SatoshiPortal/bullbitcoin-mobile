@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueNom,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 844457960;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -316179499;
 
 // Section: executor
 
@@ -1633,6 +1633,53 @@ fn wire__crate__api__wallet__ScuttleWallet_prepare_expiry_payout_sweep_impl(
                                 &*api_that_guard,
                                 api_outpoints,
                                 api_destination,
+                            )
+                            .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__wallet__ScuttleWallet_progress_pending_lightning_sends_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    that: impl CstDecode<
+        RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ScuttleWallet>>,
+    >,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::DcoCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ScuttleWallet_progress_pending_lightning_sends",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let api_that = that.cst_decode();
+            move |context| async move {
+                transform_result_dco::<_, _, String>(
+                    (move || async move {
+                        let mut api_that_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_that, 0, false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_that_guard =
+                                        Some(api_that.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_that_guard = api_that_guard.unwrap();
+                        let output_ok =
+                            crate::api::wallet::ScuttleWallet::progress_pending_lightning_sends(
+                                &*api_that_guard,
                             )
                             .await?;
                         std::result::Result::Ok(output_ok)
@@ -6351,6 +6398,14 @@ mod io {
             outpoints,
             destination,
         )
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_ark_wire__crate__api__wallet__ScuttleWallet_progress_pending_lightning_sends(
+        port_: i64,
+        that: usize,
+    ) {
+        wire__crate__api__wallet__ScuttleWallet_progress_pending_lightning_sends_impl(port_, that)
     }
 
     #[unsafe(no_mangle)]

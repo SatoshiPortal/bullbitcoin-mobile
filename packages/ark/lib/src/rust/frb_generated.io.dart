@@ -2898,6 +2898,24 @@ class ScuttleCoreWire implements BaseWire {
             )
           >();
 
+  void wire__crate__api__wallet__ScuttleWallet_progress_pending_lightning_sends(
+    int port_,
+    int that,
+  ) {
+    return _wire__crate__api__wallet__ScuttleWallet_progress_pending_lightning_sends(
+      port_,
+      that,
+    );
+  }
+
+  late final _wire__crate__api__wallet__ScuttleWallet_progress_pending_lightning_sendsPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Int64, ffi.UintPtr)>>(
+        'frbgen_ark_wire__crate__api__wallet__ScuttleWallet_progress_pending_lightning_sends',
+      );
+  late final _wire__crate__api__wallet__ScuttleWallet_progress_pending_lightning_sends =
+      _wire__crate__api__wallet__ScuttleWallet_progress_pending_lightning_sendsPtr
+          .asFunction<void Function(int, int)>();
+
   void wire__crate__api__wallet__ScuttleWallet_progress_pending_offboards(
     int port_,
     int that,

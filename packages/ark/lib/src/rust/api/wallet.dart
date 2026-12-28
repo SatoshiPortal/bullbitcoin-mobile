@@ -128,7 +128,8 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
   );
 
   /// Parses a payment request and keeps only Ark, BOLT11 and bitcoin options. The native
-  /// parser may resolve other forms (LNURL, Lightning address) over the network.
+  /// parser may resolve other forms (LNURL, Lightning address) over the network. An invoice
+  /// this wallet already paid is no valid option.
   Future<ScuttlePaymentRequest> parsePaymentRequest({required String payment});
 
   /// Broadcasts an exit transaction together with the signed child that pays for it. False when a coin of the child was already spent: nothing was kept, and another child can pay.
@@ -162,6 +163,10 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
     required List<String> outpoints,
     required String destination,
   });
+
+  /// Resumes the Lightning payments that were admitted but not settled, such as one the app was
+  /// closed on. One that the server is slow to move on is not a failure.
+  Future<void> progressPendingLightningSends();
 
   /// Resumes only the native offboard checkpoints from admitted payments. One that the server is slow to move on is not a failure.
   Future<void> progressPendingOffboards();

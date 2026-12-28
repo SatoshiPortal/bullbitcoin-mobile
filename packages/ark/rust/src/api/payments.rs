@@ -294,6 +294,17 @@ impl ScuttleWallet {
         }
     }
 
+    /// Resumes the Lightning payments that were admitted but not settled, such as one the app was
+    /// closed on. One that the server is slow to move on is not a failure.
+    pub async fn progress_pending_lightning_sends(&self) -> Result<(), String> {
+        let guard = self.wallet.lock().await;
+        let wallet = guard.as_ref().ok_or("Wallet closed")?;
+        match timeout(OFFBOARD_WAIT, wallet.sync_pending_lightning_send_vtxos()).await {
+            Ok(synced) => synced.map_err(|_| "Cannot progress Lightning sends".into()),
+            Err(_) => Ok(()),
+        }
+    }
+
     /// Stores a fresh BOLT11 invoice and returns it; the claim happens in a later pass.
     pub async fn create_lightning_invoice(
         &self,

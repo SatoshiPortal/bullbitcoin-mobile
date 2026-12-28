@@ -73,7 +73,7 @@ class ScuttleCore
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 844457960;
+  int get rustContentHash => -316179499;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -252,6 +252,10 @@ abstract class ScuttleCoreApi extends BaseApi {
     required ScuttleWallet that,
     required List<String> outpoints,
     required String destination,
+  });
+
+  Future<void> crateApiWalletScuttleWalletProgressPendingLightningSends({
+    required ScuttleWallet that,
   });
 
   Future<void> crateApiWalletScuttleWalletProgressPendingOffboards({
@@ -1584,6 +1588,42 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
       const TaskConstMeta(
         debugName: "ScuttleWallet_prepare_expiry_payout_sweep",
         argNames: ["that", "outpoints", "destination"],
+      );
+
+  @override
+  Future<void> crateApiWalletScuttleWalletProgressPendingLightningSends({
+    required ScuttleWallet that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          var arg0 =
+              cst_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerScuttleWallet(
+                that,
+              );
+          return wire
+              .wire__crate__api__wallet__ScuttleWallet_progress_pending_lightning_sends(
+                port_,
+                arg0,
+              );
+        },
+        codec: DcoCodec(
+          decodeSuccessData: dco_decode_unit,
+          decodeErrorData: dco_decode_String,
+        ),
+        constMeta:
+            kCrateApiWalletScuttleWalletProgressPendingLightningSendsConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta
+  get kCrateApiWalletScuttleWalletProgressPendingLightningSendsConstMeta =>
+      const TaskConstMeta(
+        debugName: "ScuttleWallet_progress_pending_lightning_sends",
+        argNames: ["that"],
       );
 
   @override
@@ -4847,7 +4887,8 @@ class ScuttleWalletImpl extends RustOpaque implements ScuttleWallet {
       .crateApiWalletScuttleWalletObservation(that: this);
 
   /// Parses a payment request and keeps only Ark, BOLT11 and bitcoin options. The native
-  /// parser may resolve other forms (LNURL, Lightning address) over the network.
+  /// parser may resolve other forms (LNURL, Lightning address) over the network. An invoice
+  /// this wallet already paid is no valid option.
   Future<ScuttlePaymentRequest> parsePaymentRequest({
     required String payment,
   }) => ScuttleCore.instance.api.crateApiWalletScuttleWalletParsePaymentRequest(
@@ -4916,6 +4957,11 @@ class ScuttleWalletImpl extends RustOpaque implements ScuttleWallet {
         outpoints: outpoints,
         destination: destination,
       );
+
+  /// Resumes the Lightning payments that were admitted but not settled, such as one the app was
+  /// closed on. One that the server is slow to move on is not a failure.
+  Future<void> progressPendingLightningSends() => ScuttleCore.instance.api
+      .crateApiWalletScuttleWalletProgressPendingLightningSends(that: this);
 
   /// Resumes only the native offboard checkpoints from admitted payments. One that the server is slow to move on is not a failure.
   Future<void> progressPendingOffboards() => ScuttleCore.instance.api
