@@ -218,7 +218,8 @@ impl ScuttleWallet {
     }
 
     /// Parses a payment request and keeps only Ark, BOLT11 and bitcoin options. The native
-    /// parser may resolve other forms (LNURL, Lightning address) over the network.
+    /// parser may resolve other forms (LNURL, Lightning address) over the network. An invoice
+    /// this wallet already paid is no valid option.
     pub async fn parse_payment_request(
         &self,
         payment: String,
@@ -229,7 +230,19 @@ impl ScuttleWallet {
             .parse_payment_request(payment.trim())
             .await
             .map_err(|_| "Invalid payment request")?;
-        Ok(project_request(&request))
+        let mut projected = project_request(&request);
+        if let Ok(invoice @ Invoice::Bolt11(_)) = Invoice::from_str(payment.trim()) {
+            let paid = wallet
+                .is_invoice_paid(invoice.payment_hash())
+                .await
+                .map_err(|_| "Cannot read payments")?;
+            if paid {
+                for option in &mut projected.options {
+                    option.valid = false;
+                }
+            }
+        }
+        Ok(projected)
     }
 
     /// Starts a BOLT11 payment without waiting for settlement and returns its payment hash. A

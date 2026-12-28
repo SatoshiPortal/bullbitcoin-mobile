@@ -152,6 +152,10 @@ List<String> validateScuttleEstimate({
       ArkValidationFailure(ArkFailureReason.validation),
     );
   }
+  // Before the selection: Bark selects nothing for an amount it cannot cover.
+  if (spendable == null || estimate.grossSats > spendable.value) {
+    throw const ArkBoundaryException(ArkInsufficientFundsFailure());
+  }
   final selected = estimate.vtxoIds;
   if (selected.isEmpty ||
       selected.toSet().length != selected.length ||
@@ -168,9 +172,6 @@ List<String> validateScuttleEstimate({
     throw const ArkBoundaryException(
       ArkValidationFailure(ArkFailureReason.invalidSelection),
     );
-  }
-  if (spendable == null || estimate.grossSats > spendable.value) {
-    throw const ArkBoundaryException(ArkInsufficientFundsFailure());
   }
   return selected;
 }

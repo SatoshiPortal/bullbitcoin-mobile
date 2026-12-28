@@ -387,6 +387,24 @@ void main() {
       );
     });
 
+    test('an amount nothing can cover is insufficient funds', () {
+      expect(
+        () => validateScuttleEstimate(
+          estimate: _estimate(ids: const []),
+          tip: 100,
+          vtxos: const [],
+          spendable: Sats.fromInt(1009),
+        ),
+        throwsA(
+          isA<ArkBoundaryException>().having(
+            (e) => e.failure,
+            'failure',
+            isA<ArkInsufficientFundsFailure>(),
+          ),
+        ),
+      );
+    });
+
     test('a renewal must spend exactly the requested VTXOs', () {
       expect(
         () => validateScuttleEstimate(
