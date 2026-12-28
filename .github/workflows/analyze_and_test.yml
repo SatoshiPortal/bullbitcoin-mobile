@@ -173,7 +173,7 @@ jobs:
     runs-on: ubuntu-24.04
     # A cold build compiles the host Rust hooks before running the generators.
     # Give that work its own deadline so it cannot consume the test budget.
-    timeout-minutes: 60
+    timeout-minutes: 90
     outputs:
       artifact: ${{ steps.upload.outputs.artifact-id }}
       unit-test-mode: ${{ steps.unit-tests.outputs.mode }}
@@ -185,12 +185,14 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The impacted-test selector compares the PR base and head commits.
-          fetch-depth: 0
+          fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
 
       - name: Flutter setup
         uses: ./.github/actions/flutter-setup
         with:
           cargo-cache: 'true'
+          save-caches: ${{ github.repository == 'SatoshiPortal/bullbitcoin-mobile' && github.event_name == 'push' && github.ref == 'refs/heads/develop' }}
+          save-pr-codegen-caches: ${{ github.event_name == 'pull_request' }}
 
       - name: Select impacted unit test packages
         id: unit-tests
@@ -340,7 +342,8 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          # Only the PR UI consistency ratchet needs the merge base.
+          fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
 
       # The gates below reference steps.setup.outcome — if this `id` is ever
       # renamed, the expression silently evaluates to '' and every check

@@ -8,7 +8,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 ACTION_YML = ROOT / ".github" / "actions" / "flutter-setup" / "action.yml"
-WARMER_YML = ROOT / ".github" / "workflows" / "cache-warmer.yml"
 ANALYZE_YML = ROOT / ".github" / "workflows" / "analyze_and_test.yml"
 READINESS_YML = ROOT / ".github" / "workflows" / "pr-readiness.yml"
 READINESS_FEEDBACK_YML = ROOT / ".github" / "workflows" / "pr-readiness-feedback.yml"
@@ -54,7 +53,6 @@ class CiCacheKeysTest(unittest.TestCase):
 
         for path in (
             ACTION_YML,
-            WARMER_YML,
             ANALYZE_YML,
             READINESS_YML,
             READINESS_FEEDBACK_YML,
@@ -86,6 +84,8 @@ class CiCacheKeysTest(unittest.TestCase):
 
         inputs_block = _extract_block(text, "inputs:")
         self.assertIn("install-rust:", inputs_block)
+        for name in ("save-caches", "save-pr-codegen-caches"):
+            self.assertIn("default: 'false'", _extract_block(inputs_block, f"{name}:"))
 
         rust_env_step = _extract_block(text, "- name: Export pinned Rust toolchain environment")
         self.assertNotIn("codegen-artifact", rust_env_step)
@@ -129,14 +129,17 @@ class CiCacheKeysTest(unittest.TestCase):
         self.assertIn("runner.os", key_line)
         self.assertIn("runner.arch", key_line)
         self.assertNotIn("github.sha", key_line)
+        restore_key_line = next(line for line in buildrunner_step.splitlines()
+                                if line.strip().startswith("restore-keys:"))
+        for line in (key_line, restore_key_line):
+            self.assertIn("hashFiles('.github/actions/flutter-setup/action.yml')", line)
         for pattern in (
             "features/*/pages/l10n.yaml",
             "features/*/pages/lib/l10n/**",
             "features/*/pages/localization/**",
         ):
             self.assertIn(pattern, key_line)
-            self.assertIn(pattern, next(line for line in buildrunner_step.splitlines()
-                                        if line.strip().startswith("restore-keys:")))
+            self.assertIn(pattern, restore_key_line)
         self.assertIn("features/*/pages/lib/generated/**", buildrunner_step)
 
         hooks_step = _extract_block(text, "- name: Restore Native Assets hook outputs")
@@ -161,26 +164,42 @@ class CiCacheKeysTest(unittest.TestCase):
         translations_step = _extract_block(text, "- name: Generate translations")
         self.assertIn("inputs.codegen-artifact == ''", translations_step)
 
-    def test_cache_warmer_reuses_setup_keys_and_guards_saves_on_hit(self):
-        text = WARMER_YML.read_text(encoding="utf-8")
-        self.assertNotIn("ubuntu-24.04-arm", text)
-        self.assertNotIn("Free disk space (arm64, inline)", text)
-        setup_step = _extract_block(text, "- name: Flutter setup")
-        self.assertIn("id: setup", setup_step)
-        self.assertIn("cargo-cache: 'true'", setup_step)
-
-        for step_header, prefix in (
-            ("- name: Save FVM cache", "fvm-cache"),
-            ("- name: Save pub cache", "pub-cache"),
-            ("- name: Save Cargo cache", "cargo-cache"),
-            ("- name: Save build_runner cache", "buildrunner-cache"),
-            ("- name: Save Native Assets hook outputs", "hooks-cache"),
+    def test_cache_saves_are_best_effort_and_reuse_restore_paths_and_keys(self):
+        text = ACTION_YML.read_text(encoding="utf-8")
+        for pair, prefix in (
+            (("Cache Flutter SDK (FVM)", "Save FVM cache"), "fvm-cache"),
+            (("Restore pub cache (hosted + git deps)", "Save pub cache"), "pub-cache"),
+            (("Restore Cargo cache (FRB native crates)", "Save Cargo cache"), "cargo-cache"),
+            (("Restore build_runner cache", "Save build_runner cache"), "buildrunner-cache"),
+            (("Restore Native Assets hook outputs", "Save Native Assets hook outputs"), "hooks-cache"),
         ):
-            step = _extract_block(text, step_header)
-            self.assertIn(f"steps.setup.outputs.{prefix}-key", step)
-            self.assertIn(f"steps.setup.outputs.{prefix}-hit != 'true'", step)
-        self.assertIn("features/*/pages/lib/generated/**",
-                      _extract_block(text, "- name: Save build_runner cache"))
+            restore_header, save_header = (f"- name: {name}" for name in pair)
+            restore = _extract_block(text, restore_header)
+            save = _extract_block(text, save_header)
+            self.assertIn("continue-on-error: true", save)
+            self.assertIn("actions/cache/save@", save)
+            self.assertIn(f"steps.{prefix}.outputs.cache-primary-key", save)
+            paths = r"(?m)^        path:(.*?)^        key:"
+            self.assertEqual(re.search(paths, save, re.DOTALL)[1],
+                             re.search(paths, restore, re.DOTALL)[1])
+
+            guard = save
+            if prefix == "cargo-cache":
+                self.assertIn("steps.cargo-sources.outputs.present == 'true'", save)
+                guard = _extract_block(text, "- name: Check Cargo sources")
+                self.assertIn("inputs.cargo-cache == 'true'", guard)
+                self.assertLess(text.index("- name: Generate translations"),
+                                text.index("- name: Check Cargo sources"))
+            self.assertIn(f"steps.{prefix}.outputs.cache-hit != 'true'", guard)
+            self.assertIn("inputs.save-caches == 'true'", guard)
+            if prefix in ("buildrunner-cache", "hooks-cache"):
+                self.assertIn("inputs.save-pr-codegen-caches == 'true'", guard)
+                self.assertIn("inputs.codegen-artifact == ''", guard)
+            else:
+                self.assertNotIn("save-pr-codegen-caches", guard)
+
+            after = "Get dependencies" if prefix in ("fvm-cache", "pub-cache") else "Generate translations"
+            self.assertLess(text.index(f"- name: {after}"), text.index(save_header))
 
     def test_native_assets_restore_is_scoped_to_host_toolchain_and_week(self):
         text = ACTION_YML.read_text(encoding="utf-8")
@@ -212,6 +231,13 @@ class CiCacheKeysTest(unittest.TestCase):
         prepare_job = _extract_top_job(text, "prepare-x64")
         prepare_setup = _extract_block(prepare_job, "- name: Flutter setup")
         self.assertIn("cargo-cache: 'true'", prepare_setup)
+        self.assertIn(
+            "save-caches: ${{ github.repository == 'SatoshiPortal/bullbitcoin-mobile' && "
+            "github.event_name == 'push' && github.ref == 'refs/heads/develop' }}",
+            prepare_setup,
+        )
+        self.assertIn("save-pr-codegen-caches: ${{ github.event_name == 'pull_request' }}", prepare_setup)
+        self.assertIn("timeout-minutes: 90", prepare_job)
 
         pack_step = _extract_block(prepare_job, "- name: Pack generated code and Native Assets")
         for pattern in (
@@ -257,6 +283,8 @@ class CiCacheKeysTest(unittest.TestCase):
             self.assertIn("codegen-artifact:", setup)
             self.assertNotIn("cargo-cache:", setup)
             self.assertNotIn("install-rust:", setup)
+            self.assertNotIn("save-caches:", setup)
+            self.assertNotIn("save-pr-codegen-caches:", setup)
             self.assertIn("--check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256", job)
             self.assertNotIn("--warn-only", job)
 
@@ -265,6 +293,8 @@ class CiCacheKeysTest(unittest.TestCase):
         self.assertIn("codegen-artifact:", payjoin_setup)
         self.assertIn("cargo-cache: ${{ steps.payjoin-fixtures.outputs.needs-build }}", payjoin_setup)
         self.assertIn("install-rust: ${{ steps.payjoin-fixtures.outputs.needs-build }}", payjoin_setup)
+        self.assertNotIn("save-caches:", payjoin_setup)
+        self.assertNotIn("save-pr-codegen-caches:", payjoin_setup)
         self.assertIn("--check-checksums .dart_tool/hooks_runner/ci_packed_checksums.sha256", payjoin_job)
         self.assertNotIn("--warn-only", payjoin_job)
 
@@ -279,7 +309,7 @@ class CiCacheKeysTest(unittest.TestCase):
         ]
         blocks = [
             _extract_block(ACTION_YML.read_text(encoding="utf-8"), "- name: Restore Native Assets hook outputs"),
-            _extract_block(WARMER_YML.read_text(encoding="utf-8"), "- name: Save Native Assets hook outputs"),
+            _extract_block(ACTION_YML.read_text(encoding="utf-8"), "- name: Save Native Assets hook outputs"),
             _extract_block(
                 _extract_top_job(ANALYZE_YML.read_text(encoding="utf-8"), "prepare-x64"),
                 "- name: Pack generated code and Native Assets",
