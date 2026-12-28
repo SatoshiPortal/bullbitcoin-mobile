@@ -151,7 +151,7 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
 
   static const _armDistance = 80.0;
   static const _disarmDistance = 64.0;
-  static const _holdDistance = 75.0;
+  static const _holdDistance = 60.0;
   static const _rubber = .55;
   static const _snapTime = Duration(milliseconds: 72);
   static const _recomposeTime = Duration(milliseconds: 100);

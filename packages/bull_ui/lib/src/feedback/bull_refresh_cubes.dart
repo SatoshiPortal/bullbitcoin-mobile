@@ -15,7 +15,11 @@ class BullRefreshCubes extends StatefulWidget {
     this.opacity = 1,
   });
 
-  static const double defaultSize = 48;
+  static const double defaultSize = 32;
+
+  /// The cubes span 58 of the GIF's 150 pixels; the rest is empty margin,
+  /// drawn outside [size] and clipped.
+  static const _frameToCubes = 150 / 58;
   static const loopDuration = Duration(milliseconds: 710);
   static const _image = AssetImage(
     'assets/cubes_loading.gif',
@@ -73,16 +77,25 @@ class _BullRefreshCubesState extends State<BullRefreshCubes>
   Widget build(BuildContext context) => ExcludeSemantics(
     child: Opacity(
       opacity: widget.opacity.clamp(0.0, 1.0),
-      child: Gif(
-        image: BullRefreshCubes._image,
-        controller: _controller,
-        width: widget.size,
-        height: widget.size,
-        fit: BoxFit.contain,
-        onFetchCompleted: () {
-          _loaded = true;
-          if (mounted) _sync();
-        },
+      child: ClipRect(
+        child: SizedBox.square(
+          dimension: widget.size,
+          child: OverflowBox(
+            maxWidth: widget.size * BullRefreshCubes._frameToCubes,
+            maxHeight: widget.size * BullRefreshCubes._frameToCubes,
+            child: Gif(
+              image: BullRefreshCubes._image,
+              controller: _controller,
+              width: widget.size * BullRefreshCubes._frameToCubes,
+              height: widget.size * BullRefreshCubes._frameToCubes,
+              fit: BoxFit.contain,
+              onFetchCompleted: () {
+                _loaded = true;
+                if (mounted) _sync();
+              },
+            ),
+          ),
+        ),
       ),
     ),
   );
