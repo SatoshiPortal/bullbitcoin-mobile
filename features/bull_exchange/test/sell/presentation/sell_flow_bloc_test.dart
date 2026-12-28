@@ -4,10 +4,12 @@ import 'package:clock/clock.dart';
 import 'package:fees/fees.dart';
 import 'package:bull_exchange/src/payin/payin_runner.dart';
 import 'package:bull_exchange/src/payout/payout_requirements_runner.dart';
+import 'package:bull_exchange/src/sell/domain/sell_wallet_funds.dart';
 import 'package:bull_exchange/src/sell/presentation/sell_flow.dart';
 import 'package:bull_exchange/src/sell/presentation/sell_flow_bloc.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork;
 
@@ -16,6 +18,10 @@ import '../sell_fixtures.dart';
 final class _Calls {
   final log = <String>[];
   bool maxThrows = false;
+
+  /// What Continue's funds read answers; null never answers.
+  Future<SellWalletFunds>? Function() funds = () async =>
+      const SellWalletBalance(balanceSats: 150000, maxSats: 150000);
 
   PayoutRequirementsCalls get requirements => (
     loadVirtualIban: () => throw StateError('no virtual IBAN in this test'),
@@ -46,6 +52,10 @@ final class _Calls {
       log.add('max ${source.walletId}');
       if (maxThrows) throw Exception('fee service down');
       return 150000;
+    },
+    funds: (source) {
+      log.add('funds ${source.walletId}');
+      return funds() ?? Completer<SellWalletFunds>().future;
     },
     rate: (market) async {
       log.add('rate ${market.currency.code}');
@@ -133,12 +143,14 @@ void main() {
       await _settle();
       for (final event in [
         const SellAmountChanged(AmountTyped('10')),
-        const SellAmountChanged(AmountContinuePressed()),
         const SellSourcePicked(sellAppWallet),
-        const SellPayoutPicked(SellPayoutChoice.balance),
+        const SellAmountChanged(AmountContinuePressed()),
       ]) {
         bloc.add(event);
       }
+      // Continue reads the wallet's funds before the payout.
+      await _settle();
+      bloc.add(const SellPayoutPicked(SellPayoutChoice.balance));
       await _settle();
       expect(bloc.state, isA<SellOrdering>());
       expect(
@@ -149,7 +161,14 @@ void main() {
         ..add(SellConfirmPressed(sellNow))
         ..add(SellConfirmPressed(sellNow));
       await _settle();
-      expect(calls.log, ['load', 'rate CAD', 'create 1', 'fees', 'build w-1']);
+      expect(calls.log, [
+        'load',
+        'rate CAD',
+        'funds w-1',
+        'create 1',
+        'fees',
+        'build w-1',
+      ]);
       expect(
         (bloc.state as SellPaying).payin,
         isA<PayinSendFailed<PayinSpend>>(),
@@ -189,6 +208,47 @@ void main() {
     final state = bloc.state as SellAmount;
     expect(state.maxUnavailable, isTrue);
     expect((state.amount as AmountEditing).draft.text, '');
+  });
+
+  // A failed read reached Continue as an empty wallet ("up to 0 sats") and
+  // held a funded wallet on the amount: it goes on to the payout instead.
+  test('Continue on a wallet that cannot be read goes on', () async {
+    final calls = _Calls()..funds = () async => const SellWalletUnreadable();
+    final bloc = SellFlowBloc(
+      calls: calls.of,
+      session: sellSession,
+      accessChanges: const Stream.empty(),
+    );
+    addTearDown(bloc.close);
+    await _settle();
+    bloc
+      ..add(const SellAmountChanged(AmountTyped('10')))
+      ..add(const SellAmountChanged(AmountContinuePressed()));
+    await _settle();
+    expect(bloc.state, isA<SellPayoutPick>());
+  });
+
+  test('a funds read that never answers stops spinning and goes on', () {
+    fakeAsync((async) {
+      final calls = _Calls()..funds = () => null;
+      final bloc = SellFlowBloc(
+        calls: calls.of,
+        session: sellSession,
+        accessChanges: const Stream.empty(),
+      );
+      async.flushMicrotasks();
+      bloc
+        ..add(const SellAmountChanged(AmountTyped('10')))
+        ..add(const SellAmountChanged(AmountContinuePressed()));
+      async.flushMicrotasks();
+      expect((bloc.state as SellAmount).funds, isA<SellFundsChecking>());
+      async
+        ..elapse(sellFundsTimeout)
+        ..flushMicrotasks();
+      expect(bloc.state, isA<SellPayoutPick>());
+      unawaited(bloc.close());
+      async.flushMicrotasks();
+    });
   });
 
   test('a session change ends the flow', () async {

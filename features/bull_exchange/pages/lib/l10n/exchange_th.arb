@@ -739,10 +739,6 @@
   "@dcaSetupTitle": {
     "description": "AppBar title for DCA setup screen"
   },
-  "sellAdvancedOptions": "ตัวเลือกขั้นสูง",
-  "@sellAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "paySinpeBeneficiario": "ครีม",
   "@paySinpeBeneficiario": {
     "description": "Label for beneficiary in SINPE details"
@@ -818,10 +814,6 @@
   "sellInstantPayments": "การชําระเงินทันที",
   "@sellInstantPayments": {
     "description": "Display text for instant payment wallet"
-  },
-  "sellDone": "อย่าลืม",
-  "@sellDone": {
-    "description": "Button to close bottom sheet"
   },
   "sellBitcoinOnChain": "Bitcoin บนโซ่",
   "@sellBitcoinOnChain": {
@@ -944,10 +936,6 @@
   "sellLiquidNetwork": "เครือข่ายของเหลว",
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
-  },
-  "payAdvancedOptions": "ตัวเลือกขั้นสูง",
-  "@payAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
   },
   "payDone": "อย่าลืม",
   "@payDone": {
@@ -1129,7 +1117,6 @@
   "exchangePayinLeaveTitle": "ออกจากการชำระเงินนี้หรือไม่?",
   "exchangePayinLeaveMessage": "หากคุณชำระเงินแล้ว แพลตฟอร์มซื้อขายจะยังคงได้รับเงิน หากยังไม่ได้ชำระ คำสั่งจะหมดอายุเมื่อถึงกำหนดเวลา",
   "exchangePayinStay": "อยู่ต่อ",
-  "exchangePayinExternalTitle": "ส่งจำนวนเงินนี้ให้ตรงทุกหน่วยไปยังที่อยู่ด้านล่าง",
   "exchangePayinExternalWaiting": "กำลังรอการชำระเงินของคุณ…",
   "exchangePayinRefusedByExchange": "แพลตฟอร์มซื้อขายไม่รับการชำระเงินนี้ โปรดติดต่อฝ่ายสนับสนุนพร้อมหมายเลขคำสั่ง",
   "exchangePayinOrderEnded": "คำสั่งนี้สิ้นสุดก่อนที่จะส่งการชำระเงินของคุณ ไม่มีสิ่งใดถูกส่ง",
@@ -1181,6 +1168,7 @@
   "exchangeWebsiteOnlyButton": "ไปที่เว็บไซต์เอ็กซ์เชนจ์",
   "exchangeBuyTitle": "ซื้อ",
   "exchangeSellTitle": "ขาย",
+  "sellNotEnoughFundsForFee": "เงินในกระเป๋านี้ไม่พอสำหรับจำนวนนี้และค่าธรรมเนียมเครือข่าย",
   "exchangePayWith": "ชำระด้วย",
   "exchangePayWithSummary": "{fiat} ≈ {sats} บวกค่าธรรมเนียมเครือข่าย",
   "exchangeSendTo": "ส่งไปยัง",
@@ -1246,5 +1234,9 @@
   "exchangeLandingCreateAccount": "สร้างบัญชี",
   "exchangeShowOnWalletHome": "แสดงบริการซื้อขายบนหน้าหลักของกระเป๋าเงิน",
   "exchangeAccessResetBody": "การรีเซ็ตจะปิดบริการซื้อขายและล้างข้อมูลการเข้าสู่ระบบบนอุปกรณ์นี้",
-  "exchangeDashboardAccountTooltip": "บัญชี exchange"
+  "exchangeDashboardAccountTooltip": "บัญชี exchange",
+  "sellNotEnoughFunds": "เงินในกระเป๋านี้ไม่พอเมื่อรวมค่าธรรมเนียม คุณขายได้สูงสุด {amount}",
+  "withdrawInteracSecurityIntro": "ต้องใช้คำตอบนี้เพื่อรับ e-Transfer",
+  "exchangePayinExternalForRecipient": "สำหรับ {amount} ถึง {recipient}",
+  "exchangeCopyAmount": "คัดลอกจำนวน"
 }

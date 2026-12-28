@@ -1,6 +1,6 @@
-enum SendFeeInputMode { rate, total }
+enum FeeInputMode { rate, total }
 
-enum SendFeeInputError {
+enum FeeInputError {
   incomplete,
   invalid,
   belowMinimum,
@@ -10,8 +10,8 @@ enum SendFeeInputError {
 
 /// Exact validation and display facts; applying a fee remains the screen owner's
 /// responsibility. A rate stays relative and an entered total stays absolute.
-final class SendFeeEvaluation {
-  const SendFeeEvaluation({
+final class FeeEvaluation {
+  const FeeEvaluation({
     required this.minimumRateSatPerKwu,
     this.error,
     this.relativeSatPerKwu,
@@ -25,7 +25,7 @@ final class SendFeeEvaluation {
   });
 
   final int minimumRateSatPerKwu;
-  final SendFeeInputError? error;
+  final FeeInputError? error;
   final int? relativeSatPerKwu;
   final int? absoluteSats;
   final BigInt? estimatedSats;
@@ -35,7 +35,7 @@ final class SendFeeEvaluation {
   final bool effectiveRateIsApproximate;
   final bool warnSubOne;
   bool get isValid => error == null;
-  String get minimumRate => SendCustomFeePolicy._decimal(
+  String get minimumRate => CustomFeePolicy._decimal(
     BigInt.from(minimumRateSatPerKwu),
     BigInt.from(250),
   );
@@ -43,12 +43,12 @@ final class SendFeeEvaluation {
 
 /// Native rates use integer sat/kwu (250 per sat/vB). All comparisons and
 /// rounding stay integer-exact before checking native integer representability.
-final class SendCustomFeePolicy {
-  const SendCustomFeePolicy();
+final class CustomFeePolicy {
+  const CustomFeePolicy();
 
-  SendFeeEvaluation evaluate({
+  FeeEvaluation evaluate({
     required String text,
-    required SendFeeInputMode mode,
+    required FeeInputMode mode,
     required int minRelaySatPerKwu,
     int? vsize,
   }) {
@@ -57,31 +57,31 @@ final class SendCustomFeePolicy {
     final minTotal = size == null
         ? null
         : _ceil(BigInt.from(floor) * size, BigInt.from(250));
-    SendFeeEvaluation fail(SendFeeInputError error) => SendFeeEvaluation(
+    FeeEvaluation fail(FeeInputError error) => FeeEvaluation(
       minimumRateSatPerKwu: floor,
       minimumTotalSats: minTotal,
       error: error,
     );
     final raw = text.trim();
     if (raw.isEmpty || raw == '.' || RegExp(r'^\d+\.$').hasMatch(raw)) {
-      return fail(SendFeeInputError.incomplete);
+      return fail(FeeInputError.incomplete);
     }
-    if (mode == SendFeeInputMode.total) {
+    if (mode == FeeInputMode.total) {
       if (!RegExp(r'^\d+$').hasMatch(raw)) {
-        return fail(SendFeeInputError.invalid);
+        return fail(FeeInputError.invalid);
       }
       final sats = BigInt.parse(raw);
       final native = _nativeInt(sats);
       if (native == null) {
-        return fail(SendFeeInputError.outOfRange);
+        return fail(FeeInputError.outOfRange);
       }
       if (size == null || minTotal == null) {
-        return fail(SendFeeInputError.sizeUnavailable);
+        return fail(FeeInputError.sizeUnavailable);
       }
       if (sats < minTotal) {
-        return fail(SendFeeInputError.belowMinimum);
+        return fail(FeeInputError.belowMinimum);
       }
-      return SendFeeEvaluation(
+      return FeeEvaluation(
         minimumRateSatPerKwu: floor,
         minimumTotalSats: minTotal,
         absoluteSats: native,
@@ -93,7 +93,7 @@ final class SendCustomFeePolicy {
       );
     }
     if (!RegExp(r'^(?:\d+(?:\.\d+)?|\.\d+)$').hasMatch(raw)) {
-      return fail(SendFeeInputError.invalid);
+      return fail(FeeInputError.invalid);
     }
     final parts = raw.split('.');
     final places = parts.length == 1 ? 0 : parts.last.length;
@@ -104,12 +104,12 @@ final class SendCustomFeePolicy {
         (scaled * BigInt.two + denominator) ~/ (denominator * BigInt.two);
     final native = _nativeInt(kwu);
     if (native == null) {
-      return fail(SendFeeInputError.outOfRange);
+      return fail(FeeInputError.outOfRange);
     }
     if (native < floor) {
-      return fail(SendFeeInputError.belowMinimum);
+      return fail(FeeInputError.belowMinimum);
     }
-    return SendFeeEvaluation(
+    return FeeEvaluation(
       minimumRateSatPerKwu: floor,
       minimumTotalSats: minTotal,
       relativeSatPerKwu: native,

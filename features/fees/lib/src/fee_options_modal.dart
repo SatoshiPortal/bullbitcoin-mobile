@@ -132,7 +132,6 @@ class _FeeOptionsModalState extends State<FeeOptionsModal> {
                         fiatCurrencyCode: snapshot.fiatCurrencyCode,
                         defaultAbsolute: widget.defaultAbsoluteCustomFee,
                         tileColor: widget.customFeeColors.tile,
-                        tileShadowColor: widget.customFeeColors.shadow,
                         unselectedIconColor:
                             widget.customFeeColors.unselectedIcon,
                         previewFeeSat: snapshot.feePreviewCache.custom.feeSat,
@@ -269,15 +268,11 @@ BullSelectableListItem _presetItem({
 class FeeModalCustomFeeColors {
   const FeeModalCustomFeeColors({
     required this.tile,
-    required this.shadow,
     required this.unselectedIcon,
   });
 
   /// Tile background.
   final Color tile;
-
-  /// Material elevation shadow tint.
-  final Color shadow;
 
   /// Radio-button color when the tile isn't the committed selection.
   final Color unselectedIcon;

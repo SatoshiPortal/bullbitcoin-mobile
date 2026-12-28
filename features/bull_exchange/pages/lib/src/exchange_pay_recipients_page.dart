@@ -33,30 +33,41 @@ final class ExchangePayRecipientsPage extends StatelessWidget {
     final loc = ExchangeLocalizations.of(context);
     return BullScaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: BullSpacing.page),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              BullTopBar(
-                title: switch (step) {
-                  ExchangeRecipientsStep.list => loc.recipientsScreenTitle,
-                  ExchangeRecipientsStep.add => loc.recipientsTabNew,
-                  ExchangeRecipientsStep.details => loc.recipientsDetailTitle,
-                },
-                onBack: onBack,
-                actionIcon: onSearch == null ? null : BullIcons.search,
-                actionTooltip: onSearch == null
-                    ? null
-                    : MaterialLocalizations.of(context).searchFieldLabel,
-                onAction: onSearch,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // The top bar keeps its own insets, as on every other page; only
+            // what is under it takes the page's side padding.
+            BullTopBar(
+              title: switch (step) {
+                ExchangeRecipientsStep.list => loc.recipientsScreenTitle,
+                ExchangeRecipientsStep.add => loc.recipientsTabNew,
+                ExchangeRecipientsStep.details => loc.recipientsDetailTitle,
+              },
+              onBack: onBack,
+              actionIcon: onSearch == null ? null : BullIcons.search,
+              actionTooltip: onSearch == null
+                  ? null
+                  : MaterialLocalizations.of(context).searchFieldLabel,
+              onAction: onSearch,
+            ),
+            progress,
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: BullSpacing.page,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Gap(BullSpacing.md),
+                    ...notices,
+                    Expanded(child: content),
+                  ],
+                ),
               ),
-              progress,
-              const Gap(BullSpacing.md),
-              ...notices,
-              Expanded(child: content),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -148,26 +159,13 @@ final class ExchangeRecipientDetailsContent extends StatelessWidget {
                       if (field.value.isNotEmpty)
                         BullDetailsTableItem(
                           label: field.label,
-                          displayWidget: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  field.value,
-                                  textAlign: TextAlign.end,
-                                  style: context.bullType.mono,
-                                ),
-                              ),
-                              BullCopyAction(
-                                label: loc.copyDialogButton,
-                                onCopy: () => copyWithFeedback(
-                                  context,
-                                  field.value,
-                                  loc.copiedToClipboard,
-                                ),
-                              ),
-                            ],
+                          // As the app marks a copyable value: red text, a
+                          // tap or long press copies it, shown whole.
+                          displayWidget: BullCopyValue(
+                            value: field.value,
+                            textAlign: TextAlign.end,
+                            semanticsLabel: '${field.label}: ${field.value}',
+                            copiedMessage: loc.copiedToClipboard,
                           ),
                         ),
                     if (name != null)

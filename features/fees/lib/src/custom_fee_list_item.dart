@@ -50,7 +50,6 @@ class CustomFeeListItem extends StatefulWidget {
     required this.fiatCurrencyCode,
     required this.defaultAbsolute,
     required this.tileColor,
-    required this.tileShadowColor,
     required this.unselectedIconColor,
     required this.onCommit,
     this.minRelay,
@@ -101,7 +100,6 @@ class CustomFeeListItem extends StatefulWidget {
 
   // Theme overrides — Send and Swap modals use different surface colors.
   final Color tileColor;
-  final Color tileShadowColor;
   final Color unselectedIconColor;
 
   /// Called on every valid keystroke when [commitOnChange] is true (RBF
@@ -424,12 +422,18 @@ class _CustomFeeListItemState extends State<CustomFeeListItem> {
           widget.onCommit(customFee);
         }
       },
-      child: Material(
-        elevation: showAsSelected ? 4 : 1,
-        borderRadius: BorderRadius.circular(context.bullShapes.card),
+      // A flat tile, outlined, its selection a heavier ink outline (Field
+      // Manual): no shadow.
+      child: Container(
         clipBehavior: .hardEdge,
-        color: widget.tileColor,
-        shadowColor: widget.tileShadowColor,
+        decoration: BoxDecoration(
+          color: widget.tileColor,
+          borderRadius: BorderRadius.circular(context.bullShapes.card),
+          border: Border.all(
+            color: showAsSelected ? context.bull.text : context.bull.border,
+            width: showAsSelected ? 2 : 1,
+          ),
+        ),
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Column(
@@ -473,7 +477,9 @@ class _CustomFeeListItemState extends State<CustomFeeListItem> {
                   ),
                   const Gap(8),
                   Icon(
-                    Icons.radio_button_checked_outlined,
+                    showAsSelected
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
                     color: showAsSelected
                         ? context.bull.primary
                         : widget.unselectedIconColor,

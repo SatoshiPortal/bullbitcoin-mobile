@@ -23,5 +23,17 @@
   "feeSourceElectrumDescription": "Stima della commissione dal tuo server Electrum.",
   "feeSourceMempoolDescription": "Tariffe delle commissioni in tempo reale dal tuo server Mempool (Portafoglio › Server).",
   "feeSourceRetry": "Riprova",
-  "feeSourceTitle": "Fonte della stima delle commissioni"
+  "feeSourceTitle": "Fonte della stima delle commissioni",
+  "sendCustomTotalMode": "Totale (sats)",
+  "sendCustomRateMode": "Tariffa (sat/vB)",
+  "sendUseThisFee": "Usa questa commissione",
+  "sendCustomMinimumRate": "Minimo {rate} sat/vB.",
+  "sendCustomMinimumTotal": "Minimo {amount} sats ({rate} sat/vB).",
+  "sendCustomSizeUnavailable": "Inserisci prima un importo per calcolare la dimensione della transazione.",
+  "sendCustomInvalid": "Inserisci una commissione valida.",
+  "sendCustomSubOne": "Le transazioni sotto 1 sat/vB possono richiedere più tempo per la conferma.",
+  "sendEdit": "Modifica",
+  "sendFeeTimeFast": "~10 min",
+  "sendFeeCustom": "Personalizzata",
+  "sendNetworkFees": "Commissioni di rete"
 }

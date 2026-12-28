@@ -10,6 +10,14 @@ final class ExchangeQuoteReviewPage extends StatelessWidget {
   final DateTime? deadline;
   final String? refreshLabel;
   final List<Widget> details;
+
+  /// Under the summary, first: links to how the order is sent, such as its
+  /// advanced settings.
+  final Widget? links;
+
+  /// Right under [total], such as the payjoin switch: a choice about how
+  /// that amount is sent.
+  final Widget? afterTotal;
   final bool canConfirm;
   final bool busy;
   final bool unavailable;
@@ -37,6 +45,8 @@ final class ExchangeQuoteReviewPage extends StatelessWidget {
     this.deadline,
     this.refreshLabel,
     this.details = const [],
+    this.links,
+    this.afterTotal,
     this.canConfirm = true,
     this.busy = false,
     this.unavailable = false,
@@ -89,6 +99,7 @@ final class ExchangeQuoteReviewPage extends StatelessWidget {
             emphasized: true,
             singleLineLabel: true,
           ),
+        ?afterTotal,
       ],
       // Prototype `ex-buy-review`: how long the price holds, under the rows.
       caption: switch ((deadline, refreshLabel)) {
@@ -108,6 +119,7 @@ final class ExchangeQuoteReviewPage extends StatelessWidget {
         _ => null,
       },
       below: [
+        ?links,
         if (notice case final message?)
           BullNotice(body: message, tone: BullNoticeTone.error),
         if (unavailable)

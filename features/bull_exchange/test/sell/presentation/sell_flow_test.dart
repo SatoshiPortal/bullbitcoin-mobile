@@ -1,6 +1,7 @@
 import 'package:bull_exchange/src/payin/spend_options.dart';
 import 'package:fees/fees.dart';
 import 'package:bull_exchange/src/payin/payin_runner.dart';
+import 'package:bull_exchange/src/sell/domain/sell_wallet_funds.dart';
 import 'package:bull_exchange/src/sell/presentation/sell_flow.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
@@ -431,12 +432,17 @@ void main() {
       ((again as SellAmount).amount as AmountEditing).problem,
       const AmountBelowMinimum(20),
     );
+    // Within the limit, Continue reads the wallet's funds before going on.
     expect(
       applySell(again, const [
         SellAmountChanged(AmountTyped('25')),
         SellAmountChanged(AmountContinuePressed()),
       ]),
-      isA<SellPayoutPick>(),
+      isA<SellAmount>().having(
+        (state) => state.funds,
+        'funds',
+        isA<SellFundsChecking>(),
+      ),
     );
   });
 
@@ -581,12 +587,159 @@ void main() {
       expect(next.effects, isEmpty);
     });
 
-    test('another source starts the amount from zero', () {
-      final picked = applySell(maxed(sellAmountState, 150000), const [
+    test('another source keeps the amount typed', () {
+      final typed = applySell(sellAmountState, const [
+        SellAmountChanged(AmountTyped('50')),
+      ]);
+      final picked = applySell(typed, const [
         SellSourcePicked(PayinFromExternal(BtcNetwork.liquid)),
       ]);
-      expect(((picked as SellAmount).amount as AmountEditing).draft.text, '');
+      expect(((picked as SellAmount).amount as AmountEditing).draft.text, '50');
       expect(picked.source, const PayinFromExternal(BtcNetwork.liquid));
+    });
+
+    group('Continue checks the app wallet can pay', () {
+      final amount = sellCheckedAmount;
+
+      test('it reads the wallet, then goes on when it can', () {
+        final checking = sellCheckingFundsState as SellAmount;
+        expect(checking.funds, SellFundsChecking(amount));
+        expect(
+          transitionSellFlow(
+            sellAmountState,
+            const SellAmountChanged(AmountTyped('10')),
+          ).effects,
+          isNot(contains(isA<SellCheckFunds>())),
+        );
+        expect(
+          transitionSellFlow(
+            applySell(sellAmountState, const [
+              SellAmountChanged(AmountTyped('10')),
+            ]),
+            const SellAmountChanged(AmountContinuePressed()),
+          ).effects,
+          [SellCheckFunds(sellAppWallet, amount)],
+        );
+        expect(
+          applySell(checking, [
+            SellFundsRead(
+              sellAppWallet,
+              amount,
+              SellWalletBalance(
+                balanceSats: amount.sats + 5000,
+                maxSats: amount.sats + 1000,
+              ),
+            ),
+          ]),
+          isA<SellPayoutPick>(),
+        );
+      });
+
+      test('more than the wallet holds stays, saying what Max sells', () {
+        final short = applySell(sellCheckingFundsState, [
+          SellFundsRead(
+            sellAppWallet,
+            amount,
+            SellWalletBalance(
+              balanceSats: amount.sats - 1,
+              maxSats: amount.sats - 900,
+            ),
+          ),
+        ]);
+        expect((short as SellAmount).funds, SellFundsShort(amount.sats - 900));
+        expect((short.amount as AmountEditing).draft.text, '10');
+        // No max to name, never "up to 0": the reserve takes everything, or
+        // the fee rate is unknown.
+        for (final funds in [
+          const SellWalletBalance(balanceSats: 300, maxSats: null),
+          const SellWalletBalance(balanceSats: 300, maxSats: 0),
+          SellWalletBalance(balanceSats: amount.sats - 1, maxSats: null),
+        ]) {
+          final noMax = applySell(sellCheckingFundsState, [
+            SellFundsRead(sellAppWallet, amount, funds),
+          ]);
+          expect((noMax as SellAmount).funds, const SellFundsShort(null));
+        }
+        // An edit clears it.
+        final edited = applySell(short, const [
+          SellAmountChanged(AmountTyped('5')),
+        ]);
+        expect((edited as SellAmount).funds, const SellFundsNotChecked());
+      });
+
+      test('within the balance but above Max goes on', () {
+        // Max leans high (every coin an input, the fastest fee): the payin
+        // finds out with the fee picked on the review.
+        expect(
+          applySell(sellCheckingFundsState, [
+            SellFundsRead(
+              sellAppWallet,
+              amount,
+              SellWalletBalance(
+                balanceSats: amount.sats + 1,
+                maxSats: amount.sats - 1,
+              ),
+            ),
+          ]),
+          isA<SellPayoutPick>(),
+        );
+        // The whole balance leaves nothing for a fee, at any rate.
+        expect(
+          applySell(sellCheckingFundsState, [
+            SellFundsRead(
+              sellAppWallet,
+              amount,
+              SellWalletBalance(
+                balanceSats: amount.sats,
+                maxSats: amount.sats - 1,
+              ),
+            ),
+          ]),
+          isA<SellAmount>(),
+        );
+      });
+
+      test('a wallet that cannot be read does not hold the sale up', () {
+        expect(
+          applySell(sellCheckingFundsState, [
+            SellFundsRead(sellAppWallet, amount, const SellWalletUnreadable()),
+          ]),
+          isA<SellPayoutPick>(),
+        );
+      });
+
+      test('a late answer lands only on the Continue it was read for', () {
+        final edited = applySell(sellCheckingFundsState, const [
+          SellAmountChanged(AmountTyped('5')),
+        ]);
+        expect(
+          applySell(edited, [
+            SellFundsRead(
+              sellAppWallet,
+              amount,
+              SellWalletBalance(balanceSats: amount.sats, maxSats: amount.sats),
+            ),
+          ]),
+          edited,
+        );
+        // A second Continue while it is read waits for the first answer.
+        expect(
+          transitionSellFlow(
+            sellCheckingFundsState,
+            const SellAmountChanged(AmountContinuePressed()),
+          ).state,
+          sellCheckingFundsState,
+        );
+      });
+
+      test('an outside wallet is not read', () {
+        final external = applySell(sellAmountState, const [
+          SellSourcePicked(PayinFromExternal(BtcNetwork.bitcoin)),
+          SellAmountChanged(AmountTyped('10')),
+          SellAmountChanged(AmountContinuePressed()),
+        ]);
+        expect(external, isA<SellPayoutPick>());
+      });
     });
 
     test('Back from the payout keeps the amount and the source', () {

@@ -23,5 +23,17 @@
   "feeSourceElectrumDescription": "Прогноза за таксата от вашия сървър Electrum.",
   "feeSourceMempoolDescription": "Актуални ставки на таксите от вашия сървър Mempool (Портфейл › Сървъри).",
   "feeSourceRetry": "Повтори",
-  "feeSourceTitle": "Източник за оценка на таксите"
+  "feeSourceTitle": "Източник за оценка на таксите",
+  "sendCustomTotalMode": "Общо (sats)",
+  "sendCustomRateMode": "Ставка (sat/vB)",
+  "sendUseThisFee": "Използвай тази такса",
+  "sendCustomMinimumRate": "Минимум {rate} sat/vB.",
+  "sendCustomMinimumTotal": "Минимум {amount} sats ({rate} sat/vB).",
+  "sendCustomSizeUnavailable": "Първо въведи сума, за да се изчисли размерът на транзакцията.",
+  "sendCustomInvalid": "Въведи валидна такса.",
+  "sendCustomSubOne": "Транзакции под 1 sat/vB може да се потвърждават по-бавно.",
+  "sendEdit": "Редактирай",
+  "sendFeeTimeFast": "~10 мин",
+  "sendFeeCustom": "По избор",
+  "sendNetworkFees": "Такси за мрежата"
 }

@@ -29,5 +29,17 @@
   "feeSourceMempool": "Mempool",
   "feeSourceMempoolDescription": "Tasas de comisión en tiempo real de tu servidor Mempool (Cartera › Servidores).",
   "feeSourceRetry": "Reintentar",
-  "feeSourceTitle": "Fuente de estimación de comisiones"
+  "feeSourceTitle": "Fuente de estimación de comisiones",
+  "sendCustomTotalMode": "Total (sats)",
+  "sendCustomRateMode": "Tasa (sat/vB)",
+  "sendUseThisFee": "Usar esta comisión",
+  "sendCustomMinimumRate": "Mínimo {rate} sat/vB.",
+  "sendCustomMinimumTotal": "Mínimo {amount} sats ({rate} sat/vB).",
+  "sendCustomSizeUnavailable": "Introduce primero un importe para calcular el tamaño de la transacción.",
+  "sendCustomInvalid": "Introduce una comisión válida.",
+  "sendCustomSubOne": "Las transacciones por debajo de 1 sat/vB pueden tardar más en confirmarse.",
+  "sendEdit": "Editar",
+  "sendFeeTimeFast": "~10 min",
+  "sendFeeCustom": "Personalizada",
+  "sendNetworkFees": "Comisiones de red"
 }

@@ -765,10 +765,6 @@
   "@dcaSetupTitle": {
     "description": "AppBar title for DCA setup screen"
   },
-  "sellAdvancedOptions": "উন্নত বিকল্পসমূহ",
-  "@sellAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "paySinpeBeneficiario": "উপকারভোগী",
   "@paySinpeBeneficiario": {
     "description": "Label for beneficiary in SINPE details"
@@ -844,10 +840,6 @@
   "sellInstantPayments": "তাৎক্ষণিক পেমেন্ট",
   "@sellInstantPayments": {
     "description": "Display text for instant payment wallet"
-  },
-  "sellDone": "সম্পন্ন",
-  "@sellDone": {
-    "description": "Button to close bottom sheet"
   },
   "sellBitcoinOnChain": "Bitcoin অন-চেইন",
   "@sellBitcoinOnChain": {
@@ -979,14 +971,11 @@
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
   },
-  "payAdvancedOptions": "উন্নত বিকল্পসমূহ",
-  "@payAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "sellOrderNumber": "অর্ডার নম্বর",
   "@sellOrderNumber": {
     "description": "Label for order number"
   },
+  "sellNotEnoughFundsForFee": "এই পরিমাণ এবং নেটওয়ার্ক ফি দেওয়ার জন্য এই ওয়ালেটে যথেষ্ট তহবিল নেই।",
   "payDone": "সম্পন্ন",
   "@payDone": {
     "description": "Button to close bottom sheet"
@@ -1171,7 +1160,6 @@
   "exchangePayinLeaveTitle": "এই পেমেন্ট ছেড়ে যাবেন?",
   "exchangePayinLeaveMessage": "আপনি যদি ইতিমধ্যে পেমেন্ট করে থাকেন, এক্সচেঞ্জ তবুও তা পাবে। না করে থাকলে, অর্ডারটি নির্ধারিত সময়সীমায় মেয়াদোত্তীর্ণ হবে।",
   "exchangePayinStay": "থাকুন",
-  "exchangePayinExternalTitle": "নিচের ঠিকানায় ঠিক এই পরিমাণ পাঠান",
   "exchangePayinExternalWaiting": "আপনার পেমেন্টের অপেক্ষায়…",
   "exchangePayinRefusedByExchange": "এক্সচেঞ্জ এই পেমেন্টটি গ্রহণ করেনি। অর্ডার নম্বরসহ সহায়তার সাথে যোগাযোগ করুন।",
   "exchangePayinOrderEnded": "আপনার পেমেন্ট পাঠানোর আগেই এই অর্ডারটি শেষ হয়ে গেছে। কিছুই পাঠানো হয়নি।",
@@ -1289,5 +1277,9 @@
   "exchangeLandingCreateAccount": "অ্যাকাউন্ট তৈরি করুন",
   "exchangeShowOnWalletHome": "ওয়ালেটের হোম স্ক্রিনে এক্সচেঞ্জ দেখান",
   "exchangeAccessResetBody": "রিসেট করলে এই ডিভাইসে এক্সচেঞ্জ বন্ধ হবে এবং সাইন-ইন তথ্য মুছে যাবে।",
-  "exchangeDashboardAccountTooltip": "এক্সচেঞ্জ অ্যাকাউন্ট"
+  "exchangeDashboardAccountTooltip": "এক্সচেঞ্জ অ্যাকাউন্ট",
+  "sellNotEnoughFunds": "এই ওয়ালেটে ফি সহ যথেষ্ট তহবিল নেই। আপনি {amount} পর্যন্ত বিক্রি করতে পারেন।",
+  "withdrawInteracSecurityIntro": "ই-ট্রান্সফার গ্রহণ করতে উত্তরটি প্রয়োজন।",
+  "exchangePayinExternalForRecipient": "{recipient}-কে {amount}-এর জন্য",
+  "exchangeCopyAmount": "পরিমাণ কপি করুন"
 }

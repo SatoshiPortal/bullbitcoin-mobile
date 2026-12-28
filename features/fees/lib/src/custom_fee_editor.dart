@@ -7,8 +7,8 @@ import 'package:material_ui/material_ui.dart' show IntrinsicWidth;
 /// number pad has no check key) or from the keyboard check on Android. Null
 /// leaves all three inert, and Done then only closes the keyboard. No
 /// transaction state lives inside this view.
-class SendCustomFeeEditor extends StatefulWidget {
-  const SendCustomFeeEditor({
+class CustomFeeEditor extends StatefulWidget {
+  const CustomFeeEditor({
     super.key,
     required this.title,
     required this.switchLabel,
@@ -46,10 +46,10 @@ class SendCustomFeeEditor extends StatefulWidget {
   final String? warning;
 
   @override
-  State<SendCustomFeeEditor> createState() => _SendCustomFeeEditorState();
+  State<CustomFeeEditor> createState() => _CustomFeeEditorState();
 }
 
-class _SendCustomFeeEditorState extends State<SendCustomFeeEditor> {
+class _CustomFeeEditorState extends State<CustomFeeEditor> {
   FocusNode? _ownFocus;
 
   FocusNode get _focus =>

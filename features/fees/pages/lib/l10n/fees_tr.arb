@@ -23,5 +23,17 @@
   "feeSourceElectrumDescription": "Electrum sunucunuzdan alınan tahmini ücret.",
   "feeSourceMempoolDescription": "Mempool sunucunuzdan alınan anlık ücret oranları (Cüzdan › Sunucular).",
   "feeSourceRetry": "Retry",
-  "feeSourceTitle": "Ücret tahmini kaynağı"
+  "feeSourceTitle": "Ücret tahmini kaynağı",
+  "sendCustomTotalMode": "Toplam (sats)",
+  "sendCustomRateMode": "Oran (sat/vB)",
+  "sendUseThisFee": "Bu ücreti kullan",
+  "sendCustomMinimumRate": "En az {rate} sat/vB.",
+  "sendCustomMinimumTotal": "En az {amount} sats ({rate} sat/vB).",
+  "sendCustomSizeUnavailable": "İşlem boyutunu hesaplamak için önce bir tutar girin.",
+  "sendCustomInvalid": "Geçerli bir ücret girin.",
+  "sendCustomSubOne": "1 sat/vB altındaki işlemlerin onaylanması daha uzun sürebilir.",
+  "sendEdit": "Düzenle",
+  "sendFeeTimeFast": "~10 dk",
+  "sendFeeCustom": "Özel",
+  "sendNetworkFees": "Network ücretleri"
 }

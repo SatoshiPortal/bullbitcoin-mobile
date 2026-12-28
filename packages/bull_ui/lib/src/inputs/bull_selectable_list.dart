@@ -100,12 +100,18 @@ class _BullSelectableRow extends StatelessWidget {
         child: InkWell(
           radius: 2,
           onTap: onSelected,
-          child: Material(
-            elevation: isSelected ? 4 : 1,
-            borderRadius: BorderRadius.circular(context.bullShapes.card),
+          // A flat tile, outlined, its selection a heavier ink outline (Field
+          // Manual): no shadow.
+          child: Container(
             clipBehavior: Clip.hardEdge,
-            color: colors.surface,
-            shadowColor: colors.border,
+            decoration: BoxDecoration(
+              color: colors.cardBackground,
+              borderRadius: BorderRadius.circular(context.bullShapes.card),
+              border: Border.all(
+                color: isSelected ? colors.text : colors.border,
+                width: isSelected ? 2 : 1,
+              ),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(16.0),
               child: Row(
@@ -146,7 +152,9 @@ class _BullSelectableRow extends StatelessWidget {
                   ),
                   const Gap(8),
                   Icon(
-                    Icons.radio_button_checked_outlined,
+                    isSelected
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
                     color: isSelected ? colors.primary : colors.textMuted,
                   ),
                 ],

@@ -7,6 +7,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullAsyncStatusState,
         BullCopyValue,
         BullDetailsTableItem,
+        BullIdentifierSheet,
         BullTextLink,
         BullTypographyX,
         bullShortIdentifier;
@@ -94,8 +95,58 @@ BullDetailsTableItem _copyable(
   ),
 );
 
+/// Where the payout goes, as the user checks it before Confirm. Read as
+/// words (email, phone, payee): shown whole, wrapping, a tap copies. Codes
+/// (IBAN, account, CLABE, card…): shortened like an address, a tap opens the
+/// whole value with Copy, a long press copies.
+BullDetailsTableItem _accountRow(BuildContext context, AccountRow account) {
+  final label = account.field.label(context);
+  final value = account.value;
+  final loc = context.loc;
+  return switch (account.field) {
+    AccountField.email ||
+    AccountField.phone ||
+    AccountField.payee => BullDetailsTableItem(
+      label: label,
+      mutedLabel: true,
+      singleLineLabel: true,
+      displayWidget: BullCopyValue(
+        value: value,
+        textAlign: TextAlign.end,
+        semanticsLabel: '$label: $value',
+        copiedMessage: loc.copiedToClipboard,
+      ),
+    ),
+    AccountField.accountNumber ||
+    AccountField.bankAccount ||
+    AccountField.iban ||
+    AccountField.clabe ||
+    AccountField.card ||
+    AccountField.cbuCvu => BullDetailsTableItem(
+      label: label,
+      mutedLabel: true,
+      singleLineLabel: true,
+      displayWidget: BullTextLink(
+        text: bullShortIdentifier(value),
+        semanticsLabel: '$label: ${bullShortIdentifier(value)}',
+        textAlign: TextAlign.end,
+        copyValue: value,
+        copiedMessage: loc.copiedToClipboard,
+        onLongPressHint: loc.copyDialogButton,
+        onTap: () => BullIdentifierSheet.show(
+          context,
+          title: label,
+          value: value,
+          copyLabel: loc.copyDialogButton,
+          copiedMessage: loc.copiedToClipboard,
+        ),
+      ),
+    ),
+  };
+}
+
 /// The payout rows of a recipient: its payout method, name and first
-/// account detail (copyable).
+/// account detail.
 List<Widget> recipientReviewRows(
   BuildContext context, {
   required ReadyRecipient recipient,
@@ -116,8 +167,7 @@ List<Widget> recipientReviewRows(
         displayValue: name,
         mutedLabel: true,
       ),
-    if (account != null)
-      _copyable(context, account.field.label(context), account.value),
+    if (account != null) _accountRow(context, account),
   ];
 }
 

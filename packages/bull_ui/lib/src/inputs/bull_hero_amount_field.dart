@@ -9,6 +9,7 @@ import '../layout/known_intrinsic_height.dart';
 import '../theme/bull_theme.dart';
 import '../theme/bull_tokens.dart';
 import '../theme/bull_typography.dart';
+import '../feedback/bull_shimmer.dart';
 import 'bull_amount_input_formatter.dart';
 
 /// An amount typed in one currency or unit, as the hero of its screen
@@ -26,6 +27,8 @@ class BullHeroAmountField extends StatelessWidget {
     required this.decimals,
     this.focusNode,
     this.equivalent,
+    this.reserveEquivalent = false,
+    this.equivalentLoading = false,
     this.flipLabel,
     this.onFlip,
     this.validator,
@@ -58,6 +61,13 @@ class BullHeroAmountField extends StatelessWidget {
 
   /// The amount in the other unit, such as `≈ 55,919 sats`.
   final String? equivalent;
+
+  /// Keeps the [equivalent] line's height while it has no text, so the
+  /// amount does not move when the line appears (a rate arriving).
+  final bool reserveEquivalent;
+
+  /// Shows a shimmer in the [equivalent] line while it is being worked out.
+  final bool equivalentLoading;
 
   /// What the flip switches to, read by assistive technology.
   final String? flipLabel;
@@ -120,6 +130,27 @@ class BullHeroAmountField extends StatelessWidget {
             style: context.bullType.body.copyWith(
               color: context.bull.textMuted,
             ),
+          ),
+        ] else if (reserveEquivalent || equivalentLoading) ...[
+          const SizedBox(height: BullSpacing.xxs),
+          // The line's own height, empty or shimmering, so nothing below
+          // moves once its text arrives.
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              ExcludeSemantics(
+                child: Text(
+                  ' ',
+                  style: context.bullType.body.copyWith(
+                    color: context.bull.textMuted,
+                  ),
+                ),
+              ),
+              if (equivalentLoading)
+                const ExcludeSemantics(
+                  child: BullShimmerLine(width: 96, padding: EdgeInsets.zero),
+                ),
+            ],
           ),
         ],
       ],

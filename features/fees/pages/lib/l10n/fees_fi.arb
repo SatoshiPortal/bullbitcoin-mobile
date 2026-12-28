@@ -23,5 +23,17 @@
   "feeSourceElectrumDescription": "Maksuarvio Electrum-palvelimeltasi.",
   "feeSourceMempoolDescription": "Reaaliaikaiset maksutasot Mempool-palvelimeltasi (Lompakko › Palvelimet).",
   "feeSourceRetry": "Yritä uudelleen",
-  "feeSourceTitle": "Maksuarvion lähde"
+  "feeSourceTitle": "Maksuarvion lähde",
+  "sendCustomTotalMode": "Yhteensä (sats)",
+  "sendCustomRateMode": "Taso (sat/vB)",
+  "sendUseThisFee": "Käytä tätä maksua",
+  "sendCustomMinimumRate": "Vähintään {rate} sat/vB.",
+  "sendCustomMinimumTotal": "Vähintään {amount} sats ({rate} sat/vB).",
+  "sendCustomSizeUnavailable": "Syötä ensin summa, jotta tapahtuman koko voidaan laskea.",
+  "sendCustomInvalid": "Syötä kelvollinen maksu.",
+  "sendCustomSubOne": "Alle 1 sat/vB:n tapahtumien vahvistus voi kestää kauemmin.",
+  "sendEdit": "Muokkaa",
+  "sendFeeTimeFast": "~10 min",
+  "sendFeeCustom": "Oma",
+  "sendNetworkFees": "Verkkokulut"
 }

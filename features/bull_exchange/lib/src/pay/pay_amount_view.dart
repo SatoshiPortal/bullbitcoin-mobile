@@ -134,6 +134,7 @@ class _PayAmountViewState extends State<PayAmountView> {
         if (quote is RateFailed)
           BullButton.secondary(
             label: context.loc.retry,
+            uppercase: true,
             onPressed: () => widget.onEvent(
               const PayAmountChanged(AmountRateRetryPressed()),
             ),
