@@ -75,7 +75,15 @@ final class ArkExpiryWarning {
       for (final v in live)
         if (v.refreshScheduled) v.id,
     };
-    if (mayRetire) retiredIds.addAll(scheduled);
+    if (mayRetire) {
+      retiredIds.addAll(scheduled);
+      // Spent, exited or paid out: nothing is left to expire.
+      retiredIds.addAll([
+        for (final v in snapshot.vtxos)
+          if (v.state == ArkVtxoState.spent || v.state == ArkVtxoState.exited)
+            v.id,
+      ]);
+    }
     final retired = {for (final id in retiredIds) 'vtxo:$id'};
     final expiries = {
       for (final v in live)
@@ -103,8 +111,8 @@ final class ArkExpiryWarning {
   }
 
   /// Each obligation retains its earliest admitted deadline until a scheduled
-  /// refresh or positive linked replacement, never just disappearance from the
-  /// current inventory.
+  /// refresh, a positive linked replacement or a VTXO seen spent or exited,
+  /// never just disappearance from the current inventory.
   Map<String, DateTime> get deadlines {
     final notifyAt = this.notifyAt;
     if (notifyAt == null) return const {};

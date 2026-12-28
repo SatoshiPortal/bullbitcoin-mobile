@@ -44,11 +44,12 @@ ArkVtxo vtxo(
   int expiry, {
   bool delegated = false,
   bool scheduled = false,
+  ArkVtxoState state = ArkVtxoState.spendable,
 }) => ArkVtxo(
   id: id,
   amount: Sats.fromInt(1000),
   expiryHeight: expiry,
-  state: ArkVtxoState.spendable,
+  state: state,
   pendingRound: delegated,
   refreshScheduled: scheduled,
 );
@@ -81,6 +82,21 @@ ArkSnapshot observed({
 );
 
 void main() {
+  test('a VTXO that was spent, exited or paid out raises no alarm later', () {
+    final vtxos = [
+      vtxo('paid', 200, state: ArkVtxoState.spent),
+      vtxo('exited', 200, state: ArkVtxoState.exited),
+      vtxo('unknown', 300, state: ArkVtxoState.unknown),
+    ];
+    final warning = ArkExpiryWarning.fromSnapshot(observed(vtxos: vtxos));
+    expect(warning?.retiredKeys, {'vtxo:paid', 'vtxo:exited'});
+    expect(warning?.expiries, {'vtxo:unknown': 300});
+
+    final old = ArkExpiryWarning.fromSnapshot(
+      observed(vtxos: vtxos, stale: true),
+    );
+    expect(old?.retiredKeys, isEmpty);
+  });
   test('abandoned board presence cannot prove linked retirement', () {
     final abandoned = ArkVtxo(
       id: 'old',
