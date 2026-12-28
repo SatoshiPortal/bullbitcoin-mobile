@@ -57,7 +57,7 @@ class ActivityPendingFrame extends StatelessWidget {
                   currentState: .broadcast,
                 ),
                 status: .word(.paymentSent),
-                explanation: .word(.paymentSentDetails),
+                explanation: .on(.bitcoin, .paymentSentDetails),
                 amountSat: 125000,
               )
             : null,

@@ -555,19 +555,13 @@ PaymentNodeLayout layoutExchange({
 
 const liquidGauge = Rect.fromLTRB(160, 190, 290, 450);
 
-/// Row k sits at the level of step k's boundary on the gauge, so a proven
-/// step is a level the liquid has reached.
+/// The step column beside the gauge, read in the direction of the payment.
 PaymentNodeLayout layoutLiquid({
   required int count,
   required List<String> labels,
+  bool incoming = false,
 }) => _column(
-  rows: [
-    for (var k = 0; k < count; k++)
-      math.max(
-        liquidGauge.top + 4,
-        liquidGauge.bottom - liquidGauge.height * (k + 1) / count,
-      ),
-  ],
+  rows: _directedRows(count, incoming),
   labels: labels,
   obstacles: [
     Rect.fromLTRB(

@@ -459,6 +459,7 @@ class PaymentScenes {
           palette,
           steps,
           incoming,
+          sentElapsed,
         );
       case BullPaymentNetwork.ark:
         _ark(

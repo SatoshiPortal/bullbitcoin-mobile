@@ -437,7 +437,11 @@ BullPaymentProgress animationProgress(
     refund: refunding ? refund : null,
     swapRoute: network == BullPaymentNetwork.boltz ? swapRoute : null,
     currentFraction: network == BullPaymentNetwork.arkExit ? fraction : null,
-    sentStep: network == BullPaymentNetwork.bitcoin ? 2 : null,
+    sentStep: switch (network) {
+      BullPaymentNetwork.bitcoin => 2,
+      BullPaymentNetwork.liquid => 1,
+      _ => null,
+    },
   );
 }
 

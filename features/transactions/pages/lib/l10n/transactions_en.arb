@@ -868,17 +868,9 @@
   "@paymentStatusSigning": {
     "description": "Payment status: the transaction is being signed"
   },
-  "paymentStatusBroadcasted": "Broadcasted",
-  "@paymentStatusBroadcasted": {
-    "description": "Payment status: the transaction is on the network"
-  },
   "paymentStatusConfirmed": "Confirmed",
   "@paymentStatusConfirmed": {
     "description": "Payment status: the transaction is confirmed"
-  },
-  "paymentStatusReceivedConfirmed": "Confirmed",
-  "@paymentStatusReceivedConfirmed": {
-    "description": "Payment status: an incoming payment is confirmed. Same wording as the receive flow"
   },
   "paymentStatusPendingMempool": "Pending in the mempool",
   "@paymentStatusPendingMempool": {
@@ -1377,9 +1369,15 @@
   "@paymentStatusPaymentSent": {
     "description": "Headline of an unconfirmed Bitcoin send"
   },
-  "paymentStatusPaymentSentDetails": "Waiting for the Bitcoin network to confirm it. You can close this screen.",
+  "paymentStatusPaymentSentDetails": "Waiting for the {network} network to confirm it. You can close this screen.",
   "@paymentStatusPaymentSentDetails": {
-    "description": "Under Payment sent"
+    "description": "Under Payment sent",
+    "placeholders": {
+      "network": {
+        "type": "String",
+        "example": "Liquid"
+      }
+    }
   },
   "paymentStatusPaymentSentLate": "It’s taking longer than usual to appear in your wallet. Don’t send it again.",
   "@paymentStatusPaymentSentLate": {
@@ -1389,10 +1387,6 @@
   "@paymentStatusPaymentConfirmed": {
     "description": "Headline of a confirmed Bitcoin send"
   },
-  "paymentStatusPaymentConfirmedDetails": "The Bitcoin network has confirmed your payment.",
-  "@paymentStatusPaymentConfirmedDetails": {
-    "description": "Under Payment confirmed"
-  },
   "paymentStatusReceivingPayment": "Receiving payment…",
   "@paymentStatusReceivingPayment": {
     "description": "Headline of a Payjoin receive that is not on the network yet"
@@ -1401,17 +1395,29 @@
   "@paymentStatusPaymentIncoming": {
     "description": "Headline of an unconfirmed Bitcoin receive"
   },
-  "paymentStatusPaymentIncomingDetails": "Waiting for the Bitcoin network to confirm it. It can still be reversed.",
+  "paymentStatusPaymentIncomingDetails": "Waiting for the {network} network to confirm it. It can still be reversed.",
   "@paymentStatusPaymentIncomingDetails": {
-    "description": "Under Payment incoming"
+    "description": "Under Payment incoming",
+    "placeholders": {
+      "network": {
+        "type": "String",
+        "example": "Liquid"
+      }
+    }
   },
   "paymentStatusPaymentReceived": "Payment received",
   "@paymentStatusPaymentReceived": {
     "description": "Headline of a confirmed Bitcoin receive"
   },
-  "paymentStatusPaymentReceivedDetails": "The Bitcoin network has confirmed this payment.",
+  "paymentStatusPaymentReceivedDetails": "The {network} network has confirmed this payment.",
   "@paymentStatusPaymentReceivedDetails": {
-    "description": "Under Payment received"
+    "description": "Under Payment received",
+    "placeholders": {
+      "network": {
+        "type": "String",
+        "example": "Liquid"
+      }
+    }
   },
   "paymentStatusPayjoinSendSetup": "Arranging Payjoin with the recipient…",
   "@paymentStatusPayjoinSendSetup": {
@@ -1615,7 +1621,7 @@
   },
   "paymentStatusDirectConfirmed": "The {network} network has confirmed your payment.",
   "@paymentStatusDirectConfirmed": {
-    "description": "Under the headline of a confirmed Lightning receive the sender paid straight on chain",
+    "description": "Under the headline of a payment its chain has confirmed: a send, or a Lightning receive the sender paid straight on chain",
     "placeholders": {
       "network": {
         "type": "String",

@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'dart:typed_data';
 
@@ -15,6 +16,7 @@ Future<ByteData> raster(
   BullAppSetupScene? setup,
   BullPaymentPhase phase = BullPaymentPhase.sending,
   double elapsed = 1,
+  double? sentElapsed,
 }) async {
   final recorder = ui.PictureRecorder();
   PaymentScenes().paint(
@@ -28,6 +30,7 @@ Future<ByteData> raster(
     springRoll: 0,
     palette: PaymentAnimationPalette.standard,
     framed: framed,
+    sentElapsed: sentElapsed,
     setup: network == BullPaymentNetwork.appSetup
         ? setup ?? BullAppSetupScene(owners: const [], phases: const [])
         : null,
@@ -209,6 +212,28 @@ void main() {
     expect(pixel(d, 335, 300), 0x000000, reason: 'right of the frame');
   });
 
+  testWidgets('liquid turns teal once sent, and only then', (tester) async {
+    Future<int> tealest({double? sentElapsed}) async {
+      final d = await raster(
+        tester,
+        network: BullPaymentNetwork.liquid,
+        elapsed: 3,
+        sentElapsed: sentElapsed,
+      );
+      var best = 0;
+      for (var y = 400; y <= 445; y++) {
+        for (var x = 170; x <= 280; x++) {
+          final i = (y * 336 + x) * 4;
+          best = math.max(best, d.getUint8(i + 1) - d.getUint8(i));
+        }
+      }
+      return best;
+    }
+
+    expect(await tealest(), lessThan(0x10));
+    expect(await tealest(sentElapsed: 3), greaterThan(0x30));
+  });
+
   for (final tilt in [.37, -.37]) {
     testWidgets('liquid fills both bottom corners of the gauge at tilt $tilt', (
       tester,
@@ -240,7 +265,8 @@ void main() {
         var best = 0;
         for (var y = 425; y <= 445; y++) {
           for (var x = x0; x <= x1; x++) {
-            final i = (y * 336 + x) * 4;
+            // The confirmed liquid is teal: its green channel is the bright one.
+            final i = (y * 336 + x) * 4 + 1;
             if (d.getUint8(i) > best) best = d.getUint8(i);
           }
         }

@@ -200,7 +200,8 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
     final progress = widget.progress;
     if (progress == null) return false;
     return switch (widget.network) {
-      BullPaymentNetwork.bitcoin => progress.hasReachedSent,
+      BullPaymentNetwork.bitcoin ||
+      BullPaymentNetwork.liquid => progress.hasReachedSent,
       // The claim broadcast.
       BullPaymentNetwork.boltz =>
         progress.completed >= 3 &&

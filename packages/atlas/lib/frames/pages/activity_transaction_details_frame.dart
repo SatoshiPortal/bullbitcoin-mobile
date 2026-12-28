@@ -137,39 +137,38 @@ class ActivityTransactionDetailsFrame extends StatelessWidget {
                 copy.paymentStatusConfirmed,
               ]
             : [
-                if (!incoming)
-                  liquid
-                      ? copy.paymentStatusSigning
-                      : copy.paymentStatusSending,
-                switch ((incoming, liquid)) {
-                  (true, true) => copy.paymentStatusPaymentDetected,
-                  (true, false) => copy.paymentStatusIncoming,
-                  (false, true) => copy.paymentStatusBroadcasted,
-                  (false, false) => copy.paymentStatusSent,
-                },
+                if (incoming)
+                  copy.paymentStatusIncoming
+                else ...[
+                  copy.paymentStatusSending,
+                  copy.paymentStatusSent,
+                ],
                 copy.paymentStatusConfirmed,
               ];
+        final network = liquid
+            ? BullPaymentNetwork.liquid
+            : BullPaymentNetwork.bitcoin;
         final (
           TransactionPaymentText status,
-          TransactionPaymentText? explanation,
-        ) = switch ((liquid, incoming, pending)) {
-          (true, _, true) => (const .word(.pendingMempool), null),
-          (true, _, false) => (.text(steps.last), null),
-          (false, true, true) => (
+          TransactionPaymentText explanation,
+        ) = switch ((incoming, pending)) {
+          (true, true) => (
             const .word(.paymentIncoming),
-            const .word(.paymentIncomingDetails),
+            .on(network, .paymentIncomingDetails),
           ),
-          (false, true, false) => (
+          (true, false) => (
             const .word(.paymentReceived),
-            const .word(.paymentReceivedDetails),
+            .on(network, .paymentReceivedDetails),
           ),
-          (false, false, true) => (
+          (false, true) => (
             const .word(.paymentSent),
-            .word(fallback ? .payjoinSendFailed : .paymentSentDetails),
+            fallback
+                ? const .word(.payjoinSendFailed)
+                : .on(network, .paymentSentDetails),
           ),
-          (false, false, false) => (
+          (false, false) => (
             const .word(.paymentConfirmed),
-            const .word(.paymentConfirmedDetails),
+            .on(network, .directConfirmed),
           ),
         };
         final motion =
@@ -189,7 +188,7 @@ class ActivityTransactionDetailsFrame extends StatelessWidget {
           onClose: close,
           statusData: canSwitch
               ? TransactionPaymentStatusData(
-                  network: liquid ? .liquid : .bitcoin,
+                  network: network,
                   direction: incoming ? .incoming : .outgoing,
                   phase: pending ? .sending : .success,
                   progress: transactionPaymentProgress(

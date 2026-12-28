@@ -88,12 +88,11 @@ void main() {
             greaterThan(coloredPixels(send, 400, 415)),
           );
           var different = false;
-          // The Bitcoin step column reads bottom-up when sending and
-          // top-down when receiving (reference layoutBitcoin), so only the
-          // block area, right of the column and its labels, is compared.
-          final from = network == BullPaymentNetwork.bitcoin ? 124 : 0;
+          // The step column reads bottom-up when sending and top-down when
+          // receiving, so only the drawing, right of the column and its
+          // labels, is compared.
           for (var y = 0; y < 696; y++) {
-            for (var x = from; x < 306; x++) {
+            for (var x = 124; x < 306; x++) {
               final i = (y * 336 + x) * 4;
               if (send[i] != receive[i] ||
                   send[i + 1] != receive[i + 1] ||

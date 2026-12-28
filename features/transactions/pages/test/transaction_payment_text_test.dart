@@ -52,28 +52,16 @@ void main() {
         TransactionPaymentWord.refundInProgress: 'Refund in progress',
         TransactionPaymentWord.failed: 'Failed',
         TransactionPaymentWord.pendingMempool: 'Pending in the mempool',
-        TransactionPaymentWord.broadcastWaiting: TransactionsLocalizations.of(
-          context,
-        ).transactionBroadcastWaiting,
-        TransactionPaymentWord.broadcastWaitExpired:
-            TransactionsLocalizations.of(context)
-                .transactionBroadcastWaitExpired,
         TransactionPaymentWord.swapExpired: 'Expired',
         TransactionPaymentWord.sendingPayment: 'Sending payment…',
         TransactionPaymentWord.sendingPaymentDetails:
             'Signing and broadcasting your transaction.',
         TransactionPaymentWord.paymentSent: 'Payment sent',
-        TransactionPaymentWord.paymentSentDetails: 'Waiting for the Bitcoin network to confirm it. You can close this screen.',
         TransactionPaymentWord.paymentSentLate: 'It’s taking longer than usual to appear in your wallet. Don’t send it again.',
         TransactionPaymentWord.paymentConfirmed: 'Payment confirmed',
-        TransactionPaymentWord.paymentConfirmedDetails:
-            'The Bitcoin network has confirmed your payment.',
         TransactionPaymentWord.receivingPayment: 'Receiving payment…',
         TransactionPaymentWord.paymentIncoming: 'Payment incoming',
-        TransactionPaymentWord.paymentIncomingDetails: 'Waiting for the Bitcoin network to confirm it. It can still be reversed.',
         TransactionPaymentWord.paymentReceived: 'Payment received',
-        TransactionPaymentWord.paymentReceivedDetails:
-            'The Bitcoin network has confirmed this payment.',
         TransactionPaymentWord.payjoinSendSetup:
             'Arranging Payjoin with the recipient…',
         TransactionPaymentWord.payjoinSendReady:

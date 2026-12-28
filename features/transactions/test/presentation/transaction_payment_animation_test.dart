@@ -273,51 +273,108 @@ void main() {
       );
     });
 
-    test('a Liquid send keeps its own wording', () {
-      final pending = pendingSendAnimation(
-        labels,
-        isLiquid: true,
-        broadcast: true,
-        late: false,
-      );
-      expect(pending.network, BullPaymentNetwork.liquid);
-      expect(pending.progress.steps, ['Signing', 'Broadcasted', 'Confirmed']);
-    });
-
-    for (final (broadcast, late, headline, explanation) in [
+    for (final (incoming, confirmed, headline, explanation) in [
       (
         false,
         false,
-        TransactionPaymentWord.sendingPayment,
-        TransactionPaymentWord.sendingPaymentDetails,
+        TransactionPaymentWord.paymentSent,
+        TransactionPaymentChainWord.paymentSentDetails,
+      ),
+      (
+        false,
+        true,
+        TransactionPaymentWord.paymentConfirmed,
+        TransactionPaymentChainWord.directConfirmed,
       ),
       (
         true,
         false,
-        TransactionPaymentWord.paymentSent,
-        TransactionPaymentWord.paymentSentDetails,
+        TransactionPaymentWord.paymentIncoming,
+        TransactionPaymentChainWord.paymentIncomingDetails,
       ),
       (
         true,
         true,
-        TransactionPaymentWord.paymentSent,
-        TransactionPaymentWord.paymentSentLate,
+        TransactionPaymentWord.paymentReceived,
+        TransactionPaymentChainWord.paymentReceivedDetails,
       ),
     ]) {
-      test('a send the wallet does not list yet: broadcast $broadcast, '
-          'late $late', () {
-        final animation = pendingSendAnimation(
-          labels,
-          isLiquid: false,
-          broadcast: broadcast,
-          late: late,
-          amountSat: 1000,
+      test('Liquid reads as Bitcoin does: incoming $incoming, '
+          'confirmed $confirmed', () {
+        TransactionPaymentAnimation animate({required bool liquid}) =>
+            transactionPaymentAnimation(
+              state(
+                Transaction(
+                  walletTransaction: walletTx(
+                    'tx',
+                    incoming: incoming,
+                    confirmed: confirmed,
+                    liquid: liquid,
+                  ),
+                ),
+              ),
+              labels,
+            )!;
+        final bitcoin = animate(liquid: false), liquid = animate(liquid: true);
+        expect(liquid.network, BullPaymentNetwork.liquid);
+        expect(liquid.progress, bitcoin.progress);
+        expect(liquid.phase, bitcoin.phase);
+        expect(liquid.direction, bitcoin.direction);
+        expect(liquid.status, TransactionPaymentText.word(headline));
+        expect(
+          liquid.explanation,
+          TransactionPaymentText.on(BullPaymentNetwork.liquid, explanation),
         );
-        expect(animation.progress.hasReachedSent, broadcast);
-        expect(animation.amountSat, 1000);
-        expect(animation.status, TransactionPaymentText.word(headline));
-        expect(animation.explanation, TransactionPaymentText.word(explanation));
+        expect(
+          bitcoin.explanation,
+          TransactionPaymentText.on(BullPaymentNetwork.bitcoin, explanation),
+        );
       });
+    }
+
+    for (final liquid in [false, true]) {
+      for (final (broadcast, late, headline, explanation) in [
+        (
+          false,
+          false,
+          TransactionPaymentWord.sendingPayment,
+          const TransactionPaymentText.word(
+            TransactionPaymentWord.sendingPaymentDetails,
+          ),
+        ),
+        (
+          true,
+          false,
+          TransactionPaymentWord.paymentSent,
+          TransactionPaymentText.on(
+            liquid ? BullPaymentNetwork.liquid : BullPaymentNetwork.bitcoin,
+            TransactionPaymentChainWord.paymentSentDetails,
+          ),
+        ),
+        (
+          true,
+          true,
+          TransactionPaymentWord.paymentSent,
+          const TransactionPaymentText.word(
+            TransactionPaymentWord.paymentSentLate,
+          ),
+        ),
+      ]) {
+        test('a send the wallet does not list yet: broadcast $broadcast, '
+            'late $late, liquid $liquid', () {
+          final animation = pendingSendAnimation(
+            labels,
+            isLiquid: liquid,
+            broadcast: broadcast,
+            late: late,
+            amountSat: 1000,
+          );
+          expect(animation.progress.hasReachedSent, broadcast);
+          expect(animation.amountSat, 1000);
+          expect(animation.status, TransactionPaymentText.word(headline));
+          expect(animation.explanation, explanation);
+        });
+      }
     }
 
     test('receive is detected, then confirmed', () {
@@ -649,7 +706,9 @@ void main() {
         ['Payjoin setup', 'Payjoin ready', 'Sent', 'Confirmed'],
         BullPayjoinTag.arranging,
         TransactionPaymentWord.sendingPayment,
-        TransactionPaymentWord.payjoinSendSetup,
+        const TransactionPaymentText.word(
+          TransactionPaymentWord.payjoinSendSetup,
+        ),
       ),
       (
         'proposed send',
@@ -658,7 +717,9 @@ void main() {
         ['Payjoin setup', 'Payjoin ready', 'Sent', 'Confirmed'],
         BullPayjoinTag.ready,
         TransactionPaymentWord.sendingPayment,
-        TransactionPaymentWord.payjoinSendReady,
+        const TransactionPaymentText.word(
+          TransactionPaymentWord.payjoinSendReady,
+        ),
       ),
       (
         'paused send',
@@ -670,7 +731,9 @@ void main() {
         ['Payjoin setup', 'Paused', 'Sent', 'Confirmed'],
         BullPayjoinTag.arranging,
         TransactionPaymentWord.paymentPaused,
-        TransactionPaymentWord.paymentPausedDetails,
+        const TransactionPaymentText.word(
+          TransactionPaymentWord.paymentPausedDetails,
+        ),
       ),
       (
         'expired send',
@@ -679,7 +742,9 @@ void main() {
         ['Payjoin setup', 'Payjoin ready', 'Sent', 'Confirmed'],
         BullPayjoinTag.arranging,
         TransactionPaymentWord.payjoinExpired,
-        TransactionPaymentWord.payjoinSendExpired,
+        const TransactionPaymentText.word(
+          TransactionPaymentWord.payjoinSendExpired,
+        ),
       ),
       (
         'completed send',
@@ -688,7 +753,10 @@ void main() {
         ['Payjoin setup', 'Payjoin ready', 'Sent', 'Confirmed'],
         BullPayjoinTag.ready,
         TransactionPaymentWord.paymentSent,
-        TransactionPaymentWord.paymentSentDetails,
+        const TransactionPaymentText.on(
+          BullPaymentNetwork.bitcoin,
+          TransactionPaymentChainWord.paymentSentDetails,
+        ),
       ),
       (
         'confirmed send',
@@ -697,7 +765,10 @@ void main() {
         ['Payjoin setup', 'Payjoin ready', 'Sent', 'Confirmed'],
         BullPayjoinTag.ready,
         TransactionPaymentWord.paymentConfirmed,
-        TransactionPaymentWord.paymentConfirmedDetails,
+        const TransactionPaymentText.on(
+          BullPaymentNetwork.bitcoin,
+          TransactionPaymentChainWord.directConfirmed,
+        ),
       ),
       (
         'aborted send',
@@ -706,7 +777,9 @@ void main() {
         ['Payjoin setup', 'Payjoin failed', 'Sent', 'Confirmed'],
         null,
         TransactionPaymentWord.paymentSent,
-        TransactionPaymentWord.payjoinSendFailed,
+        const TransactionPaymentText.word(
+          TransactionPaymentWord.payjoinSendFailed,
+        ),
       ),
       (
         'requested receive',
@@ -715,7 +788,9 @@ void main() {
         ['Payjoin setup', 'Payjoin ready', 'Incoming', 'Confirmed'],
         BullPayjoinTag.arranging,
         TransactionPaymentWord.receivingPayment,
-        TransactionPaymentWord.payjoinReceiveSetup,
+        const TransactionPaymentText.word(
+          TransactionPaymentWord.payjoinReceiveSetup,
+        ),
       ),
       (
         'proposed receive',
@@ -724,7 +799,9 @@ void main() {
         ['Payjoin setup', 'Payjoin ready', 'Incoming', 'Confirmed'],
         BullPayjoinTag.ready,
         TransactionPaymentWord.receivingPayment,
-        TransactionPaymentWord.payjoinReceiveReady,
+        const TransactionPaymentText.word(
+          TransactionPaymentWord.payjoinReceiveReady,
+        ),
       ),
       (
         'aborted receive',
@@ -733,7 +810,9 @@ void main() {
         ['Payjoin setup', 'Payjoin failed', 'Incoming', 'Confirmed'],
         null,
         TransactionPaymentWord.paymentIncoming,
-        TransactionPaymentWord.payjoinReceiveFailed,
+        const TransactionPaymentText.word(
+          TransactionPaymentWord.payjoinReceiveFailed,
+        ),
       ),
       (
         'confirmed receive',
@@ -742,7 +821,10 @@ void main() {
         ['Payjoin setup', 'Payjoin ready', 'Incoming', 'Confirmed'],
         BullPayjoinTag.ready,
         TransactionPaymentWord.paymentReceived,
-        TransactionPaymentWord.paymentReceivedDetails,
+        const TransactionPaymentText.on(
+          BullPaymentNetwork.bitcoin,
+          TransactionPaymentChainWord.paymentReceivedDetails,
+        ),
       ),
     ]) {
       test('a $name reads as a Bitcoin payment', () {
@@ -769,7 +851,7 @@ void main() {
         expect(animation.payjoin, tag);
         expect(animation.amountQualifier, isNull);
         expect(animation.status, TransactionPaymentText.word(headline));
-        expect(animation.explanation, TransactionPaymentText.word(explanation));
+        expect(animation.explanation, explanation);
       });
     }
 
