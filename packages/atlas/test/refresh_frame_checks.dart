@@ -55,7 +55,7 @@ Future<void> expectFrameRefresh(
 }) async {
   final indicator = find.byType(BullRefreshIndicator);
   expect(indicator, findsOneWidget);
-  const markKey = ValueKey('bull-refresh-mark');
+  const markKey = ValueKey('bull-refresh-cubes');
   final mark = find.byKey(markKey);
   final before = tester.getRect(first);
   final slowBefore = slow == null ? null : tester.getRect(slow);

@@ -588,7 +588,7 @@ void main() {
       final line = find.byElementPredicate(
         (element) => element == lines.single,
       );
-      final mark = find.byKey(const ValueKey('bull-refresh-mark'));
+      final mark = find.byKey(const ValueKey('bull-refresh-cubes'));
       expect(mark, findsOneWidget);
       expect(
         tester.getTopLeft(line).dy,
@@ -653,7 +653,7 @@ void main() {
       });
       expect(lines, isEmpty);
       expect(find.byKey(const ValueKey('bull-refresh-progress')), findsNothing);
-      expect(find.byKey(const ValueKey('bull-refresh-mark')), findsOneWidget);
+      expect(find.byKey(const ValueKey('bull-refresh-cubes')), findsOneWidget);
 
       await tester.pumpAndSettle();
       await shown;
@@ -671,7 +671,7 @@ void main() {
       await drag.moveBy(const Offset(0, 4));
       await tester.pump(const Duration(milliseconds: 12));
     }
-    final mark = find.byKey(const ValueKey('bull-refresh-mark'));
+    final mark = find.byKey(const ValueKey('bull-refresh-cubes'));
     final card = find.byType(BullShortcutBar);
     expect(find.byKey(const ValueKey('bull-refresh-progress')), findsNothing);
     expect(

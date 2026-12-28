@@ -72,7 +72,7 @@ void main() {
     final line = find.byKey(const ValueKey('bull-refresh-progress'));
     final y = tester.getTopLeft(line).dy;
     expect(y, tester.getBottomLeft(find.byType(BullTopBar)).dy);
-    expect(find.byKey(const ValueKey('bull-refresh-mark')), findsOneWidget);
+    expect(find.byKey(const ValueKey('bull-refresh-cubes')), findsOneWidget);
     verify(cubit.refresh).called(1);
 
     final boundary = tester.renderObject<RenderRepaintBoundary>(

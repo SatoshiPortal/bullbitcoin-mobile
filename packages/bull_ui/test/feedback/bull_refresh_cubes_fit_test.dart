@@ -3,12 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('the whole mark fits inside the parallax gap throughout a pull', (
+  testWidgets('the whole cubes fit inside the parallax gap throughout a pull', (
     tester,
   ) async {
     const header = ValueKey('header');
     const row = ValueKey('row');
-    const mark = ValueKey('bull-refresh-mark');
+    const mark = ValueKey('bull-refresh-cubes');
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(platform: TargetPlatform.android),
