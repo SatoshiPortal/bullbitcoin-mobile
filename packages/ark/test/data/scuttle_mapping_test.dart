@@ -638,15 +638,17 @@ void main() {
       List<String> ids = const ['a', 'b'],
     ]) => scuttleUnreferencedPaymentOutcome(ids, history);
 
-    test('is the bitcoin payment that used its VTXOs', () {
-      expect(
-        outcome([_bitcoin(ScuttleMovementStatus.pending)]),
-        ArkOperationStatus.pending,
-      );
-      expect(
-        outcome([_bitcoin(ScuttleMovementStatus.successful)]),
-        ArkOperationStatus.succeeded,
-      );
+    test('is the payment that used its VTXOs', () {
+      for (final kind in ['send', 'send_onchain']) {
+        expect(
+          outcome([_bitcoin(ScuttleMovementStatus.pending, kind: kind)]),
+          ArkOperationStatus.pending,
+        );
+        expect(
+          outcome([_bitcoin(ScuttleMovementStatus.successful, kind: kind)]),
+          ArkOperationStatus.succeeded,
+        );
+      }
     });
 
     test('stays unknown when history does not prove it', () {
