@@ -2807,7 +2807,7 @@ void main() {
         expect(bloc.state.confirmedNote, 'confirmed snapshot');
         expect(
           Uri.parse(bloc.state.paymentRequest).queryParameters['message'],
-          latest.isEmpty ? null : latest,
+          isNull,
         );
 
         // Switching rails starts a fresh request without this wallet's draft.

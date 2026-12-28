@@ -162,7 +162,7 @@ void main() {
           ),
         ),
       );
-      const request = 'bitcoin:bc1qpublic?amount=0.00025&message=Coffee';
+      const request = 'bitcoin:bc1qpublic?amount=0.00025';
       // No copy buttons on the page: the address opens its sheet, which
       // shows the whole request.
       expect(find.bySemanticsLabel('Copy link'), findsNothing);
