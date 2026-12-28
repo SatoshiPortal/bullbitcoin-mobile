@@ -44,18 +44,17 @@ void main() {
                   phase: BullPaymentPhase.sending,
                   framed: true,
                   progress: BullPaymentProgress(
-                    steps: ['Order placed', 'In progress', 'Broadcast', 'Sent'],
+                    steps: ['Bought', 'Preparing', 'In batch', 'Sent'],
                     completed: 2,
                     exchange: BullExchangeScene(
                       kind: BullExchangeKind.buy,
                       wallet: BullExchangeWallet.bitcoin,
                       legs: [
+                        BullExchangeLeg.payin,
                         BullExchangeLeg.seal,
                         BullExchangeLeg.seal,
-                        BullExchangeLeg.payout,
                         BullExchangeLeg.payout,
                       ],
-                      broadcastSteps: {2},
                     ),
                   ),
                 ),

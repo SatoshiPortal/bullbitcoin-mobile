@@ -62,7 +62,8 @@ class _FakeDetailsCubit extends Cubit<TransactionDetailsState>
 
   @override
   Future<Result<bool, TransactionFailure>>
-  canBroadcastPayjoinOriginalTx() async => const Ok(false);
+  canBroadcastPayjoinOriginalTx() async =>
+      Ok(state.payjoin?.canManuallyBroadcastOriginal ?? false);
 
   @override
   Future<void> refresh() async {
@@ -160,6 +161,7 @@ class _MockActions {
     openBuy: (_) {},
     refreshWallets: (_) async {},
     accelerateOrder: (_, _) => const SizedBox.shrink(),
+    withdrawInstantly: (_, _) {},
     showReceipt: (_, _) {},
     shareIdentifier: shareIdentifier,
     accelerateWalletTransaction: (_, _) {},
@@ -894,7 +896,7 @@ void main() {
         );
         final expected = isOrder
             ? BullPaymentNetwork.exchange
-            : BullPaymentNetwork.boltz;
+            : BullPaymentNetwork.lightning;
         for (var frame = 0; frame < 3; frame++) {
           await tester.pump();
           expect(
@@ -967,9 +969,7 @@ void main() {
       );
       expect(find.byType(AppBar), animated ? findsNothing : findsOneWidget);
       expect(
-        animated
-            ? find.text('PENDING IN THE MEMPOOL')
-            : find.byType(BullDetailsSkeleton),
+        animated ? find.text('PAYMENT SENT') : find.byType(BullDetailsSkeleton),
         findsOneWidget,
       );
       status.emit(TransactionStatusState(animationsEnabled: animated));
@@ -1022,7 +1022,7 @@ void main() {
         detailsState: const TransactionDetailsState(),
       );
 
-      expect(find.text('WAITING FOR THE TRANSACTION'), findsOneWidget);
+      expect(find.text('SENDING PAYMENT…'), findsOneWidget);
       expect(completed(tester), 0);
       expect(button('Details'), findsOneWidget);
       await tester.tap(button('Details'));
@@ -1096,8 +1096,8 @@ void main() {
 
       expect(details.loaded, [('tx', 'w1')]);
       expect(completed(tester), 1);
-      expect(find.text('WAITING FOR THE TRANSACTION'), findsNothing);
-      expect(find.text('PENDING IN THE MEMPOOL'), findsOneWidget);
+      expect(find.text('SENDING PAYMENT…'), findsNothing);
+      expect(find.text('PAYMENT SENT'), findsOneWidget);
       // The same scene moves on: no new page, no restart.
       expect(tester.state(find.byType(BullPaymentTransition)), same(scene));
       await tester.pump(const Duration(milliseconds: 50));
@@ -1255,7 +1255,7 @@ void main() {
       ),
     );
     expect(polls, ['w1']);
-    expect(find.text('PENDING IN THE MEMPOOL'), findsOneWidget);
+    expect(find.text('PAYMENT SENT'), findsOneWidget);
     expect(find.text('Could not load transaction'), findsNothing);
   });
 
@@ -1584,12 +1584,20 @@ void main() {
       expect(detailsBody, findsOneWidget);
     });
 
-    testWidgets('a pending recovery action opens on the details', (
+    testWidgets('a pending refund opens on the status, with its button', (
       tester,
     ) async {
       await pump(tester, transaction: refundableSwap());
-      expect(find.byType(BullPaymentTransition), findsNothing);
-      expect(detailsBody, findsOneWidget);
+      expect(find.byType(BullPaymentTransition), findsOneWidget);
+      expect(detailsBody, findsNothing);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is BullButton &&
+              widget.label.toLowerCase() == 'retry refund',
+        ),
+        findsOneWidget,
+      );
     });
 
     for (final animated in [true, false]) {
@@ -1647,22 +1655,23 @@ void main() {
       final transition = find.byType(BullPaymentTransition);
       String status() =>
           tester.widget<BullPaymentTransition>(transition).status;
-      expect(status(), 'Signing');
+      String? firstStep() => tester
+          .widget<BullPaymentTransition>(transition)
+          .progress
+          ?.steps
+          .first;
+      expect(status(), 'Sending your bitcoin…');
       expect(find.byTooltip('Close'), findsNothing);
 
       // Signed and handed to the session: it goes out whatever happens here.
       pending.confirmed(order, payjoinRequested: true);
       await tester.pump();
-      expect(status(), 'Payjoin requested');
+      expect(firstStep(), 'Payjoin setup');
       expect(find.byTooltip('Close'), findsOneWidget);
 
       pending.confirmed(order, payinTxId: 'payin');
       await tester.pump();
-      expect(status(), isNot('Payjoin requested'));
-      expect(
-        tester.widget<BullPaymentTransition>(transition).progress?.completed,
-        1,
-      );
+      expect(status(), 'You sold bitcoin');
     });
 
     testWidgets('a pending order follows its flow, then closes on failure', (
@@ -1705,14 +1714,14 @@ void main() {
       // The payin went out before the exchange reports it.
       pending.confirmed(order, payinTxId: 'payin');
       await tester.pump();
-      expect(progress()?.completed, 1);
+      expect(progress()?.completed, 2);
       expect(details.loadedOrders, [order.orderId]);
 
       final received = sellOrder(payin: OrderPayinStatus.completed);
       pending.confirmed(received);
       await tester.pump();
       expect(details.state.transaction?.order, received);
-      expect(progress()?.completed, 2);
+      expect(progress()?.completed, 3);
 
       // Once sent, Close returns to the exchange, not the flow below.
       await tester.tap(find.byTooltip('Close'));
@@ -2485,7 +2494,7 @@ void main() {
         ),
         query: '?walletId=wallet&view=details',
       );
-      expect(find.text('Falling back to a normal payment in'), findsOneWidget);
+      expect(find.text('Switching to a regular payment in'), findsOneWidget);
     });
 
     testWidgets('a receiver payjoin far from its fallback has no countdown', (
@@ -2503,7 +2512,7 @@ void main() {
         ),
         query: '?walletId=wallet&view=details',
       );
-      expect(find.text('Falling back to a normal payment in'), findsNothing);
+      expect(find.text('Switching to a regular payment in'), findsNothing);
     });
 
     testWidgets('a completed receiver payjoin carries no outcome text', (
@@ -2527,7 +2536,59 @@ void main() {
       expect(find.text('Payjoin timed out'), findsNothing);
     });
 
-    testWidgets('a paused sender can retry only from Details', (tester) async {
+    testWidgets('sending without Payjoin is pinned under both views', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      await pump(
+        tester,
+        transaction: Transaction(
+          payjoin: senderSession(
+            PayjoinStatus.requested,
+            createdAt: now,
+            expiresAt: now.add(const Duration(minutes: 30)),
+          ),
+        ),
+        size: const Size(390, 844),
+        query: '?walletId=wallet&view=status',
+      );
+      final initial = details.state;
+      final pinned = find.descendant(
+        of: find.byType(BullActionStack),
+        matching: button('Send without Payjoin'),
+      );
+      expect(pinned, findsOneWidget);
+      expect(button('Send without Payjoin'), findsOneWidget);
+      final onStatus = tester.getRect(pinned);
+      final viewDetails = tester.getRect(button('Details'));
+      expect(onStatus.size, viewDetails.size);
+      expect(onStatus.bottom, lessThan(viewDetails.top));
+      final scene = find.byType(BullPaymentAnimation);
+      final arranging = tester.getRect(scene);
+      details.emit(
+        TransactionDetailsState(
+          transaction: Transaction(
+            payjoin: senderSession(PayjoinStatus.completed, txId: 'pj'),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(button('Send without Payjoin'), findsNothing);
+      expect(tester.getRect(button('Details')), viewDetails);
+      expect(tester.getRect(scene), arranging);
+      details.emit(initial);
+      await tester.pump();
+      await tester.pump();
+
+      await tester.tap(button('Details'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(pinned, findsOneWidget);
+      expect(tester.widget<BullButton>(pinned).outlined, isTrue);
+    });
+
+    testWidgets('a paused sender can retry from both views', (tester) async {
       final now = DateTime.now();
       await pump(
         tester,
@@ -2553,7 +2614,7 @@ void main() {
       expect(
         find.descendant(
           of: page,
-          matching: find.text('Falling back to a normal payment in'),
+          matching: find.text('Switching to a regular payment in'),
         ),
         findsOneWidget,
       );
@@ -2564,11 +2625,16 @@ void main() {
       await tester.tap(button('Status'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
-      expect(button('Retry'), findsNothing);
+      await tester.tap(button('Try again'));
+      await tester.pump();
+      expect(details.payjoinRetries, 1);
       expect(tester.widget<BullButton>(button('Details')).outlined, isFalse);
       expect(
-        tester.widget<BullActionStack>(find.byType(BullActionStack)).secondary,
-        isEmpty,
+        find.descendant(
+          of: find.byType(BullActionStack),
+          matching: button('Try again'),
+        ),
+        findsOneWidget,
       );
       await tester.tap(button('Details'));
       await tester.pump();
@@ -2576,7 +2642,7 @@ void main() {
 
       await tester.tap(retry);
       await tester.pump();
-      expect(details.payjoinRetries, 1);
+      expect(details.payjoinRetries, 2);
     });
   });
 
@@ -2789,48 +2855,23 @@ void main() {
       await live.loadPreference();
       await tester.pump();
       await tester.pump();
-      await tester.tap(button('Status'));
-      await tester.pump();
       await tester.pump(const Duration(seconds: 2));
 
       final transition = find.byType(BullPaymentTransition);
-      final tag = find.descendant(
-        of: transition,
-        matching: find.text('Payjoin aborted'),
+      BullPaymentTransition animation() => tester.widget(transition);
+      expect(find.text('PAYMENT SENT'), findsOneWidget);
+      expect(
+        find.textContaining('Payjoin failed, so this is a regular payment.'),
+        findsOneWidget,
       );
-      final chip = find.descendant(
-        of: transition,
-        matching: find.text('WITHOUT PAYJOIN'),
-      );
-      final explanation = find.descendant(
-        of: transition,
-        matching: find.text(
-          'The Payjoin did not complete: a standard Bitcoin transaction was broadcast instead.',
-        ),
-      );
-      final visibleStatus = <(String, Color?, int, int)>[];
-      void record(String headline) {
-        expect(find.text(headline), findsOneWidget);
-        final visibleChip = chip.hitTestable().evaluate().firstOrNull?.widget;
-        visibleStatus.add((
-          headline,
-          visibleChip is Text ? visibleChip.style?.color : null,
-          tag.evaluate().length,
-          explanation.hitTestable().evaluate().length,
-        ));
-      }
+      expect(animation().payjoin, isNull);
+      expect(animation().progress?.skippedAt, 1);
 
-      record('PENDING IN THE MEMPOOL');
       observed.add(walletTx('original', confirmed: true));
       await tester.pump();
       await tester.pump();
-      record('CONFIRMED');
-
-      final fallbackColor = PaymentAnimationPalette.standard.broadcast;
-      expect(visibleStatus, [
-        ('PENDING IN THE MEMPOOL', fallbackColor, 0, 1),
-        ('CONFIRMED', fallbackColor, 0, 1),
-      ]);
+      expect(find.text('PAYMENT CONFIRMED'), findsOneWidget);
+      expect(animation().progress?.skippedAt, 1);
     });
 
     testWidgets('a late confirmation settles the open view and stops polling', (

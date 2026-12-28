@@ -1,14 +1,13 @@
 import 'dart:async';
 
+import 'package:bull_payjoin/bull_payjoin.dart' show PayjoinSenderSession;
 import 'package:transactions_pages/transactions_pages.dart';
 
 import '../transaction_ui_actions.dart';
 import '../transactions_navigation.dart';
 
-import 'package:bull_payjoin/bull_payjoin.dart' show PayjoinSenderSession;
 import 'package:transactions/src/domain/transaction_settlement.dart';
 import 'package:transactions/src/domain/transaction_failure.dart';
-import 'package:transactions/payment_status.dart' show directPaymentProgress;
 import 'package:transactions/src/presentation/blocs/transaction_status/transaction_status_cubit.dart';
 import 'package:transactions/src/presentation/transaction_payment_animation.dart';
 import 'package:transactions/src/presentation/transaction_details_model.dart';
@@ -16,12 +15,14 @@ import 'package:transactions/src/widgets/transaction_details_body.dart';
 import 'package:transactions/src/widgets/settlement_sync_poller.dart';
 import 'package:transactions/src/presentation/transactions_localizations_x.dart';
 import 'package:transactions/src/presentation/blocs/transaction_details/transaction_details_cubit.dart';
-import 'package:transactions/src/widgets/payjoin_sender_recovery.dart';
+import 'package:transactions/src/widgets/payjoin_fallback_builder.dart';
+import 'package:transactions/src/widgets/payjoin_status_notes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullPaymentDirection, BullPaymentNetwork, BullPaymentPhase;
 import 'package:go_router/go_router.dart';
+import 'package:transactions/src/widgets/status_action_failure.dart';
+import 'package:transactions/src/widgets/exchange_order_action.dart';
+import 'package:transactions/src/widgets/swap_recovery_action.dart';
 
 /// The transaction facts and (when available) its animated status scene.
 ///
@@ -305,34 +306,17 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
           detailsState,
           context.loc,
           settlement: statusState.settlement,
+          paying: _pendingOrder != null,
           payinSent: _pendingOrder?.payinTxId.value != null,
           payjoinRequested: _pendingOrder?.payjoinRequested ?? false,
         ) ??
         (waiting
-            ? TransactionPaymentAnimation(
-                network: broadcast.isLiquid
-                    ? BullPaymentNetwork.liquid
-                    : BullPaymentNetwork.bitcoin,
-                direction: BullPaymentDirection.outgoing,
-                phase: BullPaymentPhase.sending,
-                // Each step in its own words: waiting until the broadcast
-                // returns, then in the mempool until the wallet loads it.
-                status: .word(
-                  notBroadcastYet
-                      ? .broadcastWaiting
-                      : expired
-                      ? .broadcastWaitExpired
-                      : .pendingMempool,
-                ),
-                progress: directPaymentProgress(
-                  steps: [
-                    context.loc.paymentStatusSigning,
-                    context.loc.paymentStatusBroadcasted,
-                    context.loc.paymentStatusConfirmed,
-                  ],
-                  broadcast: !notBroadcastYet,
-                  failed: false,
-                ),
+            ? pendingSendAnimation(
+                context.loc,
+                isLiquid: broadcast.isLiquid,
+                broadcast: !notBroadcastYet,
+                late: expired,
+                amountSat: pending?.amountSat,
               )
             : null);
 
@@ -355,14 +339,9 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
     final switchable =
         animation != null && animationsEnabled == true && !reduced;
     final requestedView = TransactionDetailsTab.fromQuery(query);
-    final recoveryPending = transactionHasPendingRecovery(
-      detailsState.transaction,
-    );
     if (_statusSelected == null && loaded && animationsEnabled != null) {
       _statusSelected =
-          requestedView == TransactionDetailsTab.status &&
-          switchable &&
-          !recoveryPending;
+          requestedView == TransactionDetailsTab.status && switchable;
     }
     // A Status entry can still resolve to Details. Wait without mounting the
     // Details page until the transaction and its animation preference decide.
@@ -371,22 +350,31 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
         requestedView == TransactionDetailsTab.status &&
         animationsEnabled != false &&
         !reduced &&
-        !recoveryPending &&
         (!loaded || animation != null);
     final showingStatus = switchable && _statusSelected == true;
     if (showingStatus) _statusHasOpened = true;
     final target = statusState.settlementTarget;
     final payjoin = detailsState.payjoin;
-    // Status keeps the fallback countdown; the recovery actions are on Details.
-    final payjoinRecoveryBottom =
-        payjoin is PayjoinSenderSession && payjoinSenderRecoveryVisible(payjoin)
-        ? PayjoinSenderRecovery(
-            payjoin: payjoin,
-            showReason: false,
-            showRetry: false,
+    final TransactionDetailsAction? payjoinRetry =
+        payjoin is PayjoinSenderSession && payjoin.canRetryProposal
+        ? (
+            kind: .tryAgain,
+            onPressed: detailsState.isRetryingPayjoinProposal
+                ? null
+                : context.read<TransactionDetailsCubit>().retryPayjoinProposal,
           )
         : null;
-
+    final details = TransactionDetailsModel(
+      waiting ? detailsState.copyWith(failure: null) : detailsState,
+      settlement: statusState.settlement,
+      reviewedRecipient: pending == null
+          ? null
+          : (
+              address: pending.recipient,
+              walletId: pending.walletId,
+              txId: pending.txId.value,
+            ),
+    );
     return BlocListener<TransactionDetailsCubit, TransactionDetailsState>(
       listenWhen: (previous, current) =>
           previous.transaction != current.transaction,
@@ -409,46 +397,64 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop) closeScreen();
           },
-          child: TransactionDetailsStatusSwitcher(
-            showingStatus: showingStatus,
-            awaitingInitialStatus: awaitingInitialStatus,
-            onClose: onClose,
-            statusData: animation != null && _statusHasOpened
-                ? (widget.projectStatus?.call(context, animation) ??
-                      TransactionPaymentStatusData(
-                        network: animation.network,
-                        direction: animation.direction,
-                        title: animation.title,
-                        phase: animation.phase,
-                        progress: animation.progress,
-                        status: animation.status,
-                        fallbackChipLabel: animation.fallbackChipLabel,
-                        explanation: animation.explanation,
-                        amountSat: animation.amountSat,
-                      ))
-                : null,
-            statusBottom: payjoinRecoveryBottom,
-            onViewDetails: () => _showStatus(false),
-            details: TransactionDetailsBody(
-              model: TransactionDetailsModel(
-                waiting ? detailsState.copyWith(failure: null) : detailsState,
-                settlement: statusState.settlement,
-                reviewedRecipient: pending == null
-                    ? null
-                    : (
-                        address: pending.recipient,
-                        walletId: pending.walletId,
-                        txId: pending.txId.value,
+          child: PayjoinFallbackBuilder(
+            payjoin: payjoin,
+            builder: (context, payjoinFallback) =>
+                TransactionDetailsStatusSwitcher(
+                  showingStatus: showingStatus,
+                  awaitingInitialStatus: awaitingInitialStatus,
+                  onClose: onClose,
+                  statusData: animation != null && _statusHasOpened
+                      ? (widget.projectStatus?.call(context, animation) ??
+                            TransactionPaymentStatusData(
+                              network: animation.network,
+                              direction: animation.direction,
+                              title: animation.title,
+                              phase: animation.phase,
+                              progress: animation.progress,
+                              status: animation.status,
+                              statusLine: animation.statusLine,
+                              payjoin: animation.payjoin,
+                              route: animation.route,
+                              explanation: animation.explanation,
+                              amountSat: animation.amountSat,
+                              amountIsFunded: animation.amountIsFunded,
+                              fiatAmount: animation.fiatAmount,
+                            ))
+                      : null,
+                  statusBottom: switch ((
+                    payjoin,
+                    detailsState.swapRetryFailure,
+                  )) {
+                    (final payjoin?, _) => PayjoinStatusNotes(payjoin: payjoin),
+                    (_, final failure?) => StatusActionFailure(failure),
+                    _ => null,
+                  },
+                  statusAction:
+                      payjoinRetry ??
+                      payjoinFallback ??
+                      swapRecoveryAction(context, detailsState) ??
+                      exchangeOrderAction(
+                        context,
+                        details,
+                        stage: animation?.orderStage,
+                        actions: actions,
                       ),
-              ),
-              pending: waiting ? pending : null,
-              actions: actions,
-              fromHistory: fromHistory,
-              onClose: onClose,
-              onStatus: switchable ? () => _showStatus(true) : null,
-              waitingMessage: waiting ? waitingMessage : null,
-              retryWaiting: waiting && expired ? retryBroadcastSync : null,
-            ),
+                  onViewDetails: () => _showStatus(false),
+                  details: TransactionDetailsBody(
+                    model: details,
+                    pending: waiting ? pending : null,
+                    actions: actions,
+                    fromHistory: fromHistory,
+                    onClose: onClose,
+                    onStatus: switchable ? () => _showStatus(true) : null,
+                    waitingMessage: waiting ? waitingMessage : null,
+                    retryWaiting: waiting && expired
+                        ? retryBroadcastSync
+                        : null,
+                    payjoinFallback: payjoinFallback,
+                  ),
+                ),
           ),
         ),
       ),

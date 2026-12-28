@@ -74,21 +74,57 @@ class SwapStatusFrame extends StatelessWidget {
       }
 
       final copy = TransactionsLocalizations.of(context);
-      final progress = transactionPaymentProgress(
-        steps: [
-          copy.paymentStatusSendingLockup,
-          copy.paymentStatusLockupSent,
-          copy.paymentStatusClaimable,
-          copy.paymentStatusClaimBroadcast,
-          if (!quote.external) copy.paymentStatusConfirmed,
-        ],
-        completed: complete
-            ? (quote.external ? 3 : 4)
-            : failed || funded
-            ? 1
-            : 0,
-        failedAt: failed ? 1 : null,
-      );
+      final progress =
+          transactionPaymentProgress(
+            steps: [
+              copy.paymentStatusSendingLockup,
+              if (failed)
+                copy.paymentStatusFailed
+              else
+                copy.paymentStatusLockupSent,
+              copy.paymentStatusClaimable,
+              copy.paymentStatusClaimBroadcast,
+              if (!quote.external) copy.paymentStatusConfirmed,
+            ],
+            completed: complete
+                ? (quote.external ? 3 : 4)
+                : failed || funded
+                ? 1
+                : 0,
+            failedAt: failed ? 1 : null,
+          ).copyWith(
+            swapRoute: quote.fromLiquid
+                ? BullSwapRoute.liquidToBitcoin
+                : BullSwapRoute.bitcoinToLiquid,
+          );
+      final target = quote.fromLiquid
+          ? BullPaymentNetwork.bitcoin
+          : BullPaymentNetwork.liquid;
+      final (
+        TransactionPaymentText status,
+        TransactionPaymentText explanation,
+      ) = switch ((external: quote.external, complete, failed, funded)) {
+        (external: true, true, _, _) => (
+          const .word(.paymentSent),
+          const .word(.chainPaid),
+        ),
+        (external: false, true, _, _) => (
+          const .word(.swapConfirmed),
+          .on(target, .swapSettled),
+        ),
+        (:final external, _, true, _) => (
+          .word(external ? .paymentFailed : .swapFailed),
+          const .word(.fundsNeverLeft),
+        ),
+        (:final external, _, _, true) => (
+          .word(external ? .sendingPayment : .swapInProgress),
+          .word(external ? .chainSwapping : .swapWaiting),
+        ),
+        (:final external, _, _, _) => (
+          .word(external ? .sendingPayment : .swapInProgress),
+          const .word(.swapSending),
+        ),
+      };
       final magnitude = quote.external
           ? quote.lockupAmount
           : observedCredit ?? quote.credit;
@@ -129,25 +165,17 @@ class SwapStatusFrame extends StatelessWidget {
                     ? .failed
                     : .sending,
                 progress: progress,
-                status: complete
-                    ? .text(
-                        quote.external
-                            ? copy.paymentStatusClaimBroadcast
-                            : copy.paymentStatusConfirmed,
-                      )
-                    : failed
-                    ? .word(.failed)
-                    : funded
-                    ? .text(copy.paymentStatusLockupSent)
-                    : .text(copy.paymentStatusSendingLockup),
+                status: status,
+                title: quote.external ? null : const .word(.titleSwap),
+                route: [
+                  quote.fromLiquid
+                      ? BullPaymentNetwork.liquid
+                      : BullPaymentNetwork.bitcoin,
+                  target,
+                ],
+                explanation: explanation,
                 amountSat: magnitude,
-                amountSign: sign,
                 fiatEquivalent: fiat,
-                amountQualifier: quote.external
-                    ? (funded ? null : const .word(.amountRequested))
-                    : observedCredit != null
-                    ? null
-                    : const .word(.amountExpectedCredit),
               )
             : null,
         onViewDetails: () => switchView('details'),

@@ -277,6 +277,32 @@ void main() {
     });
   });
 
+  test('any lockup of ours still to be refunded can be pushed by hand', () {
+    for (final status in [
+      SwapStatus.failed,
+      SwapStatus.expired,
+      SwapStatus.refunded,
+      SwapStatus.refundable,
+    ]) {
+      for (final swap in [
+        submarine(status, sendTxid: 'lockup'),
+        chain(status, sendTxid: 'lockup'),
+      ]) {
+        expect(swap.requiresAction, isTrue, reason: '$status');
+      }
+      for (final swap in [
+        submarine(status, sendTxid: 'lockup', refundTxid: 'refund'),
+        chain(status, sendTxid: 'lockup', refundTxid: 'refund'),
+      ]) {
+        expect(swap.requiresAction, isFalse, reason: '$status refunded');
+      }
+    }
+    for (final status in [SwapStatus.failed, SwapStatus.expired]) {
+      expect(submarine(status).requiresAction, isFalse);
+      expect(chain(status).requiresAction, isFalse);
+    }
+  });
+
   test('a swap pins the provider for its first day only', () {
     final swap = submarine(SwapStatus.pending);
     final created = DateTime.utc(2026);

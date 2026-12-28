@@ -374,6 +374,15 @@ sealed class Swap with _$Swap {
     LnSendSwap() => false,
   };
 
+  /// Whether our lockup came back. Boltz also reports a swap as refunded when it
+  /// takes back its own lockup: ours is then still to be refunded.
+  bool get isRefundedToUs => switch (this) {
+    LnSendSwap(:final refundTxid) || ChainSwap(:final refundTxid) =>
+      refundTxid != null ||
+          (status == SwapStatus.refunded && nextAction != SwapAction.refund),
+    LnReceiveSwap() => false,
+  };
+
   /// Our lockup is in while the swap still waits on the provider, with
   /// nothing of the provider's to claim. Should it never finish, only the
   /// script-path refund recovers the funds once the timelock passes; the
@@ -409,20 +418,18 @@ sealed class Swap with _$Swap {
   static const refusedClaimsBeforeUserRetry = 2;
 
   /// The engine claims and refunds on its own. The user is offered a claim
-  /// retry only once nodes keep refusing the claims it signs.
-  bool get requiresAction => switch (this) {
-    LnReceiveSwap(:final status, :final refusedClaims) =>
-      status == SwapStatus.claimable &&
-          refusedClaims >= refusedClaimsBeforeUserRetry,
-    LnSendSwap(:final status) =>
-      status == SwapStatus.canCoop ||
-          status == SwapStatus.failed ||
-          status == SwapStatus.refundable,
-    ChainSwap(:final status, :final refusedClaims) =>
-      status == SwapStatus.refundable ||
-          (status == SwapStatus.claimable &&
-              refusedClaims >= refusedClaimsBeforeUserRetry),
-  };
+  /// retry only once nodes keep refusing the claims it signs, and a refund of
+  /// any lockup of ours still to be refunded, whatever status the provider
+  /// reports.
+  bool get requiresAction =>
+      nextAction == SwapAction.refund ||
+      switch (this) {
+        LnReceiveSwap(:final status, :final refusedClaims) ||
+        ChainSwap(:final status, :final refusedClaims) =>
+          status == SwapStatus.claimable &&
+              refusedClaims >= refusedClaimsBeforeUserRetry,
+        LnSendSwap(:final status) => status == SwapStatus.canCoop,
+      };
 
   String? get txId => switch (this) {
     LnReceiveSwap(:final receiveTxid) => receiveTxid,

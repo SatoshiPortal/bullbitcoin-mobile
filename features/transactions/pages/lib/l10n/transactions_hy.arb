@@ -94,7 +94,6 @@
   "transactionStatusSwapFailed": "Փոխանակումը ձախողվեց",
   "transactionStatusTransferExpired": "Փոխանակման ժամկետը լրացել է",
   "transactionStatusSwapExpired": "Փոխանակման ժամկետը լրացել է",
-  "transactionStatusPayjoinRequested": "Payjoin-ը հայցվել է",
   "transactionNotesLabel": "Գործարքի նշումներ",
   "transactionNoteAddTitle": "Ավելացնել նշում",
   "transactionNoteHint": "Նշում",

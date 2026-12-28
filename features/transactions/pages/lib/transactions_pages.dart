@@ -9,7 +9,10 @@ export 'src/pending_transaction_page.dart'
         TransactionPaymentStatus,
         transactionPaymentProgress;
 export 'src/transaction_payment_text.dart'
-    show TransactionPaymentText, TransactionPaymentWord;
+    show
+        TransactionPaymentText,
+        TransactionPaymentChainWord,
+        TransactionPaymentWord;
 export 'src/transaction_details_table.dart'
     show
         TransactionDetailsExplanation,

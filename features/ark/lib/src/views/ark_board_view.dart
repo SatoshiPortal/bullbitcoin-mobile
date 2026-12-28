@@ -435,7 +435,9 @@ class _ArkBoardViewState extends State<ArkBoardView> {
           phase: phase,
           statusTag: operation?.status.toTranslated(context),
           progress: progress,
-          status: operation?.status.toTranslated(context) ?? fundingStatus,
+          status: phase == BullPaymentPhase.success
+              ? l10n.operationCompleted
+              : operation?.status.toTranslated(context) ?? fundingStatus,
           explanation: fundingStatus,
           useStatusCaption: true,
           amount: amount == null
