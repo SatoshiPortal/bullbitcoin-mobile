@@ -316,7 +316,6 @@ class ReceivePayjoinTile extends StatelessWidget {
             ? null
             : loc.receivePayjoinSettings,
         child: BullSettingsEntryItem(
-          icon: BullIcons.privacy,
           contentPadding: EdgeInsets.zero,
           title: loc.receivePayjoinQrBadge,
           subtitle: subtitleText,
@@ -432,14 +431,11 @@ class ReceiveAddressNumberRow extends StatelessWidget {
             ),
           ),
           const Gap(BullSpacing.xs),
-          BullButton.secondary(
-            label: loc.receiveNewAddress,
-            iconData: BullIcons.sync,
-            iconFirst: true,
-            compact: true,
-            size: BullButtonSize.small,
+          BullTextLink(
+            text: loc.receiveNewAddress,
             uppercase: true,
-            onPressed: () {
+            textAlign: TextAlign.end,
+            onTap: () {
               onNewAddress();
               _announceNewAddress(context);
             },

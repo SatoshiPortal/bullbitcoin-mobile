@@ -31,9 +31,9 @@ class ReceiveInvoiceData {
 /// Payload construction, routing, clipboard operations and feature-owned
 /// viewers remain with the caller.
 ///
-/// Bitcoin and Liquid show the QR, the address in groups of four and a
-/// "More options" section with the optional amount and the advanced settings;
-/// the foot copies the payment link or the bare address. Lightning shows the
+/// Bitcoin and Liquid show the QR, the address as a link and a "More options"
+/// section with the optional amount and the advanced settings; the address
+/// opens with its Copy action, or copies on a long press. Lightning shows the
 /// QR, the requested amount, its fees and what arrives, and copies the
 /// invoice.
 class ReceiveQrPage extends StatefulWidget {
@@ -272,16 +272,16 @@ class _ReceiveQrPageState extends State<ReceiveQrPage> {
           if (widget.addressText.isEmpty)
             const BullShimmerBox(width: double.infinity, height: 64)
           else
-            BullAddressCard(
-              address: widget.addressText,
-              label: loc.receiveAddress,
-              copyLabel: loc.copyDialogButton,
-              onCopy: widget.onCopyAddress,
-              onLongPress: widget.onOpenAddress,
-              // A tap opens the address sheet, as in details; a long press
-              // copies.
-              onOpen: widget.onOpenAddress,
-              openLabel: loc.receiveAddress,
+            // As in details: a tap opens the full address and its actions, a
+            // long press copies what the QR holds.
+            BullTextLink(
+              oneLine: true,
+              textAlign: TextAlign.center,
+              text: widget.addressText,
+              semanticsLabel: '${loc.receiveAddress}: ${widget.addressText}',
+              onTap: widget.onOpenAddress,
+              onLongPress: widget.onCopyAddress,
+              onLongPressHint: loc.copyDialogButton,
             ),
           if (widget.disclosure case final disclosure?) ...[
             const Gap(BullSpacing.xs),

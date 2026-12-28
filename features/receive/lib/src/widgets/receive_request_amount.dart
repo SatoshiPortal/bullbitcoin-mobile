@@ -69,12 +69,7 @@ class _ReceiveRequestAmountSheetState extends State<ReceiveRequestAmountSheet> {
 
   @override
   Widget build(BuildContext context) => ReceiveAmountRequestSheet(
-    amountInput: ReceiveAmountInput(
-      focusNode: _focus,
-      live: true,
-      inCard: true,
-      showCurrencyMenu: false,
-    ),
+    amountInput: ReceiveAmountInput(focusNode: _focus, live: true),
     onDone: () => Navigator.of(context).pop(),
   );
 }

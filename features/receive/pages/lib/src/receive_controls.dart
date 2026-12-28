@@ -15,7 +15,6 @@ class ReceiveAmountField extends StatelessWidget {
   final FocusNode? focusNode;
   final bool readOnly;
   final bool isLiquid;
-  final bool framed;
   final String? emptyEquivalent;
   final String? defaultCurrencyCode;
   final String? initialCurrencyCode;
@@ -23,27 +22,18 @@ class ReceiveAmountField extends StatelessWidget {
   final ValueChanged<BullAmountInputValue> onEntryChanged;
   final String? error;
 
-  /// The amount is the screen: large, unframed (the Lightning amount step).
-  final bool hero;
-
-  /// False hides the currency button beside the amount.
-  final bool showCurrencyMenu;
-
   const ReceiveAmountField({
     super.key,
     required this.controller,
     this.focusNode,
     required this.readOnly,
     required this.isLiquid,
-    required this.framed,
     this.emptyEquivalent,
     required this.defaultCurrencyCode,
     this.initialCurrencyCode,
     required this.currencies,
     required this.onEntryChanged,
     this.error,
-    this.hero = false,
-    this.showCurrencyMenu = true,
   });
 
   @override
@@ -53,7 +43,6 @@ class ReceiveAmountField extends StatelessWidget {
     focusNode: focusNode,
     readOnly: readOnly,
     isLiquid: isLiquid,
-    framed: framed,
     emptyEquivalent: emptyEquivalent,
     defaultCurrencyCode: defaultCurrencyCode,
     initialCurrencyCode: initialCurrencyCode,
@@ -68,8 +57,8 @@ class ReceiveAmountField extends StatelessWidget {
     ],
     onEntryChanged: onEntryChanged,
     error: error,
-    hero: hero,
-    showCurrencyMenu: showCurrencyMenu,
+    // As Send draws its amount.
+    hero: true,
   );
 }
 
