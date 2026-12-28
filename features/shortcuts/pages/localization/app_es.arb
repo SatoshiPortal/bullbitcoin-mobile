@@ -1,8 +1,6 @@
 {
   "title": "Atajos",
   "payCaption": "Facturas, cuentas bancarias, SINPE, e-Transfer",
-  "sellCaption": "Bitcoin por efectivo",
   "transferCaption": "Entre tus billeteras",
-  "exchangeCaption": "Saldo, órdenes, compra recurrente",
-  "newCount": "{count} nuevos"
+  "exchangeCaption": "Saldo, órdenes, compra recurrente"
 }

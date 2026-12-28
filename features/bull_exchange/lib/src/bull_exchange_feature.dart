@@ -117,6 +117,7 @@ final class BullExchangeFeature {
     required String homePath,
     required void Function(BuildContext) onExit,
     required Widget Function(BuildContext) shortcuts,
+    required Widget Function(List<Announcement>) announcements,
     ExchangeSettingsHost? settings,
     ExchangePurchaseServices? purchases,
     ExchangePayinHost? payins,
@@ -191,6 +192,7 @@ final class BullExchangeFeature {
         onOpenDca: (context) => context.pushNamed(DcaRoute.dca.name),
         onWithdraw: (context) => context.pushNamed(WithdrawRoute.withdraw.name),
         shortcuts: shortcuts,
+        announcements: announcements,
         failureMessage: failureMessage,
       ),
       autoBuy: (

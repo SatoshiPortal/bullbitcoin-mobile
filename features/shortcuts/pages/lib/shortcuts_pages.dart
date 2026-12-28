@@ -28,6 +28,7 @@ export 'generated/l10n/shortcuts_localizations_tr.dart';
 export 'generated/l10n/shortcuts_localizations_uk.dart';
 export 'generated/l10n/shortcuts_localizations_vi.dart';
 export 'generated/l10n/shortcuts_localizations_zh.dart';
+export 'src/exchange_shortcuts_card.dart' show ExchangeShortcutsCard;
 export 'src/wallet_shortcuts.dart'
     show WalletShortcut, WalletShortcutsCard, WalletShortcutsMoreSheet;
 export 'src/shortcuts_settings_page.dart'

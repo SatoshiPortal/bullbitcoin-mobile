@@ -5,10 +5,7 @@ enum Shortcut {
   history('history'),
   pay('pay'),
   exchange('exchange'),
-  support('support'),
-  toggleAmounts('toggleAmounts'),
-  buy('buy'),
-  sell('sell');
+  toggleAmounts('toggleAmounts');
 
   const Shortcut(this.id);
   final String id;
@@ -38,7 +35,7 @@ final class ShortcutsLayout {
   static const defaults = [
     Shortcut.history,
     Shortcut.transfer,
-    Shortcut.support,
+    Shortcut.exchange,
   ];
 
   /// The Home row on iOS, where the exchange stays hidden.
@@ -51,7 +48,6 @@ final class ShortcutsLayout {
     Shortcut.pay,
     Shortcut.exchange,
     Shortcut.toggleAmounts,
-    Shortcut.support,
     Shortcut.map,
     Shortcut.transfer,
     Shortcut.history,
@@ -64,7 +60,6 @@ final class ShortcutsLayout {
     required Set<Shortcut> available,
     ShortcutSelection? selection,
     List<Shortcut> defaults = ShortcutsLayout.defaults,
-    List<Shortcut> moreOrder = ShortcutsLayout.moreOrder,
   }) {
     final requested = selection?.actions ?? defaults;
     final selected = <Shortcut>[];
@@ -84,58 +79,4 @@ final class ShortcutsLayout {
       ),
     );
   }
-}
-
-/// A screen with its own shortcuts row: which actions it offers, its
-/// defaults, the order of its More sheet and where its choice is saved.
-enum ShortcutsSurface {
-  /// Wallet Home.
-  wallet(
-    storageKey: 'quick_actions',
-    actions: {
-      Shortcut.map,
-      Shortcut.transfer,
-      Shortcut.history,
-      Shortcut.pay,
-      Shortcut.exchange,
-      Shortcut.support,
-      Shortcut.toggleAmounts,
-    },
-    defaults: ShortcutsLayout.defaults,
-    moreOrder: ShortcutsLayout.moreOrder,
-  ),
-
-  /// The Exchange home: trading first, the rest in More.
-  exchange(
-    storageKey: 'exchange_quick_actions',
-    actions: {
-      Shortcut.buy,
-      Shortcut.sell,
-      Shortcut.pay,
-      Shortcut.transfer,
-      Shortcut.history,
-      Shortcut.support,
-    },
-    defaults: [Shortcut.buy, Shortcut.sell, Shortcut.pay],
-    moreOrder: [
-      Shortcut.transfer,
-      Shortcut.history,
-      Shortcut.support,
-      Shortcut.buy,
-      Shortcut.sell,
-      Shortcut.pay,
-    ],
-  );
-
-  const ShortcutsSurface({
-    required this.storageKey,
-    required this.actions,
-    required this.defaults,
-    required this.moreOrder,
-  });
-
-  final String storageKey;
-  final Set<Shortcut> actions;
-  final List<Shortcut> defaults;
-  final List<Shortcut> moreOrder;
 }

@@ -113,14 +113,12 @@ class WalletPicker extends StatelessWidget {
       title: selection.isDefault
           ? (bitcoin ? copy.defaultBitcoinTitle : copy.defaultLiquidTitle)
           : selection.label ?? row.origin,
-      description: selection.isDefault
-          ? null
-          : switch (row.signer) {
-              WalletSigner.remote => copy.remoteDescription,
-              WalletSigner.none => copy.watchOnlyDescription,
-              WalletSigner.local =>
-                bitcoin ? copy.bitcoinDescription : copy.liquidDescription,
-            },
+      description: switch (row.signer) {
+        WalletSigner.remote => copy.remoteDescription,
+        WalletSigner.none => copy.watchOnlyDescription,
+        WalletSigner.local =>
+          bitcoin ? copy.bitcoinDescription : copy.liquidDescription,
+      },
       balanceSat: row.balanceSat,
       isSyncing: row.isSyncing,
     );

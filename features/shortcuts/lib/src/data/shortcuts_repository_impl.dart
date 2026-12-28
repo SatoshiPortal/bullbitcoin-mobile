@@ -6,25 +6,17 @@ import '../domain/shortcuts_repository.dart';
 import 'shortcuts_model.dart';
 
 final class ShortcutsRepositoryImpl implements ShortcutsRepository {
-  const ShortcutsRepositoryImpl(
-    this._storage, {
-    this.surface = ShortcutsSurface.wallet,
-  });
+  const ShortcutsRepositoryImpl(this._storage);
 
   final ShortcutsStorage _storage;
 
-  /// The screen whose selection this saves, under its own key.
-  final ShortcutsSurface surface;
-
-  String get key => surface.storageKey;
+  static const key = 'quick_actions';
 
   @override
   Future<Result<ShortcutSelection?, ShortcutsFailure>> load() async {
     try {
       final raw = await _storage.read(key);
-      return Ok(
-        raw == null ? null : ShortcutsModel.decode(raw).toSelection(surface),
-      );
+      return Ok(raw == null ? null : ShortcutsModel.decode(raw).toSelection());
     } on Exception {
       return const Err(ShortcutsStorageFailure('read'));
     }

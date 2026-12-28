@@ -7,6 +7,7 @@ import 'package:preferences/preferences.dart';
 
 import '../exchange_landing_navigation.dart';
 import '../limit_orders/limit_orders_management.dart';
+import '../session/exchange_session_scope.dart';
 import '../settings/exchange_settings_route.dart';
 import 'exchange_home_view.dart';
 
@@ -24,6 +25,9 @@ typedef ExchangeDashboardHost = ({
 
   /// The host's shortcuts row for the Exchange home.
   Widget Function(BuildContext) shortcuts,
+
+  /// The host's section for the announcements the Exchange sends.
+  Widget Function(List<Announcement>) announcements,
   String Function(BuildContext, ExchangeFailure) failureMessage,
 });
 
@@ -105,9 +109,13 @@ class _DashboardContentState extends State<_DashboardContent> {
       ],
       onHomeRefresh: () => _refreshes.add(null),
       onOpenSettings: () => host.onOpenSettings(context),
+      unreadSupportMessages: ExchangeSessionScope.watchUnreadSupportMessages(
+        context,
+      ),
       onOpenDca: () => host.onOpenDca(context),
       onWithdraw: () => host.onWithdraw(context),
       shortcuts: host.shortcuts,
+      announcements: host.announcements,
       onExit: () => widget.onExit(context),
       failureMessage: host.failureMessage,
     );

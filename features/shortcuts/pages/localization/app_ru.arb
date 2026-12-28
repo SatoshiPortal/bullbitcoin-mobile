@@ -1,8 +1,6 @@
 {
   "title": "Ярлыки",
   "payCaption": "Счета, банковские счета, SINPE, e-Transfer",
-  "sellCaption": "Биткоин за наличные",
   "transferCaption": "Между твоими кошельками",
-  "exchangeCaption": "Баланс, ордера, регулярная покупка",
-  "newCount": "Новых: {count}"
+  "exchangeCaption": "Баланс, ордера, регулярная покупка"
 }

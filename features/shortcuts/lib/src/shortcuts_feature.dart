@@ -6,15 +6,13 @@ import 'domain/shortcut.dart';
 import 'domain/shortcuts_repository.dart';
 import 'presentation/shortcuts_cubit.dart';
 
-/// Owns the foreground choices of Wallet Home and of the Exchange home.
+/// Owns the foreground choices of Wallet Home.
 final class ShortcutsFeature {
   final ShortcutsCubit Function() _createShortcuts;
-  final ShortcutsCubit Function() _createExchangeShortcuts;
   ShortcutsCubit? _shortcuts;
-  ShortcutsCubit? _exchangeShortcuts;
   Future<void>? _closing;
 
-  ShortcutsFeature._(this._createShortcuts, this._createExchangeShortcuts);
+  ShortcutsFeature._(this._createShortcuts);
 
   static ShortcutsFeature mount({
     required bool isIOS,
@@ -30,25 +28,11 @@ final class ShortcutsFeature {
       exchangeEntry: exchangeEntry(),
       defaults: isIOS ? ShortcutsLayout.iosDefaults : ShortcutsLayout.defaults,
     ),
-    () => createShortcutsCubit(
-      storage: storage,
-      warning: warning,
-      // The Exchange home is only reachable with a usable exchange.
-      exchangeVisible: Stream.value(true),
-      defaults: ShortcutsSurface.exchange.defaults,
-      surface: ShortcutsSurface.exchange,
-    ),
   );
 
   ShortcutsCubit get shortcuts {
     _checkOpen();
     return _shortcuts ??= _createShortcuts();
-  }
-
-  /// The Exchange home's row, created on its first use.
-  ShortcutsCubit get exchangeShortcuts {
-    _checkOpen();
-    return _exchangeShortcuts ??= _createExchangeShortcuts();
   }
 
   /// Startup loads only the choices and waits for their first visibility.
@@ -65,10 +49,7 @@ final class ShortcutsFeature {
   }
 
   Future<void> _close() async {
-    await Future.wait([
-      if (_shortcuts case final cubit?) cubit.close(),
-      if (_exchangeShortcuts case final cubit?) cubit.close(),
-    ]);
+    await _shortcuts?.close();
   }
 
   void _checkOpen() {

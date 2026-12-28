@@ -23,8 +23,6 @@
   "@saveFailed": {},
   "loading": "Loading",
   "@loading": {},
-  "support": "Support",
-  "@support": {},
   "quickActionTrade": "Exchange",
   "@quickActionTrade": {},
   "onHome": "On Home",
@@ -50,10 +48,6 @@
   "emptyHint": "No actions selected. All actions are in More.",
   "@emptyHint": {
     "description": "Wallet shortcut customization."
-  },
-  "supportFull": "Support",
-  "@supportFull": {
-    "description": "Full accessible shortcut name."
   },
   "defaultsRestored": "Default actions restored.",
   "@defaultsRestored": {
@@ -91,25 +85,9 @@
   "@sell": {
     "description": "Exchange shortcut that opens Sell."
   },
-  "onExchange": "On Exchange",
-  "@onExchange": {
-    "description": "Exchange shortcut customization: heading of the actions shown on the Exchange home."
-  },
-  "moveToExchange": "Move to Exchange",
-  "@moveToExchange": {
-    "description": "Accessible action that moves this row onto the Exchange home, displacing its previous last action if full."
-  },
-  "dragHintExchange": "Touch and hold an action to move it. Exchange holds up to 3 actions.",
-  "@dragHintExchange": {
-    "description": "Exchange shortcut customization: how to move actions."
-  },
   "payCaption": "Bills, bank accounts, SINPE, e-Transfer",
   "@payCaption": {
     "description": "More sheet: what Pay does"
-  },
-  "sellCaption": "Bitcoin for cash",
-  "@sellCaption": {
-    "description": "More sheet: what Sell does"
   },
   "transferCaption": "Between your wallets",
   "@transferCaption": {
@@ -118,14 +96,5 @@
   "exchangeCaption": "Balance, orders, recurring buy",
   "@exchangeCaption": {
     "description": "More sheet: what Exchange opens"
-  },
-  "newCount": "{count} new",
-  "@newCount": {
-    "description": "More sheet: pill with unread support messages",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
   }
 }

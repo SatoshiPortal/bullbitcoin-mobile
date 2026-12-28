@@ -1,8 +1,6 @@
 {
   "title": "Zkratky",
   "payCaption": "Účty, bankovní účty, SINPE, e-Transfer",
-  "sellCaption": "Bitcoin za hotovost",
   "transferCaption": "Mezi tvými peněženkami",
-  "exchangeCaption": "Zůstatek, objednávky, opakovaný nákup",
-  "newCount": "Nové: {count}"
+  "exchangeCaption": "Zůstatek, objednávky, opakovaný nákup"
 }

@@ -13,9 +13,8 @@ ShortcutsCubit createShortcutsCubit({
   required Stream<bool> exchangeVisible,
   Stream<bool> exchangeEntry = const Stream.empty(),
   List<Shortcut> defaults = ShortcutsLayout.defaults,
-  ShortcutsSurface surface = ShortcutsSurface.wallet,
 }) {
-  final repository = ShortcutsRepositoryImpl(storage, surface: surface);
+  final repository = ShortcutsRepositoryImpl(storage);
   return ShortcutsCubit(
     load: LoadShortcutsUsecase(repository),
     save: SaveShortcutsUsecase(repository),
@@ -24,6 +23,5 @@ ShortcutsCubit createShortcutsCubit({
     exchangeVisible: exchangeVisible,
     exchangeEntry: exchangeEntry,
     defaults: defaults,
-    surface: surface,
   );
 }
