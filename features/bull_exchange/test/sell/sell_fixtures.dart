@@ -43,6 +43,7 @@ const sellAppWallet = PayinFromAppWallet('w-1', BtcNetwork.bitcoin);
 
 SellOrder sellOrder({
   OrderPayinStatus payinStatus = OrderPayinStatus.awaitingPayment,
+  String? bip21URI,
 }) => Order.sell(
   orderId: 's-1',
   orderType: OrderType.sell,
@@ -60,6 +61,7 @@ SellOrder sellOrder({
   confirmationDeadline: DateTime.utc(2026, 11, 24, 12),
   createdAt: DateTime.utc(2026, 11, 24, 10),
   bitcoinAddress: 'bc1qdeposit',
+  bip21URI: bip21URI,
   isTestnet: false,
 ) as SellOrder;
 

@@ -676,10 +676,6 @@
   "@dcaSetupTitle": {
     "description": "AppBar title for DCA setup screen"
   },
-  "sellAdvancedOptions": "고급 옵션",
-  "@sellAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "payInstantPayments": "즉시 결제",
   "@payInstantPayments": {
     "description": "Display text for instant payment wallet"
@@ -853,10 +849,6 @@
   "sellLiquidNetwork": "액체 네트워크",
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
-  },
-  "payAdvancedOptions": "고급 옵션",
-  "@payAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
   },
   "sellOrderNumber": "주문 번호",
   "@sellOrderNumber": {

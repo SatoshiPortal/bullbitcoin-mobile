@@ -765,10 +765,6 @@
   "@dcaSetupTitle": {
     "description": "AppBar title for DCA setup screen"
   },
-  "sellAdvancedOptions": "الخيارات المتقدمة",
-  "@sellAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "paySinpeBeneficiario": "المستفيد",
   "@paySinpeBeneficiario": {
     "description": "Label for beneficiary in SINPE details"
@@ -844,10 +840,6 @@
   "sellInstantPayments": "المدفوعات الثابتة",
   "@sellInstantPayments": {
     "description": "Display text for instant payment wallet"
-  },
-  "sellDone": "تم",
-  "@sellDone": {
-    "description": "Button to close bottom sheet"
   },
   "sellBitcoinOnChain": "بيتكوين على شاين",
   "@sellBitcoinOnChain": {
@@ -978,10 +970,6 @@
   "sellLiquidNetwork": "شبكة السائل",
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
-  },
-  "payAdvancedOptions": "الخيارات المتقدمة",
-  "@payAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
   },
   "sellOrderNumber": "رقم النظام",
   "@sellOrderNumber": {

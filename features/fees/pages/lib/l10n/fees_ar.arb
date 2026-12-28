@@ -23,5 +23,17 @@
   "feeSourceElectrumDescription": "تقدير الرسوم من خادم Electrum الخاص بك.",
   "feeSourceMempoolDescription": "معدلات الرسوم اللحظية من خادم Mempool الخاص بك (المحفظة › الخوادم).",
   "feeSourceRetry": "Retry",
-  "feeSourceTitle": "مصدر تقديرات الرسوم"
+  "feeSourceTitle": "مصدر تقديرات الرسوم",
+  "sendCustomTotalMode": "الإجمالي (sats)",
+  "sendCustomRateMode": "المعدل (sat/vB)",
+  "sendUseThisFee": "استخدم هذه الرسوم",
+  "sendCustomMinimumRate": "الحد الأدنى {rate} sat/vB.",
+  "sendCustomMinimumTotal": "الحد الأدنى {amount} sats ({rate} sat/vB).",
+  "sendCustomSizeUnavailable": "أدخل مبلغًا أولًا لحساب حجم المعاملة.",
+  "sendCustomInvalid": "أدخل رسومًا صالحة.",
+  "sendCustomSubOne": "قد يستغرق تأكيد المعاملات بأقل من 1 sat/vB وقتًا أطول.",
+  "sendEdit": "تعديل",
+  "sendFeeTimeFast": "~10 دقائق",
+  "sendFeeCustom": "مخصص",
+  "sendNetworkFees": "رسوم الشبكة"
 }

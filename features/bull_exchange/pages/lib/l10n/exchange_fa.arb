@@ -773,10 +773,6 @@
   "@sellKycPendingDescription": {
     "description": "Description explaining user must complete KYC before proceeding"
   },
-  "sellAdvancedOptions": "گزینه های پیشرفته",
-  "@sellAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "paySinpeBeneficiario": "Benefici",
   "@paySinpeBeneficiario": {
     "description": "Label for beneficiary in SINPE details"
@@ -852,10 +848,6 @@
   "sellInstantPayments": "پرداخت های فوری",
   "@sellInstantPayments": {
     "description": "Display text for instant payment wallet"
-  },
-  "sellDone": "انجام کارها",
-  "@sellDone": {
-    "description": "Button to close bottom sheet"
   },
   "sellBitcoinOnChain": "Bitcoin on-chain",
   "@sellBitcoinOnChain": {
@@ -978,10 +970,6 @@
   "sellLiquidNetwork": "شبکه نقدینگی",
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
-  },
-  "payAdvancedOptions": "گزینه های پیشرفته",
-  "@payAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
   },
   "sellOrderNumber": "شماره سفارش",
   "@sellOrderNumber": {

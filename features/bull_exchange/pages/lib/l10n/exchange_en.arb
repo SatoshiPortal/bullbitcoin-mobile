@@ -2747,10 +2747,6 @@
   "@sellAdvancedSettings": {
     "description": "Button for advanced settings"
   },
-  "sellAdvancedOptions": "Advanced options",
-  "@sellAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "sellReplaceByFeeActivated": "Replace-by-fee activated",
   "@sellReplaceByFeeActivated": {
     "description": "Label for RBF toggle"
@@ -2758,10 +2754,6 @@
   "sellSelectCoinsManually": "Select coins manually",
   "@sellSelectCoinsManually": {
     "description": "Option to manually select UTXOs"
-  },
-  "sellDone": "Done",
-  "@sellDone": {
-    "description": "Button to close bottom sheet"
   },
   "sellCopyInvoice": "Copy invoice",
   "@sellCopyInvoice": {
@@ -2835,10 +2827,6 @@
   "payAdvancedSettings": "Advanced settings",
   "@payAdvancedSettings": {
     "description": "Button for advanced settings"
-  },
-  "payAdvancedOptions": "Advanced options",
-  "@payAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
   },
   "paySelectCoinsManually": "Select coins manually",
   "@paySelectCoinsManually": {

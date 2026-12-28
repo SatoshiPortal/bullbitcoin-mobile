@@ -23,5 +23,17 @@
   "feeSourceElectrumDescription": "আপোনাৰ Electrum ছাৰ্ভাৰৰ পৰা মাচুলৰ আনুমানিক হিচাপ।",
   "feeSourceMempoolDescription": "আপোনাৰ Mempool ছাৰ্ভাৰৰ পৰা মাচুলৰ শেহতীয়া হাৰ। (ৱালেট › ছাৰ্ভাৰ).",
   "feeSourceRetry": "পুনৰ চেষ্টা কৰক",
-  "feeSourceTitle": "মাচুলৰ অনুমানৰ উৎস"
+  "feeSourceTitle": "মাচুলৰ অনুমানৰ উৎস",
+  "sendCustomTotalMode": "মুঠ (sats)",
+  "sendCustomRateMode": "হাৰ (sat/vB)",
+  "sendUseThisFee": "এই মাচুল ব্যৱহাৰ কৰক",
+  "sendCustomMinimumRate": "নূন্যতম {rate} sat/vB।",
+  "sendCustomMinimumTotal": "নূন্যতম {amount} sats ({rate} sat/vB)।",
+  "sendCustomSizeUnavailable": "লেনদেনৰ আকাৰ গণনা কৰিবলৈ প্ৰথমে এটা পৰিমাণ দিয়ক।",
+  "sendCustomInvalid": "এটা বৈধ মাচুল দিয়ক।",
+  "sendCustomSubOne": "1 sat/vBতকৈ কম লেনদেন নিশ্চিত হ'বলৈ অধিক সময় লাগিব পাৰে।",
+  "sendEdit": "সম্পাদনা",
+  "sendFeeTimeFast": "~10 মিনিট",
+  "sendFeeCustom": "নিজৰ",
+  "sendNetworkFees": "নেটৱৰ্ক মাচুল"
 }

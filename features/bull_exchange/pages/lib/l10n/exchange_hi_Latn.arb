@@ -854,10 +854,6 @@
   "@sellAdvancedSettings": {
     "description": "Button for advanced settings"
   },
-  "sellAdvancedOptions": "Advanced options",
-  "@sellAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "sellReplaceByFeeActivated": "Replace-by-fee chalu hai",
   "@sellReplaceByFeeActivated": {
     "description": "Label for RBF toggle"
@@ -865,10 +861,6 @@
   "sellSelectCoinsManually": "Coins haath se chuniye",
   "@sellSelectCoinsManually": {
     "description": "Option to manually select UTXOs"
-  },
-  "sellDone": "Ho Gaya",
-  "@sellDone": {
-    "description": "Button to close bottom sheet"
   },
   "sellCopyInvoice": "Invoice copy karo",
   "@sellCopyInvoice": {
@@ -956,10 +948,6 @@
   "payAdvancedSettings": "Advanced Settings",
   "@payAdvancedSettings": {
     "description": "Button for advanced settings"
-  },
-  "payAdvancedOptions": "Advanced options",
-  "@payAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
   },
   "paySelectCoinsManually": "Coins manually chunein",
   "@paySelectCoinsManually": {

@@ -23,5 +23,17 @@
   "feeSourceElectrumDescription": "Միջնորդավճարի գնահատում ձեր Electrum սերվերից։",
   "feeSourceMempoolDescription": "Միջնորդավճարների ընթացիկ դրույքաչափերը ձեր Mempool սերվերից։ (Դրամապանակ › Սերվերներ).",
   "feeSourceRetry": "Կրկին փորձել",
-  "feeSourceTitle": "Վճարի գնահատման աղբյուր"
+  "feeSourceTitle": "Վճարի գնահատման աղբյուր",
+  "sendCustomTotalMode": "Ընդհանուր (sats)",
+  "sendCustomRateMode": "Դրույք (sat/vB)",
+  "sendUseThisFee": "Օգտագործել այս վճարը",
+  "sendCustomMinimumRate": "Նվազագույնը {rate} sat/vB։",
+  "sendCustomMinimumTotal": "Նվազագույնը {amount} sats ({rate} sat/vB)։",
+  "sendCustomSizeUnavailable": "Նախ մուտքագրեք գումարը՝ գործարքի չափը հաշվելու համար։",
+  "sendCustomInvalid": "Մուտքագրեք վավեր վճար։",
+  "sendCustomSubOne": "1 sat/vB-ից ցածր գործարքների հաստատումը կարող է ավելի երկար տևել։",
+  "sendEdit": "Խմբագրել",
+  "sendFeeTimeFast": "~10 րոպե",
+  "sendFeeCustom": "Անհատական",
+  "sendNetworkFees": "Ցանցի վճարներ"
 }

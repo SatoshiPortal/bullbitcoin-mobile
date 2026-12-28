@@ -685,10 +685,6 @@
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "sellAdvancedOptions": "Разширени настройки",
-  "@sellAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "paySinpeBeneficiario": "Получател",
   "@paySinpeBeneficiario": {
     "description": "Label for beneficiary in SINPE details"
@@ -764,10 +760,6 @@
   "sellInstantPayments": "Моментални плащания",
   "@sellInstantPayments": {
     "description": "Display text for instant payment wallet"
-  },
-  "sellDone": "Готово",
-  "@sellDone": {
-    "description": "Button to close bottom sheet"
   },
   "sellBitcoinOnChain": "Биткойн в блокчейна",
   "@sellBitcoinOnChain": {
@@ -886,10 +878,6 @@
   "sellLiquidNetwork": "Liquid мрежа",
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
-  },
-  "payAdvancedOptions": "Разширени настройки",
-  "@payAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
   },
   "sellOrderNumber": "Номер на поръчка",
   "@sellOrderNumber": {

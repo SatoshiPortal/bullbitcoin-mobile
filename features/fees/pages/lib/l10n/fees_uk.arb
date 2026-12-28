@@ -22,5 +22,17 @@
   "feeSourceCaption": "Лише для біткоїна. Комісії Liquid фіксовані; Regtest завжди використовує Electrum.",
   "feeSourceElectrumDescription": "Оцінка комісії з вашого сервера Electrum.",
   "feeSourceMempoolDescription": "Актуальні ставки комісії з вашого сервера Mempool (Гаманець › Сервери).",
-  "feeSourceTitle": "Джерело оцінок комісій"
+  "feeSourceTitle": "Джерело оцінок комісій",
+  "sendCustomTotalMode": "Усього (sats)",
+  "sendCustomRateMode": "Ставка (sat/vB)",
+  "sendUseThisFee": "Використати цю комісію",
+  "sendCustomMinimumRate": "Мінімум {rate} sat/vB.",
+  "sendCustomMinimumTotal": "Мінімум {amount} sats ({rate} sat/vB).",
+  "sendCustomSizeUnavailable": "Спочатку введіть суму, щоб обчислити розмір транзакції.",
+  "sendCustomInvalid": "Введіть коректну комісію.",
+  "sendCustomSubOne": "Транзакції нижче 1 sat/vB можуть підтверджуватися довше.",
+  "sendEdit": "Змінити",
+  "sendFeeTimeFast": "~10 хв",
+  "sendFeeCustom": "Власна",
+  "sendNetworkFees": "Мережеві збори"
 }

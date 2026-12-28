@@ -765,10 +765,6 @@
   "@dcaSetupTitle": {
     "description": "AppBar title for DCA setup screen"
   },
-  "sellAdvancedOptions": "उन्नत विकल्प",
-  "@sellAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "paySinpeBeneficiario": "लाभार्थी",
   "@paySinpeBeneficiario": {
     "description": "Label for beneficiary in SINPE details"
@@ -844,10 +840,6 @@
   "sellInstantPayments": "तत्काल भुगतान",
   "@sellInstantPayments": {
     "description": "Display text for instant payment wallet"
-  },
-  "sellDone": "हो गया",
-  "@sellDone": {
-    "description": "Button to close bottom sheet"
   },
   "sellBitcoinOnChain": "Bitcoin ऑन-चेन",
   "@sellBitcoinOnChain": {
@@ -978,10 +970,6 @@
   "sellLiquidNetwork": "Liquid Network",
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
-  },
-  "payAdvancedOptions": "उन्नत विकल्प",
-  "@payAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
   },
   "sellOrderNumber": "ऑर्डर नंबर",
   "@sellOrderNumber": {

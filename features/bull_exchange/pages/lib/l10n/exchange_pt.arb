@@ -591,7 +591,6 @@
   "@retry": {
     "description": "Generic retry button label"
   },
-  "sellAdvancedOptions": "Opções avançadas",
   "paySinpeBeneficiario": "Beneficiário",
   "payInstantPayments": "Pagamentos imediatos",
   "sellReplaceByFeeActivated": "Substitui-a-taxa activada",
@@ -611,7 +610,6 @@
   "payQrCode": "Código QR",
   "sellLightningNetwork": "Rede de relâmpago",
   "sellInstantPayments": "Pagamentos imediatos",
-  "sellDone": "Feito",
   "sellBitcoinOnChain": "Bitcoin on-chain",
   "payFeePriority": "Prioridade de Taxas",
   "payTitle": "Pagamento",
@@ -646,7 +644,6 @@
   "payNotAvailable": "N/A",
   "payFastest": "Mais rápido",
   "sellLiquidNetwork": "Rede líquida",
-  "payAdvancedOptions": "Opções avançadas",
   "sellOrderNumber": "Número de ordem",
   "sellNotEnoughFundsForFee": "Fundos insuficientes nesta carteira para este montante e a taxa de rede.",
   "payDone": "Feito",

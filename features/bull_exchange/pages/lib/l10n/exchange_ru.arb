@@ -591,7 +591,6 @@
   "@retry": {
     "description": "Generic retry button label"
   },
-  "sellAdvancedOptions": "Дополнительные варианты",
   "paySinpeBeneficiario": "Бенефициары",
   "payInstantPayments": "Мгновенные платежи",
   "sellReplaceByFeeActivated": "Замена по фе активирована",
@@ -611,7 +610,6 @@
   "payQrCode": "Код QR",
   "sellLightningNetwork": "Сеть освещения",
   "sellInstantPayments": "Мгновенные платежи",
-  "sellDone": "Дон",
   "sellBitcoinOnChain": "Bitcoin на цепочке",
   "payFeePriority": "Очередность",
   "payTitle": "Оплата",
@@ -646,7 +644,6 @@
   "payNotAvailable": "N/A",
   "payFastest": "Самый быстрый",
   "sellLiquidNetwork": "Жидкая сеть",
-  "payAdvancedOptions": "Дополнительные варианты",
   "sellOrderNumber": "Номер заказа",
   "sellNotEnoughFundsForFee": "В этом кошельке недостаточно средств на эту сумму и комиссию сети.",
   "payDone": "Дон",

@@ -23,5 +23,17 @@
   "feeSourceElectrumDescription": "आपके Electrum सर्वर से शुल्क का अनुमान।",
   "feeSourceMempoolDescription": "आपके Mempool सर्वर से शुल्क की मौजूदा दरें। (वॉलेट › सर्वर).",
   "feeSourceRetry": "पुनः प्रयास करें",
-  "feeSourceTitle": "शुल्क अनुमान का स्रोत"
+  "feeSourceTitle": "शुल्क अनुमान का स्रोत",
+  "sendCustomTotalMode": "कुल (sats)",
+  "sendCustomRateMode": "दर (sat/vB)",
+  "sendUseThisFee": "यह शुल्क इस्तेमाल करें",
+  "sendCustomMinimumRate": "न्यूनतम {rate} sat/vB।",
+  "sendCustomMinimumTotal": "न्यूनतम {amount} sats ({rate} sat/vB)।",
+  "sendCustomSizeUnavailable": "लेनदेन का आकार निकालने के लिए पहले राशि दर्ज करें।",
+  "sendCustomInvalid": "मान्य शुल्क दर्ज करें।",
+  "sendCustomSubOne": "1 sat/vB से कम वाले लेनदेन की पुष्टि में ज़्यादा समय लग सकता है।",
+  "sendEdit": "बदलें",
+  "sendFeeTimeFast": "~10 मिनट",
+  "sendFeeCustom": "कस्टम",
+  "sendNetworkFees": "नेटवर्क शुल्क"
 }

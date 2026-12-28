@@ -23,5 +23,17 @@
   "feeSourceElectrumDescription": "برآورد کارمزد از سرور Electrum شما.",
   "feeSourceMempoolDescription": "نرخ‌های لحظه‌ای کارمزد از سرور Mempool شما (کیف پول › سرورها).",
   "feeSourceRetry": "Retry",
-  "feeSourceTitle": "منبع برآورد کارمزد"
+  "feeSourceTitle": "منبع برآورد کارمزد",
+  "sendCustomTotalMode": "کل (sats)",
+  "sendCustomRateMode": "نرخ (sat/vB)",
+  "sendUseThisFee": "استفاده از این کارمزد",
+  "sendCustomMinimumRate": "حداقل {rate} sat/vB.",
+  "sendCustomMinimumTotal": "حداقل {amount} sats ({rate} sat/vB).",
+  "sendCustomSizeUnavailable": "ابتدا مبلغی وارد کنید تا اندازهٔ تراکنش محاسبه شود.",
+  "sendCustomInvalid": "یک کارمزد معتبر وارد کنید.",
+  "sendCustomSubOne": "تأیید تراکنش‌های زیر 1 sat/vB ممکن است بیشتر طول بکشد.",
+  "sendEdit": "ویرایش",
+  "sendFeeTimeFast": "~10 دقیقه",
+  "sendFeeCustom": "سفارشی",
+  "sendNetworkFees": "هزینه های شبکه"
 }

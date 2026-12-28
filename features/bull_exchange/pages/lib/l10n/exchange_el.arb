@@ -765,10 +765,6 @@
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"
   },
-  "sellAdvancedOptions": "Προχωρημένες επιλογές",
-  "@sellAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "paySinpeBeneficiario": "Απεικονία",
   "@paySinpeBeneficiario": {
     "description": "Label for beneficiary in SINPE details"
@@ -844,10 +840,6 @@
   "sellInstantPayments": "Instant πληρωμές",
   "@sellInstantPayments": {
     "description": "Display text for instant payment wallet"
-  },
-  "sellDone": "Έγινε",
-  "@sellDone": {
-    "description": "Button to close bottom sheet"
   },
   "sellBitcoinOnChain": "Bitcoin on-chain",
   "@sellBitcoinOnChain": {
@@ -978,10 +970,6 @@
   "sellLiquidNetwork": "Liquid Network",
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
-  },
-  "payAdvancedOptions": "Προχωρημένες επιλογές",
-  "@payAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
   },
   "sellOrderNumber": "Αριθμός εντολών",
   "@sellOrderNumber": {

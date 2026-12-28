@@ -206,8 +206,9 @@ void main() {
     expect(find.text(labels.exchangePriceHeldFor), findsOneWidget);
     expect(find.text(labels.payDepositAddress), findsOneWidget);
     expect(find.text(labels.payRecipientType), findsOneWidget);
-    expect(find.text(labels.payFeePriority), findsOneWidget);
-    expect(find.text(labels.payAdvancedSettings), findsOneWidget);
+    // The fee priority is behind the link under the summary, not in it.
+    expect(find.text(labels.payFeePriority), findsNothing);
+    expect(find.text(labels.payAdvancedSettings.toUpperCase()), findsOneWidget);
     // The primary action is named after the amount it pays.
     await tester.tap(
       find

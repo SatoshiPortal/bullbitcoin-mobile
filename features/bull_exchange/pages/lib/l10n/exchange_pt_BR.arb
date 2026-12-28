@@ -769,10 +769,6 @@
   "@paySinpeBeneficiario": {
     "description": "Label for beneficiary in SINPE details"
   },
-  "sellAdvancedOptions": "Opções avançadas",
-  "@sellAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "sellReplaceByFeeActivated": "Substitui-a-taxa activada",
   "@sellReplaceByFeeActivated": {
     "description": "Label for RBF toggle"
@@ -828,10 +824,6 @@
   "payQrCode": "Código QR",
   "@payQrCode": {
     "description": "Title for QR code bottom sheet"
-  },
-  "sellDone": "Feito",
-  "@sellDone": {
-    "description": "Button to close bottom sheet"
   },
   "sellLightningNetwork": "Rede de relâmpago",
   "@sellLightningNetwork": {
@@ -999,10 +991,6 @@
   "sellLiquidNetwork": "Rede líquida",
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
-  },
-  "payAdvancedOptions": "Opções avançadas",
-  "@payAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
   },
   "viewerTapToCopy": "Toque para copiar",
   "invoiceViewerTitle": "Fatura",

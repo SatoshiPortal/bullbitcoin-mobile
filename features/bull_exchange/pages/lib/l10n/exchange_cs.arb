@@ -713,10 +713,6 @@
   "@dcaSetupContinue": {
     "description": "Continue button on DCA setup"
   },
-  "sellAdvancedOptions": "Pokročilé možnosti",
-  "@sellAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "payInstantPayments": "Okamžité platby",
   "@payInstantPayments": {
     "description": "Display text for instant payment wallet"
@@ -870,10 +866,6 @@
   "sellLiquidNetwork": "Tekutý síť",
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
-  },
-  "payAdvancedOptions": "Pokročilé možnosti",
-  "@payAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
   },
   "sellOrderNumber": "Číslo objednávky",
   "@sellOrderNumber": {

@@ -355,85 +355,85 @@ List<Page<void>> payPagesFor(
           OrderQuoted(:final quoted, :final status) => page(
             _orderKey,
             Builder(
-              builder: (context) => QuoteReviewView(
-                title: context.loc.payTitle,
-                rows: const [],
-                orderReference: quoted.order.orderNumber.toString(),
-                // Prototype `ex-pay-review`: what the recipient gets; the
-                // recipient's rows follow.
-                hero: BullAmountHero(
-                  amount: exchangeDetailsFiat(
-                    context,
-                    quoted.order.payoutAmount,
-                    quoted.order.payoutCurrency,
+              builder: (context) {
+                final spendOptions = SpendOptionsSection(
+                  reviewRate: payinReviewRate(context, quoted.order),
+                  spend: spend,
+                  changes: states.map(spendOf),
+                  current: () => spendOf(current?.call() ?? state),
+                  labels: (
+                    feePriority: context.loc.payFeePriority,
+                    fastest: context.loc.payFastest,
+                    networkFees: context.loc.payNetworkFees,
+                    advancedSettings: context.loc.payAdvancedSettings,
+                    replaceByFee: context.loc.payRbfActivated,
+                    selectCoins: context.loc.paySelectCoinsManually,
+                    feesUnavailable: context.loc.payErrorFeesUnavailable,
                   ),
-                  unit: null,
-                ),
-                total: (
-                  context.loc.exchangeYouSend,
-                  '${exchangeDetailsBitcoin(context, quoted.order.payinAmount, unit: _reviewUnit(context))} ${_reviewUnit(context).code}',
-                ),
-                confirmLabel: context.loc.exchangePayAmount(
-                  exchangeDetailsFiat(
-                    context,
-                    quoted.order.payoutAmount,
-                    quoted.order.payoutCurrency,
-                  ),
-                ),
-                deadline: quoted.order.confirmationDeadline,
-                refreshLabel: context.loc.exchangePriceHeldFor,
-                details: [
-                  ?payinDepositRow(
-                    context,
-                    label: context.loc.payDepositAddress,
-                    order: quoted.order,
-                    source: request.source,
-                  ),
-                  ...recipientReviewRows(
-                    context,
-                    recipient: request.recipient,
-                    methodLabel: context.loc.payRecipientType,
-                    nameLabel: context.loc.payRecipientName,
-                  ),
-                  payinWalletRow(
-                    context,
-                    label: context.loc.payPayFromWallet,
-                    source: request.source,
-                    secureBitcoinWallet: context.loc.paySecureBitcoinWallet,
-                    instantPayments: context.loc.payInstantPayments,
-                  ),
-                  SpendOptionsSection(
-                    reviewRate: payinReviewRate(context, quoted.order),
-                    spend: spend,
-                    changes: states.map(spendOf),
-                    current: () => spendOf(current?.call() ?? state),
-                    labels: (
-                      feePriority: context.loc.payFeePriority,
-                      fastest: context.loc.payFastest,
-                      networkFees: context.loc.payNetworkFees,
-                      advancedSettings: context.loc.payAdvancedSettings,
-                      advancedOptions: context.loc.payAdvancedOptions,
-                      replaceByFee: context.loc.payRbfActivated,
-                      selectCoins: context.loc.paySelectCoinsManually,
-                      done: context.loc.payDone,
-                      feesUnavailable: context.loc.payErrorFeesUnavailable,
+                  payjoinOffered: payjoinOffered(quoted.order, request.source),
+                  amountSat: payinAmountSat(quoted.order),
+                  exchangeRate: payinExchangeRate(quoted.order),
+                  fiatCurrency: quoted.order.payoutCurrency,
+                  onEvent: (event) => onEvent(PaySpendChanged(event)),
+                );
+                return QuoteReviewView(
+                  title: context.loc.payTitle,
+                  rows: const [],
+                  orderReference: quoted.order.orderNumber.toString(),
+                  // Prototype `ex-pay-review`: what the recipient gets; the
+                  // recipient's rows follow.
+                  hero: BullAmountHero(
+                    amount: exchangeDetailsFiat(
+                      context,
+                      quoted.order.payoutAmount,
+                      quoted.order.payoutCurrency,
                     ),
-                    payjoinOffered: payjoinOffered(
-                      quoted.order,
-                      request.source,
-                    ),
-                    amountSat: payinAmountSat(quoted.order),
-                    exchangeRate: payinExchangeRate(quoted.order),
-                    fiatCurrency: quoted.order.payoutCurrency,
-                    onEvent: (event) => onEvent(PaySpendChanged(event)),
+                    unit: null,
                   ),
-                ],
-                status: status,
-                canConfirm: spendOptionsChosen(spend) is SpendChosen,
-                onConfirm: () => onEvent(PayConfirmPressed(now())),
-                onRetry: () => onEvent(const PayRetryPressed()),
-                onBack: () => onEvent(const PayBackPressed()),
-              ),
+                  total: (
+                    context.loc.exchangeYouSend,
+                    '${exchangeDetailsBitcoin(context, quoted.order.payinAmount, unit: _reviewUnit(context))} ${_reviewUnit(context).code}',
+                  ),
+                  confirmLabel: context.loc.exchangePayAmount(
+                    exchangeDetailsFiat(
+                      context,
+                      quoted.order.payoutAmount,
+                      quoted.order.payoutCurrency,
+                    ),
+                  ),
+                  deadline: quoted.order.confirmationDeadline,
+                  refreshLabel: context.loc.exchangePriceHeldFor,
+                  links: spendOptions.links,
+                  afterTotal: spendOptions.payjoin,
+                  details: [
+                    ?payinDepositRow(
+                      context,
+                      label: context.loc.payDepositAddress,
+                      order: quoted.order,
+                      source: request.source,
+                    ),
+                    ...recipientReviewRows(
+                      context,
+                      recipient: request.recipient,
+                      methodLabel: context.loc.payRecipientType,
+                      nameLabel: context.loc.payRecipientName,
+                    ),
+                    payinWalletRow(
+                      context,
+                      label: context.loc.payPayFromWallet,
+                      source: request.source,
+                      secureBitcoinWallet: context.loc.paySecureBitcoinWallet,
+                      instantPayments: context.loc.payInstantPayments,
+                    ),
+                    if (spendOptions.hasRows) spendOptions,
+                  ],
+                  status: status,
+                  canConfirm: spendOptionsChosen(spend) is SpendChosen,
+                  onConfirm: () => onEvent(PayConfirmPressed(now())),
+                  onRetry: () => onEvent(const PayRetryPressed()),
+                  onBack: () => onEvent(const PayBackPressed()),
+                );
+              },
             ),
           ),
           OrderWriteRefused(:final refusal) => status(

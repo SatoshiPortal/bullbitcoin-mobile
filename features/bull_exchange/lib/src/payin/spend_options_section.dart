@@ -3,9 +3,10 @@ import 'dart:async';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/payin/payin_coin_selection.dart';
 import 'package:bull_exchange/src/payin/spend_options.dart';
+import 'package:bull_exchange/src/payin/views/exchange_order_result.dart'
+    show exchangeDetailsFiat;
 import 'package:bull_ui/bull_ui.dart'
     show
-        BullAdvancedOptionsLink,
         BullAmountScope,
         BullBottomSheet,
         BullButton,
@@ -15,9 +16,8 @@ import 'package:bull_ui/bull_ui.dart'
         BullFadingLinearProgress,
         BullNotice,
         BullNoticeTone,
-        BullShapesX,
         BullSwitch,
-        BullText,
+        BullThemeX,
         BullTextLink,
         BullTypographyX,
         BullUiLocalizations,
@@ -35,10 +35,8 @@ typedef SpendOptionsLabels = ({
   String fastest,
   String networkFees,
   String advancedSettings,
-  String advancedOptions,
   String replaceByFee,
   String selectCoins,
-  String done,
   String feesUnavailable,
 });
 
@@ -76,6 +74,15 @@ class SpendOptionsSection extends StatelessWidget {
   final void Function(SpendOptionsEvent event) onEvent;
   final (String, String)? reviewRate;
 
+  /// False when the section draws no row: a review then leaves it out of
+  /// its table, which would draw a divider for an empty one.
+  bool get hasRows => switch (spend) {
+    SpendFeesLoading() || SpendFeesUnavailable() => true,
+    SpendOptionsReady(:final previews, :final selection) =>
+      previews.slotFor(selection).feeSat != null || reviewRate != null,
+    SpendOptionsNone() || SpendOptionsFixed() => reviewRate != null,
+  };
+
   @override
   Widget build(BuildContext context) {
     final rate = reviewRate;
@@ -102,7 +109,7 @@ class SpendOptionsSection extends StatelessWidget {
     return switch (spend) {
       SpendOptionsNone() || SpendOptionsFixed() => const SizedBox.shrink(),
       SpendFeesLoading() => BullDetailsTableItem(
-        label: labels.feePriority,
+        label: context.loc.sendReviewFees,
         mutedLabel: true,
       ),
       SpendFeesUnavailable() => Padding(
@@ -125,11 +132,6 @@ class SpendOptionsSection extends StatelessWidget {
       final SpendOptionsReady ready => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          BullDetailsTableItem(
-            label: labels.feePriority,
-            mutedLabel: true,
-            displayWidget: _priorityLink(context, ready),
-          ),
           if (feeSat != null)
             _feeRow(
               context,
@@ -137,67 +139,24 @@ class SpendOptionsSection extends StatelessWidget {
               rate,
               estimated: payjoinOffered && ready.payjoin,
             ),
-          if (payjoinOffered)
-            Row(
-              children: [
-                Expanded(
-                  child: ExcludeSemantics(
-                    child: Text(
-                      context.loc.payjoinUseToggle,
-                      style: context.bullType.body,
-                    ),
-                  ),
-                ),
-                MergeSemantics(
-                  child: Semantics(
-                    label: context.loc.payjoinUseToggle,
-                    child: BullSwitch(
-                      value: ready.payjoin,
-                      onChanged: (enabled) =>
-                          onEvent(SpendPayjoinChanged(enabled: enabled)),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          const Gap(8),
-          BullAdvancedOptionsLink(
-            label: labels.advancedSettings,
-            onPressed: () => unawaited(
-              BullBottomSheet.show<void>(
-                context: context,
-                child: _AdvancedOptionsSheet(
-                  changes: changes,
-                  current: current,
-                  labels: labels,
-                  amountSat: amountSat,
-                  exchangeRate: exchangeRate,
-                  fiatCurrency: fiatCurrency,
-                  onEvent: onEvent,
-                ),
-              ),
-            ),
-          ),
         ],
       ),
     };
   }
 
-  Widget _priorityLink(BuildContext context, SpendOptionsReady ready) {
-    final value = feeSelectionRowLabel(
-      context,
-      ui: FeeUi.standard,
-      selection: ready.selection,
-      customFee: ready.customFee,
-      fastestLabel: labels.fastest,
-    );
-    return BullTextLink(
-      text: value,
-      textAlign: TextAlign.end,
-      semanticsLabel: '${labels.feePriority}: $value',
-      onTap: () => unawaited(_openFees(context)),
-    );
-  }
+  /// The payjoin switch, under the order's total ("You send"): it changes
+  /// how that amount is sent.
+  /// Null rather than an empty widget: the review's table would draw a
+  /// divider for it.
+  Widget? get payjoin => payjoinOffered && spend is SpendOptionsReady
+      ? _PayjoinSwitch(this)
+      : null;
+
+  /// "Advanced settings", as Send names the same sheet, as a link under the
+  /// order's summary (prototype `ex-sell-pay`): how the bitcoin is sent, not what the order is, so it
+  /// stays out of its rows. Null while there are no options to change.
+  Widget? get links =>
+      spend is SpendOptionsReady ? _SpendOptionsLinks(this) : null;
 
   Widget _feeRow(
     BuildContext context,
@@ -238,222 +197,407 @@ class SpendOptionsSection extends StatelessWidget {
     );
   }
 
-  Future<void> _openFees(BuildContext context) async {
-    final port = SpendFeeModalPort(
-      changes: changes,
-      current: current,
-      send: onEvent,
-      exchangeRate: exchangeRate,
-      fiatCurrency: fiatCurrency,
-    );
-    final picked = await BullBottomSheet.show<String>(
-      context: context,
-      child: FeeOptionsModal(
-        ui: FeeUi.standard,
-        viewState: port,
-        actions: port,
-        defaultAbsoluteCustomFee: false,
-        customFeeColors: FeeModalCustomFeeColors(
-          tile: context.appColors.surface,
-          shadow: context.appColors.border,
-          unselectedIcon: context.appColors.textMuted,
-        ),
-      ),
-    );
-    if (picked != null) {
-      onEvent(SpendFeePicked(FeeSelectionName.fromString(picked)));
-    } else {
-      // Typing is the selection and closing applies it (or rolls back a
-      // value under the relay floor).
-      onEvent(const SpendCustomFeeFinalized());
-    }
-  }
+  /// Send's settings sheet (prototype `s-adv`): the network fee, RBF and the
+  /// coins, each applied as it is chosen.
+  Future<void> _openFees(BuildContext context) => BullBottomSheet.show<void>(
+    context: context,
+    avoidKeyboard: true,
+    child: _FeeOptionsSheet(section: this),
+  );
 }
 
-/// The shared fee sheet over the spend options: it reads their snapshot and
-/// its actions become spend-options events.
-final class SpendFeeModalPort
-    implements FeeModalStatePort, FeeModalActionsPort {
-  SpendFeeModalPort({
-    required this._changes,
-    required this._current,
-    required this._send,
-    required this._exchangeRate,
-    required this._fiatCurrency,
-  });
+class _PayjoinSwitch extends StatelessWidget {
+  const _PayjoinSwitch(this.section);
 
-  final Stream<SpendOptionsState> _changes;
-  final SpendOptionsState Function() _current;
-  final void Function(SpendOptionsEvent event) _send;
-  final double? _exchangeRate;
-  final String _fiatCurrency;
-
-  FeeModalSnapshot _of(SpendOptionsState state) => switch (state) {
-    final SpendOptionsReady ready => FeeModalSnapshot(
-      feePresets: ready.fees,
-      customFee: ready.customFee,
-      selectedFeeOption: ready.selection,
-      feePreviewCache: ready.previews,
-      exchangeRate: _exchangeRate,
-      fiatCurrencyCode: _fiatCurrency,
-      txSize: ready.txSize,
-    ),
-    SpendOptionsNone() ||
-    SpendOptionsFixed() ||
-    SpendFeesLoading() ||
-    SpendFeesUnavailable() => FeeModalSnapshot(
-      feePresets: null,
-      customFee: null,
-      selectedFeeOption: FeeSelection.fastest,
-      feePreviewCache: BitcoinFeePreviewCache.empty,
-      exchangeRate: _exchangeRate,
-      fiatCurrencyCode: _fiatCurrency,
-      txSize: 140,
-    ),
-  };
-
-  @override
-  FeeModalSnapshot get snapshot => _of(_current());
-
-  @override
-  Stream<FeeModalSnapshot> get snapshots => _changes.map(_of);
-
-  @override
-  void requestPresetPreviews() => _send(const SpendPresetPreviewsRequested());
-
-  @override
-  void requestCustomFeePreview(NetworkFee fee) =>
-      _send(SpendCustomPreviewRequested(fee));
-
-  @override
-  void armCustomFee(NetworkFee fee) => _send(SpendCustomFeeArmed(fee));
-
-  @override
-  void disarmCustomFee() => _send(const SpendCustomFeeDisarmed());
-
-  @override
-  void finalizeArmedCustomFee() => _send(const SpendCustomFeeFinalized());
-
-  @override
-  void selectFeeOption(FeeSelection selection) =>
-      _send(SpendFeePicked(selection));
-}
-
-class _AdvancedOptionsSheet extends StatelessWidget {
-  const _AdvancedOptionsSheet({
-    required this.changes,
-    required this.current,
-    required this.labels,
-    required this.amountSat,
-    required this.exchangeRate,
-    required this.fiatCurrency,
-    required this.onEvent,
-  });
-
-  final Stream<SpendOptionsState> changes;
-  final SpendOptionsState Function() current;
-  final SpendOptionsLabels labels;
-  final int amountSat;
-  final double? exchangeRate;
-  final String fiatCurrency;
-  final void Function(SpendOptionsEvent event) onEvent;
+  final SpendOptionsSection section;
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<SpendOptionsState>(
-      stream: changes,
-      initialData: current(),
-      builder: (context, snapshot) {
-        final state = snapshot.data;
-        final rbf = state is SpendOptionsReady && state.replaceByFee;
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(context.bullShapes.sheet),
+    final spend = section.spend;
+    if (!section.payjoinOffered || spend is! SpendOptionsReady) {
+      return const SizedBox.shrink();
+    }
+    return Row(
+      children: [
+        Expanded(
+          child: ExcludeSemantics(
+            child: Text(
+              context.loc.payjoinUseToggle,
+              style: context.bullType.body,
             ),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Stack(
-                alignment: Alignment.center,
-                children: [
-                  Center(
-                    child: BullText(
-                      labels.advancedOptions,
-                      style: context.bullType.subtitle.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    right: 0,
-                    child: IconButton(
-                      iconSize: 24,
-                      tooltip: context.loc.closeDialogButton,
-                      icon: const Icon(Icons.close),
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                  ),
-                ],
-              ),
-              const Gap(32),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: BullText(
-                      labels.replaceByFee,
-                      style: context.bullType.subtitle.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                  Switch(
-                    value: rbf,
-                    onChanged: state is SpendOptionsReady
-                        ? (enabled) =>
-                              onEvent(SpendRbfChanged(enabled: enabled))
-                        : null,
-                  ),
-                ],
-              ),
-              const Gap(24),
-              ListTile(
-                title: BullText(
-                  labels.selectCoins,
-                  style: context.bullType.body.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                trailing: const Icon(Icons.arrow_forward),
-                onTap: state is SpendOptionsReady
-                    ? () {
-                        onEvent(const SpendCoinsRequested());
-                        unawaited(
-                          BullBottomSheet.show<void>(
-                            context: context,
-                            child: _CoinsSheet(
-                              changes: changes,
-                              current: current,
-                              amountSat: amountSat,
-                              exchangeRate: exchangeRate,
-                              fiatCurrency: fiatCurrency,
-                              onEvent: onEvent,
-                            ),
-                          ),
-                        );
-                      }
-                    : null,
-              ),
-              const Gap(24),
-              BullButton.secondary(
-                label: labels.done,
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-            ],
+        ),
+        MergeSemantics(
+          child: Semantics(
+            label: context.loc.payjoinUseToggle,
+            child: BullSwitch(
+              value: spend.payjoin,
+              onChanged: (enabled) =>
+                  section.onEvent(SpendPayjoinChanged(enabled: enabled)),
+            ),
           ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SpendOptionsLinks extends StatelessWidget {
+  const _SpendOptionsLinks(this.section);
+
+  final SpendOptionsSection section;
+
+  @override
+  Widget build(BuildContext context) {
+    final spend = section.spend;
+    if (spend is! SpendOptionsReady) return const SizedBox.shrink();
+    final labels = section.labels;
+    final priority = feeSelectionRowLabel(
+      context,
+      ui: FeeUi.standard,
+      selection: spend.selection,
+      customFee: spend.customFee,
+      fastestLabel: labels.fastest,
+    );
+    return Center(
+      child: BullTextLink(
+        text: labels.advancedSettings,
+        bold: true,
+        uppercase: true,
+        semanticsLabel:
+            '${labels.advancedSettings}, ${labels.feePriority}: $priority',
+        onTap: () => unawaited(section._openFees(context)),
+      ),
+    );
+  }
+}
+
+/// Send's settings sheet over the spend options (prototype `s-adv`): the
+/// network fee presets apply as they are picked, Custom opens Send's custom
+/// fee page above the sheet (prototype `s-custom`), then RBF and the coins.
+/// The words the fee times and rates are said in, from the fees catalog.
+typedef _FeeCopy = ({
+  String fast,
+  String medium,
+  String hours,
+  String satsPerVb,
+});
+
+class _FeeOptionsSheet extends StatefulWidget {
+  const _FeeOptionsSheet({required this.section});
+
+  final SpendOptionsSection section;
+
+  @override
+  State<_FeeOptionsSheet> createState() => _FeeOptionsSheetState();
+}
+
+class _FeeOptionsSheetState extends State<_FeeOptionsSheet> {
+  // The custom fee being typed: armed on the options while it is valid,
+  // rolled back unless "Use this fee" applies it.
+  var _mode = FeeInputMode.rate;
+  var _raw = '';
+  var _armed = false;
+  int? _previewSize;
+  var _previewSelection = FeeSelection.fastest;
+  Timer? _timer;
+
+  SpendOptionsSection get _section => widget.section;
+
+  void _send(SpendOptionsEvent event) => _section.onEvent(event);
+
+  @override
+  void initState() {
+    super.initState();
+    _send(const SpendPresetPreviewsRequested());
+  }
+
+  @override
+  void dispose() {
+    _cancelDraft();
+    super.dispose();
+  }
+
+  void _cancelDraft() {
+    _timer?.cancel();
+    if (!_armed) return;
+    _send(const SpendCustomFeeDisarmed());
+    _armed = false;
+  }
+
+  /// "~10 min", "10-30 minutes" or "hours" for [satPerKwu] against the
+  /// presets, as Send says it.
+  String _time(_FeeCopy copy, FeeOptions fees, int? satPerKwu) {
+    int? rate(NetworkFee fee) => fee is RelativeFee ? fee.satPerKwu : null;
+    if (satPerKwu == null) return '';
+    if (rate(fees.fastest) case final fastest? when satPerKwu >= fastest) {
+      return copy.fast;
+    }
+    if (rate(fees.economic) case final economic? when satPerKwu >= economic) {
+      return copy.medium;
+    }
+    return copy.hours;
+  }
+
+  /// [sats] in fiat, formatted as the review formats fiat (C$1.23).
+  String _fiat(int sats) => switch (_section.exchangeRate) {
+    null => '',
+    final rate =>
+      '≈ ${exchangeDetailsFiat(context, sats / 100000000 * rate, _section.fiatCurrency)}',
+  };
+
+  /// The picked fee's time, rate and sats under the choices.
+  String _detail(_FeeCopy copy, SpendOptionsReady state) {
+    final slot = state.previews.slotFor(state.selection);
+    final fee = switch (state.selection) {
+      FeeSelection.fastest => state.fees.fastest,
+      FeeSelection.economic => state.fees.economic,
+      FeeSelection.slow => state.fees.slow,
+      FeeSelection.custom => state.customFee,
+    };
+    final feeSat = slot.feeSat;
+    final size = slot.txSize ?? state.txSize;
+    final satPerKwu = switch (fee) {
+      RelativeFee(:final satPerKwu) => satPerKwu,
+      AbsoluteFee(:final sats) when size > 0 => (sats * 250 / size).round(),
+      _ => null,
+    };
+    final rate = satPerKwu == null
+        ? null
+        : (satPerKwu / 250)
+              .toStringAsFixed(3)
+              .replaceFirst(RegExp(r'\.?0+$'), '');
+    final hidden =
+        BullAmountScope.maybeOf(context)?.snapshot.hideAmounts == true;
+    return [
+      _time(copy, state.fees, satPerKwu),
+      if (rate != null) '$rate ${copy.satsPerVb}',
+      if (feeSat != null)
+        hidden
+            ? BullUiLocalizations.of(context).amountHidden
+            : FormatAmount.sats(feeSat),
+    ].where((part) => part.isNotEmpty).join(' · ');
+  }
+
+  void _openCustom(BuildContext sheetContext, SpendOptionsReady state) {
+    _previewSelection = state.selection;
+    _previewSize =
+        state.previews.slotFor(state.selection).txSize ?? state.txSize;
+    final fee = state.customFee;
+    _raw = switch (fee) {
+      AbsoluteFee(:final sats) => '$sats',
+      RelativeFee() => '${fee.satPerVbyte}',
+      null => '',
+    };
+    _mode = fee is AbsoluteFee ? FeeInputMode.total : FeeInputMode.rate;
+    unawaited(
+      Navigator.of(sheetContext)
+          .push<void>(
+            MaterialPageRoute(
+              builder: (_) => StatefulBuilder(
+                builder: (pageContext, setPage) =>
+                    StreamBuilder<SpendOptionsState>(
+                      stream: _section.changes,
+                      initialData: _section.current(),
+                      builder: (_, snapshot) => switch (snapshot.data) {
+                        final SpendOptionsReady ready => _customPage(
+                          pageContext,
+                          setPage,
+                          ready,
+                        ),
+                        _ => const SizedBox.shrink(),
+                      },
+                    ),
+              ),
+            ),
+          )
+          .then((_) => _cancelDraft()),
+    );
+  }
+
+  Widget _customPage(
+    BuildContext pageContext,
+    StateSetter setPage,
+    SpendOptionsReady state,
+  ) {
+    final copy = feesCopy(Localizations.localeOf(context).toLanguageTag());
+    final _FeeCopy times = (
+      fast: copy.sendFeeTimeFast,
+      medium: copy.sendEstimatedDelivery10to30Minutes,
+      hours: copy.sendEstimatedDeliveryHours,
+      satsPerVb: copy.sendSatsPerVB,
+    );
+    _previewSize =
+        (_armed ? state.previews.custom.txSize : null) ??
+        state.previews.slotFor(_previewSelection).txSize ??
+        _previewSize;
+    FeeEvaluation evaluate(String text) => const CustomFeePolicy().evaluate(
+      text: text,
+      mode: _mode,
+      minRelaySatPerKwu: state.fees.minRelay.satPerKwu,
+      vsize: _previewSize,
+    );
+    NetworkFee? native(FeeEvaluation result) =>
+        switch ((result.relativeSatPerKwu, result.absoluteSats)) {
+          (final rate?, _) => NetworkFee.relativeSatPerKwu(rate),
+          (_, final total?) => NetworkFee.absolute(total),
+          _ => null,
+        };
+    final evaluation = evaluate(_raw);
+    final rateMode = _mode == FeeInputMode.rate;
+    final error = switch (evaluation.error) {
+      null || FeeInputError.incomplete => null,
+      FeeInputError.belowMinimum =>
+        rateMode
+            ? copy.sendCustomMinimumRate(evaluation.minimumRate)
+            : copy.sendCustomMinimumTotal(
+                '${evaluation.minimumTotalSats}',
+                evaluation.minimumRate,
+              ),
+      FeeInputError.sizeUnavailable => copy.sendCustomSizeUnavailable,
+      _ => copy.sendCustomInvalid,
+    };
+    // ≈ fiat · the other unit · how long it takes, like the presets.
+    final feeSats = rateMode
+        ? evaluation.estimatedSats?.toInt()
+        : evaluation.absoluteSats;
+    final effectiveSatPerKwu = rateMode
+        ? evaluation.relativeSatPerKwu
+        : switch ((evaluation.absoluteSats, _previewSize)) {
+            (final sats?, final size?) when size > 0 =>
+              (sats * 250 / size).round(),
+            _ => null,
+          };
+    final help = [
+      if (feeSats case final sats?) _fiat(sats),
+      if (rateMode && feeSats != null)
+        '≈ $feeSats ${copy.sendSats}'
+      else if (!rateMode && evaluation.effectiveRate != null)
+        '${evaluation.effectiveRateIsApproximate ? '≈ ' : ''}'
+            '${evaluation.effectiveRate} ${copy.sendSatsPerVB}',
+      _time(times, state.fees, effectiveSatPerKwu),
+    ].where((part) => part.isNotEmpty).join(' · ');
+    return CustomFeeEditor(
+      title: copy.sendCustomFee,
+      switchLabel: rateMode
+          ? copy.sendCustomTotalMode
+          : copy.sendCustomRateMode,
+      value: _raw,
+      unit: rateMode ? copy.sendSatsPerVB : copy.sendSats,
+      help: help,
+      doneLabel: copy.doneButton,
+      useLabel: copy.sendUseThisFee,
+      error: error,
+      warning: evaluation.warnSubOne ? copy.sendCustomSubOne : null,
+      onSwitchMode: () {
+        _cancelDraft();
+        setPage(() {
+          _mode = rateMode ? FeeInputMode.total : FeeInputMode.rate;
+          _raw = '';
+        });
+      },
+      onChanged: (value) {
+        _timer?.cancel();
+        setPage(() => _raw = value);
+        final fee = native(evaluate(value));
+        if (fee == null || !evaluate(value).isValid) {
+          _cancelDraft();
+          return;
+        }
+        _send(SpendCustomFeeArmed(fee));
+        _armed = true;
+        _timer = Timer(
+          const Duration(milliseconds: 250),
+          () => _send(SpendCustomPreviewRequested(fee)),
+        );
+      },
+      onBack: () {
+        _cancelDraft();
+        Navigator.pop(pageContext);
+      },
+      onSubmit: evaluation.isValid
+          ? (submitted) {
+              final result = evaluate(submitted);
+              final fee = native(result);
+              if (!result.isValid || fee == null) return;
+              _timer?.cancel();
+              // Applied now: the sheet shows it picked.
+              _send(SpendCustomFeeArmed(fee));
+              _send(const SpendCustomFeeFinalized());
+              _armed = false;
+              Navigator.pop(pageContext);
+            }
+          : null,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final labels = _section.labels;
+    return StreamBuilder<SpendOptionsState>(
+      stream: _section.changes,
+      initialData: _section.current(),
+      builder: (sheetContext, snapshot) {
+        final state = snapshot.data;
+        if (state is! SpendOptionsReady) return const SizedBox.shrink();
+        final copy = feesCopy(Localizations.localeOf(context).toLanguageTag());
+        final _FeeCopy times = (
+          fast: copy.sendFeeTimeFast,
+          medium: copy.sendEstimatedDelivery10to30Minutes,
+          hours: copy.sendEstimatedDeliveryHours,
+          satsPerVb: copy.sendSatsPerVB,
+        );
+        void openCoins() {
+          _send(const SpendCoinsRequested());
+          unawaited(
+            BullBottomSheet.show<void>(
+              context: sheetContext,
+              child: _CoinsSheet(
+                changes: _section.changes,
+                current: _section.current,
+                amountSat: _section.amountSat,
+                exchangeRate: _section.exchangeRate,
+                fiatCurrency: _section.fiatCurrency,
+                onEvent: _section.onEvent,
+              ),
+            ),
+          );
+        }
+
+        return FeeSettingsSheet(
+          title: labels.advancedSettings,
+          closeLabel: context.loc.closeDialogButton,
+          feeLabel: copy.sendNetworkFees,
+          feeChoices: {
+            FeeSelection.fastest: copy.sendFastFee,
+            FeeSelection.economic: copy.sendEconomyFee,
+            FeeSelection.slow: copy.feePrioritySlow,
+            FeeSelection.custom: copy.sendFeeCustom,
+          },
+          selectedFee: state.selection,
+          feeDetail: Text(
+            _detail(times, state),
+            style: context.bullType.caption.copyWith(
+              color: context.bull.textMuted,
+            ),
+          ),
+          editLabel: copy.sendEdit,
+          rbfLabel: labels.replaceByFee,
+          replaceByFee: state.replaceByFee,
+          multipleLabel: '',
+          multipleRecipients: false,
+          showMultipleRecipients: false,
+          onMultipleRecipients: null,
+          coinsLabel: labels.selectCoins,
+          onClose: () => Navigator.pop(sheetContext),
+          onFeeSelected: (selection) => selection == FeeSelection.custom
+              ? _openCustom(sheetContext, state)
+              : _send(SpendFeePicked(selection)),
+          onReplaceByFee: (enabled) => _send(SpendRbfChanged(enabled: enabled)),
+          onCoins: openCoins,
+          onCustomFeeEdit: state.selection == FeeSelection.custom
+              ? () => _openCustom(sheetContext, state)
+              : null,
         );
       },
     );

@@ -18,6 +18,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullAmountSign,
         BullAmountSnapshot,
         BullButton,
+        BullDetailsTable,
         BullDetailsTableItem,
         BullIdentifierSheet,
         BullQrCode,
@@ -274,10 +275,21 @@ void main() {
     expect(tester.widget<BullTextLink>(deposit).textAlign, TextAlign.end);
     expect(find.text(labels.sellPayoutRecipient), findsOneWidget);
     expect(find.text(labels.sellCadBalance), findsOneWidget);
-    expect(find.text(labels.sellFeePriority), findsOneWidget);
-    expect(find.text(labels.sellFastest), findsOneWidget);
+    // The fee, RBF and the coins are behind one link under the summary, not
+    // rows of it (prototype `ex-sell-pay`).
+    expect(find.text(labels.sellFeePriority), findsNothing);
     expect(find.text(labels.sellSendPaymentNetworkFees), findsNothing);
-    expect(find.text(labels.sellAdvancedSettings), findsOneWidget);
+    final advanced = find.text(labels.sellAdvancedSettings.toUpperCase());
+    expect(advanced, findsOneWidget);
+    final lastRow = tester.getBottomLeft(
+      find.byType(BullDetailsTableItem).last,
+    );
+    expect(tester.getTopLeft(advanced).dy, greaterThan(lastRow.dy));
+    // No payjoin on this order: nothing, and no divider, under the total.
+    final table = tester.widget<BullDetailsTable>(
+      find.byType(BullDetailsTable),
+    );
+    expect(table.items.last, isA<BullDetailsTableItem>());
     await tester.ensureVisible(deposit);
     await tester.tap(deposit);
     await tester.pumpAndSettle();
@@ -286,6 +298,45 @@ void main() {
           .widget<BullIdentifierSheet>(find.byType(BullIdentifierSheet))
           .value,
       'bc1qdeposit',
+    );
+  });
+
+  testWidgets('payjoin sits under You send, above Advanced settings', (
+    tester,
+  ) async {
+    final state = applySell(sellOrderingState, [
+      SellOrderChanged(
+        OrderCreateAnswered(
+          1,
+          GateAdmitted(
+            WriteDone<Order>(
+              sellOrder(bip21URI: 'bitcoin:bc1qdeposit?pj=https://pj.example'),
+            ),
+          ),
+        ),
+      ),
+      const SellSpendChanged(SpendFeesLoaded(1, sellFees)),
+    ]);
+    final labels = await _pump(tester, state);
+    final payjoin = find.text(labels.payjoinUseToggle);
+    expect(payjoin, findsOneWidget);
+    // "You send", the total, is the last summary row.
+    final total = find.byType(BullDetailsTableItem).last;
+    expect(
+      find.descendant(of: total, matching: find.text(labels.exchangeYouSend)),
+      findsOneWidget,
+    );
+    expect(
+      tester.getTopLeft(payjoin).dy,
+      greaterThan(tester.getBottomLeft(total).dy),
+    );
+    expect(
+      tester.getTopLeft(payjoin).dy,
+      lessThan(
+        tester
+            .getTopLeft(find.text(labels.sellAdvancedSettings.toUpperCase()))
+            .dy,
+      ),
     );
   });
 
