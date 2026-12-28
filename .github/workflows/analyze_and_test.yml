@@ -73,14 +73,16 @@ jobs:
               echo "Changed-file API returned a non-array response" >&2
               exit 1
             fi
-            if ! jq -e 'all(.[]; type == "object" and (.filename | type == "string"))' >/dev/null <<<"$response"; then
+            if ! jq -e 'all(.[]; type == "object" and (.filename | type == "string") and (.previous_filename | type == "string" or type == "null"))' >/dev/null <<<"$response"; then
               echo "Changed-file API returned an invalid file entry" >&2
               exit 1
             fi
 
             page_count=$(jq 'length' <<<"$response")
-            while IFS= read -r path; do
-              file_count=$((file_count + 1))
+            file_count=$((file_count + page_count))
+            # A rename out of an application path still changes the app. Use
+            # NUL delimiters so embedded newlines do not split a filename.
+            while IFS= read -r -d '' path; do
               case "$path" in
                 WORKSPACE.md|DEPENDENCIES.md)
                   run_app_checks=true
@@ -91,7 +93,7 @@ jobs:
                   run_app_checks=true
                   ;;
               esac
-            done < <(jq -r '.[].filename // empty' <<<"$response")
+            done < <(jq -j '.[] | (.filename, (.previous_filename // empty)) | ., "\u0000"' <<<"$response")
 
             (( page_count < 100 )) && break
             page=$((page + 1))
@@ -173,7 +175,7 @@ jobs:
     runs-on: ubuntu-24.04
     # A cold build compiles the host Rust hooks before running the generators.
     # Give that work its own deadline so it cannot consume the test budget.
-    timeout-minutes: 60
+    timeout-minutes: 90
     outputs:
       artifact: ${{ steps.upload.outputs.artifact-id }}
       unit-test-mode: ${{ steps.unit-tests.outputs.mode }}
@@ -185,12 +187,14 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The impacted-test selector compares the PR base and head commits.
-          fetch-depth: 0
+          fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
 
       - name: Flutter setup
         uses: ./.github/actions/flutter-setup
         with:
           cargo-cache: 'true'
+          save-caches: ${{ github.repository == 'SatoshiPortal/bullbitcoin-mobile' && github.event_name == 'push' && github.ref == 'refs/heads/develop' }}
+          save-pr-codegen-caches: ${{ github.event_name == 'pull_request' }}
 
       - name: Select impacted unit test packages
         id: unit-tests
@@ -313,6 +317,10 @@ jobs:
         if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         run: make custody-ci-check
 
+      - name: App Store Connect API checks (mocked)
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        run: node --test tools/testing/test_app_store_connect.mjs
+
       - name: Rust compiler pin verifier regressions
         if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         run: make rustc-pins-test
@@ -340,7 +348,8 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          # Only the PR UI consistency ratchet needs the merge base.
+          fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
 
       # The gates below reference steps.setup.outcome — if this `id` is ever
       # renamed, the expression silently evaluates to '' and every check
