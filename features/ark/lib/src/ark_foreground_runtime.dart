@@ -64,6 +64,7 @@ final class ArkForegroundRuntime {
   Future<void>? _closing;
   Future<void>? _maintaining;
   Future<void>? _exiting;
+  Future<void>? _refreshing;
   Timer? _exitPolling;
 
   ArkForegroundRuntime._(
@@ -117,6 +118,15 @@ final class ArkForegroundRuntime {
   Future<void> maintain() => _maintaining ??= _maintain().whenComplete(() {
     _maintaining = null;
   });
+
+  /// Synchronizes when home does, without the protective work of [maintain], which already synchronizes when it is running.
+  Future<void> refresh() => _refreshing ??= () async {
+    if (_maintaining != null || !await isCurrent()) return;
+    final result = await feature.facade.synchronize(account, renew: false);
+    if (result case Err(:final failure)) {
+      log.warning('Ark refresh failed: ${failure.runtimeType}');
+    }
+  }().whenComplete(() => _refreshing = null);
 
   /// Exit transactions confirm one block at a time, so while the app is open
   /// the exit lane runs every minute. Only in the foreground: a backgrounded

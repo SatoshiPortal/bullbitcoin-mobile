@@ -229,6 +229,14 @@ final class ArkForegroundHost {
     }
   }
 
+  /// Synchronize along with home's other wallets, if a runtime is open.
+  Future<void> refresh() async {
+    final runtime = _runtime;
+    if (isAvailable && !_closed && !_suspended && runtime != null) {
+      await runtime.refresh();
+    }
+  }
+
   /// Read only an already-open account. Home never initializes a runtime.
   Future<ArkSnapshot?> homeObservation() async {
     final runtime = _runtime;

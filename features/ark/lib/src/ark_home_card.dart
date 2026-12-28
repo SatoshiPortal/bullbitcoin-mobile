@@ -5,6 +5,7 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:primitives/primitives.dart';
 
 import 'ark_foreground_host.dart';
+import 'ark_pending_poller.dart';
 import 'presentation/ark_home_cubit.dart';
 import 'public/ark_navigation.dart';
 
@@ -92,6 +93,8 @@ class _ArkHomeCardState extends State<ArkHomeCard> with WidgetsBindingObserver {
       _listen();
     } else if (oldWidget.refresh != widget.refresh) {
       unawaited(_owner.load(keep: true));
+      // What it finds arrives through [ArkForegroundHost.homeChanges].
+      unawaited(widget.host.refresh());
     }
   }
 
@@ -119,7 +122,12 @@ class _ArkHomeCardState extends State<ArkHomeCard> with WidgetsBindingObserver {
       BullSpacing.sm,
       BullSpacing.md,
     ),
-    child: _card(context),
+    child: ArkPendingPoller(
+      account: _owner.state?.account,
+      active: arkAwaitsPayment(_owner.state),
+      poll: widget.host.refresh,
+      child: _card(context),
+    ),
   );
 
   void _open() {

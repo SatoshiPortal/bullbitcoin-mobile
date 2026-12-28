@@ -56,6 +56,7 @@ flowchart TD
   pkg_backups --> pkg_physical_backup_verification
   pkg_bull_ark --> pkg_address_view
   pkg_bull_ark --> pkg_scanning
+  pkg_bull_ark --> pkg_transactions
   pkg_bull_exchange --> pkg_address_view
   pkg_bull_exchange --> pkg_coins
   pkg_bull_exchange --> pkg_fees_feature

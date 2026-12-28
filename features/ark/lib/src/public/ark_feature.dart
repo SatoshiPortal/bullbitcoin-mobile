@@ -11,6 +11,7 @@ import 'package:preferences/preferences.dart'
 import 'package:primitives/primitives.dart';
 
 import '../ark_exit_start_sheet.dart';
+import '../ark_pending_poller.dart';
 import '../ark_renew_sheet.dart';
 import '../ark_scanner.dart';
 import '../data/ark_operation_id.dart';
@@ -836,6 +837,22 @@ class _ArkViewState extends State<_ArkView> {
     return cubit;
   }
 
+  /// Keeps [child] up to date while [owner] shows something unsettled.
+  Widget _polled(
+    BlocBase<Object?> owner, {
+    required bool Function() waiting,
+    required Future<void> Function() poll,
+    required Widget child,
+  }) => StreamBuilder(
+    stream: owner.stream,
+    builder: (context, _) => ArkPendingPoller(
+      account: widget.feature._config.id,
+      active: _live(owner) && waiting(),
+      poll: poll,
+      child: child,
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     if (!_validEntry()) return const ArkUnavailableView();
@@ -870,24 +887,43 @@ class _ArkViewState extends State<_ArkView> {
         ),
       ),
       ArkAutoswapCubit() => ArkAutoswapView(cubit: owner),
-      ArkPaymentCubit() => ArkPaymentView(
-        cubit: owner,
-        displayData: displayData,
-        observedSpendable: _observedSpendable(),
-        onScan: widget.feature._scanner == null ? null : _scanPayment,
-        initialDestination: switch (widget.entry) {
-          ArkPaymentEntry(:final destination) => destination,
-          _ => '',
+      ArkPaymentCubit() => _polled(
+        owner,
+        waiting: () => switch (owner.state) {
+          ArkPaymentSubmitted(:final operation) => arkPaymentUnsettled(
+            operation.status,
+          ),
+          _ => false,
         },
-        onReconcile: () => _open(owner, _Kind.vtxos),
-        // A finished payment returns home, wherever it was started from.
-        onHome: _home,
-        confirmIcon: widget.feature._confirmIcon,
-        readPaymentAnimations: widget.feature._readPaymentAnimations?.execute,
+        poll: owner.reconcile,
+        child: ArkPaymentView(
+          cubit: owner,
+          displayData: displayData,
+          observedSpendable: _observedSpendable(),
+          onScan: widget.feature._scanner == null ? null : _scanPayment,
+          initialDestination: switch (widget.entry) {
+            ArkPaymentEntry(:final destination) => destination,
+            _ => '',
+          },
+          onReconcile: () => _open(owner, _Kind.vtxos),
+          // A finished payment returns home, wherever it was started from.
+          onHome: _home,
+          confirmIcon: widget.feature._confirmIcon,
+          readPaymentAnimations: widget.feature._readPaymentAnimations?.execute,
+        ),
       ),
-      ArkReceiveCubit() => ArkReceiveView(
-        cubit: owner,
-        displayData: displayData,
+      ArkReceiveCubit() => _polled(
+        owner,
+        waiting: () => switch (owner.state) {
+          ArkReceiveReady(:final destination) =>
+            destination.kind == ArkDestinationKind.bolt11,
+          _ => false,
+        },
+        poll: () => widget.feature.facade.synchronize(
+          widget.feature._config.id,
+          renew: false,
+        ),
+        child: ArkReceiveView(cubit: owner, displayData: displayData),
       ),
       ArkBoardCubit() => ArkBoardView(
         cubit: owner,
@@ -909,17 +945,26 @@ class _ArkViewState extends State<_ArkView> {
               : _Kind.vtxos,
         ),
       ),
-      ArkCubit() when widget.kind == _Kind.account => ArkAccountView(
-        cubit: owner,
-        displayData: displayData,
-        enabled: _enabled,
-        onSend: () => _open(owner, _Kind.payment),
-        onReceive: () => _open(owner, _Kind.receive),
-        onVtxos: () => _open(owner, _Kind.vtxos),
-        // Settings is a root entry: it carries no origin, account or quote.
-        onSettings: () {
-          if (_live(owner)) ArkNavigation.open(context);
-        },
+      ArkCubit() when widget.kind == _Kind.account => _polled(
+        owner,
+        waiting: () => arkAwaitsPayment(switch (owner.state) {
+          ArkObserved(:final snapshot) => snapshot,
+          ArkViewFailed(:final lastObserved) => lastObserved,
+          ArkLoading() => null,
+        }),
+        poll: owner.refresh,
+        child: ArkAccountView(
+          cubit: owner,
+          displayData: displayData,
+          enabled: _enabled,
+          onSend: () => _open(owner, _Kind.payment),
+          onReceive: () => _open(owner, _Kind.receive),
+          onVtxos: () => _open(owner, _Kind.vtxos),
+          // Settings is a root entry: it carries no origin, account or quote.
+          onSettings: () {
+            if (_live(owner)) ArkNavigation.open(context);
+          },
+        ),
       ),
       ArkCubit() => ArkSnapshotView(
         cubit: owner,
