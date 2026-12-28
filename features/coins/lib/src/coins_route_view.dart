@@ -6,7 +6,6 @@ import 'package:coins/src/domain/wallet_utxo.dart';
 import 'package:coins/src/presentation/coins_cubit.dart';
 import 'package:coins/src/presentation/coins_failure_page_error.dart';
 import 'package:coins/src/presentation/coins_state.dart';
-import 'package:coins/src/widgets/coins_sort_filter_sheet.dart';
 import 'package:coins_pages/coins_pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -210,20 +209,29 @@ class CoinsView extends StatelessWidget {
 
   void _openSortFilterSheet(BuildContext context, CoinsState state) {
     final cubit = context.read<CoinsCubit>();
-    CoinsSortFilterPanel.show(
+    const frozenOrder = [
+      FrozenFilter.all,
+      FrozenFilter.unfrozen,
+      FrozenFilter.frozen,
+    ];
+    final filter = state.filter;
+    CoinsSortFilterSheet.show(
       context,
-      child: CoinsSortFilterSheet(
-        showKeychain: !state.utxos.any((utxo) => utxo is LiquidWalletUtxo),
-        filter: state.filter,
-        allLabels: state.allLabels,
-        onApply: (filter) {
-          cubit.applyFilter(filter);
-          context.pop();
-        },
-        onReset: () {
-          cubit.clearFilters();
-          context.pop();
-        },
+      showKeychain: !state.utxos.any((utxo) => utxo is LiquidWalletUtxo),
+      selection: (
+        sort: filter.sort.index,
+        keychain: filter.keychain.index,
+        frozen: frozenOrder.indexOf(filter.frozen),
+        labels: filter.labels,
+      ),
+      allLabels: state.allLabels,
+      onChanged: (choice) => cubit.applyFilter(
+        CoinsFilter(
+          sort: CoinsSort.values[choice.sort],
+          keychain: KeychainFilter.values[choice.keychain],
+          frozen: frozenOrder[choice.frozen],
+          labels: choice.labels,
+        ),
       ),
     );
   }

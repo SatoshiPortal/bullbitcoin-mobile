@@ -126,14 +126,6 @@
   "@coinsLabels": {
     "description": "Label for the labels filter section"
   },
-  "coinsReset": "Reimposta",
-  "@coinsReset": {
-    "description": "Reset filters button in the sort & filter sheet"
-  },
-  "coinsApply": "Applica",
-  "@coinsApply": {
-    "description": "Apply filters button in the sort & filter sheet"
-  },
   "coinsSelectedCount": "{count, plural, =1{{count} selezionata} other{{count} selezionate}}",
   "@coinsSelectedCount": {
     "description": "Selection count in the selection app bar / action bar",

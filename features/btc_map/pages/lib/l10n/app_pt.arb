@@ -44,7 +44,6 @@
   "merchantMapZoomInForMore": "A mostrar os {shown} mais próximos de {total}. Aproxime o zoom para ver os restantes.",
   "merchantMapZoomInToSeeNearby": "Aproxime o zoom no mapa para ver locais próximos",
   "merchantMapLinkFailed": "Não foi possível abrir esta ligação",
-  "merchantMapFilterTitle": "Filtrar locais",
   "merchantMapFilterTooltip": "Filtrar locais por categoria",
   "merchantMapRetry": "Repito",
   "@merchantMapRetry": {

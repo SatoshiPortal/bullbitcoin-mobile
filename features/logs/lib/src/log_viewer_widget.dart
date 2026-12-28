@@ -61,6 +61,10 @@ class _LogsViewerWidgetState extends State<LogsViewerWidget> {
     final loc = LogsLocalizations.of(context);
     return LogsList(
       totalCount: state.entries.length,
+      search: LogsSearchField(
+        initialQuery: state.query,
+        onQuery: context.read<LogsCubit>().setQuery,
+      ),
       expandAll: _expandAll,
       onToggleWrap: () => setState(() => _expandAll = !_expandAll),
       onRefresh: () => _refreshLogs(context),
@@ -124,28 +128,24 @@ final class _LogsFilterSheetState extends State<_LogsFilterSheet> {
           .map((entry) => entry.severity)
           .toSet();
       final (start, end) = (state.startDate, state.endDate);
-      return DebouncedLogsFilterContent(
-        severities: [
+      final hasDates = start != null || end != null;
+      return LogsFilterContent<LogSeverity>(
+        severities: {
           for (final severity in LogSeverity.values)
             if (severity != LogSeverity.unknown &&
                 availableSeverities.contains(severity))
-              (
-                id: severity.name,
-                label: severity.name.toUpperCase(),
-                selected: state.severities.contains(severity),
-                color: _colorForSeverity(context, severity),
-                onToggle: () => _cubit.toggleSeverity(severity),
-              ),
-        ],
+              severity: severity.name.toUpperCase(),
+        },
+        selectedSeverities: state.severities,
+        onSeverities: _cubit.setSeverities,
         dateLabel: start != null && end != null
             ? '${_formatDate(start)} - ${_formatDate(end)}'
             : null,
         onDate: () => _selectDateRange(context, state),
-        onClearDate: start != null || end != null
-            ? () => _cubit.setDateRange(null, null)
+        onClearDate: hasDates ? () => _cubit.setDateRange(null, null) : null,
+        onReset: hasDates || state.severities.isNotEmpty
+            ? _cubit.clearFilters
             : null,
-        initialQuery: state.query,
-        onQuery: _cubit.setQuery,
       );
     },
   );

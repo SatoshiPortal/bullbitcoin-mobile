@@ -91,6 +91,9 @@ typedef LogLineData = ({
 
 class LogsList extends StatelessWidget {
   final String? count;
+
+  /// The search field, above the count.
+  final Widget? search;
   final bool expandAll;
   final String? wrapLabel;
   final String? collapseLabel;
@@ -104,6 +107,7 @@ class LogsList extends StatelessWidget {
   const LogsList({
     super.key,
     this.count,
+    this.search,
     required this.expandAll,
     this.wrapLabel,
     this.collapseLabel,
@@ -123,6 +127,10 @@ class LogsList extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
         child: Column(
           children: [
+            if (search case final search?) ...[
+              search,
+              const Gap(BullSpacing.xs),
+            ],
             Row(
               children: [
                 Expanded(
@@ -194,30 +202,6 @@ class LogsList extends StatelessWidget {
       ),
     );
   }
-}
-
-class LogsFilterButton extends StatelessWidget {
-  final String? label;
-  final bool active;
-  final VoidCallback onPressed;
-
-  const LogsFilterButton({
-    super.key,
-    this.label,
-    required this.active,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) => IconButton(
-    key: const ValueKey('logs-filter'),
-    tooltip: label ?? LogsLocalizations.of(context).logsViewerFilter,
-    icon: Icon(
-      Icons.tune,
-      color: active ? context.bull.primary : context.bull.onSurface,
-    ),
-    onPressed: onPressed,
-  );
 }
 
 class LogLine extends StatefulWidget {

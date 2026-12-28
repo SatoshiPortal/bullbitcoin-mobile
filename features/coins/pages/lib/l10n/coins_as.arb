@@ -148,14 +148,6 @@
   "@coinsLabels": {
     "description": "Label for the labels filter section"
   },
-  "coinsReset": "ৰিছেট",
-  "@coinsReset": {
-    "description": "Reset filters button in the sort & filter sheet"
-  },
-  "coinsApply": "প্ৰয়োগ কৰক",
-  "@coinsApply": {
-    "description": "Apply filters button in the sort & filter sheet"
-  },
   "coinsSelectedCount": "{count, plural, one{{count} টা বাছনি কৰা হৈছে} other{{count} টা বাছনি কৰা হৈছে}}",
   "@coinsSelectedCount": {
     "description": "Selection count in the selection app bar / action bar",

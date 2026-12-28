@@ -165,21 +165,12 @@ class CoinsFrame extends StatelessWidget {
       activeFilters: filters,
       selecting: picked.isNotEmpty,
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
-      onSortFilter: () => CoinsSortFilterPanel.show(
+      onSortFilter: () => CoinsSortFilterSheet.show(
         context,
-        child: CoinsSortFilterPanel(
-          selection: choice,
-          allLabels: {for (final coin in coins) coin.label},
-          showKeychain: walletId != demoLiquidWalletId,
-          onApply: (next) {
-            go(picked, next);
-            context.pop();
-          },
-          onReset: () {
-            go(picked, without(keychain: true, frozen: true, labels: true));
-            context.pop();
-          },
-        ),
+        selection: choice,
+        allLabels: {for (final coin in coins) coin.label},
+        showKeychain: walletId != demoLiquidWalletId,
+        onChanged: (next) => go(picked, next),
       ),
       onClearFilters: () =>
           go(picked, without(keychain: true, frozen: true, labels: true)),

@@ -1241,10 +1241,6 @@
   "@activityTitle": {
     "description": "Title of the Activity screen, which lists wallet transactions and exchange orders."
   },
-  "activityFilters": "Filters",
-  "@activityFilters": {
-    "description": "Accessible label of the filter button and title of the Activity filter sheet."
-  },
   "activityWallet": "Wallet activity",
   "@activityWallet": {
     "description": "Heading for wallet transaction types in the Activity filter sheet."
@@ -1264,10 +1260,6 @@
   "activityNoMatches": "No transactions match this filter.",
   "@activityNoMatches": {
     "description": "Message when Activity exists but no transaction or order matches the selected filter."
-  },
-  "activityReset": "Reset",
-  "@activityReset": {
-    "description": "Button in the Activity filter sheet that selects All in the draft without applying it yet."
   },
   "activityApply": "Apply",
   "@activityApply": {

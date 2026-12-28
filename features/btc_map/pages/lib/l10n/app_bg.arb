@@ -44,7 +44,6 @@
   "merchantMapZoomInForMore": "Показани най-близките {shown} от {total}. Увеличете, за да видите останалите.",
   "merchantMapZoomInToSeeNearby": "Увеличете картата, за да видите места наблизо",
   "merchantMapLinkFailed": "Тази връзка не може да се отвори",
-  "merchantMapFilterTitle": "Филтриране на места",
   "merchantMapFilterTooltip": "Филтриране на места по категория",
   "merchantMapRetry": "Повтори",
   "@merchantMapRetry": {
