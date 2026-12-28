@@ -79,6 +79,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   final NewAddressFor _newAddressFor;
   final WalletTxLookup _walletTx;
   final WalletTxsLookup _walletTxs;
+  final Set<String> _lateCoopSignTried = {};
   final FastestFee _fastestFee;
   final WalletsList _wallets;
   final SwapMasterKeySource _swapMasterKeySource;
@@ -1851,6 +1852,9 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       SwapAction.refund => await refund(current),
       SwapAction.coopSign => await _coopSigned(current),
       SwapAction.none when await _settleOnEvidence(current) => const Ok(null),
+      SwapAction.none when _mayStillCoopSign(current) => await _lateCoopSign(
+        current,
+      ),
       SwapAction.none => await _claimOrTimeoutRefund(current),
     };
     return switch (action) {
@@ -1875,6 +1879,36 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
           : const Ok(null);
     }
     return result;
+  }
+
+  /// A send completed on its verified preimage is co-signed for Boltz's
+  /// claim: once when it completes and once more on Boltz's next status for
+  /// it, so Boltz is not left to the slower script path.
+  bool _mayStillCoopSign(Swap swap) => switch (swap) {
+    LnSendSwap(
+      :final id,
+      status: SwapStatus.completed,
+      preimage: _?,
+      sendTxid: _?,
+      refundTxid: null,
+    ) =>
+      !_lateCoopSignTried.contains(id),
+    _ => false,
+  };
+
+  Future<Result<Object?, SwapsFailure>?> _lateCoopSign(
+    Swap swap, {
+    bool remember = true,
+  }) async {
+    if (remember) _lateCoopSignTried.add(swap.id);
+    try {
+      await coopSign(swap);
+      _lateCoopSignTried.add(swap.id);
+      return const Ok(null);
+    } catch (e) {
+      if (e is Error) rethrow;
+      return null;
+    }
   }
 
   Future<Result<Object?, SwapsFailure>> _coopSigned(Swap swap) async {
@@ -1959,6 +1993,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
           completionTime: DateTime.now(),
         );
         swapsLog.fine('SWAPS: swap completed on verified preimage');
+        await _lateCoopSign(swap.copyWith(preimage: preimage), remember: false);
         return true;
       case LnReceiveSwap(
         status: SwapStatus.paid,

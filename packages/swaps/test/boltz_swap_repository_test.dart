@@ -473,15 +473,36 @@ void main() {
       await repo().resolve(model.toEntity());
     }
 
-    test('a send completes on a preimage proving the invoice paid', () async {
+    test('a send completes on a preimage proving the invoice paid and '
+        'co-signs Boltz\'s claim at once', () async {
       when(() => boltz.getLbtcLnSwapPreimage(swapId: any(named: 'swapId')))
           .thenAnswer((_) async => preimage);
+      when(() => boltz.coopSignLbtcSubmarineSwap(swapId: any(named: 'swapId')))
+          .thenAnswer((_) async {});
 
       await resolve(paidSend());
 
-      final stored = stores.last as LnSendSwapModel;
-      expect(stored.status, SwapStatus.completed.name);
+      final stored = stores.whereType<LnSendSwapModel>().firstWhere(
+        (s) => s.status == SwapStatus.completed.name,
+      );
       expect(stored.preimage, preimage);
+      verify(
+        () => boltz.coopSignLbtcSubmarineSwap(swapId: any(named: 'swapId')),
+      ).called(1);
+    });
+
+    test('a co-sign Boltz is not ready for still completes the send', () async {
+      when(() => boltz.getLbtcLnSwapPreimage(swapId: any(named: 'swapId')))
+          .thenAnswer((_) async => preimage);
+      when(() => boltz.coopSignLbtcSubmarineSwap(swapId: any(named: 'swapId')))
+          .thenThrow(BoltzApiException(kind: 'Http', message: 'not eligible'));
+
+      await resolve(paidSend());
+
+      expect(
+        stores.whereType<LnSendSwapModel>().map((s) => s.status),
+        contains(SwapStatus.completed.name),
+      );
     });
 
     test('a preimage that does not prove payment completes nothing', () async {
@@ -564,6 +585,59 @@ void main() {
       await resolve(directReceive());
 
       verifyNever(() => storage.store(any()));
+    });
+
+    SwapModel completedSend({String? refundTxid}) =>
+        (paidSend() as LnSendSwapModel).copyWith(
+          status: SwapStatus.completed.name,
+          preimage: preimage,
+          completionTime: DateTime.now().millisecondsSinceEpoch,
+          refundTxid: refundTxid,
+        );
+
+    Future<void> coopSigning() =>
+        boltz.coopSignLbtcSubmarineSwap(swapId: any(named: 'swapId'));
+
+    test(
+      'a send completed on its preimage still co-signs when Boltz asks, once',
+      () async {
+        when(coopSigning).thenAnswer((_) async {});
+        final repository = repo();
+        when(() => storage.fetchUnique(any(), any()))
+            .thenAnswer((_) async => completedSend());
+
+        await repository.resolve(completedSend().toEntity());
+        await repository.resolve(completedSend().toEntity());
+
+        verify(coopSigning).called(1);
+      },
+    );
+
+    test('a late co-sign Boltz refuses leaves the send completed', () async {
+      when(coopSigning)
+          .thenThrow(BoltzApiException(kind: 'Http', message: 'not eligible'));
+      when(() => storage.fetchUnique(any(), any()))
+          .thenAnswer((_) async => completedSend());
+
+      final result = await repo().resolve(completedSend().toEntity());
+
+      expect(
+        result,
+        isA<Ok<Swap, SwapsFailure>>().having(
+          (r) => r.value.status,
+          'status',
+          SwapStatus.completed,
+        ),
+      );
+    });
+
+    test('a refunded send is never co-signed', () async {
+      when(() => storage.fetchUnique(any(), any()))
+          .thenAnswer((_) async => completedSend(refundTxid: 'refund'));
+
+      await repo().resolve(completedSend(refundTxid: 'refund').toEntity());
+
+      verifyNever(coopSigning);
     });
 
     test('a co-sign never stores a preimage that proves nothing', () async {
