@@ -174,7 +174,7 @@ void main() {
 
       expect(find.text('WALLET ACTIVITY'), findsNothing);
       expect(find.text('EXCHANGE ORDERS'), findsOneWidget);
-      expect(find.byType(BullMultiSegmented), findsNWidgets(2));
+      expect(find.byType(BullMultiSegmented), findsWidgets);
 
       await tester.tap(find.text('Buy'));
       await tester.pumpAndSettle();

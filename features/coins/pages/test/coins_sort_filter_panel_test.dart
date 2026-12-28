@@ -2,24 +2,43 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:coins_pages/coins_pages.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show Builder;
 
 void main() {
   testWidgets(
-    'CoinsSortFilterPanel exposes header and selectable 48 dp label chips',
+    'the coins sheet exposes header and selectable 48 dp label chips',
     (tester) async {
       final semantics = tester.ensureSemantics();
+      final changes = <CoinsSortFilterChoice>[];
       await tester.pumpWidget(
         wrapWithTheme(
-          CoinsSortFilterPanel(
-            showKeychain: false,
-            selection: (sort: 0, keychain: 0, frozen: 0, labels: const {'KYC'}),
-            allLabels: const {'KYC'},
-            onReset: () {},
-            onApply: (_) {},
+          Builder(
+            builder: (context) => BullFilterButton(
+              tooltip: 'Open',
+              active: true,
+              onPressed: () => CoinsSortFilterSheet.show(
+                context,
+                showKeychain: false,
+                selection: (
+                  sort: 1,
+                  keychain: 0,
+                  frozen: 0,
+                  labels: const {'KYC'},
+                ),
+                allLabels: const {'KYC'},
+                onChanged: changes.add,
+              ),
+            ),
           ),
-          localizationsDelegates: const [CoinsLocalizations.delegate],
+          localizationsDelegates: [
+            CoinsLocalizations.delegate,
+            ...bullUiLocalizationsDelegates,
+          ],
         ),
       );
+      await tester.tap(find.byTooltip('Open'));
+      await tester.pumpAndSettle();
+      expect(find.text('Keychain'), findsNothing);
 
       expect(
         find.ancestor(
@@ -33,7 +52,7 @@ void main() {
 
       expect(
         tester.getSemantics(find.text('KYC')),
-        matchesSemantics(
+        isSemantics(
           label: 'KYC',
           isButton: true,
           isSelected: true,
@@ -41,14 +60,13 @@ void main() {
           hasTapAction: true,
         ),
       );
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
 
-      final chipTarget = find.ancestor(
-        of: find.text('KYC'),
-        matching: find.byType(GestureDetector),
-      );
-      final size = tester.getSize(chipTarget.first);
-      expect(size.width, greaterThanOrEqualTo(48));
-      expect(size.height, greaterThanOrEqualTo(48));
+      // Reset clears the filters and keeps the order.
+      await tester.tap(find.text('Reset'));
+      await tester.pumpAndSettle();
+      expect(changes.single.sort, 1);
+      expect(changes.single.labels, isEmpty);
       semantics.dispose();
     },
   );

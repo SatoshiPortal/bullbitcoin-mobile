@@ -516,13 +516,15 @@ void main() {
       ),
       findsOneWidget,
     );
-    await tester.tap(find.byTooltip('Filter'));
+    await tester.tap(find.byTooltip('Filters'));
     await tester.pumpAndSettle();
     expect(find.text('Active 0'), findsOneWidget);
     expect(find.text('Expiring 1'), findsOneWidget);
     await tester.tap(find.text('Expiring 1'));
     await tester.pumpAndSettle();
     expect(selected['ark-vtxos'], 'expiring');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
     expect(list().rows, hasLength(1));
     await tester.tap(find.text('150,000 sats').last);
     await tester.pumpAndSettle();
