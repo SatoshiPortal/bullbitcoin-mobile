@@ -408,6 +408,7 @@ void main() {
           freezeWalletOutpoints: (_, _) => fail('Unexpected freeze'),
           unfreezeOutpoints: (_) => fail('Unexpected unfreeze'),
           labels: _UnusedLabels(),
+          labelName: (_, label) => label,
           preferences: preferences,
           poll: (_) async {},
           watchRevisions: (_) => const Stream.empty(),

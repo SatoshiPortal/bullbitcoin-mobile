@@ -12,6 +12,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:label_editor/label_editor.dart' show LabelEditorLocalizations;
 import 'package:labels/labels.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mempool/mempool.dart';
@@ -332,6 +333,7 @@ void main() {
         localizationsDelegates: const [
           ...TransactionsLocalizations.localizationsDelegates,
           TransactionsLocalizations.delegate,
+          LabelEditorLocalizations.delegate,
           bullUiLocalizationsDelegate,
           ...GlobalMaterialLocalizations.delegates,
         ],
@@ -2005,6 +2007,9 @@ void main() {
         ),
       );
       expect(find.byType(BullNoteRow), findsNWidgets(2));
+      // Named as the user reads it, as a tag: not its stored code.
+      expect(find.widgetWithText(BullLabelChip, 'Swaps'), findsOneWidget);
+      expect(find.text(LabelSystem.swaps.label), findsNothing);
       final secondNote = find.byKey(const ValueKey(12));
       await tester.ensureVisible(secondNote);
       await tester.tap(
