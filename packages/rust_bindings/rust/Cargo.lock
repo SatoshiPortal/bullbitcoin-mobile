@@ -706,8 +706,9 @@ dependencies = [
 
 [[package]]
 name = "boltz-client"
-version = "0.5.0"
-source = "git+https://github.com/SatoshiPortal/boltz-rust?rev=e546d222edb307e08db066ab3ec36d418a8c58b5#e546d222edb307e08db066ab3ec36d418a8c58b5"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f2c9e64f77a246f3e5c4dfe73d0915e31879fd1330ec38c510345b833370a7cb"
 dependencies = [
  "async-trait",
  "bip39",
