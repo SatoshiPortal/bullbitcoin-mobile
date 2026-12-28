@@ -657,6 +657,13 @@ final class BackupMetadataState {
     [..._parameters(scope), path, digest],
   );
 
+  /// Drops a journaled retry whose current content is already backed up.
+  /// The reservation itself remains in the seed's registry.
+  void clearMetadataPath(BackupScope scope) => _db.execute(
+    'DELETE FROM metadata_paths WHERE $_scope',
+    _parameters(scope),
+  );
+
   BackupIntent? intent(BackupScope scope) {
     final rows = _db.select(
       'SELECT name, digest, envelope_digest, object_id FROM intents WHERE $_scope',
@@ -706,7 +713,7 @@ final class BackupMetadataState {
     );
     // Before acknowledgement, a retry owns the same reservation. A later
     // replacement of a verified file always reserves its own index.
-    _db.execute('DELETE FROM metadata_paths WHERE $_scope', _parameters(scope));
+    clearMetadataPath(scope);
     discardIntent(scope);
   });
 

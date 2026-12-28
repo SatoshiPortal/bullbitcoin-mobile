@@ -69,6 +69,7 @@ final class BackupMetadataRepositoryImpl
   /// How long another engine's mark protects its pick: the picker's own
   /// deadline and the staging after it, with margin.
   static const _pickingWindow = Duration(minutes: 5);
+  static const _retainedGenerations = 3;
 
   BackupMetadataRepositoryImpl({
     required this._store,
@@ -88,6 +89,7 @@ final class BackupMetadataRepositoryImpl
   Future<Result<BackupRunStatus, BackupMetadataFailure>> run({
     BackupSessionRef? session,
     bool automatic = false,
+    bool verifyRemote = false,
   }) => _serializeInspection(() async {
     if (session != null && !session.isCurrent) {
       return const Err(BackupMetadataScopeChangedFailure());
@@ -97,6 +99,7 @@ final class BackupMetadataRepositoryImpl
       write: true,
       opened: session,
       automatic: automatic,
+      allowLocalCheck: automatic && !verifyRemote,
       onAttentionClaimed: (live) => claimed = live,
     );
     final live = claimed;
@@ -126,10 +129,16 @@ final class BackupMetadataRepositoryImpl
     required bool write,
     BackupSessionRef? opened,
     bool automatic = false,
+    bool allowLocalCheck = false,
     void Function(BackupSessionRef live)? onAttentionClaimed,
   }) => _lockedInspection(opened, write, (state, live) async {
-    final status = await _inspectStatus(state, live, write);
-    if (write) {
+    final (:status, :localOnly) = await _inspectStatus(
+      state,
+      live,
+      write,
+      allowLocalCheck: allowLocalCheck,
+    );
+    if (write && !localOnly) {
       _settleAttention(
         state,
         live,
@@ -141,24 +150,187 @@ final class BackupMetadataRepositoryImpl
     return status;
   });
 
-  Future<BackupRunStatus> _inspectStatus(
+  Future<({BackupRunStatus status, bool localOnly})> _inspectStatus(
     BackupMetadataState state,
     BackupSessionRef live,
     bool write, {
     BackupInventory? capturedInventory,
+    bool allowLocalCheck = false,
   }) async {
     _admit(live);
-    final seen = <String>{};
     // Whatever an interruption left, settled against what the journal says.
     await _settleAll(state, live.view);
     final BackupInventory inventory =
         capturedInventory ?? _value(await _inventory.read(), 'inventory.read');
-    var selection = state.selection;
+    final selection = state.selection;
+    final prepared = <BackupGroup, _GroupCapture>{};
+    final automaticDrive =
+        allowLocalCheck &&
+        selection.destination == BackupDestination.googleDrive &&
+        selection.groups.isNotEmpty;
+    if (automaticDrive) {
+      _admit(live);
+      // Prepare under this view's guard.
+      // The plaintext stays in this inspection and the remote path can reuse it.
+      for (final group in inventory.groups) {
+        if (selection.groups.contains(group.id) && !group.ambiguous) {
+          prepared[group] = await _captureGroup(live, group);
+          _admit(live);
+        }
+      }
+      final local = _unchangedDriveStatus(
+        state,
+        selection,
+        inventory,
+        prepared,
+      );
+      if (local != null) return (status: local, localOnly: true);
+    }
+    final status = await _inspectRemote(
+      state,
+      live,
+      write,
+      inventory,
+      selection,
+      prepared,
+      automaticDrive: automaticDrive,
+    );
+    return (status: status, localOnly: false);
+  }
+
+  BackupRunStatus? _unchangedDriveStatus(
+    BackupMetadataState state,
+    BackupSelection selection,
+    BackupInventory inventory,
+    Map<BackupGroup, _GroupCapture> captures,
+  ) {
+    const destination = BackupDestination.googleDrive;
+    final account = selection.account;
+    if (account == null ||
+        !_storages.containsKey(destination) ||
+        selection.pendingToken != null ||
+        selection.pendingPick != null ||
+        selection.pickingUntil?.isAfter(_now()) == true ||
+        state.attentionClaimed) {
+      return null;
+    }
+
+    final remaining = selection.groups.toSet();
+    final groups = <BackupGroupStatus>[];
+    var unattributedCount = 0;
+    for (final group in inventory.groups) {
+      if (!selection.groups.contains(group.id)) {
+        groups.add(BackupGroupStatus(group: group, included: false));
+        continue;
+      }
+      final capture = captures[group];
+      if (!remaining.remove(group.id) || capture is! _PreparedGroup) {
+        return null;
+      }
+      final scope = (
+        destination: destination,
+        account: account,
+        group: group.id,
+        lineage: selection.lineage,
+        generation: selection.generation,
+      );
+      final verified = state.verified(scope);
+      final latest = verified.firstOrNull;
+      // A reserved path can outlive a failure before any intent was written.
+      // Excess generations can still require retention cleanup.
+      if (latest == null ||
+          latest.digest != capture.backup.digest ||
+          verified.length > _retainedGenerations ||
+          state.intent(scope) != null ||
+          state.metadataPath(scope) != null) {
+        return null;
+      }
+      unattributedCount = max(unattributedCount, capture.counts.unattributed);
+      groups.add(
+        BackupGroupStatus(
+          group: group,
+          included: true,
+          lastDurableBackup: latest.verifiedAt,
+          previousVersionKept: verified.length > 1,
+          excluded: capture.counts.excluded,
+        ),
+      );
+    }
+    if (remaining.isNotEmpty) return null;
+    return BackupRunStatus(
+      destination: destination,
+      groups: List.unmodifiable(groups),
+      unsupported: inventory.unsupported,
+      unattributedCount: unattributedCount,
+      account: account,
+      accountName: selection.accountName,
+    );
+  }
+
+  Future<_GroupCapture> _captureGroup(
+    BackupSessionRef live,
+    BackupGroup group,
+  ) async {
+    var counts = (unattributed: 0, skipped: 0, excluded: 0);
+    try {
+      final labels = _value(
+        await _labels.capture(live, group),
+        'labels.capture',
+      );
+      counts = (
+        unattributed: labels.unattributedCount,
+        skipped: labels.skippedCount,
+        excluded: 0,
+      );
+      if (labels.skippedCount > 0) {
+        throw const _OperationFailure.unexpected(
+          reason: BackupActionReason.incompleteCapture,
+        );
+      }
+      final content = sanitizeContent(
+        BackupContent(
+          labels: labels,
+          silentAccount: _value(
+            await _secrets.silentAccount(live, group),
+            'silent.capture',
+          ),
+          wallets: group.wallets,
+          derivations: _value(
+            await _secrets.derivations(live, group),
+            'secrets.derivations',
+          ),
+        ),
+      );
+      counts = (
+        unattributed: counts.unattributed,
+        skipped: counts.skipped,
+        excluded: content.excluded,
+      );
+      final backup = _value(
+        await _codec.prepare(group, content),
+        'codec.prepare',
+      );
+      return _PreparedGroup(counts, content, backup);
+    } on Exception catch (error, stackTrace) {
+      return _FailedCapture(counts, error, stackTrace);
+    }
+  }
+
+  Future<BackupRunStatus> _inspectRemote(
+    BackupMetadataState state,
+    BackupSessionRef live,
+    bool write,
+    BackupInventory inventory,
+    BackupSelection selection,
+    Map<BackupGroup, _GroupCapture> captures, {
+    required bool automaticDrive,
+  }) async {
+    final seen = <String>{};
     final destination = selection.destination;
-    final selected = inventory.groups.where(
+    final hasSelectedGroup = inventory.groups.any(
       (group) => selection.groups.contains(group.id),
     );
-    if (destination == null || selected.isEmpty) {
+    if (destination == null || (!hasSelectedGroup && !automaticDrive)) {
       return BackupRunStatus(
         destination: destination,
         groups: [
@@ -217,7 +389,7 @@ final class BackupMetadataRepositoryImpl
           lineage: selection.lineage,
           generation: selection.generation,
         );
-        LabelsSnapshot? snapshot;
+        var skipped = 0;
         var excluded = 0;
         BackupMetadataFailure? failure;
         BackupActionReason? reason;
@@ -227,39 +399,20 @@ final class BackupMetadataRepositoryImpl
           if (write) {
             await _reconcile(state, live, scope, session, listed);
           }
-          final captured = _value(
-            await _labels.capture(live, group),
-            'labels.capture',
-          );
-          snapshot = captured;
+          final captured =
+              captures.remove(group) ?? await _captureGroup(live, group);
           unattributedCount = max(
             unattributedCount,
-            captured.unattributedCount,
+            captured.counts.unattributed,
           );
-          if (captured.skippedCount > 0) {
-            throw const _OperationFailure.unexpected(
-              reason: BackupActionReason.incompleteCapture,
-            );
-          }
-          final content = sanitizeContent(
-            BackupContent(
-              labels: captured,
-              silentAccount: _value(
-                await _secrets.silentAccount(live, group),
-                'silent.capture',
-              ),
-              wallets: group.wallets,
-              derivations: _value(
-                await _secrets.derivations(live, group),
-                'secrets.derivations',
-              ),
-            ),
-          );
-          excluded = content.excluded;
-          var prepared = _value(
-            await _codec.prepare(group, content),
-            'codec.prepare',
-          );
+          skipped = captured.counts.skipped;
+          excluded = captured.counts.excluded;
+          final (content, backup) = switch (captured) {
+            _PreparedGroup(:final content, :final backup) => (content, backup),
+            _FailedCapture(:final error, :final stackTrace) =>
+              Error.throwWithStackTrace(error, stackTrace),
+          };
+          var prepared = backup;
           if (write && state.intent(scope) == null) {
             _admit(live);
             final latest = state.verified(scope).firstOrNull;
@@ -309,6 +462,13 @@ final class BackupMetadataRepositoryImpl
               );
             }
             _admit(live);
+            if (automaticDrive &&
+                skippable &&
+                state.metadataPath(scope) != null) {
+              // The verified copy already has the current content.
+              // A reservation left by an abandoned replacement is not a retry.
+              state.clearMetadataPath(scope);
+            }
             durable = await _prune(state, live, scope, session, listed);
           }
           digest = prepared.digest;
@@ -341,7 +501,7 @@ final class BackupMetadataRepositoryImpl
                 digest == null ||
                 latest?.digest != digest ||
                 state.intent(scope) != null,
-            skippedCount: snapshot?.skippedCount ?? 0,
+            skippedCount: skipped,
             excluded: excluded,
             failure: failure,
             actionNeeded: reason,
@@ -666,9 +826,8 @@ final class BackupMetadataRepositoryImpl
     StorageSession session,
     Map<String, StoredObject> listed,
   ) async {
-    const retainedGenerations = 3;
     final generations = state.verified(scope);
-    if (generations.length > retainedGenerations) {
+    if (generations.length > _retainedGenerations) {
       // Revalidate every candidate against the latest listing before deletion.
       final refreshed = await _list(session);
       listed
@@ -681,7 +840,7 @@ final class BackupMetadataRepositoryImpl
       listed,
       generations,
     );
-    for (final old in durable.skip(retainedGenerations)) {
+    for (final old in durable.skip(_retainedGenerations)) {
       final object = listed[old.objectId];
       if (object == null) continue;
       await _delete(
@@ -694,7 +853,7 @@ final class BackupMetadataRepositoryImpl
       );
       listed.remove(old.objectId);
     }
-    return durable.take(retainedGenerations).toList();
+    return durable.take(_retainedGenerations).toList();
   }
 
   @override
@@ -1319,7 +1478,7 @@ final class BackupMetadataRepositoryImpl
         BackupMetadataFailure? cause;
         try {
           final inventory = await _driveInventory(configured);
-          final status = await _inspectStatus(
+          final (:status, localOnly: _) = await _inspectStatus(
             state,
             live,
             true,
@@ -2189,6 +2348,28 @@ final class BackupMetadataRepositoryImpl
         BackupStoragePromotionRefusedFailure() =>
           const _OperationFailure.unexpected(),
       };
+}
+
+typedef _CaptureCounts = ({int unattributed, int skipped, int excluded});
+
+sealed class _GroupCapture {
+  final _CaptureCounts counts;
+
+  const _GroupCapture(this.counts);
+}
+
+final class _PreparedGroup extends _GroupCapture {
+  final BackupContent content;
+  final PreparedBackup backup;
+
+  const _PreparedGroup(super.counts, this.content, this.backup);
+}
+
+final class _FailedCapture extends _GroupCapture {
+  final Exception error;
+  final StackTrace stackTrace;
+
+  const _FailedCapture(super.counts, this.error, this.stackTrace);
 }
 
 final class _OperationFailure implements Exception {
