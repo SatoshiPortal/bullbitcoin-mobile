@@ -239,6 +239,7 @@ Local path crates are shown and their own manifests are inventoried separately. 
 | [`onion`](packages/onion/rust/Cargo.toml) | `arti-client` | `runtime` | `0.49.0` |
 | [`onion`](packages/onion/rust/Cargo.toml) | `flutter_rust_bridge` | `runtime` | `=2.13.0` |
 | [`onion`](packages/onion/rust/Cargo.toml) | `futures` | `runtime` | `0.3` |
+| [`onion`](packages/onion/rust/Cargo.toml) | `libc` | `runtime` | `=0.2.189` |
 | [`onion`](packages/onion/rust/Cargo.toml) | `thiserror` | `runtime` | `2` |
 | [`onion`](packages/onion/rust/Cargo.toml) | `tokio` | `runtime` | `1` |
 | [`onion`](packages/onion/rust/Cargo.toml) | `tor-error` | `runtime` | `0.49.0` |

@@ -2488,6 +2488,7 @@ dependencies = [
  "arti-client",
  "flutter_rust_bridge",
  "futures",
+ "libc",
  "thiserror 2.0.24",
  "tokio",
  "tor-error",
