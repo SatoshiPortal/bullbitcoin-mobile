@@ -99,6 +99,7 @@ final class FakeOpener implements ArkNativeOpener {
   bool failBeforeRecoveryCallback = false;
   bool failInitialScan = false;
   int opens = 0;
+  int addresses = 0;
   int creates = 0;
   int closes = 0;
   Future<void> Function()? beforeClose;
@@ -488,7 +489,7 @@ final class FakeSession implements ArkNativeSession {
         'receive',
         () async => ArkReceiveDestination(
           kind: ArkDestinationKind.ark,
-          value: 'address',
+          value: 'address-${++owner.addresses}',
         ),
       );
   @override

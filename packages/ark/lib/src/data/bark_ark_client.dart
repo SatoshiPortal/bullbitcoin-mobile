@@ -177,6 +177,7 @@ final class BarkArkClient implements ArkClient {
         'state': 'ready',
         'nativeVersion': nativeVersion,
       });
+      await _prepareAddress(store, session, snapshot);
       return Ok(snapshot);
     }, allowCreate: store.get('lifecycle')?['state'] == 'creating');
   }, create: true);
@@ -1298,6 +1299,9 @@ final class BarkArkClient implements ArkClient {
               : barriers.causes,
         ),
       );
+      if (executionMode == ArkExecutionMode.foreground && _mayRun(account)) {
+        await _prepareAddress(store, session, snapshot);
+      }
       final outcome = ArkPassOutcome(
         snapshot: snapshot,
         failedStages: failed,
@@ -2044,17 +2048,90 @@ final class BarkArkClient implements ArkClient {
   Future<Result<ArkReceiveDestination, ArkWalletFailure>> receive(
     ArkAccountId account,
     ArkReceiveRequest request,
+  ) async {
+    if (executionMode == ArkExecutionMode.foreground &&
+        _isPlainAddress(request)) {
+      if (_savedAddress(account) case final saved?) return Ok(saved);
+    }
+    return _receive(account, request);
+  }
+
+  Future<Result<ArkReceiveDestination, ArkWalletFailure>> _receive(
+    ArkAccountId account,
+    ArkReceiveRequest request,
   ) => _exclusive(account, (store, path) async {
     if (executionMode != ArkExecutionMode.foreground) {
       return const Err(ArkUnavailableFailure());
     }
-    return _session(
-      store,
-      path,
-      account,
-      (session, source, stages) async => Ok(await session.receive(request)),
-    );
+    return _session(store, path, account, (session, source, stages) async {
+      final destination = await session.receive(request);
+      if (_isPlainAddress(request)) _saveAddress(store, destination);
+      return Ok(destination);
+    });
   });
+
+  static const _addressKey = 'receive-address';
+
+  static bool _isPlainAddress(ArkReceiveRequest request) =>
+      request is ArkAddressReceiveRequest &&
+      request.amount == null &&
+      (request.message ?? '').isEmpty;
+
+  void _saveAddress(ArkStore store, ArkReceiveDestination destination) =>
+      store.put(_addressKey, {
+        'address': destination.value,
+        'savedAt': now().toUtc().toIso8601String(),
+      });
+
+  /// The unused address kept for the receive screen, read without the wallet: a sync can hold it for half a minute.
+  ArkReceiveDestination? _savedAddress(ArkAccountId account) {
+    ArkStore? store;
+    try {
+      store = ArkStore.open(
+        '${ArkStore.accountPath(storagePath, account)}/state.sqlite',
+        create: false,
+        readOnly: true,
+      );
+      final address = store.get(_addressKey)?['address'];
+      return address is String && address.isNotEmpty
+          ? ArkReceiveDestination(kind: ArkDestinationKind.ark, value: address)
+          : null;
+    } catch (error) {
+      if (error is Error) rethrow;
+      return null;
+    } finally {
+      store?.close();
+    }
+  }
+
+  /// Keeps an address ready, and a new one once a payment came in after it was saved. It never fails the pass.
+  Future<void> _prepareAddress(
+    ArkStore store,
+    ArkNativeSession session,
+    ArkSnapshot snapshot,
+  ) async {
+    final savedAt = DateTime.tryParse(
+      store.get(_addressKey)?['savedAt']?.toString() ?? '',
+    );
+    // Movements carry whole seconds.
+    final since = savedAt?.subtract(const Duration(seconds: 1));
+    final used =
+        since == null ||
+        snapshot.movements.any(
+          (movement) =>
+              movement.direction == ArkMovementDirection.incoming &&
+              (movement.createdAt?.isAfter(since) ?? false),
+        );
+    if (!used) return;
+    try {
+      _saveAddress(
+        store,
+        await session.receive(ArkReceiveRequest.arkAddress()),
+      );
+    } catch (error) {
+      if (error is Error) rethrow;
+    }
+  }
 
   @override
   Future<Result<DateTime, ArkWalletFailure>> nextRound(ArkAccountId account) =>
