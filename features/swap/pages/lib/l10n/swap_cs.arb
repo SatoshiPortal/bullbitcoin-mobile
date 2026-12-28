@@ -430,5 +430,14 @@
   "sendTo": "V",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  }
+  },
+  "swapSettingsZeroConfHeading": "Nepotvrzené swapy",
+  "swapSettingsZeroConfLiquidLabel": "Přijímat nepotvrzené platby Liquid",
+  "swapSettingsZeroConfLiquidDescription": "Dokončit swap do Liquid, jakmile je platba poskytovatele swapu vidět, bez čekání na její potvrzení.",
+  "swapSettingsZeroConfBitcoinLabel": "Přijímat nepotvrzené platby Bitcoin",
+  "swapSettingsZeroConfBitcoinDescription": "Dokončit swap do Bitcoinu, jakmile je platba poskytovatele swapu vidět, bez čekání na její potvrzení.",
+  "swapSettingsZeroConfWarningTitle": "Přijímat nepotvrzené platby?",
+  "swapSettingsZeroConfWarningMessage": "Váš swap se dokončí dříve, než je platba poskytovatele swapu potvrzena. Dokud není potvrzena, může být tato platba ještě nahrazena a mohli byste přijít o prostředky swapu.",
+  "swapSettingsZeroConfWarningConfirm": "Přijmout riziko",
+  "swapSettingsZeroConfWarningCancel": "Nechat vypnuté"
 }

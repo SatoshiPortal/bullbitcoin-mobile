@@ -200,5 +200,14 @@
   "swapSettingsRecovery": "Recuperação",
   "swapSettingsRecover": "Recuperar um swap",
   "sendFrom": "A partir de",
-  "sendTo": "Para"
+  "sendTo": "Para",
+  "swapSettingsZeroConfHeading": "Swaps não confirmados",
+  "swapSettingsZeroConfLiquidLabel": "Aceitar pagamentos Liquid não confirmados",
+  "swapSettingsZeroConfLiquidDescription": "Concluir um swap para Liquid assim que o pagamento do fornecedor do swap for visto, sem esperar pela confirmação.",
+  "swapSettingsZeroConfBitcoinLabel": "Aceitar pagamentos Bitcoin não confirmados",
+  "swapSettingsZeroConfBitcoinDescription": "Concluir um swap para Bitcoin assim que o pagamento do fornecedor do swap for visto, sem esperar pela confirmação.",
+  "swapSettingsZeroConfWarningTitle": "Aceitar pagamentos não confirmados?",
+  "swapSettingsZeroConfWarningMessage": "O seu swap é concluído antes de o pagamento do fornecedor do swap ser confirmado. Até ser confirmado, esse pagamento ainda pode ser substituído e poderá perder os fundos do swap.",
+  "swapSettingsZeroConfWarningConfirm": "Aceitar o risco",
+  "swapSettingsZeroConfWarningCancel": "Manter desligado"
 }

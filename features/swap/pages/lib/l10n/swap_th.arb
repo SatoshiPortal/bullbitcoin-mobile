@@ -466,5 +466,14 @@
   "sendTo": "ไปที่",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  }
+  },
+  "swapSettingsZeroConfHeading": "Swap ที่ยังไม่ยืนยัน",
+  "swapSettingsZeroConfLiquidLabel": "ยอมรับการชำระเงิน Liquid ที่ยังไม่ยืนยัน",
+  "swapSettingsZeroConfLiquidDescription": "ทำ Swap ไปยัง Liquid ให้เสร็จทันทีที่เห็นการชำระเงินของผู้ให้บริการ Swap โดยไม่ต้องรอการยืนยัน",
+  "swapSettingsZeroConfBitcoinLabel": "ยอมรับการชำระเงิน Bitcoin ที่ยังไม่ยืนยัน",
+  "swapSettingsZeroConfBitcoinDescription": "ทำ Swap ไปยัง Bitcoin ให้เสร็จทันทีที่เห็นการชำระเงินของผู้ให้บริการ Swap โดยไม่ต้องรอการยืนยัน",
+  "swapSettingsZeroConfWarningTitle": "ยอมรับการชำระเงินที่ยังไม่ยืนยันหรือไม่?",
+  "swapSettingsZeroConfWarningMessage": "Swap ของคุณจะเสร็จสิ้นก่อนที่การชำระเงินของผู้ให้บริการ Swap จะได้รับการยืนยัน จนกว่าจะได้รับการยืนยัน การชำระเงินนั้นยังอาจถูกแทนที่ได้ และคุณอาจสูญเสียเงินของ Swap",
+  "swapSettingsZeroConfWarningConfirm": "ยอมรับความเสี่ยง",
+  "swapSettingsZeroConfWarningCancel": "ปิดไว้"
 }

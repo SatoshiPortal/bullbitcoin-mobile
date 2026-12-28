@@ -200,5 +200,14 @@
   "swapSettingsRecovery": "Palautus",
   "swapSettingsRecover": "Palauta vaihto",
   "sendFrom": "Lähettäjä",
-  "sendTo": "Vastaanottaja"
+  "sendTo": "Vastaanottaja",
+  "swapSettingsZeroConfHeading": "Vahvistamattomat swapit",
+  "swapSettingsZeroConfLiquidLabel": "Hyväksy vahvistamattomat Liquid-maksut",
+  "swapSettingsZeroConfLiquidDescription": "Viimeistele swap Liquidiin heti kun swapin palveluntarjoajan maksu näkyy, odottamatta sen vahvistusta.",
+  "swapSettingsZeroConfBitcoinLabel": "Hyväksy vahvistamattomat Bitcoin-maksut",
+  "swapSettingsZeroConfBitcoinDescription": "Viimeistele swap Bitcoiniin heti kun swapin palveluntarjoajan maksu näkyy, odottamatta sen vahvistusta.",
+  "swapSettingsZeroConfWarningTitle": "Hyväksytäänkö vahvistamattomat maksut?",
+  "swapSettingsZeroConfWarningMessage": "Swappisi viimeistellään ennen kuin swapin palveluntarjoajan maksu on vahvistettu. Kunnes se on vahvistettu, maksu voidaan vielä korvata, ja voit menettää swapin varat.",
+  "swapSettingsZeroConfWarningConfirm": "Hyväksy riski",
+  "swapSettingsZeroConfWarningCancel": "Pidä pois päältä"
 }
