@@ -10,10 +10,13 @@ import 'package:flutter/widgets.dart';
 /// The dots are shown only when there is more than one child, and an empty
 /// list renders nothing.
 class BullCarousel extends StatefulWidget {
-  const BullCarousel({super.key, required this.children});
+  const BullCarousel({super.key, required this.children, this.onPageChanged});
 
   /// The pages, in order.
   final List<Widget> children;
+
+  /// Called when a swipe brings another page in.
+  final VoidCallback? onPageChanged;
 
   @override
   State<BullCarousel> createState() => _BullCarouselState();
@@ -88,7 +91,9 @@ class _BullCarouselState extends State<BullCarousel>
       0,
       widget.children.length - 1,
     );
-    if (page != _page) setState(() => _page = page);
+    if (page == _page) return;
+    setState(() => _page = page);
+    widget.onPageChanged?.call();
   }
 
   @override

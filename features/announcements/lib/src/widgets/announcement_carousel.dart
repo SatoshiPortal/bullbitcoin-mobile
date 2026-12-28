@@ -1,15 +1,14 @@
 import 'package:announcements/src/domain/entities/announcement.dart';
+import 'package:announcements/src/presentation/announcement_l10n.dart';
 import 'package:announcements/src/presentation/announcements_cubit.dart';
 import 'package:announcements/src/presentation/announcements_failure_l10n.dart';
 import 'package:announcements/src/widgets/announcement_card.dart';
 import 'package:announcements/src/widgets/announcement_dismiss_dialog.dart';
+import 'package:announcements/src/widgets/announcement_section.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// The home-screen announcements section: a [BullCarousel] of
-/// dismissible banners. Renders nothing (zero height) when there are
-/// no visible announcements — including the moment the user dismisses the last
-/// one, which animates the section closed.
+/// The home-screen announcements section, in the shared [AnnouncementSection].
 class AnnouncementCarousel extends StatelessWidget {
   const AnnouncementCarousel({super.key, required this.onOpenPayjoinSettings});
 
@@ -37,23 +36,9 @@ class AnnouncementCarousel extends StatelessWidget {
           >(
             selector: (state) => state.announcements,
             builder: (context, announcements) {
-              return AnimatedSize(
-                duration: const Duration(milliseconds: 200),
-                curve: Curves.easeInOut,
-                alignment: Alignment.topCenter,
-                child: announcements.isEmpty
-                    ? const SizedBox(width: double.infinity)
-                    : Padding(
-                        padding: const EdgeInsets.only(
-                          left: 13,
-                          right: 13,
-                          top: BullSizes.homeCardGap,
-                        ),
-                        child: _CarouselBody(
-                          announcements: announcements,
-                          onOpenPayjoinSettings: onOpenPayjoinSettings,
-                        ),
-                      ),
+              return _CarouselBody(
+                announcements: announcements,
+                onOpenPayjoinSettings: onOpenPayjoinSettings,
               );
             },
           ),
@@ -103,16 +88,15 @@ class _CarouselBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BullCarousel(
-      children: [
+    return AnnouncementSection(
+      cards: [
         for (final announcement in announcements)
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: BullSizes.homeCard),
-            child: AnnouncementCard(
-              announcement: announcement,
-              onTap: _actionFor(announcement),
-              onDismiss: () => _onDismiss(context, announcement),
-            ),
+          AnnouncementCard(
+            title: announcement.title(context),
+            description: announcement.description(context),
+            tone: announcement.tone,
+            onTap: _actionFor(announcement),
+            onDismiss: () => _onDismiss(context, announcement),
           ),
       ],
     );
