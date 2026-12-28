@@ -549,6 +549,28 @@ m.Widget bullDropdownOpenUseCase(m.BuildContext context) {
   );
 }
 
+m.Widget bullFilterSheetUseCase(m.BuildContext context) => _frame(
+  context,
+  BullFilterSheet(
+    groups: [
+      BullFilterGroup<int>.multi(
+        title: 'Type',
+        showAll: true,
+        selected: const {0, 2},
+        options: const {0: 'Send', 1: 'Receive', 2: 'Swap', 3: 'Buy'},
+        onChanged: (_) {},
+      ),
+      BullFilterGroup<int>.single(
+        title: 'Status',
+        selected: 0,
+        options: const {0: 'All', 1: 'Frozen', 2: 'Unfrozen'},
+        onChanged: (_) {},
+      ),
+    ],
+    onReset: () {},
+  ),
+);
+
 CataloguePreview bullFilterChipUseCase() {
   final labelArg = StringArg('Frozen', name: 'label');
   return (

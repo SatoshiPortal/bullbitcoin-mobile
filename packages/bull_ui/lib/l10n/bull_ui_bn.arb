@@ -107,5 +107,8 @@
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
   },
-  "sendErrorAmountBelowDust": "পরিমাণটি এই লেনদেনের জন্য অনুমোদিত সর্বনিম্ন পরিমাণের চেয়ে কম।"
+  "sendErrorAmountBelowDust": "পরিমাণটি এই লেনদেনের জন্য অনুমোদিত সর্বনিম্ন পরিমাণের চেয়ে কম।",
+  "filters": "ফিল্টার",
+  "filtersReset": "রিসেট",
+  "filtersAll": "সব"
 }

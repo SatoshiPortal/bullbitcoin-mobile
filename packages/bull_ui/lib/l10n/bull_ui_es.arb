@@ -134,5 +134,8 @@
   "merchantMapSearchHint": "Buscar lugares",
   "copyDialogButton": "Copiar",
   "sendErrorAmountBelowDust": "El importe es inferior al mínimo permitido para esta transacción.",
-  "paymentTagPayjoin": "Payjoin"
+  "paymentTagPayjoin": "Payjoin",
+  "filters": "Filtros",
+  "filtersReset": "Restablecer",
+  "filtersAll": "Todas"
 }

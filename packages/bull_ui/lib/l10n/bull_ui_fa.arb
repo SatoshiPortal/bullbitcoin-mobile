@@ -107,5 +107,8 @@
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
   },
-  "sendErrorAmountBelowDust": "مبلغ کمتر از حداقل مجاز برای این تراکنش است."
+  "sendErrorAmountBelowDust": "مبلغ کمتر از حداقل مجاز برای این تراکنش است.",
+  "filters": "فیلترها",
+  "filtersReset": "بازنشانی",
+  "filtersAll": "همه چیز"
 }
