@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    '8b8bd5afaf33bfda866a1b9f82293cd5bc6c7376354c209ed2f7252de5b76046';
+    '55e76db226a3b8d5674a541c59c4b7f307364504d5b36445b76f51515fb1af43';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -621,16 +621,6 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'walletSettings',
     path: '/settings/bitcoin-settings',
     source: 'features/settings/lib/src/settings.dart:354',
-    status: 'covered',
-  ),
-  AtlasEntry(
-    id: 'settings-exchange-shortcuts',
-    flow: 'settings',
-    title: 'Exchange shortcuts customisation',
-    kind: 'route',
-    name: 'exchangeQuickActions',
-    path: '/settings/exchange-quick-actions',
-    source: 'lib/router.dart:275',
     status: 'covered',
   ),
   AtlasEntry(
@@ -1249,7 +1239,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     path: '/settings/exchange-security',
     source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:112',
     status: 'covered',
-    note: 'The native security screen is shown; the webview it opens cannot be rendered off-device.',
+    note: 'The native top bar is shown; the web settings under it cannot be rendered off-device.',
   ),
   AtlasEntry(
     id: 'exchange-settings',
