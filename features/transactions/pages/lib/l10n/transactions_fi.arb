@@ -30,7 +30,6 @@
   "transactionStatusSwapFailed": "Swap epäonnistui",
   "transactionStatusTransferExpired": "Swap vanhentui",
   "transactionStatusSwapExpired": "Vanhentunut swap",
-  "transactionStatusPayjoinRequested": "Payjoin pyydetty",
   "transactionNotesLabel": "Transaktion muistiinpanot",
   "transactionNoteAddTitle": "Lisää kuvaus",
   "transactionNoteHint": "Muistiinpano",

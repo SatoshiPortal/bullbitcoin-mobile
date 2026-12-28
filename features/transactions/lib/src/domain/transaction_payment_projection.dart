@@ -1,4 +1,5 @@
 import 'package:bull_payjoin/bull_payjoin.dart';
+import 'package:clock/clock.dart';
 import 'package:exchange/exchange.dart';
 import 'package:primitives/primitives.dart';
 import 'package:swaps/order_swaps.dart';
@@ -65,8 +66,14 @@ final class TransactionFeeSummary {
   final List<DetailsFeeAmount> lines;
   final bool isEstimate;
 
-  TransactionFeeSummary(List<DetailsFeeAmount> lines, {this.isEstimate = false})
-    : lines = List.unmodifiable(lines);
+  /// The provider's rate behind the service or swap line, in percent units.
+  final double? serviceFeePercent;
+
+  TransactionFeeSummary(
+    List<DetailsFeeAmount> lines, {
+    this.isEstimate = false,
+    this.serviceFeePercent,
+  }) : lines = List.unmodifiable(lines);
 
   int get totalSat => _totalFeeSat(lines);
 }
@@ -195,6 +202,16 @@ final class TransactionPaymentProjection {
           order.completedAt == null &&
           order.transactionId == null &&
           transaction?.walletTransaction == null,
+    _ => false,
+  };
+
+  /// Whether a payout waiting for its batch can still leave before it.
+  bool get canWithdrawInstantly => switch (transaction?.order) {
+    BuyOrder(
+      payoutStatus: OrderPayoutStatus.scheduled,
+      :final scheduledPayoutTime?,
+    ) =>
+      canAccelerateBuy && scheduledPayoutTime.isAfter(clock.now()),
     _ => false,
   };
 
@@ -375,6 +392,17 @@ final class TransactionPaymentProjection {
       lines,
       isEstimate:
           hasUnfundedLockup || hasQuotedLightningFees || hasQuotedOrderFees,
+      serviceFeePercent:
+          swap != null &&
+              !isRefund &&
+              !swap.recovered &&
+              lines.any(
+                (line) =>
+                    line.fee == DetailsFee.service ||
+                    line.fee == DetailsFee.swap,
+              )
+          ? swap.fees?.boltzPercent
+          : null,
     );
   }
 

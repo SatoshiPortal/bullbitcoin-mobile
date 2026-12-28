@@ -470,5 +470,14 @@
   "sendTo": "برای",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  }
+  },
+  "swapSettingsZeroConfHeading": "مبادله‌های تأییدنشده",
+  "swapSettingsZeroConfLiquidLabel": "پذیرش پرداخت‌های تأییدنشده Liquid",
+  "swapSettingsZeroConfLiquidDescription": "تکمیل مبادله به Liquid به محض دیده شدن پرداخت ارائه‌دهنده مبادله، بدون انتظار برای تأیید آن.",
+  "swapSettingsZeroConfBitcoinLabel": "پذیرش پرداخت‌های تأییدنشده Bitcoin",
+  "swapSettingsZeroConfBitcoinDescription": "تکمیل مبادله به Bitcoin به محض دیده شدن پرداخت ارائه‌دهنده مبادله، بدون انتظار برای تأیید آن.",
+  "swapSettingsZeroConfWarningTitle": "پرداخت‌های تأییدنشده پذیرفته شوند؟",
+  "swapSettingsZeroConfWarningMessage": "مبادله شما پیش از تأیید پرداخت ارائه‌دهنده مبادله تکمیل می‌شود. تا زمان تأیید، آن پرداخت هنوز می‌تواند جایگزین شود و ممکن است وجوه مبادله را از دست بدهید.",
+  "swapSettingsZeroConfWarningConfirm": "پذیرش ریسک",
+  "swapSettingsZeroConfWarningCancel": "خاموش بماند"
 }

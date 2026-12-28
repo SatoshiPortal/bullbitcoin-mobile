@@ -20,11 +20,7 @@ sealed class BitcoinPriceState with _$BitcoinPriceState {
     null => false,
   };
 
-  String? calculateFiatPrice(
-    int satAmount, {
-    String? currencySymbolLocale,
-    String? amountOnlyLocale,
-  }) {
+  String? calculateFiatPrice(int satAmount, {String? amountOnlyLocale}) {
     final rate = bitcoinPrice;
     final code = currency;
     if (rate == null || !(rate > 0) || code == null) return null;
@@ -37,12 +33,6 @@ sealed class BitcoinPriceState with _$BitcoinPriceState {
         symbol: '',
         decimalDigits: 2,
       ).format(fiat).trim();
-    }
-    if (currencySymbolLocale != null) {
-      return NumberFormat.simpleCurrency(
-        locale: currencySymbolLocale,
-        name: code,
-      ).format(fiat);
     }
     return FormatAmount.listedFiat(satAmount, code, rate: rate);
   }

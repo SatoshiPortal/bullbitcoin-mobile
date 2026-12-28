@@ -1,5 +1,6 @@
 import 'package:swaps/src/data/models/swap_model.dart';
 import 'package:swaps/src/domain/entities/swap.dart' as swap_entity;
+import 'package:swaps/src/domain/entities/zero_conf_policy.dart';
 import 'package:rust_bindings/boltz.dart' as boltz;
 
 /// Outcome of mapping an incoming Boltz status onto the locally stored swap.
@@ -26,6 +27,7 @@ class SwapStatusMapper {
     required boltz.SwapStatus boltzStatus,
     String? transactionId,
     required DateTime now,
+    required ZeroConfPolicy zeroConf,
   }) {
     final localStatus = _localStatus(swap);
 
@@ -35,13 +37,19 @@ class SwapStatusMapper {
       boltzStatus,
       transactionId,
       now,
+      zeroConf,
     );
 
     if (updated == null) return const SwapUnchanged();
 
     final targetStatus = _localStatus(updated);
     if (targetStatus != localStatus &&
-        !isAllowedTransition(from: localStatus, to: targetStatus, swap: swap)) {
+        !isAllowedTransition(
+          from: localStatus,
+          to: targetStatus,
+          swap: swap,
+          learnsPreimageSent: !_preimageSent(swap) && _preimageSent(updated),
+        )) {
       // A stale status never wins, but the lockup txid it carries is
       // evidence: without it a locked swap reads as never funded and is
       // never refunded.
@@ -67,8 +75,29 @@ class SwapStatusMapper {
     required swap_entity.SwapStatus from,
     required swap_entity.SwapStatus to,
     required SwapModel swap,
+    bool learnsPreimageSent = false,
   }) {
     if (from == to) return true;
+
+    // Boltz holds the preimage and can settle with it whatever it reports
+    // next, so a swap whose claim is still owed keeps that claim: it never
+    // moves to a state that stops claiming. A chain swap kept here still
+    // refunds its own lockup after the timeout when the claim fails.
+    if (_claimOwed(swap) &&
+        (to == swap_entity.SwapStatus.expired ||
+            to == swap_entity.SwapStatus.failed ||
+            to == swap_entity.SwapStatus.refundable)) {
+      return false;
+    }
+    // Boltz reporting that it used the preimage reopens the claim of a swap
+    // that had read as expired or failed.
+    if (learnsPreimageSent &&
+        to == swap_entity.SwapStatus.claimable &&
+        (from == swap_entity.SwapStatus.expired ||
+            from == swap_entity.SwapStatus.failed ||
+            from == swap_entity.SwapStatus.refundable)) {
+      return true;
+    }
 
     if (from == swap_entity.SwapStatus.completed) {
       if (to != swap_entity.SwapStatus.claimable) return false;
@@ -114,6 +143,29 @@ class SwapStatusMapper {
     return false;
   }
 
+  bool _preimageSent(SwapModel swap) => switch (swap) {
+    LnReceiveSwapModel(:final preimageSent) ||
+    ChainSwapModel(:final preimageSent) => preimageSent,
+    LnSendSwapModel() => false,
+  };
+
+  /// The preimage may be out and our claim is not recorded yet.
+  bool _claimOwed(SwapModel swap) => switch (swap) {
+    LnReceiveSwapModel(
+      :final preimageSent,
+      :final receiveTxid,
+      :final wasDirectPayment,
+    ) =>
+      preimageSent && receiveTxid == null && !wasDirectPayment,
+    ChainSwapModel(
+      :final preimageSent,
+      :final receiveTxid,
+      :final refundTxid,
+    ) =>
+      preimageSent && receiveTxid == null && refundTxid == null,
+    LnSendSwapModel() => false,
+  };
+
   int _rank(swap_entity.SwapStatus status) => switch (status) {
     swap_entity.SwapStatus.pending => 0,
     swap_entity.SwapStatus.paid => 1,
@@ -132,6 +184,7 @@ class SwapStatusMapper {
     boltz.SwapStatus boltzStatus,
     String? transactionId,
     DateTime now,
+    ZeroConfPolicy zeroConf,
   ) {
     final nowMs = now.millisecondsSinceEpoch;
 
@@ -179,7 +232,11 @@ class SwapStatusMapper {
             completionTime: swap.completionTime ?? nowMs,
           );
         }
-        return swap.copyWith(status: swap_entity.SwapStatus.claimable.name);
+        // Boltz settled the invoice: it holds the preimage.
+        return swap.copyWith(
+          status: swap_entity.SwapStatus.claimable.name,
+          preimageSent: true,
+        );
 
       case boltz.SwapStatus.invoiceFailedToPay:
         if (swap is! LnSendSwapModel) return null;
@@ -188,10 +245,12 @@ class SwapStatusMapper {
       case boltz.SwapStatus.txnMempool:
         switch (swap) {
           case LnReceiveSwapModel():
-            // Liquid lockups are claimed 0-conf; Bitcoin waits for
-            // confirmation.
-            final claimableAtMempool =
-                swap.type == swap_entity.SwapType.lightningToLiquid.name;
+            // An unconfirmed lockup is claimable only on a chain the user
+            // accepts zero-conf on.
+            final claimableAtMempool = zeroConf.accepts(
+              isLiquid:
+                  swap.type == swap_entity.SwapType.lightningToLiquid.name,
+            );
             return swap.copyWith(
               status: claimableAtMempool
                   ? swap_entity.SwapStatus.claimable.name
@@ -246,8 +305,10 @@ class SwapStatusMapper {
             );
           case ChainSwapModel():
             if (swap.receiveTxid == null) {
+              // Boltz claimed our lockup: it holds the preimage.
               return swap.copyWith(
                 status: swap_entity.SwapStatus.claimable.name,
+                preimageSent: true,
               );
             }
             return swap.copyWith(
@@ -307,14 +368,13 @@ class SwapStatusMapper {
       case boltz.SwapStatus.txnServerMempool:
       case boltz.SwapStatus.txnServerConfirmed:
         if (swap is! ChainSwapModel) return null;
-        // Liquid server lockups are claimed 0-conf; Bitcoin server lockups
-        // need a confirmation.
-        final receivingLiquid =
-            swap.type == swap_entity.SwapType.bitcoinToLiquid.name;
+        // An unconfirmed server lockup is claimable only on a chain the
+        // user accepts zero-conf on.
         final claimable =
             boltzStatus == boltz.SwapStatus.txnServerConfirmed ||
-            (receivingLiquid &&
-                boltzStatus == boltz.SwapStatus.txnServerMempool);
+            zeroConf.accepts(
+              isLiquid: swap.type == swap_entity.SwapType.bitcoinToLiquid.name,
+            );
         return swap.copyWith(
           status: claimable
               ? swap_entity.SwapStatus.claimable.name

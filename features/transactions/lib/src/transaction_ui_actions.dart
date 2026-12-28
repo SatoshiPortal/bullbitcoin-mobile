@@ -13,6 +13,7 @@ final class TransactionUiActions {
   final void Function(BuildContext) openBuy;
   final Future<void> Function(BuildContext) refreshWallets;
   final Widget Function(BuildContext, String orderId) accelerateOrder;
+  final void Function(BuildContext, String orderId) withdrawInstantly;
   final void Function(BuildContext, FiatPaymentOrder) showReceipt;
   final void Function(BuildContext, String draft)? askAboutOrder;
   final BullShareIdentifier? shareIdentifier;
@@ -36,6 +37,7 @@ final class TransactionUiActions {
     required this.openBuy,
     required this.refreshWallets,
     required this.accelerateOrder,
+    required this.withdrawInstantly,
     required this.showReceipt,
     this.askAboutOrder,
     this.shareIdentifier,

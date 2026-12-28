@@ -57,14 +57,9 @@ void main() {
       );
     },
   );
-  test('Boltz bounds never block exchange-only or fallback routes', () {
-    for (final route in [
-      SwapRoute.exchange,
-      SwapRoute.boltzWithExchangeFallback,
-    ]) {
-      expect(amount(999, route).canCreateInvoice, isTrue);
-      expect(amount(10001, route).canCreateInvoice, isTrue);
-    }
+  test('Boltz bounds never block the exchange route', () {
+    expect(amount(999, SwapRoute.exchange).canCreateInvoice, isTrue);
+    expect(amount(10001, SwapRoute.exchange).canCreateInvoice, isTrue);
   });
   test(
     'a changed message requires a new signed invoice at the same amount',

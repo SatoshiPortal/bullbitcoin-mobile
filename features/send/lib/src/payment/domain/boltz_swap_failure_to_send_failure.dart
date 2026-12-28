@@ -23,6 +23,8 @@ extension BoltzSwapFailureToSendFailure on SwapsFailure {
     SwapsMasterKeyUnavailableFailure() ||
     SwapsNotRestorableFailure() ||
     SwapsRefundNotFinalFailure() => SendSwapCreationFailure(logMessage),
+    SwapsLockupNotVisibleFailure() ||
+    SwapsServerLockupSpentFailure() ||
     SwapsUnsupportedNetworkFailure() ||
     SwapsInvalidServerFailure() ||
     SwapsInvalidAutoSwapSettingsFailure() ||

@@ -419,5 +419,14 @@
   "swapSettingsRecovery": "পুনৰুদ্ধাৰ",
   "swapSettingsRecover": "এটা swap পুনৰুদ্ধাৰ কৰক",
   "sendFrom": "পৰা",
-  "sendTo": "লৈ"
+  "sendTo": "লৈ",
+  "swapSettingsZeroConfHeading": "নিশ্চিত নোহোৱা swap",
+  "swapSettingsZeroConfLiquidLabel": "নিশ্চিত নোহোৱা Liquid পৰিশোধ গ্ৰহণ কৰক",
+  "swapSettingsZeroConfLiquidDescription": "swap প্ৰদানকাৰীৰ পৰিশোধ দেখা পোৱাৰ লগে লগে Liquid লৈ swap সম্পূৰ্ণ কৰক, ইয়াৰ নিশ্চিতকৰণৰ বাবে অপেক্ষা নকৰাকৈ।",
+  "swapSettingsZeroConfBitcoinLabel": "নিশ্চিত নোহোৱা Bitcoin পৰিশোধ গ্ৰহণ কৰক",
+  "swapSettingsZeroConfBitcoinDescription": "swap প্ৰদানকাৰীৰ পৰিশোধ দেখা পোৱাৰ লগে লগে Bitcoin লৈ swap সম্পূৰ্ণ কৰক, ইয়াৰ নিশ্চিতকৰণৰ বাবে অপেক্ষা নকৰাকৈ।",
+  "swapSettingsZeroConfWarningTitle": "নিশ্চিত নোহোৱা পৰিশোধ গ্ৰহণ কৰিবনে?",
+  "swapSettingsZeroConfWarningMessage": "swap প্ৰদানকাৰীৰ পৰিশোধ নিশ্চিত হোৱাৰ আগতেই আপোনাৰ swap সম্পূৰ্ণ হয়। নিশ্চিত নোহোৱালৈকে সেই পৰিশোধ এতিয়াও সলনি কৰিব পাৰি, আৰু আপুনি swapৰ ধন হেৰুৱাব পাৰে।",
+  "swapSettingsZeroConfWarningConfirm": "বিপদাশংকা গ্ৰহণ কৰক",
+  "swapSettingsZeroConfWarningCancel": "বন্ধ ৰাখক"
 }

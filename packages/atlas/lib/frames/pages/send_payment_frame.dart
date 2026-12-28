@@ -293,6 +293,7 @@ class SendPaymentFrame extends StatelessWidget {
         fiat: (currency: demo.currency, rate: demoWalletPrice(demo.currency)),
         reference: fixture.reference,
         feeComponents: fixture.feeComponents,
+        providerFeePercent: fixture.providerFeePercent,
         feePriority: fixture.feePriority,
         swapFeeSheet: fixture.invoice,
         lightningSwapExplanation: fixture.invoice,

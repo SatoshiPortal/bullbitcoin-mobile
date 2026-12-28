@@ -112,7 +112,7 @@ void main() {
         when(
           () => chain.claimTxSize(
             outAddress: 'address',
-            tryCooperate: true,
+            tryCooperate: false,
             btcElectrumSettings: any(named: 'btcElectrumSettings'),
             lbtcElectrumSettings: any(named: 'lbtcElectrumSettings'),
           ),
@@ -147,6 +147,7 @@ void main() {
             required environment,
           }) async => 1,
           wallets: ({required environment}) async => const [],
+          zeroConf: () async => const ZeroConfPolicy(),
           swapMasterKeySource: ({required environment}) async => null,
         );
         addTearDown(repository.close);
@@ -157,6 +158,7 @@ void main() {
           await repository.getSwapClaimTxSize(
             swapId: 'swap',
             swapType: type,
+            isCooperative: false,
             claimAddressForChainSwaps: 'address',
             electrum: btcToLbtc ? _liquid : _bitcoin,
           ),

@@ -359,10 +359,6 @@
   "@transactionFeesTotalDeducted": {
     "description": "Fee deduction explanation for sending swaps"
   },
-  "transactionStatusPayjoinRequested": "Заявено е Payjoin",
-  "@transactionStatusPayjoinRequested": {
-    "description": "Status label for payjoin transaction requests"
-  },
   "transactionSwapInfoRefundableTransfer": "Този обмен ще бъде автоматично възстановен за няколко секунди. Ако не стане, можете да опитате ръчно възстановяване, като натиснете бутона „Повторен опит за възстановяване на обмена“.",
   "@transactionSwapInfoRefundableTransfer": {
     "description": "Additional info for refundable transfers"

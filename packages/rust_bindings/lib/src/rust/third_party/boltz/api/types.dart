@@ -7,7 +7,7 @@ import '../../../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `into`, `into`, `into`, `into`, `into`, `into`, `into`, `try_into`, `try_into`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `into`, `into`, `into`, `into`, `into`, `into`, `into`, `try_into`, `try_into`
 
 /// Helper to store a BtcSwapScript and convert to a BtcSwapScript
 class BtcSwapScriptStr {
@@ -85,6 +85,33 @@ enum Chain {
 }
 
 enum ChainSwapDirection { btcToLbtc, lbtcToBtc }
+
+/// A signed claim, not yet broadcast: its transaction, txid and the fee it
+/// pays. A signed claim always means the preimage may have left the device,
+/// so the swap must never claim cooperatively again.
+class ClaimTx {
+  final String txHex;
+  final String txid;
+  final BigInt feeSat;
+
+  const ClaimTx({
+    required this.txHex,
+    required this.txid,
+    required this.feeSat,
+  });
+
+  @override
+  int get hashCode => txHex.hashCode ^ txid.hashCode ^ feeSat.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ClaimTx &&
+          runtimeType == other.runtimeType &&
+          txHex == other.txHex &&
+          txid == other.txid &&
+          feeSat == other.feeSat;
+}
 
 class ElectrumSettings {
   final String url;
@@ -211,6 +238,52 @@ class OutspendStatus {
 /// When a swap is created the user must first make a Lockup.
 /// Once the swap is completed, the user must make a Claim.
 enum Side { lockup, claim }
+
+/// An output at a swap's lockup address that a transaction spends, as the
+/// user's own chain server lists it. `spending_txid` is the claim or refund
+/// that spends it: compared with the claim the app signed, it tells our own
+/// spend from the other party's. `spend_confirmed` is false while that
+/// transaction is not in a block and can still be replaced or dropped;
+/// `spend_height` is the height of its block, when the server tells it.
+/// `amount_sat` is absent on Liquid for an output that does not unblind.
+class SpentOutput {
+  final String txid;
+  final int vout;
+  final BigInt? amountSat;
+  final String spendingTxid;
+  final bool spendConfirmed;
+  final int? spendHeight;
+
+  const SpentOutput({
+    required this.txid,
+    required this.vout,
+    this.amountSat,
+    required this.spendingTxid,
+    required this.spendConfirmed,
+    this.spendHeight,
+  });
+
+  @override
+  int get hashCode =>
+      txid.hashCode ^
+      vout.hashCode ^
+      amountSat.hashCode ^
+      spendingTxid.hashCode ^
+      spendConfirmed.hashCode ^
+      spendHeight.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SpentOutput &&
+          runtimeType == other.runtimeType &&
+          txid == other.txid &&
+          vout == other.vout &&
+          amountSat == other.amountSat &&
+          spendingTxid == other.spendingTxid &&
+          spendConfirmed == other.spendConfirmed &&
+          spendHeight == other.spendHeight;
+}
 
 enum SwapTxKind { claim, refund }
 

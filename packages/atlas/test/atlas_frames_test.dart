@@ -2838,7 +2838,7 @@ void main() {
     await tester.pumpAndSettle();
     for (final (label, value) in [
       ('Send network fee', '−100 sats'),
-      ('Swap fee', '−140 sats'),
+      ('Swap fee (0.1%)', '−140 sats'),
     ]) {
       expect(find.text(label), findsOneWidget);
       expect(find.text(value), findsOneWidget);
@@ -3075,7 +3075,7 @@ void main() {
       await tester.tap(find.text('STATUS'));
       await tester.pump();
       expect(find.byType(TransactionPaymentStatus), findsOneWidget);
-      expect(find.text('WITHOUT PAYJOIN'), findsOneWidget);
+      expect(find.text('PAYMENT SENT'), findsOneWidget);
       expect(find.byTooltip('Close'), findsOneWidget);
       expect(
         tester.getSize(find.byTooltip('Close')).shortestSide,
@@ -5457,7 +5457,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      tester.getTopLeft(find.text('Swap fee')).dy,
+      tester.getTopLeft(find.text('Swap fee (0.25%)')).dy,
       lessThan(tester.getTopLeft(find.text('Network fee')).dy),
     );
     expect(
@@ -5701,7 +5701,7 @@ void main() {
       'Lockup network fee',
       'Receive network fee',
       'Server network fees',
-      'Swap fee',
+      'Swap fee (0.25%)',
       'Total fees',
       'Original funding',
       'Total debit',
@@ -5730,7 +5730,7 @@ void main() {
     );
     expect(
       status.data.status,
-      const TransactionPaymentText.text('Sending lockup'),
+      const TransactionPaymentText.word(.swapInProgress),
     );
     expect(status.data.progress.completed, 0);
     expect(status.data.progress.steps, [
@@ -6011,8 +6011,8 @@ void main() {
   });
 
   for (final (fixture, label, completed, failedAt) in [
-    ('completed', TransactionPaymentText.text('Confirmed'), 4, null),
-    ('failed', TransactionPaymentText.word(.failed), 1, 1),
+    ('completed', TransactionPaymentText.word(.swapConfirmed), 4, null),
+    ('failed', TransactionPaymentText.word(.swapFailed), 1, 1),
   ]) {
     testWidgets('swap Status preserves the $fixture terminal projection', (
       tester,
@@ -6081,10 +6081,11 @@ void main() {
     );
     expect(find.text('Auto Swap Settings'), findsNothing);
     expect(find.text('Swap Restore'), findsNothing);
-    final fallback = find.text('Fallback swap provider');
+    expect(find.text('Fallback swap provider'), findsNothing);
+    final provider = find.text('Swap provider');
     final server = find.text('Swap server');
     expect(
-      tester.getTopLeft(fallback).dy,
+      tester.getTopLeft(provider).dy,
       lessThan(tester.getTopLeft(server).dy),
     );
     await tester.ensureVisible(server);
@@ -6371,11 +6372,16 @@ void main() {
       final fee = page.rows.whereType<TransactionDetailsFeeRow>().single;
       expect(fee.estimate, totalLabel == 'Estimated total fees');
       expect(fee.total.resolve(context), total);
+      expect(fee.total.resolveFiat(context), endsWith(' CAD'));
+      expect(
+        fee.fees.map((line) => line.amount.resolveFiat(context)),
+        everyElement(endsWith(' CAD')),
+      );
       expect(_feeLines(context, fee.fees), [
         (label: 'Lockup network fee', value: '−400 sats'),
         (label: 'Receive network fee', value: '−23 sats'),
         (label: 'Server network fees', value: '−178 sats'),
-        (label: 'Swap fee', value: '−318 sats'),
+        (label: 'Swap fee (0.25%)', value: '−318 sats'),
         if (adjustment != null) (label: 'Fee adjustment', value: adjustment),
       ]);
       expect(_feeLines(context, fee.afterTotal), [
@@ -6502,15 +6508,19 @@ void main() {
     expect(find.text('Provider override'), findsNothing);
   });
 
-  testWidgets('developer frame lets a provider be pinned', (tester) async {
-    await pumpVariant(tester, 'move-swap-settings', 'dev-mode');
-    await tester.tap(find.text('Provider override'));
+  testWidgets('swap settings let every user choose the swap provider', (
+    tester,
+  ) async {
+    await pumpFrame(
+      tester,
+      frameOf('move-swap-settings')(entryOf('move-swap-settings')),
+    );
+    await tester.tap(find.text('Swap provider'));
     await tester.pumpAndSettle();
-    expect(find.text('Boltz only'), findsOneWidget);
-    await tester.tap(find.text('Trusted only'));
+    await tester.tap(find.text('Trusted provider'));
     await tester.pumpAndSettle();
-    expect(find.text('Trusted only'), findsOneWidget);
-    expect(find.text('Boltz only'), findsNothing);
+    expect(find.text('Trusted provider'), findsOneWidget);
+    expect(find.text('Boltz'), findsNothing);
   });
 
   testWidgets('restore and rescue keep their nested settings stack', (

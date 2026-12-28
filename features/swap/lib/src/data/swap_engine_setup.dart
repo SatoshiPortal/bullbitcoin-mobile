@@ -118,6 +118,7 @@ class SwapEngineSetup {
   static SwapWalletTx _swapTransaction(WalletTransaction tx) => SwapWalletTx(
     txId: tx.txId,
     isIncoming: tx.isIncoming,
+    receivedSat: tx.isIncoming ? tx.amountSat : 0,
     spendsTxIds: [for (final input in tx.inputs) input.previousTxId],
   );
 

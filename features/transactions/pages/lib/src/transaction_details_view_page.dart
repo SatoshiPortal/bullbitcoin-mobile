@@ -218,9 +218,11 @@ final class TransactionDetailsFeeRow extends TransactionDetailsRowItem {
   Widget _link(BuildContext context, String label) {
     final loc = TransactionsLocalizations.of(context);
     final totalValue = total.resolve(context);
+    final totalFiat = total.resolveFiat(context);
     BullFeeLine line(TransactionDetailsFeeLine row) => BullFeeLine(
       label: row.label.resolve(context),
       value: row.amount.resolve(context),
+      detail: row.amount.resolveFiat(context),
     );
     return BullTextLink(
       text: totalValue,
@@ -238,6 +240,7 @@ final class TransactionDetailsFeeRow extends TransactionDetailsRowItem {
                         : TransactionDetailsLabelKind.totalFees)
                     .resolve(context),
             value: totalValue,
+            detail: totalFiat,
           ),
           afterTotal: [for (final row in afterTotal) line(row)],
           explanation: explanation.resolve(context),
@@ -384,6 +387,9 @@ class TransactionDetailsStatusSwitcher extends StatelessWidget {
   final VoidCallback? onClose;
   final TransactionPaymentStatusData? statusData;
   final Widget? statusBottom;
+
+  /// What the user can do about the payment itself, pinned above Details.
+  final TransactionDetailsAction? statusAction;
   final VoidCallback onViewDetails;
   final Widget details;
 
@@ -396,6 +402,7 @@ class TransactionDetailsStatusSwitcher extends StatelessWidget {
     this.onClose,
     this.statusData,
     this.statusBottom,
+    this.statusAction,
   });
 
   @override
@@ -451,16 +458,27 @@ class TransactionDetailsStatusSwitcher extends StatelessWidget {
                             data: data,
                             onClose: onClose,
                             bottom: statusBottom,
+                            extraFooterHeight: statusAction == null
+                                ? 0
+                                : BullSizes.button + BullSpacing.xs,
                           ),
                         ),
                       ),
                       BullActionBarSurface(
                         onScene: true,
                         child: BullActionStack(
+                          primaryLast: true,
                           primary: BullStackAction(
                             label: loc.paymentStatusViewDetails,
                             onPressed: onViewDetails,
                           ),
+                          secondary: [
+                            if (statusAction case final action?)
+                              BullStackAction(
+                                label: action.kind.resolve(context),
+                                onPressed: action.onPressed,
+                              ),
+                          ],
                         ),
                       ),
                     ],

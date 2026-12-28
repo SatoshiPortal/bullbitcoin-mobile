@@ -278,10 +278,6 @@
   "@transactionFeesTotalDeducted": {
     "description": "Fee deduction explanation for sending swaps"
   },
-  "transactionStatusPayjoinRequested": "طلب بيجوين",
-  "@transactionStatusPayjoinRequested": {
-    "description": "Status label for payjoin transaction requests"
-  },
   "transactionSwapInfoRefundableTransfer": "سيتم استرداد هذه المبادلة تلقائياً خلال ثوانٍ قليلة. وإن لم يحدث ذلك، يمكنك محاولة الاسترداد يدوياً بالضغط على زر \"إعادة محاولة استرداد المبادلة\".",
   "@transactionSwapInfoRefundableTransfer": {
     "description": "Additional info for refundable transfers"

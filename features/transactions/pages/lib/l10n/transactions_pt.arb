@@ -83,7 +83,6 @@
   "coreSwapsLnSendFailed": "Engole Falhado.",
   "coreSwapsChainRefundable": "O swap está pronto para ser reembolsado.",
   "transactionFeesTotalDeducted": "Esta é a taxa total deduzida do montante enviado",
-  "transactionStatusPayjoinRequested": "Pedir desculpa",
   "transactionSwapInfoRefundableTransfer": "Este swap será reembolsado automaticamente em alguns segundos. Caso contrário, você pode tentar um reembolso manual clicando no botão \"Tentar reembolsar swap novamente\".",
   "transactionSwapDescLnReceiveCompleted": "Sua troca foi concluída com sucesso! Os fundos devem agora estar disponíveis na sua carteira.",
   "transactionDetailLabelPayoutStatus": "Status de pagamento",

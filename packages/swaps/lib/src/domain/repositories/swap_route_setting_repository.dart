@@ -6,12 +6,6 @@ import '../entities/swap_route.dart';
 
 abstract interface class SwapRouteSettingRepository {
   @useResult
-  Future<Result<bool, SwapsFailure>> isExchangeFallbackEnabled();
-
-  @useResult
-  Future<Result<void, SwapsFailure>> setExchangeFallbackEnabled(bool enabled);
-
-  @useResult
   Future<Result<SwapRouteOverride, SwapsFailure>> getRouteOverride();
 
   @useResult

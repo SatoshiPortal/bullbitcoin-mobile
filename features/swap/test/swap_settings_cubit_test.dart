@@ -7,16 +7,14 @@ import 'package:mocktail/mocktail.dart';
 import 'package:swap_feature/src/domain/usecases/check_swap_server_usecase.dart';
 import 'package:swap_feature/src/domain/usecases/get_swap_route_settings_usecase.dart';
 import 'package:swap_feature/src/domain/usecases/get_swap_server_usecase.dart';
-import 'package:swap_feature/src/domain/usecases/set_swap_exchange_fallback_usecase.dart';
+import 'package:swap_feature/src/domain/usecases/get_zero_conf_policy_usecase.dart';
 import 'package:swap_feature/src/domain/usecases/set_swap_route_override_usecase.dart';
 import 'package:swap_feature/src/domain/usecases/set_swap_server_usecase.dart';
+import 'package:swap_feature/src/domain/usecases/set_zero_conf_policy_usecase.dart';
 import 'package:swap_feature/src/presentation/swap_settings_cubit.dart';
 
 class _MockGetSwapRouteSettingsUsecase extends Mock
     implements GetSwapRouteSettingsUsecase {}
-
-class _MockSetSwapExchangeFallbackUsecase extends Mock
-    implements SetSwapExchangeFallbackUsecase {}
 
 class _MockSetSwapRouteOverrideUsecase extends Mock
     implements SetSwapRouteOverrideUsecase {}
@@ -28,50 +26,127 @@ class _MockSetSwapServerUsecase extends Mock implements SetSwapServerUsecase {}
 class _MockCheckSwapServerUsecase extends Mock
     implements CheckSwapServerUsecase {}
 
+class _MockGetZeroConfPolicyUsecase extends Mock
+    implements GetZeroConfPolicyUsecase {}
+
+class _MockSetZeroConfPolicyUsecase extends Mock
+    implements SetZeroConfPolicyUsecase {}
+
 void main() {
   late _MockGetSwapRouteSettingsUsecase getSettings;
-  late _MockSetSwapExchangeFallbackUsecase setFallback;
   late _MockSetSwapRouteOverrideUsecase setOverride;
   late _MockGetSwapServerUsecase getServer;
   late _MockSetSwapServerUsecase setServer;
   late _MockCheckSwapServerUsecase checkServer;
+  late _MockGetZeroConfPolicyUsecase getZeroConf;
+  late _MockSetZeroConfPolicyUsecase setZeroConf;
 
-  setUpAll(() => registerFallbackValue(SwapRouteOverride.auto));
+  setUpAll(() {
+    registerFallbackValue(SwapRouteOverride.boltz);
+    registerFallbackValue(const ZeroConfPolicy());
+    registerFallbackValue(NetworkEnv.mainnet);
+  });
 
   setUp(() {
     getSettings = _MockGetSwapRouteSettingsUsecase();
-    setFallback = _MockSetSwapExchangeFallbackUsecase();
     setOverride = _MockSetSwapRouteOverrideUsecase();
     getServer = _MockGetSwapServerUsecase();
     setServer = _MockSetSwapServerUsecase();
     checkServer = _MockCheckSwapServerUsecase();
+    getZeroConf = _MockGetZeroConfPolicyUsecase();
+    setZeroConf = _MockSetZeroConfPolicyUsecase();
+    when(() => getZeroConf.execute(any()))
+        .thenAnswer((_) async => const Ok(ZeroConfPolicy()));
+    when(
+      () => setZeroConf.execute(any(), environment: any(named: 'environment')),
+    ).thenAnswer((_) async => const Ok(null));
     when(() => getServer.execute()).thenAnswer(
       (_) async => const Ok((
         server: SwapServer.mainnetDefault,
         environment: NetworkEnv.mainnet,
       )),
     );
-    when(() => getSettings.execute()).thenAnswer(
-      (_) async => const Ok((
-        exchangeFallbackEnabled: false,
-        override: SwapRouteOverride.auto,
-        devModeEnabled: true,
-      )),
-    );
-    when(() => setFallback.execute(any()))
-        .thenAnswer((_) async => const Ok(null));
+    when(
+      () => getSettings.execute(),
+    ).thenAnswer((_) async => const Ok((override: SwapRouteOverride.exchange)));
     when(() => setOverride.execute(any()))
         .thenAnswer((_) async => const Ok(null));
   });
 
   SwapSettingsCubit build() => SwapSettingsCubit(
     getSwapRouteSettingsUsecase: getSettings,
-    setSwapExchangeFallbackUsecase: setFallback,
     setSwapRouteOverrideUsecase: setOverride,
     getSwapServerUsecase: getServer,
     setSwapServerUsecase: setServer,
     checkSwapServerUsecase: checkServer,
+    getZeroConfPolicyUsecase: getZeroConf,
+    setZeroConfPolicyUsecase: setZeroConf,
   );
+
+  test('loads the zero-conf choice of the environment in use', () async {
+    when(() => getZeroConf.execute(NetworkEnv.mainnet)).thenAnswer(
+      (_) async => const Ok(ZeroConfPolicy(bitcoin: true, liquid: false)),
+    );
+    final cubit = build();
+    addTearDown(cubit.close);
+
+    await cubit.load();
+
+    expect(
+      cubit.state.zeroConf,
+      const ZeroConfPolicy(bitcoin: true, liquid: false),
+    );
+    verify(() => getZeroConf.execute(NetworkEnv.mainnet)).called(1);
+  });
+
+  test('a zero-conf choice that cannot be read stops the form', () async {
+    when(() => getZeroConf.execute(any()))
+        .thenAnswer((_) async => const Err(SwapsStorageFailure()));
+    final cubit = build();
+    addTearDown(cubit.close);
+
+    await cubit.load();
+    await cubit.setZeroConf(const ZeroConfPolicy(bitcoin: true));
+
+    expect(cubit.state.loaded, isFalse);
+    expect(cubit.state.failure, isA<SwapsStorageFailure>());
+    verifyNever(
+      () => setZeroConf.execute(any(), environment: any(named: 'environment')),
+    );
+  });
+
+  test(
+    'stores a zero-conf choice for the environment it was loaded for',
+    () async {
+      final cubit = build();
+      addTearDown(cubit.close);
+      await cubit.load();
+
+      await cubit.setZeroConf(const ZeroConfPolicy(bitcoin: true));
+
+      expect(cubit.state.zeroConf, const ZeroConfPolicy(bitcoin: true));
+      verify(
+        () => setZeroConf.execute(
+          const ZeroConfPolicy(bitcoin: true),
+          environment: NetworkEnv.mainnet,
+        ),
+      ).called(1);
+    },
+  );
+
+  test('a zero-conf choice that cannot be stored keeps the old one', () async {
+    when(
+      () => setZeroConf.execute(any(), environment: any(named: 'environment')),
+    ).thenAnswer((_) async => const Err(SwapsStorageFailure()));
+    final cubit = build();
+    addTearDown(cubit.close);
+    await cubit.load();
+
+    await cubit.setZeroConf(const ZeroConfPolicy(bitcoin: true));
+
+    expect(cubit.state.zeroConf, const ZeroConfPolicy());
+    expect(cubit.state.failure, isA<SwapsStorageFailure>());
+  });
 
   test('a save finishing after the screen closed emits nothing', () async {
     final saved = Completer<Result<SwapServer, SwapsFailure>>();
@@ -92,9 +167,7 @@ void main() {
     await cubit.load();
 
     expect(cubit.state.loaded, isTrue);
-    expect(cubit.state.exchangeFallbackEnabled, isFalse);
-    expect(cubit.state.routeOverride, SwapRouteOverride.auto);
-    expect(cubit.state.devModeEnabled, isTrue);
+    expect(cubit.state.routeOverride, SwapRouteOverride.exchange);
   });
 
   test('nothing is written before the stored choices are known', () async {
@@ -104,47 +177,37 @@ void main() {
     addTearDown(cubit.close);
 
     await cubit.load();
-    await cubit.setExchangeFallbackEnabled(true);
+    await cubit.setRouteOverride(SwapRouteOverride.exchange);
 
     expect(cubit.state.loaded, isFalse);
+    expect(cubit.state.routeOverride, SwapRouteOverride.boltz);
     expect(cubit.state.failure, isA<SwapsStorageFailure>());
-    verifyNever(() => setFallback.execute(any()));
+    verifyNever(() => setOverride.execute(any()));
   });
 
-  test('turning the fallback on persists it', () async {
+  test('choosing a swap provider persists it', () async {
     final cubit = build();
     addTearDown(cubit.close);
     await cubit.load();
 
-    await cubit.setExchangeFallbackEnabled(true);
+    await cubit.setRouteOverride(SwapRouteOverride.boltz);
 
-    verify(() => setFallback.execute(true)).called(1);
-    expect(cubit.state.exchangeFallbackEnabled, isTrue);
+    verify(() => setOverride.execute(SwapRouteOverride.boltz)).called(1);
+    expect(cubit.state.routeOverride, SwapRouteOverride.boltz);
     expect(cubit.state.saving, isFalse);
   });
 
-  test('a failed write keeps the previous value and reports it', () async {
-    when(() => setFallback.execute(any()))
+  test('a failed write keeps the previous provider and reports it', () async {
+    when(() => setOverride.execute(any()))
         .thenAnswer((_) async => const Err(SwapsStorageFailure()));
     final cubit = build();
     addTearDown(cubit.close);
     await cubit.load();
 
-    await cubit.setExchangeFallbackEnabled(true);
+    await cubit.setRouteOverride(SwapRouteOverride.boltz);
 
-    expect(cubit.state.exchangeFallbackEnabled, isFalse);
+    expect(cubit.state.routeOverride, SwapRouteOverride.exchange);
     expect(cubit.state.failure, isA<SwapsStorageFailure>());
-  });
-
-  test('pins the swap provider', () async {
-    final cubit = build();
-    addTearDown(cubit.close);
-    await cubit.load();
-
-    await cubit.setRouteOverride(SwapRouteOverride.exchangeOnly);
-
-    verify(() => setOverride.execute(SwapRouteOverride.exchangeOnly)).called(1);
-    expect(cubit.state.routeOverride, SwapRouteOverride.exchangeOnly);
   });
 
   test('loads and stores the swap server', () async {

@@ -337,6 +337,79 @@ void main() {
         (kind: ReviewFeeKind.server, sats: 178),
         (kind: ReviewFeeKind.service, sats: 250),
       ]);
+      expect(review.providerFeePercent, isNull);
     },
   );
+
+  group('the provider rate of a swap review', () {
+    test('is the rate the swap carries beside its service fee', () {
+      final review = SendReviewAmounts.swap(
+        credit: 99549,
+        funding: 100000,
+        networkFee: 17,
+        fees: const SwapFees(claimFee: 23, serverNetworkFees: 178),
+        providerPercent: 0.25,
+      );
+      expect(review.components.last, (kind: ReviewFeeKind.service, sats: 250));
+      expect(review.providerFeePercent, 0.25);
+    });
+
+    test('is unknown without a rate, a service fee or an itemised quote', () {
+      expect(
+        SendReviewAmounts.swap(
+          credit: 99549,
+          funding: 100000,
+          networkFee: 17,
+        ).providerFeePercent,
+        isNull,
+      );
+      expect(
+        SendReviewAmounts.swap(
+          credit: 100000,
+          funding: 100000,
+          networkFee: 17,
+          providerPercent: 0.25,
+        ).providerFeePercent,
+        isNull,
+      );
+      expect(
+        SendReviewAmounts.swap(
+          credit: 99900,
+          funding: 100000,
+          networkFee: 17,
+          fees: const SwapFees(claimFee: 23, serverNetworkFees: 178),
+          providerPercent: 0.25,
+        ).providerFeePercent,
+        isNull,
+      );
+    });
+
+    test('comes from the Boltz swap, never from an order', () {
+      expect(
+        _payment()
+            .copyWith(
+              chainSwap: chain.copyWith(
+                fees: const SwapFees(boltzPercent: 0.25, claimFee: 23),
+              ),
+              bitcoinAbsoluteFeesSat: 17,
+            )
+            .reviewAmounts
+            .providerFeePercent,
+        0.25,
+      );
+      expect(
+        _payment()
+            .copyWith(
+              chainSwap: chain.copyWith(
+                fees: const SwapFees(boltzPercent: 0.25, claimFee: 23),
+              ),
+              lightningOrder: order,
+              bitcoinAbsoluteFeesSat: 17,
+            )
+            .reviewAmounts
+            .providerFeePercent,
+        isNull,
+      );
+    });
+  });
 }

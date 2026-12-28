@@ -173,7 +173,6 @@ void _ark(
       s,
       phase,
       p,
-      p.ark,
       ringPulse,
       size: 8,
       labelOf: (k) => layout.labels[k].isEmpty ? '' : s.label(steps[k]),

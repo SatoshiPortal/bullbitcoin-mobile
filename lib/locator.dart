@@ -21,7 +21,7 @@ import 'package:bull_exchange/bull_exchange.dart'
         BullExchangeNavigation,
         BuyRoute,
         ExchangeSupportChatNavigation,
-        showSinpeReceiptBottomSheet;
+        openSinpeReceipt;
 
 import 'package:backups/backups.dart';
 import 'package:notifications/payment_store.dart' show PaymentNotifications;
@@ -121,7 +121,7 @@ import 'package:bull_logger/bull_logger.dart';
 import 'package:btc_map/btc_map.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:backup_metadata/setup.dart' show BackupMetadataFeature;
-import 'package:flutter/widgets.dart' show SizedBox;
+import 'package:flutter/widgets.dart' show BuildContext, SizedBox;
 import 'package:secrets/secrets.dart' hide Language;
 import 'package:spend/setup.dart' show SpendCatalog;
 import 'package:spend/spend.dart' show Spend;
@@ -638,12 +638,10 @@ class AppLocator {
               locator<OverviewHomeController>().refresh(),
           accelerateOrder: (context, orderId) => AccelerateTransactionListTile(
             orderId: orderId,
-            onTap: () => context.pushNamed(
-              BuyRoute.buyAccelerate.name,
-              pathParameters: {'orderId': orderId},
-            ),
+            onTap: () => _openInstantWithdrawal(context, orderId),
           ),
-          showReceipt: showSinpeReceiptBottomSheet,
+          withdrawInstantly: _openInstantWithdrawal,
+          showReceipt: openSinpeReceipt,
           askAboutOrder: (context, draft) => ExchangeSupportChatNavigation.open(
             context,
             initialMessage: draft,
@@ -919,3 +917,9 @@ OnboardingConnectivity _onboardingConnectivity(
     ),
   );
 }
+
+void _openInstantWithdrawal(BuildContext context, String orderId) =>
+    context.pushNamed(
+      BuyRoute.buyAccelerate.name,
+      pathParameters: {'orderId': orderId},
+    );

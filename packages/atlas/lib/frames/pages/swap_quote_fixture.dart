@@ -48,6 +48,8 @@ final class SwapQuoteFixture {
     this.conversion,
   });
 
+  static const double providerFeePercent = 0.25;
+
   final int amount;
   final bool fromLiquid;
   final bool receiveExact;

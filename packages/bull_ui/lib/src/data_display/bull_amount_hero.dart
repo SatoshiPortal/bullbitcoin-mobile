@@ -65,7 +65,11 @@ final class BullAmountHero extends StatelessWidget {
                 child: Align(
                   widthFactor: 1,
                   heightFactor: 1,
-                  alignment: AlignmentDirectional.centerStart,
+                  // Under a compact amount the touch target grows upwards, so
+                  // the fiat line stays close.
+                  alignment: compact
+                      ? AlignmentDirectional.bottomStart
+                      : AlignmentDirectional.centerStart,
                   child: OffsetUnderline(
                     text: label,
                     style: unitStyle,

@@ -12,7 +12,7 @@ doctest = false
 crate-type = ["lib", "staticlib", "cdylib"]
 
 [dependencies]
-boltz-client = { git = "https://github.com/SatoshiPortal/boltz-rust", rev = "42b0ca594809516b94c39abe60e02e145e2247d9", features = ["lnurl", "electrum"] }
+boltz-client = { version = "=1.0.0", features = ["lnurl", "electrum"] }
 # Pin the rustls crypto provider to ring and install it explicitly before any
 # electrum TLS connection. Both ring + aws-lc-rs can be linked transitively
 # (notably in the bull_sdk aggregate), which makes rustls 0.23 abort when it
@@ -22,13 +22,14 @@ flutter_rust_bridge = "=2.13.0"
 anyhow = "1.0.68"
 serde = { version = "1.0.0", features = ["derive"] }
 serde_json = "1.0.0"
+electrum-client = { version = "0.25.2", default-features = false }
 openssl = { version = "0.10.64", features = ["vendored"] }
 hex = "0.4"
 # BIP85 swap-mnemonic derivation from a seed (`SwapMasterKey::create_from_seed`); same version boltz-client uses.
 bip85_extended = "1.1.0"
 zeroize = "1"
 reqwest = { version = "0.12", features = ["json"] }
-lnurl-rs = { version = "0.9.0", default-features = false }
+lnurl-rs = { version = "0.11.0", default-features = false }
 
 [features]
 bull_sdk = []
@@ -37,6 +38,7 @@ bull_sdk = []
 flutter_rust_bridge_codegen = "=2.13.0"
 
 [dev-dependencies]
+async-trait = "0.1"
 bip39 = "2"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 

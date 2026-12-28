@@ -47,6 +47,7 @@ class SwapConfirmFrame extends StatelessWidget {
                 sats: quote.credit,
               ),
             ],
+            transferFeePercent: SwapQuoteFixture.providerFeePercent,
           ),
           warnings: const [],
         ),

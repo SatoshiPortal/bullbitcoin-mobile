@@ -45,19 +45,8 @@ final class BitcoinPriceFeature {
     child: child,
   );
 
-  static String? watchFiatAmount(
-    BuildContext context,
-    int sats, {
-    bool localizedSymbol = false,
-  }) {
-    final locale = localizedSymbol
-        ? Localizations.localeOf(context).toString()
-        : null;
-    return context.select(
-      (BitcoinPriceBloc? bloc) =>
-          bloc?.state.calculateFiatPrice(sats, currencySymbolLocale: locale),
-    );
-  }
+  static String? watchFiatAmount(BuildContext context, int sats) => context
+      .select((BitcoinPriceBloc? bloc) => bloc?.state.calculateFiatPrice(sats));
 
   /// The selected currency and its price per bitcoin, once a valid quote is
   /// known, for pages that convert amounts themselves.

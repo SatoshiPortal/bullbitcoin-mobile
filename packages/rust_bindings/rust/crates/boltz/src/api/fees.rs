@@ -27,6 +27,23 @@ impl Into<Fee> for TxFee {
     }
 }
 
+impl TxFee {
+    /// A relative fee must be a finite rate above zero.
+    pub(crate) fn checked(self) -> Result<Fee, BoltzError> {
+        match self {
+            TxFee::Relative(rate) if !(rate.is_finite() && rate > 0.0) => Err(BoltzError::new(
+                "InvalidFee".to_string(),
+                "Fee rate must be finite and above zero".to_string(),
+            )),
+            TxFee::Absolute(0) => Err(BoltzError::new(
+                "InvalidFee".to_string(),
+                "Fee must be above zero".to_string(),
+            )),
+            fee => Ok(fee.into()),
+        }
+    }
+}
+
 /// A Class that helps fetch both Fees and Limits for the various swap types
 pub struct Fees {
     pub boltz_url: String,
@@ -268,5 +285,23 @@ impl TryInto<ChainFeesAndLimits> for GetChainPairsResponse {
             lbtc_to_btc_fees,
             btc_to_lbtc_fees,
         })
+    }
+}
+
+#[cfg(test)]
+mod fee_tests {
+    use super::*;
+
+    #[test]
+    fn a_relative_fee_must_be_a_finite_rate_above_zero() {
+        for rate in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+            assert_eq!(
+                TxFee::Relative(rate).checked().unwrap_err().kind,
+                "InvalidFee"
+            );
+        }
+        assert!(matches!(TxFee::Relative(1.5).checked(), Ok(Fee::Relative(rate)) if rate == 1.5));
+        assert_eq!(TxFee::Absolute(0).checked().unwrap_err().kind, "InvalidFee");
+        assert!(matches!(TxFee::Absolute(1).checked(), Ok(Fee::Absolute(1))));
     }
 }

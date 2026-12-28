@@ -168,6 +168,79 @@ void main() {
     verify(() => resolver.resolve(any())).called(1);
   });
 
+  test('a failed swap whose status changed is tried at once', () async {
+    when(() => resolver.resolve(any()))
+        .thenAnswer((_) async => const Err(SwapsUnexpectedFailure('x')));
+
+    await watcher.processSwap(chainSwap(SwapStatus.pending));
+    await watcher.processSwap(chainSwap(SwapStatus.claimable));
+
+    verify(() => resolver.resolve(any())).called(2);
+  });
+
+  test('a failed swap gets one retry by itself and then no more, however '
+      'often its status is reported again', () async {
+    final swap = chainSwap(SwapStatus.claimable);
+    when(() => resolver.resolve(any()))
+        .thenAnswer((_) async => const Err(SwapsUnexpectedFailure('x')));
+    when(() => store.get(any())).thenAnswer((_) async => Ok(swap));
+    await watcher.stop();
+    watcher = SwapWatcher(
+      store: store,
+      resolvers: {SwapProvider.boltz: resolver},
+      retryDelay: const Duration(milliseconds: 20),
+    );
+    await watcher.start();
+
+    await watcher.processSwap(swap);
+    await Future<void>.delayed(const Duration(milliseconds: 150));
+    verify(() => resolver.resolve(any())).called(2);
+
+    for (var replay = 0; replay < 5; replay++) {
+      await watcher.processSwap(swap);
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+    }
+    verifyNever(() => resolver.resolve(any()));
+  });
+
+  test('a claim whose lockup is not listed yet is tried again by itself, '
+      'without waiting for the heartbeat', () async {
+    final swap = chainSwap(SwapStatus.claimable);
+    var resolves = 0;
+    when(() => resolver.resolve(any())).thenAnswer(
+      (_) async => ++resolves == 1
+          ? const Err(SwapsLockupNotVisibleFailure())
+          : Ok(swap),
+    );
+    when(() => store.get(any())).thenAnswer((_) async => Ok(swap));
+    await watcher.stop();
+    watcher = SwapWatcher(
+      store: store,
+      resolvers: {SwapProvider.boltz: resolver},
+      retryDelay: const Duration(milliseconds: 20),
+    );
+    await watcher.start();
+
+    await watcher.processSwap(swap);
+    await Future<void>.delayed(const Duration(milliseconds: 120));
+
+    expect(resolves, 2);
+  });
+
+  test('the user can retry a claim the watcher keeps failing', () async {
+    when(() => resolver.resolve(any()))
+        .thenAnswer((_) async => const Err(SwapsUnexpectedFailure('x')));
+    final swap = chainSwap(SwapStatus.claimable);
+    when(() => resolver.resolveScriptPath(any()))
+        .thenAnswer((_) async => Ok(swap));
+
+    await watcher.processSwap(swap);
+    final result = await watcher.retry(swap);
+
+    expect(result, isA<Ok<Swap, SwapsFailure>>());
+    verify(() => resolver.resolveScriptPath(any())).called(1);
+  });
+
   test(
     'heartbeat retries resolution even when the Boltz backend is down',
     () async {
@@ -396,7 +469,7 @@ void main() {
           'SWAPS: reconcile failed, driving stored op=watcher_reconcile category=unexpected',
         ),
       );
-      expect(recordMessages, contains('SWAPS: refund waits for its timelock;'));
+      expect(recordMessages, contains('SWAPS: refund waits for its timelock'));
       expect(persisted, contains('op=watcher_action category=timelock'));
       expect(
         recordMessages,
@@ -404,7 +477,6 @@ void main() {
           'SWAPS: action failed status=refundable op=watcher_action category=unexpected',
         ),
       );
-      expect(recordMessages, contains('SWAPS: swap attempt 1 failed;'));
       expect(
         recordMessages,
         contains('SWAPS: action already in flight — coalesced'),
