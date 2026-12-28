@@ -13,6 +13,12 @@ final class ExchangeOrderAmountInput extends StatefulWidget {
   final String code;
   final int decimals;
   final String? equivalent;
+
+  /// Keeps [equivalent]'s line from the start, so the amount never moves
+  /// when the rate (and with it the line) arrives; a shimmer fills it while
+  /// [equivalentLoading].
+  final bool reserveEquivalent;
+  final bool equivalentLoading;
   final String? alternateCode;
   final VoidCallback? onFlip;
   final VoidCallback? onCurrencyTap;
@@ -26,6 +32,8 @@ final class ExchangeOrderAmountInput extends StatefulWidget {
     required this.code,
     required this.decimals,
     this.equivalent,
+    this.reserveEquivalent = false,
+    this.equivalentLoading = false,
     this.alternateCode,
     this.onFlip,
     this.onCurrencyTap,
@@ -97,6 +105,8 @@ final class _ExchangeOrderAmountInputState
       code: widget.code,
       decimals: widget.decimals,
       equivalent: widget.equivalent,
+      reserveEquivalent: widget.reserveEquivalent,
+      equivalentLoading: widget.equivalentLoading,
       flipLabel: alternate == null
           ? null
           : loc.exchangeAmountSwitchUnit(alternate),
