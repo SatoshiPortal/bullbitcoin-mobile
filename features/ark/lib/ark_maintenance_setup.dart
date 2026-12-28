@@ -10,6 +10,7 @@ import 'src/data/ark_background_task.dart';
 import 'src/data/ark_operation_id.dart';
 import 'src/data/ark_repository_impl.dart';
 import 'src/domain/ark_bitcoin_destination_port.dart';
+import 'src/domain/ark_busy_wait.dart';
 import 'src/domain/ark_exit_funding.dart';
 import 'src/domain/ark_failure.dart';
 import 'src/domain/ark_exit_fee_port.dart';
@@ -93,7 +94,8 @@ final class ArkMaintenance {
     ).execute(account);
     final autoswap = _autoswap;
     final swapped = await autoswap?.execute(account);
-    final renewal = await _renew.execute(account);
+    // Another sync may be running, such as the one home starts: a pass given up now would only come back with the next resume.
+    final renewal = await waitWhileArkBusy(() => _renew.execute(account));
     // The renewal pass is what observes the transfer's transaction.
     final settled = await autoswap?.settle(account);
     final exits = await runExits(account);

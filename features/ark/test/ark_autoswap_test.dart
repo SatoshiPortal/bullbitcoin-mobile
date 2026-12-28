@@ -106,6 +106,9 @@ class Client extends FakeArkClient {
   int fee = 1000;
   ArkOperationStatus outcome = ArkOperationStatus.pending;
   ArkWalletFailure? refusal;
+
+  /// How many more synchronizations find the wallet busy.
+  int busy = 0;
   final quoted_ = <ArkPaymentQuoteRequest>[];
   final submitted_ = <ArkConfirmQuote>[];
 
@@ -127,13 +130,15 @@ class Client extends FakeArkClient {
     operations: operations,
   );
   @override
-  Result<ArkPassOutcome, ArkWalletFailure> get pass => Ok(
-    ArkPassOutcome(
-      snapshot: _snapshot,
-      completedStages: {ArkStage.vtxos},
-      failedStages: failedStages,
-    ),
-  );
+  Result<ArkPassOutcome, ArkWalletFailure> get pass => busy-- > 0
+      ? const Err(ArkWriterBusyFailure())
+      : Ok(
+          ArkPassOutcome(
+            snapshot: _snapshot,
+            completedStages: {ArkStage.vtxos},
+            failedStages: failedStages,
+          ),
+        );
   @override
   Future<Result<ArkQuote, ArkWalletFailure>> quote(
     ArkAccountId id,
@@ -226,6 +231,19 @@ void main() {
   });
   Future<Result<void, ArkFailure>> pass() =>
       maintenance.runForeground(account());
+
+  test('waits for another sync instead of giving up', () async {
+    client.busy = 1;
+    expect(await pass(), isA<Ok<void, ArkFailure>>());
+    expect(client.submitted_, hasLength(1));
+  });
+
+  test('renewal waits as well, when autoswap is off', () async {
+    store.chosen = const ArkAutoswapSettings(enabled: false);
+    client.busy = 1;
+    expect(await pass(), isA<Ok<void, ArkFailure>>());
+    expect(client.calls.where((call) => call == 'renew'), hasLength(2));
+  });
 
   test(
     'sends the excess over the target, fee included, before renewal',

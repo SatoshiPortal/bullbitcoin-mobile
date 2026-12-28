@@ -3,6 +3,7 @@ import 'package:primitives/primitives.dart';
 
 import '../ark_bitcoin_destination_port.dart';
 import '../ark_autoswap_settings.dart';
+import '../ark_busy_wait.dart';
 import '../ark_failure.dart';
 import '../repositories/ark_autoswap_repository.dart';
 import 'confirm_ark_operation_usecase.dart';
@@ -42,7 +43,9 @@ final class RunArkAutoswapUsecase {
     }
     // The balance and expiries of now, not of the last pass.
     final ArkSnapshot snapshot;
-    switch (await _synchronize.execute(account, renew: false)) {
+    switch (await waitWhileArkBusy(
+      () => _synchronize.execute(account, renew: false),
+    )) {
       case Err(:final failure):
         return Err(failure);
       case Ok(:final value) when value.failedStages.isNotEmpty:
