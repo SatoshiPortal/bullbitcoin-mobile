@@ -2,9 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:backup_storage/backup_storage.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
 import 'package:bull_recoverbull/testing.dart';
+import 'package:bull_recoverbull/src/data/datasources/google_drive_datasource.dart';
 import 'package:bull_recoverbull/src/data/secrets_vault_repository.dart';
 import 'package:bull_recoverbull/src/domain/usecases/manage_backup_settings_usecase.dart';
 import 'package:bull_recoverbull/src/presentation/recoverbull_connection_projection.dart';
@@ -22,6 +24,39 @@ import 'support/inventory.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   FilePickerPlatform.instance = _Picker();
+
+  test('cold start never authorizes Drive even with server consent', () async {
+    FakeSecureStoragePlatform().install();
+    final inventory = await VaultInventoryFixture.open();
+    final owners = _Owners(consentAvailable: true)..granted = true;
+    final routes = _Routes();
+    addTearDown(routes.states.close);
+    final drive = _DriveAuthorization();
+    final runtime = await RecoverBullRuntime.openWithStorage(
+      storage: recoverBullStorageForTesting(
+        '${inventory.directory.path}/recoverbull.sqlite',
+      ),
+      driveDatasource: GoogleDriveAppDatasource(storage: drive),
+      secrets: custody.Secrets(
+        authority: inventory.authority,
+        scratchDirectory: () async => inventory.directory.path,
+      ),
+      inventory: inventory.inventory,
+      wallets: owners,
+      environment: owners,
+      permission: owners,
+      routes: routes,
+      clients: const TorHttpClientFactory(),
+    );
+    addTearDown(runtime.dispose);
+
+    final coldStart = runtime.coldStart;
+    if (coldStart == null) fail('Expected the runtime cold-start check');
+    await coldStart.execute();
+
+    expect(drive.requests, isEmpty);
+    expect(routes.opens, 0, reason: 'no locally enrolled vaults');
+  });
 
   group('vault route warmup', () {
     late RecoverBullRuntime runtime;
@@ -302,6 +337,19 @@ final class _Owners
 }
 
 final class _Picker extends FilePickerPlatform {}
+
+final class _DriveAuthorization extends Fake implements BackupStorage {
+  final requests = <bool>[];
+
+  @override
+  Future<Result<StorageSession, BackupStorageFailure>> authorize({
+    required bool interactive,
+    String scope = '',
+  }) async {
+    requests.add(interactive);
+    return const Err(BackupStorageAuthorizationRequiredFailure());
+  }
+}
 
 class _ProbeClient extends Mock implements HttpClient {
   final requests = <Uri>[];
