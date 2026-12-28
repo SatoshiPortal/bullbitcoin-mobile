@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 class BullSettingsEntryItem extends StatelessWidget {
   const BullSettingsEntryItem({
     super.key,
-    required this.icon,
+    this.icon,
     required this.title,
     this.subtitle,
     this.onTap,
@@ -26,8 +26,9 @@ class BullSettingsEntryItem extends StatelessWidget {
     this.subtitleMaxLines = 2,
   });
 
-  /// Leading icon glyph.
-  final IconData icon;
+  /// Leading icon glyph; without it (and [leading]) the title starts at the
+  /// row's edge.
+  final IconData? icon;
 
   /// Row title.
   final String title;
@@ -79,7 +80,10 @@ class BullSettingsEntryItem extends StatelessWidget {
       contentPadding: contentPadding,
       leading: isSuperUser
           ? Icon(effectiveIcon, color: effectiveIconColor)
-          : leading ?? Icon(effectiveIcon, color: effectiveIconColor),
+          : leading ??
+                (icon == null
+                    ? null
+                    : Icon(effectiveIcon, color: effectiveIconColor)),
       title: Text(
         title,
         maxLines: 1,
