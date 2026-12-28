@@ -58,7 +58,33 @@ BullButton createRequest(WidgetTester tester) => tester.widget<BullButton>(
   find.widgetWithText(BullButton, 'Create request'),
 );
 
+/// Answers busy [busyFor] times, then its destination.
+class BusyReceive extends FakeArkClient {
+  int busyFor;
+  BusyReceive(this.busyFor);
+  @override
+  Future<Result<ArkReceiveDestination, ArkWalletFailure>> receive(
+    ArkAccountId account,
+    ArkReceiveRequest request,
+  ) async => busyFor-- > 0
+      ? const Err(ArkWriterBusyFailure())
+      : await super.receive(account, request);
+}
+
 void main() {
+  test('a request that finds Ark synchronizing waits for it', () async {
+    final client = BusyReceive(2)..destination = Ok(destination());
+    final waits = <Duration>[];
+    final result = await CreateArkReceiveUsecase(
+      ArkRepositoryImpl(client),
+      Preferences(),
+      wait: (delay) async => waits.add(delay),
+    ).execute(account(), ArkReceiveRequest.arkAddress());
+    expect(result, isA<Ok<ArkReceiveDestination, ArkFailure>>());
+    expect(waits, hasLength(2));
+    // Asked once: the busy refusals made nothing.
+    expect(client.calls, ['receive']);
+  });
   testWidgets(
     'already-ready Lightning request labels and encodes its actual kind',
     (tester) async {

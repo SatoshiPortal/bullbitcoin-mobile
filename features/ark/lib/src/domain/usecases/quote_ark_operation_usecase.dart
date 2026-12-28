@@ -10,10 +10,8 @@ final class QuoteArkOperationUsecase {
   final ArkPreferencesRepository _preferences;
   final Future<void> Function(Duration)? _wait;
 
-  /// Ark's writer lock is held briefly by its own work, such as another
-  /// quote still running when the user changes the selection; a busy refusal
-  /// is retried this many times. A quote spends nothing, so this is safe.
-  static const busyRetries = 5;
+  /// Ark's writer lock is held by its own work, such as another quote still running when the user changes the selection, or a sync waiting up to 15 seconds for an unfinished Bitcoin payment; a busy refusal is retried this many times. A quote spends nothing, so this is safe.
+  static const busyRetries = 20;
   static const busyDelay = Duration(seconds: 1);
 
   const QuoteArkOperationUsecase(
