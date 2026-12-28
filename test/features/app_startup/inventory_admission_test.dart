@@ -53,6 +53,7 @@ void main() {
         },
         blockedInventory: (blocked) async =>
             events.add('blocked:${blocked.cause.name}'),
+        contentionWait: Duration.zero,
       );
 
       expect(
@@ -74,7 +75,8 @@ void main() {
                 'prepare',
                 'open',
                 'release',
-                'retry:${key == 'contention' ? 'contention' : 'keystoreLocked'}',
+                // Contention passes by itself: nothing is shown for it.
+                if (key != 'contention') 'retry:keystoreLocked',
                 'prepare',
                 'open',
               ],
@@ -112,6 +114,26 @@ void main() {
       },
     );
   }
+
+  test('contention that lasts is shown, and waited for again after a '
+      'retry', () async {
+    const busy = LegacyOwnerFailure(
+      'secrets',
+      LegacyOwnerFailureCause.contention,
+    );
+    var prepares = 0;
+    final shownAt = <int>[];
+    final result = await admitInventory<String, String>(
+      prepare: () async =>
+          ++prepares < 30 ? const Err(busy) : const Ok('admission'),
+      openInventory: (admission) async => const Ok('inventory'),
+      release: (admission) async {},
+      retryStorage: (_) async => shownAt.add(prepares),
+      contentionWait: Duration.zero,
+    );
+    expect(shownAt, [21]);
+    expect(result, isA<Ok<AdmittedInventory<String, String>, Failure>>());
+  });
 
   test(
     'a failure that is not about the storage is returned unchanged',

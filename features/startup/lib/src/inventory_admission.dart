@@ -12,12 +12,16 @@ typedef AdmittedInventory<A extends Object, I extends Object> = ({
   I inventory,
 });
 
+const _contentionRetries = 20;
+
 /// Admits the storage, then opens the wallet inventory, and decides what each
 /// failure means.
 ///
 /// The prepare failures of an unreadable inventory block, those of a locked
 /// keystore, contention or another owner retry, and the rest end startup.
 /// Nothing here replaces or erases a file.
+///
+/// Background work holds the wallet inventory for a few seconds while it reads the keystore. Startup waits for it, [contentionWait] at a time and at most [_contentionRetries] times, before [retryStorage] shows a failure.
 ///
 /// [openInventory] receives the admission and registers whatever it opens.
 /// When it fails or throws, [release] runs once before any screen is shown, so
@@ -32,7 +36,21 @@ admitInventory<A extends Object, I extends Object>({
   void Function()? onOpened,
   void Function()? onAttempt,
   void Function()? onFailed,
+  Duration contentionWait = const Duration(seconds: 1),
 }) async {
+  var contentions = 0;
+  Future<bool> outwaits(LegacyImportFailure failure) async {
+    if (failure
+        case LegacyOwnerFailure(cause: LegacyOwnerFailureCause.contention)
+        when retryStorage != null && contentions < _contentionRetries) {
+      contentions++;
+      await Future<void>.delayed(contentionWait);
+      return true;
+    }
+    contentions = 0;
+    return false;
+  }
+
   Future<Result<A, LegacyImportFailure>> attempt() async {
     try {
       onAttempt?.call();
@@ -47,6 +65,8 @@ admitInventory<A extends Object, I extends Object>({
       if (inventoryRecoveryFor(failure) case final blocked?) {
         if (blockedInventory == null) return Err(blocked);
         await blockedInventory(blocked);
+      } else if (await outwaits(failure)) {
+        // Tried again below.
       } else if (retryStorage != null &&
           (failure is LegacyImportUnavailable ||
               failure is LegacyImportDeferred ||
@@ -90,6 +110,8 @@ admitInventory<A extends Object, I extends Object>({
         if (inventoryRecoveryFor(owner) case final blocked?) {
           if (blockedInventory == null) return Err(blocked);
           await blockedInventory(blocked);
+        } else if (await outwaits(owner)) {
+          // Tried again from the start.
         } else if (retryStorage != null) {
           await retryStorage(owner);
         } else {
