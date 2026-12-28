@@ -33,6 +33,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 
 import 'ark_information_widget_test.dart' show app;
+import 'ark_invoice_amount_test.dart' show invoiceOf17000;
 import 'ark_operations_test.dart' show account;
 import 'ark_payment_cubit_test.dart' show PaymentRig, paymentQuote, destination;
 
@@ -418,6 +419,26 @@ void main() {
     expect(r.client.calls.where((c) => c == 'submit'), isEmpty);
     await tester.pump(const Duration(seconds: 4)); // Snackbar timer.
   });
+  testWidgets('an invoice that names its amount goes straight to its review', (
+    tester,
+  ) async {
+    final r = PaymentRig();
+    r.client.quoted = Ok(paymentQuote(r.cubit.account));
+    await tester.pumpWidget(app(page(r, initial: '')));
+    await frame(tester);
+    input(tester, 0).onChanged(invoiceOf17000);
+    await frame(tester);
+    action(tester, 'Continue').onPressed();
+    await frame(tester);
+    expect(r.client.calls, ['quote']);
+    expect(details(tester).keys, contains('Total debit'));
+    // Back shows the amount it was asked for.
+    cancelAction(tester)();
+    await frame(tester);
+    expect(input(tester, 1).value, '17000');
+    expect(r.ids, 0);
+  });
+
   testWidgets(
     'initial destination and edits never quote; explicit Review captures current locals',
     (tester) async {

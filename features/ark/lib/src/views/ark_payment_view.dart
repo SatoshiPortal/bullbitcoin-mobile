@@ -12,6 +12,7 @@ import '../ark_payment_views.dart';
 import '../ark_review.dart';
 import '../domain/ark_display_data_port.dart';
 import '../domain/ark_fee_breakdown.dart';
+import '../domain/ark_invoice_amount.dart';
 import '../presentation/ark_failure_l10n.dart';
 import '../presentation/ark_operation_status_l10n.dart';
 import '../presentation/ark_payment_cubit.dart';
@@ -216,6 +217,7 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
     unawaited(_readAnimations());
     _destination = widget.initialDestination;
     _amountStep = _destination.trim().isNotEmpty;
+    _amount = arkInvoiceAmount(_destination)?.value.toString() ?? '';
     _listen();
   }
 
@@ -225,7 +227,7 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
     if (!identical(oldWidget.cubit, widget.cubit)) {
       unawaited(_subscription.cancel());
       _destination = widget.initialDestination;
-      _amount = '';
+      _amount = arkInvoiceAmount(_destination)?.value.toString() ?? '';
       _amountStep = _destination.trim().isNotEmpty;
       _scanIntent = null;
       _scanFailed = false;
@@ -290,10 +292,17 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
     }
     _scanIntent = null;
     owner.edit();
+    // An invoice that names its amount leaves nothing to type.
+    final asked = arkInvoiceAmount(_destination);
     setState(() {
       _amountStep = true;
+      if (asked != null) _amount = asked.value.toString();
       ++_phase;
     });
+    if (asked == null) return;
+    if (owner.state case final ArkPaymentEditing editing) {
+      _review(owner, account, editing, _phase);
+    }
   }
 
   void _review(

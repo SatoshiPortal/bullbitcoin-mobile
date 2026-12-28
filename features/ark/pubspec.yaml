@@ -21,6 +21,10 @@ dependencies:
   preferences:
   meta: ^1.17.0
   bloc: ^9.2.1
+  bolt11_decoder:
+    git:
+      url: https://github.com/SatoshiPortal/dart_bolt11_decoder
+      ref: 109aefa203909b9b9274020f4b7b7e368eb7c3d0
   bull_ui:
   bull_logger:
   bull_pricer:
