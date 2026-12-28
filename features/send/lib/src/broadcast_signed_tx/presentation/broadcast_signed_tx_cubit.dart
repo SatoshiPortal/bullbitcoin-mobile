@@ -22,6 +22,7 @@ class BroadcastSignedTxCubit extends Cubit<BroadcastSignedTxState> {
   final ReadPushTxNfcUriUsecase _readPushTxNfcUri;
   final PreparedBitcoinSpend? _prepared;
   int _importAttempt = 0;
+  Set<String>? _queuedQrFrames;
 
   BroadcastSignedTxCubit({
     required this._broadcastImportedBitcoin,
@@ -43,8 +44,29 @@ class BroadcastSignedTxCubit extends Cubit<BroadcastSignedTxState> {
   Future<void> onQrScanned(String payload) async {
     // The camera can deliver again before the accepted scan's route exits.
     // A new scan starts with resetState; incomplete and invalid scans can retry.
-    if (state.transaction != null) return;
+    if (isClosed || state.transaction != null) return;
+    if (_queuedQrFrames case final pending?) {
+      pending.add(payload);
+      return;
+    }
+    // Serialize BBQR assembly. A distinct fragment delivered while an
+    // incomplete frame is being handled still belongs to this scan.
+    final pending = <String>{payload};
+    _queuedQrFrames = pending;
     final attempt = _startImport();
+    try {
+      while (_isCurrentImport(attempt) && pending.isNotEmpty) {
+        final frame = pending.first;
+        pending.remove(frame);
+        await _scanQrFrame(frame, attempt);
+        if (state.transaction != null || state.failure != null) return;
+      }
+    } finally {
+      if (identical(_queuedQrFrames, pending)) _queuedQrFrames = null;
+    }
+  }
+
+  Future<void> _scanQrFrame(String payload, int attempt) async {
     try {
       if (payload.startsWith('cHN')) {
         // Jade returns a non-finalized PSBT, but BDK doesn't finalize transactions it did not sign itself
@@ -125,6 +147,7 @@ class BroadcastSignedTxCubit extends Cubit<BroadcastSignedTxState> {
 
   Future<void> resetState() async {
     _importAttempt++;
+    _queuedQrFrames = null;
     emit(
       BroadcastSignedTxState(bbqr: Bbqr(), unsignedPsbt: state.unsignedPsbt),
     );

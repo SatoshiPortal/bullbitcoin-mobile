@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -16,6 +17,7 @@ import 'package:send/src/broadcast_signed_tx/presentation/broadcast_signed_tx_cu
 import 'package:send/src/broadcast_signed_tx/presentation/broadcast_signed_tx_failure_l10n.dart';
 import 'package:send_pages/send_pages.dart' show BroadcastSignedTxIssue;
 import 'package:rust_bindings/bdk.dart' as bdk;
+import 'package:rust_bindings/rust_bindings.dart';
 import 'package:convert/convert.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -72,10 +74,15 @@ final class _VerifyingSpend extends FakeSpend {
 class _MockEnvironment extends Mock implements ActiveEnvironmentReader {}
 
 void main() {
+  setUpAll(BullSdk.init);
+
   const psbt =
       'cHNidP8BAFICAAAAARERERERERERERERERERERERERERERERERERERERERERAAAAAAD9////'
       'AaCGAQAAAAAAFgAUIiIiIiIiIiIiIiIiIiIiIiIiIiIAAAAAAAEBH2iHAQAAAAAAFgAUMzMz'
       'MzMzMzMzMzMzMzMzMzMzMzMAAA==';
+  const tx =
+      '020000000111111111111111111111111111111111111111111111111111111111111111110000000000fdffffff'
+      '01a086010000000000160014222222222222222222222222222222222222222200000000';
 
   group('NFC PushTx', () {
     const channel = MethodChannel('flutter_nfc_kit/method');
@@ -231,34 +238,160 @@ void main() {
     });
   });
 
-  test('accepts one QR result per scan and allows a fresh scan after reset', () async {
-    final cubit = BroadcastSignedTxCubit(
-      network: BitcoinNetwork.testnet,
-      broadcastImportedBitcoin: _MockBroadcastImportedBitcoin(),
-      verifySignedTxUsecase: _MockVerifySignedTxUsecase(),
+  test(
+    'accepts one QR result per scan and allows a fresh scan after reset',
+    () async {
+      final cubit = BroadcastSignedTxCubit(
+        network: BitcoinNetwork.testnet,
+        broadcastImportedBitcoin: _MockBroadcastImportedBitcoin(),
+        verifySignedTxUsecase: _MockVerifySignedTxUsecase(),
+      );
+      addTearDown(cubit.close);
+      final imported = cubit.stream
+          .where((state) => state.transaction != null)
+          .toList();
+      await cubit.onQrScanned('invalid QR data');
+      expect(cubit.state.transaction, isNull);
+      await cubit.onQrScanned(tx);
+      final first = cubit.state.transaction;
+      expect(first?.data, tx);
+      await cubit.onQrScanned(tx);
+      expect(cubit.state.transaction, same(first));
+
+      await cubit.resetState();
+      await cubit.onQrScanned(tx);
+      expect(cubit.state.transaction?.data, tx);
+      await cubit.close();
+      expect(await imported, hasLength(2));
+    },
+  );
+
+  for (final firstSucceeds in [true, false]) {
+    test(
+      'animated QR repeats cannot replace a pending verification ($firstSucceeds)',
+      () async {
+        final verificationStarted = Completer<void>();
+        final verification =
+            Completer<Result<void, BroadcastSignedTxFailure>>();
+        final verifier = _MockVerifySignedTxUsecase();
+        var attempts = 0;
+        when(
+          () => verifier.execute(
+            unsignedPsbt: psbt,
+            signedTransaction: tx,
+            isPsbt: false,
+          ),
+        ).thenAnswer((_) {
+          if (++attempts == 1) {
+            verificationStarted.complete();
+            return verification.future;
+          }
+          return Future.value(const Ok(null));
+        });
+        final cubit = BroadcastSignedTxCubit(
+          network: BitcoinNetwork.testnet,
+          broadcastImportedBitcoin: _MockBroadcastImportedBitcoin(),
+          verifySignedTxUsecase: verifier,
+          prepared: SpendFixtures.preparedBitcoin(
+            unsignedPsbt: psbt,
+            fee: Sats.zero,
+          ),
+        );
+        addTearDown(cubit.close);
+        final imported = cubit.stream
+            .where((state) => state.transaction != null)
+            .toList();
+        final first = 'B\$HT0200${tx.substring(0, 80).toUpperCase()}';
+        final second = 'B\$HT0201${tx.substring(80).toUpperCase()}';
+
+        // Both distinct fragments can arrive before the first callback unwinds.
+        final firstDelivery = cubit.onQrScanned(first);
+        final secondDelivery = cubit.onQrScanned(second);
+        final deliveries = Future.wait([firstDelivery, secondDelivery]);
+        await Future.any([
+          verificationStarted.future,
+          deliveries.then((_) => fail('The BBQR did not reach verification')),
+        ]);
+        await cubit.onQrScanned(first);
+        await cubit.onQrScanned(second);
+        verification.complete(
+          firstSucceeds
+              ? const Ok(null)
+              : const Err(InvalidTransactionFailure()),
+        );
+        await deliveries;
+
+        expect(attempts, 1);
+        if (firstSucceeds) {
+          expect(cubit.state.transaction?.data, tx);
+          await cubit.onQrScanned(tx);
+          expect(attempts, 1);
+        } else {
+          expect(cubit.state.failure, isA<InvalidTransactionFailure>());
+          expect(cubit.state.transaction, isNull);
+          await cubit.onQrScanned(tx);
+          expect(cubit.state.transaction?.data, tx);
+          expect(cubit.state.failure, isNull);
+          expect(attempts, 2);
+        }
+        await cubit.close();
+        expect(await imported, hasLength(1));
+      },
     );
-    addTearDown(cubit.close);
-    final imported = cubit.stream
-        .where((state) => state.transaction != null)
-        .toList();
-    const tx =
-        '020000000111111111111111111111111111111111111111111111111111111111111111110000000000fdffffff'
-        '01a086010000000000160014222222222222222222222222222222222222222200000000';
+  }
 
-    await cubit.onQrScanned('invalid QR data');
-    expect(cubit.state.transaction, isNull);
-    await cubit.onQrScanned(tx);
-    final first = cubit.state.transaction;
-    expect(first?.data, tx);
-    await cubit.onQrScanned(tx);
-    expect(cubit.state.transaction, same(first));
+  for (final replacement in ['reset', 'manual', 'nfc']) {
+    test('$replacement still supersedes a pending QR import', () async {
+      final started = Completer<void>();
+      final result = Completer<Result<void, BroadcastSignedTxFailure>>();
+      final verifier = _MockVerifySignedTxUsecase();
+      var attempts = 0;
+      when(
+        () => verifier.execute(
+          unsignedPsbt: psbt,
+          signedTransaction: tx,
+          isPsbt: false,
+        ),
+      ).thenAnswer((_) {
+        if (++attempts > 1) return Future.value(const Ok(null));
+        started.complete();
+        return result.future;
+      });
+      final cubit = BroadcastSignedTxCubit(
+        network: BitcoinNetwork.testnet,
+        broadcastImportedBitcoin: _MockBroadcastImportedBitcoin(),
+        verifySignedTxUsecase: verifier,
+        prepared: SpendFixtures.preparedBitcoin(
+          unsignedPsbt: psbt,
+          fee: Sats.zero,
+        ),
+      );
+      addTearDown(cubit.close);
+      final qr = cubit.onQrScanned(tx);
+      await started.future;
 
-    await cubit.resetState();
-    await cubit.onQrScanned(tx);
-    expect(cubit.state.transaction?.data, tx);
-    await cubit.close();
-    expect(await imported, hasLength(2));
-  });
+      switch (replacement) {
+        case 'reset':
+          await cubit.resetState();
+          expect(cubit.state.transaction, isNull);
+        case 'manual':
+          await cubit.tryParseTransaction(tx);
+          expect(cubit.state.transaction?.data, tx);
+        case 'nfc':
+          const channel = MethodChannel('flutter_nfc_kit/method');
+          final messenger = TestWidgetsFlutterBinding.ensureInitialized()
+              .defaultBinaryMessenger;
+          messenger.setMockMethodCallHandler(channel, (_) async => '[]');
+          addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+          await cubit.onNfcScanned();
+          expect(cubit.state.failure, isA<InvalidPushTxFailure>());
+      }
+      final replacementState = cubit.state;
+      result.complete(const Ok(null));
+      await qr;
+      expect(cubit.state, same(replacementState));
+    });
+  }
 
   test(
     'a pasted input that fails to parse keeps its text out of the logs',
