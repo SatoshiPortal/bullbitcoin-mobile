@@ -116,19 +116,11 @@ class _ArkHomeCardState extends State<ArkHomeCard> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(
-      BullSpacing.sm,
-      BullSizes.homeCardGap,
-      BullSpacing.sm,
-      BullSpacing.md,
-    ),
-    child: ArkPendingPoller(
-      account: _owner.state?.account,
-      active: arkAwaitsPayment(_owner.state),
-      poll: widget.host.refresh,
-      child: _card(context),
-    ),
+  Widget build(BuildContext context) => ArkPendingPoller(
+    account: _owner.state?.account,
+    active: arkAwaitsPayment(_owner.state),
+    poll: widget.host.refresh,
+    child: _card(context),
   );
 
   /// The Ark wallet, like the card of any other wallet; its settings only when it cannot be opened. An out-of-date balance is no reason: the wallet's page says so itself.
