@@ -142,5 +142,8 @@
   "viewsPageAdd": "Ajouter une vue",
   "copyDialogButton": "Copier",
   "sendErrorAmountBelowDust": "Le montant est inférieur au minimum autorisé pour cette transaction.",
-  "paymentTagPayjoin": "Payjoin"
+  "paymentTagPayjoin": "Payjoin",
+  "filters": "Filtres",
+  "filtersReset": "Réinitialiser",
+  "filtersAll": "Tous"
 }

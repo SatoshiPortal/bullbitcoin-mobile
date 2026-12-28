@@ -104,7 +104,7 @@ Future<void> open(WidgetTester tester, String id) async {
 }
 
 Future<void> openFilters(WidgetTester tester) async {
-  await tester.tap(find.byTooltip('Filter'));
+  await tester.tap(find.byTooltip('Filters'));
   await tester.pumpAndSettle();
 }
 
@@ -679,7 +679,7 @@ void main() {
         .reduce((a, b) => a.height >= b.height ? a : b);
     expect(
       area.top,
-      greaterThanOrEqualTo(tester.getRect(find.byTooltip('Filter')).bottom),
+      greaterThanOrEqualTo(tester.getRect(find.byTooltip('Filters')).bottom),
     );
     expect(content.center.dy, moreOrLessEquals(area.center.dy, epsilon: 1));
   });

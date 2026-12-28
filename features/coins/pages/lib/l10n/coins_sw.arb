@@ -108,14 +108,6 @@
   "@coinsLabels": {
     "description": "Label for the labels filter section"
   },
-  "coinsReset": "Weka upya",
-  "@coinsReset": {
-    "description": "Reset filters button in the sort & filter sheet"
-  },
-  "coinsApply": "Tumia",
-  "@coinsApply": {
-    "description": "Apply filters button in the sort & filter sheet"
-  },
   "coinsSelectedCount": "{count, plural, =1{{count} imechaguliwa} other{{count} zimechaguliwa}}",
   "@coinsSelectedCount": {
     "description": "Selection count in the selection app bar / action bar",

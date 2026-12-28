@@ -1,8 +1,6 @@
 {
   "title": "Kısayollar",
   "payCaption": "Faturalar, banka hesapları, SINPE, e-Transfer",
-  "sellCaption": "Nakit karşılığı bitcoin",
   "transferCaption": "Cüzdanların arasında",
-  "exchangeCaption": "Bakiye, emirler, düzenli alım",
-  "newCount": "{count} yeni"
+  "exchangeCaption": "Bakiye, emirler, düzenli alım"
 }

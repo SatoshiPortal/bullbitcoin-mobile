@@ -96,6 +96,8 @@ the field), `BullLabeledTextInput`, `BullSecretTextInput`, `BullPasteInput`, `Bu
 
 **Controls** — `BullSegmented`, `BullSwitch`.
 
+**Filters** — `BullFilterButton`, `BullFilterSheet`, `BullFilterGroup`: every list filter opens the same sheet, which applies live.
+
 **Feedback** — `BullRefreshIndicator`, `BullShimmerBox`/`BullShimmerLine`,
 `BullSnackBar`, `BullCountdown`, `BullFadingLinearProgress`,
 `BullErrorState`, `BullGuidanceBlock` (decorative icon, heading and explanation).

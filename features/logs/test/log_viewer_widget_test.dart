@@ -112,7 +112,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(extensions: testBullExtensions),
-        localizationsDelegates: [LogsLocalizations.delegate],
+        localizationsDelegates: [
+          LogsLocalizations.delegate,
+          ...bullUiLocalizationsDelegates,
+        ],
         home: BlocProvider.value(value: cubit, child: const LogSettingsView()),
       ),
     );
@@ -148,7 +151,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(extensions: testBullExtensions),
-        localizationsDelegates: [LogsLocalizations.delegate],
+        localizationsDelegates: [
+          LogsLocalizations.delegate,
+          ...bullUiLocalizationsDelegates,
+        ],
         supportedLocales: [const Locale('en')],
         home: Scaffold(
           body: BlocProvider.value(
@@ -196,7 +202,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(extensions: testBullExtensions),
-        localizationsDelegates: [LogsLocalizations.delegate],
+        localizationsDelegates: [
+          LogsLocalizations.delegate,
+          ...bullUiLocalizationsDelegates,
+        ],
         supportedLocales: [const Locale('en')],
         home: Scaffold(
           body: BlocProvider.value(
@@ -255,7 +264,10 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: ThemeData(extensions: testBullExtensions),
-          localizationsDelegates: [LogsLocalizations.delegate],
+          localizationsDelegates: [
+            LogsLocalizations.delegate,
+            ...bullUiLocalizationsDelegates,
+          ],
           supportedLocales: [const Locale('en')],
           home: Scaffold(
             body: BlocProvider.value(
@@ -320,7 +332,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(extensions: testBullExtensions),
-        localizationsDelegates: [LogsLocalizations.delegate],
+        localizationsDelegates: [
+          LogsLocalizations.delegate,
+          ...bullUiLocalizationsDelegates,
+        ],
         supportedLocales: [const Locale('en')],
         home: BlocProvider.value(value: cubit, child: const LogSettingsView()),
       ),
@@ -334,7 +349,7 @@ void main() {
     expect(find.text('No logs yet'), findsOneWidget);
   });
 
-  testWidgets('filters live in the bottom sheet and shares visible logs', (
+  testWidgets('search and filters narrow the list, and share sends it', (
     tester,
   ) async {
     final warning = LogEntry(
@@ -374,7 +389,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(extensions: testBullExtensions),
-        localizationsDelegates: [LogsLocalizations.delegate],
+        localizationsDelegates: [
+          LogsLocalizations.delegate,
+          ...bullUiLocalizationsDelegates,
+        ],
         supportedLocales: [const Locale('en')],
         home: BlocProvider.value(value: cubit, child: const LogSettingsView()),
       ),
@@ -382,13 +400,14 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.byKey(const ValueKey('logs-search')), findsNothing);
+    expect(find.byKey(const ValueKey('logs-search')), findsOneWidget);
     expect(find.byKey(const ValueKey('logs-delete')), findsOneWidget);
     expect(
-      tester
-          .widget<IconButton>(find.byKey(const ValueKey('logs-filter')))
-          .tooltip,
-      'Filter logs',
+      find.descendant(
+        of: find.byKey(const ValueKey('logs-filter')),
+        matching: find.byTooltip('Filter logs'),
+      ),
+      findsOneWidget,
     );
     expect(
       tester.getCenter(find.byKey(const ValueKey('logs-filter'))).dx,
@@ -429,29 +448,24 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('logs-filter')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey('logs-search')), findsOneWidget);
-    expect(find.text('Filter by level'), findsNothing);
-    expect(find.text('Clear filter'), findsNothing);
-    expect(find.byKey(const ValueKey('log-severity-all')), findsNothing);
-    expect(find.byKey(const ValueKey('log-severity-unknown')), findsNothing);
-    expect(find.byKey(const ValueKey('log-severity-warning')), findsOneWidget);
-    expect(find.byKey(const ValueKey('log-severity-info')), findsOneWidget);
-    expect(find.byKey(const ValueKey('log-severity-fine')), findsOneWidget);
-    expect(find.byKey(const ValueKey('log-severity-config')), findsNothing);
-    expect(find.byKey(const ValueKey('log-severity-severe')), findsNothing);
-    expect(
-      tester.getTopLeft(find.byKey(const ValueKey('logs-search'))).dy,
-      greaterThan(
-        tester.getTopLeft(find.widgetWithText(BullButton, 'Filter by Date')).dy,
-      ),
-    );
+    final sheet = find.byType(BullFilterSheet);
+    Finder option(String label) =>
+        find.descendant(of: sheet, matching: find.text(label));
+    for (final label in ['All', 'WARNING', 'INFO', 'FINE']) {
+      expect(option(label), findsOneWidget);
+    }
+    // Only the levels present in the logs are offered.
+    expect(option('CONFIG'), findsNothing);
+    expect(option('SEVERE'), findsNothing);
 
-    await tester.tap(find.byKey(const ValueKey('log-severity-warning')));
+    await tester.tap(option('WARNING'));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('log-severity-info')));
+    await tester.tap(option('INFO'));
     await tester.pump();
     expect(cubit.state.severities, {LogSeverity.warning, LogSeverity.info});
     expect(cubit.state.visibleEntries, [warning, info]);
+    Navigator.of(tester.element(sheet)).pop();
+    await tester.pumpAndSettle();
 
     await tester.enterText(
       find.byKey(const ValueKey('logs-search')),
@@ -459,9 +473,6 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 120));
     expect(cubit.state.visibleEntries, [info]);
-
-    Navigator.of(tester.element(find.byKey(const ValueKey('logs-search'))))
-        .pop();
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('logs-share')));
     await tester.pumpAndSettle();

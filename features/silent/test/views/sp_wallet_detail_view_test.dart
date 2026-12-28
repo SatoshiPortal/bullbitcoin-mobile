@@ -107,8 +107,8 @@ void main() {
   testWidgets('renders bottom action buttons', (tester) async {
     await pumpPage(tester);
 
-    expect(find.text('Receive'), findsOneWidget);
-    expect(find.text('Send'), findsOneWidget);
+    expect(find.text('RECEIVE'), findsOneWidget);
+    expect(find.text('SEND'), findsOneWidget);
     // Scanning moved to SP settings; the wallet keeps only receive and send.
     expect(find.text('Scan'), findsNothing);
   });

@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import '../domain/shortcut.dart';
 
-/// Storage representation; unknown IDs, and IDs another surface offers, are
+/// Storage representation; unknown IDs, such as those of retired actions, are
 /// ignored without rewriting the value.
 final class ShortcutsModel {
   const ShortcutsModel(this.ids, {this.moreIds = const []});
@@ -36,10 +36,10 @@ final class ShortcutsModel {
         moreIds: selection.more.map((action) => action.id).toList(),
       );
 
-  ShortcutSelection toSelection(ShortcutsSurface surface) {
+  ShortcutSelection toSelection() {
     List<Shortcut> known(List<String> values) => [
       for (final id in values)
-        for (final action in surface.actions)
+        for (final action in Shortcut.values)
           if (action.id == id) action,
     ];
     final actions = known(ids);

@@ -68,7 +68,7 @@ void main() {
 
     await cubit.load();
     cubit.setQuery('warning');
-    cubit.toggleSeverity(LogSeverity.warning);
+    cubit.setSeverities({LogSeverity.warning});
     cubit.setDateRange(DateTime(2026, 1, 2), DateTime(2026, 1, 2));
     expect(cubit.state.visibleEntries, [warning]);
 
@@ -80,8 +80,7 @@ void main() {
     cubit.setQuery('');
     expect(cubit.state.visibleEntries, [warning, info]);
 
-    cubit.toggleSeverity(LogSeverity.warning);
-    cubit.toggleSeverity(LogSeverity.info);
+    cubit.setSeverities({LogSeverity.warning, LogSeverity.info});
     expect(cubit.state.severities, {LogSeverity.warning, LogSeverity.info});
     expect(cubit.state.visibleEntries, [warning, info]);
     cubit.clearFilters();
@@ -105,7 +104,7 @@ void main() {
       final cubit = _buildCubit(repository);
 
       await cubit.load();
-      cubit.toggleSeverity(LogSeverity.warning);
+      cubit.setSeverities({LogSeverity.warning});
       repository.entries = [refreshedWarning];
 
       final refreshResult = await cubit.refresh();

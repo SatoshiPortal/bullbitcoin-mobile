@@ -379,7 +379,7 @@ void main() {
     final newCalls = <String>[];
     await tester.pumpWidget(app(screen(cubit, oldCalls)));
     await tester.pump();
-    final send = button(tester, 'Send').onPressed;
+    final send = button(tester, 'SEND').onPressed;
     await tester.pumpWidget(app(screen(cubit, newCalls)));
     send();
     expect(oldCalls, isEmpty);
@@ -399,14 +399,14 @@ void main() {
         await tester.pumpWidget(app(screen(cubit, calls)));
         await tester.pump();
         final oldPayments = [
-          'Send',
-          'Receive',
+          'SEND',
+          'RECEIVE',
         ].map((label) => button(tester, label).onPressed).toList();
         await tester.pumpWidget(app(screen(cubit, calls, enabled: false)));
         for (final callback in oldPayments) {
           callback();
         }
-        for (final label in ['Send', 'Receive']) {
+        for (final label in ['SEND', 'RECEIVE']) {
           expect(button(tester, label).disabled, true);
           button(tester, label).onPressed();
         }

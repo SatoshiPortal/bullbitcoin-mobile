@@ -6,18 +6,24 @@ import '../generated/l10n/overview_localizations.dart';
 
 class WalletHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String? settingsTooltip;
+  final String supportTooltip;
   final VoidCallback onOpenSettings;
   final ({String label, VoidCallback onActivated})? logoActivation;
   final ValueChanged<int>? onLogoRemainingTaps;
   final String? networkBadge;
 
+  /// Shown on the support button; nothing at zero.
+  final int unreadSupportMessages;
+
   const WalletHomeAppBar({
     super.key,
     this.settingsTooltip,
+    required this.supportTooltip,
     required this.onOpenSettings,
     this.logoActivation,
     this.onLogoRemainingTaps,
     this.networkBadge,
+    this.unreadSupportMessages = 0,
   });
 
   @override
@@ -62,6 +68,13 @@ class WalletHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       actionsPadding: const EdgeInsets.only(right: 8),
       actions: [
+        SizedBox.square(
+          dimension: BullSizes.touchTarget,
+          child: BullSupportButton.icon(
+            label: supportTooltip,
+            unreadCount: unreadSupportMessages,
+          ),
+        ),
         IconButton(
           tooltip:
               settingsTooltip ??

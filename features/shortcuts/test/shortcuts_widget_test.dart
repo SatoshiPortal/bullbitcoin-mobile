@@ -91,57 +91,6 @@ void main() {
   );
 
   for (final pinned in [false, true]) {
-    testWidgets(
-      'unread support messages show on ${pinned ? 'Support' : 'More'}',
-      (tester) async {
-        final cubit = createShortcutsCubit(
-          storage: MemoryStorage(),
-          warning: (_) {},
-          exchangeVisible: Stream.value(false),
-        );
-        addTearDown(cubit.close);
-        await cubit.save(
-          ShortcutSelection([pinned ? Shortcut.support : Shortcut.history]),
-        );
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: ThemeData(extensions: testBullExtensions),
-            localizationsDelegates: const [ShortcutsLocalizations.delegate],
-            home: Scaffold(
-              body: ShortcutsRow(
-                cubit: cubit,
-                onAction: (_) {},
-                onCustomize: () {},
-                unreadSupportMessages: 3,
-              ),
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        int badge(String label) => tester
-            .widget<BullShortcut>(
-              find.byWidgetPredicate(
-                (widget) => widget is BullShortcut && widget.label == label,
-              ),
-            )
-            .badgeCount;
-
-        expect(badge('More'), pinned ? 0 : 3);
-        if (pinned) {
-          expect(badge('Support'), 3);
-          expect(find.text('3'), findsOneWidget);
-        } else {
-          await tester.tap(find.text('More'));
-          await tester.pumpAndSettle();
-          // Prototype `ex-more`: the row carries a "3 new" pill.
-          expect(find.text('3 NEW'), findsOneWidget);
-        }
-      },
-    );
-  }
-
-  for (final pinned in [false, true]) {
     testWidgets('amount visibility toggles in ${pinned ? 'Home' : 'More'}', (
       tester,
     ) async {
@@ -292,10 +241,11 @@ void main() {
       storage: storage,
       warning: (_) {},
       exchangeVisible: Stream.value(true),
+      exchangeEntry: Stream.value(true),
     );
     await openEditor(tester, facade);
     final l10n = localizations(tester);
-    await semanticMove(tester, Shortcut.support, l10n.moveToMore);
+    await semanticMove(tester, Shortcut.exchange, l10n.moveToMore);
     await tester.pumpAndSettle();
     expect(homeValue(storage.value), '["history","transfer"]');
     expect(find.byType(ShortcutsCustomizationView), findsOneWidget);
@@ -311,6 +261,7 @@ void main() {
       storage: MemoryStorage(),
       warning: (_) {},
       exchangeVisible: Stream.value(true),
+      exchangeEntry: Stream.value(true),
     );
     await tester.pumpWidget(
       MaterialApp(
@@ -349,6 +300,7 @@ void main() {
         storage: MemoryStorage(),
         warning: (_) {},
         exchangeVisible: Stream.value(true),
+        exchangeEntry: Stream.value(true),
       );
       await tester.pumpWidget(
         MaterialApp(
@@ -370,7 +322,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        find.text(locale.languageCode == 'fr' ? 'Aide' : 'Support'),
+        find.text(locale.languageCode == 'fr' ? 'Activité' : 'Activity'),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);

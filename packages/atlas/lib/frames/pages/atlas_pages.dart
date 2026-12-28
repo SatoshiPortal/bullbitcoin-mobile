@@ -66,7 +66,6 @@ import 'package:atlas/frames/pages/send_replace_by_fee_frame.dart';
 import 'package:atlas/frames/pages/settings_app_frame.dart';
 import 'package:atlas/frames/pages/settings_destination_frames.dart';
 import 'package:atlas/frames/pages/settings_electrum_frame.dart';
-import 'package:atlas/frames/pages/settings_exchange_shortcuts_frame.dart';
 import 'package:atlas/frames/pages/settings_hub_frame.dart';
 import 'package:atlas/frames/pages/settings_logs_frame.dart';
 import 'package:atlas/frames/pages/settings_mempool_frame.dart';
@@ -174,8 +173,6 @@ final Map<String, AtlasFrameBuilder> atlasPageFrames = {
   'settings-about': (entry) => SettingsAboutFrame(entry: entry),
   'settings-danger-zone': (entry) => SettingsDangerZoneFrame(entry: entry),
   'settings-electrum': (entry) => SettingsElectrumFrame(entry: entry),
-  'settings-exchange-shortcuts': (entry) =>
-      SettingsExchangeShortcutsFrame(entry: entry),
   'settings-logs': (entry) => SettingsLogsFrame(entry: entry),
   'settings-mempool': (entry) => SettingsMempoolFrame(entry: entry),
   'settings-payjoin-advanced': (entry) =>

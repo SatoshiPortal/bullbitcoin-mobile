@@ -617,7 +617,6 @@ abstract final class AtlasFixtureVariants {
     'settings-mempool': mempoolVariantLabels,
     'settings-tor': torVariantLabels,
     'settings-shortcuts': ShortcutsFrameState.labels,
-    'settings-exchange-shortcuts': ShortcutsFrameState.labels,
     'settings-logs': LogsFrameState.labels,
     ...SettingsStateFixture.variantLabels,
     'settings-service-status': {
@@ -834,17 +833,10 @@ abstract final class AtlasFixtureVariants {
             isValid: (value) => SettingsStateFixture.isValid(entryId, value),
             label: SettingsStateFixture.label,
           ),
-        for (final entryId in [
-          'settings-shortcuts',
-          'settings-exchange-shortcuts',
-        ])
-          entryId: (
-            isValid: (value) => ShortcutsFrameState.accepts(
-              value,
-              exchange: entryId == 'settings-exchange-shortcuts',
-            ),
-            label: (_) => 'Customized shortcuts',
-          ),
+        'settings-shortcuts': (
+          isValid: ShortcutsFrameState.accepts,
+          label: (_) => 'Customized shortcuts',
+        ),
         'settings-logs': (
           isValid: LogsFrameState.accepts,
           label: (_) => 'Filtered logs',

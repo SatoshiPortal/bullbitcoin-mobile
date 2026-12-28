@@ -25,7 +25,6 @@ export 'src/auth/exchange_auth_host.dart' show exchangeAuthHost;
 export 'src/auth/exchange_auth_view.dart' show ExchangeAuthView;
 export 'src/auth/exchange_exit_on_back.dart' show ExchangeExitOnBack;
 export 'src/dashboard/exchange_home_view.dart' show ExchangeHomeView;
-export 'src/dashboard/announcement_banner.dart' show AnnouncementBanner;
 export 'src/settings/widgets/exchange_account_sheets.dart'
     show ExchangeAccountSheets;
 export 'src/session/exchange_bloc.dart' show ExchangeBloc;

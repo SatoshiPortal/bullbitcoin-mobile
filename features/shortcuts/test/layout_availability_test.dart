@@ -4,22 +4,27 @@ import 'package:flutter_test/flutter_test.dart';
 const defaults = [
   Shortcut.history,
   Shortcut.transfer,
-  Shortcut.support,
+  Shortcut.exchange,
   Shortcut.toggleAmounts,
 ];
-const walletActions = {...defaults, Shortcut.map};
+const walletActions = {
+  Shortcut.history,
+  Shortcut.transfer,
+  Shortcut.toggleAmounts,
+  Shortcut.map,
+};
 
 void main() {
   test('OFF keeps More with amount visibility and Map', () {
     final layout = ShortcutsLayout.resolve(available: walletActions);
-    expect(layout.primary, defaults.take(3));
+    expect(layout.primary, defaults.take(2));
     expect(layout.more, [Shortcut.toggleAmounts, Shortcut.map]);
   });
 
   test('ON prioritizes exchange then app controls then hidden favorites', () {
     final selection = ShortcutSelection([Shortcut.pay, Shortcut.map]);
     final layout = ShortcutsLayout.resolve(
-      available: ShortcutsSurface.wallet.actions.toList().toSet(),
+      available: Shortcut.values.toSet(),
 
       selection: selection,
     );
@@ -27,7 +32,6 @@ void main() {
     expect(layout.more, [
       Shortcut.exchange,
       Shortcut.toggleAmounts,
-      Shortcut.support,
       Shortcut.transfer,
       Shortcut.history,
     ]);
@@ -48,7 +52,6 @@ void main() {
       expect(layout.primary, isEmpty);
       expect(layout.more, [
         Shortcut.toggleAmounts,
-        Shortcut.support,
         Shortcut.map,
         Shortcut.transfer,
         Shortcut.history,
@@ -62,7 +65,9 @@ void main() {
     expect(four.primary, defaults.take(3));
     expect(four.more, [Shortcut.toggleAmounts]);
     expect(four.primary.length + 1, ShortcutsLayout.maximumCells);
-    final five = ShortcutsLayout.resolve(available: walletActions);
+    final five = ShortcutsLayout.resolve(
+      available: {...defaults, Shortcut.map},
+    );
     expect(five.primary, defaults.take(3));
     expect(five.more, [Shortcut.toggleAmounts, Shortcut.map]);
     expect(five.primary.length + 1, ShortcutsLayout.maximumCells);

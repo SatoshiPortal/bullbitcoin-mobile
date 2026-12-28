@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:address_view/address_view.dart' show AddressView;
 import 'package:address_view/routes.dart';
@@ -28,6 +29,7 @@ import 'package:bull_exchange/bull_exchange.dart'
         BuyRoute,
         ExchangeGuardedPaths,
         ExchangeSettingsHost,
+        ExchangeLocalizations,
         ExchangeSessionScope,
         ExchangeRouteGuard,
         PayRoute,
@@ -45,6 +47,7 @@ import 'package:provisioning/provisioning.dart' show NetworkWalletProvisioning;
 import 'package:bb_mobile/localization/app_localizations_context.dart';
 import 'package:startup/startup.dart' show RouteErrorView;
 import 'package:announcements/setup.dart';
+import 'package:crypto/crypto.dart' show sha256;
 import 'package:views/setup.dart' show ViewsFeature;
 import 'package:swaps/order_swaps.dart' show OrderSwaps;
 import 'package:access/setup.dart';
@@ -113,6 +116,10 @@ class AppRouter {
         };
         return WalletHomeAppBar(
           settingsTooltip: context.loc.settingsScreenTitle,
+          supportTooltip: ExchangeLocalizations.of(context)
+              .exchangeSupportChatTitle,
+          unreadSupportMessages:
+              ExchangeSessionScope.watchUnreadSupportMessages(context),
           onOpenSettings: () => SettingsNavigation.open(context),
           networkBadge: networkBadge,
           logoActivation: (
@@ -216,41 +223,18 @@ class AppRouter {
   static void customizeShortcuts(BuildContext context) =>
       context.pushNamed(SettingsRoute.shortcuts.routeName);
 
-  /// The Exchange home's shortcuts, the same row and editor as Wallet
-  /// Home over the exchange's own actions.
-  static Widget _exchangeShortcuts(BuildContext context) => ShortcutsRow(
-    cubit: locator<ShortcutsFeature>().exchangeShortcuts,
-    onAction: (action) => _openExchangeShortcut(context, action),
-    onCustomize: () =>
-        context.pushNamed(SettingsRoute.exchangeShortcuts.routeName),
-    unreadSupportMessages: ExchangeSessionScope.watchUnreadSupportMessages(
-      context,
-    ),
-  );
-
-  static void _openExchangeShortcut(BuildContext context, Shortcut action) {
-    switch (action) {
-      case Shortcut.buy:
-        context.pushNamed<void>(BuyRoute.buy.name);
-      case Shortcut.sell:
-        context.pushNamed<void>(SellRoute.sell.name);
-      case Shortcut.pay:
-        context.pushNamed<void>(PayRoute.pay.name);
-      case Shortcut.transfer:
-        SwapNavigation.open(context);
-      case Shortcut.history:
-        TransactionsNavigation.openHistory(context);
-      case Shortcut.support:
-        Support.contactSupport(context);
-      // Wallet Home only: never offered on the Exchange home.
-      case Shortcut.map || Shortcut.exchange || Shortcut.toggleAmounts:
-        break;
-    }
-  }
+  /// The Exchange home's fixed shortcuts. Activity opens on exchange orders.
+  static Widget _exchangeShortcuts(BuildContext context) =>
+      ExchangeShortcutsCard(
+        onBuy: () => context.pushNamed<void>(BuyRoute.buy.name),
+        onSell: () => context.pushNamed<void>(SellRoute.sell.name),
+        onPay: () => context.pushNamed<void>(PayRoute.pay.name),
+        onActivity: () =>
+            TransactionsNavigation.openHistory(context, exchangeOnly: true),
+      );
 
   static List<RouteBase> settingsChildren({
     required ShortcutsCubit Function() shortcuts,
-    required ShortcutsCubit Function() exchangeShortcuts,
     required List<RouteBase> exchangeSettingsRoutes,
     required List<RouteBase> swapRecoveryRoutes,
     RouteBase? autoswapSettingsRoute,
@@ -267,19 +251,6 @@ class AppRouter {
         key: state.pageKey,
         name: SettingsRoute.shortcuts.routeName,
         cubit: shortcuts(),
-      ),
-    ),
-    GoRoute(
-      name: SettingsRoute.exchangeShortcuts.routeName,
-      path: SettingsRoute.exchangeShortcuts.path,
-      redirect: (_, state) =>
-          locator<Exchange>().currentAccess is ExchangeAccessDisabled
-          ? state.namedLocation(SettingsRoute.shortcuts.routeName)
-          : null,
-      pageBuilder: (_, state) => ShortcutsCustomizationSheetPage(
-        key: state.pageKey,
-        name: SettingsRoute.exchangeShortcuts.routeName,
-        cubit: exchangeShortcuts(),
       ),
     ),
     ...exchangeSettingsRoutes,
@@ -303,27 +274,43 @@ class AppRouter {
         SwapNavigation.open(context);
       case Shortcut.history:
         TransactionsNavigation.openHistory(context);
-      case Shortcut.support:
-        Support.contactSupport(context);
       case Shortcut.pay:
         context.pushNamed(PayRoute.pay.name);
       case Shortcut.exchange:
         if (locator<Exchange>().currentAccess.isEnabled) {
           context.pushNamed(BullExchangeNavigation.dashboardName);
         }
-      // Exchange home only: never offered on Wallet Home.
-      case Shortcut.buy || Shortcut.sell:
-        break;
     }
   }
 
-  static BullExchangeFeature _mountExchange() => BullExchangeFeature.mount(
+  /// Announcements carry no id. Any change of content is a new message, which
+  /// an earlier dismissal must not hide.
+  static String _exchangeAnnouncementId(Announcement item) {
+    final content = jsonEncode([
+      item.updatedAt.toUtc().toIso8601String(),
+      item.title,
+      item.description,
+    ]);
+    return 'exchange:${sha256.convert(utf8.encode(content))}';
+  }
+
+  static BullExchangeFeature _mountExchange(
+    AnnouncementsFeature announcements,
+  ) => BullExchangeFeature.mount(
     exchange: () => locator<Exchange>(),
     preferences: () => locator<Preferences>(),
     isSuperuser: (context) => Settings.readEnvironment(context).isSuperuser,
     homePath: WalletRoute.walletHome.path,
     onExit: exitExchange,
     shortcuts: _exchangeShortcuts,
+    announcements: (items) => announcements.messages([
+      for (final item in items)
+        AnnouncementMessage(
+          id: _exchangeAnnouncementId(item),
+          title: item.title,
+          description: item.description,
+        ),
+    ]),
     settings: exchangeSettingsHost,
     purchases: (
       displayPreferences: () => locator<AmountDisplayPreferencesReader>(),
@@ -408,14 +395,14 @@ class AppRouter {
 
   static GoRouter get router {
     if (!locator.isRegistered<GoRouter>()) {
-      locator.registerLazySingleton<GoRouter>(
-        () => _createRouter(
-          exchange: _mountExchange(),
-          announcements: _mountAnnouncements(),
+      locator.registerLazySingleton<GoRouter>(() {
+        final announcements = _mountAnnouncements();
+        return _createRouter(
+          exchange: _mountExchange(announcements),
+          announcements: announcements,
           send: _mountSend(),
-        ),
-        dispose: (router) => router.dispose(),
-      );
+        );
+      }, dispose: (router) => router.dispose());
     }
     return locator<GoRouter>();
   }
@@ -530,8 +517,6 @@ class AppRouter {
               shortcuts: () => locator<ShortcutsFeature>().shortcuts,
               onShortcut: _openShortcut,
               onCustomizeShortcuts: customizeShortcuts,
-              watchUnreadSupportMessages:
-                  ExchangeSessionScope.watchUnreadSupportMessages,
               networkWalletProvisioning:
                   locator.call<NetworkWalletProvisioning>,
               announcements: () => announcements.carousel(),
@@ -562,8 +547,6 @@ class AppRouter {
           status: locator<NetworkFeature>().status,
           childRoutes: settingsChildren(
             shortcuts: () => locator<ShortcutsFeature>().shortcuts,
-            exchangeShortcuts: () =>
-                locator<ShortcutsFeature>().exchangeShortcuts,
             swapRecoveryRoutes: locator<SwapFeature>().recoveryRoutes,
             autoswapSettingsRoute: locator<SwapFeature>().autoswapSettingsRoute,
             addressRoutes: [locator<AddressViewFeature>().route],

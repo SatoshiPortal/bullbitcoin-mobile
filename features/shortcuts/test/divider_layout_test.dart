@@ -25,12 +25,11 @@ class FakeStorage implements ShortcutsStorage {
 void main() {
   const map = Shortcut.map;
   const transfer = Shortcut.transfer;
-  const support = Shortcut.support;
   const history = Shortcut.history;
   const other = Shortcut.exchange;
   const pay = Shortcut.pay;
   const amounts = Shortcut.toggleAmounts;
-  const available = {map, transfer, support, history, other, pay, amounts};
+  const available = {map, transfer, history, other, pay, amounts};
 
   ShortcutsEditorLayout editor(ShortcutSelection selection) =>
       ShortcutsEditorLayout(selection: selection, available: available);
@@ -40,22 +39,13 @@ void main() {
       final layout = editor(
         ShortcutSelection([map, transfer], more: [history, other]),
       );
-      expect(layout.items, [
-        map,
-        transfer,
-        null,
-        history,
-        other,
-        pay,
-        amounts,
-        support,
-      ]);
+      expect(layout.items, [map, transfer, null, history, other, pay, amounts]);
       final moved = layout.move(0, 1);
       expect(moved.actions, [transfer, map]);
-      expect(moved.more, [history, other, pay, amounts, support]);
+      expect(moved.more, [history, other, pay, amounts]);
       final toMore = layout.move(0, 2);
       expect(toMore.actions, [transfer]);
-      expect(toMore.more, [map, history, other, pay, amounts, support]);
+      expect(toMore.more, [map, history, other, pay, amounts]);
       expect(layout.move(2, 0).actions, [map, transfer]);
       expect(layout.move(2, 0).more, [history, other]);
     });
@@ -64,11 +54,11 @@ void main() {
       'inserting More at the end of full Home ejects the old third item',
       () {
         final layout = editor(
-          ShortcutSelection([map, transfer, support], more: [history, other]),
+          ShortcutSelection([map, transfer, amounts], more: [history, other]),
         );
         final moved = layout.move(4, 3);
         expect(moved.actions, [map, transfer, history]);
-        expect(moved.more, [support, other, pay, amounts]);
+        expect(moved.more, [amounts, other, pay]);
       },
     );
 
@@ -76,14 +66,14 @@ void main() {
       final layout = editor(ShortcutSelection([], more: [other, history, pay]));
       final moved = layout.move(2, 0);
       expect(moved.actions, [history]);
-      expect(moved.more, [other, pay, amounts, support, map, transfer]);
+      expect(moved.more, [other, pay, amounts, map, transfer]);
       final reordered = editor(moved).move(2, 4);
-      expect(reordered.more, [pay, amounts, other, support, map, transfer]);
+      expect(reordered.more, [pay, amounts, other, map, transfer]);
     });
 
     test('semantic moves match their drag destinations', () {
       final layout = editor(
-        ShortcutSelection([map, transfer, support], more: [history, other]),
+        ShortcutSelection([map, transfer, amounts], more: [history, other]),
       );
       final home = layout.moveToHome(history);
       final dragHome = layout.move(
@@ -103,13 +93,13 @@ void main() {
 
     test('a drop on a tile of the same zone takes that cell', () {
       final layout = editor(
-        ShortcutSelection([map, transfer, support], more: [history, other]),
+        ShortcutSelection([map, transfer, amounts], more: [history, other]),
       );
-      expect(layout.dropOn(map, support).actions, [transfer, support, map]);
-      expect(layout.dropOn(support, map).actions, [support, map, transfer]);
+      expect(layout.dropOn(map, amounts).actions, [transfer, amounts, map]);
+      expect(layout.dropOn(amounts, map).actions, [amounts, map, transfer]);
       final more = layout.dropOn(history, pay);
-      expect(more.actions, [map, transfer, support]);
-      expect(more.more, [other, pay, history, amounts]);
+      expect(more.actions, [map, transfer, amounts]);
+      expect(more.more, [other, pay, history]);
       expect(layout.dropOn(map, map), same(layout.move(0, 0)));
     });
 
@@ -119,19 +109,19 @@ void main() {
       );
       final toMore = layout.dropOn(map, other);
       expect(toMore.actions, [transfer]);
-      expect(toMore.more, [history, map, other, pay, amounts, support]);
+      expect(toMore.more, [history, map, other, pay, amounts]);
       final toHome = layout.dropOn(other, transfer);
       expect(toHome.actions, [map, other, transfer]);
-      expect(toHome.more, [history, pay, amounts, support]);
+      expect(toHome.more, [history, pay, amounts]);
     });
 
     test('a drop on a full Home ejects its last action into More', () {
       final layout = editor(
-        ShortcutSelection([map, transfer, support], more: [history, other]),
+        ShortcutSelection([map, transfer, amounts], more: [history, other]),
       );
       final onTile = layout.dropOn(other, map);
       expect(onTile.actions, [other, map, transfer]);
-      expect(onTile.more, [support, history, pay, amounts]);
+      expect(onTile.more, [amounts, history, pay]);
       final atEnd = layout.dropAtEnd(other, onHome: true);
       expect(atEnd.actions, layout.moveToHome(other).actions);
       expect(atEnd.more, layout.moveToHome(other).more);
@@ -149,7 +139,7 @@ void main() {
       ]);
       final toMore = layout.dropAtEnd(map, onHome: false);
       expect(toMore.actions, [transfer]);
-      expect(toMore.more, [history, other, pay, amounts, support, map]);
+      expect(toMore.more, [history, other, pay, amounts, map]);
       expect(layout.dropAtEnd(transfer, onHome: true), same(layout.move(1, 1)));
     });
 
@@ -157,13 +147,13 @@ void main() {
       final layout = ShortcutsEditorLayout(
         selection: ShortcutSelection(
           [map, pay, transfer],
-          more: [history, Shortcut.support, other],
+          more: [history, amounts, other],
         ),
         available: {map, transfer, history, other},
       );
       final moved = layout.move(layout.items.indexOf(history), 0);
       expect(moved.actions, [history, map, transfer]);
-      expect(moved.more, [other, Shortcut.support, pay]);
+      expect(moved.more, [other, amounts, pay]);
       final restored = ShortcutsLayout.resolve(
         available: {map, pay, transfer, history, other},
         selection: moved,
@@ -176,7 +166,8 @@ void main() {
       'stored selections over three are displayed without a write',
       () async {
         final storage = FakeStorage()
-          ..value = '{"home":["map","transfer","support","pay"],"more":[]}';
+          ..value =
+              '{"home":["map","transfer","toggleAmounts","pay"],"more":[]}';
         final facade = createShortcutsCubit(
           storage: storage,
           warning: (_) {},
@@ -184,14 +175,14 @@ void main() {
         );
         final selection = await facade.load();
         expect(selection, isNotNull);
-        expect(selection?.actions, [map, transfer, support, pay]);
+        expect(selection?.actions, [map, transfer, amounts, pay]);
         final layout = editor(selection as ShortcutSelection);
-        expect(layout.home, [map, transfer, support]);
+        expect(layout.home, [map, transfer, amounts]);
         expect(layout.more.first, pay);
         expect(storage.writes, 0);
         expect(
           storage.value,
-          '{"home":["map","transfer","support","pay"],"more":[]}',
+          '{"home":["map","transfer","toggleAmounts","pay"],"more":[]}',
         );
         facade.close();
       },

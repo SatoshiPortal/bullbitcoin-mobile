@@ -1723,10 +1723,6 @@
   "@arkVtxosRenew": {
     "description": "Ark VTXOs screen"
   },
-  "arkVtxosFilter": "Filter",
-  "@arkVtxosFilter": {
-    "description": "VTXOs list top-bar filter action tooltip and filter bottom sheet title"
-  },
   "arkDetailsShare": "Share",
   "@arkDetailsShare": {
     "description": "Identifier sheet action: share the full value."

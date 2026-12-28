@@ -291,6 +291,7 @@ export 'src/support/bull_support_scope.dart';
 
 // Overlays.
 export 'src/overlays/bull_bottom_sheet.dart';
+export 'src/overlays/bull_filter_sheet.dart';
 export 'src/overlays/bull_confirm_dialog.dart';
 export 'src/overlays/bull_confirm_sheet.dart';
 export 'src/overlays/bull_dialog.dart';

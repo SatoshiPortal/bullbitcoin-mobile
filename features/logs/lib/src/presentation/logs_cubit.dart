@@ -80,14 +80,11 @@ class LogsCubit extends Cubit<LogsState> {
     endDate: state.endDate,
   );
 
-  void toggleSeverity(LogSeverity severity) {
-    final next = {...state.severities};
-    next.contains(severity) ? next.remove(severity) : next.add(severity);
-    _applyFilters(severities: next);
-  }
+  void setSeverities(Set<LogSeverity> severities) =>
+      _applyFilters(severities: severities);
 
+  /// Clears the filter sheet's choices. The search has its own clear action.
   void clearFilters() => _applyFilters(
-    query: '',
     severities: const {},
     startDate: null,
     endDate: null,

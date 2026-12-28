@@ -13,6 +13,7 @@ void main() {
       storage: MemoryStorage(),
       warning: (_) {},
       exchangeVisible: Stream.value(true),
+      exchangeEntry: Stream.value(true),
     );
     await tester.pumpWidget(
       MaterialApp(
@@ -40,7 +41,7 @@ void main() {
         )
         .first;
     final moreWidth = tester.getSize(button('More')).width;
-    for (final label in ['Support', 'Activity', 'Swap']) {
+    for (final label in ['Exchange', 'Activity', 'Swap']) {
       expect(
         tester.getSize(button(label)).width,
         closeTo(moreWidth, .01),

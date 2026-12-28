@@ -89,7 +89,7 @@ void main() {
   }
 
   testWidgets(
-    'filter action opens BullPickerSheet, exposes selection semantics, hides empty categories when zoomed in, and selects category',
+    'filter action opens the filter sheet, exposes selection semantics, hides empty categories when zoomed in, and selects category',
     (tester) async {
       final semantics = tester.ensureSemantics();
       try {
@@ -99,8 +99,8 @@ void main() {
         await tester.tap(find.byTooltip('Filter places by category'));
         await tester.pumpAndSettle();
 
-        expect(find.byType(BullPickerSheet<MerchantCategory?>), findsOne);
-        expect(find.text('Filter places'), findsOne);
+        expect(find.byType(BullFilterSheet), findsOne);
+        expect(find.text('Filters'), findsOne);
         expect(find.text('All'), findsOne);
         expect(find.text('Coffee'), findsOne);
         expect(find.text('Hotels'), findsOne);
@@ -108,7 +108,7 @@ void main() {
         expect(find.text('Restaurants'), findsNothing);
 
         expect(
-          tester.getSemantics(find.widgetWithText(BullPickerRow, 'All')),
+          tester.getSemantics(find.bySemanticsLabel('All')),
           isSemantics(
             label: 'All',
             isButton: true,
@@ -119,7 +119,7 @@ void main() {
           ),
         );
         expect(
-          tester.getSemantics(find.widgetWithText(BullPickerRow, 'Hotels')),
+          tester.getSemantics(find.bySemanticsLabel('Hotels')),
           isSemantics(
             label: 'Hotels',
             isButton: true,
@@ -134,7 +134,11 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(cubit.state.category, MerchantCategory.hotels);
-        expect(find.byType(BullPickerSheet<MerchantCategory?>), findsNothing);
+        // The sheet stays open; Reset shows every place again.
+        await tester.tap(find.text('Reset'));
+        await tester.pumpAndSettle();
+        expect(cubit.state.category, isNull);
+        expect(find.byType(BullFilterSheet), findsOne);
       } finally {
         semantics.dispose();
       }
@@ -151,7 +155,7 @@ void main() {
     await tester.tap(find.byTooltip('Filter places by category'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(BullPickerSheet<MerchantCategory?>), findsOne);
+    expect(find.byType(BullFilterSheet), findsOne);
     expect(find.text('All'), findsOne);
     expect(find.text('Coffee'), findsOne);
     expect(find.text('Hotels'), findsOne);

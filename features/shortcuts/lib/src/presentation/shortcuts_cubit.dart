@@ -12,7 +12,6 @@ import '../domain/usecases/save_shortcuts_usecase.dart';
 final class ShortcutsState {
   const ShortcutsState({
     required this.available,
-    this.surface = ShortcutsSurface.wallet,
     this.defaults = ShortcutsLayout.defaults,
     this.selection,
     this.initialized = false,
@@ -21,9 +20,6 @@ final class ShortcutsState {
     this.revision = 0,
   });
   final Set<Shortcut> available;
-
-  /// The screen whose row this is.
-  final ShortcutsSurface surface;
 
   /// The Home row shown while no selection is saved.
   final List<Shortcut> defaults;
@@ -43,13 +39,10 @@ final class ShortcutsCubit extends Cubit<ShortcutsState> {
     required Stream<bool> exchangeVisible,
     Stream<bool> exchangeEntry = const Stream.empty(),
     List<Shortcut> defaults = ShortcutsLayout.defaults,
-    ShortcutsSurface surface = ShortcutsSurface.wallet,
   }) : _defaults = defaults,
-       _surface = surface,
        super(
          ShortcutsState(
-           available: _available(surface, visible: false, entry: false),
-           surface: surface,
+           available: _available(visible: false, entry: false),
            defaults: defaults,
          ),
        ) {
@@ -84,12 +77,7 @@ final class ShortcutsCubit extends Cubit<ShortcutsState> {
     if (isClosed) return;
     emit(
       ShortcutsState(
-        available: _available(
-          _surface,
-          visible: _exchangeVisible,
-          entry: _exchangeEntry,
-        ),
-        surface: _surface,
+        available: _available(visible: _exchangeVisible, entry: _exchangeEntry),
         defaults: _defaults,
         selection: state.selection,
         initialized: state.initialized,
@@ -102,7 +90,6 @@ final class ShortcutsCubit extends Cubit<ShortcutsState> {
 
   final _firstVisibility = Completer<void>();
   final List<Shortcut> _defaults;
-  final ShortcutsSurface _surface;
   final LoadShortcutsUsecase _load;
   final SaveShortcutsUsecase _save;
   final ResetShortcutsUsecase _reset;
@@ -116,19 +103,15 @@ final class ShortcutsCubit extends Cubit<ShortcutsState> {
 
   /// Wallet Home gates Pay on trading readiness and Exchange on entry
   /// availability. Neither signal controls the other action.
-  static Set<Shortcut> _available(
-    ShortcutsSurface surface, {
+  static Set<Shortcut> _available({
     required bool visible,
     required bool entry,
   }) => Set.unmodifiable(
-    surface.actions.where(
-      (action) => switch (surface) {
-        ShortcutsSurface.exchange => true,
-        ShortcutsSurface.wallet => switch (action) {
-          Shortcut.pay => visible,
-          Shortcut.exchange => entry,
-          _ => true,
-        },
+    Shortcut.values.where(
+      (action) => switch (action) {
+        Shortcut.pay => visible,
+        Shortcut.exchange => entry,
+        _ => true,
       },
     ),
   );
@@ -155,7 +138,6 @@ final class ShortcutsCubit extends Cubit<ShortcutsState> {
     emit(
       ShortcutsState(
         available: state.available,
-        surface: _surface,
         defaults: _defaults,
         selection: selection,
         initialized: true,
@@ -181,7 +163,6 @@ final class ShortcutsCubit extends Cubit<ShortcutsState> {
         emit(
           ShortcutsState(
             available: state.available,
-            surface: _surface,
             defaults: _defaults,
             selection: state.selection,
             initialized: state.initialized,
@@ -197,7 +178,6 @@ final class ShortcutsCubit extends Cubit<ShortcutsState> {
         emit(
           ShortcutsState(
             available: state.available,
-            surface: _surface,
             defaults: _defaults,
             selection: succeeded ? selection : state.selection,
             initialized: succeeded || state.initialized,

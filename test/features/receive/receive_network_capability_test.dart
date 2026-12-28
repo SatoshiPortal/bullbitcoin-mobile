@@ -241,7 +241,7 @@ void main() {
         find.byType(BullReceiveSendButtons),
       );
       expect(buttons.onSend == null, signer == 'none');
-      await tester.tap(find.text(loc.walletButtonReceive));
+      await tester.tap(find.text(loc.walletButtonReceive.toUpperCase()));
       await tester.pumpAndSettle();
       expect(
         find.text(signer == 'local' ? 'Lightning route' : 'Liquid route'),
@@ -258,7 +258,7 @@ void main() {
       router.pop();
       await tester.pumpAndSettle();
       if (signer == 'local') {
-        await tester.tap(find.text(loc.walletButtonSend));
+        await tester.tap(find.text(loc.walletButtonSend.toUpperCase()));
         await tester.pumpAndSettle();
         expect(find.text('Send route'), findsOneWidget);
         // The route argument type is intentionally private to Send, but its
@@ -286,7 +286,7 @@ void main() {
         expect(catalogue.snapshot.rows, hasLength(1));
       });
       await tester.pumpAndSettle();
-      await tester.tap(find.text(loc.walletButtonReceive));
+      await tester.tap(find.text(loc.walletButtonReceive.toUpperCase()));
       await tester.pumpAndSettle();
       expect(received, isA<ReceiveWallet>());
       expect(

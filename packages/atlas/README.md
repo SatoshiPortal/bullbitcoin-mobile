@@ -119,7 +119,7 @@ them, and the guard neither knows nor checks them:
 
 Structural `ShellRoute` containers are listed with status `shell`, not as unframed screens. Their `primaryChild` identifies a representative covered screen; the container itself has no frame.
 
-The atlas covers the native `/settings/exchange-security` screen and the loading and failure states of `/exchange/kyc`. It does not load either external web page. It also covers `/views` even though the app registers the route only in builds with `BULL_MULTI_VIEW=true`, and `/ledger-*` and `/bitbox-*` with fixture observations of the signer pages.
+The atlas covers the native top bar of `/settings/exchange-security` and the loading and failure states of `/exchange/kyc`. It does not load either external web page. It also covers `/views` even though the app registers the route only in builds with `BULL_MULTI_VIEW=true`, and `/ledger-*` and `/bitbox-*` with fixture observations of the signer pages.
 
 The signer frames for `/ledger-*` and `/bitbox-*` use selectable fixture observations of the app pages. The connect action is unavailable in the atlas: no device is paired and no signing, NFC, Bluetooth or USB operation is performed.
 

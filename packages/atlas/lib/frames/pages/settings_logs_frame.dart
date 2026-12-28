@@ -62,22 +62,20 @@ class SettingsLogsFrame extends StatelessWidget {
       final state = LogsFrameState.read(variant);
       final levels = state[2];
       final dates = state[4];
-      return DebouncedLogsFilterContent(
-        severities: [
-          if (state.first != 'empty')
-            for (final (index, level) in _levels.indexed)
-              (
-                id: level.toLowerCase(),
-                label: level,
-                color: _color(context, level),
-                selected: levels[index] == '1',
-                onToggle: () {
-                  final next = levels.split('');
-                  next[index] = levels[index] == '1' ? '0' : '1';
-                  _select(scope, 2, next.join());
-                },
-              ),
-        ],
+      return LogsFilterContent<int>(
+        severities: state.first == 'empty' ? const {} : _levels.asMap(),
+        selectedSeverities: {
+          for (var index = 0; index < _levels.length; index++)
+            if (levels[index] == '1') index,
+        },
+        onSeverities: (selected) => _select(
+          scope,
+          2,
+          [
+            for (var index = 0; index < _levels.length; index++)
+              selected.contains(index) ? '1' : '0',
+          ].join(),
+        ),
         onDate: () async {
           final date = DateTime(2026, 12, 9);
           final range = await showDateRangePicker(
@@ -96,23 +94,29 @@ class SettingsLogsFrame extends StatelessWidget {
           }
         },
         onClearDate: dates == 'all' ? null : () => _select(scope, 4, 'all'),
-        onQuery: (query) => Future<void>.microtask(() {
-          if (!scope.mounted) return;
-          final needle = query.trim().toLowerCase();
-          _select(
-            scope,
-            3,
-            [
-              for (final (time, level, message) in _rows)
-                _display(time, level, message).toLowerCase().contains(needle)
-                    ? '1'
-                    : '0',
-            ].join(),
-          );
-        }),
+        onReset: levels == '000' && dates == 'all'
+            ? null
+            : () {
+                _select(scope, 2, '000');
+                _select(scope, 4, 'all');
+              },
       );
     }),
   );
+
+  void _search(BuildContext context, String query) {
+    final needle = query.trim().toLowerCase();
+    _select(
+      context,
+      3,
+      [
+        for (final (time, level, message) in _rows)
+          _display(time, level, message).toLowerCase().contains(needle)
+              ? '1'
+              : '0',
+      ].join(),
+    );
+  }
 
   Future<void> _delete(BuildContext context) => showLogsSettingsSheet(
     context,
@@ -178,13 +182,14 @@ class SettingsLogsFrame extends StatelessWidget {
       return LogSettingsPage(
         progress: const LogsLoadProgress(loading: false),
         filter: LogsFilterButton(
-          active: levels != '000' || matching != '111' || dates != 'all',
+          active: levels != '000' || dates != 'all',
           onPressed: () => _showFilter(context),
         ),
         onDelete: () => _delete(context),
         onShare: () => _share(context),
         onBack: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
         viewer: LogsList(
+          search: LogsSearchField(onQuery: (query) => _search(context, query)),
           totalCount: rows.length,
           expandAll: wrap == 'wrap',
           onToggleWrap: () =>

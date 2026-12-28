@@ -41,7 +41,6 @@
   "merchantMapZoomInForMore": "Inaonyesha {shown} ya karibu zaidi kati ya {total}. Kuza ili kuona mengine.",
   "merchantMapZoomInToSeeNearby": "Kuza ramani ili kuona maeneo ya karibu",
   "merchantMapLinkFailed": "Imeshindwa kufungua kiungo hiki",
-  "merchantMapFilterTitle": "Chuja maeneo",
   "merchantMapFilterTooltip": "Chuja maeneo kwa kategoria",
   "merchantMapRetry": "Jaribu Tena",
   "merchantMapTitle": "Ramani"

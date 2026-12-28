@@ -18,8 +18,8 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Receive'));
-    await tester.tap(find.text('Send'));
+    await tester.tap(find.text('RECEIVE'));
+    await tester.tap(find.text('SEND'));
 
     expect(actions, ['receive', 'send']);
   });
@@ -39,11 +39,11 @@ void main() {
 
     expect(
       tester
-          .widget<BullButton>(find.widgetWithText(BullButton, 'Send'))
+          .widget<BullButton>(find.widgetWithText(BullButton, 'SEND'))
           .disabled,
       isTrue,
     );
-    await tester.tap(find.text('Receive'));
+    await tester.tap(find.text('RECEIVE'));
     expect(receives, 1);
   });
 
@@ -72,7 +72,7 @@ void main() {
       ),
     );
 
-    for (final text in ['Receive', 'Send']) {
+    for (final text in ['RECEIVE', 'SEND']) {
       final scope = find.widgetWithText(BullButton, text);
       final container = tester.widget<Container>(
         find.descendant(of: scope, matching: find.byType(Container)).first,

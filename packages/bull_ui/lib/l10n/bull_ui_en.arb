@@ -529,5 +529,17 @@
   "paymentTagPayjoin": "Payjoin",
   "@paymentTagPayjoin": {
     "description": "Tag beside the network chip of a Bitcoin payment that uses Payjoin"
+  },
+  "filters": "Filters",
+  "@filters": {
+    "description": "Title of a list filter sheet, and name of the button that opens it"
+  },
+  "filtersReset": "Reset",
+  "@filtersReset": {
+    "description": "Clears every active filter of a list"
+  },
+  "filtersAll": "All",
+  "@filtersAll": {
+    "description": "Filter option that shows everything"
   }
 }

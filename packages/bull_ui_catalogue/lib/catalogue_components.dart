@@ -634,6 +634,11 @@ List<Component<Widget, StoryArgs<Widget>>> catalogueComponents() => [
     stories: [CatalogueStory(name: 'Inline', builder: bullPickerSheetUseCase)],
   ),
   Component(
+    name: 'BullFilterSheet',
+    path: 'overlays',
+    stories: [CatalogueStory(name: 'Inline', builder: bullFilterSheetUseCase)],
+  ),
+  Component(
     name: 'BullSheetContent',
     path: 'overlays',
     stories: [

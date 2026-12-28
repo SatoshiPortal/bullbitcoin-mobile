@@ -143,7 +143,7 @@ void main() {
       tester,
       ExchangePayRecipientsPage(
         onBack: () {},
-        onSearch: () {},
+        filter: BullFilterButton(active: false, onPressed: () {}),
         content: const SizedBox(),
       ),
     );

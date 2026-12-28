@@ -129,12 +129,7 @@ void main() {
       for (final entry in [null, Stream.value(false)]) {
         final available = await availableFor(visible: false, entry: entry);
         expect(available.intersection(exchangeActions), isEmpty);
-        expect(
-          available,
-          ShortcutsSurface.wallet.actions.toList().toSet().difference(
-            exchangeActions,
-          ),
-        );
+        expect(available, Shortcut.values.toSet().difference(exchangeActions));
       }
     },
   );
@@ -146,10 +141,7 @@ void main() {
     );
     expect(available, contains(Shortcut.exchange));
     expect(available.intersection(exchangeOnly), isEmpty);
-    expect(
-      available,
-      ShortcutsSurface.wallet.actions.toList().toSet().difference(exchangeOnly),
-    );
+    expect(available, Shortcut.values.toSet().difference(exchangeOnly));
   });
 
   test(
@@ -190,8 +182,8 @@ void main() {
         final entry = StreamController<bool>();
         final storage = MemoryStorage()
           ..value = pinned
-              ? '{"home":["history","exchange","support"],"more":["map"]}'
-              : '{"home":["history","support"],"more":["map","exchange"]}';
+              ? '{"home":["history","exchange","transfer"],"more":["map"]}'
+              : '{"home":["history","transfer"],"more":["map","exchange"]}';
         final cubit = createShortcutsCubit(
           storage: storage,
           warning: (_) {},
@@ -233,7 +225,7 @@ void main() {
           (pinned ? layout().primary : layout().more)[1],
           Shortcut.exchange,
         );
-        expect(layout().primary.first, Shortcut.support);
+        expect(layout().primary.first, Shortcut.transfer);
       },
     );
   }

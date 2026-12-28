@@ -5,7 +5,6 @@ final class ShortcutsEditorLayout {
   ShortcutsEditorLayout({
     required ShortcutSelection selection,
     required Set<Shortcut> available,
-    List<Shortcut> moreOrder = ShortcutsLayout.moreOrder,
   }) : _selection = selection,
        _available = Set.unmodifiable(available),
        home = List.unmodifiable(
@@ -16,7 +15,7 @@ final class ShortcutsEditorLayout {
     more = List.unmodifiable(
       {
         ...selection.more,
-        ...moreOrder,
+        ...ShortcutsLayout.moreOrder,
       }.where((action) => available.contains(action) && !home.contains(action)),
     );
   }

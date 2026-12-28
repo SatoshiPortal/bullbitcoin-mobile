@@ -3,7 +3,7 @@ import 'package:shortcuts/shortcuts.dart';
 
 void main() {
   test('a dormant middle pin keeps its original slot or returns in More', () {
-    const visible = {Shortcut.history, Shortcut.transfer, Shortcut.support};
+    const visible = {Shortcut.history, Shortcut.transfer, Shortcut.pay};
     final stored = ShortcutSelection([
       Shortcut.history,
       Shortcut.exchange,
@@ -17,7 +17,7 @@ void main() {
     final edited = ShortcutsEditorLayout(
       selection: stored,
       available: visible,
-    ).moveToHome(Shortcut.support);
+    ).moveToHome(Shortcut.pay);
 
     // Explicit pins use the available slots; a returning dormant pin must
     // never eject one, even when it used to sit in the middle of Home.
@@ -28,7 +28,7 @@ void main() {
     expect(restored.primary, [
       Shortcut.history,
       Shortcut.transfer,
-      Shortcut.support,
+      Shortcut.pay,
     ]);
     expect(restored.more, contains(Shortcut.exchange));
   });
@@ -36,15 +36,15 @@ void main() {
   test(
     'successive edits preserve a hidden trailing pin without losing a new pin',
     () {
-      const visible = {Shortcut.history, Shortcut.support, Shortcut.map};
+      const visible = {Shortcut.history, Shortcut.pay, Shortcut.map};
       final first = ShortcutsEditorLayout(
         selection: ShortcutSelection([
           Shortcut.history,
-          Shortcut.support,
+          Shortcut.pay,
           Shortcut.exchange,
         ]),
         available: visible,
-      ).moveToMore(Shortcut.support);
+      ).moveToMore(Shortcut.pay);
       final second = ShortcutsEditorLayout(
         selection: first,
         available: visible,
@@ -61,7 +61,7 @@ void main() {
         Shortcut.map,
         Shortcut.exchange,
       ]);
-      expect(restored.more, contains(Shortcut.support));
+      expect(restored.more, contains(Shortcut.pay));
 
       // Once all three slots are explicitly filled, the dormant pin is
       // still in More and does not replace one of the new visible pins.
@@ -78,7 +78,7 @@ void main() {
         Shortcut.map,
         Shortcut.transfer,
       ]);
-      expect(overflow.more, containsAll([Shortcut.support, Shortcut.exchange]));
+      expect(overflow.more, containsAll([Shortcut.pay, Shortcut.exchange]));
     },
   );
 }

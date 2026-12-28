@@ -1,10 +1,4 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart'
-    show
-        AlwaysScrollableScrollPhysics,
-        ListView,
-        MaterialLocalizations,
-        ScrollController;
 
 import '../generated/l10n/exchange_localizations.dart';
 
@@ -13,7 +7,9 @@ enum ExchangeRecipientsStep { list, add, details }
 final class ExchangePayRecipientsPage extends StatelessWidget {
   final ExchangeRecipientsStep step;
   final VoidCallback onBack;
-  final VoidCallback? onSearch;
+
+  /// The filter action of the top bar.
+  final Widget? filter;
   final Widget progress;
   final List<Widget> notices;
   final Widget content;
@@ -21,7 +17,7 @@ final class ExchangePayRecipientsPage extends StatelessWidget {
   const ExchangePayRecipientsPage({
     this.step = ExchangeRecipientsStep.list,
     required this.onBack,
-    this.onSearch,
+    this.filter,
     this.progress = const SizedBox.shrink(),
     this.notices = const [],
     required this.content,
@@ -45,11 +41,7 @@ final class ExchangePayRecipientsPage extends StatelessWidget {
                 ExchangeRecipientsStep.details => loc.recipientsDetailTitle,
               },
               onBack: onBack,
-              actionIcon: onSearch == null ? null : BullIcons.search,
-              actionTooltip: onSearch == null
-                  ? null
-                  : MaterialLocalizations.of(context).searchFieldLabel,
-              onAction: onSearch,
+              trailing: filter,
             ),
             progress,
             Expanded(

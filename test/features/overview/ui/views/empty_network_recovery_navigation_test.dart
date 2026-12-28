@@ -96,7 +96,6 @@ void main() {
                 shortcuts: () => shortcuts.shortcuts,
                 onShortcut: (_, _) {},
                 onCustomizeShortcuts: (_) {},
-                watchUnreadSupportMessages: (_) => 0,
                 announcements: () => const SizedBox.shrink(),
                 networkWalletProvisioning: provisioning,
               ),

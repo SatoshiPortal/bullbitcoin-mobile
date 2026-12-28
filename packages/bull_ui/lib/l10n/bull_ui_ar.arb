@@ -106,5 +106,8 @@
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
   },
-  "sendErrorAmountBelowDust": "المبلغ أقل من الحد الأدنى المسموح به لهذه المعاملة."
+  "sendErrorAmountBelowDust": "المبلغ أقل من الحد الأدنى المسموح به لهذه المعاملة.",
+  "filters": "عوامل التصفية",
+  "filtersReset": "إعادة تعيين",
+  "filtersAll": "كل شيء"
 }
