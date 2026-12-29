@@ -113,8 +113,11 @@ final class BullQrCode extends StatelessWidget {
       final label = semanticsLabel;
       final mark = marked == null ? null : logo;
       // About a fifth of the code: well inside what high error correction
-      // restores, on a white square that clears the modules beneath it.
-      final markSide = (qr.moduleCount * 0.22).ceil() * step;
+      // restores, on a white square that clears the modules beneath it. A code
+      // is an odd number of modules wide, so an odd square centred in it cuts
+      // no module in half.
+      final markModules = 2 * ((qr.moduleCount * 0.22 - 1) / 2).round() + 1;
+      final markSide = markModules * step;
       final code = mark == null
           ? image
           : Stack(
