@@ -10,6 +10,7 @@ class BullSelectionActionBar extends StatelessWidget {
   const BullSelectionActionBar({
     super.key,
     this.summary,
+    this.topActions = const [],
     required this.actions,
   });
 
@@ -18,6 +19,9 @@ class BullSelectionActionBar extends StatelessWidget {
 
   /// Action buttons laid out in an even row.
   final List<Widget> actions;
+
+  /// An optional row of action buttons above [actions], laid out the same way.
+  final List<Widget> topActions;
 
   @override
   Widget build(BuildContext context) {
@@ -49,18 +53,31 @@ class BullSelectionActionBar extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
               ],
-              Row(
-                children: [
-                  for (var i = 0; i < actions.length; i++) ...[
-                    if (i > 0) const SizedBox(width: BullSpacing.xs),
-                    Expanded(child: actions[i]),
-                  ],
-                ],
-              ),
+              if (topActions.isNotEmpty) ...[
+                _ActionRow(actions: topActions),
+                const SizedBox(height: BullSpacing.xs),
+              ],
+              _ActionRow(actions: actions),
             ],
           ),
         ),
       ),
     );
   }
+}
+
+class _ActionRow extends StatelessWidget {
+  const _ActionRow({required this.actions});
+
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      for (var i = 0; i < actions.length; i++) ...[
+        if (i > 0) const SizedBox(width: BullSpacing.xs),
+        Expanded(child: actions[i]),
+      ],
+    ],
+  );
 }
