@@ -658,8 +658,8 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
   Future<void> _fresh(_Review review, {bool quoteLifetime = true}) async {
     if (quoteLifetime) _unexpired(review);
     if (review.boardEvidence case final evidence?) {
-      final fresh = _ark(
-        await _client.quote(
+      final fresh = await _whenFree(
+        () => _client.quote(
           review.account,
           ArkQuoteRequest.board(
             amount: review.display.fundingAmount,
@@ -689,7 +689,9 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
       if (quoteLifetime) _unexpired(review);
       return;
     }
-    final pass = _ark(await _client.synchronize(review.account, renew: false));
+    final pass = await _whenFree(
+      () => _client.synchronize(review.account, renew: false),
+    );
     final snapshot = pass.snapshot;
     final tip = snapshot.tipHeight;
     final age = DateTime.now().toUtc().difference(snapshot.observedAt);
@@ -712,8 +714,8 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
     );
     _packageOperation(snapshot, review);
     // Native quote reads current provider/config/fees. Never rebuild funding.
-    final fresh = _ark(
-      await _client.quote(
+    final fresh = await _whenFree(
+      () => _client.quote(
         review.account,
         ArkQuoteRequest.board(amount: review.display.fundingAmount),
       ),

@@ -487,6 +487,27 @@ void main() {
       );
     },
   );
+  test('confirming waits for other Ark work instead of refusing', () async {
+    final data = await review();
+    when(() => metadata.readWallet(fundingWalletId))
+        .thenAnswer((_) async => Ok(registration()));
+    var calls = 0;
+    when(() => client.synchronize(account, renew: false)).thenAnswer(
+      (_) async => ++calls == 1
+          ? const Err(ArkWriterBusyFailure())
+          : const Err(ArkUnavailableFailure()),
+    );
+    expect(
+      await actor.confirm(account, 'operation', data.$2),
+      isA<Err>().having(
+        (e) => e.failure,
+        'failure',
+        isNot(isA<ArkOperationBusyFailure>()),
+      ),
+    );
+    expect(calls, 2);
+    expect(keystore.reads, 0);
+  });
   for (final phase in ['signed', 'broadcasting']) {
     test(
       '$phase journal never reissues a review or reaches another signer',
