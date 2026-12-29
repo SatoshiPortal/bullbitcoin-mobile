@@ -487,6 +487,7 @@
   "limitOrderStatusFailed": "Failed",
   "limitOrdersAccountUnavailableError": "Your Bull Bitcoin account or balances could not be loaded. Please try again.",
   "limitOrderNotFoundError": "This limit order could not be found.",
+  "limitOrdersAuthorizationUnavailable": "Nepodařilo se ověřit všechny otevřené příkazy. Vytváření a rušení je pozastaveno.",
   "limitOrdersLoadError": "Limit orders could not be loaded. Please try again.",
   "limitOrderCancellationError": "The limit order could not be cancelled. Please try again.",
   "limitOrdersMaximumActiveError": "You already have five active limit orders. Cancel one before creating another.",

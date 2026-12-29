@@ -2,9 +2,6 @@ import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:meta/meta.dart';
 
-/// The exchange keeps at most this many limit orders active per account.
-const maximumActiveLimitOrders = 5;
-
 /// The dashboard's active limit orders and "cancel all" (LIM-7). Loads and
 /// the cancel-all share one attempt counter: an answer of an older attempt,
 /// such as a list read that started before a cancel-all, is a stay.
@@ -114,20 +111,31 @@ final class ListShown extends LimitOrdersListState {
   @override
   final int attempt;
   final LimitListProblem? problem;
+  final LimitOrderActiveSnapshot? authorization;
 
-  const ListShown(this.orders, this.attempt, {this.problem});
+  const ListShown(
+    this.orders,
+    this.attempt, {
+    this.problem,
+    this.authorization,
+  });
 
-  bool get canCreate => orders.length < maximumActiveLimitOrders;
+  bool get canCreate => authorization?.canCreate ?? false;
+  bool get canCancelAll => authorization?.canCancelAll ?? false;
+  bool get authorizationUnavailable =>
+      authorization?.hasUnresolvedContradiction ?? true;
 
   @override
   bool operator ==(Object other) =>
       other is ListShown &&
       identical(other.orders, orders) &&
       other.attempt == attempt &&
-      other.problem == problem;
+      other.problem == problem &&
+      other.authorization == authorization;
 
   @override
-  int get hashCode => Object.hash(ListShown, orders.length, attempt, problem);
+  int get hashCode =>
+      Object.hash(ListShown, orders.length, attempt, problem, authorization);
 }
 
 /// Reading again with [orders] still shown. [pending] is shown with the
@@ -211,9 +219,16 @@ sealed class LimitOrdersListEvent {
 
 final class ListLoaded extends LimitOrdersListEvent {
   final int attempt;
-  final ExchangeRead<List<LimitOrder>> read;
+  final ExchangeRead<LimitOrderActiveSnapshot> read;
 
   const ListLoaded(this.attempt, this.read);
+}
+
+final class ListCacheLoaded extends LimitOrdersListEvent {
+  final int attempt;
+  final List<LimitOrder> orders;
+
+  const ListCacheLoaded(this.attempt, this.orders);
 }
 
 /// A limit-order notification, the dashboard's refresh, or a return from
@@ -246,6 +261,12 @@ sealed class LimitOrdersListEffect {
   const LimitOrdersListEffect();
 }
 
+final class ListFetchCache extends LimitOrdersListEffect {
+  final int attempt;
+
+  const ListFetchCache(this.attempt);
+}
+
 final class ListFetch extends LimitOrdersListEffect {
   final int attempt;
 
@@ -276,7 +297,7 @@ typedef LimitOrdersListNext =
     StepNext<LimitOrdersListState, LimitOrdersListEffect>;
 
 const limitOrdersListStart = LimitOrdersListNext(ListLoading(1), [
-  ListFetch(1),
+  ListFetchCache(1),
 ]);
 
 LimitOrdersListNext _refresh(
@@ -298,15 +319,32 @@ LimitOrdersListNext transitionLimitOrdersList(
 ) => switch ((state, event)) {
   (
     ListLoading(:final attempt),
+    ListCacheLoaded(attempt: final answered, :final orders),
+  )
+      when answered == attempt =>
+    LimitOrdersListNext(
+      orders.isEmpty ? state : ListRefreshing(orders, attempt),
+      [ListFetch(attempt)],
+    ),
+  (_, ListCacheLoaded()) => LimitOrdersListNext.stay(state),
+  (
+    ListLoading(:final attempt),
     ListLoaded(attempt: final answered, :final read),
   )
       when answered == attempt =>
     LimitOrdersListNext(switch (read) {
-      ReadGot(:final value) => ListShown(value, attempt),
+      ReadGot(:final value) => ListShown(
+        value.orders,
+        attempt,
+        authorization: value,
+      ),
       ReadSessionRejected() => ListSignedOut(attempt),
-      ReadMissing() ||
-      ReadUnreachable() ||
-      ReadMalformed() => ListFailed(attempt, ReadProblem.of(read)!),
+      ReadMissing() => ListFailed(attempt, const ReadProblemMissing()),
+      ReadUnreachable(:final isNetwork) => ListFailed(
+        attempt,
+        ReadProblemUnreachable(isNetwork: isNetwork),
+      ),
+      ReadMalformed() => ListFailed(attempt, const ReadProblemMalformed()),
     }),
   (
     ListLoading(),
@@ -343,8 +381,10 @@ LimitOrdersListNext transitionLimitOrdersList(
     orders,
     attempt,
   ),
-  (ListShown(:final orders, :final attempt), ListCancelAllPressed())
-      when orders.isNotEmpty =>
+  (
+    ListShown(:final orders, :final attempt, canCancelAll: true),
+    ListCancelAllPressed(),
+  ) =>
     LimitOrdersListNext(ListCancellingAll(orders, attempt + 1), [
       ListCancelAll(attempt + 1),
     ]),
@@ -360,15 +400,26 @@ LimitOrdersListNext transitionLimitOrdersList(
       when answered == attempt =>
     LimitOrdersListNext(switch (read) {
       ReadGot(:final value) => ListShown(
-        value,
+        value.orders,
         attempt,
-        problem: value.isEmpty ? null : pending,
+        problem:
+            pending is ListCancelAllNotApplied &&
+                (value.orders.isEmpty || value.hasUnresolvedContradiction)
+            ? null
+            : pending,
+        authorization: value,
       ),
       ReadSessionRejected() => ListSignedOut(attempt),
       ReadMissing() || ReadUnreachable() || ReadMalformed() => ListShown(
         orders,
         attempt,
-        problem: ListRefreshFailed(ReadProblem.of(read)!),
+        problem: ListRefreshFailed(switch (read) {
+          ReadMissing() => const ReadProblemMissing(),
+          ReadUnreachable(:final isNetwork) => ReadProblemUnreachable(
+            isNetwork: isNetwork,
+          ),
+          _ => const ReadProblemMalformed(),
+        }),
       ),
     }),
   // A change seen while reading: the read in flight may predate it.
@@ -397,8 +448,10 @@ LimitOrdersListNext transitionLimitOrdersList(
       when answered == attempt =>
     switch (answer) {
       CancelAllDone() => _refresh(const [], attempt),
-      CancelAllGateRefused(:final refusal) => LimitOrdersListNext(
-        ListShown(orders, attempt, problem: ListCancelAllRefused(refusal)),
+      CancelAllGateRefused(:final refusal) => _refresh(
+        orders,
+        attempt,
+        pending: ListCancelAllRefused(refusal),
       ),
       CancelAllUnsure() => _refresh(
         orders,
