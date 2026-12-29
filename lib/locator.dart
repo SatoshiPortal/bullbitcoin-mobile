@@ -22,7 +22,8 @@ import 'package:bull_exchange/bull_exchange.dart'
         BuyRoute,
         ExchangeSupportChatNavigation,
         ReopenOrderNavigation,
-        openSinpeReceipt;
+        openSinpeReceipt,
+        openVoucherClaim;
 
 import 'package:backups/backups.dart';
 import 'package:notifications/payment_store.dart' show PaymentNotifications;
@@ -650,6 +651,7 @@ class AppLocator {
           showReceipt: openSinpeReceipt,
           reviewOrder: (context, order) =>
               ReopenOrderNavigation.open(context, order.orderId),
+          claimVoucher: openVoucherClaim,
           askAboutOrder: (context, draft) => ExchangeSupportChatNavigation.open(
             context,
             initialMessage: draft,

@@ -371,13 +371,15 @@ enum TransactionDetailsActionKind {
   refreshingRate,
   reviewOrder,
   viewInvoice,
+  claim,
   cancelOrder,
   askAboutOrder;
 
   /// Whether this is the main action of the status page, filled above an
-  /// outlined Details: reviewing an unpaid order or asking for its new price.
+  /// outlined Details: reviewing an unpaid order, asking for its new price or
+  /// claiming its bitcoin.
   bool get leadsStatus => switch (this) {
-    reviewOrder || refreshRate || refreshingRate => true,
+    reviewOrder || refreshRate || refreshingRate || claim => true,
     _ => false,
   };
 
@@ -399,6 +401,7 @@ enum TransactionDetailsActionKind {
       refreshingRate => loc.paymentOrderRefreshing,
       reviewOrder => loc.paymentOrderReview,
       viewInvoice => loc.paymentOrderViewInvoice,
+      claim => loc.paymentOrderClaim,
       cancelOrder => loc.paymentOrderCancel,
       askAboutOrder => loc.txDetailsAskAboutOrder,
     };

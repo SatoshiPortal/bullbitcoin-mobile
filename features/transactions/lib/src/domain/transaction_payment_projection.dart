@@ -219,6 +219,20 @@ final class TransactionPaymentProjection {
     _ => false,
   };
 
+  /// Whether a purchase waits for the user to claim its Lightning voucher, with
+  /// the code to do it.
+  bool get canClaimVoucher => switch (transaction?.order) {
+    BuyOrder(payoutStatus: OrderPayoutStatus.awaitingClaim, :final lnUrl?) =>
+      lnUrl.isNotEmpty && !isVoucherExpired,
+    _ => false,
+  };
+
+  bool get isVoucherExpired => switch (transaction?.order) {
+    BuyOrder(:final lightningVoucherExpiresAt?) =>
+      !lightningVoucherExpiresAt.isAfter(clock.now()),
+    _ => false,
+  };
+
   bool canAccelerateWallet({required bool isLocallySigned}) {
     final walletTx = transaction?.walletTransaction;
     return walletTx != null &&
