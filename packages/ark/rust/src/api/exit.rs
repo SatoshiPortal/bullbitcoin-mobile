@@ -129,6 +129,7 @@ impl ScuttleWallet {
             .map_err(|_| "Cannot advance exits")?;
         let settled = before == exit_states(session).await?;
         let requests = exits.exits_needing_cpfp().await;
+        update_fee_rates(&session.wallet).await;
         let rate = exits.default_exit_fee_rate().await;
         let mut due: Vec<ScuttleExitFee> = Vec::new();
         let mut waiting = Vec::new();
@@ -285,6 +286,7 @@ impl ScuttleWallet {
             None => None,
         };
         let ids = points.into_iter().map(Into::into).collect::<Vec<_>>();
+        update_fee_rates(wallet).await;
         let estimate = wallet
             .exit_mgr()
             .estimate_emergency_exit_fee(&ids, wallet, rate, address, None)
@@ -397,6 +399,7 @@ impl ScuttleWallet {
             });
         }
         set_exit_checks(&self.account_id, ExitChecks::default());
+        update_fee_rates(wallet).await;
         let psbt = wallet
             .exit_mgr()
             .drain_exits(&selected, wallet, address.clone(), None)
@@ -456,6 +459,13 @@ async fn exit_states(session: &ScuttleSession) -> Result<String, String> {
     let exits = exits.map_err(|_| "Cannot observe exits")?;
     let states = exits.iter().map(|exit| (exit.vtxo_id, &exit.state));
     Ok(format!("{:?}", states.collect::<Vec<_>>()))
+}
+
+/// Asks the chain source for its fee rates. The library only asks in a sync of its own, which this wallet never runs, and prices every fee at its fallback rate until then. Without an answer that rate stays.
+#[frb(ignore)]
+async fn update_fee_rates(wallet: &bark::Wallet) {
+    let fallback = wallet.config().fallback_fee_rate;
+    let _ = wallet.chain().update_fee_rates(fallback).await;
 }
 
 /// The anchor output of `transaction`, spendable by anyone.
