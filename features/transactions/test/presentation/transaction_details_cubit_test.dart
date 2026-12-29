@@ -114,7 +114,7 @@ void main() {
       cubit.showTransaction(Transaction(order: seed));
       expect(cubit.state.orderDetailsStatus, OrderDetailsStatus.loading);
       expect(cubit.state.transaction?.order, same(seed));
-      initial.complete(const Err(TransactionUnexpectedFailure('offline')));
+      initial.complete(const Err(TransactionOrderUnavailableFailure()));
       await pumpEventQueue();
       expect(cubit.state.orderDetailsStatus, OrderDetailsStatus.failedOffline);
       expect(cubit.state.transaction?.order, same(seed));
@@ -128,6 +128,85 @@ void main() {
       verify(() => orders.execute(seed.orderId)).called(2);
     },
   );
+
+  group('order details failures', () {
+    final seed = fiatOnlyPayOrder();
+
+    for (final linked in [false, true]) {
+      test(
+        'session change clears a pending order seed (linked=$linked)',
+        () async {
+          final pending = Completer<Result<Order, TransactionFailure>>();
+          when(() => orders.execute(seed.orderId))
+              .thenAnswer((_) => pending.future);
+          cubit.showTransaction(
+            linked ? sent.copyWith(order: seed) : Transaction(order: seed),
+          );
+          expect(cubit.state.orderDetailsStatus, OrderDetailsStatus.loading);
+
+          exchangeSession = null;
+          pending.complete(
+            linked ? const Err(TransactionNotFoundFailure()) : Ok(seed),
+          );
+          await pumpEventQueue();
+
+          expect(
+            cubit.state.orderDetailsStatus,
+            OrderDetailsStatus.notRequested,
+          );
+          expect(cubit.state.transaction, linked ? sent : null);
+          expect(cubit.state.failure, isNull);
+        },
+      );
+    }
+
+    test(
+      'a non-network failure during enrichment is not an offline state',
+      () async {
+        const failure = TransactionNotFoundFailure();
+        when(() => orders.execute(seed.orderId))
+            .thenAnswer((_) async => const Err(failure));
+
+        cubit.showTransaction(Transaction(order: seed));
+        await pumpEventQueue();
+
+        expect(cubit.state.orderDetailsStatus, OrderDetailsStatus.notRequested);
+        expect(cubit.state.transaction?.order, same(seed));
+        expect(cubit.state.failure, same(failure));
+      },
+    );
+
+    test(
+      'a failed refresh is recorded without removing complete details',
+      () async {
+        const failure = TransactionNotFoundFailure();
+        when(() => orders.execute(seed.orderId))
+            .thenAnswer((_) async => Ok(seed));
+        await cubit.initByOrderId(seed.orderId);
+        when(() => orders.execute(seed.orderId))
+            .thenAnswer((_) async => const Err(failure));
+
+        await cubit.refresh();
+
+        expect(cubit.state.orderDetailsStatus, OrderDetailsStatus.complete);
+        expect(cubit.state.transaction?.order, same(seed));
+        expect(cubit.state.failure, same(failure));
+      },
+    );
+
+    test('a live order does not suppress a failed details load', () async {
+      const failure = TransactionNotFoundFailure();
+      when(() => orders.execute(seed.orderId))
+          .thenAnswer((_) async => const Err(failure));
+      cubit.showOrder(seed);
+
+      await cubit.initByOrderId(seed.orderId);
+
+      expect(cubit.state.orderDetailsStatus, OrderDetailsStatus.notRequested);
+      expect(cubit.state.transaction?.order, same(seed));
+      expect(cubit.state.failure, same(failure));
+    });
+  });
 
   group('showOrder', () {
     final seed = fiatOnlyPayOrder();
@@ -154,7 +233,7 @@ void main() {
       'does not enter loading after an offline failure without a retry',
       () async {
         when(() => orders.execute(seed.orderId)).thenAnswer(
-          (_) async => const Err(TransactionUnexpectedFailure('offline')),
+          (_) async => const Err(TransactionOrderUnavailableFailure()),
         );
         cubit.showTransaction(Transaction(order: seed));
         await pumpEventQueue();

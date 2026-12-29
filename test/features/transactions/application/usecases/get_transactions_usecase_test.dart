@@ -879,9 +879,14 @@ void main() {
     },
   );
 
-  for (final succeeds in [false, true]) {
+  for (final failure in [
+    null,
+    const ExchangeNetworkFailure(),
+    const ExchangeNotAuthenticatedFailure(),
+  ]) {
+    final succeeds = failure == null;
     test(
-      'watch coalesces cold previews and settles ${succeeds ? 'after labeling' : 'without stale orders'}',
+      'watch coalesces cold previews and settles ${succeeds ? 'after labeling' : 'without stale orders on ${failure.runtimeType}'}',
       () async {
         final first = _sellOrder('partial-first');
         final second = _sellOrder('partial-second');
@@ -958,14 +963,14 @@ void main() {
         expect(partial.transactions.map((tx) => tx.order), [first, second]);
 
         orderStream.add(
-          succeeds
+          failure == null
               ? Ok(
                   ExchangeOrdersSnapshot(
                     orders: [first, second],
                     isComplete: true,
                   ),
                 )
-              : const Err(ExchangeNetworkFailure()),
+              : Err(failure),
         );
         expect(await histories.moveNext(), isTrue);
         final terminal = historyOf(histories.current);
@@ -976,7 +981,12 @@ void main() {
             () => labelExchangeOrdersUsecase.execute(orders: [first, second]),
           ).called(1);
         } else {
-          expect(terminal.exchangeOrders, isA<ExchangeOrdersUnavailable>());
+          expect(
+            terminal.exchangeOrders,
+            failure is ExchangeNotAuthenticatedFailure
+                ? isA<ExchangeOrdersNoAccount>()
+                : isA<ExchangeOrdersUnavailable>(),
+          );
           expect(terminal.transactions, isEmpty);
           verifyNever(
             () => labelExchangeOrdersUsecase.execute(

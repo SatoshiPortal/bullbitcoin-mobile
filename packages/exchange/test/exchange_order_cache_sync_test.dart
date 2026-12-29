@@ -841,6 +841,157 @@ void main() {
       expect(live.message.message, 'synthetic private text');
     });
 
+    test(
+      'a periodic sweep survives foreground list and detail writes',
+      () async {
+        final ctx = await _openCache();
+        addTearDown(ctx.dispose);
+        final owner =
+            await ctx.storage.readAuthoritativeOwner(
+              ExchangeEnvironment.mainnet,
+            ) ??
+            fail('Expected a cache owner');
+        final initial = DateTime.utc(2026, 7, 5);
+        var now = initial;
+        final enteredTail = Completer<void>();
+        final releaseTail = Completer<void>();
+        final reachedEnd = Completer<void>();
+        var headAmount = 100;
+        final repo = _repo(
+          http: _OrderHttp((options) async {
+            final data = options.data as Map<String, Object?>;
+            if (data['method'] == 'getOrderSummary') {
+              return _jsonResponse({
+                'result': orderJsonFixture(
+                  orderId: 'detail',
+                  overrides: {'payinAmount': 300},
+                ),
+              });
+            }
+            final page = _requestedPage(options);
+            if (now != initial && page == 2 && !enteredTail.isCompleted) {
+              enteredTail.complete();
+              await releaseTail.future;
+            }
+            if (now != initial && page == 3 && !reachedEnd.isCompleted) {
+              reachedEnd.complete();
+            }
+            return _page(switch (page) {
+              1 => [
+                orderJsonFixture(
+                  orderId: 'head',
+                  overrides: {'payinAmount': headAmount},
+                ),
+              ],
+              2 => [orderJsonFixture(orderId: 'detail')],
+              _ => [],
+            });
+          }),
+          storage: ctx.storage,
+          coordinator: ctx.coordinator,
+          session: ctx.session ?? fail('Expected a seeded test session'),
+        );
+
+        await withClock(Clock(() => now), () async {
+          expect(
+            await repo.getOrders(),
+            isA<Ok<List<Order>, ExchangeFailure>>(),
+          );
+          now = initial.add(const Duration(hours: 25));
+          expect(
+            await repo.getOrders(),
+            isA<Ok<List<Order>, ExchangeFailure>>(),
+          );
+          try {
+            await enteredTail.future.timeout(const Duration(seconds: 3));
+            headAmount = 200;
+            final list = await repo.getOrders().timeout(
+              const Duration(seconds: 3),
+            ) as Ok<List<Order>, ExchangeFailure>;
+            expect(
+              list.value.singleWhere((o) => o.orderId == 'head').payinAmount,
+              200,
+            );
+            expect(
+              await repo.getOrder('detail'),
+              isA<Ok<Order, ExchangeFailure>>(),
+            );
+          } finally {
+            releaseTail.complete();
+          }
+
+          await reachedEnd.future.timeout(const Duration(seconds: 3));
+          OrderSyncStateSnapshot? state;
+          for (var attempt = 0; attempt < 10; attempt++) {
+            await pumpEventQueue();
+            state = await ctx.storage.readSyncState(
+              environment: ExchangeEnvironment.mainnet,
+              expectedOwner: owner,
+            );
+            if (state?.lastFullReconcileAtMs == now.millisecondsSinceEpoch) {
+              break;
+            }
+          }
+          expect(state?.lastFullReconcileAtMs, now.millisecondsSinceEpoch);
+          final cache =
+              await repo.getCachedOrders()
+                  as Ok<CachedExchangeOrders, ExchangeFailure>;
+          expect(
+            {
+              for (final order in cache.value.orders)
+                order.orderId: order.payinAmount,
+            },
+            {'head': 200, 'detail': 300},
+          );
+        });
+      },
+    );
+
+    test(
+      'a sweep overdue by more than 48 hours blocks the foreground read',
+      () async {
+        final ctx = await _openCache();
+        addTearDown(ctx.dispose);
+        final owner =
+            await ctx.storage.readAuthoritativeOwner(
+              ExchangeEnvironment.mainnet,
+            ) ??
+            fail('Expected a cache owner');
+        var now = DateTime.utc(2026, 7, 5);
+        final pages = <int>[];
+        final repo = _repo(
+          http: _OrderHttp((options) async {
+            final page = _requestedPage(options);
+            pages.add(page);
+            return _page([if (page < 3) _numberedOrder(page)]);
+          }),
+          storage: ctx.storage,
+          coordinator: ctx.coordinator,
+          session: ctx.session ?? fail('Expected a seeded test session'),
+        );
+        await withClock(Clock(() => now), () async {
+          expect(
+            await repo.getOrders(),
+            isA<Ok<List<Order>, ExchangeFailure>>(),
+          );
+          now = now.add(const Duration(hours: 48, milliseconds: 1));
+          pages.clear();
+
+          expect(
+            await repo.getOrders(),
+            isA<Ok<List<Order>, ExchangeFailure>>(),
+          );
+
+          expect(pages, [1, 2, 3]);
+          final state = await ctx.storage.readSyncState(
+            environment: ExchangeEnvironment.mainnet,
+            expectedOwner: owner,
+          );
+          expect(state?.lastFullReconcileAtMs, now.millisecondsSinceEpoch);
+        });
+      },
+    );
+
     test('a full sweep with rejected rows keeps old rows and retries only after the TTL', () async {
       final ctx = await _openCache();
       addTearDown(ctx.dispose);
