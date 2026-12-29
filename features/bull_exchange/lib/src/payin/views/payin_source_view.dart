@@ -31,6 +31,7 @@ class PayinSourceView extends StatefulWidget {
     required this.ui,
     this.summary,
     required this.amountSats,
+    this.rail,
     required this.onPicked,
     required this.onBack,
   });
@@ -47,6 +48,9 @@ class PayinSourceView extends StatefulWidget {
   /// What the order costs in sats, fee aside: a wallet holding no more than
   /// this cannot pay it.
   final int amountSats;
+
+  /// The only network that can pay, when the order is already made for one.
+  final BtcNetwork? rail;
   final ExchangePayinUi ui;
   final void Function(PayinSource source) onPicked;
   final VoidCallback onBack;
@@ -61,6 +65,12 @@ class _PayinSourceViewState extends State<PayinSourceView> {
   @override
   Widget build(BuildContext context) {
     final summary = widget.summary;
+    final externals = [
+      for (final rail in BitcoinRails.all)
+        if (rail.canBeExternalPayin &&
+            (widget.rail == null || rail.network == widget.rail))
+          rail.network,
+    ];
     // Prototype `ex-sell-from`, `ex-pay-from`: the user's wallets, then
     // another wallet that pays the order's address, folded by default.
     //
@@ -126,6 +136,7 @@ class _PayinSourceViewState extends State<PayinSourceView> {
                 ),
               ),
               widget.amountSats,
+              rail: widget.rail,
             ),
           ),
           Padding(
@@ -144,16 +155,14 @@ class _PayinSourceViewState extends State<PayinSourceView> {
                     // The colour the section's hairlines use on this screen.
                     dividerColor: context.bull.border,
                     children: [
-                      for (final rail in BitcoinRails.all)
-                        if (rail.canBeExternalPayin)
-                          flowOption(
-                            context,
-                            title: _railName(context, rail.network),
-                            leading: ExchangeRailMarker(rail.network),
-                            onTap: () => widget.onPicked(
-                              PayinFromExternal(rail.network),
-                            ),
-                          ),
+                      for (final network in externals)
+                        flowOption(
+                          context,
+                          title: _railName(context, network),
+                          leading: ExchangeRailMarker(network),
+                          onTap: () =>
+                              widget.onPicked(PayinFromExternal(network)),
+                        ),
                     ],
                   ),
                 ],

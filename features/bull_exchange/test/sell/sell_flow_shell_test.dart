@@ -46,7 +46,7 @@ import 'package:sync/sync.dart' show WalletKey;
 import 'sell_fixtures.dart';
 
 final ExchangePayinUi _ui = (
-  walletCards: (_, onSelected, _) => TextButton(
+  walletCards: (_, onSelected, _, {rail}) => TextButton(
     onPressed: () => onSelected?.call((
       key: WalletKey(id: 'liquid:regtest', network: LiquidNetwork.regtest),
       label: 'Savings',
