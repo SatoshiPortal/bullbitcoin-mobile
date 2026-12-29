@@ -39,7 +39,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.text('Open filters'));
+      await tester.tap(find.text('OPEN FILTERS'));
       await tester.pumpAndSettle();
       final handles = find.byWidgetPredicate(
         (widget) =>

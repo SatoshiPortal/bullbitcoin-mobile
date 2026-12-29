@@ -147,7 +147,7 @@ void main() {
       await tester.enterText(find.byType(TextField), 'fixture passphrase');
       final pending = Completer<void>();
       store.delay = pending;
-      await tester.tap(find.text('Continue'));
+      await tester.tap(find.text('CONTINUE'));
       await tester.pump();
       expect(store.readStarted, isTrue);
 
