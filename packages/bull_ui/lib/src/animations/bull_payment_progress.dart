@@ -241,11 +241,16 @@ final class BullExchangeScene {
   final List<BullExchangeLeg> legs;
   final bool fiatBalance;
 
+  /// The order ran out of time: a clock stops the money at the failed status.
+  /// The later ones stay on screen, as a new price brings the order back.
+  final bool expired;
+
   BullExchangeScene({
     required this.kind,
     required this.wallet,
     required List<BullExchangeLeg> legs,
     this.fiatBalance = true,
+    this.expired = false,
   }) : legs = List.unmodifiable(legs),
        assert(legs.isNotEmpty),
        assert(
@@ -266,11 +271,12 @@ final class BullExchangeScene {
       other.kind == kind &&
       other.wallet == wallet &&
       other.fiatBalance == fiatBalance &&
+      other.expired == expired &&
       listEquals(other.legs, legs);
 
   @override
   int get hashCode =>
-      Object.hash(kind, wallet, fiatBalance, Object.hashAll(legs));
+      Object.hash(kind, wallet, fiatBalance, expired, Object.hashAll(legs));
 }
 
 /// Which way the value travels relative to this device.

@@ -105,6 +105,37 @@ int _count(Uint8List bytes, ui.Color color) {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test(
+    'an expired order is stopped by a clock, not the failure square',
+    () async {
+      const wallet = BullExchangeWallet.bitcoin;
+      final scene = _scene(BullExchangeKind.sell, wallet);
+      final expired = BullExchangeScene(
+        kind: scene.kind,
+        wallet: wallet,
+        legs: scene.legs,
+        expired: true,
+      );
+      expect(expired, isNot(scene));
+      final failed = await _paint(
+        _progress(scene, completed: 0, failedAt: 0),
+        BullPaymentPhase.failed,
+      );
+      for (final reduced in [false, true]) {
+        final stopped = await _paint(
+          _progress(expired, completed: 0, failedAt: 0),
+          BullPaymentPhase.failed,
+          reduced: reduced,
+        );
+        expect(stopped, isNot(failed));
+        expect(
+          _count(stopped, PaymentAnimationPalette.standard.failure),
+          greaterThan(0),
+        );
+      }
+    },
+  );
+
   group('painter smoke', () {
     for (final kind in BullExchangeKind.values) {
       for (final wallet in [...BullExchangeWallet.values, null]) {
