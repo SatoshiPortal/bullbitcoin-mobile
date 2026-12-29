@@ -265,7 +265,7 @@
   "exchangeAmountInputValidationInvalid": "Montant invalide",
   "exchangeAmountOverBalance": "Plus que ton solde de {amount}",
   "exchangeBitcoinWalletsBitcoinAddressLabel": "Adresse Bitcoin",
-  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning (adresse LN)",
+  "exchangeBitcoinWalletsLightningAddressLabel": "Adresse Lightning",
   "exchangeBitcoinWalletsLiquidAddressLabel": "Adresse Liquid",
   "exchangeBitcoinWalletsEnterAddressHint": "Entrez l'adresse",
   "exchangeDcaAddressLabelBitcoin": "Adresse Bitcoin",

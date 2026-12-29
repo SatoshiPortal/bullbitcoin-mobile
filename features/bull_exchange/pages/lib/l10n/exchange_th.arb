@@ -250,8 +250,8 @@
   "delete": "ลบ",
   "cancel": "ยกเลิก",
   "exchangeBitcoinWalletsSaveSuccess": "ที่อยู่อีเมลที่บันทึกไว้",
-  "exchangeBitcoinWalletsLiquidAddressLabel": "กล่องไม้",
-  "exchangeBitcoinWalletsLightningAddressLabel": "ฟ้าผ่า (LN)",
+  "exchangeBitcoinWalletsLiquidAddressLabel": "ที่อยู่ Liquid",
+  "exchangeBitcoinWalletsLightningAddressLabel": "ที่อยู่ Lightning",
   "exchangeDcaAddressLabelLightning": "ที่อยู่",
   "continueButton": "อ่านต่อ",
   "autoBuyTitle": "ซื้ออัตโนมัติ",
@@ -1221,5 +1221,6 @@
   "exchangeCopyAmount": "คัดลอกจำนวน",
   "payPaymentMethod": "วิธีชำระเงิน",
   "payRecipientLabel": "ป้ายกำกับผู้รับ",
-  "exchangeSeeTradeDetails": "ดูรายละเอียดการซื้อขาย"
+  "exchangeSeeTradeDetails": "ดูรายละเอียดการซื้อขาย",
+  "exchangeBitcoinWalletsBitcoinAddressLabel": "ที่อยู่ Bitcoin"
 }

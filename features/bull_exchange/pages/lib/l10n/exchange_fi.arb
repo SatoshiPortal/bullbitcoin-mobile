@@ -252,7 +252,7 @@
   "exchangeAmountInputValidationInvalid": "Virheellinen määrä",
   "exchangeAmountOverBalance": "Enemmän kuin saldosi {amount}",
   "exchangeBitcoinWalletsBitcoinAddressLabel": "Bitcoin-osoite",
-  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning-osoite (LN)",
+  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning-osoite",
   "exchangeBitcoinWalletsLiquidAddressLabel": "Liquid-osoite",
   "exchangeBitcoinWalletsEnterAddressHint": "Syötä osoite",
   "exchangeDcaAddressLabelBitcoin": "Bitcoin-osoite",

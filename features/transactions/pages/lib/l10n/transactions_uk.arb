@@ -255,5 +255,6 @@
   "transactionDetailsRetry": "Повторити",
   "@transactionDetailsRetry": {
     "description": "Generic retry button label"
-  }
+  },
+  "globalDefaultBitcoinWalletLabel": "Безпечний біткоїн"
 }

@@ -252,7 +252,7 @@
   "exchangeAmountInputValidationInvalid": "অবৈধ পৰিমাণ",
   "exchangeAmountOverBalance": "আপোনাৰ {amount} বেলেন্সতকৈ বেছি",
   "exchangeBitcoinWalletsBitcoinAddressLabel": "Bitcoin ঠিকনা",
-  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning (LN ঠিকনা)",
+  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning ঠিকনা",
   "exchangeBitcoinWalletsLiquidAddressLabel": "Liquid ঠিকনা",
   "exchangeBitcoinWalletsEnterAddressHint": "ঠিকনা দিয়ক",
   "exchangeBitcoinWalletsSaveSuccess": "Wallet ঠিকনা সফলভাৱে সংৰক্ষণ হৈছে",

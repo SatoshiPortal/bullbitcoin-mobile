@@ -261,7 +261,7 @@
   "cancel": "বাতিল",
   "exchangeBitcoinWalletsSaveSuccess": "ওয়ালেট ঠিকানা সফলভাবে সংরক্ষিত হয়েছে",
   "exchangeBitcoinWalletsLiquidAddressLabel": "Liquid ঠিকানা",
-  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning (LN ঠিকানা)",
+  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning ঠিকানা",
   "exchangeDcaAddressLabelLightning": "লাইটনিং ঠিকানা",
   "continueButton": "চালিয়ে যান",
   "autoBuyTitle": "স্বয়ংক্রিয় ক্রয়",

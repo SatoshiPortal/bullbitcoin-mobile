@@ -1,5 +1,3 @@
-import 'package:bull_exchange/src/btc_network_l10n.dart';
-
 import 'dart:async';
 
 import 'package:exchange_pages/exchange_pages.dart'
@@ -158,7 +156,7 @@ class _EditorContent extends StatelessWidget {
           (
             icon: exchangeRailIconData(type),
             iconColor: type.color(context),
-            title: exchangeNetworkName(context, type),
+            title: _addressTitle(context, type),
             address: switch (ready.saved.getWallet(type)?.address) {
               final address? when address.isNotEmpty => address,
               _ => null,

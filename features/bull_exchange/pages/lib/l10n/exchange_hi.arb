@@ -261,7 +261,7 @@
   "cancel": "रद्द करना",
   "exchangeBitcoinWalletsSaveSuccess": "वॉलेट पता सफलतापूर्वक सहेजा गया",
   "exchangeBitcoinWalletsLiquidAddressLabel": "Liquid पता",
-  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning (LN पता)",
+  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning पता",
   "exchangeDcaAddressLabelLightning": "बिजली का पता",
   "continueButton": "जारी",
   "autoBuyTitle": "स्वचालित खरीद",

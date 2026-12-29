@@ -39,7 +39,7 @@ final class ExchangeAutoBuyFrame extends StatelessWidget {
               (
                 icon: BullIcons.currencyBitcoin,
                 iconColor: null,
-                title: loc.dcaWalletTypeBitcoin,
+                title: loc.exchangeBitcoinWalletsBitcoinAddressLabel,
                 address: _address,
                 onTap: () =>
                     AtlasLink.open(context, 'exchange-default-wallets'),
@@ -47,7 +47,7 @@ final class ExchangeAutoBuyFrame extends StatelessWidget {
               (
                 icon: BullIcons.waterDrop,
                 iconColor: null,
-                title: loc.dcaWalletTypeLightning,
+                title: loc.exchangeBitcoinWalletsLightningAddressLabel,
                 address: null,
                 onTap: () =>
                     AtlasLink.open(context, 'exchange-default-wallets'),
@@ -55,7 +55,7 @@ final class ExchangeAutoBuyFrame extends StatelessWidget {
               (
                 icon: BullIcons.waterDrop,
                 iconColor: null,
-                title: loc.dcaWalletTypeLiquid,
+                title: loc.exchangeBitcoinWalletsLiquidAddressLabel,
                 address: null,
                 onTap: () =>
                     AtlasLink.open(context, 'exchange-default-wallets'),

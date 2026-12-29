@@ -87,5 +87,6 @@
   "receivePrivateLabel": "Особиста мітка",
   "receiveRecipientMessage": "Особиста мітка",
   "receiveRecipientMessageHint": "Необов’язково, бачите лише ви",
-  "receiveLabelsAdd": "Додати"
+  "receiveLabelsAdd": "Додати",
+  "globalDefaultBitcoinWalletLabel": "Безпечний біткоїн"
 }

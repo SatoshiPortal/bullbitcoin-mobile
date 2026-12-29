@@ -235,8 +235,8 @@
   "fundExchangeSinpeWarningNoBitcoinDescription": " слово \"Bitcoin\" або \"Crypto\" в описі платежу. Заблокувати платіж.",
   "exchangeAmountInputValidationInvalid": "Сума недійсна",
   "exchangeAmountOverBalance": "Більше за твій баланс {amount}",
-  "exchangeBitcoinWalletsBitcoinAddressLabel": "Bitcoin адреса",
-  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning (LN адреса)",
+  "exchangeBitcoinWalletsBitcoinAddressLabel": "Bitcoin-адреса",
+  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning-адреса",
   "exchangeBitcoinWalletsEnterAddressHint": "Вхід",
   "save": "Зберегти",
   "delete": "Видалення",
@@ -871,5 +871,7 @@
   "exchangeCopyAmount": "Копіювати суму",
   "payPaymentMethod": "Спосіб оплати",
   "payRecipientLabel": "Мітка отримувача",
-  "exchangeSeeTradeDetails": "Деталі угоди"
+  "exchangeSeeTradeDetails": "Деталі угоди",
+  "globalDefaultBitcoinWalletLabel": "Безпечний біткоїн",
+  "exchangeBitcoinWalletsLiquidAddressLabel": "Liquid-адреса"
 }

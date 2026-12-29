@@ -246,7 +246,7 @@
   "exchangeDcaAddressLabelBitcoin": "Bitcoin adresa",
   "exchangeBitcoinWalletsSaveSuccess": "Peněženka adresa úspěšně zachránila",
   "exchangeBitcoinWalletsLiquidAddressLabel": "Liquid adresa",
-  "exchangeBitcoinWalletsLightningAddressLabel": "Blesk (LN adresa)",
+  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning adresa",
   "exchangeDcaAddressLabelLightning": "Blesková adresa",
   "continueButton": "Pokračovat",
   "autoBuyTitle": "Automatický nákup",

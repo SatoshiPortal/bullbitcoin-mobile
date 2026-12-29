@@ -257,7 +257,7 @@
   "delete": "Löschen",
   "exchangeDcaAddressLabelBitcoin": "Bitcoin-Adresse",
   "exchangeBitcoinWalletsLiquidAddressLabel": "Liquid-Adresse",
-  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning (LN-Adresse)",
+  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning-Adresse",
   "exchangeDcaAddressLabelLightning": "Lightning-Adresse",
   "save": "Speichern",
   "cancel": "Abbrechen",

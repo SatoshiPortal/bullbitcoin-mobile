@@ -252,7 +252,7 @@
   "exchangeAmountInputValidationInvalid": "Kiasi batili",
   "exchangeAmountOverBalance": "Zaidi ya salio lako la {amount}",
   "exchangeBitcoinWalletsBitcoinAddressLabel": "Anwani ya Bitcoin",
-  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning (anwani ya LN)",
+  "exchangeBitcoinWalletsLightningAddressLabel": "Anwani ya Lightning",
   "exchangeBitcoinWalletsLiquidAddressLabel": "Anwani ya Liquid",
   "exchangeBitcoinWalletsEnterAddressHint": "Weka anwani",
   "exchangeBitcoinWalletsSaveSuccess": "Anwani ya pochi imehifadhiwa kwa mafanikio",

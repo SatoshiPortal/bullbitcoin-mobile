@@ -253,7 +253,7 @@
   "exchangeAmountOverBalance": "შენს {amount} ბალანსზე მეტია",
   "save": "შენახვა",
   "exchangeBitcoinWalletsBitcoinAddressLabel": "Bitcoin მისამართი",
-  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning (LN მისამართი)",
+  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning მისამართი",
   "exchangeBitcoinWalletsLiquidAddressLabel": "Liquid მისამართი",
   "exchangeBitcoinWalletsEnterAddressHint": "შეიყვანეთ მისამართი",
   "exchangeBitcoinWalletsSaveSuccess": "საფულის მისამართი წარმატებით შეინახა",

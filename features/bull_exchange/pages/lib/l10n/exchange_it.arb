@@ -259,7 +259,7 @@
   "exchangeDcaAddressLabelBitcoin": "Indirizzo Bitcoin",
   "cancel": "Annulla",
   "exchangeBitcoinWalletsLiquidAddressLabel": "Indirizzo Liquid",
-  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning (indirizzo LN)",
+  "exchangeBitcoinWalletsLightningAddressLabel": "Indirizzo Lightning",
   "exchangeDcaAddressLabelLightning": "Indirizzo Lightning",
   "exchangeBitcoinWalletsSaveSuccess": "Indirizzo del portafoglio salvato con successo",
   "exchangeBitcoinWalletsDescription": "Imposta gli indirizzi predefiniti dei portafogli a cui inviare automaticamente i Bitcoin acquistati.",

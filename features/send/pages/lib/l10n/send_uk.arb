@@ -209,5 +209,6 @@
   "sendPayjoinLabel": "Payjoin",
   "sendSelfTransfer": "Переказ собі",
   "sendSubSatVbyteWarning": "Транзакції з комісією менше 1 sat/vB можуть підтверджуватися довше і можуть не поширитися на всі вузли.",
-  "sendErrorAmountBelowDust": "Сума менша за мінімально дозволену для цієї транзакції."
+  "sendErrorAmountBelowDust": "Сума менша за мінімально дозволену для цієї транзакції.",
+  "globalDefaultBitcoinWalletLabel": "Безпечний біткоїн"
 }

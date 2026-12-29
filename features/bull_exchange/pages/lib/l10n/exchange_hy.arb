@@ -252,7 +252,7 @@
   "exchangeAmountInputValidationInvalid": "Անվավեր գումար",
   "exchangeAmountOverBalance": "Ավելի շատ է քո {amount} մնացորդից",
   "exchangeBitcoinWalletsBitcoinAddressLabel": "Bitcoin հասցե",
-  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning (LN հասցե)",
+  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning հասցե",
   "exchangeBitcoinWalletsLiquidAddressLabel": "Liquid հասցե",
   "exchangeBitcoinWalletsEnterAddressHint": "Մուտքագրեք հասցեն",
   "exchangeBitcoinWalletsSaveSuccess": "Դրամապանակի հասցեն հաջողությամբ պահպանվեց",

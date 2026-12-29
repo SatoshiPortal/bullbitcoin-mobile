@@ -255,13 +255,13 @@
   "exchangeBitcoinWalletsDescription": "Otomatik Bitcoin geri çekilmeleri için varsayılan cüzdan adreslerini ayarlayın.",
   "exchangeBitcoinWalletsEnterAddressHint": "Enter address address address",
   "exchangeDcaAddressLabelLiquid": "Sıvı Adres",
-  "exchangeBitcoinWalletsBitcoinAddressLabel": "Bitcoin Adres",
+  "exchangeBitcoinWalletsBitcoinAddressLabel": "Bitcoin adresi",
   "delete": "Delete",
   "exchangeDcaAddressLabelBitcoin": "Bitcoin adresi",
   "cancel": "İptal",
   "exchangeBitcoinWalletsSaveSuccess": "Cüzdan adresi başarıyla kurtardı",
-  "exchangeBitcoinWalletsLiquidAddressLabel": "Sıvı Adres",
-  "exchangeBitcoinWalletsLightningAddressLabel": "Yıldırım (LN adresi)",
+  "exchangeBitcoinWalletsLiquidAddressLabel": "Liquid adresi",
+  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning adresi",
   "exchangeDcaAddressLabelLightning": "Lightning address",
   "continueButton": "Devam etmeye devam et",
   "autoBuyTitle": "Otomatik Alım",
@@ -534,7 +534,7 @@
   "@buyConfirmExpressWithdrawal": {
     "description": "Title for express withdrawal confirmation screen"
   },
-  "globalDefaultBitcoinWalletLabel": "Güvenli Bitcoin Bitcoin",
+  "globalDefaultBitcoinWalletLabel": "Güvenli Bitcoin",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },

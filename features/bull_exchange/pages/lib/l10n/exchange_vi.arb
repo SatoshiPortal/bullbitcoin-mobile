@@ -252,7 +252,7 @@
   "exchangeAmountInputValidationInvalid": "Số tiền không hợp lệ",
   "exchangeAmountOverBalance": "Nhiều hơn số dư {amount} của bạn",
   "exchangeBitcoinWalletsBitcoinAddressLabel": "Địa chỉ Bitcoin",
-  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning (địa chỉ LN)",
+  "exchangeBitcoinWalletsLightningAddressLabel": "Địa chỉ Lightning",
   "exchangeBitcoinWalletsLiquidAddressLabel": "Địa chỉ Liquid",
   "exchangeBitcoinWalletsEnterAddressHint": "Nhập địa chỉ",
   "exchangeBitcoinWalletsSaveSuccess": "Đã lưu địa chỉ ví thành công",

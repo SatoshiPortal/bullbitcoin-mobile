@@ -1088,11 +1088,11 @@
       }
     }
   },
-  "exchangeBitcoinWalletsBitcoinAddressLabel": "Bitcoin Address",
+  "exchangeBitcoinWalletsBitcoinAddressLabel": "Bitcoin address",
   "@exchangeBitcoinWalletsBitcoinAddressLabel": {
     "description": "Label for Bitcoin address field in exchange Bitcoin wallets"
   },
-  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning (LN address)",
+  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning address",
   "@exchangeBitcoinWalletsLightningAddressLabel": {
     "description": "Label for Lightning address field in exchange Bitcoin wallets"
   },
