@@ -252,5 +252,6 @@
   "coinsClose": "Fechar",
   "coinsCancel": "Cancelar",
   "coinsAddressCopied": "Endereço copiado para clipboard",
-  "coinsStatusConfirmed": "Confirmado"
+  "coinsStatusConfirmed": "Confirmado",
+  "coinsLabel": "Etiqueta"
 }

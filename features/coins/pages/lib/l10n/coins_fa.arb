@@ -286,5 +286,6 @@
   "coinsClose": "نزدیک",
   "coinsCancel": "لغو",
   "coinsAddressCopied": "آدرس کپی شده برای Clipboard",
-  "coinsStatusConfirmed": "تایید"
+  "coinsStatusConfirmed": "تایید",
+  "coinsLabel": "برچسب"
 }

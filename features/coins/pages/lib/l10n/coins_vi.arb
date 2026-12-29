@@ -245,5 +245,6 @@
   "coinsClose": "Đóng",
   "coinsCancel": "Hủy",
   "coinsAddressCopied": "Đã sao chép địa chỉ vào bộ nhớ tạm",
-  "coinsStatusConfirmed": "Đã xác nhận"
+  "coinsStatusConfirmed": "Đã xác nhận",
+  "coinsLabel": "Nhãn"
 }

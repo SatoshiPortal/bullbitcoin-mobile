@@ -252,5 +252,6 @@
   "coinsClose": "Chiudi",
   "coinsCancel": "Annulla",
   "coinsAddressCopied": "Indirizzo copiato negli appunti",
-  "coinsStatusConfirmed": "Confermato"
+  "coinsStatusConfirmed": "Confermato",
+  "coinsLabel": "Etichetta"
 }

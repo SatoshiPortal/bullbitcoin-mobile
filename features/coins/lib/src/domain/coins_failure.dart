@@ -16,6 +16,10 @@ final class CoinsUnfreezeFailure extends CoinsFailure {
   const CoinsUnfreezeFailure([super.logMessage]);
 }
 
+final class CoinsLabelFailure extends CoinsFailure {
+  const CoinsLabelFailure([super.logMessage]);
+}
+
 final class CoinsUnexpectedFailure extends CoinsFailure {
   const CoinsUnexpectedFailure([super.logMessage]);
 }

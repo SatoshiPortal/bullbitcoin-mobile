@@ -286,5 +286,6 @@
   "coinsClose": "বন্ধ",
   "coinsCancel": "বাতিল",
   "coinsAddressCopied": "ঠিকানা ক্লিপবোর্ডে কপি করা হয়েছে",
-  "coinsStatusConfirmed": "নিশ্চিত"
+  "coinsStatusConfirmed": "নিশ্চিত",
+  "coinsLabel": "লেবেল"
 }

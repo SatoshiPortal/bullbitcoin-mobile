@@ -1,3 +1,4 @@
+import 'package:label_editor/label_editor.dart' show LabelEditor;
 import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BuildContext, StatelessWidget, Widget;
@@ -71,6 +72,7 @@ class CoinsView extends StatelessWidget {
           // The actions stay under the list; they wait for a ticked coin.
           selection: visible.isNotEmpty
               ? (
+                  canLabel: state.selectedUtxos.isNotEmpty,
                   canSpend:
                       state.anySelectedUnfrozen && !state.anySelectedFrozen,
                   canFreeze: state.anySelectedUnfrozen,
@@ -150,6 +152,7 @@ class CoinsView extends StatelessWidget {
           onSend: () => _openTransaction(context, state, open: onSend),
           onSweep: () => _openTransaction(context, state, open: onSweep),
           onFreeze: () => _confirmFreeze(context, state),
+          onLabel: () => _manageLabels(context),
           onSelect: cubit.toggle,
           onToggle: cubit.toggle,
           onUnfreeze: () => _unfreeze(context, state),
@@ -171,6 +174,18 @@ class CoinsView extends StatelessWidget {
     };
     await open(outpoints);
     if (context.mounted) await context.read<CoinsCubit>().load();
+  }
+
+  Future<void> _manageLabels(BuildContext context) async {
+    final cubit = context.read<CoinsCubit>();
+    await LabelEditor.manage(
+      context,
+      labels: cubit.state.selectedLabels,
+      suggestionsFuture: Future.value(cubit.state.allLabels),
+      onAdd: cubit.addSelectedLabel,
+      onRemove: cubit.removeSelectedLabel,
+    );
+    if (!cubit.isClosed) cubit.keepVisibleSelection();
   }
 
   Future<void> _confirmFreeze(BuildContext context, CoinsState state) async {

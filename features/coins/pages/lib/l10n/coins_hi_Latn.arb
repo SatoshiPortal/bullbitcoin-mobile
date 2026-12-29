@@ -286,5 +286,6 @@
   "coinsClose": "Band Karo",
   "coinsCancel": "Cancel",
   "coinsAddressCopied": "Address clipboard mein copy ho gaya",
-  "coinsStatusConfirmed": "Confirmed"
+  "coinsStatusConfirmed": "Confirmed",
+  "coinsLabel": "Label"
 }

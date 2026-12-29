@@ -252,5 +252,6 @@
   "coinsClose": "Закрыть",
   "coinsCancel": "Отмена",
   "coinsAddressCopied": "Адрес, скопированный в буфер обмена",
-  "coinsStatusConfirmed": "Подтверждено"
+  "coinsStatusConfirmed": "Подтверждено",
+  "coinsLabel": "Метка"
 }

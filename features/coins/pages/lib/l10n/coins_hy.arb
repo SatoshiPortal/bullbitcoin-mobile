@@ -245,5 +245,6 @@
   "coinsClose": "Փակել",
   "coinsCancel": "Չեղարկել",
   "coinsAddressCopied": "Հասցեն պատճենվեց սեղմատախտակին",
-  "coinsStatusConfirmed": "Հաստատված"
+  "coinsStatusConfirmed": "Հաստատված",
+  "coinsLabel": "Պիտակ"
 }

@@ -250,5 +250,6 @@
   "coinsSelectCoins": "Виберіть монети",
   "coinsClose": "Закрити",
   "coinsAddressCopied": "Адреса копіюється на буфер",
-  "coinsStatusConfirmed": "Підтвердження"
+  "coinsStatusConfirmed": "Підтвердження",
+  "coinsLabel": "Мітка"
 }

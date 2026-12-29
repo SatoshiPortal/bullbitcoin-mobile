@@ -286,5 +286,6 @@
   "coinsClose": "Κλείστε κοντά",
   "coinsCancel": "Ακύρωση",
   "coinsAddressCopied": "Διεύθυνση που αντιγράφεται στο clipboard",
-  "coinsStatusConfirmed": "Επιβεβαιώθηκε"
+  "coinsStatusConfirmed": "Επιβεβαιώθηκε",
+  "coinsLabel": "Ετικέτα"
 }

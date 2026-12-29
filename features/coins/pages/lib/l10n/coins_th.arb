@@ -286,5 +286,6 @@
   "coinsClose": "ปิด",
   "coinsCancel": "ยกเลิก",
   "coinsAddressCopied": "ที่อยู่ไปยังคลิปบอร์ด",
-  "coinsStatusConfirmed": "ยืนยัน"
+  "coinsStatusConfirmed": "ยืนยัน",
+  "coinsLabel": "ป้ายกำกับ"
 }

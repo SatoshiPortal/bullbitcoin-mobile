@@ -4,11 +4,14 @@ import 'dart:async';
 
 import 'package:primitives/primitives.dart';
 import 'package:coins/src/domain/coins_failure.dart';
+import 'package:coins/src/domain/usecases/add_coin_label_usecase.dart';
 import 'package:coins/src/domain/usecases/freeze_utxos_usecase.dart';
+import 'package:coins/src/domain/usecases/remove_coin_label_usecase.dart';
 import 'package:coins/src/domain/usecases/get_utxos_usecase.dart';
 import 'package:coins/src/domain/usecases/refresh_coins_usecase.dart';
 import 'package:coins/src/domain/usecases/unfreeze_utxos_usecase.dart';
 import 'package:coins/src/domain/utxo_sort_filter.dart';
+import 'package:coins/src/domain/wallet_utxo.dart';
 import 'package:coins/src/presentation/coins_cubit.dart';
 import 'package:coins/src/presentation/coins_state.dart';
 import 'package:labels/labels.dart';
@@ -32,12 +35,19 @@ class _MockRefreshCoinsUsecase extends Mock implements RefreshCoinsUsecase {}
 
 class _MockLabels extends Mock implements Labels {}
 
+class _MockAddCoinLabelUsecase extends Mock implements AddCoinLabelUsecase {}
+
+class _MockRemoveCoinLabelUsecase extends Mock
+    implements RemoveCoinLabelUsecase {}
+
 void main() {
   late _MockGetUtxosUsecase getUtxos;
   late _MockFreezeUtxosUsecase freezeUtxos;
   late _MockUnfreezeUtxosUsecase unfreezeUtxos;
   late _MockRefreshCoinsUsecase refreshCoins;
   late _MockLabels labelsFacade;
+  late _MockAddCoinLabelUsecase addLabel;
+  late _MockRemoveCoinLabelUsecase removeLabel;
   late StreamController<WalletRevision> revisions;
   late StreamController<String> startedController;
   late StreamController<String> finishedController;
@@ -56,6 +66,8 @@ void main() {
     unfreezeUtxosUsecase: unfreezeUtxos,
     refreshCoinsUsecase: refreshCoins,
     loadCoinLabelFilters: LoadCoinLabelFiltersUsecase(labelsFacade),
+    addCoinLabelUsecase: addLabel,
+    removeCoinLabelUsecase: removeLabel,
     startedSyncs: startedController.stream,
     finishedSyncs: finishedController.stream,
   );
@@ -67,6 +79,8 @@ void main() {
     unfreezeUtxos = _MockUnfreezeUtxosUsecase();
     refreshCoins = _MockRefreshCoinsUsecase();
     labelsFacade = _MockLabels();
+    addLabel = _MockAddCoinLabelUsecase();
+    removeLabel = _MockRemoveCoinLabelUsecase();
     startedController = StreamController<String>.broadcast();
     finishedController = StreamController<String>.broadcast();
 
@@ -397,5 +411,151 @@ void main() {
       expect(cubit.state.selectedOutpoints, {'b:0'});
       await cubit.close();
     });
+  });
+
+  group('labels', () {
+    Label output(String text, String txId) => Label(
+      id: text.hashCode,
+      type: LabelType.output,
+      label: text,
+      reference: '$txId:0',
+    );
+
+    WalletUtxo labelled(String txId, List<String> labels) =>
+        walletUtxoFixture(txId: txId)
+            .copyWith(labels: [for (final text in labels) output(text, txId)]);
+
+    test('the shared labels are the ones every selected coin has', () async {
+      when(() => getUtxos.execute(walletId: any(named: 'walletId'))).thenAnswer(
+        (_) async => Ok([
+          labelled('a', ['rent', 'cold', 'kyc']),
+          labelled('b', ['cold', 'rent']),
+        ]),
+      );
+      final cubit = buildCubit();
+      await cubit.load();
+      cubit.enterSelect();
+      cubit.toggle('a:0');
+      expect(cubit.state.selectedLabels, ['rent', 'cold', 'kyc']);
+      cubit.toggle('b:0');
+      expect(cubit.state.selectedLabels, ['rent', 'cold']);
+      await cubit.close();
+    });
+
+    test(
+      'adding labels every selected coin, reloads and keeps the selection',
+      () async {
+        when(
+          () => getUtxos.execute(walletId: any(named: 'walletId')),
+        ).thenAnswer((_) async => Ok([labelled('a', []), labelled('b', [])]));
+        when(
+          () => addLabel.execute(
+            walletId: any(named: 'walletId'),
+            outpoints: any(named: 'outpoints'),
+            label: any(named: 'label'),
+          ),
+        ).thenAnswer((_) async => const Ok(null));
+        final cubit = buildCubit();
+        await cubit.load();
+        cubit.enterSelect();
+        cubit.toggle('a:0');
+        cubit.toggle('b:0');
+
+        expect(await cubit.addSelectedLabel('cold'), isTrue);
+
+        verify(
+          () => addLabel.execute(
+            walletId: walletId,
+            outpoints: [(txId: 'a', vout: 0), (txId: 'b', vout: 0)],
+            label: 'cold',
+          ),
+        ).called(1);
+        verify(() => getUtxos.execute(walletId: walletId)).called(2);
+        expect(cubit.state.selectedOutpoints, {'a:0', 'b:0'});
+        await cubit.close();
+      },
+    );
+
+    test(
+      'a removal that is not kept says so and puts no failure in state',
+      () async {
+        when(() => getUtxos.execute(walletId: any(named: 'walletId')))
+            .thenAnswer(
+              (_) async => Ok([
+                labelled('a', ['cold']),
+              ]),
+            );
+        when(
+          () => removeLabel.execute(
+            outpoints: any(named: 'outpoints'),
+            label: any(named: 'label'),
+          ),
+        ).thenAnswer((_) async => const Err(CoinsLabelFailure()));
+        final cubit = buildCubit();
+        await cubit.load();
+        cubit.enterSelect();
+        cubit.toggle('a:0');
+
+        expect(await cubit.removeSelectedLabel('cold'), isFalse);
+
+        expect(cubit.state.failure, isNull);
+        verify(() => getUtxos.execute(walletId: walletId)).called(2);
+        await cubit.close();
+      },
+    );
+
+    test('with nothing selected no label is written', () async {
+      when(() => getUtxos.execute(walletId: any(named: 'walletId')))
+          .thenAnswer((_) async => Ok([labelled('a', [])]));
+      final cubit = buildCubit();
+      await cubit.load();
+
+      expect(await cubit.addSelectedLabel('cold'), isFalse);
+      expect(await cubit.removeSelectedLabel('cold'), isFalse);
+
+      verifyNever(
+        () => addLabel.execute(
+          walletId: any(named: 'walletId'),
+          outpoints: any(named: 'outpoints'),
+          label: any(named: 'label'),
+        ),
+      );
+      await cubit.close();
+    });
+
+    test(
+      'a coin a removal hides from the filter leaves the selection',
+      () async {
+        var stored = [
+          labelled('a', ['cold']),
+          labelled('b', ['cold']),
+        ];
+        when(() => getUtxos.execute(walletId: any(named: 'walletId')))
+            .thenAnswer((_) async => Ok(stored));
+        when(
+          () => removeLabel.execute(
+            outpoints: any(named: 'outpoints'),
+            label: any(named: 'label'),
+          ),
+        ).thenAnswer((_) async {
+          stored = [
+            labelled('a', []),
+            labelled('b', ['cold']),
+          ];
+          return const Ok(null);
+        });
+        final cubit = buildCubit();
+        await cubit.load();
+        cubit.applyFilter(cubit.state.filter.copyWith(labels: {'cold'}));
+        cubit.enterSelect();
+        cubit.toggle('a:0');
+
+        expect(await cubit.removeSelectedLabel('cold'), isTrue);
+        cubit.keepVisibleSelection();
+
+        expect(cubit.state.selectedOutpoints, isEmpty);
+        await cubit.close();
+      },
+    );
   });
 }

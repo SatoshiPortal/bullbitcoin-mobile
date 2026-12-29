@@ -263,5 +263,6 @@
     }
   },
   "coinsSelectCoins": "동전 선택",
-  "coinsAddressCopied": "클립보드에 복사된 주소"
+  "coinsAddressCopied": "클립보드에 복사된 주소",
+  "coinsLabel": "라벨"
 }

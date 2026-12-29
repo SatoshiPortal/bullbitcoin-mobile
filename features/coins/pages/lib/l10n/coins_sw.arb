@@ -245,5 +245,6 @@
   "coinsClose": "Funga",
   "coinsCancel": "Ghairi",
   "coinsAddressCopied": "Anwani imenakiliwa",
-  "coinsStatusConfirmed": "Imethibitishwa"
+  "coinsStatusConfirmed": "Imethibitishwa",
+  "coinsLabel": "Lebo"
 }
