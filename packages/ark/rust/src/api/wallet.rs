@@ -1,7 +1,7 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::str::FromStr;
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
 
 use bark::ark::VtxoId;
 use bark::ark::vtxo::refresh::RefreshCosignerPolicy;
@@ -15,10 +15,31 @@ use bark::{Config, OpenWalletArgs, Wallet, WalletSeed};
 use bitcoin::bip32::{DerivationPath, Xpriv, Xpub};
 use bitcoin::hashes::{Hash, sha256};
 use bitcoin::secp256k1::{Keypair, Secp256k1};
-use bitcoin::{Amount, Network, Psbt, ScriptBuf};
+use bitcoin::{Amount, Network, Psbt, ScriptBuf, Txid};
 use flutter_rust_bridge::frb;
 use tokio::sync::{Mutex, RwLock};
 use zeroize::Zeroizing;
+
+use super::exit::{exit_checks, exit_tip, set_exit_checks, ExitChecks};
+
+/// The board fundings each account found short of confirmations, and the block height they were looked up at. Kept for the process, because a wallet is opened for each operation.
+static UNCONFIRMED_BOARDS: LazyLock<std::sync::Mutex<HashMap<String, (u32, HashSet<Txid>)>>> =
+    LazyLock::new(Default::default);
+
+/// Adds `found` to the fundings `account` found unconfirmed at `tip`, and returns them all.
+#[frb(ignore)]
+fn unconfirmed_boards(account: &str, tip: u32, found: Option<Txid>) -> HashSet<Txid> {
+    let Ok(mut all) = UNCONFIRMED_BOARDS.lock() else {
+        return HashSet::new();
+    };
+    let (height, fundings) = all.entry(account.to_owned()).or_default();
+    if *height != tip {
+        *height = tip;
+        fundings.clear();
+    }
+    fundings.extend(found);
+    fundings.clone()
+}
 
 
 /// About 30 days, the longest a server allows by default. The library's own default is only three days on mainnet, shorter than the seven the app calls near expiry.
@@ -378,15 +399,27 @@ impl ScuttleWallet {
             .map_err(|_| "Cannot sync mailbox".into())
     }
 
-    /// Advances registered boards from their funding confirmations.
+    /// Advances registered boards from their funding confirmations, once per block: one whose funding never reaches the chain stays unfinished, and would be looked up again on every pass.
     pub async fn sync_pending_boards(&self) -> Result<(), String> {
         let guard = self.wallet.lock().await;
         let session = guard.as_ref().ok_or("Wallet closed")?;
+        let tip = exit_tip(&session.wallet).await?;
+        if exit_checks(&self.account_id).boards_at == Some(tip) {
+            return Ok(());
+        }
         session
             .wallet
             .sync_pending_boards()
             .await
-            .map_err(|_| "Cannot sync pending boards".into())
+            .map_err(|_| "Cannot sync pending boards")?;
+        set_exit_checks(
+            &self.account_id,
+            ExitChecks {
+                boards_at: Some(tip),
+                ..exit_checks(&self.account_id)
+            },
+        );
+        Ok(())
     }
 
     /// Reads the chain source tip and cached native inventory without synchronizing it.
@@ -599,6 +632,8 @@ impl ScuttleWallet {
             .board_psbt(psbt, &funding)
             .await
             .map_err(|_| "Board outcome unknown")?;
+        // The new board has not been looked up at this height.
+        set_exit_checks(&self.account_id, ExitChecks::default());
         Ok(ScuttleBoardResult {
             funding_txid: pending.funding_tx.compute_txid().to_string(),
             movement_id: pending.movement_id.0,
@@ -621,14 +656,11 @@ impl ScuttleWallet {
         if wallet.network().await.map_err(|_| "Cannot read network")? != Network::Regtest {
             return Err("Board finalization restricted to regtest".into());
         }
-        wallet
-            .reconnect_server()
-            .await
-            .map_err(|_| "Cannot refresh board server")?;
-        let info = wallet
-            .require_ark_info()
-            .await
-            .map_err(|_| "Cannot read board server")?;
+        // Nothing changes until a new block, and a board that is never funded stays pending for good.
+        let height = exit_tip(&wallet.wallet).await?;
+        if unconfirmed_boards(&self.account_id, height, None).contains(&txid) {
+            return Ok(None);
+        }
         wallet.chain().invalidate_caches().await;
         let tip = wallet
             .chain()
@@ -641,13 +673,23 @@ impl ScuttleWallet {
             .await
             .map_err(|_| "Cannot read board funding confirmation")?
         else {
+            unconfirmed_boards(&self.account_id, tip.into(), Some(txid));
             return Ok(None);
         };
+        wallet
+            .reconnect_server()
+            .await
+            .map_err(|_| "Cannot refresh board server")?;
+        let info = wallet
+            .require_ark_info()
+            .await
+            .map_err(|_| "Cannot read board server")?;
         let confirmations = tip
             .checked_blocks_since(height)
             .ok_or("Board confirmation ahead of chain tip")?
             .saturating_add(1);
         if (confirmations as usize) < info.required_board_confirmations {
+            unconfirmed_boards(&self.account_id, tip.into(), Some(txid));
             return Ok(None);
         }
 
@@ -941,6 +983,16 @@ mod tests {
     use bitcoin::transaction::Version;
     use bitcoin::{OutPoint, ScriptBuf, Sequence, Transaction, TxIn, TxOut, WPubkeyHash, Witness};
     use std::sync::Arc;
+
+    #[test]
+    fn an_unconfirmed_board_is_looked_up_again_at_the_next_block() {
+        let funding = Txid::all_zeros();
+        assert!(unconfirmed_boards("boards", 7, None).is_empty());
+        unconfirmed_boards("boards", 7, Some(funding));
+        assert!(unconfirmed_boards("boards", 7, None).contains(&funding));
+        assert!(unconfirmed_boards("another", 7, None).is_empty());
+        assert!(unconfirmed_boards("boards", 8, None).is_empty());
+    }
 
     #[test]
     fn a_finished_recovery_is_complete_whatever_it_left_out() {

@@ -5129,7 +5129,7 @@ class ScuttleWalletImpl extends RustOpaque implements ScuttleWallet {
   Future<void> syncOnchain() => ScuttleCore.instance.api
       .crateApiWalletScuttleWalletSyncOnchain(that: this);
 
-  /// Advances registered boards from their funding confirmations.
+  /// Advances registered boards from their funding confirmations, once per block: one whose funding never reaches the chain stays unfinished, and would be looked up again on every pass.
   Future<void> syncPendingBoards() => ScuttleCore.instance.api
       .crateApiWalletScuttleWalletSyncPendingBoards(that: this);
 

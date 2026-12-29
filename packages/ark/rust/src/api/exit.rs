@@ -160,6 +160,7 @@ impl ScuttleWallet {
             ExitChecks {
                 observed_at: Some(tip),
                 advanced_at: (settled && due.is_empty() && waiting.is_empty()).then_some(tip),
+                ..exit_checks(&self.account_id)
             },
         );
         let mut remaining_sats = 0;
@@ -432,15 +433,17 @@ impl ScuttleWallet {
 /// The block heights at which an account's exits were last checked. The library asks the chain source about every transaction of every exit, one by one, which takes many seconds during which the wallet can do nothing else, while between two blocks nothing moves. Kept for the process, because a wallet is opened for each operation.
 #[frb(ignore)]
 #[derive(Clone, Copy, Default)]
-struct ExitChecks {
-    observed_at: Option<u32>,
-    advanced_at: Option<u32>,
+pub(super) struct ExitChecks {
+    pub(super) observed_at: Option<u32>,
+    pub(super) advanced_at: Option<u32>,
+    /// When the unfinished boards were, for the same reason.
+    pub(super) boards_at: Option<u32>,
 }
 
 static EXIT_CHECKS: LazyLock<Mutex<HashMap<String, ExitChecks>>> = LazyLock::new(Mutex::default);
 
 #[frb(ignore)]
-fn exit_checks(account: &str) -> ExitChecks {
+pub(super) fn exit_checks(account: &str) -> ExitChecks {
     EXIT_CHECKS
         .lock()
         .ok()
@@ -449,14 +452,14 @@ fn exit_checks(account: &str) -> ExitChecks {
 }
 
 #[frb(ignore)]
-fn set_exit_checks(account: &str, checks: ExitChecks) {
+pub(super) fn set_exit_checks(account: &str, checks: ExitChecks) {
     if let Ok(mut all) = EXIT_CHECKS.lock() {
         all.insert(account.to_owned(), checks);
     }
 }
 
 #[frb(ignore)]
-async fn exit_tip(wallet: &bark::Wallet) -> Result<u32, String> {
+pub(super) async fn exit_tip(wallet: &bark::Wallet) -> Result<u32, String> {
     let tip = wallet.chain().tip().await;
     tip.map(Into::into)
         .map_err(|_| "Cannot observe chain tip".into())

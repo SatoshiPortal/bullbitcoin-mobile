@@ -11,7 +11,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'payments.dart';
 import 'payouts.dart';
 
-// These functions are ignored because they are not marked as `pub`: `child_account_id`, `cosigner_policy`, `decode_funding`, `encode_funding`, `first_reserve_keypair`, `first_reserve_script`, `map_recovery`, `overdue_refresh_inputs`, `validate_unsigned_board`, `wallet_config`
+// These functions are ignored because they are not marked as `pub`: `child_account_id`, `cosigner_policy`, `decode_funding`, `encode_funding`, `first_reserve_keypair`, `first_reserve_script`, `map_recovery`, `overdue_refresh_inputs`, `unconfirmed_boards`, `validate_unsigned_board`, `wallet_config`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `ScuttleSession`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `deref`, `eq`, `eq`, `fmt`, `fmt`
 
@@ -221,7 +221,7 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
   /// Brings the coins of expiry payouts up to date with the chain. A wallet that holds none has nothing to look up.
   Future<void> syncOnchain();
 
-  /// Advances registered boards from their funding confirmations.
+  /// Advances registered boards from their funding confirmations, once per block: one whose funding never reaches the chain stays unfinished, and would be looked up again on every pass.
   Future<void> syncPendingBoards();
 
   /// Spendable VTXOs the wallet has to refresh itself, in the next round. The scheduled refresh is what renews a VTXO, so there are none before its time: only once one was missed, was never scheduled or would come too late, or when a VTXO cannot be sent again without a refresh. The library then refreshes every VTXO near its expiry along.
