@@ -2547,14 +2547,22 @@ void main() {
     },
   );
 
-  for (final variant in ['BIP321 alias', 'PQ offer']) {
+  for (final variant in [
+    'BIP321 alias',
+    'PQ offer',
+    'expired PQ offer',
+    'new PQ offer',
+  ]) {
     test(
-      'a fresh engine refuses a $variant for a stored 0.26 sender',
+      'a fresh engine handles a $variant with 0.26 sender identity',
       () async {
         final fixture = jsonDecode(
           File('test/fixtures/payjoin_026_events.json').readAsStringSync(),
         ) as Map<String, dynamic>;
         final legacyUri = fixture['uri'] as String;
+        final expired = variant == 'expired PQ offer';
+        final existing = variant != 'new PQ offer';
+        final fetchesKeys = expired || !existing;
         final model =
             sender(
               uri: legacyUri,
@@ -2562,9 +2570,10 @@ void main() {
               originalTxId: fixture['fallbackTxId'] as String,
             ).copyWith(
               sender: jsonEncode(fixture['senderEvents']),
-              hasNetworkEvidence: true,
+              isExpired: expired,
+              hasNetworkEvidence: !expired,
             );
-        await local.storeSender(model);
+        if (existing) await local.storeSender(model);
         await engine.dispose();
 
         final dio = Dio();
@@ -2574,7 +2583,13 @@ void main() {
           InterceptorsWrapper(
             onRequest: (options, handler) {
               posts++;
-              handler.reject(DioException(requestOptions: options));
+              handler.resolve(
+                Response<List<int>>(
+                  requestOptions: options,
+                  data: [0],
+                  statusCode: 200,
+                ),
+              );
             },
           ),
         );
@@ -2593,7 +2608,7 @@ void main() {
           labels: labels,
           log: PayjoinLogger.silent,
         );
-        final alias = variant == 'PQ offer'
+        final alias = variant != 'BIP321 alias'
             ? legacyUri.replaceFirst('-RK1', '-PQ1-RK1')
             : legacyUri
                   .replaceFirst('pj=', 'req-PJ=')
@@ -2603,6 +2618,7 @@ void main() {
           network: model.network,
           requestUri: alias,
         );
+        expect(posts, 0);
         await expectLater(
           engine.createPayjoinSender(
             walletId: model.walletId,
@@ -2612,13 +2628,30 @@ void main() {
             amountSat: model.amountSat,
             networkFeesSatPerVb: 1,
           ),
-          throwsA(isA<PayjoinSessionConflictException>()),
+          throwsA(
+            fetchesKeys
+                ? isA<SendCreationException>().having(
+                    (error) => error.originalMayBeDelivered,
+                    'originalMayBeDelivered',
+                    isFalse,
+                  )
+                : isA<PayjoinSessionConflictException>(),
+          ),
         );
-        expect(posts, 0);
-        expect(resumed?.id, model.id);
+        // A new attempt must retain the fresh URI's PQ advertisement; a
+        // resumed lookup uses only the compatible identity and does no I/O.
+        expect(posts, fetchesKeys ? 3 : 0);
+        expect(resumed?.id, existing ? model.id : null);
         expect(
           await local.fetchSender(network: model.network, uri: legacyUri),
-          model,
+          existing ? model : null,
+        );
+        verifyNever(() => transactions.watchWallet(model.walletId));
+        verifyNever(
+          () => blockchain.broadcastTransaction(
+            network: model.network,
+            transaction: any(named: 'transaction'),
+          ),
         );
       },
     );

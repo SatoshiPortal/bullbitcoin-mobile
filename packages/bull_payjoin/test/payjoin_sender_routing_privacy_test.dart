@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:bull_payjoin/bull_payjoin.dart'
     show PayjoinLogCode, PayjoinLogEvent, PayjoinLogPort;
@@ -7,6 +9,8 @@ import 'package:bull_payjoin/src/engine/payjoin_constants.dart';
 import 'package:bull_payjoin/src/engine/payjoin_logger.dart';
 import 'package:bull_payjoin/src/engine/pdk_payjoin_datasource.dart';
 import 'package:dio/dio.dart';
+import 'package:fake_async/fake_async.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:payjoin/payjoin.dart' as pdk;
 import 'package:primitives/primitives.dart';
 import 'package:test/test.dart';
@@ -28,7 +32,309 @@ final class _CaptureLogPort implements PayjoinLogPort {
   void write(PayjoinLogEvent event) => events.add(event);
 }
 
+final class _FakePqKeys extends Fake implements pdk.PqKeys {}
+
+final class _FakeDecapsulationException extends Fake
+    implements pdk.DecapsulationException {}
+
+final class _UnknownPqStep extends Fake implements pdk.PqKeyFetchStep {}
+
 void main() {
+  group('advertised sender PQ', () {
+    const network = BitcoinNetwork.testnet;
+    TypeMatcher<SendCreationException> failed({
+      required bool originalMayBeDelivered,
+    }) => isA<SendCreationException>().having(
+      (error) => error.originalMayBeDelivered,
+      'originalMayBeDelivered',
+      originalMayBeDelivered,
+    );
+    final terminalFailure = failed(originalMayBeDelivered: false);
+    late Dio dio;
+    late PdkPayjoinDatasource datasource;
+    late List<RequestOptions> requests;
+    late int? requestsAtPersist;
+    late void Function(RequestOptions, RequestInterceptorHandler) reply;
+
+    setUp(() {
+      requests = [];
+      requestsAtPersist = null;
+      reply = (options, handler) {
+        handler.resolve(
+          Response<List<int>>(
+            requestOptions: options,
+            data: [0], // Not an OHTTP response: native PQ returns Retry.
+            statusCode: 200,
+          ),
+        );
+      };
+      dio = Dio();
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            requests.add(options);
+            reply(options, handler);
+          },
+        ),
+      );
+    });
+
+    tearDown(() async {
+      await datasource.dispose();
+      dio.close(force: true);
+    });
+
+    Future<void> send(
+      String offer, {
+      BitcoinNetwork onNetwork = network,
+      SenderPqKeyResponse? keyResponse,
+      List<Uri>? servers,
+    }) {
+      datasource = PdkPayjoinDatasource(
+        dio: dio,
+        log: PayjoinLogger.silent,
+        codec: const TestPayjoinCodec(),
+        senderPqKeyResponse: keyResponse,
+        servers:
+            servers ??
+            [
+              Uri.https('relay.example.com'), // Same operator as the directory.
+              Uri.https('relay.example.org'),
+            ],
+      );
+      return datasource.createSender(
+        walletId: 'fixture-wallet',
+        network: onNetwork,
+        request: datasource.prepareSenderRequest(offer),
+        originalPsbt: _originalPsbt,
+        amountSat: 10000,
+        networkFeesSatPerVb: 4,
+        persistBeforePost: (_) async => requestsAtPersist = requests.length,
+      );
+    }
+
+    test('exhausts native Retry without posting or persisting', () async {
+      await expectLater(
+        send(
+          _offer(),
+          servers: [
+            Uri.https('relay.example.com'),
+            Uri.https('relay.example.org'),
+            Uri.https('relay.example.net'),
+          ],
+        ),
+        throwsA(terminalFailure),
+      );
+      expect(requestsAtPersist, isNull);
+      expect(requests, hasLength(3));
+      expect(
+        requests.take(2).map((request) => request.uri.host),
+        unorderedEquals(['relay.example.org', 'relay.example.net']),
+      );
+      expect(requests.last.uri.host, requests.first.uri.host);
+      for (final request in requests) {
+        expect(request.followRedirects, isFalse);
+        expect(request.method, 'POST');
+        expect(request.data, isA<Uint8List>());
+        expect(
+          request.uri.path.toLowerCase(),
+          '/https://directory.example.com/',
+        );
+        expect(request.uri.fragment, isEmpty);
+        expect(request.uri.query, isEmpty);
+      }
+      expect(requests[0].data, isNot(orderedEquals(requests[1].data)));
+      expect(requests[1].data, isNot(orderedEquals(requests[2].data)));
+    });
+
+    for (final mode in ['classic URI', 'unsupported suite', 'ready keys']) {
+      test(
+        '$mode posts one original, after any key fetch and persistence',
+        () async {
+          final keys = _FakePqKeys();
+          final next = mode == 'unsupported suite'
+              ? pdk.UnsupportedSuitePqKeyFetchStep()
+              : pdk.ReadyPqKeyFetchStep(keys);
+          var keyResponses = 0;
+          var applications = 0;
+          await expectLater(
+            send(
+              _offer(pq: mode != 'classic URI'),
+              keyResponse: (_, _, _) {
+                keyResponses++;
+                return (
+                  step: next,
+                  withKeys: (builder, receivedKeys) {
+                    applications++;
+                    expect(receivedKeys, same(keys));
+                    expect(requestsAtPersist, isNull);
+                    return builder; // Native keys are opaque to this test.
+                  },
+                );
+              },
+            ),
+            throwsA(failed(originalMayBeDelivered: true)),
+          );
+          final keyFetches = mode == 'classic URI' ? 0 : 1;
+          expect(keyResponses, keyFetches);
+          expect(applications, mode == 'ready keys' ? 1 : 0);
+          expect(requestsAtPersist, keyFetches);
+          expect(requests, hasLength(keyFetches + 1));
+        },
+      );
+    }
+
+    test('does not retry or downgrade a terminal native response', () async {
+      await expectLater(
+        send(
+          _offer(),
+          keyResponse: (_, _, _) => throw pdk.DecapsulationSenderException(
+            _FakeDecapsulationException(),
+          ),
+        ),
+        throwsA(terminalFailure),
+      );
+      expect(requests, hasLength(1));
+      expect(requestsAtPersist, isNull);
+    });
+
+    test('does not downgrade an unrecognized binding result', () async {
+      await expectLater(
+        send(
+          _offer(),
+          keyResponse: (_, _, _) => (
+            step: _UnknownPqStep(),
+            withKeys: (_, _) => fail('unexpected key application'),
+          ),
+        ),
+        throwsA(terminalFailure),
+      );
+      expect(requests, hasLength(1));
+      expect(requestsAtPersist, isNull);
+    });
+
+    test('does not post if applying verified keys throws', () async {
+      const privateDetails = 'private binding details';
+      await expectLater(
+        send(
+          _offer(),
+          keyResponse: (_, _, _) => (
+            step: pdk.ReadyPqKeyFetchStep(_FakePqKeys()),
+            withKeys: (_, _) =>
+                throw pdk.UniffiInternalError.panicked(privateDetails),
+          ),
+        ),
+        throwsA(
+          failed(originalMayBeDelivered: false).having(
+            (error) => error.message,
+            'message',
+            isNot(contains(privateDetails)),
+          ),
+        ),
+      );
+      expect(requests, hasLength(1));
+      expect(requestsAtPersist, isNull);
+    });
+
+    test(
+      'a relay redirect ends PQ without following it or downgrading',
+      () async {
+        reply = (options, handler) {
+          handler.reject(
+            DioException(
+              requestOptions: options,
+              type: DioExceptionType.badResponse,
+              response: Response<void>(
+                requestOptions: options,
+                statusCode: 302,
+                headers: Headers.fromMap({
+                  'location': ['https://directory.example.com/key'],
+                }),
+              ),
+            ),
+          );
+        };
+        await expectLater(
+          send(
+            _offer(),
+            servers: [
+              Uri.https('relay.example.org'),
+              Uri.https('relay.example.net'),
+            ],
+          ),
+          throwsA(terminalFailure),
+        );
+        expect(requestsAtPersist, isNull);
+        expect(requests.single.followRedirects, isFalse);
+        expect(
+          requests.single.uri.host,
+          isIn(['relay.example.org', 'relay.example.net']),
+        );
+      },
+    );
+
+    test('no request is sent without an independent relay', () async {
+      await expectLater(
+        send(_offer(), servers: [Uri.https('relay.example.com')]),
+        throwsA(terminalFailure),
+      );
+      expect(requestsAtPersist, isNull);
+      expect(requests, isEmpty);
+    });
+
+    test('an expired PQ request fails locally before persisting', () async {
+      await expectLater(
+        send(_expiredBip21.replaceFirst('-RK1', '-PQ1-RK1')),
+        throwsA(terminalFailure),
+      );
+      expect(requestsAtPersist, isNull);
+      expect(requests, isEmpty);
+    });
+
+    test('regtest without trust refuses instead of using production', () async {
+      await expectLater(
+        send(_offer(), onNetwork: BitcoinNetwork.regtest),
+        throwsA(terminalFailure),
+      );
+      expect(requestsAtPersist, isNull);
+      expect(requests, isEmpty);
+    });
+
+    test('disposal cancels key fetch with no persisted attempt', () async {
+      final started = Completer<RequestOptions>();
+      reply = (options, _) => started.complete(options);
+      final sending = expectLater(send(_offer()), throwsA(terminalFailure));
+      final request = await started.future;
+      await datasource.dispose();
+      await sending;
+      expect(request.cancelToken?.isCancelled, isTrue);
+      expect(requestsAtPersist, isNull);
+    }, timeout: const Timeout(Duration(seconds: 5)));
+
+    test('the key fetch budget cancels a stalled relay', () {
+      fakeAsync((time) {
+        reply = (_, _) {}; // Leave the request unresolved until cancellation.
+        Object? failure;
+        unawaited(
+          send(_offer()).then<void>(
+            (_) {},
+            onError: (Object error) {
+              failure = error;
+            },
+          ),
+        );
+        time.elapse(Duration.zero);
+        expect(requests, hasLength(1));
+        time.elapse(const Duration(seconds: 15));
+        expect(requests.single.cancelToken?.isCancelled, isTrue);
+        expect(failure, terminalFailure);
+        expect(requestsAtPersist, isNull);
+        unawaited(datasource.dispose());
+        time.flushMicrotasks();
+      });
+    });
+  });
+
   test('an expired URI does not mark a server as unreachable', () async {
     final port = _CaptureLogPort();
     var requests = 0;
@@ -130,6 +436,16 @@ void main() {
       );
     },
   );
+}
+
+String _offer({bool pq = true}) {
+  final receiver = pdk.ReceiverBuilder(
+    address: '2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7',
+    directory: 'https://directory.example.com',
+    ohttpKeys: pdk.OhttpKeys.decode(bytes: base64Decode(_ohttpKeys)),
+  ).build().save(persister: InMemoryJsonReceiverSessionPersister());
+  final uri = receiver.pjUri().asString();
+  return pq ? uri.replaceFirst('-RK1', '-PQ1-RK1') : uri;
 }
 
 Future<void> _expectSenderRoutes({
