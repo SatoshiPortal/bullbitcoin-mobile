@@ -107,7 +107,7 @@ class _ReceiveQrContainerState extends State<ReceiveQrContainer> {
           ? widget.orderSwapUnderReview?.call(order)
           : null,
       // Prototype `r-btc-more`: the amount is a row that opens its sheet.
-      amountInput: lightning ? null : const ReceiveRequestAmountField(),
+      amountInput: null,
       invoice: lightning
           ? ReceiveInvoiceData(
               amount: _amount(
@@ -135,6 +135,7 @@ class _ReceiveQrContainerState extends State<ReceiveQrContainer> {
           : ReceiveAdvancedSettings(
               openPayjoinSettings: widget.openPayjoinSettings,
               inline: true,
+              amount: const ReceiveRequestAmountField(),
             ),
       walletPicker: lightning ? null : const ReceiveWalletPickerField(),
       qrLogo: _qrLogo(context),

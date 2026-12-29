@@ -60,10 +60,14 @@ class ReceiveAdvancedSettings extends StatefulWidget {
   /// shown by its number with a New address action.
   final bool inline;
 
+  /// The requested amount, drawn between the private label and the address.
+  final Widget? amount;
+
   const ReceiveAdvancedSettings({
     super.key,
     this.openPayjoinSettings,
     this.inline = false,
+    this.amount,
   });
 
   static Future<void> show(
@@ -133,6 +137,17 @@ class _ReceiveAdvancedSettingsState extends State<ReceiveAdvancedSettings> {
     }
   }
 
+  void _submitMessage(String value) {
+    final note = value.trim();
+    if (_validate(note) != null) return;
+    final bloc = context.read<ReceiveBloc>()
+      ..add(ReceiveNoteChanged(note))
+      ..add(const ReceiveNoteSaved());
+    _messageFocus.unfocus();
+    if (note.isEmpty || bloc.isClosed) return;
+    setState(() => _suggestions = {note, ..._suggestions});
+  }
+
   Future<void> _pickWallet(ReceiveState state) =>
       pickReceiveWallet(context, state);
 
@@ -179,6 +194,7 @@ class _ReceiveAdvancedSettingsState extends State<ReceiveAdvancedSettings> {
         messageReadOnly: state.creatingSwap,
         messageError: _messageError,
         onMessageChanged: _changeMessage,
+        onMessageSubmitted: _submitMessage,
         suggestions: _suggestions,
         payjoin: state.advancedOptions.showPayjoin
             ? ReceivePayjoinToggleTile(
@@ -189,6 +205,7 @@ class _ReceiveAdvancedSettingsState extends State<ReceiveAdvancedSettings> {
                 },
               )
             : null,
+        amount: widget.amount,
         newAddress: !state.advancedOptions.showNewAddress
             ? null
             : inline
