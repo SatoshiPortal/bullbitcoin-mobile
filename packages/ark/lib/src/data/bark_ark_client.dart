@@ -78,13 +78,24 @@ final class BarkArkClient implements ArkClient {
     return task;
   }
 
+  /// Since an exit fee was last refused because the wallet was busy.
+  Stopwatch? _exitFeeRefused;
+
+  /// Whether an exit fee waits for its turn. Its payer asks again every second: one that stopped asking holds nothing back.
+  bool get _exitFeeWaits => switch (_exitFeeRefused) {
+    final refused? => refused.elapsed < const Duration(seconds: 3),
+    null => false,
+  };
+
   Future<Result<T, ArkWalletFailure>> _exclusive<T>(
     ArkAccountId account,
     Future<Result<T, ArkWalletFailure>> Function(ArkStore store, String path)
     action, {
     bool create = false,
     bool forbidBackground = false,
+    bool afterExitFee = false,
   }) => _track(() async {
+    if (afterExitFee && _exitFeeWaits) return const Err(ArkWriterBusyFailure());
     if (!_mayRun(account)) {
       return const Err(ArkUnavailableFailure(ArkFailureReason.budgetExhausted));
     }
@@ -298,7 +309,7 @@ final class BarkArkClient implements ArkClient {
     if (executionMode != ArkExecutionMode.foreground) {
       return const Err(ArkUnavailableFailure());
     }
-    return _exclusive(
+    final result = await _exclusive(
       account,
       (store, path) =>
           _session(store, path, account, (session, source, _) async {
@@ -310,6 +321,11 @@ final class BarkArkClient implements ArkClient {
             return Ok(paid);
           }),
     );
+    _exitFeeRefused = switch (result) {
+      Err(failure: ArkWriterBusyFailure()) => Stopwatch()..start(),
+      _ => null,
+    };
+    return result;
   }
 
   @override
@@ -1022,6 +1038,7 @@ final class BarkArkClient implements ArkClient {
     required bool renew,
   }) => _exclusive(
     account,
+    afterExitFee: !renew,
     (store, path) => _session(store, path, account, (
       session,
       source,

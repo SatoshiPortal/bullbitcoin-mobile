@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:ark/ark.dart';
 import 'package:ark/src/data/bark_ark_client.dart';
 import 'package:ark/src/data/ark_store.dart';
+import 'package:ark/src/data/ark_writer_lock.dart';
 import 'package:ark/src/domain/ark_execution_policy.dart';
 import 'package:primitives/primitives.dart';
 import 'package:test/test.dart';
@@ -529,6 +530,31 @@ void main() {
     await exitInProgress();
     final unasked = await fees();
     expect((unasked.accepted, unasked.paid), (Sats.zero, Sats.zero));
+  });
+
+  test('a sync steps aside for an exit fee that waits', () async {
+    await startExit();
+    await exitInProgress();
+    final fee = ArkExitFee(
+      exitTxid: 'exit',
+      anchor: (txId: 'exit', vout: 1),
+      anchorAmount: Sats.zero,
+      feeByCoins: [Sats.fromInt(300)],
+    );
+    Future<Result<bool, ArkWalletFailure>> pay() => client.payExitFee(
+      account,
+      fee,
+      child: Uint8List(1),
+      cost: Sats.fromInt(300),
+    );
+    final lock = (ArkWriterLock.acquire(
+      '${temp.path}/lifecycle.sqlite',
+    ) as Ok<ArkWriterLock, ArkWalletFailure>).value;
+    expect(await pay(), isA<Err>());
+    lock.release();
+    expect(await client.synchronize(account, renew: false), isA<Err>());
+    expect(await pay(), isA<Ok>());
+    expect(await client.synchronize(account, renew: false), isA<Ok>());
   });
 
   test('without an exit in progress nothing is broadcast', () async {

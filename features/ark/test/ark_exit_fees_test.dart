@@ -227,6 +227,18 @@ void main() {
       expect(changes, [true, false]);
     });
 
+    test('a fee that never gets its turn is told the second time', () async {
+      client.progressed = Ok(due(['a']));
+      client.paid = const Err(ArkWriterBusyFailure());
+      await pass();
+      expect(funding.needsUser, isFalse);
+      await pass();
+      expect(funding.stuck, isTrue);
+      client.paid = const Ok(true);
+      expect(await pass(), isA<Ok>());
+      expect(funding.needsUser, isFalse);
+    });
+
     test('a wallet busy with another pass is not a failure', () async {
       client.progressed = const Err(ArkWriterBusyFailure());
       await pass();

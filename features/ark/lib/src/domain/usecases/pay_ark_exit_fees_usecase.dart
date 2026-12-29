@@ -60,6 +60,10 @@ final class PayArkExitFeesUsecase {
           return const Ok(null);
         case Err(failure: ArkPaymentInsufficientFundsFailure()):
           return _short(account, fees);
+        case Err(failure: ArkOperationBusyFailure()):
+          // It never got its turn, so nothing was sent.
+          _funding.failed();
+          return const Err(ArkOperationBusyFailure());
         case Err(:final failure):
           return Err(failure);
       }
