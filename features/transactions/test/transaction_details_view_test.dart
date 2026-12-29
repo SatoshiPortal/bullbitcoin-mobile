@@ -12,6 +12,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:label_editor/label_editor.dart' show LabelEditorLocalizations;
 import 'package:labels/labels.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mempool/mempool.dart';
@@ -332,6 +333,7 @@ void main() {
         localizationsDelegates: const [
           ...TransactionsLocalizations.localizationsDelegates,
           TransactionsLocalizations.delegate,
+          LabelEditorLocalizations.delegate,
           bullUiLocalizationsDelegate,
           ...GlobalMaterialLocalizations.delegates,
         ],
@@ -1961,26 +1963,30 @@ void main() {
   });
 
   group('details view', () {
-    testWidgets('Add note opens an empty sheet and saves only the new note', (
+    testWidgets('Add note opens the labels sheet and adds the typed label', (
       tester,
     ) async {
       await pump(tester, query: '?view=details');
       await tester.tap(button('Add note'));
       await tester.pumpAndSettle();
-      final sheet = find.byType(BullNoteSheet);
+      final sheet = find.byType(BullLabelsSheet);
       expect(sheet, findsOneWidget);
       final input = find.descendant(
         of: sheet,
         matching: find.byType(EditableText),
       );
       expect(tester.widget<EditableText>(input).controller.text, isEmpty);
-      expect(tester.widget<BullButton>(button('Save')).disabled, isTrue);
       await tester.enterText(input, '  December savings  ');
-      await tester.pump();
-      expect(tester.widget<BullButton>(button('Save')).disabled, isFalse);
-      await tester.tap(button('Save'));
+      await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
       expect(details.savedNotes, ['December savings']);
+      expect(tester.widget<EditableText>(input).controller.text, isEmpty);
+      expect(
+        find.descendant(of: sheet, matching: find.text('December savings')),
+        findsOneWidget,
+      );
+      await tester.tap(button('Done'));
+      await tester.pumpAndSettle();
       expect(sheet, findsNothing);
     });
 

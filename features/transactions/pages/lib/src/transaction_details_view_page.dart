@@ -528,26 +528,6 @@ class TransactionDetailsViewPage extends StatelessWidget {
     this.actions = const [],
   });
 
-  static Future<String?> editNote(
-    BuildContext context, {
-    Future<Set<String>>? suggestionsFuture,
-  }) {
-    final loc = TransactionsLocalizations.of(context);
-    return BullBottomSheet.show<String>(
-      context: context,
-      avoidKeyboard: true,
-      child: Builder(
-        builder: (sheetContext) => BullNoteSheet(
-          title: loc.transactionNoteAddTitle,
-          inputLabel: loc.transactionNoteHint,
-          saveLabel: loc.txDetailsSave,
-          suggestionsFuture: suggestionsFuture,
-          onSave: (note) => Navigator.of(sheetContext).pop(note),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final loc = TransactionsLocalizations.of(context);

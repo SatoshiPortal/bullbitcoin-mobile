@@ -7,6 +7,8 @@ import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:label_editor_pages/label_editor_pages.dart'
+    show LabelsManageSheet;
 import 'package:transactions_pages/transactions_pages.dart';
 import 'package:go_router/go_router.dart';
 import 'package:primitives/primitives.dart';
@@ -368,12 +370,18 @@ class ActivityTransactionDetailsFrame extends StatelessWidget {
               if (!funding)
                 (
                   kind: .addNote,
-                  onPressed: () async {
-                    final note = await TransactionDetailsViewPage.editNote(
-                      context,
-                    );
-                    if (note != null && context.mounted) change(note: true);
-                  },
+                  onPressed: () => LabelsManageSheet.show(
+                    context,
+                    labels: [if (view.note) activitySampleNote],
+                    onAdd: (_) async {
+                      change(note: true);
+                      return true;
+                    },
+                    onRemove: (_) async {
+                      change(note: false);
+                      return true;
+                    },
+                  ),
                 ),
               if (linkId == 'sample-pending')
                 (
