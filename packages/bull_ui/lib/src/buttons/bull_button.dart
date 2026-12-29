@@ -1,3 +1,4 @@
+import 'package:bull_ui/src/buttons/bull_button_case.dart';
 import 'package:bull_ui/src/data_display/bull_text.dart';
 import 'package:bull_ui/src/layout/gap.dart';
 import 'package:bull_ui/src/theme/bull_shapes.dart';
@@ -205,7 +206,9 @@ class BullButton extends StatelessWidget {
         ? Icon(iconData, size: BullSizes.buttonIcon, color: foreground)
         : const SizedBox.shrink();
 
-    final displayLabel = uppercase ? label.toUpperCase() : label;
+    final displayLabel = uppercase
+        ? bullUpperCase(label, Localizations.maybeLocaleOf(context))
+        : label;
     final labelStyle =
         textStyle ??
         context.bullType.label.copyWith(
