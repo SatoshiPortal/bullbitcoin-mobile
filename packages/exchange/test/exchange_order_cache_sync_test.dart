@@ -582,12 +582,19 @@ void main() {
       ))!;
       var now = DateTime.utc(2026, 7, 5);
       var reject = false;
+      Completer<void>? fullScanStarted;
+      Completer<void>? releaseFullScan;
+      final session = ctx.session ?? fail('Expected a seeded test session');
       final pages = <int>[];
       final http = _OrderHttp((options) async {
         final data = options.data as Map<String, Object?>;
         final page =
             ((data['params'] as Map)['paginator'] as Map)['page'] as int;
         pages.add(page);
+        if (page == 2 && fullScanStarted != null) {
+          fullScanStarted?.complete();
+          await releaseFullScan?.future;
+        }
         return _jsonResponse({
           'result': {
             'elements': switch (page) {
@@ -603,52 +610,97 @@ void main() {
         http: http,
         storage: ctx.storage,
         coordinator: ctx.coordinator,
-        session: ctx.session!,
+        session: session,
       );
 
       await withClock(Clock(() => now), () async {
         expect(await repo.getOrders(), isA<Ok<List<Order>, ExchangeFailure>>());
+        Future<OrderSyncStateSnapshot?> readState() =>
+            ctx.storage.readSyncState(
+              environment: ExchangeEnvironment.mainnet,
+              expectedOwner: owner,
+            );
+        final initial = now;
+        Future<void> expectPeriodicReconcile(
+          DateTime previous, {
+          bool concurrent = false,
+        }) async {
+          fullScanStarted = Completer<void>();
+          releaseFullScan = Completer<void>();
+          pages.clear();
+          try {
+            final visible = await Future.wait([
+              repo.getOrders(),
+              if (concurrent)
+                _repo(
+                  http: http,
+                  storage: ctx.storage,
+                  coordinator: ctx.coordinator,
+                  session: session,
+                ).getOrders(),
+            ]).timeout(const Duration(seconds: 3));
+            for (final reply in visible) {
+              expect(
+                (reply as Ok<List<Order>, ExchangeFailure>).value.map(
+                  (order) => order.orderId,
+                ),
+                contains('old-tail'),
+              );
+            }
+            await fullScanStarted?.future.timeout(const Duration(seconds: 3));
+            expect(pages, [1, if (concurrent) 1, 1, 2]);
+            expect(
+              (await readState())?.lastFullReconcileAtMs,
+              previous.millisecondsSinceEpoch,
+            );
+          } finally {
+            releaseFullScan?.complete();
+          }
+          for (var attempt = 0; attempt < 10; attempt++) {
+            await pumpEventQueue();
+            if ((await readState())?.lastFullReconcileAtMs ==
+                now.millisecondsSinceEpoch) {
+              break;
+            }
+          }
+          expect(
+            (await readState())?.lastFullReconcileAtMs,
+            now.millisecondsSinceEpoch,
+          );
+          expect(pages, [1, if (concurrent) 1, 1, 2, 3]);
+        }
+
         reject = true;
         now = now.add(const Duration(hours: 25));
-        pages.clear();
-        final degraded =
-            await repo.getOrders() as Ok<List<Order>, ExchangeFailure>;
-        expect(pages, [1, 2, 3]);
-        expect(
-          degraded.value.map((order) => order.orderId),
-          contains('old-tail'),
-        );
-        final state = await ctx.storage.readSyncState(
-          environment: ExchangeEnvironment.mainnet,
-          expectedOwner: owner,
-        );
+        await expectPeriodicReconcile(initial, concurrent: true);
+        final state = await readState();
         expect(state?.hadRejectedRows, isTrue);
         expect(state?.reconcileRequired, isFalse);
 
-        now = now.add(const Duration(hours: 24));
+        final reconciledAt = now;
+        now = reconciledAt.add(const Duration(hours: 24));
         pages.clear();
         final boundary =
             await repo.getOrders() as Ok<List<Order>, ExchangeFailure>;
+        await pumpEventQueue();
         expect(pages, [1], reason: 'exactly 24 hours does not expire the TTL');
         expect(
           boundary.value.map((order) => order.orderId),
           contains('old-tail'),
         );
 
-        now = now.add(const Duration(milliseconds: 1));
-        pages.clear();
-        final expired =
-            await repo.getOrders() as Ok<List<Order>, ExchangeFailure>;
-        expect(pages, [1, 2, 3]);
-        expect(
-          expired.value.map((order) => order.orderId),
-          contains('old-tail'),
-        );
+        now = reconciledAt.subtract(const Duration(milliseconds: 1));
+        await expectPeriodicReconcile(reconciledAt);
 
-        now = now.subtract(const Duration(milliseconds: 1));
+        // An incompatible payload still needs a blocking full reconciliation.
+        await ctx.db.customStatement(
+          'UPDATE exchange_order_sync_state SET payload_version = 0',
+        );
+        fullScanStarted = null;
+        releaseFullScan = null;
         pages.clear();
         expect(await repo.getOrders(), isA<Ok<List<Order>, ExchangeFailure>>());
-        expect(pages, [1, 2, 3], reason: 'a backwards clock expires the TTL');
+        expect(pages, [1, 2, 3]);
       });
     });
 
