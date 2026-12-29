@@ -160,7 +160,7 @@ class TransactionDetailsRowsBuilder {
         if (payment.detailsSourceDebitSat case final debit?)
           TransactionDetailsAmountRow(
             label: source == null
-                ? const TransactionDetailsLabel.kind(.originalFunding)
+                ? const TransactionDetailsLabel.kind(.amountSent)
                 : TransactionDetailsLabel.fromNamedWallet(source),
             amount: TransactionDetailsAmount.sats(
               debit,
@@ -384,9 +384,7 @@ class TransactionDetailsRowsBuilder {
       if (order.payinMethod != OrderPaymentMethod.unknown)
         _text(
           context,
-          model.isExpiredUnfundedBuy
-              ? const TransactionDetailsLabel.kind(.payWith)
-              : const TransactionDetailsLabel.kind(.payinMethod),
+          const TransactionDetailsLabel.kind(.payinMethod),
           order.payinMethod.toTranslated(context),
         ),
       if (order.payoutMethod != OrderPaymentMethod.unknown)
@@ -397,7 +395,7 @@ class TransactionDetailsRowsBuilder {
         ),
       if (model.orderHeroLeg == DetailsOrderLeg.payin)
         TransactionDetailsAmountRow(
-          label: const TransactionDetailsLabel.kind(.recipientAmount),
+          label: const TransactionDetailsLabel.kind(.payoutAmount),
           amount: price(order.payoutAmount, order.payoutCurrency),
         )
       else if (order is! FiatPaymentOrder)
@@ -470,7 +468,7 @@ class TransactionDetailsRowsBuilder {
           (
             label: model.transaction?.swap != null && !model.isRefund
                 ? const TransactionDetailsLabel.kind(.lockupAmount)
-                : const TransactionDetailsLabel.kind(.originalFunding),
+                : const TransactionDetailsLabel.kind(.amountSent),
             amount: TransactionDetailsAmount.sats(
               source,
               sign: BullAmountSign.debit,
@@ -487,7 +485,7 @@ class TransactionDetailsRowsBuilder {
         if (payment.originalDestinationQuoteSat case final quote?
             when model.isRefund)
           (
-            label: const TransactionDetailsLabel.kind(.destinationQuote),
+            label: const TransactionDetailsLabel.kind(.amountToReceive),
             amount: TransactionDetailsAmount.sats(quote),
           ),
         if (payment.lightningInvoiceSat case final value?)

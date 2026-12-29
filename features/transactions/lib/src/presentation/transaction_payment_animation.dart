@@ -134,15 +134,13 @@ final class TransactionPaymentAnimation {
       amountQualifier:
           explanation == null && isEstimate && sats != null && sats > 0
           ? switch (amount.qualifier) {
-              DetailsQualifier.expectedCredit => TransactionPaymentText.word(
-                TransactionPaymentWord.amountExpectedCredit,
+              DetailsQualifier.toReceive => TransactionPaymentText.word(
+                TransactionPaymentWord.amountToReceive,
               ),
-              DetailsQualifier.requestExpired => TransactionPaymentText.word(
-                TransactionPaymentWord.amountRequestedNotReceived,
+              DetailsQualifier.notReceived => TransactionPaymentText.word(
+                TransactionPaymentWord.amountNotReceived,
               ),
-              _ => TransactionPaymentText.word(
-                TransactionPaymentWord.amountRequested,
-              ),
+              _ => null,
             }
           : null,
     );
@@ -939,9 +937,6 @@ TransactionPaymentAnimation? _genericOrder(
     amountSat: _orderDisplaySats(order),
     fiatAmount: _orderDisplayFiat(order),
     amountIsFunded: _orderPayinObserved(order),
-    amountQualifier: _orderPayinPending(order)
-        ? TransactionPaymentText.word(TransactionPaymentWord.amountUnfunded)
-        : null,
   );
 }
 
@@ -968,8 +963,3 @@ bool _orderPayinObserved(Order order) =>
       OrderPayinStatus.underReview => true,
       _ => false,
     };
-
-bool _orderPayinPending(Order order) =>
-    !order.isPayoutCompleted &&
-    (order.payinStatus == OrderPayinStatus.awaitingPayment ||
-        order.payinStatus == OrderPayinStatus.notStarted);
