@@ -120,7 +120,9 @@ void main() {
     final loc = await pumpView(tester);
     await emit(tester, const Ok(PendingVirtualIban()));
 
-    await tester.tap(find.text(loc.recipientsConfidentialSepaUseRegularSepa));
+    await tester.tap(
+      find.text(loc.recipientsConfidentialSepaUseRegularSepa.toUpperCase()),
+    );
 
     expect(usedRegularSepa, 1);
   });

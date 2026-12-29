@@ -203,7 +203,7 @@ void main() {
     );
     final l10n = localizations(tester);
     try {
-      await tester.tap(find.text(l10n.reset));
+      await tester.tap(find.text(l10n.reset.toUpperCase()));
       await tester.pumpAndSettle();
       expect(storage.value, isNull);
       await tester.tap(find.text(l10n.undo));

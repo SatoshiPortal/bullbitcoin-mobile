@@ -29,7 +29,7 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull);
-    await tester.tap(find.text('Notice'));
+    await tester.tap(find.text('NOTICE'));
     expect(taps, 1);
   });
 

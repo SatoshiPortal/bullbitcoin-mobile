@@ -148,7 +148,7 @@ void main() {
       await tester.pump();
       expect(cubit.state.customFeeBelowFloor, isTrue);
 
-      await tester.tap(find.text('Broadcast'));
+      await tester.tap(find.text('BROADCAST'));
       await tester.pump();
 
       expect(cubit.state.failure, isA<ReplaceByFeeFeeRateTooLowFailure>());

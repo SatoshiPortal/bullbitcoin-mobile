@@ -131,7 +131,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Preview action'), findsOneWidget);
+    expect(find.text('PREVIEW ACTION'), findsOneWidget);
     expect(tester.widget<BullButton>(find.byType(BullButton)).disabled, isTrue);
   });
 

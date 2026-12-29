@@ -128,7 +128,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Dismiss').first);
     await tester.pumpAndSettle();
-    await tester.tap(_dialogButton('Dismiss'));
+    await tester.tap(_dialogButton('DISMISS'));
     await tester.pumpAndSettle();
     expect(find.text(_short.title), findsNothing);
     expect(find.text(_long.title), findsOneWidget);
@@ -150,7 +150,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Dismiss'));
     await tester.pumpAndSettle();
-    await tester.tap(_dialogButton('Read'));
+    await tester.tap(_dialogButton('READ'));
     await tester.pumpAndSettle();
 
     expect(_isCut(tester, _long.description), isFalse);
@@ -169,7 +169,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Dismiss'));
     await tester.pumpAndSettle();
-    await tester.tap(_dialogButton('Dismiss'));
+    await tester.tap(_dialogButton('DISMISS'));
     await tester.pumpAndSettle();
     expect(find.text(_short.title), findsOneWidget);
   });
@@ -180,7 +180,7 @@ void main() {
     for (var attempt = 0; attempt < 2; attempt++) {
       await tester.tap(find.byTooltip('Dismiss'));
       await tester.pumpAndSettle();
-      await tester.tap(_dialogButton('Dismiss'));
+      await tester.tap(_dialogButton('DISMISS'));
       await tester.pumpAndSettle();
       expect(find.text('Oops! Something went wrong'), findsOneWidget);
       BullSnackBar.dismiss();

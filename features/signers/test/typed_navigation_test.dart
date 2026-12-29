@@ -251,7 +251,9 @@ void main() {
                 (_) async => const Err(DeviceNotFoundBitBoxFailure()),
               );
               final loc = SignersLocalizations.of(routeContext);
-              final import = find.text(loc.bitboxActionImportWalletButton);
+              final import = find.text(
+                loc.bitboxActionImportWalletButton.toUpperCase(),
+              );
               await tester.ensureVisible(import);
               await tester.tap(import);
               await tester.pump();

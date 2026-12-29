@@ -165,7 +165,7 @@ void main() {
           expect(cubit.state.vault, same(drive.vault));
           expect(find.byType(VaultSelectedView), findsOneWidget);
           if (scenario == 'see_more' || scenario == 'delete_refresh') {
-            await tester.tap(find.text('See more vaults'));
+            await tester.tap(find.text('SEE MORE VAULTS'));
             await tester.pumpAndSettle();
             expect(find.byType(DriveVaultsListView), findsOneWidget);
             expect(drive.listings, 2);

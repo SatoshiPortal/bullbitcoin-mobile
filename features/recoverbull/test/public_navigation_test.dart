@@ -46,7 +46,7 @@ void main() {
       await tester.pumpAndSettle();
       if (flow == RecoverBullFlow.viewVaultKey) {
         expect(find.text('Security Warning'), findsOneWidget);
-        await tester.tap(find.text('Continue'));
+        await tester.tap(find.text('CONTINUE'));
         await tester.pumpAndSettle();
       }
       expect(find.text(flow.name), findsOneWidget);
@@ -57,7 +57,7 @@ void main() {
     await _pumpRouter(tester, RecoverBullFlow.viewVaultKey);
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Cancel'));
+    await tester.tap(find.text('CANCEL'));
     await tester.pumpAndSettle();
     expect(find.text(RecoverBullFlow.viewVaultKey.name), findsNothing);
     expect(find.text('Open'), findsOneWidget);

@@ -74,7 +74,9 @@ void main() {
               .thenAnswer((_) async => Ok(Environment.mainnet));
         }
         for (var attempt = 0; attempt < 2; attempt++) {
-          final button = find.text(bullLoc.importWatchOnlyAddWallet);
+          final button = find.text(
+            bullLoc.importWatchOnlyAddWallet.toUpperCase(),
+          );
           await tester.ensureVisible(button);
           await tester.tap(button);
           await tester.pumpAndSettle();

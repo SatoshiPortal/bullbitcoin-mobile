@@ -369,14 +369,14 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.enterText(find.byType(TextField), 'Mixed');
     final incorrectPassphrase = find.text('Incorrect passphrase.');
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.text('CONTINUE'));
     await flush(tester, until: incorrectPassphrase.tryEvaluate);
     expect(incorrectPassphrase, findsOneWidget);
     expect(completeUsecase.calls, 0);
 
     final success = find.byType(BackupTestSuccessView);
     await tester.enterText(find.byType(TextField), ' Mixed ');
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.text('CONTINUE'));
     await flush(tester, until: success.tryEvaluate);
     expect(success, findsOneWidget);
     expect(completeUsecase.calls, 1);

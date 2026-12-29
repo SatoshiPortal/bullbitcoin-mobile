@@ -188,7 +188,7 @@ void main() {
       ),
     );
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await tester.tap(find.text('Réinitialiser'));
+    await tester.tap(find.text('RÉINITIALISER'));
     await tester.pumpAndSettle();
     expect(selected, [ArkVtxoFilterKind.all.index]);
     semantics.dispose();

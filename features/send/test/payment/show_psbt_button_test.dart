@@ -126,7 +126,7 @@ void main() {
     final signersLoc = await SignersLocalizations.delegate.load(
       const Locale('en'),
     );
-    final nfc = find.text(signersLoc.psbtFlowSignViaNfc);
+    final nfc = find.text(signersLoc.psbtFlowSignViaNfc.toUpperCase());
     expect(nfc, findsOneWidget);
     expect(GoRouterState.of(tester.element(nfc)).uri.path, '/show-psbt');
 

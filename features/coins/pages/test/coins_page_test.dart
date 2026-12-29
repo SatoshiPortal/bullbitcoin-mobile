@@ -217,7 +217,7 @@ void main() {
     ),
     (
       CoinsPageStatus.error,
-      ['Something went wrong. Please try again.', 'Retry'],
+      ['Something went wrong. Please try again.', 'RETRY'],
       'Retry',
     ),
     (CoinsPageStatus.loading, <String>[], null),

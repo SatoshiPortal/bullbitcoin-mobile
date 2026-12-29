@@ -150,7 +150,7 @@ void main() {
 
     await tester.tap(dismiss);
     await tester.pumpAndSettle();
-    final read = find.widgetWithText(BullButton, 'Read');
+    final read = find.widgetWithText(BullButton, 'READ');
     expect(tester.widget<BullButton>(read).disabled, isTrue);
   });
 
@@ -174,7 +174,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Dismiss'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(BullButton, 'Read'));
+    await tester.tap(find.widgetWithText(BullButton, 'READ'));
     await tester.pumpAndSettle();
     expect(openings, 2);
   });

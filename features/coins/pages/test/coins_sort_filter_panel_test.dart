@@ -63,7 +63,7 @@ void main() {
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
 
       // Reset clears the filters and keeps the order.
-      await tester.tap(find.text('Reset'));
+      await tester.tap(find.text('RESET'));
       await tester.pumpAndSettle();
       expect(changes.single.sort, 1);
       expect(changes.single.labels, isEmpty);

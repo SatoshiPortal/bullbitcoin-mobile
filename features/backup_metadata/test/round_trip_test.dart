@@ -693,13 +693,13 @@ void main() {
       await settleUntil(find.text('Google Drive'));
       await tester.tap(find.text('Google Drive'));
       await tester.pump();
-      await tester.tap(find.text('Continue'));
+      await tester.tap(find.text('CONTINUE'));
       await settleUntil(find.text(seedBackup.group.displayName));
       await tester.tap(find.text(seedBackup.group.displayName));
       await tester.pump();
-      await tester.tap(find.text('Continue'));
-      await settleUntil(find.text('Restore'));
-      await tester.tap(find.text('Restore').last);
+      await tester.tap(find.text('CONTINUE'));
+      await settleUntil(find.text('RESTORE'));
+      await tester.tap(find.text('RESTORE').last);
       await settleUntil(find.text('Data restored'));
 
       expect(find.text('Data restored'), findsOneWidget);

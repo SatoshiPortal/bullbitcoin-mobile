@@ -444,7 +444,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(isOn(), isFalse);
 
-      await tester.tap(find.text('Change'));
+      await tester.tap(find.text('CHANGE'));
       await tester.pumpAndSettle();
       await tester.tap(find.text(older.id));
       await tester.pumpAndSettle();
@@ -556,14 +556,14 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Got it'), findsOneWidget);
+      expect(find.text('GOT IT'), findsOneWidget);
       expect(find.text('Restoring data from Google Drive…'), findsOneWidget);
       final pendingNotice = liveNoticeId('Restoring data from Google Drive…');
       answer.complete(entry.value);
       await tester.pumpAndSettle();
       expect(find.text(entry.key), findsOneWidget);
       expect(liveNoticeId(entry.key), pendingNotice);
-      expect(find.text('Got it'), findsOneWidget);
+      expect(find.text('GOT IT'), findsOneWidget);
       if (entry.value case Ok(value: data.DriveBackupNotFound())) {
         expect(
           find.text(
@@ -596,7 +596,7 @@ void main() {
         standalone.complete(restored ? true : null);
         await tester.pumpAndSettle();
         expect(find.text(entry.key), restored ? findsNothing : findsOneWidget);
-        expect(find.text('Got it'), findsOneWidget);
+        expect(find.text('GOT IT'), findsOneWidget);
       }
       await tester.pumpWidget(const SizedBox.shrink());
       await presentation.close();
@@ -1088,7 +1088,7 @@ void main() {
           ),
         ),
       );
-      final gotIt = find.widgetWithText(BullButton, 'Got it');
+      final gotIt = find.widgetWithText(BullButton, 'GOT IT');
       for (var i = 0; i < 120 && gotIt.evaluate().isEmpty; i++) {
         await tester.pump(const Duration(milliseconds: 250));
       }
@@ -1149,13 +1149,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Got it'));
+    await tester.tap(find.text('GOT IT'));
     await tester.pump();
     expect(finished, 0, reason: 'the restore is still running');
 
     answer.complete(const Ok(data.DriveBackupNotFound()));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Got it'));
+    await tester.tap(find.text('GOT IT'));
     await tester.pump();
     expect(finished, 1);
     await tester.pumpWidget(const SizedBox.shrink());
@@ -1347,7 +1347,7 @@ void main() {
         serverFailure: const KeyServerFailure(KeyServerFailureKind.credentials),
         onOpenTorSettings: () => torSettings++,
       );
-      final retry = find.widgetWithText(BullButton, 'Retry');
+      final retry = find.widgetWithText(BullButton, 'RETRY');
       expect(find.byType(FetchVaultKeyView), findsOneWidget);
       // The failure is known, but the animation has not reached its step.
       expect(find.text('Failed'), findsNothing);
@@ -1380,7 +1380,7 @@ void main() {
       serverFailure: const ExternalTorProxyUnavailableFailure(),
       onOpenTorSettings: () => torSettings++,
     );
-    final retry = find.widgetWithText(BullButton, 'Retry');
+    final retry = find.widgetWithText(BullButton, 'RETRY');
     for (var i = 0; i < 80 && retry.evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 250));
     }
@@ -1476,16 +1476,16 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tester.tap(
-        find.widgetWithText(BullButton, 'Enter a vault key instead'),
+        find.widgetWithText(BullButton, 'ENTER A VAULT KEY INSTEAD'),
       );
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), '33' * 32);
-      await tester.ensureVisible(find.text('Continue'));
-      await tester.tap(find.text('Continue'));
+      await tester.ensureVisible(find.text('CONTINUE'));
+      await tester.tap(find.text('CONTINUE'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'correct');
-      await tester.ensureVisible(find.text('Verify'));
-      await tester.tap(find.text('Verify'));
+      await tester.ensureVisible(find.text('VERIFY'));
+      await tester.tap(find.text('VERIFY'));
       await tester.pumpAndSettle();
       expect(vaults.imported, 1);
       expect(wallets.restores, 1);
@@ -1499,11 +1499,13 @@ void main() {
       if (warning) {
         expect(recovered, 0);
         expect(find.text(l10n.recoverbullJournalUnavailable), findsOneWidget);
-        await tester.ensureVisible(find.text(l10n.recoverbullGotIt));
-        await tester.tap(find.text(l10n.recoverbullGotIt));
+        await tester.ensureVisible(
+          find.text(l10n.recoverbullGotIt.toUpperCase()),
+        );
+        await tester.tap(find.text(l10n.recoverbullGotIt.toUpperCase()));
         await tester.pumpAndSettle();
       } else {
-        expect(find.text(l10n.recoverbullGotIt), findsNothing);
+        expect(find.text(l10n.recoverbullGotIt.toUpperCase()), findsNothing);
       }
       expect(recovered, 1);
       await tester.pumpWidget(app(const SizedBox.shrink()));
@@ -1542,12 +1544,12 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tap(
-      find.widgetWithText(BullButton, 'Enter a vault key instead'),
+      find.widgetWithText(BullButton, 'ENTER A VAULT KEY INSTEAD'),
     );
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '33' * 32);
-    await tester.ensureVisible(find.text('Continue'));
-    await tester.tap(find.text('Continue'));
+    await tester.ensureVisible(find.text('CONTINUE'));
+    await tester.tap(find.text('CONTINUE'));
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 250));
     }
@@ -1583,7 +1585,7 @@ void main() {
         await tester.pump();
         await tester.pump();
         expect(find.byType(TextField), findsNothing);
-        expect(find.text('Enter a vault key instead'), findsOneWidget);
+        expect(find.text('ENTER A VAULT KEY INSTEAD'), findsOneWidget);
         await tester.pumpWidget(app(const SizedBox.shrink()));
         if (!pending.isCompleted) pending.complete(true);
         await tester.pump();
@@ -1604,14 +1606,14 @@ void main() {
       await tester.pumpWidget(recovery(flow()));
       await tester.pumpAndSettle();
       expect(find.byType(TextField), findsNothing);
-      expect(find.text('Enter a vault key instead'), findsOneWidget);
+      expect(find.text('ENTER A VAULT KEY INSTEAD'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       protected = true;
-      await tester.tap(find.widgetWithText(BullButton, 'Retry'));
+      await tester.tap(find.widgetWithText(BullButton, 'RETRY'));
       await tester.pumpAndSettle();
       expect(find.byType(TextField), findsOneWidget);
-      expect(find.text('Enter a vault key instead'), findsOneWidget);
+      expect(find.text('ENTER A VAULT KEY INSTEAD'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(app(const SizedBox.shrink()));
       await tester.pumpAndSettle();
@@ -1656,12 +1658,12 @@ void main() {
     await tester.pumpWidget(recovery(flow()));
     await tester.pumpAndSettle();
     await tester.tap(
-      find.widgetWithText(BullButton, 'Enter a vault key instead'),
+      find.widgetWithText(BullButton, 'ENTER A VAULT KEY INSTEAD'),
     );
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'not-a-key');
-    await tester.ensureVisible(find.text('Continue'));
-    await tester.tap(find.text('Continue'));
+    await tester.ensureVisible(find.text('CONTINUE'));
+    await tester.tap(find.text('CONTINUE'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('Wrong password for this backup file'), findsOneWidget);
@@ -1713,7 +1715,7 @@ void main() {
           }
         }
 
-        expectActionAboveKeypad('Continue');
+        expectActionAboveKeypad('CONTINUE');
         for (final digit in '482913'.split('')) {
           await tester.tap(
             find.descendant(
@@ -1722,9 +1724,9 @@ void main() {
             ),
           );
         }
-        await tester.tap(find.text('Continue'));
+        await tester.tap(find.text('CONTINUE'));
         await tester.pumpAndSettle();
-        expectActionAboveKeypad('Confirm');
+        expectActionAboveKeypad('CONFIRM');
       },
     );
   }
@@ -1750,8 +1752,8 @@ void main() {
           ),
         );
       }
-      await tester.ensureVisible(find.text('Continue'));
-      await tester.tap(find.text('Continue'));
+      await tester.ensureVisible(find.text('CONTINUE'));
+      await tester.tap(find.text('CONTINUE'));
       await tester.pumpAndSettle();
     }
 
@@ -1788,18 +1790,18 @@ void main() {
         await tester.pumpWidget(recovery(presentation));
         await tester.pumpAndSettle();
         await tester.tap(
-          find.widgetWithText(BullButton, 'Enter a vault key instead'),
+          find.widgetWithText(BullButton, 'ENTER A VAULT KEY INSTEAD'),
         );
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextField), '33' * 32);
-        await tester.ensureVisible(find.text('Continue'));
-        await tester.tap(find.text('Continue'));
+        await tester.ensureVisible(find.text('CONTINUE'));
+        await tester.tap(find.text('CONTINUE'));
         await tester.pumpAndSettle();
         expect(find.text('Passphrase required'), findsWidgets);
         expect(vaults.imported, 0);
         await tester.enterText(find.byType(TextField), 'incorrect');
-        await tester.ensureVisible(find.text('Verify'));
-        await tester.tap(find.text('Verify'));
+        await tester.ensureVisible(find.text('VERIFY'));
+        await tester.tap(find.text('VERIFY'));
         await tester.pumpAndSettle();
         expect(
           find.textContaining('does not match your backup'),
@@ -1807,17 +1809,17 @@ void main() {
         );
         expect(vaults.imported, 0);
         if (proceedWithout) {
-          await tester.ensureVisible(find.text('Continue without'));
-          await tester.tap(find.text('Continue without'));
+          await tester.ensureVisible(find.text('CONTINUE WITHOUT'));
+          await tester.tap(find.text('CONTINUE WITHOUT'));
           await tester.pumpAndSettle();
           expect(find.textContaining('probably empty'), findsOneWidget);
           expect(vaults.imported, 0);
-          await tester.ensureVisible(find.text('Confirm'));
-          await tester.tap(find.text('Confirm'));
+          await tester.ensureVisible(find.text('CONFIRM'));
+          await tester.tap(find.text('CONFIRM'));
         } else {
           await tester.enterText(find.byType(TextField), 'correct');
-          await tester.ensureVisible(find.text('Verify'));
-          await tester.tap(find.text('Verify'));
+          await tester.ensureVisible(find.text('VERIFY'));
+          await tester.tap(find.text('VERIFY'));
         }
         await tester.pumpAndSettle();
         expect(vaults.imported, 1);

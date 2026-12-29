@@ -254,7 +254,9 @@ void main() {
     expect(find.byType(WalletDeletionSheet), findsOneWidget);
     expect(find.text(loc.walletDeletionConfirmationMessage), findsOneWidget);
 
-    await tester.tap(find.text(loc.walletDeletionConfirmationDeleteButton));
+    await tester.tap(
+      find.text(loc.walletDeletionConfirmationDeleteButton.toUpperCase()),
+    );
     await tester.pump();
     expect(find.text(loc.walletDetailsDeletingMessage), findsOneWidget);
     expect(_deletionProgress(tester).trigger, isTrue);
@@ -275,7 +277,9 @@ void main() {
 
     await tester.tap(find.byTooltip(loc.walletDeletionConfirmationTitle));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(loc.walletDeletionConfirmationCancelButton));
+    await tester.tap(
+      find.text(loc.walletDeletionConfirmationCancelButton.toUpperCase()),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text(loc.walletDeletionConfirmationMessage), findsNothing);
@@ -291,13 +295,15 @@ void main() {
 
     await tester.tap(find.byTooltip(loc.walletDeletionConfirmationTitle));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(loc.walletDeletionConfirmationDeleteButton));
+    await tester.tap(
+      find.text(loc.walletDeletionConfirmationDeleteButton.toUpperCase()),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text(loc.walletDeletionFailedTitle), findsOneWidget);
     expect(find.text(loc.walletDeletionErrorOngoingSwaps), findsOneWidget);
 
-    await tester.tap(find.text(loc.walletDeletionFailedOkButton));
+    await tester.tap(find.text(loc.walletDeletionFailedOkButton.toUpperCase()));
     await tester.pumpAndSettle();
     expect(find.text(loc.walletDeletionFailedTitle), findsNothing);
     expect(_title('Savings'), findsOneWidget);

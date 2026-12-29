@@ -62,13 +62,13 @@ void main() {
               .isSelected
               .toBoolOrNull();
 
-          await tester.tap(find.text('Open'));
+          await tester.tap(find.text('OPEN'));
           await tester.pumpAndSettle();
 
           expect(find.byType(BullMultiSegmented), findsWidgets);
           expect(find.byType(BullPickerRow), findsNothing);
           expect(find.text('Apply'), findsNothing);
-          expect(find.text('Reset'), findsOneWidget);
+          expect(find.text('RESET'), findsOneWidget);
 
           expect(isSelected('All'), isFalse);
           expect(isSelected('Sell'), isTrue);
@@ -114,9 +114,9 @@ void main() {
           await tester.pumpAndSettle();
           expect(emissions.last, const {'send', 'buy'});
 
-          await tester.ensureVisible(find.text('Reset'));
+          await tester.ensureVisible(find.text('RESET'));
           await tester.pumpAndSettle();
-          await tester.tap(find.text('Reset'));
+          await tester.tap(find.text('RESET'));
           await tester.pumpAndSettle();
           expect(emissions.last, isEmpty);
           expect(find.byType(BullBottomSheet), findsOneWidget);
@@ -169,7 +169,7 @@ void main() {
         ),
       );
 
-      await tester.tap(find.text('Open'));
+      await tester.tap(find.text('OPEN'));
       await tester.pumpAndSettle();
 
       expect(find.text('WALLET ACTIVITY'), findsNothing);
@@ -185,7 +185,7 @@ void main() {
         {'buy', 'sell'},
       ]);
 
-      await tester.tap(find.text('Reset'));
+      await tester.tap(find.text('RESET'));
       await tester.pumpAndSettle();
       expect(emissions.last, isEmpty);
       expect(find.byType(BullBottomSheet), findsOneWidget);

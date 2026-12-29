@@ -47,7 +47,7 @@ void main() {
 
     expect(find.text('the secret'), findsNothing);
     expect(find.text('Capture protection unavailable'), findsOneWidget);
-    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('RETRY'), findsOneWidget);
   });
 
   testWidgets('draws the secret again only once protection is confirmed', (

@@ -627,7 +627,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<BullSwitch>(find.byType(BullSwitch)).value, isFalse);
     await tester.runAsync(continueDrive(tester));
-    await _pumpUntilFound(tester, find.text('Test Recovery'));
+    await _pumpUntilFound(tester, find.text('TEST RECOVERY'));
     expect(dataWrites, 0);
     expect(documents.keys.single, endsWith('_encrypted_vault.json'));
     expect(grants.state, originalGrant);
@@ -668,8 +668,8 @@ void main() {
     await tester.pumpAndSettle();
     await selectDrive(tester);
     await tester.runAsync(continueDrive(tester));
-    await _pumpUntilFound(tester, find.text('Test Recovery'));
-    final action = find.widgetWithText(BullButton, 'Test Recovery');
+    await _pumpUntilFound(tester, find.text('TEST RECOVERY'));
+    final action = find.widgetWithText(BullButton, 'TEST RECOVERY');
     expect(action, findsOneWidget);
     final fills = tester
         .widgetList<Container>(
@@ -956,7 +956,7 @@ void main() {
 
     drive.declineConnection = false;
     await tester.runAsync(continueDrive(tester));
-    await _pumpUntilFound(tester, find.text('Test Recovery'));
+    await _pumpUntilFound(tester, find.text('TEST RECOVERY'));
     expect(drive.connections, 2);
     expect(inspections, 1);
     expect(drive.stores, 1);
@@ -1031,7 +1031,7 @@ void main() {
         }
         final continuation = continueDrive(tester);
         await tester.runAsync(continuation);
-        await _pumpUntilFound(tester, find.text('Test Recovery'));
+        await _pumpUntilFound(tester, find.text('TEST RECOVERY'));
         expect(drive.stores, 1);
         expect(
           find.text('Metadata backup status unknown'),
@@ -1299,7 +1299,7 @@ void main() {
       expect(accounts, [
         drive.written,
       ], reason: 'the write receipt, not the offer account');
-      await _pumpUntilFound(tester, find.text('Test Recovery'));
+      await _pumpUntilFound(tester, find.text('TEST RECOVERY'));
       expect(
         find.widgetWithText(BullBackupOptionCard, 'Google Drive'),
         findsNothing,
@@ -1316,7 +1316,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(entry.value), findsOneWidget);
       expect(liveNoticeId(entry.value), pendingNotice);
-      expect(find.text('Test Recovery'), findsOneWidget);
+      expect(find.text('TEST RECOVERY'), findsOneWidget);
       if (entry.key == DriveVaultDataBackup.verified) {
         expect(
           find.text(
@@ -1334,8 +1334,8 @@ void main() {
         );
       }
       if (entry.key == DriveVaultDataBackup.notConfigured || elsewhere) {
-        await tester.ensureVisible(find.text('Turn on'));
-        await tester.tap(find.text('Turn on'));
+        await tester.ensureVisible(find.text('TURN ON'));
+        await tester.tap(find.text('TURN ON'));
         expect(dataOpened, 1);
       }
       if (entry.key == DriveVaultDataBackup.changeNotApplied) {
@@ -1343,7 +1343,7 @@ void main() {
           find.text('Metadata backup is not on for this account'),
           findsNothing,
         );
-        final manage = find.widgetWithText(BullButton, 'Metadata backup');
+        final manage = find.widgetWithText(BullButton, 'METADATA BACKUP');
         await tester.ensureVisible(manage);
         await tester.tap(manage);
         expect(dataOpened, 1);
@@ -1606,13 +1606,13 @@ void main() {
       if (result is Err<bool, FileSystemFailure>) {
         // A real failure is shown on the animation once it reaches that step;
         // "Got it" brings the page back with the pending save.
-        await _pumpUntilFound(tester, find.text('Got it'));
+        await _pumpUntilFound(tester, find.text('GOT IT'));
         expect(find.text('Failed'), findsOneWidget);
-        await tester.tap(find.text('Got it'));
+        await tester.tap(find.text('GOT IT'));
       }
       await tester.pumpAndSettle();
       expect(find.text('Custom location'), findsNothing);
-      expect(find.text('Retry saving backup'), findsOneWidget);
+      expect(find.text('RETRY SAVING BACKUP'), findsOneWidget);
       expect(
         find.textContaining('password you already confirmed'),
         findsOneWidget,
@@ -1634,7 +1634,7 @@ void main() {
       });
       expect(sessions.opens, 1);
       expect(files.calls, 1);
-      await tester.ensureVisible(find.text('Retry saving backup'));
+      await tester.ensureVisible(find.text('RETRY SAVING BACKUP'));
       await tester.runAsync(() async {
         // Complete the simulated picker in the async zone that awaits it.
         files.pending = Completer<Result<bool, FileSystemFailure>>()
@@ -1642,7 +1642,7 @@ void main() {
         final completed = cubit.stream.firstWhere(
           (state) => state.completion != null,
         );
-        await tester.tap(find.text('Retry saving backup'));
+        await tester.tap(find.text('RETRY SAVING BACKUP'));
         await completed;
       });
       // The animation resumes at the storage write and only its terminal pose
@@ -1655,12 +1655,12 @@ void main() {
         isTrue,
       );
       await tester.pump(const Duration(seconds: 1));
-      expect(find.text('Test Recovery'), findsNothing);
-      await _pumpUntilFound(tester, find.text('Test Recovery'));
+      expect(find.text('TEST RECOVERY'), findsNothing);
+      await _pumpUntilFound(tester, find.text('TEST RECOVERY'));
       expect(find.text('Encrypted Vault created!'), findsOneWidget);
       expect(testRuns, 0);
-      await tester.ensureVisible(find.text('Test Recovery'));
-      await tester.tap(find.text('Test Recovery'));
+      await tester.ensureVisible(find.text('TEST RECOVERY'));
+      await tester.tap(find.text('TEST RECOVERY'));
       expect(testRuns, 1);
       await tester.pumpAndSettle();
       expect(cubit.state.hasPendingProviderSave, isFalse);

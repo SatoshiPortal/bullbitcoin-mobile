@@ -174,8 +174,8 @@ void main() {
         findsNothing,
         reason: 'an unprotected screen must not keep showing its words',
       );
-      expect(find.widgetWithText(BullButton, 'Vault key'), findsNothing);
-      expect(find.widgetWithText(BullButton, 'Retry'), findsOneWidget);
+      expect(find.widgetWithText(BullButton, 'VAULT KEY'), findsNothing);
+      expect(find.widgetWithText(BullButton, 'RETRY'), findsOneWidget);
 
       holdsAnswers = false;
       await tester.pumpWidget(_app(const SizedBox.shrink()));
@@ -190,21 +190,21 @@ void main() {
     holdsAnswers = false;
 
     answer = false;
-    await tester.tap(find.widgetWithText(BullButton, 'Retry'));
+    await tester.tap(find.widgetWithText(BullButton, 'RETRY'));
     await settle(tester);
     expect(
       find.text(key.hex),
       findsNothing,
       reason: 'a refused retry is no permission to reveal',
     );
-    expect(find.widgetWithText(BullButton, 'Retry'), findsOneWidget);
+    expect(find.widgetWithText(BullButton, 'RETRY'), findsOneWidget);
 
     answer = true;
-    await tester.tap(find.widgetWithText(BullButton, 'Retry'));
+    await tester.tap(find.widgetWithText(BullButton, 'RETRY'));
     await settle(tester);
     expect(protected, isTrue);
     expect(find.text(key.hex), findsOneWidget);
-    expect(find.widgetWithText(BullButton, 'Retry'), findsNothing);
+    expect(find.widgetWithText(BullButton, 'RETRY'), findsNothing);
 
     await tester.pumpWidget(_app(const SizedBox.shrink()));
     await tester.pump();

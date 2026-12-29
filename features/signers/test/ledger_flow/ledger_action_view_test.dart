@@ -83,7 +83,9 @@ void main() {
     await tester.pumpAndSettle();
     final context = tester.element(find.byType(Scaffold).first);
     await tester.tap(
-      find.text(SignersLocalizations.of(context).ledgerImportButton),
+      find.text(
+        SignersLocalizations.of(context).ledgerImportButton.toUpperCase(),
+      ),
     );
     await tester.pump();
   }

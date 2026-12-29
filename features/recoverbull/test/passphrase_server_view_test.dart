@@ -170,19 +170,19 @@ void main() {
         });
         await tester.pumpAndSettle();
         await tester.tap(
-          find.widgetWithText(BullButton, 'Pick a password instead'),
+          find.widgetWithText(BullButton, 'PICK A PASSWORD INSTEAD'),
         );
         await tester.pumpAndSettle();
         await tester.enterText(
           find.byType(TextField),
           'synthetic vault password',
         );
-        await tester.ensureVisible(find.text('Continue'));
+        await tester.ensureVisible(find.text('CONTINUE'));
         await tester.runAsync(() async {
           final failure = presentation.cubit.stream.firstWhere(
             (state) => state.failure is VaultPassphraseRequiredFailure,
           );
-          await tester.tap(find.text('Continue'));
+          await tester.tap(find.text('CONTINUE'));
           await failure;
         });
         await _pumpUntil(
@@ -194,12 +194,12 @@ void main() {
         expect(server.fetches, 1);
         expect(target.entries, isEmpty);
         await tester.enterText(find.byType(TextField), 'incorrect');
-        await tester.ensureVisible(find.text('Verify'));
+        await tester.ensureVisible(find.text('VERIFY'));
         await tester.runAsync(() async {
           final failure = presentation.cubit.stream.firstWhere(
             (state) => state.failure is VaultPassphraseRequiredFailure,
           );
-          await tester.tap(find.text('Verify'));
+          await tester.tap(find.text('VERIFY'));
           await failure;
         });
         await tester.pumpAndSettle();
@@ -215,14 +215,14 @@ void main() {
           });
         }
         await tester.enterText(find.byType(TextField), 'synthetic-phrase');
-        await tester.ensureVisible(find.text('Verify'));
+        await tester.ensureVisible(find.text('VERIFY'));
         await tester.runAsync(() async {
           final completed = presentation.cubit.stream.firstWhere(
             (state) => changeServer
                 ? state.failure is VaultContextChangedFailure
                 : state.completion != null,
           );
-          await tester.tap(find.text('Verify'));
+          await tester.tap(find.text('VERIFY'));
           await completed;
         });
         await tester.pumpAndSettle();
@@ -230,25 +230,25 @@ void main() {
         if (changeServer) {
           expect(wallets.restores, 0);
           expect(target.entries, isEmpty);
-          expect(find.text('Verify'), findsNothing);
+          expect(find.text('VERIFY'), findsNothing);
           expect(find.text('Passphrase required'), findsNothing);
-          expect(find.text('Enter a vault key instead'), findsOneWidget);
-          expect(find.text('Continue'), findsOneWidget);
+          expect(find.text('ENTER A VAULT KEY INSTEAD'), findsOneWidget);
+          expect(find.text('CONTINUE'), findsOneWidget);
           expect(
             tester.widget<TextField>(find.byType(TextField)).controller?.text,
             isEmpty,
           );
           await tester.tap(
-            find.widgetWithText(BullButton, 'Enter a vault key instead'),
+            find.widgetWithText(BullButton, 'ENTER A VAULT KEY INSTEAD'),
           );
           await tester.pumpAndSettle();
           await tester.enterText(find.byType(TextField), server.key.hex);
-          await tester.ensureVisible(find.text('Continue'));
+          await tester.ensureVisible(find.text('CONTINUE'));
           await tester.runAsync(() async {
             final failure = presentation.cubit.stream.firstWhere(
               (state) => state.failure is VaultPassphraseRequiredFailure,
             );
-            await tester.tap(find.text('Continue'));
+            await tester.tap(find.text('CONTINUE'));
             await failure;
           });
           await _pumpUntil(

@@ -68,7 +68,9 @@ void main() {
       await tester.pumpAndSettle();
       final context = tester.element(find.byType(ShowPsbtView));
       await tester.tap(
-        find.text(SignersLocalizations.of(context).psbtFlowSignViaNfc),
+        find.text(
+          SignersLocalizations.of(context).psbtFlowSignViaNfc.toUpperCase(),
+        ),
       );
       await tester.pumpAndSettle();
       expect(written, psbt);

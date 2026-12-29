@@ -36,7 +36,7 @@ void main() {
       const Offset(0, -3000),
     );
     await tester.pumpAndSettle();
-    final button = find.widgetWithText(BullButton, 'Got it');
+    final button = find.widgetWithText(BullButton, 'GOT IT');
     expect(
       tester.getTopLeft(find.text('Notice 5')).dy + 120,
       lessThanOrEqualTo(tester.getTopLeft(button).dy),

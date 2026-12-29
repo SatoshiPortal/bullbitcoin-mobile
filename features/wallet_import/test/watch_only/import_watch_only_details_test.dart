@@ -98,7 +98,7 @@ void main() {
     await tester.enterText(find.byType(EditableText).last, 'Savings');
     verify(() => cubit.updateLabel('Savings')).called(1);
 
-    await tester.tap(find.text('Add wallet'));
+    await tester.tap(find.text('ADD WALLET'));
     verify(() => cubit.import()).called(1);
 
     await tester.tap(find.byTooltip('Clear'));
@@ -161,7 +161,7 @@ void main() {
       importing: true,
     );
 
-    await tester.tap(find.text('Add wallet'));
+    await tester.tap(find.text('ADD WALLET'));
     verifyNever(() => cubit.import());
   });
 

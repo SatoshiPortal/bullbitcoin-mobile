@@ -189,7 +189,7 @@ void main() {
       final l10n = localizations(tester);
       expect(find.text(l10n.onHome), findsOneWidget);
       expect(find.text(l10n.dragHint), findsOneWidget);
-      expect(find.text(l10n.reset), findsOneWidget);
+      expect(find.text(l10n.reset.toUpperCase()), findsOneWidget);
       expect(find.text('Save changes'), findsNothing);
       expect(find.text('These favorites appear in More'), findsNothing);
       expect(storage.value, isNull);
@@ -214,7 +214,7 @@ void main() {
         Border.all(color: testBullTheme.text, width: 1.5),
       );
       expect(
-        tester.getRect(find.text(l10n.reset)).bottom,
+        tester.getRect(find.text(l10n.reset.toUpperCase())).bottom,
         lessThanOrEqualTo(
           tester.view.physicalSize.height / tester.view.devicePixelRatio,
         ),
@@ -315,7 +315,7 @@ void main() {
       await openEditor(tester, facade);
       final l10n = localizations(tester);
       try {
-        await tester.tap(find.text(l10n.reset));
+        await tester.tap(find.text(l10n.reset.toUpperCase()));
         await tester.pumpAndSettle();
         expect(storage.value, isNull);
         expect(facade.state.selection, isNull);
@@ -347,7 +347,7 @@ void main() {
         );
         final l10n = localizations(tester);
         try {
-          await tester.tap(find.text(l10n.reset));
+          await tester.tap(find.text(l10n.reset.toUpperCase()));
           await tester.pumpAndSettle();
           expect(storage.value, isNull);
           await tester.tap(find.text(l10n.undo));
@@ -377,7 +377,7 @@ void main() {
     );
     final l10n = localizations(tester);
     try {
-      await tester.tap(find.text(l10n.reset));
+      await tester.tap(find.text(l10n.reset.toUpperCase()));
       await tester.pumpAndSettle();
       expect(homeValue(storage.value), '["pay"]');
       expect(find.text(l10n.saveFailed), findsOneWidget);
@@ -402,7 +402,7 @@ void main() {
     );
     final l10n = localizations(tester);
     try {
-      await tester.tap(find.text(l10n.reset));
+      await tester.tap(find.text(l10n.reset.toUpperCase()));
       await tester.pumpAndSettle();
       storage.failWrite = true;
       await tester.tap(find.text(l10n.undo));
@@ -528,7 +528,7 @@ void main() {
     );
     final l10n = localizations(tester);
     try {
-      await tester.tap(find.text(l10n.reset));
+      await tester.tap(find.text(l10n.reset.toUpperCase()));
       await tester.pumpAndSettle();
       Navigator.of(tester.element(find.byType(ShortcutsCustomizationView)))
           .pop();
@@ -556,7 +556,7 @@ void main() {
     await openEditor(tester, facade);
     final l10n = localizations(tester);
     try {
-      await tester.tap(find.text(l10n.reset));
+      await tester.tap(find.text(l10n.reset.toUpperCase()));
       await tester.pumpAndSettle();
       await facade.save(ShortcutSelection([Shortcut.exchange]));
       await tester.tap(find.text(l10n.undo));
@@ -681,10 +681,13 @@ void stressEditorTests() {
           );
           final l10n = localizations(tester);
           expect(
-            tester.getRect(find.text(l10n.reset)).bottom,
+            tester.getRect(find.text(l10n.reset.toUpperCase())).bottom,
             lessThanOrEqualTo(800),
           );
-          expect(tester.getRect(find.text(l10n.reset)).top, greaterThan(0));
+          expect(
+            tester.getRect(find.text(l10n.reset.toUpperCase())).top,
+            greaterThan(0),
+          );
           expect(find.text(l10n.onHome), findsOneWidget);
           await tester.scrollUntilVisible(find.text(l10n.inMore), 120);
           expect(find.text(l10n.inMore), findsOneWidget);

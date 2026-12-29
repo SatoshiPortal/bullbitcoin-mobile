@@ -127,7 +127,7 @@ void main() {
           ),
         );
         final close = find.byTooltip('Close');
-        final retry = find.widgetWithText(BullButton, 'Retry');
+        final retry = find.widgetWithText(BullButton, 'RETRY');
         _expectFailureChrome(tester, 'Verification failed', closeExtent: 48);
         await tester.tap(close);
         await tester.tap(retry);

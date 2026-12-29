@@ -41,7 +41,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('EDIT SERVER'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Save'));
+    await tester.tap(find.text('SAVE'));
     await tester.pump();
     final route = ModalRoute.of(
       tester.element(find.byType(BullSheetContent).last),
@@ -66,7 +66,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('EDIT SERVER'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Save'));
+    await tester.tap(find.text('SAVE'));
     await tester.pumpAndSettle();
     final error = find.text(
       'Enter a valid .onion server address and try again.',
@@ -203,7 +203,7 @@ void main() {
         find.byType(EditableText),
         'replacement.onion:50002:s',
       );
-      await tester.tap(find.text('Save'));
+      await tester.tap(find.text('SAVE'));
       await tester.pumpAndSettle();
       expect(edited, (url: 'replacement.onion:50002', enableSsl: true));
       expect(removed, 1);

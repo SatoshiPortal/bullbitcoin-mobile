@@ -135,7 +135,7 @@ void main() {
 
         expect(cubit.state.category, MerchantCategory.hotels);
         // The sheet stays open; Reset shows every place again.
-        await tester.tap(find.text('Reset'));
+        await tester.tap(find.text('RESET'));
         await tester.pumpAndSettle();
         expect(cubit.state.category, isNull);
         expect(find.byType(BullFilterSheet), findsOne);

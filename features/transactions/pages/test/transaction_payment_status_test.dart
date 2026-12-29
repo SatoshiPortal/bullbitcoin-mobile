@@ -74,7 +74,7 @@ void main() {
         findsOneWidget,
       );
       final amount = tester.element(amountText);
-      final retry = tester.element(find.text('Retry'));
+      final retry = tester.element(find.text('RETRY'));
       expect(
         amount.bull.text,
         testBullThemeData(Brightness.dark).extension<BullTheme>()?.text,

@@ -218,7 +218,9 @@ void main() {
     events.add(const Ok(PendingVirtualIban()));
     await tester.pump();
 
-    await tester.tap(find.text(loc.recipientsConfidentialSepaUseRegularSepa));
+    await tester.tap(
+      find.text(loc.recipientsConfidentialSepaUseRegularSepa.toUpperCase()),
+    );
     await tester.pumpAndSettle();
 
     verify(

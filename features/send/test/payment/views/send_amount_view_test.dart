@@ -199,11 +199,11 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(SingleChildScrollView),
-        matching: find.text('Recipient'),
+        matching: find.text('RECIPIENT'),
       ),
       findsOneWidget,
     );
-    expect(find.text('My wallet'), findsOneWidget);
+    expect(find.text('MY WALLET'), findsOneWidget);
   });
 
   testWidgets(

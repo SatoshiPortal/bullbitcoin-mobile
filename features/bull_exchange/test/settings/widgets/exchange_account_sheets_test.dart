@@ -70,7 +70,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        final open = find.text('Open account sheet');
+        final open = find.text('OPEN ACCOUNT SHEET');
         await tester.tap(open);
         await tester.pumpAndSettle();
         final sheet = find.byType(BullBottomSheet);
@@ -82,7 +82,7 @@ void main() {
           _Sheet.deleted => null,
         };
         if (cancelLabel != null) {
-          await tester.tap(find.text(cancelLabel));
+          await tester.tap(find.text(cancelLabel.toUpperCase()));
           await tester.pumpAndSettle();
           expect(sheet, findsNothing);
           expect(confirmations, 0);
@@ -99,7 +99,9 @@ void main() {
           _Sheet.deleteAccount => loc.deleteAccountConfirmationDelete,
           _Sheet.deleted => loc.deleteAccountSuccessClose,
         };
-        await tester.tap(find.widgetWithText(BullButton, actionLabel));
+        await tester.tap(
+          find.widgetWithText(BullButton, actionLabel.toUpperCase()),
+        );
         await tester.pumpAndSettle();
         expect(sheet, findsNothing);
         expect(confirmations, cancelLabel == null ? 0 : 1);

@@ -55,7 +55,7 @@ ArkReceiveCubit controller(
 );
 
 BullButton createRequest(WidgetTester tester) => tester.widget<BullButton>(
-  find.widgetWithText(BullButton, 'Create request'),
+  find.widgetWithText(BullButton, 'CREATE REQUEST'),
 );
 
 void main() {
@@ -284,10 +284,10 @@ void main() {
       await tester.enterText(find.byType(TextField), '1000');
       await tester.pump();
       expect(client.calls, ['receive']);
-      await tester.tap(find.text('Create request'));
+      await tester.tap(find.text('CREATE REQUEST'));
       await tester.pumpAndSettle();
       expect(find.text('lnbcrt1public-test-invoice'), findsOneWidget);
-      expect(find.text('Create request'), findsNothing);
+      expect(find.text('CREATE REQUEST'), findsNothing);
       final rows = {
         for (final fact in tester.widgetList<ArkReviewFact>(
           find.byType(ArkReviewFact),
@@ -336,7 +336,7 @@ void main() {
     await tester.pump();
     await tester.enterText(find.byType(TextField), '1000');
     await tester.pump();
-    await tester.tap(find.text('Create request'));
+    await tester.tap(find.text('CREATE REQUEST'));
     await tester.pumpAndSettle();
     expect(find.text('lnbcrt1public-test-invoice'), findsOneWidget);
     final rows = {

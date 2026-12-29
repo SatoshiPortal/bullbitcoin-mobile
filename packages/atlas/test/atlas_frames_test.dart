@@ -941,7 +941,7 @@ void main() {
     expect(find.text('CONNECT YOUR BITBOX DEVICE'), findsOneWidget);
     expect(find.text('Scanning for Devices'), findsNothing);
 
-    await tester.tap(find.widgetWithText(BullButton, 'Verify Address'));
+    await tester.tap(find.widgetWithText(BullButton, 'VERIFY ADDRESS'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Scanning for Devices'), findsOneWidget);
@@ -968,20 +968,20 @@ void main() {
       frameOf(id)(entryOf(id)),
       initialVariants: const {id: 'error-permission-denied'},
     );
-    expect(find.text('Manage App Permissions'), findsOneWidget);
-    expect(find.text('Try Again'), findsOneWidget);
-    expect(find.widgetWithText(BullButton, 'Start Signing'), findsNothing);
+    expect(find.text('MANAGE APP PERMISSIONS'), findsOneWidget);
+    expect(find.text('TRY AGAIN'), findsOneWidget);
+    expect(find.widgetWithText(BullButton, 'START SIGNING'), findsNothing);
 
     // Atlas simulates the user's return from system Settings.
-    await tester.tap(find.text('Manage App Permissions'));
+    await tester.tap(find.text('MANAGE APP PERMISSIONS'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.widgetWithText(BullButton, 'Start Signing'), findsOneWidget);
-    expect(find.text('Manage App Permissions'), findsNothing);
-    expect(find.text('Try Again'), findsNothing);
+    expect(find.widgetWithText(BullButton, 'START SIGNING'), findsOneWidget);
+    expect(find.text('MANAGE APP PERMISSIONS'), findsNothing);
+    expect(find.text('TRY AGAIN'), findsNothing);
     expect(_location(tester), '/bitbox-sign-transaction');
 
-    await tester.tap(find.widgetWithText(BullButton, 'Start Signing'));
+    await tester.tap(find.widgetWithText(BullButton, 'START SIGNING'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Scanning for Devices'), findsOneWidget);
@@ -995,11 +995,11 @@ void main() {
       initialVariants: const {id: 'error'},
     );
     expect(find.text('Verify Address on BitBox Failed'), findsOneWidget);
-    await tester.tap(find.text('Try Again'));
+    await tester.tap(find.text('TRY AGAIN'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Verify Address on BitBox Failed'), findsNothing);
-    expect(find.widgetWithText(BullButton, 'Verify Address'), findsOneWidget);
+    expect(find.widgetWithText(BullButton, 'VERIFY ADDRESS'), findsOneWidget);
   });
 
   testWidgets('Ledger import selects the wallet type through the page', (
@@ -1018,7 +1018,7 @@ void main() {
     expect(row('Legacy (BIP44)').selected, isTrue);
     expect(row('Segwit (BIP84)').selected, isFalse);
 
-    await tester.tap(find.widgetWithText(BullButton, 'Start Import'));
+    await tester.tap(find.widgetWithText(BullButton, 'START IMPORT'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Scanning for Devices'), findsOneWidget);
@@ -1041,7 +1041,7 @@ void main() {
     await pumpVariant(tester, id, 'error-bluetooth-off');
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(BullNotice), findsOneWidget);
-    expect(find.text('Try Again'), findsOneWidget);
+    expect(find.text('TRY AGAIN'), findsOneWidget);
 
     await tester.tap(find.text('Need Help?'));
     await tester.pumpAndSettle();
@@ -1057,11 +1057,11 @@ void main() {
     expect(find.byType(ShowPsbtPage), findsOneWidget);
     expect(find.byType(BullQrCode), findsOneWidget);
     expect(find.bySemanticsLabel('QR Code'), findsOneWidget);
-    expect(find.text('Sign via NFC'), findsOneWidget);
-    expect(find.text('Instructions'), findsOneWidget);
-    expect(find.text("I'm done"), findsOneWidget);
+    expect(find.text('SIGN VIA NFC'), findsOneWidget);
+    expect(find.text('INSTRUCTIONS'), findsOneWidget);
+    expect(find.text("I'M DONE"), findsOneWidget);
 
-    for (final label in ['Sign via NFC', 'Instructions']) {
+    for (final label in ['SIGN VIA NFC', 'INSTRUCTIONS']) {
       await tester.tap(find.text(label));
       await tester.pump();
       expect(find.text('Not available in this preview'), findsOneWidget);
@@ -1076,13 +1076,13 @@ void main() {
     const id = 'signers-show-psbt';
     await pumpVariant(tester, id, 'jade');
     expect(find.byType(BullQrCode), findsOneWidget);
-    expect(find.text('Sign via NFC'), findsNothing);
-    expect(find.text('Instructions'), findsOneWidget);
+    expect(find.text('SIGN VIA NFC'), findsNothing);
+    expect(find.text('INSTRUCTIONS'), findsOneWidget);
 
     await pumpVariant(tester, id, 'no-device');
     expect(find.byType(BullQrCode), findsNothing);
-    expect(find.text('Instructions'), findsNothing);
-    expect(find.text("I'm done"), findsOneWidget);
+    expect(find.text('INSTRUCTIONS'), findsNothing);
+    expect(find.text("I'M DONE"), findsOneWidget);
   });
 
   testWidgets('Ark settings links to the wallet and its receive page', (
@@ -1722,7 +1722,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_location(tester), '/import-mnemonic-home');
 
-    await tester.tap(find.text('Import'));
+    await tester.tap(find.text('IMPORT'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/select-script-type');
     expect(find.text('Segwit'), findsOneWidget);
@@ -1731,9 +1731,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(_location(tester), '/import-mnemonic-home');
 
-    await tester.tap(find.text('Import'));
+    await tester.tap(find.text('IMPORT'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.text('CONTINUE'));
     await tester.pumpAndSettle();
     expect(_location(tester), entryOf('home-wallet').path);
     expect(find.byType(WalletHomePage), findsOneWidget);
@@ -1765,7 +1765,7 @@ void main() {
       find.text('Make sure your Jade is updated to the latest firmware'),
       findsOneWidget,
     );
-    await tester.tap(find.text('Open the camera'));
+    await tester.tap(find.text('OPEN THE CAMERA'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(_location(tester), '/import-watch-only-scanner');
@@ -1782,7 +1782,7 @@ void main() {
   ]) {
     testWidgets('$device previews its own import NFC sheet', (tester) async {
       await pumpFrame(tester, frameOf(id)(entryOf(id)));
-      await tester.tap(find.text('Scan NFC'));
+      await tester.tap(find.text('SCAN NFC'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byType(NfcSessionSheet), findsOneWidget);
@@ -2456,7 +2456,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_location(tester), '/consolidate/$demoLiquidWalletId');
     expect(find.text('Consolidation started'), findsOneWidget);
-    await tester.tap(find.widgetWithText(BullButton, 'Done'));
+    await tester.tap(find.widgetWithText(BullButton, 'DONE'));
     await tester.pumpAndSettle();
     expect(_location(tester), entry.path);
     expect(consolidate, findsOneWidget);
@@ -2598,7 +2598,7 @@ void main() {
       expect(entry.path, '/consolidate/:walletId');
       expect(_location(tester), '/consolidate/demo-liquid');
       expect(find.text('960 sats'), findsOneWidget);
-      final submit = find.widgetWithText(BullButton, 'Consolidate');
+      final submit = find.widgetWithText(BullButton, 'CONSOLIDATE');
       await tester.ensureVisible(submit);
       await tester.tap(submit);
       await tester.pumpAndSettle();
@@ -2616,7 +2616,7 @@ void main() {
     final entry = entryOf('send-replace-by-fee');
     final page = find.byType(ReplaceByFeePage);
     final field = find.byType(TextField);
-    final broadcast = find.widgetWithText(BullButton, 'Broadcast');
+    final broadcast = find.widgetWithText(BullButton, 'BROADCAST');
     for (final (variant, rate, issue) in [
       ('custom', '3', null),
       ('fastest', '3', null),
@@ -4201,7 +4201,7 @@ void main() {
     await tester.tap(find.byTooltip('Filter logs'));
     await tester.pumpAndSettle();
     expect(find.byType(BullFilterSheet), findsOneWidget);
-    expect(find.text('Filter by Date'), findsOneWidget);
+    expect(find.text('FILTER BY DATE'), findsOneWidget);
     await tester.tap(find.text('WARNING'));
     await tester.pumpAndSettle();
     await tester.binding.handlePopRoute();
@@ -4237,7 +4237,7 @@ void main() {
     final confirm = find.byType(LogsDeleteContent);
     expect(confirm, findsOneWidget);
     await tester.tap(
-      find.descendant(of: confirm, matching: find.text('Delete')),
+      find.descendant(of: confirm, matching: find.text('DELETE')),
     );
     await tester.pumpAndSettle();
     expect(find.text('No logs yet'), findsOneWidget);
@@ -4291,7 +4291,7 @@ void main() {
         expect(find.byType(ElectrumAddServerSheet), findsOneWidget);
         await tester.enterText(find.byType(TextFormField), host);
         await tester.pump();
-        await tester.tap(find.text('Add Server'));
+        await tester.tap(find.text('ADD SERVER'));
         await tester.pumpAndSettle();
       }
       final notice = find.text('Server changes are not applied in the atlas.');
@@ -4356,7 +4356,7 @@ void main() {
       await tester.pumpAndSettle();
       final ssl = find.byType(NetworkServerEncryptionOption);
       expect(tester.widget<NetworkServerEncryptionOption>(ssl).value, isFalse);
-      await tester.tap(find.text('Add Server'));
+      await tester.tap(find.text('ADD SERVER'));
       await tester.pumpAndSettle();
 
       final tile = tileFor(host);
@@ -4420,7 +4420,7 @@ void main() {
       expect(find.byType(ShortcutsEditorEmptySlot), findsOneWidget);
       final customized = actionLabels();
       expect(customized, isNot(defaults));
-      await tester.tap(find.text('Restore defaults'));
+      await tester.tap(find.text('RESTORE DEFAULTS'));
       await tester.pump();
       expect(find.byType(BullConfirmDialog), findsNothing);
       expect(find.byType(ShortcutsEditorEmptySlot), findsNothing);
@@ -4451,12 +4451,12 @@ void main() {
     final ssl = find.byType(NetworkServerEncryptionOption);
     expect(tester.getTopLeft(ssl).dy, tester.getBottomLeft(url).dy);
     expect(find.byType(NetworkServerHelp), findsNothing);
-    await tester.tap(find.text('Save'));
+    await tester.tap(find.text('SAVE'));
     await tester.pumpAndSettle();
     expect(find.text('Please enter a server URL'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), 'not-a-domain');
     await tester.pump();
-    await tester.tap(find.text('Save'));
+    await tester.tap(find.text('SAVE'));
     await tester.pumpAndSettle();
     expect(
       find.text('Invalid server URL. Enter a valid domain or IP address.'),
@@ -4469,7 +4469,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<NetworkServerEncryptionOption>(ssl).value, isFalse);
     expect(find.text('(Auto-detected)'), findsOneWidget);
-    await tester.tap(find.text('Save'));
+    await tester.tap(find.text('SAVE'));
     await tester.pumpAndSettle();
     expect(find.text('Not Used'), findsOneWidget);
     expect(serverTitles(), ['mempool.example', 'mempool.bullbitcoin.com']);
@@ -4491,7 +4491,7 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Add Custom Server'));
       await tester.pumpAndSettle();
       final field = find.byType(TextFormField);
-      final add = find.text('Add Server');
+      final add = find.text('ADD SERVER');
       await tester.tap(add);
       await tester.pumpAndSettle();
       expect(find.text("This field can't be empty"), findsOneWidget);
@@ -4548,11 +4548,11 @@ void main() {
       await tester.enterText(option.at(1), '0');
       await tester.pumpAndSettle();
       expect(find.text('Timeout must be positive'), findsOneWidget);
-      await tester.tap(find.text('Reset'));
+      await tester.tap(find.text('RESET'));
       await tester.pumpAndSettle();
       expect(find.text('5'), findsNWidgets(2));
       await tester.enterText(option.at(1), '15');
-      await tester.tap(find.text('Save'));
+      await tester.tap(find.text('SAVE'));
       await tester.pumpAndSettle();
       expect(find.byType(ElectrumAdvancedSheet), findsNothing);
       await tester.pump(const Duration(seconds: 4));
@@ -4630,16 +4630,16 @@ void main() {
       await tester.tap(toggle);
       await tester.pumpAndSettle();
       expect(find.text('Error Reporting Program'), findsOneWidget);
-      await tester.tap(find.text('Accept'));
+      await tester.tap(find.text('ACCEPT'));
       await tester.pumpAndSettle();
       expect(find.text('Restart required'), findsOneWidget);
-      await tester.tap(find.text('Close the app'));
+      await tester.tap(find.text('CLOSE THE APP'));
       await tester.pumpAndSettle();
       expect(tester.widget<PermissionConsentRow>(row).value, isTrue);
       await tester.tap(toggle);
       await tester.pumpAndSettle();
       expect(find.text('Restart required'), findsOneWidget);
-      await tester.tap(find.text('Close the app'));
+      await tester.tap(find.text('CLOSE THE APP'));
       await tester.pumpAndSettle();
       expect(tester.widget<PermissionConsentRow>(row).value, isFalse);
       final statistics = find.widgetWithText(
@@ -4745,7 +4745,7 @@ void main() {
         'Send error reports',
         'Background Tasks',
         'Notifications',
-        'Open system settings',
+        'OPEN SYSTEM SETTINGS',
       ],
     ),
     (
@@ -6088,14 +6088,14 @@ void main() {
     await tester.pumpAndSettle();
     final editor = find.byType(SwapServerEditorContent);
     expect(editor, findsOneWidget);
-    final test = find.text('Test connection');
+    final test = find.text('TEST CONNECTION');
     await tester.ensureVisible(test);
     await tester.tap(test);
     await tester.pump();
     final progress = tester.widget<SwapServerTestContent>(
       find.byType(SwapServerTestContent),
     );
-    expect(find.text('Testing…'), findsOneWidget);
+    expect(find.text('TESTING…'), findsOneWidget);
     expect(progress.testing, isTrue);
     expect(progress.onTest, isNull);
     expect(progress.outcome, isNull);
@@ -6125,7 +6125,7 @@ void main() {
           .onTest,
       isNull,
     );
-    final reset = find.text('Reset to default');
+    final reset = find.text('RESET TO DEFAULT');
     await tester.ensureVisible(reset);
     await tester.tap(reset);
     await tester.pumpAndSettle();
@@ -6933,7 +6933,7 @@ void main() {
       of: find.byType(AtlasPhoneFrame),
       matching: find.byType(AlertDialog),
     );
-    await tester.tap(find.descendant(of: dialog, matching: find.text('Retry')));
+    await tester.tap(find.descendant(of: dialog, matching: find.text('RETRY')));
     await tester.pumpAndSettle();
     expect(
       find.descendant(
@@ -6964,10 +6964,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete Account'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(BullButton, 'Delete Account'));
+    await tester.tap(find.widgetWithText(BullButton, 'DELETE ACCOUNT'));
     await tester.pumpAndSettle();
     expect(find.text('Account Deletion Requested'), findsOneWidget);
-    await tester.tap(find.widgetWithText(BullButton, 'Close'));
+    await tester.tap(find.widgetWithText(BullButton, 'CLOSE'));
     await tester.pumpAndSettle();
     expect(find.text('Account Deletion Requested'), findsNothing);
   });

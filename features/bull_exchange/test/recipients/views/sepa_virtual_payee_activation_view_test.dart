@@ -147,7 +147,9 @@ void main() {
     final loc = await pumpView(tester);
     await emit(tester, const Ok(SepaVirtualPayeeStatus.pending));
 
-    await tester.tap(find.text(loc.recipientsConfidentialSepaUseRegularSepa));
+    await tester.tap(
+      find.text(loc.recipientsConfidentialSepaUseRegularSepa.toUpperCase()),
+    );
 
     expect(usedRegularSepa, 1);
     expect(activated, 0);

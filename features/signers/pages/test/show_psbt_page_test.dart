@@ -35,13 +35,13 @@ void main() {
         withOptions ? findsOneWidget : findsNothing,
       );
       if (withOptions) {
-        await tester.tap(find.text('Sign via NFC'));
-        await tester.tap(find.text('Instructions'));
+        await tester.tap(find.text('SIGN VIA NFC'));
+        await tester.tap(find.text('INSTRUCTIONS'));
       } else {
-        expect(find.text('Sign via NFC'), findsNothing);
-        expect(find.text('Instructions'), findsNothing);
+        expect(find.text('SIGN VIA NFC'), findsNothing);
+        expect(find.text('INSTRUCTIONS'), findsNothing);
       }
-      await tester.tap(find.text("I'm done"));
+      await tester.tap(find.text("I'M DONE"));
       await tester.tap(find.byTooltip('Back'));
       expect(actions, [
         if (withOptions) ...['nfc', 'instructions'],

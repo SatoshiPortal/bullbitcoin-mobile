@@ -461,7 +461,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Open'));
+    await tester.tap(find.text('OPEN'));
     await tester.pumpAndSettle();
     expect(find.byType(BullBottomSheet), findsOneWidget);
     expect(find.byType(BullSheetContent), findsOneWidget);
@@ -812,7 +812,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.text('Pick currency'));
+      await tester.tap(find.text('PICK CURRENCY'));
       await tester.pumpAndSettle();
       expect(
         find.byType(BullPickerSheet<PickerChoice<String>>),

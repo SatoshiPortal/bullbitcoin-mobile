@@ -183,7 +183,7 @@ void main() {
     expect(sheet, findsOneWidget);
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
 
-    await tester.tap(find.text('Reset'));
+    await tester.tap(find.text('RESET'));
     await tester.pumpAndSettle();
     verify(() => bloc.add(const RecipientsEvent.jurisdictionsChanged({})))
         .called(1);

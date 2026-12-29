@@ -71,7 +71,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('RETRY'), findsOneWidget);
   });
 
   testWidgets('the raw reason never reaches the screen', (tester) async {
@@ -106,11 +106,11 @@ void main() {
     );
     expect(cubit.state.failure, isNotNull);
 
-    await tester.tap(find.text('Retry'));
+    await tester.tap(find.text('RETRY'));
     await tester.pumpAndSettle();
 
     // Still failing, so the error stays put rather than silently clearing.
     expect(cubit.state.failure, isNotNull);
-    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('RETRY'), findsOneWidget);
   });
 }

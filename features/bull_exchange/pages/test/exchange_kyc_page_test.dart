@@ -34,7 +34,7 @@ void main() {
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await tester.tap(find.byTooltip('Close'));
-      await tester.tap(find.text('Retry'));
+      await tester.tap(find.text('RETRY'));
       expect(closed, isTrue);
       expect(retried, isTrue);
     } finally {

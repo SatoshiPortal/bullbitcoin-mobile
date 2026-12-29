@@ -939,10 +939,10 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(app(Harness(view()).screen));
-    expect(find.text('Send on-chain'), findsNothing);
+    expect(find.text('SEND ON-CHAIN'), findsNothing);
     final h = Harness(view(), withSend: true);
     await tester.pumpWidget(app(h.screen));
-    await tester.tap(find.text('Send on-chain'));
+    await tester.tap(find.text('SEND ON-CHAIN'));
     expect(h.sends, 1);
     expect(h.untouched, true);
   });

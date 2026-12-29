@@ -182,7 +182,7 @@ void main() {
         });
         await tester.pumpAndSettle();
         if (scene == 'shared-sheet') {
-          await tester.tap(find.text('Open shared sheet'));
+          await tester.tap(find.text('OPEN SHARED SHEET'));
           await tester.pumpAndSettle();
         }
         await tester.pump(const Duration(milliseconds: 16));
