@@ -17,6 +17,17 @@ final class CachedExchangeOrders {
   const CachedExchangeOrders({required this.orders, required this.isWarm});
 }
 
+/// Snapshot emitted by [ExchangeOrders.watchOrders].
+final class ExchangeOrdersSnapshot {
+  final List<Order> orders;
+  final bool isComplete;
+
+  const ExchangeOrdersSnapshot({
+    required this.orders,
+    required this.isComplete,
+  });
+}
+
 /// Orders for the selected backend; requests require the matching session.
 abstract interface class ExchangeOrders {
   /// [payjoinBip21] replaces [toAddress] on the wire when set: the exchange then
@@ -130,6 +141,11 @@ abstract interface class ExchangeOrders {
     int? offset,
     OrderType? type,
   });
+
+  /// Emits zero or more cumulative, display-only partial projections during a
+  /// cold backfill, then exactly one complete snapshot or failure and closes.
+  @useResult
+  Stream<Result<ExchangeOrdersSnapshot, ExchangeFailure>> watchOrders();
 
   /// Searches live orders for recovery after an uncertain create. Returns
   /// `Ok(null)` only after a complete scan without rejected rows.

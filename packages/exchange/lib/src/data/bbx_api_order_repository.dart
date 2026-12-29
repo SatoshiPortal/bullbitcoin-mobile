@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bbx_api/bbx_api.dart' as bbx;
 import 'package:bull_logger/bull_logger.dart';
 import 'package:clock/clock.dart';
@@ -487,6 +489,96 @@ final class BbxApiOrderRepository implements ExchangeOrders {
       (all) => _sliceOrders(all, type: type, offset: offset, limit: limit),
     );
   }
+
+  @override
+  Stream<Result<ExchangeOrdersSnapshot, ExchangeFailure>> watchOrders() =>
+      Stream.multi((listener) {
+        StreamSubscription<List<Order>>? progress;
+        var finished = false;
+        listener.onCancel = () {
+          finished = true;
+          return progress?.cancel();
+        };
+
+        void finish(Result<List<Order>, ExchangeFailure> result) {
+          if (finished) return;
+          finished = true;
+          unawaited(progress?.cancel());
+          listener.add(
+            result.map(
+              (orders) =>
+                  ExchangeOrdersSnapshot(orders: orders, isComplete: true),
+            ),
+          );
+          listener.close();
+        }
+
+        Future<void> run() async {
+          try {
+            final coordinator = _coordinator;
+            final session = _cacheStorage == null || coordinator == null
+                ? null
+                : await _activeSession();
+            if (finished) return;
+            if (session != null && coordinator != null) {
+              List<Order>? pending;
+              var checking = false;
+              Future<void> publishLatest() async {
+                if (checking || finished) return;
+                checking = true;
+                try {
+                  final matches = await _sessionStillMatches(session);
+                  if (finished) return;
+                  if (!matches) {
+                    finish(const Err(ExchangeOperationStaleFailure()));
+                  } else if (pending case final orders?) {
+                    pending = null;
+                    listener.addSync(
+                      Ok(
+                        ExchangeOrdersSnapshot(
+                          orders: orders,
+                          isComplete: false,
+                        ),
+                      ),
+                    );
+                  }
+                } on Exception {
+                  finish(const Err(ExchangeUnexpectedFailure()));
+                } finally {
+                  checking = false;
+                  if (pending != null && !finished) {
+                    unawaited(publishLatest());
+                  }
+                }
+              }
+
+              progress = coordinator
+                  .subscribeOrderSyncProgress(_scope(session))
+                  .listen((orders) {
+                    pending = orders;
+                    unawaited(publishLatest());
+                  }, onDone: () => unawaited(publishLatest()));
+            }
+            final result = await getOrders();
+            if (finished) return;
+            if (session != null && !await _sessionStillMatches(session)) {
+              finish(const Err(ExchangeOperationStaleFailure()));
+            } else {
+              finish(result);
+            }
+          } on Exception {
+            finish(const Err(ExchangeUnexpectedFailure()));
+          } catch (error, stackTrace) {
+            if (finished) return;
+            finished = true;
+            unawaited(progress?.cancel());
+            listener.addError(error, stackTrace);
+            listener.close();
+          }
+        }
+
+        unawaited(run());
+      });
 
   Future<Result<List<Order>, ExchangeFailure>> _syncOrders({
     required CacheSessionKey session,
@@ -1187,6 +1279,54 @@ final class BbxApiOrderRepository implements ExchangeOrders {
               } on StateError {
                 sqliteDegraded = true;
               }
+              if (!sqliteDegraded && (page == 1 || page % 5 == 0)) {
+                final snapshot = await _safeRun(
+                  () async => (
+                    await storage.readOrdersSnapshot(
+                      environment: _environment,
+                      expectedOwner: owner,
+                    ),
+                  ),
+                );
+                if (snapshot case (final cache,)) {
+                  if (cache == null || !await _sessionStillMatches(session)) {
+                    return const Err(ExchangeOperationStaleFailure());
+                  }
+                  final guards = coordinator.mergedGuards(scope, cache.guards);
+                  final orders = <Order>[];
+                  for (final row in cache.rows) {
+                    // A scanned but rejected row must not reveal an older
+                    // cached version of that same order.
+                    if (!allRanks.containsKey(row.orderId)) continue;
+                    final summary = decodeCachedOrderSummary(row);
+                    if (summary != null) {
+                      if (_mapOrder<Order>(summary) case Ok(:final value)) {
+                        orders.add(value);
+                      }
+                    }
+                  }
+                  final partial = coordinator
+                      .applyOrderDisplayOverlays(
+                        scope: scope,
+                        orders: orders,
+                        guards: guards,
+                        startSeq: startSeq,
+                      )
+                      .where((order) {
+                        final id = order.orderId;
+                        return scannedIds.contains(id) &&
+                            allRanks.containsKey(id) &&
+                            !coordinator.contradictsOrderGuard(
+                              key: _entryKey(session, id),
+                              liveOrder: order,
+                              guard: guards[id],
+                              startSeq: startSeq,
+                            );
+                      })
+                      .toList();
+                  coordinator.publishOrderSyncProgress(scope, partial);
+                }
+              }
             }
           case Err(failure: bbx.BbxMissingCredentialFailure()) when page == 1:
             emptyNoCred = true;
@@ -1199,6 +1339,9 @@ final class BbxApiOrderRepository implements ExchangeOrders {
     }, expectedSession: session);
 
     if (scan case Err(:final failure)) return Err(failure);
+    if (!wasBackfillComplete && !await _sessionStillMatches(session)) {
+      return const Err(ExchangeOperationStaleFailure());
+    }
     if (emptyNoCred) return const Ok(<Order>[]);
     if (periodicStillCurrent != null &&
         (!await _sessionStillMatches(session) || !periodicStillCurrent())) {

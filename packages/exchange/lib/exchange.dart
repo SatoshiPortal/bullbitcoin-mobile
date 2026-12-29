@@ -45,7 +45,7 @@ export 'src/domain/exchange_limit_orders.dart'
 export 'src/domain/exchange_funding.dart' show ExchangeFunding;
 export 'src/domain/exchange_virtual_ibans.dart' show ExchangeVirtualIbans;
 export 'src/domain/exchange_orders.dart'
-    show CachedExchangeOrders, ExchangeOrders;
+    show CachedExchangeOrders, ExchangeOrders, ExchangeOrdersSnapshot;
 export 'src/domain/order_deadline_scheduler.dart';
 export 'src/domain/order_create_matching.dart'
     show OrderCreateSent, findCreatedLimitOrder, findCreatedOrder;

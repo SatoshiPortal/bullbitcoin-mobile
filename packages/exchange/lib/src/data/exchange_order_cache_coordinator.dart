@@ -55,6 +55,7 @@ final class ExchangeOrderCacheCoordinator {
   final Map<CacheScopeKey, Lock> _mutationLocks = {};
   final List<int> _activeReadStartSeqs = [];
   final Map<CacheScopeKey, _TwoSlotFlight<List<Order>>> _orderSyncFlights = {};
+  final Map<CacheScopeKey, _OrderSyncProgress> _orderSyncProgress = {};
   final Map<CacheScopeKey, _PeriodicFlight> _periodicOrderFlights = {};
   final Set<CacheScopeKey> _limitSnapshotInvalidatedScopes = {};
 
@@ -87,6 +88,11 @@ final class ExchangeOrderCacheCoordinator {
     _orderSyncFlights.removeWhere(
       (k, _) => !keep(k.environment, k.epoch, k.fingerprint),
     );
+    for (final scope in _orderSyncProgress.keys.toList()) {
+      if (!keep(scope.environment, scope.epoch, scope.fingerprint)) {
+        clearOrderSyncProgress(scope, invalidate: true);
+      }
+    }
     _periodicOrderFlights.removeWhere(
       (k, _) => !keep(k.environment, k.epoch, k.fingerprint),
     );
@@ -126,10 +132,56 @@ final class ExchangeOrderCacheCoordinator {
       scope,
       _TwoSlotFlight<List<Order>>.new,
     );
-    return flight.run(() {
+    return flight.run(() async {
       supersedePeriodicOrderReconcile(scope);
-      return sync();
+      try {
+        return await sync();
+      } finally {
+        clearOrderSyncProgress(scope);
+      }
     });
+  }
+
+  void publishOrderSyncProgress(CacheScopeKey scope, List<Order> orders) {
+    final progress = _orderSyncProgress.putIfAbsent(
+      scope,
+      _OrderSyncProgress.new,
+    );
+    final snapshot = List<Order>.unmodifiable(orders);
+    progress.latest = snapshot;
+    progress.controller.add(snapshot);
+  }
+
+  Stream<List<Order>> subscribeOrderSyncProgress(CacheScopeKey scope) =>
+      Stream.multi((listener) {
+        final progress = _orderSyncProgress.putIfAbsent(
+          scope,
+          _OrderSyncProgress.new,
+        );
+        final subscription = progress.controller.stream.listen(
+          listener.add,
+          onDone: listener.close,
+        );
+        if (progress.latest case final latest?) listener.add(latest);
+        listener.onCancel = () async {
+          await subscription.cancel();
+          if (identical(_orderSyncProgress[scope], progress) &&
+              progress.latest == null &&
+              !progress.controller.hasListener) {
+            clearOrderSyncProgress(scope);
+          }
+        };
+      });
+
+  void clearOrderSyncProgress(CacheScopeKey scope, {bool invalidate = false}) {
+    final progress = _orderSyncProgress[scope];
+    if (progress == null) return;
+    progress.latest = null;
+    // A queued watcher may still need progress from a follow-up cold flight.
+    if (invalidate || !progress.controller.hasListener) {
+      _orderSyncProgress.remove(scope);
+      unawaited(progress.controller.close());
+    }
   }
 
   /// Keeps an in-flight scan from publishing over a newer list or detail read.
@@ -665,4 +717,9 @@ final class _TwoSlotFlight<T> {
 final class _PeriodicFlight {
   bool started = false;
   bool superseded = false;
+}
+
+final class _OrderSyncProgress {
+  final controller = StreamController<List<Order>>.broadcast();
+  List<Order>? latest;
 }
