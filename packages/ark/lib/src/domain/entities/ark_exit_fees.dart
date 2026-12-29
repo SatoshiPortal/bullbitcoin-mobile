@@ -26,8 +26,27 @@ final class ArkExitFees {
   /// Estimated for every transaction still to broadcast, [due] included.
   final Sats remaining;
 
-  ArkExitFees({required List<ArkExitFee> due, required this.remaining})
-    : due = List.unmodifiable(due);
+  /// The amount of the VTXOs these fees are paid for.
+  final Sats exiting;
 
-  static final none = ArkExitFees(due: const [], remaining: Sats.zero);
+  ArkExitFees({
+    required List<ArkExitFee> due,
+    required this.remaining,
+    required this.exiting,
+  }) : due = List.unmodifiable(due);
+
+  static final none = ArkExitFees(
+    due: const [],
+    remaining: Sats.zero,
+    exiting: Sats.zero,
+  );
+
+  /// Whether what is payable now, or what is still to pay, is more than [exiting].
+  bool get costMoreThanExiting {
+    final now = due.fold(
+      BigInt.zero,
+      (sum, fee) => sum + (fee.feeByCoins.firstOrNull?.value ?? BigInt.zero),
+    );
+    return now > exiting.value || remaining.value > exiting.value;
+  }
 }

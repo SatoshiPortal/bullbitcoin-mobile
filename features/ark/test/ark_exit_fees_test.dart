@@ -45,7 +45,11 @@ final class _SecureBitcoin implements ArkExitFeePort {
       Ok((total: Sats.fromInt(total), unconfirmed: Sats.fromInt(unconfirmed)));
 }
 
-ArkExitFees due(List<String> exits, {int remaining = 3000}) => ArkExitFees(
+ArkExitFees due(
+  List<String> exits, {
+  int remaining = 3000,
+  int exiting = 100000,
+}) => ArkExitFees(
   due: [
     for (final exit in exits)
       ArkExitFee(
@@ -56,6 +60,7 @@ ArkExitFees due(List<String> exits, {int remaining = 3000}) => ArkExitFees(
       ),
   ],
   remaining: Sats.fromInt(remaining),
+  exiting: Sats.fromInt(exiting),
 );
 
 void main() {
@@ -105,6 +110,23 @@ void main() {
     // Prepared once: the same payment is offered again.
     expect(wallet.calls, ['sync', 'pay a']);
     expect(client.calls.where((call) => call == 'payExitFee'), hasLength(2));
+  });
+
+  test('fees above what the coins are worth wait for lower ones', () async {
+    // 300 sats payable now and 3,000 still to pay, for 2,999 sats of coins.
+    client.progressed = Ok(due(['a'], exiting: 2999));
+    expect(await pass(), isA<Ok>());
+    client.progressed = Ok(due(['a'], remaining: 0, exiting: 299));
+    expect(await pass(), isA<Ok>());
+    expect(wallet.calls, isEmpty);
+    expect(client.calls, isNot(contains('payExitFee')));
+    expect((funding.feesTooHigh, funding.needed), (true, null));
+    expect(funding.needsUser, isTrue);
+
+    client.progressed = Ok(due(['a'], exiting: 3000));
+    expect(await pass(), isA<Ok>());
+    expect(wallet.calls, ['sync', 'pay a']);
+    expect((funding.feesTooHigh, funding.needsUser), (false, false));
   });
 
   test('without a fee due the wallet is left alone', () async {

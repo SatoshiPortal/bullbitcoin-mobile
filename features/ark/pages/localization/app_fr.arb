@@ -327,6 +327,7 @@
   "boardUncertain": "Impossible de confirmer si votre Board a été envoyé. Ark le vérifie et se mettra à jour de lui-même.",
   "paymentUncertain": "Impossible de confirmer si votre paiement a été envoyé. Ark le vérifie et se mettra à jour de lui-même.",
   "paymentPendingNote": "Il sera finalisé lors de la prochaine ronde Ark.",
+  "arkExitFeesTooHigh": "Votre sortie d’urgence attend : les frais du réseau dépassent maintenant la valeur des coins en cours de sortie. Elle reprendra d’elle-même quand les frais baisseront.",
   "arkExitStuck": "Votre sortie d’urgence n’a pas pu continuer. Vérifiez votre connexion Internet et gardez BULL ouvert : une nouvelle tentative se fait d’elle-même.",
   "exitAttentionTitle": "Votre sortie d’urgence a besoin de vous",
   "exitAttentionBody": "Touchez pour voir quoi faire pour qu’elle continue.",

@@ -3140,9 +3140,11 @@ impl SseDecode for crate::api::exit::ScuttleExitFees {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_due = <Vec<crate::api::exit::ScuttleExitFee>>::sse_decode(deserializer);
         let mut var_remainingSats = <u64>::sse_decode(deserializer);
+        let mut var_exitingSats = <u64>::sse_decode(deserializer);
         return crate::api::exit::ScuttleExitFees {
             due: var_due,
             remaining_sats: var_remainingSats,
+            exiting_sats: var_exitingSats,
         };
     }
 }
@@ -3894,6 +3896,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::exit::ScuttleExitFees {
         [
             self.due.into_into_dart().into_dart(),
             self.remaining_sats.into_into_dart().into_dart(),
+            self.exiting_sats.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -4853,6 +4856,7 @@ impl SseEncode for crate::api::exit::ScuttleExitFees {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Vec<crate::api::exit::ScuttleExitFee>>::sse_encode(self.due, serializer);
         <u64>::sse_encode(self.remaining_sats, serializer);
+        <u64>::sse_encode(self.exiting_sats, serializer);
     }
 }
 
@@ -5589,6 +5593,7 @@ mod io {
             crate::api::exit::ScuttleExitFees {
                 due: self.due.cst_decode(),
                 remaining_sats: self.remaining_sats.cst_decode(),
+                exiting_sats: self.exiting_sats.cst_decode(),
             }
         }
     }
@@ -5920,6 +5925,7 @@ mod io {
             Self {
                 due: core::ptr::null_mut(),
                 remaining_sats: Default::default(),
+                exiting_sats: Default::default(),
             }
         }
     }
@@ -7079,6 +7085,7 @@ mod io {
     pub struct wire_cst_scuttle_exit_fees {
         due: *mut wire_cst_list_scuttle_exit_fee,
         remaining_sats: u64,
+        exiting_sats: u64,
     }
     #[repr(C)]
     #[derive(Clone, Copy)]

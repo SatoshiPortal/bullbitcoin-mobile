@@ -482,7 +482,11 @@ void main() {
       anchorAmount: Sats.zero,
       feeByCoins: [Sats.fromInt(300)],
     );
-    native.exitFees = ArkExitFees(due: [fee], remaining: Sats.fromInt(900));
+    native.exitFees = ArkExitFees(
+      due: [fee],
+      remaining: Sats.fromInt(900),
+      exiting: Sats.fromInt(50000),
+    );
     final fees = await client.progressStartedExits(account);
     expect(
       (fees as Ok<ArkExitFees, ArkWalletFailure>).value,

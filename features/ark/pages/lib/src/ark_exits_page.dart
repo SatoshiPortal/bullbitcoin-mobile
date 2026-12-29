@@ -16,6 +16,7 @@ final class ArkExitsData {
   final bool stale;
   final bool recovery;
   final BigInt? waitingSats;
+  final bool feesTooHigh;
   final bool stuck;
   final List<ArkExitRowData> rows;
 
@@ -27,6 +28,7 @@ final class ArkExitsData {
     required this.stale,
     required this.recovery,
     required this.waitingSats,
+    this.feesTooHigh = false,
     this.stuck = false,
     required this.rows,
   });
@@ -277,6 +279,10 @@ class ArkExitsPage extends StatelessWidget {
           ),
           tone: BullNoticeTone.warning,
         ),
+      ],
+      if (data.feesTooHigh) ...[
+        const Gap(BullSpacing.sm),
+        BullNotice(body: loc.arkExitFeesTooHigh, tone: BullNoticeTone.warning),
       ],
       if (data.stuck) ...[
         const Gap(BullSpacing.sm),

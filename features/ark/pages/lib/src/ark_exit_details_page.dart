@@ -18,6 +18,7 @@ class ArkExitDetailsPage extends StatefulWidget {
   final bool showSteps;
   final bool stale;
   final BigInt? waitingSats;
+  final bool feesTooHigh;
   final bool stuck;
   final bool offerStatus;
   final VoidCallback? onStatus;
@@ -35,6 +36,7 @@ class ArkExitDetailsPage extends StatefulWidget {
     required this.showSteps,
     required this.stale,
     this.waitingSats,
+    this.feesTooHigh = false,
     this.stuck = false,
     this.offerStatus = false,
     this.onStatus,
@@ -97,6 +99,8 @@ class _ArkExitDetailsPageState extends State<ArkExitDetailsPage> {
         loc.arkExitWaitingForFunds(
           arkObservedSatsText(context, sats, hidden: widget.hidden),
         ),
+      if (widget.feesTooHigh && widget.status == ArkExitDisplayStatus.pending)
+        loc.arkExitFeesTooHigh,
       if (widget.stuck && widget.status == ArkExitDisplayStatus.pending)
         loc.arkExitStuck,
     ];

@@ -1075,6 +1075,7 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   ) {
     wireObj.due = cst_encode_list_scuttle_exit_fee(apiObj.due);
     wireObj.remaining_sats = cst_encode_u_64(apiObj.remainingSats);
+    wireObj.exiting_sats = cst_encode_u_64(apiObj.exitingSats);
   }
 
   @protected
@@ -3813,13 +3814,18 @@ final class wire_cst_scuttle_exit_fees extends ffi.Struct {
   @ffi.Uint64()
   external int remaining_sats;
 
+  @ffi.Uint64()
+  external int exiting_sats;
+
   static ffi.Pointer<wire_cst_scuttle_exit_fees> $allocate(
     ffi.Allocator $allocator, {
     required ffi.Pointer<wire_cst_list_scuttle_exit_fee> due,
     required int remaining_sats,
+    required int exiting_sats,
   }) => $allocator<wire_cst_scuttle_exit_fees>()
     ..ref.due = due
-    ..ref.remaining_sats = remaining_sats;
+    ..ref.remaining_sats = remaining_sats
+    ..ref.exiting_sats = exiting_sats;
 }
 
 final class wire_cst_scuttle_expiry_payout_sweep extends ffi.Struct {

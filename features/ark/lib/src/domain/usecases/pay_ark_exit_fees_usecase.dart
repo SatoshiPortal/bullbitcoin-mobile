@@ -9,7 +9,8 @@ import '../repositories/ark_repository.dart';
 
 /// Pays the fees started emergency exits wait for, from Secure Bitcoin, as
 /// the user accepted when starting them. Without the funds the exits wait,
-/// and [ArkExitFunding.needed] says how much to add.
+/// and [ArkExitFunding.needed] says how much to add. Fees above what the
+/// coins being exited are worth are not paid: the exits wait for lower ones.
 final class PayArkExitFeesUsecase {
   /// Left over the estimate, so the last payment still has change to return.
   static final margin = Sats.fromInt(1000);
@@ -32,6 +33,10 @@ final class PayArkExitFeesUsecase {
   ) async {
     if (fees.due.isEmpty) {
       _funding.proceeds();
+      return const Ok(null);
+    }
+    if (fees.costMoreThanExiting) {
+      _funding.waitForFees();
       return const Ok(null);
     }
     await _port.synchronize(account);

@@ -73,7 +73,7 @@ class Harness {
   int exits = 0, sends = 0, refreshes = 0;
   final bool withSend;
   final Sats? waitingForFunds;
-  final bool stuck, unreached;
+  final bool feesTooHigh, stuck, unreached;
 
   /// The payment animation preference; the tests of the page keep it off.
   final Future<bool> Function()? readAnimations;
@@ -81,6 +81,7 @@ class Harness {
     this.snapshot, {
     this.withSend = false,
     this.waitingForFunds,
+    this.feesTooHigh = false,
     this.stuck = false,
     this.unreached = false,
     this.readAnimations = _off,
@@ -91,6 +92,7 @@ class Harness {
     onReviewExit: () => exits++,
     onSendOnChain: withSend ? () => sends++ : null,
     waitingForFunds: waitingForFunds,
+    feesTooHigh: feesTooHigh,
     stuck: stuck,
     unreached: unreached,
     onRefresh: () => refreshes++,
@@ -235,6 +237,18 @@ void main() {
     );
     await tester.pumpWidget(app(h.screen));
     const message = 'Add at least 4,000 sats to your Secure Bitcoin wallet';
+    expect(find.textContaining(message), findsOneWidget);
+    await openDetail(tester);
+    expect(find.textContaining(message), findsOneWidget);
+  });
+
+  testWidgets('an exit waiting for lower fees says so', (tester) async {
+    final h = Harness(
+      view(rows: [exitRow(status: ArkExitStatus.pending)]),
+      feesTooHigh: true,
+    );
+    await tester.pumpWidget(app(h.screen));
+    const message = 'network fees are now higher than the coins';
     expect(find.textContaining(message), findsOneWidget);
     await openDetail(tester);
     expect(find.textContaining(message), findsOneWidget);

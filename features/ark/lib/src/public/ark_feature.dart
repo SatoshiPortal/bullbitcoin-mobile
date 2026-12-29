@@ -686,6 +686,7 @@ class _ArkViewState extends State<_ArkView> {
       _ => null,
     },
     waitingForFunds: funding?.needed,
+    feesTooHigh: funding?.feesTooHigh ?? false,
     stuck: funding?.stuck ?? false,
     unreached: owner.unreached,
     readPaymentAnimations: widget.feature._readPaymentAnimations?.execute,
