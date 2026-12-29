@@ -51,6 +51,39 @@ void main() {
     }
   }
 
+  test(
+    'a review that has not expired is only released when replaced',
+    () async {
+      final binding = await prepared();
+      final early = now.subtract(const Duration(days: 1));
+      expect(
+        sourceOk(await fixture.store.expiredUnsignedBoardReview('op', early)),
+        isFalse,
+      );
+      expect(
+        sourceOk(await fixture.store.expiredUnsignedBoardReview('op', null)),
+        isTrue,
+      );
+      sourceOk(
+        await fixture.store.admitBoardSigning(
+          expected: binding,
+          admittedRevision: fundingStamp,
+        ),
+      );
+      expect(
+        sourceOk(await fixture.store.expiredUnsignedBoardReview('op', null)),
+        isFalse,
+      );
+      expect(
+        await fixture.store.tombstoneNeverSigned(
+          expected: binding,
+          admittedRevision: fundingStamp,
+        ),
+        isA<Err>(),
+      );
+    },
+  );
+
   test('expired prepared never-started binding uses the existing durable tombstone', () async {
     final binding = await prepared();
     expect(

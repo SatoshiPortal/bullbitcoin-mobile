@@ -80,8 +80,24 @@ void main() {
       );
       expect(
         funding.calls.where((c) => c == 'prepare'),
-        hasLength(PrepareArkBoardUsecase.busyAttempts),
+        hasLength(PrepareArkBoardUsecase.staleAttempts),
       );
+    },
+  );
+
+  test(
+    'work holding Ark for longer than a few seconds is waited out',
+    () async {
+      final funding = _Answers([
+        for (var i = 0; i < 20; i++) const Err(ArkOperationBusyFailure()),
+        Ok(prepared()),
+      ]);
+      final waits = <Duration>[];
+      expect(
+        await run(funding, waits),
+        isA<Ok<ArkBoardPreparation, ArkFailure>>(),
+      );
+      expect(waits, hasLength(20));
     },
   );
 

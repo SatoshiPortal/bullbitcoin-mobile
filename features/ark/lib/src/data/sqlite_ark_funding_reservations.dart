@@ -1285,10 +1285,11 @@ final class SqliteArkFundingReservations
   /// A positive prepared/never-started journal plus an expired review, never
   /// an inference from native absence. The subsequent existing CAS rechecks the
   /// complete immutable binding and irreversible seal under source admission.
+  /// A null [now] accepts a review that has not expired yet.
   @useResult
   Future<Result<bool, SyncFailure>> expiredUnsignedBoardReview(
     String operationId,
-    DateTime now,
+    DateTime? now,
   ) async => _run(() {
     _inventory();
     final row = _operation(operationId);
@@ -1319,8 +1320,8 @@ final class SqliteArkFundingReservations
       _storage();
     }
     final until = DateTime.tryParse(request['validUntil'] as String);
-    if (until == null || !until.isUtc || !now.isUtc) _storage();
-    return !now.isBefore(until);
+    if (until == null || !until.isUtc || now?.isUtc == false) _storage();
+    return now == null || !now.isBefore(until);
   });
 
   /// A reserved Board that stopped before its review was saved: Ark never

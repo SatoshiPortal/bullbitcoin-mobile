@@ -85,7 +85,7 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
         await _authority.pendingForAccount(config.id.canonical),
       );
       if (existing != null) {
-        await reconcileSource(existing);
+        await _reconcileSource(existing, replaced: true);
         final remaining = _sync(
           await _authority.pendingForAccount(config.id.canonical),
         );
@@ -535,9 +535,14 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
   /// Positive native source evidence may close only its source pin. No caller
   /// history, package acknowledgement or absence proof. The only local closure
   /// is a request that never reserved, fenced against every future old reserve.
-  Future<Result<void, ArkFailure>> reconcileSource(
-    String operationId,
-  ) => _track(() async {
+  Future<Result<void, ArkFailure>> reconcileSource(String operationId) =>
+      _reconcileSource(operationId);
+
+  /// [replaced] when the user left that review and starts another: it is released without waiting for its price to expire, unless its signing started.
+  Future<Result<void, ArkFailure>> _reconcileSource(
+    String operationId, {
+    bool replaced = false,
+  }) => _track(() async {
     try {
       final request = _sync(
         await _authority.readUnpreparedRequest(operationId),
@@ -555,7 +560,7 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
           _sync(
             await _authority.expiredUnsignedBoardReview(
               operationId,
-              DateTime.now().toUtc(),
+              replaced ? null : DateTime.now().toUtc(),
             ),
           );
       // A reservation that stopped before Ark registered it can never be
@@ -594,7 +599,7 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
                     _sync(
                       await _authority.expiredUnsignedBoardReview(
                         operationId,
-                        DateTime.now().toUtc(),
+                        replaced ? null : DateTime.now().toUtc(),
                       ),
                     )) ||
                 (unregistered &&
