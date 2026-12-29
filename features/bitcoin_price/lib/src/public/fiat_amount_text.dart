@@ -13,6 +13,9 @@ class FiatAmountText extends StatelessWidget {
   final Color? color;
   final TextAlign? textAlign;
 
+  /// Shows the amount without its currency code.
+  final bool amountOnly;
+
   const FiatAmountText({
     super.key,
     required this.formattedAmount,
@@ -20,7 +23,8 @@ class FiatAmountText extends StatelessWidget {
     this.style,
     this.color,
     this.textAlign,
-  }) : _sats = null;
+  }) : _sats = null,
+       amountOnly = false;
 
   const FiatAmountText.quote(
     int sats, {
@@ -29,6 +33,7 @@ class FiatAmountText extends StatelessWidget {
     this.style,
     this.color,
     this.textAlign,
+    this.amountOnly = false,
   }) : _sats = sats,
        formattedAmount = null;
 
@@ -38,7 +43,10 @@ class FiatAmountText extends StatelessWidget {
     final amount = sats == null
         ? formattedAmount
         : context.select(
-            (BitcoinPriceBloc bloc) => bloc.state.calculateFiatPrice(sats),
+            (BitcoinPriceBloc bloc) => bloc.state.calculateFiatPrice(
+              sats,
+              amountOnlyLocale: amountOnly ? bullDateLocale(context) : null,
+            ),
           );
     return WalletFiatAmount(
       formattedAmount: amount,

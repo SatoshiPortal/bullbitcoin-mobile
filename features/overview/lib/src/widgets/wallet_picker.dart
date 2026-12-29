@@ -5,6 +5,7 @@ import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:secrets/secrets.dart' show WalletSigner;
 
 import '../domain/overview_catalogue.dart' show OverviewWalletSelection;
+import 'wallet_card_fiat.dart';
 
 typedef WalletPickerRow = ({
   OverviewWalletSelection selection,
@@ -84,6 +85,7 @@ class WalletPicker extends StatelessWidget {
     return WalletCardList(
       padding: padding,
       unavailableLabel: copy.unavailableLabel,
+      fiat: walletCardFiat,
       rows: [for (final row in ordered) _card(row)],
       onSelectWallet: select == null
           ? null
