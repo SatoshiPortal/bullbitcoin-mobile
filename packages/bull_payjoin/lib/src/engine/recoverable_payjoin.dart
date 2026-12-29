@@ -57,6 +57,7 @@ final class RecoverablePayjoin implements PayjoinLifecycle {
   // their first await and give up when it moved.
   int _generation = 0;
   final _sensitive = <Future<void>>{};
+  final _receiverRevocations = StreamController<void>.broadcast(sync: true);
 
   RecoverablePayjoin(this._open);
 
@@ -142,6 +143,7 @@ final class RecoverablePayjoin implements PayjoinLifecycle {
         return await runUnderPayjoinAdmission(
           () => _live(generation),
           () => run(payjoin),
+          receiverRevocations: _receiverRevocations.stream,
         );
       } finally {
         _sensitive.remove(settled.future);
@@ -194,6 +196,7 @@ final class RecoverablePayjoin implements PayjoinLifecycle {
     if (_disposed) return;
     _disposed = true;
     _failure = const PayjoinUnavailableFailure('Payjoin lifecycle is disposed');
+    _receiverRevocations.add(null);
     // An open or resume started before this call still owns the lifecycle it
     // is about to produce; let it settle so it is disposed rather than leaked.
     await _opening;
@@ -201,6 +204,7 @@ final class RecoverablePayjoin implements PayjoinLifecycle {
     await _lifecycle?.dispose();
     _lifecycle = null;
     _delegate = Payjoin.unavailable(_failure);
+    await _receiverRevocations.close();
   }
 
   @override
@@ -210,6 +214,7 @@ final class RecoverablePayjoin implements PayjoinLifecycle {
     _generation++;
     _failure = _revoked;
     _delegate = Payjoin.unavailable(_failure);
+    _receiverRevocations.add(null);
     return _suspension ??= _suspendAndClear();
   }
 

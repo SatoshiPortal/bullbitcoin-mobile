@@ -11,6 +11,7 @@ import 'package:bull_payjoin/src/data/payjoin_model.dart';
 import 'package:bull_payjoin/src/domain/payjoin_ports.dart'
     show PayjoinCodecPort, PayjoinLogCode, PayjoinLogRole;
 import 'package:bull_payjoin/src/domain/payjoin_regtest_profile.dart';
+import 'package:bull_payjoin/src/engine/payjoin_admission.dart';
 import 'package:bull_payjoin/src/engine/payjoin_ownership.dart';
 import 'package:bull_payjoin/src/engine/directory_poller.dart';
 import 'package:bull_payjoin/src/engine/payjoin.dart' show Payjoin;
@@ -53,6 +54,20 @@ typedef SenderPqKeyResponse =
     })
     Function(PqKeyFetch fetch, Uint8List body, ClientResponse context);
 
+/// Keeps the key post inside the caller's budget and receiver policy.
+typedef ReceiverPqPreparation = ({
+  Duration Function() remaining,
+  Future<bool> Function() permitted,
+  Stream<void> policyRevoked,
+});
+
+/// Binding seam for offline tests of an authenticated directory reply.
+typedef ReceiverPqKeyResponse = PqKeyPostStep Function(
+  PqReceiverBuilder builder,
+  Uint8List body,
+  ClientResponse context,
+);
+
 final class PreparedSenderRequest {
   final String id;
   final PjUri pjUri;
@@ -70,6 +85,8 @@ class PdkPayjoinDatasource {
   final PayjoinCodecPort _codec;
   final SenderPqKeyResponse _senderPqKeyResponse;
   final Set<CancelToken> _senderPqFetches = {};
+  final ReceiverPqKeyResponse _receiverPqKeyResponse;
+  final Set<CancelToken> _receiverPqPosts = {};
   final OhttpKeysFetcher _fetchOhttpKeys;
   final OhttpKeysFetcher? _ohttpKeysFetcherOverride;
 
@@ -140,11 +157,14 @@ class PdkPayjoinDatasource {
     required this._log,
     required this._codec,
     SenderPqKeyResponse? senderPqKeyResponse,
+    ReceiverPqKeyResponse? receiverPqKeyResponse,
     OhttpKeysFetcher? ohttpKeysFetcher,
     this._now = DateTime.now,
   }) : _servers = servers ?? PayjoinConstants.serverUrls,
        _random = random ?? Random.secure(),
        _senderPqKeyResponse = senderPqKeyResponse ?? _nativeSenderPqKeyResponse,
+       _receiverPqKeyResponse =
+           receiverPqKeyResponse ?? _nativeReceiverPqKeyResponse,
        _fetchOhttpKeys = ohttpKeysFetcher ?? fetchOhttpKeys,
        _ohttpKeysFetcherOverride = ohttpKeysFetcher,
        _payjoinRequestedController = StreamController.broadcast(),
@@ -235,6 +255,9 @@ class PdkPayjoinDatasource {
     _disposed = true;
     for (final fetch in _senderPqFetches) {
       fetch.cancel();
+    }
+    for (final post in _receiverPqPosts) {
+      post.cancel();
     }
     _pollFailures.clear();
     _receiverPolls.dispose();
@@ -438,9 +461,8 @@ class PdkPayjoinDatasource {
   /// so the PDK writes it into the URI itself, which avoids re-encoding a
   /// canonical URI by hand.
   ///
-  /// [directory] is the result of a separate, already budgeted key discovery.
-  /// Building the session makes no network request, so the caller can run that
-  /// discovery alongside its fee estimate instead of after it.
+  /// [directory] is already discovered. Only non-trade receivers post PQ keys
+  /// before initializing the session.
   Future<PayjoinReceiverModel> createReceiver({
     required String walletId,
     required BitcoinNetwork network,
@@ -450,25 +472,58 @@ class PdkPayjoinDatasource {
     required ReceiverDirectory directory,
     int? amountSat,
     bool isTrade = false,
+    ReceiverPqPreparation? pqPreparation,
   }) async {
     try {
-      var receiverBuilder =
-          ReceiverBuilder(
-                address: address,
-                directory: directory.directory,
-                ohttpKeys: directory.keys,
-              )
-              .withExpiration(expirationSecs: expireAfterSec)
-              .withMaxFeeRate(
-                maxEffectiveFeeRateSatPerVb: maxFeeRateSatPerVb.toInt(),
-              );
-
+      var receiverBuilder = ReceiverBuilder(
+        address: address,
+        directory: directory.directory,
+        ohttpKeys: directory.keys,
+      ).withMaxFeeRate(maxEffectiveFeeRateSatPerVb: maxFeeRateSatPerVb.toInt());
       if (amountSat != null) {
         receiverBuilder = receiverBuilder.withAmount(amountSats: amountSat);
       }
+      final configuredAt = _now().millisecondsSinceEpoch ~/ 1000;
+      receiverBuilder = receiverBuilder.withExpiration(
+        expirationSecs: expireAfterSec,
+      );
 
       final persister = InMemoryJsonReceiverSessionPersister();
-      final initialized = receiverBuilder.build().save(persister: persister);
+      final transition = isTrade
+          ? receiverBuilder.build()
+          : await _postReceiverPqKeys(
+              network,
+              directory.directory,
+              receiverBuilder.withPostQuantum(),
+              pqPreparation,
+            );
+      if (!isTrade && (_disposed || !payjoinAdmitted())) {
+        throw const ReceiveCreationException(
+          'Payjoin receiver preparation stopped',
+        );
+      }
+      final initialized = transition.save(persister: persister);
+      final int createdAt;
+      final int lifetime;
+      if (isTrade) {
+        createdAt = _now().millisecondsSinceEpoch ~/ 1000;
+        lifetime = expireAfterSec;
+      } else {
+        final created = persister.events.singleOrNull;
+        // 0.27 exposes the actual second chosen by withExpiration in the Created event, not on Initialized.
+        final event = created == null ? null : jsonDecode(created);
+        switch (event) {
+          case {'Created': {'expiration': final int expiry}}
+              when expiry > configuredAt &&
+                  expiry > _now().millisecondsSinceEpoch ~/ 1000:
+            createdAt = configuredAt;
+            lifetime = expiry - configuredAt;
+          default:
+            throw const ReceiveCreationException(
+              'Invalid Payjoin receiver expiry',
+            );
+        }
+      }
       final pjUri = initialized.pjUri().asString();
       // Derive the receiver ID from pjUri
       final id = sha256.convert(utf8.encode(pjUri)).toString().substring(0, 16);
@@ -482,8 +537,8 @@ class PdkPayjoinDatasource {
         walletId: walletId,
         pjUri: pjUri,
         maxFeeRateSatPerVb: maxFeeRateSatPerVb,
-        createdAt: DateTime.now().millisecondsSinceEpoch ~/ 1000,
-        expireAfterSec: expireAfterSec,
+        createdAt: createdAt,
+        expireAfterSec: lifetime,
         isTrade: isTrade,
       ) as PayjoinReceiverModel;
 
@@ -496,8 +551,102 @@ class PdkPayjoinDatasource {
       // Its own refusal, not a creation failure: the caller reports it as the
       // network being unavailable instead of a rejected protocol exchange.
       rethrow;
-    } catch (e) {
-      throw ReceiveCreationException(e.toString());
+    } on ReceiveCreationException {
+      rethrow;
+    } on Exception {
+      throw const ReceiveCreationException(
+        'Could not prepare Payjoin receiver',
+      );
+    }
+  }
+
+  static PqKeyPostStep _nativeReceiverPqKeyResponse(
+    PqReceiverBuilder builder,
+    Uint8List body,
+    ClientResponse context,
+  ) => builder.processKeyResponse(body: body, ctx: context);
+
+  static const _receiverPqAttempts = 3;
+  static const _receiverPqBudget = Duration(seconds: 15);
+
+  Future<InitialReceiveTransition> _postReceiverPqKeys(
+    BitcoinNetwork network,
+    String directory,
+    PqReceiverBuilder builder,
+    ReceiverPqPreparation? preparation,
+  ) async {
+    final remaining = preparation?.remaining() ?? _receiverPqBudget;
+    final budget = min(
+      remaining.inMicroseconds,
+      _receiverPqBudget.inMicroseconds,
+    );
+    if (budget <= 0 || _disposed || !payjoinAdmitted()) {
+      throw const ReceiveCreationException(
+        'Payjoin receiver preparation stopped',
+      );
+    }
+    final transport = _transportFor(network);
+    final relays = relaysOutsideDomainOf(
+      core.Uri.parse(directory),
+      servers: transport.servers,
+    )..shuffle(_random);
+    final cancellation = CancelToken();
+    _receiverPqPosts.add(cancellation);
+    final timer = Timer(Duration(microseconds: budget), cancellation.cancel);
+    final revocation = receiverPreparationRevocations?.listen(
+      (_) => cancellation.cancel(),
+    );
+    final policy = preparation?.policyRevoked.listen(
+      (_) => cancellation.cancel(),
+      onError: (Object _) => cancellation.cancel(),
+    );
+
+    void requireActive(bool permitted) {
+      if (!permitted || cancellation.isCancelled || !payjoinAdmitted()) {
+        throw const ReceiveCreationException(
+          'Payjoin receiver preparation stopped',
+        );
+      }
+    }
+
+    try {
+      for (var attempt = 0; attempt < _receiverPqAttempts; attempt++) {
+        requireActive(await preparation?.permitted() ?? true);
+        // Retry in 0.27 carries only the error, so retain this builder and use a fresh OHTTP context.
+        final request = builder.createKeyRequest(
+          ohttpRelay: relays[attempt % relays.length].toString(),
+        );
+        final response = await postBytes(
+          transport.dio,
+          request.request.url,
+          request.request.body,
+          request.request.contentType,
+          cancelToken: cancellation,
+        );
+        requireActive(await preparation?.permitted() ?? true);
+        switch (_receiverPqKeyResponse(
+          builder,
+          response,
+          request.clientResponse,
+        )) {
+          case StoredPqKeyPostStep(:final inner):
+            return inner;
+          case RetryPqKeyPostStep():
+            continue;
+          default:
+            throw const ReceiveCreationException(
+              'Unrecognized Payjoin key post response',
+            );
+        }
+      }
+      throw const ReceiveCreationException(
+        'Could not store Payjoin receiver keys',
+      );
+    } finally {
+      timer.cancel();
+      _receiverPqPosts.remove(cancellation);
+      await revocation?.cancel();
+      await policy?.cancel();
     }
   }
 
@@ -1553,7 +1702,7 @@ class PayjoinNotFoundException extends PayjoinEngineException {
 }
 
 class ReceiveCreationException extends PayjoinEngineException {
-  ReceiveCreationException(super.message);
+  const ReceiveCreationException(super.message);
 }
 
 class NoValidPayjoinBip21Exception extends PayjoinEngineException {
