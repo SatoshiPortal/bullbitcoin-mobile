@@ -37,7 +37,7 @@ _openInMemory() async {
 
 void main() {
   group('ExchangeDatabase schema & indexes', () {
-    test('onCreate creates all 5 cache tables, both owner rows, and all 7 indexes idempotently', () async {
+    test('onCreate creates cache tables, owner rows, and display indexes idempotently', () async {
       final opened = await _openInMemory();
       addTearDown(opened.dispose);
 
@@ -50,22 +50,30 @@ void main() {
         expect(tableNames, contains(name));
       }
 
-      // Verify all 7 explicit cache indexes exist.
+      // Keep the display indexes, but no indexes for live-only txid lookups.
       final indexes = await opened.db
-          .customSelect("SELECT name FROM sqlite_master WHERE type = 'index'")
+          .customSelect(
+            "SELECT name FROM sqlite_master WHERE type = 'index' "
+            "AND tbl_name IN ('exchange_order_cache', 'exchange_limit_order_cache') "
+            "AND sql IS NOT NULL",
+          )
           .get();
       final indexNames = {for (final r in indexes) r.read<String>('name')};
       expect(
         indexNames,
-        containsAll([
+        unorderedEquals([
           'idx_exchange_order_cache_env_created',
           'idx_exchange_order_cache_env_open',
-          'idx_exchange_order_cache_env_btc_tx',
-          'idx_exchange_order_cache_env_liq_tx',
-          'idx_exchange_order_cache_env_pj_tx',
           'idx_exchange_limit_order_cache_env_created',
           'idx_exchange_limit_order_cache_env_open',
         ]),
+      );
+      final columns = await opened.db
+          .customSelect('PRAGMA table_info(exchange_order_cache)')
+          .get();
+      expect(
+        columns.map((row) => row.read<String>('name')),
+        containsAll(['bitcoin_tx_id', 'liquid_tx_id', 'payjoin_tx_id']),
       );
 
       // Verify both fixed owner rows are seeded.
