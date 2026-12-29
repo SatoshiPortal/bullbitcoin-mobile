@@ -29,7 +29,7 @@ class ReceiveAdvancedSettingsTile extends StatelessWidget {
     final summary = [
       if (walletLabel case final wallet? when wallet.isNotEmpty) wallet,
       if (payjoinOn) loc.receivePayjoinOn,
-      if (hasMessage) loc.receiveMessage,
+      if (hasMessage) loc.receivePrivateLabel,
     ].join(' · ');
     return link
         ? BullMoreOptionsLink(
@@ -80,8 +80,13 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
   final bool messageReadOnly;
   final ReceiveNoteError? messageError;
   final ValueChanged<String> onMessageChanged;
+  final ValueChanged<String>? onMessageSubmitted;
   final Iterable<String> suggestions;
   final Widget? payjoin;
+  final Widget? amount;
+
+  /// Replaces the label field: the labels, as a row that opens their editor.
+  final Widget? labels;
   final Widget? newAddress;
   final Widget? verification;
 
@@ -98,8 +103,11 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
     required this.messageReadOnly,
     this.messageError,
     required this.onMessageChanged,
+    this.onMessageSubmitted,
     required this.suggestions,
     this.payjoin,
+    this.amount,
+    this.labels,
     this.newAddress,
     this.verification,
     this.inline = false,
@@ -110,6 +118,43 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
     final loc = ReceiveLocalizations.of(context);
     final messageLabel = loc.receiveRecipientMessage;
     final messageHint = loc.receiveRecipientMessageHint;
+    const gap = BullSpacing.xs;
+    final dashed = inline && message.text.isEmpty;
+    final input = BullInputText(
+      controller: message,
+      focusNode: messageFocus,
+      value: message.text,
+      onChanged: onMessageChanged,
+      onDone: onMessageSubmitted,
+      // Notes reject line breaks, so the keyboard must not offer one.
+      maxLines: 1,
+      disabled: messageReadOnly,
+      hideBorder: dashed,
+      filled: !dashed,
+      hint: inline ? messageLabel : messageHint,
+      hintStyle: inline
+          ? context.bullType.body.copyWith(
+              fontWeight: FontWeight.w600,
+              color: context.bull.onSurface,
+            )
+          : null,
+      rightDecoration: inline && message.text.isEmpty
+          ? Padding(
+              padding: const EdgeInsets.only(right: BullSpacing.sm),
+              child: Center(
+                widthFactor: 1,
+                child: ExcludeSemantics(
+                  child: Text(
+                    loc.receiveOptional,
+                    style: context.bullType.caption.copyWith(
+                      color: context.bull.textMuted,
+                    ),
+                  ),
+                ),
+              ),
+            )
+          : null,
+    );
     final fields = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -122,20 +167,14 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
           _ReceiveSettingsHeading(
             icon: BullIcons.chatBubbleOutline,
             title: messageLabel,
-          )
+          ),
+        if (labels case final labels?)
+          labels
+        else if (dashed)
+          BullDashedOutline(child: input)
         else
-          const Gap(BullSpacing.xs),
-        BullInputText(
-          controller: message,
-          focusNode: messageFocus,
-          value: message.text,
-          onChanged: onMessageChanged,
-          // Notes reject line breaks, so the keyboard must not offer one.
-          maxLines: 1,
-          disabled: messageReadOnly,
-          hint: inline ? '$messageLabel · $messageHint' : messageHint,
-        ),
-        if (messageError case final error?)
+          input,
+        if (messageError case final error? when labels == null)
           Text(switch (error) {
             ReceiveNoteTooLong(:final maxLength) => loc.receiveNoteErrorTooLong(
               maxLength,
@@ -151,7 +190,7 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
               loc.receiveNoteErrorForbiddenCharacter(character),
           }, style: context.bullType.label.copyWith(color: context.bull.error)),
         // Earlier notes, as chips that fill the field.
-        if (!messageReadOnly && suggestions.isNotEmpty)
+        if (labels == null && !messageReadOnly && suggestions.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: BullSpacing.xxs),
             child: Wrap(
@@ -168,8 +207,9 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
               ],
             ),
           ),
-        const Gap(12),
-        ?payjoin,
+        if (amount case final amount?) ...[const Gap(gap), amount],
+        if (payjoin case final payjoin?) ...[const Gap(gap), payjoin],
+        const Gap(gap),
         ?newAddress,
         ?verification,
       ],
@@ -309,22 +349,60 @@ class ReceivePayjoinTile extends StatelessWidget {
       ReceivePayjoinSubtitle.belowMinimum => loc.receivePayjoinNotUsedForAmount,
       ReceivePayjoinSubtitle.global => loc.receivePayjoinAppliesGlobally,
     };
+    final colors = context.bull;
+    final needsFunds = subtitle == ReceivePayjoinSubtitle.awaitingFunds;
+    final onChanged = needsFunds ? null : this.onChanged;
     return Padding(
       padding: EdgeInsets.only(top: topGap),
       child: Semantics(
         onLongPressHint: onLongPress == null
             ? null
             : loc.receivePayjoinSettings,
-        child: BullSettingsEntryItem(
-          icon: BullIcons.privacy,
-          contentPadding: EdgeInsets.zero,
-          title: loc.receivePayjoinQrBadge,
-          subtitle: subtitleText,
+        child: BullBorderedTile(
+          backgroundColor: colors.cardBackground,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          onTap: needsFunds
+              ? () => BullSnackBar.show(
+                  context,
+                  message: loc.receivePayjoinNeedsFunds,
+                )
+              : onChanged == null
+              ? null
+              : () => onChanged(!enabled),
           onLongPress: onLongPress,
-          trailing: SizedBox(
-            width: 52,
-            height: 48,
-            child: BullSwitch(value: enabled, onChanged: onChanged),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 52),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: BullSpacing.xs,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          loc.receivePayjoinQrBadge,
+                          style: context.bullType.body.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          subtitleText,
+                          style: context.bullType.caption.copyWith(
+                            color: colors.textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const Gap(BullSpacing.xs),
+                BullSwitch(value: enabled && !needsFunds, onChanged: onChanged),
+              ],
+            ),
           ),
         ),
       ),
@@ -405,8 +483,9 @@ class ReceiveAddressNumberRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = ReceiveLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: BullSpacing.xs),
+    return BullBorderedTile(
+      backgroundColor: context.bull.cardBackground,
+      padding: const EdgeInsets.fromLTRB(16, BullSpacing.xs, 8, BullSpacing.xs),
       child: Row(
         children: [
           Expanded(
@@ -432,14 +511,11 @@ class ReceiveAddressNumberRow extends StatelessWidget {
             ),
           ),
           const Gap(BullSpacing.xs),
-          BullButton.secondary(
-            label: loc.receiveNewAddress,
-            iconData: BullIcons.sync,
-            iconFirst: true,
-            compact: true,
-            size: BullButtonSize.small,
+          BullTextLink(
+            text: loc.receiveNewAddress,
             uppercase: true,
-            onPressed: () {
+            textAlign: TextAlign.end,
+            onTap: () {
               onNewAddress();
               _announceNewAddress(context);
             },
@@ -455,3 +531,28 @@ void _announceNewAddress(BuildContext context) => BullSnackBar.show(
   context,
   message: ReceiveLocalizations.of(context).receiveNewAddress,
 );
+
+/// The private labels of the receive address, as a row that opens their
+/// editor: "Private label" with "Add", and the labels as chips. They never
+/// go into the payment request.
+class ReceiveLabelsField extends StatelessWidget {
+  final List<String> labels;
+  final VoidCallback? onTap;
+
+  const ReceiveLabelsField({
+    super.key,
+    required this.labels,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = ReceiveLocalizations.of(context);
+    return BullLabelsField(
+      title: loc.receivePrivateLabel,
+      actionLabel: loc.receiveLabelsAdd,
+      labels: labels,
+      onTap: onTap,
+    );
+  }
+}

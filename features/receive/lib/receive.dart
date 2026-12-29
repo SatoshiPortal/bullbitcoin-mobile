@@ -12,7 +12,10 @@ import 'src/domain/usecases/convert_receive_amount_usecase.dart';
 import 'src/domain/usecases/fetch_receive_note_suggestions_usecase.dart';
 import 'src/domain/usecases/get_receive_amount_quotes_usecase.dart';
 import 'src/domain/usecases/get_receive_settings_usecase.dart';
+import 'src/domain/usecases/add_receive_address_label_usecase.dart';
 import 'src/domain/usecases/load_receive_address_label_usecase.dart';
+import 'src/domain/usecases/load_receive_address_labels_usecase.dart';
+import 'src/domain/usecases/remove_receive_address_label_usecase.dart';
 import 'src/domain/usecases/next_unused_receive_address_usecase.dart';
 import 'src/domain/usecases/save_receive_address_label_usecase.dart';
 
@@ -77,6 +80,22 @@ abstract interface class Receive {
 
   @useResult
   Future<Result<Set<String>, ReceiveFailure>> addressNoteSuggestions();
+
+  @useResult
+  Future<Result<List<String>, ReceiveFailure>> addressLabels(String address);
+
+  @useResult
+  Future<Result<void, ReceiveFailure>> addAddressLabel({
+    required String address,
+    required String walletId,
+    required String label,
+  });
+
+  @useResult
+  Future<Result<void, ReceiveFailure>> removeAddressLabel({
+    required String address,
+    required String label,
+  });
 }
 
 final class _Receive implements Receive {
@@ -88,6 +107,9 @@ final class _Receive implements Receive {
   final LoadReceiveAddressLabelUsecase _loadNote;
   final SaveReceiveAddressLabelUsecase _saveNote;
   final FetchReceiveNoteSuggestionsUsecase _suggestions;
+  final LoadReceiveAddressLabelsUsecase _loadLabels;
+  final AddReceiveAddressLabelUsecase _addLabel;
+  final RemoveReceiveAddressLabelUsecase _removeLabel;
 
   _Receive({
     required AddressView addresses,
@@ -108,7 +130,10 @@ final class _Receive implements Receive {
        ),
        _loadNote = LoadReceiveAddressLabelUsecase(labels),
        _saveNote = SaveReceiveAddressLabelUsecase(labels),
-       _suggestions = FetchReceiveNoteSuggestionsUsecase(labels);
+       _suggestions = FetchReceiveNoteSuggestionsUsecase(labels),
+       _loadLabels = LoadReceiveAddressLabelsUsecase(labels),
+       _addLabel = AddReceiveAddressLabelUsecase(labels),
+       _removeLabel = RemoveReceiveAddressLabelUsecase(labels);
 
   @override
   Future<Result<String, ReceiveFailure>> transferAddress(
@@ -157,4 +182,21 @@ final class _Receive implements Receive {
   @override
   Future<Result<Set<String>, ReceiveFailure>> addressNoteSuggestions() =>
       _suggestions.execute();
+
+  @override
+  Future<Result<List<String>, ReceiveFailure>> addressLabels(String address) =>
+      _loadLabels.execute(address);
+
+  @override
+  Future<Result<void, ReceiveFailure>> addAddressLabel({
+    required String address,
+    required String walletId,
+    required String label,
+  }) => _addLabel.execute(address: address, walletId: walletId, label: label);
+
+  @override
+  Future<Result<void, ReceiveFailure>> removeAddressLabel({
+    required String address,
+    required String label,
+  }) => _removeLabel.execute(address: address, label: label);
 }

@@ -39,5 +39,12 @@
   "bip329LabelsDescription": "采用BIP329标准格式的进出口标签.",
   "bip329LabelsExportButton": "出口标签",
   "bip329LabelsImportButton": "进口标签",
-  "bip329LabelsTitle": "BIP329 Labels"
+  "bip329LabelsTitle": "BIP329 Labels",
+  "labelsManageTitle": "标签",
+  "labelsNewLabelHint": "新标签",
+  "labelsAdd": "添加",
+  "labelsDone": "完成",
+  "labelsYourLabels": "你的标签",
+  "labelsChangeFailed": "无法保存标签，请重试。",
+  "labelsRemoveLabel": "移除 {label}"
 }

@@ -53,11 +53,7 @@ void main() {
           home: BlocProvider<ReceiveBloc>.value(
             value: bloc,
             child: Scaffold(
-              body: ReceiveAmountInput(
-                focusNode: focus,
-                live: true,
-                inCard: true,
-              ),
+              body: ReceiveAmountInput(focusNode: focus, live: true),
             ),
           ),
         ),

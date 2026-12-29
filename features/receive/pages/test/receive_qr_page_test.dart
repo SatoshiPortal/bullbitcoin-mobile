@@ -147,18 +147,16 @@ void main() {
 
     // As in transaction details, a tap on the address opens its sheet; a
     // long press copies it. There are no copy buttons on the page.
-    final address = find.bySemanticsLabel('Address');
+    final address = find.bySemanticsLabel('Address: $_address');
     expect(address, findsOneWidget);
     expect(
       tester.getSemantics(address),
-      matchesSemantics(
-        label: 'Address',
-        value: _address,
+      isSemantics(
         isButton: true,
         hasTapAction: true,
         hasLongPressAction: true,
-        onTapHint: 'Address',
         onLongPressHint: 'Copy',
+        customActions: const [CustomSemanticsAction(label: 'Copy')],
       ),
     );
     expect(find.bySemanticsLabel('Copy address'), findsNothing);
@@ -292,10 +290,7 @@ void main() {
           .toBoolOrNull(),
       isTrue,
     );
-    expect(
-      tester.getSemantics(find.bySemanticsLabel('Address')).value,
-      address,
-    );
+    expect(find.bySemanticsLabel('Address: $address'), findsOneWidget);
     expect(find.text('Optional'), findsOneWidget);
     expect(find.bySemanticsLabel('Advanced settings'), findsOneWidget);
     expect(find.bySemanticsLabel('Edit amount'), findsNothing);

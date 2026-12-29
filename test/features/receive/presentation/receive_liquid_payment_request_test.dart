@@ -32,40 +32,25 @@ void main() {
     );
 
     group('Liquid receive request on ${network.name}', () {
-      for (final amount in [null, 10000]) {
-        test(
-          'shares the correct network URI with amount $amount and a note',
-          () {
-            final requestState = state.copyWith(
-              confirmedAmountSat: amount,
-              note: 'Payment for order #221',
-            );
-            final uri = Uri.parse(requestState.paymentRequest);
+      test('a note alone leaves the plain address', () {
+        final requestState = state.copyWith(note: 'Payment for order #221');
 
-            // The send parser requires liquidtestnet for testnet addresses.
-            expect(
-              uri.scheme,
-              (network == LiquidNetwork.testnet)
-                  ? 'liquidtestnet'
-                  : 'liquidnetwork',
-            );
-            expect(uri.path, address);
-            expect(
-              uri.queryParameters['assetid'],
-              (network == LiquidNetwork.testnet)
-                  ? AssetConstants.lbtcTestnet
-                  : AssetConstants.lbtcMainnet,
-            );
-            expect(
-              uri.queryParameters['amount'],
-              amount == null ? null : '0.0001',
-            );
-            expect(uri.queryParameters['message'], 'Payment for order #221');
-            expect(requestState.qrData, requestState.paymentRequest);
-            expect(requestState.clipboardData, requestState.paymentRequest);
-          },
+        expect(requestState.paymentRequest, address);
+        expect(requestState.qrData, requestState.paymentRequest);
+        expect(requestState.clipboardData, requestState.paymentRequest);
+      });
+
+      test('a note never travels with an amount as message=', () {
+        final requestState = state.copyWith(
+          confirmedAmountSat: 10000,
+          note: 'Payment for order #221',
         );
-      }
+        final uri = Uri.parse(requestState.paymentRequest);
+
+        expect(uri.path, address);
+        expect(uri.queryParameters['amount'], '0.0001');
+        expect(uri.queryParameters.containsKey('message'), isFalse);
+      });
 
       test('shares an amount-only request on the correct network', () {
         final requestState = state.copyWith(confirmedAmountSat: 10000);

@@ -465,7 +465,7 @@ void main() {
         1,
         'mainnet',
         'sats',
-        0,
+        1,
         'unitedStatesEnglish',
         'USD',
         0,

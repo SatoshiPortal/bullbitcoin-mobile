@@ -24,6 +24,7 @@ Future<void> _pumpCard(
   required String description,
   required int balanceSat,
   bool inScrollableColumn = false,
+  VoidCallback? onTap,
 }) async {
   tester.view.physicalSize = const Size(360, 640);
   tester.view.devicePixelRatio = 1;
@@ -62,6 +63,7 @@ Future<void> _pumpCard(
                         title: title,
                         description: description,
                         balanceSat: balanceSat,
+                        onTap: onTap,
                       ),
                     ],
                   )
@@ -72,6 +74,7 @@ Future<void> _pumpCard(
                         title: title,
                         description: description,
                         balanceSat: balanceSat,
+                        onTap: onTap,
                       ),
                     ],
                   ),
@@ -125,7 +128,7 @@ void main() {
     expect(amount.center.dy, moreOrLessEquals(row.center.dy, epsilon: 1.0));
   });
 
-  testWidgets('separates flat rows with a hairline divider and no chevron', (
+  testWidgets('a card without an action is a bordered tile with no chevron', (
     tester,
   ) async {
     await _pumpCard(
@@ -136,12 +139,30 @@ void main() {
     );
 
     expect(find.byIcon(Icons.chevron_right), findsNothing);
-    final divider = tester.widget<Divider>(
+    expect(
       find.descendant(
         of: find.byType(WalletCard),
         matching: find.byType(Divider),
       ),
+      findsNothing,
     );
-    expect(divider.thickness, 1);
+  });
+
+  testWidgets('a tappable card shows a chevron and reports the tap', (
+    tester,
+  ) async {
+    var taps = 0;
+    await _pumpCard(
+      tester,
+      title: 'Secure Bitcoin',
+      description: 'Bitcoin network',
+      balanceSat: 0,
+      onTap: () => taps++,
+    );
+
+    expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+    await tester.tap(find.byType(WalletCard));
+    await tester.pumpAndSettle();
+    expect(taps, 1);
   });
 }

@@ -40,5 +40,12 @@
   "bip329LabelsDescription": "Імпорт або експорт етикеток гаманця за допомогою стандартного формату BIP329.",
   "bip329LabelsExportButton": "Експорт етикеток",
   "bip329LabelsImportButton": "Імпорт етикеток",
-  "bip329LabelsTitle": "BIP329 етикетки"
+  "bip329LabelsTitle": "BIP329 етикетки",
+  "labelsManageTitle": "Мітки",
+  "labelsNewLabelHint": "Нова мітка",
+  "labelsAdd": "Додати",
+  "labelsDone": "Готово",
+  "labelsYourLabels": "Ваші мітки",
+  "labelsChangeFailed": "Не вдалося зберегти мітку. Спробуйте ще раз.",
+  "labelsRemoveLabel": "Видалити {label}"
 }

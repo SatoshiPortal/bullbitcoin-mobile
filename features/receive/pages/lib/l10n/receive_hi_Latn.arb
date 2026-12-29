@@ -178,5 +178,9 @@
   "@receiveTotalFee": {
     "description": "Label for the total fee in a receive transaction"
   },
-  "viewerTapToCopy": "Copy karne ke liye tap karo"
+  "viewerTapToCopy": "Copy karne ke liye tap karo",
+  "receivePrivateLabel": "Private label",
+  "receiveRecipientMessage": "Private label",
+  "receiveRecipientMessageHint": "Optional, sirf aap dekh sakte hain",
+  "receiveLabelsAdd": "Add karein"
 }

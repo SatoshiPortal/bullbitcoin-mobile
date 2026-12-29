@@ -77,5 +77,9 @@
   "receiveSwapId": "Kitambulisho cha swap",
   "receiveTitle": "Pokea",
   "receiveTotalFee": "Jumla ya Ada",
-  "viewerTapToCopy": "Gusa kunakili"
+  "viewerTapToCopy": "Gusa kunakili",
+  "receivePrivateLabel": "Lebo ya faragha",
+  "receiveRecipientMessage": "Lebo ya faragha",
+  "receiveRecipientMessageHint": "Si lazima, unaiona wewe tu",
+  "receiveLabelsAdd": "Ongeza"
 }

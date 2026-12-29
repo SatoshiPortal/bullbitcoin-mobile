@@ -29,5 +29,12 @@
   "bip329LabelsDescription": "იმპორტი ან ექსპორტი გაუკეთეთ საფულის ლეიბლებს BIP329 სტანდარტული ფორმატის გამოყენებით.",
   "bip329LabelsExportButton": "ლეიბლების ექსპორტი",
   "bip329LabelsImportButton": "ლეიბლების იმპორტი",
-  "bip329LabelsTitle": "BIP329 ლეიბლები"
+  "bip329LabelsTitle": "BIP329 ლეიბლები",
+  "labelsManageTitle": "იარლიყები",
+  "labelsNewLabelHint": "ახალი იარლიყი",
+  "labelsAdd": "დამატება",
+  "labelsDone": "მზადაა",
+  "labelsYourLabels": "თქვენი იარლიყები",
+  "labelsChangeFailed": "იარლიყის შენახვა ვერ მოხერხდა. სცადეთ ხელახლა.",
+  "labelsRemoveLabel": "{label}-ის წაშლა"
 }

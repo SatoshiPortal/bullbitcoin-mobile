@@ -87,7 +87,7 @@ void main() {
       );
     },
   );
-  test('confirmed amount and message build the live Bitcoin request; clearing restores raw address', () {
+  test('the confirmed amount builds the live Bitcoin request without the note; clearing restores raw address', () {
     final now = DateTime.utc(2026);
     final state = ReceiveState(
       type: ReceiveType.bitcoin,
@@ -104,7 +104,7 @@ void main() {
       ),
     );
     final uri = Uri.parse(state.paymentRequest);
-    expect(uri.queryParameters, {'amount': '0.00012345', 'message': 'Coffee'});
+    expect(uri.queryParameters, {'amount': '0.00012345'});
     expect(
       state.copyWith(confirmedAmountSat: null, note: '').paymentRequest,
       'bc1qpublic',

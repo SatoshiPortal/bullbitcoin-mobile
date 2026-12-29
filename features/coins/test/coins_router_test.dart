@@ -14,6 +14,7 @@ void main() {
           walletId: (wallet) => wallet,
           createCubit: (_) => fail('unexpected Coins cubit creation'),
           missingWalletRedirect: '/fallback',
+          labelName: (_, label) => label,
           onSend: (_, _, _) async => fail('unexpected Send navigation'),
           onSweep: (_, _, _) async => fail('unexpected Sweep navigation'),
         ),

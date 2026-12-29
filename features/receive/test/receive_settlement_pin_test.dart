@@ -112,6 +112,8 @@ void main() {
     ).thenAnswer((_) async => const Ok(1.0));
     when(() => receive.loadAddressNote(any()))
         .thenAnswer((_) async => const Ok(''));
+    when(() => receive.addressLabels(any()))
+        .thenAnswer((_) async => const Ok(<String>[]));
     final wallets = _Wallets();
     when(() => wallets.execute(onlyBitcoin: true))
         .thenAnswer((_) async => Ok([_wallet()]));

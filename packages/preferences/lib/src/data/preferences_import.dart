@@ -358,7 +358,7 @@ final class _PreparedPreferences implements PreparedOwner {
                 1,
                 'mainnet',
                 'sats',
-                0,
+                1,
                 'unitedStatesEnglish',
                 'USD',
                 0,

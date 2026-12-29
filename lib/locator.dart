@@ -39,6 +39,7 @@ import 'package:swaps/swaps.dart'
 import 'package:secrets/storage.dart';
 import 'package:secrets/metadata_backup.dart' show MetadataBackupRestore;
 import 'package:wallet_import/setup.dart';
+import 'package:label_editor/label_editor.dart' show displayedLabel;
 import 'package:labels/labels.dart';
 import 'package:electrum/electrum.dart';
 import 'package:secrets/bip85.dart';
@@ -704,6 +705,7 @@ class AppLocator {
         freezeWalletOutpoints: native.freezeWalletOutpoints,
         unfreezeOutpoints: native.unfreezeOutpoints,
         labels: locator<Labels>(),
+        labelName: displayedLabel,
         preferences: locator<AmountDisplayPreferencesReader>(),
         poll: (id) =>
             overviewSync().coordinator.pollWallet(id, isActive: () => true),

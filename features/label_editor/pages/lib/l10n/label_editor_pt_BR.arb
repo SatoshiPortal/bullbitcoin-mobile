@@ -87,5 +87,12 @@
   "bip329LabelsTitle": "BIP329 Labels",
   "@bip329LabelsTitle": {
     "description": "Title for BIP329 labels page"
-  }
+  },
+  "labelsManageTitle": "Etiquetas",
+  "labelsNewLabelHint": "Nova etiqueta",
+  "labelsAdd": "Adicionar",
+  "labelsDone": "Concluir",
+  "labelsYourLabels": "Suas etiquetas",
+  "labelsChangeFailed": "Não foi possível salvar a etiqueta. Tente novamente.",
+  "labelsRemoveLabel": "Remover {label}"
 }

@@ -1,6 +1,7 @@
 /// Presentational pages and shared copy.
 library;
 
+export 'src/labels_manage_sheet.dart' show LabelsManageSheet;
 export 'src/labels_page.dart' show LabelsPage;
 export 'generated/l10n/label_editor_localizations.dart';
 // The app's generated Novlang delegate subclasses these locale implementations.

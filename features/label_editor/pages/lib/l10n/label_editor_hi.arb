@@ -88,5 +88,12 @@
   "bip329LabelsTitle": "BIP329 लेबल",
   "@bip329LabelsTitle": {
     "description": "Title for BIP329 labels page"
-  }
+  },
+  "labelsManageTitle": "लेबल",
+  "labelsNewLabelHint": "नया लेबल",
+  "labelsAdd": "जोड़ें",
+  "labelsDone": "हो गया",
+  "labelsYourLabels": "आपके लेबल",
+  "labelsChangeFailed": "लेबल सहेजा नहीं जा सका। फिर से कोशिश करें।",
+  "labelsRemoveLabel": "{label} हटाएँ"
 }

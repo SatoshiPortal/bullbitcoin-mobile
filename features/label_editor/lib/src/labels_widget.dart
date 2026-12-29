@@ -60,11 +60,8 @@ class _LabelsWidgetState extends State<LabelsWidget> {
     }
   }
 
-  /// The label as users read it: a system label's translated name, else
-  /// the stored text.
   static String _displayName(BuildContext context, Label label) =>
-      LabelSystem.displayedAs(label.label)?.toTranslatedLabel(context) ??
-      label.label;
+      displayedLabel(context, label.label);
 
   @override
   Widget build(BuildContext context) {

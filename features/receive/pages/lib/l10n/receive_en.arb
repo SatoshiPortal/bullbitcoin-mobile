@@ -317,7 +317,9 @@
     "description": "Small link label opening the Liquid Bitcoin risk disclosure on the Lightning receive screen"
   },
   "receiveMessage": "Message",
-  "@receiveMessage": {},
+  "@receiveMessage": {
+    "description": "Lightning invoice row: the description carried in the invoice, visible to the payer"
+  },
   "receiveMoreOptions": "More options",
   "@receiveMoreOptions": {
     "description": "Opens the less used receive options: receiving wallet, message, payjoin and a new address"
@@ -350,6 +352,8 @@
   },
   "receivePayjoinAppliesGlobally": "Applies to all your receives",
   "@receivePayjoinAppliesGlobally": {},
+  "receivePayjoinNeedsFunds": "This wallet needs bitcoin before it can use Payjoin",
+  "@receivePayjoinNeedsFunds": {},
   "receivePayjoinNotUsedForAmount": "Payjoin is not used for this amount",
   "@receivePayjoinNotUsedForAmount": {},
   "receivePayjoinOn": "Payjoin on",
@@ -366,9 +370,11 @@
   "@receiveQrCode": {
     "description": "Names the receive QR for screen readers"
   },
-  "receiveRecipientMessage": "Message to the recipient",
-  "@receiveRecipientMessage": {},
-  "receiveRecipientMessageHint": "Optional, visible to the payer",
+  "receiveRecipientMessage": "Private label",
+  "@receiveRecipientMessage": {
+    "description": "Receive advanced settings field: a private label saved on the address, never sent to the payer"
+  },
+  "receiveRecipientMessageHint": "Optional, only you can see it",
   "@receiveRecipientMessageHint": {},
   "receiveRequestAmount": "Request an amount",
   "@receiveRequestAmount": {
@@ -412,5 +418,13 @@
         "type": "String"
       }
     }
+  },
+  "receivePrivateLabel": "Private label",
+  "@receivePrivateLabel": {
+    "description": "Receive advanced settings summary: a private label is set on this request"
+  },
+  "receiveLabelsAdd": "Add",
+  "@receiveLabelsAdd": {
+    "description": "Red action on the Private label row under More options; opens the sheet to add or remove this receive address's private labels"
   }
 }

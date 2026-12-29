@@ -84,7 +84,7 @@ void main() {
             (value) => value,
             (failure) => throw Exception('Preferences read failed'),
           )).startAmountsInFiat,
-          isFalse,
+          isTrue,
         );
         final original = (await reader.fetch()).fold(
           (value) => value,
@@ -92,7 +92,7 @@ void main() {
         );
         var setter = SetAmountInputModeUsecase(reader);
         expect(
-          await setter.execute(fiat: true),
+          await setter.execute(fiat: false),
           isA<Ok<void, SettingsFailure>>(),
         );
         await reader.close();
@@ -105,12 +105,12 @@ void main() {
           (value) => value,
           (failure) => throw Exception('Preferences read failed'),
         );
-        expect(saved.startAmountsInFiat, isTrue);
+        expect(saved.startAmountsInFiat, isFalse);
         expect(saved.bitcoinUnit, original.bitcoinUnit);
         expect(saved.currencyCode, original.currencyCode);
         setter = SetAmountInputModeUsecase(reader);
         expect(
-          await setter.execute(fiat: false),
+          await setter.execute(fiat: true),
           isA<Ok<void, SettingsFailure>>(),
         );
         expect(
@@ -118,7 +118,7 @@ void main() {
             (value) => value,
             (failure) => throw Exception('Preferences read failed'),
           )).startAmountsInFiat,
-          isFalse,
+          isTrue,
         );
         expect(SqliteDatabase.currentSchemaVersion, 16);
       },

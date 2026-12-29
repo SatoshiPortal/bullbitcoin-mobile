@@ -79,5 +79,12 @@
   "bip329LabelsTitle": "BIP329 라벨",
   "@bip329LabelsTitle": {
     "description": "Title for BIP329 labels page"
-  }
+  },
+  "labelsManageTitle": "라벨",
+  "labelsNewLabelHint": "새 라벨",
+  "labelsAdd": "추가",
+  "labelsDone": "완료",
+  "labelsYourLabels": "내 라벨",
+  "labelsChangeFailed": "라벨을 저장하지 못했습니다. 다시 시도하세요.",
+  "labelsRemoveLabel": "{label} 삭제"
 }

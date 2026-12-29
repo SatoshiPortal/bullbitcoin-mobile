@@ -172,11 +172,9 @@ Widget _page(_Flow flow, TextEditingController controller) {
           controller: controller,
           readOnly: false,
           isLiquid: false,
-          framed: false,
           defaultCurrencyCode: code,
           currencies: [quote],
           onEntryChanged: (_) {},
-          hero: true,
         ),
         advancedSettings: receive.ReceiveAdvancedSettingsTile(
           walletLabel: 'Instant Payments Wallet',

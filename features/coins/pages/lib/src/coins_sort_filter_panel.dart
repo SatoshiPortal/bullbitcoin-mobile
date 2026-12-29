@@ -17,6 +17,9 @@ abstract final class CoinsSortFilterSheet {
     required Set<String> allLabels,
     required ValueChanged<CoinsSortFilterChoice> onChanged,
     bool showKeychain = true,
+
+    /// How a stored label is named; as written when null.
+    String Function(String label)? labelName,
   }) {
     final loc = CoinsLocalizations.of(context);
     Map<int, String> indexed(List<String> labels) => labels.asMap();
@@ -84,7 +87,10 @@ abstract final class CoinsSortFilterSheet {
           BullFilterGroup<String>.multi(
             title: loc.coinsLabels,
             selected: choice.labels,
-            options: {for (final label in allLabels) label: label},
+            options: {
+              for (final label in allLabels)
+                label: labelName?.call(label) ?? label,
+            },
             onChanged: (labels) => select((
               sort: choice.sort,
               keychain: choice.keychain,

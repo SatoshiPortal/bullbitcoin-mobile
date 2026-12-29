@@ -112,14 +112,15 @@
     }
   },
   "receivePayjoinAppliesGlobally": "Se aplica a todos los pagos que recibes",
+  "receivePayjoinNeedsFunds": "Esta billetera necesita bitcoin para poder usar Payjoin",
   "receivePayjoinNotUsedForAmount": "Payjoin no se usa para este monto",
   "receivePayjoinOn": "Payjoin activado",
   "receivePayjoinQrBadge": "Payjoin",
   "receivePayjoinSettings": "Ajustes de Payjoin",
   "receivePayjoinStartsWithFunds": "Se activa cuando esta billetera tiene fondos",
   "receiveQrCode": "Código QR",
-  "receiveRecipientMessage": "Mensaje para el destinatario",
-  "receiveRecipientMessageHint": "Opcional, visible para quien paga",
+  "receiveRecipientMessage": "Etiqueta privada",
+  "receiveRecipientMessageHint": "Opcional, solo tú puedes verla",
   "receiveRequestAmount": "Solicitar un monto",
   "receiveSendNetworkFee": "Comisión de red de envío",
   "receiveServerNetworkFees": "Comisiones de red del servidor",
@@ -129,5 +130,7 @@
   "receiveTotalFee": "Comisión total",
   "receiveYouReceive": "Recibes",
   "viewerTapToCopy": "Toca para copiar",
-  "receiveTransferFeeWithRate": "Comisión de intercambio ({rate})"
+  "receiveTransferFeeWithRate": "Comisión de intercambio ({rate})",
+  "receivePrivateLabel": "Etiqueta privada",
+  "receiveLabelsAdd": "Añadir"
 }

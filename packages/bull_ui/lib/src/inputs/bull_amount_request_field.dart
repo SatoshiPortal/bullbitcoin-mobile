@@ -1,5 +1,5 @@
 import 'package:bull_ui/src/data_display/bull_amount.dart';
-import 'package:bull_ui/src/theme/bull_icon.dart';
+import 'package:bull_ui/src/data_display/bull_dashed_outline.dart';
 import 'package:bull_ui/src/theme/bull_shapes.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:bull_ui/src/theme/bull_typography.dart';
@@ -34,11 +34,9 @@ class BullAmountRequestField extends StatelessWidget {
     final row = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 52),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Row(
           children: [
-            BullIcon(BullIcons.edit, size: 18, color: colors.text),
-            const SizedBox(width: 10),
             Expanded(
               child: set
                   ? BullAmount.signedSats(
@@ -99,45 +97,9 @@ class BullAmountRequestField extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(radius),
           onTap: onTap,
-          child: set
-              ? row
-              : CustomPaint(
-                  painter: _DashedBorder(color: colors.outline, radius: radius),
-                  child: row,
-                ),
+          child: set ? row : BullDashedOutline(child: row),
         ),
       ),
     );
   }
-}
-
-class _DashedBorder extends CustomPainter {
-  const _DashedBorder({required this.color, required this.radius});
-
-  final Color color;
-  final double radius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const stroke = 1.5;
-    const dash = 5.0;
-    const gap = 4.0;
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke;
-    final rect = RRect.fromRectAndRadius(
-      (Offset.zero & size).deflate(stroke / 2),
-      Radius.circular(radius),
-    );
-    for (final metric in (Path()..addRRect(rect)).computeMetrics()) {
-      for (var d = 0.0; d < metric.length; d += dash + gap) {
-        canvas.drawPath(metric.extractPath(d, d + dash), paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashedBorder old) =>
-      old.color != color || old.radius != radius;
 }

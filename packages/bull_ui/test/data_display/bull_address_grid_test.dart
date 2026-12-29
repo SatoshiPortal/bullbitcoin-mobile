@@ -26,7 +26,7 @@ void main() {
 
         final texts = tester.widgetList<Text>(find.byType(Text)).toList();
         expect(texts, isNotEmpty);
-        expect(texts.map((t) => t.data).join(), address);
+        expect(texts.map((t) => t.textSpan!.toPlainText()).join(), address);
         for (final text in texts) {
           if (factor > 1.0) {
             expect(text.textScaler, isNot(TextScaler.noScaling));

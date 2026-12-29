@@ -40,5 +40,12 @@
   "bip329LabelsDescription": "Importa o esporta le etichette del portafoglio nel formato standard BIP329.",
   "bip329LabelsExportButton": "Esporta etichette",
   "bip329LabelsImportButton": "Importa etichette",
-  "bip329LabelsTitle": "Etichette BIP329"
+  "bip329LabelsTitle": "Etichette BIP329",
+  "labelsManageTitle": "Etichette",
+  "labelsNewLabelHint": "Nuova etichetta",
+  "labelsAdd": "Aggiungi",
+  "labelsDone": "Fatto",
+  "labelsYourLabels": "Le tue etichette",
+  "labelsChangeFailed": "Impossibile salvare l'etichetta. Riprova.",
+  "labelsRemoveLabel": "Rimuovi {label}"
 }

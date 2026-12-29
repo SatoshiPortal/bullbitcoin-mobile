@@ -177,5 +177,9 @@
   "@receiveTotalFee": {
     "description": "Label for the total fee in a receive transaction"
   },
-  "viewerTapToCopy": "Kopyalamak için dokunun"
+  "viewerTapToCopy": "Kopyalamak için dokunun",
+  "receivePrivateLabel": "Özel etiket",
+  "receiveRecipientMessage": "Özel etiket",
+  "receiveRecipientMessageHint": "İsteğe bağlı, yalnızca siz görebilirsiniz",
+  "receiveLabelsAdd": "Ekle"
 }

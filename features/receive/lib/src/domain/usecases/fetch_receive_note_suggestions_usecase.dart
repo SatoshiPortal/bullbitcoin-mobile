@@ -15,9 +15,8 @@ class FetchReceiveNoteSuggestionsUsecase {
   /// Distinct user-defined address labels, for the suggestion chips in the
   /// note bottom sheet.
   ///
-  /// Scoped to [LabelType.address] because the chosen string becomes a
-  /// counterparty-visible BIP21 `message=` — private transaction labels must
-  /// never be surfaced here.
+  /// Scoped to [LabelType.address] because the chosen string is saved as an
+  /// address label — private transaction labels must never be surfaced here.
   @useResult
   Future<Result<Set<String>, ReceiveFailure>> execute() async {
     try {

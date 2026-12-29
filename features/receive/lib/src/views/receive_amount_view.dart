@@ -70,7 +70,7 @@ class _ReceiveAmountViewState extends State<ReceiveAmountView> {
         widget.onContinueNavigation?.call() ?? context.pop();
       },
       child: ReceiveAmountPage(
-        amountInput: ReceiveAmountInput(focusNode: _amountNode, hero: true),
+        amountInput: ReceiveAmountInput(focusNode: _amountNode),
         limits: limits == null ? null : (min: limits.min, max: limits.max),
         limitWarning: limitWarning,
         arrivesAsLiquid: state.wallet?.isLiquid == true,

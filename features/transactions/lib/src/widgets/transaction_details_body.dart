@@ -4,6 +4,7 @@ import 'package:transactions_pages/transactions_pages.dart';
 import 'package:clock/clock.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:label_editor/label_editor.dart' show LabelEditor, LabelsWidget;
 import 'package:labels/labels.dart';
 import 'package:primitives/primitives.dart';
 import 'package:swaps/swaps.dart';
@@ -68,7 +69,6 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
 
   @override
   Widget build(BuildContext context) {
-    final loc = context.loc;
     final state = model.state;
     final tx = model.transaction;
     final failure = state.loadFailure;
@@ -150,14 +150,15 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
         if (walletTx != null && walletTx.labels.isNotEmpty)
           TransactionDetailsNotes(
             children: [
+              // What the app wrote itself: a tag, not a note to edit or copy.
+              LabelsWidget(
+                labels: [
+                  for (final label in walletTx.labels)
+                    if (LabelSystem.isSystemLabel(label.label)) label,
+                ],
+              ),
               for (final label in walletTx.labels)
-                if (LabelSystem.isSystemLabel(label.label))
-                  BullCopyValue(
-                    key: ValueKey(label.id),
-                    value: label.label,
-                    copiedMessage: loc.copiedToClipboard,
-                  )
-                else
+                if (!LabelSystem.isSystemLabel(label.label))
                   TransactionDetailsNote(
                     key: ValueKey(label.id),
                     note: label.label,
@@ -257,17 +258,25 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
     );
   }
 
-  Future<void> _addNote(BuildContext context) async {
+  Future<void> _addNote(BuildContext context) {
     final cubit = context.read<TransactionDetailsCubit>();
-    final note = await TransactionDetailsViewPage.editNote(
+    List<Label> stored() => cubit.state.walletTransaction?.labels ?? const [];
+    return LabelEditor.manage(
       context,
+      labels: [for (final label in stored()) label.label],
       suggestionsFuture: cubit.fetchDistinctLabels(),
+      onAdd: (label) async {
+        final result = await cubit.saveTransactionLabel(label);
+        return result is Ok;
+      },
+      onRemove: (text) async {
+        for (final label in stored().where((label) => label.label == text)) {
+          final result = await cubit.deleteTransactionNote(label);
+          if (result is! Ok) return false;
+        }
+        return true;
+      },
     );
-    if (note == null || !context.mounted) return;
-    final result = await cubit.saveTransactionLabel(note);
-    if (result case Err(:final failure) when context.mounted) {
-      BullSnackBar.show(context, message: failure.toTranslated(context));
-    }
   }
 
   Future<void> _deleteNote(BuildContext context, Label label) async {
