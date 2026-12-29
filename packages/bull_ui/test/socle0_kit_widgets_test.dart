@@ -266,7 +266,7 @@ void main() {
         ),
       );
       await tester.tap(find.text('Backup needed'));
-      await tester.tap(find.text('Retry'));
+      await tester.tap(find.text('RETRY'));
       expect(cardTaps, 1);
       expect(actionTaps, 1);
     });

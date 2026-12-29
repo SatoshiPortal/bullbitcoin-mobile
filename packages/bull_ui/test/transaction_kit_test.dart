@@ -537,7 +537,7 @@ Future<void> _openSheet(WidgetTester tester, Widget child) async {
       ),
     ),
   );
-  await tester.tap(find.text('Open'));
+  await tester.tap(find.text('OPEN'));
   await tester.pumpAndSettle();
 }
 

@@ -147,7 +147,9 @@ void main() {
     await emit(tester, const Ok(PendingVirtualIban()));
     expect(find.text(loc.recipientsVirtualIbanActivatingTitle), findsOne);
 
-    await tester.tap(find.text(loc.recipientsConfidentialSepaUseRegularSepa));
+    await tester.tap(
+      find.text(loc.recipientsConfidentialSepaUseRegularSepa.toUpperCase()),
+    );
     expect(usedRegularSepa, 1);
   });
 
@@ -156,7 +158,7 @@ void main() {
   ) async {
     final loc = await pumpView(tester);
     await emit(tester, const Ok(PendingVirtualIban()));
-    expect(find.text(loc.recipientsReturnHome), findsNothing);
+    expect(find.text(loc.recipientsReturnHome.toUpperCase()), findsNothing);
   });
 
   testWidgets('while it is being created the user can return home', (
@@ -165,7 +167,7 @@ void main() {
     final loc = await pumpView(tester, withReturnHome: true);
     await emit(tester, const Ok(PendingVirtualIban()));
 
-    final returnHome = find.text(loc.recipientsReturnHome);
+    final returnHome = find.text(loc.recipientsReturnHome.toUpperCase());
     await tester.ensureVisible(returnHome);
     await tester.tap(returnHome);
     expect(returnedHome, 1);

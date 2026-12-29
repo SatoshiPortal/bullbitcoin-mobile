@@ -24,7 +24,7 @@ void main() {
     addTearDown(() => messenger.setMockMethodCallHandler(launcher, null));
 
     await _pump(tester, AppThemeType.light, TranslationWarningBottomSheet.show);
-    final open = find.text('Open translation warning');
+    final open = find.text('OPEN TRANSLATION WARNING');
     final warning = find.byType(TranslationWarningBottomSheet);
     await tester.tap(open);
     await tester.pumpAndSettle();
@@ -49,7 +49,10 @@ void main() {
       findsOneWidget,
     );
     await tester.tap(
-      find.widgetWithText(BullButton, loc.translationWarningContributeButton),
+      find.widgetWithText(
+        BullButton,
+        loc.translationWarningContributeButton.toUpperCase(),
+      ),
     );
     await tester.pumpAndSettle();
     expect(warning, findsNothing);

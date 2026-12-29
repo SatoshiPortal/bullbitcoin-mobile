@@ -1,3 +1,5 @@
+import 'package:bull_ui/src/buttons/bull_button_case.dart';
+
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -70,7 +72,13 @@ final class BullActionStack extends StatelessWidget {
             constraints.maxWidth - 2 * (BullSpacing.sm + border) - iconWidth,
           );
           painter
-            ..text = TextSpan(text: action.label.toUpperCase(), style: style)
+            ..text = TextSpan(
+              text: bullUpperCase(
+                action.label,
+                Localizations.maybeLocaleOf(context),
+              ),
+              style: style,
+            )
             ..layout(maxWidth: width);
           final measured =
               painter.height.ceilToDouble() + 2 * (BullSpacing.xs + border);

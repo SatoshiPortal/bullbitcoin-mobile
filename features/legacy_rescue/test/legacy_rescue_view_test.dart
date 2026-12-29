@@ -129,8 +129,8 @@ void main() {
     );
     expect(find.text('Wallet 1'), findsOneWidget);
     expect(find.text('Wallet 2'), findsOneWidget);
-    expect(find.text('Show recovery phrase'), findsNWidgets(2));
-    expect(find.text('Hide recovery phrase'), findsNothing);
+    expect(find.text('SHOW RECOVERY PHRASE'), findsNWidgets(2));
+    expect(find.text('HIDE RECOVERY PHRASE'), findsNothing);
     // Nothing secret is painted while every card is closed.
     expect(find.text('SEED WORDS'), findsNothing);
     // The passphrase caveat is about an opened wallet, never the closed list.
@@ -148,11 +148,11 @@ void main() {
     );
     await _pump(tester, _screen(rescue: port));
 
-    await _tap(tester, find.text('Show recovery phrase').first);
+    await _tap(tester, find.text('SHOW RECOVERY PHRASE').first);
 
     expect(find.text('SEED WORDS'), findsOneWidget);
-    expect(find.text('Hide recovery phrase'), findsOneWidget);
-    expect(find.text('Show recovery phrase'), findsOneWidget);
+    expect(find.text('HIDE RECOVERY PHRASE'), findsOneWidget);
+    expect(find.text('SHOW RECOVERY PHRASE'), findsOneWidget);
   });
 
   testWidgets('hiding a wallet closes only that wallet', (tester) async {
@@ -165,15 +165,15 @@ void main() {
       ]),
     );
     await _pump(tester, _screen(rescue: port));
-    await _tap(tester, find.text('Show recovery phrase').first);
-    await _tap(tester, find.text('Show recovery phrase').first);
+    await _tap(tester, find.text('SHOW RECOVERY PHRASE').first);
+    await _tap(tester, find.text('SHOW RECOVERY PHRASE').first);
     expect(find.text('SEED WORDS'), findsNWidgets(2));
 
-    await _tap(tester, find.text('Hide recovery phrase').first);
+    await _tap(tester, find.text('HIDE RECOVERY PHRASE').first);
 
     expect(find.text('SEED WORDS'), findsOneWidget);
-    expect(find.text('Show recovery phrase'), findsOneWidget);
-    expect(find.text('Hide recovery phrase'), findsOneWidget);
+    expect(find.text('SHOW RECOVERY PHRASE'), findsOneWidget);
+    expect(find.text('HIDE RECOVERY PHRASE'), findsOneWidget);
   });
 
   testWidgets(
@@ -197,7 +197,7 @@ void main() {
         findsNothing,
       );
 
-      await _tap(tester, find.text('Show recovery phrase').at(1));
+      await _tap(tester, find.text('SHOW RECOVERY PHRASE').at(1));
 
       expect(
         find.text(
@@ -211,7 +211,7 @@ void main() {
       expect(find.text('Copy passphrase'), findsNothing);
 
       // The wallet without a passphrase never shows the caveat.
-      await _tap(tester, find.text('Show recovery phrase').first);
+      await _tap(tester, find.text('SHOW RECOVERY PHRASE').first);
       expect(find.textContaining('passphrase'), findsOneWidget);
     },
   );
@@ -242,7 +242,7 @@ void main() {
 
     expect(_barTitle('Enter your PIN'), findsOneWidget);
     await _typePin(tester);
-    await _tap(tester, find.text('Unlock'));
+    await _tap(tester, find.text('UNLOCK'));
 
     expect(port.pins, ['1234']);
     expect(find.text('Back up your recovery phrases'), findsOneWidget);
@@ -259,7 +259,7 @@ void main() {
     await _pump(tester, _screen(rescue: port));
 
     await _typePin(tester);
-    await _tap(tester, find.text('Unlock'));
+    await _tap(tester, find.text('UNLOCK'));
 
     expect(_barTitle('Enter your PIN'), findsOneWidget);
     expect(find.text('That PIN is not correct. Try again.'), findsOneWidget);
@@ -274,7 +274,7 @@ void main() {
     await _pump(tester, _screen(rescue: port));
 
     await _typePin(tester);
-    await _tap(tester, find.text('Unlock'));
+    await _tap(tester, find.text('UNLOCK'));
 
     expect(
       find.text('Too many attempts. Try again in 1500 seconds.'),
@@ -286,7 +286,7 @@ void main() {
     'Your wallets could not be read',
     'Try again. If this keeps happening, contact support. Do not uninstall '
         'the app, erase its data or reset your phone.',
-    'Try again',
+    'TRY AGAIN',
     'Contact support',
   };
 
@@ -303,11 +303,11 @@ void main() {
     await _pump(tester, _screen(rescue: port));
 
     expect(_visibleTexts(tester), unavailableTexts);
-    expect(find.text('Show recovery phrase'), findsNothing);
+    expect(find.text('SHOW RECOVERY PHRASE'), findsNothing);
     expect(find.text('Wallet 1'), findsNothing);
 
     readable = true;
-    await _tap(tester, find.text('Try again'));
+    await _tap(tester, find.text('TRY AGAIN'));
 
     expect(port.openCalls, 2);
     expect(_barTitle('Enter your PIN'), findsOneWidget);
@@ -340,9 +340,9 @@ void main() {
       'Do not uninstall this app',
       'Contact support. Do not uninstall the app, erase its data or reset '
           'your phone.',
-      'Contact support',
+      'CONTACT SUPPORT',
     });
-    expect(find.text('Try again'), findsNothing);
+    expect(find.text('TRY AGAIN'), findsNothing);
   });
 
   testWidgets(
@@ -362,11 +362,11 @@ void main() {
       expect(find.text('Do not uninstall yet'), findsOneWidget);
       expect(step, findsNothing);
 
-      await _tap(tester, find.text('Show recovery phrase').first);
+      await _tap(tester, find.text('SHOW RECOVERY PHRASE').first);
       expect(step, findsNothing);
       expect(find.text('Do not uninstall yet'), findsOneWidget);
 
-      await _tap(tester, find.text('Show recovery phrase').first);
+      await _tap(tester, find.text('SHOW RECOVERY PHRASE').first);
       expect(step, findsOneWidget);
       expect(find.text('Reinstall the app to continue'), findsOneWidget);
       expect(find.text('Do not uninstall yet'), findsNothing);
@@ -382,7 +382,7 @@ void main() {
     );
     await _pump(tester, _screen(rescue: port));
 
-    await _tap(tester, find.text('Show recovery phrase'));
+    await _tap(tester, find.text('SHOW RECOVERY PHRASE'));
 
     expect(find.byKey(const Key('legacyRescueReinstallStep')), findsNothing);
     expect(find.text('Do not uninstall yet'), findsOneWidget);
@@ -400,7 +400,7 @@ void main() {
       )..unreadableWallets = 1;
       await _pump(tester, _screen(rescue: port));
 
-      await _tap(tester, find.text('Show recovery phrase'));
+      await _tap(tester, find.text('SHOW RECOVERY PHRASE'));
 
       expect(find.text('SEED WORDS'), findsOneWidget);
       expect(find.text('Wallet 2'), findsOneWidget);
@@ -409,7 +409,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Do not uninstall this app'), findsOneWidget);
-      expect(find.text('Contact support'), findsOneWidget);
+      expect(find.text('CONTACT SUPPORT'), findsOneWidget);
       expect(find.byKey(const Key('legacyRescueReinstallStep')), findsNothing);
       expect(find.text('Do not uninstall yet'), findsNothing);
     },
@@ -425,11 +425,11 @@ void main() {
     )..mayMissWallets = true;
     await _pump(tester, _screen(rescue: port));
 
-    await _tap(tester, find.text('Show recovery phrase'));
+    await _tap(tester, find.text('SHOW RECOVERY PHRASE'));
 
     expect(find.text('SEED WORDS'), findsOneWidget);
     expect(find.text('Do not uninstall this app'), findsOneWidget);
-    expect(find.text('Contact support'), findsOneWidget);
+    expect(find.text('CONTACT SUPPORT'), findsOneWidget);
     expect(find.byKey(const Key('legacyRescueReinstallStep')), findsNothing);
   });
 
@@ -443,7 +443,7 @@ void main() {
 
     expect(find.text('Wallet 1'), findsOneWidget);
     expect(find.text('Wallet 2'), findsOneWidget);
-    expect(find.text('Show recovery phrase'), findsNothing);
+    expect(find.text('SHOW RECOVERY PHRASE'), findsNothing);
     expect(find.text('Do not uninstall this app'), findsOneWidget);
     expect(find.byKey(const Key('legacyRescueReinstallStep')), findsNothing);
   });
@@ -466,10 +466,10 @@ void main() {
     );
     expect(scope.canPop, isFalse);
 
-    await _tap(tester, find.text('Try again'));
+    await _tap(tester, find.text('TRY AGAIN'));
 
     expect(retries, 1);
-    expect(find.text('Try again'), findsNothing);
+    expect(find.text('TRY AGAIN'), findsNothing);
   });
 
   testWidgets('neither the retry nor the terminal state has a way back into '
@@ -498,7 +498,7 @@ void main() {
           Ok(<LegacyRescuePhrase>[FakeLegacyRescuePhrase(hasPassphrase: true)]),
     );
     await _pump(tester, _screen(rescue: port));
-    await _tap(tester, find.text('Show recovery phrase'));
+    await _tap(tester, find.text('SHOW RECOVERY PHRASE'));
 
     final texts = _visibleTexts(tester).join('\n').toLowerCase();
     for (final removed in [
@@ -531,7 +531,7 @@ void main() {
     );
     await _pump(tester, _screen(rescue: port));
 
-    await _tap(tester, find.text('Show recovery phrase'));
+    await _tap(tester, find.text('SHOW RECOVERY PHRASE'));
 
     expect(find.text('SEED WORDS'), findsNothing);
     expect(
@@ -541,7 +541,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.text('Try again'), findsOneWidget);
+    expect(find.text('TRY AGAIN'), findsOneWidget);
   });
 
   testWidgets('the phrase is outside the semantics tree', (tester) async {
@@ -553,7 +553,7 @@ void main() {
     );
     await _pump(tester, _screen(rescue: port));
 
-    await _tap(tester, find.text('Show recovery phrase'));
+    await _tap(tester, find.text('SHOW RECOVERY PHRASE'));
 
     expect(find.text('SEED WORDS'), findsOneWidget, reason: 'painted');
     expect(find.bySemanticsLabel('SEED WORDS'), findsNothing);
@@ -579,7 +579,7 @@ void main() {
               Ok(<LegacyRescuePhrase>[FakeLegacyRescuePhrase()]),
         );
         await _pump(tester, _screen(rescue: port));
-        await _tap(tester, find.text('Show recovery phrase'));
+        await _tap(tester, find.text('SHOW RECOVERY PHRASE'));
         expect(find.text('SEED WORDS'), findsOneWidget);
 
         try {
@@ -600,7 +600,7 @@ void main() {
           await _settle(tester);
 
           expect(find.text('SEED WORDS'), findsNothing);
-          expect(find.text('Show recovery phrase'), findsOneWidget);
+          expect(find.text('SHOW RECOVERY PHRASE'), findsOneWidget);
           expect(port.openCalls, 2);
         } finally {
           tester.binding.handleAppLifecycleStateChanged(
@@ -674,12 +674,12 @@ void main() {
     );
     await _pump(tester, _screen(rescue: port));
 
-    await _tap(tester, find.text('Show recovery phrase'));
+    await _tap(tester, find.text('SHOW RECOVERY PHRASE'));
 
     // The card is open behind confirmed capture protection, but the handle
     // belongs to a rescue that already closed, so it paints nothing.
     expect(port.revealCalls, 1);
-    expect(find.text('Hide recovery phrase'), findsOneWidget);
+    expect(find.text('HIDE RECOVERY PHRASE'), findsOneWidget);
     expect(find.text('SEED WORDS'), findsNothing);
   });
 
@@ -740,7 +740,7 @@ void main() {
       onOpen: () async => const Err(LegacyRescueStoreUnreadableFailure()),
     );
     await _pump(tester, _screen(rescue: port));
-    expect(find.text('Try again'), findsOneWidget);
+    expect(find.text('TRY AGAIN'), findsOneWidget);
 
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));

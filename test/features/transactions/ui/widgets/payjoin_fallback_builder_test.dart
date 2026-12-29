@@ -86,12 +86,12 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('Receive without Payjoin'), findsNothing);
+    expect(find.text('RECEIVE WITHOUT PAYJOIN'), findsNothing);
     verify(() => cubit.canBroadcastPayjoinOriginalTx()).called(1);
     available = true;
     await tester.pump(const Duration(seconds: 61));
     await tester.pump();
-    expect(find.text('Receive without Payjoin'), findsOneWidget);
+    expect(find.text('RECEIVE WITHOUT PAYJOIN'), findsOneWidget);
     verify(() => cubit.canBroadcastPayjoinOriginalTx()).called(1);
   });
 
@@ -136,15 +136,15 @@ void main() {
     );
     await tester.pump();
     expect(checks, 1);
-    expect(find.text('Receive without Payjoin'), findsNothing);
+    expect(find.text('RECEIVE WITHOUT PAYJOIN'), findsNothing);
     await tester.pump(const Duration(seconds: 60));
     await tester.pump();
     expect(checks, 2);
-    expect(find.text('Receive without Payjoin'), findsNothing);
+    expect(find.text('RECEIVE WITHOUT PAYJOIN'), findsNothing);
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
     expect(checks, 3);
-    expect(find.text('Receive without Payjoin'), findsOneWidget);
+    expect(find.text('RECEIVE WITHOUT PAYJOIN'), findsOneWidget);
   });
 
   testWidgets('retries a failed eligibility check without a session change', (
@@ -188,16 +188,16 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('Receive without Payjoin'), findsNothing);
+    expect(find.text('RECEIVE WITHOUT PAYJOIN'), findsNothing);
     expect(checks, 1);
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
     expect(checks, 2);
-    expect(find.text('Receive without Payjoin'), findsNothing);
+    expect(find.text('RECEIVE WITHOUT PAYJOIN'), findsNothing);
     await tester.pump(const Duration(seconds: 2));
     await tester.pump();
     expect(checks, 3);
-    expect(find.text('Receive without Payjoin'), findsOneWidget);
+    expect(find.text('RECEIVE WITHOUT PAYJOIN'), findsOneWidget);
   });
 
   testWidgets('shows processing feedback then hides when payjoin aborts', (
@@ -232,7 +232,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Send without Payjoin'), findsOneWidget);
+    expect(find.text('SEND WITHOUT PAYJOIN'), findsOneWidget);
     state = TransactionDetailsState(
       transaction: Transaction(payjoin: _session(PayjoinStatus.requested)),
     );
@@ -240,7 +240,7 @@ void main() {
     await tester.pump();
     verify(() => cubit.canBroadcastPayjoinOriginalTx()).called(1);
 
-    await tester.tap(find.text('Send without Payjoin'));
+    await tester.tap(find.text('SEND WITHOUT PAYJOIN'));
     await tester.pump();
     expect(find.text('Processing as a regular transaction…'), findsOneWidget);
 
@@ -250,7 +250,7 @@ void main() {
     updates.add(state);
     await tester.pump();
 
-    expect(find.text('Send without Payjoin'), findsNothing);
+    expect(find.text('SEND WITHOUT PAYJOIN'), findsNothing);
     await tester.pump(const Duration(seconds: 3));
     await updates.close();
   });

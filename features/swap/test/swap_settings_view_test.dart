@@ -91,7 +91,7 @@ void main() {
     when(() => cubit.checkSwapServer()).thenAnswer((_) async => null);
     await tester.tap(find.text('Swap server'));
     await tester.pumpAndSettle();
-    final connectionTest = find.widgetWithText(BullButton, 'Test connection');
+    final connectionTest = find.widgetWithText(BullButton, 'TEST CONNECTION');
     expect(tester.widget<BullButton>(connectionTest).disabled, isFalse);
     final fields = find.byType(TextField);
     for (final (index, value) in [
@@ -176,7 +176,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('bull'), findsNothing);
-    final save = find.text('Save');
+    final save = find.text('SAVE');
     await tester.ensureVisible(save);
     await tester.tap(save);
     await tester.pumpAndSettle();
@@ -219,12 +219,12 @@ void main() {
 
       await tester.tap(find.text('Swap server'));
       await tester.pumpAndSettle();
-      final testConnection = find.text('Test connection');
+      final testConnection = find.text('TEST CONNECTION');
       await tester.ensureVisible(testConnection);
       await tester.tap(testConnection);
       await tester.pump();
 
-      expect(find.text('Testing…'), findsOneWidget);
+      expect(find.text('TESTING…'), findsOneWidget);
       expect(find.byType(SwapServerTestContent), findsOneWidget);
       expect(
         find.widgetWithText(BullAsyncStatus, SwapServer.mainnetDefault.host),
@@ -238,7 +238,7 @@ void main() {
       expect(find.text(title), findsOneWidget);
       expect(find.text(detail), findsOneWidget);
       expect(find.text(SwapServer.mainnetDefault.host), findsWidgets);
-      expect(find.text('Test connection'), findsOneWidget);
+      expect(find.text('TEST CONNECTION'), findsOneWidget);
     });
   }
 

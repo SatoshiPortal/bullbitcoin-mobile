@@ -43,7 +43,7 @@ void main() {
       await tester.enterText(find.byType(EditableText), 'another-address');
       expect(edits, ['another-address']);
       expect(find.bySemanticsLabel('Continue'), findsOneWidget);
-      await tester.tap(find.text('Continue'));
+      await tester.tap(find.text('CONTINUE'));
       expect(actions, 1);
     },
   );

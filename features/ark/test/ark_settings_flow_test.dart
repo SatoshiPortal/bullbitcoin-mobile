@@ -162,7 +162,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byType(BullSwitch));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Cancel'));
+    await tester.tap(find.text('CANCEL'));
     await tester.pumpAndSettle();
     expect(f.walletCalls, isEmpty);
     expect(f.preferences.writes, isEmpty);
@@ -365,7 +365,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('https://ark.example'), findsNothing);
-      await tester.tap(find.text('Cancel'));
+      await tester.tap(find.text('CANCEL'));
       await tester.pumpAndSettle();
       expect(first.client.calls, isEmpty);
       expect(second.client.calls, isEmpty);

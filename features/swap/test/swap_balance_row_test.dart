@@ -62,7 +62,7 @@ void main() {
         ],
       ),
     );
-    await tester.tap(find.text('Open options'));
+    await tester.tap(find.text('OPEN OPTIONS'));
     await tester.pumpAndSettle();
 
     final options = find.byType(SwapAdvancedOptionsBottomSheet);

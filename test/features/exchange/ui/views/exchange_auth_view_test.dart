@@ -126,7 +126,7 @@ void main() {
     final style = tester.widget<Text>(message).style;
     expect(style?.fontSize, context.bullType.body.fontSize);
     expect(style?.color, context.bull.error);
-    expect(find.widgetWithText(BullButton, 'Retry'), findsOneWidget);
+    expect(find.widgetWithText(BullButton, 'RETRY'), findsOneWidget);
   });
 
   for (final scenario in [
@@ -232,9 +232,10 @@ void main() {
           find.descendant(
             of: find.byType(AlertDialog),
             matching: find.text(
-              scenario == 'retry'
-                  ? loc.retry
-                  : loc.exchangeAuthLoginFailedOkButton,
+              (scenario == 'retry'
+                      ? loc.retry
+                      : loc.exchangeAuthLoginFailedOkButton)
+                  .toUpperCase(),
             ),
           ),
         );

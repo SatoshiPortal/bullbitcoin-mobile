@@ -39,7 +39,7 @@ void main() {
             ),
           ),
         );
-        await tester.tap(find.text('Add note'));
+        await tester.tap(find.text('ADD NOTE'));
         await tester.pumpAndSettle();
         final editor = find.byType(EditableText);
         final field = find.byType(BullInputText);
@@ -102,7 +102,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Open note'));
+    await tester.tap(find.text('OPEN NOTE'));
     await tester.pumpAndSettle();
     final editor = find.byType(EditableText);
     expect(find.text('Write a note'), findsOneWidget);

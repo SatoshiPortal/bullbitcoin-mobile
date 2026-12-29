@@ -63,10 +63,10 @@ void main() {
         find.bySemanticsLabel(RegExp('9173|9471|digest|observed_total')),
         findsNothing,
       );
-      await tester.tap(find.text('Dismiss alerts'));
+      await tester.tap(find.text('DISMISS ALERTS'));
       await tester.pumpAndSettle();
       expect(repository.acknowledged, [9173, 9471]);
-      expect(find.text('Dismiss alerts'), findsNothing);
+      expect(find.text('DISMISS ALERTS'), findsNothing);
       semantics.dispose();
     },
   );
@@ -108,7 +108,7 @@ void _alarmOverlayTest() => testWidgets(
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(tester.takeException(), isNull);
-    final notice = find.text('Backup monitoring');
+    final notice = find.text('BACKUP MONITORING');
     expect(notice, findsOneWidget);
     expect(find.text('home').hitTestable(), findsOneWidget);
     await tester.tap(notice);

@@ -66,7 +66,7 @@ void main() {
     await tester.ensureVisible(find.text(loc.importMnemonicLegacy));
     await tester.tap(find.text(loc.importMnemonicLegacy), warnIfMissed: false);
     verifyNever(() => cubit.updateBip39Purpose(ScriptType.bip44));
-    expect(find.text(loc.retry), findsNothing);
+    expect(find.text(loc.retry.toUpperCase()), findsNothing);
   });
 
   testWidgets('an unsupported selected script cannot continue to import', (
@@ -84,8 +84,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text(loc.importMnemonicContinue));
-    await tester.tap(find.text(loc.importMnemonicContinue));
+    await tester.ensureVisible(
+      find.text(loc.importMnemonicContinue.toUpperCase()),
+    );
+    await tester.tap(find.text(loc.importMnemonicContinue.toUpperCase()));
     verifyNever(() => cubit.import());
   });
 
@@ -117,14 +119,16 @@ void main() {
         findsOneWidget,
       );
       expect(find.text(loc.importMnemonicBalanceLabel('0')), findsOneWidget);
-      expect(find.text(loc.retry), findsOneWidget);
+      expect(find.text(loc.retry.toUpperCase()), findsOneWidget);
 
-      await tester.tap(find.text(loc.retry));
+      await tester.tap(find.text(loc.retry.toUpperCase()));
       verify(() => cubit.retryScan(ScriptType.bip84)).called(1);
 
       // The scan is informational: the import stays available.
-      await tester.ensureVisible(find.text(loc.importMnemonicContinue));
-      await tester.tap(find.text(loc.importMnemonicContinue));
+      await tester.ensureVisible(
+        find.text(loc.importMnemonicContinue.toUpperCase()),
+      );
+      await tester.tap(find.text(loc.importMnemonicContinue.toUpperCase()));
       verify(() => cubit.import()).called(1);
     },
   );

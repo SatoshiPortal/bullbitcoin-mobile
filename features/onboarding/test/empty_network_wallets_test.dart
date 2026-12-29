@@ -97,7 +97,7 @@ void main() {
       tester.element(find.byType(Scaffold)),
     );
     expect(find.text(loc.walletLoadFailed), findsOneWidget);
-    await tester.tap(find.text(loc.retry));
+    await tester.tap(find.text(loc.retry.toUpperCase()));
     await tester.pumpAndSettle();
     expect(find.text(loc.electrumRegtest.toUpperCase()), findsOneWidget);
     // Create, import and the regtest-only vault, then the reusable secrets.

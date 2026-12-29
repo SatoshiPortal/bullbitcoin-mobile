@@ -70,7 +70,7 @@ void main() {
       final loc = AppLocalizations.of(tester.element(success));
       expect(find.text(loc.testBackupSuccessTitle), findsOneWidget);
       expect(home.backupReadsStarted, readsBefore);
-      await tester.tap(find.text(loc.testBackupSuccessButton));
+      await tester.tap(find.text(loc.testBackupSuccessButton.toUpperCase()));
       await tester.pumpAndSettle();
       expect(home.backupReadsStarted, readsBefore + 1);
       expect(find.text('Wallet destination'), findsOneWidget);

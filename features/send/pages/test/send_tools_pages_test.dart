@@ -301,7 +301,7 @@ void main() {
     expect(find.text('48'), findsOneWidget);
     expect(find.text('960 sats'), findsOneWidget);
     final submit = find.ancestor(
-      of: find.text('Consolidate'),
+      of: find.text('CONSOLIDATE'),
       matching: find.byType(BullButton),
     );
     expect(tester.widget<BullButton>(submit).disabled, isTrue);

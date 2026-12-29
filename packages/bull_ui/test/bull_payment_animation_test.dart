@@ -415,7 +415,7 @@ void main() {
         tester.getRect(find.byType(BullPaymentAnimation)).bottom,
         lessThan(tester.getRect(find.byType(BullPaymentStepRail)).top),
       );
-      await tester.ensureVisible(find.text('Retry original'));
+      await tester.ensureVisible(find.text('RETRY ORIGINAL'));
       await tester.pump();
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));

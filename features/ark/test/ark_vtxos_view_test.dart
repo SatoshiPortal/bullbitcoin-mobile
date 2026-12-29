@@ -624,10 +624,10 @@ void main() {
     await paint(tester, view(values: []), calls, onBoard: () => boards++);
     expect(find.text('No VTXOs yet'), findsOneWidget);
     expect(find.text('Bitcoin you receive shows up here.'), findsOneWidget);
-    await tester.tap(find.text('Board to Ark'));
+    await tester.tap(find.text('BOARD TO ARK'));
     expect(boards, 1);
     await paint(tester, view(values: []), calls);
-    expect(find.text('Board to Ark'), findsNothing);
+    expect(find.text('BOARD TO ARK'), findsNothing);
     for (final (snapshot, note) in [
       (view(values: [], stale: true), 'Last observed data'),
       (

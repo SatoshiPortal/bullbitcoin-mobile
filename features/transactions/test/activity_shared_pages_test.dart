@@ -112,9 +112,9 @@ void main() {
           .toBoolOrNull(),
       isTrue,
     );
-    await tester.ensureVisible(find.text('Reset'));
+    await tester.ensureVisible(find.text('RESET'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Reset'));
+    await tester.tap(find.text('RESET'));
     await tester.pumpAndSettle();
     verify(() => cubit.setFilters(const {})).called(1);
     expect(find.byType(BullBottomSheet), findsOneWidget);

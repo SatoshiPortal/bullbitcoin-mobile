@@ -49,8 +49,8 @@ Future<void> fill(WidgetTester tester, List<String> words) async {
 Future<void> submit(WidgetTester tester) async {
   FocusManager.instance.primaryFocus?.unfocus();
   await tester.pumpAndSettle();
-  await tester.ensureVisible(find.text('Submit'));
-  await tester.tap(find.text('Submit'));
+  await tester.ensureVisible(find.text('SUBMIT'));
+  await tester.tap(find.text('SUBMIT'));
   await tester.pumpAndSettle();
 }
 
@@ -354,7 +354,7 @@ void main() {
     // The ambiguity notice offers both readings; choosing one keeps the words.
     final french = find.widgetWithText(
       BullButton,
-      loc(tester).mnemonicLanguageName('french'),
+      loc(tester).mnemonicLanguageName('french').toUpperCase(),
     );
     await tester.ensureVisible(french);
     await tester.tap(french);
@@ -384,7 +384,9 @@ void main() {
       final context = tester.element(find.byType(MnemonicWidget));
       final loc = MnemonicEntryLocalizations.of(context);
       final action = find.text(
-        loc.mnemonicLanguageSuggestion(loc.mnemonicLanguageName('spanish')),
+        loc
+            .mnemonicLanguageSuggestion(loc.mnemonicLanguageName('spanish'))
+            .toUpperCase(),
       );
       expect(action, findsOneWidget);
       await submit(tester);
@@ -467,8 +469,8 @@ void main() {
             '${language.separator}${nfc(words[i])}${language.separator}';
       }
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Submit'));
-      await tester.tap(find.text('Submit'));
+      await tester.ensureVisible(find.text('SUBMIT'));
+      await tester.tap(find.text('SUBMIT'));
       await tester.pumpAndSettle();
       expect(submitted?.language, language);
       expect(submitted?.words.map(nfkd), words.map(nfkd));
@@ -500,7 +502,7 @@ void main() {
       // reading answers the new phrase.
       final french = find.widgetWithText(
         BullButton,
-        loc(tester).mnemonicLanguageName('french'),
+        loc(tester).mnemonicLanguageName('french').toUpperCase(),
       );
       await tester.ensureVisible(french);
       await tester.tap(french);

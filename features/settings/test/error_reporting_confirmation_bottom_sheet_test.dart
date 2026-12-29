@@ -44,19 +44,24 @@ void main() {
       wrap: (child) =>
           BlocProvider<SettingsCubit>.value(value: settings, child: child),
     );
-    await tester.tap(find.text('Open reporting preferences'));
+    await tester.tap(find.text('OPEN REPORTING PREFERENCES'));
     await tester.pumpAndSettle();
     final loc = SettingsLocalizations.of(
       tester.element(find.byType(BottomSheet)),
     );
-    await tester.ensureVisible(find.text(loc.errorReportingAcceptButton));
-    await tester.tap(find.text(loc.errorReportingAcceptButton));
+    await tester.ensureVisible(
+      find.text(loc.errorReportingAcceptButton.toUpperCase()),
+    );
+    await tester.tap(find.text(loc.errorReportingAcceptButton.toUpperCase()));
     await tester.pump();
     expect(find.text(loc.errorReportingRestartSnackbar), findsNothing);
     pending.complete(true);
     await tester.pumpAndSettle();
     expect(find.text(loc.errorReportingRestartSnackbar), findsOneWidget);
-    expect(find.text(loc.networkRestartDialogAction), findsOneWidget);
+    expect(
+      find.text(loc.networkRestartDialogAction.toUpperCase()),
+      findsOneWidget,
+    );
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -84,13 +89,15 @@ void main() {
       wrap: (child) =>
           BlocProvider<SettingsCubit>.value(value: settings, child: child),
     );
-    await tester.tap(find.text('Open reporting preferences'));
+    await tester.tap(find.text('OPEN REPORTING PREFERENCES'));
     await tester.pumpAndSettle();
     final loc = SettingsLocalizations.of(
       tester.element(find.byType(BottomSheet)),
     );
-    await tester.ensureVisible(find.text(loc.errorReportingAcceptButton));
-    await tester.tap(find.text(loc.errorReportingAcceptButton));
+    await tester.ensureVisible(
+      find.text(loc.errorReportingAcceptButton.toUpperCase()),
+    );
+    await tester.tap(find.text(loc.errorReportingAcceptButton.toUpperCase()));
     await tester.pumpAndSettle();
     expect(find.text(loc.errorReportingRestartSnackbar), findsNothing);
   });
@@ -126,7 +133,7 @@ void main() {
         saved ? findsOneWidget : findsNothing,
       );
       expect(
-        find.text(loc.networkRestartDialogAction),
+        find.text(loc.networkRestartDialogAction.toUpperCase()),
         saved ? findsOneWidget : findsNothing,
       );
     });
@@ -165,7 +172,7 @@ void main() {
             BlocProvider<SettingsCubit>.value(value: settings, child: child),
       );
 
-      final open = find.text('Open reporting preferences');
+      final open = find.text('OPEN REPORTING PREFERENCES');
       await tester.tap(open);
       await tester.pumpAndSettle();
       expect(find.byType(BottomSheet), findsOneWidget);
@@ -192,7 +199,7 @@ void main() {
         contextBodyWeight(tester, paragraphs.first),
         FontWeight.bold,
       ]);
-      final cancel = find.text(loc.errorReportingCancelButton);
+      final cancel = find.text(loc.errorReportingCancelButton.toUpperCase());
       await tester.ensureVisible(cancel);
       await tester.tap(cancel);
       await tester.pumpAndSettle();
@@ -201,14 +208,17 @@ void main() {
 
       await tester.tap(open);
       await tester.pumpAndSettle();
-      final accept = find.text(loc.errorReportingAcceptButton);
+      final accept = find.text(loc.errorReportingAcceptButton.toUpperCase());
       await tester.ensureVisible(accept);
       await tester.tap(accept);
       await tester.pumpAndSettle();
       expect(find.byType(BottomSheet), findsNothing);
       verify(() => settings.toggleErrorReporting(true)).called(1);
       expect(find.text(loc.errorReportingRestartSnackbar), findsOneWidget);
-      expect(find.text(loc.networkRestartDialogAction), findsOneWidget);
+      expect(
+        find.text(loc.networkRestartDialogAction.toUpperCase()),
+        findsOneWidget,
+      );
     });
   }
 }

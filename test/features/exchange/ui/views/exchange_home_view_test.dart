@@ -154,7 +154,7 @@ void main() {
     );
     expect(find.byType(BullFadingLinearProgress), findsNothing);
     expect(find.text(loc.exchangeErrorNetwork), findsOneWidget);
-    await tester.tap(find.text(loc.retry));
+    await tester.tap(find.text(loc.retry.toUpperCase()));
     expect(refreshes, 1);
     await tester.pumpWidget(const SizedBox.shrink());
     await cubit.close();
