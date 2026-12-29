@@ -114,6 +114,8 @@ void main() {
     final migratedDb = v16.DatabaseAtV16(schema.newConnection());
     final settings = await migratedDb.select(migratedDb.settings).get();
     expect(settings.single.currency, 'CAD');
+    // Amounts start in the user's currency until they choose otherwise.
+    expect(settings.single.startAmountsInFiat, 1);
     await migratedDb.close();
   });
 }

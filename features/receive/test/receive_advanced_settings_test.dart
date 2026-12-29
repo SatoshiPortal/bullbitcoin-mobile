@@ -36,25 +36,29 @@ class _FakeBloc extends Fake implements ReceiveBloc {
   Future<Set<String>> fetchDistinctLabels() async => {};
 }
 
-ReceiveWallet _wallet() => ReceiveWallet(
+ReceiveWallet _wallet(int balanceSat) => ReceiveWallet(
   id: 'w1',
   network: BitcoinNetwork.mainnet,
   scriptType: ScriptType.bip84,
   signsLocally: true,
-  balanceSat: BigInt.zero,
-  confirmedBalanceSat: BigInt.zero,
+  balanceSat: BigInt.from(balanceSat),
+  confirmedBalanceSat: BigInt.from(balanceSat),
 );
 
 void main() {
   late _FakeBloc bloc;
   late List<BuildContext> opened;
 
-  Future<void> pump(WidgetTester tester, {Locale? locale}) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    Locale? locale,
+    int balanceSat = 0,
+  }) async {
     bloc = _FakeBloc(
       ReceiveState(
         type: ReceiveType.bitcoin,
-        wallet: _wallet(),
-        wallets: [_wallet()],
+        wallet: _wallet(balanceSat),
+        wallets: [_wallet(balanceSat)],
         payjoinGloballyEnabled: true,
       ),
     );
@@ -105,6 +109,39 @@ void main() {
 
     expect(opened, hasLength(1));
     semantics.dispose();
+  });
+
+  testWidgets('an empty wallet shows Payjoin off and a tap says why', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    // The setting is on, yet nothing can be contributed.
+    expect(bloc.state.payjoinGloballyEnabled, isTrue);
+    expect(tester.widget<BullSwitch>(find.byType(BullSwitch)).value, isFalse);
+
+    await tester.tap(find.byType(BullSwitch));
+    await tester.pump();
+
+    expect(
+      find.text('This wallet needs bitcoin before it can use Payjoin'),
+      findsOneWidget,
+    );
+    expect(bloc.events.whereType<ReceivePayjoinToggled>(), isEmpty);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+  });
+
+  testWidgets('a funded wallet shows the Payjoin setting and changes it', (
+    tester,
+  ) async {
+    await pump(tester, balanceSat: 1000);
+
+    expect(tester.widget<BullSwitch>(find.byType(BullSwitch)).value, isTrue);
+
+    await tester.tap(find.byType(BullSwitch));
+    await tester.pump();
+
+    expect(bloc.events.whereType<ReceivePayjoinToggled>(), hasLength(1));
   });
 
   testWidgets('the recipient message does not accept line breaks', (

@@ -43,8 +43,14 @@ Future<List<String>> _pump(WidgetTester tester, double width) async {
   return copied;
 }
 
-String _shown(WidgetTester tester) =>
-    tester.widget<BullTextLink>(find.byType(BullTextLink)).text;
+String? _shown(WidgetTester tester) => tester
+    .widget<Text>(
+      find.descendant(
+        of: find.byType(BullTextLink),
+        matching: find.byType(Text),
+      ),
+    )
+    .data;
 
 void main() {
   testWidgets('a value that fits stays whole', (tester) async {
@@ -58,7 +64,7 @@ void main() {
     final copied = await _pump(tester, 200);
     final shown = _shown(tester);
     expect(shown, contains('…'));
-    final [start, end] = shown.split('…');
+    final [start, end] = (shown ?? '').split('…');
     expect(_address, startsWith(start));
     expect(_address, endsWith(end));
     // One line: no taller than the 48 dp touch target.

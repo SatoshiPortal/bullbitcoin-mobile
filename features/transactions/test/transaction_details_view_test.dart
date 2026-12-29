@@ -2011,6 +2011,9 @@ void main() {
         ),
       );
       expect(find.byType(BullNoteRow), findsNWidgets(2));
+      // Named as the user reads it, as a tag: not its stored code.
+      expect(find.widgetWithText(BullLabelChip, 'Swaps'), findsOneWidget);
+      expect(find.text(LabelSystem.swaps.label), findsNothing);
       final secondNote = find.byKey(const ValueKey(12));
       await tester.ensureVisible(secondNote);
       await tester.tap(

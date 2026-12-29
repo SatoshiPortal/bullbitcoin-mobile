@@ -112,6 +112,7 @@
     }
   },
   "receivePayjoinAppliesGlobally": "Se aplica a todos los pagos que recibes",
+  "receivePayjoinNeedsFunds": "Esta billetera necesita bitcoin para poder usar Payjoin",
   "receivePayjoinNotUsedForAmount": "Payjoin no se usa para este monto",
   "receivePayjoinOn": "Payjoin activado",
   "receivePayjoinQrBadge": "Payjoin",

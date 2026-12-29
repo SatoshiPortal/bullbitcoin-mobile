@@ -350,7 +350,8 @@ class ReceivePayjoinTile extends StatelessWidget {
       ReceivePayjoinSubtitle.global => loc.receivePayjoinAppliesGlobally,
     };
     final colors = context.bull;
-    final onChanged = this.onChanged;
+    final needsFunds = subtitle == ReceivePayjoinSubtitle.awaitingFunds;
+    final onChanged = needsFunds ? null : this.onChanged;
     return Padding(
       padding: EdgeInsets.only(top: topGap),
       child: Semantics(
@@ -360,7 +361,14 @@ class ReceivePayjoinTile extends StatelessWidget {
         child: BullBorderedTile(
           backgroundColor: colors.cardBackground,
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          onTap: onChanged == null ? null : () => onChanged(!enabled),
+          onTap: needsFunds
+              ? () => BullSnackBar.show(
+                  context,
+                  message: loc.receivePayjoinNeedsFunds,
+                )
+              : onChanged == null
+              ? null
+              : () => onChanged(!enabled),
           onLongPress: onLongPress,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 52),
@@ -392,7 +400,7 @@ class ReceivePayjoinTile extends StatelessWidget {
                   ),
                 ),
                 const Gap(BullSpacing.xs),
-                BullSwitch(value: enabled, onChanged: onChanged),
+                BullSwitch(value: enabled && !needsFunds, onChanged: onChanged),
               ],
             ),
           ),
@@ -503,14 +511,11 @@ class ReceiveAddressNumberRow extends StatelessWidget {
             ),
           ),
           const Gap(BullSpacing.xs),
-          BullButton.secondary(
-            label: loc.receiveNewAddress,
-            iconData: BullIcons.sync,
-            iconFirst: true,
-            compact: true,
-            size: BullButtonSize.small,
+          BullTextLink(
+            text: loc.receiveNewAddress,
             uppercase: true,
-            onPressed: () {
+            textAlign: TextAlign.end,
+            onTap: () {
               onNewAddress();
               _announceNewAddress(context);
             },

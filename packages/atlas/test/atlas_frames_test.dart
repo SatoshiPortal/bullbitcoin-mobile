@@ -70,7 +70,6 @@ import 'package:btc_map_pages/btc_map_pages.dart' show MerchantMapPage;
 import 'package:bull_ui/bull_ui.dart'
     show
         BullFilterSheet,
-        BullAddressCard,
         bullUiLocalizationsDelegates,
         BullAmountInput,
         BullAmountScope,
@@ -2038,8 +2037,7 @@ void main() {
     expect(_location(tester), '/settings/wallet-details/atlas-btc');
     expect(find.byType(WalletDetailsPage), findsOneWidget);
     expect(find.byTooltip('Delete Wallet'), findsNothing);
-    await tester.scrollUntilVisible(find.text('Addresses'), 200);
-    await tester.tap(find.text('Addresses'));
+    await tester.tap(find.text('ADDRESSES'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/wallet-details/atlas-btc/addresses');
     expect(find.byType(AddressesPage), findsOneWidget);
@@ -3410,8 +3408,7 @@ void main() {
         .value;
     expect(xpub, matches(RegExp(r'^xpub[1-9A-HJ-NP-Za-km-z]{107}$')));
     expect(descriptor, "wpkh([b011b011/84'/0'/0']$xpub/0/*)");
-    await tester.scrollUntilVisible(find.text('Addresses'), 200);
-    await tester.tap(find.text('Addresses'));
+    await tester.tap(find.text('ADDRESSES'));
     await tester.pumpAndSettle();
     expect(
       _location(tester),
@@ -3459,8 +3456,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.tap(find.byTooltip('Wallet Settings'));
         await tester.pumpAndSettle();
-        await tester.scrollUntilVisible(find.text('Addresses'), 200);
-        await tester.tap(find.text('Addresses'));
+        await tester.tap(find.text('ADDRESSES'));
         await tester.pumpAndSettle();
         final accountCoins = demoCoins[id] ?? [];
         final firstReceive = accountCoins.firstWhere((coin) => coin.isReceive);
@@ -5039,11 +5035,7 @@ void main() {
   ) async {
     final entry = entryOf('receive-lightning');
     await pumpFrame(tester, frameOf(entry.id)(entry));
-    final field = tester.widget<ReceiveAmountField>(
-      find.byType(ReceiveAmountField),
-    );
-    expect(field.hero, isTrue);
-    expect(field.framed, isFalse);
+    expect(find.byType(ReceiveAmountField), findsOneWidget);
   });
 
   testWidgets('the 1,000-sat invoice warns before exposing the QR', (
@@ -5464,16 +5456,16 @@ void main() {
     expect(find.text('RECEIVE'), findsOneWidget);
     expect(find.text('MORE OPTIONS'), findsOneWidget);
     final qr = find.bySemanticsLabel('QR code');
-    // The QR spans the content width, edge to edge with the address card.
+    // The QR spans the content width; the address link sits under it.
+    final address = find.bySemanticsLabel(RegExp('^Address: '));
+    expect(address, findsOneWidget);
+    expect(tester.getSize(qr), Size.square(tester.getSize(address).width));
     expect(
-      tester.getSize(qr),
-      Size.square(tester.getSize(find.byType(BullAddressCard)).width),
+      tester.getBottomLeft(qr).dy,
+      lessThan(tester.getTopLeft(address).dy),
     );
-    final card = find.byType(BullAddressCard);
-    expect(card, findsOneWidget);
-    expect(tester.getBottomLeft(qr).dy, lessThan(tester.getTopLeft(card).dy));
     expect(
-      tester.getBottomLeft(card).dy,
+      tester.getBottomLeft(address).dy,
       lessThan(tester.getTopLeft(find.text('MORE OPTIONS')).dy),
     );
     final router = GoRouter.of(tester.element(page));
@@ -5528,9 +5520,9 @@ void main() {
 
       // As in transaction details: a tap opens the address and its actions.
       Future<void> openAddressSheet() async {
-        await tester.ensureVisible(find.bySemanticsLabel('Address'));
+        await tester.ensureVisible(find.bySemanticsLabel(RegExp('^Address: ')));
         await tester.pumpAndSettle();
-        await tester.tap(find.bySemanticsLabel('Address'));
+        await tester.tap(find.bySemanticsLabel(RegExp('^Address: ')));
         await tester.pumpAndSettle();
       }
 

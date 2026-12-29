@@ -19,6 +19,10 @@ class Schema15To16 {
       await m.database.customStatement(
         'ALTER TABLE settings ADD COLUMN start_amounts_in_fiat INTEGER NOT NULL DEFAULT 0 CHECK (start_amounts_in_fiat IN (0, 1))',
       );
+      // Amounts start in the user's currency until they choose otherwise.
+      await m.database.customStatement(
+        'UPDATE settings SET start_amounts_in_fiat = 1',
+      );
     }
     if (!await m.hasColumn('wallet_metadatas', 'network')) {
       await m.addColumn(

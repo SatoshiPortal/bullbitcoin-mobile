@@ -12,8 +12,18 @@ import 'package:go_router/go_router.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit, Outpoint;
 import 'package:sync/sync.dart' show Keychain;
 
+typedef CoinLabelName = String Function(BuildContext context, String label);
+
 class CoinsView extends StatelessWidget {
-  const CoinsView({super.key, required this.onSend, required this.onSweep});
+  const CoinsView({
+    super.key,
+    required this.labelName,
+    required this.onSend,
+    required this.onSweep,
+  });
+
+  /// How a stored label is named: the app's own labels are stored as codes.
+  final CoinLabelName labelName;
 
   final Future<void> Function(Set<Outpoint> outpoints) onSend;
   final Future<void> Function(Set<Outpoint> outpoints) onSweep;
@@ -74,11 +84,15 @@ class CoinsView extends StatelessWidget {
                 id: utxoOutpointKey(coin),
                 amountSat: coin.amountSat,
                 address: coin.address,
-                labels: [
-                  ...coin.labels.map((label) => label.label),
-                  ...coin.addressLabels.map((label) => label.label),
-                  ...coin.txLabels.map((label) => label.label),
-                ].where((label) => label.isNotEmpty).toList(),
+                labels:
+                    [
+                          ...coin.labels.map((label) => label.label),
+                          ...coin.addressLabels.map((label) => label.label),
+                          ...coin.txLabels.map((label) => label.label),
+                        ]
+                        .where((label) => label.isNotEmpty)
+                        .map((label) => labelName(context, label))
+                        .toList(),
                 keychain: coin is! BitcoinWalletUtxo
                     ? null
                     : coin.addressKeyChain == Keychain.external
@@ -121,7 +135,7 @@ class CoinsView extends StatelessWidget {
             for (final label in filter.labels)
               (
                 facet: CoinsFilterFacet.label,
-                label: label,
+                label: labelName(context, label),
                 onRemove: () => cubit.applyFilter(
                   filter.copyWith(labels: {...filter.labels}..remove(label)),
                 ),
@@ -225,6 +239,7 @@ class CoinsView extends StatelessWidget {
         labels: filter.labels,
       ),
       allLabels: state.allLabels,
+      labelName: (label) => labelName(context, label),
       onChanged: (choice) => cubit.applyFilter(
         CoinsFilter(
           sort: CoinsSort.values[choice.sort],
