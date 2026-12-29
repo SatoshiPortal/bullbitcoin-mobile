@@ -30,8 +30,8 @@ Future<T> withPublicationLock<T>(
   String path,
   Future<T> Function() action,
 ) async {
-  // Linux x86-64 open(2) flags. No truncation, no symlink following and no
-  // inherited descriptor (so a crashed builder cannot leave a stale lock).
+  // Linux x86-64 open(2) flags. No truncation or symlink following, and close
+  // the descriptor when a child execs.
   const writeOnly = 0x1;
   const create = 0x40;
   const nonBlock = 0x800;
@@ -58,6 +58,7 @@ Future<T> withPublicationLock<T>(
   try {
     const exclusive = 2;
     const noWait = 4;
+    const unlock = 8;
     const wouldBlock = 11;
     final errno = _errno();
     if (_flock(fd, exclusive | noWait) != 0) {
@@ -70,7 +71,12 @@ Future<T> withPublicationLock<T>(
         OSError('flock', code),
       );
     }
-    return await action();
+    try {
+      return await action();
+    } finally {
+      // A forked child can still hold the descriptor until it execs.
+      _flock(fd, unlock);
+    }
   } finally {
     _close(fd);
   }

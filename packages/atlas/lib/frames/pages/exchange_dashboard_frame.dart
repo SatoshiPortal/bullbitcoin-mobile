@@ -9,8 +9,8 @@ import 'package:exchange_pages/exchange_pages.dart'
         ExchangeDashboardTop,
         ExchangeLimitOrdersRow,
         ExchangeLocalizations;
-import 'package:shortcuts_pages/shortcuts_pages.dart' show WalletShortcutsCard;
-import 'package:bull_ui/bull_ui.dart' show BullIcons;
+import 'package:shortcuts_pages/shortcuts_pages.dart'
+    show ExchangeShortcutsCard;
 import 'package:material_ui/material_ui.dart';
 
 class ExchangeDashboardFrame extends StatelessWidget {
@@ -28,35 +28,11 @@ class ExchangeDashboardFrame extends StatelessWidget {
           amount: 120504.84,
           currencyCode: 'CAD',
           others: const ['EUR 317', 'MXN 8,862', 'USD 45', '+2'],
-          actions: WalletShortcutsCard(
-            actions: [
-              for (final (label, icon, route) in [
-                (
-                  loc.exchangeBuyTitle,
-                  BullIcons.currencyBitcoin,
-                  'exchange-buy',
-                ),
-                (
-                  loc.exchangeSellTitle,
-                  BullIcons.paymentsOutlined,
-                  'exchange-sell',
-                ),
-                (loc.payTitle, BullIcons.receiptLong, 'exchange-pay'),
-              ])
-                (
-                  label: label,
-                  semanticLabel: label,
-                  icon: icon,
-                  disabled: false,
-                  badgeCount: 0,
-                  onPressed: () => AtlasLink.open(context, route),
-                ),
-            ],
-            showMore: true,
-            loading: false,
-            moreBadgeCount: 0,
-            onMore: () {},
-            onCustomize: () {},
+          actions: ExchangeShortcutsCard(
+            onBuy: () => AtlasLink.open(context, 'exchange-buy'),
+            onSell: () => AtlasLink.open(context, 'exchange-sell'),
+            onPay: () => AtlasLink.open(context, 'exchange-pay'),
+            onActivity: () => AtlasLink.open(context, 'activity-list'),
           ),
         ),
         rows: [

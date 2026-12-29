@@ -50,6 +50,10 @@ class ExchangeAmountField extends StatelessWidget {
       decimals: inFiat ? currency.decimals : unit.decimals,
       equivalent: exchangeAmountEquivalent(editing, unit),
       alternateCode: alternate,
+      // The line is kept from the start, so the amount never moves when the
+      // rate (and with it the line) arrives.
+      reserveEquivalent: true,
+      equivalentLoading: editing.quote is RateLoading,
       onFlip: onFlip,
       error: error,
       onCurrencyTap: onCurrencyTap,

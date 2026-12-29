@@ -1,0 +1,105 @@
+{
+  "sourceCommit": "0dbf8aa18baa32238d9ce720f742524087dc93f3",
+  "payjoinVersion": "0.26.0",
+  "method": "payjoin.Uri.parse(uri: input).asString()",
+  "vectors": [
+    {
+      "id": "mixed_case_bech32_one_sat_and_legacy_escaping",
+      "input": "BiTcOiN:TB1Q6D3A2W975YNY0ASUVD9A67NER4NKS58FF0Q8G4?pj=HtTpS://PaYjO.iN:00443/CaSe%3Fx%3Da%252Fb%26y%3Dz%23Case&message=+plus%2B%3D%40%2F%3F%21&label=%C3%A9%20%23&amount=0.00000001",
+      "canonical": "bitcoin:tb1q6d3a2w975yny0asuvd9a67ner4nks58ff0q8g4?amount=0.00000001&label=%C3%A9%20%23&message=+plus+%3D@/?!&pj=HTTPS://PAYJO.IN:443/CaSe?x%3Da%252Fb%26y%3Dz%23Case",
+      "canonicalIsIdempotent": true,
+      "payjoinSupported": true
+    },
+    {
+      "id": "zero_amount_empty_label_ipv6_and_empty_path",
+      "input": "bitcoin:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?pj=https://[2001:db8::1]:443&label=&amount=0.00000000",
+      "canonical": "bitcoin:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?amount=0&label=&pj=HTTPS://%5B2001:DB8:0:0:0:0:0:1%5D:443/",
+      "canonicalIsIdempotent": true,
+      "payjoinSupported": true
+    },
+    {
+      "id": "invalid_utf8_metadata",
+      "input": "bitcoin:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?pj=https://payjo.in/MixedCase&label=%FF%00&message=%80",
+      "canonical": "bitcoin:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?label=%FF%00&message=%80&pj=HTTPS://PAYJO.IN/MixedCase",
+      "canonicalIsIdempotent": true,
+      "payjoinSupported": true
+    },
+    {
+      "id": "pjos_zero_metadata",
+      "input": "bitcoin:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?pj=https://payjo.in:008443/MixedCase&message=%E2%98%83&amount=1.00000000&pjos=0&label=A%3AB",
+      "canonical": "bitcoin:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?amount=1&label=A:B&message=%E2%98%83&pjos=0&pj=HTTPS://PAYJO.IN:8443/MixedCase",
+      "canonicalIsIdempotent": true,
+      "payjoinSupported": true
+    },
+    {
+      "id": "omitted_pjos_and_mixed_case_path",
+      "input": "bitcoin:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?pj=https://payjo.in/MixedCase",
+      "canonical": "bitcoin:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?pj=HTTPS://PAYJO.IN/MixedCase",
+      "canonicalIsIdempotent": true,
+      "payjoinSupported": true
+    },
+    {
+      "id": "explicit_pjos_one_and_bip321_alternative_methods",
+      "input": "bitcoin:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?pjos=1&pj=https://payjo.in/MixedCase&lightning=lnbc1fixture&lno=lno1fixture",
+      "canonical": "bitcoin:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?pj=HTTPS://PAYJO.IN/MixedCase",
+      "canonicalIsIdempotent": true,
+      "payjoinSupported": true
+    },
+    {
+      "id": "explicit_pjos_zero_default_port_and_encoded_fragment",
+      "input": "bitcoin:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?pjos=0&pj=https://payjo.in:443/TXJCGKTKXLUUZ%23EX1WKV8CEC-OH1QYPM59NK2LXXS4890SUAXXYT25Z2VAPHP0X7YEYCJXGWAG6UG9ZU6NQ-RK1Q0DJS3VVDXWQQTLQ8022QGXSX7ML9PHZ6EDSF6AKEWQG758JPS2EV",
+      "canonical": "bitcoin:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?pjos=0&pj=HTTPS://PAYJO.IN:443/TXJCGKTKXLUUZ%23EX1WKV8CEC-OH1QYPM59NK2LXXS4890SUAXXYT25Z2VAPHP0X7YEYCJXGWAG6UG9ZU6NQ-RK1Q0DJS3VVDXWQQTLQ8022QGXSX7ML9PHZ6EDSF6AKEWQG758JPS2EV",
+      "canonicalIsIdempotent": true,
+      "payjoinSupported": true
+    },
+    {
+      "id": "v2_pq_flag_with_legacy_delimiter_and_parameter_order",
+      "input": "bitcoin:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?pj=https://payjo.in:443/TXJCGKTKXLUUZ%23PQ1+RK1Q0DJS3VVDXWQQTLQ8022QGXSX7ML9PHZ6EDSF6AKEWQG758JPS2EV+EX1WKV8CEC+OH1QYPM59NK2LXXS4890SUAXXYT25Z2VAPHP0X7YEYCJXGWAG6UG9ZU6NQ",
+      "canonical": "bitcoin:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?pj=HTTPS://PAYJO.IN:443/TXJCGKTKXLUUZ%23EX1WKV8CEC-OH1QYPM59NK2LXXS4890SUAXXYT25Z2VAPHP0X7YEYCJXGWAG6UG9ZU6NQ-RK1Q0DJS3VVDXWQQTLQ8022QGXSX7ML9PHZ6EDSF6AKEWQG758JPS2EV",
+      "protocolFragmentParameter": "PQ1",
+      "canonicalIsIdempotent": true,
+      "payjoinSupported": true
+    },
+    {
+      "id": "v2_pq_flag_with_reserved_data",
+      "input": "bitcoin:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?pj=https://payjo.in:443/TXJCGKTKXLUUZ%23EX1WKV8CEC-OH1QYPM59NK2LXXS4890SUAXXYT25Z2VAPHP0X7YEYCJXGWAG6UG9ZU6NQ-PQ1DATA-RK1Q0DJS3VVDXWQQTLQ8022QGXSX7ML9PHZ6EDSF6AKEWQG758JPS2EV",
+      "canonical": "bitcoin:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?pj=HTTPS://PAYJO.IN:443/TXJCGKTKXLUUZ%23EX1WKV8CEC-OH1QYPM59NK2LXXS4890SUAXXYT25Z2VAPHP0X7YEYCJXGWAG6UG9ZU6NQ-RK1Q0DJS3VVDXWQQTLQ8022QGXSX7ML9PHZ6EDSF6AKEWQG758JPS2EV",
+      "protocolFragmentParameter": "PQ1DATA",
+      "canonicalIsIdempotent": true,
+      "payjoinSupported": true
+    },
+    {
+      "id": "v1_pq_like_fragment",
+      "input": "bitcoin:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?pj=https://payjo.in/MixedCase%23PQ1DATA",
+      "canonical": "bitcoin:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?pj=HTTPS://PAYJO.IN/MixedCase%23PQ1DATA",
+      "canonicalIsIdempotent": true,
+      "payjoinSupported": true
+    },
+    {
+      "id": "uppercase_bitcoin_and_endpoint_scheme_host",
+      "input": "BITCOIN:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?pj=HTTPS://PAYJO.IN/MixedCase",
+      "canonical": "bitcoin:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?pj=HTTPS://PAYJO.IN/MixedCase",
+      "canonicalIsIdempotent": true,
+      "payjoinSupported": true
+    },
+    {
+      "id": "payment_metadata_and_optional_extras",
+      "input": "bitcoin:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?x-extra=one%2Btwo&message=Hello%20World&label=Bull%20%26%20Co&amount=0.01230000&pj=https://payjo.in:8443/MixedCase",
+      "canonical": "bitcoin:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?amount=0.0123&label=Bull%20%26%20Co&message=Hello%20World&pj=HTTPS://PAYJO.IN:8443/MixedCase",
+      "canonicalIsIdempotent": true,
+      "payjoinSupported": true
+    },
+    {
+      "id": "bip21_without_payjoin",
+      "input": "bitcoin:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?message=Hello%20World&label=Bull%20%26%20Co&amount=0.01230000&x-extra=one%2Btwo",
+      "canonical": "bitcoin:2N47mmrWXsNBvQR6k78hWJoTji57zXwNcU7?amount=0.0123&label=Bull%20%26%20Co&message=Hello%20World",
+      "canonicalIsIdempotent": true,
+      "payjoinSupported": false
+    },
+    {
+      "id": "bip321_with_empty_address_and_alternative_methods",
+      "input": "bitcoin:?lightning=lnbc1fixture&lno=lno1fixture",
+      "parseRejected": true
+    }
+  ]
+}

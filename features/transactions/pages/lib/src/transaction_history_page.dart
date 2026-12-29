@@ -275,7 +275,6 @@ class TransactionHistoryPage extends StatelessWidget {
     final showEmpty =
         !loading && !hasActivity && failure == null && notice == null;
     final filter = hasActivity ? onFilter : null;
-    final colors = context.bull;
     final body = BullRefreshBody.pullOnly(
       onRefresh: onRefresh,
       slivers: [
@@ -306,17 +305,7 @@ class TransactionHistoryPage extends StatelessWidget {
         if (loading)
           SliverFillRemaining(
             hasScrollBody: false,
-            child: Center(
-              child: ExcludeSemantics(
-                child: CustomPaint(
-                  size: const Size(42, 42 / BullRefreshMark.aspectRatio),
-                  painter: BullRefreshMark(
-                    color: colors.onSurface,
-                    ink: BullRefreshMark.solid,
-                  ),
-                ),
-              ),
-            ),
+            child: const Center(child: BullRefreshCubes(looping: true)),
           )
         else if (showEmpty)
           SliverFillRemaining(
@@ -354,71 +343,13 @@ class TransactionHistoryPage extends StatelessWidget {
         title: BullTopBar(
           title: loc.activityTitle,
           onBack: onBack,
-          trailing: _FilterAction(
-            label: loc.activityFilters,
-            active: isFilterActive,
-            onPressed: filter,
-          ),
+          trailing: BullFilterButton(active: isFilterActive, onPressed: filter),
         ),
         backgroundColor: context.bull.onPrimary,
         elevation: 0,
       ),
       body: body,
       bottomNavigationBar: showEmpty ? _EmptyActivityActions(empty) : null,
-    );
-  }
-}
-
-class _FilterAction extends StatelessWidget {
-  final String label;
-  final bool active;
-  final VoidCallback? onPressed;
-
-  const _FilterAction({
-    required this.label,
-    required this.active,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.bull;
-    return Semantics(
-      button: true,
-      label: label,
-      enabled: onPressed != null,
-      selected: active,
-      onTap: onPressed,
-      excludeSemantics: true,
-      child: Stack(
-        children: [
-          IconButton(
-            icon: const BullIcon(BullIcons.tune),
-            color: colors.text,
-            tooltip: label,
-            onPressed: onPressed,
-            style: IconButton.styleFrom(
-              minimumSize: const Size.square(48),
-              padding: const EdgeInsets.all(12),
-              disabledForegroundColor: colors.outline,
-            ),
-          ),
-          if (active)
-            PositionedDirectional(
-              end: 6,
-              top: 6,
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: colors.primary,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const SizedBox.square(dimension: 8),
-                ),
-              ),
-            ),
-        ],
-      ),
     );
   }
 }

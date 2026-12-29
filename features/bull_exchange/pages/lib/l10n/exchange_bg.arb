@@ -38,8 +38,6 @@
   "exchangeReferralsJoinMissionTitle": "Присъединете се към мисията",
   "exchangeReferralsMissionLink": "bullbitcoin.com/mission",
   "exchangeReferralsTitle": "Реферални кодове",
-  "exchangeSecurityAccessSettingsButton": "Настройки за достъп",
-  "exchangeSecurityManage2FAPasswordLabel": "Управление на двуфакторната автентикация и паролата",
   "exchangeSettingsErrorDocumentAlreadySubmitted": "Вече е подаден документ.",
   "exchangeSettingsErrorDocumentEmpty": "Този файл е празен. Изберете друг.",
   "exchangeSettingsErrorDocumentTooLarge": "Този файл е твърде голям. Изберете по-малък.",
@@ -325,7 +323,6 @@
   "recipientsListEmpty": "Не са намерени получатели.",
   "recipientsContinue": "Продължи",
   "recipientsJurisdictionAll": "Всички юрисдикции",
-  "recipientsFilterAll": "Всички",
   "recipientsJurisdictionCanada": "🇨🇦 Канада",
   "recipientsJurisdictionEurope": "🇪🇺 Европа (SEPA)",
   "recipientsJurisdictionMexico": "🇲🇽 Мексико",
@@ -685,10 +682,6 @@
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "sellAdvancedOptions": "Разширени настройки",
-  "@sellAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "paySinpeBeneficiario": "Получател",
   "@paySinpeBeneficiario": {
     "description": "Label for beneficiary in SINPE details"
@@ -764,10 +757,6 @@
   "sellInstantPayments": "Моментални плащания",
   "@sellInstantPayments": {
     "description": "Display text for instant payment wallet"
-  },
-  "sellDone": "Готово",
-  "@sellDone": {
-    "description": "Button to close bottom sheet"
   },
   "sellBitcoinOnChain": "Биткойн в блокчейна",
   "@sellBitcoinOnChain": {
@@ -887,14 +876,11 @@
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
   },
-  "payAdvancedOptions": "Разширени настройки",
-  "@payAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "sellOrderNumber": "Номер на поръчка",
   "@sellOrderNumber": {
     "description": "Label for order number"
   },
+  "sellNotEnoughFundsForFee": "Няма достатъчно средства в този портфейл за тази сума и мрежовата такса.",
   "payDone": "Готово",
   "@payDone": {
     "description": "Button to close bottom sheet"
@@ -1066,7 +1052,6 @@
   "exchangePayinLeaveTitle": "Напускане на това плащане?",
   "exchangePayinLeaveMessage": "Ако вече сте платили, борсата пак ще го получи. Ако не, поръчката изтича в крайния си срок.",
   "exchangePayinStay": "Остани",
-  "exchangePayinExternalTitle": "Изпратете точно тази сума на адреса по-долу",
   "exchangePayinExternalWaiting": "Изчакваме плащането ви…",
   "exchangePayinRefusedByExchange": "Борсата не прие това плащане. Свържете се с поддръжката, като посочите номера на поръчката.",
   "exchangePayinOrderEnded": "Тази поръчка приключи, преди плащането ви да бъде изпратено. Нищо не е изпратено.",
@@ -1184,5 +1169,9 @@
   "exchangeLandingCreateAccount": "Създай акаунт",
   "exchangeShowOnWalletHome": "Показвай борсата на началния екран на портфейла",
   "exchangeAccessResetBody": "Нулирането изключва борсата и изчиства влизането в акаунта на това устройство.",
-  "exchangeDashboardAccountTooltip": "Профил в борсата"
+  "exchangeDashboardAccountTooltip": "Профил в борсата",
+  "sellNotEnoughFunds": "Няма достатъчно средства в този портфейл, включително таксите. Можеш да продадеш до {amount}.",
+  "withdrawInteracSecurityIntro": "Отговорът е нужен, за да се приеме e-Transfer преводът.",
+  "exchangePayinExternalForRecipient": "за {amount} към {recipient}",
+  "exchangeCopyAmount": "Копирай сумата"
 }

@@ -7,12 +7,7 @@ import '../repositories/google_drive_repository.dart';
 final class ListDriveVaultsUsecase {
   final GoogleDriveRepository _drive;
   const ListDriveVaultsUsecase(this._drive);
-  Future<Result<List<DriveFileMetadata>, RecoverBullFailure>> execute() async {
-    switch (await _drive.connect()) {
-      case Err(:final failure):
-        return Err(failure);
-      case Ok():
-        return _drive.fetchAllMetadata();
-    }
-  }
+  Future<Result<List<DriveFileMetadata>, RecoverBullFailure>> execute({
+    required bool interactive,
+  }) => _drive.fetchAllMetadata(interactive: interactive);
 }

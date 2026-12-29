@@ -86,7 +86,7 @@
   "receiveLimits": "Min {min} sats · Max {max} sats",
   "receiveLiquid": "Liquid",
   "receiveLiquidRiskDisclosureLabel": "Les paiements seront convertis en Liquid L-BTC (pas en BTC). En savoir plus.",
-  "receivePrivateLabel": "Étiquette privée",
+  "receiveMessage": "Message",
   "receiveMoreOptions": "Plus d'options",
   "receiveNetworkFee": "Frais de réseau",
   "receiveNoteErrorForbiddenCharacter": "La note ne peut pas contenir le caractère {character}",
@@ -129,5 +129,6 @@
   "receiveTotalFee": "Frais totaux",
   "receiveYouReceive": "Vous recevez",
   "viewerTapToCopy": "Appuyez pour copier",
-  "receiveMessage": "Message"
+  "receiveTransferFeeWithRate": "Frais d'échange ({rate})",
+  "receivePrivateLabel": "Étiquette privée"
 }

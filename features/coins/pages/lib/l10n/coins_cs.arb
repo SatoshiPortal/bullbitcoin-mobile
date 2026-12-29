@@ -152,14 +152,6 @@
   "@coinsLabels": {
     "description": "Label for the labels filter section"
   },
-  "coinsReset": "Obnovit",
-  "@coinsReset": {
-    "description": "Reset filters button in the sort & filter sheet"
-  },
-  "coinsApply": "Použít",
-  "@coinsApply": {
-    "description": "Apply filters button in the sort & filter sheet"
-  },
   "coinsSelectedCount": "{count, plural, one{{count} vybraná} few{{count} vybrané} many{{count} vybrané} other{{count} vybraných}}",
   "@coinsSelectedCount": {
     "description": "Selection count in the selection app bar / action bar",

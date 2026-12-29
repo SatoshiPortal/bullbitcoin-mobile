@@ -180,7 +180,10 @@ void main() {
     await shown;
     expect(statuses, [_snap, _refresh]);
 
-    await tester.pump(const Duration(milliseconds: 949));
+    await tester.pump(
+      BullRefreshIndicatorState.minimumVisibleDuration -
+          const Duration(milliseconds: 1),
+    );
     expect(statuses.last, _refresh);
     expect(_mark, findsOneWidget);
     await tester.pump(const Duration(milliseconds: 1));
@@ -602,7 +605,7 @@ void main() {
       await tester.pump();
       expect(calls, 1);
       expect(statuses, [_snap, _refresh]);
-      expect(_painter(tester).ink, BullRefreshMark.solid);
+      expect(_mark, findsOneWidget);
       expect(node.getSemanticsData().label, isEmpty);
       expect(node.getSemanticsData().role, isNot(SemanticsRole.loadingSpinner));
       expect(node.getSemanticsData().flagsCollection.isLiveRegion, isFalse);
@@ -612,7 +615,7 @@ void main() {
       expect(announcement.flagsCollection.isLiveRegion, isTrue);
       expect(announcement.customSemanticsActionIds, isEmpty);
       await tester.pump(const Duration(milliseconds: 400));
-      expect(_painter(tester).ink, BullRefreshMark.solid);
+      expect(_mark, findsOneWidget);
       expect(tester.binding.transientCallbackCount, 0);
       work.complete();
       await tester.pumpAndSettle();
@@ -622,44 +625,32 @@ void main() {
     },
   );
 
-  testWidgets(
-    'mark facets loop at the reference times and recompose on completion',
-    (tester) async {
-      final work = Completer<void>();
-      await _mount(tester, onRefresh: () => work.future);
-      final state = tester.state<BullRefreshIndicatorState>(
-        find.byType(BullRefreshIndicator),
-      );
-      final finished = state.show();
-      await _pumpSnap(tester);
-      expect(_painter(tester).ink, (tl: 0.0, tr: 1.0, bl: 1.0, br: 1.0));
-      expect(
-        _painter(tester).color,
-        Theme.of(tester.element(_mark)).colorScheme.onSurface,
-      );
-      await tester.pump(const Duration(milliseconds: 60));
-      expect(_painter(tester).ink, (tl: 0.0, tr: 0.0, bl: 1.0, br: 1.0));
-      await tester.pump(const Duration(milliseconds: 100));
-      final at160 = _painter(tester).ink;
-      expect(at160.tl, closeTo(.6, .01));
-      expect((at160.tr, at160.bl, at160.br), (0, 0, 0));
-      await tester.pump(const Duration(milliseconds: 90));
-      expect(_painter(tester).ink, (tl: 1.0, tr: 1.0, bl: 0.0, br: 0.0));
-      await tester.pump(const Duration(milliseconds: 150));
-      expect(_painter(tester).ink, BullRefreshMark.solid);
-      await tester.pump(const Duration(milliseconds: 550));
-      expect(_painter(tester).ink.tl, 0);
-      work.complete();
-      await finished;
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 50));
-      expect(_painter(tester).ink.tl, closeTo(.5, .01));
-      await tester.pump(const Duration(milliseconds: 50));
-      expect(_painter(tester).ink, BullRefreshMark.solid);
-      await tester.pumpAndSettle();
-      expect(_mark, findsNothing);
-    },
-  );
+  testWidgets('the cubes loop while refreshing and while the gap closes', (
+    tester,
+  ) async {
+    final work = Completer<void>();
+    final statuses = <RefreshIndicatorStatus?>[];
+    await _mount(
+      tester,
+      onRefresh: () => work.future,
+      onStatusChange: statuses.add,
+    );
+    final state = tester.state<BullRefreshIndicatorState>(
+      find.byType(BullRefreshIndicator),
+    );
+    final finished = state.show();
+    await _pumpSnap(tester);
+    expect(_cubes(tester).looping, isTrue);
+    await tester.pump(const Duration(milliseconds: 900));
+    expect(_cubes(tester).looping, isTrue);
+    work.complete();
+    await finished;
+    await tester.pump();
+    expect(statuses.last, _done);
+    expect(_cubes(tester).looping, isTrue);
+    await tester.pumpAndSettle();
+    expect(_mark, findsNothing);
+  });
 
   testWidgets('refresh preserves the focused text input', (tester) async {
     final focus = FocusNode();
@@ -878,9 +869,7 @@ Future<void> _pumpSnap(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 96));
 }
 
-Finder get _mark => find.byWidgetPredicate(
-  (widget) => widget is CustomPaint && widget.painter is BullRefreshMark,
-);
+Finder get _mark => find.byType(BullRefreshCubes);
 
-BullRefreshMark _painter(WidgetTester tester) =>
-    tester.widget<CustomPaint>(_mark).painter as BullRefreshMark;
+BullRefreshCubes _cubes(WidgetTester tester) =>
+    tester.widget<BullRefreshCubes>(_mark);

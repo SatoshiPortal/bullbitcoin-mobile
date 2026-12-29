@@ -30,10 +30,13 @@ enum SwapFeeLineKind {
 /// One fee line in sats; the page formats it and chooses the sign.
 typedef SwapFeeItem = ({SwapFeeLineKind kind, int sats});
 
+/// [transferFeePercent] is the swap provider's rate in percent units (0.25 is
+/// 0.25%), named on the transfer fee line; null when the swap carries no rate.
 typedef SwapFeeBreakdown = ({
   List<SwapFeeItem> rows,
   int? totalSats,
   List<SwapFeeItem> afterTotal,
+  double? transferFeePercent,
 });
 
 typedef SwapConfirmDestination = ({
@@ -95,12 +98,16 @@ class SwapConfirmPage extends StatelessWidget {
   String _feeLabel(
     SwapLocalizations copy,
     SwapFeeLineKind kind,
+    String? transferFeeRate,
   ) => switch (kind) {
     SwapFeeLineKind.lockupNetworkFee => copy.txDetailsLockupNetworkFee,
     SwapFeeLineKind.receiveNetworkFee => copy.transactionLabelReceiveNetworkFee,
     SwapFeeLineKind.refundNetworkFee => copy.txDetailsRefundNetworkFee,
     SwapFeeLineKind.serverNetworkFees => copy.transactionLabelServerNetworkFees,
-    SwapFeeLineKind.transferFee => copy.transactionDetailLabelTransferFee,
+    SwapFeeLineKind.transferFee => switch (transferFeeRate) {
+      final rate? => copy.transactionDetailLabelTransferFeeWithRate(rate),
+      null => copy.transactionDetailLabelTransferFee,
+    },
     SwapFeeLineKind.quoteAdjustment => copy.swapReviewQuoteAdjustment,
     SwapFeeLineKind.originalFunding => copy.txDetailsOriginalFunding,
     SwapFeeLineKind.totalDebit => copy.swapReviewTotalDebit,
@@ -161,6 +168,24 @@ class SwapConfirmPage extends StatelessWidget {
       _ => sats(row.sats, BullAmountSign.debit),
     };
     final totalFees = totalText(fees?.totalSats);
+    String? fiat(int value) => switch (review.fiat) {
+      (:final currency, :final rate) when currency.isNotEmpty =>
+        FormatAmount.reviewFiat(
+          value.abs(),
+          currency,
+          rate: rate,
+          showAmount: !hidden,
+        ),
+      _ => null,
+    };
+    final totalFeesFiat = switch (fees?.totalSats) {
+      final total? => fiat(total),
+      null => null,
+    };
+    final transferFeeRate = FormatAmount.percent(
+      fees?.transferFeePercent,
+      locale: locale,
+    );
     final fromLabel = switch (review.fromWalletName) {
       final name? => copy.txDetailsFromWallet(name),
       null => copy.coreScreensFromLabel,
@@ -189,16 +214,7 @@ class SwapConfirmPage extends StatelessWidget {
                   : bullSatsMagnitude(amountSats, review.unit, locale),
               unit: review.unit.code.toUpperCase(),
               sign: hidden ? BullAmountSign.none : reviewSign,
-              fiat: switch (review.fiat) {
-                (:final currency, :final rate) when currency.isNotEmpty =>
-                  FormatAmount.reviewFiat(
-                    amountSats,
-                    currency,
-                    rate: rate,
-                    showAmount: !hidden,
-                  ),
-                _ => null,
-              },
+              fiat: fiat(amountSats),
               status: qualifier,
             )
           else
@@ -255,30 +271,47 @@ class SwapConfirmPage extends StatelessWidget {
                 BullDetailsTableItem(
                   label: feesLabel,
                   mutedLabel: true,
-                  displayWidget: BullTextLink(
-                    text: totalFees ?? copy.swapRescueAmountUnknown,
-                    semanticsLabel:
-                        '$feesLabel: ${totalFees ?? copy.swapRescueAmountUnknown}',
-                    textAlign: .end,
-                    onTap: () => BullBottomSheet.show<void>(
-                      context: context,
-                      child: BullFeeSheet(
-                        title: copy.txDetailsFeeDetails,
-                        rows: [
-                          for (final row in fees.rows)
-                            _feeLine(copy, row, signed(row.sats)),
-                        ],
-                        total: BullFeeLine(
-                          label: copy.txDetailsTotalFees,
-                          value: totalFees ?? copy.swapRescueAmountUnknown,
+                  displayWidget: _withFiat(
+                    context,
+                    BullTextLink(
+                      text: totalFees ?? copy.swapRescueAmountUnknown,
+                      semanticsLabel:
+                          '$feesLabel: ${totalFees ?? copy.swapRescueAmountUnknown}',
+                      textAlign: .end,
+                      onTap: () => BullBottomSheet.show<void>(
+                        context: context,
+                        child: BullFeeSheet(
+                          title: copy.txDetailsFeeDetails,
+                          rows: [
+                            for (final row in fees.rows)
+                              _feeLine(
+                                copy,
+                                row,
+                                signed(row.sats),
+                                fiat(row.sats),
+                                transferFeeRate,
+                              ),
+                          ],
+                          total: BullFeeLine(
+                            label: copy.txDetailsTotalFees,
+                            value: totalFees ?? copy.swapRescueAmountUnknown,
+                            detail: totalFeesFiat,
+                          ),
+                          afterTotal: [
+                            for (final row in fees.afterTotal)
+                              _feeLine(
+                                copy,
+                                row,
+                                afterTotal(row),
+                                null,
+                                transferFeeRate,
+                              ),
+                          ],
+                          explanation: copy.txDetailsFeeExplanation,
                         ),
-                        afterTotal: [
-                          for (final row in fees.afterTotal)
-                            _feeLine(copy, row, afterTotal(row)),
-                        ],
-                        explanation: copy.txDetailsFeeExplanation,
                       ),
                     ),
+                    totalFeesFiat,
                   ),
                 )
               else
@@ -357,7 +390,31 @@ class SwapConfirmPage extends StatelessWidget {
     SwapLocalizations copy,
     SwapFeeItem line,
     String value,
-  ) => BullFeeLine(label: _feeLabel(copy, line.kind), value: value);
+    String? fiat,
+    String? transferFeeRate,
+  ) => BullFeeLine(
+    label: _feeLabel(copy, line.kind, transferFeeRate),
+    value: value,
+    detail: fiat,
+  );
+
+  Widget _withFiat(BuildContext context, Widget value, String? fiat) {
+    if (fiat == null) return value;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        value,
+        Text(
+          fiat,
+          textAlign: TextAlign.end,
+          style: context.bullType.caption.copyWith(
+            color: context.bull.textMuted,
+          ),
+        ),
+      ],
+    );
+  }
 
   Widget _reviewRow(
     BuildContext context,

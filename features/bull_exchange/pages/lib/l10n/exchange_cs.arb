@@ -36,8 +36,6 @@
   "exchangeReferralsJoinMissionTitle": "Připojte se k misii",
   "exchangeReferralsMissionLink": "bulbitcoin.com/mission",
   "exchangeReferralsTitle": "Referenční kódy",
-  "exchangeSecurityAccessSettingsButton": "Nastavení přístupu",
-  "exchangeSecurityManage2FAPasswordLabel": "Správa 2FA a hesla",
   "exchangeSettingsErrorDocumentAlreadySubmitted": "Dokument již byl odeslán.",
   "exchangeSettingsErrorDocumentEmpty": "Tento soubor je prázdný. Vyberte jiný.",
   "exchangeSettingsErrorDocumentTooLarge": "Tento soubor je příliš velký. Vyberte menší.",
@@ -305,7 +303,6 @@
   "recipientsListEmpty": "Nenalezeni žádní příjemci.",
   "recipientsContinue": "Pokračovat",
   "recipientsJurisdictionAll": "Všechny jurisdikce",
-  "recipientsFilterAll": "Vše",
   "recipientsJurisdictionCanada": "🇨🇦 Kanada",
   "recipientsJurisdictionEurope": "🇪🇺 Evropa (SEPA)",
   "recipientsJurisdictionMexico": "🇲🇽 Mexiko",
@@ -713,10 +710,6 @@
   "@dcaSetupContinue": {
     "description": "Continue button on DCA setup"
   },
-  "sellAdvancedOptions": "Pokročilé možnosti",
-  "@sellAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "payInstantPayments": "Okamžité platby",
   "@payInstantPayments": {
     "description": "Display text for instant payment wallet"
@@ -871,14 +864,11 @@
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
   },
-  "payAdvancedOptions": "Pokročilé možnosti",
-  "@payAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "sellOrderNumber": "Číslo objednávky",
   "@sellOrderNumber": {
     "description": "Label for order number"
   },
+  "sellNotEnoughFundsForFee": "V této peněžence není dost prostředků na tuto částku a síťový poplatek.",
   "payAdvancedSettings": "Pokročilé nastavení",
   "@payAdvancedSettings": {
     "description": "Button for advanced settings"
@@ -1060,7 +1050,6 @@
   "exchangePayinLeaveTitle": "Opustit tuto platbu?",
   "exchangePayinLeaveMessage": "Pokud jste již zaplatili, burza platbu i tak přijme. Pokud ne, objednávka ve své lhůtě vyprší.",
   "exchangePayinStay": "Zůstat",
-  "exchangePayinExternalTitle": "Pošlete přesně tuto částku na adresu níže",
   "exchangePayinExternalWaiting": "Čekáme na vaši platbu…",
   "exchangePayinRefusedByExchange": "Burza tuto platbu nepřijala. Kontaktujte podporu s číslem objednávky.",
   "exchangePayinOrderEnded": "Tato objednávka skončila dříve, než byla vaše platba odeslána. Nic nebylo odesláno.",
@@ -1177,5 +1166,9 @@
   "exchangeLandingCreateAccount": "Vytvořit účet",
   "exchangeShowOnWalletHome": "Zobrazit burzu na domovské obrazovce peněženky",
   "exchangeAccessResetBody": "Obnovením nastavení se burza vypne a přihlášení na tomto zařízení se smaže.",
-  "exchangeDashboardAccountTooltip": "Účet na burze"
+  "exchangeDashboardAccountTooltip": "Účet na burze",
+  "sellNotEnoughFunds": "V této peněžence není dost prostředků včetně poplatků. Můžeš prodat až {amount}.",
+  "withdrawInteracSecurityIntro": "Odpověď je potřeba k přijetí převodu e-Transfer.",
+  "exchangePayinExternalForRecipient": "za {amount} pro {recipient}",
+  "exchangeCopyAmount": "Kopírovat částku"
 }

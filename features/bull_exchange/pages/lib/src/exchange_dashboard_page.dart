@@ -22,6 +22,9 @@ class ExchangeDashboardPage extends StatelessWidget {
   final VoidCallback onExit;
   final VoidCallback onOpenSettings;
 
+  /// Shown on the support button; nothing at zero.
+  final int unreadSupportMessages;
+
   const ExchangeDashboardPage({
     required this.top,
     this.announcements,
@@ -32,6 +35,7 @@ class ExchangeDashboardPage extends StatelessWidget {
     required this.onWithdraw,
     required this.onExit,
     required this.onOpenSettings,
+    this.unreadSupportMessages = 0,
     super.key,
   });
 
@@ -48,6 +52,9 @@ class ExchangeDashboardPage extends StatelessWidget {
           slowPlane: top,
           pinSlowPlane: true,
           slivers: [
+            // Outside the page padding: the section brings its own insets.
+            if (announcements case final announcements?)
+              SliverToBoxAdapter(child: announcements),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.symmetric(
@@ -58,7 +65,6 @@ class ExchangeDashboardPage extends StatelessWidget {
                   children: [
                     // The wallet home's gap under its shortcuts card.
                     const Gap(13),
-                    ?announcements,
                     for (final notice in notices) ...[
                       notice,
                       const Gap(BullSpacing.sm),
@@ -118,6 +124,13 @@ class ExchangeDashboardPage extends StatelessWidget {
               // 8 + the 48 dp settings target keep its icon 16 from the edge.
               actionsPadding: const EdgeInsets.only(right: 8),
               actions: [
+                SizedBox.square(
+                  dimension: BullSizes.touchTarget,
+                  child: BullSupportButton.icon(
+                    label: loc.exchangeSupportChatTitle,
+                    unreadCount: unreadSupportMessages,
+                  ),
+                ),
                 IconButton(
                   tooltip: ExchangeLocalizations.of(context)
                       .exchangeDashboardAccountTooltip,

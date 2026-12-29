@@ -377,8 +377,14 @@ void main() {
         );
       }
       expect(body.slivers.last, isA<WalletDetailTxsList>());
-      expect(find.text(context.loc.walletButtonReceive), findsOneWidget);
-      expect(find.text(context.loc.walletButtonSend), findsOneWidget);
+      expect(
+        find.text(context.loc.walletButtonReceive.toUpperCase()),
+        findsOneWidget,
+      );
+      expect(
+        find.text(context.loc.walletButtonSend.toUpperCase()),
+        findsOneWidget,
+      );
       if (scenario == 'liquid-watch') {
         final link = find.textContaining(
           context.loc.walletDetailLiquidWhy,

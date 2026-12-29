@@ -4,6 +4,11 @@ run-name: App Store Connect ${{ github.ref_name }} by @${{ github.actor }}
 
 on:
   workflow_dispatch:
+    inputs:
+      include_simulator:
+        description: Also build and archive the iOS Simulator app. The signed IPA is always built and uploaded to App Store Connect.
+        type: boolean
+        default: false
 
 # Never cancel an upload already in progress, and serialize build-number use.
 concurrency:
@@ -76,32 +81,20 @@ jobs:
           echo "sha_short=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
           echo "BUILD_NUMBER=$build_number" >> "$GITHUB_ENV"
 
+      - name: Preflight App Store Connect API
+        env:
+          APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_API_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_API_PRIVATE_KEY }}
+          ASC_VERSION: ${{ steps.metadata.outputs.version_name }}
+        run: node tools/ci/app_store_connect.mjs preflight
+
       - name: Select Xcode 26.6
         run: |
           sudo xcode-select --switch /Applications/Xcode_26.6.app/Contents/Developer
           xcodebuild -version
           test "$(xcodebuild -version | awk 'NR == 1 { print $2 }')" = "26.6"
           test "$(xcrun --sdk iphoneos --show-sdk-version | cut -d. -f1)" = "26"
-
-      - name: Cache Flutter SDK
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/fvm/versions
-          key: fvm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.fvmrc') }}
-
-      - name: Cache pub dependencies
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.pub-cache
-          key: pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
-
-      - name: Cache Cargo sources
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-          key: cargo-${{ runner.os }}-${{ hashFiles('pubspec.lock', 'packages/rust_bindings/rust/Cargo.lock', 'packages/onion/rust/Cargo.lock', 'packages/ark/rust/Cargo.lock') }}
 
       # Install the pinned native FVM binary without executing the mutable
       # fvm.app installer script on a runner that later receives signing keys.
@@ -162,10 +155,6 @@ jobs:
           rustup component add --toolchain "$RUST_VERSION" clippy rustfmt
           rustup target add --toolchain "$RUST_VERSION" aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
 
-          rustup toolchain install "$BDK_RUST_VERSION" --profile minimal
-          rustup component add --toolchain "$BDK_RUST_VERSION" clippy rustfmt
-          rustup target add --toolchain "$BDK_RUST_VERSION" aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios
-
           # Official hosted Payjoin explicitly selects this upstream compiler.
           rustup toolchain install "$PAYJOIN_RUST_VERSION" --profile minimal
           rustup component add --toolchain "$PAYJOIN_RUST_VERSION" clippy rustfmt
@@ -173,7 +162,6 @@ jobs:
           rustup run "$PAYJOIN_RUST_VERSION" rustc --version | grep -F "rustc $PAYJOIN_RUST_VERSION"
 
           rustup run "$RUST_VERSION" rustc --version | grep -F "rustc $RUST_VERSION"
-          rustup run "$BDK_RUST_VERSION" rustc --version | grep -F "rustc $BDK_RUST_VERSION"
           echo RUSTUP_AUTO_INSTALL=0 >> "$GITHUB_ENV"
 
       - name: Install Flutter and generate sources
@@ -190,9 +178,11 @@ jobs:
           fi
 
       - name: Build iOS Simulator app
+        if: ${{ inputs.include_simulator }}
         run: make ios-simulator BUILD_NUMBER="$BUILD_NUMBER"
 
       - name: Verify and package iOS Simulator app
+        if: ${{ inputs.include_simulator }}
         id: simulator
         run: |
           source_app="build/ios/iphonesimulator/Runner.app"
@@ -235,6 +225,7 @@ jobs:
       # The app bundle is already zipped with ditto to preserve executable
       # permissions. Upload the ZIP directly instead of wrapping it again.
       - name: Preserve iOS Simulator app
+        if: ${{ inputs.include_simulator }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           path: ${{ steps.simulator.outputs.path }}
@@ -385,6 +376,7 @@ jobs:
       - name: Record artifact hashes
         env:
           IPA_PATH: ${{ steps.ipa.outputs.path }}
+          INCLUDE_SIMULATOR: ${{ inputs.include_simulator }}
           SIMULATOR_PATH: ${{ steps.simulator.outputs.path }}
         run: |
           echo "### iOS release artifacts" >> "$GITHUB_STEP_SUMMARY"
@@ -393,10 +385,14 @@ jobs:
           echo "- Version: \`${{ steps.metadata.outputs.version_name }}+$BUILD_NUMBER\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- Xcode: \`$(xcodebuild -version | tr '\n' ' ')\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- Store: \`$(basename "$IPA_PATH")\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Simulator: \`$(basename "$SIMULATOR_PATH")\` (Apple Silicon)" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$INCLUDE_SIMULATOR" = true ]; then
+            echo "- Simulator: \`$(basename "$SIMULATOR_PATH")\` (Apple Silicon)" >> "$GITHUB_STEP_SUMMARY"
+          fi
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           shasum -a 256 "$IPA_PATH" >> "$GITHUB_STEP_SUMMARY"
-          shasum -a 256 "$SIMULATOR_PATH" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$INCLUDE_SIMULATOR" = true ]; then
+            shasum -a 256 "$SIMULATOR_PATH" >> "$GITHUB_STEP_SUMMARY"
+          fi
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Preserve IPA and dSYMs
@@ -409,7 +405,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      # This Developer API key only uploads the processed build. TestFlight
+      # This Developer API key only uploads the binary. TestFlight
       # distribution and App Store submission remain manual Apple-side gates.
       - name: Upload build to App Store Connect
         uses: apple-actions/upload-testflight-build@665328adbecbc3ad929d3da710696d928b8a7ba9 # v5.9.0
@@ -419,7 +415,15 @@ jobs:
           api-key-id: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
           api-private-key: ${{ secrets.APP_STORE_CONNECT_API_PRIVATE_KEY }}
           backend: appstore-api
-          wait-for-processing: true
+          wait-for-processing: 'false'
+
+      - name: Check App Store Connect processing
+        env:
+          APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_API_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_API_PRIVATE_KEY }}
+          ASC_VERSION: ${{ steps.metadata.outputs.version_name }}
+        run: node tools/ci/app_store_connect.mjs poll
 
       - name: Remove provisioning profile
         if: always()

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_drive/google_drive.dart';
 import 'package:google_drive/testing.dart';
@@ -247,11 +248,394 @@ void main() {
     },
   );
 
-  test('silent sign-in returns the account without prompting', () async {
+  test(
+    'Android cold-start discovery does not ask the SDK to sign in',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      drive.dispose();
+      drive = openGoogleDriveForTesting(
+        googleSignIn: google,
+        httpClient: () => client,
+      );
+      client.respond = (request) async {
+        expect(request.url.path, '/drive/v3/about');
+        expect(request.url.queryParameters['fields'], 'user(emailAddress)');
+        expect(request.headers['authorization'], 'Bearer synthetic-test-token');
+        return _jsonResponse({
+          'user': {'emailAddress': 'first@example.invalid'},
+        });
+      };
+
+      final result = await drive.connectSilently();
+      expect(google.lightweightSignIns, 0);
+      expect(google.signIns, 0);
+      expect(
+        result.fold((value) => value, _failDiscovery),
+        'first@example.invalid',
+      );
+      expect(drive.account, 'first@example.invalid');
+    },
+  );
+
+  group('Drive grant identity', () {
+    const firstEmail = 'first@example.invalid';
+    const secondEmail = 'second@example.invalid';
+    const firstToken = 'synthetic-test-token';
+    const secondToken = 'synthetic-second-token';
+
+    GoogleDrive openProbe(http.Client Function() httpClient) {
+      final probe = openGoogleDriveForTesting(
+        googleSignIn: google,
+        httpClient: httpClient,
+        useProbeIdentity: true,
+      );
+      addTearDown(probe.dispose);
+      return probe;
+    }
+
+    _Client verifiedClient(String email) => _Client()
+      ..respond = (request) async => request.url.path.endsWith('/about')
+          ? _jsonResponse({
+              'user': {'emailAddress': email},
+            })
+          : _jsonResponse({'files': []});
+
+    Future<String?> discover(GoogleDrive probe) async =>
+        (await probe.connectSilently()).fold((value) => value, _failDiscovery);
+
+    Matcher failedWith(Matcher failure) =>
+        isA<Err<String?, GoogleDriveFailure>>().having(
+          (result) => result.failure,
+          'failure',
+          failure,
+        );
+
+    test(
+      'shares verified identity only for the exact token and epoch',
+      () async {
+        final first = verifiedClient(firstEmail);
+        final cached = _Client()
+          ..respond = (_) => fail('the cached token must not use about.get');
+        final otherToken = verifiedClient(secondEmail);
+        final afterSignOut = verifiedClient(secondEmail);
+        final clients = [first, cached, otherToken, afterSignOut].iterator;
+        http.Client nextClient() {
+          expect(clients.moveNext(), isTrue);
+          return clients.current;
+        }
+
+        final probe = openProbe(nextClient);
+        final second = openProbe(nextClient);
+        expect(await discover(probe), firstEmail);
+        expect(await discover(second), firstEmail);
+        authorization.silentToken = secondToken;
+        expect(await discover(second), secondEmail);
+        expect(cached.closes, 1);
+
+        await google.signOut();
+        expect(probe.account, isNull);
+        expect(second.account, isNull);
+        expect(first.closes, 1);
+        expect(otherToken.closes, 1);
+        authorization.silentToken = firstToken;
+        expect(await discover(second), secondEmail);
+      },
+    );
+
+    test('a document 401 evicts the verified identity for its token', () async {
+      final first = verifiedClient(firstEmail);
+      final replacement = verifiedClient(secondEmail);
+      final probe = openProbe(() => first.closes == 0 ? first : replacement);
+      expect(await discover(probe), firstEmail);
+
+      first.respond = (_) async => _unauthorizedResponse();
+      expect(
+        await probe.listFiles(),
+        isA<Err<List<GoogleDriveFileMetadata>, GoogleDriveFailure>>().having(
+          (result) => result.failure,
+          'failure',
+          isA<GoogleDriveAuthorizationRequiredFailure>(),
+        ),
+      );
+      expect(authorization.clearedTokens, [firstToken]);
+      expect(probe.account, isNull);
+      expect(await discover(probe), secondEmail);
+    });
+
+    test('a null grant drops the installed probe transport', () async {
+      final verified = verifiedClient(firstEmail);
+      final probe = openProbe(() => verified);
+      expect(await discover(probe), firstEmail);
+      authorization.silentToken = null;
+      expect(await discover(probe), isNull);
+      expect(probe.account, isNull);
+      expect(verified.closes, 1);
+    });
+
+    for (final user in [
+      <String, Object>{},
+      {'emailAddress': ''},
+    ]) {
+      test(
+        'does not bind identity from an incomplete response: $user',
+        () async {
+          client.respond = (_) async => _jsonResponse({'user': user});
+          final probe = openProbe(() => client);
+          expect(await discover(probe), isNull);
+          expect(probe.account, isNull);
+          expect(client.closes, 1);
+        },
+      );
+    }
+
+    test(
+      'maps about network failure to unavailable and closes the client',
+      () async {
+        client.respond = (_) async => throw http.ClientException('offline');
+        final probe = openProbe(() => client);
+        expect(
+          await probe.connectSilently(),
+          failedWith(isA<GoogleDriveUnavailableFailure>()),
+        );
+        expect(authorization.clearedTokens, isEmpty);
+        expect(probe.account, isNull);
+        expect(client.closes, 1);
+      },
+    );
+
+    for (final outcome in ['success', '401', 'missing email']) {
+      test(
+        'a stale $outcome from about cannot disturb a newer connection',
+        () async {
+          final started = Completer<void>();
+          final response = Completer<http.StreamedResponse>();
+          client.respond = (_) {
+            started.complete();
+            return response.future;
+          };
+          final replacement = verifiedClient(secondEmail);
+          final probe = openProbe(
+            () =>
+                authorization.silentToken == firstToken ? client : replacement,
+          );
+          final old = probe.connectSilently();
+          await started.future;
+
+          authorization.silentToken = secondToken;
+          expect(await discover(probe), secondEmail);
+          response.complete(switch (outcome) {
+            'success' => _jsonResponse({
+              'user': {'emailAddress': firstEmail},
+            }),
+            '401' => _unauthorizedResponse(),
+            _ => _jsonResponse({'user': {}}),
+          });
+
+          expect(
+            await old,
+            failedWith(isA<GoogleDriveAuthorizationRequiredFailure>()),
+          );
+          expect(
+            authorization.clearedTokens,
+            outcome == '401' ? [firstToken] : isEmpty,
+          );
+          expect(client.closes, 1);
+          expect(replacement.closes, 0);
+          expect(probe.account, secondEmail);
+          expect(
+            await probe.listFiles(),
+            isA<Ok<List<GoogleDriveFileMetadata>, GoogleDriveFailure>>(),
+          );
+        },
+      );
+    }
+
+    test('a stale null token cannot clear a newer connection', () async {
+      final absentToken = Completer<GoogleSignInClientAuthorization?>();
+      authorization.pendingSilent = absentToken.future;
+      final probe = openProbe(() => verifiedClient(firstEmail));
+      final old = probe.connectSilently();
+      await authorization.requested.future;
+      authorization.pendingSilent = null;
+      expect(await discover(probe), firstEmail);
+      absentToken.complete(null);
+      expect(
+        await old,
+        failedWith(isA<GoogleDriveAuthorizationRequiredFailure>()),
+      );
+      expect(probe.account, firstEmail);
+    });
+
+    for (final dispose in [true, false]) {
+      test(
+        'closes an in-flight about client on ${dispose ? 'dispose' : 'sign-out'}',
+        () async {
+          final started = Completer<void>();
+          final response = Completer<http.StreamedResponse>();
+          client.respond = (_) {
+            started.complete();
+            return response.future;
+          };
+          final probe = openProbe(() => client);
+          final pending = probe.connectSilently();
+          await started.future;
+
+          if (dispose) {
+            probe.dispose();
+          } else {
+            await google.signOut();
+          }
+          expect(client.closes, 1);
+          response.complete(
+            _jsonResponse({
+              'user': {'emailAddress': firstEmail},
+            }),
+          );
+          expect(
+            await pending,
+            failedWith(
+              dispose
+                  ? isA<GoogleDriveDisposedFailure>()
+                  : isA<GoogleDriveAuthorizationRequiredFailure>(),
+            ),
+          );
+          expect(probe.account, isNull);
+          expect(client.closes, 1);
+        },
+      );
+    }
+
+    test('a probe-only session cannot revoke the SDK account', () async {
+      final probe = openProbe(() => verifiedClient(firstEmail));
+      expect(await discover(probe), firstEmail);
+      expect(
+        await probe.revokeAccess(),
+        isA<Err<void, GoogleDriveFailure>>().having(
+          (result) => result.failure,
+          'failure',
+          isA<GoogleDriveAuthorizationRequiredFailure>(),
+        ),
+      );
+      expect(google.disconnects, 0);
+      expect(probe.account, firstEmail);
+    });
+
+    test(
+      'first interactive sign-in preserves a same-account probe session',
+      () async {
+        const alice = 'alice@example.com';
+        final transport = verifiedClient(alice);
+        final probe = openProbe(() => transport);
+        expect(await discover(probe), alice);
+        expect(google.signIns, 0);
+
+        final requested = Completer<void>();
+        final response = Completer<http.StreamedResponse>();
+        transport.respond = (request) {
+          expect(request.url.path, '/drive/v3/files');
+          requested.complete();
+          return response.future;
+        };
+        final listing = probe.listFiles();
+        await requested.future;
+
+        google.restoreAccountWithoutEvent(_Account(alice, authorization));
+        expect(await drive.connect(), isA<Ok<void, GoogleDriveFailure>>());
+        expect(drive.account, alice);
+        response.complete(_jsonResponse({'files': []}));
+
+        final listingOk =
+            isA<Ok<List<GoogleDriveFileMetadata>, GoogleDriveFailure>>();
+        expect(await listing, listingOk);
+        expect(probe.account, alice);
+        expect(transport.closes, 0);
+        transport.respond = (_) async => _jsonResponse({'files': []});
+        expect(await probe.listFiles(), listingOk);
+      },
+    );
+
+    test(
+      'first interactive sign-in invalidates different-account probe sessions',
+      () async {
+        const alice = 'alice@example.com';
+        const bob = 'bob@example.com';
+        final first = verifiedClient(alice);
+        final second = verifiedClient(alice);
+        final replacement = _Client();
+        final probe = openProbe(() => first);
+        final other = openProbe(() => second);
+        expect(await discover(probe), alice);
+        expect(await discover(other), alice);
+        expect(google.signIns, 0);
+
+        google.restoreAccountWithoutEvent(_Account(bob, authorization));
+        authenticate = () async => replacement;
+        // _acceptAccount allows only one epoch advance during this sign-in.
+        expect(await drive.connect(), isA<Ok<void, GoogleDriveFailure>>());
+        expect(drive.account, bob);
+        expect(probe.account, isNull);
+        expect(other.account, isNull);
+        expect(
+          await probe.listFiles(),
+          isA<Err<List<GoogleDriveFileMetadata>, GoogleDriveFailure>>().having(
+            (result) => result.failure,
+            'failure',
+            isA<GoogleDriveAuthorizationRequiredFailure>(),
+          ),
+        );
+        expect(first.closes, 1);
+        expect(second.closes, 1);
+        expect(google.authenticationEventStreams, 1);
+        await google.signOut();
+        expect(drive.account, isNull);
+        expect(replacement.closes, 1);
+      },
+    );
+
+    test(
+      'first interactive sign-in cancels in-flight identity verification',
+      () async {
+        final installed = verifiedClient(firstEmail);
+        final pending = _Client();
+        final probe = openProbe(
+          () => authorization.silentToken == firstToken ? installed : pending,
+        );
+        expect(await discover(probe), firstEmail);
+
+        final started = Completer<void>();
+        final response = Completer<http.StreamedResponse>();
+        pending.respond = (_) {
+          started.complete();
+          return response.future;
+        };
+        authorization.silentToken = secondToken;
+        final discovery = probe.connectSilently();
+        await started.future;
+
+        expect(await drive.connect(), isA<Ok<void, GoogleDriveFailure>>());
+        expect(pending.closes, 1);
+        response.complete(
+          _jsonResponse({
+            'user': {'emailAddress': firstEmail},
+          }),
+        );
+        expect(
+          await discovery,
+          failedWith(isA<GoogleDriveAuthorizationRequiredFailure>()),
+        );
+        expect(probe.account, firstEmail);
+        expect(installed.closes, 0);
+      },
+    );
+  });
+
+  test('iOS mode still calls lightweight authentication', () async {
     drive.dispose();
     drive = openGoogleDriveForTesting(
       googleSignIn: google,
       httpClient: () => client,
+      useProbeIdentity: false,
     );
 
     expect(
@@ -391,15 +775,7 @@ void main() {
       expect(await drive.connect(), isA<Ok<void, GoogleDriveFailure>>());
       client.respond = (request) async {
         expect(request.headers['authorization'], 'Bearer synthetic-test-token');
-        return _jsonResponse({
-          'error': {
-            'code': 401,
-            'message': 'Invalid Credentials',
-            'errors': [
-              {'reason': 'authError', 'domain': 'global'},
-            ],
-          },
-        }, 401);
+        return _unauthorizedResponse();
       };
 
       expect(
@@ -594,6 +970,8 @@ void main() {
   );
 }
 
+Never _failDiscovery(GoogleDriveFailure _) => fail('silent sign-in failed');
+
 final class _Account extends Fake implements GoogleSignInAccount {
   @override
   final String email;
@@ -656,6 +1034,7 @@ final class _Google extends Fake implements GoogleSignIn {
   int disconnects = 0;
   int signIns = 0;
   int lightweightSignIns = 0;
+  int authenticationEventStreams = 0;
 
   _Google(
     this._authorization, {
@@ -685,8 +1064,10 @@ final class _Google extends Fake implements GoogleSignIn {
   GoogleSignInAuthorizationClient get authorizationClient => _authorization;
 
   @override
-  Stream<GoogleSignInAuthenticationEvent> get authenticationEvents =>
-      events.stream;
+  Stream<GoogleSignInAuthenticationEvent> get authenticationEvents {
+    authenticationEventStreams++;
+    return events.stream;
+  }
 
   @override
   Future<void> initialize({
@@ -774,6 +1155,16 @@ http.StreamedResponse _jsonResponse(
   status,
   headers: {'content-type': 'application/json'},
 );
+
+http.StreamedResponse _unauthorizedResponse() => _jsonResponse({
+  'error': {
+    'code': 401,
+    'message': 'Invalid Credentials',
+    'errors': [
+      {'reason': 'authError', 'domain': 'global'},
+    ],
+  },
+}, 401);
 
 final class _Client extends http.BaseClient {
   int closes = 0;

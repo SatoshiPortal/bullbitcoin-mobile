@@ -1,10 +1,4 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart'
-    show
-        AlwaysScrollableScrollPhysics,
-        ListView,
-        MaterialLocalizations,
-        ScrollController;
 
 import '../generated/l10n/exchange_localizations.dart';
 
@@ -13,7 +7,9 @@ enum ExchangeRecipientsStep { list, add, details }
 final class ExchangePayRecipientsPage extends StatelessWidget {
   final ExchangeRecipientsStep step;
   final VoidCallback onBack;
-  final VoidCallback? onSearch;
+
+  /// The filter action of the top bar.
+  final Widget? filter;
   final Widget progress;
   final List<Widget> notices;
   final Widget content;
@@ -21,7 +17,7 @@ final class ExchangePayRecipientsPage extends StatelessWidget {
   const ExchangePayRecipientsPage({
     this.step = ExchangeRecipientsStep.list,
     required this.onBack,
-    this.onSearch,
+    this.filter,
     this.progress = const SizedBox.shrink(),
     this.notices = const [],
     required this.content,
@@ -33,30 +29,37 @@ final class ExchangePayRecipientsPage extends StatelessWidget {
     final loc = ExchangeLocalizations.of(context);
     return BullScaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: BullSpacing.page),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              BullTopBar(
-                title: switch (step) {
-                  ExchangeRecipientsStep.list => loc.recipientsScreenTitle,
-                  ExchangeRecipientsStep.add => loc.recipientsTabNew,
-                  ExchangeRecipientsStep.details => loc.recipientsDetailTitle,
-                },
-                onBack: onBack,
-                actionIcon: onSearch == null ? null : BullIcons.search,
-                actionTooltip: onSearch == null
-                    ? null
-                    : MaterialLocalizations.of(context).searchFieldLabel,
-                onAction: onSearch,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // The top bar keeps its own insets, as on every other page; only
+            // what is under it takes the page's side padding.
+            BullTopBar(
+              title: switch (step) {
+                ExchangeRecipientsStep.list => loc.recipientsScreenTitle,
+                ExchangeRecipientsStep.add => loc.recipientsTabNew,
+                ExchangeRecipientsStep.details => loc.recipientsDetailTitle,
+              },
+              onBack: onBack,
+              trailing: filter,
+            ),
+            progress,
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: BullSpacing.page,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Gap(BullSpacing.md),
+                    ...notices,
+                    Expanded(child: content),
+                  ],
+                ),
               ),
-              progress,
-              const Gap(BullSpacing.md),
-              ...notices,
-              Expanded(child: content),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -148,26 +151,13 @@ final class ExchangeRecipientDetailsContent extends StatelessWidget {
                       if (field.value.isNotEmpty)
                         BullDetailsTableItem(
                           label: field.label,
-                          displayWidget: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  field.value,
-                                  textAlign: TextAlign.end,
-                                  style: context.bullType.mono,
-                                ),
-                              ),
-                              BullCopyAction(
-                                label: loc.copyDialogButton,
-                                onCopy: () => copyWithFeedback(
-                                  context,
-                                  field.value,
-                                  loc.copiedToClipboard,
-                                ),
-                              ),
-                            ],
+                          // As the app marks a copyable value: red text, a
+                          // tap or long press copies it, shown whole.
+                          displayWidget: BullCopyValue(
+                            value: field.value,
+                            textAlign: TextAlign.end,
+                            semanticsLabel: '${field.label}: ${field.value}',
+                            copiedMessage: loc.copiedToClipboard,
                           ),
                         ),
                     if (name != null)

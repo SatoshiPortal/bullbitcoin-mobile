@@ -13,15 +13,11 @@ class ShortcutsRow extends StatefulWidget {
     required this.cubit,
     required this.onAction,
     required this.onCustomize,
-    this.unreadSupportMessages = 0,
   });
 
   final ShortcutsCubit cubit;
   final ValueChanged<Shortcut> onAction;
   final VoidCallback onCustomize;
-
-  /// Shown on the support action, or on More while support sits behind it.
-  final int unreadSupportMessages;
 
   @override
   State<ShortcutsRow> createState() => _ShortcutsRowState();
@@ -67,7 +63,6 @@ class _ShortcutsRowState extends State<ShortcutsRow> {
       available: widget.cubit.state.available,
       selection: widget.cubit.state.selection,
       defaults: widget.cubit.state.defaults,
-      moreOrder: widget.cubit.state.surface.moreOrder,
     );
     return WalletShortcutsCard(
       actions: [
@@ -79,17 +74,11 @@ class _ShortcutsRowState extends State<ShortcutsRow> {
             disabled:
                 loading ||
                 (action == Shortcut.toggleAmounts && amounts?.isReady != true),
-            badgeCount: action == Shortcut.support
-                ? widget.unreadSupportMessages
-                : 0,
             onPressed: () => widget.onAction(action),
           ),
       ],
       showMore: layout.more.isNotEmpty,
       loading: loading,
-      moreBadgeCount: layout.more.contains(Shortcut.support)
-          ? widget.unreadSupportMessages
-          : 0,
       onMore: _showMore,
       onCustomize: widget.onCustomize,
     );
@@ -98,10 +87,7 @@ class _ShortcutsRowState extends State<ShortcutsRow> {
   Future<void> _showMore() async {
     final result = await WalletShortcutsMoreSheet.show<_MoreChoice>(
       context: context,
-      child: _MoreSheet(
-        cubit: widget.cubit,
-        unreadSupportMessages: widget.unreadSupportMessages,
-      ),
+      child: _MoreSheet(cubit: widget.cubit),
     );
     if (!mounted || result == null) return;
     if (result.edit) {
@@ -123,10 +109,9 @@ class _MoreChoice {
 
 /// The sheet owns its Navigator context, so closing it cannot pop WalletHome.
 class _MoreSheet extends StatelessWidget {
-  const _MoreSheet({required this.cubit, this.unreadSupportMessages = 0});
+  const _MoreSheet({required this.cubit});
 
   final ShortcutsCubit cubit;
-  final int unreadSupportMessages;
 
   @override
   Widget build(BuildContext context) => BullStreamValueBuilder<ShortcutsState>(
@@ -140,7 +125,6 @@ class _MoreSheet extends StatelessWidget {
         available: value.available,
         selection: value.selection,
         defaults: value.defaults,
-        moreOrder: value.surface.moreOrder,
       ).more;
       void edit() => Navigator.pop(context, const _MoreChoice.edit());
       return WalletShortcutsMoreSheet(
@@ -158,9 +142,6 @@ class _MoreSheet extends StatelessWidget {
               icon: action.icon,
               disabled:
                   action == Shortcut.toggleAmounts && amounts?.isReady != true,
-              badgeCount: action == Shortcut.support
-                  ? unreadSupportMessages
-                  : 0,
               onPressed: () =>
                   Navigator.pop(context, _MoreChoice.action(action)),
             ),

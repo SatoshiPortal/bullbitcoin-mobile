@@ -15,6 +15,73 @@ import 'package:transactions/src/presentation/transaction_payment_animation.dart
 import '../presentation/animation_fixtures.dart';
 
 void main() {
+  group('the provider rate of a fee summary', () {
+    ChainSwap chain({SwapFees? fees, bool recovered = false}) => Swap.chain(
+      id: 'chain',
+      keyIndex: 0,
+      type: SwapType.bitcoinToLiquid,
+      status: SwapStatus.pending,
+      network: BitcoinNetwork.mainnet,
+      creationTime: DateTime.utc(2026),
+      sendWalletId: 'source',
+      paymentAddress: 'lockup',
+      paymentAmount: 100000,
+      recovered: recovered,
+      fees: fees,
+    ) as ChainSwap;
+
+    test('is the rate the swap carries when its service fee is listed', () {
+      final summary = TransactionPaymentProjection(
+        Transaction(
+          swap: chain(
+            fees: const SwapFees(
+              lockupFee: 17,
+              claimFee: 23,
+              boltzPercent: 0.25,
+            ),
+          ),
+        ),
+      ).feeSummary();
+      expect(summary?.lines, contains((fee: DetailsFee.service, sats: 250)));
+      expect(summary?.serviceFeePercent, 0.25);
+    });
+
+    test('is unknown when the swap records a fee without a rate', () {
+      final summary = TransactionPaymentProjection(
+        Transaction(
+          swap: chain(fees: const SwapFees(lockupFee: 17, boltzFee: 250)),
+        ),
+      ).feeSummary();
+      expect(summary?.lines, contains((fee: DetailsFee.service, sats: 250)));
+      expect(summary?.serviceFeePercent, isNull);
+    });
+
+    test('is not shown for a rescued swap or without a provider fee', () {
+      expect(
+        TransactionPaymentProjection(
+          Transaction(
+            swap: chain(
+              recovered: true,
+              fees: const SwapFees(boltzFee: 250, boltzPercent: 0.25),
+            ),
+          ),
+        ).feeSummary()?.serviceFeePercent,
+        isNull,
+      );
+      expect(
+        TransactionPaymentProjection(
+          Transaction(
+            walletTransaction: walletTx(
+              'plain',
+              walletId: 'source',
+            ).copyWith(amountSat: 1000, feeSat: 27),
+          ),
+        ).feeSummary()?.serviceFeePercent,
+        isNull,
+      );
+    });
+  });
+
   test('a Lightning send shows the invoice rather than the lockup amount', () {
     final swap = Swap.lnSend(
       id: 'lightning',

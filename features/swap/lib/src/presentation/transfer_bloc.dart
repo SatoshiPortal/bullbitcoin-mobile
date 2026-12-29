@@ -824,20 +824,14 @@ class TransferBloc extends Bloc<TransferEvent, TransferState>
               generation: generation,
             );
             if (boltzFailure == null) return;
-            if (!route.fallsBackToExchangeAfter(boltzFailure)) {
-              emit(
-                state.copyWith(
-                  swapFailure: boltzFailure.toSwapFailure(
-                    amountSat: inputAmountSat,
-                  ),
+            emit(
+              state.copyWith(
+                swapFailure: boltzFailure.toSwapFailure(
+                  amountSat: inputAmountSat,
                 ),
-              );
-              return;
-            }
-            log.fine(
-              '[Transfer] Boltz unavailable, falling back to the exchange '
-              '(${boltzFailure.runtimeType})',
+              ),
             );
+            return;
           }
           await _createExchangeChainTransfer(
             emit,

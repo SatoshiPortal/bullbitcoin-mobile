@@ -10,6 +10,12 @@ class QuoteReviewView extends StatelessWidget {
   final DateTime? deadline;
   final String? refreshLabel;
   final List<Widget> details;
+
+  /// Under the summary and its caption, such as the fee options.
+  final Widget? links;
+
+  /// A choice about how the total is sent (payjoin), right under it.
+  final Widget? afterTotal;
   final bool canConfirm;
   final QuoteStatus status;
   final VoidCallback onConfirm;
@@ -32,6 +38,8 @@ class QuoteReviewView extends StatelessWidget {
     this.deadline,
     this.refreshLabel,
     this.details = const [],
+    this.links,
+    this.afterTotal,
     this.canConfirm = true,
     this.hero,
     this.orderReference,
@@ -50,6 +58,8 @@ class QuoteReviewView extends StatelessWidget {
     deadline: deadline,
     refreshLabel: refreshLabel,
     details: details,
+    links: links,
+    afterTotal: afterTotal,
     canConfirm: status is QuoteLive && canConfirm,
     busy: status is QuoteRefreshing || status is QuoteRetrying,
     unavailable: status is QuoteUnavailable,

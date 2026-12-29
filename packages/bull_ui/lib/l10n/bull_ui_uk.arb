@@ -54,5 +54,8 @@
   "bip329LabelsExportButton": "Експорт етикеток",
   "merchantMapTitle": "Карта",
   "merchantMapSearchHint": "Пошук місць",
-  "sendErrorAmountBelowDust": "Сума менша за мінімально дозволену для цієї транзакції."
+  "sendErrorAmountBelowDust": "Сума менша за мінімально дозволену для цієї транзакції.",
+  "filters": "Фільтри",
+  "filtersReset": "Скинути",
+  "filtersAll": "Всі"
 }

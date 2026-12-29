@@ -13,6 +13,7 @@ void main() {
           homePath: '/wallet',
           onExit: (_) => _unexpected(),
           shortcuts: (_) => _unexpected(),
+          announcements: (_) => _unexpected(),
           payins: payins,
         );
 

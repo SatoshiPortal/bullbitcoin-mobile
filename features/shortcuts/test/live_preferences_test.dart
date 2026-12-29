@@ -8,7 +8,7 @@ void main() {
   const available = {
     Shortcut.map,
     Shortcut.transfer,
-    Shortcut.support,
+    Shortcut.history,
     Shortcut.toggleAmounts,
   };
 
@@ -17,7 +17,7 @@ void main() {
       Shortcut.pay,
       Shortcut.map,
       Shortcut.transfer,
-      Shortcut.support,
+      Shortcut.history,
       Shortcut.toggleAmounts,
     ]);
     final layout = ShortcutsLayout.resolve(
@@ -25,13 +25,13 @@ void main() {
 
       selection: selection,
     );
-    expect(layout.primary, [Shortcut.map, Shortcut.transfer, Shortcut.support]);
+    expect(layout.primary, [Shortcut.map, Shortcut.transfer, Shortcut.history]);
     expect(layout.more, [Shortcut.toggleAmounts]);
     expect(selection.actions, [
       Shortcut.pay,
       Shortcut.map,
       Shortcut.transfer,
-      Shortcut.support,
+      Shortcut.history,
       Shortcut.toggleAmounts,
     ]);
   });
@@ -42,7 +42,7 @@ void main() {
       Shortcut.map,
       Shortcut.exchange,
       Shortcut.transfer,
-      Shortcut.support,
+      Shortcut.history,
       Shortcut.toggleAmounts,
     ]);
     final demoted = ShortcutsEditorLayout(
@@ -55,13 +55,13 @@ void main() {
     ).move(1, 0);
     expect(edited.actions, [
       Shortcut.pay,
-      Shortcut.support,
+      Shortcut.history,
       Shortcut.exchange,
       Shortcut.map,
     ]);
     expect(
       ShortcutsLayout.resolve(available: available, selection: edited).primary,
-      [Shortcut.support, Shortcut.map],
+      [Shortcut.history, Shortcut.map],
     );
     expect(selection.actions, hasLength(6));
   });

@@ -44,5 +44,8 @@
   },
   "nfcInvalidData": "Nenhum dado NFC compatível foi encontrado",
   "broadcastSignedTxColdcardNfcSheetTitle": "Aproxime seu Coldcard para receber a transação assinada via NFC",
-  "importColdcardScanNfcSheetTitle": "Aproxime seu {deviceName} para importar o descritor da carteira via NFC"
+  "importColdcardScanNfcSheetTitle": "Aproxime seu {deviceName} para importar o descritor da carteira via NFC",
+  "qrScanGallery": "Escanear uma imagem da galeria",
+  "qrScanTorch": "Lanterna",
+  "qrScanSwitchCamera": "Trocar de câmera"
 }

@@ -11,7 +11,6 @@
   "moveDown": "Descendre",
   "saveFailed": "Impossible d’enregistrer. Veuillez réessayer.",
   "loading": "Chargement",
-  "support": "Aide",
   "quickActionTrade": "Exchange",
   "onHome": "Sur l’accueil",
   "inMore": "Dans Plus",
@@ -19,7 +18,6 @@
   "close": "Fermer",
   "saving": "Enregistrement…",
   "emptyHint": "Aucune action sélectionnée. Toutes les actions sont dans Plus.",
-  "supportFull": "Assistance",
   "defaultsRestored": "Actions par défaut rétablies.",
   "undo": "Annuler",
   "moveToHome": "Déplacer sur l’accueil",
@@ -31,12 +29,7 @@
   "show": "Afficher",
   "buy": "Acheter",
   "sell": "Vendre",
-  "onExchange": "Sur l’échange",
-  "moveToExchange": "Déplacer sur l’échange",
-  "dragHintExchange": "Appuyez longuement sur une action pour la déplacer. L’échange contient jusqu’à 3 actions.",
   "payCaption": "Factures, comptes bancaires, SINPE, e-Transfer",
-  "sellCaption": "Bitcoin contre espèces",
   "transferCaption": "Entre tes portefeuilles",
-  "exchangeCaption": "Solde, ordres, achat récurrent",
-  "newCount": "{count} nouveaux"
+  "exchangeCaption": "Solde, ordres, achat récurrent"
 }

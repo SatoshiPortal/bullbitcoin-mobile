@@ -23,5 +23,17 @@
   "feeSourceElectrumDescription": "আপনার Electrum সার্ভার থেকে ফির আনুমানিক হিসাব।",
   "feeSourceMempoolDescription": "আপনার Mempool সার্ভার থেকে ফির হালনাগাদ হার। (ওয়ালেট › সার্ভার).",
   "feeSourceRetry": "পুনরায় চেষ্টা করুন",
-  "feeSourceTitle": "ফি অনুমানের উৎস"
+  "feeSourceTitle": "ফি অনুমানের উৎস",
+  "sendCustomTotalMode": "মোট (sats)",
+  "sendCustomRateMode": "হার (sat/vB)",
+  "sendUseThisFee": "এই ফি ব্যবহার করুন",
+  "sendCustomMinimumRate": "সর্বনিম্ন {rate} sat/vB।",
+  "sendCustomMinimumTotal": "সর্বনিম্ন {amount} sats ({rate} sat/vB)।",
+  "sendCustomSizeUnavailable": "লেনদেনের আকার হিসাব করতে আগে একটি পরিমাণ লিখুন।",
+  "sendCustomInvalid": "একটি বৈধ ফি লিখুন।",
+  "sendCustomSubOne": "1 sat/vB-এর কম লেনদেন নিশ্চিত হতে বেশি সময় লাগতে পারে।",
+  "sendEdit": "সম্পাদনা",
+  "sendFeeTimeFast": "~10 মিনিট",
+  "sendFeeCustom": "কাস্টম",
+  "sendNetworkFees": "নেটওয়ার্ক ফি"
 }

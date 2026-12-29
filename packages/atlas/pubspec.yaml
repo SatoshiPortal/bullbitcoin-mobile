@@ -57,7 +57,7 @@ dev_dependencies:
   # The route scanner parses the app's sources; the manifest parser, the
   # registry generator and the path helpers need the rest. Tool-only, so no
   # release build ever compiles them.
-  analyzer: ^13.0.0
+  analyzer: ^14.8.0
   crypto: ^3.0.7
   flutter_test:
     sdk: flutter

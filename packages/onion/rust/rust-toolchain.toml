@@ -10,7 +10,7 @@
 # the same compiler; they can diverge without harm if a future arti bumps its
 # MSRV (arti-client 0.49 requires 1.92).
 [toolchain]
-channel = "1.100.0"
+channel = "1.101.0"
 # Native Assets validates the requested target against this list.
 targets = [
     "x86_64-unknown-linux-gnu",

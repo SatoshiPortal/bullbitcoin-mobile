@@ -1,8 +1,6 @@
 {
   "title": "الاختصارات",
   "payCaption": "الفواتير والحسابات البنكية وSINPE وe-Transfer",
-  "sellCaption": "بيتكوين مقابل النقد",
   "transferCaption": "بين محافظك",
-  "exchangeCaption": "الرصيد والأوامر والشراء المتكرر",
-  "newCount": "{count} جديدة"
+  "exchangeCaption": "الرصيد والأوامر والشراء المتكرر"
 }

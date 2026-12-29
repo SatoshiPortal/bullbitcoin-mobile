@@ -237,11 +237,10 @@ class _ShortcutsCustomizationViewState
     final editor = ShortcutsEditorLayout(
       selection: current,
       available: widget.cubit.state.available,
-      moreOrder: widget.cubit.state.surface.moreOrder,
     );
     return ShortcutsEditor(
-      hint: _dragHint(l10n),
-      primaryTitle: _onScreen(l10n),
+      hint: l10n.dragHint,
+      primaryTitle: l10n.onHome,
       moreTitle: l10n.inMore,
       emptyHint: editor.home.isEmpty ? l10n.emptyHint : null,
       primarySlots: ShortcutsLayout.maximumHomeActions,
@@ -259,19 +258,6 @@ class _ShortcutsCustomizationViewState
       moreZone: (child) => _zone(editor, onHome: false, child: child),
     );
   }
-
-  bool get _onExchange =>
-      widget.cubit.state.surface == ShortcutsSurface.exchange;
-
-  /// The screen the row sits on, named as the user knows it.
-  String _onScreen(ShortcutsLocalizations l10n) =>
-      _onExchange ? l10n.onExchange : l10n.onHome;
-
-  String _moveToScreen(ShortcutsLocalizations l10n) =>
-      _onExchange ? l10n.moveToExchange : l10n.moveToHome;
-
-  String _dragHint(ShortcutsLocalizations l10n) =>
-      _onExchange ? l10n.dragHintExchange : l10n.dragHint;
 
   /// Dropping on a zone outside any tile appends to that zone.
   Widget _zone(
@@ -307,8 +293,7 @@ class _ShortcutsCustomizationViewState
         if (index > 0) l10n.moveUp: () => _apply(editor.move(index, index - 1)),
         if (index < items.length - 1)
           l10n.moveDown: () => _apply(editor.move(index, index + 1)),
-        if (!onHome)
-          _moveToScreen(l10n): () => _apply(editor.moveToHome(action)),
+        if (!onHome) l10n.moveToHome: () => _apply(editor.moveToHome(action)),
         if (onHome) l10n.moveToMore: () => _apply(editor.moveToMore(action)),
       },
     );

@@ -19,6 +19,6 @@ export 'src/coins_page.dart'
         CoinsPageStatus,
         CoinsSummaryData;
 export 'src/coins_sort_filter_panel.dart'
-    show CoinsSortFilterChoice, CoinsSortFilterPanel;
+    show CoinsSortFilterChoice, CoinsSortFilterSheet;
 export 'src/freeze_confirm_dialog.dart' show FreezeConfirmDialog;
 export 'src/utxo_tile.dart' show CoinKeychain, CoinRowData;

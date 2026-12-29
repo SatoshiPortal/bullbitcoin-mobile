@@ -4,6 +4,8 @@ import 'package:bull_exchange/src/pay/pay_flow_shell.dart';
 import 'package:bull_exchange/src/pay/pay_amount_view.dart';
 import 'package:bull_exchange/src/pay/widgets/sinpe_receipt_card.dart';
 import 'package:bull_exchange/src/payin/exchange_payin_ui.dart';
+import 'package:bull_exchange/src/payin/payin_runner.dart';
+import 'package:bull_exchange/src/payin/spend_options.dart';
 import 'package:bull_exchange/src/payin/views/payin_source_view.dart';
 import 'package:bull_exchange/src/payin/views/payin_view.dart';
 import 'package:bull_exchange/src/payin/views/quote_review_view.dart';
@@ -17,6 +19,8 @@ import 'package:bull_ui/bull_ui.dart'
         BullActionStack,
         BullButton,
         BullDetailsTableItem,
+        BullIdentifierSheet,
+        bullShortIdentifier,
         bullUiLocalizationsDelegate;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
@@ -188,6 +192,112 @@ void main() {
     );
   });
 
+  testWidgets('the review shows a payout email whole; a tap copies it', (
+    tester,
+  ) async {
+    final review = applyPay(payRequirementsState, [
+      const PayRequirementsChanged(
+        RequirementInteracEvent(InteracContinuePressed()),
+      ),
+      const PayAmountChanged(
+        AmountRateArrived(ExchangeCatalog.cad, ReadGot(50000.0)),
+      ),
+      const PayAmountChanged(AmountTyped('10')),
+      const PayAmountChanged(AmountContinuePressed()),
+      const PaySourcePicked(payAppWallet),
+      PayOrderChanged(
+        OrderCreateAnswered(1, GateAdmitted(WriteDone<Order>(payOrder()))),
+      ),
+      const PaySpendChanged(SpendFeesLoaded(1, payFees)),
+    ]);
+    expect(review, isA<PayOrdering>());
+    await _pump(tester, review);
+    // Read as words, checked before Confirm: never cut in the middle.
+    expect(find.text('satoshi@example.com'), findsOneWidget);
+    await tester.tap(find.text('satoshi@example.com'));
+    await tester.pump();
+    expect(find.byType(BullIdentifierSheet), findsNothing);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('a payout account code is shortened; a tap shows it whole', (
+    tester,
+  ) async {
+    await _pump(tester, payReviewState);
+    const account = '001-12345-1234567';
+    expect(find.text(bullShortIdentifier(account)), findsOneWidget);
+    await tester.tap(find.text(bullShortIdentifier(account)));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<BullIdentifierSheet>(find.byType(BullIdentifierSheet))
+          .value,
+      account,
+    );
+  });
+
+  testWidgets('paying from another wallet names the fiat and who gets it', (
+    tester,
+  ) async {
+    final paying = payPayingState as PayPaying;
+    final labels = await _pump(
+      tester,
+      PayPaying(
+        paying.open,
+        paying.request,
+        paying.quoted,
+        PayinExternal<PayinSpend>(
+          payOrder(),
+          const OnchainDeposit('bc1qdeposit'),
+          WatchWatching<Order>(payOrder(), 0, 0, 1),
+        ),
+        paying.spend,
+      ),
+    );
+    expect(
+      find.text(
+        labels.exchangePayinExternalForRecipient(
+          r'C$10.00',
+          'Satoshi Nakamoto',
+        ),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a failed payment leaves through an outlined button', (
+    tester,
+  ) async {
+    final paying = payPayingState as PayPaying;
+    for (final failed in <PayinState<PayinSpend>>[
+      PayinRefusedByExchange<PayinSpend>(payOrder(), 'tx-1'),
+      PayinOrderEnded<PayinSpend>(payOrder()),
+      PayinDepositRefused<PayinSpend>(payOrder()),
+    ]) {
+      final events = <PayFlowEvent>[];
+      final labels = await _pump(
+        tester,
+        PayPaying(
+          paying.open,
+          paying.request,
+          paying.quoted,
+          failed,
+          paying.spend,
+        ),
+        events: events,
+      );
+      // A dead end: its one way out is outlined, never red.
+      final leave = tester.widget<BullButton>(
+        buttonLabeled(labels.exchangePaymentSentLeave),
+      );
+      expect(leave.outlined, isTrue, reason: '$failed');
+      expect(leave.uppercase, isTrue, reason: '$failed');
+      expect(find.byType(BullActionStack), findsNothing, reason: '$failed');
+      await tester.tap(buttonLabeled(labels.exchangePaymentSentLeave));
+      expect(events.single, isA<PayDonePressed>(), reason: '$failed');
+    }
+  });
+
   testWidgets('the description is sent to the amount step', (tester) async {
     final events = <PayFlowEvent>[];
     await _pump(tester, payAmountState, events: events);
@@ -206,8 +316,9 @@ void main() {
     expect(find.text(labels.exchangePriceHeldFor), findsOneWidget);
     expect(find.text(labels.payDepositAddress), findsOneWidget);
     expect(find.text(labels.payRecipientType), findsOneWidget);
-    expect(find.text(labels.payFeePriority), findsOneWidget);
-    expect(find.text(labels.payAdvancedSettings), findsOneWidget);
+    // The fee priority is behind the link under the summary, not in it.
+    expect(find.text(labels.payFeePriority), findsNothing);
+    expect(find.text(labels.payAdvancedSettings.toUpperCase()), findsOneWidget);
     // The primary action is named after the amount it pays.
     await tester.tap(
       find

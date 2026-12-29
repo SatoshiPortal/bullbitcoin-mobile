@@ -482,7 +482,7 @@ final class _SendPaymentSession {
     amountFocus.unfocus();
     cubit.requestPresetPreviews();
     var custom = false;
-    var mode = SendFeeInputMode.rate;
+    var mode = FeeInputMode.rate;
     var raw = '';
     Timer? timer;
     var armed = false;
@@ -508,14 +508,13 @@ final class _SendPaymentSession {
           (armed ? state.feePreviewCache.custom.txSize : null) ??
           state.feePreviewCache.slotFor(previewSelection).txSize ??
           previewSize;
-      SendFeeEvaluation evaluate(String text) =>
-          const SendCustomFeePolicy().evaluate(
-            text: text,
-            mode: mode,
-            minRelaySatPerKwu: state.bitcoinFeesList?.minRelay.satPerKwu ?? 25,
-            vsize: previewSize,
-          );
-      NetworkFee? native(SendFeeEvaluation result) =>
+      FeeEvaluation evaluate(String text) => const CustomFeePolicy().evaluate(
+        text: text,
+        mode: mode,
+        minRelaySatPerKwu: state.bitcoinFeesList?.minRelay.satPerKwu ?? 25,
+        vsize: previewSize,
+      );
+      NetworkFee? native(FeeEvaluation result) =>
           switch ((result.relativeSatPerKwu, result.absoluteSats)) {
             (final rate?, _) => NetworkFee.relativeSatPerKwu(rate),
             (_, final total?) => NetworkFee.absolute(total),
@@ -523,20 +522,19 @@ final class _SendPaymentSession {
           };
       final evaluation = evaluate(raw);
       final error = switch (evaluation.error) {
-        null || SendFeeInputError.incomplete => null,
-        SendFeeInputError.belowMinimum =>
-          mode == SendFeeInputMode.rate
+        null || FeeInputError.incomplete => null,
+        FeeInputError.belowMinimum =>
+          mode == FeeInputMode.rate
               ? context.loc.sendCustomMinimumRate(evaluation.minimumRate)
               : context.loc.sendCustomMinimumTotal(
                   '${evaluation.minimumTotalSats}',
                   evaluation.minimumRate,
                 ),
-        SendFeeInputError.sizeUnavailable =>
-          context.loc.sendCustomSizeUnavailable,
+        FeeInputError.sizeUnavailable => context.loc.sendCustomSizeUnavailable,
         _ => context.loc.sendCustomInvalid,
       };
       // ≈ fiat · the other unit · how long it takes, like the presets.
-      final rateMode = mode == SendFeeInputMode.rate;
+      final rateMode = mode == FeeInputMode.rate;
       final feeSats = rateMode
           ? evaluation.estimatedSats?.toInt()
           : evaluation.absoluteSats;
@@ -555,13 +553,13 @@ final class _SendPaymentSession {
           '${evaluation.effectiveRateIsApproximate ? '≈ ' : ''}${evaluation.effectiveRate} ${context.loc.sendSatsPerVB}',
         customFeeTime(context, state, effectiveSatPerKwu),
       ].where((s) => s.isNotEmpty).join(' · ');
-      return SendCustomFeeEditor(
+      return CustomFeeEditor(
         title: context.loc.sendCustomFee,
-        switchLabel: mode == SendFeeInputMode.rate
+        switchLabel: mode == FeeInputMode.rate
             ? context.loc.sendCustomTotalMode
             : context.loc.sendCustomRateMode,
         value: raw,
-        unit: mode == SendFeeInputMode.rate
+        unit: mode == FeeInputMode.rate
             ? context.loc.sendSatsPerVB
             : context.loc.sendSats,
         help: help,
@@ -572,9 +570,9 @@ final class _SendPaymentSession {
         onSwitchMode: () {
           cancelDraft();
           setPage(() {
-            mode = mode == SendFeeInputMode.rate
-                ? SendFeeInputMode.total
-                : SendFeeInputMode.rate;
+            mode = mode == FeeInputMode.rate
+                ? FeeInputMode.total
+                : FeeInputMode.rate;
             raw = '';
           });
         },
@@ -600,7 +598,7 @@ final class _SendPaymentSession {
         },
         onSubmit: evaluation.isValid
             ? (submitted) {
-                final current = const SendCustomFeePolicy().evaluate(
+                final current = const CustomFeePolicy().evaluate(
                   text: submitted,
                   mode: mode,
                   minRelaySatPerKwu:
@@ -642,8 +640,8 @@ final class _SendPaymentSession {
                   ? fee.satPerVbyte.toString()
                   : '';
               mode = fee is AbsoluteFee
-                  ? SendFeeInputMode.total
-                  : SendFeeInputMode.rate;
+                  ? FeeInputMode.total
+                  : FeeInputMode.rate;
               custom = true;
               Navigator.of(sheetContext)
                   .push<void>(
@@ -674,7 +672,7 @@ final class _SendPaymentSession {
               final caption = context.bullType.caption.copyWith(
                 color: context.bull.textMuted,
               );
-              return SendPaymentSettings(
+              return FeeSettingsSheet(
                 multipleCaption: context.loc.sendMultipleRecipientsCaption,
                 coinsCaption: context.loc.sendCoinsInsteadCaption,
                 title: context.loc.sendAdvancedSettings,

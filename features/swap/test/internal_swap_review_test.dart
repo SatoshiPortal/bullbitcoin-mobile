@@ -49,6 +49,7 @@ void main() {
       expect(quote.sourceDebit, 100017);
       expect(quote.destinationCredit, 99549);
       expect(quote.totalFee, 468);
+      expect(quote.serviceFeePercent, isNull);
     },
   );
 
@@ -71,6 +72,7 @@ void main() {
         expect(quote.sourceDebit, 100017);
         expect(quote.destinationCredit, 99377);
         expect(quote.serviceFee, 251);
+        expect(quote.serviceFeePercent, 0.25001);
         expect(quote.totalFee, 640);
         expect(quote.adjustment, 349);
         expect(

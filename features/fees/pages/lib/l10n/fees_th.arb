@@ -22,5 +22,17 @@
   "feeSourceCaption": "ใช้กับบิตคอยน์เท่านั้น ค่าธรรมเนียม Liquid คงที่ ส่วน Regtest ใช้ Electrum เสมอ",
   "feeSourceElectrumDescription": "ค่าธรรมเนียมโดยประมาณจากเซิร์ฟเวอร์ Electrum ของคุณ",
   "feeSourceMempoolDescription": "อัตราค่าธรรมเนียมแบบเรียลไทม์จากเซิร์ฟเวอร์ Mempool ของคุณ (กระเป๋าเงิน › เซิร์ฟเวอร์).",
-  "feeSourceTitle": "แหล่งประมาณค่าธรรมเนียม"
+  "feeSourceTitle": "แหล่งประมาณค่าธรรมเนียม",
+  "sendCustomTotalMode": "รวม (sats)",
+  "sendCustomRateMode": "อัตรา (sat/vB)",
+  "sendUseThisFee": "ใช้ค่าธรรมเนียมนี้",
+  "sendCustomMinimumRate": "ขั้นต่ำ {rate} sat/vB",
+  "sendCustomMinimumTotal": "ขั้นต่ำ {amount} sats ({rate} sat/vB)",
+  "sendCustomSizeUnavailable": "ใส่จำนวนก่อนเพื่อคำนวณขนาดธุรกรรม",
+  "sendCustomInvalid": "ใส่ค่าธรรมเนียมที่ถูกต้อง",
+  "sendCustomSubOne": "ธุรกรรมที่ต่ำกว่า 1 sat/vB อาจใช้เวลายืนยันนานขึ้น",
+  "sendEdit": "แก้ไข",
+  "sendFeeTimeFast": "~10 นาที",
+  "sendFeeCustom": "กำหนดเอง",
+  "sendNetworkFees": "ค่าธรรมเนียมเครือข่าย"
 }

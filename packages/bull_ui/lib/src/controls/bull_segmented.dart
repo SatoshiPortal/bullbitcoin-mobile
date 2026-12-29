@@ -419,6 +419,7 @@ class BullMultiSegmented extends StatelessWidget {
     this.disabledItems = const {},
     this.fitLabels = false,
     this.outlined = false,
+    this.exclusive = false,
     this.labelStyle,
     this.height = BullSizes.touchTarget,
   }) : assert(
@@ -455,6 +456,10 @@ class BullMultiSegmented extends StatelessWidget {
   /// matching [BullSegmented.outlined].
   final bool outlined;
 
+  /// Whether the caller keeps at most one value selected, announced to screen
+  /// readers as a choice between the segments.
+  final bool exclusive;
+
   /// Optional typography for the standard style.
   final TextStyle? labelStyle;
 
@@ -465,6 +470,12 @@ class BullMultiSegmented extends StatelessWidget {
   static const _outlinedSegmentPadding = BullSpacing.xxs;
   static const _outlinedRadius = 2.0;
   static const _outlinedThumbRadius = 3.0;
+
+  /// The room a label has on one line when [segments] share a standard control
+  /// of [width].
+  static double labelWidth(double width, int segments) =>
+      (width - 2 * _innerPadding - (segments - 1) * _segmentGap) / segments -
+      2 * _segmentPadding;
 
   String _labelFor(String item) => labelBuilder?.call(item) ?? item;
 
@@ -621,6 +632,7 @@ class BullMultiSegmented extends StatelessWidget {
       button: true,
       enabled: !disabled,
       selected: selected,
+      inMutuallyExclusiveGroup: exclusive ? true : null,
       // Uppercase is drawn only: the spoken name stays as written.
       label: outlined ? (_semanticLabelFor(item) ?? _labelFor(item)) : null,
       child: AnimatedContainer(

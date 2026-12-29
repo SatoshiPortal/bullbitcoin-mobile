@@ -147,6 +147,7 @@ void main() {
         storage: storage,
         warning: (_) {},
         exchangeVisible: Stream.value(true),
+        exchangeEntry: Stream.value(true),
       ),
     );
     final from = tester.getRect(find.byKey(const ValueKey('transfer')));
@@ -165,7 +166,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 350));
     await gesture.up();
     await tester.pumpAndSettle();
-    expect(homeValue(storage.value), '["transfer","history","support"]');
+    expect(homeValue(storage.value), '["transfer","history","exchange"]');
     expect(storage.writes, 1);
     expect(find.byType(ShortcutsCustomizationView), findsOneWidget);
   });
@@ -220,7 +221,7 @@ void main() {
       );
       expect(
         find.byType(BullShortcut),
-        findsNWidgets(ShortcutsSurface.wallet.actions.toList().length + 1),
+        findsNWidgets(Shortcut.values.length + 1),
       );
       await tester.scrollUntilVisible(find.text(l10n.inMore), 120);
       expect(find.text(l10n.inMore), findsOneWidget);
@@ -237,13 +238,14 @@ void main() {
         storage: storage,
         warning: (_) {},
         exchangeVisible: Stream.value(true),
+        exchangeEntry: Stream.value(true),
       ),
     );
     final l10n = localizations(tester);
     await semanticMove(tester, Shortcut.pay, l10n.moveToHome);
     expect(homeValue(storage.value), '["history","transfer","pay"]');
     final value = jsonDecode(storage.value ?? '{}') as Map;
-    expect((value['more'] as List).first, 'support');
+    expect((value['more'] as List).first, 'exchange');
     expect(storage.writes, 1);
   });
 
@@ -258,6 +260,7 @@ void main() {
         storage: storage,
         warning: (_) {},
         exchangeVisible: Stream.value(true),
+        exchangeEntry: Stream.value(true),
       ),
     );
     final l10n = localizations(tester);
@@ -280,6 +283,7 @@ void main() {
         storage: storage,
         warning: (_) {},
         exchangeVisible: Stream.value(true),
+        exchangeEntry: Stream.value(true),
       ),
     );
     final l10n = localizations(tester);
@@ -301,7 +305,7 @@ void main() {
   testWidgets(
     'Restore defaults persists immediately and Undo restores the complete previous list',
     (tester) async {
-      final original = '{"home":["pay","map","transfer","support"],"more":[]}';
+      final original = '{"home":["pay","map","transfer","exchange"],"more":[]}';
       final storage = _EditorStorage()..value = original;
       final facade = createShortcutsCubit(
         storage: storage,
@@ -338,6 +342,7 @@ void main() {
             storage: storage,
             warning: (_) {},
             exchangeVisible: Stream.value(true),
+            exchangeEntry: Stream.value(true),
           ),
         );
         final l10n = localizations(tester);
@@ -367,6 +372,7 @@ void main() {
         storage: storage,
         warning: (_) {},
         exchangeVisible: Stream.value(true),
+        exchangeEntry: Stream.value(true),
       ),
     );
     final l10n = localizations(tester);
@@ -391,6 +397,7 @@ void main() {
         storage: storage,
         warning: (_) {},
         exchangeVisible: Stream.value(true),
+        exchangeEntry: Stream.value(true),
       ),
     );
     final l10n = localizations(tester);
@@ -421,6 +428,7 @@ void main() {
           storage: storage,
           warning: (_) {},
           exchangeVisible: Stream.value(true),
+          exchangeEntry: Stream.value(true),
         ),
       );
       final l10n = localizations(tester);
@@ -456,6 +464,7 @@ void main() {
       storage: storage,
       warning: (_) {},
       exchangeVisible: Stream.value(true),
+      exchangeEntry: Stream.value(true),
     );
     await openEditor(tester, facade);
     final l10n = localizations(tester);
@@ -484,6 +493,7 @@ void main() {
         storage: storage,
         warning: (_) {},
         exchangeVisible: Stream.value(true),
+        exchangeEntry: Stream.value(true),
       ),
     );
     final l10n = localizations(tester);
@@ -513,6 +523,7 @@ void main() {
         storage: storage,
         warning: (_) {},
         exchangeVisible: Stream.value(true),
+        exchangeEntry: Stream.value(true),
       ),
     );
     final l10n = localizations(tester);
@@ -540,16 +551,17 @@ void main() {
       storage: storage,
       warning: (_) {},
       exchangeVisible: Stream.value(true),
+      exchangeEntry: Stream.value(true),
     );
     await openEditor(tester, facade);
     final l10n = localizations(tester);
     try {
       await tester.tap(find.text(l10n.reset));
       await tester.pumpAndSettle();
-      await facade.save(ShortcutSelection([Shortcut.support]));
+      await facade.save(ShortcutSelection([Shortcut.exchange]));
       await tester.tap(find.text(l10n.undo));
       await tester.pumpAndSettle();
-      expect(homeValue(storage.value), '["support"]');
+      expect(homeValue(storage.value), '["exchange"]');
     } finally {
       await clearNotice(tester);
     }
@@ -584,23 +596,24 @@ void main() {
   ) async {
     final storage = _EditorStorage()
       ..value =
-          '{"home":["map","transfer","support","toggleAmounts"],"more":[]}';
+          '{"home":["map","transfer","exchange","toggleAmounts"],"more":[]}';
     await openEditor(
       tester,
       createShortcutsCubit(
         storage: storage,
         warning: (_) {},
         exchangeVisible: Stream.value(true),
+        exchangeEntry: Stream.value(true),
       ),
     );
     final l10n = localizations(tester);
     expect(
       homeValue(storage.value),
-      '["map","transfer","support","toggleAmounts"]',
+      '["map","transfer","exchange","toggleAmounts"]',
     );
     await semanticMove(tester, Shortcut.map, l10n.moveToMore);
     await tester.pumpAndSettle();
-    expect(homeValue(storage.value), '["transfer","support"]');
+    expect(homeValue(storage.value), '["transfer","exchange"]');
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('toggleAmounts')),
       120,
@@ -615,6 +628,7 @@ void main() {
       storage: MemoryStorage(),
       warning: (_) {},
       exchangeVisible: Stream.value(true),
+      exchangeEntry: Stream.value(true),
     );
     addTearDown(facade.close);
     await openEditor(tester, facade);
@@ -652,13 +666,14 @@ void stressEditorTests() {
           addTearDown(tester.view.resetDevicePixelRatio);
           final storage = MemoryStorage()
             ..value =
-                '[${ShortcutsSurface.wallet.actions.toList().take(count).map((a) => '"${a.id}"').join(',')}]';
+                '[${Shortcut.values.take(count).map((a) => '"${a.id}"').join(',')}]';
           await openEditor(
             tester,
             createShortcutsCubit(
               storage: storage,
               warning: (_) {},
               exchangeVisible: Stream.value(true),
+              exchangeEntry: Stream.value(true),
             ),
             locale: Locale(locale),
             textScale: 2,

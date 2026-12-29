@@ -156,14 +156,6 @@
   "@exchangeReferralsTitle": {
     "description": "Title for the referral codes section"
   },
-  "exchangeSecurityAccessSettingsButton": "Access Settings",
-  "@exchangeSecurityAccessSettingsButton": {
-    "description": "Button label for accessing security settings in exchange"
-  },
-  "exchangeSecurityManage2FAPasswordLabel": "Manage 2FA and password",
-  "@exchangeSecurityManage2FAPasswordLabel": {
-    "description": "Label for managing 2FA and password in exchange security settings"
-  },
   "exchangeSettingsErrorDocumentAlreadySubmitted": "A document has already been submitted.",
   "@exchangeSettingsErrorDocumentAlreadySubmitted": {
     "description": "exchange_settings user-facing failure message (#1895)."
@@ -1477,10 +1469,6 @@
   "@recipientsJurisdictionAll": {
     "description": "Dropdown option to show recipients from all jurisdictions."
   },
-  "recipientsFilterAll": "All",
-  "@recipientsFilterAll": {
-    "description": "Country filter chip that shows recipients of every country"
-  },
   "recipientsJurisdictionCanada": "🇨🇦 Canada",
   "@recipientsJurisdictionCanada": {
     "description": "Canada jurisdiction option in the jurisdictions dropdown."
@@ -2683,6 +2671,10 @@
   "@sellOrderNumber": {
     "description": "Label for order number"
   },
+  "sellNotEnoughFundsForFee": "Not enough funds in this wallet to pay this amount and the network fee.",
+  "@sellNotEnoughFundsForFee": {
+    "description": "Under the sell amount when the wallet cannot pay the amount plus the network fee and no maximum can be named."
+  },
   "sellPayoutRecipient": "Payout recipient",
   "@sellPayoutRecipient": {
     "description": "Label for payout recipient"
@@ -2743,10 +2735,6 @@
   "@sellAdvancedSettings": {
     "description": "Button for advanced settings"
   },
-  "sellAdvancedOptions": "Advanced options",
-  "@sellAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "sellReplaceByFeeActivated": "Replace-by-fee activated",
   "@sellReplaceByFeeActivated": {
     "description": "Label for RBF toggle"
@@ -2754,10 +2742,6 @@
   "sellSelectCoinsManually": "Select coins manually",
   "@sellSelectCoinsManually": {
     "description": "Option to manually select UTXOs"
-  },
-  "sellDone": "Done",
-  "@sellDone": {
-    "description": "Button to close bottom sheet"
   },
   "sellCopyInvoice": "Copy invoice",
   "@sellCopyInvoice": {
@@ -2831,10 +2815,6 @@
   "payAdvancedSettings": "Advanced settings",
   "@payAdvancedSettings": {
     "description": "Button for advanced settings"
-  },
-  "payAdvancedOptions": "Advanced options",
-  "@payAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
   },
   "paySelectCoinsManually": "Select coins manually",
   "@paySelectCoinsManually": {
@@ -3372,10 +3352,6 @@
   "exchangePayinStay": "Stay",
   "@exchangePayinStay": {
     "description": "Payin from an external wallet: cancel leaving"
-  },
-  "exchangePayinExternalTitle": "Send exactly this amount to the address below",
-  "@exchangePayinExternalTitle": {
-    "description": "Payin from an external wallet: instruction"
   },
   "exchangePayinExternalWaiting": "Waiting for your payment…",
   "@exchangePayinExternalWaiting": {
@@ -3922,5 +3898,36 @@
   "exchangeDashboardAccountTooltip": "Exchange account",
   "@exchangeDashboardAccountTooltip": {
     "description": "Tooltip of the account settings button on the Exchange dashboard."
+  },
+  "sellNotEnoughFunds": "Not enough funds in this wallet, fees included. You can sell up to {amount}.",
+  "@sellNotEnoughFunds": {
+    "description": "Under the sell amount when the picked app wallet cannot pay it with fees: the most it can sell.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "withdrawInteracSecurityIntro": "The answer is needed to accept the e-Transfer.",
+  "@withdrawInteracSecurityIntro": {
+    "description": "Line under the title of the Interac e-Transfer security question and answer step: why the answer matters."
+  },
+  "exchangePayinExternalForRecipient": "for {amount} to {recipient}",
+  "@exchangePayinExternalForRecipient": {
+    "description": "Pay from another wallet, under the exact bitcoin amount to send: the fiat amount the recipient gets and who, such as for C$33.00 to Sam Lee.",
+    "placeholders": {
+      "amount": {
+        "type": "String",
+        "example": "C$33.00"
+      },
+      "recipient": {
+        "type": "String",
+        "example": "Sam Lee"
+      }
+    }
+  },
+  "exchangeCopyAmount": "Copy amount",
+  "@exchangeCopyAmount": {
+    "description": "Button that copies the exact bitcoin amount to send from another wallet."
   }
 }

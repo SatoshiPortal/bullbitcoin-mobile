@@ -30,6 +30,11 @@ GoRoute mountSell(ExchangePayinHost host) => GoRoute(
           loadWallet: native.loadWallet,
         ),
       );
+      final funds = sellFundsOf(
+        inventory: host.inventory(),
+        coins: wallets.coins,
+        fees: wallets.fees,
+      );
       return SellFlowBloc(
         calls: (session) => sellFlowCallsOf(
           exchange,
@@ -39,11 +44,8 @@ GoRoute mountSell(ExchangePayinHost host) => GoRoute(
             inventory: host.inventory(),
             environment: session.environment,
           ),
-          sellMax: sellMaxOf(
-            inventory: host.inventory(),
-            coins: wallets.coins,
-            fees: wallets.fees,
-          ),
+          sellMax: sellMaxOf(funds),
+          sellFunds: funds,
         ),
         session: exchange.currentSession,
         accessChanges: exchange.watchAccess(),

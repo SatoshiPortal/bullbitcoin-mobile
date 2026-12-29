@@ -470,5 +470,14 @@
   "sendTo": "প্রাপক",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  }
+  },
+  "swapSettingsZeroConfHeading": "অনিশ্চিত সোয়াপ",
+  "swapSettingsZeroConfLiquidLabel": "অনিশ্চিত Liquid পেমেন্ট গ্রহণ করুন",
+  "swapSettingsZeroConfLiquidDescription": "সোয়াপ প্রদানকারীর পেমেন্ট দেখা মাত্রই Liquid-এ সোয়াপ সম্পূর্ণ করুন, তার নিশ্চিতকরণের অপেক্ষা না করে।",
+  "swapSettingsZeroConfBitcoinLabel": "অনিশ্চিত Bitcoin পেমেন্ট গ্রহণ করুন",
+  "swapSettingsZeroConfBitcoinDescription": "সোয়াপ প্রদানকারীর পেমেন্ট দেখা মাত্রই Bitcoin-এ সোয়াপ সম্পূর্ণ করুন, তার নিশ্চিতকরণের অপেক্ষা না করে।",
+  "swapSettingsZeroConfWarningTitle": "অনিশ্চিত পেমেন্ট গ্রহণ করবেন?",
+  "swapSettingsZeroConfWarningMessage": "সোয়াপ প্রদানকারীর পেমেন্ট নিশ্চিত হওয়ার আগেই আপনার সোয়াপ সম্পূর্ণ হয়। নিশ্চিত না হওয়া পর্যন্ত সেই পেমেন্ট এখনও প্রতিস্থাপিত হতে পারে, এবং আপনি সোয়াপের তহবিল হারাতে পারেন।",
+  "swapSettingsZeroConfWarningConfirm": "ঝুঁকি গ্রহণ করুন",
+  "swapSettingsZeroConfWarningCancel": "বন্ধ রাখুন"
 }

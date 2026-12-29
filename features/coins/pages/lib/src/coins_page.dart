@@ -225,10 +225,13 @@ class _TopChrome extends StatelessWidget {
     return BullTopBar(
       title: loc.coinsTitle,
       onBack: view.onBack,
-      onAction: view._ready ? view.onSortFilter : null,
-      actionIcon: BullIcons.tune,
-      actionTooltip: loc.coinsSortFilter,
-      actionBadge: view.activeFilterCount > 0,
+      trailing: view._ready
+          ? BullFilterButton(
+              tooltip: loc.coinsSortFilter,
+              active: view.activeFilterCount > 0,
+              onPressed: view.onSortFilter,
+            )
+          : null,
     );
   }
 }

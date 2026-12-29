@@ -42,5 +42,8 @@
   "merchantMapRetry": "Jaribu Tena",
   "merchantMapSearchHint": "Tafuta maeneo",
   "copyDialogButton": "Nakili",
-  "sendErrorAmountBelowDust": "Kiasi kiko chini ya kiwango cha chini kinachoruhusiwa kwa muamala huu."
+  "sendErrorAmountBelowDust": "Kiasi kiko chini ya kiwango cha chini kinachoruhusiwa kwa muamala huu.",
+  "filters": "Vichujio",
+  "filtersReset": "Weka upya",
+  "filtersAll": "Zote"
 }

@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:bull_exchange/src/sell/domain/sell_max_amount.dart';
+import 'package:bull_exchange/src/sell/domain/sell_wallet_funds.dart';
 import 'package:bull_exchange/src/sell/presentation/sell_flow.dart';
 import 'package:bull_exchange/src/sell/sell_wallets.dart';
 import 'package:exchange/exchange.dart';
@@ -125,10 +126,20 @@ void main() {
     void rate(Network network, FeeOptions options) =>
         when(() => fees.estimate(network)).thenAnswer((_) async => Ok(options));
 
+    Future<SellWalletFunds> funds(List<Coin>? coins) => sellFundsOf(
+      inventory: inventory,
+      coins: (_) async => coins,
+      fees: fees,
+    )(source);
+
     Future<int?> max(List<Coin>? coins, {PayinFromAppWallet from = source}) =>
-        sellMaxOf(inventory: inventory, coins: (_) async => coins, fees: fees)(
-          from,
-        );
+        sellMaxOf(
+          sellFundsOf(
+            inventory: inventory,
+            coins: (_) async => coins,
+            fees: fees,
+          ),
+        )(from);
 
     test('the unfrozen coins less the reserve at the fastest rate', () async {
       wallet(_wallet('b-1', BitcoinNetwork.mainnet));
@@ -229,6 +240,56 @@ void main() {
       expect(await max(null), isNull);
       expect(await max([_coin(300)]), isNull);
       expect(await max([_coin(100000, frozen: true)]), isNull);
+    });
+
+    // Continue reads the same wallet: a read that fails is never an empty
+    // balance, which would block the sale with "up to 0".
+    test('the funds of a wallet that cannot be read are unreadable', () async {
+      when(() => inventory.readWallet('b-1'))
+          .thenAnswer((_) async => const Err(UnreadableWalletFailure()));
+      expect(await funds([_coin(100000)]), const SellWalletUnreadable());
+
+      wallet(_wallet('b-1', BitcoinNetwork.mainnet));
+      rate(BitcoinNetwork.mainnet, _fees(10));
+      expect(await funds(null), const SellWalletUnreadable());
+    });
+
+    // A fee outage must not switch the check off: the balance needs no rate,
+    // so an amount above it is still caught on the amount.
+    test('without a fee rate the balance is still read, with no max', () async {
+      wallet(_wallet('b-1', BitcoinNetwork.mainnet));
+      when(() => fees.estimate(BitcoinNetwork.mainnet))
+          .thenAnswer((_) async => const Err(FeeEstimateUnavailableFailure()));
+
+      expect(
+        await funds([_coin(100000), _coin(5000, frozen: true)]),
+        const SellWalletBalance(balanceSats: 100000, maxSats: null),
+      );
+      expect(await max([_coin(100000)]), isNull);
+    });
+
+    test('the funds read hold the balance and the max', () async {
+      wallet(_wallet('b-1', BitcoinNetwork.mainnet));
+      rate(BitcoinNetwork.mainnet, _fees(10));
+
+      final read = await funds([_coin(100000), _coin(900000, frozen: true)]);
+      expect(
+        read,
+        SellWalletBalance(
+          balanceSats: 100000,
+          maxSats: sellMaxSat(
+            spendable: [BigInt.from(100000)],
+            rail: BtcNetwork.bitcoin,
+            scriptType: ScriptType.bip84,
+            satPerVbyte: 10,
+          ),
+        ),
+      );
+      // The reserve may take everything; the balance is still known.
+      expect(
+        await funds([_coin(300)]),
+        const SellWalletBalance(balanceSats: 300, maxSats: null),
+      );
     });
   });
 }

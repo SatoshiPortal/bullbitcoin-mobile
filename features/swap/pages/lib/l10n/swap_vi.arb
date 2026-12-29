@@ -158,5 +158,14 @@
   "swapSettingsRecovery": "Khôi phục",
   "swapSettingsRecover": "Khôi phục một giao dịch hoán đổi",
   "sendFrom": "Từ",
-  "sendTo": "Đến"
+  "sendTo": "Đến",
+  "swapSettingsZeroConfHeading": "Swap chưa xác nhận",
+  "swapSettingsZeroConfLiquidLabel": "Chấp nhận thanh toán Liquid chưa xác nhận",
+  "swapSettingsZeroConfLiquidDescription": "Hoàn tất swap sang Liquid ngay khi thấy khoản thanh toán của nhà cung cấp swap, không chờ xác nhận.",
+  "swapSettingsZeroConfBitcoinLabel": "Chấp nhận thanh toán Bitcoin chưa xác nhận",
+  "swapSettingsZeroConfBitcoinDescription": "Hoàn tất swap sang Bitcoin ngay khi thấy khoản thanh toán của nhà cung cấp swap, không chờ xác nhận.",
+  "swapSettingsZeroConfWarningTitle": "Chấp nhận thanh toán chưa xác nhận?",
+  "swapSettingsZeroConfWarningMessage": "Swap của bạn được hoàn tất trước khi khoản thanh toán của nhà cung cấp swap được xác nhận. Cho đến khi được xác nhận, khoản thanh toán đó vẫn có thể bị thay thế và bạn có thể mất tiền của swap.",
+  "swapSettingsZeroConfWarningConfirm": "Chấp nhận rủi ro",
+  "swapSettingsZeroConfWarningCancel": "Giữ tắt"
 }

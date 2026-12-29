@@ -7,12 +7,10 @@ class WalletShortcuts extends StatelessWidget {
     required this.shortcuts,
     required this.onAction,
     required this.onCustomize,
-    this.unreadSupportMessages = 0,
   });
   final ShortcutsCubit shortcuts;
   final void Function(BuildContext, Shortcut) onAction;
   final void Function(BuildContext) onCustomize;
-  final int unreadSupportMessages;
 
   @override
   Widget build(BuildContext context) => ShortcutsRow(
@@ -23,6 +21,5 @@ class WalletShortcuts extends StatelessWidget {
       }
     },
     onCustomize: () => onCustomize(context),
-    unreadSupportMessages: unreadSupportMessages,
   );
 }

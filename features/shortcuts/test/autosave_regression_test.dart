@@ -22,6 +22,7 @@ void main() {
             storage: storage,
             warning: (_) {},
             exchangeVisible: Stream.value(true),
+            exchangeEntry: Stream.value(true),
           ),
         ),
       ),
@@ -32,13 +33,13 @@ void main() {
     );
     await semanticMove(tester, Shortcut.map, l10n.moveToMore);
     await tester.pumpAndSettle();
-    expect(homeValue(storage.value), '["transfer","support"]');
+    expect(homeValue(storage.value), '["transfer","exchange"]');
     expect(find.byType(ShortcutsCustomizationView), findsOneWidget);
   });
 }
 
 class _Storage implements ShortcutsStorage {
-  String? value = '{"home":["map","transfer","support"],"more":[]}';
+  String? value = '{"home":["map","transfer","exchange"],"more":[]}';
 
   @override
   Future<String?> read(String key) async => value;

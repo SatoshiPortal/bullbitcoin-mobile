@@ -316,9 +316,9 @@
   "@receiveLiquidRiskDisclosureLabel": {
     "description": "Small link label opening the Liquid Bitcoin risk disclosure on the Lightning receive screen"
   },
-  "receivePrivateLabel": "Private label",
-  "@receivePrivateLabel": {
-    "description": "Receive advanced settings summary: a private label is set on this request"
+  "receiveMessage": "Message",
+  "@receiveMessage": {
+    "description": "Lightning invoice row: the description carried in the invoice, visible to the payer"
   },
   "receiveMoreOptions": "More options",
   "@receiveMoreOptions": {
@@ -408,8 +408,17 @@
   "@viewerTapToCopy": {
     "description": "Hint text in viewer detail dialogs"
   },
-  "receiveMessage": "Message",
-  "@receiveMessage": {
-    "description": "Lightning invoice row: the description carried in the invoice, visible to the payer"
+  "receiveTransferFeeWithRate": "Swap fee ({rate})",
+  "@receiveTransferFeeWithRate": {
+    "description": "Swap provider fee label with the provider's percentage rate, already formatted for the locale (for example 0.25%)",
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "receivePrivateLabel": "Private label",
+  "@receivePrivateLabel": {
+    "description": "Receive advanced settings summary: a private label is set on this request"
   }
 }

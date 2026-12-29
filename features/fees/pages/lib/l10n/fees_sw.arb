@@ -23,5 +23,17 @@
   "feeSourceElectrumDescription": "Makadirio ya ada kutoka kwa seva yako ya Electrum.",
   "feeSourceMempoolDescription": "Viwango vya sasa vya ada kutoka kwa seva yako ya Mempool (Pochi › Seva).",
   "feeSourceRetry": "Jaribu Tena",
-  "feeSourceTitle": "Chanzo cha makadirio ya ada"
+  "feeSourceTitle": "Chanzo cha makadirio ya ada",
+  "sendCustomTotalMode": "Jumla (sats)",
+  "sendCustomRateMode": "Kiwango (sat/vB)",
+  "sendUseThisFee": "Tumia ada hii",
+  "sendCustomMinimumRate": "Kiwango cha chini {rate} sat/vB.",
+  "sendCustomMinimumTotal": "Kiwango cha chini {amount} sats ({rate} sat/vB).",
+  "sendCustomSizeUnavailable": "Weka kiasi kwanza ili kukokotoa ukubwa wa muamala.",
+  "sendCustomInvalid": "Weka ada halali.",
+  "sendCustomSubOne": "Miamala chini ya 1 sat/vB inaweza kuchukua muda zaidi kuthibitishwa.",
+  "sendEdit": "Hariri",
+  "sendFeeTimeFast": "~dak 10",
+  "sendFeeCustom": "Maalum",
+  "sendNetworkFees": "Ada za mtandao"
 }

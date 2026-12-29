@@ -14,41 +14,61 @@ void main() {
     repository = SwapRouteSettingRepositoryImpl();
   });
 
-  test('the exchange fallback is off until the user turns it on', () async {
-    final before = await repository.isExchangeFallbackEnabled();
-    expect((before as Ok<bool, SwapsFailure>).value, isFalse);
-
-    final saved = await repository.setExchangeFallbackEnabled(true);
-    final after = await repository.isExchangeFallbackEnabled();
-
-    expect(saved, isA<Ok<void, SwapsFailure>>());
-    expect((after as Ok<bool, SwapsFailure>).value, isTrue);
-  });
-
-  test('the route override defaults to auto and persists', () async {
+  test('the swap provider defaults to Boltz and persists', () async {
     final before = await repository.getRouteOverride();
     expect(
       (before as Ok<SwapRouteOverride, SwapsFailure>).value,
-      SwapRouteOverride.auto,
+      SwapRouteOverride.boltz,
     );
 
-    await repository.setRouteOverride(SwapRouteOverride.exchangeOnly);
+    final saved = await repository.setRouteOverride(SwapRouteOverride.exchange);
     final after = await repository.getRouteOverride();
 
+    expect(saved, isA<Ok<void, SwapsFailure>>());
     expect(
       (after as Ok<SwapRouteOverride, SwapsFailure>).value,
-      SwapRouteOverride.exchangeOnly,
+      SwapRouteOverride.exchange,
     );
   });
 
-  test('an unknown stored override reads as auto', () async {
+  for (final (stored, expected) in [
+    ('auto', SwapRouteOverride.boltz),
+    ('boltzOnly', SwapRouteOverride.boltz),
+    ('exchangeOnly', SwapRouteOverride.exchange),
+  ]) {
+    test('the legacy stored name $stored reads as ${expected.name}', () async {
+      SharedPreferences.setMockInitialValues({'swaps.route_override': stored});
+
+      final result = await repository.getRouteOverride();
+
+      expect((result as Ok<SwapRouteOverride, SwapsFailure>).value, expected);
+    });
+  }
+
+  test(
+    'a stored exchange fallback opt-in no longer changes the provider',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        'swaps.exchange_fallback.enabled': true,
+      });
+
+      final result = await repository.getRouteOverride();
+
+      expect(
+        (result as Ok<SwapRouteOverride, SwapsFailure>).value,
+        SwapRouteOverride.boltz,
+      );
+    },
+  );
+
+  test('an unknown stored override reads as Boltz', () async {
     SharedPreferences.setMockInitialValues({'swaps.route_override': 'nope'});
 
     final result = await repository.getRouteOverride();
 
     expect(
       (result as Ok<SwapRouteOverride, SwapsFailure>).value,
-      SwapRouteOverride.auto,
+      SwapRouteOverride.boltz,
     );
   });
 }

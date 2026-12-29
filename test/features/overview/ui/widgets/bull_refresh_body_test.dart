@@ -40,7 +40,7 @@ void main() {
         );
         expect(waits, 1);
         expect(find.byType(RefreshProgressIndicator), findsNothing);
-        expect(find.byKey(const ValueKey('bull-refresh-mark')), findsNothing);
+        expect(find.byKey(const ValueKey('bull-refresh-cubes')), findsNothing);
         final line = find.byType(BullFadingLinearProgress);
         final bar = find.descendant(
           of: line,

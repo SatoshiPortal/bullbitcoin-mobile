@@ -38,8 +38,6 @@
   "exchangeReferralsJoinMissionTitle": "मिशन में शामिल हों",
   "exchangeReferralsMissionLink": "bullbitcoin.com/mission",
   "exchangeReferralsTitle": "रेफरल कोड",
-  "exchangeSecurityAccessSettingsButton": "सेटिंग्स एक्सेस करें",
-  "exchangeSecurityManage2FAPasswordLabel": "2FA और पासवर्ड प्रबंधित करें",
   "exchangeSettingsErrorDocumentAlreadySubmitted": "एक दस्तावेज़ पहले ही जमा किया जा चुका है।",
   "exchangeSettingsErrorDocumentEmpty": "वह फ़ाइल खाली है। दूसरी चुनें।",
   "exchangeSettingsErrorDocumentTooLarge": "वह फ़ाइल बहुत बड़ी है। छोटी फ़ाइल चुनें।",
@@ -338,7 +336,6 @@
   "recipientsListEmpty": "कोई प्राप्तकर्ता नहीं मिला।",
   "recipientsContinue": "जारी रखें",
   "recipientsJurisdictionAll": "सभी क्षेत्राधिकार",
-  "recipientsFilterAll": "सभी",
   "recipientsJurisdictionCanada": "🇨🇦 Canada",
   "recipientsJurisdictionEurope": "🇪🇺 Europe (SEPA)",
   "recipientsJurisdictionMexico": "🇲🇽 Mexico",
@@ -765,10 +762,6 @@
   "@dcaSetupTitle": {
     "description": "AppBar title for DCA setup screen"
   },
-  "sellAdvancedOptions": "उन्नत विकल्प",
-  "@sellAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "paySinpeBeneficiario": "लाभार्थी",
   "@paySinpeBeneficiario": {
     "description": "Label for beneficiary in SINPE details"
@@ -844,10 +837,6 @@
   "sellInstantPayments": "तत्काल भुगतान",
   "@sellInstantPayments": {
     "description": "Display text for instant payment wallet"
-  },
-  "sellDone": "हो गया",
-  "@sellDone": {
-    "description": "Button to close bottom sheet"
   },
   "sellBitcoinOnChain": "Bitcoin ऑन-चेन",
   "@sellBitcoinOnChain": {
@@ -979,14 +968,11 @@
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
   },
-  "payAdvancedOptions": "उन्नत विकल्प",
-  "@payAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "sellOrderNumber": "ऑर्डर नंबर",
   "@sellOrderNumber": {
     "description": "Label for order number"
   },
+  "sellNotEnoughFundsForFee": "इस राशि और नेटवर्क शुल्क के लिए इस वॉलेट में पर्याप्त फंड नहीं है।",
   "payDone": "हो गया",
   "@payDone": {
     "description": "Button to close bottom sheet"
@@ -1171,7 +1157,6 @@
   "exchangePayinLeaveTitle": "यह भुगतान छोड़ें?",
   "exchangePayinLeaveMessage": "अगर आप भुगतान कर चुके हैं, तो एक्सचेंज को यह फिर भी मिल जाएगा। अगर नहीं, तो ऑर्डर अपनी समय-सीमा पर समाप्त हो जाएगा।",
   "exchangePayinStay": "रुकें",
-  "exchangePayinExternalTitle": "नीचे दिए गए पते पर ठीक यही राशि भेजें",
   "exchangePayinExternalWaiting": "आपके भुगतान की प्रतीक्षा है…",
   "exchangePayinRefusedByExchange": "एक्सचेंज ने यह भुगतान स्वीकार नहीं किया। ऑर्डर नंबर के साथ सहायता से संपर्क करें।",
   "exchangePayinOrderEnded": "आपका भुगतान भेजे जाने से पहले यह ऑर्डर समाप्त हो गया। कुछ नहीं भेजा गया।",
@@ -1289,5 +1274,9 @@
   "exchangeLandingCreateAccount": "खाता बनाएँ",
   "exchangeShowOnWalletHome": "वॉलेट की होम स्क्रीन पर एक्सचेंज दिखाएँ",
   "exchangeAccessResetBody": "रीसेट करने से इस डिवाइस पर एक्सचेंज बंद हो जाएगा और साइन-इन की जानकारी मिट जाएगी।",
-  "exchangeDashboardAccountTooltip": "एक्सचेंज खाता"
+  "exchangeDashboardAccountTooltip": "एक्सचेंज खाता",
+  "sellNotEnoughFunds": "इस वॉलेट में शुल्क सहित पर्याप्त फंड नहीं है। आप {amount} तक बेच सकते हैं।",
+  "withdrawInteracSecurityIntro": "ई-ट्रांसफर स्वीकार करने के लिए उत्तर ज़रूरी है।",
+  "exchangePayinExternalForRecipient": "{recipient} को {amount} के लिए",
+  "exchangeCopyAmount": "राशि कॉपी करें"
 }

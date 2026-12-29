@@ -63,5 +63,8 @@
   },
   "merchantMapSearchHint": "Поиск мест",
   "copyDialogButton": "Копировать",
-  "sendErrorAmountBelowDust": "Сумма ниже минимально допустимой для этой транзакции."
+  "sendErrorAmountBelowDust": "Сумма ниже минимально допустимой для этой транзакции.",
+  "filters": "Фильтры",
+  "filtersReset": "Сбросить",
+  "filtersAll": "Все"
 }

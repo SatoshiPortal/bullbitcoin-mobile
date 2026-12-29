@@ -1,17 +1,16 @@
 // Catalogue use-cases for the bull_ui design system.
 //
-// Use-cases live HERE in the catalogue app, never in bull_ui — the design
-// system stays codegen-free and Widgetbook-free. Each `@widgetbook.UseCase`
-// renders one Bull* component; build_runner aggregates them into the generated
-// `main.directories.g.dart`.
+// Stories live here in the catalogue app; the design system stays
+// Widgetbook-free. The registry lives in catalogue_components.dart.
 //
 // Many components are wrapped in `_Frame` / sheets so they get a bounded,
-// padded canvas. Knobs drive the interesting variants.
+// padded canvas. Story args drive the interesting variants.
 
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart' as m;
 import 'package:widgetbook/widgetbook.dart';
-import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+
+import '../catalogue_story.dart';
 
 /// Centres a use-case widget on the active surface with some breathing room.
 m.Widget _frame(m.BuildContext context, m.Widget child) {
@@ -27,32 +26,43 @@ m.Widget _frame(m.BuildContext context, m.Widget child) {
 // Theme / foundations
 // ---------------------------------------------------------------------------
 
-@widgetbook.UseCase(name: 'Default', type: BullIcon)
-m.Widget bullIconUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    BullIcon(
-      BullIcons.accountBalanceWallet,
-      size: context.knobs.double.slider(
-        label: 'size',
-        initialValue: 48,
-        min: 12,
-        max: 96,
-      ),
-      color: context.bull.primary,
-    ),
+CataloguePreview bullIconUseCase() {
+  final sizeArg = DoubleArg(
+    48,
+    name: 'size',
+    style: SliderDoubleArgStyle(min: 12, max: 96, divisions: (96 - 12) * 10),
+  );
+  return (
+    args: [sizeArg],
+    builder: (context) {
+      return _frame(
+        context,
+        BullIcon(
+          BullIcons.accountBalanceWallet,
+          size: sizeArg.value,
+          color: context.bull.primary,
+        ),
+      );
+    },
   );
 }
 
-@widgetbook.UseCase(name: 'Type scale', type: BullText)
-m.Widget bullTextUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    BullText(
-      context.knobs.string(label: 'text', initialValue: 'The quick brown fox'),
-      style: context.bullType.subtitle.copyWith(fontWeight: m.FontWeight.w500),
-      color: context.bull.text,
-    ),
+CataloguePreview bullTextUseCase() {
+  final textArg = StringArg('The quick brown fox', name: 'text');
+  return (
+    args: [textArg],
+    builder: (context) {
+      return _frame(
+        context,
+        BullText(
+          textArg.value,
+          style: context.bullType.subtitle.copyWith(
+            fontWeight: m.FontWeight.w500,
+          ),
+          color: context.bull.text,
+        ),
+      );
+    },
   );
 }
 
@@ -60,125 +70,157 @@ m.Widget bullTextUseCase(m.BuildContext context) {
 // Buttons
 // ---------------------------------------------------------------------------
 
-@widgetbook.UseCase(name: 'Primary', type: BullButton)
-m.Widget bullButtonPrimaryUseCase(m.BuildContext context) {
-  final disabled = context.knobs.boolean(label: 'disabled');
-  return _frame(
-    context,
-    BullButton.primary(
-      label: context.knobs.string(label: 'label', initialValue: 'Continue'),
-      onPressed: disabled ? null : () {},
-      iconData: context.knobs.boolean(label: 'with icon')
-          ? BullIcons.check
-          : null,
-      compact: context.knobs.boolean(label: 'compact'),
-    ),
+CataloguePreview bullButtonPrimaryUseCase() {
+  final disabledArg = BoolArg(false, name: 'disabled');
+  final labelArg = StringArg('Continue', name: 'label');
+  final withIconArg = BoolArg(false, name: 'with icon');
+  final compactArg = BoolArg(false, name: 'compact');
+  return (
+    args: [disabledArg, labelArg, withIconArg, compactArg],
+    builder: (context) {
+      final disabled = disabledArg.value;
+      return _frame(
+        context,
+        BullButton.primary(
+          label: labelArg.value,
+          onPressed: disabled ? null : () {},
+          iconData: withIconArg.value ? BullIcons.check : null,
+          compact: compactArg.value,
+        ),
+      );
+    },
   );
 }
 
-@widgetbook.UseCase(name: 'Secondary', type: BullButton)
-m.Widget bullButtonSecondaryUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    BullButton.secondary(
-      size: BullButtonSize.small,
-      label: context.knobs.string(label: 'label', initialValue: 'Cancel'),
-      onPressed: context.knobs.boolean(label: 'disabled') ? null : () {},
-    ),
+CataloguePreview bullButtonSecondaryUseCase() {
+  final labelArg = StringArg('Cancel', name: 'label');
+  final disabledArg = BoolArg(false, name: 'disabled');
+  return (
+    args: [labelArg, disabledArg],
+    builder: (context) {
+      return _frame(
+        context,
+        BullButton.secondary(
+          size: BullButtonSize.small,
+          label: labelArg.value,
+          onPressed: disabledArg.value ? null : () {},
+        ),
+      );
+    },
   );
 }
 
-@widgetbook.UseCase(name: 'Default', type: BullAdvancedOptionsLink)
-m.Widget bullAdvancedOptionsLinkUseCase(m.BuildContext context) => _frame(
-  context,
-  BullAdvancedOptionsLink(
-    label: context.knobs.string(
-      label: 'label',
-      initialValue: 'Advanced options',
-    ),
-    onPressed: context.knobs.boolean(label: 'disabled') ? null : () {},
-  ),
-);
-
-@widgetbook.UseCase(name: 'Secondary ink', type: BullButton)
-m.Widget bullButtonSecondaryInkUseCase(m.BuildContext context) {
-  final label = context.knobs.string(
-    label: 'label',
-    initialValue: 'Secondary ink',
-  );
-  final onPressed = context.knobs.boolean(label: 'disabled') ? null : () {};
-  final compact = context.knobs.boolean(label: 'compact');
-  return _frame(
-    context,
-    context.knobs.boolean(label: 'outlined')
-        ? BullButton.secondary(
-            size: BullButtonSize.small,
-            label: label,
-            onPressed: onPressed,
-            compact: compact,
-          )
-        : BullButton.ink(
-            size: BullButtonSize.small,
-            label: label,
-            onPressed: onPressed,
-            compact: compact,
-          ),
+CataloguePreview bullAdvancedOptionsLinkUseCase() {
+  final labelArg = StringArg('Advanced options', name: 'label');
+  final disabledArg = BoolArg(false, name: 'disabled');
+  return (
+    args: [labelArg, disabledArg],
+    builder: (context) {
+      return _frame(
+        context,
+        BullAdvancedOptionsLink(
+          label: labelArg.value,
+          onPressed: disabledArg.value ? null : () {},
+        ),
+      );
+    },
   );
 }
 
-@widgetbook.UseCase(name: 'Default', type: BullViewerActionButton)
-m.Widget bullViewerActionButtonUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    BullViewerActionButton(
-      icon: BullIcons.contentCopy,
-      label: context.knobs.string(label: 'label', initialValue: 'Copy'),
-      onTap: () {},
-    ),
+CataloguePreview bullButtonSecondaryInkUseCase() {
+  final labelArg = StringArg('Secondary ink', name: 'label');
+  final disabledArg = BoolArg(false, name: 'disabled');
+  final compactArg = BoolArg(false, name: 'compact');
+  final outlinedArg = BoolArg(false, name: 'outlined');
+  return (
+    args: [labelArg, disabledArg, compactArg, outlinedArg],
+    builder: (context) {
+      final label = labelArg.value;
+      final onPressed = disabledArg.value ? null : () {};
+      final compact = compactArg.value;
+      return _frame(
+        context,
+        outlinedArg.value
+            ? BullButton.secondary(
+                size: BullButtonSize.small,
+                label: label,
+                onPressed: onPressed,
+                compact: compact,
+              )
+            : BullButton.ink(
+                size: BullButtonSize.small,
+                label: label,
+                onPressed: onPressed,
+                compact: compact,
+              ),
+      );
+    },
+  );
+}
+
+CataloguePreview bullViewerActionButtonUseCase() {
+  final labelArg = StringArg('Copy', name: 'label');
+  return (
+    args: [labelArg],
+    builder: (context) {
+      return _frame(
+        context,
+        BullViewerActionButton(
+          icon: BullIcons.contentCopy,
+          label: labelArg.value,
+          onTap: () {},
+        ),
+      );
+    },
   );
 }
 
 enum _SupportVariant { big, icon, text, tile }
 
-@widgetbook.UseCase(name: 'Default', type: BullSupportButton)
-m.Widget bullSupportButtonUseCase(m.BuildContext context) {
-  final variant = context.knobs.object.dropdown<_SupportVariant>(
-    label: 'variant',
-    options: _SupportVariant.values,
+CataloguePreview bullSupportButtonUseCase() {
+  final variantArg = SingleArg<_SupportVariant>(
+    _SupportVariant.values.first,
+    name: 'variant',
+    values: _SupportVariant.values,
     labelBuilder: (v) => v.name,
   );
-  final label = context.knobs.string(
-    label: 'label',
-    initialValue: 'Contact support',
-  );
-  final message = context.knobs.stringOrNull(
-    label: 'message',
-    defaultToNull: true,
-  );
-  final button = switch (variant) {
-    _SupportVariant.big => BullSupportButton.big(
-      label: label,
-      message: message,
-    ),
-    _SupportVariant.icon => BullSupportButton.icon(
-      label: label,
-      message: message,
-      color: context.bull.text,
-    ),
-    _SupportVariant.text => BullSupportButton.text(
-      label: label,
-      message: message,
-    ),
-    _SupportVariant.tile => BullSupportButton.tile(
-      label: label,
-      message: message,
-    ),
-  };
-  // The catalogue has no support channel: a no-op scope keeps the button
-  // enabled. Without the scope it renders disabled.
-  return _frame(
-    context,
-    BullSupportScope(onContactSupport: (context, {message}) {}, child: button),
+  final labelArg = StringArg('Contact support', name: 'label');
+  final messageArg = NullableStringArg(null, name: 'message');
+  return (
+    args: [variantArg, labelArg, messageArg],
+    builder: (context) {
+      final variant = variantArg.value;
+      final label = labelArg.value;
+      final message = messageArg.value;
+      final button = switch (variant) {
+        _SupportVariant.big => BullSupportButton.big(
+          label: label,
+          message: message,
+        ),
+        _SupportVariant.icon => BullSupportButton.icon(
+          label: label,
+          message: message,
+          color: context.bull.text,
+        ),
+        _SupportVariant.text => BullSupportButton.text(
+          label: label,
+          message: message,
+        ),
+        _SupportVariant.tile => BullSupportButton.tile(
+          label: label,
+          message: message,
+        ),
+      };
+      // The catalogue has no support channel: a no-op scope keeps the button
+      // enabled. Without the scope it renders disabled.
+      return _frame(
+        context,
+        BullSupportScope(
+          onContactSupport: (context, {message}) {},
+          child: button,
+        ),
+      );
+    },
   );
 }
 
@@ -186,7 +228,6 @@ m.Widget bullSupportButtonUseCase(m.BuildContext context) {
 // Chrome
 // ---------------------------------------------------------------------------
 
-@widgetbook.UseCase(name: 'Default', type: BullScaffold)
 m.Widget bullScaffoldUseCase(m.BuildContext context) {
   return BullScaffold(
     body: m.Column(
@@ -202,70 +243,79 @@ m.Widget bullScaffoldUseCase(m.BuildContext context) {
   );
 }
 
-@widgetbook.UseCase(name: 'Default', type: BullSuccessScreen)
-m.Widget bullSuccessScreenUseCase(m.BuildContext context) {
-  return BullSuccessScreen(
-    title: context.knobs.string(label: 'title', initialValue: 'Sell'),
-    headline: context.knobs.string(
-      label: 'headline',
-      initialValue: 'Order completed',
-    ),
-    amountLine: context.knobs.string(
-      label: 'amount',
-      initialValue: '100 000 sats for \$50.00',
-    ),
-    message: const m.Text('Your payment was completed successfully.'),
-    onClose: () {},
+CataloguePreview bullSuccessScreenUseCase() {
+  final titleArg = StringArg('Sell', name: 'title');
+  final headlineArg = StringArg('Order completed', name: 'headline');
+  final amountArg = StringArg('100 000 sats for \$50.00', name: 'amount');
+  return (
+    args: [titleArg, headlineArg, amountArg],
+    builder: (context) {
+      return BullSuccessScreen(
+        title: titleArg.value,
+        headline: headlineArg.value,
+        amountLine: amountArg.value,
+        message: const m.Text('Your payment was completed successfully.'),
+        onClose: () {},
+      );
+    },
   );
 }
 
-@widgetbook.UseCase(name: 'Default', type: BullTopBar)
-m.Widget bullTopBarUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    m.SizedBox(
-      width: 360,
-      child: BullTopBar(
-        title: context.knobs.string(label: 'title', initialValue: 'Coins'),
-        onBack: () {},
-        onAction: () {},
-        actionIcon: BullIcons.tune,
-        actionTooltip: 'Sort and filter',
-        actionBadge: context.knobs.boolean(label: 'action badge'),
-      ),
-    ),
-  );
-}
-
-@widgetbook.UseCase(name: 'Default', type: BullSelectionActionBar)
-m.Widget bullSelectionActionBarUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    m.SizedBox(
-      width: 360,
-      child: BullSelectionActionBar(
-        summary: context.knobs.string(
-          label: 'summary',
-          initialValue: '2 selected',
+CataloguePreview bullTopBarUseCase() {
+  final titleArg = StringArg('Coins', name: 'title');
+  final actionBadgeArg = BoolArg(false, name: 'action badge');
+  return (
+    args: [titleArg, actionBadgeArg],
+    builder: (context) {
+      return _frame(
+        context,
+        m.SizedBox(
+          width: 360,
+          child: BullTopBar(
+            title: titleArg.value,
+            onBack: () {},
+            onAction: () {},
+            actionIcon: BullIcons.tune,
+            actionTooltip: 'Sort and filter',
+            actionBadge: actionBadgeArg.value,
+          ),
         ),
-        actions: [
-          BullButton.secondary(
-            label: 'Freeze',
-            size: BullButtonSize.small,
-            iconData: BullIcons.acUnit,
-            iconFirst: true,
-            onPressed: () {},
+      );
+    },
+  );
+}
+
+CataloguePreview bullSelectionActionBarUseCase() {
+  final summaryArg = StringArg('2 selected', name: 'summary');
+  return (
+    args: [summaryArg],
+    builder: (context) {
+      return _frame(
+        context,
+        m.SizedBox(
+          width: 360,
+          child: BullSelectionActionBar(
+            summary: summaryArg.value,
+            actions: [
+              BullButton.secondary(
+                label: 'Freeze',
+                size: BullButtonSize.small,
+                iconData: BullIcons.acUnit,
+                iconFirst: true,
+                onPressed: () {},
+              ),
+              BullButton.secondary(
+                label: 'Tag',
+                size: BullButtonSize.small,
+                iconData: BullIcons.sell,
+                iconFirst: true,
+                onPressed: () {},
+              ),
+            ],
           ),
-          BullButton.secondary(
-            label: 'Tag',
-            size: BullButtonSize.small,
-            iconData: BullIcons.sell,
-            iconFirst: true,
-            onPressed: () {},
-          ),
-        ],
-      ),
-    ),
+        ),
+      );
+    },
   );
 }
 
@@ -273,7 +323,6 @@ m.Widget bullSelectionActionBarUseCase(m.BuildContext context) {
 // Controls
 // ---------------------------------------------------------------------------
 
-@widgetbook.UseCase(name: 'Single select', type: BullSegmented)
 m.Widget bullSegmentedUseCase(m.BuildContext context) {
   return _frame(
     context,
@@ -288,7 +337,6 @@ m.Widget bullSegmentedUseCase(m.BuildContext context) {
   );
 }
 
-@widgetbook.UseCase(name: 'With disabled item', type: BullSegmented)
 m.Widget bullSegmentedDisabledUseCase(m.BuildContext context) {
   return _frame(
     context,
@@ -304,17 +352,21 @@ m.Widget bullSegmentedDisabledUseCase(m.BuildContext context) {
   );
 }
 
-@widgetbook.UseCase(name: 'On', type: BullSwitch)
 m.Widget bullSwitchOnUseCase(m.BuildContext context) {
   return _frame(context, BullSwitch(value: true, onChanged: (_) {}));
 }
 
-@widgetbook.UseCase(name: 'Off', type: BullSwitch)
-m.Widget bullSwitchOffUseCase(m.BuildContext context) {
-  final enabled = context.knobs.boolean(label: 'enabled', initialValue: true);
-  return _frame(
-    context,
-    BullSwitch(value: false, onChanged: enabled ? (_) {} : null),
+CataloguePreview bullSwitchOffUseCase() {
+  final enabledArg = BoolArg(true, name: 'enabled');
+  return (
+    args: [enabledArg],
+    builder: (context) {
+      final enabled = enabledArg.value;
+      return _frame(
+        context,
+        BullSwitch(value: false, onChanged: enabled ? (_) {} : null),
+      );
+    },
   );
 }
 
@@ -322,20 +374,24 @@ m.Widget bullSwitchOffUseCase(m.BuildContext context) {
 // Inputs
 // ---------------------------------------------------------------------------
 
-@widgetbook.UseCase(name: 'Checked', type: BullCheckbox)
 m.Widget bullCheckboxCheckedUseCase(m.BuildContext context) {
   return _frame(context, BullCheckbox(checked: true, onChanged: (_) {}));
 }
 
-@widgetbook.UseCase(name: 'Unchecked', type: BullCheckbox)
-m.Widget bullCheckboxUncheckedUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    BullCheckbox(
-      checked: false,
-      disabled: context.knobs.boolean(label: 'disabled'),
-      onChanged: (_) {},
-    ),
+CataloguePreview bullCheckboxUncheckedUseCase() {
+  final disabledArg = BoolArg(false, name: 'disabled');
+  return (
+    args: [disabledArg],
+    builder: (context) {
+      return _frame(
+        context,
+        BullCheckbox(
+          checked: false,
+          disabled: disabledArg.value,
+          onChanged: (_) {},
+        ),
+      );
+    },
   );
 }
 
@@ -345,30 +401,35 @@ const _mnemonicLanguages = [
   BullKeyboardLanguage(code: 'JA', name: 'Japanese'),
 ];
 
-@widgetbook.UseCase(name: 'QWERTY', type: BullMnemonicKeyboard)
-m.Widget bullMnemonicKeyboardUseCase(m.BuildContext context) {
-  // Resize the viewport to watch the panel keep 35% of its height.
-  return m.Align(
-    alignment: m.Alignment.bottomCenter,
-    child: BullMnemonicKeyboard(
-      enabledLetters: BullMnemonicKeyboard.qwerty.toSet().difference({'x'}),
-      canBackspace: true,
-      canAdvance: context.knobs.boolean(label: 'can advance'),
-      onLetter: (_) {},
-      onBackspace: () {},
-      onEnter: () {},
-      shuffleActive: context.knobs.boolean(label: 'shuffle active'),
-      onToggleShuffle: () {},
-      shuffleHint: 'Scramble the keys and suggestions on every tap',
-      suggestions: const ['able', 'about', 'above'],
-      languages: _mnemonicLanguages,
-      onLanguage: (_) {},
-      languageHint: 'Recovery phrase language',
-    ),
+CataloguePreview bullMnemonicKeyboardUseCase() {
+  final canAdvanceArg = BoolArg(false, name: 'can advance');
+  final shuffleActiveArg = BoolArg(false, name: 'shuffle active');
+  return (
+    args: [canAdvanceArg, shuffleActiveArg],
+    builder: (context) {
+      // Resize the viewport to watch the panel keep 35% of its height.
+      return m.Align(
+        alignment: m.Alignment.bottomCenter,
+        child: BullMnemonicKeyboard(
+          enabledLetters: BullMnemonicKeyboard.qwerty.toSet().difference({'x'}),
+          canBackspace: true,
+          canAdvance: canAdvanceArg.value,
+          onLetter: (_) {},
+          onBackspace: () {},
+          onEnter: () {},
+          shuffleActive: shuffleActiveArg.value,
+          onToggleShuffle: () {},
+          shuffleHint: 'Scramble the keys and suggestions on every tap',
+          suggestions: const ['able', 'about', 'above'],
+          languages: _mnemonicLanguages,
+          onLanguage: (_) {},
+          languageHint: 'Recovery phrase language',
+        ),
+      );
+    },
   );
 }
 
-@widgetbook.UseCase(name: 'AZERTY with accents', type: BullMnemonicKeyboard)
 m.Widget bullMnemonicKeyboardAccentsUseCase(m.BuildContext context) {
   // Long press e for its accents, or open them with the page key.
   const rows = ['azertyuiop', 'qsdfghjklm', 'wxcvbn'];
@@ -398,7 +459,6 @@ m.Widget bullMnemonicKeyboardAccentsUseCase(m.BuildContext context) {
   );
 }
 
-@widgetbook.UseCase(name: 'Character grid', type: BullMnemonicKeyboard)
 m.Widget bullMnemonicKeyboardGridUseCase(m.BuildContext context) {
   final layout = [
     for (var code = 0x3042; code < 0x3042 + 44; code++)
@@ -426,28 +486,32 @@ m.Widget bullMnemonicKeyboardGridUseCase(m.BuildContext context) {
   );
 }
 
-@widgetbook.UseCase(name: 'Default', type: BullPinPad)
-m.Widget bullPinPadUseCase(m.BuildContext context) {
-  // Keys are surface-coloured, so the pad sits on the screen background, as on
-  // the PIN screens. Resize the viewport to watch the keys follow the space.
-  return m.ColoredBox(
-    color: context.bull.background,
-    child: m.Align(
-      alignment: m.Alignment.bottomCenter,
-      child: m.Padding(
-        padding: const m.EdgeInsets.all(16),
-        child: BullPinPad(
-          onDigit: (_) {},
-          onBackspace: () {},
-          scrambleHint: 'Scramble the digits on every tap',
-          enabled: context.knobs.boolean(label: 'enabled', initialValue: true),
+CataloguePreview bullPinPadUseCase() {
+  final enabledArg = BoolArg(true, name: 'enabled');
+  return (
+    args: [enabledArg],
+    builder: (context) {
+      // Keys are surface-coloured, so the pad sits on the screen background, as on
+      // the PIN screens. Resize the viewport to watch the keys follow the space.
+      return m.ColoredBox(
+        color: context.bull.background,
+        child: m.Align(
+          alignment: m.Alignment.bottomCenter,
+          child: m.Padding(
+            padding: const m.EdgeInsets.all(16),
+            child: BullPinPad(
+              onDigit: (_) {},
+              onBackspace: () {},
+              scrambleHint: 'Scramble the digits on every tap',
+              enabled: enabledArg.value,
+            ),
+          ),
         ),
-      ),
-    ),
+      );
+    },
   );
 }
 
-@widgetbook.UseCase(name: 'Closed', type: BullDropdown)
 m.Widget bullDropdownClosedUseCase(m.BuildContext context) {
   return _frame(
     context,
@@ -466,7 +530,6 @@ m.Widget bullDropdownClosedUseCase(m.BuildContext context) {
   );
 }
 
-@widgetbook.UseCase(name: 'Open menu (interact)', type: BullDropdown)
 m.Widget bullDropdownOpenUseCase(m.BuildContext context) {
   return _frame(
     context,
@@ -486,34 +549,64 @@ m.Widget bullDropdownOpenUseCase(m.BuildContext context) {
   );
 }
 
-@widgetbook.UseCase(name: 'Default', type: BullFilterChip)
-m.Widget bullFilterChipUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    BullFilterChip(
-      label: context.knobs.string(label: 'label', initialValue: 'Frozen'),
-      onRemove: () {},
-    ),
-  );
-}
-
-@widgetbook.UseCase(name: 'Default', type: BullInputText)
-m.Widget bullInputTextUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    m.SizedBox(
-      width: 320,
-      child: BullInputText(
-        value: context.knobs.string(label: 'value', initialValue: ''),
-        hint: context.knobs.string(label: 'hint', initialValue: 'Enter label'),
-        disabled: context.knobs.boolean(label: 'disabled'),
+m.Widget bullFilterSheetUseCase(m.BuildContext context) => _frame(
+  context,
+  BullFilterSheet(
+    groups: [
+      BullFilterGroup<int>.multi(
+        title: 'Type',
+        showAll: true,
+        selected: const {0, 2},
+        options: const {0: 'Send', 1: 'Receive', 2: 'Swap', 3: 'Buy'},
         onChanged: (_) {},
       ),
-    ),
+      BullFilterGroup<int>.single(
+        title: 'Status',
+        selected: 0,
+        options: const {0: 'All', 1: 'Frozen', 2: 'Unfrozen'},
+        onChanged: (_) {},
+      ),
+    ],
+    onReset: () {},
+  ),
+);
+
+CataloguePreview bullFilterChipUseCase() {
+  final labelArg = StringArg('Frozen', name: 'label');
+  return (
+    args: [labelArg],
+    builder: (context) {
+      return _frame(
+        context,
+        BullFilterChip(label: labelArg.value, onRemove: () {}),
+      );
+    },
   );
 }
 
-@widgetbook.UseCase(name: 'Default', type: BullPasteInput)
+CataloguePreview bullInputTextUseCase() {
+  final valueArg = StringArg('', name: 'value');
+  final hintArg = StringArg('Enter label', name: 'hint');
+  final disabledArg = BoolArg(false, name: 'disabled');
+  return (
+    args: [valueArg, hintArg, disabledArg],
+    builder: (context) {
+      return _frame(
+        context,
+        m.SizedBox(
+          width: 320,
+          child: BullInputText(
+            value: valueArg.value,
+            hint: hintArg.value,
+            disabled: disabledArg.value,
+            onChanged: (_) {},
+          ),
+        ),
+      );
+    },
+  );
+}
+
 m.Widget bullPasteInputUseCase(m.BuildContext context) {
   return _frame(
     context,
@@ -524,7 +617,6 @@ m.Widget bullPasteInputUseCase(m.BuildContext context) {
   );
 }
 
-@widgetbook.UseCase(name: 'Default', type: BullSelectableList)
 m.Widget bullSelectableListUseCase(m.BuildContext context) {
   return _frame(
     context,
@@ -555,96 +647,111 @@ m.Widget bullSelectableListUseCase(m.BuildContext context) {
 // Data display
 // ---------------------------------------------------------------------------
 
-@widgetbook.UseCase(name: 'Default', type: BullAddressText)
-m.Widget bullAddressTextUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    BullAddressText(
-      address: 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq',
-      onCopied: () {},
-      head: context.knobs.int.slider(
-        label: 'head',
-        initialValue: 8,
-        min: 4,
-        max: 16,
-      ),
-      tail: context.knobs.int.slider(
-        label: 'tail',
-        initialValue: 8,
-        min: 4,
-        max: 16,
-      ),
-    ),
+CataloguePreview bullAddressTextUseCase() {
+  final headArg = IntArg(
+    8,
+    name: 'head',
+    style: SliderIntArgStyle(min: 4, max: 16, divisions: 16 - 4),
   );
-}
-
-@widgetbook.UseCase(name: 'Default', type: BullBackupOptionCard)
-m.Widget bullBackupOptionCardUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    m.SizedBox(
-      width: 360,
-      child: BullBackupOptionCard(
-        icon: BullIcon(BullIcons.accountTree, color: context.bull.text),
-        title: context.knobs.string(
-          label: 'title',
-          initialValue: 'Recovery phrase',
+  final tailArg = IntArg(
+    8,
+    name: 'tail',
+    style: SliderIntArgStyle(min: 4, max: 16, divisions: 16 - 4),
+  );
+  return (
+    args: [headArg, tailArg],
+    builder: (context) {
+      return _frame(
+        context,
+        BullAddressText(
+          address: 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq',
+          onCopied: () {},
+          head: headArg.value,
+          tail: tailArg.value,
         ),
-        description: 'Write down 12 words and store them safely.',
-        tag: context.knobs.boolean(label: 'with tag', initialValue: true)
-            ? 'Recommended'
-            : null,
-        selected: context.knobs.boolean(label: 'choice', initialValue: false)
-            ? context.knobs.boolean(label: 'selected', initialValue: true)
-            : null,
-        onTap: () {},
-      ),
-    ),
+      );
+    },
   );
 }
 
-@widgetbook.UseCase(name: 'Label', type: BullBadge)
-m.Widget bullBadgeUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    BullBadge(
-      label: context.knobs.string(label: 'label', initialValue: 'Frozen'),
-      background: context.bull.info.withValues(alpha: 0.15),
-      foreground: context.bull.info,
-      icon: context.knobs.boolean(label: 'with icon', initialValue: true)
-          ? BullIcons.acUnit
-          : null,
-      uppercase: context.knobs.boolean(label: 'uppercase'),
-    ),
+CataloguePreview bullBackupOptionCardUseCase() {
+  final titleArg = StringArg('Recovery phrase', name: 'title');
+  final withTagArg = BoolArg(true, name: 'with tag');
+  final choiceArg = BoolArg(false, name: 'choice');
+  final selectedArg = BoolArg(true, name: 'selected');
+  return (
+    args: [titleArg, withTagArg, choiceArg, selectedArg],
+    builder: (context) {
+      return _frame(
+        context,
+        m.SizedBox(
+          width: 360,
+          child: BullBackupOptionCard(
+            icon: BullIcon(BullIcons.accountTree, color: context.bull.text),
+            title: titleArg.value,
+            description: 'Write down 12 words and store them safely.',
+            tag: withTagArg.value ? 'Recommended' : null,
+            selected: choiceArg.value ? selectedArg.value : null,
+            onTap: () {},
+          ),
+        ),
+      );
+    },
   );
 }
 
-@widgetbook.UseCase(name: 'Default', type: BullServerTile)
-m.Widget bullServerTileUseCase(m.BuildContext context) {
-  final unencrypted = context.knobs.boolean(label: 'unencrypted');
-  return _frame(
-    context,
-    m.SizedBox(
-      width: 360,
-      child: BullServerTile(
-        title: 'electrum.example.com:50002',
-        statusColor: context.bull.success,
-        statusLabel: 'Online',
-        badgeLabel: unencrypted ? 'Unencrypted' : 'Encrypted',
-        badgeIsWarning: unencrypted,
-        showDragHandle: context.knobs.boolean(label: 'drag handle'),
-        disabled: context.knobs.boolean(label: 'disabled'),
-        disabledLabel: 'Not used',
-        onDelete: context.knobs.boolean(label: 'deletable', initialValue: true)
-            ? () {}
-            : null,
-        deleteTooltip: 'Delete',
-      ),
-    ),
+CataloguePreview bullBadgeUseCase() {
+  final labelArg = StringArg('Frozen', name: 'label');
+  final withIconArg = BoolArg(true, name: 'with icon');
+  final uppercaseArg = BoolArg(false, name: 'uppercase');
+  return (
+    args: [labelArg, withIconArg, uppercaseArg],
+    builder: (context) {
+      return _frame(
+        context,
+        BullBadge(
+          label: labelArg.value,
+          background: context.bull.info.withValues(alpha: 0.15),
+          foreground: context.bull.info,
+          icon: withIconArg.value ? BullIcons.acUnit : null,
+          uppercase: uppercaseArg.value,
+        ),
+      );
+    },
   );
 }
 
-@widgetbook.UseCase(name: 'Default', type: BullBorderedTile)
+CataloguePreview bullServerTileUseCase() {
+  final unencryptedArg = BoolArg(false, name: 'unencrypted');
+  final dragHandleArg = BoolArg(false, name: 'drag handle');
+  final disabledArg = BoolArg(false, name: 'disabled');
+  final deletableArg = BoolArg(true, name: 'deletable');
+  return (
+    args: [unencryptedArg, dragHandleArg, disabledArg, deletableArg],
+    builder: (context) {
+      final unencrypted = unencryptedArg.value;
+      return _frame(
+        context,
+        m.SizedBox(
+          width: 360,
+          child: BullServerTile(
+            title: 'electrum.example.com:50002',
+            statusColor: context.bull.success,
+            statusLabel: 'Online',
+            badgeLabel: unencrypted ? 'Unencrypted' : 'Encrypted',
+            badgeIsWarning: unencrypted,
+            showDragHandle: dragHandleArg.value,
+            disabled: disabledArg.value,
+            disabledLabel: 'Not used',
+            onDelete: deletableArg.value ? () {} : null,
+            deleteTooltip: 'Delete',
+          ),
+        ),
+      );
+    },
+  );
+}
+
 m.Widget bullBorderedTileUseCase(m.BuildContext context) {
   return _frame(
     context,
@@ -668,7 +775,6 @@ m.Widget bullBorderedTileUseCase(m.BuildContext context) {
   );
 }
 
-@widgetbook.UseCase(name: 'Default', type: BullDetailsTable)
 m.Widget bullDetailsTableUseCase(m.BuildContext context) {
   return _frame(
     context,
@@ -689,117 +795,145 @@ m.Widget bullDetailsTableUseCase(m.BuildContext context) {
   );
 }
 
-@widgetbook.UseCase(name: 'Default', type: BullInfoBar)
-m.Widget bullInfoBarUseCase(m.BuildContext context) {
-  final tone = context.knobs.object.dropdown<BullInfoTone>(
-    label: 'tone',
-    options: BullInfoTone.values,
+CataloguePreview bullInfoBarUseCase() {
+  final toneArg = SingleArg<BullInfoTone>(
+    BullInfoTone.values.first,
+    name: 'tone',
+    values: BullInfoTone.values,
     labelBuilder: (t) => t.name,
   );
-  return _frame(
-    context,
-    m.SizedBox(
-      width: 360,
-      child: BullInfoBar(
-        message: context.knobs.string(
-          label: 'message',
-          initialValue: 'This UTXO is frozen and will not be spent.',
+  final messageArg = StringArg(
+    'This UTXO is frozen and will not be spent.',
+    name: 'message',
+  );
+  return (
+    args: [toneArg, messageArg],
+    builder: (context) {
+      final tone = toneArg.value;
+      return _frame(
+        context,
+        m.SizedBox(
+          width: 360,
+          child: BullInfoBar(message: messageArg.value, tone: tone),
         ),
-        tone: tone,
-      ),
-    ),
+      );
+    },
   );
 }
 
-@widgetbook.UseCase(name: 'Default', type: BullInfoCard)
-m.Widget bullInfoCardUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    m.SizedBox(
-      width: 360,
-      child: BullInfoCard(
-        title: context.knobs.string(label: 'title', initialValue: 'Heads up'),
-        description: 'Your change output stays on the same keychain.',
-        tagColor: context.bull.warning,
-        bgColor: context.bull.warning.withValues(alpha: 0.12),
-        boldDescription: context.knobs.boolean(label: 'bold description'),
-      ),
-    ),
-  );
-}
-
-@widgetbook.UseCase(name: 'Default', type: BullCopyField)
-m.Widget bullCopyFieldUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    m.SizedBox(
-      width: 360,
-      child: BullCopyField(
-        text: context.knobs.string(
-          label: 'text',
-          initialValue: '4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b',
+CataloguePreview bullInfoCardUseCase() {
+  final titleArg = StringArg('Heads up', name: 'title');
+  final boldDescriptionArg = BoolArg(false, name: 'bold description');
+  return (
+    args: [titleArg, boldDescriptionArg],
+    builder: (context) {
+      return _frame(
+        context,
+        m.SizedBox(
+          width: 360,
+          child: BullInfoCard(
+            title: titleArg.value,
+            description: 'Your change output stays on the same keychain.',
+            tagColor: context.bull.warning,
+            bgColor: context.bull.warning.withValues(alpha: 0.12),
+            boldDescription: boldDescriptionArg.value,
+          ),
         ),
-        copiedMessage: 'Copied to clipboard',
-        maxLines: 1,
-        overflow: m.TextOverflow.ellipsis,
-      ),
-    ),
+      );
+    },
   );
 }
 
-@widgetbook.UseCase(name: 'Default', type: BullLabelChip)
-m.Widget bullLabelChipUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    BullLabelChip(
-      label: context.knobs.string(label: 'label', initialValue: 'savings'),
-      onRemove: context.knobs.boolean(label: 'removable', initialValue: true)
-          ? () {}
-          : null,
-      removeTooltip: 'Remove',
-    ),
+CataloguePreview bullCopyFieldUseCase() {
+  final textArg = StringArg(
+    '4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b',
+    name: 'text',
   );
-}
-
-@widgetbook.UseCase(name: 'Default', type: BullOptionsTag)
-m.Widget bullOptionsTagUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    BullOptionsTag(
-      text: context.knobs.string(label: 'text', initialValue: 'NEW'),
-    ),
-  );
-}
-
-@widgetbook.UseCase(name: 'Default', type: BullSettingsEntryItem)
-m.Widget bullSettingsEntryItemUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    m.SizedBox(
-      width: 360,
-      child: BullSettingsEntryItem(
-        icon: BullIcons.tune,
-        title: context.knobs.string(
-          label: 'title',
-          initialValue: 'Preferences',
+  return (
+    args: [textArg],
+    builder: (context) {
+      return _frame(
+        context,
+        m.SizedBox(
+          width: 360,
+          child: BullCopyField(
+            text: textArg.value,
+            copiedMessage: 'Copied to clipboard',
+            maxLines: 1,
+            overflow: m.TextOverflow.ellipsis,
+          ),
         ),
-        isSuperUser: context.knobs.boolean(label: 'super user'),
-        onTap: () {},
-      ),
-    ),
+      );
+    },
   );
 }
 
-@widgetbook.UseCase(name: 'Default', type: BullStatTile)
-m.Widget bullStatTileUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    BullStatTile(
-      label: context.knobs.string(label: 'label', initialValue: 'Balance'),
-      value: context.knobs.string(label: 'value', initialValue: '0.5421 BTC'),
-      sub: '\$53,210',
-      accent: context.bull.success,
-    ),
+CataloguePreview bullLabelChipUseCase() {
+  final labelArg = StringArg('savings', name: 'label');
+  final removableArg = BoolArg(true, name: 'removable');
+  return (
+    args: [labelArg, removableArg],
+    builder: (context) {
+      return _frame(
+        context,
+        BullLabelChip(
+          label: labelArg.value,
+          onRemove: removableArg.value ? () {} : null,
+          removeTooltip: 'Remove',
+        ),
+      );
+    },
+  );
+}
+
+CataloguePreview bullOptionsTagUseCase() {
+  final textArg = StringArg('NEW', name: 'text');
+  return (
+    args: [textArg],
+    builder: (context) {
+      return _frame(context, BullOptionsTag(text: textArg.value));
+    },
+  );
+}
+
+CataloguePreview bullSettingsEntryItemUseCase() {
+  final titleArg = StringArg('Preferences', name: 'title');
+  final superUserArg = BoolArg(false, name: 'super user');
+  return (
+    args: [titleArg, superUserArg],
+    builder: (context) {
+      return _frame(
+        context,
+        m.SizedBox(
+          width: 360,
+          child: BullSettingsEntryItem(
+            icon: BullIcons.tune,
+            title: titleArg.value,
+            isSuperUser: superUserArg.value,
+            onTap: () {},
+          ),
+        ),
+      );
+    },
+  );
+}
+
+CataloguePreview bullStatTileUseCase() {
+  final labelArg = StringArg('Balance', name: 'label');
+  final valueArg = StringArg('0.5421 BTC', name: 'value');
+  return (
+    args: [labelArg, valueArg],
+    builder: (context) {
+      return _frame(
+        context,
+        BullStatTile(
+          label: labelArg.value,
+          value: valueArg.value,
+          sub: '\$53,210',
+          accent: context.bull.success,
+        ),
+      );
+    },
   );
 }
 
@@ -807,29 +941,32 @@ m.Widget bullStatTileUseCase(m.BuildContext context) {
 // Feedback
 // ---------------------------------------------------------------------------
 
-@widgetbook.UseCase(name: 'Counting down', type: BullCountdown)
-m.Widget bullCountdownUseCase(m.BuildContext context) {
-  final minutes = context.knobs.int.slider(
-    label: 'minutes',
-    initialValue: 10,
-    min: 1,
-    max: 60,
+CataloguePreview bullCountdownUseCase() {
+  final minutesArg = IntArg(
+    10,
+    name: 'minutes',
+    style: SliderIntArgStyle(min: 1, max: 60, divisions: 60 - 1),
   );
-  return _frame(
-    context,
-    BullCountdown(
-      until: DateTime.now().add(Duration(minutes: minutes)),
-      textStyle: context.bullType.subtitle
-          .copyWith(fontWeight: m.FontWeight.w700)
-          .copyWith(
-            fontFeatures: const [m.FontFeature.tabularFigures()],
-            color: context.bull.text,
-          ),
-    ),
+  return (
+    args: [minutesArg],
+    builder: (context) {
+      final minutes = minutesArg.value;
+      return _frame(
+        context,
+        BullCountdown(
+          until: DateTime.now().add(Duration(minutes: minutes)),
+          textStyle: context.bullType.subtitle
+              .copyWith(fontWeight: m.FontWeight.w700)
+              .copyWith(
+                fontFeatures: const [m.FontFeature.tabularFigures()],
+                color: context.bull.text,
+              ),
+        ),
+      );
+    },
   );
 }
 
-@widgetbook.UseCase(name: 'Almost done', type: BullCountdown)
 m.Widget bullCountdownShortUseCase(m.BuildContext context) {
   return _frame(
     context,
@@ -845,20 +982,22 @@ m.Widget bullCountdownShortUseCase(m.BuildContext context) {
   );
 }
 
-@widgetbook.UseCase(name: 'Default', type: BullFadingLinearProgress)
-m.Widget bullFadingLinearProgressUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    m.SizedBox(
-      width: 320,
-      child: BullFadingLinearProgress(
-        trigger: context.knobs.boolean(label: 'trigger', initialValue: true),
-      ),
-    ),
+CataloguePreview bullFadingLinearProgressUseCase() {
+  final triggerArg = BoolArg(true, name: 'trigger');
+  return (
+    args: [triggerArg],
+    builder: (context) {
+      return _frame(
+        context,
+        m.SizedBox(
+          width: 320,
+          child: BullFadingLinearProgress(trigger: triggerArg.value),
+        ),
+      );
+    },
   );
 }
 
-@widgetbook.UseCase(name: 'Default', type: BullRefreshIndicator)
 m.Widget bullRefreshIndicatorUseCase(m.BuildContext context) {
   return BullRefreshIndicator(
     onRefresh: () async {},
@@ -876,23 +1015,23 @@ m.Widget bullRefreshIndicatorUseCase(m.BuildContext context) {
   );
 }
 
-@widgetbook.UseCase(name: 'Box', type: BullShimmerBox)
-m.Widget bullShimmerBoxUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    BullShimmerBox(
-      height: context.knobs.double.slider(
-        label: 'height',
-        initialValue: 80,
-        min: 16,
-        max: 200,
-      ),
-      width: 240,
-    ),
+CataloguePreview bullShimmerBoxUseCase() {
+  final heightArg = DoubleArg(
+    80,
+    name: 'height',
+    style: SliderDoubleArgStyle(min: 16, max: 200, divisions: (200 - 16) * 10),
+  );
+  return (
+    args: [heightArg],
+    builder: (context) {
+      return _frame(
+        context,
+        BullShimmerBox(height: heightArg.value, width: 240),
+      );
+    },
   );
 }
 
-@widgetbook.UseCase(name: 'Line', type: BullShimmerLine)
 m.Widget bullShimmerLineUseCase(m.BuildContext context) {
   return _frame(
     context,
@@ -900,43 +1039,49 @@ m.Widget bullShimmerLineUseCase(m.BuildContext context) {
   );
 }
 
-@widgetbook.UseCase(name: 'Default', type: BullErrorState)
-m.Widget bullErrorStateUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    BullErrorState(
-      message: context.knobs.string(
-        label: 'message',
-        initialValue: 'Could not load your recipients.',
-      ),
-      retryLabel: 'Retry',
-      onRetry: context.knobs.boolean(label: 'enabled', initialValue: true)
-          ? () {}
-          : null,
-    ),
+CataloguePreview bullErrorStateUseCase() {
+  final messageArg = StringArg(
+    'Could not load your recipients.',
+    name: 'message',
+  );
+  final enabledArg = BoolArg(true, name: 'enabled');
+  return (
+    args: [messageArg, enabledArg],
+    builder: (context) {
+      return _frame(
+        context,
+        BullErrorState(
+          message: messageArg.value,
+          retryLabel: 'Retry',
+          onRetry: enabledArg.value ? () {} : null,
+        ),
+      );
+    },
   );
 }
 
-@widgetbook.UseCase(name: 'Show (tap)', type: BullSnackBar)
-m.Widget bullSnackBarUseCase(m.BuildContext context) {
-  final withAction = context.knobs.boolean(
-    label: 'with action',
-    initialValue: true,
-  );
-  return _frame(
-    context,
-    BullButton.secondary(
-      label: 'Show snack bar',
-      onPressed: () {
-        BullSnackBar.show(
-          context,
-          message: 'Address copied to clipboard',
-          leadingIcon: BullIcons.checkCircle,
-          actionLabel: withAction ? 'Undo' : null,
-          onAction: withAction ? () {} : null,
-        );
-      },
-    ),
+CataloguePreview bullSnackBarUseCase() {
+  final withActionArg = BoolArg(true, name: 'with action');
+  return (
+    args: [withActionArg],
+    builder: (context) {
+      final withAction = withActionArg.value;
+      return _frame(
+        context,
+        BullButton.secondary(
+          label: 'Show snack bar',
+          onPressed: () {
+            BullSnackBar.show(
+              context,
+              message: 'Address copied to clipboard',
+              leadingIcon: BullIcons.checkCircle,
+              actionLabel: withAction ? 'Undo' : null,
+              onAction: withAction ? () {} : null,
+            );
+          },
+        ),
+      );
+    },
   );
 }
 
@@ -944,7 +1089,6 @@ m.Widget bullSnackBarUseCase(m.BuildContext context) {
 // Layout
 // ---------------------------------------------------------------------------
 
-@widgetbook.UseCase(name: 'Default', type: BullScrollableColumn)
 m.Widget bullScrollableColumnUseCase(m.BuildContext context) {
   return BullScrollableColumn(
     spacing: 12,
@@ -957,34 +1101,37 @@ m.Widget bullScrollableColumnUseCase(m.BuildContext context) {
   );
 }
 
-@widgetbook.UseCase(name: 'Default', type: BullCarousel)
-m.Widget bullCarouselUseCase(m.BuildContext context) {
-  final count = context.knobs.int.slider(
-    label: 'pages',
-    initialValue: 2,
-    min: 1,
-    max: 4,
+CataloguePreview bullCarouselUseCase() {
+  final pagesArg = IntArg(
+    2,
+    name: 'pages',
+    style: SliderIntArgStyle(min: 1, max: 4, divisions: 4 - 1),
   );
-  return _frame(
-    context,
-    m.SizedBox(
-      width: 360,
-      child: BullCarousel(
-        children: [
-          for (var i = 0; i < count; i++)
-            BullInfoCard(
-              title: 'Warning ${i + 1}',
-              description: 'Swipe to see the next card.',
-              tagColor: context.bull.error,
-              bgColor: context.bull.error.withValues(alpha: 0.12),
-            ),
-        ],
-      ),
-    ),
+  return (
+    args: [pagesArg],
+    builder: (context) {
+      final count = pagesArg.value;
+      return _frame(
+        context,
+        m.SizedBox(
+          width: 360,
+          child: BullCarousel(
+            children: [
+              for (var i = 0; i < count; i++)
+                BullInfoCard(
+                  title: 'Warning ${i + 1}',
+                  description: 'Swipe to see the next card.',
+                  tagColor: context.bull.error,
+                  bgColor: context.bull.error.withValues(alpha: 0.12),
+                ),
+            ],
+          ),
+        ),
+      );
+    },
   );
 }
 
-@widgetbook.UseCase(name: 'Default', type: BullStackedPage)
 m.Widget bullStackedPageUseCase(m.BuildContext context) {
   return BullStackedPage(
     bottomChild: BullButton.primary(label: 'Confirm', onPressed: () {}),
@@ -994,7 +1141,6 @@ m.Widget bullStackedPageUseCase(m.BuildContext context) {
   );
 }
 
-@widgetbook.UseCase(name: 'Default', type: BullPullableBody)
 m.Widget bullPullableBodyUseCase(m.BuildContext context) {
   return BullPullableBody(
     onRefresh: () async {},
@@ -1013,7 +1159,6 @@ m.Widget bullPullableBodyUseCase(m.BuildContext context) {
 // Overlays (rendered inline so they show without a launch action)
 // ---------------------------------------------------------------------------
 
-@widgetbook.UseCase(name: 'Collapsing title', type: BullPageShell)
 m.Widget bullPageShellUseCase(m.BuildContext context) => BullPageShell(
   collapsingTitle: 'Before you start',
   body: m.Column(
@@ -1030,20 +1175,26 @@ m.Widget bullPageShellUseCase(m.BuildContext context) => BullPageShell(
   footerActions: [BullButton.primary(label: 'Continue', onPressed: () {})],
 );
 
-@widgetbook.UseCase(name: 'Default', type: BullGuidanceBlock)
-m.Widget bullGuidanceBlockUseCase(m.BuildContext context) => _frame(
-  context,
-  BullGuidanceBlock(
-    icon: m.Icons.shield_outlined,
-    title: 'Have a backup?',
-    message: context.knobs.string(
-      label: 'Message',
-      initialValue: 'Keep your backup somewhere safe.',
-    ),
-  ),
-);
+CataloguePreview bullGuidanceBlockUseCase() {
+  final messageArg = StringArg(
+    'Keep your backup somewhere safe.',
+    name: 'Message',
+  );
+  return (
+    args: [messageArg],
+    builder: (context) {
+      return _frame(
+        context,
+        BullGuidanceBlock(
+          icon: m.Icons.shield_outlined,
+          title: 'Have a backup?',
+          message: messageArg.value,
+        ),
+      );
+    },
+  );
+}
 
-@widgetbook.UseCase(name: 'Scrolling form', type: BullSheetContent)
 m.Widget bullSheetContentUseCase(m.BuildContext context) => _frame(
   context,
   BullButton.primary(
@@ -1076,7 +1227,6 @@ m.Widget bullSheetContentUseCase(m.BuildContext context) => _frame(
   ),
 );
 
-@widgetbook.UseCase(name: 'Inline', type: BullBottomSheet)
 m.Widget bullBottomSheetUseCase(m.BuildContext context) {
   return _frame(
     context,
@@ -1103,7 +1253,6 @@ m.Widget bullBottomSheetUseCase(m.BuildContext context) {
   );
 }
 
-@widgetbook.UseCase(name: 'Inline', type: BullDialog)
 m.Widget bullDialogUseCase(m.BuildContext context) {
   return _frame(
     context,
@@ -1130,48 +1279,52 @@ m.Widget bullDialogUseCase(m.BuildContext context) {
   );
 }
 
-@widgetbook.UseCase(name: 'Inline', type: BullConfirmDialog)
-m.Widget bullConfirmDialogUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    BullDialog(
-      child: BullConfirmDialog(
-        title: context.knobs.string(
-          label: 'title',
-          initialValue: 'Delete custom server?',
+CataloguePreview bullConfirmDialogUseCase() {
+  final titleArg = StringArg('Delete custom server?', name: 'title');
+  final messageArg = StringArg(
+    'This server will no longer be used.',
+    name: 'message',
+  );
+  return (
+    args: [titleArg, messageArg],
+    builder: (context) {
+      return _frame(
+        context,
+        BullDialog(
+          child: BullConfirmDialog(
+            title: titleArg.value,
+            message: messageArg.value,
+            confirmLabel: 'Delete',
+            cancelLabel: 'Cancel',
+          ),
         ),
-        message: context.knobs.string(
-          label: 'message',
-          initialValue: 'This server will no longer be used.',
-        ),
-        confirmLabel: 'Delete',
-        cancelLabel: 'Cancel',
-      ),
-    ),
+      );
+    },
   );
 }
 
-@widgetbook.UseCase(name: 'Inline', type: BullInstructionsSheet)
-m.Widget bullInstructionsSheetUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    BullInstructionsSheet(
-      title: context.knobs.string(
-        label: 'title',
-        initialValue: 'Before you start',
-      ),
-      subtitle: 'Follow these steps carefully.',
-      instructions: const [
-        'Write down your recovery phrase.',
-        'Store it somewhere safe and offline.',
-        'Never share it with anyone.',
-      ],
-      onClose: () {},
-    ),
+CataloguePreview bullInstructionsSheetUseCase() {
+  final titleArg = StringArg('Before you start', name: 'title');
+  return (
+    args: [titleArg],
+    builder: (context) {
+      return _frame(
+        context,
+        BullInstructionsSheet(
+          title: titleArg.value,
+          subtitle: 'Follow these steps carefully.',
+          instructions: const [
+            'Write down your recovery phrase.',
+            'Store it somewhere safe and offline.',
+            'Never share it with anyone.',
+          ],
+          onClose: () {},
+        ),
+      );
+    },
   );
 }
 
-@widgetbook.UseCase(name: 'Inline', type: BullPickerSheet)
 m.Widget bullPickerSheetUseCase(m.BuildContext context) {
   return _frame(
     context,

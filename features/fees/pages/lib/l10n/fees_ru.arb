@@ -23,5 +23,17 @@
   "feeSourceElectrumDescription": "Оценка комиссии с вашего сервера Electrum.",
   "feeSourceMempoolDescription": "Актуальные ставки комиссии с вашего сервера Mempool (Кошелёк › Серверы).",
   "feeSourceRetry": "Retry",
-  "feeSourceTitle": "Источник оценки комиссии"
+  "feeSourceTitle": "Источник оценки комиссии",
+  "sendCustomTotalMode": "Всего (sats)",
+  "sendCustomRateMode": "Ставка (sat/vB)",
+  "sendUseThisFee": "Использовать эту комиссию",
+  "sendCustomMinimumRate": "Минимум {rate} sat/vB.",
+  "sendCustomMinimumTotal": "Минимум {amount} sats ({rate} sat/vB).",
+  "sendCustomSizeUnavailable": "Сначала введите сумму, чтобы рассчитать размер транзакции.",
+  "sendCustomInvalid": "Введите корректную комиссию.",
+  "sendCustomSubOne": "Транзакции ниже 1 sat/vB могут подтверждаться дольше.",
+  "sendEdit": "Изменить",
+  "sendFeeTimeFast": "~10 мин",
+  "sendFeeCustom": "Своя",
+  "sendNetworkFees": "Сетевые сборы"
 }

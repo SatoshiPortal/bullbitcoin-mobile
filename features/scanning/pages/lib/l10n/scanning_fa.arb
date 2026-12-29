@@ -44,5 +44,8 @@
   },
   "nfcInvalidData": "هیچ داده‌ی NFC پشتیبانی‌شده‌ای پیدا نشد",
   "broadcastSignedTxColdcardNfcSheetTitle": "برای دریافت تراکنش امضاشده از طریق NFC، Coldcard خود را لمس کنید",
-  "importColdcardScanNfcSheetTitle": "برای وارد کردن توصیف‌گر کیف پول از طریق NFC، {deviceName} خود را لمس کنید"
+  "importColdcardScanNfcSheetTitle": "برای وارد کردن توصیف‌گر کیف پول از طریق NFC، {deviceName} خود را لمس کنید",
+  "qrScanGallery": "اسکن تصویر از گالری",
+  "qrScanTorch": "چراغ‌قوه",
+  "qrScanSwitchCamera": "تعویض دوربین"
 }

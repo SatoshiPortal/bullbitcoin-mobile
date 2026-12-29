@@ -153,14 +153,6 @@
   "@coinsLabels": {
     "description": "Label for the labels filter section"
   },
-  "coinsReset": "Нулиране",
-  "@coinsReset": {
-    "description": "Reset filters button in the sort & filter sheet"
-  },
-  "coinsApply": "Приложи",
-  "@coinsApply": {
-    "description": "Apply filters button in the sort & filter sheet"
-  },
   "coinsSelectedCount": "{count, plural, one{{count} избрана} other{{count} избрани}}",
   "@coinsSelectedCount": {
     "description": "Selection count in the selection app bar / action bar",

@@ -2,11 +2,7 @@ import 'package:primitives/primitives.dart' show Failure;
 
 /// Closed set of every failure the broadcast flow surfaces to the user.
 ///
-/// Foreign errors (BDK, Electrum, NFC parsing) are caught at the boundary that
-/// owns the call (the cubit for scan/parse, the broadcast use-case) and mapped
-/// into one of these variants; the raw reason stays in the logs. `sealed` keeps
-/// it closed (exhaustive switches; no foreign variants). Pure Dart — the
-/// user-facing message lives in `broadcast_signed_tx_failure_l10n.dart`.
+/// Foreign failures are mapped at the boundary that owns the call. The family stays closed, and user-facing messages live in `broadcast_signed_tx_failure_l10n.dart`.
 sealed class BroadcastSignedTxFailure extends Failure {
   const BroadcastSignedTxFailure([super.logMessage]);
 }
@@ -17,6 +13,10 @@ final class InvalidTransactionFailure extends BroadcastSignedTxFailure {
 
 final class InvalidPushTxFailure extends BroadcastSignedTxFailure {
   const InvalidPushTxFailure();
+}
+
+final class PushTxReadFailure extends BroadcastSignedTxFailure {
+  const PushTxReadFailure();
 }
 
 final class BroadcastFailedFailure extends BroadcastSignedTxFailure {

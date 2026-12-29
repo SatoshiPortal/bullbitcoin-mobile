@@ -5,7 +5,9 @@ import 'package:primitives/primitives.dart'
         NetworkEnv,
         NetworkPersistenceCode,
         tryNetworkFromPersistenceCode;
+import 'package:swaps/src/domain/entities/pending_claim.dart';
 import 'package:swaps/src/domain/entities/swap.dart';
+import 'package:swaps/src/log.dart';
 
 part 'swap_model.freezed.dart';
 part 'swap_model.g.dart';
@@ -25,6 +27,12 @@ sealed class SwapModel with _$SwapModel {
     String? receiveAddress,
     String? receiveTxid,
     @Default(false) bool wasDirectPayment,
+    @Default(false) bool preimageSent,
+    String? pendingClaimTx,
+    String? pendingClaimTxid,
+    int? pendingClaimFee,
+    String? pendingClaimAddress,
+    @Default(0) int pendingClaimFailedBroadcasts,
     int? completionTime,
     int? boltzFees,
     int? lockupFees,
@@ -78,6 +86,12 @@ sealed class SwapModel with _$SwapModel {
     String? receiveWalletId,
     String? receiveAddress,
     String? receiveTxid,
+    @Default(false) bool preimageSent,
+    String? pendingClaimTx,
+    String? pendingClaimTxid,
+    int? pendingClaimFee,
+    String? pendingClaimAddress,
+    @Default(0) int pendingClaimFailedBroadcasts,
     String? refundAddress,
     String? refundTxid,
     int? completionTime,
@@ -107,6 +121,9 @@ sealed class SwapModel with _$SwapModel {
         receiveAddress: final receiveAddress,
         receiveTxid: final receiveTxid,
         wasDirectPayment: final wasDirectPayment,
+        preimageSent: final preimageSent,
+        pendingClaim: final pendingClaim,
+        refusedClaims: final refusedClaims,
         fees: final fees,
         expectedOnchainAmount: final expectedOnchainAmount,
         completionTime: final completionTime,
@@ -125,6 +142,14 @@ sealed class SwapModel with _$SwapModel {
           receiveAddress: receiveAddress,
           receiveTxid: receiveTxid,
           wasDirectPayment: wasDirectPayment,
+          preimageSent: preimageSent,
+          pendingClaimTx: pendingClaim?.txHex,
+          pendingClaimTxid: pendingClaim?.txid,
+          pendingClaimFee: pendingClaim?.feeSat,
+          pendingClaimAddress: pendingClaim?.address,
+          pendingClaimFailedBroadcasts: pendingClaim == null
+              ? 0
+              : refusedClaims,
           completionTime: completionTime?.millisecondsSinceEpoch,
           boltzFees: fees?.boltzFee,
           lockupFees: fees?.lockupFee,
@@ -196,6 +221,9 @@ sealed class SwapModel with _$SwapModel {
         receiveWalletId: final receiveWalletId,
         receiveAddress: final receiveAddress,
         receiveTxid: final receiveTxid,
+        preimageSent: final preimageSent,
+        pendingClaim: final pendingClaim,
+        refusedClaims: final refusedClaims,
         refundAddress: final refundAddress,
         refundTxid: final refundTxid,
         fees: final fees,
@@ -220,6 +248,14 @@ sealed class SwapModel with _$SwapModel {
           receiveWalletId: receiveWalletId,
           receiveAddress: receiveAddress,
           receiveTxid: receiveTxid,
+          preimageSent: preimageSent,
+          pendingClaimTx: pendingClaim?.txHex,
+          pendingClaimTxid: pendingClaim?.txid,
+          pendingClaimFee: pendingClaim?.feeSat,
+          pendingClaimAddress: pendingClaim?.address,
+          pendingClaimFailedBroadcasts: pendingClaim == null
+              ? 0
+              : refusedClaims,
           refundAddress: refundAddress,
           refundTxid: refundTxid,
           completionTime: completionTime?.millisecondsSinceEpoch,
@@ -236,8 +272,9 @@ sealed class SwapModel with _$SwapModel {
   }
 
   Swap toEntity() {
-    final swapType = SwapType.values.byName(type);
-    final swapStatus = SwapStatus.values.byName(status);
+    final swapType = _stored(SwapType.values, type, 'type');
+    final swapStatus = _stored(SwapStatus.values, status, 'status');
+    final swapProvider = _stored(SwapProvider.values, provider, 'provider');
     final resolvedNetwork = tryNetworkFromPersistenceCode(network);
     if (resolvedNetwork == null) {
       throw const FormatException('Stored swap has an unknown network');
@@ -253,13 +290,18 @@ sealed class SwapModel with _$SwapModel {
         :final receiveAddress,
         :final receiveTxid,
         :final wasDirectPayment,
+        :final preimageSent,
+        :final pendingClaimTx,
+        :final pendingClaimTxid,
+        :final pendingClaimFee,
+        :final pendingClaimAddress,
+        :final pendingClaimFailedBroadcasts,
         :final boltzFees,
         :final lockupFees,
         :final claimFees,
         :final expectedOnchainAmount,
         :final completionTime,
         :final recovered,
-        :final provider,
       ) =>
         Swap.lnReceive(
           id: id,
@@ -273,6 +315,14 @@ sealed class SwapModel with _$SwapModel {
           receiveAddress: receiveAddress,
           receiveTxid: receiveTxid,
           wasDirectPayment: wasDirectPayment,
+          preimageSent: preimageSent,
+          pendingClaim: _pendingClaim(
+            pendingClaimTx,
+            pendingClaimTxid,
+            pendingClaimFee,
+            pendingClaimAddress,
+          ),
+          refusedClaims: pendingClaimFailedBroadcasts,
           fees: SwapFees(
             boltzFee: boltzFees,
             lockupFee: lockupFees,
@@ -283,7 +333,7 @@ sealed class SwapModel with _$SwapModel {
               ? DateTime.fromMillisecondsSinceEpoch(completionTime)
               : null,
           recovered: recovered,
-          provider: SwapProvider.values.byName(provider),
+          provider: swapProvider,
         ),
       LnSendSwapModel(
         :final id,
@@ -304,7 +354,6 @@ sealed class SwapModel with _$SwapModel {
         :final refundFees,
         :final completionTime,
         :final recovered,
-        :final provider,
       ) =>
         Swap.lnSend(
           id: id,
@@ -333,7 +382,7 @@ sealed class SwapModel with _$SwapModel {
               ? DateTime.fromMillisecondsSinceEpoch(completionTime)
               : null,
           recovered: recovered,
-          provider: SwapProvider.values.byName(provider),
+          provider: swapProvider,
         ),
       ChainSwapModel(
         :final id,
@@ -345,6 +394,12 @@ sealed class SwapModel with _$SwapModel {
         :final receiveWalletId,
         :final receiveAddress,
         :final receiveTxid,
+        :final preimageSent,
+        :final pendingClaimTx,
+        :final pendingClaimTxid,
+        :final pendingClaimFee,
+        :final pendingClaimAddress,
+        :final pendingClaimFailedBroadcasts,
         :final paymentAddress,
         :final paymentAmount,
         :final refundAddress,
@@ -357,7 +412,6 @@ sealed class SwapModel with _$SwapModel {
         :final expectedOnchainAmount,
         :final completionTime,
         :final recovered,
-        :final provider,
       ) =>
         Swap.chain(
           id: id,
@@ -375,6 +429,14 @@ sealed class SwapModel with _$SwapModel {
           receiveWalletId: receiveWalletId,
           receiveAddress: receiveAddress,
           receiveTxid: receiveTxid,
+          preimageSent: preimageSent,
+          pendingClaim: _pendingClaim(
+            pendingClaimTx,
+            pendingClaimTxid,
+            pendingClaimFee,
+            pendingClaimAddress,
+          ),
+          refusedClaims: pendingClaimFailedBroadcasts,
           refundAddress: refundAddress,
           refundTxid: refundTxid,
           fees: SwapFees(
@@ -389,7 +451,7 @@ sealed class SwapModel with _$SwapModel {
               ? DateTime.fromMillisecondsSinceEpoch(completionTime)
               : null,
           recovered: recovered,
-          provider: SwapProvider.values.byName(provider),
+          provider: swapProvider,
         ),
     };
   }
@@ -400,6 +462,14 @@ sealed class SwapModel with _$SwapModel {
     LnSendSwapModel(:final id) => id,
     ChainSwapModel(:final id) => id,
   };
+
+  static T _stored<T extends Enum>(List<T> values, String name, String what) {
+    final value = values.asNameMap()[name];
+    if (value == null) {
+      throw FormatException('Stored swap has an unknown $what');
+    }
+    return value;
+  }
 
   /// The chain-qualified network this persisted swap belongs to.
   ///
@@ -418,4 +488,33 @@ sealed class SwapModel with _$SwapModel {
   // Factory methods for JSON serialization/deserialization
   factory SwapModel.fromJson(Map<String, dynamic> json) =>
       _$SwapModelFromJson(json);
+}
+
+PendingClaim? _pendingClaim(
+  String? txHex,
+  String? txid,
+  int? feeSat,
+  String? address,
+) => txHex == null || txid == null || feeSat == null || address == null
+    ? null
+    : PendingClaim(txHex: txHex, txid: txid, feeSat: feeSat, address: address);
+
+/// The swaps of [models] that decode; a row that does not is left in storage
+/// and out of the list, so one damaged row never hides the others.
+List<Swap> readableSwaps(Iterable<SwapModel> models) {
+  final swaps = <Swap>[];
+  var unreadable = 0;
+  for (final model in models) {
+    try {
+      swaps.add(model.toEntity());
+    } on FormatException {
+      unreadable++;
+    }
+  }
+  if (unreadable > 0) {
+    swapsLog.warning(
+      'SWAPS: unreadable stored swap(s) skipped count=$unreadable',
+    );
+  }
+  return swaps;
 }

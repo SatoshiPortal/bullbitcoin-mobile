@@ -30,8 +30,6 @@
   "exchangeReferralsContactSupportMessage": "우리의 추천 프로그램에 대해 자세히 알아보기",
   "exchangeReferralsMissionLink": "bullbitcoin.com/출금",
   "exchangeReferralsTitle": "Referral 부호",
-  "exchangeSecurityAccessSettingsButton": "액세스 설정",
-  "exchangeSecurityManage2FAPasswordLabel": "2FA 및 암호 관리",
   "exchangeSettingsErrorDocumentAlreadySubmitted": "이미 서류가 제출되었습니다.",
   "exchangeSettingsErrorDocumentEmpty": "해당 파일이 비어 있습니다. 다른 파일을 선택하세요.",
   "exchangeSettingsErrorDocumentTooLarge": "파일이 너무 큽니다. 더 작은 파일을 선택하세요.",
@@ -302,7 +300,6 @@
   "recipientsListEmpty": "수신자를 찾을 수 없습니다.",
   "recipientsContinue": "계속",
   "recipientsJurisdictionAll": "전체 관할 지역",
-  "recipientsFilterAll": "전체",
   "recipientsJurisdictionCanada": "🇨🇦 캐나다",
   "recipientsJurisdictionEurope": "🇪🇺 유럽 (SEPA)",
   "recipientsJurisdictionMexico": "🇲🇽 멕시코",
@@ -676,10 +673,6 @@
   "@dcaSetupTitle": {
     "description": "AppBar title for DCA setup screen"
   },
-  "sellAdvancedOptions": "고급 옵션",
-  "@sellAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "payInstantPayments": "즉시 결제",
   "@payInstantPayments": {
     "description": "Display text for instant payment wallet"
@@ -854,14 +847,11 @@
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
   },
-  "payAdvancedOptions": "고급 옵션",
-  "@payAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "sellOrderNumber": "주문 번호",
   "@sellOrderNumber": {
     "description": "Label for order number"
   },
+  "sellNotEnoughFundsForFee": "이 금액과 네트워크 수수료를 지불하기에 이 지갑의 잔액이 부족합니다.",
   "payAdvancedSettings": "고급 설정",
   "@payAdvancedSettings": {
     "description": "Button for advanced settings"
@@ -1038,7 +1028,6 @@
   "exchangePayinLeaveTitle": "이 결제를 나갈까요?",
   "exchangePayinLeaveMessage": "이미 결제했다면 거래소는 그대로 받게 됩니다. 결제하지 않았다면 주문은 기한에 만료됩니다.",
   "exchangePayinStay": "머무르기",
-  "exchangePayinExternalTitle": "아래 주소로 정확히 이 금액을 보내세요",
   "exchangePayinExternalWaiting": "결제를 기다리는 중…",
   "exchangePayinRefusedByExchange": "거래소가 이 결제를 받지 않았습니다. 주문 번호와 함께 고객 지원에 문의하세요.",
   "exchangePayinOrderEnded": "결제를 보내기 전에 이 주문이 종료되었습니다. 아무것도 전송되지 않았습니다.",
@@ -1155,5 +1144,9 @@
   "exchangeLandingCreateAccount": "계정 만들기",
   "exchangeShowOnWalletHome": "지갑 홈 화면에 거래소 표시",
   "exchangeAccessResetBody": "재설정하면 거래소가 꺼지고 이 기기의 로그인 정보가 지워집니다.",
-  "exchangeDashboardAccountTooltip": "거래소 계정"
+  "exchangeDashboardAccountTooltip": "거래소 계정",
+  "sellNotEnoughFunds": "수수료를 포함하면 이 지갑의 잔액이 부족합니다. 최대 {amount}까지 판매할 수 있습니다.",
+  "withdrawInteracSecurityIntro": "e-Transfer를 받으려면 이 답변이 필요합니다.",
+  "exchangePayinExternalForRecipient": "{recipient}에게 {amount}",
+  "exchangeCopyAmount": "금액 복사"
 }

@@ -10,7 +10,9 @@ case "$engine" in docker|podman) ;; *) echo "Unsupported container engine" >&2; 
 # Core 32 currently returns a PSBT the pinned peer cannot parse.
 bitcoin=ghcr.io/getumbrel/docker-bitcoind@sha256:89185fc2792a9824cbe18f7ad4ead02a3a9a14adf5b34eb42f60ebec36201fa0
 electrs=ghcr.io/vulpemventures/electrs@sha256:999a2218f423c0fb167ee53b282aa7929a9d4abba38ef16f67f407acd00589d4
-runtime=docker.io/library/python@sha256:a83ba18aef0f865b1a4a611c2cf460fe446f2795673bbb9fe43be570439e3b39
+# The host-built mailroom can require Ubuntu 24.04's newer glibc symbols.
+# Only the host runs Python for readiness checks; the container needs glibc.
+runtime=docker.io/library/debian:trixie@sha256:fe7312b5f05bf5f43fad76bcd8945642e4e47a68aefd1b73f447615899d0fac1
 if [[ "${1:-}" == --pull-images && $# == 1 ]]; then
   for image in "$bitcoin" "$electrs" "$runtime"; do "$engine" pull "$image"; done
   exit 0

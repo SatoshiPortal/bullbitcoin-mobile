@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' show Point;
 
 import 'package:btc_map/src/domain/entities/geo_point.dart';
 import 'package:btc_map/src/domain/entities/merchant.dart';
@@ -18,6 +19,7 @@ class _MapPlatform extends MapLibrePlatform {
   final focuses = <Object>[];
   final sources = <SourceProperties>[];
   final jsonUpdates = <String>[];
+  final queriedRects = <Rect>[];
   Completer<void> updated = Completer<void>();
   OnPlatformViewCreatedCallback? created;
   Completer<void>? holdUpdate;
@@ -85,6 +87,16 @@ class _MapPlatform extends MapLibrePlatform {
   Future<LatLngBounds> getVisibleRegion() async => visible;
 
   @override
+  Future<List<Object?>> queryRenderedFeaturesInRect(
+    Rect rect,
+    List<String> layerIds,
+    String? filter,
+  ) async {
+    queriedRects.add(rect);
+    return [];
+  }
+
+  @override
   dynamic noSuchMethod(Invocation invocation) {
     if (invocation.memberName == #addCircleLayer ||
         invocation.memberName == #addSymbolLayer) {
@@ -130,6 +142,26 @@ void main() {
     }
     expect(platform.updated.isCompleted, isTrue, reason: 'native pins updated');
   }
+
+  testWidgets(
+    'queries Android taps in logical pixels at a high device pixel ratio',
+    (tester) async {
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await pump(tester, null);
+      platform.created?.call(0);
+      await tester.pump();
+      final map = tester.widget<MapLibreMap>(find.byType(MapLibreMap));
+      map.onStyleLoadedCallback?.call();
+      await tester.pump();
+
+      map.onMapClick?.call(const Point(50.0, 75.0), const LatLng(0, 0));
+      await tester.pump();
+
+      expect(platform.queriedRects, [const Rect.fromLTWH(34, 59, 32, 32)]);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
 
   testWidgets('loads merchant data through the native JSON path', (
     tester,

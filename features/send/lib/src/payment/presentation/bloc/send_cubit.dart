@@ -2015,14 +2015,6 @@ class SendCubit extends Cubit<SendState>
     }
     switch (created) {
       case Err(:final failure):
-        if (route.fallsBackToExchangeAfter(failure)) {
-          log.fine(
-            '[Send] Boltz unavailable, falling back to the exchange '
-            '(${failure.runtimeType})',
-          );
-          emit(state.copyWith(creatingSwap: false));
-          return _BoltzChainSendOutcome.useExchange;
-        }
         emit(
           state.copyWith(
             creatingSwap: false,
@@ -2579,12 +2571,23 @@ class SendCubit extends Cubit<SendState>
       if (paymentRequest is Bolt11PaymentRequest) {
         invoice = paymentRequest;
       } else {
+        final wallet = state.selectedWallet;
+        if (wallet == null) {
+          emit(
+            state.copyWith(
+              failure: const SendTransactionBuildFailure('No wallet selected'),
+              amountConfirmedClicked: false,
+            ),
+          );
+          return;
+        }
         final inputGeneration = _paymentRequestInputGeneration;
         final attempt = ++_lightningInvoiceAttempt;
         final amountSat = state.effectiveAmountSat;
         final invoiceResult = await _resolveLightningAddressUsecase.execute(
           lightningAddress: state.paymentRequestAddress,
           amountSat: amountSat,
+          network: wallet.network,
         );
         if (isClosed ||
             inputGeneration != _paymentRequestInputGeneration ||
@@ -2838,13 +2841,6 @@ class SendCubit extends Cubit<SendState>
         await _continueWithLightningSwap(value, invoice: invoice);
         return true;
       case Err(:final failure):
-        if (route.fallsBackToExchangeAfter(failure)) {
-          log.fine(
-            '[Send] Boltz unavailable, falling back to the exchange '
-            '(${failure.runtimeType})',
-          );
-          return false;
-        }
         emit(
           state.copyWith(
             creatingSwap: false,

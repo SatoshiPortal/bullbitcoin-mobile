@@ -1,6 +1,8 @@
 import 'package:bull_exchange/src/recipients/widgets/new_recipient_tab.dart';
 import 'package:bull_exchange/src/recipients/widgets/recipient_details.dart';
 import 'package:bull_exchange/src/recipients/widgets/recipients_list_tab.dart';
+import 'package:bull_exchange/src/exchange_l10n.dart';
+import 'package:bull_exchange/src/recipients/presentation/jurisdiction_l10n.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_bloc.dart';
 import 'package:bull_exchange/src/recipients/public/recipient_filter_criteria.dart';
 import 'package:bull_exchange/src/recipients/public/recipient_view_model.dart';
@@ -101,7 +103,6 @@ class _RecipientsScreenContent extends StatefulWidget {
 
 class _RecipientsScreenContentState extends State<_RecipientsScreenContent> {
   _RecipientsMode _mode = const _List();
-  bool _searching = false;
 
   void _show(_RecipientsMode mode) => setState(() => _mode = mode);
 
@@ -120,8 +121,8 @@ class _RecipientsScreenContentState extends State<_RecipientsScreenContent> {
           _Details() => ExchangeRecipientsStep.details,
         },
         onBack: onList ? widget.onBack : () => _show(const _List()),
-        onSearch: onList
-            ? () => setState(() => _searching = !_searching)
+        filter: onList && widget.fixedRecipientType == null
+            ? const _RecipientsFilterButton()
             : null,
         progress: BlocSelector<RecipientsBloc, RecipientsState, bool>(
           selector: (state) =>
@@ -172,7 +173,6 @@ class _RecipientsScreenContentState extends State<_RecipientsScreenContent> {
           _List() => RecipientsListTab(
             enforceRecipientFilter: widget.enforceRecipientFilter,
             showFilters: widget.fixedRecipientType == null,
-            showSearch: _searching,
             isHookRunning: widget.isHookRunning ?? false,
             hookError: widget.onRecipientSelectedHookError,
             onDetails: (recipient) => _show(_Details(recipient)),
@@ -180,6 +180,52 @@ class _RecipientsScreenContentState extends State<_RecipientsScreenContent> {
           ),
         },
       ),
+    );
+  }
+}
+
+/// Opens the country filters; hidden when there is a single country to list.
+class _RecipientsFilterButton extends StatelessWidget {
+  const _RecipientsFilterButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<RecipientsBloc>().state;
+    final jurisdictions = {
+      for (final type in state.allowedRecipientFilters.types) type.jurisdiction,
+    };
+    if (jurisdictions.length < 2) return const SizedBox.square(dimension: 48);
+    return BullFilterButton(
+      active: state.jurisdictionFilter.isNotEmpty,
+      onPressed: () => _open(context, state.jurisdictionFilter, jurisdictions),
+    );
+  }
+
+  Future<void> _open(
+    BuildContext context,
+    Set<Jurisdiction> selected,
+    Set<Jurisdiction> jurisdictions,
+  ) {
+    final bloc = context.read<RecipientsBloc>();
+    return BullFilterSheet.show<Set<Jurisdiction>>(
+      context: context,
+      selection: selected,
+      isActive: (selection) => selection.isNotEmpty,
+      clear: (_) => const {},
+      onChanged: (selection) =>
+          bloc.add(RecipientsEvent.jurisdictionsChanged(selection)),
+      groups: (selection, select) => [
+        BullFilterGroup<Jurisdiction>.multi(
+          title: context.loc.recipientsCountry,
+          showAll: true,
+          selected: selection,
+          options: {
+            for (final jurisdiction in jurisdictions)
+              jurisdiction: jurisdiction.filterLabel(context),
+          },
+          onChanged: select,
+        ),
+      ],
     );
   }
 }

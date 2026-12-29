@@ -58,6 +58,11 @@ tokio = { version = "1", features = [
 futures = "0.3"
 thiserror = "2"
 tracing = "0.1"
+# Not used directly: holds the transitive libc for iOS. libc 0.2.190+ drops
+# `proc_pidinfo`, `PROC_PIDLISTFDS` and `proc_fdinfo` on iOS, which sysinfo
+# 0.38.4 (via arti's tor-memquota) still calls, so the iOS build fails. Remove
+# once arti depends on a sysinfo release that builds against newer libc.
+libc = "=0.2.189"
 
 [dev-dependencies]
 tokio = { version = "1", features = ["full", "test-util"] }

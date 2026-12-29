@@ -23,5 +23,17 @@
   "feeSourceElectrumDescription": "Tumhare Electrum server se fee ka andaaza.",
   "feeSourceMempoolDescription": "Tumhare Mempool server se live fee rates (Wallet › Server).",
   "feeSourceRetry": "Dobara Try Karo",
-  "feeSourceTitle": "Fees ke anumaan ka srot"
+  "feeSourceTitle": "Fees ke anumaan ka srot",
+  "sendCustomTotalMode": "Kul (sats)",
+  "sendCustomRateMode": "Dar (sat/vB)",
+  "sendUseThisFee": "Yeh fee istemaal karein",
+  "sendCustomMinimumRate": "Kam se kam {rate} sat/vB.",
+  "sendCustomMinimumTotal": "Kam se kam {amount} sats ({rate} sat/vB).",
+  "sendCustomSizeUnavailable": "Transaction ka size nikaalne ke liye pehle amount daalein.",
+  "sendCustomInvalid": "Sahi fee daalein.",
+  "sendCustomSubOne": "1 sat/vB se kam wale transactions confirm hone mein zyada time le sakte hain.",
+  "sendEdit": "Edit karein",
+  "sendFeeTimeFast": "~10 min",
+  "sendFeeCustom": "Custom",
+  "sendNetworkFees": "Network fees"
 }

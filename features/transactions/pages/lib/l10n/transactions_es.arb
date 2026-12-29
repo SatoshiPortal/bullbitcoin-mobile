@@ -318,13 +318,11 @@
   "txDetailsUnconfidentialAddress": "Dirección no confidencial",
   "txDetailsFeeAdjustment": "Ajuste de comisiones",
   "activityTitle": "Actividad",
-  "activityFilters": "Filtros",
   "activityWallet": "Actividad de la billetera",
   "activityOrders": "Órdenes de intercambio",
   "activityEmptyTitle": "Aún no hay actividad",
   "activityEmptyBody": "Aquí verás los pagos que envías y recibes, y tus órdenes de intercambio.",
   "activityNoMatches": "No hay transacciones que coincidan con este filtro.",
-  "activityReset": "Restablecer",
   "activityApply": "Aplicar",
   "activityReceive": "Recibir",
   "activityExchangeRail": "Intercambio",
@@ -452,5 +450,6 @@
   "paymentOrderPaidOut": "{rail, select, bankTransfer{Enviamos la transferencia bancaria a tu destinatario.} eTransfer{Enviamos la transferencia Interac e-Transfer a tu destinatario.} sepa{Enviamos la transferencia SEPA a tu destinatario.} spei{Enviamos la transferencia SPEI a tu destinatario.} sinpe{Enviamos la transferencia SINPE a tu destinatario.} bill{Enviamos el pago.} other{Enviamos el pago a tu destinatario.}}",
   "paymentOrderPayoutDelayedDetails": "El pago a tu destinatario está tardando más de lo habitual. Pregúntanos por esta orden.",
   "paymentOrderPayoutFailedDetails": "Tenemos tu bitcoin, pero tu destinatario no recibió el pago.",
-  "transactionDetailInstantWithdrawal": "Retiro instantáneo"
+  "transactionDetailInstantWithdrawal": "Retiro instantáneo",
+  "transactionDetailLabelTransferFeeWithRate": "Comisión de intercambio ({rate})"
 }

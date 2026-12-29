@@ -92,18 +92,22 @@ class _MapViewState extends State<MapView> {
       null,
       ...MerchantCategory.values,
     ].where((c) => _showsCategory(state, c)).toList();
-    await BullBottomSheet.show<void>(
+    await BullFilterSheet.show<MerchantCategory?>(
       context: context,
-      child: BullPickerSheet<MerchantCategory?>(
-        title: context.btcMapLoc.merchantMapFilterTitle,
-        options: categories,
-        isSelected: (category) => state.category == category,
-        label: (category) => category.label(context),
-        onSelected: (sheetContext, category) {
-          cubit.selectCategory(category);
-          Navigator.of(sheetContext).pop();
-        },
-      ),
+      selection: state.category,
+      isActive: (category) => category != null,
+      clear: (_) => null,
+      onChanged: cubit.selectCategory,
+      groups: (selected, select) => [
+        BullFilterGroup<MerchantCategory?>.single(
+          selected: selected,
+          options: {
+            for (final category in categories)
+              category: category.label(context),
+          },
+          onChanged: select,
+        ),
+      ],
     );
   }
 }

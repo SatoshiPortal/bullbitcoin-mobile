@@ -19,7 +19,7 @@ app-colors-access	features/settings/lib/src/translation_warning_bottom_sheet.dar
 app-colors-access	features/startup/lib/src/app_startup_widget.dart	7
 app-colors-access	features/swap/lib/src/autoswap/autoswap_settings.dart	26
 app-colors-access	features/swap/lib/src/public/order_swap_under_review_card.dart	2
-app-colors-access	features/swap/lib/src/views/swap_confirm_view.dart	3
+app-colors-access	features/swap/lib/src/views/swap_confirm_view.dart	2
 app-colors-access	features/swap/lib/src/widgets/swap_confirmation_details.dart	23
 app-colors-access	packages/atlas/lib/viewer/atlas_entry_cards.dart	3
 app-colors-access	packages/atlas/lib/viewer/atlas_entry_list.dart	1

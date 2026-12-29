@@ -207,7 +207,7 @@ void main() {
           tester
               .widget<BullButton>(
                 find.ancestor(
-                  of: find.text('Send'),
+                  of: find.text('SEND'),
                   matching: find.byType(BullButton),
                 ),
               )

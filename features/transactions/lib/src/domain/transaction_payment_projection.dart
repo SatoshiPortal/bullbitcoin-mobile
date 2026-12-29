@@ -66,8 +66,14 @@ final class TransactionFeeSummary {
   final List<DetailsFeeAmount> lines;
   final bool isEstimate;
 
-  TransactionFeeSummary(List<DetailsFeeAmount> lines, {this.isEstimate = false})
-    : lines = List.unmodifiable(lines);
+  /// The provider's rate behind the service or swap line, in percent units.
+  final double? serviceFeePercent;
+
+  TransactionFeeSummary(
+    List<DetailsFeeAmount> lines, {
+    this.isEstimate = false,
+    this.serviceFeePercent,
+  }) : lines = List.unmodifiable(lines);
 
   int get totalSat => _totalFeeSat(lines);
 }
@@ -386,6 +392,17 @@ final class TransactionPaymentProjection {
       lines,
       isEstimate:
           hasUnfundedLockup || hasQuotedLightningFees || hasQuotedOrderFees,
+      serviceFeePercent:
+          swap != null &&
+              !isRefund &&
+              !swap.recovered &&
+              lines.any(
+                (line) =>
+                    line.fee == DetailsFee.service ||
+                    line.fee == DetailsFee.swap,
+              )
+          ? swap.fees?.boltzPercent
+          : null,
     );
   }
 

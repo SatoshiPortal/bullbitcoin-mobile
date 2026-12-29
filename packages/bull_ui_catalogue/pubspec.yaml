@@ -21,20 +21,13 @@ dependencies:
   # Workspace-resolved (same mechanism the root app uses for bull_ui).
   primitives:
   bull_ui:
-  # Widgetbook v3 (stable). NOTE: v3 trips a Navigator assertion on Flutter
-  # 3.44.1 inside its default app-builder MaterialApp — worked around in
-  # main.dart with a Navigator-less `appBuilder`. v4 is the long-term fix but
-  # is a full authoring-model rewrite (deferred).
-  widgetbook: ^3.24.0
-  widgetbook_annotation: ^3.11.0
+  widgetbook: 4.0.0-beta.16
   url_launcher: ^6.3.2
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  build_runner: ^2.4.0
-  widgetbook_generator: ^3.24.0
 
 flutter:
   uses-material-design: true

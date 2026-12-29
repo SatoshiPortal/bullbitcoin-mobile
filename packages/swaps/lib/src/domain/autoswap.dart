@@ -1,7 +1,6 @@
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
 
-import '../log.dart';
 import 'entities/auto_swap.dart';
 import 'entities/swap_failure.dart';
 import 'entities/swap_route.dart';
@@ -92,14 +91,6 @@ final class _Autoswap implements Autoswap {
     if (!route.startsWithBoltz) {
       return _runExchange(settings, network: network);
     }
-    final result = await _runBoltz(settings, network: network);
-    if (result case Err(failure: AutoswapBoltzUnavailableFailure())
-        when route == SwapRoute.boltzWithExchangeFallback) {
-      swapsLog.fine(
-        '[Autoswap] Boltz cannot take the transfer, using the exchange',
-      );
-      return _runExchange(settings, network: network);
-    }
-    return result;
+    return _runBoltz(settings, network: network);
   }
 }

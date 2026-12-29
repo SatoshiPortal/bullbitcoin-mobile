@@ -242,8 +242,8 @@ void main() {
       'another-import',
     ]);
     expect(cards.map((row) => row.description), [
-      null,
-      null,
+      l10n.walletTypeBitcoinNetwork,
+      l10n.walletTypeLiquidAndLightning,
       l10n.walletTypeWatchSigner,
       l10n.walletTypeBitcoinNetwork,
       l10n.walletTypeWatchOnly,

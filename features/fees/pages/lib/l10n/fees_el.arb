@@ -23,5 +23,17 @@
   "feeSourceElectrumDescription": "Εκτίμηση τέλους από τον διακομιστή Electrum σας.",
   "feeSourceMempoolDescription": "Τρέχουσες τιμές τελών από τον διακομιστή Mempool σας (Πορτοφόλι › Διακομιστές).",
   "feeSourceRetry": "Retry",
-  "feeSourceTitle": "Πηγή εκτίμησης χρεώσεων"
+  "feeSourceTitle": "Πηγή εκτίμησης χρεώσεων",
+  "sendCustomTotalMode": "Σύνολο (sats)",
+  "sendCustomRateMode": "Ρυθμός (sat/vB)",
+  "sendUseThisFee": "Χρήση αυτής της χρέωσης",
+  "sendCustomMinimumRate": "Ελάχιστο {rate} sat/vB.",
+  "sendCustomMinimumTotal": "Ελάχιστο {amount} sats ({rate} sat/vB).",
+  "sendCustomSizeUnavailable": "Εισάγετε πρώτα ένα ποσό για να υπολογιστεί το μέγεθος της συναλλαγής.",
+  "sendCustomInvalid": "Εισάγετε έγκυρη χρέωση.",
+  "sendCustomSubOne": "Οι συναλλαγές κάτω από 1 sat/vB μπορεί να αργήσουν να επιβεβαιωθούν.",
+  "sendEdit": "Επεξεργασία",
+  "sendFeeTimeFast": "~10 λεπτά",
+  "sendFeeCustom": "Προσαρμογή",
+  "sendNetworkFees": "Network χρεώσεις"
 }

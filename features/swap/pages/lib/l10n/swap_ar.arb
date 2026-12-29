@@ -470,5 +470,14 @@
   "sendTo": "إلى",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  }
+  },
+  "swapSettingsZeroConfHeading": "مبادلات غير مؤكدة",
+  "swapSettingsZeroConfLiquidLabel": "قبول دفعات Liquid غير المؤكدة",
+  "swapSettingsZeroConfLiquidDescription": "إتمام المبادلة إلى Liquid بمجرد ظهور دفعة مزوّد المبادلة، دون انتظار تأكيدها.",
+  "swapSettingsZeroConfBitcoinLabel": "قبول دفعات Bitcoin غير المؤكدة",
+  "swapSettingsZeroConfBitcoinDescription": "إتمام المبادلة إلى Bitcoin بمجرد ظهور دفعة مزوّد المبادلة، دون انتظار تأكيدها.",
+  "swapSettingsZeroConfWarningTitle": "قبول الدفعات غير المؤكدة؟",
+  "swapSettingsZeroConfWarningMessage": "تُتم مبادلتك قبل تأكيد دفعة مزوّد المبادلة. وإلى أن تُؤكَّد، يمكن استبدال تلك الدفعة، وقد تخسر أموال المبادلة.",
+  "swapSettingsZeroConfWarningConfirm": "قبول المخاطرة",
+  "swapSettingsZeroConfWarningCancel": "إبقاؤه متوقفًا"
 }

@@ -44,10 +44,7 @@ android/key.properties
 # Stale host-generated code. Most of these are gitignored and regenerated inside
 # the image by `make build-runner` / `make translations`; .dockerignore doesn't
 # inherit .gitignore, so without these entries a locally generated (and possibly
-# stale) file gets COPYed in ahead of the in-image regeneration. (`**/*.g.dart`
-# also matches one tracked file, packages/bull_ui_catalogue/lib/main.directories.g.dart,
-# but that's a widgetbook-catalogue artifact the app APK build never uses, so
-# excluding it from the build context is harmless.)
+# stale) file gets COPYed in ahead of the in-image regeneration.
 lib/generated/
 **/*.freezed.dart
 **/*.g.dart

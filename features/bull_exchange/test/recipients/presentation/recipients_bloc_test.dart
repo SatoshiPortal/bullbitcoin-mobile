@@ -520,4 +520,103 @@ void main() {
     expect(bloc.state.isLoadingRecipients, isFalse);
     expect(calls, 2);
   });
+
+  group('live search and countries', () {
+    final filters = RecipientFilterCriteria(
+      types: const [RecipientType.sinpeMovilCrc, RecipientType.interacEmailCad],
+    );
+    final page = Ok<GetRecipientsResult, RecipientsFailure>(
+      GetRecipientsResult(
+        recipients: [
+          recipientFixture(
+            'r1',
+            RecipientType.sinpeMovilCrc,
+            name: 'Sat Oshi',
+          ).recipient,
+        ],
+        totalRecipients: 1,
+      ),
+    );
+
+    Future<RecipientsBloc> started() async {
+      when(() => getRecipients.execute(any())).thenAnswer((_) async => page);
+      final bloc = buildBloc(filters: filters);
+      addTearDown(bloc.close);
+      bloc.add(const RecipientsEvent.started());
+      await pumpEventQueue();
+      expect(bloc.state.recipients?.map((r) => r.id), ['r1']);
+      clearInteractions(getRecipients);
+      return bloc;
+    }
+
+    test(
+      'typing narrows the loaded rows at once and asks the server once',
+      () async {
+        final bloc = await started();
+        bloc.add(const RecipientsEvent.searchChanged('zz'));
+        await pumpEventQueue();
+        expect(bloc.state.isListOutdated, isTrue);
+        expect(bloc.state.shownRecipients(strict: true), isEmpty);
+        bloc.add(const RecipientsEvent.searchChanged('sat'));
+        await pumpEventQueue();
+        expect(bloc.state.shownRecipients(strict: true)?.map((r) => r.id), [
+          'r1',
+        ]);
+        verifyNever(() => getRecipients.execute(any()));
+
+        await Future<void>.delayed(RecipientsBloc.searchDebounce * 1.5);
+        final params =
+            verify(() => getRecipients.execute(captureAny())).captured.single
+                as GetRecipientsParams;
+        expect(params.search, 'sat');
+        expect(bloc.state.isListOutdated, isFalse);
+      },
+    );
+
+    test('countries combine with the search, in one request', () async {
+      final bloc = await started();
+      bloc.add(const RecipientsEvent.searchChanged('sat'));
+      await pumpEventQueue();
+      bloc.add(
+        const RecipientsEvent.jurisdictionsChanged({Jurisdiction.canada}),
+      );
+      await Future<void>.delayed(RecipientsBloc.searchDebounce * 1.5);
+      final params =
+          verify(() => getRecipients.execute(captureAny())).captured.single
+              as GetRecipientsParams;
+      expect(params.search, 'sat');
+      expect(params.recipientTypes, [RecipientType.interacEmailCad]);
+      expect(bloc.state.shownRecipients(strict: true), isEmpty);
+    });
+
+    test('a page of the previous filter never replaces the new list', () async {
+      final bloc = await started();
+      final stale = Completer<Result<GetRecipientsResult, RecipientsFailure>>();
+      when(() => getRecipients.execute(any())).thenAnswer((_) => stale.future);
+      bloc.add(const RecipientsEvent.refreshed());
+      await pumpEventQueue();
+      bloc.add(const RecipientsEvent.searchChanged('zz'));
+      await pumpEventQueue();
+      stale.complete(page);
+      await pumpEventQueue();
+      expect(bloc.state.isListOutdated, isTrue);
+      expect(bloc.state.shownRecipients(strict: true), isEmpty);
+    });
+
+    test('a failed search shows the failure, not the previous rows', () async {
+      final bloc = await started();
+      when(() => getRecipients.execute(any()))
+          .thenAnswer((_) async => const Err(RecipientsNetworkFailure()));
+      bloc.add(
+        const RecipientsEvent.jurisdictionsChanged({Jurisdiction.costaRica}),
+      );
+      await pumpEventQueue();
+      expect(
+        bloc.state.failedToLoadRecipients,
+        isA<RecipientsNetworkFailure>(),
+      );
+      expect(bloc.state.recipients, isNull);
+      expect(bloc.state.isListOutdated, isFalse);
+    });
+  });
 }

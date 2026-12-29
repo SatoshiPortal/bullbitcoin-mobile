@@ -13,5 +13,8 @@
   "nfcFailed": "უპს! რაღაც ვერ მოხერხდა",
   "nfcInvalidData": "მხარდაჭერილი NFC მონაცემები ვერ მოიძებნა",
   "broadcastSignedTxColdcardNfcSheetTitle": "შეეხეთ თქვენს Coldcard-ს ხელმოწერილი ტრანზაქციის NFC-ით მისაღებად",
-  "importColdcardScanNfcSheetTitle": "შეეხეთ თქვენს {deviceName}-ს საფულის დესკრიპტორის NFC-ით შესამოტანად"
+  "importColdcardScanNfcSheetTitle": "შეეხეთ თქვენს {deviceName}-ს საფულის დესკრიპტორის NFC-ით შესამოტანად",
+  "qrScanGallery": "გალერეიდან სურათის სკანირება",
+  "qrScanTorch": "ფანარი",
+  "qrScanSwitchCamera": "კამერის გადართვა"
 }

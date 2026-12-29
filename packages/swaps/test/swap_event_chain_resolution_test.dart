@@ -156,7 +156,7 @@ void main() {
     boltzStore: storage,
     webSocketFactory: (url, {headers, onDone, onError}) =>
         throw StateError('Websocket must stay off'),
-  );
+  )..zeroConf = () async => const ZeroConfPolicy();
 
   test(
     'an event for an id stored on both chains leaves both rows alone',

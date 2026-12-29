@@ -22,7 +22,7 @@ entries:
     status: 'covered'
     path: '/wallet/receive'
 ''';
-const _main = '''
+const _legacyMain = '''
 class BullUiCatalogue {
   Widget build(context) {
     return Widgetbook.material(directories: [
@@ -39,7 +39,7 @@ class BullUiCatalogue {
   }
 }
 ''';
-const _registry = '''
+const _legacyRegistry = '''
 final directories = <_widgetbook.WidgetbookNode>[
   _widgetbook.WidgetbookCategory(name: 'Home', children: [
     _widgetbook.WidgetbookFolder(name: 'Status', children: [
@@ -50,11 +50,23 @@ final directories = <_widgetbook.WidgetbookNode>[
   ]),
 ];
 ''';
+const _registry = '''
+List<Component> catalogueComponents() => [
+  Component(name: 'Badge', path: '[Home]/Status', stories: [
+    CatalogueStory.withArgs(name: 'Needs attention!', preview: badge()),
+  ]),
+  Component(name: 'BullStatusBlock', stories: [
+    CatalogueStory(name: 'Connection states', builder: connectionStatus),
+  ]),
+  Component(name: 'Receive', path: 'Pages', stories: [
+    CatalogueStory(name: 'Bitcoin receive', builder: bitcoinReceive),
+  ]),
+];
+''';
 
 void main() {
   final catalogue = FlutterCatalog.parse(
     atlasManifest: _manifest,
-    widgetbookMain: _main,
     widgetbookRegistry: _registry,
   );
   late Directory temp;
@@ -63,21 +75,57 @@ void main() {
     addTearDown(() => temp.deleteSync(recursive: true));
   });
 
-  test('reads the mounted registry and manual Widgetbook cases', () {
+  test('keeps the same published links and labels for v3 and v4 stories', () {
     expect(catalogue.atlasIds, {'receive-bitcoin'});
     expect(catalogue.widgetbookPaths, {
       'home/status/badge/needs-attention!',
       'bullstatusblock/connection-states',
       'pages/receive/bitcoin-receive',
     });
+    final legacy = FlutterCatalog.parse(
+      atlasManifest: _manifest,
+      widgetbookRegistry: _legacyRegistry,
+      legacyWidgetbookMain: _legacyMain,
+    );
+    expect(
+      catalogue.cases.map((item) => item.path),
+      legacy.cases.map((item) => item.path),
+    );
+    expect(
+      catalogue.cases.map((item) => item.names),
+      legacy.cases.map((item) => item.names),
+    );
+  });
+
+  test('rejects computed registries and duplicate published story paths', () {
+    for (final registry in [
+      _registry.replaceFirst("path: 'Pages'", "path: pagePath()"),
+      _registry.replaceFirst("stories: [", 'stories: makeStories(), unused: ['),
+      _registry.replaceFirst("path: '[Home]/Status'", "path: '/Home/Status'"),
+      _registry.replaceFirst(
+        "name: 'Bitcoin receive', builder: bitcoinReceive),",
+        '''
+        name: 'Bitcoin receive', builder: bitcoinReceive),
+        CatalogueStory(name: 'bitcoin-receive', builder: bitcoinReceive),
+      ''',
+      ),
+    ]) {
+      expect(
+        () => FlutterCatalog.parse(
+          atlasManifest: _manifest,
+          widgetbookRegistry: registry,
+        ),
+        throwsFormatException,
+      );
+    }
     expect(
       () => FlutterCatalog.parse(
         atlasManifest: _manifest,
-        widgetbookMain: _main.replaceFirst(
+        legacyWidgetbookMain: _legacyMain.replaceFirst(
           '...directories',
           '...getDirectories()',
         ),
-        widgetbookRegistry: _registry,
+        widgetbookRegistry: _legacyRegistry,
       ),
       throwsFormatException,
     );
@@ -155,6 +203,19 @@ void main() {
     expect(
       card.querySelector('main a')?.attributes['href'],
       '${_prefix}atlas/?entry=receive-bitcoin',
+    );
+    final storyCards = Directory(p.join(site.path, 'explore/catalogue'))
+        .listSync()
+        .whereType<File>()
+        .map((file) => html.parse(file.readAsStringSync()));
+    final receive = storyCards.singleWhere(
+      (card) =>
+          card.querySelector('main h1')?.text ==
+          'Pages / Receive / Bitcoin receive',
+    );
+    expect(
+      receive.querySelector('main a')?.attributes['href'],
+      '${_prefix}catalogue/#/?path=pages%2Freceive%2Fbitcoin-receive',
     );
     expect(
       (HtmlSite(site, _prefix, surfaces: catalogue)..check()).errors,

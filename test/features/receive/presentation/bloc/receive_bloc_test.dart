@@ -799,14 +799,23 @@ void main() {
     );
 
     test(
-      'does not load or enforce Boltz limits for exchange fallback',
+      'does not load or enforce Boltz limits on the exchange route',
       () async {
         when(() => getSwapRoute.execute())
-            .thenAnswer((_) async => SwapRoute.boltzWithExchangeFallback);
+            .thenAnswer((_) async => SwapRoute.exchange);
+        final liquid = _testWallet(
+          origin: 'liquid',
+          network: LiquidNetwork.mainnet,
+        );
+        when(() => getWallets.execute(onlyLiquid: true, onlyDefaults: true))
+            .thenAnswer((_) async => Ok([liquid]));
         final bloc = buildBloc();
         addTearDown(bloc.close);
         bloc.add(const ReceiveLightningStarted());
         await pumpEventQueue();
+        expect(bloc.state.swapRoute, SwapRoute.exchange);
+        expect(bloc.state.wallet, liquid);
+        expect(bloc.state.walletAdmitted, isTrue);
         expect(bloc.state.swapLimits, isNull);
         verifyNever(
           () => getSwapLimits.execute(isLiquid: any(named: 'isLiquid')),
@@ -2361,8 +2370,8 @@ void main() {
       );
     });
 
-    test('Boltz unreachable without the fallback surfaces a network failure '
-        'and never asks the exchange', () async {
+    test('Boltz unreachable surfaces a network failure and never asks the '
+        'exchange', () async {
       stubBoltz(
         const Err(
           swaps.SwapsBoltzUnavailableFailure('creation POST timed out'),
@@ -2382,57 +2391,22 @@ void main() {
       );
     });
 
-    test('Boltz unreachable with the fallback on creates an exchange '
-        'order instead', () async {
-      when(() => getSwapRoute.execute())
-          .thenAnswer((_) async => SwapRoute.boltzWithExchangeFallback);
-      stubBoltz(
-        const Err(
-          swaps.SwapsBoltzUnavailableFailure('creation POST timed out'),
-        ),
-      );
-      final record = _receiveOrderSwapRecord();
-      when(
-        () => createOrderSwap.execute(
-          wallet: any(named: 'wallet'),
-          amountSat: 1000,
-          note: any(named: 'note'),
-        ),
-      ).thenAnswer((_) async => Ok(record));
-      when(() => watchOrderSwap.execute(record.localId))
-          .thenAnswer((_) => const Stream.empty());
+    test('a Boltz rejection is shown and never asks the exchange', () async {
+      stubBoltz(const Err(swaps.SwapsBoltzRejectedFailure('bad invoice')));
 
       final bloc = await confirmLightning();
 
-      expect(bloc.state.orderSwap?.localId, record.localId);
-      expect(bloc.state.lightningSwap, isNull);
-      expect(bloc.state.failure, isNull);
+      expect(bloc.state.failure, isA<ReceiveSwapUnavailableFailure>());
+      verifyNever(
+        () => createOrderSwap.execute(
+          wallet: any(named: 'wallet'),
+          amountSat: any(named: 'amountSat'),
+          note: any(named: 'note'),
+        ),
+      );
     });
 
-    test(
-      'a Boltz rejection does not fall back even with the fallback on',
-      () async {
-        when(() => getSwapRoute.execute())
-            .thenAnswer((_) async => SwapRoute.boltzWithExchangeFallback);
-        stubBoltz(const Err(swaps.SwapsBoltzRejectedFailure('bad invoice')));
-
-        final bloc = await confirmLightning();
-
-        expect(bloc.state.failure, isA<ReceiveSwapUnavailableFailure>());
-        verifyNever(
-          () => createOrderSwap.execute(
-            wallet: any(named: 'wallet'),
-            amountSat: any(named: 'amountSat'),
-            note: any(named: 'note'),
-          ),
-        );
-      },
-    );
-
-    test('a creation Boltz may have accepted buys no exchange order, even with '
-        'the fallback on', () async {
-      when(() => getSwapRoute.execute())
-          .thenAnswer((_) async => SwapRoute.boltzWithExchangeFallback);
+    test('a creation Boltz may have accepted buys no exchange order', () async {
       stubBoltz(
         const Err(
           swaps.SwapsBoltzCreationUnconfirmedFailure('quote re-check failed'),
@@ -2468,10 +2442,7 @@ void main() {
       expect(failure.limitAmountSat, BigInt.from(2500));
     });
 
-    test('an amount outside the Boltz limits buys no exchange order, even '
-        'with the fallback on', () async {
-      when(() => getSwapRoute.execute())
-          .thenAnswer((_) async => SwapRoute.boltzWithExchangeFallback);
+    test('an amount outside the Boltz limits buys no exchange order', () async {
       stubBoltz(
         const Err(
           swaps.SwapsAmountOutOfLimitsFailure(minSat: 2500, maxSat: 2500000),

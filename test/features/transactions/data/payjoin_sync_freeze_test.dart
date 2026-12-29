@@ -179,7 +179,10 @@ void main() {
     );
     server = await ElectrumFixture.start(_scripts(descriptor));
     addTearDown(server.close);
-    connections = FixtureConnections([server.url]);
+    // The loopback server can hold history replies during SQLite mutations.
+    connections = FixtureConnections([
+      server.url,
+    ], timeout: const Duration(seconds: 10));
     final database = LabelsDatabase(
       NativeDatabase(File('${root.path}/labels.sqlite')),
     );
@@ -248,6 +251,8 @@ void main() {
     try {
       await paused.reached.timeout(const Duration(seconds: 5));
       _value(await runtime.receive(_key, advance: true));
+      // Hold the response beyond the shared fixture's default read timeout.
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
     } finally {
       await paused.resume();
       await discovery;

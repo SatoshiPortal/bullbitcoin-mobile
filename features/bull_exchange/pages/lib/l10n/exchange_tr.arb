@@ -38,8 +38,6 @@
   "exchangeReferralsJoinMissionTitle": "Göreve Katılın",
   "exchangeReferralsMissionLink": "bullbitcoin.com/mission",
   "exchangeReferralsTitle": "Referral Kodlar",
-  "exchangeSecurityAccessSettingsButton": "Access Settings Ayarlar",
-  "exchangeSecurityManage2FAPasswordLabel": "2FA ve şifreyi yönetin",
   "exchangeSettingsErrorDocumentAlreadySubmitted": "Bir belge zaten gönderildi.",
   "exchangeSettingsErrorDocumentEmpty": "Bu dosya boş. Başka bir tane seçin.",
   "exchangeSettingsErrorDocumentTooLarge": "Bu dosya çok büyük. Daha küçük bir tane seçin.",
@@ -338,7 +336,6 @@
   "recipientsListEmpty": "Alıcı bulunamadı.",
   "recipientsContinue": "Devam Et",
   "recipientsJurisdictionAll": "Tüm Ülkeler",
-  "recipientsFilterAll": "Tümü",
   "recipientsJurisdictionCanada": "🇨🇦 Kanada",
   "recipientsJurisdictionEurope": "🇪🇺 Avrupa (SEPA)",
   "recipientsJurisdictionMexico": "🇲🇽 Meksika",
@@ -765,10 +762,6 @@
   "@dcaSetupTitle": {
     "description": "AppBar title for DCA setup screen"
   },
-  "sellAdvancedOptions": "Gelişmiş seçenekler",
-  "@sellAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "paySinpeBeneficiario": "Beneficiary",
   "@paySinpeBeneficiario": {
     "description": "Label for beneficiary in SINPE details"
@@ -844,10 +837,6 @@
   "sellInstantPayments": "Anında ödeme",
   "@sellInstantPayments": {
     "description": "Display text for instant payment wallet"
-  },
-  "sellDone": "Done",
-  "@sellDone": {
-    "description": "Button to close bottom sheet"
   },
   "sellBitcoinOnChain": "Bitcoin on-chain",
   "@sellBitcoinOnChain": {
@@ -978,10 +967,6 @@
   "sellLiquidNetwork": "Sıvı Ağ Ağı",
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
-  },
-  "payAdvancedOptions": "Gelişmiş seçenekler",
-  "@payAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
   },
   "sellOrderNumber": "Sipariş numarası",
   "@sellOrderNumber": {
@@ -1168,7 +1153,6 @@
   "exchangePayinLeaveTitle": "Bu ödemeden çıkılsın mı?",
   "exchangePayinLeaveMessage": "Zaten ödediyseniz borsa ödemeyi yine de alır. Ödemediyseniz emrin süresi son tarihinde dolar.",
   "exchangePayinStay": "Kal",
-  "exchangePayinExternalTitle": "Tam olarak bu tutarı aşağıdaki adrese gönderin",
   "exchangePayinExternalWaiting": "Ödemeniz bekleniyor…",
   "exchangePayinRefusedByExchange": "Borsa bu ödemeyi kabul etmedi. Emir numarasıyla destekle iletişime geçin.",
   "exchangePayinOrderEnded": "Bu emir, ödemeniz gönderilmeden önce sona erdi. Hiçbir şey gönderilmedi.",
@@ -1220,6 +1204,7 @@
   "exchangeWebsiteOnlyButton": "Borsa web sitesine git",
   "exchangeBuyTitle": "Satın Al",
   "exchangeSellTitle": "Sat",
+  "sellNotEnoughFundsForFee": "Bu cüzdanda bu tutar ve ağ ücreti için yeterli bakiye yok.",
   "exchangePayWith": "Ödeme kaynağı",
   "exchangePayWithSummary": "{fiat} ≈ {sats} artı ağ ücreti",
   "exchangeSendTo": "Gönderilecek yer",
@@ -1286,5 +1271,9 @@
   "exchangeLandingCreateAccount": "Hesap oluştur",
   "exchangeShowOnWalletHome": "Borsayı cüzdanın ana ekranında göster",
   "exchangeAccessResetBody": "Sıfırlama, borsayı kapatır ve bu cihazdaki oturum açma bilgilerini siler.",
-  "exchangeDashboardAccountTooltip": "Borsa hesabı"
+  "exchangeDashboardAccountTooltip": "Borsa hesabı",
+  "sellNotEnoughFunds": "Bu cüzdanda ücretler dahil yeterli bakiye yok. En fazla {amount} satabilirsin.",
+  "withdrawInteracSecurityIntro": "e-Transfer'i kabul etmek için bu yanıt gerekir.",
+  "exchangePayinExternalForRecipient": "{recipient} için {amount} karşılığında",
+  "exchangeCopyAmount": "Tutarı kopyala"
 }

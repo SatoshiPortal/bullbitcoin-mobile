@@ -29,5 +29,17 @@
   "feeSourceMempool": "Mempool",
   "feeSourceMempoolDescription": "Taux de frais en temps réel fournis par votre serveur Mempool (Portefeuille › Serveurs).",
   "feeSourceRetry": "Réessayer",
-  "feeSourceTitle": "Source des estimations de frais"
+  "feeSourceTitle": "Source des estimations de frais",
+  "sendCustomTotalMode": "Total (sats)",
+  "sendCustomRateMode": "Taux (sat/vB)",
+  "sendUseThisFee": "Utiliser ces frais",
+  "sendCustomMinimumRate": "Minimum {rate} sat/vB.",
+  "sendCustomMinimumTotal": "Minimum {amount} sats ({rate} sat/vB).",
+  "sendCustomSizeUnavailable": "Saisissez d’abord un montant pour calculer la taille de la transaction.",
+  "sendCustomInvalid": "Saisissez des frais valides.",
+  "sendCustomSubOne": "Les transactions sous 1 sat/vB peuvent prendre plus de temps à confirmer.",
+  "sendEdit": "Modifier",
+  "sendFeeTimeFast": "~10 min",
+  "sendFeeCustom": "Personnalisés",
+  "sendNetworkFees": "Frais de réseau"
 }

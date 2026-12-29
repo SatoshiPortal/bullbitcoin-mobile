@@ -23,5 +23,17 @@
   "feeSourceElectrumDescription": "საკომისიოს შეფასება თქვენი Electrum სერვერიდან.",
   "feeSourceMempoolDescription": "საკომისიოს მიმდინარე განაკვეთები თქვენი Mempool სერვერიდან (საფულე › სერვერები).",
   "feeSourceRetry": "ხელახლა ცდა",
-  "feeSourceTitle": "საკომისიოს შეფასების წყარო"
+  "feeSourceTitle": "საკომისიოს შეფასების წყარო",
+  "sendCustomTotalMode": "ჯამი (sats)",
+  "sendCustomRateMode": "განაკვეთი (sat/vB)",
+  "sendUseThisFee": "ამ საკომისიოს გამოყენება",
+  "sendCustomMinimumRate": "მინიმუმ {rate} sat/vB.",
+  "sendCustomMinimumTotal": "მინიმუმ {amount} sats ({rate} sat/vB).",
+  "sendCustomSizeUnavailable": "ჯერ შეიყვანეთ თანხა, რომ ტრანზაქციის ზომა გამოითვალოს.",
+  "sendCustomInvalid": "შეიყვანეთ სწორი საკომისიო.",
+  "sendCustomSubOne": "1 sat/vB-ზე ნაკლები ტრანზაქციების დადასტურებას შეიძლება მეტი დრო დასჭირდეს.",
+  "sendEdit": "რედაქტირება",
+  "sendFeeTimeFast": "~10 წთ",
+  "sendFeeCustom": "მორგებული",
+  "sendNetworkFees": "ქსელის საკომისიო"
 }

@@ -38,8 +38,6 @@
   "exchangeReferralsJoinMissionTitle": "پیوستن به ماموریت",
   "exchangeReferralsMissionLink": "bullbitcoin.com",
   "exchangeReferralsTitle": "کد های مرجع",
-  "exchangeSecurityAccessSettingsButton": "تنظیمات دسترسی",
-  "exchangeSecurityManage2FAPasswordLabel": "مدیریت 2FA و رمز عبور",
   "exchangeSettingsErrorDocumentAlreadySubmitted": "یک سند قبلاً ارسال شده است.",
   "exchangeSettingsErrorDocumentEmpty": "این فایل خالی است. فایل دیگری انتخاب کنید.",
   "exchangeSettingsErrorDocumentTooLarge": "این فایل بسیار بزرگ است. فایل کوچک‌تری انتخاب کنید.",
@@ -338,7 +336,6 @@
   "recipientsListEmpty": "هیچ گیرنده‌ای پیدا نشد.",
   "recipientsContinue": "ادامه",
   "recipientsJurisdictionAll": "همه‌ی حوزه‌های قضایی",
-  "recipientsFilterAll": "همه",
   "recipientsJurisdictionCanada": "🇨🇦 کانادا",
   "recipientsJurisdictionEurope": "🇪🇺 اروپا (SEPA)",
   "recipientsJurisdictionMexico": "🇲🇽 مکزیک",
@@ -773,10 +770,6 @@
   "@sellKycPendingDescription": {
     "description": "Description explaining user must complete KYC before proceeding"
   },
-  "sellAdvancedOptions": "گزینه های پیشرفته",
-  "@sellAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "paySinpeBeneficiario": "Benefici",
   "@paySinpeBeneficiario": {
     "description": "Label for beneficiary in SINPE details"
@@ -852,10 +845,6 @@
   "sellInstantPayments": "پرداخت های فوری",
   "@sellInstantPayments": {
     "description": "Display text for instant payment wallet"
-  },
-  "sellDone": "انجام کارها",
-  "@sellDone": {
-    "description": "Button to close bottom sheet"
   },
   "sellBitcoinOnChain": "Bitcoin on-chain",
   "@sellBitcoinOnChain": {
@@ -979,14 +968,11 @@
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
   },
-  "payAdvancedOptions": "گزینه های پیشرفته",
-  "@payAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "sellOrderNumber": "شماره سفارش",
   "@sellOrderNumber": {
     "description": "Label for order number"
   },
+  "sellNotEnoughFundsForFee": "موجودی این کیف پول برای پرداخت این مبلغ و کارمزد شبکه کافی نیست.",
   "payDone": "انجام کارها",
   "@payDone": {
     "description": "Button to close bottom sheet"
@@ -1168,7 +1154,6 @@
   "exchangePayinLeaveTitle": "این پرداخت را ترک می‌کنید؟",
   "exchangePayinLeaveMessage": "اگر قبلاً پرداخت کرده‌اید، صرافی همچنان آن را دریافت می‌کند. در غیر این صورت، سفارش در مهلت خود منقضی می‌شود.",
   "exchangePayinStay": "ماندن",
-  "exchangePayinExternalTitle": "دقیقاً همین مبلغ را به آدرس زیر بفرستید",
   "exchangePayinExternalWaiting": "در انتظار پرداخت شما…",
   "exchangePayinRefusedByExchange": "صرافی این پرداخت را نپذیرفت. با شماره سفارش با پشتیبانی تماس بگیرید.",
   "exchangePayinOrderEnded": "این سفارش پیش از ارسال پرداخت شما به پایان رسید. چیزی ارسال نشد.",
@@ -1286,5 +1271,9 @@
   "exchangeLandingCreateAccount": "ایجاد حساب",
   "exchangeShowOnWalletHome": "نمایش صرافی در صفحهٔ اصلی کیف پول",
   "exchangeAccessResetBody": "بازنشانی، صرافی را خاموش می‌کند و اطلاعات ورود را از این دستگاه پاک می‌کند.",
-  "exchangeDashboardAccountTooltip": "حساب صرافی"
+  "exchangeDashboardAccountTooltip": "حساب صرافی",
+  "sellNotEnoughFunds": "موجودی این کیف پول با احتساب کارمزد کافی نیست. می‌توانید تا {amount} بفروشید.",
+  "withdrawInteracSecurityIntro": "برای پذیرش انتقال الکترونیکی به این پاسخ نیاز است.",
+  "exchangePayinExternalForRecipient": "برای {amount} به {recipient}",
+  "exchangeCopyAmount": "کپی مبلغ"
 }

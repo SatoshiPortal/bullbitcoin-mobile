@@ -5,103 +5,88 @@ import 'package:material_ui/material_ui.dart';
 
 import '../generated/l10n/logs_localizations.dart';
 
-typedef LogsSeverityChoice = ({
-  String id,
-  String label,
-  bool selected,
-  Color color,
-  VoidCallback onToggle,
-});
-
 Future<void> showLogsSettingsSheet(BuildContext context, Widget content) =>
     BullBottomSheet.show<void>(context: context, child: content);
 
-class LogsFilterContent extends StatelessWidget {
-  final List<LogsSeverityChoice> severities;
+/// Opens the levels and dates that narrow the logs.
+class LogsFilterButton extends StatelessWidget {
+  final bool active;
+  final VoidCallback onPressed;
+
+  const LogsFilterButton({
+    super.key,
+    required this.active,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) => BullFilterButton(
+    tooltip: LogsLocalizations.of(context).logsViewerFilter,
+    active: active,
+    onPressed: onPressed,
+  );
+}
+
+/// The levels and dates that narrow the logs, applied as they change.
+class LogsFilterContent<T extends Object> extends StatelessWidget {
+  final Map<T, String> severities;
+  final Set<T> selectedSeverities;
+  final ValueChanged<Set<T>> onSeverities;
   final String? dateLabel;
   final VoidCallback onDate;
-  final String? clearDateLabel;
   final VoidCallback? onClearDate;
-  final TextEditingController controller;
-  final String query;
-  final ValueChanged<String> onQuery;
-  final String? searchHint;
+
+  /// Null while no filter is active.
+  final VoidCallback? onReset;
 
   const LogsFilterContent({
     super.key,
     required this.severities,
+    required this.selectedSeverities,
+    required this.onSeverities,
     this.dateLabel,
     required this.onDate,
-    this.clearDateLabel,
     required this.onClearDate,
-    required this.controller,
-    required this.query,
-    required this.onQuery,
-    this.searchHint,
+    required this.onReset,
   });
 
   @override
-  Widget build(BuildContext context) => AnimatedPadding(
-    duration: const Duration(milliseconds: 150),
-    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-    child: SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 0,
-            children: [
-              for (final severity in severities)
-                BullFilterChip.selectable(
-                  key: ValueKey('log-severity-${severity.id}'),
-                  label: severity.label,
-                  selected: severity.selected,
-                  selectionColor: severity.color,
-                  onSelected: (_) => severity.onToggle(),
-                ),
-            ],
+  Widget build(BuildContext context) {
+    final loc = LogsLocalizations.of(context);
+    return BullFilterSheet(
+      onReset: onReset,
+      groups: [
+        if (severities.isNotEmpty)
+          BullFilterGroup<T>.multi(
+            showAll: true,
+            selected: selectedSeverities,
+            options: severities,
+            onChanged: onSeverities,
           ),
-          const Gap(12),
-          Row(
-            children: [
-              Expanded(
-                child: BullButton.secondary(
-                  size: BullButtonSize.small,
-                  width: double.infinity,
-                  label:
-                      dateLabel ??
-                      LogsLocalizations.of(context).logsViewerFilterByDate,
-                  onPressed: onDate,
-                ),
+        const Gap(BullSpacing.md),
+        Row(
+          children: [
+            Expanded(
+              child: BullButton.secondary(
+                size: BullButtonSize.small,
+                width: double.infinity,
+                label: dateLabel ?? loc.logsViewerFilterByDate,
+                onPressed: onDate,
               ),
-              if (onClearDate case final clear?) ...[
-                const Gap(4),
-                IconButton(
-                  tooltip:
-                      clearDateLabel ??
-                      LogsLocalizations.of(context).logsViewerClearFilter,
-                  onPressed: clear,
-                  icon: Icon(Icons.clear, color: context.bull.primary),
-                ),
-              ],
+            ),
+            if (onClearDate case final clear?) ...[
+              const Gap(BullSpacing.xxs),
+              IconButton(
+                tooltip: loc.logsViewerClearFilter,
+                onPressed: clear,
+                icon: Icon(Icons.clear, color: context.bull.primary),
+              ),
             ],
-          ),
-          const Gap(12),
-          BullInputText(
-            uiKey: const ValueKey('logs-search'),
-            controller: controller,
-            value: query,
-            onChanged: onQuery,
-            hint:
-                searchHint ??
-                LogsLocalizations.of(context).logsViewerSearchHint,
-          ),
-        ],
-      ),
-    ),
-  );
+          ],
+        ),
+      ],
+    );
+  }
 }
 
 class LogsShareContent extends StatelessWidget {
@@ -214,60 +199,45 @@ class LogsDeleteContent extends StatelessWidget {
 
 const logsSearchDebounceDuration = Duration(milliseconds: 120);
 
-/// Keeps the query draft and debounce inside the shared filter sheet. The host
-/// supplies the search operation and continues to own applied filter state.
-class DebouncedLogsFilterContent extends StatefulWidget {
-  final List<LogsSeverityChoice> severities;
-  final String? dateLabel;
-  final VoidCallback onDate;
-  final VoidCallback? onClearDate;
+/// The search field above the logs. It keeps the draft and its debounce; the
+/// host runs the search and owns the applied query.
+class LogsSearchField extends StatefulWidget {
   final String initialQuery;
   final ValueChanged<String> onQuery;
 
-  const DebouncedLogsFilterContent({
+  const LogsSearchField({
     super.key,
-    required this.severities,
-    this.dateLabel,
-    required this.onDate,
-    this.onClearDate,
     this.initialQuery = '',
     required this.onQuery,
   });
 
   @override
-  State<DebouncedLogsFilterContent> createState() =>
-      _DebouncedLogsFilterContentState();
+  State<LogsSearchField> createState() => _LogsSearchFieldState();
 }
 
-class _DebouncedLogsFilterContentState
-    extends State<DebouncedLogsFilterContent> {
-  late final _query = TextEditingController(text: widget.initialQuery);
+class _LogsSearchFieldState extends State<LogsSearchField> {
+  late String _query = widget.initialQuery;
   Timer? _pending;
 
   @override
   void dispose() {
-    final pending = _pending;
-    final flush = pending?.isActive ?? false;
-    pending?.cancel();
-    if (flush) widget.onQuery(_query.text);
-    _query.dispose();
+    _pending?.cancel();
     super.dispose();
   }
 
+  void _update(String query, {Duration delay = logsSearchDebounceDuration}) {
+    setState(() => _query = query);
+    _pending?.cancel();
+    _pending = Timer(delay, () => widget.onQuery(query));
+  }
+
   @override
-  Widget build(BuildContext context) => LogsFilterContent(
-    severities: widget.severities,
-    dateLabel: widget.dateLabel,
-    onDate: widget.onDate,
-    onClearDate: widget.onClearDate,
-    controller: _query,
-    query: _query.text,
-    onQuery: (value) {
-      _pending?.cancel();
-      _pending = Timer(logsSearchDebounceDuration, () {
-        _pending = null;
-        widget.onQuery(value);
-      });
-    },
+  Widget build(BuildContext context) => BullSearchBar(
+    fieldKey: const ValueKey('logs-search'),
+    hint: LogsLocalizations.of(context).logsViewerSearchHint,
+    value: _query,
+    clearTooltip: MaterialLocalizations.of(context).clearButtonTooltip,
+    onChanged: _update,
+    onCleared: () => _update('', delay: Duration.zero),
   );
 }

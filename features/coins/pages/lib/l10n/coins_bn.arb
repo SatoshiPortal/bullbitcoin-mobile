@@ -160,14 +160,6 @@
   "@coinsLabels": {
     "description": "Label for the labels filter section"
   },
-  "coinsReset": "রিসেট",
-  "@coinsReset": {
-    "description": "Reset filters button in the sort & filter sheet"
-  },
-  "coinsApply": "প্রয়োগ করুন",
-  "@coinsApply": {
-    "description": "Apply filters button in the sort & filter sheet"
-  },
   "coinsSelectedCount": "{count, plural, one{{count}টি নির্বাচিত} other{{count}টি নির্বাচিত}}",
   "@coinsSelectedCount": {
     "description": "Selection count in the selection app bar / action bar",

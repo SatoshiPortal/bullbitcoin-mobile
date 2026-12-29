@@ -1,8 +1,6 @@
 import 'package:primitives/primitives.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
-@widgetbook.UseCase(name: 'Bitcoin denominations', type: BullAmount)
 Widget bitcoinAmounts(BuildContext context) => const _AmountExample();
 
 class _AmountExample extends StatefulWidget {

@@ -9,10 +9,15 @@ import 'package:sync/sync.dart';
 final class FixtureConnections implements WalletConnectionPort {
   final List<String> urls;
   final String? socks5;
+  final Duration timeout;
   int attempts = 0;
   bool routeActive = false;
 
-  FixtureConnections(this.urls, {this.socks5});
+  FixtureConnections(
+    this.urls, {
+    this.socks5,
+    this.timeout = const Duration(seconds: 1),
+  });
 
   @override
   Future<Result<T, SyncFailure>> run<T>({
@@ -29,7 +34,7 @@ final class FixtureConnections implements WalletConnectionPort {
           WalletConnection(
             url: url,
             socks5: socks5,
-            timeout: const Duration(seconds: 1),
+            timeout: timeout,
             retry: 0,
             stopGap: 20,
             validateDomain: false,

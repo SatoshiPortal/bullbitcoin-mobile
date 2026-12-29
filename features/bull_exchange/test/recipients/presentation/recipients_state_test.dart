@@ -102,7 +102,7 @@ void main() {
         types: [for (final rail in PayoutRails.all) rail.type],
       ),
       confidentialSepaAvailability: ConfidentialSepaAvailability.ready,
-      jurisdictionFilter: jurisdiction,
+      jurisdictionFilter: {?jurisdiction},
       sepaType: sepaType,
       recipients: [interac, sepa, confidential],
     );
@@ -138,6 +138,14 @@ void main() {
       final state = pay(jurisdiction: Jurisdiction.canada);
       expect(state.canChooseSepaType, isFalse);
       expect(state.shownRecipients(strict: true), [interac]);
+    });
+
+    test('Europe and Canada: both, on regular SEPA', () {
+      final state = pay().copyWith(
+        jurisdictionFilter: {Jurisdiction.europe, Jurisdiction.canada},
+      );
+      expect(state.canChooseSepaType, isFalse);
+      expect(state.shownRecipients(strict: true), [interac, sepa]);
     });
 
     test('before the first page there is no list', () {

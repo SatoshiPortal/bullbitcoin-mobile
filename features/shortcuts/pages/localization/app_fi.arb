@@ -1,8 +1,6 @@
 {
   "title": "Pikavalinnat",
   "payCaption": "Laskut, pankkitilit, SINPE, e-Transfer",
-  "sellCaption": "Bitcoin käteiseksi",
   "transferCaption": "Lompakoidesi välillä",
-  "exchangeCaption": "Saldo, toimeksiannot, toistuva osto",
-  "newCount": "{count} uutta"
+  "exchangeCaption": "Saldo, toimeksiannot, toistuva osto"
 }

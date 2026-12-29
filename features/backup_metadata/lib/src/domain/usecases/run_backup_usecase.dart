@@ -21,7 +21,11 @@ final class _PendingRun {
   /// automatic caller makes the whole coalesced run automatic.
   bool automatic;
 
-  _PendingRun(this.session, this.afterRun, {required this.automatic});
+  /// Whether any caller asked to verify the backup on the destination.
+  bool verifyRemote;
+
+  _PendingRun(this.session, this.afterRun, {required this.automatic})
+    : verifyRemote = !automatic;
 }
 
 final class RunBackupUsecase {
@@ -51,6 +55,7 @@ final class RunBackupUsecase {
       if (trailing != null && trailing.session.isCurrent) {
         trailing.afterRun ??= afterRun;
         trailing.automatic = trailing.automatic || automatic;
+        trailing.verifyRemote = trailing.verifyRemote || !automatic;
         return trailing.result.future;
       }
     }
@@ -62,6 +67,7 @@ final class RunBackupUsecase {
       final result = await _repository.run(
         session: session,
         automatic: pending.automatic,
+        verifyRemote: pending.verifyRemote,
       );
       await pending.afterRun?.call();
       return result;

@@ -14,10 +14,16 @@ import '../domain/send_source.dart';
 import '../presentation/send_review.dart';
 import '../domain/fixed_amount_wallet_choice_policy.dart';
 import '../send_payment_ui.dart';
-import '../widgets/send_payment_settings.dart';
-import '../widgets/send_custom_fee_editor.dart';
 import '../widgets/send_whole_balance_dialog.dart';
-import '../domain/send_custom_fee_policy.dart';
+
+import 'package:fees_feature/fee_ui.dart'
+    show
+        CustomFeeEditor,
+        CustomFeePolicy,
+        FeeEvaluation,
+        FeeInputError,
+        FeeInputMode,
+        FeeSettingsSheet;
 
 import 'package:transactions/payment_status.dart';
 

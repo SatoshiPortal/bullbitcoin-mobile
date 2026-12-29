@@ -42,5 +42,8 @@
   "merchantMapRetry": "Thử lại",
   "merchantMapSearchHint": "Tìm địa điểm",
   "copyDialogButton": "Sao chép",
-  "sendErrorAmountBelowDust": "Số tiền thấp hơn mức tối thiểu cho phép đối với giao dịch này."
+  "sendErrorAmountBelowDust": "Số tiền thấp hơn mức tối thiểu cho phép đối với giao dịch này.",
+  "filters": "Bộ lọc",
+  "filtersReset": "Đặt lại",
+  "filtersAll": "Tất cả"
 }

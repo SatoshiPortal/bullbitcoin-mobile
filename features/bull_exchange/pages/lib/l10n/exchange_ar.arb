@@ -38,8 +38,6 @@
   "exchangeReferralsJoinMissionTitle": "انضم إلى البعثة",
   "exchangeReferralsMissionLink": "bullbitcoin.com/mission",
   "exchangeReferralsTitle": "مدونات الإحالة",
-  "exchangeSecurityAccessSettingsButton": "الدخول",
-  "exchangeSecurityManage2FAPasswordLabel": "2FA and password",
   "exchangeSettingsErrorDocumentAlreadySubmitted": "تم إرسال مستند بالفعل.",
   "exchangeSettingsErrorDocumentEmpty": "هذا الملف فارغ. اختر ملفًا آخر.",
   "exchangeSettingsErrorDocumentTooLarge": "هذا الملف كبير جدًا. اختر ملفًا أصغر.",
@@ -338,7 +336,6 @@
   "recipientsListEmpty": "لم يُعثر على مستلمين.",
   "recipientsContinue": "متابعة",
   "recipientsJurisdictionAll": "جميع الدول",
-  "recipientsFilterAll": "الكل",
   "recipientsJurisdictionCanada": "🇨🇦 كندا",
   "recipientsJurisdictionEurope": "🇪🇺 أوروبا (SEPA)",
   "recipientsJurisdictionMexico": "🇲🇽 المكسيك",
@@ -765,10 +762,6 @@
   "@dcaSetupTitle": {
     "description": "AppBar title for DCA setup screen"
   },
-  "sellAdvancedOptions": "الخيارات المتقدمة",
-  "@sellAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "paySinpeBeneficiario": "المستفيد",
   "@paySinpeBeneficiario": {
     "description": "Label for beneficiary in SINPE details"
@@ -844,10 +837,6 @@
   "sellInstantPayments": "المدفوعات الثابتة",
   "@sellInstantPayments": {
     "description": "Display text for instant payment wallet"
-  },
-  "sellDone": "تم",
-  "@sellDone": {
-    "description": "Button to close bottom sheet"
   },
   "sellBitcoinOnChain": "بيتكوين على شاين",
   "@sellBitcoinOnChain": {
@@ -979,14 +968,11 @@
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
   },
-  "payAdvancedOptions": "الخيارات المتقدمة",
-  "@payAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "sellOrderNumber": "رقم النظام",
   "@sellOrderNumber": {
     "description": "Label for order number"
   },
+  "sellNotEnoughFundsForFee": "لا توجد أموال كافية في هذه المحفظة لدفع هذا المبلغ ورسوم الشبكة.",
   "payDone": "تم",
   "@payDone": {
     "description": "Button to close bottom sheet"
@@ -1168,7 +1154,6 @@
   "exchangePayinLeaveTitle": "مغادرة هذه الدفعة؟",
   "exchangePayinLeaveMessage": "إذا كنت قد دفعت بالفعل، فستستلمها المنصة. وإن لم تدفع، تنتهي صلاحية الطلب عند موعده النهائي.",
   "exchangePayinStay": "البقاء",
-  "exchangePayinExternalTitle": "أرسل هذا المبلغ بالضبط إلى العنوان أدناه",
   "exchangePayinExternalWaiting": "في انتظار دفعتك…",
   "exchangePayinRefusedByExchange": "لم تقبل المنصة هذه الدفعة. تواصل مع الدعم وأرسل رقم الطلب.",
   "exchangePayinOrderEnded": "انتهى هذا الطلب قبل إرسال دفعتك. لم يُرسَل أي شيء.",
@@ -1286,5 +1271,9 @@
   "exchangeLandingCreateAccount": "إنشاء حساب",
   "exchangeShowOnWalletHome": "إظهار التداول في الصفحة الرئيسية للمحفظة",
   "exchangeAccessResetBody": "تؤدي إعادة التعيين إلى إيقاف التداول ومسح تسجيل الدخول على هذا الجهاز.",
-  "exchangeDashboardAccountTooltip": "حساب المنصة"
+  "exchangeDashboardAccountTooltip": "حساب المنصة",
+  "sellNotEnoughFunds": "لا توجد أموال كافية في هذه المحفظة، بما في ذلك الرسوم. يمكنك بيع ما يصل إلى {amount}.",
+  "withdrawInteracSecurityIntro": "الإجابة مطلوبة لقبول التحويل الإلكتروني.",
+  "exchangePayinExternalForRecipient": "مقابل {amount} إلى {recipient}",
+  "exchangeCopyAmount": "نسخ المبلغ"
 }

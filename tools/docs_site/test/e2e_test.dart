@@ -213,7 +213,21 @@ void main() {
       containsAll([
         'pages/receive/bitcoin-receive',
         'bullstatusblock/connection-states',
+        'animations/recoverbull/bullrecoverbullvault/live',
       ]),
+    );
+    final catalogueCards = Directory(p.join(out, 'explore/catalogue'))
+        .listSync()
+        .whereType<File>()
+        .map((file) => html.parse(file.readAsStringSync()));
+    final receive = catalogueCards.singleWhere(
+      (card) =>
+          card.querySelector('main h1')?.text ==
+          'Pages / Receive / Bitcoin receive',
+    );
+    expect(
+      receive.querySelector('main a')?.attributes['href'],
+      '${_prefix}catalogue/#/?path=pages%2Freceive%2Fbitcoin-receive',
     );
   }, timeout: const Timeout(Duration(minutes: 5)));
 

@@ -898,7 +898,10 @@ class SwapMasterKeyModel {
         ..writeAsStringSync('Object create() => MissingType();');
       final report = await checkKeyMaterial(root.path);
       expect(report.fileCount, 1);
-      expect(report.violations, contains('lib/app.dart: undefined_function'));
+      expect(
+        report.violations,
+        contains('lib/app.dart: undefined_unqualified_name_read'),
+      );
     },
   );
 

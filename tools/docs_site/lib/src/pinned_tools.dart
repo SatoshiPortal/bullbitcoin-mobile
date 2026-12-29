@@ -53,11 +53,11 @@ class PinnedTools {
 
   static const mermaid = PinnedAsset(
     name: 'mermaid',
-    version: '11.17.2',
-    url: 'https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js',
+    version: '13.0.0',
+    url: 'https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.min.js',
     sha256Hex:
-        '581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8',
-    archiveFilename: 'mermaid-11.17.2.min.js',
+        'bf855332d909c8a5ec994c173e012110dea009ff1fc5d562cd736a76d4971bc5',
+    archiveFilename: 'mermaid-13.0.0.min.js',
   );
 }
 

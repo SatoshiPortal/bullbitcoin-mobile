@@ -1,8 +1,6 @@
 {
   "title": "Shortcuts",
   "payCaption": "Bill, bank accounts, SINPE, e-Transfer",
-  "sellCaption": "Cash ke badle bitcoin",
   "transferCaption": "Aapke wallets ke beech",
-  "exchangeCaption": "Balance, orders, recurring buy",
-  "newCount": "{count} naye"
+  "exchangeCaption": "Balance, orders, recurring buy"
 }

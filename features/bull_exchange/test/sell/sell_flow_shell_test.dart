@@ -5,6 +5,8 @@ import 'package:bull_exchange/src/payin/exchange_payin_ui.dart';
 import 'package:bull_exchange/src/payin/payin_runner.dart';
 import 'package:bull_exchange/src/payin/views/payin_view.dart';
 import 'package:bull_exchange/src/payin/views/quote_review_view.dart';
+import 'package:bull_exchange/src/payout/payout_requirement_view.dart'
+    show InteracSubmittingView;
 import 'package:bull_exchange/src/sell/presentation/sell_flow.dart';
 import 'package:bull_exchange/src/sell/views/sell_amount_view.dart';
 import 'package:bull_exchange/src/sell/views/sell_payout_view.dart';
@@ -13,18 +15,27 @@ import 'package:bull_exchange/src/widgets/flow_busy.dart';
 import 'package:bull_exchange/src/widgets/flow_status_view.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
+        BullActionStack,
+        BullAddressCard,
         BullAmountHero,
         BullAmountScope,
         BullAmountSign,
         BullAmountSnapshot,
+        BullButton,
+        BullCopyValue,
+        BullDetailsTable,
         BullDetailsTableItem,
+        BullFadingLinearProgress,
         BullIdentifierSheet,
+        BullInputText,
+        BullQrCard,
         BullQrCode,
         BullTextLink,
         bullUiLocalizationsDelegate;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/button_finder.dart';
@@ -51,6 +62,7 @@ Future<ExchangeLocalizations> _pump(
   WidgetTester tester,
   SellFlowState state, {
   List<SellFlowEvent>? events,
+  bool topOnly = false,
   List<String>? opened,
   bool showAmounts = false,
 }) async {
@@ -73,20 +85,28 @@ Future<ExchangeLocalizations> _pump(
         child: child ?? const SizedBox.shrink(),
       ),
       home: Navigator(
-        pages: sellPagesFor(
-          state,
-          ui: _ui,
-          unit: unit,
-          openOrder: (_, order) => opened?.add(order.orderId),
-          onEvent: (event) => events?.add(event),
-          now: () => sellNow,
-        ),
+        pages: [
+          ...sellPagesFor(
+            state,
+            ui: _ui,
+            unit: unit,
+            openOrder: (_, order) => opened?.add(order.orderId),
+            onEvent: (event) => events?.add(event),
+            now: () => sellNow,
+          ),
+        ].skipWhileNotTop(topOnly),
         onDidRemovePage: (_) {},
       ),
     ),
   );
   await tester.pump();
   return ExchangeLocalizations.of(tester.element(find.byType(Navigator).last));
+}
+
+extension on List<Page<Object?>> {
+  /// Only the page on top: the recipient pages below need their scope.
+  List<Page<Object?>> skipWhileNotTop(bool topOnly) =>
+      topOnly && this.isNotEmpty ? [last] : this;
 }
 
 SellFlowState _reviewWith(QuoteStatus status) {
@@ -133,6 +153,50 @@ void main() {
     // The order is on its way: a second choice waits.
     await tester.tap(find.text(labels.sellPayoutBalance), warnIfMissed: false);
     expect(events, isEmpty);
+  });
+
+  testWidgets('creating the order keeps the Interac page, locked and loading', (
+    tester,
+  ) async {
+    final ordering = applySell(sellRequirementsState, const [
+      SellRequirementsChanged(
+        RequirementInteracEvent(InteracContinuePressed()),
+      ),
+    ]);
+    expect(ordering, isA<SellOrdering>());
+    final pages = sellPagesFor(
+      ordering,
+      ui: _ui,
+      unit: BitcoinUnit.sats,
+      openOrder: (_, _) {},
+      onEvent: (_) {},
+      now: () => sellNow,
+    );
+    // Same key as the requirement step: the page stays put, no new push.
+    expect(pages.last.key, const ValueKey('sell-requirement'));
+    final labels = await _pump(tester, ordering, topOnly: true);
+    // The answered question stays on top, not the recipient list.
+    expect(find.byType(InteracSubmittingView), findsOneWidget);
+    expect(find.text('Pet name?'), findsOneWidget);
+    expect(
+      tester
+          .widgetList<BullFadingLinearProgress>(
+            find.byType(BullFadingLinearProgress),
+          )
+          .map((bar) => bar.trigger),
+      contains(isTrue),
+    );
+    for (final field in tester.widgetList<BullInputText>(
+      find.byType(BullInputText),
+    )) {
+      expect(field.disabled, isTrue);
+    }
+    expect(
+      tester
+          .widget<BullButton>(buttonLabeled(labels.recipientsContinue))
+          .disabled,
+      isTrue,
+    );
   });
 
   testWidgets('the amount page picks the source beside the amount', (
@@ -187,6 +251,47 @@ void main() {
     expect(find.text(labels.sellMaxUnavailable), findsOneWidget);
   });
 
+  testWidgets('Continue waits while the wallet funds are read', (tester) async {
+    await _pump(tester, sellCheckingFundsState);
+    final buttons = tester.widgetList<BullButton>(find.byType(BullButton));
+    expect(buttons.where((button) => button.loading), hasLength(1));
+  });
+
+  testWidgets('a wallet short of funds says how much it can sell', (
+    tester,
+  ) async {
+    final amount = sellAmountState as SellAmount;
+    final labels = await _pump(
+      tester,
+      SellAmount(
+        amount.open,
+        amount.amount,
+        amount.source,
+        false,
+        const SellFundsShort(12345),
+      ),
+      showAmounts: true,
+    );
+    expect(find.text(labels.sellNotEnoughFunds('12,345 sats')), findsOneWidget);
+  });
+
+  testWidgets('with no max to name it never says "up to 0"', (tester) async {
+    final amount = sellAmountState as SellAmount;
+    final labels = await _pump(
+      tester,
+      SellAmount(
+        amount.open,
+        amount.amount,
+        amount.source,
+        false,
+        const SellFundsShort(null),
+      ),
+      showAmounts: true,
+    );
+    expect(find.text(labels.sellNotEnoughFundsForFee), findsOneWidget);
+    expect(find.text(labels.sellNotEnoughFunds('0 sats')), findsNothing);
+  });
+
   testWidgets('each step shows its page on top', (tester) async {
     await _pump(tester, sellAmountState);
     expect(find.byType(SellAmountView), findsOneWidget);
@@ -232,10 +337,21 @@ void main() {
     expect(tester.widget<BullTextLink>(deposit).textAlign, TextAlign.end);
     expect(find.text(labels.sellPayoutRecipient), findsOneWidget);
     expect(find.text(labels.sellCadBalance), findsOneWidget);
-    expect(find.text(labels.sellFeePriority), findsOneWidget);
-    expect(find.text(labels.sellFastest), findsOneWidget);
+    // The fee, RBF and the coins are behind one link under the summary, not
+    // rows of it (prototype `ex-sell-pay`).
+    expect(find.text(labels.sellFeePriority), findsNothing);
     expect(find.text(labels.sellSendPaymentNetworkFees), findsNothing);
-    expect(find.text(labels.sellAdvancedSettings), findsOneWidget);
+    final advanced = find.text(labels.sellAdvancedSettings.toUpperCase());
+    expect(advanced, findsOneWidget);
+    final lastRow = tester.getBottomLeft(
+      find.byType(BullDetailsTableItem).last,
+    );
+    expect(tester.getTopLeft(advanced).dy, greaterThan(lastRow.dy));
+    // No payjoin on this order: nothing, and no divider, under the total.
+    final table = tester.widget<BullDetailsTable>(
+      find.byType(BullDetailsTable),
+    );
+    expect(table.items.last, isA<BullDetailsTableItem>());
     await tester.ensureVisible(deposit);
     await tester.tap(deposit);
     await tester.pumpAndSettle();
@@ -244,6 +360,45 @@ void main() {
           .widget<BullIdentifierSheet>(find.byType(BullIdentifierSheet))
           .value,
       'bc1qdeposit',
+    );
+  });
+
+  testWidgets('payjoin sits under You send, above Advanced settings', (
+    tester,
+  ) async {
+    final state = applySell(sellOrderingState, [
+      SellOrderChanged(
+        OrderCreateAnswered(
+          1,
+          GateAdmitted(
+            WriteDone<Order>(
+              sellOrder(bip21URI: 'bitcoin:bc1qdeposit?pj=https://pj.example'),
+            ),
+          ),
+        ),
+      ),
+      const SellSpendChanged(SpendFeesLoaded(1, sellFees)),
+    ]);
+    final labels = await _pump(tester, state);
+    final payjoin = find.text(labels.payjoinUseToggle);
+    expect(payjoin, findsOneWidget);
+    // "You send", the total, is the last summary row.
+    final total = find.byType(BullDetailsTableItem).last;
+    expect(
+      find.descendant(of: total, matching: find.text(labels.exchangeYouSend)),
+      findsOneWidget,
+    );
+    expect(
+      tester.getTopLeft(payjoin).dy,
+      greaterThan(tester.getBottomLeft(total).dy),
+    );
+    expect(
+      tester.getTopLeft(payjoin).dy,
+      lessThan(
+        tester
+            .getTopLeft(find.text(labels.sellAdvancedSettings.toUpperCase()))
+            .dy,
+      ),
     );
   });
 
@@ -333,13 +488,142 @@ void main() {
       ),
     );
     expect(find.text(labels.exchangePriceHeldFor), findsOneWidget);
-    expect(buttonLabeled(labels.sellCopyInvoice), findsOneWidget);
-    expect(
-      tester.widget<AddressViewer>(find.byType(AddressViewer)).data,
-      'bc1qdeposit',
+    // What the bitcoin buys, formatted as the review shows it.
+    expect(find.text(labels.exchangeReviewFor(r'C$10.00')), findsOneWidget);
+    // As transaction details mark a copyable value: the whole address in
+    // red, never cut short.
+    final address = find.byWidgetPredicate(
+      (w) => w is BullCopyValue && w.value == 'bc1qdeposit',
     );
+    expect(address, findsOneWidget);
+    expect(find.byType(BullAddressCard), findsNothing);
+    expect(find.byType(AddressViewer), findsNothing);
     // The QR code is on the page, no longer behind a button.
     expect(find.byType(BullQrCode), findsOneWidget);
+    // On its white card with the mark, as Receive draws it.
+    expect(find.byType(BullQrCard), findsOneWidget);
+    // Edge to edge, as on Receive: as wide as the amount above it.
+    expect(
+      tester.getSize(find.byType(BullQrCard)).width,
+      tester.getSize(find.byType(BullAmountHero)).width,
+    );
+
+    // The address copies from itself; the exact amount has its own copy, so
+    // it is never retyped in the other wallet.
+    final copied = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied.add((call.arguments as Map)['text'] as String);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    expect(buttonLabeled(labels.sellCopyInvoice), findsNothing);
+    final stack = tester.widget<BullActionStack>(find.byType(BullActionStack));
+    // Ink, not red: copying commits nothing.
+    expect(stack.ink, isTrue);
+    expect(stack.primary.label, labels.exchangeCopyAmount);
+    expect(stack.secondary.map((a) => a.label), [
+      labels.exchangePaymentSentLeave,
+    ]);
+    expect(tester.widget<BullCopyValue>(address).oneLine, isTrue);
+    await tester.ensureVisible(address);
+    await tester.pumpAndSettle();
+    await tester.tap(address);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 5));
+    await tester.tap(buttonLabeled(labels.exchangeCopyAmount));
+    await tester.pump();
+    // The amount exactly as the hero shows it.
+    expect(copied, ['bc1qdeposit', '${sellOrder().payinAmount}']);
+    expect(
+      find.descendant(
+        of: find.byType(BullAmountHero),
+        matching: find.text('${sellOrder().payinAmount}', findRichText: true),
+      ),
+      findsWidgets,
+    );
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('Copy amount never copies exponent form', (tester) async {
+    final paying = sellPayingState as SellPaying;
+    // 10 sats: Dart prints this double as 1e-7.
+    final order = sellOrder(payinAmount: 0.0000001);
+    final labels = await _pump(
+      tester,
+      SellPaying(
+        paying.open,
+        paying.request,
+        paying.quoted,
+        PayinExternal<PayinSpend>(
+          order,
+          const OnchainDeposit('bc1qdeposit'),
+          WatchWatching<Order>(order, 0, 0, 1),
+        ),
+        paying.spend,
+      ),
+    );
+    final copied = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied.add((call.arguments as Map)['text'] as String);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    expect(
+      tester.widget<BullAmountHero>(find.byType(BullAmountHero)).amount,
+      '0.0000001',
+    );
+    await tester.tap(buttonLabeled(labels.exchangeCopyAmount));
+    await tester.pump();
+    expect(copied, ['0.0000001']);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('leaving an external payin asks first, Stay in ink', (
+    tester,
+  ) async {
+    final paying = sellPayingState as SellPaying;
+    final labels = await _pump(
+      tester,
+      SellPaying(
+        paying.open,
+        paying.request,
+        paying.quoted,
+        PayinExternalLeaving<PayinSpend>(
+          sellOrder(),
+          const OnchainDeposit('bc1qdeposit'),
+          WatchWatching<Order>(sellOrder(), 0, 0, 1),
+        ),
+        paying.spend,
+      ),
+    );
+    expect(find.text(labels.exchangePayinLeaveTitle), findsOneWidget);
+    final stack = tester.widget<BullActionStack>(find.byType(BullActionStack));
+    // Prototype `ex-sell-leave`: Stay commits nothing, so ink, not red.
+    expect(stack.ink, isTrue);
+    expect(stack.primary.label, labels.exchangePayinStay);
+    expect(stack.secondary.map((a) => a.label), [
+      labels.exchangePaymentSentLeave,
+    ]);
   });
 
   testWidgets('a refused payin shows Leave, never a send', (tester) async {
@@ -358,6 +642,13 @@ void main() {
     );
     expect(find.text(labels.exchangePayinRefusedByExchange), findsOneWidget);
     expect(buttonLabeled(labels.exchangeSendAndSell), findsNothing);
+    // A dead end: its one way out is outlined, never red.
+    final leave = tester.widget<BullButton>(
+      buttonLabeled(labels.exchangePaymentSentLeave),
+    );
+    expect(leave.outlined, isTrue);
+    expect(leave.uppercase, isTrue);
+    expect(find.byType(BullActionStack), findsNothing);
     await tester.tap(buttonLabeled(labels.exchangePaymentSentLeave));
     expect(events.single, isA<SellDonePressed>());
   });

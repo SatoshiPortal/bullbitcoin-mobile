@@ -12,37 +12,21 @@ abstract final class ShortcutsFrameState {
   static const _home = [
     'history',
     'transfer',
-    'support',
+    'exchange',
     'more',
     'pay',
-    'exchange',
     'toggleAmounts',
     'map',
   ];
-  static const _exchange = [
-    'buy',
-    'sell',
-    'pay',
-    'more',
-    'transfer',
-    'history',
-    'support',
-  ];
 
-  static bool accepts(String id, {required bool exchange}) {
-    final defaults = exchange ? _exchange : _home;
+  static bool accepts(String id) {
     final items = id.split('|');
-    return items.length == defaults.length &&
-        items.toSet().containsAll(defaults) &&
+    return items.length == _home.length &&
+        items.toSet().containsAll(_home) &&
         items.indexOf('more') <= 3;
   }
 
-  static List<String> read(String id, {required bool exchange}) =>
-      accepts(id, exchange: exchange)
-      ? id.split('|')
-      : exchange
-      ? _exchange
-      : _home;
+  static List<String> read(String id) => accepts(id) ? id.split('|') : _home;
 }
 
 class SettingsShortcutsFrame extends StatelessWidget {
@@ -53,23 +37,20 @@ class SettingsShortcutsFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
-    builder: (_) => const SettingsShortcutsFixture(exchange: false),
+    builder: (_) => const SettingsShortcutsFixture(),
   );
 }
 
 class SettingsShortcutsFixture extends StatelessWidget {
-  final bool exchange;
+  const SettingsShortcutsFixture({super.key});
 
-  const SettingsShortcutsFixture({required this.exchange, super.key});
-
-  String get _entryId =>
-      exchange ? 'settings-exchange-shortcuts' : 'settings-shortcuts';
+  static const _entryId = 'settings-shortcuts';
 
   @override
   Widget build(BuildContext context) {
     final copy = ShortcutsLocalizations.of(context);
     final current = AtlasFixtureVariants.of(context, _entryId);
-    final order = ShortcutsFrameState.read(current, exchange: exchange);
+    final order = ShortcutsFrameState.read(current);
     final home = order.takeWhile((item) => item != 'more').toList();
     final more = order.skipWhile((item) => item != 'more').skip(1).toList();
 
@@ -102,7 +83,7 @@ class SettingsShortcutsFixture extends StatelessWidget {
     }
 
     void restore() {
-      final defaults = ShortcutsFrameState.read('default', exchange: exchange);
+      final defaults = ShortcutsFrameState.read('default');
       select(defaults);
       showShortcutsRestored(
         Overlay.of(context, rootOverlay: true),
@@ -131,12 +112,9 @@ class SettingsShortcutsFixture extends StatelessWidget {
           copy.hideAmounts,
           BullIcons.currencyBitcoin,
         ),
-        'support' => (copy.support, copy.supportFull, BullIcons.supportAgent),
         'map' => (copy.map, copy.map, BullIcons.map),
         'transfer' => (copy.transfer, copy.transfer, BullIcons.swapHoriz),
         'history' => (copy.history, copy.history, BullIcons.history),
-        'buy' => (copy.buy, copy.buy, BullIcons.currencyBitcoin),
-        'sell' => (copy.sell, copy.sell, BullIcons.paymentsOutlined),
         _ => throw StateError('Unknown shortcut $id'),
       };
       final primary = home.contains(id);
@@ -157,8 +135,7 @@ class SettingsShortcutsFixture extends StatelessWidget {
           if (primary)
             copy.moveToMore: () => move(id, 'more', after: true)
           else
-            (exchange ? copy.moveToExchange : copy.moveToHome): () =>
-                move(id, 'more', after: false),
+            copy.moveToHome: () => move(id, 'more', after: false),
         },
         onDrop: (source) => move(
           source,
@@ -175,8 +152,8 @@ class SettingsShortcutsFixture extends StatelessWidget {
       onClose: () => AtlasLink.back(context, fallbackEntryId: 'settings-hub'),
       onReset: restore,
       editor: ShortcutsEditor(
-        hint: exchange ? copy.dragHintExchange : copy.dragHint,
-        primaryTitle: exchange ? copy.onExchange : copy.onHome,
+        hint: copy.dragHint,
+        primaryTitle: copy.onHome,
         moreTitle: copy.inMore,
         emptyHint: home.isEmpty ? copy.emptyHint : null,
         primarySlots: 3,

@@ -62,5 +62,8 @@
   },
   "merchantMapSearchHint": "Cerca luoghi",
   "copyDialogButton": "Copia",
-  "sendErrorAmountBelowDust": "L’importo è inferiore al minimo consentito per questa transazione."
+  "sendErrorAmountBelowDust": "L’importo è inferiore al minimo consentito per questa transazione.",
+  "filters": "Filtri",
+  "filtersReset": "Reimposta",
+  "filtersAll": "Tutte"
 }
