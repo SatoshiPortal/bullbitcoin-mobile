@@ -41,5 +41,12 @@
   "bip329LabelsDescription": "Importa o exporta etiquetas de billetera usando el formato estándar BIP329.",
   "bip329LabelsExportButton": "Exportar etiquetas",
   "bip329LabelsImportButton": "Importar etiquetas",
-  "bip329LabelsTitle": "Etiquetas BIP329"
+  "bip329LabelsTitle": "Etiquetas BIP329",
+  "labelsManageTitle": "Etiquetas",
+  "labelsNewLabelHint": "Nueva etiqueta",
+  "labelsAdd": "Añadir",
+  "labelsDone": "Listo",
+  "labelsYourLabels": "Tus etiquetas",
+  "labelsChangeFailed": "No se pudo guardar la etiqueta. Inténtalo de nuevo.",
+  "labelsRemoveLabel": "Quitar {label}"
 }

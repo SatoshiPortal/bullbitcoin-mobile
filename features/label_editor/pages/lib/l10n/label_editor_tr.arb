@@ -87,5 +87,12 @@
   "bip329LabelsTitle": "BIP329 Etiketler",
   "@bip329LabelsTitle": {
     "description": "Title for BIP329 labels page"
-  }
+  },
+  "labelsManageTitle": "Etiketler",
+  "labelsNewLabelHint": "Yeni etiket",
+  "labelsAdd": "Ekle",
+  "labelsDone": "Bitti",
+  "labelsYourLabels": "Etiketleriniz",
+  "labelsChangeFailed": "Etiket kaydedilemedi. Tekrar deneyin.",
+  "labelsRemoveLabel": "{label} kaldır"
 }

@@ -58,5 +58,12 @@
   "bip329LabelsTitle": "Индекс: [X7X]",
   "@bip329LabelsTitle": {
     "description": "Title for BIP329 labels page"
-  }
+  },
+  "labelsManageTitle": "Етикети",
+  "labelsNewLabelHint": "Нов етикет",
+  "labelsAdd": "Добави",
+  "labelsDone": "Готово",
+  "labelsYourLabels": "Вашите етикети",
+  "labelsChangeFailed": "Етикетът не можа да бъде запазен. Опитайте отново.",
+  "labelsRemoveLabel": "Премахни {label}"
 }

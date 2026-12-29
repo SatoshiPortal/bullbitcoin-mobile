@@ -40,5 +40,12 @@
   "bip329LabelsDescription": "Importar ou exportar etiquetas de carteira usando o formato padrão BIP329.",
   "bip329LabelsExportButton": "Etiquetas de exportação",
   "bip329LabelsImportButton": "Etiquetas de importação",
-  "bip329LabelsTitle": "BIP329 Labels"
+  "bip329LabelsTitle": "BIP329 Labels",
+  "labelsManageTitle": "Etiquetas",
+  "labelsNewLabelHint": "Nova etiqueta",
+  "labelsAdd": "Adicionar",
+  "labelsDone": "Concluído",
+  "labelsYourLabels": "As suas etiquetas",
+  "labelsChangeFailed": "Não foi possível guardar a etiqueta. Tente novamente.",
+  "labelsRemoveLabel": "Remover {label}"
 }

@@ -40,5 +40,12 @@
   "bip329LabelsDescription": "Wallet-Labels (BIP-329) importieren oder exportieren.",
   "bip329LabelsExportButton": "Labels exportieren",
   "bip329LabelsImportButton": "Labels importieren",
-  "bip329LabelsTitle": "BIP329 Labels"
+  "bip329LabelsTitle": "BIP329 Labels",
+  "labelsManageTitle": "Labels",
+  "labelsNewLabelHint": "Neues Label",
+  "labelsAdd": "Hinzufügen",
+  "labelsDone": "Fertig",
+  "labelsYourLabels": "Deine Labels",
+  "labelsChangeFailed": "Das Label konnte nicht gespeichert werden. Versuche es erneut.",
+  "labelsRemoveLabel": "{label} entfernen"
 }

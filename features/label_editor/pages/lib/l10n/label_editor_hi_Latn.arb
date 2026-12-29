@@ -88,5 +88,12 @@
   "bip329LabelsTitle": "BIP329 Labels",
   "@bip329LabelsTitle": {
     "description": "Title for BIP329 labels page"
-  }
+  },
+  "labelsManageTitle": "Labels",
+  "labelsNewLabelHint": "Naya label",
+  "labelsAdd": "Add karein",
+  "labelsDone": "Ho gaya",
+  "labelsYourLabels": "Aapke labels",
+  "labelsChangeFailed": "Label save nahi ho saka. Dobara koshish karein.",
+  "labelsRemoveLabel": "{label} hatayein"
 }

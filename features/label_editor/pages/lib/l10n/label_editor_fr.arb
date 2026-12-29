@@ -43,5 +43,12 @@
   "bip329LabelsExportSubtitle": "Enregistrer ou partager un fichier .jsonl",
   "bip329LabelsImportButton": "Importer des étiquettes",
   "bip329LabelsImportSubtitle": "Depuis un fichier .jsonl",
-  "bip329LabelsTitle": "Étiquettes"
+  "bip329LabelsTitle": "Étiquettes",
+  "labelsManageTitle": "Étiquettes",
+  "labelsNewLabelHint": "Nouvelle étiquette",
+  "labelsAdd": "Ajouter",
+  "labelsDone": "Terminé",
+  "labelsYourLabels": "Vos étiquettes",
+  "labelsChangeFailed": "L'étiquette n'a pas pu être enregistrée. Réessayez.",
+  "labelsRemoveLabel": "Retirer {label}"
 }

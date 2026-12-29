@@ -87,5 +87,12 @@
   "bip329LabelsTitle": "BIP329 ετικέτες",
   "@bip329LabelsTitle": {
     "description": "Title for BIP329 labels page"
-  }
+  },
+  "labelsManageTitle": "Ετικέτες",
+  "labelsNewLabelHint": "Νέα ετικέτα",
+  "labelsAdd": "Προσθήκη",
+  "labelsDone": "Τέλος",
+  "labelsYourLabels": "Οι ετικέτες σας",
+  "labelsChangeFailed": "Δεν ήταν δυνατή η αποθήκευση της ετικέτας. Δοκιμάστε ξανά.",
+  "labelsRemoveLabel": "Αφαίρεση {label}"
 }
