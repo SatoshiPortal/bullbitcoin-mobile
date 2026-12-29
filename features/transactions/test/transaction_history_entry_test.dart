@@ -516,12 +516,7 @@ void main() {
         'fromHistory': 'true',
       });
       // The details render what the row already holds while they load.
-      expect(
-        destination?.extra,
-        expectedRoute == TransactionsRoute.orderTransactionDetails
-            ? transaction.order
-            : transaction,
-      );
+      expect(destination?.extra, transaction);
     });
   }
 

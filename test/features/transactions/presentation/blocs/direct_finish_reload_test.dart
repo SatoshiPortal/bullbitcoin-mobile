@@ -46,11 +46,13 @@ void main() {
         ),
       ),
     );
-    when(() => read.execute(walletId: null)).thenAnswer(
-      (_) async => Ok(
-        TransactionHistory(
-          transactions: localTransactions,
-          exchangeOrders: const ExchangeOrdersMerged(),
+    when(() => read.watch(walletId: null)).thenAnswer(
+      (_) => Stream.value(
+        Ok(
+          TransactionHistory(
+            transactions: localTransactions,
+            exchangeOrders: const ExchangeOrdersMerged(),
+          ),
         ),
       ),
     );
@@ -74,7 +76,10 @@ void main() {
       await cubit.close();
       await finishes.close();
     });
-    await cubit.loadTxs();
+    var settled = false;
+    unawaited(cubit.loadTxs().then((_) => settled = true));
+    await tester.pump();
+    expect(settled, isTrue);
     expect(cubit.state.transactions, hasLength(1));
     // Fallback persisted aborted; the existing join excludes that standalone row.
     // Failed direct Electrum sync emits finished, with no native revision/pass.
@@ -85,7 +90,7 @@ void main() {
     // Returning from details invokes only this metadata refresh.
     await cubit.refreshLabels();
     expect(cubit.state.transactions, isEmpty);
-    verify(() => read.execute(walletId: null)).called(2);
+    verify(() => read.watch(walletId: null)).called(2);
     verify(
       () => read.execute(
         walletId: null,

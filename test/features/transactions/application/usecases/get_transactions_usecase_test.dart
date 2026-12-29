@@ -2,6 +2,7 @@ import 'package:swaps/order_swaps.dart';
 import 'package:primitives/primitives.dart';
 import 'package:exchange/testing.dart';
 
+import 'dart:async';
 import 'dart:collection';
 import 'dart:typed_data';
 
@@ -877,6 +878,118 @@ void main() {
       verifyNever(() => mainnetOrderRepository.getOrders());
     },
   );
+
+  for (final succeeds in [false, true]) {
+    test(
+      'watch coalesces cold previews and settles ${succeeds ? 'after labeling' : 'without stale orders'}',
+      () async {
+        final first = _sellOrder('partial-first');
+        final second = _sellOrder('partial-second');
+        final walletRead =
+            Completer<Result<List<WalletTransaction>, TransactionFailure>>();
+        final orderStream =
+            StreamController<Result<ExchangeOrdersSnapshot, ExchangeFailure>>();
+        addTearDown(orderStream.close);
+        when(() => mainnetOrderRepository.watchOrders())
+            .thenAnswer((_) => orderStream.stream);
+        // Even if another flight warms the cache meanwhile, these cold previews
+        // must never be retained as stale data on terminal failure.
+        when(() => mainnetOrderRepository.getCachedOrders()).thenAnswer(
+          (_) async => Ok(CachedExchangeOrders(orders: [first], isWarm: true)),
+        );
+        when(() => payjoinSessions.list(any()))
+            .thenAnswer((_) async => const Ok([]));
+        var reads = 0;
+        var labeled = false;
+        when(
+          () =>
+              labelExchangeOrdersUsecase.execute(orders: any(named: 'orders')),
+        ).thenAnswer((_) async => labeled = true);
+        when(
+          () => walletTransactionRepository.getWalletTransactions(
+            walletId: any(named: 'walletId'),
+            sync: any(named: 'sync'),
+            environment: any(named: 'environment'),
+          ),
+        ).thenAnswer((_) {
+          if (++reads == 1) return walletRead.future;
+          expect(labeled, succeeds);
+          return Future.value(const Ok([]));
+        });
+        final signedIn = GetTransactionsUsecase(
+          settingsRepository: settingsRepository,
+          walletTransactionRepository: walletTransactionRepository,
+          swapStore: swapStore,
+          payjoinSessions: payjoinSessions,
+          exchange: exchangeForTesting(
+            access: fixedAccessForTesting(
+              const ExchangeAccessSignedIn(
+                ExchangeSession(
+                  environment: ExchangeEnvironment.mainnet,
+                  epoch: 1,
+                  sessionId: 'session-1',
+                ),
+              ),
+            ),
+            orders: (_) => mainnetOrderRepository,
+          ),
+          labelExchangeOrdersUsecase: labelExchangeOrdersUsecase,
+          getTransactionOrderSwapsUsecase: getOrderSwaps,
+        );
+
+        final histories = StreamIterator(signedIn.watch());
+        addTearDown(histories.cancel);
+        final preview = histories.moveNext();
+        orderStream.add(
+          Ok(ExchangeOrdersSnapshot(orders: [first], isComplete: false)),
+        );
+        orderStream.add(
+          Ok(
+            ExchangeOrdersSnapshot(orders: [first, second], isComplete: false),
+          ),
+        );
+        await pumpEventQueue();
+        expect(reads, 1);
+        expect(labeled, isFalse);
+        walletRead.complete(const Ok([]));
+        expect(await preview, isTrue);
+        final partial = historyOf(histories.current);
+        expect(partial.exchangeOrders, isA<ExchangeOrdersPartial>());
+        expect(partial.transactions.map((tx) => tx.order), [first, second]);
+
+        orderStream.add(
+          succeeds
+              ? Ok(
+                  ExchangeOrdersSnapshot(
+                    orders: [first, second],
+                    isComplete: true,
+                  ),
+                )
+              : const Err(ExchangeNetworkFailure()),
+        );
+        expect(await histories.moveNext(), isTrue);
+        final terminal = historyOf(histories.current);
+        if (succeeds) {
+          expect(terminal.exchangeOrders, isA<ExchangeOrdersMerged>());
+          expect(terminal.transactions.map((tx) => tx.order), [first, second]);
+          verify(
+            () => labelExchangeOrdersUsecase.execute(orders: [first, second]),
+          ).called(1);
+        } else {
+          expect(terminal.exchangeOrders, isA<ExchangeOrdersUnavailable>());
+          expect(terminal.transactions, isEmpty);
+          verifyNever(
+            () => labelExchangeOrdersUsecase.execute(
+              orders: any(named: 'orders'),
+            ),
+          );
+        }
+        verifyNever(() => mainnetOrderRepository.getCachedOrders());
+        expect(reads, 2);
+        expect(await histories.moveNext(), isFalse);
+      },
+    );
+  }
 
   test('sync falls back to ExchangeOrdersStale on ExchangeNetworkFailure when session is active and cache is warm, and never on auth failure', () async {
     final cachedOrder = _sellOrder('stale-tx');

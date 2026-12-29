@@ -8,6 +8,7 @@ import 'package:dio/dio.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/src/data/bbx_api_order_repository.dart';
 import 'package:exchange/src/data/exchange_order_cache_coordinator.dart';
+import 'package:exchange/src/data/order_cache_codec.dart';
 import 'package:exchange/src/data/storage/exchange_order_cache_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
@@ -70,6 +71,7 @@ BbxApiOrderRepository _repo({
   required ExchangeOrderCacheStorage storage,
   required ExchangeOrderCacheCoordinator coordinator,
   required CacheSessionKey session,
+  Future<Result<CacheSessionKey?, ExchangeFailure>> Function()? readSession,
 }) {
   final client = http.client();
   Future<Result<T, ExchangeFailure>> run<T>(
@@ -82,11 +84,276 @@ BbxApiOrderRepository _repo({
     isTestnet: false,
     cacheStorage: storage,
     coordinator: coordinator,
-    readSession: () async => Ok(session),
+    readSession: readSession ?? () async => Ok(session),
   );
 }
 
+int _requestedPage(RequestOptions options) {
+  final data = options.data as Map<String, Object?>;
+  final params = data['params'] as Map<String, Object?>;
+  final paginator = params['paginator'] as Map<String, Object?>;
+  return paginator['page'] as int;
+}
+
+ResponseBody _page(List<Map<String, Object?>> rows) => _jsonResponse({
+  'result': {'elements': rows},
+});
+
+Map<String, Object?> _numberedOrder(int page) => _orderAt(
+  id: 'o-$page',
+  orderNumber: page,
+  createdAt: '2026-07-01T12:00:00.000Z',
+);
+
+typedef _ProgressResult = Result<ExchangeOrdersSnapshot, ExchangeFailure>;
+
+ExchangeOrdersSnapshot _snapshot(_ProgressResult result) => switch (result) {
+  Ok(:final value) => value,
+  Err(:final failure) => fail('Expected order progress, got $failure'),
+};
+
 void main() {
+  group('Cold order progress', () {
+    test(
+      'publishes pages 1 and 5 before commit and replays to a late watcher',
+      () async {
+        final ctx = await _openCache();
+        addTearDown(ctx.dispose);
+        final page2 = Completer<void>();
+        final page6 = Completer<void>();
+        final enteredPage2 = Completer<void>();
+        final enteredPage6 = Completer<void>();
+        addTearDown(() {
+          if (!page2.isCompleted) page2.complete();
+          if (!page6.isCompleted) page6.complete();
+        });
+        final requested = <int>[];
+        final repo = _repo(
+          http: _OrderHttp((options) async {
+            final page = _requestedPage(options);
+            requested.add(page);
+            if (page == 2) {
+              if (!enteredPage2.isCompleted) enteredPage2.complete();
+              await page2.future;
+            }
+            if (page == 6) {
+              if (!enteredPage6.isCompleted) enteredPage6.complete();
+              await page6.future;
+            }
+            return _page([if (page <= 5) _numberedOrder(page)]);
+          }),
+          storage: ctx.storage,
+          coordinator: ctx.coordinator,
+          session: ctx.session!,
+        );
+        final owner = (await ctx.storage.readAuthoritativeOwner(
+          ExchangeEnvironment.mainnet,
+        ))!;
+        Future<bool> isComplete() async =>
+            (await ctx.storage.readSyncState(
+              environment: ExchangeEnvironment.mainnet,
+              expectedOwner: owner,
+            ))?.backfillComplete ??
+            false;
+        final first = StreamIterator(repo.watchOrders());
+        addTearDown(first.cancel);
+        expect(await first.moveNext(), isTrue);
+        expect(_snapshot(first.current).isComplete, isFalse);
+        expect(_snapshot(first.current).orders.map((o) => o.orderId), ['o-1']);
+        expect(await isComplete(), isFalse);
+
+        final late = StreamIterator(repo.watchOrders());
+        addTearDown(late.cancel);
+        expect(await late.moveNext(), isTrue);
+        expect(_snapshot(late.current).orders.map((o) => o.orderId), ['o-1']);
+        expect(_snapshot(late.current).isComplete, isFalse);
+        await enteredPage2.future;
+        expect(requested, [1, 2]);
+
+        page2.complete();
+        for (final watcher in [first, late]) {
+          expect(await watcher.moveNext(), isTrue);
+          expect(_snapshot(watcher.current).isComplete, isFalse);
+          expect(_snapshot(watcher.current).orders, hasLength(5));
+        }
+        await enteredPage6.future;
+        expect(requested, [1, 2, 3, 4, 5, 6]);
+        expect(await isComplete(), isFalse);
+
+        page6.complete();
+        for (final watcher in [first, late]) {
+          expect(await watcher.moveNext(), isTrue);
+          expect(_snapshot(watcher.current).isComplete, isTrue);
+          expect(_snapshot(watcher.current).orders, hasLength(5));
+          expect(await watcher.moveNext(), isFalse);
+        }
+        expect(await isComplete(), isTrue);
+      },
+    );
+
+    test(
+      'partial excludes old and rejected rows and respects guards and overlays',
+      () async {
+        final ctx = await _openCache();
+        addTearDown(ctx.dispose);
+        var initial = true;
+        final repo = _repo(
+          http: _OrderHttp((options) async {
+            if (_requestedPage(options) != 1) {
+              return initial ? _jsonResponse({}, status: 500) : _page([]);
+            }
+            return _page([
+              if (initial) ...[
+                _numberedOrder(1),
+                {..._numberedOrder(2), 'orderStatus': 'In progress'},
+                _numberedOrder(3),
+              ] else ...[
+                {..._numberedOrder(2), 'orderStatus': 'In progress'},
+                {'orderId': 'o-3'},
+                {..._numberedOrder(4), 'orderStatus': 'In progress'},
+                _numberedOrder(5),
+              ],
+            ]);
+          }),
+          storage: ctx.storage,
+          coordinator: ctx.coordinator,
+          session: ctx.session!,
+        );
+        expect(
+          await repo.getOrders(),
+          isA<Err<List<Order>, ExchangeFailure>>(),
+        );
+        final cached =
+            await repo.getCachedOrders()
+                as Ok<CachedExchangeOrders, ExchangeFailure>;
+        final session = ctx.session!;
+        for (final order in cached.value.orders.where(
+          (o) => o.orderId != 'o-3',
+        )) {
+          ctx.coordinator.recordConfirmedMutation(
+            key: (
+              environment: session.environment,
+              epoch: session.epoch,
+              fingerprint: session.fingerprint,
+              scope: ExchangeOrderCacheStorage.ordersScope,
+              id: order.orderId,
+            ),
+            entity: order.copyWith(orderStatus: OrderStatus.completed),
+            rank: orderStatusRank(OrderStatus.completed),
+          );
+        }
+        final owner = (await ctx.storage.readAuthoritativeOwner(
+          ExchangeEnvironment.mainnet,
+        ))!;
+        await ctx.storage.upsertGuard(
+          environment: ExchangeEnvironment.mainnet,
+          scope: ExchangeOrderCacheStorage.ordersScope,
+          expectedOwner: owner,
+          guard: (
+            itemId: 'o-4',
+            kind: OrderGuardKind.terminal,
+            statusValue: OrderStatus.completed.value,
+            referenceDeadlineMs: null,
+          ),
+        );
+        initial = false;
+        final results = await repo.watchOrders().toList();
+        final partial = _snapshot(results.first);
+        expect(partial.isComplete, isFalse);
+        expect(
+          {
+            for (final order in partial.orders)
+              order.orderId: order.orderStatus,
+          },
+          {'o-2': OrderStatus.completed, 'o-5': OrderStatus.completed},
+        );
+        expect(_snapshot(results.last).isComplete, isTrue);
+      },
+    );
+
+    test(
+      'cancelling the watcher does not cancel its shared backfill',
+      () async {
+        final ctx = await _openCache();
+        addTearDown(ctx.dispose);
+        final release = Completer<void>();
+        final repo = _repo(
+          http: _OrderHttp((options) async {
+            final page = _requestedPage(options);
+            if (page == 2) await release.future;
+            return _page([if (page <= 2) _numberedOrder(page)]);
+          }),
+          storage: ctx.storage,
+          coordinator: ctx.coordinator,
+          session: ctx.session!,
+        );
+        final cancelled = StreamIterator(repo.watchOrders());
+        expect(await cancelled.moveNext(), isTrue);
+        final joining = repo.getOrders();
+        await cancelled.cancel();
+        expect(release.isCompleted, isFalse);
+        release.complete();
+        expect(
+          (await joining as Ok<List<Order>, ExchangeFailure>).value,
+          hasLength(2),
+        );
+        final owner = (await ctx.storage.readAuthoritativeOwner(
+          ExchangeEnvironment.mainnet,
+        ))!;
+        expect(
+          (await ctx.storage.readSyncState(
+            environment: ExchangeEnvironment.mainnet,
+            expectedOwner: owner,
+          ))?.backfillComplete,
+          isTrue,
+        );
+      },
+    );
+
+    test(
+      'logout closes with a stale failure while the next page is blocked',
+      () async {
+        final ctx = await _openCache();
+        addTearDown(ctx.dispose);
+        final release = Completer<void>();
+        CacheSessionKey? active = ctx.session;
+        final repo = _repo(
+          http: _OrderHttp((options) async {
+            final page = _requestedPage(options);
+            if (page == 2) await release.future;
+            return _page([if (page <= 2) _numberedOrder(page)]);
+          }),
+          storage: ctx.storage,
+          coordinator: ctx.coordinator,
+          session: ctx.session!,
+          readSession: () async => Ok(active),
+        );
+        final watcher = StreamIterator(repo.watchOrders());
+        expect(await watcher.moveNext(), isTrue);
+        expect(_snapshot(watcher.current).isComplete, isFalse);
+        final joining = repo.getOrders();
+        await pumpEventQueue();
+        try {
+          active = null;
+          ctx.coordinator.retainOnlySession(null);
+          expect(await watcher.moveNext(), isTrue);
+          expect(
+            watcher.current,
+            isA<Err<ExchangeOrdersSnapshot, ExchangeFailure>>().having(
+              (err) => err.failure,
+              'failure',
+              isA<ExchangeOperationStaleFailure>(),
+            ),
+          );
+          expect(await watcher.moveNext(), isFalse);
+        } finally {
+          release.complete();
+          await joining;
+        }
+      },
+    );
+  });
+
   group('BbxApiOrderRepository cache & incremental sync', () {
     test('Mode 1 backfill interrupted mid-run keeps complete=0; retry completes backfill and subsequent sync stops at cached overlap', () async {
       final ctx = await _openCache();

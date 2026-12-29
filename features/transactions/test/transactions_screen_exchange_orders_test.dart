@@ -1,7 +1,13 @@
+import 'dart:async';
+
 import 'package:transactions_pages/transactions_pages.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullText, BullThemeX, bullUiLocalizationsDelegate;
+    show
+        BullFadingLinearProgress,
+        BullText,
+        BullThemeX,
+        bullUiLocalizationsDelegate;
 import 'package:exchange/exchange.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,23 +43,24 @@ void main() {
         ),
       ),
     );
-    when(
-      () => read.execute(
-        walletId: any(named: 'walletId'),
-        sync: any(named: 'sync'),
-      ),
-    ).thenAnswer((_) async {
+    when(() => read.watch(walletId: any(named: 'walletId'))).thenAnswer((
+      _,
+    ) async* {
       reads++;
-      return Ok(
+      yield Ok(
         TransactionHistory(transactions: [], exchangeOrders: exchangeOrders),
       );
     });
   }
 
-  Future<void> pumpScreen(WidgetTester tester) async {
+  Future<void> pumpScreen(
+    WidgetTester tester, {
+    bool settle = true,
+    AppThemeType theme = AppThemeType.light,
+  }) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.themeData(AppThemeType.light),
+        theme: AppTheme.themeData(theme),
         localizationsDelegates: [
           TransactionsLocalizations.delegate,
           bullUiLocalizationsDelegate,
@@ -70,7 +77,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    if (settle) await tester.pumpAndSettle();
   }
 
   setUp(() {
@@ -85,6 +92,95 @@ void main() {
   });
 
   tearDown(() => cubit.close());
+
+  for (final theme in [AppThemeType.light, AppThemeType.dark]) {
+    testWidgets(
+      'cold preview uses the existing syncing Activity state in ${theme.name}',
+      (tester) async {
+        final activityProgress = find.descendant(
+          of: find.byWidgetPredicate(
+            (widget) =>
+                widget is Semantics && widget.child is BullFadingLinearProgress,
+          ),
+          matching: find.byType(BullFadingLinearProgress),
+        );
+        answer(const ExchangeOrdersMerged());
+        final history =
+            StreamController<Result<TransactionHistory, TransactionFailure>>();
+        addTearDown(() => unawaited(history.close()));
+        when(() => read.watch(walletId: null))
+            .thenAnswer((_) => history.stream);
+        var settled = false;
+        unawaited(cubit.loadTxs().then((_) => settled = true));
+        await pumpScreen(tester, settle: false, theme: theme);
+        history.add(
+          Ok(
+            TransactionHistory(
+              transactions: [
+                Transaction(
+                  order: Order.buy(
+                    orderId: 'first-page',
+                    orderType: OrderType.buy,
+                    message: OrderMessage(code: '', message: ''),
+                    orderNumber: 1,
+                    payinAmount: 100,
+                    payinCurrency: 'CAD',
+                    payoutAmount: 0.001,
+                    payoutCurrency: 'BTC',
+                    payinMethod: OrderPaymentMethod.cadBalance,
+                    payoutMethod: OrderPaymentMethod.bitcoin,
+                    orderStatus: OrderStatus.completed,
+                    payinStatus: OrderPayinStatus.completed,
+                    payoutStatus: OrderPayoutStatus.completed,
+                    createdAt: DateTime.utc(2026),
+                    isTestnet: false,
+                  ),
+                ),
+              ],
+              exchangeOrders: const ExchangeOrdersPartial(),
+            ),
+          ),
+        );
+        await tester.pump();
+        final page = tester.widget<TransactionHistoryPage>(
+          find.byType(TransactionHistoryPage),
+        );
+        expect(page.itemsByDay?.values.single, hasLength(1));
+        expect(page.notice, isNull);
+        expect(
+          tester.widget<BullFadingLinearProgress>(activityProgress).trigger,
+          isTrue,
+        );
+        expect(find.text(_notice), findsNothing);
+
+        history.add(
+          const Ok(
+            TransactionHistory(
+              transactions: [],
+              exchangeOrders: ExchangeOrdersUnavailable(
+                ExchangeNetworkFailure(),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(settled, isTrue);
+        expect(
+          tester
+              .widget<TransactionHistoryPage>(
+                find.byType(TransactionHistoryPage),
+              )
+              .hasActivity,
+          isFalse,
+        );
+        expect(
+          tester.widget<BullFadingLinearProgress>(activityProgress).trigger,
+          isFalse,
+        );
+        expect(find.text(_notice), findsOneWidget);
+      },
+    );
+  }
 
   testWidgets('a failed order read shows the notice, and Retry reloads', (
     tester,

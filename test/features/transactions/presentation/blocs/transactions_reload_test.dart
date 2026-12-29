@@ -38,9 +38,9 @@ void main() {
         ),
       ),
     );
-    when(() => read.execute(walletId: 'a')).thenAnswer((_) async {
+    when(() => read.watch(walletId: 'a')).thenAnswer((_) async* {
       reads++;
-      return const Ok(
+      yield const Ok(
         TransactionHistory(
           transactions: [],
           exchangeOrders: ExchangeOrdersMerged(),
@@ -71,7 +71,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 4));
     expect(reads, 1);
-    verifyNever(() => read.execute(walletId: null));
+    verifyNever(() => read.watch(walletId: null));
   });
 
   testWidgets('two-wallet pass admits no history reader until completion', (
@@ -128,10 +128,10 @@ void main() {
         ),
       ),
     );
-    when(() => read.execute(walletId: any(named: 'walletId')))
-        .thenAnswer((_) async {
+    when(() => read.watch(walletId: any(named: 'walletId')))
+        .thenAnswer((_) async* {
           reads++;
-          return const Ok(
+          yield const Ok(
             TransactionHistory(
               transactions: [],
               exchangeOrders: ExchangeOrdersMerged(),

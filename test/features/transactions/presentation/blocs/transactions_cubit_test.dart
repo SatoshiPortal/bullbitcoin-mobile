@@ -103,8 +103,8 @@ void main() {
         ),
       ),
     );
-    when(() => getTransactionsUsecase.execute(walletId: any(named: 'walletId')))
-        .thenAnswer((_) => orders.future);
+    when(() => getTransactionsUsecase.watch(walletId: any(named: 'walletId')))
+        .thenAnswer((_) => Stream.fromFuture(orders.future));
 
     final load = cubit.loadTxs();
     await pumpEventQueue();
@@ -122,6 +122,118 @@ void main() {
     expect(cubit.state.exchangeOrders, isA<ExchangeOrdersMerged>());
   });
 
+  test(
+    'partials keep syncing, invalidate label reads, and defer the next load',
+    () async {
+      final local = _transaction();
+      final partialRows = [_transaction(), _transaction()];
+      final history =
+          StreamController<Result<TransactionHistory, TransactionFailure>>();
+      addTearDown(history.close);
+      final labels = Completer<List<Transaction>>();
+      when(
+        () => getTransactionsUsecase.execute(
+          walletId: null,
+          exchangeOrdersMode: ExchangeOrdersMode.cachedOnly,
+        ),
+      ).thenAnswer(
+        (_) async => Ok(
+          TransactionHistory(
+            transactions: [local],
+            exchangeOrders: const ExchangeOrdersPending(),
+          ),
+        ),
+      );
+      var watches = 0;
+      const terminal = Ok<TransactionHistory, TransactionFailure>(
+        TransactionHistory(
+          transactions: [],
+          exchangeOrders: ExchangeOrdersMerged(),
+        ),
+      );
+      when(() => getTransactionsUsecase.watch(walletId: null)).thenAnswer((_) {
+        watches++;
+        return watches == 1 ? history.stream : Stream.value(terminal);
+      });
+      when(() => refreshTransactionLabelsUsecase.execute(any()))
+          .thenAnswer((_) => labels.future);
+
+      final loading = cubit.loadTxs();
+      await pumpEventQueue();
+      final refreshing = cubit.refreshLabels();
+      cubit.deferReloads();
+      final resumed = cubit.resumeReloads();
+      history.add(
+        Ok(
+          TransactionHistory(
+            transactions: partialRows,
+            exchangeOrders: const ExchangeOrdersPartial(),
+          ),
+        ),
+      );
+      await pumpEventQueue();
+      expect(cubit.state.exchangeOrders, isA<ExchangeOrdersPartial>());
+      expect(cubit.state.isSyncing, isTrue);
+      expect(cubit.state.transactions, partialRows);
+      expect(watches, 1);
+
+      labels.complete([_transaction()]);
+      await refreshing;
+      expect(cubit.state.transactions, partialRows);
+
+      history.add(terminal);
+      await loading;
+      await resumed;
+      expect(watches, 2);
+      expect(cubit.state.isSyncing, isFalse);
+      expect(cubit.state.exchangeOrders, isA<ExchangeOrdersMerged>());
+    },
+  );
+
+  test(
+    'close detaches a watch waiting for the next page and settles the load',
+    () async {
+      var detached = false;
+      final history =
+          StreamController<Result<TransactionHistory, TransactionFailure>>(
+            onCancel: () => detached = true,
+          );
+      addTearDown(history.close);
+      when(
+        () => getTransactionsUsecase.execute(
+          walletId: null,
+          exchangeOrdersMode: ExchangeOrdersMode.cachedOnly,
+        ),
+      ).thenAnswer(
+        (_) async => const Ok(
+          TransactionHistory(
+            transactions: [],
+            exchangeOrders: ExchangeOrdersPending(),
+          ),
+        ),
+      );
+      when(() => getTransactionsUsecase.watch(walletId: null))
+          .thenAnswer((_) => history.stream);
+      final loading = cubit.loadTxs();
+      await pumpEventQueue();
+      history.add(
+        Ok(
+          TransactionHistory(
+            transactions: [_transaction()],
+            exchangeOrders: const ExchangeOrdersPartial(),
+          ),
+        ),
+      );
+      await pumpEventQueue();
+      expect(cubit.state.exchangeOrders, isA<ExchangeOrdersPartial>());
+
+      await cubit.close();
+      await loading;
+      expect(detached, isTrue);
+      expect(history.isClosed, isFalse);
+    },
+  );
+
   test('empty preview remains loading until the full read', () async {
     final full = Completer<Result<TransactionHistory, TransactionFailure>>();
     when(
@@ -137,8 +249,8 @@ void main() {
         ),
       ),
     );
-    when(() => getTransactionsUsecase.execute(walletId: any(named: 'walletId')))
-        .thenAnswer((_) => full.future);
+    when(() => getTransactionsUsecase.watch(walletId: any(named: 'walletId')))
+        .thenAnswer((_) => Stream.fromFuture(full.future));
     final load = cubit.loadTxs();
     await pumpEventQueue();
     expect(cubit.state.transactions, isNull);
@@ -178,7 +290,7 @@ void main() {
       ),
     ).called(1);
     verifyNever(
-      () => getTransactionsUsecase.execute(walletId: any(named: 'walletId')),
+      () => getTransactionsUsecase.watch(walletId: any(named: 'walletId')),
     );
   });
 
@@ -188,9 +300,8 @@ void main() {
       final original = _transaction();
       cubit.emit(TransactionsState(transactions: [original]));
       final full = Completer<Result<TransactionHistory, TransactionFailure>>();
-      when(
-        () => getTransactionsUsecase.execute(walletId: any(named: 'walletId')),
-      ).thenAnswer((_) => full.future);
+      when(() => getTransactionsUsecase.watch(walletId: any(named: 'walletId')))
+          .thenAnswer((_) => Stream.fromFuture(full.future));
       final load = cubit.loadTxs();
       await pumpEventQueue();
       expect(cubit.state.transactions, [original]);
@@ -237,9 +348,8 @@ void main() {
           ),
         ),
       );
-      when(
-        () => getTransactionsUsecase.execute(walletId: any(named: 'walletId')),
-      ).thenAnswer((_) => full.future);
+      when(() => getTransactionsUsecase.watch(walletId: any(named: 'walletId')))
+          .thenAnswer((_) => Stream.fromFuture(full.future));
       final load = exchangeCubit.loadTxs();
       await pumpEventQueue();
       expect(exchangeCubit.state.transactions, isEmpty);
@@ -279,8 +389,8 @@ void main() {
         ),
       ),
     );
-    when(() => getTransactionsUsecase.execute(walletId: any(named: 'walletId')))
-        .thenAnswer((_) => full.future);
+    when(() => getTransactionsUsecase.watch(walletId: any(named: 'walletId')))
+        .thenAnswer((_) => Stream.fromFuture(full.future));
     when(() => refreshTransactionLabelsUsecase.execute(any()))
         .thenAnswer((_) => labels.future);
     final load = cubit.loadTxs();
@@ -320,7 +430,7 @@ void main() {
     );
     await load;
     verifyNever(
-      () => getTransactionsUsecase.execute(walletId: any(named: 'walletId')),
+      () => getTransactionsUsecase.watch(walletId: any(named: 'walletId')),
     );
   });
 
@@ -340,12 +450,12 @@ void main() {
         ),
       ),
     );
-    when(() => getTransactionsUsecase.execute(walletId: any(named: 'walletId')))
+    when(() => getTransactionsUsecase.watch(walletId: any(named: 'walletId')))
         .thenAnswer((_) {
           reads++;
           return reads == 1
-              ? full.future
-              : Future.value(
+              ? Stream.fromFuture(full.future)
+              : Stream.value(
                   Ok(
                     TransactionHistory(
                       transactions: [_transaction()],
@@ -422,19 +532,17 @@ void main() {
       final labelRead = Completer<List<Transaction>>();
       when(() => refreshTransactionLabelsUsecase.execute(any()))
           .thenAnswer((_) => labelRead.future);
-      when(
-        () => getTransactionsUsecase.execute(
-          walletId: any(named: 'walletId'),
-          sync: any(named: 'sync'),
-        ),
-      ).thenAnswer(
-        (_) async => Ok(
-          TransactionHistory(
-            transactions: [freshlySynced],
-            exchangeOrders: const ExchangeOrdersMerged(),
-          ),
-        ),
-      );
+      when(() => getTransactionsUsecase.watch(walletId: any(named: 'walletId')))
+          .thenAnswer(
+            (_) => Stream.value(
+              Ok(
+                TransactionHistory(
+                  transactions: [freshlySynced],
+                  exchangeOrders: const ExchangeOrdersMerged(),
+                ),
+              ),
+            ),
+          );
 
       final refresh = cubit.refreshLabels();
       await cubit.loadTxs();
