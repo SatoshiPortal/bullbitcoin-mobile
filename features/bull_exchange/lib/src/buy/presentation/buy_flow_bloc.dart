@@ -217,7 +217,7 @@ BuyFlowCalls buyFlowCallsOf(
       }
     },
     findCreated: (request, sentAt) async {
-      switch (await orders.getOrders(type: OrderType.buy)) {
+      switch (await orders.getOrdersUncached(type: OrderType.buy)) {
         case Ok(:final value):
           final found = findCreatedOrder(request.sent, sentAt, value);
           if (found is! BuyOrder) return const ReadMissing();

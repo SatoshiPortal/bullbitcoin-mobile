@@ -14,9 +14,10 @@ class ExchangeOrdersNotice extends StatelessWidget {
   const ExchangeOrdersNotice({super.key});
 
   static bool shows(ExchangeOrdersInHistory? read) => switch (read) {
-    ExchangeOrdersUnavailable() => true,
+    ExchangeOrdersUnavailable() || ExchangeOrdersStale() => true,
     null ||
     ExchangeOrdersPending() ||
+    ExchangeOrdersCached() ||
     ExchangeOrdersMerged() ||
     ExchangeOrdersNoAccount() ||
     ExchangeOrdersNotOffered() => false,

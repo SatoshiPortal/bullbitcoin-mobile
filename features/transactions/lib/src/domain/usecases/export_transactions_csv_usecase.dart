@@ -27,7 +27,9 @@ class ExportTransactionsCsvUsecase {
     }
 
     final List<Transaction> transactions;
-    switch (await _getTransactionsUsecase.execute()) {
+    switch (await _getTransactionsUsecase.execute(
+      exchangeOrdersMode: ExchangeOrdersMode.authoritativeNetwork,
+    )) {
       case Ok(:final value):
         transactions = value.transactions;
       case Err(:final failure):

@@ -106,7 +106,7 @@ SellFlowCalls sellFlowCallsOf(
       },
     ),
     findCreated: (request, sentAt) async =>
-        switch (await orders.getOrders(type: request.sent.type)) {
+        switch (await orders.getOrdersUncached(type: request.sent.type)) {
           Ok(:final value) => switch (findCreatedOrder(
             request.sent,
             sentAt,

@@ -73,7 +73,7 @@ WithdrawFlowCalls withdrawFlowCallsOf(
       },
     ),
     findCreated: (request, sentAt) async =>
-        switch (await orders.getOrders(type: OrderType.withdraw)) {
+        switch (await orders.getOrdersUncached(type: OrderType.withdraw)) {
           Ok(:final value) => switch (findCreatedOrder(
             request.sent,
             sentAt,

@@ -15,6 +15,23 @@ import 'package:transactions/src/domain/transaction_failure.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:primitives/primitives.dart';
 
+/// How [GetTransactionsUsecase] obtains exchange orders for the history list.
+enum ExchangeOrdersMode {
+  /// Skip reading exchange orders (local wallet activity only).
+  skip,
+
+  /// Read cached exchange orders only (zero network I/O).
+  cachedOnly,
+
+  /// Synchronize exchange orders incrementally and fall back to warm cache on
+  /// transient network/load failures for a verified active session.
+  sync,
+
+  /// Direct full network scan with zero cache read or stale fallback (used by
+  /// CSV export).
+  authoritativeNetwork,
+}
+
 class GetTransactionsUsecase {
   final Preferences _settingsRepository;
   final WalletTransactionRepository _walletTransactionRepository;
@@ -38,7 +55,7 @@ class GetTransactionsUsecase {
   Future<Result<TransactionHistory, TransactionFailure>> execute({
     String? walletId,
     bool sync = false,
-    bool includeExchangeOrders = true,
+    ExchangeOrdersMode exchangeOrdersMode = ExchangeOrdersMode.sync,
   }) async {
     try {
       final SettingsEntity settings;
@@ -55,33 +72,91 @@ class GetTransactionsUsecase {
         environment.bitcoinNetwork,
         NetworkCapability.exchange,
       );
-      final List<Order> orders;
-      final ExchangeOrdersInHistory exchangeOrdersRead;
-      if (supportsExchange && !includeExchangeOrders) {
+      final capturedSession = supportsExchange
+          ? _exchange.currentSession
+          : null;
+      List<Order> orders;
+      ExchangeOrdersInHistory exchangeOrdersRead;
+      if (!supportsExchange) {
+        orders = const <Order>[];
+        exchangeOrdersRead = const ExchangeOrdersNotOffered();
+      } else if (exchangeOrdersMode == ExchangeOrdersMode.skip) {
         orders = const <Order>[];
         exchangeOrdersRead = const ExchangeOrdersPending();
-      } else if (supportsExchange) {
+      } else {
         final exchangeOrders = _exchange.orders(
           environment.requireHistoricalTestnet()
               ? ExchangeEnvironment.testnet
               : ExchangeEnvironment.mainnet,
         );
-        switch (await exchangeOrders.getOrders()) {
-          case Ok(:final value):
-            orders = value;
-            exchangeOrdersRead = const ExchangeOrdersMerged();
-            await _labelExchangeOrdersUsecase.execute(orders: orders);
-          case Err(:final failure):
-            log.warning('Exchange orders unavailable: ${failure.runtimeType}');
-            orders = const <Order>[];
-            exchangeOrdersRead = ExchangeOrdersInHistory.ofFailure(failure);
+        switch (exchangeOrdersMode) {
+          case ExchangeOrdersMode.skip:
+            throw StateError('unreachable');
+          case ExchangeOrdersMode.cachedOnly:
+            switch (await exchangeOrders.getCachedOrders()) {
+              case Ok(:final value) when value.isWarm:
+                orders = value.orders;
+                exchangeOrdersRead = const ExchangeOrdersCached();
+              case Ok():
+                orders = const <Order>[];
+                exchangeOrdersRead = const ExchangeOrdersPending();
+              case Err():
+                orders = const <Order>[];
+                exchangeOrdersRead = const ExchangeOrdersPending();
+            }
+          case ExchangeOrdersMode.authoritativeNetwork:
+            switch (await exchangeOrders.getOrdersUncached()) {
+              case Ok(:final value):
+                orders = value;
+                exchangeOrdersRead = const ExchangeOrdersMerged();
+                if (_exchange.currentSession == capturedSession) {
+                  await _labelExchangeOrdersUsecase.execute(orders: orders);
+                }
+              case Err(:final failure):
+                log.warning(
+                  'Exchange orders unavailable: ${failure.runtimeType}',
+                );
+                orders = const <Order>[];
+                exchangeOrdersRead = ExchangeOrdersInHistory.ofFailure(failure);
+            }
+          case ExchangeOrdersMode.sync:
+            switch (await exchangeOrders.getOrders()) {
+              case Ok(:final value):
+                orders = value;
+                exchangeOrdersRead = const ExchangeOrdersMerged();
+                if (_exchange.currentSession == capturedSession) {
+                  await _labelExchangeOrdersUsecase.execute(orders: orders);
+                }
+              case Err(:final failure):
+                log.warning(
+                  'Exchange orders unavailable: ${failure.runtimeType}',
+                );
+                final canUseStaleCache =
+                    (failure is ExchangeNetworkFailure ||
+                        failure is ExchangeOrderLoadFailure) &&
+                    capturedSession != null &&
+                    _exchange.currentSession == capturedSession;
+                if (canUseStaleCache) {
+                  switch (await exchangeOrders.getCachedOrders()) {
+                    case Ok(:final value) when value.isWarm:
+                      orders = value.orders;
+                      exchangeOrdersRead = ExchangeOrdersStale(failure);
+                    case _:
+                      orders = const <Order>[];
+                      exchangeOrdersRead = ExchangeOrdersInHistory.ofFailure(
+                        failure,
+                      );
+                  }
+                } else {
+                  orders = const <Order>[];
+                  exchangeOrdersRead = ExchangeOrdersInHistory.ofFailure(
+                    failure,
+                  );
+                }
+            }
         }
-      } else {
-        orders = const <Order>[];
-        exchangeOrdersRead = const ExchangeOrdersNotOffered();
       }
 
-      // Labels must exist before wallet transactions are hydrated.
       final (
         walletResult,
         payjoinResult,
@@ -107,6 +182,16 @@ class GetTransactionsUsecase {
                 const Ok<List<OrderSwapRecord>, TransactionFailure>([]),
               ),
       ).wait;
+      // Re-verify the Exchange session after async wallet/swap/payjoin reads so
+      // an account switch or sign-out mid-aggregation never emits old orders.
+      if (supportsExchange &&
+          orders.isNotEmpty &&
+          _exchange.currentSession != capturedSession) {
+        orders = const <Order>[];
+        exchangeOrdersRead = _exchange.currentSession == null
+            ? const ExchangeOrdersNoAccount()
+            : const ExchangeOrdersPending();
+      }
       if (walletResult case Err(:final failure)) return Err(failure);
       final walletTransactions =
           (walletResult as Ok<List<WalletTransaction>, TransactionFailure>)
