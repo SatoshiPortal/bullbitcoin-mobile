@@ -36,4 +36,17 @@ abstract class SpStorageNames {
   /// it, and deleted when the scan completes or the cursor is cleared. Not a
   /// bwk file: the app owns its name and format.
   static const String pendingScanFile = '.pending-scan';
+
+  /// Marker inside the account dir holding [storageFormat]. Written once bwk
+  /// has created the account, so a directory that holds data without the
+  /// current marker holds data from an older format. Not a bwk file: the app
+  /// owns its name and format.
+  static const String storageFormatFile = '.storage-format';
+
+  /// The format of the account data this bwk reads and writes. Raised when a
+  /// bwk upgrade can no longer open what the previous one stored; data in an
+  /// older format is deleted and comes back with a rescan.
+  ///
+  /// 2: silent payment coins and transactions hold their proof state.
+  static const int storageFormat = 2;
 }

@@ -28,6 +28,7 @@ void main() {
           balance: SilentBalance(
             confirmedSat: Sats.fromInt(1000),
             totalUnifiedSat: Sats.fromInt(1500),
+            spendableSat: Sats.fromInt(1200),
           ),
           isScanning: false,
         ),
@@ -43,12 +44,13 @@ void main() {
   SendFailure failureOf(Result<SpSendWallet?, SendFailure> result) =>
       (result as Err<SpSendWallet?, SendFailure>).failure;
 
-  test('carries the unified balance, not the confirmed one', () async {
-    // bwk spends unconfirmed coins, so the send flow works from the unified
-    // total: the confirmed balance would cap the amount and shrink Max.
+  test('carries the spendable balance', () async {
+    // bwk spends unconfirmed coins, so the confirmed balance would cap the
+    // amount and shrink Max. It does not spend a silent payment coin before it
+    // is proven, so the unified total would offer more than a send can fund.
     final wallet = walletOf(await usecase.execute())!;
 
-    expect(wallet.balanceSat, BigInt.from(1500));
+    expect(wallet.balanceSat, BigInt.from(1200));
   });
 
   test('follows the real SP network', () async {

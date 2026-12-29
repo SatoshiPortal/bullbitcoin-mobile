@@ -42,6 +42,8 @@ extension SpNotificationConsoleText on SpNotification {
         return 'HeaderCheckpointMismatch';
       case SpElectrumConnected():
         return 'ElectrumConnected';
+      case SpValidationFailed(:final kind, :final subject):
+        return 'ValidationFailed ${kind.name} $subject';
       case SpPaymentHistoryUpdated():
         return 'PaymentHistoryUpdated';
       case SpHeaderProgressStarted(:final phase, :final start, :final end):

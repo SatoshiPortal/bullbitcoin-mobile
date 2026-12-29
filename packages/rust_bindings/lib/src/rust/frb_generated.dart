@@ -11164,12 +11164,13 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   SpBalanceView dco_decode_sp_balance_view(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return SpBalanceView(
       confirmedSat: dco_decode_u_64(arr[0]),
       totalUnifiedSat: dco_decode_u_64(arr[1]),
-      lastScannedHeight: dco_decode_opt_box_autoadd_u_32(arr[2]),
+      spendableSat: dco_decode_u_64(arr[2]),
+      lastScannedHeight: dco_decode_opt_box_autoadd_u_32(arr[3]),
     );
   }
 
@@ -11245,7 +11246,10 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
           lastSpend: dco_decode_opt_box_autoadd_u_32(raw[2]),
         );
       case 4:
-        return SpNotification_ScanFailed(message: dco_decode_String(raw[1]));
+        return SpNotification_ScanFailed(
+          message: dco_decode_String(raw[1]),
+          noValidatedHeader: dco_decode_bool(raw[2]),
+        );
       case 5:
         return SpNotification_NewOutput(
           outpoint: dco_decode_String(raw[1]),
@@ -11301,6 +11305,11 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
         return SpNotification_HeaderCheckpointMismatch();
       case 19:
         return SpNotification_ElectrumConnected();
+      case 20:
+        return SpNotification_ValidationFailed(
+          kind: dco_decode_sp_validation_failure_kind(raw[1]),
+          subject: dco_decode_String(raw[2]),
+        );
       default:
         throw Exception("unreachable");
     }
@@ -11340,6 +11349,12 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   SpRecipientAddressKind dco_decode_sp_recipient_address_kind(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return SpRecipientAddressKind.values[raw as int];
+  }
+
+  @protected
+  SpValidationFailureKind dco_decode_sp_validation_failure_kind(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return SpValidationFailureKind.values[raw as int];
   }
 
   @protected
@@ -13511,10 +13526,12 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_confirmedSat = sse_decode_u_64(deserializer);
     var var_totalUnifiedSat = sse_decode_u_64(deserializer);
+    var var_spendableSat = sse_decode_u_64(deserializer);
     var var_lastScannedHeight = sse_decode_opt_box_autoadd_u_32(deserializer);
     return SpBalanceView(
       confirmedSat: var_confirmedSat,
       totalUnifiedSat: var_totalUnifiedSat,
+      spendableSat: var_spendableSat,
       lastScannedHeight: var_lastScannedHeight,
     );
   }
@@ -13602,7 +13619,11 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
         );
       case 4:
         var var_message = sse_decode_String(deserializer);
-        return SpNotification_ScanFailed(message: var_message);
+        var var_noValidatedHeader = sse_decode_bool(deserializer);
+        return SpNotification_ScanFailed(
+          message: var_message,
+          noValidatedHeader: var_noValidatedHeader,
+        );
       case 5:
         var var_outpoint = sse_decode_String(deserializer);
         var var_amountSat = sse_decode_u_64(deserializer);
@@ -13672,6 +13693,13 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
         return SpNotification_HeaderCheckpointMismatch();
       case 19:
         return SpNotification_ElectrumConnected();
+      case 20:
+        var var_kind = sse_decode_sp_validation_failure_kind(deserializer);
+        var var_subject = sse_decode_String(deserializer);
+        return SpNotification_ValidationFailed(
+          kind: var_kind,
+          subject: var_subject,
+        );
       default:
         throw UnimplementedError('');
     }
@@ -13723,6 +13751,15 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_i_32(deserializer);
     return SpRecipientAddressKind.values[inner];
+  }
+
+  @protected
+  SpValidationFailureKind sse_decode_sp_validation_failure_kind(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return SpValidationFailureKind.values[inner];
   }
 
   @protected
@@ -14481,6 +14518,12 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
 
   @protected
   int cst_encode_sp_recipient_address_kind(SpRecipientAddressKind raw) {
+    // Codec=Cst (C-struct based), see doc to use other codecs
+    return cst_encode_i_32(raw.index);
+  }
+
+  @protected
+  int cst_encode_sp_validation_failure_kind(SpValidationFailureKind raw) {
     // Codec=Cst (C-struct based), see doc to use other codecs
     return cst_encode_i_32(raw.index);
   }
@@ -16196,6 +16239,7 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_u_64(self.confirmedSat, serializer);
     sse_encode_u_64(self.totalUnifiedSat, serializer);
+    sse_encode_u_64(self.spendableSat, serializer);
     sse_encode_opt_box_autoadd_u_32(self.lastScannedHeight, serializer);
   }
 
@@ -16269,9 +16313,13 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
         sse_encode_i_32(3, serializer);
         sse_encode_opt_box_autoadd_u_32(lastScanned, serializer);
         sse_encode_opt_box_autoadd_u_32(lastSpend, serializer);
-      case SpNotification_ScanFailed(message: final message):
+      case SpNotification_ScanFailed(
+        message: final message,
+        noValidatedHeader: final noValidatedHeader,
+      ):
         sse_encode_i_32(4, serializer);
         sse_encode_String(message, serializer);
+        sse_encode_bool(noValidatedHeader, serializer);
       case SpNotification_NewOutput(
         outpoint: final outpoint,
         amountSat: final amountSat,
@@ -16341,6 +16389,13 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
         sse_encode_i_32(18, serializer);
       case SpNotification_ElectrumConnected():
         sse_encode_i_32(19, serializer);
+      case SpNotification_ValidationFailed(
+        kind: final kind,
+        subject: final subject,
+      ):
+        sse_encode_i_32(20, serializer);
+        sse_encode_sp_validation_failure_kind(kind, serializer);
+        sse_encode_String(subject, serializer);
     }
   }
 
@@ -16381,6 +16436,15 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
   @protected
   void sse_encode_sp_recipient_address_kind(
     SpRecipientAddressKind self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_sp_validation_failure_kind(
+    SpValidationFailureKind self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs

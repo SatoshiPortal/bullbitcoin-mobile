@@ -26,7 +26,9 @@ class SpCoinsView extends StatelessWidget {
           },
           status: switch (coin.status) {
             SpCoinStatus.unconfirmed => SpCoinStatusDisplay.unconfirmed,
+            SpCoinStatus.confirmedUnverified => SpCoinStatusDisplay.verifying,
             SpCoinStatus.unspent => SpCoinStatusDisplay.unspent,
+            SpCoinStatus.verifyFailed => SpCoinStatusDisplay.verificationFailed,
             SpCoinStatus.spent => SpCoinStatusDisplay.spent,
           },
         ),

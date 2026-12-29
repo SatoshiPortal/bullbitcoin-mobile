@@ -8,10 +8,10 @@ crate-type = ["cdylib", "staticlib", "rlib"]
 
 [dependencies]
 flutter_rust_bridge = "=2.13.0"
-bwk-sp      = { git = "https://github.com/SatoshiPortal/bwk", rev = "22e9a796d890e4949fb038d52feacbf61b23fd80", package = "bwk-sp", features = ["sqlite"] }
-bwk         = { git = "https://github.com/SatoshiPortal/bwk", rev = "22e9a796d890e4949fb038d52feacbf61b23fd80", package = "bwk", features = ["sp"] }
-bwk-tx      = { git = "https://github.com/SatoshiPortal/bwk", rev = "22e9a796d890e4949fb038d52feacbf61b23fd80", package = "bwk-tx" }
-bwk-address = { git = "https://github.com/SatoshiPortal/bwk", rev = "22e9a796d890e4949fb038d52feacbf61b23fd80", package = "bwk-address" }
+bwk-sp      = { git = "https://github.com/SatoshiPortal/bwk", rev = "10b36d8e04b895894d6a78d18402376e3dce708f", package = "bwk-sp", features = ["sqlite"] }
+bwk         = { git = "https://github.com/SatoshiPortal/bwk", rev = "10b36d8e04b895894d6a78d18402376e3dce708f", package = "bwk", features = ["sp"] }
+bwk-tx      = { git = "https://github.com/SatoshiPortal/bwk", rev = "10b36d8e04b895894d6a78d18402376e3dce708f", package = "bwk-tx" }
+bwk-address = { git = "https://github.com/SatoshiPortal/bwk", rev = "10b36d8e04b895894d6a78d18402376e3dce708f", package = "bwk-address" }
 bitcoin = { version = "0.32", features = ["serde"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

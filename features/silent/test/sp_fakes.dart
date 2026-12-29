@@ -82,6 +82,7 @@ SilentWallet spWallet({
   final balance = SilentBalance(
     confirmedSat: confirmedSat ?? Sats.fromInt(10),
     totalUnifiedSat: totalUnifiedSat ?? Sats.fromInt(20),
+    spendableSat: totalUnifiedSat ?? Sats.fromInt(20),
   );
   // The exact regression suite also runs against the pre-provenance API.
   try {
@@ -131,6 +132,7 @@ class FakeSpAccountRepository
              balance: SilentBalance(
                confirmedSat: Sats.zero,
                totalUnifiedSat: Sats.zero,
+               spendableSat: Sats.zero,
              ),
              isScanning: false,
            );

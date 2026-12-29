@@ -18,6 +18,7 @@ sealed class SpNotification {
     SpOutputSpent() ||
     SpElectrumTx() ||
     SpReorg() ||
+    SpValidationFailed() ||
     SpScanCompleted() => true,
     SpScanStarted() ||
     SpScanReceiveProgress() ||
@@ -58,6 +59,7 @@ sealed class SpNotification {
     SpElectrumConnected() ||
     SpReorg() ||
     SpHeaderCheckpointMismatch() ||
+    SpValidationFailed() ||
     SpPaymentHistoryUpdated() => false,
   };
 
@@ -82,6 +84,7 @@ sealed class SpNotification {
     SpElectrumConnected() ||
     SpReorg() ||
     SpHeaderCheckpointMismatch() ||
+    SpValidationFailed() ||
     SpPaymentHistoryUpdated() => null,
   };
 
@@ -101,12 +104,26 @@ sealed class SpNotification {
     SpElectrumConnected() ||
     SpReorg() ||
     SpHeaderCheckpointMismatch() ||
+    SpValidationFailed() ||
     SpPaymentHistoryUpdated() ||
     SpHeaderProgressStarted() ||
     SpHeaderProgress() ||
     SpHeaderProgressCompleted() ||
     SpHeaderProgressFailed() => null,
   };
+}
+
+/// What a server reported and the wallet's own check refused.
+enum SpValidationFailureKind {
+  /// A transaction is not in the block it was reported in.
+  merkleProof,
+
+  /// The funding transaction does not hold the silent payment output as
+  /// reported.
+  spOutput,
+
+  /// Nothing spends the silent payment output reported spent.
+  spSpend,
 }
 
 final class SpScanStarted extends SpNotification {
@@ -189,6 +206,14 @@ final class SpHeaderCheckpointMismatch extends SpNotification {
 
 final class SpElectrumConnected extends SpNotification {
   const SpElectrumConnected();
+}
+
+/// A server reported something the wallet's own check refused. [subject] is
+/// the txid for a merkle proof and the outpoint for an output or a spend.
+final class SpValidationFailed extends SpNotification {
+  final SpValidationFailureKind kind;
+  final String subject;
+  const SpValidationFailed(this.kind, this.subject);
 }
 
 final class SpPaymentHistoryUpdated extends SpNotification {

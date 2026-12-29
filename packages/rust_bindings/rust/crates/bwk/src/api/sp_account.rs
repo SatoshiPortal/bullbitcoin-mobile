@@ -20,6 +20,7 @@ use bwk::{
     bwk_electrum::{
         checkpoint::Checkpoint,
         coin_store, header_store, notification,
+        tx_store::Inclusion,
         url::{parse_electrum_url, ElectrumScheme},
     },
     persist::config_store::{ConfigStore, FileConfigStore},
@@ -27,13 +28,14 @@ use bwk::{
 use bwk_sp::account::config::Config as SpConfig;
 use bwk_sp::account::recipient::{SpRecipientAddress, TxBuilderSpExt};
 use bwk_sp::account::{self as sp_account, Account as SpAccountInner};
-use bwk_sp::receiver::RecipientAddress;
+use bwk_sp::receiver::{OutputSpendStatus, RecipientAddress};
 use bwk_sp::scan::{state::ScanState, ScanRuntimeConfig, DEFAULT_FETCH_CONCURRENCY_FACTOR};
 
 use crate::api::types::{
     CoinSource, HeaderProgressPhase, RecipientView, SpBalanceView, SpCoinView, SpError,
     SpHeaderCheckpoint, SpNetwork, SpNotification, SpPaymentDirection, SpPaymentStatus,
-    SpPaymentView, SpRecipientAddressKind, TxSimulation, UnifiedCoinStatus, UnifiedCoinView,
+    SpPaymentView, SpRecipientAddressKind, SpValidationFailureKind, TxSimulation,
+    UnifiedCoinStatus, UnifiedCoinView,
 };
 use crate::frb_generated::StreamSink;
 
@@ -890,7 +892,7 @@ impl SpAccount {
 
     #[frb(sync)]
     pub fn confirmed_balance(&self) -> Result<u64, String> {
-        Ok(lock_inner(&self.inner)?.balance())
+        Ok(lock_inner(&self.inner)?.spendable_coins().confirmed_balance)
     }
 
     #[frb(sync)]
@@ -1058,17 +1060,49 @@ impl SpAccount {
     #[frb(sync)]
     pub fn unified_balance(&self) -> Result<SpBalanceView, String> {
         let inner = lock_inner(&self.inner)?;
+        let balances = inner.balances();
+        let total =
+            balances.confirmed_balance + balances.unverified_balance + balances.unconfirmed_balance;
         Ok(SpBalanceView {
-            confirmed_sat: inner.all_spendable_coins().confirmed_balance.to_sat(),
-            total_unified_sat: inner.total_balance(),
+            confirmed_sat: balances.confirmed_balance.to_sat(),
+            total_unified_sat: total.to_sat(),
+            spendable_sat: inner.spendable_balance().to_sat(),
             last_scanned_height: inner.last_scanned_height(),
         })
     }
 
     /// Aggregated coins across SP + all sub-accounts, each tagged with its source.
     pub fn unified_coins(&self) -> Result<Vec<UnifiedCoinView>, String> {
-        let coins = lock_inner(&self.inner)?.all_coins();
-        Ok(coins.into_values().map(unified_coin_view).collect())
+        let inner = lock_inner(&self.inner)?;
+        // bwk's unified coin holds no proof state, so it is read from the
+        // stores: the coin itself for a silent payment one, the transaction
+        // that created it for a sub-account one.
+        let sp_coins = inner.coins();
+        let sub_account_txs: std::collections::BTreeMap<_, _> = inner
+            .scanners()
+            .flat_map(|scanner| scanner.tx_history())
+            .map(|tx| (tx.txid(), tx.inclusion().clone()))
+            .collect();
+        Ok(inner
+            .all_coins()
+            .into_values()
+            .map(|coin| {
+                let (spent, inclusion) = match sp_coins.get(&coin.outpoint) {
+                    Some(entry) => (
+                        !matches!(entry.status(), OutputSpendStatus::Unspent),
+                        entry.inclusion().clone(),
+                    ),
+                    None => (
+                        !coin.spendable,
+                        sub_account_txs
+                            .get(&coin.outpoint.txid)
+                            .cloned()
+                            .unwrap_or(Inclusion::Unconfirmed),
+                    ),
+                };
+                unified_coin_view(coin, spent, &inclusion)
+            })
+            .collect())
     }
 
     /// Aggregated payment history across SP + all sub-accounts.
@@ -1412,11 +1446,17 @@ fn coin_source(origin: notification::CoinOrigin) -> CoinSource {
     }
 }
 
-fn unified_coin_view(coin: sp_account::unified::UnifiedCoin) -> UnifiedCoinView {
-    let status = match (coin.spendable, coin.height) {
-        (false, _) => UnifiedCoinStatus::Spent,
-        (true, None) => UnifiedCoinStatus::Unconfirmed,
-        (true, Some(_)) => UnifiedCoinStatus::Unspent,
+fn unified_coin_view(
+    coin: sp_account::unified::UnifiedCoin,
+    spent: bool,
+    inclusion: &Inclusion,
+) -> UnifiedCoinView {
+    let status = match (spent, inclusion) {
+        (true, _) => UnifiedCoinStatus::Spent,
+        (false, Inclusion::Unconfirmed) => UnifiedCoinStatus::Unconfirmed,
+        (false, Inclusion::ConfirmedUnverified { .. }) => UnifiedCoinStatus::ConfirmedUnverified,
+        (false, Inclusion::Verified { .. }) => UnifiedCoinStatus::Unspent,
+        (false, Inclusion::VerifyFailed { .. }) => UnifiedCoinStatus::VerifyFailed,
     };
     UnifiedCoinView {
         source: coin_source(coin.origin),
@@ -1458,9 +1498,8 @@ fn map_notification(
         notification::Notification::ValidationFailed(
             notification::ValidationFailure::HeaderStore(header_store::InvalidCause::Checkpoint),
         ) => vec![SpNotification::HeaderCheckpointMismatch],
-        notification::Notification::ValidationFailed(e) => {
-            log::warn!("SpAccount::map_notification: validation failed: {e:?}");
-            vec![]
+        notification::Notification::ValidationFailed(failure) => {
+            validation_failed(failure).into_iter().collect()
         }
         notification::Notification::AddressTipChanged => {
             log::trace!("SpAccount::map_notification: AddressTipChanged");
@@ -1531,6 +1570,36 @@ fn map_header_progress(event: header_store::HeaderProgressEvent) -> SpNotificati
     }
 }
 
+fn validation_failed(failure: notification::ValidationFailure) -> Option<SpNotification> {
+    use notification::ValidationFailure;
+    let (kind, subject) = match failure {
+        ValidationFailure::MerkleProof { txid, .. } => {
+            (SpValidationFailureKind::MerkleProof, txid.to_string())
+        }
+        ValidationFailure::SpOutput(outpoint) => {
+            (SpValidationFailureKind::SpOutput, outpoint.to_string())
+        }
+        ValidationFailure::SpSpend(outpoint) => {
+            (SpValidationFailureKind::SpSpend, outpoint.to_string())
+        }
+        ValidationFailure::HeaderStore(cause) => {
+            log::warn!("SpAccount::map_notification: header validation failed: {cause:?}");
+            return None;
+        }
+    };
+    Some(SpNotification::ValidationFailed { kind, subject })
+}
+
+fn scan_failed(message: String) -> SpNotification {
+    // bwk reports a scan failure as text only. Compared against the text of
+    // its own error, so a reworded message cannot be mistaken for another.
+    let no_validated_header = message == bwk_sp::receiver::error::Error::NoHeader.to_string();
+    SpNotification::ScanFailed {
+        message,
+        no_validated_header,
+    }
+}
+
 fn electrum_tx(
     origin: notification::CoinOrigin,
     outpoint: bitcoin::OutPoint,
@@ -1560,12 +1629,8 @@ fn map_sp_notification(
                 to: end,
             })
         }
-        notification::SpNotification::FailStartScanning { message } => {
-            Some(SpNotification::ScanFailed { message })
-        }
-        notification::SpNotification::FailScan { message } => {
-            Some(SpNotification::ScanFailed { message })
-        }
+        notification::SpNotification::FailStartScanning { message } => Some(scan_failed(message)),
+        notification::SpNotification::FailScan { message } => Some(scan_failed(message)),
         notification::SpNotification::StoppingScan => {
             log::trace!("SpAccount: StoppingScan (skipped)");
             None
@@ -1633,6 +1698,7 @@ fn map_sp_notification(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bitcoin::hashes::Hash as _;
     use bitcoin::secp256k1::{PublicKey, Secp256k1, SecretKey};
     use std::{
         io::{BufRead, BufReader, ErrorKind, Write},
@@ -2063,6 +2129,7 @@ mod tests {
         let bal = acc.unified_balance().unwrap();
         assert_eq!(bal.confirmed_sat, 0);
         assert_eq!(bal.total_unified_sat, 0);
+        assert_eq!(bal.spendable_sat, 0);
         assert!(bal.last_scanned_height.is_none());
 
         assert!(acc.unified_coins().unwrap().is_empty());
@@ -2229,49 +2296,123 @@ mod tests {
         notification::CoinOrigin::SubAccount { index: 0, kind }
     }
 
+    fn verified() -> Inclusion {
+        Inclusion::Verified {
+            height: 100,
+            block_hash: BlockHash::from_byte_array([0; 32]),
+        }
+    }
+
     #[test]
     fn unified_coin_view_maps_origin() {
-        let sp = unified_coin_view(unified_coin(notification::CoinOrigin::Sp, Some(100), true));
+        let view =
+            |origin| unified_coin_view(unified_coin(origin, Some(100), true), false, &verified());
+        let sp = view(notification::CoinOrigin::Sp);
         assert!(matches!(sp.source, CoinSource::Sp));
         assert_eq!(sp.amount_sat, 1_000);
         assert_eq!(sp.height, Some(100));
 
-        let segwit = unified_coin_view(unified_coin(
-            sub_account(notification::SubAccountKind::Segwit),
-            Some(100),
-            true,
-        ));
+        let segwit = view(sub_account(notification::SubAccountKind::Segwit));
         assert!(matches!(segwit.source, CoinSource::Segwit));
 
-        let taproot = unified_coin_view(unified_coin(
-            sub_account(notification::SubAccountKind::Taproot),
-            Some(100),
-            true,
-        ));
+        let taproot = view(sub_account(notification::SubAccountKind::Taproot));
         assert!(matches!(taproot.source, CoinSource::Taproot));
 
-        let other = unified_coin_view(unified_coin(
-            sub_account(notification::SubAccountKind::Other),
-            Some(100),
-            true,
-        ));
+        let other = view(sub_account(notification::SubAccountKind::Other));
         assert!(matches!(other.source, CoinSource::Other));
     }
 
     #[test]
     fn unified_coin_view_maps_status() {
-        let status = |height, spendable| {
-            unified_coin_view(unified_coin(
-                notification::CoinOrigin::Sp,
-                height,
-                spendable,
-            ))
+        let block_hash = BlockHash::from_byte_array([0; 32]);
+        let unverified = Inclusion::ConfirmedUnverified {
+            height: 100,
+            block_hash,
+        };
+        let failed = Inclusion::VerifyFailed {
+            height: 100,
+            block_hash,
+        };
+        let status = |spent, inclusion: &Inclusion| {
+            unified_coin_view(
+                unified_coin(notification::CoinOrigin::Sp, inclusion.height(), !spent),
+                spent,
+                inclusion,
+            )
             .status
         };
-        assert_eq!(status(Some(100), true), UnifiedCoinStatus::Unspent);
-        assert_eq!(status(None, true), UnifiedCoinStatus::Unconfirmed);
-        assert_eq!(status(Some(100), false), UnifiedCoinStatus::Spent);
-        assert_eq!(status(None, false), UnifiedCoinStatus::Spent);
+        assert_eq!(status(false, &verified()), UnifiedCoinStatus::Unspent);
+        assert_eq!(
+            status(false, &Inclusion::Unconfirmed),
+            UnifiedCoinStatus::Unconfirmed
+        );
+        // Reported in a block is not proven in it.
+        assert_eq!(
+            status(false, &unverified),
+            UnifiedCoinStatus::ConfirmedUnverified
+        );
+        // A refused coin is not a spent one.
+        assert_eq!(status(false, &failed), UnifiedCoinStatus::VerifyFailed);
+        for inclusion in [&verified(), &Inclusion::Unconfirmed, &unverified, &failed] {
+            assert_eq!(status(true, inclusion), UnifiedCoinStatus::Spent);
+        }
+    }
+
+    #[test]
+    fn scan_failed_names_a_missing_header() {
+        let no_header = bwk_sp::receiver::error::Error::NoHeader.to_string();
+        assert!(matches!(
+            scan_failed(no_header),
+            SpNotification::ScanFailed {
+                no_validated_header: true,
+                ..
+            }
+        ));
+        assert!(matches!(
+            scan_failed("HTTP GET failed: http status: 500".to_string()),
+            SpNotification::ScanFailed {
+                no_validated_header: false,
+                ..
+            }
+        ));
+    }
+
+    #[test]
+    fn refused_reports_reach_the_app() {
+        let (_dir, acc) = test_account("sp_refused_reports");
+        let outpoint = bitcoin::OutPoint::null();
+        let txid = outpoint.txid;
+        let cases = [
+            (
+                notification::ValidationFailure::MerkleProof { txid, height: 100 },
+                SpValidationFailureKind::MerkleProof,
+                txid.to_string(),
+            ),
+            (
+                notification::ValidationFailure::SpOutput(outpoint),
+                SpValidationFailureKind::SpOutput,
+                outpoint.to_string(),
+            ),
+            (
+                notification::ValidationFailure::SpSpend(outpoint),
+                SpValidationFailureKind::SpSpend,
+                outpoint.to_string(),
+            ),
+        ];
+        for (failure, expected_kind, expected_subject) in cases {
+            let mapped = map_notification(
+                notification::Notification::ValidationFailed(failure),
+                &acc.inner,
+            );
+            assert!(
+                matches!(
+                    mapped.as_slice(),
+                    [SpNotification::ValidationFailed { kind, subject }]
+                        if *kind == expected_kind && *subject == expected_subject
+                ),
+                "got {mapped:?}"
+            );
+        }
     }
 
     fn test_account(name: &str) -> (tempfile::TempDir, SpAccount) {

@@ -51,6 +51,7 @@ SpWalletData spWalletData({
         SilentBalance(
           confirmedSat: confirmedSat ?? Sats.zero,
           totalUnifiedSat: totalUnifiedSat ?? confirmedSat ?? Sats.zero,
+          spendableSat: totalUnifiedSat ?? confirmedSat ?? Sats.zero,
         ),
     isScanning: isScanning,
     hasPendingScan: hasPendingScan,

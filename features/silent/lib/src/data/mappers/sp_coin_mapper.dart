@@ -25,7 +25,10 @@ abstract final class SpCoinMapper {
     height: view.height,
     status: switch (view.status) {
       bwk.UnifiedCoinStatus.unconfirmed => SpCoinStatus.unconfirmed,
+      bwk.UnifiedCoinStatus.confirmedUnverified =>
+        SpCoinStatus.confirmedUnverified,
       bwk.UnifiedCoinStatus.unspent => SpCoinStatus.unspent,
+      bwk.UnifiedCoinStatus.verifyFailed => SpCoinStatus.verifyFailed,
       bwk.UnifiedCoinStatus.spent => SpCoinStatus.spent,
     },
   );

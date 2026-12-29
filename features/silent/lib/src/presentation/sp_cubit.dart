@@ -194,6 +194,10 @@ class SpCubit extends Cubit<SpState> {
       case SpPaymentHistoryUpdated():
       case SpReorg():
         unawaited(_refreshWalletData());
+      case SpValidationFailed(:final kind):
+        // The payment and the coin now read as failed; reload so they show it.
+        log.warning('SpCubit: a server report was refused: ${kind.name}');
+        unawaited(_refreshWalletData());
       case SpElectrumDisconnected():
       case SpElectrumConnected():
         break;

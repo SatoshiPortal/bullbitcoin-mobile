@@ -24,9 +24,14 @@ abstract final class SpNotificationMapper {
       SpScanSpendProgress(current, end),
     bwk.SpNotification_ScanCompleted() => const SpScanCompleted(),
     bwk.SpNotification_ScanStopped() => const SpScanStopped(),
-    bwk.SpNotification_ScanFailed(:final message) => SpScanFailed(
-      SilentUnexpected(message),
-    ),
+    bwk.SpNotification_ScanFailed(:final message, :final noValidatedHeader) =>
+      SpScanFailed(
+        // The header chain comes from electrum, so a scan that found no
+        // validated header could not reach it.
+        noValidatedHeader
+            ? SilentBackendUnreachable(message)
+            : SilentUnexpected(message),
+      ),
     bwk.SpNotification_NewOutput(:final outpoint, :final amountSat) =>
       SpNewOutput(outpoint, Sats(amountSat)),
     bwk.SpNotification_OutputSpent(:final outpoint) => SpOutputSpent(outpoint),
@@ -77,5 +82,13 @@ abstract final class SpNotificationMapper {
     bwk.SpNotification_HeaderCheckpointMismatch() =>
       const SpHeaderCheckpointMismatch(),
     bwk.SpNotification_ElectrumConnected() => const SpElectrumConnected(),
+    bwk.SpNotification_ValidationFailed(:final kind, :final subject) =>
+      SpValidationFailed(switch (kind) {
+        bwk.SpValidationFailureKind.merkleProof =>
+          SpValidationFailureKind.merkleProof,
+        bwk.SpValidationFailureKind.spOutput =>
+          SpValidationFailureKind.spOutput,
+        bwk.SpValidationFailureKind.spSpend => SpValidationFailureKind.spSpend,
+      }, subject),
   };
 }

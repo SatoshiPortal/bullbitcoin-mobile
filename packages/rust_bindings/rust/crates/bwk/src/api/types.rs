@@ -22,8 +22,26 @@ pub enum CoinSource {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UnifiedCoinStatus {
     Unconfirmed,
+    /// Reported in a block, not proven yet.
+    ConfirmedUnverified,
+    /// Proven in a block.
     Unspent,
+    /// Its proof did not verify against the header chain.
+    VerifyFailed,
     Spent,
+}
+
+/// What a server reported and the wallet's own check refused.
+#[frb(unignore)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SpValidationFailureKind {
+    /// A transaction is not in the block it was reported in.
+    MerkleProof,
+    /// The funding transaction does not hold the silent payment output as
+    /// reported.
+    SpOutput,
+    /// Nothing spends the silent payment output reported spent.
+    SpSpend,
 }
 
 #[frb(unignore)]
@@ -46,6 +64,9 @@ pub enum SpNotification {
     },
     ScanFailed {
         message: String,
+        /// The scan needs a validated block header and none is there yet: the
+        /// header chain comes from electrum.
+        no_validated_header: bool,
     },
     NewOutput {
         outpoint: String,
@@ -99,6 +120,12 @@ pub enum SpNotification {
     HeaderCheckpointMismatch,
     /// The electrum listener connected, e.g. after a restart.
     ElectrumConnected,
+    /// A server reported something the wallet's own check refused.
+    ValidationFailed {
+        kind: SpValidationFailureKind,
+        /// The txid for a merkle proof, the outpoint for an output or a spend.
+        subject: String,
+    },
 }
 
 #[frb(unignore)]
@@ -200,8 +227,14 @@ pub struct TxSimulation {
 #[frb(unignore)]
 #[derive(Debug, Clone)]
 pub struct SpBalanceView {
+    /// Proven in a block.
     pub confirmed_sat: u64,
+    /// Everything the wallet holds: proven, reported in a block but not proven
+    /// yet, and unconfirmed.
     pub total_unified_sat: u64,
+    /// What a transaction can spend now. A silent payment coin counts once it
+    /// is proven.
+    pub spendable_sat: u64,
     pub last_scanned_height: Option<u32>,
 }
 

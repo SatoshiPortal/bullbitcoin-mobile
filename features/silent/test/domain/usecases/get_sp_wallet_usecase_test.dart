@@ -31,6 +31,7 @@ SilentWallet _makeWallet() => SilentWallet(
   balance: SilentBalance(
     confirmedSat: Sats.fromInt(1000),
     totalUnifiedSat: Sats.fromInt(1500),
+    spendableSat: Sats.fromInt(1500),
   ),
   isScanning: false,
 );

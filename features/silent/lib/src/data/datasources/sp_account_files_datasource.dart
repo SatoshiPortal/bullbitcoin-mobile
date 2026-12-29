@@ -77,6 +77,47 @@ class SpAccountFilesDatasource {
     '$dataDir/${SpStorageNames.accountName}/${SpStorageNames.pendingScanFile}',
   );
 
+  /// Delete account data in a storage format this bwk cannot open. All of it
+  /// derives from the seed, so it comes back with a rescan. Returns whether
+  /// anything was deleted.
+  Future<bool> discardOutdatedAccountData() async {
+    final accountDir = await _accountDir();
+    if (!await accountDir.exists()) return false;
+    if (await _hasCurrentStorageFormat(accountDir)) return false;
+    await accountDir.delete(recursive: true);
+    return true;
+  }
+
+  /// Record that the account dir holds the current storage format.
+  ///
+  /// Written to a sibling temp file and renamed, like the pending-scan marker.
+  Future<void> markStorageFormat() async {
+    final accountDir = await _accountDir();
+    if (await _hasCurrentStorageFormat(accountDir)) return;
+    final file = _storageFormatFile(accountDir);
+    final temporary = File('${file.path}.tmp');
+    await temporary.writeAsString(
+      '${SpStorageNames.storageFormat}',
+      flush: true,
+    );
+    await temporary.rename(file.path);
+  }
+
+  Future<bool> _hasCurrentStorageFormat(Directory accountDir) async {
+    final String raw;
+    try {
+      raw = await _storageFormatFile(accountDir).readAsString();
+    } on PathNotFoundException {
+      // Only a missing file is evidence of an older format: a marker that
+      // cannot be read must not get the account deleted.
+      return false;
+    }
+    return int.tryParse(raw.trim()) == SpStorageNames.storageFormat;
+  }
+
+  File _storageFormatFile(Directory accountDir) =>
+      File('${accountDir.path}/${SpStorageNames.storageFormatFile}');
+
   Future<bool> accountDirExists() async => (await _accountDir()).exists();
 
   Future<bool> hasRevokedSentinel() async =>

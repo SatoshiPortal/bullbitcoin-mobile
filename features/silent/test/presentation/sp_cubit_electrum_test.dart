@@ -27,6 +27,7 @@ void main() {
   final fakeBalance = SilentBalance(
     confirmedSat: Sats.fromInt(3000),
     totalUnifiedSat: Sats.fromInt(3000),
+    spendableSat: Sats.fromInt(3000),
   );
 
   SpWalletData buildData() => SpWalletData(
@@ -124,6 +125,22 @@ void main() {
     clearInteractions(loadUsecase);
 
     notifController.add(const SpReorg(150));
+    await Future.delayed(Duration.zero);
+
+    verify(() => loadUsecase.execute()).called(greaterThanOrEqualTo(1));
+    verifyNever(() => scanUsecase.execute());
+  });
+
+  test('a refused server report reloads the wallet data', () async {
+    // The payment and the coin it names now read as failed.
+    await cubit.load();
+    notifController.add(const SpScanStarted(100, 200));
+    await Future.delayed(Duration.zero);
+    clearInteractions(loadUsecase);
+
+    notifController.add(
+      const SpValidationFailed(SpValidationFailureKind.spOutput, 'abc:0'),
+    );
     await Future.delayed(Duration.zero);
 
     verify(() => loadUsecase.execute()).called(greaterThanOrEqualTo(1));

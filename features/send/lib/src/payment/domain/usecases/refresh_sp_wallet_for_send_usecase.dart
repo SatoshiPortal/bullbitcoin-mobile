@@ -37,7 +37,7 @@ class RefreshSpWalletForSendUsecase {
         }
         return Ok(
           SpSendWallet(
-            balanceSat: spWallet.balance.totalUnifiedSat.value,
+            balanceSat: spWallet.balance.spendableSat.value,
             network: network,
           ),
         );

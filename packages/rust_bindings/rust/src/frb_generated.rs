@@ -7862,6 +7862,7 @@ const _: fn() = || {
         let SpBalanceView = None::<dart_bwk::api::types::SpBalanceView>.unwrap();
         let _: u64 = SpBalanceView.confirmed_sat;
         let _: u64 = SpBalanceView.total_unified_sat;
+        let _: u64 = SpBalanceView.spendable_sat;
         let _: Option<u32> = SpBalanceView.last_scanned_height;
     }
     {
@@ -8243,6 +8244,17 @@ impl CstDecode<dart_bwk::api::types::SpRecipientAddressKind> for i32 {
         }
     }
 }
+impl CstDecode<dart_bwk::api::types::SpValidationFailureKind> for i32 {
+    // Codec=Cst (C-struct based), see doc to use other codecs
+    fn cst_decode(self) -> dart_bwk::api::types::SpValidationFailureKind {
+        match self {
+            0 => dart_bwk::api::types::SpValidationFailureKind::MerkleProof,
+            1 => dart_bwk::api::types::SpValidationFailureKind::SpOutput,
+            2 => dart_bwk::api::types::SpValidationFailureKind::SpSpend,
+            _ => unreachable!("Invalid variant for SpValidationFailureKind: {}", self),
+        }
+    }
+}
 impl CstDecode<boltz::api::swap_status::SwapStatus> for i32 {
     // Codec=Cst (C-struct based), see doc to use other codecs
     fn cst_decode(self) -> boltz::api::swap_status::SwapStatus {
@@ -8322,8 +8334,10 @@ impl CstDecode<dart_bwk::api::types::UnifiedCoinStatus> for i32 {
     fn cst_decode(self) -> dart_bwk::api::types::UnifiedCoinStatus {
         match self {
             0 => dart_bwk::api::types::UnifiedCoinStatus::Unconfirmed,
-            1 => dart_bwk::api::types::UnifiedCoinStatus::Unspent,
-            2 => dart_bwk::api::types::UnifiedCoinStatus::Spent,
+            1 => dart_bwk::api::types::UnifiedCoinStatus::ConfirmedUnverified,
+            2 => dart_bwk::api::types::UnifiedCoinStatus::Unspent,
+            3 => dart_bwk::api::types::UnifiedCoinStatus::VerifyFailed,
+            4 => dart_bwk::api::types::UnifiedCoinStatus::Spent,
             _ => unreachable!("Invalid variant for UnifiedCoinStatus: {}", self),
         }
     }
@@ -9955,10 +9969,12 @@ impl SseDecode for dart_bwk::api::types::SpBalanceView {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_confirmedSat = <u64>::sse_decode(deserializer);
         let mut var_totalUnifiedSat = <u64>::sse_decode(deserializer);
+        let mut var_spendableSat = <u64>::sse_decode(deserializer);
         let mut var_lastScannedHeight = <Option<u32>>::sse_decode(deserializer);
         return dart_bwk::api::types::SpBalanceView {
             confirmed_sat: var_confirmedSat,
             total_unified_sat: var_totalUnifiedSat,
+            spendable_sat: var_spendableSat,
             last_scanned_height: var_lastScannedHeight,
         };
     }
@@ -10070,8 +10086,10 @@ impl SseDecode for crate::api::simple::SpNotification {
             }
             4 => {
                 let mut var_message = <String>::sse_decode(deserializer);
+                let mut var_noValidatedHeader = <bool>::sse_decode(deserializer);
                 return crate::api::simple::SpNotification::ScanFailed {
                     message: var_message,
+                    no_validated_header: var_noValidatedHeader,
                 };
             }
             5 => {
@@ -10172,6 +10190,15 @@ impl SseDecode for crate::api::simple::SpNotification {
             19 => {
                 return crate::api::simple::SpNotification::ElectrumConnected;
             }
+            20 => {
+                let mut var_kind =
+                    <dart_bwk::api::types::SpValidationFailureKind>::sse_decode(deserializer);
+                let mut var_subject = <String>::sse_decode(deserializer);
+                return crate::api::simple::SpNotification::ValidationFailed {
+                    kind: var_kind,
+                    subject: var_subject,
+                };
+            }
             _ => {
                 unimplemented!("");
             }
@@ -10239,6 +10266,19 @@ impl SseDecode for dart_bwk::api::types::SpRecipientAddressKind {
             0 => dart_bwk::api::types::SpRecipientAddressKind::Sp,
             1 => dart_bwk::api::types::SpRecipientAddressKind::Standard,
             _ => unreachable!("Invalid variant for SpRecipientAddressKind: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for dart_bwk::api::types::SpValidationFailureKind {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => dart_bwk::api::types::SpValidationFailureKind::MerkleProof,
+            1 => dart_bwk::api::types::SpValidationFailureKind::SpOutput,
+            2 => dart_bwk::api::types::SpValidationFailureKind::SpSpend,
+            _ => unreachable!("Invalid variant for SpValidationFailureKind: {}", inner),
         };
     }
 }
@@ -10691,8 +10731,10 @@ impl SseDecode for dart_bwk::api::types::UnifiedCoinStatus {
         let mut inner = <i32>::sse_decode(deserializer);
         return match inner {
             0 => dart_bwk::api::types::UnifiedCoinStatus::Unconfirmed,
-            1 => dart_bwk::api::types::UnifiedCoinStatus::Unspent,
-            2 => dart_bwk::api::types::UnifiedCoinStatus::Spent,
+            1 => dart_bwk::api::types::UnifiedCoinStatus::ConfirmedUnverified,
+            2 => dart_bwk::api::types::UnifiedCoinStatus::Unspent,
+            3 => dart_bwk::api::types::UnifiedCoinStatus::VerifyFailed,
+            4 => dart_bwk::api::types::UnifiedCoinStatus::Spent,
             _ => unreachable!("Invalid variant for UnifiedCoinStatus: {}", inner),
         };
     }
@@ -12137,6 +12179,7 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<dart_bwk::api::types::SpBalanc
         [
             self.0.confirmed_sat.into_into_dart().into_dart(),
             self.0.total_unified_sat.into_into_dart().into_dart(),
+            self.0.spendable_sat.into_into_dart().into_dart(),
             self.0.last_scanned_height.into_into_dart().into_dart(),
         ]
         .into_dart()
@@ -12273,9 +12316,15 @@ impl flutter_rust_bridge::IntoDart for crate::api::simple::SpNotification {
                 last_spend.into_into_dart().into_dart(),
             ]
             .into_dart(),
-            crate::api::simple::SpNotification::ScanFailed { message } => {
-                [4.into_dart(), message.into_into_dart().into_dart()].into_dart()
-            }
+            crate::api::simple::SpNotification::ScanFailed {
+                message,
+                no_validated_header,
+            } => [
+                4.into_dart(),
+                message.into_into_dart().into_dart(),
+                no_validated_header.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
             crate::api::simple::SpNotification::NewOutput {
                 outpoint,
                 amount_sat,
@@ -12350,6 +12399,12 @@ impl flutter_rust_bridge::IntoDart for crate::api::simple::SpNotification {
                 [18.into_dart()].into_dart()
             }
             crate::api::simple::SpNotification::ElectrumConnected => [19.into_dart()].into_dart(),
+            crate::api::simple::SpNotification::ValidationFailed { kind, subject } => [
+                20.into_dart(),
+                kind.into_into_dart().into_dart(),
+                subject.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
             _ => {
                 unimplemented!("");
             }
@@ -12465,6 +12520,28 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<dart_bwk::api::types::SpRecipi
     for dart_bwk::api::types::SpRecipientAddressKind
 {
     fn into_into_dart(self) -> FrbWrapper<dart_bwk::api::types::SpRecipientAddressKind> {
+        self.into()
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<dart_bwk::api::types::SpValidationFailureKind> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self.0 {
+            dart_bwk::api::types::SpValidationFailureKind::MerkleProof => 0.into_dart(),
+            dart_bwk::api::types::SpValidationFailureKind::SpOutput => 1.into_dart(),
+            dart_bwk::api::types::SpValidationFailureKind::SpSpend => 2.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for FrbWrapper<dart_bwk::api::types::SpValidationFailureKind>
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<dart_bwk::api::types::SpValidationFailureKind>>
+    for dart_bwk::api::types::SpValidationFailureKind
+{
+    fn into_into_dart(self) -> FrbWrapper<dart_bwk::api::types::SpValidationFailureKind> {
         self.into()
     }
 }
@@ -13030,8 +13107,10 @@ impl flutter_rust_bridge::IntoDart for FrbWrapper<dart_bwk::api::types::UnifiedC
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self.0 {
             dart_bwk::api::types::UnifiedCoinStatus::Unconfirmed => 0.into_dart(),
-            dart_bwk::api::types::UnifiedCoinStatus::Unspent => 1.into_dart(),
-            dart_bwk::api::types::UnifiedCoinStatus::Spent => 2.into_dart(),
+            dart_bwk::api::types::UnifiedCoinStatus::ConfirmedUnverified => 1.into_dart(),
+            dart_bwk::api::types::UnifiedCoinStatus::Unspent => 2.into_dart(),
+            dart_bwk::api::types::UnifiedCoinStatus::VerifyFailed => 3.into_dart(),
+            dart_bwk::api::types::UnifiedCoinStatus::Spent => 4.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -14437,6 +14516,7 @@ impl SseEncode for dart_bwk::api::types::SpBalanceView {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <u64>::sse_encode(self.confirmed_sat, serializer);
         <u64>::sse_encode(self.total_unified_sat, serializer);
+        <u64>::sse_encode(self.spendable_sat, serializer);
         <Option<u32>>::sse_encode(self.last_scanned_height, serializer);
     }
 }
@@ -14528,9 +14608,13 @@ impl SseEncode for crate::api::simple::SpNotification {
                 <Option<u32>>::sse_encode(last_scanned, serializer);
                 <Option<u32>>::sse_encode(last_spend, serializer);
             }
-            crate::api::simple::SpNotification::ScanFailed { message } => {
+            crate::api::simple::SpNotification::ScanFailed {
+                message,
+                no_validated_header,
+            } => {
                 <i32>::sse_encode(4, serializer);
                 <String>::sse_encode(message, serializer);
+                <bool>::sse_encode(no_validated_header, serializer);
             }
             crate::api::simple::SpNotification::NewOutput {
                 outpoint,
@@ -14609,6 +14693,11 @@ impl SseEncode for crate::api::simple::SpNotification {
             crate::api::simple::SpNotification::ElectrumConnected => {
                 <i32>::sse_encode(19, serializer);
             }
+            crate::api::simple::SpNotification::ValidationFailed { kind, subject } => {
+                <i32>::sse_encode(20, serializer);
+                <dart_bwk::api::types::SpValidationFailureKind>::sse_encode(kind, serializer);
+                <String>::sse_encode(subject, serializer);
+            }
             _ => {
                 unimplemented!("");
             }
@@ -14672,6 +14761,23 @@ impl SseEncode for dart_bwk::api::types::SpRecipientAddressKind {
             match self {
                 dart_bwk::api::types::SpRecipientAddressKind::Sp => 0,
                 dart_bwk::api::types::SpRecipientAddressKind::Standard => 1,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for dart_bwk::api::types::SpValidationFailureKind {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                dart_bwk::api::types::SpValidationFailureKind::MerkleProof => 0,
+                dart_bwk::api::types::SpValidationFailureKind::SpOutput => 1,
+                dart_bwk::api::types::SpValidationFailureKind::SpSpend => 2,
                 _ => {
                     unimplemented!("");
                 }
@@ -15019,8 +15125,10 @@ impl SseEncode for dart_bwk::api::types::UnifiedCoinStatus {
         <i32>::sse_encode(
             match self {
                 dart_bwk::api::types::UnifiedCoinStatus::Unconfirmed => 0,
-                dart_bwk::api::types::UnifiedCoinStatus::Unspent => 1,
-                dart_bwk::api::types::UnifiedCoinStatus::Spent => 2,
+                dart_bwk::api::types::UnifiedCoinStatus::ConfirmedUnverified => 1,
+                dart_bwk::api::types::UnifiedCoinStatus::Unspent => 2,
+                dart_bwk::api::types::UnifiedCoinStatus::VerifyFailed => 3,
+                dart_bwk::api::types::UnifiedCoinStatus::Spent => 4,
                 _ => {
                     unimplemented!("");
                 }
@@ -16353,6 +16461,7 @@ mod io {
             dart_bwk::api::types::SpBalanceView {
                 confirmed_sat: self.confirmed_sat.cst_decode(),
                 total_unified_sat: self.total_unified_sat.cst_decode(),
+                spendable_sat: self.spendable_sat.cst_decode(),
                 last_scanned_height: self.last_scanned_height.cst_decode(),
             }
         }
@@ -16430,6 +16539,7 @@ mod io {
                     let ans = unsafe { self.kind.ScanFailed };
                     crate::api::simple::SpNotification::ScanFailed {
                         message: ans.message.cst_decode(),
+                        no_validated_header: ans.no_validated_header.cst_decode(),
                     }
                 }
                 5 => {
@@ -16511,6 +16621,13 @@ mod io {
                 }
                 18 => crate::api::simple::SpNotification::HeaderCheckpointMismatch,
                 19 => crate::api::simple::SpNotification::ElectrumConnected,
+                20 => {
+                    let ans = unsafe { self.kind.ValidationFailed };
+                    crate::api::simple::SpNotification::ValidationFailed {
+                        kind: ans.kind.cst_decode(),
+                        subject: ans.subject.cst_decode(),
+                    }
+                }
                 _ => unreachable!(),
             }
         }
@@ -17423,6 +17540,7 @@ mod io {
             Self {
                 confirmed_sat: Default::default(),
                 total_unified_sat: Default::default(),
+                spendable_sat: Default::default(),
                 last_scanned_height: core::ptr::null_mut(),
             }
         }
@@ -21663,6 +21781,7 @@ mod io {
     pub struct wire_cst_sp_balance_view {
         confirmed_sat: u64,
         total_unified_sat: u64,
+        spendable_sat: u64,
         last_scanned_height: *mut u32,
     }
     #[repr(C)]
@@ -21727,6 +21846,7 @@ mod io {
         HeaderProgressCompleted: wire_cst_SpNotification_HeaderProgressCompleted,
         HeaderProgressFailed: wire_cst_SpNotification_HeaderProgressFailed,
         Reorg: wire_cst_SpNotification_Reorg,
+        ValidationFailed: wire_cst_SpNotification_ValidationFailed,
         nil__: (),
     }
     #[repr(C)]
@@ -21751,6 +21871,7 @@ mod io {
     #[derive(Clone, Copy)]
     pub struct wire_cst_SpNotification_ScanFailed {
         message: *mut wire_cst_list_prim_u_8_strict,
+        no_validated_header: bool,
     }
     #[repr(C)]
     #[derive(Clone, Copy)]
@@ -21815,6 +21936,12 @@ mod io {
     #[derive(Clone, Copy)]
     pub struct wire_cst_SpNotification_Reorg {
         fork_height: u32,
+    }
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    pub struct wire_cst_SpNotification_ValidationFailed {
+        kind: i32,
+        subject: *mut wire_cst_list_prim_u_8_strict,
     }
     #[repr(C)]
     #[derive(Clone, Copy)]

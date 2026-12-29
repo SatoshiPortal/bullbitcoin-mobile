@@ -6,7 +6,17 @@ enum SpCoinSource { sp, segwit, taproot, other }
 
 /// Confirmation/spend state of a coin. Domain mirror of the bwk
 /// `UnifiedCoinStatus` FFI enum.
-enum SpCoinStatus { unconfirmed, unspent, spent }
+///
+/// [confirmedUnverified] is reported in a block and not proven yet, [unspent]
+/// is proven, and [verifyFailed] is a coin whose proof did not verify against
+/// the header chain.
+enum SpCoinStatus {
+  unconfirmed,
+  confirmedUnverified,
+  unspent,
+  verifyFailed,
+  spent,
+}
 
 /// One unified coin across the SP and taproot sub-accounts. Domain mirror of
 /// the bwk `UnifiedCoinView` FFI struct; the wire type stays in `data/` behind
