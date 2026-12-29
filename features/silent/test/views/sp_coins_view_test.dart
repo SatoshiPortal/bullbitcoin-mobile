@@ -76,17 +76,35 @@ void main() {
         height: 840000,
         status: SpCoinStatus.spent,
       ),
+      SpCoin(
+        source: SpCoinSource.sp,
+        outpoint: (txId: '00112233445566778899', vout: 3),
+        amountSat: Sats.fromInt(2000),
+        height: 860000,
+        status: SpCoinStatus.confirmedUnverified,
+      ),
+      SpCoin(
+        source: SpCoinSource.sp,
+        outpoint: (txId: '99887766554433221100', vout: 4),
+        amountSat: Sats.fromInt(3000),
+        height: null,
+        status: SpCoinStatus.verifyFailed,
+      ),
     ]);
 
     expect(find.text('50,000 sats'), findsOneWidget);
     expect(find.text('1,000 sats'), findsOneWidget);
     expect(find.text('TR'), findsOneWidget);
-    expect(find.text('SP'), findsNWidgets(2));
+    expect(find.text('SP'), findsNWidgets(4));
     expect(find.textContaining('Block 850000'), findsOneWidget);
     // Status icons with tooltips, one per status.
     expect(find.byTooltip('Unspent'), findsOneWidget);
     expect(find.byTooltip('Unconfirmed'), findsOneWidget);
     expect(find.byTooltip('Spent'), findsOneWidget);
+    // A coin that is not proven yet, or whose proof failed, reads as neither
+    // confirmed nor spent.
+    expect(find.byTooltip('Verifying'), findsOneWidget);
+    expect(find.byTooltip('Verification failed'), findsOneWidget);
   });
 
   testWidgets('shows empty state when there are no coins', (tester) async {

@@ -667,6 +667,9 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   SpRecipientAddressKind dco_decode_sp_recipient_address_kind(dynamic raw);
 
   @protected
+  SpValidationFailureKind dco_decode_sp_validation_failure_kind(dynamic raw);
+
+  @protected
   SpentOutput dco_decode_spent_output(dynamic raw);
 
   @protected
@@ -1415,6 +1418,11 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
 
   @protected
   SpRecipientAddressKind sse_decode_sp_recipient_address_kind(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  SpValidationFailureKind sse_decode_sp_validation_failure_kind(
     SseDeserializer deserializer,
   );
 
@@ -3009,6 +3017,7 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   ) {
     wireObj.confirmed_sat = cst_encode_u_64(apiObj.confirmedSat);
     wireObj.total_unified_sat = cst_encode_u_64(apiObj.totalUnifiedSat);
+    wireObj.spendable_sat = cst_encode_u_64(apiObj.spendableSat);
     wireObj.last_scanned_height = cst_encode_opt_box_autoadd_u_32(
       apiObj.lastScannedHeight,
     );
@@ -3099,8 +3108,10 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
     }
     if (apiObj is SpNotification_ScanFailed) {
       var pre_message = cst_encode_String(apiObj.message);
+      var pre_no_validated_header = cst_encode_bool(apiObj.noValidatedHeader);
       wireObj.tag = 4;
       wireObj.kind.ScanFailed.message = pre_message;
+      wireObj.kind.ScanFailed.no_validated_header = pre_no_validated_header;
       return;
     }
     if (apiObj is SpNotification_NewOutput) {
@@ -3201,6 +3212,14 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
     }
     if (apiObj is SpNotification_ElectrumConnected) {
       wireObj.tag = 19;
+      return;
+    }
+    if (apiObj is SpNotification_ValidationFailed) {
+      var pre_kind = cst_encode_sp_validation_failure_kind(apiObj.kind);
+      var pre_subject = cst_encode_String(apiObj.subject);
+      wireObj.tag = 20;
+      wireObj.kind.ValidationFailed.kind = pre_kind;
+      wireObj.kind.ValidationFailed.subject = pre_subject;
       return;
     }
   }
@@ -3683,6 +3702,9 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
 
   @protected
   int cst_encode_sp_recipient_address_kind(SpRecipientAddressKind raw);
+
+  @protected
+  int cst_encode_sp_validation_failure_kind(SpValidationFailureKind raw);
 
   @protected
   int cst_encode_swap_status(SwapStatus raw);
@@ -4531,6 +4553,12 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
   @protected
   void sse_encode_sp_recipient_address_kind(
     SpRecipientAddressKind self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_sp_validation_failure_kind(
+    SpValidationFailureKind self,
     SseSerializer serializer,
   );
 
@@ -12161,6 +12189,8 @@ final class SpNotificationKind extends ffi.Union {
   external wire_cst_SpNotification_HeaderProgressFailed HeaderProgressFailed;
 
   external wire_cst_SpNotification_Reorg Reorg;
+
+  external wire_cst_SpNotification_ValidationFailed ValidationFailed;
 }
 
 final class TxFeeKind extends ffi.Union {
@@ -12388,10 +12418,16 @@ final class wire_cst_SpNotification_Reorg extends ffi.Struct {
 final class wire_cst_SpNotification_ScanFailed extends ffi.Struct {
   external ffi.Pointer<wire_cst_list_prim_u_8_strict> message;
 
+  @ffi.Bool()
+  external bool no_validated_header;
+
   static ffi.Pointer<wire_cst_SpNotification_ScanFailed> $allocate(
     ffi.Allocator $allocator, {
     required ffi.Pointer<wire_cst_list_prim_u_8_strict> message,
-  }) => $allocator<wire_cst_SpNotification_ScanFailed>()..ref.message = message;
+    required bool no_validated_header,
+  }) => $allocator<wire_cst_SpNotification_ScanFailed>()
+    ..ref.message = message
+    ..ref.no_validated_header = no_validated_header;
 }
 
 final class wire_cst_SpNotification_ScanReceiveProgress extends ffi.Struct {
@@ -12454,6 +12490,21 @@ final class wire_cst_SpNotification_ScanStopped extends ffi.Struct {
   }) => $allocator<wire_cst_SpNotification_ScanStopped>()
     ..ref.last_scanned = last_scanned
     ..ref.last_spend = last_spend;
+}
+
+final class wire_cst_SpNotification_ValidationFailed extends ffi.Struct {
+  @ffi.Int32()
+  external int kind;
+
+  external ffi.Pointer<wire_cst_list_prim_u_8_strict> subject;
+
+  static ffi.Pointer<wire_cst_SpNotification_ValidationFailed> $allocate(
+    ffi.Allocator $allocator, {
+    required int kind,
+    required ffi.Pointer<wire_cst_list_prim_u_8_strict> subject,
+  }) => $allocator<wire_cst_SpNotification_ValidationFailed>()
+    ..ref.kind = kind
+    ..ref.subject = subject;
 }
 
 final class wire_cst_TxFee_Absolute extends ffi.Struct {
@@ -13730,16 +13781,21 @@ final class wire_cst_sp_balance_view extends ffi.Struct {
   @ffi.Uint64()
   external int total_unified_sat;
 
+  @ffi.Uint64()
+  external int spendable_sat;
+
   external ffi.Pointer<ffi.Uint32> last_scanned_height;
 
   static ffi.Pointer<wire_cst_sp_balance_view> $allocate(
     ffi.Allocator $allocator, {
     required int confirmed_sat,
     required int total_unified_sat,
+    required int spendable_sat,
     required ffi.Pointer<ffi.Uint32> last_scanned_height,
   }) => $allocator<wire_cst_sp_balance_view>()
     ..ref.confirmed_sat = confirmed_sat
     ..ref.total_unified_sat = total_unified_sat
+    ..ref.spendable_sat = spendable_sat
     ..ref.last_scanned_height = last_scanned_height;
 }
 

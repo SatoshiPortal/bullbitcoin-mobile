@@ -43,6 +43,7 @@ void main() {
             balance: SilentBalance(
               confirmedSat: Sats.zero,
               totalUnifiedSat: Sats.zero,
+              spendableSat: Sats.zero,
             ),
             isScanning: false,
             lastScannedHeight: 999,

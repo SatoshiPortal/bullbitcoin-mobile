@@ -15,7 +15,7 @@ class ValidateSpAmountUsecase {
     final Sats available;
     switch (_getSpBalanceUsecase.execute()) {
       case Ok(:final value):
-        available = value.totalUnifiedSat;
+        available = value.spendableSat;
       case Err(:final failure):
         return Err(failure);
     }

@@ -264,6 +264,18 @@ class BwkSpAccountRepository
     _retryAutomaticScan = false;
     _sessionDataDir = null;
     _clearReadCaches();
+    // Account data from before the current storage format cannot be opened by
+    // this bwk. It is dropped here, so the wallet opens unscanned and the user
+    // chooses where to scan from again.
+    try {
+      if (await _files.discardOutdatedAccountData()) {
+        log.warning('SpAccountRepository: outdated account data discarded');
+      }
+    } catch (e) {
+      return Err(
+        SilentUnexpected('SP outdated data discard failed: ${e.runtimeType}'),
+      );
+    }
     // Clear any lingering advisory locks. On mobile (single process) a present
     // lock is a disposed session whose Rust handle is not GC'd yet, so it can
     // never be a real second owner; the in-app single-establishment guard
@@ -292,6 +304,15 @@ class BwkSpAccountRepository
     } on Exception {
       // Fixed text on purpose: see the note above.
       return const Err(SilentUnexpected('SP account create failed'));
+    }
+    // Marked only after bwk has created the account. A failed write is not
+    // fatal to this session; the next open then takes the data for outdated.
+    try {
+      await _files.markStorageFormat();
+    } catch (e) {
+      log.warning(
+        'SpAccountRepository: storage format mark failed: ${e.runtimeType}',
+      );
     }
     // close() is waiting to dispose this account. Do not start or publish a
     // session that is already being shut down.

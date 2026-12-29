@@ -28,6 +28,7 @@ void main() {
   final fakeBalance = SilentBalance(
     confirmedSat: Sats.fromInt(10000),
     totalUnifiedSat: Sats.fromInt(10000),
+    spendableSat: Sats.fromInt(10000),
   );
 
   SpWalletData buildData({

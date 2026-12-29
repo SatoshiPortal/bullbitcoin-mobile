@@ -108,6 +108,7 @@ class _FakeFfiDatasource extends BwkSpAccountDatasource {
     return SpBalanceView(
       confirmedSat: BigInt.from(1000),
       totalUnifiedSat: BigInt.from(1000),
+      spendableSat: BigInt.from(1000),
       lastScannedHeight: 709656,
     );
   }
@@ -160,6 +161,43 @@ class _OpeningDatasource extends _FakeFfiDatasource {
 
   @override
   Future<void> startElectrum() async {}
+}
+
+/// A create that leaves an account dir behind, as bwk does.
+class _CreatingDatasource extends _OpeningDatasource {
+  _CreatingDatasource(this._accountDir) {
+    releaseOpen.complete();
+  }
+
+  final Directory _accountDir;
+  bool? sawAccountDirAtCreate;
+
+  @override
+  Future<Result<void, SecretFailure>> createFromSecret({
+    required SpNetwork network,
+    required Secret secret,
+    required String blindbitUrl,
+    required String electrumUrl,
+    required String dataDir,
+    required int fetchConcurrencyFactor,
+    required int matchConcurrencyFactor,
+    int minScanAmountSat = SpConfig.defaultMinScanAmountSat,
+    required SpHeaderCheckpoint? headerCheckpoint,
+  }) {
+    sawAccountDirAtCreate = _accountDir.existsSync();
+    _accountDir.createSync(recursive: true);
+    return super.createFromSecret(
+      network: network,
+      secret: secret,
+      blindbitUrl: blindbitUrl,
+      electrumUrl: electrumUrl,
+      dataDir: dataDir,
+      fetchConcurrencyFactor: fetchConcurrencyFactor,
+      matchConcurrencyFactor: matchConcurrencyFactor,
+      minScanAmountSat: minScanAmountSat,
+      headerCheckpoint: headerCheckpoint,
+    );
+  }
 }
 
 /// Lets a test hold or fail a marker write, to prove the launch/stop ordering.
@@ -220,6 +258,15 @@ void main() {
   Directory accountDirOf() =>
       Directory('${tempDir.path}/${SpStorageNames.accountName}');
 
+  File storageFormatFile() =>
+      File('${accountDirOf().path}/${SpStorageNames.storageFormatFile}');
+
+  /// The account dir as an earlier open by this app version left it.
+  void existingAccountDir() {
+    accountDirOf().createSync(recursive: true);
+    storageFormatFile().writeAsStringSync('${SpStorageNames.storageFormat}');
+  }
+
   Future<Result<void, SilentFailure>> createOn(
     BwkSpAccountRepository repo,
   ) async => repo.createFromSecret(
@@ -233,7 +280,7 @@ void main() {
     test(
       'clears every stale advisory lock before opening the account',
       () async {
-        accountDirOf().createSync();
+        existingAccountDir();
         final locks = [
           for (final name in SpStorageNames.lockFiles)
             File('${accountDirOf().path}/$name')..writeAsStringSync(''),
@@ -250,6 +297,100 @@ void main() {
 
     test('the header store lock is one of the cleared locks', () {
       expect(SpStorageNames.lockFiles, contains(SpStorageNames.headerLockFile));
+    });
+  });
+
+  group('createFromSecret storage format', () {
+    File accountDb() => File('${accountDirOf().path}/account.sqlite');
+
+    test('data from an older format is deleted before the account opens', () async {
+      accountDirOf().createSync();
+      accountDb().writeAsStringSync('old');
+      final pendingScan = File(
+        '${accountDirOf().path}/${SpStorageNames.pendingScanFile}',
+      )..writeAsStringSync('{"startHeight":900000,"isPaused":false}');
+      final ffi = _CreatingDatasource(accountDirOf());
+      final repo = makeRepo(ffi: ffi);
+
+      expect(await createOn(repo), isA<Ok<void, SilentFailure>>());
+      addTearDown(repo.dispose);
+
+      expect(ffi.sawAccountDirAtCreate, isFalse);
+      expect(accountDb().existsSync(), isFalse);
+      // The scan the old data was in the middle of is gone with it: the wallet
+      // opens unscanned instead of resuming into a store that starts empty.
+      expect(pendingScan.existsSync(), isFalse);
+      expect(
+        (repo.snapshot() as Ok<SilentWallet, SilentFailure>)
+            .value
+            .hasPendingScan,
+        isFalse,
+      );
+      expect(storageFormatFile().readAsStringSync(), '2');
+    });
+
+    test('data in the current format is kept', () async {
+      existingAccountDir();
+      accountDb().writeAsStringSync('current');
+      final ffi = _CreatingDatasource(accountDirOf());
+      final repo = makeRepo(ffi: ffi);
+
+      expect(await createOn(repo), isA<Ok<void, SilentFailure>>());
+      addTearDown(repo.dispose);
+
+      expect(ffi.sawAccountDirAtCreate, isTrue);
+      expect(accountDb().readAsStringSync(), 'current');
+    });
+
+    test('a marker naming another format is not the current one', () async {
+      accountDirOf().createSync();
+      accountDb().writeAsStringSync('old');
+      storageFormatFile().writeAsStringSync('1');
+      final repo = makeRepo(ffi: _CreatingDatasource(accountDirOf()));
+
+      expect(await createOn(repo), isA<Ok<void, SilentFailure>>());
+      addTearDown(repo.dispose);
+
+      expect(accountDb().existsSync(), isFalse);
+      expect(storageFormatFile().readAsStringSync(), '2');
+    });
+
+    test(
+      'a marker that cannot be read keeps the data and fails the open',
+      () async {
+        accountDirOf().createSync();
+        accountDb().writeAsStringSync('unknown');
+        // A directory where the marker file belongs: present, but not readable.
+        Directory(storageFormatFile().path).createSync();
+        final ffi = _CreatingDatasource(accountDirOf());
+
+        expect(
+          await createOn(makeRepo(ffi: ffi)),
+          isA<Err<void, SilentFailure>>(),
+        );
+
+        expect(ffi.sawAccountDirAtCreate, isNull);
+        expect(accountDb().readAsStringSync(), 'unknown');
+      },
+    );
+
+    test('a first open marks the format bwk just wrote', () async {
+      final repo = makeRepo(ffi: _CreatingDatasource(accountDirOf()));
+
+      expect(await createOn(repo), isA<Ok<void, SilentFailure>>());
+      addTearDown(repo.dispose);
+
+      expect(storageFormatFile().readAsStringSync(), '2');
+    });
+
+    test('a failed open is not marked', () async {
+      accountDirOf().createSync();
+      accountDb().writeAsStringSync('old');
+
+      // The FFI create cannot run in a unit test, so it fails.
+      await createOn(makeRepo(ffi: _FakeFfiDatasource(session: false)));
+
+      expect(storageFormatFile().existsSync(), isFalse);
     });
   });
 
@@ -287,7 +428,7 @@ void main() {
     test('the refused create leaves the stale locks alone', () async {
       // The strong form of "bails before doing any work": lock clearing runs
       // right after the guard, so a surviving lock pins the early return.
-      accountDirOf().createSync();
+      existingAccountDir();
       final lock = File('${accountDirOf().path}/${SpStorageNames.lockFile}')
         ..writeAsStringSync('');
 
@@ -517,7 +658,7 @@ void main() {
       SpAccountFilesDatasource files, {
       Stream<SpNotification> notifications = const Stream.empty(),
     }) async {
-      accountDirOf().createSync(recursive: true);
+      existingAccountDir();
       final ffi = _OpeningDatasource(notifications: notifications)
         ..releaseOpen.complete();
       final repo = makeRepo(ffi: ffi, files: files);
@@ -544,7 +685,7 @@ void main() {
 
     test('a fresh open adopts the marker the last run left', () async {
       final files = _PendingScanFiles();
-      accountDirOf().createSync(recursive: true);
+      existingAccountDir();
       await files.writePendingScan(tempDir.path, (
         startHeight: 900000,
         isPaused: false,
@@ -561,7 +702,7 @@ void main() {
 
     test('a corrupt marker is deleted and the wallet still opens', () async {
       final files = _PendingScanFiles();
-      accountDirOf().createSync(recursive: true);
+      existingAccountDir();
       final marker = File(
         '${accountDirOf().path}/${SpStorageNames.pendingScanFile}',
       )..writeAsStringSync('not a scan');
@@ -704,7 +845,7 @@ void main() {
       Stream<SpNotification> notifications = const Stream.empty(),
       bool Function()? allowAutomaticScan,
     }) async {
-      accountDirOf().createSync(recursive: true);
+      existingAccountDir();
       final ffi = _OpeningDatasource(notifications: notifications)
         ..releaseOpen.complete();
       final repo = BwkSpAccountRepository(
@@ -753,7 +894,10 @@ void main() {
       final (repo, _) = await open(files, notifications: events.stream);
       await repo.scanOnce(automatic: (revision: repo.scanRevision));
       events.add(
-        const SpNotification.scanFailed(message: 'server unavailable'),
+        const SpNotification.scanFailed(
+          message: 'server unavailable',
+          noValidatedHeader: false,
+        ),
       );
       await Future<void>.delayed(Duration.zero);
       expect(repo.canRetryAutomaticScan, isTrue);
@@ -781,7 +925,7 @@ void main() {
 
     test('an automatic resume adopts the marker it found', () async {
       final files = _PendingScanFiles();
-      accountDirOf().createSync(recursive: true);
+      existingAccountDir();
       await files.writePendingScan(tempDir.path, (
         startHeight: 975000,
         isPaused: false,
@@ -802,7 +946,7 @@ void main() {
 
     test('a paused marker refuses an automatic launch', () async {
       final files = _PendingScanFiles();
-      accountDirOf().createSync(recursive: true);
+      existingAccountDir();
       await files.writePendingScan(tempDir.path, (
         startHeight: 975000,
         isPaused: true,
@@ -821,7 +965,7 @@ void main() {
       'an unreadable marker refuses automatic but not manual scan',
       () async {
         final files = _PendingScanFiles();
-        accountDirOf().createSync(recursive: true);
+        existingAccountDir();
         Directory('${accountDirOf().path}/${SpStorageNames.pendingScanFile}')
             .createSync();
         final (repo, ffi) = await open(files);

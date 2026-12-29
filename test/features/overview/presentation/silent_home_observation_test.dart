@@ -257,6 +257,7 @@ void main() {
           balance: SilentBalance(
             confirmedSat: Sats.fromInt(1),
             totalUnifiedSat: Sats.fromInt(5000),
+            spendableSat: Sats.fromInt(5000),
           ),
           isScanning: false,
         ),

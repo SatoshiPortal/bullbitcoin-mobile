@@ -15,6 +15,7 @@ void main() {
   SilentBalance balance(int sats) => SilentBalance(
     confirmedSat: Sats(BigInt.from(sats)),
     totalUnifiedSat: Sats(BigInt.from(sats)),
+    spendableSat: Sats(BigInt.from(sats)),
   );
 
   setUp(() {
@@ -49,6 +50,7 @@ void main() {
         SilentBalance(
           confirmedSat: Sats.fromInt(1000),
           totalUnifiedSat: Sats.fromInt(5000),
+          spendableSat: Sats.fromInt(5000),
         ),
       ),
     );
@@ -56,6 +58,26 @@ void main() {
     expect(usecase.execute(Sats.fromInt(2000)), isA<Ok<Sats, SilentFailure>>());
     expect(
       failureOf(usecase.execute(Sats.fromInt(6000))),
+      isA<SilentAmountExceedsBalance>(),
+    );
+  });
+
+  test('refuses an amount the wallet holds but cannot spend yet', () {
+    // A silent payment coin reported in a block is in the total at once and
+    // spendable only once bwk has proven it.
+    when(() => balanceUsecase.execute()).thenReturn(
+      Ok(
+        SilentBalance(
+          confirmedSat: Sats.fromInt(1000),
+          totalUnifiedSat: Sats.fromInt(5000),
+          spendableSat: Sats.fromInt(1000),
+        ),
+      ),
+    );
+
+    expect(usecase.execute(Sats.fromInt(1000)), isA<Ok<Sats, SilentFailure>>());
+    expect(
+      failureOf(usecase.execute(Sats.fromInt(2000))),
       isA<SilentAmountExceedsBalance>(),
     );
   });

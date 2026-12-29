@@ -5,17 +5,19 @@ import 'package:primitives/primitives.dart';
 
 void main() {
   group('SpBalanceMapper.toDomain', () {
-    test('wraps both amounts in Sats', () {
+    test('wraps every amount in Sats', () {
       final balance = SpBalanceMapper.toDomain(
         bwk.SpBalanceView(
           confirmedSat: BigInt.from(1000),
           totalUnifiedSat: BigInt.from(2500),
+          spendableSat: BigInt.from(1800),
           lastScannedHeight: 800000,
         ),
       );
 
       expect(balance.confirmedSat, Sats.fromInt(1000));
       expect(balance.totalUnifiedSat, Sats.fromInt(2500));
+      expect(balance.spendableSat, Sats.fromInt(1800));
     });
 
     test('maps an empty balance', () {
@@ -23,6 +25,7 @@ void main() {
         bwk.SpBalanceView(
           confirmedSat: BigInt.zero,
           totalUnifiedSat: BigInt.zero,
+          spendableSat: BigInt.zero,
         ),
       );
 
@@ -31,13 +34,13 @@ void main() {
     });
 
     test('maps a unified total below the confirmed part unchanged', () {
-      // bwk clamps the unified total to zero on a negative running total while
-      // the confirmed sum stays positive, so the two can disagree. Failing here
-      // would fail the session snapshot that builds the balance.
+      // Nothing cross-checks the figures: failing here would fail the session
+      // snapshot that builds the balance.
       final balance = SpBalanceMapper.toDomain(
         bwk.SpBalanceView(
           confirmedSat: BigInt.from(2000),
           totalUnifiedSat: BigInt.from(1000),
+          spendableSat: BigInt.from(1000),
         ),
       );
 

@@ -6,7 +6,13 @@ import 'package:primitives/primitives.dart' show FormatAmount, StringFormatting;
 
 enum SpCoinSourceDisplay { sp, segwit, taproot, other }
 
-enum SpCoinStatusDisplay { unconfirmed, unspent, spent }
+enum SpCoinStatusDisplay {
+  unconfirmed,
+  verifying,
+  unspent,
+  verificationFailed,
+  spent,
+}
 
 typedef SpCoinItem = ({
   int amountSat,
@@ -101,10 +107,20 @@ class SpCoinsPage extends StatelessWidget {
         colors.textMuted,
         loc.silentUnconfirmed,
       ),
+      SpCoinStatusDisplay.verifying => (
+        BullIcons.schedule,
+        colors.textMuted,
+        loc.silentVerifying,
+      ),
       SpCoinStatusDisplay.unspent => (
         BullIcons.checkCircle,
         colors.success,
         loc.silentCoinStatusUnspent,
+      ),
+      SpCoinStatusDisplay.verificationFailed => (
+        BullIcons.errorOutline,
+        colors.error,
+        loc.silentVerificationFailed,
       ),
       SpCoinStatusDisplay.spent => (
         BullIcons.removeCircleOutline,
