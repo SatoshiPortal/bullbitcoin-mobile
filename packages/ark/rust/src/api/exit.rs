@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 use std::str::FromStr;
 use std::sync::{LazyLock, Mutex};
 
-use bark::exit::ExitState;
+use bark::exit::{ExitState, RbfRequirement};
 use bark::onchain::{MakeCpfpFees, DEFAULT_INCREMENTAL_RELAY_FEE};
 use bitcoin::address::NetworkUnchecked;
 use bitcoin::consensus::{deserialize, serialize};
@@ -83,6 +83,9 @@ const FEE_CHILD_WEIGHT: u64 = 42 + 165 + 124;
 /// A P2WPKH input with the longest signature.
 const FEE_COIN_WEIGHT: u64 = 272;
 
+/// The most a version 3 child may weigh: 1,000 vB.
+const MAX_FEE_CHILD_WEIGHT: u64 = 4_000;
+
 impl ScuttleWallet {
     /// Brings the coins of expiry payouts up to date with the chain. A wallet that holds none has nothing to look up.
     #[allow(deprecated)]
@@ -133,17 +136,12 @@ impl ScuttleWallet {
             if request.rbf_requirement.is_none() && !waiting.contains(&request.vtxo_id) {
                 waiting.push(request.vtxo_id);
             }
-            // As in the library's own CPFP: replace only when the rate improves.
             let fees = match request.rbf_requirement {
                 None => MakeCpfpFees::Effective(rate),
-                Some(paid) if rate > paid.min_fee_rate => MakeCpfpFees::Rbf {
-                    min_effective_fee_rate: rate,
-                    replaced_fee: paid.current_package_fee,
-                    replaced_fee_rate: paid.min_fee_rate,
-                    incremental_relay_fee: DEFAULT_INCREMENTAL_RELAY_FEE,
-                    parent_in_mempool: true,
+                Some(paid) => match replacement_fees(&request.exit_tx, rate, paid) {
+                    Some(fees) => fees,
+                    None => continue,
                 },
-                Some(_) => continue,
             };
             let fee = exit_fee(&request.exit_tx, &fees)?;
             // Exits can share a transaction: it is paid once.
@@ -461,6 +459,26 @@ fn fee_anchor(transaction: &Transaction) -> Option<(u32, u64)> {
         .map(|vout| (vout as u32, transaction.output[vout].value.to_sat()))
 }
 
+/// How to replace the child that already pays for `exit`, or nothing while it pays enough. As in the library's own CPFP, only a better rate replaces. What the child pays is the chain source's word, and the replacement must pay more than it: a package below `rate` cannot have paid more than `rate` over the exit and the heaviest child, so a larger fee is not replaced.
+#[frb(ignore)]
+fn replacement_fees(
+    exit: &Transaction,
+    rate: FeeRate,
+    paid: RbfRequirement,
+) -> Option<MakeCpfpFees> {
+    let most = (exit.weight() + Weight::from_wu(MAX_FEE_CHILD_WEIGHT)) * rate;
+    if rate <= paid.min_fee_rate || paid.current_package_fee > most {
+        return None;
+    }
+    Some(MakeCpfpFees::Rbf {
+        min_effective_fee_rate: rate,
+        replaced_fee: paid.current_package_fee,
+        replaced_fee_rate: paid.min_fee_rate,
+        incremental_relay_fee: DEFAULT_INCREMENTAL_RELAY_FEE,
+        parent_in_mempool: true,
+    })
+}
+
 #[frb(ignore)]
 fn exit_fee(exit: &Transaction, fees: &MakeCpfpFees) -> Result<ScuttleExitFee, String> {
     let (anchor_vout, anchor_sats) = fee_anchor(exit).ok_or("Exit has no fee anchor")?;
@@ -724,6 +742,30 @@ mod tests {
             fee.fee_sats_by_coins,
             (1..=10).map(package).collect::<Vec<_>>()
         );
+    }
+
+    #[test]
+    fn a_replacement_never_beats_a_fee_no_child_could_have_paid() {
+        let exit = Transaction {
+            version: Version(3),
+            lock_time: LockTime::ZERO,
+            input: vec![TxIn::default()],
+            output: Vec::new(),
+        };
+        let rate = FeeRate::from_sat_per_vb_u32(2);
+        let below = FeeRate::from_sat_per_vb_u32(1);
+        let paid = |min_fee_rate, sats| RbfRequirement {
+            min_fee_rate,
+            current_package_fee: Amount::from_sat(sats),
+        };
+        assert!(replacement_fees(&exit, rate, paid(rate, 300)).is_none());
+        let most = ((exit.weight() + Weight::from_wu(4_000)) * rate).to_sat();
+        assert!(matches!(
+            replacement_fees(&exit, rate, paid(below, most)),
+            Some(MakeCpfpFees::Rbf { replaced_fee, .. }) if replaced_fee.to_sat() == most
+        ));
+        assert!(replacement_fees(&exit, rate, paid(below, most + 1)).is_none());
+        assert!(replacement_fees(&exit, rate, paid(below, 5_000_000)).is_none());
     }
 
     #[test]
