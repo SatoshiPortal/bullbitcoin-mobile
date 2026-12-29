@@ -66,7 +66,12 @@ typedef OrderGuardRecord = ({
   int? referenceDeadlineMs,
 });
 
-enum CacheWriteOutcome { committed, ownerMismatch, refusedByGuard }
+enum CacheWriteOutcome {
+  committed,
+  correctedTerminalGuard,
+  ownerMismatch,
+  refusedByGuard,
+}
 
 /// Internal Drift-backed storage for the Exchange order cache and durable
 /// owner-scoped guards, sharing the single admitted [ExchangeStore].
@@ -253,6 +258,8 @@ final class ExchangeOrderCacheStorage {
         await _ingestOrderRowInTx(env, row, guards, promoteFromListSync: true);
       }
       final existing = await _readSyncStateInTx(env);
+      // Rejections here are diagnostic only. A malformed entry can be
+      // permanent; re-arm reconciliation only on an explicit escalation.
       await _db.customStatement(
         'INSERT INTO exchange_order_sync_state '
         '(environment, backfill_complete, reconcile_required, '
@@ -260,13 +267,12 @@ final class ExchangeOrderCacheStorage {
         'last_full_reconcile_at_ms) '
         'VALUES (?, ?, ?, ?, ?, ?, ?) '
         'ON CONFLICT(environment) DO UPDATE SET '
-        'reconcile_required = MAX(reconcile_required, excluded.reconcile_required), '
         'had_rejected_rows = MAX(had_rejected_rows, excluded.had_rejected_rows), '
         'last_synced_at_ms = excluded.last_synced_at_ms',
         [
           env,
           (existing?.backfillComplete ?? false) ? 1 : 0,
-          (anyRejected || (existing?.reconcileRequired ?? false)) ? 1 : 0,
+          (existing?.reconcileRequired ?? false) ? 1 : 0,
           (anyRejected || (existing?.hadRejectedRows ?? false)) ? 1 : 0,
           existing?.payloadVersion ?? exchangeOrderCachePayloadVersion,
           syncedAtMs,
@@ -359,11 +365,15 @@ final class ExchangeOrderCacheStorage {
     });
   }
 
+  /// Writes one order. Only an authoritative detail read may supply
+  /// [canCorrectTerminalGuard], rechecking its session-local guard and sequence
+  /// under the mutation lock when this transaction finds a contradiction.
   Future<CacheWriteOutcome> upsertSingleOrder({
     required ExchangeEnvironment environment,
     required CacheOwnerSnapshot expectedOwner,
     required CachedOrderRow row,
     OrderGuardRecord? guard,
+    bool Function()? canCorrectTerminalGuard,
   }) {
     final env = _env(environment);
     return _db.transaction(() async {
@@ -371,6 +381,21 @@ final class ExchangeOrderCacheStorage {
         return CacheWriteOutcome.ownerMismatch;
       }
       final guards = await _readGuardsInTx(env, ordersScope);
+      final existing = guards[row.orderId];
+      final incomingStatus = row.statusValue ?? guard?.statusValue;
+      final correctGuard =
+          canCorrectTerminalGuard != null &&
+          existing != null &&
+          existing.kind == OrderGuardKind.terminal &&
+          (!row.isTerminal ||
+              (incomingStatus != null &&
+                  _isRenewableOrderGuard(ordersScope, incomingStatus) &&
+                  !_isRenewableOrderGuard(ordersScope, existing.statusValue)));
+      if (correctGuard) {
+        if (!canCorrectTerminalGuard()) return CacheWriteOutcome.refusedByGuard;
+        await _deleteGuardInTx(env, ordersScope, row.orderId);
+        guards.remove(row.orderId);
+      }
       final written = await _ingestOrderRowInTx(
         env,
         row,
@@ -378,9 +403,10 @@ final class ExchangeOrderCacheStorage {
         promoteFromListSync: false,
         explicitGuard: guard,
       );
-      return written
-          ? CacheWriteOutcome.committed
-          : CacheWriteOutcome.refusedByGuard;
+      if (!written) return CacheWriteOutcome.refusedByGuard;
+      return correctGuard
+          ? CacheWriteOutcome.correctedTerminalGuard
+          : CacheWriteOutcome.committed;
     });
   }
 
@@ -501,6 +527,40 @@ final class ExchangeOrderCacheStorage {
         await _upsertLimitOrderRowInTx(env, row);
       }
       return CacheWriteOutcome.committed;
+    });
+  }
+
+  /// Writes an authoritative detail reply, correcting any superseded durable
+  /// terminal guard in the same transaction as its replacement row.
+  Future<CacheWriteOutcome> upsertLiveLimitOrder({
+    required ExchangeEnvironment environment,
+    required CacheOwnerSnapshot expectedOwner,
+    required CachedLimitOrderRow row,
+    required OrderGuardRecord? guard,
+    required bool Function() canCorrectTerminalGuard,
+  }) {
+    final env = _env(environment);
+    return _db.transaction(() async {
+      if (!await _ownerMatchesInTx(env, expectedOwner)) {
+        return CacheWriteOutcome.ownerMismatch;
+      }
+      final existing = (await _readGuardsInTx(
+        env,
+        limitOrdersScope,
+      ))[row.limitOrderId];
+      final correctGuard =
+          row.isOpen && existing?.kind == OrderGuardKind.terminal;
+      if (correctGuard) {
+        if (!canCorrectTerminalGuard()) return CacheWriteOutcome.refusedByGuard;
+        await _deleteGuardInTx(env, limitOrdersScope, row.limitOrderId);
+      }
+      if (guard != null) {
+        await _upsertGuardInTx(env, limitOrdersScope, guard, existing);
+      }
+      await _upsertLimitOrderRowInTx(env, row);
+      return correctGuard
+          ? CacheWriteOutcome.correctedTerminalGuard
+          : CacheWriteOutcome.committed;
     });
   }
 
@@ -724,15 +784,7 @@ final class ExchangeOrderCacheStorage {
             incomingDeadline <= ref) {
           return false;
         }
-        await _db.customUpdate(
-          'DELETE FROM exchange_order_guards '
-          'WHERE environment = ? AND scope = ? AND item_id = ?',
-          variables: [
-            Variable<String>(env),
-            Variable<String>(ordersScope),
-            Variable<String>(row.orderId),
-          ],
-        );
+        await _deleteGuardInTx(env, ordersScope, row.orderId);
         guards.remove(row.orderId);
       }
     }
@@ -767,6 +819,18 @@ final class ExchangeOrderCacheStorage {
       promoteFromListSync: promoteFromListSync,
     );
     return true;
+  }
+
+  Future<void> _deleteGuardInTx(String env, String scope, String id) async {
+    await _db.customUpdate(
+      'DELETE FROM exchange_order_guards '
+      'WHERE environment = ? AND scope = ? AND item_id = ?',
+      variables: [
+        Variable<String>(env),
+        Variable<String>(scope),
+        Variable<String>(id),
+      ],
+    );
   }
 
   /// Returns `true` when the incoming guard was refused due to a monotonic

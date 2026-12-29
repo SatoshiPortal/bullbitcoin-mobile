@@ -25,12 +25,14 @@ final class BbxApiLimitOrderRepository {
   final ExchangeOrderCacheStorage? _cacheStorage;
   final ExchangeOrderCacheCoordinator? _coordinator;
   final CacheSessionKey? _session;
+  final Future<bool> Function()? _isCurrentSession;
 
   const BbxApiLimitOrderRepository(
     this._api, {
     this._cacheStorage,
     this._coordinator,
     this._session,
+    this._isCurrentSession,
   });
 
   /// Instant local cache read of open limit orders for passive display only.
@@ -125,16 +127,55 @@ final class BbxApiLimitOrderRepository {
   /// this build doesn't know, so an unknown status neither hides an order nor
   /// frees a slot of the open-order cap.
   Future<Result<List<LimitOrder>, ExchangeFailure>> listActive() async {
-    if (_coordinator == null || _session == null) {
-      return _guard(
+    final coordinator = _coordinator;
+    final session = _session;
+    Future<Result<List<LimitOrder>, ExchangeFailure>> perform(
+      int startSeq,
+    ) async {
+      final owner = session == null ? null : await _readOwner(session);
+      final result = await _guard(
         'list the active limit orders',
         ExchangeLimitOrderProblem.load,
-        (api) => api.orderTriggers.listLimitOrders(),
-        (orders) =>
-            orders.map(_toLimitOrder).where((order) => order.isOpen).toList(),
+        (api) =>
+            api.orderTriggers.listLimitOrders(page: 1, pageSize: _pageSize),
+        (orders) => orders.map(_toLimitOrder).toList(),
+      );
+      if (result case Err()) return result;
+      final all = (result as Ok<List<LimitOrder>, ExchangeFailure>).value;
+      final open = all.where((order) => order.isOpen).toList();
+      if (coordinator == null || session == null) return Ok(open);
+      final scope = _scopeOf(session);
+      final persisted = owner == null
+          ? const <String, OrderGuardRecord>{}
+          : await _safeReadGuards(session, owner);
+      if (!await _sessionStillMatches() ||
+          coordinator.isScopeBlocked(scope, startSeq)) {
+        return const Err(ExchangeOperationStaleFailure());
+      }
+      final guards = coordinator.mergedGuards(scope, persisted);
+      for (final order in all) {
+        final key = _entryKeyOf(session, order.id);
+        final guard = terminalLimitOrderGuardOf(order);
+        if (guard != null &&
+            guards[order.id]?.kind == OrderGuardKind.pendingCreate &&
+            !coordinator.isNewerWrite(key, startSeq)) {
+          guards[order.id] = guard;
+        }
+      }
+      // Page 1 is not proof of absence. Only the exhaustive read may replace
+      // the snapshot, remove absent overlays or clear a cancel-all floor.
+      return Ok(
+        coordinator.applyLimitOrderDisplayOverlays(
+          scope: scope,
+          orders: open,
+          guards: guards,
+          startSeq: startSeq,
+        ),
       );
     }
-    return (await listActiveAuthorized()).map((snapshot) => snapshot.orders);
+
+    if (coordinator == null || session == null) return perform(0);
+    return coordinator.runRead(perform);
   }
 
   /// Strict exhaustive active limit-order scan returning both display orders
@@ -577,49 +618,50 @@ final class BbxApiLimitOrderRepository {
         );
       }
       final scope = _scopeOf(session);
-      if (coordinator.isScopeBlocked(scope, startSeq) && order.isOpen) {
-        return const Err(ExchangeOperationStaleFailure());
-      }
-      final persistedGuards = owner == null
-          ? const <String, OrderGuardRecord>{}
-          : await _safeReadGuards(session, owner);
-      final guards = coordinator.mergedGuards(scope, persistedGuards);
-      if (coordinator.contradictsLimitOrderGuard(
-        liveOrder: order,
-        guard: guards[order.id],
-      )) {
-        return const Err(
-          ExchangeLimitOrderFailure(
-            ExchangeLimitOrderProblem.load,
-            'stale limit order contradicts terminal guard',
-          ),
-        );
-      }
-      final capturedWire = rawWire;
-      if (capturedWire != null &&
-          owner != null &&
-          _cacheStorage != null &&
-          !coordinator.isScopeBlocked(scope, startSeq) &&
-          !coordinator.newerWriteIds(scope, startSeq).contains(order.id)) {
-        final nowMs = clock.now().toUtc().millisecondsSinceEpoch;
-        final row = cachedLimitOrderRowOf(capturedWire, updatedAtMs: nowMs);
-        final terminalGuard = terminalLimitOrderGuardOf(order);
-        if (terminalGuard != null) {
-          coordinator.mirrorGuard(
-            _entryKeyOf(session, order.id),
-            terminalGuard,
-          );
+      final key = _entryKeyOf(session, order.id);
+      bool superseded() =>
+          coordinator.isScopeBlocked(scope, startSeq) ||
+          coordinator.isNewerWrite(key, startSeq) ||
+          coordinator.contradictsLimitOrderMirror(key, order);
+      return coordinator.runMutation(scope, () async {
+        if (!await _sessionStillMatches() || superseded()) {
+          return const Err(ExchangeOperationStaleFailure());
         }
-        await _safeRun(
-          () => _cacheStorage.upsertLimitOrders(
-            environment: session.environment,
-            expectedOwner: owner,
-            rows: [?row],
-            guardUpdates: [?terminalGuard],
-          ),
-        );
-      }
-      return Ok(order);
+        final terminalGuard = terminalLimitOrderGuardOf(order);
+        final capturedWire = rawWire;
+        final nowMs = clock.now().toUtc().millisecondsSinceEpoch;
+        final row = capturedWire == null
+            ? null
+            : cachedLimitOrderRowOf(capturedWire, updatedAtMs: nowMs);
+        final outcome = row == null || owner == null || _cacheStorage == null
+            ? null
+            : await _safeRun(
+                () => _cacheStorage.upsertLiveLimitOrder(
+                  environment: session.environment,
+                  expectedOwner: owner,
+                  row: row,
+                  guard: terminalGuard,
+                  canCorrectTerminalGuard: () => !superseded(),
+                ),
+              );
+        if (outcome == CacheWriteOutcome.ownerMismatch ||
+            outcome == CacheWriteOutcome.refusedByGuard ||
+            !await _sessionStillMatches() ||
+            superseded()) {
+          return const Err(ExchangeOperationStaleFailure());
+        }
+        if (outcome == CacheWriteOutcome.correctedTerminalGuard) {
+          log.warning('Live limit order corrected a stored terminal guard');
+          final seq = coordinator.recordConfirmedMutation(
+            key: key,
+            entity: order,
+            rank: limitOrderStatusRank(order.status),
+          );
+          coordinator.markPersisted(key, seq);
+        }
+        if (terminalGuard != null) coordinator.mirrorGuard(key, terminalGuard);
+        return Ok(order);
+      });
     });
   }
 
@@ -921,6 +963,9 @@ final class BbxApiLimitOrderRepository {
       return null;
     }
   }
+
+  Future<bool> _sessionStillMatches() =>
+      _isCurrentSession?.call() ?? Future.value(true);
 
   Future<Map<String, OrderGuardRecord>?> _safeReadGuardsNullable(
     CacheSessionKey session,

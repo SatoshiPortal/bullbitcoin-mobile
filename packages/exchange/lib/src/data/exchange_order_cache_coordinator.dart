@@ -47,8 +47,6 @@ typedef ConfirmedOverlayEntry<T> = ({
 final class ExchangeOrderCacheCoordinator {
   int _mutationSeq = 0;
 
-  /// Current monotonic mutation sequence number.
-  int get currentSeq => _mutationSeq;
   final Map<CacheEntryKey, int> _minWriteSeq = {};
   final Map<CacheScopeKey, int> _scopeFloorSeq = {};
   final Map<CacheEntryKey, ConfirmedOverlayEntry<Object>> _confirmedOverlay =
@@ -337,7 +335,7 @@ final class ExchangeOrderCacheCoordinator {
   }
 
   /// Removes a non-terminal limit-order overlay when an exhaustive live
-  /// `listActive()` started after `overlay.seq` omits the ID and it is not
+  /// `listActiveAuthorized()` started after `overlay.seq` omits the ID and it is not
   /// protected by a `'pending_create'` guard.
   void clearAbsentNonTerminalLimitOverlay(
     CacheEntryKey key, {
@@ -462,9 +460,26 @@ final class ExchangeOrderCacheCoordinator {
     return result;
   }
 
-  /// Checks whether a live authoritative [Order] detail reply contradicts a
-  /// durable terminal guard (taking renewable [OrderStatus.expired] proof into
-  /// account).
+  /// A contradictory detail reply cannot override a terminal observation
+  /// made in this session, even if a new deadline would lift a durable guard.
+  bool contradictsOrderMirror(
+    CacheEntryKey key,
+    OrderStatus liveStatus, {
+    required bool isTerminal,
+  }) {
+    final guard = _guardMirror[key];
+    if (guard == null || guard.kind != OrderGuardKind.terminal) return false;
+    return !isTerminal ||
+        (isRenewableExpiredOrderStatus(liveStatus) &&
+            isPermanentTerminalOrderStatus(
+              orderStatusFromWire(guard.statusValue),
+            ));
+  }
+
+  bool contradictsLimitOrderMirror(CacheEntryKey key, LimitOrder liveOrder) =>
+      liveOrder.isOpen && _guardMirror[key]?.kind == OrderGuardKind.terminal;
+
+  /// Passive history reads require proof of renewal to lift a terminal guard.
   bool contradictsOrderGuard({
     required CacheEntryKey key,
     required Order liveOrder,
@@ -472,39 +487,20 @@ final class ExchangeOrderCacheCoordinator {
     required int startSeq,
   }) {
     if (guard == null || guard.kind != OrderGuardKind.terminal) return false;
-    final liveRank = orderStatusRank(liveOrder.orderStatus);
-    final terminalRank = orderStatusRank(OrderStatus.completed);
-    if (liveRank >= terminalRank) {
-      // Never allow permanent -> renewable expired contradiction.
-      final guardStatus = orderStatusFromWire(guard.statusValue);
-      if (isPermanentTerminalOrderStatus(guardStatus) &&
-          isRenewableExpiredOrderStatus(liveOrder.orderStatus)) {
-        return true;
-      }
-      return false;
-    }
-    // Live is non-terminal while guard is terminal:
     final guardStatus = orderStatusFromWire(guard.statusValue);
+    final liveStatus = liveOrder.orderStatus;
+    if (orderStatusRank(liveStatus) >= orderStatusRank(OrderStatus.completed)) {
+      return isPermanentTerminalOrderStatus(guardStatus) &&
+          isRenewableExpiredOrderStatus(liveStatus);
+    }
     if (!isRenewableExpiredOrderStatus(guardStatus)) return true;
-    // Renewable expired: requires startSeq >= minWriteSeq and strictly newer deadline.
-    if (startSeq < (_minWriteSeq[key] ?? 0)) return true;
+    if (isNewerWrite(key, startSeq)) return true;
     final ref = guard.referenceDeadlineMs;
     final incoming = liveOrder.confirmationDeadline
         ?.toUtc()
         .millisecondsSinceEpoch;
-    if (ref == null || incoming == null || incoming <= ref) return true;
-    return false;
+    return ref == null || incoming == null || incoming <= ref;
   }
-
-  /// Checks whether a live authoritative [LimitOrder] detail reply contradicts
-  /// a durable terminal guard.
-  bool contradictsLimitOrderGuard({
-    required LimitOrder liveOrder,
-    required OrderGuardRecord? guard,
-  }) =>
-      guard != null &&
-      guard.kind == OrderGuardKind.terminal &&
-      liveOrder.isOpen;
 
   void _prunePersistedOverlays() {
     if (_activeReadStartSeqs.isEmpty) {

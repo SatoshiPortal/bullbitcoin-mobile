@@ -27,8 +27,8 @@ LimitOrderRefusal limitOrderRefusalOf(ExchangeRefusal refusal) =>
       _ => LimitOrderRefusal.other,
     };
 
-/// Result of a strict exhaustive `listActive` scan combining the display list
-/// with the financial action authorization state (capacity reservation +
+/// Result of a strict exhaustive `listActiveAuthorized` scan combining the
+/// display list with financial action authorization (capacity reservation and
 /// guard consistency).
 final class LimitOrderActiveSnapshot {
   static const maxActiveLimitOrders = 5;
@@ -54,6 +54,8 @@ abstract interface class ExchangeLimitOrders {
   @useResult
   Future<Result<List<LimitOrder>, ExchangeFailure>> listActiveCached();
 
+  /// Recent active orders for passive display. A single page is not proof of
+  /// absence or sufficient to authorize an action; use [listActiveAuthorized].
   @useResult
   Future<Result<List<LimitOrder>, ExchangeFailure>> listActive();
 

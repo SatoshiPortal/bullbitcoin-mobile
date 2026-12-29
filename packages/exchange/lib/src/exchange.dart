@@ -432,6 +432,10 @@ final class Exchange {
           cacheStorage: orderCacheStorage,
           coordinator: orderCacheCoordinator,
           session: cacheSessionKeyOf(snapshot),
+          isCurrentSession: () async => switch (await sessionSnapshot()) {
+            Ok(value: final current) => current == snapshot,
+            Err() => false,
+          },
         ),
       ),
       credentialReadFailure: () =>

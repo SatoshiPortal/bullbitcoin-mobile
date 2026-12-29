@@ -73,15 +73,9 @@ WithdrawFlowCalls withdrawFlowCallsOf(
       },
     ),
     findCreated: (request, sentAt) async =>
-        switch (await orders.getOrdersUncached(type: OrderType.withdraw)) {
-          Ok(:final value) => switch (findCreatedOrder(
-            request.sent,
-            sentAt,
-            value,
-          )) {
-            final WithdrawOrder order => ReadGot(order),
-            _ => const ReadMissing(),
-          },
+        switch (await orders.findCreatedOrder(request.sent, sentAt)) {
+          Ok(value: final WithdrawOrder order) => ReadGot(order),
+          Ok() => const ReadMissing(),
           Err(:final failure) => readOfExchangeFailure(failure),
         },
     confirm: (effect) => runServerConfirm(

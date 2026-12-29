@@ -12,6 +12,7 @@ import '../domain/exchange_call_result.dart';
 import '../domain/exchange_environment.dart';
 import '../domain/exchange_failure.dart';
 import '../domain/exchange_orders.dart';
+import '../domain/order_create_matching.dart' as matching;
 import 'bbx_api_order_mapper.dart';
 import 'btc_network_wire.dart';
 import 'dca_frequency_wire.dart';
@@ -55,105 +56,40 @@ final class BbxApiOrderRepository implements ExchangeOrders {
       _isTestnet ? ExchangeEnvironment.testnet : ExchangeEnvironment.mainnet;
 
   @override
-  Future<Result<Order, ExchangeFailure>> getOrder(String orderId) async {
-    final coordinator = _coordinator;
-    if (coordinator == null) {
-      return _read((api) => _readOrder(api.orders.getOrderSummary(orderId)));
-    }
-    final session = await _activeSession();
-    final preOwner = session == null ? null : await _readOwner(session);
-    return coordinator.runRead((startSeq) async {
-      bbx.OrderSummary? rawSummary;
-      final result = await _read((api) async {
-        final reply = await api.orders.getOrderSummary(orderId);
-        if (reply case Ok(:final value)) rawSummary = value;
-        return _readOrder<Order>(Future.value(reply));
-      }, expectedSession: session);
-      if (result case Err()) return result;
-      final order = (result as Ok<Order, ExchangeFailure>).value;
-      if (_cacheStorage != null && order.orderId != orderId) {
-        return const Err(ExchangeOrderLoadFailure());
-      }
-      if (session == null || rawSummary == null) return result;
-      if (!await _sessionStillMatches(session)) {
-        return const Err(ExchangeOperationStaleFailure());
-      }
-      final scope = _scope(session);
-      final key = _entryKey(session, order.orderId);
-      final persistedGuards = preOwner == null
-          ? const <String, OrderGuardRecord>{}
-          : await _safeReadGuards(preOwner);
-      final guards = coordinator.mergedGuards(scope, persistedGuards);
-      final existingGuard = guards[order.orderId];
-      if (coordinator.contradictsOrderGuard(
-        key: key,
-        liveOrder: order,
-        guard: existingGuard,
-        startSeq: startSeq,
-      )) {
-        return const Err(ExchangeOrderLoadFailure());
-      }
-      // If a renewable expired guard was legitimately lifted, synchronize the
-      // in-memory mirror; durable SQLite guard removal happens atomically with
-      // the replacement row inside `_ingestOrderRowInTx`.
-      if (existingGuard != null &&
-          existingGuard.kind == OrderGuardKind.terminal &&
-          !order.orderStatus.isTerminal) {
-        final newDeadline = order.confirmationDeadline
-            ?.toUtc()
-            .millisecondsSinceEpoch;
-        if (newDeadline != null) {
-          coordinator.liftExpiredMirror(key, newDeadline);
-        }
-      }
-      // Best-effort upsert when no newer mutation superseded this read.
-      final capturedSummary = rawSummary;
-      if (capturedSummary != null &&
-          !coordinator.newerWriteIds(scope, startSeq).contains(order.orderId)) {
-        await _bestEffortUpsertSingle(
-          session: session,
-          owner: preOwner,
-          summary: capturedSummary,
-          order: order,
-          startSeq: startSeq,
-        );
-      }
-      if (!await _sessionStillMatches(session)) {
-        return const Err(ExchangeOperationStaleFailure());
-      }
-      return Ok(order);
-    });
-  }
+  Future<Result<Order, ExchangeFailure>> getOrder(String orderId) =>
+      _readSingleOrder<Order>(orderId);
 
   @override
   Future<Result<BuyOrder, ExchangeFailure>> refreshBuyOrder(String orderId) =>
-      _refreshOrder<BuyOrder>(orderId);
+      _readSingleOrder<BuyOrder>(orderId, refresh: true);
 
   @override
   Future<Result<SellOrder, ExchangeFailure>> refreshSellOrder(String orderId) =>
-      _refreshOrder<SellOrder>(orderId);
+      _readSingleOrder<SellOrder>(orderId, refresh: true);
 
   @override
   Future<Result<FiatPaymentOrder, ExchangeFailure>> refreshPayOrder(
     String orderId,
-  ) => _refreshOrder<FiatPaymentOrder>(orderId);
+  ) => _readSingleOrder<FiatPaymentOrder>(orderId, refresh: true);
 
-  Future<Result<T, ExchangeFailure>> _refreshOrder<T extends Order>(
-    String orderId,
-  ) async {
+  Future<Result<T, ExchangeFailure>> _readSingleOrder<T extends Order>(
+    String orderId, {
+    bool refresh = false,
+  }) async {
     final coordinator = _coordinator;
     final resolved = await _resolveOrderSession();
     if (resolved case Err(:final failure)) return Err(failure);
     final session = (resolved as Ok<CacheSessionKey?, ExchangeFailure>).value;
-    Future<Result<T, ExchangeFailure>> perform() async {
+    Future<Result<T, ExchangeFailure>> perform(int startSeq) async {
       if (session != null && !await _sessionStillMatches(session)) {
         return const Err(ExchangeOperationStaleFailure());
       }
       final preOwner = session == null ? null : await _readOwner(session);
-      final readStartSeq = coordinator?.currentSeq ?? 0;
       bbx.OrderSummary? rawSummary;
       final result = await _read((api) async {
-        final reply = await api.orders.refreshOrderSummary(orderId);
+        final reply = await (refresh
+            ? api.orders.refreshOrderSummary(orderId)
+            : api.orders.getOrderSummary(orderId));
         if (reply case Ok(:final value)) rawSummary = value;
         return _readOrder<T>(Future.value(reply));
       }, expectedSession: session);
@@ -163,47 +99,82 @@ final class BbxApiOrderRepository implements ExchangeOrders {
         }
         final capturedSummary = rawSummary;
         if (coordinator != null && session != null && capturedSummary != null) {
-          if (!await _sessionStillMatches(session)) {
-            return const Err(ExchangeOperationStaleFailure());
-          }
           final scope = _scope(session);
           final key = _entryKey(session, value.orderId);
-          final persistedGuards = preOwner == null
-              ? const <String, OrderGuardRecord>{}
-              : await _safeReadGuards(preOwner);
-          final guards = coordinator.mergedGuards(scope, persistedGuards);
-          final existingGuard = guards[value.orderId];
-          if (coordinator.contradictsOrderGuard(
-            key: key,
-            liveOrder: value,
-            guard: existingGuard,
-            startSeq: readStartSeq,
-          )) {
-            return const Err(ExchangeOrderLoadFailure());
-          }
-          try {
-            await _recordOrderMutation(
-              session: session,
-              preOwner: preOwner,
-              summary: capturedSummary,
-              order: value,
-              allowLiftExpired: true,
+          bool superseded() =>
+              coordinator.isNewerWrite(key, startSeq) ||
+              coordinator.contradictsOrderMirror(
+                key,
+                value.orderStatus,
+                isTerminal: isOrderSummaryTerminal(capturedSummary),
+              );
+          // Do not lock the RPC. Recheck under the mutation lock before any
+          // write-through so a racing confirm cannot be undone by this reply.
+          return coordinator.runMutation(scope, () async {
+            if (!await _sessionStillMatches(session) || superseded()) {
+              return const Err(ExchangeOperationStaleFailure());
+            }
+            final storage = _cacheStorage;
+            final guard = terminalOrderGuardOf(value);
+            final row = _buildVerifiedCachedRow(
+              capturedSummary,
+              fromListSync: false,
+              updatedAtMs: clock.now().toUtc().millisecondsSinceEpoch,
             );
-          } on Exception {
-            // Best-effort only.
-          } on StateError {
-            // Best-effort only.
-          }
-          if (!await _sessionStillMatches(session)) {
-            return const Err(ExchangeOperationStaleFailure());
-          }
+            final outcome = storage == null || preOwner == null || row == null
+                ? null
+                : await _safeRun(
+                    () => storage.upsertSingleOrder(
+                      environment: _environment,
+                      expectedOwner: preOwner,
+                      row: row,
+                      guard: guard,
+                      canCorrectTerminalGuard: () => !superseded(),
+                    ),
+                  );
+            if (outcome == CacheWriteOutcome.ownerMismatch ||
+                outcome == CacheWriteOutcome.refusedByGuard ||
+                !await _sessionStillMatches(session) ||
+                superseded()) {
+              return const Err(ExchangeOperationStaleFailure());
+            }
+            final corrected =
+                outcome == CacheWriteOutcome.correctedTerminalGuard;
+            if (corrected) {
+              log.warning(
+                'Live exchange order corrected a stored terminal guard',
+              );
+            }
+            if (refresh || corrected) {
+              final seq = coordinator.recordConfirmedMutation(
+                key: key,
+                entity: value,
+                rank: orderStatusRank(value.orderStatus),
+                guard: guard,
+              );
+              if (corrected || outcome == CacheWriteOutcome.committed) {
+                coordinator.markPersisted(key, seq);
+              }
+            } else {
+              if (guard != null) coordinator.mirrorGuard(key, guard);
+              if (outcome == CacheWriteOutcome.committed && row != null) {
+                coordinator.clearSupersededUnpersistedOverlay(
+                  key,
+                  startSeq: startSeq,
+                  liveRank: orderStatusRank(value.orderStatus),
+                  incomingDeadlineMs: row.confirmationDeadlineMs,
+                );
+              }
+            }
+            return result;
+          });
         }
       }
       return result;
     }
 
-    if (coordinator == null || session == null) return perform();
-    return coordinator.runMutation(_scope(session), perform);
+    if (coordinator == null || session == null) return perform(0);
+    return coordinator.runRead(perform);
   }
 
   @override
@@ -334,7 +305,10 @@ final class BbxApiOrderRepository implements ExchangeOrders {
 
   @override
   Future<Result<Order?, ExchangeFailure>> getOrderByTxId(String txId) => _read(
-    (api) async => switch (await _listOrderSummaries(api, txId: txId)) {
+    (api) async => switch (await _listOrderSummaries(
+      api,
+      matches: (summary) => orderSummaryMatchesTxId(summary, txId),
+    )) {
       Ok(:final value) => switch (value.match) {
         final summary? => _mapOrder<Order>(summary),
         null when value.rejected => const Err(ExchangeOrderLoadFailure()),
@@ -343,6 +317,38 @@ final class BbxApiOrderRepository implements ExchangeOrders {
       Err(:final failure) => Err(failure),
     },
   );
+
+  @override
+  Future<Result<Order?, ExchangeFailure>> findCreatedOrder(
+    matching.OrderCreateSent sent,
+    DateTime sentAt,
+  ) => _read((api) async {
+    var rejectedMapping = false;
+    Order? found;
+    final scan = await _listOrderSummaries(
+      api,
+      allowMissingCredential: false,
+      matches: (summary) {
+        switch (_mapOrder<Order>(summary)) {
+          case Err():
+            rejectedMapping = true;
+          case Ok(:final value) when value.orderType == sent.type:
+            found = matching.findCreatedOrder(sent, sentAt, [value]);
+          case Ok():
+            break;
+        }
+        return found != null;
+      },
+    );
+    return switch (scan) {
+      Err(:final failure) => Err(failure),
+      Ok() when found != null => Ok(found),
+      Ok(:final value) when value.rejected || rejectedMapping => const Err(
+        ExchangeOrderLoadFailure(),
+      ),
+      Ok() => const Ok(null),
+    };
+  });
 
   @override
   Future<Result<CachedExchangeOrders, ExchangeFailure>> getCachedOrders({
@@ -424,8 +430,7 @@ final class BbxApiOrderRepository implements ExchangeOrders {
     }
   }
 
-  @override
-  Future<Result<List<Order>, ExchangeFailure>> getOrdersUncached({
+  Future<Result<List<Order>, ExchangeFailure>> _getOrdersUncached({
     int? limit,
     int? offset,
     OrderType? type,
@@ -457,13 +462,13 @@ final class BbxApiOrderRepository implements ExchangeOrders {
     final storage = _cacheStorage;
     final coordinator = _coordinator;
     if (storage == null || coordinator == null) {
-      return getOrdersUncached(limit: limit, offset: offset, type: type);
+      return _getOrdersUncached(limit: limit, offset: offset, type: type);
     }
     final session = await _activeSession();
     if (session == null) {
       // Unauthenticated or non-active environment: delegate to network path so
       // credential errors / stale environment checks preserve exact semantics.
-      return getOrdersUncached(limit: limit, offset: offset, type: type);
+      return _getOrdersUncached(limit: limit, offset: offset, type: type);
     }
     final scope = _scope(session);
     final result = await coordinator.runOrderSyncFlight(
@@ -524,9 +529,9 @@ final class BbxApiOrderRepository implements ExchangeOrders {
         syncState == null ||
         !syncState.backfillComplete ||
         syncState.reconcileRequired ||
-        syncState.hadRejectedRows ||
         syncState.payloadVersion != exchangeOrderCachePayloadVersion ||
         lastFullReconcileAtMs == null ||
+        nowMs < lastFullReconcileAtMs ||
         nowMs - lastFullReconcileAtMs > _reconcileTtl.inMilliseconds;
 
     if (!needsMode2) {
@@ -560,7 +565,7 @@ final class BbxApiOrderRepository implements ExchangeOrders {
   });
 
   /// Returns `null` when Mode 1 escalates to Mode 2 (head overflow > 10 pages
-  /// or > 20 open orders in Phase B).
+  /// or more than [_maxIndividualPhaseBRefreshes] open orders in Phase B).
   Future<Result<List<Order>, ExchangeFailure>?> _runMode1Incremental({
     required CacheSessionKey session,
     required CacheOwnerSnapshot owner,
@@ -1466,7 +1471,6 @@ final class BbxApiOrderRepository implements ExchangeOrders {
     required CacheOwnerSnapshot? preOwner,
     required bbx.OrderSummary summary,
     required Order order,
-    bool allowLiftExpired = false,
   }) async {
     final coordinator = _coordinator;
     if (coordinator == null) return;
@@ -1478,14 +1482,6 @@ final class BbxApiOrderRepository implements ExchangeOrders {
       rank: orderStatusRank(order.orderStatus),
       guard: guard,
     );
-    if (allowLiftExpired && !order.orderStatus.isTerminal) {
-      final newDeadline = order.confirmationDeadline
-          ?.toUtc()
-          .millisecondsSinceEpoch;
-      if (newDeadline != null) {
-        coordinator.liftExpiredMirror(key, newDeadline);
-      }
-    }
     final storage = _cacheStorage;
     if (storage == null || preOwner == null) return;
     final row = _buildVerifiedCachedRow(
@@ -1508,47 +1504,6 @@ final class BbxApiOrderRepository implements ExchangeOrders {
       // Unpersisted overlay stays active in coordinator.
     } on StateError {
       // Unpersisted overlay stays active in coordinator.
-    }
-  }
-
-  Future<void> _bestEffortUpsertSingle({
-    required CacheSessionKey session,
-    required CacheOwnerSnapshot? owner,
-    required bbx.OrderSummary summary,
-    required Order order,
-    required int startSeq,
-  }) async {
-    final storage = _cacheStorage;
-    final coordinator = _coordinator;
-    if (storage == null || coordinator == null || owner == null) return;
-    final row = _buildVerifiedCachedRow(
-      summary,
-      fromListSync: false,
-      updatedAtMs: clock.now().toUtc().millisecondsSinceEpoch,
-    );
-    if (row == null) return;
-    final guard = terminalOrderGuardOf(order);
-    final key = _entryKey(session, order.orderId);
-    if (guard != null) coordinator.mirrorGuard(key, guard);
-    try {
-      final outcome = await storage.upsertSingleOrder(
-        environment: _environment,
-        expectedOwner: owner,
-        row: row,
-        guard: guard,
-      );
-      if (outcome == CacheWriteOutcome.committed) {
-        coordinator.clearSupersededUnpersistedOverlay(
-          key,
-          startSeq: startSeq,
-          liveRank: orderStatusRank(order.orderStatus),
-          incomingDeadlineMs: row.confirmationDeadlineMs,
-        );
-      }
-    } on Exception {
-      // Best-effort only.
-    } on StateError {
-      // Best-effort only.
     }
   }
 
@@ -1615,7 +1570,7 @@ final class BbxApiOrderRepository implements ExchangeOrders {
     required ExchangeOrderCacheCoordinator coordinator,
     required int startSeq,
   }) async {
-    final result = await getOrdersUncached();
+    final result = await _getOrdersUncached();
     if (result case Err()) return result;
     final orders = (result as Ok<List<Order>, ExchangeFailure>).value;
     final scope = _scope(session);
@@ -1653,7 +1608,11 @@ final class BbxApiOrderRepository implements ExchangeOrders {
       ExchangeFailure
     >
   >
-  _listOrderSummaries(bbx.Bbx api, {String? txId}) async {
+  _listOrderSummaries(
+    bbx.Bbx api, {
+    bool Function(bbx.OrderSummary)? matches,
+    bool allowMissingCredential = true,
+  }) async {
     final orders = <bbx.OrderSummary>[];
     final seen = <String>{};
     var hasRejected = false;
@@ -1676,20 +1635,24 @@ final class BbxApiOrderRepository implements ExchangeOrders {
           }
           final previousLength = seen.length;
           for (final summary in value.orders) {
-            if (txId != null && orderSummaryMatchesTxId(summary, txId)) {
+            if (matches?.call(summary) ?? false) {
               return Ok((
                 orders: const [],
                 match: summary,
                 rejected: hasRejected,
               ));
             }
-            if (seen.add(summary.orderId) && txId == null) orders.add(summary);
+            if (seen.add(summary.orderId) && matches == null) {
+              orders.add(summary);
+            }
           }
           if (seen.length == previousLength && value.rejected.isEmpty) {
             return const Err(ExchangeOrderLoadFailure());
           }
         case Err(failure: bbx.BbxMissingCredentialFailure()) when page == 1:
-          return const Ok((orders: [], match: null, rejected: false));
+          return allowMissingCredential
+              ? const Ok((orders: [], match: null, rejected: false))
+              : const Err(ExchangeNotAuthenticatedFailure());
         case Err(:final failure):
           return Err(_mapListFailure(failure));
       }
@@ -1732,25 +1695,6 @@ final class BbxApiOrderRepository implements ExchangeOrders {
       return null;
     } on StateError {
       return null;
-    }
-  }
-
-  Future<Map<String, OrderGuardRecord>> _safeReadGuards(
-    CacheOwnerSnapshot owner,
-  ) async {
-    final storage = _cacheStorage;
-    if (storage == null) return const {};
-    try {
-      return await storage.readGuards(
-            environment: _environment,
-            expectedOwner: owner,
-            scope: ExchangeOrderCacheStorage.ordersScope,
-          ) ??
-          const {};
-    } on Exception {
-      return const {};
-    } on StateError {
-      return const {};
     }
   }
 

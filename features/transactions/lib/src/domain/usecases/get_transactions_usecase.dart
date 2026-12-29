@@ -26,10 +26,6 @@ enum ExchangeOrdersMode {
   /// Synchronize exchange orders incrementally and fall back to warm cache on
   /// transient network/load failures for a verified active session.
   sync,
-
-  /// Direct full network scan with zero cache read or stale fallback (used by
-  /// CSV export).
-  authoritativeNetwork,
 }
 
 class GetTransactionsUsecase {
@@ -104,21 +100,6 @@ class GetTransactionsUsecase {
                 orders = const <Order>[];
                 exchangeOrdersRead = const ExchangeOrdersPending();
             }
-          case ExchangeOrdersMode.authoritativeNetwork:
-            switch (await exchangeOrders.getOrdersUncached()) {
-              case Ok(:final value):
-                orders = value;
-                exchangeOrdersRead = const ExchangeOrdersMerged();
-                if (_exchange.currentSession == capturedSession) {
-                  await _labelExchangeOrdersUsecase.execute(orders: orders);
-                }
-              case Err(:final failure):
-                log.warning(
-                  'Exchange orders unavailable: ${failure.runtimeType}',
-                );
-                orders = const <Order>[];
-                exchangeOrdersRead = ExchangeOrdersInHistory.ofFailure(failure);
-            }
           case ExchangeOrdersMode.sync:
             switch (await exchangeOrders.getOrders()) {
               case Ok(:final value):
@@ -157,6 +138,7 @@ class GetTransactionsUsecase {
         }
       }
 
+      // Labels must exist before wallet transactions are hydrated.
       final (
         walletResult,
         payjoinResult,

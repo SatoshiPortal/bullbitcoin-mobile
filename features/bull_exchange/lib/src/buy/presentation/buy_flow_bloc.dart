@@ -217,14 +217,14 @@ BuyFlowCalls buyFlowCallsOf(
       }
     },
     findCreated: (request, sentAt) async {
-      switch (await orders.getOrdersUncached(type: OrderType.buy)) {
-        case Ok(:final value):
-          final found = findCreatedOrder(request.sent, sentAt, value);
-          if (found is! BuyOrder) return const ReadMissing();
+      switch (await orders.findCreatedOrder(request.sent, sentAt)) {
+        case Ok(value: final BuyOrder found):
           if (bip21ByRequest[request] case final bip21?) {
             bip21ByOrder[found.orderId] = bip21;
           }
           return ReadGot(withBip21(found));
+        case Ok():
+          return const ReadMissing();
         case Err(:final failure):
           return readOfExchangeFailure(failure);
       }

@@ -941,26 +941,95 @@ void main() {
     expect(authHistory.transactions, isEmpty);
   });
 
-  test(
-    'authoritativeNetwork calls getOrdersUncached instead of getOrders',
-    () async {
-      final freshOrder = _sellOrder('live-tx');
-      when(() => mainnetOrderRepository.getOrdersUncached())
-          .thenAnswer((_) async => Ok([freshOrder]));
-      when(() => payjoinSessions.list(any()))
-          .thenAnswer((_) async => const Ok([]));
+  for (final stale in [false, true]) {
+    test(
+      'CSV excludes wallet transactions associated with ${stale ? 'stale' : 'synced'} minimized orders, including Payjoin',
+      () async {
+        final projections = [
+          _sellOrder('sell-tx'),
+          _buyOrder(
+            txId: null,
+            address: 'bc1qbuy',
+            payoutAmountBtc: 0.001,
+            payjoinTxid: 'payjoin-buy-tx',
+          ),
+        ];
+        when(() => mainnetOrderRepository.getOrders()).thenAnswer(
+          (_) async =>
+              stale ? const Err(ExchangeNetworkFailure()) : Ok(projections),
+        );
+        when(() => mainnetOrderRepository.getCachedOrders()).thenAnswer(
+          (_) async =>
+              Ok(CachedExchangeOrders(orders: projections, isWarm: true)),
+        );
+        when(() => payjoinSessions.list(any()))
+            .thenAnswer((_) async => const Ok([]));
+        when(
+          () => walletTransactionRepository.getWalletTransactions(
+            walletId: any(named: 'walletId'),
+            sync: any(named: 'sync'),
+            environment: any(named: 'environment'),
+          ),
+        ).thenAnswer(
+          (_) async => Ok([
+            _walletTransaction(
+              txId: 'sell-tx',
+              walletId: 'w',
+              isIncoming: false,
+            ),
+            _walletTransaction(
+              txId: 'payjoin-buy-tx',
+              walletId: 'w',
+              isIncoming: true,
+              amountSat: 100000,
+              address: 'bc1qbuy',
+            ),
+            _walletTransaction(
+              txId: 'wallet-only-tx',
+              walletId: 'w',
+              isIncoming: true,
+            ),
+          ]),
+        );
+        final signedInUsecase = GetTransactionsUsecase(
+          settingsRepository: settingsRepository,
+          walletTransactionRepository: walletTransactionRepository,
+          swapStore: swapStore,
+          payjoinSessions: payjoinSessions,
+          exchange: exchangeForTesting(
+            access: fixedAccessForTesting(
+              const ExchangeAccessSignedIn(
+                ExchangeSession(
+                  environment: ExchangeEnvironment.mainnet,
+                  epoch: 1,
+                  sessionId: 'session-1',
+                ),
+              ),
+            ),
+            orders: (_) => mainnetOrderRepository,
+          ),
+          labelExchangeOrdersUsecase: labelExchangeOrdersUsecase,
+          getTransactionOrderSwapsUsecase: getOrderSwaps,
+        );
+        final result = await ExportTransactionsCsvUsecase(
+          getTransactionsUsecase: signedInUsecase,
+          formatter: CsvTransactionExportFormatter(),
+        ).execute();
 
-      final history = historyOf(
-        await usecase.execute(
-          exchangeOrdersMode: ExchangeOrdersMode.authoritativeNetwork,
-        ),
-      );
-      expect(history.exchangeOrders, isA<ExchangeOrdersMerged>());
-      expect(history.transactions.single.order, freshOrder);
-      verify(() => mainnetOrderRepository.getOrdersUncached()).called(1);
-      verifyNever(() => mainnetOrderRepository.getOrders());
-    },
-  );
+        expect(result, isA<Ok<String, TransactionFailure>>());
+        final csv = (result as Ok<String, TransactionFailure>).value;
+        expect(csv, contains('wallet-only-tx'));
+        expect(csv, isNot(contains('sell-tx')));
+        expect(csv, isNot(contains('payjoin-buy-tx')));
+        verify(() => mainnetOrderRepository.getOrders()).called(1);
+        if (stale) {
+          verify(() => mainnetOrderRepository.getCachedOrders()).called(1);
+        } else {
+          verifyNever(() => mainnetOrderRepository.getCachedOrders());
+        }
+      },
+    );
+  }
 }
 
 WalletTransaction _walletTransaction({

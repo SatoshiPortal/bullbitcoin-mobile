@@ -125,12 +125,6 @@ class ExchangeDatabase extends $ExchangeDatabase {
         'ON exchange_order_cache (environment, created_at_ms DESC, order_id DESC)',
     'CREATE INDEX IF NOT EXISTS idx_exchange_order_cache_env_open '
         'ON exchange_order_cache (environment, is_terminal)',
-    'CREATE INDEX IF NOT EXISTS idx_exchange_order_cache_env_btc_tx '
-        'ON exchange_order_cache (environment, bitcoin_tx_id)',
-    'CREATE INDEX IF NOT EXISTS idx_exchange_order_cache_env_liq_tx '
-        'ON exchange_order_cache (environment, liquid_tx_id)',
-    'CREATE INDEX IF NOT EXISTS idx_exchange_order_cache_env_pj_tx '
-        'ON exchange_order_cache (environment, payjoin_tx_id)',
     'CREATE INDEX IF NOT EXISTS idx_exchange_limit_order_cache_env_created '
         'ON exchange_limit_order_cache (environment, created_at_ms DESC, limit_order_id DESC)',
     'CREATE INDEX IF NOT EXISTS idx_exchange_limit_order_cache_env_open '
