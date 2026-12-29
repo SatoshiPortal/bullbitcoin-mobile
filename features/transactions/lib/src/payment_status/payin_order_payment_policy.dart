@@ -77,6 +77,7 @@ ExchangeOrderStatus? payinOrderStatus(
       fiatBalance: sell
           ? order.isBalancePayout
           : wallet != null || order.payinMethod.isBalance,
+      expired: stage == ExchangeOrderStage.expired,
       legs: [
         for (final _ in own) BullExchangeLeg.payin,
         for (var i = own.length; i < steps.length - 1; i++)

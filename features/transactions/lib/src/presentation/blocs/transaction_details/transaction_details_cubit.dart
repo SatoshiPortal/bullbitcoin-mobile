@@ -12,6 +12,8 @@ import 'package:transactions/src/domain/usecases/watch_wallet_transaction_by_tx_
 import 'package:labels/labels.dart' show Label, LabelSystem;
 import 'package:swaps/order_swaps.dart';
 import 'package:transactions/src/domain/usecases/broadcast_original_transaction_usecase.dart';
+import 'package:transactions/src/domain/usecases/cancel_transaction_order_usecase.dart';
+import 'package:transactions/src/domain/usecases/refresh_transaction_order_usecase.dart';
 import 'package:transactions/src/domain/usecases/delete_transaction_note_usecase.dart';
 import 'package:transactions/src/domain/usecases/get_payjoin_by_id_usecase.dart';
 import 'package:transactions/src/domain/usecases/get_payjoin_by_tx_id_usecase.dart';
@@ -48,6 +50,8 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
     required this._getPayjoinByTxIdUsecase,
     required this._waitForPayjoinStorageUsecase,
     required this._getTransactionOrderUsecase,
+    required this._refreshTransactionOrderUsecase,
+    required this._cancelTransactionOrderUsecase,
     required this._watchTransactionSwapUsecase,
     required this._watchPayjoinUsecase,
     required this._watchTransactionOrderSwapUsecase,
@@ -74,6 +78,8 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
   final GetPayjoinByTxIdUsecase _getPayjoinByTxIdUsecase;
   final WaitForPayjoinStorageUsecase _waitForPayjoinStorageUsecase;
   final GetTransactionOrderUsecase _getTransactionOrderUsecase;
+  final RefreshTransactionOrderUsecase _refreshTransactionOrderUsecase;
+  final CancelTransactionOrderUsecase _cancelTransactionOrderUsecase;
   final WatchTransactionSwapUsecase _watchTransactionSwapUsecase;
   final WatchPayjoinUsecase _watchPayjoinUsecase;
   final WatchTransactionOrderSwapUsecase _watchTransactionOrderSwapUsecase;
@@ -1028,6 +1034,35 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
             current?.copyWith(order: order) ?? Transaction(order: order),
       ),
     );
+  }
+
+  /// Asks for a new price of the expired order on screen; null when there is
+  /// none, the reason then showing.
+  Future<Order?> refreshOrderPrice() =>
+      _runOrderAction(_refreshTransactionOrderUsecase.execute);
+
+  /// Cancels the order on screen.
+  Future<void> cancelOrder() => _runOrderAction(
+    (order) => _cancelTransactionOrderUsecase.execute(order.orderId),
+  );
+
+  Future<Order?> _runOrderAction(
+    Future<Result<Order, TransactionFailure>> Function(Order order) run,
+  ) async {
+    final order = state.transaction?.order;
+    if (order == null || state.isOrderActionRunning) return null;
+    emit(state.copyWith(isOrderActionRunning: true, failure: null));
+    final result = await run(order);
+    if (isClosed) return null;
+    switch (result) {
+      case Ok(:final value):
+        emit(state.copyWith(isOrderActionRunning: false));
+        showOrder(value);
+        return value;
+      case Err(:final failure):
+        emit(state.copyWith(isOrderActionRunning: false, failure: failure));
+        return null;
+    }
   }
 
   /// Shows [transaction] as the caller already holds it, a history row for

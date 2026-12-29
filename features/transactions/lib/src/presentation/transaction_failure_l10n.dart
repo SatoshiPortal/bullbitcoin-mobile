@@ -22,8 +22,12 @@ extension TransactionFailureL10n on TransactionFailure {
     TransactionLabelLimitFailure() => context.loc.transactionLabelLimitReached,
     TransactionSwapRetryFailure() =>
       context.loc.transactionDetailSwapRetryFailed,
+    TransactionOrderNotRefreshableFailure() =>
+      context.loc.paymentOrderNotRefreshable,
     // Never `logMessage`.
-    TransactionUnexpectedFailure() || TransactionPayjoinVerificationFailure() =>
+    TransactionUnexpectedFailure() ||
+    TransactionOrderActionFailure() ||
+    TransactionPayjoinVerificationFailure() =>
       context.loc.oopsSomethingWentWrong,
   };
 }

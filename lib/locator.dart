@@ -21,6 +21,7 @@ import 'package:bull_exchange/bull_exchange.dart'
         BullExchangeNavigation,
         BuyRoute,
         ExchangeSupportChatNavigation,
+        ReopenOrderNavigation,
         openSinpeReceipt;
 
 import 'package:backups/backups.dart';
@@ -647,6 +648,8 @@ class AppLocator {
           ),
           withdrawInstantly: _openInstantWithdrawal,
           showReceipt: openSinpeReceipt,
+          reviewOrder: (context, order) =>
+              ReopenOrderNavigation.open(context, order.orderId),
           askAboutOrder: (context, draft) => ExchangeSupportChatNavigation.open(
             context,
             initialMessage: draft,

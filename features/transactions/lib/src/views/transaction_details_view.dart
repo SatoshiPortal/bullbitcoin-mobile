@@ -428,7 +428,12 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
                   )) {
                     (final payjoin?, _) => PayjoinStatusNotes(payjoin: payjoin),
                     (_, final failure?) => StatusActionFailure(failure),
-                    _ => null,
+                    // One that cannot be refreshed is explained already.
+                    _ => switch (detailsState.failure) {
+                      final TransactionOrderActionFailure failure =>
+                        StatusActionFailure(failure),
+                      _ => null,
+                    },
                   },
                   statusAction:
                       payjoinRetry ??
@@ -453,6 +458,7 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
                         ? retryBroadcastSync
                         : null,
                     payjoinFallback: payjoinFallback,
+                    payinUnderway: _pendingOrder != null,
                   ),
                 ),
           ),

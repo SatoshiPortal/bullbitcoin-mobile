@@ -19,6 +19,7 @@ import '../presentation/transaction_details_l10n.dart';
 import '../presentation/transaction_details_model.dart';
 import '../presentation/transaction_failure_l10n.dart';
 import '../presentation/transactions_localizations_x.dart';
+import '../domain/transaction_failure.dart';
 import '../transaction_ui_actions.dart';
 import '../transactions_navigation.dart';
 import 'exchange_order_warning.dart';
@@ -39,6 +40,9 @@ class TransactionDetailsBody extends StatefulWidget {
   final VoidCallback? retryWaiting;
   final TransactionDetailsAction? payjoinFallback;
 
+  /// This app is confirming or paying the order.
+  final bool payinUnderway;
+
   const TransactionDetailsBody({
     super.key,
     required this.model,
@@ -50,6 +54,7 @@ class TransactionDetailsBody extends StatefulWidget {
     this.waitingMessage,
     this.retryWaiting,
     this.payjoinFallback,
+    this.payinUnderway = false,
   });
 
   @override
@@ -122,6 +127,8 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
       ?widget.payjoinFallback,
       if (order != null) ...[
         ?viewReceiptAction(context, order, actions),
+        // An order whose bitcoin is on its way is past cancelling.
+        if (!widget.payinUnderway) ?cancelOrderAction(context, model),
         ?askAboutOrderAction(context, order, actions),
       ],
     ];
@@ -233,6 +240,11 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
       ],
       if (swap != null && !model.isRefund && !swap.swapCompleted)
         ?swap.detailsNotice(context),
+      if (state.failure
+          case final TransactionFailure failure &&
+              (TransactionOrderActionFailure() ||
+                  TransactionOrderNotRefreshableFailure()))
+        ?text(failure.toTranslated(context)),
       if (swapFailure != null) ?text(swapFailure.toTranslated(context)),
       if (payjoin is PayjoinSenderSession && payjoin.spendFailure != null)
         ?text(

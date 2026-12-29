@@ -1,3 +1,4 @@
+import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:clock/clock.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:transactions/payment_status.dart';
 import 'package:transactions/setup.dart';
 import 'package:transactions/src/domain/entities/transaction.dart';
+import 'package:transactions/src/domain/transaction_failure.dart';
+import 'package:transactions/src/domain/usecases/cancel_transaction_order_usecase.dart';
 import 'package:transactions/src/presentation/blocs/transaction_details/transaction_details_cubit.dart';
 import 'package:transactions/src/presentation/transaction_details_model.dart';
 import 'package:transactions/src/widgets/exchange_order_action.dart';
@@ -27,6 +30,7 @@ void main() {
     accelerateOrder: (_, _) => const SizedBox.shrink(),
     withdrawInstantly: (_, orderId) => calls.add('withdraw $orderId'),
     showReceipt: (_, order) => calls.add('receipt ${order.orderId}'),
+    reviewOrder: (_, order) async => calls.add('review ${order.orderId}'),
     askAboutOrder: (_, draft) => calls.add('ask $draft'),
     accelerateWalletTransaction: (_, _) {},
     orderSwapUnderReview: (_) => const SizedBox.shrink(),
@@ -36,8 +40,10 @@ void main() {
   Future<TransactionDetailsAction?> action(
     WidgetTester tester,
     Order order,
-    ExchangeOrderStage stage,
-  ) async {
+    ExchangeOrderStage stage, {
+    TransactionDetailsState state = const TransactionDetailsState(),
+    PayjoinSession? payjoin,
+  }) async {
     TransactionDetailsAction? action;
     await tester.pumpWidget(
       MaterialApp(
@@ -50,8 +56,8 @@ void main() {
               () => exchangeOrderAction(
                 context,
                 TransactionDetailsModel(
-                  TransactionDetailsState(
-                    transaction: Transaction(order: order),
+                  state.copyWith(
+                    transaction: Transaction(order: order, payjoin: payjoin),
                   ),
                 ),
                 stage: stage,
@@ -107,35 +113,138 @@ void main() {
     }
   });
 
-  testWidgets(
-    'an order that stopped or waits for the user can be asked about',
-    (tester) async {
-      const asks = {
-        ExchangeOrderStage.unconfirmed,
-        ExchangeOrderStage.awaitingPayment,
-        ExchangeOrderStage.awaitingClaim,
-        ExchangeOrderStage.payoutDelayed,
-        ExchangeOrderStage.payoutFailed,
-        ExchangeOrderStage.paymentFailed,
-        ExchangeOrderStage.expired,
-        ExchangeOrderStage.cancelled,
-      };
-      for (final stage in ExchangeOrderStage.values) {
-        final offered = await action(tester, sellOrder(), stage);
-        expect(
-          offered?.kind,
-          asks.contains(stage)
-              ? TransactionDetailsActionKind.askAboutOrder
-              : null,
-          reason: stage.name,
-        );
-      }
-      (await action(
-        tester,
-        sellOrder(),
-        ExchangeOrderStage.payoutFailed,
-      ))?.onPressed?.call();
-      expect(calls.single, endsWith(': 2'));
-    },
+  final unpaidSell = sellOrder(payin: OrderPayinStatus.awaitingPayment);
+  final unconfirmedBuy = buyOrder().copyWith(
+    orderStatus: OrderStatus.awaitingConfirmation,
+    payinStatus: OrderPayinStatus.notStarted,
   );
+
+  testWidgets('an unpaid order opens the page it is confirmed or paid from', (
+    tester,
+  ) async {
+    for (final (order, stage, kind) in [
+      (
+        unconfirmedBuy,
+        ExchangeOrderStage.unconfirmed,
+        TransactionDetailsActionKind.reviewOrder,
+      ),
+      (
+        unpaidSell,
+        ExchangeOrderStage.awaitingPayment,
+        TransactionDetailsActionKind.reviewOrder,
+      ),
+      (
+        sellOrder(
+          payin: OrderPayinStatus.awaitingPayment,
+          method: OrderPaymentMethod.lnInvoice,
+        ),
+        ExchangeOrderStage.awaitingPayment,
+        TransactionDetailsActionKind.viewInvoice,
+      ),
+    ]) {
+      expect((await action(tester, order, stage))?.kind, kind);
+    }
+    expect(
+      await action(
+        tester,
+        unconfirmedBuy.copyWith(payinMethod: OrderPaymentMethod.eTransfer),
+        ExchangeOrderStage.unconfirmed,
+      ),
+      isNull,
+    );
+  });
+
+  testWidgets('an expired order offers a new price, then only its cancel', (
+    tester,
+  ) async {
+    final expired = [
+      unconfirmedBuy.copyWith(orderStatus: OrderStatus.expired),
+      (unpaidSell as SellOrder).copyWith(orderStatus: OrderStatus.expired),
+    ];
+    for (final order in expired) {
+      Future<TransactionDetailsActionKind?> kind(
+        TransactionDetailsState state,
+      ) async => (await action(
+        tester,
+        order,
+        ExchangeOrderStage.expired,
+        state: state,
+      ))?.kind;
+      expect(
+        await kind(const TransactionDetailsState()),
+        TransactionDetailsActionKind.refreshRate,
+      );
+      expect(
+        await kind(const TransactionDetailsState(isOrderActionRunning: true)),
+        TransactionDetailsActionKind.refreshingRate,
+      );
+      expect(
+        await kind(
+          const TransactionDetailsState(
+            failure: TransactionOrderNotRefreshableFailure(),
+          ),
+        ),
+        TransactionDetailsActionKind.cancelOrder,
+      );
+    }
+  });
+
+  testWidgets('no other stage offers an action for a sale', (tester) async {
+    const actionable = {
+      ExchangeOrderStage.unconfirmed,
+      ExchangeOrderStage.awaitingPayment,
+      ExchangeOrderStage.expired,
+    };
+    for (final stage in ExchangeOrderStage.values) {
+      expect(
+        await action(tester, unpaidSell, stage),
+        actionable.contains(stage) ? isNotNull : isNull,
+        reason: stage.name,
+      );
+    }
+  });
+
+  testWidgets('a sale whose payjoin holds the bitcoin gets no new price', (
+    tester,
+  ) async {
+    final expired = (unpaidSell as SellOrder).copyWith(
+      orderStatus: OrderStatus.expired,
+    );
+    expect(
+      await action(
+        tester,
+        expired,
+        ExchangeOrderStage.expired,
+        payjoin: senderSession(PayjoinStatus.requested),
+      ),
+      isNull,
+    );
+  });
+
+  testWidgets('a sale this app already sends is not offered for review', (
+    tester,
+  ) async {
+    expect(
+      await action(
+        tester,
+        unpaidSell,
+        ExchangeOrderStage.awaitingPayment,
+        payjoin: senderSession(PayjoinStatus.requested),
+      ),
+      isNull,
+    );
+  });
+
+  test('only an order nothing was paid for can be cancelled', () {
+    expect(canCancelOrder(unpaidSell), isTrue);
+    expect(canCancelOrder(unconfirmedBuy), isTrue);
+    expect(canCancelOrder(sellOrder()), isFalse);
+    expect(canCancelOrder(buyOrder()), isFalse);
+    expect(
+      canCancelOrder(
+        (unpaidSell as SellOrder).copyWith(orderStatus: OrderStatus.canceled),
+      ),
+      isFalse,
+    );
+  });
 }

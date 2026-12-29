@@ -1,7 +1,18 @@
-import 'package:bull_payjoin/bull_payjoin.dart' show PayjoinStatus;
+import 'dart:async';
+
+import 'package:bull_payjoin/bull_payjoin.dart'
+    show PayjoinSenderSession, PayjoinStatus;
+import 'package:bull_ui/bull_ui.dart' show BullConfirmSheet, BullExchangeWallet;
 import 'package:exchange/exchange.dart';
 import 'package:flutter/widgets.dart';
-import 'package:transactions/payment_status.dart' show ExchangeOrderStage;
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:transactions/payment_status.dart'
+    show ExchangeOrderStage, exchangeWalletOf;
+import 'package:transactions/src/domain/entities/transaction.dart';
+import 'package:transactions/src/domain/transaction_failure.dart';
+import 'package:transactions/src/domain/usecases/cancel_transaction_order_usecase.dart'
+    show canCancelOrder;
+import 'package:transactions/src/presentation/blocs/transaction_details/transaction_details_cubit.dart';
 import 'package:transactions/src/presentation/transaction_details_model.dart';
 import 'package:transactions/src/presentation/transactions_localizations_x.dart';
 import 'package:transactions/src/transaction_ui_actions.dart';
@@ -16,8 +27,9 @@ TransactionDetailsAction? exchangeOrderAction(
   required ExchangeOrderStage? stage,
   required TransactionUiActions actions,
 }) {
-  final order = model.transaction?.order;
-  if (order == null) return null;
+  final transaction = model.transaction;
+  final order = transaction?.order;
+  if (transaction == null || order == null) return null;
   switch (stage) {
     case ExchangeOrderStage.inBatch:
       return model.payment.canWithdrawInstantly
@@ -30,7 +42,7 @@ TransactionDetailsAction? exchangeOrderAction(
     case ExchangeOrderStage.sent:
       final payin = model.state.walletTransaction;
       // A Payjoin is not this wallet's alone to replace; a failed one is.
-      final alone = switch (model.transaction?.displayPayjoinStatus) {
+      final alone = switch (transaction.displayPayjoinStatus) {
         null || PayjoinStatus.aborted => true,
         _ => false,
       };
@@ -43,16 +55,23 @@ TransactionDetailsAction? exchangeOrderAction(
           : null;
     case ExchangeOrderStage.done:
       return viewReceiptAction(context, order, actions);
-    case ExchangeOrderStage.unconfirmed ||
-        ExchangeOrderStage.awaitingPayment ||
+    case ExchangeOrderStage.unconfirmed || ExchangeOrderStage.awaitingPayment:
+      return _canReview(transaction, order)
+          ? _reviewAction(context, order, actions)
+          : null;
+    case ExchangeOrderStage.expired:
+      if (model.state.failure is TransactionOrderNotRefreshableFailure) {
+        return cancelOrderAction(context, model);
+      }
+      return _canReview(transaction, order) && canCancelOrder(order)
+          ? _refreshAction(context, model, actions)
+          : null;
+    case null ||
         ExchangeOrderStage.awaitingClaim ||
         ExchangeOrderStage.payoutDelayed ||
         ExchangeOrderStage.payoutFailed ||
         ExchangeOrderStage.paymentFailed ||
-        ExchangeOrderStage.expired ||
-        ExchangeOrderStage.cancelled:
-      return askAboutOrderAction(context, order, actions);
-    case null ||
+        ExchangeOrderStage.cancelled ||
         ExchangeOrderStage.buying ||
         ExchangeOrderStage.preparing ||
         ExchangeOrderStage.sendingLightning ||
@@ -65,6 +84,105 @@ TransactionDetailsAction? exchangeOrderAction(
         ExchangeOrderStage.payingOut:
       return null;
   }
+}
+
+/// Opens the page [order] is confirmed or paid from. The details load again on
+/// the way back: the order may have moved.
+TransactionDetailsAction _reviewAction(
+  BuildContext context,
+  Order order,
+  TransactionUiActions actions,
+) {
+  return (
+    // A Lightning order is only ever paid from another wallet.
+    kind:
+        order is! BuyOrder &&
+            exchangeWalletOf(order.payinMethod) == BullExchangeWallet.lightning
+        ? .viewInvoice
+        : .reviewOrder,
+    onPressed: () => unawaited(_review(context, order, actions)),
+  );
+}
+
+/// Asks for a new price, then opens the same page with it.
+TransactionDetailsAction _refreshAction(
+  BuildContext context,
+  TransactionDetailsModel model,
+  TransactionUiActions actions,
+) {
+  if (model.state.isOrderActionRunning) {
+    return (kind: .refreshingRate, onPressed: null);
+  }
+  return (
+    kind: .refreshRate,
+    onPressed: () async {
+      final cubit = context.read<TransactionDetailsCubit>();
+      final refreshed = await cubit.refreshOrderPrice();
+      if (refreshed == null || !context.mounted) return;
+      await _review(context, refreshed, actions);
+    },
+  );
+}
+
+Future<void> _review(
+  BuildContext context,
+  Order order,
+  TransactionUiActions actions,
+) async {
+  final cubit = context.read<TransactionDetailsCubit>();
+  await actions.reviewOrder(context, order);
+  if (!cubit.isClosed) await cubit.refresh();
+}
+
+/// Whether the app can still take [order] through: a buy from a fiat balance,
+/// or a sell or pay in bitcoin that it has not sent.
+bool _canReview(Transaction transaction, Order order) =>
+    !_isPaidFor(transaction) &&
+    switch (order) {
+      BuyOrder(:final payinMethod) => payinMethod.isBalance,
+      SellOrder(:final payinMethod) || FiatPaymentOrder(:final payinMethod) =>
+        exchangeWalletOf(payinMethod) != null,
+      _ => false,
+    };
+
+/// Whether this app sent the bitcoin of a sell or pay, or left it to a payjoin
+/// session. A buy's session only waits for its payout.
+bool _isPaidFor(Transaction transaction) =>
+    transaction.walletTransaction != null ||
+    transaction.payjoin is PayjoinSenderSession;
+
+/// Asks, then cancels an order nothing was paid for.
+TransactionDetailsAction? cancelOrderAction(
+  BuildContext context,
+  TransactionDetailsModel model,
+) {
+  final transaction = model.transaction;
+  final order = transaction?.order;
+  if (transaction == null ||
+      order == null ||
+      _isPaidFor(transaction) ||
+      !canCancelOrder(order)) {
+    return null;
+  }
+  return (
+    kind: .cancelOrder,
+    onPressed: model.state.isOrderActionRunning
+        ? null
+        : () async {
+            final loc = context.loc;
+            final cubit = context.read<TransactionDetailsCubit>();
+            final confirmed = await BullConfirmSheet.show(
+              context: context,
+              title: loc.paymentOrderCancelTitle,
+              message: order is BuyOrder
+                  ? loc.paymentOrderCancelBuyMessage
+                  : loc.paymentOrderCancelPayinMessage,
+              cancelLabel: loc.paymentOrderKeep,
+              confirmLabel: loc.paymentOrderCancel,
+            );
+            if (confirmed && !cubit.isClosed) await cubit.cancelOrder();
+          },
+  );
 }
 
 /// Opens the receipt of a SINPE Móvil payment, the only payout with one.

@@ -61,6 +61,7 @@ ExchangeOrderStatus buyOrderStatus(
       kind: BullExchangeKind.buy,
       wallet: wallet ?? BullExchangeWallet.bitcoin,
       fiatBalance: order.payinMethod.isBalance,
+      expired: stage == ExchangeOrderStage.expired,
       legs: [
         BullExchangeLeg.payin,
         for (var i = 1; i < steps.length - 1; i++)

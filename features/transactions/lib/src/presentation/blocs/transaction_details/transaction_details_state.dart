@@ -19,6 +19,9 @@ sealed class TransactionDetailsState with _$TransactionDetailsState {
     @Default(false) bool retryingSwap,
     @Default(OrderDetailsStatus.notRequested)
     OrderDetailsStatus orderDetailsStatus,
+
+    /// The order is being refreshed or cancelled.
+    @Default(false) bool isOrderActionRunning,
     TransactionFailure? failure,
   }) = _TransactionDetailsState;
   const TransactionDetailsState._();
