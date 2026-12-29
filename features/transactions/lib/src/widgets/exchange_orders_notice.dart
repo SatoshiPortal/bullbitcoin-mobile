@@ -18,6 +18,7 @@ class ExchangeOrdersNotice extends StatelessWidget {
     ExchangeOrdersUnavailable() || ExchangeOrdersStale() => true,
     null ||
     ExchangeOrdersPending() ||
+    ExchangeOrdersPartial() ||
     ExchangeOrdersCached() ||
     ExchangeOrdersMerged() ||
     ExchangeOrdersNoAccount() ||

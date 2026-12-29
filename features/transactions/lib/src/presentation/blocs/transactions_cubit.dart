@@ -68,6 +68,9 @@ class TransactionsCubit extends Cubit<TransactionsState> {
   StreamSubscription? _startedSyncSubscription;
   StreamSubscription? _finishedSyncSubscription;
   StreamSubscription? _revisionsSubscription;
+  StreamSubscription<Result<TransactionHistory, TransactionFailure>>?
+  _historySubscription;
+  Completer<void>? _historyDone;
   Timer? _debounceTimer;
   Future<void>? _loadFuture;
   bool _reloadPending = false;
@@ -83,8 +86,12 @@ class TransactionsCubit extends Cubit<TransactionsState> {
   Future<void> close() async {
     _closing = true;
     _debounceTimer?.cancel();
+    final cancellingHistory = _historySubscription?.cancel();
+    final historyDone = _historyDone;
+    if (historyDone != null && !historyDone.isCompleted) historyDone.complete();
     await _revisionsSubscription?.cancel();
     await Future.wait([
+      cancellingHistory ?? Future.value(),
       _startedSyncSubscription?.cancel() ?? Future.value(),
       _finishedSyncSubscription?.cancel() ?? Future.value(),
     ]);
@@ -153,24 +160,46 @@ class TransactionsCubit extends Cubit<TransactionsState> {
       }
     }
     if (_closing) return;
-    final result = await _getTransactionsUsecase.execute(
-      walletId: state.walletId,
-    );
-    if (_closing) return;
-
-    switch (result) {
-      case Ok(:final value):
-        _loadGeneration++;
-        emit(
-          state.copyWith(
-            transactions: value.transactions,
-            exchangeOrders: value.exchangeOrders,
-            isSyncing: false,
-            failure: null,
-          ),
+    final done = Completer<void>();
+    _historyDone = done;
+    final subscription = _getTransactionsUsecase
+        .watch(walletId: state.walletId)
+        .listen(
+          (result) {
+            if (_closing || done.isCompleted) return;
+            switch (result) {
+              case Ok(:final value):
+                final isPartial = value.exchangeOrders is ExchangeOrdersPartial;
+                _loadGeneration++;
+                emit(
+                  state.copyWith(
+                    transactions: value.transactions,
+                    exchangeOrders: value.exchangeOrders,
+                    isSyncing: isPartial,
+                    failure: null,
+                  ),
+                );
+                if (!isPartial && !done.isCompleted) done.complete();
+              case Err(:final failure):
+                emit(state.copyWith(failure: failure, isSyncing: false));
+                if (!done.isCompleted) done.complete();
+            }
+          },
+          onError: (Object error, StackTrace stackTrace) {
+            if (!done.isCompleted) done.completeError(error, stackTrace);
+          },
+          onDone: () {
+            if (!done.isCompleted) done.complete();
+          },
         );
-      case Err(:final failure):
-        emit(state.copyWith(failure: failure, isSyncing: false));
+    _historySubscription = subscription;
+    try {
+      await done.future;
+    } finally {
+      _historyDone = null;
+      _historySubscription = null;
+      // Terminal delivery settles the load; detaching must not postpone it.
+      unawaited(subscription.cancel());
     }
   }
 
