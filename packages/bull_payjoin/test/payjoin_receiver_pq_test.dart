@@ -1,0 +1,215 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:bull_payjoin/src/data/payjoin_model.dart';
+import 'package:bull_payjoin/src/engine/payjoin_logger.dart';
+import 'package:bull_payjoin/src/engine/pdk_payjoin_datasource.dart';
+import 'package:dio/dio.dart';
+import 'package:payjoin/payjoin.dart' as pdk;
+import 'package:primitives/primitives.dart';
+import 'package:test/test.dart';
+
+import 'support/test_codec.dart';
+
+const _address = 'tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx';
+const _directory = 'https://directory.example.com';
+const _ohttpConfig =
+    'AQAWBFJz2qj2TN+Ajx6UA5gJ9kf8Icposr0x5zCpxX3zaISy54JuL6GtK58jiBV2WqZ7H1bMcsZpg0BpiYaHgO5Zmx8ABAABAAM=';
+
+void main() {
+  late Dio dio;
+  late PdkPayjoinDatasource datasource;
+  late List<RequestOptions> requests;
+  late void Function(RequestOptions, RequestInterceptorHandler) respond;
+
+  setUp(() {
+    requests = [];
+    respond = (request, handler) => handler.resolve(
+      Response<List<int>>(requestOptions: request, data: [0], statusCode: 200),
+    );
+    dio = Dio()
+      ..interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (request, handler) {
+            requests.add(request);
+            respond(request, handler);
+          },
+        ),
+      );
+  });
+
+  tearDown(() async {
+    await datasource.dispose();
+    dio.close(force: true);
+  });
+
+  pdk.OhttpKeys keys() =>
+      pdk.OhttpKeys.decode(bytes: base64Decode(_ohttpConfig));
+
+  Future<PayjoinReceiverModel> create({
+    bool isTrade = false,
+    ReceiverPqKeyResponse? keyResponse,
+    ReceiverPqPreparation? preparation,
+    DateTime Function() now = DateTime.now,
+  }) {
+    datasource = PdkPayjoinDatasource(
+      codec: const TestPayjoinCodec(),
+      log: PayjoinLogger.silent,
+      dio: dio,
+      receiverPqKeyResponse: keyResponse,
+      now: now,
+      random: Random(2),
+      servers: [
+        Uri.https('same-operator.example.com'),
+        Uri.https('relay.example.org'),
+        Uri.https('relay.example.net'),
+      ],
+    );
+    return datasource.createReceiver(
+      walletId: 'fixture',
+      address: _address,
+      network: BitcoinNetwork.testnet,
+      directory: (keys: keys(), directory: _directory),
+      maxFeeRateSatPerVb: BigInt.from(30),
+      expireAfterSec: 120,
+      amountSat: 15000,
+      isTrade: isTrade,
+      pqPreparation: preparation,
+    );
+  }
+
+  test(
+    'native Retry reuses the builder and rotates relays with fresh contexts',
+    () async {
+      final builders = <pdk.PqReceiverBuilder>[];
+      final contexts = <pdk.ClientResponse>[];
+      await expectLater(
+        create(
+          keyResponse: (builder, body, context) {
+            builders.add(builder);
+            contexts.add(context);
+            return builder.processKeyResponse(body: body, ctx: context);
+          },
+        ),
+        throwsA(isA<ReceiveCreationException>()),
+      );
+      expect(requests, hasLength(3));
+      expect(builders, everyElement(same(builders.first)));
+      expect(contexts.toSet(), hasLength(3));
+      expect(
+        requests.take(2).map((request) => request.uri.host),
+        unorderedEquals(['relay.example.org', 'relay.example.net']),
+      );
+      expect(requests.last.uri.host, requests.first.uri.host);
+      for (final request in requests) {
+        expect(request.followRedirects, isFalse);
+        expect(request.method, 'POST');
+        expect(
+          request.uri.path.toLowerCase(),
+          '/https://directory.example.com/',
+        );
+        expect(request.uri.query, isEmpty);
+        expect(request.uri.fragment, isEmpty);
+      }
+      expect(requests[0].data, isNot(orderedEquals(requests[1].data)));
+      expect(requests[1].data, isNot(orderedEquals(requests[2].data)));
+    },
+  );
+
+  test('Stored initializes the journal without extending expiration', () async {
+    final startedAt = DateTime.now();
+    var now = startedAt;
+    final model = await create(
+      now: () => now,
+      keyResponse: (_, _, _) {
+        expect(requests, hasLength(1));
+        // The offline seam supplies a transition; the native PQ journal is verified by the OHTTP smoke.
+        final transition =
+            pdk.ReceiverBuilder(
+                  address: _address,
+                  directory: _directory,
+                  ohttpKeys: keys(),
+                )
+                .withExpiration(expirationSecs: 120)
+                .withAmount(amountSats: 15000)
+                .build();
+        now = now.add(const Duration(seconds: 10));
+        return pdk.StoredPqKeyPostStep(transition);
+      },
+    );
+    expect(model.createdAt, startedAt.millisecondsSinceEpoch ~/ 1000);
+    final persister = InMemoryJsonReceiverSessionPersister.fromJson(
+      model.receiver,
+    );
+    final event = jsonDecode(persister.events.single) as Map<String, dynamic>;
+    final expiry = (event['Created'] as Map<String, dynamic>)['expiration'];
+    expect(model.expiresAt, expiry);
+    final state = pdk.replayReceiverEventLog(persister: persister).state();
+    expect(state, isA<pdk.InitializedReceiveSession>());
+    if (state case pdk.InitializedReceiveSession(:final inner)) {
+      expect(inner.pjUri().asString(), model.pjUri);
+      expect(inner.pjUri().amountSats(), 15000);
+    }
+    expect(datasource.isPolling(network: model.network, id: model.id), isFalse);
+  });
+
+  test('trade receiver is classic without posting keys', () async {
+    final model = await create(isTrade: true);
+    expect(requests, isEmpty);
+    final uri = pdk.Uri.parse(uri: model.pjUri).checkPjSupported();
+    expect(uri.pqKeyFetch(), isNull);
+    expect(uri.amountSats(), 15000);
+    expect(model.isTrade, isTrue);
+  });
+
+  test('a refused redirect cannot publish or try another relay', () async {
+    respond = (request, handler) => handler.reject(
+      DioException(
+        requestOptions: request,
+        type: DioExceptionType.badResponse,
+        response: Response<void>(
+          requestOptions: request,
+          statusCode: 302,
+          headers: Headers.fromMap({
+            'location': ['$_directory/key'],
+          }),
+        ),
+      ),
+    );
+    await expectLater(create(), throwsA(isA<ReceiveCreationException>()));
+    expect(requests.single.followRedirects, isFalse);
+    expect(requests.single.uri.host, isNot('directory.example.com'));
+  });
+
+  test('a terminal foreign error is not retried or exposed', () async {
+    await expectLater(
+      create(
+        keyResponse: (_, _, _) =>
+            throw pdk.UniffiInternalError.panicked('foreign details'),
+      ),
+      throwsA(
+        isA<ReceiveCreationException>().having(
+          (error) => error.message,
+          'message',
+          isNot(contains('foreign details')),
+        ),
+      ),
+    );
+    expect(requests, hasLength(1));
+  });
+
+  test('the remaining preparation budget cancels a stalled key post', () async {
+    respond = (_, _) {};
+    await expectLater(
+      create(
+        preparation: (
+          remaining: () => const Duration(seconds: 1),
+          permitted: () async => true,
+          policyRevoked: const Stream<void>.empty(),
+        ),
+      ),
+      throwsA(isA<ReceiveCreationException>()),
+    );
+    expect(requests.single.cancelToken?.isCancelled, isTrue);
+  }, timeout: const Timeout(Duration(seconds: 5)));
+}
