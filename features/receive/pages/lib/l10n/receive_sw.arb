@@ -80,5 +80,6 @@
   "viewerTapToCopy": "Gusa kunakili",
   "receivePrivateLabel": "Lebo ya faragha",
   "receiveRecipientMessage": "Lebo ya faragha",
-  "receiveRecipientMessageHint": "Si lazima, unaiona wewe tu"
+  "receiveRecipientMessageHint": "Si lazima, unaiona wewe tu",
+  "receiveLabelsAdd": "Ongeza"
 }

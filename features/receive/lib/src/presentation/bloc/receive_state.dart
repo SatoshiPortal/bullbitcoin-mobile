@@ -32,6 +32,7 @@ abstract class ReceiveState with _$ReceiveState {
     WalletAddress? liquidAddress,
     @Default('') String note,
     @Default('') String confirmedNote,
+    @Default(<String>[]) List<String> addressLabels,
     PayjoinReceiverSession? payjoin,
     // The global payjoin setting as last read by the bloc. Tri-state on
     // purpose: null = settings not fetched yet (treat as "may become

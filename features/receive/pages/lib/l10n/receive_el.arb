@@ -180,5 +180,6 @@
   "viewerTapToCopy": "Πατήστε για αντιγραφή",
   "receivePrivateLabel": "Ιδιωτική ετικέτα",
   "receiveRecipientMessage": "Ιδιωτική ετικέτα",
-  "receiveRecipientMessageHint": "Προαιρετικό, τη βλέπετε μόνο εσείς"
+  "receiveRecipientMessageHint": "Προαιρετικό, τη βλέπετε μόνο εσείς",
+  "receiveLabelsAdd": "Προσθήκη"
 }

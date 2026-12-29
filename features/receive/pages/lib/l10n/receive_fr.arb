@@ -130,5 +130,6 @@
   "receiveYouReceive": "Vous recevez",
   "viewerTapToCopy": "Appuyez pour copier",
   "receiveTransferFeeWithRate": "Frais d'échange ({rate})",
-  "receivePrivateLabel": "Étiquette privée"
+  "receivePrivateLabel": "Étiquette privée",
+  "receiveLabelsAdd": "Ajouter"
 }

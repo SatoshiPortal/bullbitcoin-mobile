@@ -116,6 +116,8 @@ class ReceiveBloc extends Bloc<ReceiveEvent, ReceiveState> {
     on<ReceiveAmountCurrencyChanged>(_onAmountCurrencyChanged);
     on<ReceiveNoteChanged>(_onNoteChanged);
     on<ReceiveNoteSaved>(_onNoteSaved);
+    on<ReceiveAddressLabelAdded>(_onAddressLabelAdded);
+    on<ReceiveAddressLabelRemoved>(_onAddressLabelRemoved);
     on<ReceiveNewAddressGenerated>(_onNewAddressGenerated);
     on<ReceivePayjoinUpdated>(_onPayjoinUpdated);
     on<ReceivePayjoinOriginalTxBroadcasted>(_onPayjoinOriginalTxBroadcasted);
@@ -318,6 +320,7 @@ class ReceiveBloc extends Bloc<ReceiveEvent, ReceiveState> {
       confirmedAmountSat: null,
       note: '',
       confirmedNote: '',
+      addressLabels: const [],
     );
   }
 
@@ -480,7 +483,9 @@ class ReceiveBloc extends Bloc<ReceiveEvent, ReceiveState> {
             ),
           );
           final note = await _loadAddressLabel(bitcoinAddress.address);
+          final labels = await _loadAddressLabels(bitcoinAddress.address);
           if (generation != _receiveGeneration || emit.isDone) return;
+          emit(state.copyWith(addressLabels: labels));
           if (!_noteEdited) emit(state.copyWith(note: note));
         case Err(:final failure):
           emit(state.copyWith(failure: failure, payjoinAttemptSettled: true));
@@ -630,6 +635,7 @@ class ReceiveBloc extends Bloc<ReceiveEvent, ReceiveState> {
         confirmedAmountSat: null,
         note: '',
         confirmedNote: '',
+        addressLabels: const [],
         failure: null,
       ),
     );
@@ -902,7 +908,9 @@ class ReceiveBloc extends Bloc<ReceiveEvent, ReceiveState> {
             ),
           );
           final note = await _loadAddressLabel(liquidAddress.address);
+          final labels = await _loadAddressLabels(liquidAddress.address);
           if (generation != _receiveGeneration || emit.isDone) return;
+          emit(state.copyWith(addressLabels: labels));
           if (!_noteEdited) emit(state.copyWith(note: note));
         case Err(:final failure):
           emit(state.copyWith(failure: failure));
@@ -1263,6 +1271,55 @@ class ReceiveBloc extends Bloc<ReceiveEvent, ReceiveState> {
     }
   }
 
+  WalletAddress? get _shownOnChainAddress => switch (state.type) {
+    ReceiveType.bitcoin => state.bitcoinAddress,
+    ReceiveType.liquid => state.liquidAddress,
+    _ => null,
+  };
+
+  Future<void> _onAddressLabelAdded(
+    ReceiveAddressLabelAdded event,
+    Emitter<ReceiveState> emit,
+  ) async {
+    final address = _shownOnChainAddress;
+    if (address == null) return event.onDone(false);
+    final result = await _receive.addAddressLabel(
+      address: address.address,
+      walletId: address.walletId,
+      label: event.label,
+    );
+    await _afterLabelChange(address, result, event.onDone, emit);
+  }
+
+  Future<void> _onAddressLabelRemoved(
+    ReceiveAddressLabelRemoved event,
+    Emitter<ReceiveState> emit,
+  ) async {
+    final address = _shownOnChainAddress;
+    if (address == null) return event.onDone(false);
+    final result = await _receive.removeAddressLabel(
+      address: address.address,
+      label: event.label,
+    );
+    await _afterLabelChange(address, result, event.onDone, emit);
+  }
+
+  Future<void> _afterLabelChange(
+    WalletAddress address,
+    Result<void, ReceiveFailure> result,
+    void Function(bool) onDone,
+    Emitter<ReceiveState> emit,
+  ) async {
+    final kept = result is Ok;
+    if (kept) {
+      final labels = await _loadAddressLabels(address.address);
+      if (!emit.isDone && _shownOnChainAddress?.address == address.address) {
+        emit(state.copyWith(addressLabels: labels));
+      }
+    }
+    onDone(kept);
+  }
+
   Future<void> _onNewAddressGenerated(
     ReceiveNewAddressGenerated event,
     Emitter<ReceiveState> emit,
@@ -1298,6 +1355,7 @@ class ReceiveBloc extends Bloc<ReceiveEvent, ReceiveState> {
       _withoutPayjoin().copyWith(
         bitcoinAddress: null,
         liquidAddress: null,
+        addressLabels: const [],
         failure: null,
       ),
     );
@@ -1825,6 +1883,16 @@ class ReceiveBloc extends Bloc<ReceiveEvent, ReceiveState> {
     return switch (result) {
       Ok(:final value) => value,
       Err() => '',
+    };
+  }
+
+  /// The private labels on [address]; none when they cannot be read, for
+  /// the same reason as [_loadAddressLabel].
+  Future<List<String>> _loadAddressLabels(String address) async {
+    final result = await _receive.addressLabels(address);
+    return switch (result) {
+      Ok(:final value) => value,
+      Err() => const [],
     };
   }
 

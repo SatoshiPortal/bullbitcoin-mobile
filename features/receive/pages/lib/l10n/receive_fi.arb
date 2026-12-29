@@ -98,5 +98,6 @@
   "viewerTapToCopy": "Kopioi napauttamalla",
   "receivePrivateLabel": "Yksityinen tunniste",
   "receiveRecipientMessage": "Yksityinen tunniste",
-  "receiveRecipientMessageHint": "Valinnainen, näkyy vain sinulle"
+  "receiveRecipientMessageHint": "Valinnainen, näkyy vain sinulle",
+  "receiveLabelsAdd": "Lisää"
 }

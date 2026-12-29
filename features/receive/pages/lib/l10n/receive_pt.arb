@@ -97,5 +97,6 @@
   "viewerTapToCopy": "Toque para copiar",
   "receivePrivateLabel": "Etiqueta privada",
   "receiveRecipientMessage": "Etiqueta privada",
-  "receiveRecipientMessageHint": "Opcional, visível apenas para si"
+  "receiveRecipientMessageHint": "Opcional, visível apenas para si",
+  "receiveLabelsAdd": "Adicionar"
 }

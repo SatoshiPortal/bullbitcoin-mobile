@@ -181,5 +181,6 @@
   "viewerTapToCopy": "কপি করতে ট্যাপ করুন",
   "receivePrivateLabel": "ব্যক্তিগত লেবেল",
   "receiveRecipientMessage": "ব্যক্তিগত লেবেল",
-  "receiveRecipientMessageHint": "ঐচ্ছিক, শুধু আপনি দেখতে পাবেন"
+  "receiveRecipientMessageHint": "ঐচ্ছিক, শুধু আপনি দেখতে পাবেন",
+  "receiveLabelsAdd": "যোগ করুন"
 }

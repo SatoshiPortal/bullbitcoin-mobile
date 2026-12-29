@@ -420,5 +420,9 @@
   "receivePrivateLabel": "Private label",
   "@receivePrivateLabel": {
     "description": "Receive advanced settings summary: a private label is set on this request"
+  },
+  "receiveLabelsAdd": "Add",
+  "@receiveLabelsAdd": {
+    "description": "Red action on the Private label row under More options; opens the sheet to add or remove this receive address's private labels"
   }
 }

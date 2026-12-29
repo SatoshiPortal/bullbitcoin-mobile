@@ -1,8 +1,12 @@
+import 'dart:async';
+
+import 'package:label_editor/label_editor.dart' show LabelEditor;
 import 'package:receive_pages/receive_pages.dart'
     show
         ReceiveAddressNumberRow,
         ReceiveAdvancedSettingsSheet,
         ReceiveAdvancedSettingsTile,
+        ReceiveLabelsField,
         ReceiveNewAddressTile,
         ReceiveNoteError,
         ReceiveNoteForbiddenCharacter,
@@ -107,7 +111,7 @@ class _ReceiveAdvancedSettingsState extends State<ReceiveAdvancedSettings> {
       if (mounted) setState(() => _suggestions = suggestions);
     });
     _messageFocus.addListener(() {
-      if (!_messageFocus.hasFocus && mounted) {
+      if (!_messageFocus.hasFocus && mounted && !widget.inline) {
         context.read<ReceiveBloc>().add(const ReceiveNoteSaved());
       }
     });
@@ -146,6 +150,24 @@ class _ReceiveAdvancedSettingsState extends State<ReceiveAdvancedSettings> {
     _messageFocus.unfocus();
     if (note.isEmpty || bloc.isClosed) return;
     setState(() => _suggestions = {note, ..._suggestions});
+  }
+
+  Future<void> _manageLabels(ReceiveState state) {
+    final bloc = context.read<ReceiveBloc>();
+    Future<bool> change(ReceiveEvent Function(void Function(bool)) event) {
+      final done = Completer<bool>();
+      bloc.add(event(done.complete));
+      return done.future;
+    }
+
+    return LabelEditor.manage(
+      context,
+      labels: state.addressLabels,
+      suggestionsFuture: bloc.fetchDistinctLabels(),
+      onAdd: (label) => change((done) => ReceiveAddressLabelAdded(label, done)),
+      onRemove: (label) =>
+          change((done) => ReceiveAddressLabelRemoved(label, done)),
+    );
   }
 
   Future<void> _pickWallet(ReceiveState state) =>
@@ -206,6 +228,14 @@ class _ReceiveAdvancedSettingsState extends State<ReceiveAdvancedSettings> {
               )
             : null,
         amount: widget.amount,
+        labels: inline
+            ? ReceiveLabelsField(
+                labels: state.addressLabels,
+                onTap: state.shownAddress == null
+                    ? null
+                    : () => _manageLabels(state),
+              )
+            : null,
         newAddress: !state.advancedOptions.showNewAddress
             ? null
             : inline

@@ -403,6 +403,8 @@ void main() {
     ).thenAnswer((_) async => Ok(_receiver()));
     when(() => receive.loadAddressNote(any()))
         .thenAnswer((_) async => const Ok(''));
+    when(() => receive.addressLabels(any()))
+        .thenAnswer((_) async => const Ok(<String>[]));
     when(
       () => receive.saveAddressNote(
         address: any(named: 'address'),
@@ -3757,6 +3759,55 @@ void main() {
       },
     );
   }
+
+  group('receive address labels', () {
+    test('load with the address, then add and remove one at a time', () async {
+      final wallet = _testWallet();
+      final address = _testAddress(walletId: wallet.id);
+      when(() => getPayjoinPolicy.execute()).thenAnswer(
+        (_) async => const Ok((enabled: false, minimumAmountSat: 10000)),
+      );
+      when(() => getReceiveAddress.execute(walletId: wallet.id))
+          .thenAnswer((_) async => Ok(address));
+      var stored = ['Rent'];
+      when(() => receive.addressLabels(address.address))
+          .thenAnswer((_) async => Ok([...stored]));
+      when(
+        () => receive.addAddressLabel(
+          address: address.address,
+          walletId: wallet.id,
+          label: 'Savings',
+        ),
+      ).thenAnswer((_) async {
+        stored = [...stored, 'Savings'];
+        return const Ok(null);
+      });
+      when(
+        () =>
+            receive.removeAddressLabel(address: address.address, label: 'Rent'),
+      ).thenAnswer((_) async => const Err(ReceiveNoteNotSavedFailure()));
+      final bloc = buildBloc(wallet: wallet);
+      addTearDown(bloc.close);
+
+      bloc.add(ReceiveBitcoinStarted(wallet));
+      await pumpEventQueue();
+      expect(bloc.state.addressLabels, ['Rent']);
+
+      final added = Completer<bool>();
+      bloc.add(ReceiveAddressLabelAdded('Savings', added.complete));
+      expect(await added.future, isTrue);
+      expect(bloc.state.addressLabels, ['Rent', 'Savings']);
+
+      final removed = Completer<bool>();
+      bloc.add(ReceiveAddressLabelRemoved('Rent', removed.complete));
+      expect(await removed.future, isFalse);
+      expect(bloc.state.addressLabels, ['Rent', 'Savings']);
+      expect(
+        Uri.parse(bloc.state.paymentRequest).queryParameters['message'],
+        isNull,
+      );
+    });
+  });
 }
 
 OrderSwapRecord _receiveOrderSwapRecord() => OrderSwapRecord(

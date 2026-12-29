@@ -103,5 +103,6 @@
   "viewerTapToCopy": "Tocca per copiare",
   "receivePrivateLabel": "Etichetta privata",
   "receiveRecipientMessage": "Etichetta privata",
-  "receiveRecipientMessageHint": "Facoltativa, visibile solo a te"
+  "receiveRecipientMessageHint": "Facoltativa, visibile solo a te",
+  "receiveLabelsAdd": "Aggiungi"
 }

@@ -117,5 +117,6 @@
   "viewerTapToCopy": "কপি কৰিবলৈ টিপক",
   "receivePrivateLabel": "ব্যক্তিগত লেবেল",
   "receiveRecipientMessage": "ব্যক্তিগত লেবেল",
-  "receiveRecipientMessageHint": "ঐচ্ছিক, কেৱল আপুনিহে দেখিব পাৰে"
+  "receiveRecipientMessageHint": "ঐচ্ছিক, কেৱল আপুনিহে দেখিব পাৰে",
+  "receiveLabelsAdd": "যোগ কৰক"
 }

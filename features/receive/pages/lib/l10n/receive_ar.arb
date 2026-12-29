@@ -180,5 +180,6 @@
   "viewerTapToCopy": "انقر للنسخ",
   "receivePrivateLabel": "تسمية خاصة",
   "receiveRecipientMessage": "تسمية خاصة",
-  "receiveRecipientMessageHint": "اختياري، تراها أنت فقط"
+  "receiveRecipientMessageHint": "اختياري، تراها أنت فقط",
+  "receiveLabelsAdd": "إضافة"
 }

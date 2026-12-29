@@ -174,5 +174,6 @@
   "viewerTapToCopy": "Натиснете за копиране",
   "receivePrivateLabel": "Личен етикет",
   "receiveRecipientMessage": "Личен етикет",
-  "receiveRecipientMessageHint": "По избор, виждате го само вие"
+  "receiveRecipientMessageHint": "По избор, виждате го само вие",
+  "receiveLabelsAdd": "Добави"
 }

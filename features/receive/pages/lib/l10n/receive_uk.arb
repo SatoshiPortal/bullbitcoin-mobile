@@ -86,5 +86,6 @@
   "viewerTapToCopy": "Натисніть для копіювання",
   "receivePrivateLabel": "Особиста мітка",
   "receiveRecipientMessage": "Особиста мітка",
-  "receiveRecipientMessageHint": "Необов’язково, бачите лише ви"
+  "receiveRecipientMessageHint": "Необов’язково, бачите лише ви",
+  "receiveLabelsAdd": "Додати"
 }

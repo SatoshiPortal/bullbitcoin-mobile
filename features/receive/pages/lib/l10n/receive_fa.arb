@@ -180,5 +180,6 @@
   "viewerTapToCopy": "برای کپی ضربه بزنید",
   "receivePrivateLabel": "برچسب خصوصی",
   "receiveRecipientMessage": "برچسب خصوصی",
-  "receiveRecipientMessageHint": "اختیاری، فقط شما آن را می‌بینید"
+  "receiveRecipientMessageHint": "اختیاری، فقط شما آن را می‌بینید",
+  "receiveLabelsAdd": "افزودن"
 }

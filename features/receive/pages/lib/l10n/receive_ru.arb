@@ -97,5 +97,6 @@
   "viewerTapToCopy": "Нажмите для копирования",
   "receivePrivateLabel": "Личная метка",
   "receiveRecipientMessage": "Личная метка",
-  "receiveRecipientMessageHint": "Необязательно, видна только вам"
+  "receiveRecipientMessageHint": "Необязательно, видна только вам",
+  "receiveLabelsAdd": "Добавить"
 }

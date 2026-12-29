@@ -181,5 +181,6 @@
   "viewerTapToCopy": "कॉपी करने के लिए टैप करें",
   "receivePrivateLabel": "निजी लेबल",
   "receiveRecipientMessage": "निजी लेबल",
-  "receiveRecipientMessageHint": "वैकल्पिक, केवल आप देख सकते हैं"
+  "receiveRecipientMessageHint": "वैकल्पिक, केवल आप देख सकते हैं",
+  "receiveLabelsAdd": "जोड़ें"
 }

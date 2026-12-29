@@ -80,5 +80,6 @@
   "viewerTapToCopy": "კოპირებისთვის შეეხეთ ღილაკს",
   "receivePrivateLabel": "პირადი ჭდე",
   "receiveRecipientMessage": "პირადი ჭდე",
-  "receiveRecipientMessageHint": "არასავალდებულო, ხედავთ მხოლოდ თქვენ"
+  "receiveRecipientMessageHint": "არასავალდებულო, ხედავთ მხოლოდ თქვენ",
+  "receiveLabelsAdd": "დამატება"
 }

@@ -140,5 +140,6 @@
   "viewerTapToCopy": "복사하려면 탭하세요",
   "receivePrivateLabel": "비공개 라벨",
   "receiveRecipientMessage": "비공개 라벨",
-  "receiveRecipientMessageHint": "선택 사항, 나만 볼 수 있음"
+  "receiveRecipientMessageHint": "선택 사항, 나만 볼 수 있음",
+  "receiveLabelsAdd": "추가"
 }

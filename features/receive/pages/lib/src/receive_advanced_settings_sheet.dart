@@ -84,6 +84,9 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
   final Iterable<String> suggestions;
   final Widget? payjoin;
   final Widget? amount;
+
+  /// Replaces the label field: the labels, as a row that opens their editor.
+  final Widget? labels;
   final Widget? newAddress;
   final Widget? verification;
 
@@ -104,6 +107,7 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
     required this.suggestions,
     this.payjoin,
     this.amount,
+    this.labels,
     this.newAddress,
     this.verification,
     this.inline = false,
@@ -164,7 +168,12 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
             icon: BullIcons.chatBubbleOutline,
             title: messageLabel,
           ),
-        if (dashed) BullDashedOutline(child: input) else input,
+        if (labels case final labels?)
+          labels
+        else if (dashed)
+          BullDashedOutline(child: input)
+        else
+          input,
         if (messageError case final error?)
           Text(switch (error) {
             ReceiveNoteTooLong(:final maxLength) => loc.receiveNoteErrorTooLong(
@@ -517,3 +526,28 @@ void _announceNewAddress(BuildContext context) => BullSnackBar.show(
   context,
   message: ReceiveLocalizations.of(context).receiveNewAddress,
 );
+
+/// The private labels of the receive address, as a row that opens their
+/// editor: "Private label" with "Add", and the labels as chips. They never
+/// go into the payment request.
+class ReceiveLabelsField extends StatelessWidget {
+  final List<String> labels;
+  final VoidCallback? onTap;
+
+  const ReceiveLabelsField({
+    super.key,
+    required this.labels,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = ReceiveLocalizations.of(context);
+    return BullLabelsField(
+      title: loc.receivePrivateLabel,
+      actionLabel: loc.receiveLabelsAdd,
+      labels: labels,
+      onTap: onTap,
+    );
+  }
+}

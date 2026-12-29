@@ -80,5 +80,6 @@
   "viewerTapToCopy": "Հպեք պատճենելու համար",
   "receivePrivateLabel": "Անձնական պիտակ",
   "receiveRecipientMessage": "Անձնական պիտակ",
-  "receiveRecipientMessageHint": "Ըստ ցանկության, տեսանելի է միայն ձեզ"
+  "receiveRecipientMessageHint": "Ըստ ցանկության, տեսանելի է միայն ձեզ",
+  "receiveLabelsAdd": "Ավելացնել"
 }
