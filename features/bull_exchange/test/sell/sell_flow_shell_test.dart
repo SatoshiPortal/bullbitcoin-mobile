@@ -16,7 +16,6 @@ import 'package:bull_exchange/src/widgets/flow_status_view.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullActionStack,
-        BullAddressCard,
         BullAmountHero,
         BullAmountScope,
         BullAmountSign,
@@ -496,7 +495,6 @@ void main() {
       (w) => w is BullCopyValue && w.value == 'bc1qdeposit',
     );
     expect(address, findsOneWidget);
-    expect(find.byType(BullAddressCard), findsNothing);
     expect(find.byType(AddressViewer), findsNothing);
     // The QR code is on the page, no longer behind a button.
     expect(find.byType(BullQrCode), findsOneWidget);

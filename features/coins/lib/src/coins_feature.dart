@@ -16,6 +16,7 @@ import 'domain/usecases/unfreeze_utxos_usecase.dart';
 import 'domain/usecases/watch_coins_amount_display_usecase.dart';
 import 'domain/usecases/watch_wallet_revisions_usecase.dart';
 import 'presentation/coins_cubit.dart';
+import 'coins_route_view.dart' show CoinLabelName;
 import 'coins_router.dart';
 
 final class CoinsFeature {
@@ -44,6 +45,7 @@ final class CoinsFeature {
     required Stream<String> Function(String) watchFinishedSyncs,
     required String Function(T) walletId,
     required String missingWalletRedirect,
+    required CoinLabelName labelName,
     required OpenSelectedCoinsFlow<T> onSend,
     required OpenSelectedCoinsFlow<T> onSweep,
   }) {
@@ -61,6 +63,7 @@ final class CoinsFeature {
       coinsRoute<T>(
         walletId: walletId,
         missingWalletRedirect: missingWalletRedirect,
+        labelName: labelName,
         onSend: onSend,
         onSweep: onSweep,
         createCubit: (id) => CoinsCubit(

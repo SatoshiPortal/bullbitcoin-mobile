@@ -3,6 +3,7 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:transactions_pages/transactions_pages.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:label_editor/label_editor.dart' show displayedLabel;
 import 'package:mempool/mempool.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
@@ -316,7 +317,7 @@ class TransactionDetailsRowsBuilder {
           _copy(
             context,
             const TransactionDetailsLabel.kind(.addressNotes),
-            label.label,
+            displayedLabel(context, label.label),
             shorten: false,
           ),
       if (payment.feeSummary(pendingFeeSat: pending?.feeSat) case final fees?)

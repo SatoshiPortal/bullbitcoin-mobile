@@ -17,6 +17,7 @@ GoRoute coinsRoute<T extends Object>({
   required String Function(T) walletId,
   required CoinsCubit Function(String) createCubit,
   required String missingWalletRedirect,
+  required CoinLabelName labelName,
   required OpenSelectedCoinsFlow<T> onSend,
   required OpenSelectedCoinsFlow<T> onSweep,
 }) => GoRoute(
@@ -38,6 +39,7 @@ GoRoute coinsRoute<T extends Object>({
     return BlocProvider(
       create: (_) => createCubit(walletId(wallet))..load(),
       child: CoinsView(
+        labelName: labelName,
         onSend: (outpoints) => onSend(context, wallet, outpoints),
         onSweep: (outpoints) => onSweep(context, wallet, outpoints),
       ),

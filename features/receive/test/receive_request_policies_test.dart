@@ -60,6 +60,7 @@ void main() {
         payjoinEnabled: true,
         hasMessage: true,
         hasLocalSigner: true,
+        hasFunds: true,
       );
       expect(options.showWalletPicker, isTrue);
       expect(options.summary, ReceiveAdvancedSummaryPart.values);
@@ -144,6 +145,10 @@ void main() {
         options(funds: true).payjoinExplanation,
         ReceivePayjoinExplanation.global,
       );
+      expect(options(funds: false).summary, isEmpty);
+      expect(options(funds: true).summary, [
+        ReceiveAdvancedSummaryPart.payjoin,
+      ]);
     },
   );
 

@@ -46,8 +46,6 @@ class ReceiveLightningAmountFrame extends StatelessWidget {
                 controller ?? (throw StateError('Missing preview controller')),
             readOnly: false,
             isLiquid: false,
-            framed: false,
-            hero: true,
             defaultCurrencyCode: 'USD',
             currencies: receiveQuotes,
             onEntryChanged: (_) {},

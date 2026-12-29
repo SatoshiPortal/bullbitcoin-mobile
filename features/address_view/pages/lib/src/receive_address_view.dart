@@ -32,14 +32,14 @@ class ReceiveAddressText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textColor = color ?? context.bull.secondary;
+    // The look of every link: the accent colour, underlined.
+    final textColor = color ?? context.bull.primaryText;
     final textStyle =
         style ?? context.bullType.body.copyWith(fontWeight: FontWeight.w500);
     final effectiveStyle = textStyle.copyWith(
       color: textColor,
       decoration: TextDecoration.underline,
-      decorationStyle: TextDecorationStyle.dotted,
-      decorationColor: textColor.withAlpha(120),
+      decorationColor: textColor,
     );
     return Semantics(
       button: true,

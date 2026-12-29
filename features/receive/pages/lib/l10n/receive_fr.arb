@@ -112,6 +112,7 @@
     }
   },
   "receivePayjoinAppliesGlobally": "S’applique à toutes vos réceptions",
+  "receivePayjoinNeedsFunds": "Ce portefeuille doit contenir des bitcoins pour utiliser Payjoin",
   "receivePayjoinNotUsedForAmount": "Payjoin n’est pas utilisé pour ce montant",
   "receivePayjoinOn": "Payjoin activé",
   "receivePayjoinQrBadge": "Payjoin",

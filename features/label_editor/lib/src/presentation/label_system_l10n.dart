@@ -19,3 +19,8 @@ extension LabelSystemL10n on LabelSystem {
     LabelSystem.exchangeSell => context.labelLoc.systemLabelExchangeSell,
   };
 }
+
+/// A stored [label] as users read it: a system label's translated name, else
+/// the text as written.
+String displayedLabel(BuildContext context, String label) =>
+    LabelSystem.displayedAs(label)?.toTranslatedLabel(context) ?? label;
