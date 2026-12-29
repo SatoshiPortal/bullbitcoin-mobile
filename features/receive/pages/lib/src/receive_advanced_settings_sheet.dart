@@ -174,7 +174,7 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
           BullDashedOutline(child: input)
         else
           input,
-        if (messageError case final error?)
+        if (messageError case final error? when labels == null)
           Text(switch (error) {
             ReceiveNoteTooLong(:final maxLength) => loc.receiveNoteErrorTooLong(
               maxLength,
@@ -190,7 +190,7 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
               loc.receiveNoteErrorForbiddenCharacter(character),
           }, style: context.bullType.label.copyWith(color: context.bull.error)),
         // Earlier notes, as chips that fill the field.
-        if (!messageReadOnly && suggestions.isNotEmpty)
+        if (labels == null && !messageReadOnly && suggestions.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: BullSpacing.xxs),
             child: Wrap(
