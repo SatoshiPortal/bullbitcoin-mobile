@@ -77,6 +77,29 @@ void main() {
       isSemantics(label: 'Creating invoice…', isButton: true, isEnabled: false),
     );
   });
+
+  testWidgets('without options the amount stays in the middle', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(
+          extensions: testBullExtensions,
+          textTheme: testBullTypography.toTextTheme(),
+        ),
+        localizationsDelegates: const [
+          ReceiveLocalizations.delegate,
+          ...bullUiLocalizationsDelegates,
+        ],
+        home: ReceiveAmountPage(
+          amountInput: const SizedBox(key: ValueKey('amount'), height: 60),
+          action: ReceiveAmountAction.createInvoice,
+          onContinue: () {},
+        ),
+      ),
+    );
+    final page = tester.getRect(find.byType(ReceiveAmountPage));
+    final amount = tester.getCenter(find.byKey(const ValueKey('amount')));
+    expect(amount.dy, closeTo(page.center.dy, page.height / 8));
+  });
 }
 
 Future<void> _pumpAmount(

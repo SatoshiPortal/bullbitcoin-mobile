@@ -148,7 +148,8 @@ class ReceiveAmountPage extends StatelessWidget {
                         ],
                       ),
                     ),
-                    ?advancedSettings,
+                    // Without options the amount still sits in the middle.
+                    advancedSettings ?? const SizedBox.shrink(),
                   ],
                 ),
               ),
