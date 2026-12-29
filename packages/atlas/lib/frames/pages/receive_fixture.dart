@@ -340,15 +340,13 @@ class ReceiveOnchainFixture extends StatelessWidget {
     String address, {
     required bool payjoinEnabled,
     required bool requested,
-    required String note,
   }) {
-    if (!payjoinEnabled && !requested && note.isEmpty) return address;
+    if (!payjoinEnabled && !requested) return address;
     return Uri(
       scheme: liquid ? 'liquidnetwork' : 'bitcoin',
       path: address,
       queryParameters: {
         if (requested) 'amount': '0.00001',
-        if (note.isNotEmpty) 'message': note,
         if (liquid) 'assetid': AssetConstants.lbtcMainnet,
         if (payjoinEnabled) 'pj': 'https://payjoin.example.invalid/receive',
       },
@@ -369,8 +367,7 @@ class ReceiveOnchainFixture extends StatelessWidget {
     // does after a pause; the atlas shows each moment as its own variant.
     final pending = variant.startsWith('pending-amount');
     final requested = variant.startsWith('confirmed-amount');
-    // The app puts a valid note in the request, and keeps the previous one
-    // while the field holds a note it rejects.
+    // The app keeps the previous note while the field holds one it rejects.
     final noteError = variant.startsWith('note-error');
     final noted = variant.startsWith('note') && !noteError;
     final note = switch (variant) {
@@ -407,7 +404,6 @@ class ReceiveOnchainFixture extends StatelessWidget {
       address,
       payjoinEnabled: payjoin,
       requested: requested,
-      note: noted ? _note : '',
     );
     void copyAddress() => copyReceiveFixture(context, payload);
     // As the app: a tap on the address opens it with its copy, link,

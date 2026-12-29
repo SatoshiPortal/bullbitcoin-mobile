@@ -101,7 +101,7 @@
   "receiveTitle": "Empfangen",
   "receiveTotalFee": "Gesamtgebühren",
   "viewerTapToCopy": "Zum Kopieren tippen",
-  "receivePrivateLabel": "Private Bezeichnung",
-  "receiveRecipientMessage": "Private Bezeichnung",
+  "receivePrivateLabel": "Privates Label",
+  "receiveRecipientMessage": "Privates Label",
   "receiveRecipientMessageHint": "Optional, nur für dich sichtbar"
 }

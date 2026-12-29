@@ -76,8 +76,8 @@ class _ReceiveQrContainerState extends State<ReceiveQrContainer> {
           );
         } else {
           // As in transaction details: the full address and its actions.
-          // The link is what the QR holds, so the amount, the note and
-          // Payjoin travel with it and the sender's amount is locked.
+          // The link is what the QR holds, so the amount and Payjoin
+          // travel with it and the sender's amount is locked.
           final network = state.wallet?.network;
           final onExplorer = AddressIdentifierSheet.explorerAction(
             context,
