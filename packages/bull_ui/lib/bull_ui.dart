@@ -180,6 +180,7 @@ export 'src/buttons/bull_viewer_action_button.dart';
 // Inputs.
 export 'src/inputs/bull_amount_input.dart';
 export 'src/inputs/bull_amount_request_field.dart';
+export 'src/inputs/bull_labels_field.dart';
 export 'src/data_display/bull_dashed_outline.dart';
 export 'src/inputs/bull_suggestion_chip.dart';
 export 'src/inputs/bull_amount_input_value.dart';
@@ -303,6 +304,7 @@ export 'src/overlays/bull_identifier_share.dart';
 export 'src/data_display/copy_with_feedback.dart' show copyWithFeedback;
 export 'src/overlays/bull_instructions_sheet.dart';
 export 'src/overlays/bull_note_sheet.dart';
+export 'src/overlays/bull_labels_sheet.dart';
 export 'src/overlays/bull_picker_sheet.dart';
 export 'src/overlays/bull_sheet_content.dart';
 
