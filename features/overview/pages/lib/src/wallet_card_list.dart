@@ -1,5 +1,4 @@
-import 'package:bull_ui/bull_ui.dart'
-    show BullSpacing, BullThemeX, BullWalletBadgeKind;
+import 'package:bull_ui/bull_ui.dart' show BullSizes, BullWalletBadgeKind, Gap;
 import 'package:material_ui/material_ui.dart';
 
 import 'wallet_card.dart';
@@ -20,6 +19,9 @@ class WalletCardList extends StatelessWidget {
   final VoidCallback? onOpenSilent;
   final String unavailableLabel;
 
+  /// Supplies each card's fiat line from its balance; null shows none.
+  final WalletCardFiatBuilder Function(int balanceSat)? fiat;
+
   const WalletCardList({
     super.key,
     this.padding,
@@ -28,6 +30,7 @@ class WalletCardList extends StatelessWidget {
     this.onSelectWallet,
     this.onOpenSilent,
     required this.unavailableLabel,
+    this.fiat,
   });
 
   @override
@@ -35,18 +38,18 @@ class WalletCardList extends StatelessWidget {
     final cards = [...rows, ?silent];
     if (cards.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: padding ?? const EdgeInsets.only(top: BullSpacing.sm),
+      padding:
+          padding ??
+          const EdgeInsets.only(
+            left: 13,
+            right: 13,
+            top: BullSizes.homeCardGap,
+          ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Divider(
-            height: 1,
-            thickness: 1,
-            indent: BullSpacing.page,
-            endIndent: BullSpacing.page,
-            color: context.bull.border,
-          ),
-          for (final (index, row) in cards.indexed)
+          for (final (index, row) in cards.indexed) ...[
+            if (index > 0) const Gap(BullSizes.homeCardGap),
             WalletCard(
               kind: row.kind,
               title: row.title,
@@ -54,8 +57,13 @@ class WalletCardList extends StatelessWidget {
               balanceSat: row.balanceSat,
               unavailableLabel: unavailableLabel,
               isSyncing: row.isSyncing,
+              fiat: switch ((fiat, row.balanceSat)) {
+                (final builder?, final balance?) => builder(balance),
+                _ => null,
+              },
               onTap: _onTap(index),
             ),
+          ],
         ],
       ),
     );

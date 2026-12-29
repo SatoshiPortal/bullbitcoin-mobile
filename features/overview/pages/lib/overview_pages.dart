@@ -8,7 +8,8 @@ export 'src/home_warning_carousel.dart'
         HomeWarningCarousel,
         HomeWarningCopy,
         HomeWarningDestination;
-export 'src/wallet_card.dart' show WalletCard, WalletCardKind;
+export 'src/wallet_card.dart'
+    show WalletCard, WalletCardFiatBuilder, WalletCardKind;
 export 'src/wallet_card_list.dart' show WalletCardData, WalletCardList;
 export 'src/wallet_detail_balance_amount.dart'
     show WalletDetailAmountText, WalletDetailBalanceAmount;

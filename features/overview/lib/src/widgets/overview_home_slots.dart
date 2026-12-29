@@ -1,4 +1,5 @@
 import 'package:bitcoin_price/bitcoin_price.dart';
+import 'package:bull_ui/bull_ui.dart' show BullSizes;
 import 'package:overview_pages/overview_pages.dart'
     show WalletCard, WalletCardKind, WalletHomeTopSection;
 import 'package:material_ui/material_ui.dart';
@@ -29,21 +30,29 @@ WalletHomeTopSection overviewHomeHeader({
         ),
 );
 
-/// Renders Ark's Home card with Overview's wallet-card presentation.
-WalletCard overviewArkCard(
+/// Renders Ark's Home card with Overview's wallet-card presentation, in line
+/// with the wallet cards above it.
+Widget overviewArkCard(
   BuildContext context, {
   required String title,
   required String description,
   required int balanceSat,
   required bool isSyncing,
   required VoidCallback onTap,
-}) => WalletCard(
-  kind: WalletCardKind.ark,
-  title: title,
-  description: description,
-  balanceSat: balanceSat,
-  isSyncing: isSyncing,
-  onTap: onTap,
+}) => Padding(
+  padding: const EdgeInsets.only(
+    left: 13,
+    right: 13,
+    top: BullSizes.homeCardGap,
+  ),
+  child: WalletCard(
+    kind: WalletCardKind.ark,
+    title: title,
+    description: description,
+    balanceSat: balanceSat,
+    isSyncing: isSyncing,
+    onTap: onTap,
+  ),
 );
 
 /// Adapts Overview's rows to the host's Liquid consolidation slot.
