@@ -3,6 +3,7 @@ import 'package:bull_ui/bull_ui.dart';
 import '../generated/l10n/coins_localizations.dart';
 
 typedef CoinsSelectionActionsData = ({
+  bool canLabel,
   bool canSpend,
   bool canFreeze,
   bool canUnfreeze,
@@ -38,7 +39,7 @@ class CoinsSelectionBar extends StatelessWidget {
           label: loc.coinsLabel,
           uppercase: true,
           compact: true,
-          onPressed: onLabel,
+          onPressed: data.canLabel ? onLabel : null,
         ),
         if (data.canUnfreeze)
           BullButton.secondary(

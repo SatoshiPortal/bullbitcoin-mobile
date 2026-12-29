@@ -499,7 +499,61 @@ void main() {
         expect(await cubit.removeSelectedLabel('cold'), isFalse);
 
         expect(cubit.state.failure, isNull);
-        verify(() => getUtxos.execute(walletId: walletId)).called(1);
+        verify(() => getUtxos.execute(walletId: walletId)).called(2);
+        await cubit.close();
+      },
+    );
+
+    test('with nothing selected no label is written', () async {
+      when(() => getUtxos.execute(walletId: any(named: 'walletId')))
+          .thenAnswer((_) async => Ok([labelled('a', [])]));
+      final cubit = buildCubit();
+      await cubit.load();
+
+      expect(await cubit.addSelectedLabel('cold'), isFalse);
+      expect(await cubit.removeSelectedLabel('cold'), isFalse);
+
+      verifyNever(
+        () => addLabel.execute(
+          walletId: any(named: 'walletId'),
+          outpoints: any(named: 'outpoints'),
+          label: any(named: 'label'),
+        ),
+      );
+      await cubit.close();
+    });
+
+    test(
+      'a coin a removal hides from the filter leaves the selection',
+      () async {
+        var stored = [
+          labelled('a', ['cold']),
+          labelled('b', ['cold']),
+        ];
+        when(() => getUtxos.execute(walletId: any(named: 'walletId')))
+            .thenAnswer((_) async => Ok(stored));
+        when(
+          () => removeLabel.execute(
+            outpoints: any(named: 'outpoints'),
+            label: any(named: 'label'),
+          ),
+        ).thenAnswer((_) async {
+          stored = [
+            labelled('a', []),
+            labelled('b', ['cold']),
+          ];
+          return const Ok(null);
+        });
+        final cubit = buildCubit();
+        await cubit.load();
+        cubit.applyFilter(cubit.state.filter.copyWith(labels: {'cold'}));
+        cubit.enterSelect();
+        cubit.toggle('a:0');
+
+        expect(await cubit.removeSelectedLabel('cold'), isTrue);
+        cubit.keepVisibleSelection();
+
+        expect(cubit.state.selectedOutpoints, isEmpty);
         await cubit.close();
       },
     );

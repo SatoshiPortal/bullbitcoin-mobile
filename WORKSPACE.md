@@ -63,6 +63,7 @@ flowchart TD
   pkg_bull_recoverbull --> pkg_backup_metadata
   pkg_coins --> pkg_address_view
   pkg_coins --> pkg_bitcoin_price
+  pkg_coins --> pkg_label_editor
   pkg_network --> pkg_bull_recoverbull
   pkg_network --> pkg_silent
   pkg_onboarding --> pkg_bull_recoverbull

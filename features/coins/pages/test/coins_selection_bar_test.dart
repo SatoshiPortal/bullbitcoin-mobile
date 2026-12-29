@@ -29,6 +29,7 @@ void main() {
         home: Scaffold(
           bottomNavigationBar: CoinsSelectionBar(
             data: (
+              canLabel: true,
               canSpend: !anyFrozen,
               canFreeze: canFreeze,
               canUnfreeze: canUnfreeze,

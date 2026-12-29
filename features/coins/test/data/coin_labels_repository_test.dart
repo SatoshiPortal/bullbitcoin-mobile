@@ -102,4 +102,21 @@ void main() {
     expect((result as Err).failure, isA<CoinsLabelFailure>());
     verifyNever(() => labels.store(any()));
   });
+
+  test('an app label can be neither put on a coin nor taken off', () async {
+    final added = await repository.addOutputLabel(
+      walletId: 'w1',
+      outpoints: [a],
+      label: 'swaps',
+    );
+    final removed = await repository.removeOutputLabel(
+      outpoints: [a],
+      label: 'swaps',
+    );
+
+    expect((added as Err).failure, isA<CoinsLabelFailure>());
+    expect((removed as Err).failure, isA<CoinsLabelFailure>());
+    verifyNever(() => labels.store(any()));
+    verifyNever(() => labels.trash(any()));
+  });
 }

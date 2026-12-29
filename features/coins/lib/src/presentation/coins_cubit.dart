@@ -162,6 +162,10 @@ class CoinsCubit extends Cubit<CoinsState> {
 
   void applyFilter(CoinsFilter filter) => _filter(filter);
 
+  /// Drops from the selection the coins the filter now hides, after a label
+  /// change took them out of it.
+  void keepVisibleSelection() => _filter(state.filter);
+
   void clearFilters() => _filter(CoinsFilter(sort: state.filter.sort));
 
   /// A coin the filter hides leaves the selection: Freeze, Sweep and Send
@@ -224,6 +228,7 @@ class CoinsCubit extends Cubit<CoinsState> {
   /// Gives every selected coin [label]. Resolves to whether it was kept; the
   /// caller reports a failure, so none is put in [state].
   Future<bool> addSelectedLabel(String label) async {
+    if (state.selectedUtxos.isEmpty) return false;
     final result = await _addCoinLabelUsecase.execute(
       walletId: state.walletId,
       outpoints: _selectedOutpoints(),
@@ -234,6 +239,7 @@ class CoinsCubit extends Cubit<CoinsState> {
 
   /// Takes [label] off every selected coin. Resolves to whether it was kept.
   Future<bool> removeSelectedLabel(String label) async {
+    if (state.selectedUtxos.isEmpty) return false;
     final result = await _removeCoinLabelUsecase.execute(
       outpoints: _selectedOutpoints(),
       label: label,
@@ -246,9 +252,8 @@ class CoinsCubit extends Cubit<CoinsState> {
   ];
 
   Future<bool> _afterLabelChange(Result<void, CoinsFailure> result) async {
-    if (result is! Ok) return false;
     await load();
-    return true;
+    return result is Ok;
   }
 
   /// Clears a transient failure after the UI has shown it.

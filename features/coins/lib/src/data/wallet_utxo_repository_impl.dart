@@ -170,6 +170,7 @@ class WalletUtxoRepositoryImpl implements WalletUtxoRepository {
     required String label,
   }) => _read(
     () async {
+      if (LabelSystem.isSystemLabel(label)) throw const _CoinsLabelException();
       for (final outpoint in outpoints) {
         if ((await _outputLabels(outpoint, label)).isNotEmpty) continue;
         final stored = await _labelsFacade.store(
@@ -193,6 +194,7 @@ class WalletUtxoRepositoryImpl implements WalletUtxoRepository {
     required String label,
   }) => _read(
     () async {
+      if (LabelSystem.isSystemLabel(label)) throw const _CoinsLabelException();
       for (final outpoint in outpoints) {
         for (final stored in await _outputLabels(outpoint, label)) {
           final trashed = await _labelsFacade.trash(stored.id);

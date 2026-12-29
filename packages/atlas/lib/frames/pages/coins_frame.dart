@@ -138,6 +138,7 @@ class CoinsFrame extends StatelessWidget {
       selection: visible.isEmpty
           ? null
           : (
+              canLabel: selected.isNotEmpty,
               canSpend: canSpend,
               canFreeze: selectedUnfrozen.isNotEmpty,
               canUnfreeze:

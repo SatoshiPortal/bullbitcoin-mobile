@@ -72,6 +72,7 @@ class CoinsView extends StatelessWidget {
           // The actions stay under the list; they wait for a ticked coin.
           selection: visible.isNotEmpty
               ? (
+                  canLabel: state.selectedUtxos.isNotEmpty,
                   canSpend:
                       state.anySelectedUnfrozen && !state.anySelectedFrozen,
                   canFreeze: state.anySelectedUnfrozen,
@@ -175,15 +176,16 @@ class CoinsView extends StatelessWidget {
     if (context.mounted) await context.read<CoinsCubit>().load();
   }
 
-  Future<void> _manageLabels(BuildContext context) {
+  Future<void> _manageLabels(BuildContext context) async {
     final cubit = context.read<CoinsCubit>();
-    return LabelEditor.manage(
+    await LabelEditor.manage(
       context,
       labels: cubit.state.selectedLabels,
       suggestionsFuture: Future.value(cubit.state.allLabels),
       onAdd: cubit.addSelectedLabel,
       onRemove: cubit.removeSelectedLabel,
     );
+    if (!cubit.isClosed) cubit.keepVisibleSelection();
   }
 
   Future<void> _confirmFreeze(BuildContext context, CoinsState state) async {
