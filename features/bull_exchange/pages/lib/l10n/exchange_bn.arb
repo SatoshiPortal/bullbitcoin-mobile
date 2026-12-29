@@ -766,10 +766,6 @@
   "@paySinpeBeneficiario": {
     "description": "Label for beneficiary in SINPE details"
   },
-  "payInstantPayments": "তাত্ক্ষণিক লেনদেন",
-  "@payInstantPayments": {
-    "description": "Display text for instant payment wallet"
-  },
   "sellReplaceByFeeActivated": "রিপ্লেস-বাই-ফি সক্রিয়",
   "@sellReplaceByFeeActivated": {
     "description": "Label for RBF toggle"
@@ -781,10 +777,6 @@
   "sellCompleteKYC": "KYC সম্পূর্ণ করুন",
   "@sellCompleteKYC": {
     "description": "Button to start verification process"
-  },
-  "payPayFromWallet": "ওয়ালেট থেকে পরিশোধ করুন",
-  "@payPayFromWallet": {
-    "description": "Label for wallet used for payment"
   },
   "sellEurBalance": "EUR ব্যালেন্স",
   "@sellEurBalance": {
@@ -801,10 +793,6 @@
   "paySinpeOrigen": "উৎস",
   "@paySinpeOrigen": {
     "description": "Label for origin in SINPE details"
-  },
-  "payRecipientType": "প্রাপকের ধরন",
-  "@payRecipientType": {
-    "description": "Label for recipient type"
   },
   "sellCadBalance": "CAD ব্যালেন্স",
   "@sellCadBalance": {
@@ -939,10 +927,6 @@
   "paySinpeNumeroComprobante": "রেফারেন্স নম্বর",
   "@paySinpeNumeroComprobante": {
     "description": "Label for reference number in SINPE details"
-  },
-  "paySecureBitcoinWallet": "নিরাপদ বিটকয়েন ওয়ালেট",
-  "@paySecureBitcoinWallet": {
-    "description": "Display text for secure Bitcoin wallet"
   },
   "payRecipientName": "প্রাপকের নাম",
   "@payRecipientName": {
@@ -1157,7 +1141,6 @@
   "exchangePayinLeaveTitle": "এই পেমেন্ট ছেড়ে যাবেন?",
   "exchangePayinLeaveMessage": "আপনি যদি ইতিমধ্যে পেমেন্ট করে থাকেন, এক্সচেঞ্জ তবুও তা পাবে। না করে থাকলে, অর্ডারটি নির্ধারিত সময়সীমায় মেয়াদোত্তীর্ণ হবে।",
   "exchangePayinStay": "থাকুন",
-  "exchangePayinExternalWaiting": "আপনার পেমেন্টের অপেক্ষায়…",
   "exchangePayinRefusedByExchange": "এক্সচেঞ্জ এই পেমেন্টটি গ্রহণ করেনি। অর্ডার নম্বরসহ সহায়তার সাথে যোগাযোগ করুন।",
   "exchangePayinOrderEnded": "আপনার পেমেন্ট পাঠানোর আগেই এই অর্ডারটি শেষ হয়ে গেছে। কিছুই পাঠানো হয়নি।",
   "exchangePayinDepositRefused": "এই ওয়ালেট থেকে এই অর্ডারের পেমেন্ট করা যাবে না। কিছুই পাঠানো হয়নি।",
@@ -1278,5 +1261,8 @@
   "sellNotEnoughFunds": "এই ওয়ালেটে ফি সহ যথেষ্ট তহবিল নেই। আপনি {amount} পর্যন্ত বিক্রি করতে পারেন।",
   "withdrawInteracSecurityIntro": "ই-ট্রান্সফার গ্রহণ করতে উত্তরটি প্রয়োজন।",
   "exchangePayinExternalForRecipient": "{recipient}-কে {amount}-এর জন্য",
-  "exchangeCopyAmount": "পরিমাণ কপি করুন"
+  "exchangeCopyAmount": "পরিমাণ কপি করুন",
+  "payPaymentMethod": "পেমেন্ট পদ্ধতি",
+  "payRecipientLabel": "প্রাপকের লেবেল",
+  "exchangeSeeTradeDetails": "লেনদেনের বিবরণ দেখুন"
 }

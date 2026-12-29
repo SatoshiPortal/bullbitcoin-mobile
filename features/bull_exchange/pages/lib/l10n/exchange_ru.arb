@@ -589,16 +589,13 @@
     "description": "Generic retry button label"
   },
   "paySinpeBeneficiario": "Бенефициары",
-  "payInstantPayments": "Мгновенные платежи",
   "sellReplaceByFeeActivated": "Замена по фе активирована",
   "payNetworkFees": "Сетевые сборы",
   "sellCompleteKYC": "Полный KYC",
-  "payPayFromWallet": "Платить за кошелек",
   "sellEurBalance": "EUR Баланс",
   "paySinpeEnviado": "СИНПЕ ЭНВИАДО!",
   "sellSecureBitcoinWallet": "Безопасный биткойн-кошелек",
   "paySinpeOrigen": "Происхождение",
-  "payRecipientType": "Тип рецепта",
   "sellCadBalance": "CAD Баланс",
   "sellArsBalance": "Баланс ARS",
   "sellPayFromWallet": "Платить за кошелек",
@@ -634,7 +631,6 @@
   "paySinpeNumeroOrden": "Номер заказа",
   "sellPayoutRecipient": "Получатель выплат",
   "paySinpeNumeroComprobante": "Номер",
-  "paySecureBitcoinWallet": "Безопасный биткойн-кошелек",
   "payRecipientName": "Имя получателя",
   "sellConfirmPayment": "Подтвердить оплату",
   "sellSelectCoinsManually": "Выбрать монеты вручную",
@@ -790,7 +786,6 @@
   "exchangePayinLeaveTitle": "Покинуть этот платёж?",
   "exchangePayinLeaveMessage": "Если вы уже заплатили, биржа всё равно получит платёж. Если нет, заказ истечёт в установленный срок.",
   "exchangePayinStay": "Остаться",
-  "exchangePayinExternalWaiting": "Ожидание вашего платежа…",
   "exchangePayinRefusedByExchange": "Биржа не приняла этот платёж. Обратитесь в поддержку, указав номер заказа.",
   "exchangePayinOrderEnded": "Этот заказ завершился до отправки вашего платежа. Ничего не отправлено.",
   "exchangePayinDepositRefused": "Этот заказ нельзя оплатить из этого кошелька. Ничего не отправлено.",
@@ -911,5 +906,8 @@
   "sellNotEnoughFunds": "В этом кошельке недостаточно средств с учётом комиссии. Можно продать не более {amount}.",
   "withdrawInteracSecurityIntro": "Ответ нужен, чтобы принять перевод e-Transfer.",
   "exchangePayinExternalForRecipient": "за {amount} для {recipient}",
-  "exchangeCopyAmount": "Копировать сумму"
+  "exchangeCopyAmount": "Копировать сумму",
+  "payPaymentMethod": "Способ оплаты",
+  "payRecipientLabel": "Метка получателя",
+  "exchangeSeeTradeDetails": "Детали сделки"
 }

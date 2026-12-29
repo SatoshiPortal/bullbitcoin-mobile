@@ -766,10 +766,6 @@
   "@paySinpeBeneficiario": {
     "description": "Label for beneficiary in SINPE details"
   },
-  "payInstantPayments": "Instant πληρωμές",
-  "@payInstantPayments": {
-    "description": "Display text for instant payment wallet"
-  },
   "sellReplaceByFeeActivated": "Replace-by-fee ενεργοποιημένη",
   "@sellReplaceByFeeActivated": {
     "description": "Label for RBF toggle"
@@ -781,10 +777,6 @@
   "sellCompleteKYC": "Πλήρης KYC",
   "@sellCompleteKYC": {
     "description": "Button to start verification process"
-  },
-  "payPayFromWallet": "Πληρώστε από το πορτοφόλι",
-  "@payPayFromWallet": {
-    "description": "Label for wallet used for payment"
   },
   "sellEurBalance": "EUR EUR EUR EUR EUR EUR ισορροπία ισορροπία",
   "@sellEurBalance": {
@@ -801,10 +793,6 @@
   "paySinpeOrigen": "Προέλευση προέλευσης",
   "@paySinpeOrigen": {
     "description": "Label for origin in SINPE details"
-  },
-  "payRecipientType": "Μαθητής τύπος",
-  "@payRecipientType": {
-    "description": "Label for recipient type"
   },
   "sellCadBalance": "CAD CAD CAD CAD ισορροπία ισορροπία",
   "@sellCadBalance": {
@@ -939,10 +927,6 @@
   "paySinpeNumeroComprobante": "Αριθμός αναφοράς",
   "@paySinpeNumeroComprobante": {
     "description": "Label for reference number in SINPE details"
-  },
-  "paySecureBitcoinWallet": "Secure Bitcoin πορτοφόλι",
-  "@paySecureBitcoinWallet": {
-    "description": "Display text for secure Bitcoin wallet"
   },
   "payRecipientName": "Μαθητές όνομα",
   "@payRecipientName": {
@@ -1154,7 +1138,6 @@
   "exchangePayinLeaveTitle": "Έξοδος από αυτή την πληρωμή;",
   "exchangePayinLeaveMessage": "Αν έχετε ήδη πληρώσει, το ανταλλακτήριο θα τη λάβει κανονικά. Αν όχι, η εντολή λήγει στην προθεσμία της.",
   "exchangePayinStay": "Παραμονή",
-  "exchangePayinExternalWaiting": "Αναμονή για την πληρωμή σας…",
   "exchangePayinRefusedByExchange": "Το ανταλλακτήριο δεν αποδέχτηκε αυτή την πληρωμή. Επικοινωνήστε με την υποστήριξη αναφέροντας τον αριθμό εντολής.",
   "exchangePayinOrderEnded": "Αυτή η εντολή έληξε πριν σταλεί η πληρωμή σας. Δεν στάλθηκε τίποτα.",
   "exchangePayinDepositRefused": "Αυτή η εντολή δεν μπορεί να πληρωθεί από αυτό το πορτοφόλι. Δεν στάλθηκε τίποτα.",
@@ -1275,5 +1258,8 @@
   "sellNotEnoughFunds": "Δεν υπάρχουν αρκετά κεφάλαια σε αυτό το πορτοφόλι, μαζί με τις χρεώσεις. Μπορείτε να πουλήσετε έως {amount}.",
   "withdrawInteracSecurityIntro": "Η απάντηση χρειάζεται για την αποδοχή του e-Transfer.",
   "exchangePayinExternalForRecipient": "για {amount} προς {recipient}",
-  "exchangeCopyAmount": "Αντιγραφή ποσού"
+  "exchangeCopyAmount": "Αντιγραφή ποσού",
+  "payPaymentMethod": "Τρόπος πληρωμής",
+  "payRecipientLabel": "Ετικέτα παραλήπτη",
+  "exchangeSeeTradeDetails": "Δες τις λεπτομέρειες συναλλαγής"
 }

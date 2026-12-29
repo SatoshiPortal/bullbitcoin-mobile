@@ -227,7 +227,9 @@ class RecipientsListTabState extends State<RecipientsListTab> {
   ) {
     return ExchangeRecipientResults(
       controller: _scrollController,
-      // No page answers the current search and filters yet.
+      // No page answers the current search and filters yet. Nothing loaded and
+      // nothing failed counts too: the first fetch starts after the first
+      // frame, so the loading flag alone would flash the empty message.
       firstPageLoading:
           state.failedToLoadRecipients == null &&
           (state.recipients == null || state.isListOutdated),

@@ -645,12 +645,8 @@
   "payToRecipient": "Payer {name}",
   "payMessageOptional": "Message pour le bénéficiaire (facultatif)",
   "payNext": "Suivant",
-  "payRecipientType": "Type de destinataire",
   "payRecipientName": "Nom du destinataire",
   "payOrderNumber": "Numéro de commande",
-  "payPayFromWallet": "Payer depuis le portefeuille",
-  "payInstantPayments": "Paiements instantanés",
-  "paySecureBitcoinWallet": "Portefeuille Bitcoin sécurisé",
   "payFeePriority": "Priorité des frais",
   "payFastest": "Le plus rapide",
   "payNetworkFees": "Frais de réseau",
@@ -801,7 +797,6 @@
   "exchangePayinLeaveTitle": "Quitter ce paiement ?",
   "exchangePayinLeaveMessage": "Si vous avez déjà payé, la plateforme le recevra quand même. Sinon, l’ordre expire à son échéance.",
   "exchangePayinStay": "Rester",
-  "exchangePayinExternalWaiting": "En attente de votre paiement…",
   "exchangePayinRefusedByExchange": "La plateforme n’a pas accepté ce paiement. Contactez le support avec le numéro d’ordre.",
   "exchangePayinOrderEnded": "Cet ordre a pris fin avant l’envoi de votre paiement. Rien n’a été envoyé.",
   "exchangePayinDepositRefused": "Cet ordre ne peut pas être payé depuis ce portefeuille. Rien n’a été envoyé.",
@@ -934,5 +929,8 @@
   "sellNotEnoughFunds": "Fonds insuffisants dans ce portefeuille, frais compris. Vous pouvez vendre jusqu'à {amount}.",
   "withdrawInteracSecurityIntro": "La réponse est nécessaire pour accepter le virement Interac.",
   "exchangePayinExternalForRecipient": "pour {amount} à {recipient}",
-  "exchangeCopyAmount": "Copier le montant"
+  "exchangeCopyAmount": "Copier le montant",
+  "payPaymentMethod": "Mode de paiement",
+  "payRecipientLabel": "Libellé du bénéficiaire",
+  "exchangeSeeTradeDetails": "Voir les détails de l’opération"
 }

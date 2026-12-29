@@ -766,10 +766,6 @@
   "@paySinpeBeneficiario": {
     "description": "Label for beneficiary in SINPE details"
   },
-  "payInstantPayments": "Anında ödeme",
-  "@payInstantPayments": {
-    "description": "Display text for instant payment wallet"
-  },
   "sellReplaceByFeeActivated": "Değiştir-by-fee etkinleştirildi",
   "@sellReplaceByFeeActivated": {
     "description": "Label for RBF toggle"
@@ -781,10 +777,6 @@
   "sellCompleteKYC": "Tamamlanan KC",
   "@sellCompleteKYC": {
     "description": "Button to start verification process"
-  },
-  "payPayFromWallet": "Cüzdandan ödeme",
-  "@payPayFromWallet": {
-    "description": "Label for wallet used for payment"
   },
   "sellEurBalance": "EUR EUR EUR EUR EUR EUR Denge dengesi",
   "@sellEurBalance": {
@@ -801,10 +793,6 @@
   "paySinpeOrigen": "Kökeni",
   "@paySinpeOrigen": {
     "description": "Label for origin in SINPE details"
-  },
-  "payRecipientType": "Recipient type",
-  "@payRecipientType": {
-    "description": "Label for recipient type"
   },
   "sellCadBalance": "CAD CAD CAD Denge dengesi",
   "@sellCadBalance": {
@@ -939,10 +927,6 @@
   "paySinpeNumeroComprobante": "Referans numarası",
   "@paySinpeNumeroComprobante": {
     "description": "Label for reference number in SINPE details"
-  },
-  "paySecureBitcoinWallet": "Güvenli Bitcoin cüzdanı",
-  "@paySecureBitcoinWallet": {
-    "description": "Display text for secure Bitcoin wallet"
   },
   "payRecipientName": "Recipient name",
   "@payRecipientName": {
@@ -1153,7 +1137,6 @@
   "exchangePayinLeaveTitle": "Bu ödemeden çıkılsın mı?",
   "exchangePayinLeaveMessage": "Zaten ödediyseniz borsa ödemeyi yine de alır. Ödemediyseniz emrin süresi son tarihinde dolar.",
   "exchangePayinStay": "Kal",
-  "exchangePayinExternalWaiting": "Ödemeniz bekleniyor…",
   "exchangePayinRefusedByExchange": "Borsa bu ödemeyi kabul etmedi. Emir numarasıyla destekle iletişime geçin.",
   "exchangePayinOrderEnded": "Bu emir, ödemeniz gönderilmeden önce sona erdi. Hiçbir şey gönderilmedi.",
   "exchangePayinDepositRefused": "Bu emir bu cüzdandan ödenemez. Hiçbir şey gönderilmedi.",
@@ -1275,5 +1258,8 @@
   "sellNotEnoughFunds": "Bu cüzdanda ücretler dahil yeterli bakiye yok. En fazla {amount} satabilirsin.",
   "withdrawInteracSecurityIntro": "e-Transfer'i kabul etmek için bu yanıt gerekir.",
   "exchangePayinExternalForRecipient": "{recipient} için {amount} karşılığında",
-  "exchangeCopyAmount": "Tutarı kopyala"
+  "exchangeCopyAmount": "Tutarı kopyala",
+  "payPaymentMethod": "Ödeme yöntemi",
+  "payRecipientLabel": "Alıcı etiketi",
+  "exchangeSeeTradeDetails": "İşlem ayrıntılarını gör"
 }

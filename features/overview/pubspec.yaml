@@ -25,5 +25,6 @@ dependencies:
   sync:
 
 dev_dependencies:
+  flutter_bloc: ^9.1.1
   flutter_test:
     sdk: flutter

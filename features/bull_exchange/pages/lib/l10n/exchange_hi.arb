@@ -766,10 +766,6 @@
   "@paySinpeBeneficiario": {
     "description": "Label for beneficiary in SINPE details"
   },
-  "payInstantPayments": "तत्काल भुगतान",
-  "@payInstantPayments": {
-    "description": "Display text for instant payment wallet"
-  },
   "sellReplaceByFeeActivated": "Replace-by-fee सक्रिय",
   "@sellReplaceByFeeActivated": {
     "description": "Label for RBF toggle"
@@ -781,10 +777,6 @@
   "sellCompleteKYC": "पूरा KYC",
   "@sellCompleteKYC": {
     "description": "Button to start verification process"
-  },
-  "payPayFromWallet": "वॉलेट से भुगतान करें",
-  "@payPayFromWallet": {
-    "description": "Label for wallet used for payment"
   },
   "sellEurBalance": "EUR शेष",
   "@sellEurBalance": {
@@ -801,10 +793,6 @@
   "paySinpeOrigen": "उद्गम",
   "@paySinpeOrigen": {
     "description": "Label for origin in SINPE details"
-  },
-  "payRecipientType": "प्राप्तकर्ता का प्रकार",
-  "@payRecipientType": {
-    "description": "Label for recipient type"
   },
   "sellCadBalance": "CAD शेष",
   "@sellCadBalance": {
@@ -939,10 +927,6 @@
   "paySinpeNumeroComprobante": "संदर्भ संख्या",
   "@paySinpeNumeroComprobante": {
     "description": "Label for reference number in SINPE details"
-  },
-  "paySecureBitcoinWallet": "सुरक्षित Bitcoin वॉलेट",
-  "@paySecureBitcoinWallet": {
-    "description": "Display text for secure Bitcoin wallet"
   },
   "payRecipientName": "प्राप्तकर्ता का नाम",
   "@payRecipientName": {
@@ -1157,7 +1141,6 @@
   "exchangePayinLeaveTitle": "यह भुगतान छोड़ें?",
   "exchangePayinLeaveMessage": "अगर आप भुगतान कर चुके हैं, तो एक्सचेंज को यह फिर भी मिल जाएगा। अगर नहीं, तो ऑर्डर अपनी समय-सीमा पर समाप्त हो जाएगा।",
   "exchangePayinStay": "रुकें",
-  "exchangePayinExternalWaiting": "आपके भुगतान की प्रतीक्षा है…",
   "exchangePayinRefusedByExchange": "एक्सचेंज ने यह भुगतान स्वीकार नहीं किया। ऑर्डर नंबर के साथ सहायता से संपर्क करें।",
   "exchangePayinOrderEnded": "आपका भुगतान भेजे जाने से पहले यह ऑर्डर समाप्त हो गया। कुछ नहीं भेजा गया।",
   "exchangePayinDepositRefused": "इस ऑर्डर का भुगतान इस वॉलेट से नहीं किया जा सकता। कुछ नहीं भेजा गया।",
@@ -1278,5 +1261,8 @@
   "sellNotEnoughFunds": "इस वॉलेट में शुल्क सहित पर्याप्त फंड नहीं है। आप {amount} तक बेच सकते हैं।",
   "withdrawInteracSecurityIntro": "ई-ट्रांसफर स्वीकार करने के लिए उत्तर ज़रूरी है।",
   "exchangePayinExternalForRecipient": "{recipient} को {amount} के लिए",
-  "exchangeCopyAmount": "राशि कॉपी करें"
+  "exchangeCopyAmount": "राशि कॉपी करें",
+  "payPaymentMethod": "भुगतान का तरीका",
+  "payRecipientLabel": "प्राप्तकर्ता का लेबल",
+  "exchangeSeeTradeDetails": "ट्रेड का विवरण देखें"
 }

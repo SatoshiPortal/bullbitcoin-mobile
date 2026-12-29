@@ -619,12 +619,8 @@
   "payToRecipient": "Վճարել՝ {name}",
   "payMessageOptional": "Հաղորդագրություն ստացողին (ըստ ցանկության)",
   "payNext": "Հաջորդը",
-  "payRecipientType": "Ստացողի տեսակ",
   "payRecipientName": "Ստացողի անուն",
   "payOrderNumber": "Պատվերի համար",
-  "payPayFromWallet": "Վճարել դրամապանակից",
-  "payInstantPayments": "Ակնթարթային վճարումներ",
-  "paySecureBitcoinWallet": "Անվտանգ Bitcoin դրամապանակ",
   "payFeePriority": "Վճարի առաջնահերթություն",
   "payFastest": "Ամենաարագը",
   "payNetworkFees": "Ցանցի վճարներ",
@@ -780,7 +776,6 @@
   "exchangePayinLeaveTitle": "Լքե՞լ այս վճարումը",
   "exchangePayinLeaveMessage": "Եթե արդեն վճարել եք, բորսան այն միևնույն է կստանա։ Եթե ոչ, պատվերի ժամկետը կլրանա սահմանված պահին։",
   "exchangePayinStay": "Մնալ",
-  "exchangePayinExternalWaiting": "Սպասում ենք ձեր վճարմանը…",
   "exchangePayinRefusedByExchange": "Բորսան չընդունեց այս վճարումը։ Կապվեք աջակցման ծառայության հետ՝ նշելով պատվերի համարը։",
   "exchangePayinOrderEnded": "Այս պատվերն ավարտվեց՝ նախքան ձեր վճարման ուղարկումը։ Ոչինչ չի ուղարկվել։",
   "exchangePayinDepositRefused": "Այս պատվերը չի կարող վճարվել այս դրամապանակից։ Ոչինչ չի ուղարկվել։",
@@ -901,5 +896,8 @@
   "sellNotEnoughFunds": "Այս դրամապանակում վճարներով հանդերձ բավարար միջոցներ չկան։ Կարող եք վաճառել մինչև {amount}։",
   "withdrawInteracSecurityIntro": "Պատասխանն անհրաժեշտ է e-Transfer-ն ընդունելու համար։",
   "exchangePayinExternalForRecipient": "{amount}՝ {recipient}-ին",
-  "exchangeCopyAmount": "Պատճենել գումարը"
+  "exchangeCopyAmount": "Պատճենել գումարը",
+  "payPaymentMethod": "Վճարման եղանակ",
+  "payRecipientLabel": "Ստացողի պիտակ",
+  "exchangeSeeTradeDetails": "Տեսնել գործարքի մանրամասները"
 }

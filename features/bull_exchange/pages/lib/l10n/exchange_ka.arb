@@ -619,12 +619,8 @@
   "payToRecipient": "გადაუხადე: {name}",
   "payMessageOptional": "შეტყობინება მიმღებისთვის (არასავალდებულო)",
   "payNext": "შემდეგი",
-  "payRecipientType": "მიმღების ტიპი",
   "payRecipientName": "მიმღების სახელი",
   "payOrderNumber": "შეკვეთის ნომერი",
-  "payPayFromWallet": "გადახდა საფულიდან",
-  "payInstantPayments": "მყისიერი გადახდები",
-  "paySecureBitcoinWallet": "დაცული Bitcoin საფულე",
   "payFeePriority": "საკომისიოს პრიორიტეტი",
   "payFastest": "ყველაზე სწრაფი",
   "payNetworkFees": "ქსელის საკომისიო",
@@ -780,7 +776,6 @@
   "exchangePayinLeaveTitle": "დატოვებთ ამ გადახდას?",
   "exchangePayinLeaveMessage": "თუ უკვე გადაიხადეთ, ბირჟა მაინც მიიღებს თანხას. თუ არა, შეკვეთას ვადა გაუვა დადგენილ დროს.",
   "exchangePayinStay": "დარჩენა",
-  "exchangePayinExternalWaiting": "ველოდებით თქვენს გადახდას…",
   "exchangePayinRefusedByExchange": "ბირჟამ ეს გადახდა არ მიიღო. დაუკავშირდით მხარდაჭერას შეკვეთის ნომრით.",
   "exchangePayinOrderEnded": "ეს შეკვეთა თქვენი გადახდის გაგზავნამდე დასრულდა. არაფერი გაიგზავნა.",
   "exchangePayinDepositRefused": "ამ შეკვეთის ამ საფულიდან გადახდა შეუძლებელია. არაფერი გაიგზავნა.",
@@ -901,5 +896,8 @@
   "sellNotEnoughFunds": "ამ საფულეში საკომისიოს ჩათვლით საკმარისი თანხა არ არის. შეგიძლიათ გაყიდოთ {amount}-მდე.",
   "withdrawInteracSecurityIntro": "პასუხი საჭიროა e-Transfer-ის მისაღებად.",
   "exchangePayinExternalForRecipient": "{amount} {recipient}-ისთვის",
-  "exchangeCopyAmount": "თანხის კოპირება"
+  "exchangeCopyAmount": "თანხის კოპირება",
+  "payPaymentMethod": "გადახდის მეთოდი",
+  "payRecipientLabel": "მიმღების იარლიყი",
+  "exchangeSeeTradeDetails": "გარიგების დეტალების ნახვა"
 }

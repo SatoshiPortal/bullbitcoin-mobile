@@ -28,6 +28,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullAmountHero,
         BullAmountScope,
         BullAmountSign,
+        BullDetailsTableItem,
         BullNotice,
         BullNoticeTone,
         BullPageShell,
@@ -201,11 +202,14 @@ List<Page<void>> payPagesFor(
     bool busy = false,
     bool isError = false,
     List<FlowAction> Function(BuildContext)? actions,
+    // Only before a recipient is chosen does the bar name the flow: every
+    // later step leaves it with only Back.
+    bool titled = false,
   }) => page(
     key,
     Builder(
       builder: (context) => FlowStatusView(
-        title: context.loc.payTitle,
+        title: titled ? context.loc.payTitle : null,
         onBack: () => onEvent(const PayBackPressed()),
         headline: headline?.call(context),
         message: message?.call(context),
@@ -298,7 +302,6 @@ List<Page<void>> payPagesFor(
       _sourceKey,
       Builder(
         builder: (context) => PayinSourceView(
-          title: payTitle(context, recipient),
           headline: context.loc.exchangePayWith,
           summary: context.loc.exchangePayWithSummary(
             FormatAmount.fiat(
@@ -308,6 +311,7 @@ List<Page<void>> payPagesFor(
             ),
             FormatAmount.sats(amount.sats),
           ),
+          amountSats: amount.sats,
           ui: ui,
           onPicked: (source) => onEvent(PaySourcePicked(source)),
           onBack: () => onEvent(const PayBackPressed()),
@@ -323,9 +327,10 @@ List<Page<void>> payPagesFor(
         message: (context) => problem.toTranslated(context),
         isError: true,
         actions: (context) => [retry(context), back(context)],
+        titled: true,
       ),
     ],
-    PayLoading() => [status(_recipientKey, busy: true)],
+    PayLoading() => [status(_recipientKey, busy: true, titled: true)],
     PayRecipient(:final refused) => recipientPages(refused: refused),
     PayRequirements(:final requirements) => [
       ...recipientPages(),
@@ -333,7 +338,6 @@ List<Page<void>> payPagesFor(
         _requirementKey,
         Builder(
           builder: (context) => PayoutRequirementView(
-            title: context.loc.payTitle,
             running: requirements,
             onEvent: (event) => onEvent(PayRequirementsChanged(event)),
             onBack: () => onEvent(const PayBackPressed()),
@@ -359,8 +363,9 @@ List<Page<void>> payPagesFor(
             _orderKey,
             Builder(
               builder: (context) {
+                // The exchange rate folds under "See trade details" instead
+                // of riding on the fee row.
                 final spendOptions = SpendOptionsSection(
-                  reviewRate: payinReviewRate(context, quoted.order),
                   spend: spend,
                   changes: states.map(spendOf),
                   current: () => spendOf(current?.call() ?? state),
@@ -379,8 +384,8 @@ List<Page<void>> payPagesFor(
                   fiatCurrency: quoted.order.payoutCurrency,
                   onEvent: (event) => onEvent(PaySpendChanged(event)),
                 );
+                // No bar title: the amount hero heads the review.
                 return QuoteReviewView(
-                  title: context.loc.payTitle,
                   rows: const [],
                   orderReference: quoted.order.orderNumber.toString(),
                   // Prototype `ex-pay-review`: what the recipient gets; the
@@ -393,6 +398,17 @@ List<Page<void>> payPagesFor(
                     ),
                     unit: null,
                   ),
+                  // Prototype `ex-pay-review`: who is paid and how, the
+                  // network fee and payjoin, then what is sent as the last
+                  // line; the rest folds under "See trade details".
+                  details: [
+                    ...payRecipientReviewRows(
+                      context,
+                      recipient: request.recipient,
+                    ),
+                    if (spendOptions.hasRows) spendOptions,
+                    ?spendOptions.payjoin,
+                  ],
                   total: (
                     context.loc.exchangeYouSend,
                     '${exchangeDetailsBitcoin(context, quoted.order.payinAmount, unit: _reviewUnit(context))} ${_reviewUnit(context).code}',
@@ -407,28 +423,17 @@ List<Page<void>> payPagesFor(
                   deadline: quoted.order.confirmationDeadline,
                   refreshLabel: context.loc.exchangePriceHeldFor,
                   links: spendOptions.links,
-                  afterTotal: spendOptions.payjoin,
-                  details: [
-                    ?payinDepositRow(
-                      context,
-                      label: context.loc.payDepositAddress,
-                      order: quoted.order,
-                      source: request.source,
-                    ),
-                    ...recipientReviewRows(
-                      context,
-                      recipient: request.recipient,
-                      methodLabel: context.loc.payRecipientType,
-                      nameLabel: context.loc.payRecipientName,
-                    ),
-                    payinWalletRow(
-                      context,
-                      label: context.loc.payPayFromWallet,
-                      source: request.source,
-                      secureBitcoinWallet: context.loc.paySecureBitcoinWallet,
-                      instantPayments: context.loc.payInstantPayments,
-                    ),
-                    if (spendOptions.hasRows) spendOptions,
+                  tradeDetails: [
+                    if (payinReviewRate(context, quoted.order) case (
+                      final label,
+                      final value,
+                    ))
+                      BullDetailsTableItem(
+                        label: label,
+                        displayValue: value,
+                        mutedLabel: true,
+                        singleLineLabel: true,
+                      ),
                   ],
                   status: status,
                   canConfirm: spendOptionsChosen(spend) is SpendChosen,
@@ -524,7 +529,6 @@ List<Page<void>> payPagesFor(
           _payinKey,
           Builder(
             builder: (context) => PayinView(
-              title: context.loc.payTitle,
               state: payin,
               onEvent: (event) => onEvent(PayPayinChanged(event)),
               onBack: () => onEvent(const PayBackPressed()),

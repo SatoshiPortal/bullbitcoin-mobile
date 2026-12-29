@@ -618,12 +618,8 @@
   "payToRecipient": "Thanh toán cho {name}",
   "payMessageOptional": "Lời nhắn cho người nhận (không bắt buộc)",
   "payNext": "Tiếp",
-  "payRecipientType": "Loại người nhận",
   "payRecipientName": "Tên người nhận",
   "payOrderNumber": "Số đơn hàng",
-  "payPayFromWallet": "Thanh toán từ ví",
-  "payInstantPayments": "Thanh toán tức thời",
-  "paySecureBitcoinWallet": "Ví Bitcoin an toàn",
   "payFeePriority": "Mức độ ưu tiên phí",
   "payFastest": "Nhanh nhất",
   "payNetworkFees": "Phí mạng",
@@ -779,7 +775,6 @@
   "exchangePayinLeaveTitle": "Rời khỏi khoản thanh toán này?",
   "exchangePayinLeaveMessage": "Nếu bạn đã thanh toán, sàn giao dịch vẫn sẽ nhận được. Nếu chưa, lệnh sẽ hết hạn khi đến thời hạn.",
   "exchangePayinStay": "Ở lại",
-  "exchangePayinExternalWaiting": "Đang chờ khoản thanh toán của bạn…",
   "exchangePayinRefusedByExchange": "Sàn giao dịch không chấp nhận khoản thanh toán này. Hãy liên hệ bộ phận hỗ trợ kèm số lệnh.",
   "exchangePayinOrderEnded": "Lệnh này đã kết thúc trước khi khoản thanh toán của bạn được gửi. Chưa có gì được gửi.",
   "exchangePayinDepositRefused": "Không thể thanh toán lệnh này từ ví này. Chưa có gì được gửi.",
@@ -901,5 +896,8 @@
   "sellNotEnoughFunds": "Ví này không đủ tiền, kể cả phí. Bạn có thể bán tối đa {amount}.",
   "withdrawInteracSecurityIntro": "Cần câu trả lời này để nhận khoản e-Transfer.",
   "exchangePayinExternalForRecipient": "cho {amount} tới {recipient}",
-  "exchangeCopyAmount": "Sao chép số tiền"
+  "exchangeCopyAmount": "Sao chép số tiền",
+  "payPaymentMethod": "Phương thức thanh toán",
+  "payRecipientLabel": "Nhãn người nhận",
+  "exchangeSeeTradeDetails": "Xem chi tiết giao dịch"
 }

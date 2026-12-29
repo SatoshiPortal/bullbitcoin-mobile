@@ -710,10 +710,6 @@
   "@dcaSetupContinue": {
     "description": "Continue button on DCA setup"
   },
-  "payInstantPayments": "Okamžité platby",
-  "@payInstantPayments": {
-    "description": "Display text for instant payment wallet"
-  },
   "sellReplaceByFeeActivated": "Nahradit aktivovaný",
   "@sellReplaceByFeeActivated": {
     "description": "Label for RBF toggle"
@@ -726,10 +722,6 @@
   "@sellCompleteKYC": {
     "description": "Button to start verification process"
   },
-  "payPayFromWallet": "Platit z peněženky",
-  "@payPayFromWallet": {
-    "description": "Label for wallet used for payment"
-  },
   "paySinpeEnviado": "SINPE ENVIADO!",
   "@paySinpeEnviado": {
     "description": "Success message for SINPE payment (Spanish, kept as is)"
@@ -737,10 +729,6 @@
   "sellSecureBitcoinWallet": "Secure Bitcoin peněženku",
   "@sellSecureBitcoinWallet": {
     "description": "Display text for secure Bitcoin wallet"
-  },
-  "payRecipientType": "Typ příjemce",
-  "@payRecipientType": {
-    "description": "Label for recipient type"
   },
   "sellArsBalance": "ARS Bilance",
   "@sellArsBalance": {
@@ -839,10 +827,6 @@
   "paySinpeNumeroComprobante": "Referenční číslo",
   "@paySinpeNumeroComprobante": {
     "description": "Label for reference number in SINPE details"
-  },
-  "paySecureBitcoinWallet": "Secure Bitcoin peněženku",
-  "@paySecureBitcoinWallet": {
-    "description": "Display text for secure Bitcoin wallet"
   },
   "payRecipientName": "Název příjemce",
   "@payRecipientName": {
@@ -1050,7 +1034,6 @@
   "exchangePayinLeaveTitle": "Opustit tuto platbu?",
   "exchangePayinLeaveMessage": "Pokud jste již zaplatili, burza platbu i tak přijme. Pokud ne, objednávka ve své lhůtě vyprší.",
   "exchangePayinStay": "Zůstat",
-  "exchangePayinExternalWaiting": "Čekáme na vaši platbu…",
   "exchangePayinRefusedByExchange": "Burza tuto platbu nepřijala. Kontaktujte podporu s číslem objednávky.",
   "exchangePayinOrderEnded": "Tato objednávka skončila dříve, než byla vaše platba odeslána. Nic nebylo odesláno.",
   "exchangePayinDepositRefused": "Tuto objednávku nelze zaplatit z této peněženky. Nic nebylo odesláno.",
@@ -1170,5 +1153,8 @@
   "sellNotEnoughFunds": "V této peněžence není dost prostředků včetně poplatků. Můžeš prodat až {amount}.",
   "withdrawInteracSecurityIntro": "Odpověď je potřeba k přijetí převodu e-Transfer.",
   "exchangePayinExternalForRecipient": "za {amount} pro {recipient}",
-  "exchangeCopyAmount": "Kopírovat částku"
+  "exchangeCopyAmount": "Kopírovat částku",
+  "payPaymentMethod": "Platební metoda",
+  "payRecipientLabel": "Štítek příjemce",
+  "exchangeSeeTradeDetails": "Zobrazit podrobnosti obchodu"
 }

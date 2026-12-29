@@ -770,17 +770,9 @@
   "@sellReplaceByFeeActivated": {
     "description": "Label for RBF toggle"
   },
-  "payInstantPayments": "Pagamentos imediatos",
-  "@payInstantPayments": {
-    "description": "Display text for instant payment wallet"
-  },
   "payNetworkFees": "Taxas de rede",
   "@payNetworkFees": {
     "description": "Label for network fees amount"
-  },
-  "payPayFromWallet": "Pagar da carteira",
-  "@payPayFromWallet": {
-    "description": "Label for wallet used for payment"
   },
   "sellCompleteKYC": "KYC completo",
   "@sellCompleteKYC": {
@@ -801,10 +793,6 @@
   "paySinpeOrigen": "Origem",
   "@paySinpeOrigen": {
     "description": "Label for origin in SINPE details"
-  },
-  "payRecipientType": "Tipo de destinatário",
-  "@payRecipientType": {
-    "description": "Label for recipient type"
   },
   "sellCadBalance": "CADA Balanço",
   "@sellCadBalance": {
@@ -964,10 +952,6 @@
   "paySinpeNumeroComprobante": "Número de referência",
   "@paySinpeNumeroComprobante": {
     "description": "Label for reference number in SINPE details"
-  },
-  "paySecureBitcoinWallet": "Carteira Bitcoin segura",
-  "@paySecureBitcoinWallet": {
-    "description": "Display text for secure Bitcoin wallet"
   },
   "sellAdvancedSettings": "Configurações avançadas",
   "@sellAdvancedSettings": {
@@ -1154,7 +1138,6 @@
   "exchangePayinLeaveTitle": "Sair deste pagamento?",
   "exchangePayinLeaveMessage": "Se você já pagou, a exchange ainda vai recebê-lo. Caso contrário, a ordem expira no prazo final.",
   "exchangePayinStay": "Ficar",
-  "exchangePayinExternalWaiting": "Aguardando seu pagamento…",
   "exchangePayinRefusedByExchange": "A exchange não aceitou este pagamento. Entre em contato com o suporte informando o número da ordem.",
   "exchangePayinOrderEnded": "Esta ordem terminou antes do envio do seu pagamento. Nada foi enviado.",
   "exchangePayinDepositRefused": "Esta ordem não pode ser paga com esta carteira. Nada foi enviado.",
@@ -1275,5 +1258,8 @@
   "sellNotEnoughFunds": "Saldo insuficiente nesta carteira, incluindo as taxas. Você pode vender até {amount}.",
   "withdrawInteracSecurityIntro": "A resposta é necessária para aceitar a transferência eletrônica.",
   "exchangePayinExternalForRecipient": "por {amount} para {recipient}",
-  "exchangeCopyAmount": "Copiar valor"
+  "exchangeCopyAmount": "Copiar valor",
+  "payPaymentMethod": "Forma de pagamento",
+  "payRecipientLabel": "Rótulo do destinatário",
+  "exchangeSeeTradeDetails": "Ver detalhes da operação"
 }

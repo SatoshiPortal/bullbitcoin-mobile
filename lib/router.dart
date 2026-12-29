@@ -160,12 +160,17 @@ class AppRouter {
   static Widget _payWalletCards(
     BuildContext context,
     ValueChanged<({WalletKey key, String? label, bool isDefault})>? onSelected,
+    int amountSats,
   ) => ValueListenableBuilder<OverviewHomeState>(
     valueListenable: locator<OverviewHomeController>(),
     builder: (context, state, _) => WalletPicker.localSigners(
       rows: state.rows,
       copy: _walletPickerCopy(context),
       onSelected: onSelected,
+      needs: (
+        sats: amountSats,
+        shortLabel: context.loc.sendInsufficientBalance,
+      ),
     ),
   );
 

@@ -906,10 +906,6 @@
   "@sellKycPendingDescription": {
     "description": "Description explaining user must complete KYC before proceeding"
   },
-  "payRecipientType": "Recipient type",
-  "@payRecipientType": {
-    "description": "Label for recipient type"
-  },
   "payRecipientName": "Recipient name",
   "@payRecipientName": {
     "description": "Label for recipient name"
@@ -917,18 +913,6 @@
   "payOrderNumber": "Order number",
   "@payOrderNumber": {
     "description": "Label for order number"
-  },
-  "payPayFromWallet": "Wallet se pay karein",
-  "@payPayFromWallet": {
-    "description": "Label for wallet used for payment"
-  },
-  "payInstantPayments": "Instant payments",
-  "@payInstantPayments": {
-    "description": "Display text for instant payment wallet"
-  },
-  "paySecureBitcoinWallet": "Surakshit Bitcoin wallet",
-  "@paySecureBitcoinWallet": {
-    "description": "Display text for secure Bitcoin wallet"
   },
   "payFeePriority": "Fee Priority",
   "@payFeePriority": {
@@ -1157,7 +1141,6 @@
   "exchangePayinLeaveTitle": "Yeh payment chhodein?",
   "exchangePayinLeaveMessage": "Agar aap pay kar chuke hain, toh exchange ko yeh phir bhi mil jayega. Agar nahi, toh order apni deadline par expire ho jayega.",
   "exchangePayinStay": "Rukein",
-  "exchangePayinExternalWaiting": "Aapke payment ka intezaar hai…",
   "exchangePayinRefusedByExchange": "Exchange ne yeh payment accept nahi kiya. Order number ke saath support se sampark karein.",
   "exchangePayinOrderEnded": "Aapka payment bhejne se pehle yeh order khatam ho gaya. Kuch nahi bheja gaya.",
   "exchangePayinDepositRefused": "Is order ka payment is wallet se nahi ho sakta. Kuch nahi bheja gaya.",
@@ -1278,5 +1261,8 @@
   "sellNotEnoughFunds": "Is wallet mein fees sahit paryapt fund nahi hai. Aap {amount} tak bech sakte hain.",
   "withdrawInteracSecurityIntro": "e-Transfer accept karne ke liye jawab zaroori hai.",
   "exchangePayinExternalForRecipient": "{recipient} ko {amount} ke liye",
-  "exchangeCopyAmount": "Rashi copy karein"
+  "exchangeCopyAmount": "Rashi copy karein",
+  "payPaymentMethod": "Bhugtan ka tarika",
+  "payRecipientLabel": "Praptkarta ka label",
+  "exchangeSeeTradeDetails": "Trade ka vivaran dekho"
 }

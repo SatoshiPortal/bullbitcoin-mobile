@@ -686,10 +686,6 @@
   "@paySinpeBeneficiario": {
     "description": "Label for beneficiary in SINPE details"
   },
-  "payInstantPayments": "Моментални плащания",
-  "@payInstantPayments": {
-    "description": "Display text for instant payment wallet"
-  },
   "sellReplaceByFeeActivated": "Replace-by-fee е активирана",
   "@sellReplaceByFeeActivated": {
     "description": "Label for RBF toggle"
@@ -701,10 +697,6 @@
   "sellCompleteKYC": "Завършете KYC верификацията",
   "@sellCompleteKYC": {
     "description": "Button to start verification process"
-  },
-  "payPayFromWallet": "Плати от портфейла",
-  "@payPayFromWallet": {
-    "description": "Label for wallet used for payment"
   },
   "sellEurBalance": "Баланс EUR",
   "@sellEurBalance": {
@@ -721,10 +713,6 @@
   "paySinpeOrigen": "Произход",
   "@paySinpeOrigen": {
     "description": "Label for origin in SINPE details"
-  },
-  "payRecipientType": "Тип получател",
-  "@payRecipientType": {
-    "description": "Label for recipient type"
   },
   "sellCadBalance": "Баланс CAD",
   "@sellCadBalance": {
@@ -847,10 +835,6 @@
   "paySinpeNumeroComprobante": "==WEBLATE_PART==\nРеференционен номер",
   "@paySinpeNumeroComprobante": {
     "description": "Label for reference number in SINPE details"
-  },
-  "paySecureBitcoinWallet": "Сигурен портфейл за Биткойн",
-  "@paySecureBitcoinWallet": {
-    "description": "Display text for secure Bitcoin wallet"
   },
   "payRecipientName": "Име на получателя",
   "@payRecipientName": {
@@ -1052,7 +1036,6 @@
   "exchangePayinLeaveTitle": "Напускане на това плащане?",
   "exchangePayinLeaveMessage": "Ако вече сте платили, борсата пак ще го получи. Ако не, поръчката изтича в крайния си срок.",
   "exchangePayinStay": "Остани",
-  "exchangePayinExternalWaiting": "Изчакваме плащането ви…",
   "exchangePayinRefusedByExchange": "Борсата не прие това плащане. Свържете се с поддръжката, като посочите номера на поръчката.",
   "exchangePayinOrderEnded": "Тази поръчка приключи, преди плащането ви да бъде изпратено. Нищо не е изпратено.",
   "exchangePayinDepositRefused": "Тази поръчка не може да бъде платена от този портфейл. Нищо не е изпратено.",
@@ -1173,5 +1156,8 @@
   "sellNotEnoughFunds": "Няма достатъчно средства в този портфейл, включително таксите. Можеш да продадеш до {amount}.",
   "withdrawInteracSecurityIntro": "Отговорът е нужен, за да се приеме e-Transfer преводът.",
   "exchangePayinExternalForRecipient": "за {amount} към {recipient}",
-  "exchangeCopyAmount": "Копирай сумата"
+  "exchangeCopyAmount": "Копирай сумата",
+  "payPaymentMethod": "Начин на плащане",
+  "payRecipientLabel": "Етикет на получателя",
+  "exchangeSeeTradeDetails": "Виж подробностите за сделката"
 }

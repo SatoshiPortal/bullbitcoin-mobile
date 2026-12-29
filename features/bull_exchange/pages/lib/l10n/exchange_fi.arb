@@ -620,12 +620,8 @@
   "payToRecipient": "Maksa: {name}",
   "payMessageOptional": "Viesti vastaanottajalle (valinnainen)",
   "payNext": "Seuraava",
-  "payRecipientType": "Vastaanottajan tyyppi",
   "payRecipientName": "Vastaanottajan nimi",
   "payOrderNumber": "Tilausnumero",
-  "payPayFromWallet": "Maksa lompakosta",
-  "payInstantPayments": "Välittömät maksut",
-  "paySecureBitcoinWallet": "Turvallinen Bitcoin-lompakko",
   "payFeePriority": "Kulujen prioriteetti",
   "payFastest": "Nopein",
   "payNetworkFees": "Verkkokulut",
@@ -790,7 +786,6 @@
   "exchangePayinLeaveTitle": "Poistutaanko tästä maksusta?",
   "exchangePayinLeaveMessage": "Jos olet jo maksanut, pörssi saa maksun silti. Muuten tilaus vanhenee määräaikanaan.",
   "exchangePayinStay": "Pysy",
-  "exchangePayinExternalWaiting": "Odotetaan maksuasi…",
   "exchangePayinRefusedByExchange": "Pörssi ei hyväksynyt tätä maksua. Ota yhteyttä tukeen ja kerro tilausnumero.",
   "exchangePayinOrderEnded": "Tämä tilaus päättyi ennen kuin maksusi lähetettiin. Mitään ei lähetetty.",
   "exchangePayinDepositRefused": "Tätä tilausta ei voi maksaa tästä lompakosta. Mitään ei lähetetty.",
@@ -911,5 +906,8 @@
   "sellNotEnoughFunds": "Lompakossa ei ole tarpeeksi varoja kuluineen. Voit myydä enintään {amount}.",
   "withdrawInteracSecurityIntro": "Vastausta tarvitaan e-Transfer-siirron vastaanottamiseen.",
   "exchangePayinExternalForRecipient": "hintaan {amount} vastaanottajalle {recipient}",
-  "exchangeCopyAmount": "Kopioi summa"
+  "exchangeCopyAmount": "Kopioi summa",
+  "payPaymentMethod": "Maksutapa",
+  "payRecipientLabel": "Vastaanottajan tunniste",
+  "exchangeSeeTradeDetails": "Näytä kaupan tiedot"
 }

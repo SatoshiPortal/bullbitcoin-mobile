@@ -24,6 +24,7 @@ class BullListGroup extends StatelessWidget {
     super.key,
     required this.children,
     this.dividerIndent = 0,
+    this.dividerColor,
   });
 
   /// Rows to render. Separated only between adjacent items.
@@ -31,6 +32,10 @@ class BullListGroup extends StatelessWidget {
 
   /// Optional directional start indent for the internal dividers.
   final double dividerIndent;
+
+  /// The dividers' colour; [BullTheme.outlineVariant] when null. Set it to
+  /// match neighbouring rows that draw their own rule, such as wallet cards.
+  final Color? dividerColor;
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +50,7 @@ class BullListGroup extends StatelessWidget {
               height: BullSizes.borderHairline,
               thickness: BullSizes.borderHairline,
               indent: dividerIndent,
-              color: colors.outlineVariant,
+              color: dividerColor ?? colors.outlineVariant,
             ),
           children[i],
         ],

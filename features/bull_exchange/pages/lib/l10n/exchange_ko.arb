@@ -673,10 +673,6 @@
   "@dcaSetupTitle": {
     "description": "AppBar title for DCA setup screen"
   },
-  "payInstantPayments": "즉시 결제",
-  "@payInstantPayments": {
-    "description": "Display text for instant payment wallet"
-  },
   "sellReplaceByFeeActivated": "Replace-by-fee 활성화",
   "@sellReplaceByFeeActivated": {
     "description": "Label for RBF toggle"
@@ -688,10 +684,6 @@
   "sellCompleteKYC": "완료 KYC",
   "@sellCompleteKYC": {
     "description": "Button to start verification process"
-  },
-  "payPayFromWallet": "지갑에서 지불",
-  "@payPayFromWallet": {
-    "description": "Label for wallet used for payment"
   },
   "sellEurBalance": "EUR 유로 (주)",
   "@sellEurBalance": {
@@ -822,10 +814,6 @@
   "paySinpeNumeroComprobante": "참고 번호",
   "@paySinpeNumeroComprobante": {
     "description": "Label for reference number in SINPE details"
-  },
-  "paySecureBitcoinWallet": "Bitcoin 지갑 보안",
-  "@paySecureBitcoinWallet": {
-    "description": "Display text for secure Bitcoin wallet"
   },
   "payRecipientName": "이름 *",
   "@payRecipientName": {
@@ -1028,7 +1016,6 @@
   "exchangePayinLeaveTitle": "이 결제를 나갈까요?",
   "exchangePayinLeaveMessage": "이미 결제했다면 거래소는 그대로 받게 됩니다. 결제하지 않았다면 주문은 기한에 만료됩니다.",
   "exchangePayinStay": "머무르기",
-  "exchangePayinExternalWaiting": "결제를 기다리는 중…",
   "exchangePayinRefusedByExchange": "거래소가 이 결제를 받지 않았습니다. 주문 번호와 함께 고객 지원에 문의하세요.",
   "exchangePayinOrderEnded": "결제를 보내기 전에 이 주문이 종료되었습니다. 아무것도 전송되지 않았습니다.",
   "exchangePayinDepositRefused": "이 주문은 이 지갑으로 결제할 수 없습니다. 아무것도 전송되지 않았습니다.",
@@ -1148,5 +1135,8 @@
   "sellNotEnoughFunds": "수수료를 포함하면 이 지갑의 잔액이 부족합니다. 최대 {amount}까지 판매할 수 있습니다.",
   "withdrawInteracSecurityIntro": "e-Transfer를 받으려면 이 답변이 필요합니다.",
   "exchangePayinExternalForRecipient": "{recipient}에게 {amount}",
-  "exchangeCopyAmount": "금액 복사"
+  "exchangeCopyAmount": "금액 복사",
+  "payPaymentMethod": "결제 수단",
+  "payRecipientLabel": "수취인 라벨",
+  "exchangeSeeTradeDetails": "거래 세부정보 보기"
 }

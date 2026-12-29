@@ -2776,10 +2776,6 @@
   "@payNext": {
     "description": "Button that leaves the pay amount step"
   },
-  "payRecipientType": "Recipient type",
-  "@payRecipientType": {
-    "description": "Label for recipient type"
-  },
   "payRecipientName": "Recipient name",
   "@payRecipientName": {
     "description": "Label for recipient name"
@@ -2787,18 +2783,6 @@
   "payOrderNumber": "Order number",
   "@payOrderNumber": {
     "description": "Label for order number"
-  },
-  "payPayFromWallet": "Pay from wallet",
-  "@payPayFromWallet": {
-    "description": "Label for wallet used for payment"
-  },
-  "payInstantPayments": "Instant payments",
-  "@payInstantPayments": {
-    "description": "Display text for instant payment wallet"
-  },
-  "paySecureBitcoinWallet": "Secure Bitcoin wallet",
-  "@paySecureBitcoinWallet": {
-    "description": "Display text for secure Bitcoin wallet"
   },
   "payFeePriority": "Fee priority",
   "@payFeePriority": {
@@ -3352,10 +3336,6 @@
   "exchangePayinStay": "Stay",
   "@exchangePayinStay": {
     "description": "Payin from an external wallet: cancel leaving"
-  },
-  "exchangePayinExternalWaiting": "Waiting for your payment…",
-  "@exchangePayinExternalWaiting": {
-    "description": "Payin from an external wallet: the order watch is running"
   },
   "exchangePayinRefusedByExchange": "The exchange did not accept this payment. Contact support with the order number.",
   "@exchangePayinRefusedByExchange": {
@@ -3929,5 +3909,17 @@
   "exchangeCopyAmount": "Copy amount",
   "@exchangeCopyAmount": {
     "description": "Button that copies the exact bitcoin amount to send from another wallet."
+  },
+  "payPaymentMethod": "Payment method",
+  "@payPaymentMethod": {
+    "description": "Pay review: the row naming how the recipient is paid (for example Interac e-Transfer or SINPE)"
+  },
+  "payRecipientLabel": "Recipient label",
+  "@payRecipientLabel": {
+    "description": "Pay review: the row with the label the user gave the recipient"
+  },
+  "exchangeSeeTradeDetails": "See trade details",
+  "@exchangeSeeTradeDetails": {
+    "description": "Review: disclosure that opens the less used trade details (exchange rate, order number, deposit address)"
   }
 }

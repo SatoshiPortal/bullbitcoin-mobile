@@ -740,10 +740,6 @@
   "@paySinpeBeneficiario": {
     "description": "Label for beneficiary in SINPE details"
   },
-  "payInstantPayments": "การชําระเงินทันที",
-  "@payInstantPayments": {
-    "description": "Display text for instant payment wallet"
-  },
   "sellReplaceByFeeActivated": "แทนที่การเปิดใช้งาน",
   "@sellReplaceByFeeActivated": {
     "description": "Label for RBF toggle"
@@ -755,10 +751,6 @@
   "sellCompleteKYC": "สมบูรณ์แบบ",
   "@sellCompleteKYC": {
     "description": "Button to start verification process"
-  },
-  "payPayFromWallet": "ชําระเงินจากกระเป๋าเงิน",
-  "@payPayFromWallet": {
-    "description": "Label for wallet used for payment"
   },
   "sellEurBalance": "EUR สมดุล",
   "@sellEurBalance": {
@@ -775,10 +767,6 @@
   "paySinpeOrigen": "สถานที่กําเนิด",
   "@paySinpeOrigen": {
     "description": "Label for origin in SINPE details"
-  },
-  "payRecipientType": "ประเภทประเภท",
-  "@payRecipientType": {
-    "description": "Label for recipient type"
   },
   "sellCadBalance": "CAD สมดุล",
   "@sellCadBalance": {
@@ -905,10 +893,6 @@
   "paySinpeNumeroComprobante": "รายการ",
   "@paySinpeNumeroComprobante": {
     "description": "Label for reference number in SINPE details"
-  },
-  "paySecureBitcoinWallet": "ลายนิ้วมือ Bitcoin",
-  "@paySecureBitcoinWallet": {
-    "description": "Display text for secure Bitcoin wallet"
   },
   "payRecipientName": "ชื่อ",
   "@payRecipientName": {
@@ -1114,7 +1098,6 @@
   "exchangePayinLeaveTitle": "ออกจากการชำระเงินนี้หรือไม่?",
   "exchangePayinLeaveMessage": "หากคุณชำระเงินแล้ว แพลตฟอร์มซื้อขายจะยังคงได้รับเงิน หากยังไม่ได้ชำระ คำสั่งจะหมดอายุเมื่อถึงกำหนดเวลา",
   "exchangePayinStay": "อยู่ต่อ",
-  "exchangePayinExternalWaiting": "กำลังรอการชำระเงินของคุณ…",
   "exchangePayinRefusedByExchange": "แพลตฟอร์มซื้อขายไม่รับการชำระเงินนี้ โปรดติดต่อฝ่ายสนับสนุนพร้อมหมายเลขคำสั่ง",
   "exchangePayinOrderEnded": "คำสั่งนี้สิ้นสุดก่อนที่จะส่งการชำระเงินของคุณ ไม่มีสิ่งใดถูกส่ง",
   "exchangePayinDepositRefused": "ไม่สามารถชำระคำสั่งนี้จากกระเป๋าเงินนี้ได้ ไม่มีสิ่งใดถูกส่ง",
@@ -1235,5 +1218,8 @@
   "sellNotEnoughFunds": "เงินในกระเป๋านี้ไม่พอเมื่อรวมค่าธรรมเนียม คุณขายได้สูงสุด {amount}",
   "withdrawInteracSecurityIntro": "ต้องใช้คำตอบนี้เพื่อรับ e-Transfer",
   "exchangePayinExternalForRecipient": "สำหรับ {amount} ถึง {recipient}",
-  "exchangeCopyAmount": "คัดลอกจำนวน"
+  "exchangeCopyAmount": "คัดลอกจำนวน",
+  "payPaymentMethod": "วิธีชำระเงิน",
+  "payRecipientLabel": "ป้ายกำกับผู้รับ",
+  "exchangeSeeTradeDetails": "ดูรายละเอียดการซื้อขาย"
 }

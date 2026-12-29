@@ -766,10 +766,6 @@
   "@paySinpeBeneficiario": {
     "description": "Label for beneficiary in SINPE details"
   },
-  "payInstantPayments": "المدفوعات الثابتة",
-  "@payInstantPayments": {
-    "description": "Display text for instant payment wallet"
-  },
   "sellReplaceByFeeActivated": "الاستبدال بالتفريغ",
   "@sellReplaceByFeeActivated": {
     "description": "Label for RBF toggle"
@@ -781,10 +777,6 @@
   "sellCompleteKYC": "Complete KYC",
   "@sellCompleteKYC": {
     "description": "Button to start verification process"
-  },
-  "payPayFromWallet": "الدفع من المحفظة",
-  "@payPayFromWallet": {
-    "description": "Label for wallet used for payment"
   },
   "sellEurBalance": "EUR الرصيد",
   "@sellEurBalance": {
@@ -801,10 +793,6 @@
   "paySinpeOrigen": "Origin",
   "@paySinpeOrigen": {
     "description": "Label for origin in SINPE details"
-  },
-  "payRecipientType": "النوع المتلقي",
-  "@payRecipientType": {
-    "description": "Label for recipient type"
   },
   "sellCadBalance": "CAD الرصيد",
   "@sellCadBalance": {
@@ -939,10 +927,6 @@
   "paySinpeNumeroComprobante": "رقم المرجع",
   "@paySinpeNumeroComprobante": {
     "description": "Label for reference number in SINPE details"
-  },
-  "paySecureBitcoinWallet": "محفظة بيتكين آمنة",
-  "@paySecureBitcoinWallet": {
-    "description": "Display text for secure Bitcoin wallet"
   },
   "payRecipientName": "الاسم المستقبِل",
   "@payRecipientName": {
@@ -1154,7 +1138,6 @@
   "exchangePayinLeaveTitle": "مغادرة هذه الدفعة؟",
   "exchangePayinLeaveMessage": "إذا كنت قد دفعت بالفعل، فستستلمها المنصة. وإن لم تدفع، تنتهي صلاحية الطلب عند موعده النهائي.",
   "exchangePayinStay": "البقاء",
-  "exchangePayinExternalWaiting": "في انتظار دفعتك…",
   "exchangePayinRefusedByExchange": "لم تقبل المنصة هذه الدفعة. تواصل مع الدعم وأرسل رقم الطلب.",
   "exchangePayinOrderEnded": "انتهى هذا الطلب قبل إرسال دفعتك. لم يُرسَل أي شيء.",
   "exchangePayinDepositRefused": "لا يمكن دفع هذا الطلب من هذه المحفظة. لم يُرسَل أي شيء.",
@@ -1275,5 +1258,8 @@
   "sellNotEnoughFunds": "لا توجد أموال كافية في هذه المحفظة، بما في ذلك الرسوم. يمكنك بيع ما يصل إلى {amount}.",
   "withdrawInteracSecurityIntro": "الإجابة مطلوبة لقبول التحويل الإلكتروني.",
   "exchangePayinExternalForRecipient": "مقابل {amount} إلى {recipient}",
-  "exchangeCopyAmount": "نسخ المبلغ"
+  "exchangeCopyAmount": "نسخ المبلغ",
+  "payPaymentMethod": "طريقة الدفع",
+  "payRecipientLabel": "تسمية المستلم",
+  "exchangeSeeTradeDetails": "عرض تفاصيل الصفقة"
 }
