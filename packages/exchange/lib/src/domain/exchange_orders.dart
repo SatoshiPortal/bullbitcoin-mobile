@@ -8,6 +8,14 @@ import 'entities/sepa_payment_processor.dart';
 import 'exchange_call_result.dart';
 import 'exchange_failure.dart';
 
+/// Cached regular exchange orders returned without network I/O.
+final class CachedExchangeOrders {
+  final List<Order> orders;
+  final bool isWarm;
+
+  const CachedExchangeOrders({required this.orders, required this.isWarm});
+}
+
 /// Orders for the selected backend; requests require the matching session.
 abstract interface class ExchangeOrders {
   /// [payjoinBip21] replaces [toAddress] on the wire when set: the exchange then
@@ -95,9 +103,29 @@ abstract interface class ExchangeOrders {
   @useResult
   Future<Result<Order?, ExchangeFailure>> getOrderByTxId(String txId);
 
+  /// Instant local cache read (zero network I/O) for passive history display.
+  /// Returns an empty cold result when unauthenticated, non-active, or degraded.
+  @useResult
+  Future<Result<CachedExchangeOrders, ExchangeFailure>> getCachedOrders({
+    int? limit,
+    int? offset,
+    OrderType? type,
+  });
+
   /// No stored session returns an empty history, not proof of no pending orders.
+  /// Uses incremental head sync + periodic full reconciliation when cache is
+  /// available, returning passive display orders.
   @useResult
   Future<Result<List<Order>, ExchangeFailure>> getOrders({
+    int? limit,
+    int? offset,
+    OrderType? type,
+  });
+
+  /// Direct full network order scan with zero cache read or overlay injection.
+  /// Used by authoritative paths (CSV export and `WriteOutcomeUnknown` recovery).
+  @useResult
+  Future<Result<List<Order>, ExchangeFailure>> getOrdersUncached({
     int? limit,
     int? offset,
     OrderType? type,
