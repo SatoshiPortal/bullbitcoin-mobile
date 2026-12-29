@@ -36,7 +36,7 @@ void main() {
     when(
       () => read.execute(
         walletId: null,
-        exchangeOrdersMode: ExchangeOrdersMode.skip,
+        exchangeOrdersMode: ExchangeOrdersMode.cachedOnly,
       ),
     ).thenAnswer(
       (_) async => Ok(
@@ -89,7 +89,7 @@ void main() {
     verify(
       () => read.execute(
         walletId: null,
-        exchangeOrdersMode: ExchangeOrdersMode.skip,
+        exchangeOrdersMode: ExchangeOrdersMode.cachedOnly,
       ),
     ).called(1);
     await tester.pump(const Duration(seconds: 4));

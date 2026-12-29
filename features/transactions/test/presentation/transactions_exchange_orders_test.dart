@@ -16,7 +16,7 @@ void main() {
     when(
       () => read.execute(
         walletId: any(named: 'walletId'),
-        exchangeOrdersMode: ExchangeOrdersMode.skip,
+        exchangeOrdersMode: ExchangeOrdersMode.cachedOnly,
       ),
     ).thenAnswer(
       (_) async => const Ok(

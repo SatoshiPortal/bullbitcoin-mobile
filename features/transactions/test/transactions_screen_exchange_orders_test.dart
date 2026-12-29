@@ -1,6 +1,7 @@
 import 'package:transactions_pages/transactions_pages.dart';
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegate;
+import 'package:bull_ui/bull_ui.dart'
+    show BullText, BullThemeX, bullUiLocalizationsDelegate;
 import 'package:exchange/exchange.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
 import 'package:transactions/src/views/transactions_view.dart';
+import 'package:transactions/src/widgets/exchange_order_warning.dart';
 import 'package:transactions/testing.dart';
 
 class _Read extends Mock implements GetTransactionsUsecase {}
@@ -25,7 +27,7 @@ void main() {
     when(
       () => read.execute(
         walletId: any(named: 'walletId'),
-        exchangeOrdersMode: ExchangeOrdersMode.skip,
+        exchangeOrdersMode: ExchangeOrdersMode.cachedOnly,
       ),
     ).thenAnswer(
       (_) async => const Ok(
@@ -92,6 +94,11 @@ void main() {
     await pumpScreen(tester);
 
     expect(find.text(_notice), findsOneWidget);
+    expect(find.byType(ExchangeOrderWarning), findsNothing);
+    final error = tester.widget<BullText>(
+      find.ancestor(of: find.text(_notice), matching: find.byType(BullText)),
+    );
+    expect(error.color, tester.element(find.text(_notice)).bull.error);
     expect(reads, 1);
 
     answer(const ExchangeOrdersMerged());
@@ -100,6 +107,40 @@ void main() {
 
     expect(reads, 2);
     expect(find.text(_notice), findsNothing);
+  });
+
+  testWidgets('stale orders use an amber warning with a working Retry', (
+    tester,
+  ) async {
+    answer(const ExchangeOrdersStale(ExchangeNetworkFailure()));
+    await cubit.loadTxs();
+    await pumpScreen(tester);
+    expect(find.text(_notice), findsNothing);
+    expect(
+      find.text('Showing cached exchange orders — couldn’t refresh.'),
+      findsOneWidget,
+    );
+    final warning = find.byType(ExchangeOrderWarning);
+    final decoration =
+        tester
+                .widget<Container>(
+                  find.descendant(
+                    of: warning,
+                    matching: find.byWidgetPredicate(
+                      (widget) =>
+                          widget is Container &&
+                          widget.decoration is BoxDecoration,
+                    ),
+                  ),
+                )
+                .decoration
+            as BoxDecoration;
+    expect(decoration.color, tester.element(warning).bull.warningContainer);
+    answer(const ExchangeOrdersMerged());
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(reads, 2);
+    expect(warning, findsNothing);
   });
 
   for (final quiet in const <ExchangeOrdersInHistory>[

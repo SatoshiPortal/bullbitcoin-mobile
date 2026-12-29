@@ -127,13 +127,12 @@ class TransactionsCubit extends Cubit<TransactionsState> {
   }
 
   Future<void> _loadTxs() async {
-    // Load local txs from db to get latest state from tx details page updates
     emit(state.copyWith(isSyncing: true));
 
-    if (state.transactions == null && !state.exchangeOnly) {
+    if (state.transactions == null) {
       final local = await _getTransactionsUsecase.execute(
         walletId: state.walletId,
-        exchangeOrdersMode: ExchangeOrdersMode.skip,
+        exchangeOrdersMode: ExchangeOrdersMode.cachedOnly,
       );
       if (_closing) return;
       if (local case Ok(:final value)) {
@@ -145,8 +144,8 @@ class TransactionsCubit extends Cubit<TransactionsState> {
           failure: null,
         );
         if (isFinal ||
-            preview.filteredTransactionsByDay?.isNotEmpty == true ||
-            preview.ongoingSwaps?.isNotEmpty == true) {
+            value.exchangeOrders is ExchangeOrdersCached ||
+            value.transactions.isNotEmpty) {
           _loadGeneration++;
           emit(preview);
         }

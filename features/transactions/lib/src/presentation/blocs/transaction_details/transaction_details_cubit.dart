@@ -55,6 +55,7 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
     required this._broadcastOriginalTransactionUsecase,
     required this._retryPayjoinProposalUsecase,
     required this._retrySwapUsecase,
+    this._currentExchangeSession,
   }) : super(const TransactionDetailsState());
 
   final GetTransactionWalletUsecase _getTransactionWalletUsecase;
@@ -81,6 +82,7 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
   _broadcastOriginalTransactionUsecase;
   final RetryPayjoinProposalUsecase _retryPayjoinProposalUsecase;
   final RetrySwapUsecase _retrySwapUsecase;
+  final ExchangeSession? Function()? _currentExchangeSession;
 
   /// The load that populated this cubit, so [refresh] can re-run it whichever
   /// init path the screen used. Orders only load once (they have no watcher),
@@ -101,6 +103,9 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
   // while its generation is still current and the cubit is open.
   int _initGeneration = 0;
   int _walletLoadGeneration = 0;
+  int _orderLoadGeneration = 0;
+  String? _seededOrderId;
+  ExchangeSession? _orderSession;
   String? _watchedSwapId;
 
   bool _superseded(int generation) => isClosed || generation != _initGeneration;
@@ -388,6 +393,7 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
     required String walletId,
   }) async {
     final generation = ++_walletLoadGeneration;
+    final session = _currentExchangeSession?.call();
     bool stale() => isClosed || generation != _walletLoadGeneration;
     final List<Transaction> transactionsWithTxId;
     switch (await _getTransactionsByTxIdUsecase.execute(txId)) {
@@ -454,9 +460,31 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
       linked: transaction.walletTransaction,
     );
     if (stale()) return;
+    final current = state.transaction;
+    final currentSession = _currentExchangeSession?.call();
+    final freshOrder = session == currentSession ? transaction.order : null;
+    final pinnedOrder = current?.order;
+    final pinnedWallet = current?.walletTransaction;
+    final sameTransaction =
+        (current?.txId == txId || pinnedOrder?.payjoin?.txid == txId) &&
+        (pinnedWallet == null || pinnedWallet.walletId == walletId);
+    final keepPinned =
+        freshOrder == null &&
+        pinnedOrder != null &&
+        sameTransaction &&
+        session != null &&
+        session == currentSession &&
+        _orderSession == session;
+    final order = freshOrder ?? (keepPinned ? pinnedOrder : null);
+    _orderSession = order == null ? null : session;
     emit(
       state.copyWith(
-        transaction: transaction,
+        transaction: transaction.copyWith(order: order),
+        orderDetailsStatus: freshOrder != null
+            ? OrderDetailsStatus.complete
+            : keepPinned
+            ? state.orderDetailsStatus
+            : OrderDetailsStatus.notRequested,
         wallet: wallet,
         counterpartWallet: counterpartWallet,
         swapCounterpartTxId: swapCounterpartTxId,
@@ -970,15 +998,22 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
     _payjoinOriginalTxSubscription = null;
   }
 
-  /// Shows [order] from what the caller already knows, so the details and
-  /// status render before any load. Never replaces a transaction a load
-  /// resolved beyond the order alone (its wallet payout, for instance).
+  /// Renders a live flow update without replacing its resolved wallet
+  /// transaction or changing the status of an independent details read.
   void showOrder(Order order) {
     final current = state.transaction;
-    if (current != null && current != Transaction(order: current.order)) {
+    final session = _currentExchangeSession?.call();
+    if (current != null &&
+        (current.order?.orderId != order.orderId || _orderSession != session)) {
       return;
     }
-    emit(state.copyWith(transaction: Transaction(order: order)));
+    _orderSession = session;
+    emit(
+      state.copyWith(
+        transaction:
+            current?.copyWith(order: order) ?? Transaction(order: order),
+      ),
+    );
   }
 
   /// Shows [transaction] as the caller already holds it, a history row for
@@ -995,7 +1030,17 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
   void showTransaction(Transaction transaction, {String? walletId}) {
     if (state.transaction != null) return;
     if (transaction.swap?.recovered == true) return;
+    final order = transaction.order;
+    _seededOrderId = order?.orderId;
+    _orderSession = order == null ? null : _currentExchangeSession?.call();
     emit(state.copyWith(transaction: transaction));
+    if (order != null) {
+      if (transaction == Transaction(order: order)) {
+        unawaited(initByOrderId(order.orderId));
+      } else {
+        unawaited(_loadDetailsByOrderId(order.orderId));
+      }
+    }
     if (walletId != null) unawaited(_showWallet(walletId));
   }
 
@@ -1008,24 +1053,68 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
   }
 
   Future<void> initByOrderId(String orderId) async {
+    _reload = () => _loadDetailsByOrderId(orderId);
     await _loadDetailsByOrderId(orderId);
+  }
 
-    // Only when the order didn't resolve to a wallet tx, which sets its own
-    // reload without re-subscribing the watchers.
-    _reload ??= () => _loadDetailsByOrderId(orderId);
+  Future<void> retryOrderDetails() async {
+    final order = state.transaction?.order;
+    if (order == null ||
+        state.orderDetailsStatus != OrderDetailsStatus.failedOffline) {
+      return;
+    }
+    await _loadDetailsByOrderId(order.orderId);
   }
 
   Future<void> _loadDetailsByOrderId(String orderId) async {
-    final Order order;
-    switch (await _getTransactionOrderUsecase.execute(orderId)) {
-      case Ok(:final value):
-        order = value;
-      case Err(:final failure):
-        if (isClosed) return;
-        emit(state.copyWith(failure: failure));
-        return;
+    final generation = ++_orderLoadGeneration;
+    final session = _currentExchangeSession?.call();
+    final enrichSeed = _seededOrderId == orderId;
+    bool stale() =>
+        isClosed ||
+        generation != _orderLoadGeneration ||
+        session != _currentExchangeSession?.call() ||
+        (enrichSeed && state.transaction?.order?.orderId != orderId);
+    if (enrichSeed &&
+        state.transaction?.order?.orderId == orderId &&
+        state.orderDetailsStatus != OrderDetailsStatus.complete) {
+      emit(state.copyWith(orderDetailsStatus: OrderDetailsStatus.loading));
     }
 
+    switch (await _getTransactionOrderUsecase.execute(orderId)) {
+      case Ok(:final value):
+        if (stale()) return;
+        final current = state.transaction;
+        _orderSession = session;
+        emit(
+          state.copyWith(
+            transaction: current != null && current.order?.orderId == orderId
+                ? current.copyWith(order: value)
+                : Transaction(order: value),
+            orderDetailsStatus: OrderDetailsStatus.complete,
+            failure: null,
+          ),
+        );
+        if (enrichSeed && current != Transaction(order: current?.order)) {
+          return;
+        }
+        await _resolveOrderWallet(value, stale);
+      case Err(:final failure):
+        if (stale()) return;
+        if (state.orderDetailsStatus == OrderDetailsStatus.loading &&
+            state.transaction?.order?.orderId == orderId) {
+          emit(
+            state.copyWith(
+              orderDetailsStatus: OrderDetailsStatus.failedOffline,
+            ),
+          );
+        } else if (state.transaction == null) {
+          emit(state.copyWith(failure: failure));
+        }
+    }
+  }
+
+  Future<void> _resolveOrderWallet(Order order, bool Function() stale) async {
     // Check if a transaction with the same transaction ID can be found
     // and initialize the transaction details with it.
     // The payjoin txid is the fallback: the exchange can know the payjoin it
@@ -1039,6 +1128,7 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
         Ok(:final value) => value,
         Err() => const <Transaction>[],
       };
+      if (stale()) return;
       for (final transaction in txs) {
         // A matching exchange order can exist before its wallet transaction.
         // Only delegate to wallet details when a local wallet is known.
@@ -1052,9 +1142,6 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
         return;
       }
     }
-
-    if (isClosed) return;
-    emit(state.copyWith(transaction: Transaction(order: order), failure: null));
   }
 
   /// Returns the outcome so the caller can surface it, the same way

@@ -93,7 +93,7 @@ void main() {
     when(
       () => getTransactionsUsecase.execute(
         walletId: any(named: 'walletId'),
-        exchangeOrdersMode: ExchangeOrdersMode.skip,
+        exchangeOrdersMode: ExchangeOrdersMode.cachedOnly,
       ),
     ).thenAnswer(
       (_) async => Ok(
@@ -127,7 +127,7 @@ void main() {
     when(
       () => getTransactionsUsecase.execute(
         walletId: any(named: 'walletId'),
-        exchangeOrdersMode: ExchangeOrdersMode.skip,
+        exchangeOrdersMode: ExchangeOrdersMode.cachedOnly,
       ),
     ).thenAnswer(
       (_) async => const Ok(
@@ -158,7 +158,7 @@ void main() {
     when(
       () => getTransactionsUsecase.execute(
         walletId: any(named: 'walletId'),
-        exchangeOrdersMode: ExchangeOrdersMode.skip,
+        exchangeOrdersMode: ExchangeOrdersMode.cachedOnly,
       ),
     ).thenAnswer(
       (_) async => const Ok(
@@ -174,7 +174,7 @@ void main() {
     verify(
       () => getTransactionsUsecase.execute(
         walletId: any(named: 'walletId'),
-        exchangeOrdersMode: ExchangeOrdersMode.skip,
+        exchangeOrdersMode: ExchangeOrdersMode.cachedOnly,
       ),
     ).called(1);
     verifyNever(
@@ -197,7 +197,7 @@ void main() {
       verifyNever(
         () => getTransactionsUsecase.execute(
           walletId: any(named: 'walletId'),
-          exchangeOrdersMode: ExchangeOrdersMode.skip,
+          exchangeOrdersMode: ExchangeOrdersMode.cachedOnly,
         ),
       );
       full.complete(
@@ -212,37 +212,52 @@ void main() {
     },
   );
 
-  test('exchange-only route skips local preview', () async {
-    final exchangeCubit = TransactionsCubit(
-      exchangeOnly: true,
-      getTransactionsUsecase: getTransactionsUsecase,
-      refreshTransactionLabelsUsecase: refreshTransactionLabelsUsecase,
-      watchStartedWalletSyncsUsecase: const Stream.empty(),
-      watchFinishedWalletSyncsUsecase: const Stream.empty(),
-    );
-    addTearDown(exchangeCubit.close);
-    final full = Completer<Result<TransactionHistory, TransactionFailure>>();
-    when(() => getTransactionsUsecase.execute(walletId: any(named: 'walletId')))
-        .thenAnswer((_) => full.future);
-    final load = exchangeCubit.loadTxs();
-    await pumpEventQueue();
-    expect(exchangeCubit.state.transactions, isNull);
-    verifyNever(
-      () => getTransactionsUsecase.execute(
-        walletId: any(named: 'walletId'),
-        exchangeOrdersMode: ExchangeOrdersMode.skip,
-      ),
-    );
-    full.complete(
-      const Ok(
-        TransactionHistory(
-          transactions: [],
-          exchangeOrders: ExchangeOrdersMerged(),
+  test(
+    'exchange-only history previews cache until the live read finishes',
+    () async {
+      final exchangeCubit = TransactionsCubit(
+        exchangeOnly: true,
+        getTransactionsUsecase: getTransactionsUsecase,
+        refreshTransactionLabelsUsecase: refreshTransactionLabelsUsecase,
+        watchStartedWalletSyncsUsecase: const Stream.empty(),
+        watchFinishedWalletSyncsUsecase: const Stream.empty(),
+      );
+      addTearDown(exchangeCubit.close);
+      final full = Completer<Result<TransactionHistory, TransactionFailure>>();
+      when(
+        () => getTransactionsUsecase.execute(
+          walletId: any(named: 'walletId'),
+          exchangeOrdersMode: ExchangeOrdersMode.cachedOnly,
         ),
-      ),
-    );
-    await load;
-  });
+      ).thenAnswer(
+        (_) async => const Ok(
+          TransactionHistory(
+            transactions: [],
+            exchangeOrders: ExchangeOrdersCached(),
+          ),
+        ),
+      );
+      when(
+        () => getTransactionsUsecase.execute(walletId: any(named: 'walletId')),
+      ).thenAnswer((_) => full.future);
+      final load = exchangeCubit.loadTxs();
+      await pumpEventQueue();
+      expect(exchangeCubit.state.transactions, isEmpty);
+      expect(exchangeCubit.state.exchangeOrders, isA<ExchangeOrdersCached>());
+      expect(exchangeCubit.state.isSyncing, isTrue);
+      full.complete(
+        const Ok(
+          TransactionHistory(
+            transactions: [],
+            exchangeOrders: ExchangeOrdersMerged(),
+          ),
+        ),
+      );
+      await load;
+      expect(exchangeCubit.state.exchangeOrders, isA<ExchangeOrdersMerged>());
+      expect(exchangeCubit.state.isSyncing, isFalse);
+    },
+  );
 
   test('late label refresh cannot reinstate the preview', () async {
     final full = Completer<Result<TransactionHistory, TransactionFailure>>();
@@ -254,7 +269,7 @@ void main() {
     when(
       () => getTransactionsUsecase.execute(
         walletId: any(named: 'walletId'),
-        exchangeOrdersMode: ExchangeOrdersMode.skip,
+        exchangeOrdersMode: ExchangeOrdersMode.cachedOnly,
       ),
     ).thenAnswer(
       (_) async => Ok(
@@ -290,7 +305,7 @@ void main() {
     when(
       () => getTransactionsUsecase.execute(
         walletId: any(named: 'walletId'),
-        exchangeOrdersMode: ExchangeOrdersMode.skip,
+        exchangeOrdersMode: ExchangeOrdersMode.cachedOnly,
       ),
     ).thenAnswer((_) => local.future);
     final load = cubit.loadTxs();
@@ -315,7 +330,7 @@ void main() {
     when(
       () => getTransactionsUsecase.execute(
         walletId: any(named: 'walletId'),
-        exchangeOrdersMode: ExchangeOrdersMode.skip,
+        exchangeOrdersMode: ExchangeOrdersMode.cachedOnly,
       ),
     ).thenAnswer(
       (_) async => Ok(
