@@ -33,6 +33,7 @@ export 'src/receive_advanced_settings_sheet.dart'
     show
         ReceiveAddressNumberRow,
         ReceiveAdvancedSettingsSheet,
+        ReceiveLabelsField,
         ReceiveAdvancedSettingsTile,
         ReceiveNewAddressTile,
         ReceiveNoteError,

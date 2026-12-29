@@ -5,8 +5,8 @@ import 'package:bull_ui/bull_ui.dart';
 
 /// The receive address opened from its card, as transaction details open an
 /// address: the full value, Copy address, explorer and share. It shows and
-/// copies the whole request, so a Payjoin URI, an amount or a note travel
-/// with the address and the sender's amount is locked.
+/// copies the whole request, so a Payjoin URI or an amount travel with the
+/// address and the sender's amount is locked.
 final class ReceiveAddressSheet extends StatelessWidget {
   final String address;
 

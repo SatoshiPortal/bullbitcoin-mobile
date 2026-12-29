@@ -76,8 +76,8 @@ class _ReceiveQrContainerState extends State<ReceiveQrContainer> {
           );
         } else {
           // As in transaction details: the full address and its actions.
-          // The link is what the QR holds, so the amount, the note and
-          // Payjoin travel with it and the sender's amount is locked.
+          // The link is what the QR holds, so the amount and Payjoin
+          // travel with it and the sender's amount is locked.
           final network = state.wallet?.network;
           final onExplorer = AddressIdentifierSheet.explorerAction(
             context,
@@ -107,7 +107,7 @@ class _ReceiveQrContainerState extends State<ReceiveQrContainer> {
           ? widget.orderSwapUnderReview?.call(order)
           : null,
       // Prototype `r-btc-more`: the amount is a row that opens its sheet.
-      amountInput: lightning ? null : const ReceiveRequestAmountField(),
+      amountInput: null,
       invoice: lightning
           ? ReceiveInvoiceData(
               amount: _amount(
@@ -135,6 +135,7 @@ class _ReceiveQrContainerState extends State<ReceiveQrContainer> {
           : ReceiveAdvancedSettings(
               openPayjoinSettings: widget.openPayjoinSettings,
               inline: true,
+              amount: const ReceiveRequestAmountField(),
             ),
       walletPicker: lightning ? null : const ReceiveWalletPickerField(),
       qrLogo: _qrLogo(context),

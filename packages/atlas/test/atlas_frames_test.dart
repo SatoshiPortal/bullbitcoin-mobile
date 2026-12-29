@@ -277,8 +277,7 @@ import 'package:flutter/semantics.dart'
     show CustomSemanticsAction, SemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:primitives/primitives.dart'
-    show AssetConstants, BitcoinUnit, SendRouteArgs;
+import 'package:primitives/primitives.dart' show BitcoinUnit, SendRouteArgs;
 import 'package:material_ui/material_ui.dart';
 
 import '../tool/atlas_paths.dart';
@@ -5145,7 +5144,7 @@ void main() {
     }
   });
 
-  testWidgets('a note enters the request, with Payjoin, or is rejected', (
+  testWidgets('a note stays out of the request, with Payjoin, or is rejected', (
     tester,
   ) async {
     final entry = entryOf('receive-bitcoin');
@@ -5171,17 +5170,17 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await selectVariant(tester, 'Note in request');
+    await selectVariant(tester, 'Private label');
     await openOptions();
     expect(noteField(), 'Lunch');
-    expect(Uri.parse(page().qrPayload).queryParameters, {'message': 'Lunch'});
-    // The Payjoin request carries the note as well.
+    expect(page().qrPayload, receiveBitcoinAddresses.first);
+    // The Payjoin request leaves the note out as well.
     await tester.tap(find.byType(BullSwitch));
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     final request = Uri.parse(page().qrPayload).queryParameters;
-    expect(request['message'], 'Lunch');
+    expect(request.containsKey('message'), isFalse);
     expect(request['pj'], 'https://payjoin.example.invalid/receive');
     await tester.tap(find.byType(BullSwitch));
     await tester.pumpAndSettle();
@@ -5190,7 +5189,7 @@ void main() {
     await tester.tap(find.text('NEW ADDRESS'));
     await tester.pumpAndSettle();
     expect(page().addressText, receiveBitcoinAddresses.last);
-    expect(Uri.parse(page().qrPayload).queryParameters['message'], 'Lunch');
+    expect(noteField(), 'Lunch');
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
 
@@ -5204,21 +5203,15 @@ void main() {
     expect(find.text('Note must be 50 characters or fewer'), findsNothing);
   });
 
-  testWidgets('a Liquid note carries the asset in the request, as the app', (
+  testWidgets('a Liquid note stays out of the request, as the app', (
     tester,
   ) async {
     final entry = entryOf('receive-liquid');
     await pumpFrame(tester, AtlasFramePane(entry: entry, fitWidth: true));
     ReceiveQrPage page() =>
         tester.widget<ReceiveQrPage>(find.byType(ReceiveQrPage));
-    await selectVariant(tester, 'Note in request');
-    final request = Uri.parse(page().qrPayload);
-    expect(request.scheme, 'liquidnetwork');
-    expect(request.path, receiveLiquidAddresses.first);
-    expect(request.queryParameters, {
-      'message': 'Lunch',
-      'assetid': AssetConstants.lbtcMainnet,
-    });
+    await selectVariant(tester, 'Private label');
+    expect(page().qrPayload, receiveLiquidAddresses.first);
     // A note the field rejects leaves the bare address, as before.
     await selectVariant(tester, 'Note rejected');
     expect(page().qrPayload, receiveLiquidAddresses.first);
@@ -5505,7 +5498,7 @@ void main() {
       await tester.tap(find.text('MORE OPTIONS'));
       await tester.pumpAndSettle();
       expect(find.byType(ReceiveAdvancedSettingsSheet), findsOneWidget);
-      expect(find.textContaining('Message to the recipient'), findsOneWidget);
+      expect(find.textContaining('Private label'), findsOneWidget);
       expect(find.text('Applies to all your receives'), findsOneWidget);
       expect(
         tester.getTopLeft(find.text('Payjoin')).dy,

@@ -119,8 +119,8 @@
   "receivePayjoinSettings": "Paramètres Payjoin",
   "receivePayjoinStartsWithFunds": "Démarre lorsque ce portefeuille est approvisionné",
   "receiveQrCode": "Code QR",
-  "receiveRecipientMessage": "Message au destinataire",
-  "receiveRecipientMessageHint": "Facultatif, visible par le payeur",
+  "receiveRecipientMessage": "Étiquette privée",
+  "receiveRecipientMessageHint": "Facultatif, visible par vous seul",
   "receiveRequestAmount": "Demander un montant",
   "receiveSendNetworkFee": "Frais de réseau d'envoi",
   "receiveServerNetworkFees": "Frais de réseau du serveur",
@@ -130,5 +130,7 @@
   "receiveTotalFee": "Frais totaux",
   "receiveYouReceive": "Vous recevez",
   "viewerTapToCopy": "Appuyez pour copier",
-  "receiveTransferFeeWithRate": "Frais d'échange ({rate})"
+  "receiveTransferFeeWithRate": "Frais d'échange ({rate})",
+  "receivePrivateLabel": "Étiquette privée",
+  "receiveLabelsAdd": "Ajouter"
 }

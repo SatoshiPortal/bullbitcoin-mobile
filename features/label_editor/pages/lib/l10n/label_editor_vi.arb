@@ -26,5 +26,12 @@
   "bip329LabelsDescription": "Nhập hoặc xuất nhãn ví bằng định dạng chuẩn BIP329.",
   "bip329LabelsExportButton": "Xuất nhãn",
   "bip329LabelsImportButton": "Nhập nhãn",
-  "bip329LabelsTitle": "Nhãn BIP329"
+  "bip329LabelsTitle": "Nhãn BIP329",
+  "labelsManageTitle": "Nhãn",
+  "labelsNewLabelHint": "Nhãn mới",
+  "labelsAdd": "Thêm",
+  "labelsDone": "Xong",
+  "labelsYourLabels": "Nhãn của bạn",
+  "labelsChangeFailed": "Không thể lưu nhãn. Hãy thử lại.",
+  "labelsRemoveLabel": "Xóa {label}"
 }

@@ -95,5 +95,9 @@
   "receiveSwapId": "Swapin tunnus",
   "receiveTitle": "Vastaanota",
   "receiveTotalFee": "Kulut yhteensä",
-  "viewerTapToCopy": "Kopioi napauttamalla"
+  "viewerTapToCopy": "Kopioi napauttamalla",
+  "receivePrivateLabel": "Yksityinen tunniste",
+  "receiveRecipientMessage": "Yksityinen tunniste",
+  "receiveRecipientMessageHint": "Valinnainen, näkyy vain sinulle",
+  "receiveLabelsAdd": "Lisää"
 }

@@ -32,6 +32,7 @@ abstract class ReceiveState with _$ReceiveState {
     WalletAddress? liquidAddress,
     @Default('') String note,
     @Default('') String confirmedNote,
+    @Default(<String>[]) List<String> addressLabels,
     PayjoinReceiverSession? payjoin,
     // The global payjoin setting as last read by the bloc. Tri-state on
     // purpose: null = settings not fetched yet (treat as "may become
@@ -233,7 +234,7 @@ abstract class ReceiveState with _$ReceiveState {
           // address should be shown.
           return '';
         }
-        if (confirmedAmountSat == null && note.isEmpty && !canPayjoin) {
+        if (confirmedAmountSat == null && !canPayjoin) {
           return bitcoinAddress!.address;
         }
 
@@ -243,7 +244,6 @@ abstract class ReceiveState with _$ReceiveState {
           queryParameters: {
             if (amountSat > 0)
               'amount': Sats.fromInt(amountSat).toBitcoinText(BitcoinUnit.btc),
-            if (note.isNotEmpty) 'message': note,
           },
         );
 
@@ -277,9 +277,9 @@ abstract class ReceiveState with _$ReceiveState {
           ),
           LiquidNetwork.regtest => null,
         };
-        // Regtest has no supported URI scheme/asset contract: amount and note
-        // remain on screen, but are deliberately absent from the raw address.
-        if (profile == null || (confirmedAmountSat == null && note.isEmpty)) {
+        // Regtest has no supported URI scheme/asset contract: the amount
+        // remains on screen, but is deliberately absent from the raw address.
+        if (profile == null || confirmedAmountSat == null) {
           return address.address;
         }
         return Uri(
@@ -288,7 +288,6 @@ abstract class ReceiveState with _$ReceiveState {
           queryParameters: {
             if (amountSat > 0)
               'amount': Sats.fromInt(amountSat).toBitcoinText(BitcoinUnit.btc),
-            if (note.isNotEmpty) 'message': note,
             'assetid': profile.asset,
           },
         ).toString();

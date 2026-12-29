@@ -75,5 +75,12 @@
   "bip329LabelsTitle": "BIP329 Štítky",
   "@bip329LabelsTitle": {
     "description": "Title for BIP329 labels page"
-  }
+  },
+  "labelsManageTitle": "Štítky",
+  "labelsNewLabelHint": "Nový štítek",
+  "labelsAdd": "Přidat",
+  "labelsDone": "Hotovo",
+  "labelsYourLabels": "Vaše štítky",
+  "labelsChangeFailed": "Štítek se nepodařilo uložit. Zkuste to znovu.",
+  "labelsRemoveLabel": "Odebrat {label}"
 }

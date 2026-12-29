@@ -4,7 +4,7 @@ import 'package:transactions_pages/transactions_pages.dart';
 import 'package:clock/clock.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:label_editor/label_editor.dart' show LabelsWidget;
+import 'package:label_editor/label_editor.dart' show LabelEditor, LabelsWidget;
 import 'package:labels/labels.dart';
 import 'package:primitives/primitives.dart';
 import 'package:swaps/swaps.dart';
@@ -258,17 +258,25 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
     );
   }
 
-  Future<void> _addNote(BuildContext context) async {
+  Future<void> _addNote(BuildContext context) {
     final cubit = context.read<TransactionDetailsCubit>();
-    final note = await TransactionDetailsViewPage.editNote(
+    List<Label> stored() => cubit.state.walletTransaction?.labels ?? const [];
+    return LabelEditor.manage(
       context,
+      labels: [for (final label in stored()) label.label],
       suggestionsFuture: cubit.fetchDistinctLabels(),
+      onAdd: (label) async {
+        final result = await cubit.saveTransactionLabel(label);
+        return result is Ok;
+      },
+      onRemove: (text) async {
+        for (final label in stored().where((label) => label.label == text)) {
+          final result = await cubit.deleteTransactionNote(label);
+          if (result is! Ok) return false;
+        }
+        return true;
+      },
     );
-    if (note == null || !context.mounted) return;
-    final result = await cubit.saveTransactionLabel(note);
-    if (result case Err(:final failure) when context.mounted) {
-      BullSnackBar.show(context, message: failure.toTranslated(context));
-    }
   }
 
   Future<void> _deleteNote(BuildContext context, Label label) async {

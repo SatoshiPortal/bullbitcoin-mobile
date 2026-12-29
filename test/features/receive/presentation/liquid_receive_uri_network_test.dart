@@ -55,7 +55,7 @@ void main() {
         );
         expect(uri.path, address);
         expect(uri.queryParameters['amount'], '0.0001');
-        expect(uri.queryParameters['message'], 'fixture');
+        expect(uri.queryParameters.containsKey('message'), isFalse);
         expect(
           uri.queryParameters['assetid'],
           network == LiquidNetwork.mainnet

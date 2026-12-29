@@ -137,8 +137,9 @@ void main() {
     // The QR/clipboard string is the user-facing contract of the whole
     // Additional Information flow: the amount parameter must always be
     // denominated in BTC per BIP21 (regardless of the sats/fiat unit the
-    // user typed in) and the note must travel as message=.
-    test('bitcoin: amount is always in BTC and the note becomes message=', () {
+    // user typed in) and the note, a private label, never leaves as message=.
+    test('bitcoin: amount is always in BTC and the note never becomes '
+        'message=', () {
       final state = buildState(payjoinGloballyEnabled: false)
           .copyWith(confirmedAmountSat: 50000, note: 'lunch money');
 
@@ -146,7 +147,7 @@ void main() {
       expect(uri.scheme, 'bitcoin');
       expect(uri.path, 'bc1qtestaddress');
       expect(uri.queryParameters['amount'], '0.0005');
-      expect(uri.queryParameters['message'], 'lunch money');
+      expect(uri.queryParameters.containsKey('message'), isFalse);
     });
 
     test('bitcoin: an amount alone produces amount= and no message=', () {
@@ -158,17 +159,15 @@ void main() {
       expect(uri.queryParameters.containsKey('message'), isFalse);
     });
 
-    test('bitcoin: a note alone produces message= and no amount=', () {
+    test('bitcoin: a note alone leaves the plain address', () {
       final state = buildState(payjoinGloballyEnabled: false)
           .copyWith(note: 'just a note');
 
-      final uri = Uri.parse(state.paymentRequest);
-      expect(uri.queryParameters['message'], 'just a note');
-      expect(uri.queryParameters.containsKey('amount'), isFalse);
+      expect(state.paymentRequest, 'bc1qtestaddress');
     });
 
-    test('bitcoin: payjoin params are merged on top of amount and message, '
-        'not instead of them', () {
+    test('bitcoin: payjoin params are merged on top of the amount, not '
+        'instead of it, and the note stays out', () {
       final state = buildState(
         payjoinGloballyEnabled: true,
         payjoin: payjoinWith(status: PayjoinStatus.started),
@@ -176,7 +175,7 @@ void main() {
 
       final uri = Uri.parse(state.paymentRequest);
       expect(uri.queryParameters['amount'], '0.0005');
-      expect(uri.queryParameters['message'], 'pj note');
+      expect(uri.queryParameters.containsKey('message'), isFalse);
       expect(uri.queryParameters['pj'], 'https://payjo.in');
     });
 
@@ -200,10 +199,10 @@ void main() {
       );
       expect(output, contains('%23EX1'));
       expect(outputUri.queryParameters['amount'], '0.0005');
-      expect(outputUri.queryParameters['message'], 'pj note');
+      expect(outputUri.queryParameters.containsKey('message'), isFalse);
     });
 
-    test('liquid: amount is in BTC (L-BTC) units and the note becomes '
+    test('liquid: amount is in BTC (L-BTC) units and the note never becomes '
         'message=', () {
       final wallet = localWallet(network: LiquidNetwork.mainnet);
       final state = ReceiveState(
@@ -223,7 +222,7 @@ void main() {
       final uri = Uri.parse(state.paymentRequest);
       expect(uri.scheme, 'liquidnetwork');
       expect(uri.queryParameters['amount'], '0.0005');
-      expect(uri.queryParameters['message'], 'liquid note');
+      expect(uri.queryParameters.containsKey('message'), isFalse);
       expect(uri.queryParameters['assetid'], isNotEmpty);
     });
   });

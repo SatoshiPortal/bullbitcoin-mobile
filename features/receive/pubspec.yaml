@@ -35,11 +35,11 @@ dependencies:
   swaps:
   sync:
   transactions:
+  label_editor:
 
 dev_dependencies:
   build_runner: ^2.10.4
   flutter_test:
     sdk: flutter
   freezed: ^4.0.0
-  label_editor:
   mocktail: ^1.0.4

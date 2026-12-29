@@ -941,7 +941,7 @@ abstract final class AtlasFixtureVariants {
     'pending-amount-second': 'Typed, 2nd address',
     'confirmed-amount': 'Amount confirmed',
     'confirmed-amount-second': 'Confirmed, 2nd address',
-    'note': 'Note in request',
+    'note': 'Private label',
     'note-second': 'Note, 2nd address',
     'note-error': 'Note rejected',
     'note-error-second': 'Rejected, 2nd address',
