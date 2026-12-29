@@ -6,6 +6,7 @@ extension CoinsFailurePageError on CoinsFailure {
     CoinsLoadFailure() => CoinsPageError.loadFailed,
     CoinsFreezeFailure() => CoinsPageError.freezeFailed,
     CoinsUnfreezeFailure() => CoinsPageError.unfreezeFailed,
+    CoinsLabelFailure() ||
     CoinsUnexpectedFailure() => CoinsPageError.somethingWentWrong,
   };
 }

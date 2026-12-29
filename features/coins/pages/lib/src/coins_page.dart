@@ -82,6 +82,9 @@ class CoinsPage extends StatelessWidget {
   final VoidCallback onSend;
   final VoidCallback onSweep;
   final VoidCallback onFreeze;
+
+  /// Opens the private labels of the selected coins.
+  final VoidCallback onLabel;
   final ValueChanged<String> onSelect;
   final ValueChanged<String> onToggle;
   final VoidCallback onUnfreeze;
@@ -111,6 +114,7 @@ class CoinsPage extends StatelessWidget {
     required this.onSend,
     required this.onSweep,
     required this.onFreeze,
+    required this.onLabel,
     required this.onSelect,
     required this.onToggle,
     required this.onUnfreeze,
@@ -201,6 +205,7 @@ class CoinsPage extends StatelessWidget {
           ? null
           : CoinsSelectionBar(
               data: selection,
+              onLabel: onLabel,
               onSend: onSend,
               onSweep: onSweep,
               onFreeze: onFreeze,

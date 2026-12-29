@@ -1,3 +1,4 @@
+import 'package:label_editor/label_editor.dart' show LabelEditor;
 import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BuildContext, StatelessWidget, Widget;
@@ -150,6 +151,7 @@ class CoinsView extends StatelessWidget {
           onSend: () => _openTransaction(context, state, open: onSend),
           onSweep: () => _openTransaction(context, state, open: onSweep),
           onFreeze: () => _confirmFreeze(context, state),
+          onLabel: () => _manageLabels(context),
           onSelect: cubit.toggle,
           onToggle: cubit.toggle,
           onUnfreeze: () => _unfreeze(context, state),
@@ -171,6 +173,17 @@ class CoinsView extends StatelessWidget {
     };
     await open(outpoints);
     if (context.mounted) await context.read<CoinsCubit>().load();
+  }
+
+  Future<void> _manageLabels(BuildContext context) {
+    final cubit = context.read<CoinsCubit>();
+    return LabelEditor.manage(
+      context,
+      labels: cubit.state.selectedLabels,
+      suggestionsFuture: Future.value(cubit.state.allLabels),
+      onAdd: cubit.addSelectedLabel,
+      onRemove: cubit.removeSelectedLabel,
+    );
   }
 
   Future<void> _confirmFreeze(BuildContext context, CoinsState state) async {

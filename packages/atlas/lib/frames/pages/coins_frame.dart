@@ -7,6 +7,8 @@ import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:coins_pages/coins_pages.dart';
 import 'package:go_router/go_router.dart';
+import 'package:label_editor_pages/label_editor_pages.dart'
+    show LabelsManageSheet;
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show SendRouteArgs;
 
@@ -214,6 +216,14 @@ class CoinsFrame extends StatelessWidget {
           ),
         );
       },
+      onLabel: () => LabelsManageSheet.show(
+        context,
+        labels: {for (final coin in selected) coin.label}.length == 1
+            ? [selected.first.label]
+            : const [],
+        onAdd: (_) async => true,
+        onRemove: (_) async => true,
+      ),
       onSelect: toggle,
       onToggle: toggle,
       onUnfreeze: () {

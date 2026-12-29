@@ -388,6 +388,7 @@ Future<void> _mountCoins(
       onSend: _noop,
       onSweep: _noop,
       onFreeze: _noop,
+      onLabel: _noop,
       onSelect: onSelect,
       onToggle: onToggle,
       onUnfreeze: _noop,

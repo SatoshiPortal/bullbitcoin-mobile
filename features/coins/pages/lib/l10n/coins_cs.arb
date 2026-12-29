@@ -277,5 +277,6 @@
   "coinsSelectCoins": "Vyberte mince",
   "coinsClose": "Zavřít",
   "coinsAddressCopied": "Adresa kopírována do schránky",
-  "coinsStatusConfirmed": "Potvrzení"
+  "coinsStatusConfirmed": "Potvrzení",
+  "coinsLabel": "Štítek"
 }

@@ -250,5 +250,6 @@
   "coinsSelectCoins": "选择币",
   "coinsCancel": "Cancel",
   "coinsAddressCopied": "地址抄录在纸板上",
-  "coinsStatusConfirmed": "1. 确认"
+  "coinsStatusConfirmed": "1. 确认",
+  "coinsLabel": "标签"
 }

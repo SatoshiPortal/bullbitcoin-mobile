@@ -3,6 +3,7 @@ import 'package:coins/src/domain/wallet_utxo.dart';
 import 'package:coins/src/domain/coins_failure.dart';
 import 'package:coins/src/domain/utxo_sort_filter.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:labels/labels.dart' show LabelSystem;
 
 part 'coins_state.freezed.dart';
 
@@ -56,4 +57,19 @@ abstract class CoinsState with _$CoinsState {
   bool get anySelectedFrozen => selectedUtxos.any((u) => u.isFrozen);
 
   bool get anySelectedUnfrozen => selectedUtxos.any((u) => !u.isFrozen);
+
+  /// The private labels every selected coin carries, in the first coin's
+  /// order: the ones a change to the selection adds or removes for all.
+  List<String> get selectedLabels {
+    final selected = selectedUtxos;
+    if (selected.isEmpty) return const [];
+    final shared = <String>{
+      for (final label in selected.first.labels)
+        if (!LabelSystem.isSystemLabel(label.label)) label.label,
+    };
+    for (final utxo in selected.skip(1)) {
+      shared.retainAll({for (final label in utxo.labels) label.label});
+    }
+    return shared.toList();
+  }
 }

@@ -286,5 +286,6 @@
   "coinsClose": "बंद",
   "coinsCancel": "रद्द करना",
   "coinsAddressCopied": "पता क्लिपबोर्ड पर कॉपी हो गया",
-  "coinsStatusConfirmed": "पुष्टि हो गई"
+  "coinsStatusConfirmed": "पुष्टि हो गई",
+  "coinsLabel": "लेबल"
 }

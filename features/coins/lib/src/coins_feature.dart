@@ -8,10 +8,12 @@ import 'package:sync/sync.dart';
 import '../coins.dart';
 import 'data/wallet_utxo_repository_impl.dart';
 import 'domain/repositories/wallet_utxo_repository.dart';
+import 'domain/usecases/add_coin_label_usecase.dart';
 import 'domain/usecases/freeze_utxos_usecase.dart';
 import 'domain/usecases/get_utxos_usecase.dart';
 import 'domain/usecases/load_coin_label_filters_usecase.dart';
 import 'domain/usecases/refresh_coins_usecase.dart';
+import 'domain/usecases/remove_coin_label_usecase.dart';
 import 'domain/usecases/unfreeze_utxos_usecase.dart';
 import 'domain/usecases/watch_coins_amount_display_usecase.dart';
 import 'domain/usecases/watch_wallet_revisions_usecase.dart';
@@ -77,6 +79,12 @@ final class CoinsFeature {
           ),
           refreshCoinsUsecase: RefreshCoinsUsecase(poll),
           loadCoinLabelFilters: LoadCoinLabelFiltersUsecase(labels),
+          addCoinLabelUsecase: AddCoinLabelUsecase(
+            walletUtxoRepository: repository,
+          ),
+          removeCoinLabelUsecase: RemoveCoinLabelUsecase(
+            walletUtxoRepository: repository,
+          ),
           watchAmountDisplayUsecase: WatchCoinsAmountDisplayUsecase(
             preferences,
           ),

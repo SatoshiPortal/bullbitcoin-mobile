@@ -149,12 +149,71 @@ class WalletUtxoRepositoryImpl implements WalletUtxoRepository {
     'Failed to unfreeze wallet coins',
   );
 
+  static String _reference(Outpoint outpoint) =>
+      '${outpoint.txId}:${outpoint.vout}';
+
+  Future<List<Label>> _outputLabels(Outpoint outpoint, String label) async {
+    final fetched = await _labelsFacade.fetch(reference: _reference(outpoint));
+    return switch (fetched) {
+      Ok(:final value) => [
+        for (final stored in value)
+          if (stored.type == LabelType.output && stored.label == label) stored,
+      ],
+      Err() => throw const _CoinsLabelException(),
+    };
+  }
+
+  @override
+  Future<Result<void, CoinsFailure>> addOutputLabel({
+    required String walletId,
+    required List<Outpoint> outpoints,
+    required String label,
+  }) => _read(
+    () async {
+      for (final outpoint in outpoints) {
+        if ((await _outputLabels(outpoint, label)).isNotEmpty) continue;
+        final stored = await _labelsFacade.store(
+          NewLabel(
+            type: LabelType.output,
+            label: label,
+            reference: _reference(outpoint),
+            origin: walletId,
+          ),
+        );
+        if (stored case Err()) throw const _CoinsLabelException();
+      }
+    },
+    CoinsLabelFailure.new,
+    'Failed to label wallet coins',
+  );
+
+  @override
+  Future<Result<void, CoinsFailure>> removeOutputLabel({
+    required List<Outpoint> outpoints,
+    required String label,
+  }) => _read(
+    () async {
+      for (final outpoint in outpoints) {
+        for (final stored in await _outputLabels(outpoint, label)) {
+          final trashed = await _labelsFacade.trash(stored.id);
+          if (trashed case Err()) throw const _CoinsLabelException();
+        }
+      }
+    },
+    CoinsLabelFailure.new,
+    'Failed to remove a label from wallet coins',
+  );
+
   @override
   Future<Result<List<Outpoint>, CoinsFailure>> getAllFrozenOutpoints() => _read(
     () async => _value(await _labelFrozenOutpoints()).toList(),
     CoinsLoadFailure.new,
     'Failed to load frozen outpoints',
   );
+}
+
+final class _CoinsLabelException implements Exception {
+  const _CoinsLabelException();
 }
 
 final class _CoinsSyncException implements Exception {

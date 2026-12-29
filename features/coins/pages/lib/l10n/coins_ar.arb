@@ -286,5 +286,6 @@
   "coinsClose": "اقترب",
   "coinsCancel": "إلغاء",
   "coinsAddressCopied": "العنوان المنسخ من لوح مشبك",
-  "coinsStatusConfirmed": "تم تأكيدها"
+  "coinsStatusConfirmed": "تم تأكيدها",
+  "coinsLabel": "تسمية"
 }

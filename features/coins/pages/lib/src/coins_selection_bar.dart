@@ -8,13 +8,14 @@ typedef CoinsSelectionActionsData = ({
   bool canUnfreeze,
 });
 
-/// Sticky bottom bar shown in selection mode (prototype `wa-coins`): outlined
-/// Freeze and Sweep, then Send in ink. Spending needs every selected coin to
-/// be spendable; when every selected coin is frozen, Freeze becomes Unfreeze.
+/// Sticky bottom bar shown in selection mode: Label and Freeze on top, then
+/// Sweep and Send in ink below. Spending needs every selected coin to be
+/// spendable; when every selected coin is frozen, Freeze becomes Unfreeze.
 class CoinsSelectionBar extends StatelessWidget {
   const CoinsSelectionBar({
     super.key,
     required this.data,
+    required this.onLabel,
     required this.onSend,
     required this.onSweep,
     required this.onFreeze,
@@ -22,6 +23,7 @@ class CoinsSelectionBar extends StatelessWidget {
   });
 
   final CoinsSelectionActionsData data;
+  final VoidCallback onLabel;
   final VoidCallback onSend;
   final VoidCallback onSweep;
   final VoidCallback onFreeze;
@@ -31,7 +33,13 @@ class CoinsSelectionBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = CoinsLocalizations.of(context);
     return BullSelectionActionBar(
-      actions: [
+      topActions: [
+        BullButton.secondary(
+          label: loc.coinsLabel,
+          uppercase: true,
+          compact: true,
+          onPressed: onLabel,
+        ),
         if (data.canUnfreeze)
           BullButton.secondary(
             label: loc.coinsUnfreeze,
@@ -46,6 +54,8 @@ class CoinsSelectionBar extends StatelessWidget {
             compact: true,
             onPressed: data.canFreeze ? onFreeze : null,
           ),
+      ],
+      actions: [
         BullButton.secondary(
           label: loc.coinsSweep,
           uppercase: true,

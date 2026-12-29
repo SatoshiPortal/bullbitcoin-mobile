@@ -312,5 +312,9 @@
   "coinsStatusConfirmed": "Confirmed",
   "@coinsStatusConfirmed": {
     "description": "Display name for confirmed wallet transaction status"
+  },
+  "coinsLabel": "Label",
+  "@coinsLabel": {
+    "description": "Selection action that opens the private labels of the selected coins"
   }
 }

@@ -254,5 +254,6 @@
   "coinsClose": "Fermer",
   "coinsCancel": "Annuler",
   "coinsAddressCopied": "Adresse copiée dans le presse-papiers",
-  "coinsStatusConfirmed": "Confirmé"
+  "coinsStatusConfirmed": "Confirmé",
+  "coinsLabel": "Étiquette"
 }

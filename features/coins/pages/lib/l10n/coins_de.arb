@@ -252,5 +252,6 @@
   "coinsClose": "Schließen",
   "coinsCancel": "Abbrechen",
   "coinsAddressCopied": "Adresse in Zwischenablage kopiert",
-  "coinsStatusConfirmed": "Bestätigt"
+  "coinsStatusConfirmed": "Bestätigt",
+  "coinsLabel": "Label"
 }

@@ -286,5 +286,6 @@
   "coinsClose": "Close",
   "coinsCancel": "Cancel",
   "coinsAddressCopied": "Adresiniz panboard'a kopyalandı",
-  "coinsStatusConfirmed": "Onaylandı"
+  "coinsStatusConfirmed": "Onaylandı",
+  "coinsLabel": "Etiket"
 }

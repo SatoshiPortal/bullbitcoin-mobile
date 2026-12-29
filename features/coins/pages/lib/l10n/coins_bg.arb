@@ -280,5 +280,6 @@
   "coinsClose": "Затвори",
   "coinsCancel": "Отказ",
   "coinsAddressCopied": "Адресът е копиран в клипборда.",
-  "coinsStatusConfirmed": "Потвърдено"
+  "coinsStatusConfirmed": "Потвърдено",
+  "coinsLabel": "Етикет"
 }

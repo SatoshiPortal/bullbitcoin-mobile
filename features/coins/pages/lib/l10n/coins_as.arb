@@ -274,5 +274,6 @@
   "coinsClose": "বন্ধ কৰক",
   "coinsCancel": "বাতিল কৰক",
   "coinsAddressCopied": "ঠিকনা ক্লিপব'ৰ্ডত কপি হৈছে",
-  "coinsStatusConfirmed": "নিশ্চিত হৈছে"
+  "coinsStatusConfirmed": "নিশ্চিত হৈছে",
+  "coinsLabel": "লেবেল"
 }

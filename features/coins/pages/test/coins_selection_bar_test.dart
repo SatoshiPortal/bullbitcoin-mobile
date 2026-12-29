@@ -8,8 +8,9 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets(
-    'shows Freeze or Unfreeze, Sweep and Send, spending only spendable coins',
+    'shows Label and Freeze above Sweep and Send, spending only spendable coins',
     (tester) async {
+      var labelTaps = 0;
       var sends = 0;
       var sweeps = 0;
       var freezes = 0;
@@ -32,6 +33,7 @@ void main() {
               canFreeze: canFreeze,
               canUnfreeze: canUnfreeze,
             ),
+            onLabel: () => labelTaps++,
             onSend: () => sends++,
             onSweep: () => sweeps++,
             onFreeze: () => freezes++,
@@ -44,7 +46,7 @@ void main() {
 
       await tester.pumpWidget(buildApp(anyFrozen: false));
 
-      // Prototype `wa-coins`: three uppercase actions, Send last.
+      expect(find.text('LABEL'), findsOneWidget);
       expect(find.text('FREEZE'), findsOneWidget);
       expect(find.text('SWEEP'), findsOneWidget);
       expect(find.text('SEND'), findsOneWidget);
@@ -53,11 +55,24 @@ void main() {
         tester.getTopLeft(find.text('SWEEP')).dx,
         lessThan(tester.getTopLeft(find.text('SEND')).dx),
       );
+      expect(
+        tester.getTopLeft(find.text('LABEL')).dx,
+        lessThan(tester.getTopLeft(find.text('FREEZE')).dx),
+      );
+      expect(
+        tester.getTopLeft(find.text('FREEZE')).dy,
+        lessThan(tester.getTopLeft(find.text('SEND')).dy),
+      );
+      expect(
+        tester.getTopLeft(find.text('SWEEP')).dy,
+        tester.getTopLeft(find.text('SEND')).dy,
+      );
 
       await tester.tap(find.text('FREEZE'));
       await tester.tap(find.text('SWEEP'));
       await tester.tap(find.text('SEND'));
-      expect((freezes, sweeps, sends), (1, 1, 1));
+      await tester.tap(find.text('LABEL'));
+      expect((labelTaps, freezes, sweeps, sends), (1, 1, 1, 1));
 
       // A mixed selection keeps the buttons but disables spending.
       await tester.pumpWidget(buildApp(anyFrozen: true, canFreeze: false));
