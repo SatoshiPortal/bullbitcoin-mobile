@@ -10,8 +10,14 @@ Future<Result<T, ArkFailure>> waitWhileArkBusy<T>(
   Future<Result<T, ArkFailure>> Function() action, {
   Future<void> Function(Duration)? wait,
 }) async {
+  final waited = Stopwatch()..start();
   var result = await action();
-  for (var attempt = 0; attempt < arkBusyRetries; attempt++) {
+  // The clock counts too: an action can take long before it finds Ark busy.
+  for (
+    var attempt = 0;
+    attempt < arkBusyRetries && waited.elapsed.inSeconds < arkBusyRetries;
+    attempt++
+  ) {
     if (result case Err(failure: ArkOperationBusyFailure())) {
       await (wait ?? Future<void>.delayed)(const Duration(seconds: 1));
       result = await action();

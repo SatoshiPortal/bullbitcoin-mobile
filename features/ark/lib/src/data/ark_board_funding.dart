@@ -14,6 +14,7 @@ import 'package:sync/sync.dart' as sync;
 
 import 'package:fees/fees.dart';
 
+import '../domain/ark_busy_wait.dart';
 import 'sqlite_ark_funding_reservations.dart';
 
 /// Main-wallet Board funding. No Bark key, raw PSBT or data binding leaves here.
@@ -111,8 +112,8 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
       if (fastest is! RelativeFee || fastest.satPerKwu <= 0) {
         throw const _HostFailure(ArkNetworkUnavailableFailure());
       }
-      final quote = _ark(
-        await _client.quote(config.id, ArkQuoteRequest.board(amount: amount)),
+      final quote = await _whenFree(
+        () => _client.quote(config.id, ArkQuoteRequest.board(amount: amount)),
       );
       _require(
         quote.account == config.id &&
@@ -169,8 +170,8 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
       });
       if (pinned is Err) throw const _HostFailure(ArkAccountRecoveryFailure());
       // No parent/source lease spans package native work or the human review.
-      final operation = _ark(
-        await _client.submit(
+      final operation = await _whenFree(
+        () => _client.submit(
           config.id,
           ArkSubmission.boardFunding(operationId: id, quoteId: quote.id),
         ),
@@ -223,8 +224,8 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
             fundingCheck.ownsInputs &&
             fundingCheck.revision.sameLifecycle(built.revision),
       );
-      final registered = _ark(
-        await _client.submit(
+      final registered = await _whenFree(
+        () => _client.submit(
           config.id,
           ArkSubmission.registerBoard(
             operationId: id,
@@ -888,6 +889,20 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
       ArkFeatureStorageFailure(),
     ),
     Err() => throw const _HostFailure(ArkServiceUnavailableFailure()),
+  };
+
+  /// Ark's own work is waited out here, not by preparing again: that would synchronize Bitcoin every time.
+  static Future<T> _whenFree<T>(
+    Future<Result<T, ArkWalletFailure>> Function() action,
+  ) async => switch (await waitWhileArkBusy<T>(() async {
+    try {
+      return Ok(_ark(await action()));
+    } on _HostFailure catch (error) {
+      return Err(error.failure);
+    }
+  })) {
+    Ok(:final value) => value,
+    Err(:final failure) => throw _HostFailure(failure),
   };
   static T _ark<T>(Result<T, ArkWalletFailure> value) => switch (value) {
     Ok(:final value) => value,
