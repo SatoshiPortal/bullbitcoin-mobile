@@ -225,6 +225,13 @@ final class BbxApiOrderRepository implements ExchangeOrders {
   );
 
   @override
+  Future<ExchangeWrite<Order>> cancelOrder(String orderId) =>
+      _orderWrite<Order>(
+        'cancelOrder',
+        (api) => api.orders.cancelOrderSummary(orderId),
+      );
+
+  @override
   Future<ExchangeWrite<BuyOrder>> accelerateBuyOrder(String orderId) =>
       _orderWrite<BuyOrder>(
         'accelerateBuyOrder',
