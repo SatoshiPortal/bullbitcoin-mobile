@@ -206,6 +206,21 @@ List<Widget> payRecipientReviewRows(
   ];
 }
 
+/// Under the bitcoin amount to send from another wallet: the [fiat] it pays,
+/// and who gets it when the recipient has a [name].
+String payoutForRecipient(BuildContext context, String fiat, String? name) =>
+    name == null || name.trim().isEmpty
+    ? context.loc.exchangeReviewFor(fiat)
+    : context.loc.exchangePayinExternalForRecipient(fiat, name);
+
+/// The payout row of an order that credits the user's [currency] balance.
+Widget balanceReviewRow(BuildContext context, FiatCurrency currency) =>
+    BullDetailsTableItem(
+      label: context.loc.sellPayoutRecipient,
+      mutedLabel: true,
+      displayValue: reviewBalanceLabel(context, currency),
+    );
+
 /// The payin amount in sats of [order].
 int payinAmountSat(Order order) => ConvertAmount.btcToSats(order.payinAmount);
 
