@@ -8,8 +8,10 @@ import 'package:bull_ui/src/theme/bull_typography.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A full address in even groups of four characters (prototype `.addr`):
-/// every row is full except the last, and the first and last groups are in
-/// the accent colour so the ends a person compares stand out.
+/// every row is full except the last. The characters a person should compare
+/// are underlined in the accent colour: the first and last six after the
+/// network prefix, and six in the middle. Lookalike addresses copy only the
+/// ends, and the prefix is the same for every address of a network.
 ///
 /// It only displays: copying and opening belong to the caller.
 class BullAddressGrid extends StatelessWidget {
@@ -34,6 +36,7 @@ class BullAddressGrid extends StatelessWidget {
 
   static const _groupSize = 4;
   static const _columnGap = 10.0;
+  static const _checkLength = 6;
 
   /// The address split into groups of four, without whitespace.
   static List<String> groups(String address) {
@@ -43,6 +46,53 @@ class BullAddressGrid extends StatelessWidget {
         clean.substring(i, math.min(i + _groupSize, clean.length)),
     ];
   }
+
+  /// The positions, in the address without whitespace, of the characters to
+  /// compare: six after the network prefix, six in the middle, the last six.
+  static Set<int> checkedPositions(String address) {
+    final clean = address.replaceAll(RegExp(r'\s+'), '');
+    final start = _prefixLength(clean);
+    final body = clean.length - start;
+    if (body <= _checkLength * 3) {
+      return {for (var i = start; i < clean.length; i++) i};
+    }
+    final middle = start + (body - _checkLength) ~/ 2;
+    return {
+      for (var i = 0; i < _checkLength; i++) ...{
+        start + i,
+        middle + i,
+        clean.length - _checkLength + i,
+      },
+    };
+  }
+
+  /// Bech32 and blech32 addresses share their network part and witness
+  /// version; base58 addresses share their leading version character.
+  static int _prefixLength(String address) {
+    final lower = address.toLowerCase();
+    final separator = lower.lastIndexOf('1');
+    if (separator > 0 &&
+        _segwitNetworks.contains(lower.substring(0, separator)) &&
+        separator + 2 < address.length) {
+      return separator + 2;
+    }
+    return address.isEmpty ? 0 : 1;
+  }
+
+  static const _segwitNetworks = {
+    'bc',
+    'tb',
+    'bcrt',
+    'lq',
+    'tlq',
+    'el',
+    'ex',
+    'tex',
+    'ert',
+    'sp',
+    'tsp',
+    'sprt',
+  };
 
   /// The monospaced style the grid draws with.
   static TextStyle style(BuildContext context, {bool compact = false}) =>
@@ -59,10 +109,8 @@ class BullAddressGrid extends StatelessWidget {
     final parts = groups(address);
     if (parts.isEmpty) return const SizedBox.shrink();
     final base = style(context, compact: compact);
-    final accent = base.copyWith(
-      color: context.bull.primaryText,
-      fontWeight: FontWeight.w600,
-    );
+    final checked = base.copyWith(color: context.bull.primaryText);
+    final positions = checkedPositions(address);
     return Semantics(
       label: address,
       excludeSemantics: true,
@@ -103,14 +151,25 @@ class BullAddressGrid extends StatelessWidget {
                       if (index != row.first) const SizedBox(width: _columnGap),
                       SizedBox(
                         width: groupWidth,
-                        child: Text(
-                          parts[index],
+                        child: Text.rich(
+                          TextSpan(
+                            children: [
+                              for (final (offset, character)
+                                  in parts[index].split('').indexed)
+                                TextSpan(
+                                  text: character,
+                                  style:
+                                      positions.contains(
+                                        index * _groupSize + offset,
+                                      )
+                                      ? checked
+                                      : base,
+                                ),
+                            ],
+                          ),
                           // Characters of an address never reflow.
                           softWrap: false,
                           textScaler: scaler,
-                          style: index == 0 || index == parts.length - 1
-                              ? accent
-                              : base,
                         ),
                       ),
                     ],
