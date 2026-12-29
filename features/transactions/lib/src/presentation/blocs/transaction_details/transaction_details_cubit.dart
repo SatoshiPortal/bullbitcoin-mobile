@@ -1070,11 +1070,30 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
     final generation = ++_orderLoadGeneration;
     final session = _currentExchangeSession?.call();
     final enrichSeed = _seededOrderId == orderId;
-    bool stale() =>
-        isClosed ||
-        generation != _orderLoadGeneration ||
-        session != _currentExchangeSession?.call() ||
-        (enrichSeed && state.transaction?.order?.orderId != orderId);
+    bool stale() {
+      if (isClosed || generation != _orderLoadGeneration) return true;
+      final current = state.transaction;
+      if (session != _currentExchangeSession?.call()) {
+        if (current != null &&
+            current.order?.orderId == orderId &&
+            _orderSession == session) {
+          _seededOrderId = null;
+          _orderSession = null;
+          emit(
+            state.copyWith(
+              transaction: current == Transaction(order: current.order)
+                  ? null
+                  : current.copyWith(order: null),
+              orderDetailsStatus: OrderDetailsStatus.notRequested,
+              failure: null,
+            ),
+          );
+        }
+        return true;
+      }
+      return enrichSeed && current?.order?.orderId != orderId;
+    }
+
     if (enrichSeed &&
         state.transaction?.order?.orderId == orderId &&
         state.orderDetailsStatus != OrderDetailsStatus.complete) {
@@ -1101,16 +1120,22 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
         await _resolveOrderWallet(value, stale);
       case Err(:final failure):
         if (stale()) return;
-        if (state.orderDetailsStatus == OrderDetailsStatus.loading &&
-            state.transaction?.order?.orderId == orderId) {
-          emit(
-            state.copyWith(
-              orderDetailsStatus: OrderDetailsStatus.failedOffline,
-            ),
-          );
-        } else if (state.transaction == null) {
-          emit(state.copyWith(failure: failure));
-        }
+        final status = state.orderDetailsStatus;
+        final loadingSeed =
+            status == OrderDetailsStatus.loading &&
+            state.transaction?.order?.orderId == orderId;
+        final offline =
+            loadingSeed && failure is TransactionOrderUnavailableFailure;
+        emit(
+          state.copyWith(
+            orderDetailsStatus: offline
+                ? OrderDetailsStatus.failedOffline
+                : loadingSeed
+                ? OrderDetailsStatus.notRequested
+                : status,
+            failure: offline ? null : failure,
+          ),
+        );
     }
   }
 

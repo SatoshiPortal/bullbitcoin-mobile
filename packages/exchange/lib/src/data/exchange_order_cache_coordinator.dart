@@ -133,7 +133,6 @@ final class ExchangeOrderCacheCoordinator {
       _TwoSlotFlight<List<Order>>.new,
     );
     return flight.run(() async {
-      supersedePeriodicOrderReconcile(scope);
       try {
         return await sync();
       } finally {
@@ -184,17 +183,27 @@ final class ExchangeOrderCacheCoordinator {
     }
   }
 
-  /// Keeps an in-flight scan from publishing over a newer list or detail read.
-  void supersedePeriodicOrderReconcile(CacheScopeKey scope) {
-    if (_periodicOrderFlights[scope] case final periodic?
-        when periodic.started) {
-      periodic.superseded = true;
+  /// Called under the scope mutation lock after a foreground cache write.
+  /// Only a running periodic scan needs to remember these observations.
+  void recordForegroundOrderWrites(CacheScopeKey scope, Iterable<String> ids) {
+    _periodicOrderFlights[scope]?.foregroundWriteIds?.addAll(ids);
+  }
+
+  Set<String> foregroundOrderWritesDuringReconcile(CacheScopeKey scope) =>
+      _periodicOrderFlights[scope]?.foregroundWriteIds ?? const {};
+
+  void recordForegroundOrderReconciliation(CacheScopeKey scope) {
+    if (_periodicOrderFlights[scope] case final periodic?) {
+      periodic.foregroundReconciled = true;
     }
   }
 
-  /// Periodic maintenance never occupies the foreground scheduler. Start
-  /// once the current and queued requests have finished, and let a newer
-  /// foreground request supersede the scan rather than wait for it.
+  bool hasForegroundOrderReconciliation(CacheScopeKey scope) =>
+      _periodicOrderFlights[scope]?.foregroundReconciled ?? false;
+
+  /// Start when the foreground queue first empties. Subsequent reads do not
+  /// invalidate the scan. Session invalidation removes the token immediately
+  /// so a new schedule never waits for an obsolete request to drain.
   void schedulePeriodicOrderReconcile(
     CacheScopeKey scope,
     Future<void> Function(bool Function()) reconcile,
@@ -202,19 +211,17 @@ final class ExchangeOrderCacheCoordinator {
     if (_periodicOrderFlights.containsKey(scope)) return;
     final periodic = _PeriodicFlight();
     _periodicOrderFlights[scope] = periodic;
-    bool stillCurrent() =>
-        identical(_periodicOrderFlights[scope], periodic) &&
-        !periodic.superseded;
+    bool stillCurrent() => identical(_periodicOrderFlights[scope], periodic);
     unawaited(
       Future<void>(() async {
         try {
-          while (true) {
+          while (stillCurrent()) {
             final idle = _orderSyncFlights[scope]?.idle;
             if (idle == null) break;
             await idle;
           }
           if (!stillCurrent()) return;
-          periodic.started = true;
+          periodic.foregroundWriteIds = {};
           await reconcile(stillCurrent);
         } finally {
           if (identical(_periodicOrderFlights[scope], periodic)) {
@@ -715,8 +722,8 @@ final class _TwoSlotFlight<T> {
 }
 
 final class _PeriodicFlight {
-  bool started = false;
-  bool superseded = false;
+  Set<String>? foregroundWriteIds;
+  bool foregroundReconciled = false;
 }
 
 final class _OrderSyncProgress {

@@ -306,7 +306,7 @@ class GetTransactionsUsecase {
       case Err(:final failure):
         log.warning('Exchange orders unavailable: ${failure.runtimeType}');
         if (!allowStale) {
-          return (const <Order>[], ExchangeOrdersUnavailable(failure));
+          return (const <Order>[], ExchangeOrdersInHistory.ofFailure(failure));
         }
         final canUseStaleCache =
             (failure is ExchangeNetworkFailure ||
