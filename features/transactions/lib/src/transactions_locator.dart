@@ -28,6 +28,7 @@ import 'package:transactions/src/domain/usecases/retry_payjoin_proposal_usecase.
 import 'package:transactions/src/domain/usecases/get_payjoin_by_id_usecase.dart';
 import 'package:transactions/src/domain/usecases/get_payjoin_by_tx_id_usecase.dart';
 import 'package:transactions/src/domain/usecases/watch_payjoin_usecase.dart';
+import 'package:transactions/src/domain/usecases/wait_for_payjoin_storage_usecase.dart';
 import 'package:transactions/src/domain/usecases/label_exchange_orders_usecase.dart';
 import 'package:transactions/src/domain/usecases/get_transaction_order_swaps_usecase.dart';
 import 'package:transactions/src/domain/usecases/get_transaction_order_swap_usecase.dart';
@@ -253,6 +254,9 @@ class TransactionsLocator {
         getTransactionSwapUsecase: locator<GetTransactionSwapUsecase>(),
         getPayjoinByIdUsecase: locator<GetPayjoinByIdUsecase>(),
         getPayjoinByTxIdUsecase: locator<GetPayjoinByTxIdUsecase>(),
+        waitForPayjoinStorageUsecase: WaitForPayjoinStorageUsecase(
+          () => locator<PayjoinLifecycle>().untilReopened(),
+        ),
         getTransactionOrderUsecase: locator<GetTransactionOrderUsecase>(),
         watchTransactionSwapUsecase: locator<WatchTransactionSwapUsecase>(),
         watchPayjoinUsecase: locator<WatchPayjoinUsecase>(),

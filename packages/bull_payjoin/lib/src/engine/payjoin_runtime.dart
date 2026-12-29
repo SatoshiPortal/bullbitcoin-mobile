@@ -213,6 +213,9 @@ final class _PayjoinLifecycle implements PayjoinLifecycle {
   Future<void> suspend() => dispose();
 
   @override
+  Future<void> untilReopened() => Future<void>.value();
+
+  @override
   void reopen() {}
 }
 
