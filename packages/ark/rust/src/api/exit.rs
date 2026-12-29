@@ -2,6 +2,7 @@ use std::collections::{HashMap, HashSet};
 use std::str::FromStr;
 use std::sync::{LazyLock, Mutex};
 
+use bark::ark::VtxoId;
 use bark::exit::{ExitState, RbfRequirement};
 use bark::onchain::{MakeCpfpFees, DEFAULT_INCREMENTAL_RELAY_FEE};
 use bitcoin::address::NetworkUnchecked;
@@ -51,6 +52,8 @@ pub struct ScuttleExitFees {
     pub due: Vec<ScuttleExitFee>,
     /// Estimated for every transaction still to broadcast, those due included.
     pub remaining_sats: u64,
+    /// Estimated for every payment still to make by the exits under way: `remaining_sats` and the raises due.
+    pub outstanding_sats: u64,
 }
 
 pub struct ScuttleExitFeeEstimate {
@@ -114,6 +117,7 @@ impl ScuttleWallet {
         let none = ScuttleExitFees {
             due: Vec::new(),
             remaining_sats: 0,
+            outstanding_sats: 0,
         };
         if live.is_empty() {
             return Ok(none);
@@ -158,19 +162,24 @@ impl ScuttleWallet {
                 advanced_at: (settled && due.is_empty() && waiting.is_empty()).then_some(tip),
             },
         );
-        let remaining_sats = if waiting.is_empty() {
-            0
-        } else {
-            exits
-                .estimate_emergency_exit_fee(&waiting, &session.wallet, Some(rate), None, None)
+        let mut remaining_sats = 0;
+        let mut outstanding_sats = 0;
+        if !due.is_empty() {
+            let unrolling = exits
+                .list_live(false, false)
                 .await
-                .map_err(|_| "Cannot estimate exit")?
-                .exit_broadcast_fee
-                .to_sat()
-        };
+                .map_err(|_| "Cannot observe exits")?
+                .into_iter()
+                .filter(|exit| matches!(exit.state, ExitState::Start(_) | ExitState::Processing(_)))
+                .map(|exit| exit.vtxo_id)
+                .collect::<Vec<_>>();
+            remaining_sats = broadcast_fee(session, &waiting, rate).await?;
+            outstanding_sats = broadcast_fee(session, &unrolling, rate).await?;
+        }
         Ok(ScuttleExitFees {
             due,
             remaining_sats,
+            outstanding_sats,
         })
     }
 
@@ -451,6 +460,24 @@ async fn exit_tip(wallet: &bark::Wallet) -> Result<u32, String> {
     let tip = wallet.chain().tip().await;
     tip.map(Into::into)
         .map_err(|_| "Cannot observe chain tip".into())
+}
+
+/// Estimated for every payment `vtxos` still need at `rate`: new ones, and raises of those too low.
+#[frb(ignore)]
+async fn broadcast_fee(
+    session: &ScuttleSession,
+    vtxos: &[VtxoId],
+    rate: FeeRate,
+) -> Result<u64, String> {
+    if vtxos.is_empty() {
+        return Ok(0);
+    }
+    let estimate = session
+        .exit_mgr()
+        .estimate_emergency_exit_fee(vtxos, &session.wallet, Some(rate), None, None)
+        .await
+        .map_err(|_| "Cannot estimate exit")?;
+    Ok(estimate.exit_broadcast_fee.to_sat())
 }
 
 #[frb(ignore)]

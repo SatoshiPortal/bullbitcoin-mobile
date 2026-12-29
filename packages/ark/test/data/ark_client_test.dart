@@ -515,8 +515,12 @@ void main() {
     expect(await client.acceptExitFees(account, Sats.fromInt(1)), isA<Ok>());
     expect((await fees()).accepted, Sats.fromInt(90000));
 
-    // A raise comes on top of what is still to broadcast.
-    native.exitFees = ArkExitFees(due: [fee], remaining: Sats.fromInt(600));
+    // With only a raise due, what is still to broadcast counts too.
+    native.exitFees = ArkExitFees(
+      due: [fee],
+      remaining: Sats.zero,
+      outstanding: Sats.fromInt(900),
+    );
     expect((await fees()).total, Sats.fromInt(900));
 
     // Once no exit is under way, the next one has nothing accepted.

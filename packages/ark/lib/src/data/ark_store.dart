@@ -333,18 +333,10 @@ final class ArkStore {
   ArkExitFees exitFees(ArkExitFees fees) {
     final (:accepted, :paid) = _exitFees;
     final due = {for (final fee in fees.due) fee.exitTxid};
-    // The native estimate leaves out the transactions already paid for.
-    final raises = fees.due
-        .where((fee) => paid.containsKey(fee.exitTxid))
-        .fold(
-          BigInt.zero,
-          (sum, fee) =>
-              sum + (fee.feeByCoins.firstOrNull?.value ?? BigInt.zero),
-        );
     return ArkExitFees(
       due: fees.due,
       remaining: fees.remaining,
-      raises: Sats(raises),
+      outstanding: fees.outstanding,
       accepted: accepted,
       paid: Sats(
         paid.entries

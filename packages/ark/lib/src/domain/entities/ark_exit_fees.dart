@@ -26,9 +26,9 @@ final class ArkExitFees {
   /// Estimated for every transaction still to broadcast.
   final Sats remaining;
 
-  /// The part of [due] that replaces a payment already made, which
-  /// [remaining] leaves out.
-  final Sats raises;
+  /// Estimated for every payment still to make: [remaining], and the raises
+  /// of payments already made.
+  final Sats outstanding;
 
   /// The fees the user accepted for these exits.
   final Sats accepted;
@@ -39,11 +39,11 @@ final class ArkExitFees {
   ArkExitFees({
     required List<ArkExitFee> due,
     required this.remaining,
-    Sats? raises,
+    Sats? outstanding,
     Sats? accepted,
     Sats? paid,
   }) : due = List.unmodifiable(due),
-       raises = raises ?? Sats.zero,
+       outstanding = outstanding ?? remaining,
        accepted = accepted ?? Sats.zero,
        paid = paid ?? Sats.zero;
 
@@ -55,7 +55,7 @@ final class ArkExitFees {
       BigInt.zero,
       (sum, fee) => sum + (fee.feeByCoins.firstOrNull?.value ?? BigInt.zero),
     );
-    final toPay = remaining.value + raises.value;
-    return Sats(paid.value + (now > toPay ? now : toPay));
+    final later = outstanding.value;
+    return Sats(paid.value + (now > later ? now : later));
   }
 }
