@@ -114,6 +114,7 @@ final class BbxApiOrderRepository implements ExchangeOrders {
             if (!await _sessionStillMatches(session) || superseded()) {
               return const Err(ExchangeOperationStaleFailure());
             }
+            coordinator.supersedePeriodicOrderReconcile(scope);
             final storage = _cacheStorage;
             final guard = terminalOrderGuardOf(value);
             final row = _buildVerifiedCachedRow(
@@ -523,16 +524,11 @@ final class BbxApiOrderRepository implements ExchangeOrders {
       );
     }
 
-    final nowMs = clock.now().toUtc().millisecondsSinceEpoch;
-    final lastFullReconcileAtMs = syncState?.lastFullReconcileAtMs;
     final needsMode2 =
         syncState == null ||
         !syncState.backfillComplete ||
         syncState.reconcileRequired ||
-        syncState.payloadVersion != exchangeOrderCachePayloadVersion ||
-        lastFullReconcileAtMs == null ||
-        nowMs < lastFullReconcileAtMs ||
-        nowMs - lastFullReconcileAtMs > _reconcileTtl.inMilliseconds;
+        syncState.payloadVersion != exchangeOrderCachePayloadVersion;
 
     if (!needsMode2) {
       final mode1 = await _runMode1Incremental(
@@ -542,7 +538,12 @@ final class BbxApiOrderRepository implements ExchangeOrders {
         coordinator: coordinator,
         startSeq: startSeq,
       );
-      if (mode1 != null) return mode1;
+      if (mode1 != null) {
+        if (mode1 is Ok && _reconcileExpired(syncState.lastFullReconcileAtMs)) {
+          _schedulePeriodicReconcile(session, owner, storage, coordinator);
+        }
+        return mode1;
+      }
     } else {
       log.info(
         'Exchange order cache entering Mode 2: '
@@ -563,6 +564,65 @@ final class BbxApiOrderRepository implements ExchangeOrders {
       wasBackfillComplete: syncState?.backfillComplete ?? false,
     );
   });
+
+  bool _reconcileExpired(int? lastFullReconcileAtMs) {
+    final nowMs = clock.now().toUtc().millisecondsSinceEpoch;
+    return lastFullReconcileAtMs == null ||
+        nowMs < lastFullReconcileAtMs ||
+        nowMs - lastFullReconcileAtMs > _reconcileTtl.inMilliseconds;
+  }
+
+  void _schedulePeriodicReconcile(
+    CacheSessionKey session,
+    CacheOwnerSnapshot owner,
+    ExchangeOrderCacheStorage storage,
+    ExchangeOrderCacheCoordinator coordinator,
+  ) {
+    void logStopped(Object error) => log.warning(
+      'Periodic exchange reconciliation stopped: ${error.runtimeType}',
+    );
+
+    coordinator.schedulePeriodicOrderReconcile(_scope(session), (
+      stillCurrent,
+    ) async {
+      try {
+        if (!await _sessionStillMatches(session) || !stillCurrent()) return;
+        final state = await storage.readSyncState(
+          environment: _environment,
+          expectedOwner: owner,
+        );
+        if (state == null ||
+            !state.backfillComplete ||
+            state.reconcileRequired ||
+            state.payloadVersion != exchangeOrderCachePayloadVersion ||
+            !_reconcileExpired(state.lastFullReconcileAtMs) ||
+            !stillCurrent()) {
+          return;
+        }
+        final result = await coordinator.runRead(
+          (startSeq) => _runMode2FullReconcile(
+            session: session,
+            owner: owner,
+            storage: storage,
+            coordinator: coordinator,
+            startSeq: startSeq,
+            wasBackfillComplete: true,
+            periodicStillCurrent: stillCurrent,
+          ),
+        );
+        if (result case Err(:final failure) when stillCurrent()) {
+          log.warning(
+            'Periodic exchange reconciliation failed: ${failure.runtimeType}',
+          );
+        }
+      } on Exception catch (error) {
+        logStopped(error);
+      } on StateError catch (error) {
+        // The cache may have been closed by a session change while reading.
+        logStopped(error);
+      }
+    });
+  }
 
   /// Returns `null` when Mode 1 escalates to Mode 2 (head overflow > 10 pages
   /// or more than [_maxIndividualPhaseBRefreshes] open orders in Phase B).
@@ -1022,14 +1082,17 @@ final class BbxApiOrderRepository implements ExchangeOrders {
     required ExchangeOrderCacheCoordinator coordinator,
     required int startSeq,
     required bool wasBackfillComplete,
+    bool Function()? periodicStillCurrent,
   }) async {
     final scope = _scope(session);
-    await _safeRun(
-      () => storage.markReconcileRequired(
-        environment: _environment,
-        expectedOwner: owner,
-      ),
-    );
+    if (periodicStillCurrent == null) {
+      await _safeRun(
+        () => storage.markReconcileRequired(
+          environment: _environment,
+          expectedOwner: owner,
+        ),
+      );
+    }
 
     final allRows = <CachedOrderRow>[];
     final allRanks = <String, int>{};
@@ -1043,6 +1106,9 @@ final class BbxApiOrderRepository implements ExchangeOrders {
 
     final scan = await _read<void>((api) async {
       for (var page = 1; page <= _maximumPages; page++) {
+        if (periodicStillCurrent?.call() == false) {
+          return const Err(ExchangeOperationStaleFailure());
+        }
         switch (await api.orders.listOrderSummaries(
           page: page,
           requireElements: true,
@@ -1134,6 +1200,10 @@ final class BbxApiOrderRepository implements ExchangeOrders {
 
     if (scan case Err(:final failure)) return Err(failure);
     if (emptyNoCred) return const Ok(<Order>[]);
+    if (periodicStillCurrent != null &&
+        (!await _sessionStillMatches(session) || !periodicStillCurrent())) {
+      return const Err(ExchangeOperationStaleFailure());
+    }
 
     final reconciledAtMs = clock.now().toUtc().millisecondsSinceEpoch;
     if (!sqliteDegraded) {
@@ -1183,6 +1253,9 @@ final class BbxApiOrderRepository implements ExchangeOrders {
     }
 
     if (sqliteDegraded) {
+      if (periodicStillCurrent != null) {
+        log.warning('Periodic exchange reconciliation could not update cache');
+      }
       // Complete in-memory list fetched to rawCount == 0 + session overlays.
       final guards = coordinator.mergedGuards(scope, const {});
       return Ok(

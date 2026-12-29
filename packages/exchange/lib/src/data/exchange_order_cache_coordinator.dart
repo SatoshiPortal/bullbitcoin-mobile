@@ -55,6 +55,7 @@ final class ExchangeOrderCacheCoordinator {
   final Map<CacheScopeKey, Lock> _mutationLocks = {};
   final List<int> _activeReadStartSeqs = [];
   final Map<CacheScopeKey, _TwoSlotFlight<List<Order>>> _orderSyncFlights = {};
+  final Map<CacheScopeKey, _PeriodicFlight> _periodicOrderFlights = {};
   final Set<CacheScopeKey> _limitSnapshotInvalidatedScopes = {};
 
   int get currentMutationSeq => _mutationSeq;
@@ -84,6 +85,9 @@ final class ExchangeOrderCacheCoordinator {
       (k, _) => !keep(k.environment, k.epoch, k.fingerprint),
     );
     _orderSyncFlights.removeWhere(
+      (k, _) => !keep(k.environment, k.epoch, k.fingerprint),
+    );
+    _periodicOrderFlights.removeWhere(
       (k, _) => !keep(k.environment, k.epoch, k.fingerprint),
     );
     _limitSnapshotInvalidatedScopes.removeWhere(
@@ -122,7 +126,51 @@ final class ExchangeOrderCacheCoordinator {
       scope,
       _TwoSlotFlight<List<Order>>.new,
     );
-    return flight.run(sync);
+    return flight.run(() {
+      supersedePeriodicOrderReconcile(scope);
+      return sync();
+    });
+  }
+
+  /// Keeps an in-flight scan from publishing over a newer list or detail read.
+  void supersedePeriodicOrderReconcile(CacheScopeKey scope) {
+    if (_periodicOrderFlights[scope] case final periodic?
+        when periodic.started) {
+      periodic.superseded = true;
+    }
+  }
+
+  /// Periodic maintenance never occupies the foreground scheduler. Start
+  /// once the current and queued requests have finished, and let a newer
+  /// foreground request supersede the scan rather than wait for it.
+  void schedulePeriodicOrderReconcile(
+    CacheScopeKey scope,
+    Future<void> Function(bool Function()) reconcile,
+  ) {
+    if (_periodicOrderFlights.containsKey(scope)) return;
+    final periodic = _PeriodicFlight();
+    _periodicOrderFlights[scope] = periodic;
+    bool stillCurrent() =>
+        identical(_periodicOrderFlights[scope], periodic) &&
+        !periodic.superseded;
+    unawaited(
+      Future<void>(() async {
+        try {
+          while (true) {
+            final idle = _orderSyncFlights[scope]?.idle;
+            if (idle == null) break;
+            await idle;
+          }
+          if (!stillCurrent()) return;
+          periodic.started = true;
+          await reconcile(stillCurrent);
+        } finally {
+          if (identical(_periodicOrderFlights[scope], periodic)) {
+            _periodicOrderFlights.remove(scope);
+          }
+        }
+      }),
+    );
   }
 
   /// Records a confirmed mutation BEFORE attempting best-effort SQLite
@@ -578,11 +626,15 @@ final class ExchangeOrderCacheCoordinator {
 final class _TwoSlotFlight<T> {
   Future<Result<T, ExchangeFailure>>? _active;
   Completer<Result<T, ExchangeFailure>>? _queued;
+  Completer<void>? _idle;
+
+  Future<void>? get idle => _idle?.future;
 
   Future<Result<T, ExchangeFailure>> run(
     Future<Result<T, ExchangeFailure>> Function() work,
   ) {
     if (_active == null) {
+      _idle ??= Completer<void>();
       Future<Result<T, ExchangeFailure>> execute() async {
         try {
           return await Future.sync(work);
@@ -594,6 +646,9 @@ final class _TwoSlotFlight<T> {
             unawaited(
               run(work).then(next.complete, onError: next.completeError),
             );
+          } else {
+            _idle?.complete();
+            _idle = null;
           }
         }
       }
@@ -605,4 +660,9 @@ final class _TwoSlotFlight<T> {
     final queued = _queued ??= Completer<Result<T, ExchangeFailure>>();
     return queued.future;
   }
+}
+
+final class _PeriodicFlight {
+  bool started = false;
+  bool superseded = false;
 }
