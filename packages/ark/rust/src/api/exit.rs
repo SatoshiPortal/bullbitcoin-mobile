@@ -189,7 +189,16 @@ impl ScuttleWallet {
                 .into_iter()
                 .find(|request| request.exit_tx.compute_txid() == exit_txid)
         };
-        let request = waits(exits.exits_needing_cpfp().await).ok_or("Exit fee is not due")?;
+        let mut request = waits(exits.exits_needing_cpfp().await);
+        if request.is_none() {
+            // An exit that has a child is only listed once its child was seen in the mempool.
+            exits
+                .progress_exits_without_broadcast(&session.wallet)
+                .await
+                .map_err(|_| "Cannot refresh exits")?;
+            request = waits(exits.exits_needing_cpfp().await);
+        }
+        let request = request.ok_or("Exit fee is not due")?;
         let (vout, _) = fee_anchor(&request.exit_tx).ok_or("Exit has no fee anchor")?;
         let anchor = OutPoint::new(exit_txid, vout);
         if !child.input.iter().any(|input| input.previous_output == anchor) {
