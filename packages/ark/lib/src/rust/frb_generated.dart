@@ -2613,12 +2613,11 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   ScuttleExitFees dco_decode_scuttle_exit_fees(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
     return ScuttleExitFees(
       due: dco_decode_list_scuttle_exit_fee(arr[0]),
       remainingSats: dco_decode_u_64(arr[1]),
-      exitingSats: dco_decode_u_64(arr[2]),
     );
   }
 
@@ -3481,12 +3480,7 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_due = sse_decode_list_scuttle_exit_fee(deserializer);
     var var_remainingSats = sse_decode_u_64(deserializer);
-    var var_exitingSats = sse_decode_u_64(deserializer);
-    return ScuttleExitFees(
-      due: var_due,
-      remainingSats: var_remainingSats,
-      exitingSats: var_exitingSats,
-    );
+    return ScuttleExitFees(due: var_due, remainingSats: var_remainingSats);
   }
 
   @protected
@@ -4505,7 +4499,6 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_list_scuttle_exit_fee(self.due, serializer);
     sse_encode_u_64(self.remainingSats, serializer);
-    sse_encode_u_64(self.exitingSats, serializer);
   }
 
   @protected

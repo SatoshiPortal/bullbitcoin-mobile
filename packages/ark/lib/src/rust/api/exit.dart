@@ -7,7 +7,7 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `exit_checks`, `exit_fee`, `exit_states`, `exit_tip`, `exits`, `fee_anchor`, `parse_destination`, `parse_rate`, `parse_selection`, `project_exit`, `replacement_fees`, `set_exit_checks`, `update_fee_rates`, `validate_claim_transaction_stage`, `validate_claim_transaction`, `validate_claim`, `verify_confirmed_inputs`
+// These functions are ignored because they are not marked as `pub`: `exit_checks`, `exit_fee`, `exit_states`, `exit_tip`, `exits`, `fee_anchor`, `parse_destination`, `parse_rate`, `parse_selection`, `project_exit`, `set_exit_checks`, `validate_claim_transaction_stage`, `validate_claim_transaction`, `validate_claim`, `verify_confirmed_inputs`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `ExitChecks`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`
 // These functions are ignored (category: IgnoreBecauseOwnerTyShouldIgnore): `default`
@@ -181,18 +181,10 @@ class ScuttleExitFees {
   /// Estimated for every transaction still to broadcast, those due included.
   final BigInt remainingSats;
 
-  /// The amount of the VTXOs these fees are paid for.
-  final BigInt exitingSats;
-
-  const ScuttleExitFees({
-    required this.due,
-    required this.remainingSats,
-    required this.exitingSats,
-  });
+  const ScuttleExitFees({required this.due, required this.remainingSats});
 
   @override
-  int get hashCode =>
-      due.hashCode ^ remainingSats.hashCode ^ exitingSats.hashCode;
+  int get hashCode => due.hashCode ^ remainingSats.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -200,8 +192,7 @@ class ScuttleExitFees {
       other is ScuttleExitFees &&
           runtimeType == other.runtimeType &&
           due == other.due &&
-          remainingSats == other.remainingSats &&
-          exitingSats == other.exitingSats;
+          remainingSats == other.remainingSats;
 }
 
 enum ScuttleExitState {

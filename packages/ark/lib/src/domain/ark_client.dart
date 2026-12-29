@@ -39,13 +39,23 @@ abstract interface class ArkClient {
   /// signed transaction that pays for it. False when a coin of [child] was
   /// already spent: nothing was sent and another child can pay. After a
   /// failure [child] may still have been sent; paying again is safe, as every
-  /// child spends the same anchor. Foreground only.
+  /// child spends the same anchor. [cost], the fee [child] pays, counts toward
+  /// what the user accepted. Foreground only.
   @useResult
   Future<Result<bool, ArkWalletFailure>> payExitFee(
     ArkAccountId account,
     ArkExitFee fee, {
     required Uint8List child,
+    required Sats cost,
   });
+
+  /// Records that the user accepts [total] as the fees of the exits under
+  /// way. Never lowers what they accepted before. Foreground only.
+  @useResult
+  Future<Result<void, ArkWalletFailure>> acceptExitFees(
+    ArkAccountId account,
+    Sats total,
+  );
 
   /// Claims every claimable exit within what the user authorized when they
   /// started it: its destination and the fee ceiling left. A claim whose fee

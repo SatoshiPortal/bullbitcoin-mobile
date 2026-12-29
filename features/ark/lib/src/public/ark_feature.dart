@@ -21,6 +21,7 @@ import '../domain/ark_account_selection_port.dart';
 import '../domain/ark_board_funding_port.dart';
 import '../domain/ark_display_data_port.dart';
 import '../domain/ark_exit_destination_port.dart';
+import '../domain/ark_busy_wait.dart';
 import '../domain/ark_exit_funding.dart';
 import '../domain/ark_provisioning_port.dart';
 import '../domain/repositories/ark_account_registry_repository.dart';
@@ -686,7 +687,15 @@ class _ArkViewState extends State<_ArkView> {
       _ => null,
     },
     waitingForFunds: funding?.needed,
-    feesTooHigh: funding?.feesTooHigh ?? false,
+    feesToApprove: funding?.toApprove,
+    onApproveFees: (total) async {
+      final approved = await waitWhileArkBusy(
+        () =>
+            widget.feature._repository.acceptExitFees(snapshot.account, total),
+      );
+      if (approved is Ok) funding?.proceeds();
+      return approved;
+    },
     stuck: funding?.stuck ?? false,
     unreached: owner.unreached,
     readPaymentAnimations: widget.feature._readPaymentAnimations?.execute,

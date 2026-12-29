@@ -288,7 +288,7 @@ void main() {
     Future<Result<bool, ArkFailure>> pay() => exitFees.pay(
       account,
       fee,
-      broadcast: (child) async {
+      broadcast: (child, cost) async {
         calls.add('relay $child');
         return relayed;
       },

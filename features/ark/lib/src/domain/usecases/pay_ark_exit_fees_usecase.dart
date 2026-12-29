@@ -9,9 +9,12 @@ import '../repositories/ark_repository.dart';
 
 /// Pays the fees started emergency exits wait for, from Secure Bitcoin, as
 /// the user accepted when starting them. Without the funds the exits wait,
-/// and [ArkExitFunding.needed] says how much to add. Fees above what the
-/// coins being exited are worth are not paid: the exits wait for lower ones.
+/// and [ArkExitFunding.needed] says how much to add. When the exits would
+/// cost more than [maxCostMultiple] times what the user accepted, nothing is
+/// paid until they accept the new total or fees come down.
 final class PayArkExitFeesUsecase {
+  static final maxCostMultiple = BigInt.from(3);
+
   /// Left over the estimate, so the last payment still has change to return.
   static final margin = Sats.fromInt(1000);
 
@@ -35,8 +38,8 @@ final class PayArkExitFeesUsecase {
       _funding.proceeds();
       return const Ok(null);
     }
-    if (fees.costMoreThanExiting) {
-      _funding.waitForFees();
+    if (fees.total.value > fees.accepted.value * maxCostMultiple) {
+      _funding.waitForApproval(fees);
       return const Ok(null);
     }
     await _port.synchronize(account);
@@ -44,8 +47,8 @@ final class PayArkExitFeesUsecase {
       switch (await _port.pay(
         account,
         fee,
-        broadcast: (child) => waitWhileArkBusy(
-          () => _repository.payExitFee(account, fee, child: child),
+        broadcast: (child, cost) => waitWhileArkBusy(
+          () => _repository.payExitFee(account, fee, child: child, cost: cost),
           wait: _wait,
         ),
       )) {

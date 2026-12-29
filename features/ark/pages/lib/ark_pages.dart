@@ -122,5 +122,6 @@ export 'src/ark_vtxos_page.dart'
         ArkVtxoWarningKind,
         ArkVtxosData,
         ArkVtxosFilterSheet,
+        arkVtxoAboutBlocks,
         ArkVtxosPage;
 export 'src/ark_amount_text.dart' show arkSatsMagnitude;

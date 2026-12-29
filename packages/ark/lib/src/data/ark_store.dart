@@ -156,7 +156,15 @@ final class ArkStore {
         });
       }
       if (syncFailures != null) put('sync-stage-failures', syncFailures);
+      final before = this.snapshot;
       saveSnapshot(snapshot);
+      // What was accepted for finished exits does not carry over to a later one.
+      if (snapshot.exits != ArkExitStatus.unknown &&
+          snapshot.exits != ArkExitStatus.failed &&
+          (before?.exitDetails.any(_underWay) ?? false) &&
+          !snapshot.exitDetails.any(_underWay)) {
+        _saveExitFees(Sats.zero, const {});
+      }
       _db.execute('COMMIT');
     } catch (_) {
       _db.execute('ROLLBACK');
@@ -283,6 +291,8 @@ final class ArkStore {
         _db.execute('ROLLBACK');
         return false;
       }
+      final (:accepted, :paid) = _exitFees;
+      _saveExitFees(Sats(accepted.value + authorization.fee.value), paid);
       saveOperation(admitted, authorization.id);
       _db.execute('COMMIT');
       return true;
@@ -290,6 +300,70 @@ final class ArkStore {
       _db.execute('ROLLBACK');
       rethrow;
     }
+  }
+
+  static bool _underWay(ArkExit exit) => exit.status == ArkExitStatus.pending;
+
+  static final _noExitFees = (accepted: Sats.zero, paid: <String, Sats>{});
+
+  /// The fees accepted for the exits under way, and those paid, by exit
+  /// transaction: a raise replaces the payment before it.
+  ({Sats accepted, Map<String, Sats> paid}) get _exitFees =>
+      switch (get('exit-fees')) {
+        {'accepted': final String accepted, 'paid': final Map paid} => (
+          accepted: Sats(BigInt.parse(accepted)),
+          paid: {
+            for (final MapEntry(:key, :value) in paid.entries)
+              key as String: Sats(BigInt.parse(value as String)),
+          },
+        ),
+        _ => _noExitFees,
+      };
+
+  void _saveExitFees(Sats accepted, Map<String, Sats> paid) =>
+      put('exit-fees', {
+        'accepted': accepted.toString(),
+        'paid': {
+          for (final MapEntry(:key, :value) in paid.entries)
+            key: value.toString(),
+        },
+      });
+
+  /// [fees] with what was accepted and paid for the exits under way.
+  ArkExitFees exitFees(ArkExitFees fees) {
+    final (:accepted, :paid) = _exitFees;
+    final due = {for (final fee in fees.due) fee.exitTxid};
+    // The native estimate leaves out the transactions already paid for.
+    final raises = fees.due
+        .where((fee) => paid.containsKey(fee.exitTxid))
+        .fold(
+          BigInt.zero,
+          (sum, fee) =>
+              sum + (fee.feeByCoins.firstOrNull?.value ?? BigInt.zero),
+        );
+    return ArkExitFees(
+      due: fees.due,
+      remaining: fees.remaining,
+      raises: Sats(raises),
+      accepted: accepted,
+      paid: Sats(
+        paid.entries
+            .where((entry) => !due.contains(entry.key))
+            .fold(BigInt.zero, (sum, entry) => sum + entry.value.value),
+      ),
+    );
+  }
+
+  /// Records what [exitTxid] cost, and returns what it had cost before.
+  Sats recordExitFee(String exitTxid, Sats cost) {
+    final (:accepted, :paid) = _exitFees;
+    _saveExitFees(accepted, {...paid, exitTxid: cost});
+    return paid[exitTxid] ?? Sats.zero;
+  }
+
+  void acceptExitFees(Sats total) {
+    final (:accepted, :paid) = _exitFees;
+    if (total.value > accepted.value) _saveExitFees(total, paid);
   }
 
   /// A reviewed claim may change only its selected ids' remaining authority.

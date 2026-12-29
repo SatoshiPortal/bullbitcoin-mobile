@@ -50,10 +50,21 @@ final class FakeArkClient implements ArkClient {
     ArkAccountId account,
     ArkExitFee fee, {
     required Uint8List child,
+    required Sats cost,
   }) async {
     calls.add('payExitFee');
     arguments.add(fee);
     return paid;
+  }
+
+  @override
+  Future<Result<void, ArkWalletFailure>> acceptExitFees(
+    ArkAccountId account,
+    Sats total,
+  ) async {
+    calls.add('acceptExitFees');
+    arguments.add(total);
+    return const Ok(null);
   }
 
   @override

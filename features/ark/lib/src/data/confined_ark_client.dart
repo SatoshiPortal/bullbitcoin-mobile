@@ -71,7 +71,14 @@ final class _ConfinedArkClient implements ArkClient {
     ArkAccountId account,
     ArkExitFee fee, {
     required Uint8List child,
+    required Sats cost,
   }) async => const Err(_refused);
+
+  @override
+  Future<Result<void, ArkWalletFailure>> acceptExitFees(
+    ArkAccountId account,
+    Sats total,
+  ) async => const Err(_refused);
 
   @override
   Future<Result<List<ArkOperation>, ArkWalletFailure>> claimAuthorized(

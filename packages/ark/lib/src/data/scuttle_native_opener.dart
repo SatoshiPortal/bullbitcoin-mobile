@@ -355,7 +355,6 @@ final class _ScuttleSession
           ),
       ],
       remaining: Sats(fees.remainingSats),
-      exiting: Sats(fees.exitingSats),
     );
   }
 

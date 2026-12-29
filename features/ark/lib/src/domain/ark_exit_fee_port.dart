@@ -10,7 +10,7 @@ import 'ark_failure.dart';
 /// the Ark account belongs to, directly: no bitcoin is set aside for them.
 abstract interface class ArkExitFeePort {
   /// Signs a transaction that pays [fee], its change returning to the
-  /// wallet, and hands it to [broadcast], which sends it with the exit
+  /// wallet, and hands it with its cost to [broadcast], which sends it with the exit
   /// transaction it pays for. False when the payment left, or may have left,
   /// but the wallet could not record it: it must be brought up to date before it
   /// pays again. [ArkPaymentInsufficientFundsFailure] when its confirmed
@@ -19,7 +19,10 @@ abstract interface class ArkExitFeePort {
   Future<Result<bool, ArkFailure>> pay(
     ArkAccountId account,
     ArkExitFee fee, {
-    required Future<Result<bool, ArkFailure>> Function(Uint8List child)
+    required Future<Result<bool, ArkFailure>> Function(
+      Uint8List child,
+      Sats cost,
+    )
     broadcast,
   });
 

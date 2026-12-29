@@ -51,8 +51,6 @@ pub struct ScuttleExitFees {
     pub due: Vec<ScuttleExitFee>,
     /// Estimated for every transaction still to broadcast, those due included.
     pub remaining_sats: u64,
-    /// The amount of the VTXOs these fees are paid for.
-    pub exiting_sats: u64,
 }
 
 pub struct ScuttleExitFeeEstimate {
@@ -116,7 +114,6 @@ impl ScuttleWallet {
         let none = ScuttleExitFees {
             due: Vec::new(),
             remaining_sats: 0,
-            exiting_sats: 0,
         };
         if live.is_empty() {
             return Ok(none);
@@ -136,7 +133,6 @@ impl ScuttleWallet {
         let rate = exits.default_exit_fee_rate().await;
         let mut due: Vec<ScuttleExitFee> = Vec::new();
         let mut waiting = Vec::new();
-        let mut owing = Vec::new();
         for request in requests {
             if request.rbf_requirement.is_none() && !waiting.contains(&request.vtxo_id) {
                 waiting.push(request.vtxo_id);
@@ -148,9 +144,6 @@ impl ScuttleWallet {
                     None => continue,
                 },
             };
-            if !owing.contains(&request.vtxo_id) {
-                owing.push(request.vtxo_id);
-            }
             let fee = exit_fee(&request.exit_tx, &fees)?;
             // Exits can share a transaction: it is paid once.
             if !due.iter().any(|other| other.exit_txid == fee.exit_txid) {
@@ -175,19 +168,9 @@ impl ScuttleWallet {
                 .exit_broadcast_fee
                 .to_sat()
         };
-        let mut exiting_sats = 0;
-        for id in owing {
-            let vtxo = session
-                .wallet
-                .get_vtxo_by_id(id)
-                .await
-                .map_err(|_| "Cannot observe exits")?;
-            exiting_sats += vtxo.amount().to_sat();
-        }
         Ok(ScuttleExitFees {
             due,
             remaining_sats,
-            exiting_sats,
         })
     }
 

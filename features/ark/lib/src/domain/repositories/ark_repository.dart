@@ -40,7 +40,15 @@ abstract interface class ArkRepository {
     ArkAccountId account,
     ArkExitFee fee, {
     required Uint8List child,
+    required Sats cost,
   });
+
+  /// Records that the user accepts [total] as the fees of the exits under way.
+  @useResult
+  Future<Result<void, ArkFailure>> acceptExitFees(
+    ArkAccountId account,
+    Sats total,
+  );
 
   /// Claims claimable exits within the authority recorded when each started.
   @useResult

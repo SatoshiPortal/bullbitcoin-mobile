@@ -68,7 +68,10 @@ final class WalletArkExitFees implements ArkExitFeePort {
   Future<Result<bool, ArkFailure>> pay(
     ArkAccountId account,
     ArkExitFee fee, {
-    required Future<Result<bool, ArkFailure>> Function(Uint8List child)
+    required Future<Result<bool, ArkFailure>> Function(
+      Uint8List child,
+      Sats cost,
+    )
     broadcast,
   }) async {
     final String walletId;
@@ -108,7 +111,7 @@ final class WalletArkExitFees implements ArkExitFeePort {
     }
     final child = signed.transactionBytes;
     if (child == null) return const Err(ArkServiceUnavailableFailure());
-    switch (await broadcast(child)) {
+    switch (await broadcast(child, prepared.fee)) {
       case Err(:final failure):
         return Err(failure);
       case Ok(value: false):

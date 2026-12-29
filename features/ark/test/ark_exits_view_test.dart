@@ -73,7 +73,9 @@ class Harness {
   int exits = 0, sends = 0, refreshes = 0;
   final bool withSend;
   final Sats? waitingForFunds;
-  final bool feesTooHigh, stuck, unreached;
+  final bool stuck, unreached;
+  final ArkExitFees? feesToApprove;
+  final approved = <Sats>[];
 
   /// The payment animation preference; the tests of the page keep it off.
   final Future<bool> Function()? readAnimations;
@@ -81,7 +83,7 @@ class Harness {
     this.snapshot, {
     this.withSend = false,
     this.waitingForFunds,
-    this.feesTooHigh = false,
+    this.feesToApprove,
     this.stuck = false,
     this.unreached = false,
     this.readAnimations = _off,
@@ -92,7 +94,11 @@ class Harness {
     onReviewExit: () => exits++,
     onSendOnChain: withSend ? () => sends++ : null,
     waitingForFunds: waitingForFunds,
-    feesTooHigh: feesTooHigh,
+    feesToApprove: feesToApprove,
+    onApproveFees: (total) async {
+      approved.add(total);
+      return const Ok(null);
+    },
     stuck: stuck,
     unreached: unreached,
     onRefresh: () => refreshes++,
@@ -242,14 +248,33 @@ void main() {
     expect(find.textContaining(message), findsOneWidget);
   });
 
-  testWidgets('an exit waiting for lower fees says so', (tester) async {
+  testWidgets('fees that went up are reviewed and approved', (tester) async {
     final h = Harness(
       view(rows: [exitRow(status: ArkExitStatus.pending)]),
-      feesTooHigh: true,
+      feesToApprove: ArkExitFees(
+        due: const [],
+        remaining: Sats.fromInt(8975),
+        accepted: Sats.fromInt(2985),
+        paid: Sats.fromInt(825),
+      ),
     );
     await tester.pumpWidget(app(h.screen));
-    const message = 'network fees are now higher than the coins';
+    const message = 'Your emergency exit is paused';
     expect(find.textContaining(message), findsOneWidget);
+    await tester.tap(find.text('REVIEW NEW FEES'));
+    await tester.pumpAndSettle();
+    expect(find.text('2,985 sats'), findsOneWidget);
+    expect(find.text('825 sats'), findsOneWidget);
+    expect(find.text('9,800 sats'), findsOneWidget);
+    await tester.tap(find.text('CANCEL'));
+    await tester.pumpAndSettle();
+    expect(h.approved, isEmpty);
+    await tester.tap(find.text('REVIEW NEW FEES'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('APPROVE'));
+    await tester.pumpAndSettle();
+    expect(h.approved, [Sats.fromInt(9800)]);
+    expect(find.text('APPROVE'), findsNothing);
     await openDetail(tester);
     expect(find.textContaining(message), findsOneWidget);
   });

@@ -482,21 +482,49 @@ void main() {
       anchorAmount: Sats.zero,
       feeByCoins: [Sats.fromInt(300)],
     );
-    native.exitFees = ArkExitFees(
-      due: [fee],
-      remaining: Sats.fromInt(900),
-      exiting: Sats.fromInt(50000),
-    );
-    final fees = await client.progressStartedExits(account);
+    native.exitFees = ArkExitFees(due: [fee], remaining: Sats.fromInt(900));
+    Future<ArkExitFees> fees() async => (await client.progressStartedExits(
+      account,
+    ) as Ok<ArkExitFees, ArkWalletFailure>).value;
+    final first = await fees();
+    final accepted = first.accepted;
+    expect(accepted.value > BigInt.zero, isTrue);
+    expect((first.due.single, first.paid), (fee, Sats.zero));
+    expect(first.total, Sats.fromInt(900));
     expect(
-      (fees as Ok<ArkExitFees, ArkWalletFailure>).value,
-      same(native.exitFees),
-    );
-    expect(
-      await client.payExitFee(account, fee, child: Uint8List(1)),
+      await client.payExitFee(
+        account,
+        fee,
+        child: Uint8List(1),
+        cost: Sats.fromInt(310),
+      ),
       isA<Ok<bool, ArkWalletFailure>>().having((r) => r.value, 'paid', true),
     );
     expect(native.paidExits, ['exit']);
+    // Due again, it is a raise: it replaces what was paid.
+    expect((await fees()).paid, Sats.zero);
+    native.exitFees = ArkExitFees(due: const [], remaining: Sats.fromInt(600));
+    final later = await fees();
+    expect((later.paid, later.total), (Sats.fromInt(310), Sats.fromInt(910)));
+
+    expect(
+      await client.acceptExitFees(account, Sats.fromInt(90000)),
+      isA<Ok>(),
+    );
+    expect((await fees()).accepted, Sats.fromInt(90000));
+    expect(await client.acceptExitFees(account, Sats.fromInt(1)), isA<Ok>());
+    expect((await fees()).accepted, Sats.fromInt(90000));
+
+    // A raise comes on top of what is still to broadcast.
+    native.exitFees = ArkExitFees(due: [fee], remaining: Sats.fromInt(600));
+    expect((await fees()).total, Sats.fromInt(900));
+
+    // Once no exit is under way, the next one has nothing accepted.
+    native.exitDetails = [];
+    expect(await client.synchronize(account, renew: false), isA<Ok>());
+    await exitInProgress();
+    final unasked = await fees();
+    expect((unasked.accepted, unasked.paid), (Sats.zero, Sats.zero));
   });
 
   test('without an exit in progress nothing is broadcast', () async {

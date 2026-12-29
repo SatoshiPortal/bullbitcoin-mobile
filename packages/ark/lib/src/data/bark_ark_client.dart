@@ -283,7 +283,7 @@ final class BarkArkClient implements ArkClient {
           _session(store, path, account, (session, source, _) async {
             final fees = await session.advanceExits();
             await _observe(store, session, account, source);
-            return Ok(fees);
+            return Ok(store.exitFees(fees));
           }),
     );
   }
@@ -293,6 +293,7 @@ final class BarkArkClient implements ArkClient {
     ArkAccountId account,
     ArkExitFee fee, {
     required Uint8List child,
+    required Sats cost,
   }) async {
     if (executionMode != ArkExecutionMode.foreground) {
       return const Err(ArkUnavailableFailure());
@@ -301,11 +302,28 @@ final class BarkArkClient implements ArkClient {
       account,
       (store, path) =>
           _session(store, path, account, (session, source, _) async {
+            // Recorded first: after a failure the child may have been sent.
+            final before = store.recordExitFee(fee.exitTxid, cost);
             final paid = await session.payExitFee(fee.exitTxid, child);
+            if (!paid) store.recordExitFee(fee.exitTxid, before);
             await _observe(store, session, account, source);
             return Ok(paid);
           }),
     );
+  }
+
+  @override
+  Future<Result<void, ArkWalletFailure>> acceptExitFees(
+    ArkAccountId account,
+    Sats total,
+  ) async {
+    if (executionMode != ArkExecutionMode.foreground) {
+      return const Err(ArkUnavailableFailure());
+    }
+    return _exclusive(account, (store, _) async {
+      store.acceptExitFees(total);
+      return const Ok(null);
+    });
   }
 
   /// Quotes [request] and confirms that exact quote, for work the user

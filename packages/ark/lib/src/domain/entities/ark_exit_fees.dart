@@ -23,30 +23,39 @@ final class ArkExitFees {
   /// Payable now.
   final List<ArkExitFee> due;
 
-  /// Estimated for every transaction still to broadcast, [due] included.
+  /// Estimated for every transaction still to broadcast.
   final Sats remaining;
 
-  /// The amount of the VTXOs these fees are paid for.
-  final Sats exiting;
+  /// The part of [due] that replaces a payment already made, which
+  /// [remaining] leaves out.
+  final Sats raises;
+
+  /// The fees the user accepted for these exits.
+  final Sats accepted;
+
+  /// Already paid for these exits, without the payments [due] replaces.
+  final Sats paid;
 
   ArkExitFees({
     required List<ArkExitFee> due,
     required this.remaining,
-    required this.exiting,
-  }) : due = List.unmodifiable(due);
+    Sats? raises,
+    Sats? accepted,
+    Sats? paid,
+  }) : due = List.unmodifiable(due),
+       raises = raises ?? Sats.zero,
+       accepted = accepted ?? Sats.zero,
+       paid = paid ?? Sats.zero;
 
-  static final none = ArkExitFees(
-    due: const [],
-    remaining: Sats.zero,
-    exiting: Sats.zero,
-  );
+  static final none = ArkExitFees(due: const [], remaining: Sats.zero);
 
-  /// Whether what is payable now, or what is still to pay, is more than [exiting].
-  bool get costMoreThanExiting {
+  /// What these exits cost in all: [paid] and what is still to pay.
+  Sats get total {
     final now = due.fold(
       BigInt.zero,
       (sum, fee) => sum + (fee.feeByCoins.firstOrNull?.value ?? BigInt.zero),
     );
-    return now > exiting.value || remaining.value > exiting.value;
+    final toPay = remaining.value + raises.value;
+    return Sats(paid.value + (now > toPay ? now : toPay));
   }
 }

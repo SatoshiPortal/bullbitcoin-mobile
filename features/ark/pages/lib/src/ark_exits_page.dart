@@ -40,6 +40,9 @@ class ArkExitsPage extends StatelessWidget {
   final VoidCallback onBack;
   final VoidCallback onNewExit;
   final VoidCallback? onSendOnChain;
+
+  /// Opens the review of the fees the exits wait for.
+  final VoidCallback? onReviewFees;
   final Future<void> Function() onRefresh;
   final ValueChanged<String> onDetails;
 
@@ -50,6 +53,7 @@ class ArkExitsPage extends StatelessWidget {
     required this.onBack,
     required this.onNewExit,
     required this.onSendOnChain,
+    this.onReviewFees,
     required this.onRefresh,
     required this.onDetails,
   });
@@ -282,7 +286,15 @@ class ArkExitsPage extends StatelessWidget {
       ],
       if (data.feesTooHigh) ...[
         const Gap(BullSpacing.sm),
-        BullNotice(body: loc.arkExitFeesTooHigh, tone: BullNoticeTone.warning),
+        BullNotice(
+          body: loc.arkExitFeesTooHigh,
+          tone: BullNoticeTone.warning,
+          action: BullButton.secondary(
+            label: loc.arkExitReviewFees,
+            uppercase: true,
+            onPressed: onReviewFees,
+          ),
+        ),
       ],
       if (data.stuck) ...[
         const Gap(BullSpacing.sm),

@@ -9,8 +9,10 @@ import 'package:primitives/primitives.dart';
 
 import '../ark_amount.dart';
 import '../ark_exit_animation_policy.dart';
+import '../ark_exit_fees_sheet.dart';
 import '../domain/ark_display_data_port.dart';
 import '../domain/ark_exit_candidates.dart';
+import '../domain/ark_failure.dart';
 
 /// Observation and navigation only. Foreground reviews recheck spending rules.
 class ArkExitsView extends StatefulWidget {
@@ -24,9 +26,12 @@ class ArkExitsView extends StatefulWidget {
   /// can pay their next fees; null when they are not waiting for it.
   final Sats? waitingForFunds;
 
-  /// Whether started exits wait because their fees are now more than their
-  /// coins are worth.
-  final bool feesTooHigh;
+  /// The fees started exits wait for the user to accept; null when they do
+  /// not wait for it.
+  final ArkExitFees? feesToApprove;
+
+  /// Accepts this total as the fees of the started exits.
+  final Future<Result<void, ArkFailure>> Function(Sats total)? onApproveFees;
 
   /// Whether the last attempt to refresh failed.
   final bool unreached;
@@ -45,7 +50,8 @@ class ArkExitsView extends StatefulWidget {
     this.onSendOnChain,
     this.displayData,
     this.waitingForFunds,
-    this.feesTooHigh = false,
+    this.feesToApprove,
+    this.onApproveFees,
     this.stuck = false,
     this.unreached = false,
     this.readPaymentAnimations,
@@ -262,6 +268,40 @@ class _ArkExitsViewState extends State<ArkExitsView> {
     }
   }
 
+  void _reviewFees(ArkAccountId account) {
+    final fees = widget.feesToApprove, approve = widget.onApproveFees;
+    final snapshot = widget.snapshot;
+    if (!mounted ||
+        snapshot.account != account ||
+        fees == null ||
+        approve == null) {
+      return;
+    }
+    final pending = [
+      for (final exit in snapshot.exitDetails)
+        if (exit.status == ArkExitStatus.pending) exit,
+    ];
+    final ids = {for (final exit in pending) exit.id};
+    final expiries = [
+      for (final vtxo in snapshot.vtxos)
+        if (ids.contains(vtxo.id)) vtxo.expiryHeight,
+    ];
+    final tip = snapshot.tipHeight;
+    unawaited(
+      ArkExitFeesSheet.show(
+        context,
+        fees: fees,
+        exiting: Sats(
+          pending.fold(BigInt.zero, (sum, exit) => sum + exit.amount.value),
+        ),
+        blocksLeft: tip == null || expiries.isEmpty
+            ? null
+            : expiries.reduce((a, b) => a < b ? a : b) - tip,
+        onApprove: () => approve(fees.total),
+      ),
+    );
+  }
+
   void _sendOnChain(ArkAccountId account) {
     final send = widget.onSendOnChain;
     if (mounted && widget.snapshot.account == account && send != null) send();
@@ -390,7 +430,7 @@ class _ArkExitsViewState extends State<ArkExitsView> {
         stale: snapshot.stale,
         recovery: snapshot.recovery != ArkRecoveryStatus.complete,
         waitingSats: widget.waitingForFunds?.value,
-        feesTooHigh: widget.feesTooHigh,
+        feesTooHigh: widget.feesToApprove != null,
         stuck: widget.stuck,
         rows: [
           for (final exit in _exits)
@@ -405,6 +445,7 @@ class _ArkExitsViewState extends State<ArkExitsView> {
       onSendOnChain: widget.onSendOnChain == null
           ? null
           : () => _sendOnChain(account),
+      onReviewFees: () => _reviewFees(account),
     );
   }
 
@@ -426,7 +467,7 @@ class _ArkExitsViewState extends State<ArkExitsView> {
       showSteps: !offerStatus,
       stale: widget.snapshot.stale,
       waitingSats: widget.waitingForFunds?.value,
-      feesTooHigh: widget.feesTooHigh,
+      feesTooHigh: widget.feesToApprove != null,
       stuck: widget.stuck,
       offerStatus: offerStatus,
       onStatus: offerStatus ? () => setState(() => _showDetails = false) : null,

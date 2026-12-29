@@ -95,7 +95,13 @@ final class ArkRepositoryImpl implements ArkRepository {
     ArkAccountId account,
     ArkExitFee fee, {
     required Uint8List child,
-  }) => _run(() => _client.payExitFee(account, fee, child: child));
+    required Sats cost,
+  }) => _run(() => _client.payExitFee(account, fee, child: child, cost: cost));
+  @override
+  Future<Result<void, ArkFailure>> acceptExitFees(
+    ArkAccountId account,
+    Sats total,
+  ) => _run(() => _client.acceptExitFees(account, total));
 
   // A claim interrupted after admission is journalled; saved-claim delivery
   // reconciles it on the next pass, so a lost reply is not a lost claim.

@@ -24,12 +24,18 @@ final class _SecureBitcoin implements ArkExitFeePort {
   Future<Result<bool, ArkFailure>> pay(
     ArkAccountId account,
     ArkExitFee fee, {
-    required Future<Result<bool, ArkFailure>> Function(Uint8List child)
+    required Future<Result<bool, ArkFailure>> Function(
+      Uint8List child,
+      Sats cost,
+    )
     broadcast,
   }) async {
     calls.add('pay ${fee.exitTxid}');
     if (refusal case final failure?) return Err(failure);
-    return switch (await broadcast(Uint8List.fromList([1]))) {
+    return switch (await broadcast(
+      Uint8List.fromList([1]),
+      fee.feeByCoins.first,
+    )) {
       Ok(value: true) => Ok(recorded),
       final other => other,
     };
@@ -48,7 +54,8 @@ final class _SecureBitcoin implements ArkExitFeePort {
 ArkExitFees due(
   List<String> exits, {
   int remaining = 3000,
-  int exiting = 100000,
+  int accepted = 3000,
+  int paid = 0,
 }) => ArkExitFees(
   due: [
     for (final exit in exits)
@@ -60,7 +67,8 @@ ArkExitFees due(
       ),
   ],
   remaining: Sats.fromInt(remaining),
-  exiting: Sats.fromInt(exiting),
+  accepted: Sats.fromInt(accepted),
+  paid: Sats.fromInt(paid),
 );
 
 void main() {
@@ -112,21 +120,37 @@ void main() {
     expect(client.calls.where((call) => call == 'payExitFee'), hasLength(2));
   });
 
-  test('fees above what the coins are worth wait for lower ones', () async {
-    // 300 sats payable now and 3,000 still to pay, for 2,999 sats of coins.
-    client.progressed = Ok(due(['a'], exiting: 2999));
-    expect(await pass(), isA<Ok>());
-    client.progressed = Ok(due(['a'], remaining: 0, exiting: 299));
+  test(
+    'a cost above three times the accepted one waits for the user',
+    () async {
+      // 6,100 sats paid and 3,000 still to pay, for 3,000 accepted.
+      client.progressed = Ok(due(['a'], accepted: 3000, paid: 6100));
+      expect(await pass(), isA<Ok>());
+      expect(wallet.calls, isEmpty);
+      expect(client.calls, isNot(contains('payExitFee')));
+      expect(funding.toApprove?.total, Sats.fromInt(9100));
+      expect(funding.needsUser, isTrue);
+
+      // Accepted, or cheaper again: three times is still within it.
+      client.progressed = Ok(due(['a'], accepted: 3000, paid: 6000));
+      expect(await pass(), isA<Ok>());
+      expect(wallet.calls, ['sync', 'pay a']);
+      expect((funding.toApprove, funding.needsUser), (null, false));
+    },
+  );
+
+  test('a raise counts even with nothing left to broadcast', () async {
+    client.progressed = Ok(due(['a'], remaining: 0, accepted: 99));
     expect(await pass(), isA<Ok>());
     expect(wallet.calls, isEmpty);
-    expect(client.calls, isNot(contains('payExitFee')));
-    expect((funding.feesTooHigh, funding.needed), (true, null));
-    expect(funding.needsUser, isTrue);
+    expect(funding.toApprove?.total, Sats.fromInt(300));
+  });
 
-    client.progressed = Ok(due(['a'], exiting: 3000));
+  test('an exit the user never accepted asks before its first fee', () async {
+    client.progressed = Ok(due(['a'], accepted: 0));
     expect(await pass(), isA<Ok>());
-    expect(wallet.calls, ['sync', 'pay a']);
-    expect((funding.feesTooHigh, funding.needsUser), (false, false));
+    expect(wallet.calls, isEmpty);
+    expect(funding.needsUser, isTrue);
   });
 
   test('without a fee due the wallet is left alone', () async {
