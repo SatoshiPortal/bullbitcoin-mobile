@@ -46,6 +46,7 @@ class _FullScreenScannerState extends State<FullScreenScannerView> {
               child: BullButton.secondary(
                 iconData: Icons.check_circle,
                 textStyle: context.bullType.caption,
+                uppercase: false,
                 onPressed: () {},
                 label: data.length > 30
                     ? '${data.substring(0, 10)}…${data.substring(data.length - 10)}'

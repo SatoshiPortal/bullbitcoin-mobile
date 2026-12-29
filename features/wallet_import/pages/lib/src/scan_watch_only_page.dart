@@ -121,6 +121,7 @@ class ScanWatchOnlyPage extends StatelessWidget {
                 textStyle: context.bullType.caption,
                 onPressed: onCopy,
                 label: label,
+                uppercase: false,
               ),
             ),
           if (instructionsLabel case final label?)
