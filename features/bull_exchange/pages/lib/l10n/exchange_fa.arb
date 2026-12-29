@@ -538,16 +538,8 @@
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
-  "dcaWalletLiquidSubtitle": "نیاز به کیف پول سازگار",
-  "@dcaWalletLiquidSubtitle": {
-    "description": "Subtitle/description for Liquid wallet option"
-  },
   "buyPayoutMethodLiquid": "L-BTC در Liquid",
   "buyPayoutMethodBitcoin": "BTC در زنجیره بیت‌کوین",
-  "dcaConfirmNetworkLiquid": "مایع",
-  "@dcaConfirmNetworkLiquid": {
-    "description": "Liquid network label"
-  },
   "dcaWalletBitcoinSubtitle": "حداقل 0.001 BTC",
   "@dcaWalletBitcoinSubtitle": {
     "description": "Subtitle/description for Bitcoin wallet option"
@@ -568,13 +560,9 @@
   "@buyEnterAmount": {
     "description": "Label for amount input field in buy flow"
   },
-  "dcaNetworkValidationError": "یک شبکه را انتخاب کنید",
-  "@dcaNetworkValidationError": {
+  "dcaPayoutChoiceMissing": "محل دریافت بیت‌کوین خود را انتخاب کنید",
+  "@dcaPayoutChoiceMissing": {
     "description": "Form validation error when no network is selected"
-  },
-  "dcaWalletTypeBitcoin": "Bitcoin",
-  "@dcaWalletTypeBitcoin": {
-    "description": "Radio button option for Bitcoin wallet"
   },
   "buyConfirmationTime": "تایید زمان",
   "@buyConfirmationTime": {
@@ -652,10 +640,6 @@
   "@dcaSuccessTitle": {
     "description": "Success screen title after DCA is activated"
   },
-  "dcaSetupFrequencyError": "لطفا یک فرکانس انتخاب کنید",
-  "@dcaSetupFrequencyError": {
-    "description": "Frequency validation error"
-  },
   "buyConfirmTitle": "خرید Bitcoin",
   "@buyConfirmTitle": {
     "description": "AppBar title for buy confirmation screen"
@@ -679,10 +663,6 @@
   "globalDefaultLiquidWalletLabel": "پرداخت های فوری",
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
-  },
-  "dcaConfirmNetwork": "شبکه Network",
-  "@dcaConfirmNetwork": {
-    "description": "Field label for network"
   },
   "dcaSetupContinue": "بعدی",
   "@dcaSetupContinue": {
@@ -730,10 +710,6 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "dcaConfirmNetworkBitcoin": "Bitcoin",
-  "@dcaConfirmNetworkBitcoin": {
-    "description": "Bitcoin network label"
-  },
   "dcaConfirmFrequencyHourly": "ساعتی",
   "@dcaConfirmFrequencyHourly": {
     "description": "Hourly frequency label"
@@ -753,10 +729,6 @@
   "buyGetConfirmedFaster": "سریعتر تایید شد",
   "@buyGetConfirmedFaster": {
     "description": "Subtitle for acceleration option"
-  },
-  "dcaWalletTypeLiquid": "مایع",
-  "@dcaWalletTypeLiquid": {
-    "description": "Radio button option for Liquid wallet"
   },
   "dcaSetupTitle": "خرید Recurring Buy",
   "@dcaSetupTitle": {
@@ -1087,13 +1059,8 @@
   "withdrawConfirmOutcomeUnknownError": "نتوانستیم تأیید کنیم که برداشت شما انجام شده است یا نه. پیش از شروع برداشت جدید، دوباره بررسی کنید.",
   "withdrawConfirmCheckAgainButton": "بررسی دوباره",
   "limitOrderStatusUnknown": "وضعیت نامشخص",
-  "dcaUseDefaultBitcoinWallet": "استفاده از کیف پول Bitcoin پیش‌فرض من",
-  "dcaUseDefaultLiquidWallet": "استفاده از کیف پول Liquid پیش‌فرض من",
-  "dcaNoDefaultBitcoinWallet": "در حساب Bull Bitcoin خود کیف پول Bitcoin پیش‌فرض ندارید. یکی تنظیم کنید یا یک آدرس Bitcoin در پایین وارد کنید.",
-  "dcaNoDefaultLiquidWallet": "در حساب Bull Bitcoin خود کیف پول Liquid پیش‌فرض ندارید. یکی تنظیم کنید یا یک آدرس Liquid در پایین وارد کنید.",
   "dcaManageDefaultWallets": "تغییر کیف‌پول‌های پیش‌فرض",
   "dcaEnterBitcoinAddressLabel": "آدرس Bitcoin را وارد کنید",
-  "dcaEnterLiquidAddressLabel": "آدرس Liquid را وارد کنید",
   "dcaConfirmPayoutAddress": "آدرس دریافت",
   "exchangePaymentOutcomeUnknownChecking": "در حال بررسی ارسال پرداخت شما…",
   "walletSpendAwaitingObservation": "تا زمانی که این کیف پول همگام‌سازی نشود و پرداخت‌های قبلی خود را در شبکه نبیند، خرج کردن در دسترس نیست. کیف پول را تازه‌سازی کنید یا از «اسکن تراکنش‌های گم‌شده» استفاده کنید، سپس دوباره تلاش کنید.",
@@ -1261,5 +1228,7 @@
   "exchangeCopyAmount": "کپی مبلغ",
   "payPaymentMethod": "روش پرداخت",
   "payRecipientLabel": "برچسب گیرنده",
-  "exchangeSeeTradeDetails": "مشاهده جزئیات معامله"
+  "exchangeSeeTradeDetails": "مشاهده جزئیات معامله",
+  "dcaConfirmNetworkBitcoin": "Bitcoin",
+  "dcaConfirmNetworkLiquid": "مایع"
 }

@@ -495,10 +495,6 @@
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
-  "dcaWalletLiquidSubtitle": "호환 지갑 필요",
-  "@dcaWalletLiquidSubtitle": {
-    "description": "Subtitle/description for Liquid wallet option"
-  },
   "buyPayoutMethodLiquid": "Liquid의 L-BTC",
   "buyPayoutMethodBitcoin": "Bitcoin 체인의 BTC",
   "dcaWalletBitcoinSubtitle": "최소 0.001 BTC",
@@ -517,13 +513,9 @@
   "@buyEnterAmount": {
     "description": "Label for amount input field in buy flow"
   },
-  "dcaNetworkValidationError": "네트워크 선택",
-  "@dcaNetworkValidationError": {
+  "dcaPayoutChoiceMissing": "비트코인을 받을 곳을 선택하세요",
+  "@dcaPayoutChoiceMissing": {
     "description": "Form validation error when no network is selected"
-  },
-  "dcaWalletTypeBitcoin": "비트 코인",
-  "@dcaWalletTypeBitcoin": {
-    "description": "Radio button option for Bitcoin wallet"
   },
   "buyConfirmationTime": "확인 시간",
   "@buyConfirmationTime": {
@@ -586,10 +578,6 @@
   "@dcaSuccessTitle": {
     "description": "Success screen title after DCA is activated"
   },
-  "dcaSetupFrequencyError": "주파수 선택",
-  "@dcaSetupFrequencyError": {
-    "description": "Frequency validation error"
-  },
   "buyConfirmTitle": "Bitcoin 구매",
   "@buyConfirmTitle": {
     "description": "AppBar title for buy confirmation screen"
@@ -648,10 +636,6 @@
   "buyNetworkFeeExplanation": "Bitcoin 네트워크 수수료는 Bitcoin 광부에 의해 수신 및 수집 한 금액에서 공제됩니다",
   "@buyNetworkFeeExplanation": {
     "description": "Explanation of network fees for express withdrawal"
-  },
-  "dcaConfirmNetworkBitcoin": "비트 코인",
-  "@dcaConfirmNetworkBitcoin": {
-    "description": "Bitcoin network label"
   },
   "dcaConfirmFrequencyHourly": "매시간",
   "@dcaConfirmFrequencyHourly": {
@@ -965,13 +949,8 @@
   "withdrawConfirmOutcomeUnknownError": "출금이 처리되었는지 확인할 수 없습니다. 새 출금을 시작하기 전에 다시 확인하세요.",
   "withdrawConfirmCheckAgainButton": "다시 확인",
   "limitOrderStatusUnknown": "상태 알 수 없음",
-  "dcaUseDefaultBitcoinWallet": "기본 Bitcoin 지갑 사용",
-  "dcaUseDefaultLiquidWallet": "기본 Liquid 지갑 사용",
-  "dcaNoDefaultBitcoinWallet": "Bull Bitcoin 계정에 기본 Bitcoin 지갑이 없습니다. 지갑을 설정하거나 아래에 Bitcoin 주소를 입력하세요.",
-  "dcaNoDefaultLiquidWallet": "Bull Bitcoin 계정에 기본 Liquid 지갑이 없습니다. 지갑을 설정하거나 아래에 Liquid 주소를 입력하세요.",
   "dcaManageDefaultWallets": "기본 지갑 변경",
   "dcaEnterBitcoinAddressLabel": "Bitcoin 주소 입력",
-  "dcaEnterLiquidAddressLabel": "Liquid 주소 입력",
   "dcaConfirmPayoutAddress": "받는 주소",
   "exchangePaymentOutcomeUnknownChecking": "결제가 전송되었는지 확인하는 중…",
   "walletSpendAwaitingObservation": "이 지갑이 동기화되어 네트워크에서 이전 결제를 확인할 때까지 송금할 수 없습니다. 지갑을 새로고침하거나 '누락된 거래 스캔'을 사용한 후 다시 시도하세요.",
@@ -1138,5 +1117,6 @@
   "exchangeCopyAmount": "금액 복사",
   "payPaymentMethod": "결제 수단",
   "payRecipientLabel": "수취인 라벨",
-  "exchangeSeeTradeDetails": "거래 세부정보 보기"
+  "exchangeSeeTradeDetails": "거래 세부정보 보기",
+  "dcaConfirmNetworkBitcoin": "비트 코인"
 }

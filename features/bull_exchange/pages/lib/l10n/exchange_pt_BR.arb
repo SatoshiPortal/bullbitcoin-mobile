@@ -538,16 +538,8 @@
   "@buyConfirmExpressWithdrawal": {
     "description": "Title for express withdrawal confirmation screen"
   },
-  "dcaWalletLiquidSubtitle": "Requer carteira compatível",
-  "@dcaWalletLiquidSubtitle": {
-    "description": "Subtitle/description for Liquid wallet option"
-  },
   "buyPayoutMethodLiquid": "L-BTC na Liquid",
   "buyPayoutMethodBitcoin": "BTC na cadeia Bitcoin",
-  "dcaConfirmNetworkLiquid": "Líquido",
-  "@dcaConfirmNetworkLiquid": {
-    "description": "Liquid network label"
-  },
   "dcaWalletBitcoinSubtitle": "Mínimo 0,001 BTC",
   "@dcaWalletBitcoinSubtitle": {
     "description": "Subtitle/description for Bitcoin wallet option"
@@ -568,17 +560,13 @@
   "@buyEnterAmount": {
     "description": "Label for amount input field in buy flow"
   },
-  "dcaNetworkValidationError": "Por favor, selecione uma rede",
-  "@dcaNetworkValidationError": {
+  "dcaPayoutChoiceMissing": "Escolha onde receber seu bitcoin",
+  "@dcaPayoutChoiceMissing": {
     "description": "Form validation error when no network is selected"
   },
   "buyConfirmationTime": "Tempo de confirmação",
   "@buyConfirmationTime": {
     "description": "Label for estimated confirmation time"
-  },
-  "dcaWalletTypeBitcoin": "Bitcoin",
-  "@dcaWalletTypeBitcoin": {
-    "description": "Radio button option for Bitcoin wallet"
   },
   "buyAccelerateTransaction": "Acelere a transação",
   "buyAccelerateHeadline": "Receba mais rápido",
@@ -664,14 +652,6 @@
   "@buyNetworkFeeRate": {
     "description": "Label for network fee rate"
   },
-  "dcaSetupFrequencyError": "Por favor, selecione uma frequência",
-  "@dcaSetupFrequencyError": {
-    "description": "Frequency validation error"
-  },
-  "dcaConfirmNetwork": "Rede",
-  "@dcaConfirmNetwork": {
-    "description": "Field label for network"
-  },
   "buyThatWasFast": "Foi rápido, não foi?",
   "@buyThatWasFast": {
     "description": "Additional success message for accelerated transaction"
@@ -735,17 +715,9 @@
   "@dcaWalletTypeLightning": {
     "description": "Radio button option for Lightning wallet"
   },
-  "dcaWalletTypeLiquid": "Líquido",
-  "@dcaWalletTypeLiquid": {
-    "description": "Radio button option for Liquid wallet"
-  },
   "dcaSetupTitle": "Definir Recorrer Comprar",
   "@dcaSetupTitle": {
     "description": "AppBar title for DCA setup screen"
-  },
-  "dcaConfirmNetworkBitcoin": "Bitcoin",
-  "@dcaConfirmNetworkBitcoin": {
-    "description": "Bitcoin network label"
   },
   "dcaConfirmFrequencyHourly": "De hora em hora",
   "@dcaConfirmFrequencyHourly": {
@@ -1087,13 +1059,8 @@
   "withdrawConfirmOutcomeUnknownError": "Não conseguimos confirmar se seu saque foi concluído. Verifique novamente antes de iniciar um novo saque.",
   "withdrawConfirmCheckAgainButton": "Verificar novamente",
   "limitOrderStatusUnknown": "Status desconhecido",
-  "dcaUseDefaultBitcoinWallet": "Usar minha carteira Bitcoin padrão",
-  "dcaUseDefaultLiquidWallet": "Usar minha carteira Liquid padrão",
-  "dcaNoDefaultBitcoinWallet": "Você não tem uma carteira Bitcoin padrão na sua conta Bull Bitcoin. Defina uma ou digite um endereço Bitcoin abaixo.",
-  "dcaNoDefaultLiquidWallet": "Você não tem uma carteira Liquid padrão na sua conta Bull Bitcoin. Defina uma ou digite um endereço Liquid abaixo.",
   "dcaManageDefaultWallets": "Alterar carteiras padrão",
   "dcaEnterBitcoinAddressLabel": "Digite o endereço Bitcoin",
-  "dcaEnterLiquidAddressLabel": "Digite o endereço Liquid",
   "dcaConfirmPayoutAddress": "Endereço de recebimento",
   "exchangePaymentOutcomeUnknownChecking": "Verificando se seu pagamento foi enviado…",
   "walletSpendAwaitingObservation": "Não é possível gastar até que esta carteira esteja sincronizada e tenha visto seus pagamentos anteriores na rede. Atualize a carteira ou use \"Buscar transações ausentes\" e tente novamente.",
@@ -1261,5 +1228,7 @@
   "exchangeCopyAmount": "Copiar valor",
   "payPaymentMethod": "Forma de pagamento",
   "payRecipientLabel": "Rótulo do destinatário",
-  "exchangeSeeTradeDetails": "Ver detalhes da operação"
+  "exchangeSeeTradeDetails": "Ver detalhes da operação",
+  "dcaConfirmNetworkBitcoin": "Bitcoin",
+  "dcaConfirmNetworkLiquid": "Líquido"
 }

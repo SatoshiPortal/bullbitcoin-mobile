@@ -1,19 +1,24 @@
 import 'dart:async';
 
 import 'package:bloc_concurrency/bloc_concurrency.dart';
+import 'package:bull_exchange/src/buy/presentation/buy_flow.dart'
+    show BuyPayoutWallet;
 import 'package:bull_exchange/src/dca/presentation/dca_flow.dart';
 import 'package:bull_exchange/src/exchange_answers.dart';
+import 'package:bull_exchange/src/exchange_payout_wallet_choices.dart';
+import 'package:bull_exchange/src/exchange_payout_wallets.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:primitives/primitives.dart';
+import 'package:secrets/secrets.dart' show WalletRegistration;
 
 /// The calls of the DCA flow, bound to one session.
 typedef DcaFlowCalls = ({
   Future<ExchangeRead<DcaContext>> Function() loadContext,
   Future<ExchangeRead<double>> Function(Market market) rate,
-  Future<ExchangeRead<DefaultWallets>> Function() defaultWallets,
+  Future<String?> Function(BuyPayoutWallet wallet) receiveAddress,
   Future<ConfirmAnswered<DcaPlan, DcaPlan>> Function(
     ConfirmSend<DcaPlan> effect,
   )
@@ -22,36 +27,46 @@ typedef DcaFlowCalls = ({
   Future<void> Function() activate,
 });
 
-DcaFlowCalls dcaFlowCallsOf(Exchange exchange, ExchangeSession session) {
+DcaFlowCalls dcaFlowCallsOf(
+  Exchange exchange,
+  ExchangeSession session,
+  ExchangePayoutWallets payouts,
+) {
+  // The wallets offered, by id: an address is only read from a wallet the flow listed.
+  final registrations = <String, WalletRegistration>{};
+  // Every run pays the same address, so it is a new one; coming back to a wallet in this flow reuses it.
+  final addresses = <String, String>{};
   final orders = exchange.orders(session.environment);
   return (
     loadContext: () async {
-      final summary = readOfResult(
-        await exchange.getUserSummary(session.environment),
-      );
-      final wallets = readOfResult(await exchange.getDefaultWallets());
-      return switch ((summary, wallets)) {
-        (ReadGot(value: final summary), ReadGot(value: final wallets)) =>
-          ReadGot(DcaContext(summary: summary, defaultWallets: wallets)),
-        (ReadSessionRejected(:final why), _) ||
-        (_, ReadSessionRejected(:final why)) => ReadSessionRejected(why),
-        (ReadUnreachable(:final reason, :final isNetwork), _) ||
-        (
-          _,
-          ReadUnreachable(:final reason, :final isNetwork),
-        ) => ReadUnreachable(reason, isNetwork: isNetwork),
-        (ReadMalformed(:final reason), _) ||
-        (_, ReadMalformed(:final reason)) => ReadMalformed(reason),
-        (ReadMissing(), _) || (_, ReadMissing()) => const ReadMissing(),
-      };
+      final (summary, choices) = await (
+        exchange.getUserSummary(session.environment).then(readOfResult),
+        listExchangePayoutWallets(payouts, session.environment),
+      ).wait;
+      // The account read decides the outcome. Wallets that cannot be listed are offered as none: a Lightning or an external address can still be chosen.
+      if (choices == null) log.warning('DCA payout wallets unavailable');
+      final listed = choices ?? const <ExchangePayoutWalletChoice>[];
+      for (final (:wallet, :registration) in listed) {
+        registrations[wallet.walletId] = registration;
+      }
+      return dcaContextOf(summary, [
+        for (final choice in listed) choice.wallet,
+      ]);
     },
     rate: (market) async =>
         switch (await exchange.limitOrders.getRate(market.currency.code)) {
           Ok(:final value) => ReadGot(value.indexPrice),
           Err(:final failure) => readOfExchangeFailure(failure),
         },
-    defaultWallets: () async =>
-        readOfResult(await exchange.getDefaultWallets()),
+    receiveAddress: (wallet) async {
+      final known = addresses[wallet.walletId];
+      if (known != null) return known;
+      final registration = registrations[wallet.walletId];
+      if (registration == null) return null;
+      final address = await payouts.receive(registration, advance: true);
+      if (address != null) addresses[wallet.walletId] = address;
+      return address;
+    },
     create: (effect) => runServerConfirm(
       gate: exchange.writeGate,
       session: session,
@@ -87,6 +102,23 @@ DcaFlowCalls dcaFlowCallsOf(Exchange exchange, ExchangeSession session) {
     },
   );
 }
+
+/// The flow's context from the account read and the app wallets offered.
+ExchangeRead<DcaContext> dcaContextOf(
+  ExchangeRead<UserSummary> summary,
+  List<BuyPayoutWallet> wallets,
+) => switch (summary) {
+  ReadGot(:final value) => ReadGot(
+    DcaContext(summary: value, wallets: wallets),
+  ),
+  ReadMissing() => const ReadMissing(),
+  ReadUnreachable(:final reason, :final isNetwork) => ReadUnreachable(
+    reason,
+    isNetwork: isNetwork,
+  ),
+  ReadSessionRejected(:final why) => ReadSessionRejected(why),
+  ReadMalformed(:final reason) => ReadMalformed(reason),
+};
 
 /// Shell of [transitionDcaFlow]: applies events one at a time, emits the
 /// new state and runs its effects, each answer tagged with its attempt or
@@ -142,11 +174,13 @@ class DcaFlowBloc extends Bloc<DcaFlowEvent, DcaFlowState> {
                 .rate(market)
                 .then((r) => DcaAmountChanged(AmountRateArrived(market, r))),
           );
-        case DcaLoadDefaultWallets(:final ticket):
+        case DcaReadWalletAddress(:final wallet):
           _answer(
-            calls.defaultWallets().then(
-              (r) => DcaDefaultWalletsLoaded(ticket, r),
-            ),
+            calls
+                .receiveAddress(wallet)
+                // A read that throws gave no address: the step says so instead of waiting forever.
+                .onError<Exception>((_, _) => null)
+                .then((address) => DcaWalletAddressRead(wallet, address)),
           );
         case DcaConfirmEffect(effect: final ConfirmSend<DcaPlan> send):
           _answer(calls.create(send).then(DcaConfirmChanged.new));

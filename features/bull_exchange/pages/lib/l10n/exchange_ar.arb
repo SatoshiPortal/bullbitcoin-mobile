@@ -538,16 +538,8 @@
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
-  "dcaWalletLiquidSubtitle": "محفظة متوافقة",
-  "@dcaWalletLiquidSubtitle": {
-    "description": "Subtitle/description for Liquid wallet option"
-  },
   "buyPayoutMethodLiquid": "L-BTC على Liquid",
   "buyPayoutMethodBitcoin": "BTC على سلسلة بيتكوين",
-  "dcaConfirmNetworkLiquid": "سائل",
-  "@dcaConfirmNetworkLiquid": {
-    "description": "Liquid network label"
-  },
   "dcaWalletBitcoinSubtitle": "الحد الأدنى 0.001 BTC",
   "@dcaWalletBitcoinSubtitle": {
     "description": "Subtitle/description for Bitcoin wallet option"
@@ -568,13 +560,9 @@
   "@buyEnterAmount": {
     "description": "Label for amount input field in buy flow"
   },
-  "dcaNetworkValidationError": "يرجى اختيار شبكة",
-  "@dcaNetworkValidationError": {
+  "dcaPayoutChoiceMissing": "اختر أين تريد استلام البيتكوين",
+  "@dcaPayoutChoiceMissing": {
     "description": "Form validation error when no network is selected"
-  },
-  "dcaWalletTypeBitcoin": "Bitcoin",
-  "@dcaWalletTypeBitcoin": {
-    "description": "Radio button option for Bitcoin wallet"
   },
   "buyConfirmationTime": "وقت التصديق",
   "@buyConfirmationTime": {
@@ -652,10 +640,6 @@
   "@dcaSuccessTitle": {
     "description": "Success screen title after DCA is activated"
   },
-  "dcaSetupFrequencyError": "يرجى اختيار التردد",
-  "@dcaSetupFrequencyError": {
-    "description": "Frequency validation error"
-  },
   "buyConfirmTitle": "شراء بيتكوين",
   "@buyConfirmTitle": {
     "description": "AppBar title for buy confirmation screen"
@@ -679,10 +663,6 @@
   "globalDefaultLiquidWalletLabel": "المدفوعات الثابتة",
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
-  },
-  "dcaConfirmNetwork": "الشبكة",
-  "@dcaConfirmNetwork": {
-    "description": "Field label for network"
   },
   "dcaSetupContinue": "التالي",
   "@dcaSetupContinue": {
@@ -730,10 +710,6 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "dcaConfirmNetworkBitcoin": "Bitcoin",
-  "@dcaConfirmNetworkBitcoin": {
-    "description": "Bitcoin network label"
-  },
   "dcaConfirmFrequencyHourly": "كل ساعة",
   "@dcaConfirmFrequencyHourly": {
     "description": "Hourly frequency label"
@@ -753,10 +729,6 @@
   "buyGetConfirmedFaster": "تأكد بسرعة",
   "@buyGetConfirmedFaster": {
     "description": "Subtitle for acceleration option"
-  },
-  "dcaWalletTypeLiquid": "سائل",
-  "@dcaWalletTypeLiquid": {
-    "description": "Radio button option for Liquid wallet"
   },
   "dcaSetupTitle": "شراء متكررة",
   "@dcaSetupTitle": {
@@ -1087,13 +1059,8 @@
   "withdrawConfirmOutcomeUnknownError": "لم نتمكن من التأكد مما إذا كانت عملية السحب قد تمت. تحقّق مرة أخرى قبل بدء عملية سحب جديدة.",
   "withdrawConfirmCheckAgainButton": "تحقّق مرة أخرى",
   "limitOrderStatusUnknown": "الحالة غير معروفة",
-  "dcaUseDefaultBitcoinWallet": "استخدام محفظة Bitcoin الافتراضية",
-  "dcaUseDefaultLiquidWallet": "استخدام محفظة Liquid الافتراضية",
-  "dcaNoDefaultBitcoinWallet": "ليس لديك محفظة Bitcoin افتراضية في حسابك على Bull Bitcoin. عيّن واحدة، أو أدخل عنوان Bitcoin أدناه.",
-  "dcaNoDefaultLiquidWallet": "ليس لديك محفظة Liquid افتراضية في حسابك على Bull Bitcoin. عيّن واحدة، أو أدخل عنوان Liquid أدناه.",
   "dcaManageDefaultWallets": "تغيير المحافظ الافتراضية",
   "dcaEnterBitcoinAddressLabel": "أدخل عنوان Bitcoin",
-  "dcaEnterLiquidAddressLabel": "أدخل عنوان Liquid",
   "dcaConfirmPayoutAddress": "عنوان الاستلام",
   "exchangePaymentOutcomeUnknownChecking": "جارٍ التحقق مما إذا كانت دفعتك قد أُرسلت…",
   "walletSpendAwaitingObservation": "الإنفاق غير متاح حتى تتم مزامنة هذه المحفظة وترى دفعاتها السابقة على الشبكة. حدّث المحفظة أو استخدم «البحث عن المعاملات المفقودة»، ثم حاول مرة أخرى.",
@@ -1261,5 +1228,7 @@
   "exchangeCopyAmount": "نسخ المبلغ",
   "payPaymentMethod": "طريقة الدفع",
   "payRecipientLabel": "تسمية المستلم",
-  "exchangeSeeTradeDetails": "عرض تفاصيل الصفقة"
+  "exchangeSeeTradeDetails": "عرض تفاصيل الصفقة",
+  "dcaConfirmNetworkBitcoin": "Bitcoin",
+  "dcaConfirmNetworkLiquid": "سائل"
 }

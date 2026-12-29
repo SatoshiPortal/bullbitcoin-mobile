@@ -555,8 +555,8 @@
   "@dcaBackToHomeButton": {
     "description": "Button label to return to exchange home screen"
   },
-  "dcaNetworkValidationError": "অনুগ্ৰহ কৰি এটা নেটৱৰ্ক বাছনি কৰক",
-  "@dcaNetworkValidationError": {
+  "dcaPayoutChoiceMissing": "আপোনাৰ বিটকইন ক'ত গ্ৰহণ কৰিব বাছনি কৰক",
+  "@dcaPayoutChoiceMissing": {
     "description": "Form validation error when no network is selected"
   },
   "dcaEnterLightningAddressLabel": "Lightning ঠিকনা দিয়ক",
@@ -571,17 +571,9 @@
   "@dcaWalletSelectionContinueButton": {
     "description": "Button label to proceed to confirmation screen"
   },
-  "dcaWalletTypeBitcoin": "Bitcoin",
-  "@dcaWalletTypeBitcoin": {
-    "description": "Radio button option for Bitcoin wallet"
-  },
   "dcaWalletTypeLightning": "Lightning",
   "@dcaWalletTypeLightning": {
     "description": "Radio button option for Lightning wallet"
-  },
-  "dcaWalletTypeLiquid": "Liquid",
-  "@dcaWalletTypeLiquid": {
-    "description": "Radio button option for Liquid wallet"
   },
   "dcaWalletBitcoinSubtitle": "ন্যূনতম 0.001 BTC",
   "@dcaWalletBitcoinSubtitle": {
@@ -590,10 +582,6 @@
   "dcaWalletLightningSubtitle": "সামঞ্জস্যপূৰ্ণ ৱালেট প্ৰয়োজন, সৰ্বোচ্চ 0.25 BTC",
   "@dcaWalletLightningSubtitle": {
     "description": "Subtitle/description for Lightning wallet option"
-  },
-  "dcaWalletLiquidSubtitle": "সামঞ্জস্যপূৰ্ণ ৱালেট প্ৰয়োজন",
-  "@dcaWalletLiquidSubtitle": {
-    "description": "Subtitle/description for Liquid wallet option"
   },
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
@@ -613,10 +601,6 @@
   "dcaSetupFundAccount": "আপোনাৰ একাউণ্টত পুঁজি যোগ কৰক",
   "@dcaSetupFundAccount": {
     "description": "Button to fund account"
-  },
-  "dcaSetupFrequencyError": "অনুগ্ৰহ কৰি এটা পৌনঃপুনিকতা বাছনি কৰক",
-  "@dcaSetupFrequencyError": {
-    "description": "Frequency validation error"
   },
   "dcaSetupContinue": "পৰৱৰ্তী",
   "@dcaSetupContinue": {
@@ -638,21 +622,9 @@
   "@dcaConfirmFrequencyMonthly": {
     "description": "Monthly frequency label"
   },
-  "dcaConfirmNetwork": "নেটৱৰ্ক",
-  "@dcaConfirmNetwork": {
-    "description": "Field label for network"
-  },
-  "dcaConfirmNetworkBitcoin": "Bitcoin",
-  "@dcaConfirmNetworkBitcoin": {
-    "description": "Bitcoin network label"
-  },
   "dcaConfirmNetworkLightning": "Lightning",
   "@dcaConfirmNetworkLightning": {
     "description": "Lightning network label"
-  },
-  "dcaConfirmNetworkLiquid": "Liquid",
-  "@dcaConfirmNetworkLiquid": {
-    "description": "Liquid network label"
   },
   "dcaConfirmLightningAddress": "Lightning ঠিকনা",
   "@dcaConfirmLightningAddress": {
@@ -895,13 +867,8 @@
   "withdrawConfirmOutcomeUnknownError": "আপোনাৰ উঠোৱা সম্পন্ন হ'ল নে নাই আমি নিশ্চিত কৰিব নোৱাৰিলোঁ। নতুন উঠোৱা আৰম্ভ কৰাৰ আগতে পুনৰ পৰীক্ষা কৰক।",
   "withdrawConfirmCheckAgainButton": "পুনৰ পৰীক্ষা কৰক",
   "limitOrderStatusUnknown": "স্থিতি অজ্ঞাত",
-  "dcaUseDefaultBitcoinWallet": "মোৰ ডিফল্ট Bitcoin ৱালেট ব্যৱহাৰ কৰক",
-  "dcaUseDefaultLiquidWallet": "মোৰ ডিফল্ট Liquid ৱালেট ব্যৱহাৰ কৰক",
-  "dcaNoDefaultBitcoinWallet": "আপোনাৰ Bull Bitcoin একাউণ্টত কোনো ডিফল্ট Bitcoin ৱালেট নাই। এটা ছেট কৰক, নহ'লে তলত এটা Bitcoin ঠিকনা দিয়ক।",
-  "dcaNoDefaultLiquidWallet": "আপোনাৰ Bull Bitcoin একাউণ্টত কোনো ডিফল্ট Liquid ৱালেট নাই। এটা ছেট কৰক, নহ'লে তলত এটা Liquid ঠিকনা দিয়ক।",
   "dcaManageDefaultWallets": "ডিফল্ট ৱালেট সলনি কৰক",
   "dcaEnterBitcoinAddressLabel": "Bitcoin ঠিকনা দিয়ক",
-  "dcaEnterLiquidAddressLabel": "Liquid ঠিকনা দিয়ক",
   "dcaConfirmPayoutAddress": "গ্ৰহণ কৰা ঠিকনা",
   "exchangePaymentOutcomeUnknownChecking": "আপোনাৰ পৰিশোধ পঠোৱা হ'ল নে নাই পৰীক্ষা কৰি থকা হৈছে…",
   "walletSpendAwaitingObservation": "এই ৱালেটটো ছিংক হৈ নেটৱৰ্কত ইয়াৰ আগৰ পৰিশোধসমূহ নেদেখালৈকে খৰচ কৰিব নোৱাৰি। ৱালেটটো ৰিফ্ৰেছ কৰক বা \"হেৰোৱা লেনদেন স্কেন কৰক\" ব্যৱহাৰ কৰক, তাৰ পিছত পুনৰ চেষ্টা কৰক।",
@@ -1069,5 +1036,7 @@
   "exchangeCopyAmount": "পৰিমাণ কপি কৰক",
   "payPaymentMethod": "পৰিশোধৰ পদ্ধতি",
   "payRecipientLabel": "প্ৰাপকৰ লেবেল",
-  "exchangeSeeTradeDetails": "লেনদেনৰ বিৱৰণ চাওক"
+  "exchangeSeeTradeDetails": "লেনদেনৰ বিৱৰণ চাওক",
+  "dcaConfirmNetworkBitcoin": "Bitcoin",
+  "dcaConfirmNetworkLiquid": "Liquid"
 }

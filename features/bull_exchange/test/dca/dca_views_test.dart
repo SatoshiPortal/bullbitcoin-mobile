@@ -76,6 +76,7 @@ void main() {
       );
       final often = tester.widget<BullSegmented>(find.byType(BullSegmented));
       expect(often.outlined, isTrue);
+      expect(often.initialValue, DcaBuyFrequency.daily.name);
       expect(buttonLabeled(labels.payNext), findsOneWidget);
 
       await tester.tap(find.byTooltip(labels.dcaChooseCurrency));
@@ -84,23 +85,47 @@ void main() {
     },
   );
 
-  group('a default address can be verified in full', () {
+  testWidgets('the payout offers the app wallets, Lightning and an external '
+      'wallet, and Next sends the one picked', (tester) async {
+    final events = <DcaFlowEvent>[];
+    final labels = await _pump(tester, dcaPayoutState, events);
+    for (final option in [
+      labels.globalDefaultBitcoinWalletLabel,
+      labels.dcaWalletTypeLightning,
+      labels.globalDefaultLiquidWalletLabel,
+      labels.buyConfirmExternalWallet,
+    ]) {
+      expect(find.text(option), findsOneWidget);
+    }
+
+    final next = buttonLabeled(labels.dcaWalletSelectionContinueButton);
+    await tester.tap(next);
+    await tester.pump();
+    expect(events, isEmpty);
+    expect(find.text(labels.dcaPayoutChoiceMissing), findsOneWidget);
+
+    await tester.tap(find.text(labels.globalDefaultLiquidWalletLabel));
+    await tester.pump();
+    await tester.tap(next);
+    expect(
+      events.single,
+      isA<DcaWalletChosen>().having((e) => e.wallet, 'wallet', dcaLiquidWallet),
+    );
+  });
+
+  testWidgets('Next waits for a Lightning address', (tester) async {
+    final events = <DcaFlowEvent>[];
+    final labels = await _pump(tester, dcaPayoutState, events);
+    await tester.tap(find.text(labels.dcaWalletTypeLightning));
+    await tester.pump();
+    await tester.tap(buttonLabeled(labels.dcaWalletSelectionContinueButton));
+    expect(events, isEmpty);
+  });
+
+  group('a payout address can be verified in full', () {
     const address = 'bc1qa7jw5vxv0gak4tjwf6m4l9kmc34mr89usc2v2p';
     final payoutState = applyDca(dcaLoadingState, [
-      DcaContextLoaded(
-        1,
-        ReadGot(
-          dcaContextWith(
-            wallets: const DefaultWallets(
-              bitcoin: DefaultWallet(
-                walletType: BtcNetwork.bitcoin,
-                address: address,
-                isDefault: true,
-              ),
-            ),
-          ),
-        ),
-      ),
+      DcaContextLoaded(1, ReadGot(dcaContext)),
       const DcaAmountChanged(
         AmountRateArrived(ExchangeCatalog.cad, ReadGot(50000.0)),
       ),
@@ -111,9 +136,7 @@ void main() {
 
     testWidgets('on the review, from its row', (tester) async {
       final review = applyDca(payoutState, const [
-        DcaPayoutChosen(
-          DcaPayout(BtcNetwork.bitcoin, address, isDefault: true),
-        ),
+        DcaPayoutChosen(DcaPayout(BtcNetwork.bitcoin, address)),
       ]).state;
       await _pump(tester, review, []);
       expect(find.text(address), findsNothing);
@@ -131,7 +154,7 @@ void main() {
 
     expect(find.text(labels.dcaSuccessTitle), findsOneWidget);
     expect(
-      find.textContaining(labels.dcaConfirmNetworkBitcoin),
+      find.textContaining(labels.globalDefaultBitcoinWalletLabel),
       findsOneWidget,
     );
     await tester.tap(buttonLabeled(labels.dcaBackToHomeButton));

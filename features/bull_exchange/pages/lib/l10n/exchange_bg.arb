@@ -536,10 +536,6 @@
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
-  "dcaWalletLiquidSubtitle": "Изисква се съвместим портфейл.",
-  "@dcaWalletLiquidSubtitle": {
-    "description": "Subtitle/description for Liquid wallet option"
-  },
   "dcaWalletBitcoinSubtitle": "Минимум 0.001 BTC",
   "@dcaWalletBitcoinSubtitle": {
     "description": "Subtitle/description for Bitcoin wallet option"
@@ -552,13 +548,9 @@
   "@buyEnterAmount": {
     "description": "Label for amount input field in buy flow"
   },
-  "dcaNetworkValidationError": "Моля, изберете мрежа",
-  "@dcaNetworkValidationError": {
+  "dcaPayoutChoiceMissing": "Изберете къде да получите биткойните си",
+  "@dcaPayoutChoiceMissing": {
     "description": "Form validation error when no network is selected"
-  },
-  "dcaWalletTypeBitcoin": "Bitcoin",
-  "@dcaWalletTypeBitcoin": {
-    "description": "Radio button option for Bitcoin wallet"
   },
   "buyConfirmationTime": "Време за потвърждаване",
   "@buyConfirmationTime": {
@@ -647,24 +639,16 @@
   "@buyGetConfirmedFaster": {
     "description": "Subtitle for acceleration option"
   },
-  "dcaWalletTypeLiquid": "Liquid",
-  "@dcaWalletTypeLiquid": {
-    "description": "Radio button option for Liquid wallet"
-  },
   "dcaSetupTitle": "Настрой периодична покупка",
   "dcaSetupInsufficientBalance": "Недостатъчен баланс",
   "dcaSetupInsufficientBalanceMessage": "Нямате достатъчен баланс, за да създадете тази поръчка.",
   "dcaSetupFundAccount": "Захрани сметката си",
-  "dcaSetupFrequencyError": "Моля, изберете честота",
   "dcaSetupContinue": "Напред",
   "dcaConfirmFrequencyHourly": "Всеки час",
   "dcaConfirmFrequencyDaily": "Ежедневно",
   "dcaConfirmFrequencyWeekly": "Седмично",
   "dcaConfirmFrequencyMonthly": "Месечно",
-  "dcaConfirmNetwork": "Мрежа",
-  "dcaConfirmNetworkBitcoin": "Bitcoin",
   "dcaConfirmNetworkLightning": "Lightning",
-  "dcaConfirmNetworkLiquid": "Liquid",
   "dcaConfirmLightningAddress": "Lightning адрес",
   "buyInputTitle": "Купи Bitcoin",
   "buyInputKycPending": "Изчаква се проверка на самоличността (KYC)",
@@ -985,13 +969,8 @@
   "withdrawConfirmOutcomeUnknownError": "Не можахме да потвърдим дали тегленето ви е извършено. Проверете отново, преди да започнете ново теглене.",
   "withdrawConfirmCheckAgainButton": "Провери отново",
   "limitOrderStatusUnknown": "Неизвестен статус",
-  "dcaUseDefaultBitcoinWallet": "Използвай моя Bitcoin портфейл по подразбиране",
-  "dcaUseDefaultLiquidWallet": "Използвай моя Liquid портфейл по подразбиране",
-  "dcaNoDefaultBitcoinWallet": "Нямате Bitcoin портфейл по подразбиране в акаунта си в Bull Bitcoin. Задайте такъв или въведете Bitcoin адрес по-долу.",
-  "dcaNoDefaultLiquidWallet": "Нямате Liquid портфейл по подразбиране в акаунта си в Bull Bitcoin. Задайте такъв или въведете Liquid адрес по-долу.",
   "dcaManageDefaultWallets": "Промени портфейлите по подразбиране",
   "dcaEnterBitcoinAddressLabel": "Въведете Bitcoin адрес",
-  "dcaEnterLiquidAddressLabel": "Въведете Liquid адрес",
   "dcaConfirmPayoutAddress": "Адрес за получаване",
   "exchangePaymentOutcomeUnknownChecking": "Проверяваме дали плащането ви е изпратено…",
   "walletSpendAwaitingObservation": "Харченето не е възможно, докато този портфейл не се синхронизира и не види предишните си плащания в мрежата. Обновете портфейла или използвайте „Търсене на липсващи транзакции“, след което опитайте отново.",
@@ -1159,5 +1138,7 @@
   "exchangeCopyAmount": "Копирай сумата",
   "payPaymentMethod": "Начин на плащане",
   "payRecipientLabel": "Етикет на получателя",
-  "exchangeSeeTradeDetails": "Виж подробностите за сделката"
+  "exchangeSeeTradeDetails": "Виж подробностите за сделката",
+  "dcaConfirmNetworkBitcoin": "Bitcoin",
+  "dcaConfirmNetworkLiquid": "Liquid"
 }

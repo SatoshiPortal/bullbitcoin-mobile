@@ -538,16 +538,8 @@
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
-  "dcaWalletLiquidSubtitle": "Uyumlu cüzdanlar",
-  "@dcaWalletLiquidSubtitle": {
-    "description": "Subtitle/description for Liquid wallet option"
-  },
   "buyPayoutMethodLiquid": "Liquid üzerinde L-BTC",
   "buyPayoutMethodBitcoin": "Bitcoin zincirinde BTC",
-  "dcaConfirmNetworkLiquid": "Sıvı",
-  "@dcaConfirmNetworkLiquid": {
-    "description": "Liquid network label"
-  },
   "dcaWalletBitcoinSubtitle": "Minimum 0.001 BTC",
   "@dcaWalletBitcoinSubtitle": {
     "description": "Subtitle/description for Bitcoin wallet option"
@@ -568,13 +560,9 @@
   "@buyEnterAmount": {
     "description": "Label for amount input field in buy flow"
   },
-  "dcaNetworkValidationError": "Lütfen bir ağ seçin",
-  "@dcaNetworkValidationError": {
+  "dcaPayoutChoiceMissing": "Bitcoin'inizi nereye alacağınızı seçin",
+  "@dcaPayoutChoiceMissing": {
     "description": "Form validation error when no network is selected"
-  },
-  "dcaWalletTypeBitcoin": "Bitcoin",
-  "@dcaWalletTypeBitcoin": {
-    "description": "Radio button option for Bitcoin wallet"
   },
   "buyConfirmationTime": "Onay zamanı",
   "@buyConfirmationTime": {
@@ -652,10 +640,6 @@
   "@dcaSuccessTitle": {
     "description": "Success screen title after DCA is activated"
   },
-  "dcaSetupFrequencyError": "Lütfen bir frekansı seçin",
-  "@dcaSetupFrequencyError": {
-    "description": "Frequency validation error"
-  },
   "buyConfirmTitle": "Bitcoin satın alın",
   "@buyConfirmTitle": {
     "description": "AppBar title for buy confirmation screen"
@@ -679,10 +663,6 @@
   "globalDefaultLiquidWalletLabel": "Anında ödeme",
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
-  },
-  "dcaConfirmNetwork": "Ağ Ağı Ağı",
-  "@dcaConfirmNetwork": {
-    "description": "Field label for network"
   },
   "dcaSetupContinue": "İleri",
   "@dcaSetupContinue": {
@@ -730,10 +710,6 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "dcaConfirmNetworkBitcoin": "Bitcoin",
-  "@dcaConfirmNetworkBitcoin": {
-    "description": "Bitcoin network label"
-  },
   "dcaConfirmFrequencyHourly": "Saatlik",
   "@dcaConfirmFrequencyHourly": {
     "description": "Hourly frequency label"
@@ -753,10 +729,6 @@
   "buyGetConfirmedFaster": "Daha hızlı teyit et",
   "@buyGetConfirmedFaster": {
     "description": "Subtitle for acceleration option"
-  },
-  "dcaWalletTypeLiquid": "Sıvı",
-  "@dcaWalletTypeLiquid": {
-    "description": "Radio button option for Liquid wallet"
   },
   "dcaSetupTitle": "Set Recurring Buy",
   "@dcaSetupTitle": {
@@ -1086,13 +1058,8 @@
   "withdrawConfirmOutcomeUnknownError": "Para çekme işleminizin gerçekleşip gerçekleşmediğini doğrulayamadık. Yeni bir para çekme başlatmadan önce tekrar kontrol edin.",
   "withdrawConfirmCheckAgainButton": "Tekrar kontrol et",
   "limitOrderStatusUnknown": "Durum bilinmiyor",
-  "dcaUseDefaultBitcoinWallet": "Varsayılan Bitcoin cüzdanımı kullan",
-  "dcaUseDefaultLiquidWallet": "Varsayılan Liquid cüzdanımı kullan",
-  "dcaNoDefaultBitcoinWallet": "Bull Bitcoin hesabınızda varsayılan Bitcoin cüzdanı yok. Bir tane ayarlayın veya aşağıya bir Bitcoin adresi girin.",
-  "dcaNoDefaultLiquidWallet": "Bull Bitcoin hesabınızda varsayılan Liquid cüzdanı yok. Bir tane ayarlayın veya aşağıya bir Liquid adresi girin.",
   "dcaManageDefaultWallets": "Varsayılan cüzdanları değiştir",
   "dcaEnterBitcoinAddressLabel": "Bitcoin adresi girin",
-  "dcaEnterLiquidAddressLabel": "Liquid adresi girin",
   "dcaConfirmPayoutAddress": "Alıcı adres",
   "exchangePaymentOutcomeUnknownChecking": "Ödemenizin gönderilip gönderilmediği kontrol ediliyor…",
   "walletSpendAwaitingObservation": "Bu cüzdan senkronize olup önceki ödemelerini ağda görene kadar harcama yapılamaz. Cüzdanı yenileyin veya \"Eksik işlemleri tara\" özelliğini kullanın, ardından tekrar deneyin.",
@@ -1261,5 +1228,7 @@
   "exchangeCopyAmount": "Tutarı kopyala",
   "payPaymentMethod": "Ödeme yöntemi",
   "payRecipientLabel": "Alıcı etiketi",
-  "exchangeSeeTradeDetails": "İşlem ayrıntılarını gör"
+  "exchangeSeeTradeDetails": "İşlem ayrıntılarını gör",
+  "dcaConfirmNetworkBitcoin": "Bitcoin",
+  "dcaConfirmNetworkLiquid": "Sıvı"
 }

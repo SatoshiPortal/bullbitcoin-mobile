@@ -609,8 +609,8 @@
   "@dcaBackToHomeButton": {
     "description": "Button label to return to exchange home screen"
   },
-  "dcaNetworkValidationError": "Kripya ek network chuniye",
-  "@dcaNetworkValidationError": {
+  "dcaPayoutChoiceMissing": "Chunein ki aap apna bitcoin kahan receive karna chahte hain",
+  "@dcaPayoutChoiceMissing": {
     "description": "Form validation error when no network is selected"
   },
   "dcaEnterLightningAddressLabel": "Lightning Address Daalo",
@@ -625,17 +625,9 @@
   "@dcaWalletSelectionContinueButton": {
     "description": "Button label to proceed to confirmation screen"
   },
-  "dcaWalletTypeBitcoin": "Bitcoin",
-  "@dcaWalletTypeBitcoin": {
-    "description": "Radio button option for Bitcoin wallet"
-  },
   "dcaWalletTypeLightning": "Lightning",
   "@dcaWalletTypeLightning": {
     "description": "Radio button option for Lightning wallet"
-  },
-  "dcaWalletTypeLiquid": "Liquid",
-  "@dcaWalletTypeLiquid": {
-    "description": "Radio button option for Liquid wallet"
   },
   "dcaWalletBitcoinSubtitle": "Minimum 0.001 BTC",
   "@dcaWalletBitcoinSubtitle": {
@@ -644,10 +636,6 @@
   "dcaWalletLightningSubtitle": "Compatible wallet chahiye, maximum 0.25 BTC",
   "@dcaWalletLightningSubtitle": {
     "description": "Subtitle/description for Lightning wallet option"
-  },
-  "dcaWalletLiquidSubtitle": "Compatible wallet chahiye",
-  "@dcaWalletLiquidSubtitle": {
-    "description": "Subtitle/description for Liquid wallet option"
   },
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
@@ -667,10 +655,6 @@
   "dcaSetupFundAccount": "Apna account fund karo",
   "@dcaSetupFundAccount": {
     "description": "Button to fund account"
-  },
-  "dcaSetupFrequencyError": "Kripya ek frequency select karo",
-  "@dcaSetupFrequencyError": {
-    "description": "Frequency validation error"
   },
   "dcaSetupContinue": "Aage",
   "@dcaSetupContinue": {
@@ -692,21 +676,9 @@
   "@dcaConfirmFrequencyMonthly": {
     "description": "Monthly frequency label"
   },
-  "dcaConfirmNetwork": "Network",
-  "@dcaConfirmNetwork": {
-    "description": "Field label for network"
-  },
-  "dcaConfirmNetworkBitcoin": "Bitcoin",
-  "@dcaConfirmNetworkBitcoin": {
-    "description": "Bitcoin network label"
-  },
   "dcaConfirmNetworkLightning": "Lightning",
   "@dcaConfirmNetworkLightning": {
     "description": "Lightning network label"
-  },
-  "dcaConfirmNetworkLiquid": "Liquid",
-  "@dcaConfirmNetworkLiquid": {
-    "description": "Liquid network label"
   },
   "dcaConfirmLightningAddress": "Lightning address",
   "@dcaConfirmLightningAddress": {
@@ -1090,13 +1062,8 @@
   "withdrawConfirmOutcomeUnknownError": "Hum confirm nahi kar sake ki aapki withdrawal hui ya nahi. Nayi withdrawal shuru karne se pehle dobara check karein.",
   "withdrawConfirmCheckAgainButton": "Dobara check karein",
   "limitOrderStatusUnknown": "Sthiti agyaat",
-  "dcaUseDefaultBitcoinWallet": "Mera default Bitcoin wallet use karein",
-  "dcaUseDefaultLiquidWallet": "Mera default Liquid wallet use karein",
-  "dcaNoDefaultBitcoinWallet": "Aapke Bull Bitcoin account mein koi default Bitcoin wallet nahi hai. Ek set karein, ya neeche Bitcoin address enter karein.",
-  "dcaNoDefaultLiquidWallet": "Aapke Bull Bitcoin account mein koi default Liquid wallet nahi hai. Ek set karein, ya neeche Liquid address enter karein.",
   "dcaManageDefaultWallets": "Default wallets badlein",
   "dcaEnterBitcoinAddressLabel": "Bitcoin address enter karein",
-  "dcaEnterLiquidAddressLabel": "Liquid address enter karein",
   "dcaConfirmPayoutAddress": "Receive karne ka address",
   "exchangePaymentOutcomeUnknownChecking": "Check kar rahe hain ki aapka payment bheja gaya ya nahi…",
   "walletSpendAwaitingObservation": "Jab tak yeh wallet sync hokar network par apne pichhle payments nahi dekh leta, tab tak spending available nahi hai. Wallet refresh karein ya \"Scan for missing transactions\" use karein, phir dobara try karein.",
@@ -1264,5 +1231,7 @@
   "exchangeCopyAmount": "Rashi copy karein",
   "payPaymentMethod": "Bhugtan ka tarika",
   "payRecipientLabel": "Praptkarta ka label",
-  "exchangeSeeTradeDetails": "Trade ka vivaran dekho"
+  "exchangeSeeTradeDetails": "Trade ka vivaran dekho",
+  "dcaConfirmNetworkBitcoin": "Bitcoin",
+  "dcaConfirmNetworkLiquid": "Liquid"
 }

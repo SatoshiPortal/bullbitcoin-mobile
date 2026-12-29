@@ -538,16 +538,8 @@
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
-  "dcaWalletLiquidSubtitle": "Απαιτείται συμβατό πορτοφόλι",
-  "@dcaWalletLiquidSubtitle": {
-    "description": "Subtitle/description for Liquid wallet option"
-  },
   "buyPayoutMethodLiquid": "L-BTC στο Liquid",
   "buyPayoutMethodBitcoin": "BTC στην αλυσίδα Bitcoin",
-  "dcaConfirmNetworkLiquid": "Υγρό",
-  "@dcaConfirmNetworkLiquid": {
-    "description": "Liquid network label"
-  },
   "dcaWalletBitcoinSubtitle": "Ελάχιστη 0,001 BTC",
   "@dcaWalletBitcoinSubtitle": {
     "description": "Subtitle/description for Bitcoin wallet option"
@@ -567,10 +559,6 @@
   "buyEnterAmount": "Εισαγάγετε ποσό",
   "@buyEnterAmount": {
     "description": "Label for amount input field in buy flow"
-  },
-  "dcaWalletTypeBitcoin": "Bitcoin",
-  "@dcaWalletTypeBitcoin": {
-    "description": "Radio button option for Bitcoin wallet"
   },
   "buyConfirmationTime": "Επιβεβαίωση χρόνου επιβεβαίωσης",
   "@buyConfirmationTime": {
@@ -637,10 +625,6 @@
   "@buyConfirmAwaitingConfirmation": {
     "description": "Awaiting confirmation label"
   },
-  "dcaSetupFrequencyError": "Επιλέξτε μια συχνότητα",
-  "@dcaSetupFrequencyError": {
-    "description": "Frequency validation error"
-  },
   "buyConfirmTitle": "Αγοράστε Bitcoin Bitcoin",
   "@buyConfirmTitle": {
     "description": "AppBar title for buy confirmation screen"
@@ -660,10 +644,6 @@
   "globalDefaultLiquidWalletLabel": "Instant πληρωμές",
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
-  },
-  "dcaConfirmNetwork": "Network",
-  "@dcaConfirmNetwork": {
-    "description": "Field label for network"
   },
   "dcaSetupContinue": "Επόμενο",
   "@dcaSetupContinue": {
@@ -708,10 +688,6 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "dcaConfirmNetworkBitcoin": "Bitcoin",
-  "@dcaConfirmNetworkBitcoin": {
-    "description": "Bitcoin network label"
-  },
   "dcaConfirmFrequencyHourly": "Ωριαία",
   "@dcaConfirmFrequencyHourly": {
     "description": "Hourly frequency label"
@@ -732,16 +708,12 @@
   "@buyGetConfirmedFaster": {
     "description": "Subtitle for acceleration option"
   },
-  "dcaWalletTypeLiquid": "Υγρό",
-  "@dcaWalletTypeLiquid": {
-    "description": "Radio button option for Liquid wallet"
-  },
   "dcaSetupTitle": "Set Recuring Buy",
   "@dcaSetupTitle": {
     "description": "AppBar title for DCA setup screen"
   },
-  "dcaNetworkValidationError": "Επιλέξτε ένα δίκτυο",
-  "@dcaNetworkValidationError": {
+  "dcaPayoutChoiceMissing": "Επιλέξτε πού θα λάβετε το bitcoin σας",
+  "@dcaPayoutChoiceMissing": {
     "description": "Form validation error when no network is selected"
   },
   "dcaEnterLightningAddressLabel": "Εισάγετε διεύθυνση Lightning",
@@ -1087,13 +1059,8 @@
   "withdrawConfirmOutcomeUnknownError": "Δεν ήταν δυνατό να επιβεβαιωθεί αν η ανάληψή σας ολοκληρώθηκε. Ελέγξτε ξανά πριν ξεκινήσετε νέα ανάληψη.",
   "withdrawConfirmCheckAgainButton": "Έλεγχος ξανά",
   "limitOrderStatusUnknown": "Άγνωστη κατάσταση",
-  "dcaUseDefaultBitcoinWallet": "Χρήση του προεπιλεγμένου πορτοφολιού Bitcoin μου",
-  "dcaUseDefaultLiquidWallet": "Χρήση του προεπιλεγμένου πορτοφολιού Liquid μου",
-  "dcaNoDefaultBitcoinWallet": "Δεν έχετε προεπιλεγμένο πορτοφόλι Bitcoin στον λογαριασμό σας Bull Bitcoin. Ορίστε ένα ή εισαγάγετε μια διεύθυνση Bitcoin παρακάτω.",
-  "dcaNoDefaultLiquidWallet": "Δεν έχετε προεπιλεγμένο πορτοφόλι Liquid στον λογαριασμό σας Bull Bitcoin. Ορίστε ένα ή εισαγάγετε μια διεύθυνση Liquid παρακάτω.",
   "dcaManageDefaultWallets": "Αλλαγή προεπιλεγμένων πορτοφολιών",
   "dcaEnterBitcoinAddressLabel": "Εισαγάγετε διεύθυνση Bitcoin",
-  "dcaEnterLiquidAddressLabel": "Εισαγάγετε διεύθυνση Liquid",
   "dcaConfirmPayoutAddress": "Διεύθυνση λήψης",
   "exchangePaymentOutcomeUnknownChecking": "Ελέγχουμε αν στάλθηκε η πληρωμή σας…",
   "walletSpendAwaitingObservation": "Οι δαπάνες δεν είναι διαθέσιμες μέχρι να συγχρονιστεί αυτό το πορτοφόλι και να δει τις προηγούμενες πληρωμές του στο δίκτυο. Ανανεώστε το πορτοφόλι ή χρησιμοποιήστε τη Σάρωση για συναλλαγές που λείπουν και δοκιμάστε ξανά.",
@@ -1261,5 +1228,7 @@
   "exchangeCopyAmount": "Αντιγραφή ποσού",
   "payPaymentMethod": "Τρόπος πληρωμής",
   "payRecipientLabel": "Ετικέτα παραλήπτη",
-  "exchangeSeeTradeDetails": "Δες τις λεπτομέρειες συναλλαγής"
+  "exchangeSeeTradeDetails": "Δες τις λεπτομέρειες συναλλαγής",
+  "dcaConfirmNetworkBitcoin": "Bitcoin",
+  "dcaConfirmNetworkLiquid": "Υγρό"
 }

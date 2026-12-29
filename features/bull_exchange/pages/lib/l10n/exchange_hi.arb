@@ -538,16 +538,8 @@
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
-  "dcaWalletLiquidSubtitle": "संगत वॉलेट की आवश्यकता है",
-  "@dcaWalletLiquidSubtitle": {
-    "description": "Subtitle/description for Liquid wallet option"
-  },
   "buyPayoutMethodLiquid": "Liquid पर L-BTC",
   "buyPayoutMethodBitcoin": "Bitcoin चेन पर BTC",
-  "dcaConfirmNetworkLiquid": "तरल",
-  "@dcaConfirmNetworkLiquid": {
-    "description": "Liquid network label"
-  },
   "dcaWalletBitcoinSubtitle": "न्यूनतम 0.001 BTC",
   "@dcaWalletBitcoinSubtitle": {
     "description": "Subtitle/description for Bitcoin wallet option"
@@ -568,13 +560,9 @@
   "@buyEnterAmount": {
     "description": "Label for amount input field in buy flow"
   },
-  "dcaNetworkValidationError": "कृपया एक नेटवर्क चुनें",
-  "@dcaNetworkValidationError": {
+  "dcaPayoutChoiceMissing": "चुनें कि आप अपना बिटकॉइन कहाँ प्राप्त करना चाहते हैं",
+  "@dcaPayoutChoiceMissing": {
     "description": "Form validation error when no network is selected"
-  },
-  "dcaWalletTypeBitcoin": "बिटकॉइन",
-  "@dcaWalletTypeBitcoin": {
-    "description": "Radio button option for Bitcoin wallet"
   },
   "buyConfirmationTime": "पुष्टि समय",
   "@buyConfirmationTime": {
@@ -652,10 +640,6 @@
   "@dcaSuccessTitle": {
     "description": "Success screen title after DCA is activated"
   },
-  "dcaSetupFrequencyError": "एक आवृत्ति का चयन करें",
-  "@dcaSetupFrequencyError": {
-    "description": "Frequency validation error"
-  },
   "buyConfirmTitle": "बिटकॉइन खरीदें",
   "@buyConfirmTitle": {
     "description": "AppBar title for buy confirmation screen"
@@ -679,10 +663,6 @@
   "globalDefaultLiquidWalletLabel": "तत्काल भुगतान",
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
-  },
-  "dcaConfirmNetwork": "नेटवर्क",
-  "@dcaConfirmNetwork": {
-    "description": "Field label for network"
   },
   "dcaSetupContinue": "आगे",
   "@dcaSetupContinue": {
@@ -730,10 +710,6 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "dcaConfirmNetworkBitcoin": "बिटकॉइन",
-  "@dcaConfirmNetworkBitcoin": {
-    "description": "Bitcoin network label"
-  },
   "dcaConfirmFrequencyHourly": "हर घंटे",
   "@dcaConfirmFrequencyHourly": {
     "description": "Hourly frequency label"
@@ -753,10 +729,6 @@
   "buyGetConfirmedFaster": "इसे जल्दी पुष्टि कराएं",
   "@buyGetConfirmedFaster": {
     "description": "Subtitle for acceleration option"
-  },
-  "dcaWalletTypeLiquid": "तरल",
-  "@dcaWalletTypeLiquid": {
-    "description": "Radio button option for Liquid wallet"
   },
   "dcaSetupTitle": "खरीदें",
   "@dcaSetupTitle": {
@@ -1090,13 +1062,8 @@
   "withdrawConfirmOutcomeUnknownError": "हम पुष्टि नहीं कर सके कि आपकी निकासी हुई या नहीं। नई निकासी शुरू करने से पहले फिर से जाँचें।",
   "withdrawConfirmCheckAgainButton": "फिर से जाँचें",
   "limitOrderStatusUnknown": "स्थिति अज्ञात",
-  "dcaUseDefaultBitcoinWallet": "मेरा डिफ़ॉल्ट Bitcoin वॉलेट इस्तेमाल करें",
-  "dcaUseDefaultLiquidWallet": "मेरा डिफ़ॉल्ट Liquid वॉलेट इस्तेमाल करें",
-  "dcaNoDefaultBitcoinWallet": "आपके Bull Bitcoin खाते में कोई डिफ़ॉल्ट Bitcoin वॉलेट नहीं है। एक सेट करें, या नीचे Bitcoin पता दर्ज करें।",
-  "dcaNoDefaultLiquidWallet": "आपके Bull Bitcoin खाते में कोई डिफ़ॉल्ट Liquid वॉलेट नहीं है। एक सेट करें, या नीचे Liquid पता दर्ज करें।",
   "dcaManageDefaultWallets": "डिफ़ॉल्ट वॉलेट बदलें",
   "dcaEnterBitcoinAddressLabel": "Bitcoin पता दर्ज करें",
-  "dcaEnterLiquidAddressLabel": "Liquid पता दर्ज करें",
   "dcaConfirmPayoutAddress": "प्राप्त करने का पता",
   "exchangePaymentOutcomeUnknownChecking": "जाँच की जा रही है कि आपका भुगतान भेजा गया या नहीं…",
   "walletSpendAwaitingObservation": "जब तक यह वॉलेट सिंक होकर नेटवर्क पर अपने पिछले भुगतान नहीं देख लेता, तब तक खर्च करना उपलब्ध नहीं है। वॉलेट रीफ़्रेश करें या \"छूटे हुए लेनदेन स्कैन करें\" का उपयोग करें, फिर दोबारा प्रयास करें।",
@@ -1264,5 +1231,7 @@
   "exchangeCopyAmount": "राशि कॉपी करें",
   "payPaymentMethod": "भुगतान का तरीका",
   "payRecipientLabel": "प्राप्तकर्ता का लेबल",
-  "exchangeSeeTradeDetails": "ट्रेड का विवरण देखें"
+  "exchangeSeeTradeDetails": "ट्रेड का विवरण देखें",
+  "dcaConfirmNetworkBitcoin": "बिटकॉइन",
+  "dcaConfirmNetworkLiquid": "तरल"
 }
