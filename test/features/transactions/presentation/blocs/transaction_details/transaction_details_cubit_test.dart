@@ -161,6 +161,7 @@ void main() {
         getTransactionSwapUsecase ?? _MockGetTransactionSwapUsecase(),
     getPayjoinByIdUsecase: getPayjoinById,
     getPayjoinByTxIdUsecase: getPayjoinByTxId,
+    waitForPayjoinStorageUsecase: WaitForPayjoinStorageUsecase(() async {}),
     getTransactionOrderUsecase: getOrder,
     watchTransactionSwapUsecase:
         watchTransactionSwapUsecase ?? _MockWatchTransactionSwapUsecase(),

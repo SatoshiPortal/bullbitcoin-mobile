@@ -46,6 +46,101 @@ void main() {
         .thenAnswer((_) async => const Ok(<Outpoint>{}));
   });
 
+  group('storage readiness', () {
+    test(
+      'an active lifecycle does not wait for or start a storage open',
+      () async {
+        var opens = 0;
+        final runtime = RecoverablePayjoin(() async {
+          opens++;
+          return Ok(lifecycle);
+        });
+        addTearDown(runtime.dispose);
+
+        await runtime.untilReopened();
+        expect(opens, 0);
+      },
+    );
+
+    test('only a real reopen releases waiters after suspension', () async {
+      final stop = Completer<void>();
+      when(() => lifecycle.dispose()).thenAnswer((_) => stop.future);
+      final runtime = RecoverablePayjoin(() async => Ok(lifecycle));
+      addTearDown(runtime.dispose);
+      addTearDown(() {
+        if (!stop.isCompleted) stop.complete();
+      });
+      final injected = runtime.payjoin.sessions;
+      const network = BitcoinNetwork.testnet;
+      expect(await injected.reservedOutpoints(network: network), isA<Ok>());
+
+      final stopping = runtime.suspend();
+      var ready = false;
+      final waiting = runtime.untilReopened().then((_) => ready = true);
+      runtime.reopen();
+      await pumpEventQueue();
+      expect(ready, isFalse);
+      expect(await injected.reservedOutpoints(network: network), isA<Err>());
+
+      stop.complete();
+      await stopping;
+      expect(ready, isFalse);
+      runtime.reopen();
+      await waiting;
+      await runtime.untilReopened();
+      expect(ready, isTrue);
+      expect(await injected.reservedOutpoints(network: network), isA<Ok>());
+    });
+
+    test(
+      'disposal releases existing and future waiters before drain',
+      () async {
+        final stop = Completer<void>();
+        when(() => lifecycle.dispose()).thenAnswer((_) => stop.future);
+        final runtime = RecoverablePayjoin(() async => Ok(lifecycle));
+        addTearDown(() {
+          if (!stop.isCompleted) stop.complete();
+          return runtime.dispose();
+        });
+        const network = BitcoinNetwork.testnet;
+        final injected = runtime.payjoin.sessions;
+        expect(await injected.reservedOutpoints(network: network), isA<Ok>());
+
+        final stopping = runtime.suspend();
+        final waiting = runtime.untilReopened();
+        await pumpEventQueue();
+        final disposing = runtime.dispose();
+        await waiting;
+        await runtime.untilReopened();
+        expect(stop.isCompleted, isFalse);
+        expect(await injected.reservedOutpoints(network: network), isA<Err>());
+        stop.complete();
+        await stopping;
+        await disposing;
+      },
+    );
+
+    test('a throwing stop releases existing and future waiters', () async {
+      final stop = Completer<void>();
+      when(() => lifecycle.dispose()).thenAnswer((_) => stop.future);
+      final runtime = RecoverablePayjoin(() async => Ok(lifecycle));
+      addTearDown(runtime.dispose);
+      final injected = runtime.payjoin.sessions;
+      const network = BitcoinNetwork.testnet;
+      expect(await injected.reservedOutpoints(network: network), isA<Ok>());
+
+      final stopping = runtime.suspend();
+      final failure = expectLater(stopping, throwsStateError);
+      final waiting = runtime.untilReopened();
+      await pumpEventQueue();
+      stop.completeError(StateError('Storage stop failed'));
+      await failure;
+      await waiting;
+      await runtime.untilReopened();
+      expect(await injected.reservedOutpoints(network: network), isA<Err>());
+    });
+  });
+
   test('a role call issued before startup finished waits for the open', () async {
     final opening = Completer<Result<PayjoinLifecycle, PayjoinFailure>>();
     final runtime = RecoverablePayjoin(() => opening.future);

@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
@@ -6,6 +9,7 @@ import 'package:swaps/swaps.dart';
 import 'package:transactions/testing.dart';
 
 import 'animation_fixtures.dart';
+import 'details_cubit_fixture.dart';
 
 class _Wallets extends Mock implements GetTransactionWalletUsecase {}
 
@@ -13,41 +17,52 @@ class _ByTxId extends Mock implements GetTransactionsByTxIdUsecase {}
 
 class _WalletTx extends Mock implements GetWalletTransactionUsecase {}
 
-class _OrderSwap extends Mock implements GetTransactionOrderSwapUsecase {}
-
 class _WatchTx extends Mock implements WatchWalletTransactionByTxIdUsecase {}
 
 class _Swap extends Mock implements GetTransactionSwapUsecase {}
 
-class _Payjoin extends Mock implements GetPayjoinByIdUsecase {}
-
-class _PayjoinByTx extends Mock implements GetPayjoinByTxIdUsecase {}
-
-class _Order extends Mock implements GetTransactionOrderUsecase {}
-
 class _WatchSwap extends Mock implements WatchTransactionSwapUsecase {}
 
-class _WatchPayjoin extends Mock implements WatchPayjoinUsecase {}
+class _ReceiverSessions extends Fake implements PayjoinSessions {
+  final PayjoinReceiverSession session;
+  final reads = <String>[];
+  int watches = 0;
+  int txLookups = 0;
+  PayjoinFailure? readFailure;
+  Future<Result<List<PayjoinSession>, PayjoinFailure>>? txLookup;
 
-class _WatchOrderSwap extends Mock
-    implements WatchTransactionOrderSwapUsecase {}
+  _ReceiverSessions(this.session);
 
-class _SaveNote extends Mock implements SaveTransactionNoteUsecase {}
+  @override
+  Future<Result<PayjoinSession?, PayjoinFailure>> byId(String sessionId) async {
+    reads.add(sessionId);
+    if (readFailure case final failure?) return Err(failure);
+    return Ok(sessionId == session.id ? session : null);
+  }
 
-class _DeleteNote extends Mock implements DeleteTransactionNoteUsecase {}
+  @override
+  Future<Result<List<PayjoinSession>, PayjoinFailure>> byTransactionId(
+    String transactionId,
+  ) async {
+    txLookups++;
+    return await txLookup ?? const Ok([]);
+  }
 
-class _Suggestions extends Mock
-    implements GetTransactionNoteSuggestionsUsecase {}
-
-class _Broadcast extends Mock implements BroadcastOriginalTransactionUsecase {}
-
-class _RetryPayjoin extends Mock implements RetryPayjoinProposalUsecase {}
-
-class _RetrySwap extends Mock implements RetrySwapUsecase {}
+  @override
+  Stream<Result<PayjoinSession, PayjoinFailure>> watch({
+    Set<String>? sessionIds,
+    BitcoinNetwork? network,
+  }) {
+    watches++;
+    return const Stream.empty();
+  }
+}
 
 void main() {
   late _Wallets wallets;
   late _WalletTx walletTxs;
+  late _WatchTx walletEvents;
+  late _ByTxId byTxId;
   late _Swap swaps;
   late _WatchSwap swapEvents;
   late TransactionDetailsCubit cubit;
@@ -58,32 +73,215 @@ void main() {
     network: BitcoinNetwork.testnet,
   );
 
+  TransactionDetailsCubit createCubit({PayjoinSessions? sessions}) =>
+      detailsCubitFixture(
+        wallets: wallets,
+        byTxId: byTxId,
+        walletTxs: walletTxs,
+        walletEvents: walletEvents,
+        swaps: swaps,
+        swapEvents: swapEvents,
+        sessions: sessions,
+      );
+
   setUp(() {
     wallets = _Wallets();
     walletTxs = _WalletTx();
+    walletEvents = _WatchTx();
+    byTxId = _ByTxId();
     swaps = _Swap();
     swapEvents = _WatchSwap();
-    cubit = TransactionDetailsCubit(
-      getTransactionWalletUsecase: wallets,
-      getTransactionsByTxIdUsecase: _ByTxId(),
-      getWalletTransactionUsecase: walletTxs,
-      getTransactionOrderSwapUsecase: _OrderSwap(),
-      watchWalletTransactionByTxIdUsecase: _WatchTx(),
-      getTransactionSwapUsecase: swaps,
-      getPayjoinByIdUsecase: _Payjoin(),
-      getPayjoinByTxIdUsecase: _PayjoinByTx(),
-      getTransactionOrderUsecase: _Order(),
-      watchTransactionSwapUsecase: swapEvents,
-      watchPayjoinUsecase: _WatchPayjoin(),
-      watchTransactionOrderSwapUsecase: _WatchOrderSwap(),
-      saveTransactionNoteUsecase: _SaveNote(),
-      deleteTransactionNoteUsecase: _DeleteNote(),
-      getTransactionNoteSuggestionsUsecase: _Suggestions(),
-      broadcastOriginalTransactionUsecase: _Broadcast(),
-      retryPayjoinProposalUsecase: _RetryPayjoin(),
-      retrySwapUsecase: _RetrySwap(),
-    );
+    cubit = createCubit();
     addTearDown(cubit.close);
+  });
+
+  group('incoming Payjoin details', () {
+    const txId = 'proposal';
+    final session = receiverSession(PayjoinStatus.completed, txId: txId);
+    final pending = walletTx(txId, incoming: true);
+    final confirmed = walletTx(txId, incoming: true, confirmed: true);
+    late _ReceiverSessions sessions;
+    late StreamController<WalletTransaction> confirmations;
+    late WalletTransaction current;
+
+    setUp(() {
+      sessions = _ReceiverSessions(session);
+      confirmations = StreamController<WalletTransaction>.broadcast();
+      addTearDown(confirmations.close);
+      current = pending;
+      when(() => wallets.execute('wallet')).thenAnswer((_) async => Ok(wallet));
+      when(() => walletTxs.execute(txId: txId, walletId: 'wallet', sync: true))
+          .thenAnswer((_) async => Ok(current));
+      when(() => walletEvents.execute(txId: txId, walletId: 'wallet'))
+          .thenAnswer((_) => confirmations.stream);
+      when(() => byTxId.execute(txId)).thenAnswer(
+        (_) async =>
+            Ok([Transaction(walletTransaction: current, payjoin: session)]),
+      );
+    });
+
+    test('the open handoff keeps its details at confirmation', () async {
+      final details = createCubit(sessions: sessions);
+      addTearDown(details.close);
+      await details.initByPayjoinId(session.id);
+      expect(details.state.walletTransaction, pending);
+
+      current = confirmed;
+      confirmations.add(confirmed);
+      await pumpEventQueue();
+
+      expect(details.state.loadFailure, isNull);
+      expect(details.state.walletTransaction, confirmed);
+    });
+  });
+
+  group('Payjoin details storage readiness', () {
+    final session = PayjoinReceiverSession(
+      status: PayjoinStatus.started,
+      id: 'receiver',
+      network: BitcoinNetwork.testnet,
+      walletId: 'wallet',
+      createdAt: DateTime.utc(2026),
+      expiresAt: DateTime.utc(2100),
+      payjoinUri: 'bitcoin:tb1q?pj=https://payjo.in',
+    );
+    late _ReceiverSessions sessions;
+    late Completer<void> ready;
+    late TransactionDetailsCubit details;
+    late int waits;
+
+    setUp(() {
+      sessions = _ReceiverSessions(session);
+      ready = Completer<void>();
+      waits = 0;
+      when(() => wallets.execute('wallet')).thenAnswer((_) async => Ok(wallet));
+      details = detailsCubitFixture(
+        wallets: wallets,
+        sessions: sessions,
+        untilReopened: () {
+          waits++;
+          return ready.future;
+        },
+      );
+      addTearDown(() async {
+        if (!ready.isCompleted) ready.complete();
+        if (!details.isClosed) await details.close();
+      });
+    });
+
+    test(
+      'waits once, then reads before and after installing the watch',
+      () async {
+        final load = details.initByPayjoinId(session.id);
+        await pumpEventQueue();
+        expect(waits, 1);
+        expect(details.state.isLoading, isTrue);
+        expect(sessions.reads, isEmpty);
+        expect(sessions.watches, 0);
+
+        ready.complete();
+        await load;
+        expect(details.state.payjoin, same(session));
+        expect(details.state.loadFailure, isNull);
+        expect(sessions.reads, [session.id, session.id]);
+        expect(sessions.watches, 1);
+      },
+    );
+
+    test(
+      'a failure after reopening reads only once and starts no watch',
+      () async {
+        sessions.readFailure = const PayjoinStorageFailure(
+          'fixture read failure',
+        );
+        final load = details.initByPayjoinId(session.id);
+        ready.complete();
+        await load;
+
+        expect(details.state.loadFailure, isA<TransactionUnexpectedFailure>());
+        expect(sessions.reads, [session.id]);
+        expect(sessions.watches, 0);
+      },
+    );
+
+    test('close during readiness issues no lookup or state emission', () async {
+      final states = <TransactionDetailsState>[];
+      final subscription = details.stream.listen(states.add);
+      addTearDown(subscription.cancel);
+      final load = details.initByPayjoinId(session.id);
+      await details.close();
+      ready.complete();
+      await load;
+
+      expect(states, isEmpty);
+      expect(sessions.reads, isEmpty);
+      expect(sessions.watches, 0);
+    });
+
+    test(
+      'refresh during readiness installs only the current watcher',
+      () async {
+        final initial = details.initByPayjoinId(session.id);
+        final refreshed = details.refresh();
+        ready.complete();
+        await Future.wait([initial, refreshed]);
+
+        expect(waits, 2);
+        expect(sessions.reads, [session.id, session.id]);
+        expect(sessions.watches, 1);
+        expect(details.state.payjoin, same(session));
+      },
+    );
+
+    test(
+      'close during readiness also prevents a transaction-ID lookup',
+      () async {
+        final load = details.initByPayjoinTxId('tx', walletId: 'wallet');
+        await details.close();
+        ready.complete();
+        await load;
+
+        expect(sessions.txLookups, 0);
+        expect(sessions.reads, isEmpty);
+        expect(sessions.watches, 0);
+      },
+    );
+
+    for (final close in [false, true]) {
+      for (final fails in [false, true]) {
+        test(
+          'ignores replaced transaction-ID lookup (close: $close, failure: $fails)',
+          () async {
+            final result =
+                Completer<Result<List<PayjoinSession>, PayjoinFailure>>();
+            sessions.txLookup = result.future;
+            final stale = details.initByPayjoinTxId('tx', walletId: 'wallet');
+            ready.complete();
+            await pumpEventQueue();
+            expect(sessions.txLookups, 1);
+            if (close) {
+              await details.close();
+            } else {
+              await details.initByPayjoinId(session.id);
+            }
+            final current = details.state;
+
+            result.complete(
+              fails
+                  ? const Err(
+                      PayjoinStorageFailure('fixture transaction lookup'),
+                    )
+                  : Ok([senderSession(PayjoinStatus.started)]),
+            );
+            await stale;
+
+            expect(details.state, same(current));
+            expect(sessions.reads, close ? isEmpty : [session.id, session.id]);
+            expect(sessions.watches, close ? 0 : 1);
+          },
+        );
+      }
+    }
   });
 
   for (final incoming in [true, false]) {
