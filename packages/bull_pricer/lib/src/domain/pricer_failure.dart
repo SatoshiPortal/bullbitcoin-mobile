@@ -10,7 +10,7 @@ final class PricerNetworkFailure extends PricerFailure {
   const PricerNetworkFailure([super.logMessage]);
 }
 
-/// The price service only exists for mainnet and testnet.
+/// This network has no price service.
 final class PricerUnsupportedNetworkFailure extends PricerFailure {
   const PricerUnsupportedNetworkFailure([super.logMessage]);
 }

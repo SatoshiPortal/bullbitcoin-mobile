@@ -59,7 +59,7 @@ import 'package:network/setup.dart';
 import 'package:bb_mobile/locator.dart';
 import 'package:bb_mobile/native_libraries.dart';
 import 'package:bull_payjoin/bull_payjoin.dart' show payjoinDatabaseFilename;
-import 'package:exchange/exchange.dart' show Exchange;
+import 'package:exchange/exchange.dart' show Exchange, ExchangeBasicAuthHeader;
 import 'package:exchange/migration.dart' show ExchangeCredentialImport;
 import 'package:exchange/setup.dart' show ExchangeCredentialStorage;
 import 'package:wizard/wizard.dart';
@@ -110,6 +110,12 @@ class Bull {
     // the pricer's database while the app may be upgrading it.
     await Pricer.init(
       databasePath: p.join(bullDirectory.path, 'pricer.sqlite'),
+      readRegtestLogin: () async => locator.isRegistered<Exchange>()
+          ? (await locator<Exchange>().readRegtestBasicAuth()).fold(
+              (values) => values.authorizationHeader,
+              (_) => null,
+            )
+          : null,
     );
 
     await BtcMapFeature.initialize();
