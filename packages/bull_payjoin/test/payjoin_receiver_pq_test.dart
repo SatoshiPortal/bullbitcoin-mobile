@@ -12,6 +12,7 @@ import 'package:payjoin/payjoin.dart' as pdk;
 import 'package:primitives/primitives.dart';
 import 'package:test/test.dart';
 
+import 'support/late_pq_response_dio.dart';
 import 'support/test_codec.dart';
 
 const _address = 'tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx';
@@ -73,6 +74,7 @@ void main() {
 
   Future<PayjoinReceiverModel> create({
     bool isTrade = false,
+    Dio? transport,
     ReceiverPqKeyResponse? keyResponse,
     ReceiverPqPreparation? preparation,
     DateTime Function() now = DateTime.now,
@@ -80,7 +82,7 @@ void main() {
     datasource = PdkPayjoinDatasource(
       codec: const TestPayjoinCodec(),
       log: PayjoinLogger.silent,
-      dio: dio,
+      dio: transport ?? dio,
       receiverPqKeyResponse: keyResponse,
       now: now,
       random: Random(2),
@@ -208,13 +210,24 @@ void main() {
   }
 
   for (final (type, status, cause, attempts) in [
+    (DioExceptionType.badResponse, 302, null, 1),
     (DioExceptionType.badResponse, 408, null, 3),
     (DioExceptionType.badResponse, 503, null, 3),
     (DioExceptionType.badResponse, 429, null, 1),
     (DioExceptionType.badResponse, 501, null, 1),
     (DioExceptionType.badResponse, null, null, 1),
+    (DioExceptionType.connectionTimeout, null, null, 3),
+    (DioExceptionType.sendTimeout, null, null, 3),
+    (DioExceptionType.receiveTimeout, null, null, 3),
+    (DioExceptionType.unknown, null, StateError('opaque error'), 1),
     (DioExceptionType.unknown, null, const SocketException('test'), 3),
     (DioExceptionType.unknown, null, const HandshakeException('test'), 1),
+    (
+      DioExceptionType.connectionError,
+      null,
+      const HandshakeException('test'),
+      1,
+    ),
     (DioExceptionType.badCertificate, null, null, 1),
     (DioExceptionType.transformTimeout, null, null, 1),
     (DioExceptionType.cancel, null, null, 1),
@@ -241,6 +254,78 @@ void main() {
       },
     );
   }
+
+  for (final dispose in [false, true]) {
+    test(
+      'PQ transport ignores a late 200 after ${dispose ? 'disposal' : 'revocation'}',
+      () async {
+        final transport = LatePqResponseDio();
+        final revoked = StreamController<void>.broadcast(sync: true);
+        addTearDown(revoked.close);
+        var nativeResponses = 0;
+        final rejected = expectLater(
+          create(
+            transport: transport,
+            keyResponse: (_, _, _) {
+              nativeResponses++;
+              return stored();
+            },
+            preparation: (
+              remaining: () => const Duration(seconds: 15),
+              permitted: () async => true,
+              policyRevoked: revoked.stream,
+            ),
+          ),
+          throwsA(isA<ReceiveCreationException>()),
+        );
+        final token = await transport.started.future;
+        try {
+          if (dispose) {
+            await datasource.dispose();
+          } else {
+            revoked.add(null);
+            await Future<void>.value();
+          }
+          expect(token?.isCancelled, isTrue);
+        } finally {
+          transport.response.complete();
+        }
+        await rejected;
+        expect(nativeResponses, 0);
+        expect(transport.requests, 1);
+      },
+    );
+  }
+
+  test('PQ transport rejects a 200 after permission is withdrawn', () async {
+    var permitted = true;
+    var permissionChecks = 0;
+    var nativeResponses = 0;
+    respond = (request, handler) {
+      permitted = false;
+      ok(request, handler);
+    };
+    await expectLater(
+      create(
+        keyResponse: (_, _, _) {
+          nativeResponses++;
+          return stored();
+        },
+        preparation: (
+          remaining: () => const Duration(seconds: 15),
+          permitted: () async {
+            permissionChecks++;
+            return permitted;
+          },
+          policyRevoked: const Stream<void>.empty(),
+        ),
+      ),
+      throwsA(isA<ReceiveCreationException>()),
+    );
+    expect(permissionChecks, 2);
+    expect(nativeResponses, 0);
+    expect(requests.single.cancelToken?.isCancelled, isFalse);
+  });
 
   test(
     'native Retry reuses the builder and rotates relays with fresh contexts',
@@ -376,4 +461,58 @@ void main() {
     );
     expect(requests.single.cancelToken?.isCancelled, isTrue);
   }, timeout: const Timeout(Duration(seconds: 5)));
+
+  for (final (seconds, attempts) in [(3, 1), (7, 2)]) {
+    // The datasource measures the budget with a real Stopwatch.
+    test(
+      'PQ transport stays within the ${seconds}s preparation budget',
+      () async {
+        final elapsed = Stopwatch()..start();
+        final started = <Duration>[];
+        final timers = <Duration>[];
+        final budget = Duration(seconds: seconds);
+        respond = (_, _) => started.add(elapsed.elapsed);
+        await expectLater(
+          runZoned(
+            () => create(
+              keyResponse: (_, _, _) => fail('no response'),
+              preparation: (
+                remaining: () => budget,
+                permitted: () async => true,
+                policyRevoked: const Stream<void>.empty(),
+              ),
+            ),
+            // Observe actual deadlines: parent cancellation can hide a
+            // request timer that was incorrectly set past the total budget.
+            zoneSpecification: ZoneSpecification(
+              createTimer: (_, parent, zone, duration, callback) {
+                if (duration > Duration.zero) timers.add(duration);
+                return parent.createTimer(zone, duration, callback);
+              },
+            ),
+          ),
+          throwsA(isA<ReceiveCreationException>()),
+        );
+        expect(requests, hasLength(attempts));
+        expect(started.last, lessThan(budget));
+        expect(elapsed.elapsed, lessThan(Duration(seconds: seconds + 1)));
+        expect(timers.first, budget);
+        if (attempts == 2) {
+          expect(
+            started.last - started.first,
+            greaterThanOrEqualTo(const Duration(seconds: 5)),
+          );
+          expect(timers[1], const Duration(seconds: 5));
+          expect(timers[2], lessThanOrEqualTo(const Duration(seconds: 2)));
+        } else {
+          expect(timers[1], lessThanOrEqualTo(budget));
+        }
+        expect(
+          requests.map((request) => request.cancelToken?.isCancelled),
+          everyElement(isTrue),
+        );
+      },
+      timeout: const Timeout(Duration(seconds: 12)),
+    );
+  }
 }

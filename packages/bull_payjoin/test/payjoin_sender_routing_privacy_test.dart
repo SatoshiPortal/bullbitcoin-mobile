@@ -16,6 +16,7 @@ import 'package:payjoin/payjoin.dart' as pdk;
 import 'package:primitives/primitives.dart';
 import 'package:test/test.dart';
 
+import 'support/late_pq_response_dio.dart';
 import 'support/test_codec.dart';
 
 // Public ORIGINAL_PSBT and OHTTP key fixtures from payjoin-test-utils.
@@ -88,11 +89,12 @@ void main() {
     Future<void> send(
       String offer, {
       BitcoinNetwork onNetwork = network,
+      Dio? transport,
       SenderPqKeyResponse? keyResponse,
       List<Uri>? servers,
     }) {
       datasource = PdkPayjoinDatasource(
-        dio: dio,
+        dio: transport ?? dio,
         log: PayjoinLogger.silent,
         codec: const TestPayjoinCodec(),
         senderPqKeyResponse: keyResponse,
@@ -221,6 +223,7 @@ void main() {
     });
 
     for (final (type, status, cause, attempts) in [
+      (DioExceptionType.badResponse, 302, null, 1),
       (DioExceptionType.badResponse, 408, null, 3),
       (DioExceptionType.badResponse, 500, null, 3),
       (DioExceptionType.badResponse, 502, null, 3),
@@ -228,6 +231,10 @@ void main() {
       (DioExceptionType.badResponse, 429, null, 1),
       (DioExceptionType.badResponse, 501, null, 1),
       (DioExceptionType.badResponse, null, null, 1),
+      (DioExceptionType.connectionTimeout, null, null, 3),
+      (DioExceptionType.sendTimeout, null, null, 3),
+      (DioExceptionType.receiveTimeout, null, null, 3),
+      (DioExceptionType.unknown, null, StateError('opaque error'), 1),
       (DioExceptionType.unknown, null, const SocketException('test'), 3),
       (
         DioExceptionType.connectionError,
@@ -262,6 +269,36 @@ void main() {
         },
       );
     }
+
+    test('PQ transport ignores a late 200 after disposal', () async {
+      final transport = LatePqResponseDio();
+      var nativeResponses = 0;
+      final rejected = expectLater(
+        send(
+          _offer(),
+          transport: transport,
+          keyResponse: (_, _, _) {
+            nativeResponses++;
+            return (
+              step: pdk.UnsupportedSuitePqKeyFetchStep(),
+              withKeys: (_, _) => fail('no key application'),
+            );
+          },
+        ),
+        throwsA(terminalFailure),
+      );
+      final token = await transport.started.future;
+      try {
+        await datasource.dispose();
+        expect(token?.isCancelled, isTrue);
+      } finally {
+        transport.response.complete();
+      }
+      await rejected;
+      expect(nativeResponses, 0);
+      expect(requestsAtPersist, isNull);
+      expect(transport.requests, 1);
+    });
 
     test('exhausts native Retry without posting or persisting', () async {
       await expectLater(
