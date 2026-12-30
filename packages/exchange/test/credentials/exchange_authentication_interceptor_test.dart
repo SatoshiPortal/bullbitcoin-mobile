@@ -1,3 +1,4 @@
+import 'package:exchange/exchange.dart' show ExchangeEnvironment;
 import 'package:exchange/setup.dart';
 import 'package:exchange/testing.dart';
 
@@ -52,8 +53,10 @@ String _record(String key, {bool active = true}) =>
 /// composition root wires it.
 Future<Result<String?, BbxFailure>> _credential(
   ExchangeCredentials repository, {
-  required bool isTestnet,
-}) async => switch (await repository.readActiveApiKey(isTestnet: isTestnet)) {
+  required ExchangeEnvironment environment,
+}) async => switch (await repository.readActiveApiKey(
+  environment: environment,
+)) {
   Ok(:final value) => Ok<String?, BbxFailure>(value),
   Err() => const Err<String?, BbxFailure>(BbxCredentialUnavailableFailure()),
 };
@@ -61,11 +64,11 @@ Future<Result<String?, BbxFailure>> _credential(
 Bbx _client(
   HttpClientAdapter adapter,
   ExchangeCredentials repository, {
-  required bool isTestnet,
+  required ExchangeEnvironment environment,
 }) => bbxForTesting(
   endpoint: 'https://example.invalid',
   adapter: adapter,
-  readActiveApiKey: () => _credential(repository, isTestnet: isTestnet),
+  readActiveApiKey: () => _credential(repository, environment: environment),
 );
 
 /// Consents through the real transport, failing the test on any failure.
@@ -80,8 +83,16 @@ void main() {
     final storage = InMemoryExchangeCredentialStorage();
     final repository = ExchangeCredentials.open(storage);
     final adapter = _Adapter();
-    final mainnet = _client(adapter, repository, isTestnet: false);
-    final testnet = _client(adapter, repository, isTestnet: true);
+    final mainnet = _client(
+      adapter,
+      repository,
+      environment: ExchangeEnvironment.mainnet,
+    );
+    final testnet = _client(
+      adapter,
+      repository,
+      environment: ExchangeEnvironment.testnet,
+    );
     storage.entries['mainnet'] = _record('main');
     storage.entries['testnet'] = _record('test');
     expect(await _consent(mainnet), isTrue);
@@ -107,7 +118,11 @@ void main() {
       final storage = InMemoryExchangeCredentialStorage();
       final repository = ExchangeCredentials.open(storage);
       final adapter = _Adapter();
-      final api = _client(adapter, repository, isTestnet: true);
+      final api = _client(
+        adapter,
+        repository,
+        environment: ExchangeEnvironment.testnet,
+      );
       storage.entries['testnet'] = _record('inactive', active: false);
       expect(
         await api.users.registerResponsibilityConsent(),
@@ -166,7 +181,11 @@ void main() {
     final storage = InMemoryExchangeCredentialStorage();
     final repository = ExchangeCredentials.open(storage);
     final adapter = _Adapter();
-    final api = _client(adapter, repository, isTestnet: true);
+    final api = _client(
+      adapter,
+      repository,
+      environment: ExchangeEnvironment.testnet,
+    );
     expect(
       await api.users.registerResponsibilityConsent(),
       isA<Err>()

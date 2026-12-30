@@ -15,7 +15,7 @@ class _FakeSepaVirtualPayeeRepository extends Fake
   final Result<SepaVirtualPayeeStatus, RecipientsFailure> activateResult;
   int finds = 0;
   int activations = 0;
-  bool? lastIsTestnet;
+  ExchangeEnvironment? lastEnvironment;
 
   _FakeSepaVirtualPayeeRepository({
     required this.findResults,
@@ -25,16 +25,16 @@ class _FakeSepaVirtualPayeeRepository extends Fake
   @override
   Future<Result<SepaVirtualPayeeStatus?, RecipientsFailure>> findStatus({
     required String recipientId,
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) async {
-    lastIsTestnet = isTestnet;
+    lastEnvironment = environment;
     return findResults[finds++];
   }
 
   @override
   Future<Result<SepaVirtualPayeeStatus, RecipientsFailure>> activate({
     required String recipientId,
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) async {
     activations++;
     return activateResult;
@@ -90,7 +90,7 @@ void main() {
 
       expect(statuses(events), [SepaVirtualPayeeStatus.active]);
       expect(repository.activations, 0);
-      expect(repository.lastIsTestnet, isTrue);
+      expect(repository.lastEnvironment, ExchangeEnvironment.testnet);
     },
   );
 

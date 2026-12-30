@@ -22,7 +22,7 @@ typedef ExchangeAuthHost = ({
   Future<Result<void, ExchangeFailure>> Function(
     BuildContext,
     Future<Object> Function(String), {
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
     required bool Function() isCurrent,
   })
   authenticate,
@@ -96,7 +96,7 @@ class _ExchangeAuthViewState extends State<ExchangeAuthView> {
     _add(switch (result) {
       Ok(:final value) => AuthConfigLoaded(
         ExchangeAuthConfig(
-          isTestnet: value.environment == Environment.testnet,
+          environment: exchangeEnvironmentOf(value.environment),
           signInUrl: value.environment == Environment.testnet
               ? widget.host.testnetSignInUrl
               : widget.host.mainnetSignInUrl,
@@ -126,7 +126,7 @@ class _ExchangeAuthViewState extends State<ExchangeAuthView> {
       final result = await widget.host.authenticate(
         context,
         _controller.runJavaScriptReturningResult,
-        isTestnet: config.isTestnet,
+        environment: config.environment,
         isCurrent: () => mounted && _state is AuthGeneratingKey,
       );
       outcome = switch (result) {
@@ -150,11 +150,11 @@ class _ExchangeAuthViewState extends State<ExchangeAuthView> {
   }
 
   void _configureWebView(ExchangeAuthConfig config) {
-    final isTestnet = config.isTestnet;
     // Hosts of the Bull web app the site links back to.
     final appHosts = {
       widget.host.returnUrl.host,
-      if (isTestnet) widget.host.testnetKycUrl.host,
+      if (config.environment == ExchangeEnvironment.testnet)
+        widget.host.testnetKycUrl.host,
     }.toList();
 
     _controller

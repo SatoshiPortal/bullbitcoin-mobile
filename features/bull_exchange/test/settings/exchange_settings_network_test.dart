@@ -23,8 +23,7 @@ void main() {
       final credentials = _Credentials();
       final access = ExchangeAccessLifecycle.open(
         apiKeyRepository: credentials,
-        readEnvironment: () async =>
-            Environment.regtest.requireHistoricalTestnet(),
+        readEnvironment: () async => exchangeEnvironmentOf(Environment.regtest),
         platformAllowed: () async => true,
         disconnectNotifications: () async {},
         clearCookies: () async {},
@@ -81,8 +80,14 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      verifyNever(() => credentials.deleteApiKey(isTestnet: true));
-      verifyNever(() => credentials.deleteApiKey(isTestnet: false));
+      verifyNever(
+        () =>
+            credentials.deleteApiKey(environment: ExchangeEnvironment.testnet),
+      );
+      verifyNever(
+        () =>
+            credentials.deleteApiKey(environment: ExchangeEnvironment.mainnet),
+      );
       expect(find.text('Reset exchange access'), findsNothing);
       expect(find.byType(BullButton), findsNothing);
       expect(

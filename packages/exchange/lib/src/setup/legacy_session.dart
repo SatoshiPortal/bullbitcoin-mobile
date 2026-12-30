@@ -16,7 +16,9 @@ Future<
 readLegacyExchangeSession({
   required Preferences preferences,
   required ExchangeSession? Function() readSession,
-  required Future<Result<String?, Failure>> Function({required bool isTestnet})
+  required Future<Result<String?, Failure>> Function({
+    required ExchangeEnvironment environment,
+  })
   readKey,
 }) async {
   final session = readSession();
@@ -28,9 +30,7 @@ readLegacyExchangeSession({
     case Err(:final failure):
       return Err(failure);
   }
-  final key = await readKey(
-    isTestnet: environment == ExchangeEnvironment.testnet,
-  );
+  final key = await readKey(environment: environment);
   if (readSession() != session) {
     return const Err(ExchangeOperationStaleFailure());
   }

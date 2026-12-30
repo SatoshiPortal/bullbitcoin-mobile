@@ -1,3 +1,5 @@
+import '../../domain/exchange_environment.dart';
+
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Variable;
@@ -44,10 +46,13 @@ abstract interface class ExchangeCredentialStorage {
   );
 
   /// The stored record exactly as written, or null when none is stored.
-  Future<String?> readApiKeyRecord({required bool isTestnet});
+  Future<String?> readApiKeyRecord({required ExchangeEnvironment environment});
 
   /// Replaces the record, or removes it when [record] is null.
-  Future<void> writeApiKeyRecord(String? record, {required bool isTestnet});
+  Future<void> writeApiKeyRecord(
+    String? record, {
+    required ExchangeEnvironment environment,
+  });
 
   Future<ExchangeBasicAuthValues> readBasicAuth();
 
@@ -104,12 +109,14 @@ final class _StoredCredentialStorage
   ExchangeDatabase get _db => _store.database;
 
   @override
-  Future<String?> readApiKeyRecord({required bool isTestnet}) async {
+  Future<String?> readApiKeyRecord({
+    required ExchangeEnvironment environment,
+  }) async {
     final row = await _db
         .customSelect(
           'SELECT encoded_record FROM exchange_api_credentials '
           'WHERE environment = ?',
-          variables: [Variable<String>(_environment(isTestnet))],
+          variables: [Variable<String>(environment.name)],
         )
         .getSingleOrNull();
     if (row == null) throw const ExchangeStoreInvariantException();
@@ -119,9 +126,9 @@ final class _StoredCredentialStorage
   @override
   Future<void> writeApiKeyRecord(
     String? record, {
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) async {
-    final env = _environment(isTestnet);
+    final env = environment.name;
     await _db.transaction(() async {
       final changed = await _db.customUpdate(
         'UPDATE exchange_api_credentials SET encoded_record = ? '
@@ -267,9 +274,6 @@ final class _StoredCredentialStorage
 
   @override
   Future<void> close() => _store.handle.close();
-
-  static String _environment(bool isTestnet) =>
-      isTestnet ? 'testnet' : 'mainnet';
 }
 
 /// The store lacks a row that admission guarantees.

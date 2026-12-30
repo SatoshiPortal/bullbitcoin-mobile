@@ -22,7 +22,7 @@ BuyOrder reopenBuy({OrderStatus status = OrderStatus.awaitingConfirmation}) =>
       confirmationDeadline: DateTime.utc(2026, 11, 24, 12),
       createdAt: DateTime.utc(2026, 11, 24, 10),
       bitcoinAddress: 'bc1qbuyer',
-      isTestnet: false,
+      environment: ExchangeEnvironment.mainnet,
     ) as BuyOrder;
 
 final reopenLightning = sellOrder().copyWith(
@@ -68,5 +68,5 @@ Order reopenPay() => Order.fiatPayment(
   bitcoinAddress: 'bc1qdeposit',
   beneficiaryName: 'Marie Curie',
   beneficiaryAccountNumber: 'FR7630006000011234567890189',
-  isTestnet: false,
+  environment: ExchangeEnvironment.mainnet,
 );

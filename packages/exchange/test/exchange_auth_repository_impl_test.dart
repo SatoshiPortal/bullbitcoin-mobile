@@ -24,7 +24,7 @@ const fields = {
 ExchangeAuthRepositoryImpl _repository(Future<Object> Function() response) =>
     ExchangeAuthRepositoryImpl(
       datasource: ExchangeWebAuthDatasource(
-        signInUrl: _authUrl(true),
+        signInUrl: _authUrl(ExchangeEnvironment.testnet),
         evaluateJavaScript: (_) => response(),
         isOpen: () => true,
       ),
@@ -33,11 +33,11 @@ ExchangeAuthRepositoryImpl _repository(Future<Object> Function() response) =>
 class _Keys extends Fake implements ExchangeCredentials {
   @override
   Future<Result<String?, ExchangeFailure>> readActiveApiKey({
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) async => const Ok(null);
   @override
   Future<Result<void, ExchangeFailure>> deleteApiKey({
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) async {
     saved = null;
     return const Ok(null);
@@ -47,12 +47,12 @@ class _Keys extends Fake implements ExchangeCredentials {
   var writes = 0;
   Completer<void>? writeGate;
   final writeStarted = Completer<void>();
-  bool? savedEnvironment;
+  ExchangeEnvironment? savedEnvironment;
   Result<void, ExchangeFailure> result = const Ok(null);
   @override
   Future<Result<void, ExchangeFailure>> saveApiKey(
     ExchangeApiKey key, {
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) async {
     writes++;
     if (!writeStarted.isCompleted) {
@@ -60,15 +60,18 @@ class _Keys extends Fake implements ExchangeCredentials {
     }
     await writeGate?.future;
     saved = key;
-    savedEnvironment = isTestnet;
+    savedEnvironment = environment;
     return result;
   }
 }
 
-Future<ExchangeAccessLifecycle> _access(_Keys keys, bool isTestnet) async {
+Future<ExchangeAccessLifecycle> _access(
+  _Keys keys,
+  ExchangeEnvironment environment,
+) async {
   final access = legacyAccessForTesting(
     apiKeyRepository: keys,
-    readEnvironment: () async => isTestnet,
+    readEnvironment: () async => environment,
     platformAllowed: () async => true,
     disconnectNotifications: () async {},
     clearCookies: () async {},
@@ -77,8 +80,10 @@ Future<ExchangeAccessLifecycle> _access(_Keys keys, bool isTestnet) async {
   return access;
 }
 
-Uri _authUrl(bool isTestnet) => Uri.parse(
-  isTestnet ? ExchangeDefaults.bbAuthTestUrl : ExchangeDefaults.bbAuthUrl,
+Uri _authUrl(ExchangeEnvironment environment) => Uri.parse(
+  environment == ExchangeEnvironment.testnet
+      ? ExchangeDefaults.bbAuthTestUrl
+      : ExchangeDefaults.bbAuthUrl,
 );
 
 void main() {
@@ -93,7 +98,7 @@ void main() {
       final keys = _Keys();
       final access = legacyAccessForTesting(
         apiKeyRepository: keys,
-        readEnvironment: () async => false,
+        readEnvironment: () async => ExchangeEnvironment.mainnet,
         platformAllowed: () async => false,
         disconnectNotifications: () async {},
         clearCookies: () async {},
@@ -102,7 +107,7 @@ void main() {
       final result = await CompleteExchangeAuthenticationUsecase(
         authRepository: _repository(() async => fields),
         access: access,
-        isTestnet: false,
+        environment: ExchangeEnvironment.mainnet,
       ).execute(isCurrent: () => true);
       expect(result, isA<Ok<void, ExchangeFailure>>());
       expect(keys.writes, 1);
@@ -115,7 +120,7 @@ void main() {
       final keys = _Keys();
       final access = legacyAccessForTesting(
         apiKeyRepository: keys,
-        readEnvironment: () async => false,
+        readEnvironment: () async => ExchangeEnvironment.mainnet,
         platformAllowed: () async => false,
         disconnectNotifications: () async {},
         clearCookies: () async {},
@@ -129,7 +134,7 @@ void main() {
       final result = await CompleteExchangeAuthenticationUsecase(
         authRepository: _repository(() async => fields),
         access: access,
-        isTestnet: false,
+        environment: ExchangeEnvironment.mainnet,
       ).execute(isCurrent: () => true);
       expect(result, isA<Ok<void, ExchangeFailure>>());
       expect(keys.writes, 1);
@@ -212,8 +217,8 @@ void main() {
         final keys = _Keys();
         final usecase = CompleteExchangeAuthenticationUsecase(
           authRepository: _repository(() async => payload),
-          access: await _access(keys, true),
-          isTestnet: true,
+          access: await _access(keys, ExchangeEnvironment.testnet),
+          environment: ExchangeEnvironment.testnet,
         );
         final result = await usecase.execute(isCurrent: () => true);
         expect(
@@ -276,11 +281,14 @@ void main() {
 
   test('the operation persists in its original session environment', () async {
     final keys = _Keys();
-    for (final environment in [true, false]) {
+    for (final environment in [
+      ExchangeEnvironment.testnet,
+      ExchangeEnvironment.mainnet,
+    ]) {
       final usecase = CompleteExchangeAuthenticationUsecase(
         authRepository: _repository(() async => fields),
         access: await _access(keys, environment),
-        isTestnet: environment,
+        environment: environment,
       );
       expect(
         await usecase.execute(isCurrent: () => true),
@@ -295,8 +303,8 @@ void main() {
     final keys = _Keys()..result = const Err(ExchangeApiKeySaveFailure());
     final result = await CompleteExchangeAuthenticationUsecase(
       authRepository: _repository(() async => fields),
-      access: await _access(keys, true),
-      isTestnet: true,
+      access: await _access(keys, ExchangeEnvironment.testnet),
+      environment: ExchangeEnvironment.testnet,
     ).execute(isCurrent: () => true);
     expect(
       result,
@@ -316,7 +324,7 @@ void main() {
         var calls = 0;
         final keys = _Keys();
         final datasource = ExchangeWebAuthDatasource(
-          signInUrl: _authUrl(true),
+          signInUrl: _authUrl(ExchangeEnvironment.testnet),
           evaluateJavaScript: (_) async {
             calls++;
             open = false;
@@ -326,8 +334,8 @@ void main() {
         );
         final result = await CompleteExchangeAuthenticationUsecase(
           authRepository: ExchangeAuthRepositoryImpl(datasource: datasource),
-          access: await _access(keys, true),
-          isTestnet: true,
+          access: await _access(keys, ExchangeEnvironment.testnet),
+          environment: ExchangeEnvironment.testnet,
         ).execute(isCurrent: () => true);
         expect(result, isA<Err<void, ExchangeFailure>>());
         expect(keys.saved, isNull);
@@ -347,8 +355,8 @@ void main() {
           calls++;
           return response.future;
         }),
-        access: await _access(keys, true),
-        isTestnet: true,
+        access: await _access(keys, ExchangeEnvironment.testnet),
+        environment: ExchangeEnvironment.testnet,
       );
       final first = usecase.execute(isCurrent: () => true);
       final second = usecase.execute(isCurrent: () => true);
@@ -372,8 +380,8 @@ void main() {
         started.complete();
         return response.future;
       }),
-      access: await _access(keys, true),
-      isTestnet: true,
+      access: await _access(keys, ExchangeEnvironment.testnet),
+      environment: ExchangeEnvironment.testnet,
     );
     final first = usecase.execute(isCurrent: () => current);
     await started.future;
@@ -394,8 +402,8 @@ void main() {
       var current = true;
       final usecase = CompleteExchangeAuthenticationUsecase(
         authRepository: _repository(() async => fields),
-        access: await _access(keys, true),
-        isTestnet: true,
+        access: await _access(keys, ExchangeEnvironment.testnet),
+        environment: ExchangeEnvironment.testnet,
       );
       final result = usecase.execute(isCurrent: () => current);
       await keys.writeStarted.future;
@@ -413,8 +421,8 @@ void main() {
       authRepository: _repository(
         () async => ++calls == 1 ? {'error': 'refused'} : fields,
       ),
-      access: await _access(keys, true),
-      isTestnet: true,
+      access: await _access(keys, ExchangeEnvironment.testnet),
+      environment: ExchangeEnvironment.testnet,
     );
     expect(
       await usecase.execute(isCurrent: () => true),
@@ -429,7 +437,10 @@ void main() {
   });
 
   test('the adapter uses the captured auth endpoint', () async {
-    for (final environment in [true, false]) {
+    for (final environment in [
+      ExchangeEnvironment.testnet,
+      ExchangeEnvironment.mainnet,
+    ]) {
       String? script;
       final datasource = ExchangeWebAuthDatasource(
         signInUrl: _authUrl(environment),
@@ -440,9 +451,7 @@ void main() {
         isOpen: () => true,
       );
       await datasource.generateApiKeyResponse();
-      final base = environment
-          ? ExchangeDefaults.bbAuthTestUrl
-          : ExchangeDefaults.bbAuthUrl;
+      final base = _authUrl(environment);
       expect(script, contains(jsonEncode('$base/api/generate-api-key')));
       expect(script, contains('xhr.withCredentials = true'));
       expect(script, contains("apiKeyName: 'bullbitcoin-mobile-'"));

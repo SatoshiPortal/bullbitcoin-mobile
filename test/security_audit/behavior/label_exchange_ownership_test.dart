@@ -84,7 +84,7 @@ void main() {
     bitcoinAddress: 'bc1qattackercontrolledaddress0000000000000000',
     bitcoinTransactionId:
         '0000000000000000000000000000000000000000000000000000000000000bad',
-    isTestnet: false,
+    environment: ExchangeEnvironment.mainnet,
   );
 
   test('does not label references the wallet does not own', () async {

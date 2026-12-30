@@ -21,10 +21,12 @@ abstract final class BullExchangeServices {
     late final Exchange exchange;
     final access = ExchangeAccessLifecycle.open(
       apiKeyRepository: credentials,
-      readEnvironment: () async => ((await preferences.fetch()).fold(
-        (value) => value,
-        (failure) => throw Exception('Preferences read failed'),
-      )).environment.requireHistoricalTestnet(),
+      readEnvironment: () async => exchangeEnvironmentOf(
+        (await preferences.fetch()).fold(
+          (value) => value.environment,
+          (failure) => throw Exception('Preferences read failed'),
+        ),
+      ),
       platformAllowed: () =>
           _platformAllowed(activePlatform, preferences: preferences),
       disconnectNotifications: () async => exchange.disconnectNotifications(),
@@ -65,8 +67,8 @@ abstract final class BullExchangeServices {
         readKey: credentials.readActiveApiKey,
       ),
       notifications: (
-        readKey: ({required isTestnet}) =>
-            credentials.readActiveApiKey(isTestnet: isTestnet),
+        readKey: ({required environment}) =>
+            credentials.readActiveApiKey(environment: environment),
       ),
     );
     return exchange;

@@ -94,7 +94,7 @@ void main() {
       final result = await _repository(
         mainnet,
         testnet,
-      ).activate(recipientId: 'r-1', isTestnet: true);
+      ).activate(recipientId: 'r-1', environment: ExchangeEnvironment.testnet);
 
       expect(_valueOf(result), SepaVirtualPayeeStatus.active);
       expect(mainnet.requests, isEmpty);
@@ -108,8 +108,10 @@ void main() {
 
     test('a refusal is unexpected and keeps only the codes', () async {
       final failure = _failureOf(
-        await _repository(FakeBbxHttp(body: _refusal))
-            .activate(recipientId: 'r-1', isTestnet: false),
+        await _repository(FakeBbxHttp(body: _refusal)).activate(
+          recipientId: 'r-1',
+          environment: ExchangeEnvironment.mainnet,
+        ),
       );
 
       expect(failure, isA<RecipientsUnexpectedFailure>());
@@ -124,7 +126,10 @@ void main() {
         _failureOf(
           await _repository(
             FakeBbxHttp(error: DioExceptionType.connectionError),
-          ).activate(recipientId: 'r-1', isTestnet: false),
+          ).activate(
+            recipientId: 'r-1',
+            environment: ExchangeEnvironment.mainnet,
+          ),
         ),
         isA<RecipientsNetworkFailure>(),
       );
@@ -139,7 +144,10 @@ void main() {
 
       expect(
         _failureOf(
-          await repository.activate(recipientId: 'r-1', isTestnet: false),
+          await repository.activate(
+            recipientId: 'r-1',
+            environment: ExchangeEnvironment.mainnet,
+          ),
         ),
         isA<RecipientsNotAuthenticatedFailure>(),
       );
@@ -155,7 +163,10 @@ void main() {
       );
 
       final failure = _failureOf(
-        await repository.activate(recipientId: 'r-1', isTestnet: false),
+        await repository.activate(
+          recipientId: 'r-1',
+          environment: ExchangeEnvironment.mainnet,
+        ),
       );
 
       expect(failure, isA<RecipientsUnexpectedFailure>());
@@ -171,8 +182,9 @@ void main() {
     }) async {
       final http = _Answers(answers);
 
-      final result = await _repository(http)
-          .findStatus(recipientId: id, isTestnet: false);
+      final result = await _repository(
+        http,
+      ).findStatus(recipientId: id, environment: ExchangeEnvironment.mainnet);
 
       final old = _oldRepository[name];
       if (old is! (List<Object?>, SepaVirtualPayeeStatus?)) {
@@ -285,14 +297,15 @@ void main() {
           _page([_payee('b', status: 'CREATED')], 1),
           _refusal,
         ]),
-      ).findStatus(recipientId: 'b', isTestnet: false);
+      ).findStatus(recipientId: 'b', environment: ExchangeEnvironment.mainnet);
 
       expect(_failureOf(result), isA<RecipientsLoadFailure>());
     });
 
     test('a refusal is a load failure', () async {
-      final result = await _repository(FakeBbxHttp(body: _refusal))
-          .findStatus(recipientId: 'b', isTestnet: false);
+      final result = await _repository(
+        FakeBbxHttp(body: _refusal),
+      ).findStatus(recipientId: 'b', environment: ExchangeEnvironment.mainnet);
 
       expect(_failureOf(result), isA<RecipientsLoadFailure>());
     });
@@ -306,7 +319,7 @@ void main() {
             },
           },
         ),
-      ).findStatus(recipientId: 'b', isTestnet: false);
+      ).findStatus(recipientId: 'b', environment: ExchangeEnvironment.mainnet);
 
       expect(_failureOf(result), isA<RecipientsLoadFailure>());
     });
@@ -314,7 +327,7 @@ void main() {
     test('a timeout is a network failure', () async {
       final result = await _repository(
         FakeBbxHttp(error: DioExceptionType.receiveTimeout),
-      ).findStatus(recipientId: 'b', isTestnet: false);
+      ).findStatus(recipientId: 'b', environment: ExchangeEnvironment.mainnet);
 
       expect(_failureOf(result), isA<RecipientsNetworkFailure>());
     });

@@ -207,7 +207,9 @@ void main() {
         ),
       );
       expect(
-        await recipients.listRecipients(isTestnet: true),
+        await recipients.listRecipients(
+          environment: ExchangeEnvironment.testnet,
+        ),
         isA<Err>().having(
           (r) => r.failure,
           'recipients',
@@ -232,7 +234,9 @@ void main() {
         ),
       );
       expect(
-        await recipients.listRecipients(isTestnet: true),
+        await recipients.listRecipients(
+          environment: ExchangeEnvironment.testnet,
+        ),
         isA<Err>().having(
           (r) => r.failure,
           'recipients unavailable',

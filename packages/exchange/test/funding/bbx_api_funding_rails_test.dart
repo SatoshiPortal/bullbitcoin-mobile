@@ -323,7 +323,7 @@ void main() {
 
     final read = await testExchange(
       http,
-      isTestnet: true,
+      environment: ExchangeEnvironment.testnet,
     ).funding.instructions(_session, _request(const SpeiFundingRail()));
 
     expect(http.requests, isEmpty);

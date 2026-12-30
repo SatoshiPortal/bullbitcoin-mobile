@@ -294,9 +294,16 @@ void main() {
       (d) => d is! PseColombiaDetails && d is! NequiColombiaDetails,
     )) {
       test('saveRecipient of ${details.type.name}', () async {
-        final (old, sent) = await _bothSend('save ${details.type.name}', {
-          'result': {'element': _everyType.first},
-        }, (r) => r.saveRecipient(details, isTestnet: true));
+        final (old, sent) = await _bothSend(
+          'save ${details.type.name}',
+          {
+            'result': {'element': _everyType.first},
+          },
+          (r) => r.saveRecipient(
+            details,
+            environment: ExchangeEnvironment.testnet,
+          ),
+        );
 
         expect(sent, old);
         expect(sent.single.$3, '2.0.0');
@@ -321,7 +328,7 @@ void main() {
           lastname: 'Lovelace',
           email: 'ada@example.com',
         ).toDomain(),
-        isTestnet: false,
+        environment: ExchangeEnvironment.mainnet,
       );
 
       expect(_sent(http), [
@@ -359,7 +366,8 @@ void main() {
             'result': {'element': _everyType.first},
           },
         );
-        await _repository(http).saveRecipient(d, isTestnet: false);
+        await _repository(http)
+            .saveRecipient(d, environment: ExchangeEnvironment.mainnet);
         final request = jsonDecode(
           jsonEncode(http.requests.single.data),
         ) as Map<String, Object?>;
@@ -464,7 +472,7 @@ void main() {
 
           final http = FakeBbxHttp(body: const {'result': {}});
           final result = await _repository(http)
-              .saveRecipient(stored, isTestnet: false);
+              .saveRecipient(stored, environment: ExchangeEnvironment.mainnet);
           expect(result, isA<Err<Recipient, RecipientsFailure>>());
           expect(http.requests, isEmpty);
         },
@@ -472,11 +480,14 @@ void main() {
     });
 
     final listCalls = <String, Future<void> Function(RecipientsRepository)>{
-      'default': (r) => r.listRecipients(isTestnet: true),
-      'all recipients': (r) =>
-          r.listRecipients(isTestnet: true, fiatOnly: false),
+      'default': (r) =>
+          r.listRecipients(environment: ExchangeEnvironment.testnet),
+      'all recipients': (r) => r.listRecipients(
+        environment: ExchangeEnvironment.testnet,
+        fiatOnly: false,
+      ),
       'every filter': (r) => r.listRecipients(
-        isTestnet: true,
+        environment: ExchangeEnvironment.testnet,
         page: 3,
         pageSize: 20,
         recipientTypes: [
@@ -488,7 +499,7 @@ void main() {
         search: 'Ada',
       ),
       'empty filters': (r) => r.listRecipients(
-        isTestnet: true,
+        environment: ExchangeEnvironment.testnet,
         recipientTypes: const [],
         search: '',
       ),
@@ -513,7 +524,7 @@ void main() {
             email: 'a@example.com',
             securityQuestion: question,
             securityAnswer: answer,
-            isTestnet: true,
+            environment: ExchangeEnvironment.testnet,
           ),
         );
 
@@ -523,18 +534,32 @@ void main() {
     });
 
     test('checkSinpe', () async {
-      final (old, sent) = await _bothSend('checkSinpe', {
-        'result': {'ownerName': 'Ada'},
-      }, (r) => r.checkSinpe(phoneNumber: '88888888', isTestnet: true));
+      final (old, sent) = await _bothSend(
+        'checkSinpe',
+        {
+          'result': {'ownerName': 'Ada'},
+        },
+        (r) => r.checkSinpe(
+          phoneNumber: '88888888',
+          environment: ExchangeEnvironment.testnet,
+        ),
+      );
 
       expect(sent, old);
       expect(sent.single.$3, isNull);
     });
 
     test('listCadBillers', () async {
-      final (old, sent) = await _bothSend('listCadBillers', {
-        'result': {'elements': <Object?>[]},
-      }, (r) => r.listCadBillers(searchTerm: 'hy', isTestnet: true));
+      final (old, sent) = await _bothSend(
+        'listCadBillers',
+        {
+          'result': {'elements': <Object?>[]},
+        },
+        (r) => r.listCadBillers(
+          searchTerm: 'hy',
+          environment: ExchangeEnvironment.testnet,
+        ),
+      );
 
       expect(sent, old);
       expect(sent.single.$3, isNull);
@@ -546,7 +571,10 @@ void main() {
       RecipientsRepository repository,
       List<RecipientType>? types,
     ) async => _valueOf(
-      await repository.listRecipients(isTestnet: true, recipientTypes: types),
+      await repository.listRecipients(
+        environment: ExchangeEnvironment.testnet,
+        recipientTypes: types,
+      ),
     ).recipients.map(_canonical).toList();
 
     final unreadable = [
@@ -605,7 +633,7 @@ void main() {
               },
             },
           ),
-        ).listRecipients(isTestnet: true),
+        ).listRecipients(environment: ExchangeEnvironment.testnet),
       );
 
       expect(result.totalRecipients, 99);
@@ -629,7 +657,7 @@ void main() {
               'result': {'totalElements': 4},
             },
           ),
-        ).listRecipients(isTestnet: true),
+        ).listRecipients(environment: ExchangeEnvironment.testnet),
       );
 
       expect(result.recipients, isEmpty);
@@ -643,7 +671,7 @@ void main() {
         };
         final details = _newRecipients.first;
         final saved = await _repository(FakeBbxHttp(body: body))
-            .saveRecipient(details, isTestnet: true);
+            .saveRecipient(details, environment: ExchangeEnvironment.testnet);
 
         expect(
           _canonical(_valueOf(saved)),
@@ -654,52 +682,67 @@ void main() {
 
     test('a saved recipient the app cannot read is an unknown outcome: the '
         'recipient exists', () async {
-      final result = await _repository(
-        FakeBbxHttp(
-          body: {
-            'result': {'element': unreadable.first},
-          },
-        ),
-      ).saveRecipient(_newRecipients.first, isTestnet: true);
+      final result =
+          await _repository(
+            FakeBbxHttp(
+              body: {
+                'result': {'element': unreadable.first},
+              },
+            ),
+          ).saveRecipient(
+            _newRecipients.first,
+            environment: ExchangeEnvironment.testnet,
+          );
 
       expect(_failureOf(result), isA<RecipientsSaveOutcomeUnknownFailure>());
     });
 
     test('a timeout after sending the save is an unknown outcome', () async {
-      final result = await _repository(
-        FakeBbxHttp(error: DioExceptionType.receiveTimeout),
-      ).saveRecipient(_newRecipients.first, isTestnet: true);
+      final result =
+          await _repository(FakeBbxHttp(error: DioExceptionType.receiveTimeout))
+              .saveRecipient(
+                _newRecipients.first,
+                environment: ExchangeEnvironment.testnet,
+              );
 
       expect(_failureOf(result), isA<RecipientsSaveOutcomeUnknownFailure>());
     });
 
     test('checkSinpe returns the owner name', () async {
-      final result = await _repository(
-        FakeBbxHttp(
-          body: {
-            'result': {'ownerName': 'Ada'},
-          },
-        ),
-      ).checkSinpe(phoneNumber: '88888888', isTestnet: true);
+      final result =
+          await _repository(
+            FakeBbxHttp(
+              body: {
+                'result': {'ownerName': 'Ada'},
+              },
+            ),
+          ).checkSinpe(
+            phoneNumber: '88888888',
+            environment: ExchangeEnvironment.testnet,
+          );
 
       expect(_valueOf(result), 'Ada');
     });
 
     test('CAD billers are read, and unusable ones are skipped', () async {
-      final result = await _repository(
-        FakeBbxHttp(
-          body: {
-            'result': {
-              'elements': [
-                {'payeeCode': '0001', 'payeeName': 'Hydro'},
-                {'payeeCode': '', 'payeeName': 'Empty'},
-                {'payeeCode': 2, 'payeeName': 'Number'},
-                {'payeeCode': '0003', 'payeeName': 'Gas'},
-              ],
-            },
-          },
-        ),
-      ).listCadBillers(searchTerm: 'hy', isTestnet: true);
+      final result =
+          await _repository(
+            FakeBbxHttp(
+              body: {
+                'result': {
+                  'elements': [
+                    {'payeeCode': '0001', 'payeeName': 'Hydro'},
+                    {'payeeCode': '', 'payeeName': 'Empty'},
+                    {'payeeCode': 2, 'payeeName': 'Number'},
+                    {'payeeCode': '0003', 'payeeName': 'Gas'},
+                  ],
+                },
+              },
+            ),
+          ).listCadBillers(
+            searchTerm: 'hy',
+            environment: ExchangeEnvironment.testnet,
+          );
 
       expect(_valueOf(result).map((b) => (b.payeeCode, b.payeeName)), [
         ('0001', 'Hydro'),
@@ -708,9 +751,12 @@ void main() {
     });
 
     test('no CAD biller element list is no biller', () async {
-      final result = await _repository(
-        FakeBbxHttp(body: {'result': <String, Object?>{}}),
-      ).listCadBillers(searchTerm: 'hy', isTestnet: true);
+      final result =
+          await _repository(FakeBbxHttp(body: {'result': <String, Object?>{}}))
+              .listCadBillers(
+                searchTerm: 'hy',
+                environment: ExchangeEnvironment.testnet,
+              );
 
       expect(_valueOf(result), isEmpty);
     });
@@ -750,8 +796,10 @@ void main() {
       List<RecipientType>? recipientTypes,
     ) async {
       final value = _valueOf(
-        await _repository(http)
-            .listRecipients(isTestnet: true, recipientTypes: recipientTypes),
+        await _repository(http).listRecipients(
+          environment: ExchangeEnvironment.testnet,
+          recipientTypes: recipientTypes,
+        ),
       );
       return [for (final r in value.recipients) (r.recipientId, r.type)];
     }
@@ -841,20 +889,27 @@ void main() {
             RecipientsRepository,
           )
         >{
-          'saveRecipient': (r) =>
-              r.saveRecipient(_newRecipients.first, isTestnet: true),
+          'saveRecipient': (r) => r.saveRecipient(
+            _newRecipients.first,
+            environment: ExchangeEnvironment.testnet,
+          ),
           'updateInteracSecurityDetails': (r) => r.updateInteracSecurityDetails(
             recipientId: 'r-1',
             email: 'a@example.com',
             securityQuestion: 'Q?',
             securityAnswer: 'A',
-            isTestnet: true,
+            environment: ExchangeEnvironment.testnet,
           ),
-          'listRecipients': (r) => r.listRecipients(isTestnet: true),
-          'checkSinpe': (r) =>
-              r.checkSinpe(phoneNumber: '88888888', isTestnet: true),
-          'listCadBillers': (r) =>
-              r.listCadBillers(searchTerm: 'hy', isTestnet: true),
+          'listRecipients': (r) =>
+              r.listRecipients(environment: ExchangeEnvironment.testnet),
+          'checkSinpe': (r) => r.checkSinpe(
+            phoneNumber: '88888888',
+            environment: ExchangeEnvironment.testnet,
+          ),
+          'listCadBillers': (r) => r.listCadBillers(
+            searchTerm: 'hy',
+            environment: ExchangeEnvironment.testnet,
+          ),
         };
     final apiFailures = <String, Matcher>{
       'saveRecipient': isA<RecipientsSaveFailure>(),
@@ -973,7 +1028,7 @@ void main() {
             'result': {'elements': _everyType},
           },
         ),
-      ).listRecipients(isTestnet: true);
+      ).listRecipients(environment: ExchangeEnvironment.testnet);
 
       expect(_failureOf(result), isA<RecipientsLoadFailure>());
     });
@@ -1010,7 +1065,7 @@ void main() {
 
       final result = await repository.saveRecipient(
         _newRecipients.first,
-        isTestnet: false,
+        environment: ExchangeEnvironment.mainnet,
       );
 
       final failure = _failureOf(result) as RecipientsInvalidFieldsFailure;
@@ -1023,7 +1078,10 @@ void main() {
 
     test('a save refused without fields is a save failure', () async {
       final result = await _repository(FakeBbxHttp(body: _errorBody))
-          .saveRecipient(_newRecipients.first, isTestnet: false);
+          .saveRecipient(
+            _newRecipients.first,
+            environment: ExchangeEnvironment.mainnet,
+          );
 
       expect(_failureOf(result), isA<RecipientsSaveFailure>());
     });

@@ -114,7 +114,10 @@ typedef ExchangeChatOperations = ({
 });
 
 typedef ExchangeNotificationBindings = ({
-  Future<Result<String?, Failure>> Function({required bool isTestnet}) readKey,
+  Future<Result<String?, Failure>> Function({
+    required ExchangeEnvironment environment,
+  })
+  readKey,
 });
 
 typedef ExchangeNotificationOperations = ({
@@ -382,10 +385,9 @@ final class Exchange {
             // lifecycle ignores an epoch that has already ended.
             if (access != null && client.sessionRejected) {
               unawaited(
-                ExpireExchangeSessionUsecase(access).execute(
-                  epoch: value.epoch,
-                  isTestnet: value.environment == ExchangeEnvironment.testnet,
-                ),
+                ExpireExchangeSessionUsecase(
+                  access,
+                ).execute(epoch: value.epoch, environment: value.environment),
               );
             }
             client.dispose();
@@ -468,42 +470,51 @@ final class Exchange {
     bool closed = false;
     ExchangeNotificationService service() {
       if (closed) throw StateError('Exchange has closed');
-      Future<Result<String?, Failure>> readKey(bool isTestnet) async {
+      Future<Result<String?, Failure>> readKey(
+        ExchangeEnvironment environment,
+      ) async {
         if (notifications case final bindings?) {
-          return bindings.readKey(isTestnet: isTestnet);
+          return bindings.readKey(environment: environment);
         }
         return (await readSession()).map(
           (session) =>
-              (session.environment == ExchangeEnvironment.testnet) == isTestnet
-              ? session.apiKey
-              : null,
+              session.environment == environment ? session.apiKey : null,
         );
       }
 
       // The epoch is read before each key read, so a refused handshake
       // expires only the session whose key it carried.
-      BbxApiNotificationDatasource datasource(Uri endpoint, bool isTestnet) {
+      BbxApiNotificationDatasource datasource(
+        Uri endpoint,
+        ExchangeEnvironment environment,
+      ) {
         int? keyEpoch;
         return BbxApiNotificationDatasource(
           baseUrl: endpoint.toString(),
           readApiKey: () {
             keyEpoch = access?.session?.epoch;
-            return readKey(isTestnet);
+            return readKey(environment);
           },
           onSessionRejected: () {
             final epoch = keyEpoch;
             if (access == null || epoch == null) return;
             unawaited(
               ExpireExchangeSessionUsecase(access)
-                  .execute(epoch: epoch, isTestnet: isTestnet),
+                  .execute(epoch: epoch, environment: environment),
             );
           },
         );
       }
 
       return notificationService ??= ExchangeNotificationService(
-        mainnetDatasource: datasource(mainnetEndpoint, false),
-        testnetDatasource: datasource(testnetEndpoint, true),
+        mainnetDatasource: datasource(
+          mainnetEndpoint,
+          ExchangeEnvironment.mainnet,
+        ),
+        testnetDatasource: datasource(
+          testnetEndpoint,
+          ExchangeEnvironment.testnet,
+        ),
       );
     }
 
@@ -597,7 +608,7 @@ final class Exchange {
             },
       ),
       (environment) => BbxApiOrderRepository(
-        isTestnet: environment == ExchangeEnvironment.testnet,
+        environment: environment,
         cacheStorage: orderCacheStorage,
         coordinator: orderCacheCoordinator,
         readSession: cacheSession,
@@ -934,7 +945,7 @@ final class Exchange {
   /// active environment and the view lifetime before saving a credential.
   @useResult
   Future<Result<void, ExchangeFailure>> authenticateWebSession({
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
     required bool Function() isCurrent,
     required Future<Object> Function(String) evaluateJavaScript,
   }) async {
@@ -946,13 +957,16 @@ final class Exchange {
     return CompleteExchangeAuthenticationUsecase(
       authRepository: ExchangeAuthRepositoryImpl(
         datasource: ExchangeWebAuthDatasource(
-          signInUrl: isTestnet ? endpoints.testnet : endpoints.mainnet,
+          signInUrl: switch (environment) {
+            ExchangeEnvironment.mainnet => endpoints.mainnet,
+            ExchangeEnvironment.testnet => endpoints.testnet,
+          },
           evaluateJavaScript: evaluateJavaScript,
           isOpen: isCurrent,
         ),
       ),
       access: access,
-      isTestnet: isTestnet,
+      environment: environment,
     ).execute(isCurrent: isCurrent);
   }
 

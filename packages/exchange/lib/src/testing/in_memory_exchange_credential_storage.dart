@@ -1,5 +1,6 @@
 import '../data/storage/exchange_credential_storage.dart';
 import '../domain/exchange_basic_auth.dart';
+import '../domain/exchange_environment.dart';
 
 /// Scenario storage for tests. Override a method to delay or refuse it.
 class InMemoryExchangeCredentialStorage implements ExchangeCredentialStorage {
@@ -23,8 +24,10 @@ class InMemoryExchangeCredentialStorage implements ExchangeCredentialStorage {
   bool closed = false;
 
   @override
-  Future<String?> readApiKeyRecord({required bool isTestnet}) async {
-    final key = _name(isTestnet);
+  Future<String?> readApiKeyRecord({
+    required ExchangeEnvironment environment,
+  }) async {
+    final key = environment.name;
     readKeys.add(key);
     if (scripted.isNotEmpty) {
       final next = scripted.removeAt(0);
@@ -37,13 +40,13 @@ class InMemoryExchangeCredentialStorage implements ExchangeCredentialStorage {
   @override
   Future<void> writeApiKeyRecord(
     String? record, {
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) async {
     if (scriptedWrites.isNotEmpty) {
       final next = scriptedWrites.removeAt(0);
       if (next is Exception) throw next;
     }
-    final key = _name(isTestnet);
+    final key = environment.name;
     if (record == null) {
       entries.remove(key);
     } else {
@@ -78,6 +81,4 @@ class InMemoryExchangeCredentialStorage implements ExchangeCredentialStorage {
   Future<void> close() async {
     closed = true;
   }
-
-  static String _name(bool isTestnet) => isTestnet ? 'testnet' : 'mainnet';
 }

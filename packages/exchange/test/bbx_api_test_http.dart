@@ -14,7 +14,7 @@ typedef ReadExchangeApiKey =
 
 Exchange testExchange(
   HttpClientAdapter adapter, {
-  bool isTestnet = false,
+  ExchangeEnvironment environment = ExchangeEnvironment.mainnet,
   ReadExchangeApiKey? readApiKey,
 }) => exchangeWithTransportForTesting(
   readSession: () async {
@@ -24,13 +24,7 @@ Exchange testExchange(
               const Ok<String?, ExchangeFailure>(anonymousTestApiKey),
             ));
     return credential.map(
-      (apiKey) => (
-        environment: isTestnet
-            ? ExchangeEnvironment.testnet
-            : ExchangeEnvironment.mainnet,
-        epoch: 0,
-        apiKey: apiKey,
-      ),
+      (apiKey) => (environment: environment, epoch: 0, apiKey: apiKey),
     );
   },
   openClient: (endpoint, readKey) => bbxForTesting(
@@ -42,13 +36,13 @@ Exchange testExchange(
 
 ExchangeOrders testExchangeOrders(
   HttpClientAdapter adapter, {
-  bool isTestnet = false,
+  ExchangeEnvironment environment = ExchangeEnvironment.mainnet,
   ReadExchangeApiKey? readApiKey,
 }) => testExchange(
   adapter,
-  isTestnet: isTestnet,
+  environment: environment,
   readApiKey: readApiKey,
-).orders(isTestnet ? ExchangeEnvironment.testnet : ExchangeEnvironment.mainnet);
+).orders(environment);
 
 /// The endpoint a test client posts to. Its adapter answers the request, so
 /// the host is never resolved.

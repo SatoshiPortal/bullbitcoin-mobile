@@ -1268,7 +1268,7 @@ Order _buyOrder({
   payjoinDetails: payjoinTxid == null
       ? null
       : OrderPayjoinDetails(txid: payjoinTxid),
-  isTestnet: false,
+  environment: ExchangeEnvironment.mainnet,
 );
 
 OrderSwapRecord _receiveOrderSwap({
@@ -1313,7 +1313,7 @@ Order _sellOrder(String txId, {double payinAmount = 0}) => Order.sell(
   payoutStatus: OrderPayoutStatus.completed,
   createdAt: DateTime.utc(2026),
   bitcoinTransactionId: txId,
-  isTestnet: false,
+  environment: ExchangeEnvironment.mainnet,
 );
 
 OrderSwapRecord _chainOrderSwap() => OrderSwapRecord(

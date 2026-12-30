@@ -1,27 +1,28 @@
 import 'package:bull_exchange/src/payin/exchange_liquid_asset.dart';
+import 'package:exchange/exchange.dart' show ExchangeEnvironment;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart' show AssetConstants;
 
 void main() {
   test('each network has its own L-BTC asset id', () {
     expect(
-      ExchangeLiquidAsset.idFor(isTestnet: false),
+      ExchangeLiquidAsset.idFor(environment: ExchangeEnvironment.mainnet),
       AssetConstants.lbtcMainnet,
     );
     expect(
-      ExchangeLiquidAsset.idFor(isTestnet: true),
+      ExchangeLiquidAsset.idFor(environment: ExchangeEnvironment.testnet),
       AssetConstants.lbtcTestnet,
     );
   });
 
   group('paymentUri', () {
-    for (final isTestnet in [false, true]) {
-      test('carries the ${isTestnet ? 'testnet' : 'mainnet'} asset id', () {
+    for (final environment in ExchangeEnvironment.values) {
+      test('carries the ${environment.name} asset id', () {
         final uri = Uri.parse(
           ExchangeLiquidAsset.paymentUri(
             address: 'tlq1qqexample',
             amountBtc: 0.001,
-            isTestnet: isTestnet,
+            environment: environment,
           ),
         );
 
@@ -29,7 +30,7 @@ void main() {
         expect(uri.path, 'tlq1qqexample');
         expect(
           uri.queryParameters['assetid'],
-          isTestnet ? AssetConstants.lbtcTestnet : AssetConstants.lbtcMainnet,
+          ExchangeLiquidAsset.idFor(environment: environment),
         );
         expect(uri.queryParameters['amount'], isNotNull);
       });

@@ -3,7 +3,7 @@ import 'package:exchange/exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final _config = ExchangeAuthConfig(
-  isTestnet: true,
+  environment: ExchangeEnvironment.testnet,
   signInUrl: Uri.https('accounts.example.invalid'),
 );
 const _failure = ExchangeNetworkFailure();

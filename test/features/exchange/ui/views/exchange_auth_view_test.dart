@@ -102,9 +102,10 @@ void main() {
             loadConfiguration: () async =>
                 const Err(ExchangeUnexpectedFailure()),
             authenticate:
-                (_, _, {required isTestnet, required isCurrent}) async => fail(
-                  'the WebView should not authenticate after a configuration failure',
-                ),
+                (_, _, {required environment, required isCurrent}) async =>
+                    fail(
+                      'the WebView should not authenticate after a configuration failure',
+                    ),
             failureMessage: (_, _) => copy,
             mainnetSignInUrl: url,
             testnetSignInUrl: url,
@@ -146,12 +147,13 @@ void main() {
       final settings = _Settings();
       final keys = _Keys();
       SharedPreferences.setMockInitialValues({});
-      when(() => keys.readActiveApiKey(isTestnet: true))
-          .thenAnswer((_) async => const Ok(null));
+      when(
+        () => keys.readActiveApiKey(environment: ExchangeEnvironment.testnet),
+      ).thenAnswer((_) async => const Ok(null));
       Object? storedAccess;
       final access = ExchangeAccessLifecycle.open(
         apiKeyRepository: keys,
-        readEnvironment: () async => true,
+        readEnvironment: () async => ExchangeEnvironment.testnet,
         platformAllowed: () async => true,
         disconnectNotifications: () async {},
         clearCookies: () async {},
@@ -255,7 +257,9 @@ void main() {
         isFalse,
       );
       expect(platform.controller?.reloadCount, scenario == 'retry' ? 1 : 0);
-      verify(() => keys.readActiveApiKey(isTestnet: true)).called(1);
+      verify(
+        () => keys.readActiveApiKey(environment: ExchangeEnvironment.testnet),
+      ).called(1);
       verifyNoMoreInteractions(keys);
     });
   }

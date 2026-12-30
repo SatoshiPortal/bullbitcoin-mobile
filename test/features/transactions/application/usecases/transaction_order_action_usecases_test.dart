@@ -25,7 +25,7 @@ SellOrder _sell({
   payinStatus: OrderPayinStatus.awaitingPayment,
   payoutStatus: OrderPayoutStatus.notStarted,
   createdAt: DateTime.utc(2026, 12, 28),
-  isTestnet: false,
+  environment: ExchangeEnvironment.mainnet,
 ) as SellOrder;
 
 Exchange _signedIn(ExchangeOrders orders) => exchangeForTesting(

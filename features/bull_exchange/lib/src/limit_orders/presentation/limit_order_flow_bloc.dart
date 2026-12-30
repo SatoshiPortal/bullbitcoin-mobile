@@ -61,16 +61,10 @@ LimitFlowCalls limitFlowCallsOf(
   final registrations = <String, WalletRegistration>{};
   Future<List<LimitAppWallet>> appWallets() async {
     final wallets = <WalletRegistration>[];
-    final networks = switch (session.environment) {
-      ExchangeEnvironment.mainnet => const <Network>[
-        BitcoinNetwork.mainnet,
-        LiquidNetwork.mainnet,
-      ],
-      ExchangeEnvironment.testnet => const <Network>[
-        BitcoinNetwork.testnet,
-        LiquidNetwork.testnet,
-      ],
-    };
+    final networks = <Network>[
+      session.environment.bitcoin,
+      session.environment.liquid,
+    ];
     for (final network in networks) {
       switch (await payouts.walletsForNetwork(network)) {
         case Ok(:final value):

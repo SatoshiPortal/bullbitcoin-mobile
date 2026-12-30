@@ -48,6 +48,8 @@ UserSummary _summaryWith(String? currency) => UserSummary(
 );
 
 void main() {
+  setUpAll(() => registerFallbackValue(ExchangeEnvironment.mainnet));
+
   late _MockRepository repository;
   late _MockGetRecipientsEnvironmentUsecase environment;
 
@@ -66,7 +68,7 @@ void main() {
     test('GetRecipientsUsecase', () async {
       when(
         () => repository.listRecipients(
-          isTestnet: any(named: 'isTestnet'),
+          environment: any(named: 'environment'),
           fiatOnly: any(named: 'fiatOnly'),
           page: any(named: 'page'),
           pageSize: any(named: 'pageSize'),
@@ -92,8 +94,10 @@ void main() {
 
     test('AddRecipientUsecase', () async {
       when(
-        () =>
-            repository.saveRecipient(any(), isTestnet: any(named: 'isTestnet')),
+        () => repository.saveRecipient(
+          any(),
+          environment: any(named: 'environment'),
+        ),
       ).thenAnswer((_) async => const Err(RecipientsSaveFailure()));
 
       final result =
@@ -125,7 +129,7 @@ void main() {
       when(
         () => repository.checkSinpe(
           phoneNumber: any(named: 'phoneNumber'),
-          isTestnet: any(named: 'isTestnet'),
+          environment: any(named: 'environment'),
         ),
       ).thenAnswer((_) async => const Err(RecipientsSinpeLookupFailure()));
 
@@ -147,7 +151,7 @@ void main() {
       when(
         () => repository.listCadBillers(
           searchTerm: any(named: 'searchTerm'),
-          isTestnet: any(named: 'isTestnet'),
+          environment: any(named: 'environment'),
         ),
       ).thenAnswer((_) async => const Err(RecipientsCadBillerSearchFailure()));
 
@@ -179,7 +183,7 @@ void main() {
     expect(result, isA<Err<GetRecipientsResult, RecipientsFailure>>());
     // The repository is never reached without an environment to scope the call.
     verifyNever(
-      () => repository.listRecipients(isTestnet: any(named: 'isTestnet')),
+      () => repository.listRecipients(environment: any(named: 'environment')),
     );
   });
 
@@ -211,7 +215,10 @@ void main() {
     }
     // The repository is never called with details the domain rejected.
     verifyNever(
-      () => repository.saveRecipient(any(), isTestnet: any(named: 'isTestnet')),
+      () => repository.saveRecipient(
+        any(),
+        environment: any(named: 'environment'),
+      ),
     );
   });
 

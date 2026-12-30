@@ -59,11 +59,7 @@ class GetTransactionsByTxIdUsecase {
             environment.bitcoinNetwork,
             NetworkCapability.exchange,
           )
-          ? _exchange.orders(
-              environment.requireHistoricalTestnet()
-                  ? ExchangeEnvironment.testnet
-                  : ExchangeEnvironment.mainnet,
-            )
+          ? _exchange.orders(exchangeEnvironmentOf(environment))
           : null;
       final capturedSession = exchangeOrders != null
           ? _exchange.currentSession

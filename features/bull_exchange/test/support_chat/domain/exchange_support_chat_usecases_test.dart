@@ -60,7 +60,7 @@ void main() {
             readSession: () => readLegacyExchangeSession(
               preferences: settingsRepository,
               readSession: () => null,
-              readKey: ({required isTestnet}) async =>
+              readKey: ({required environment}) async =>
                   fail('unexpected credential read'),
             ),
             openClient: (_, _) => fail('unexpected HTTP request'),

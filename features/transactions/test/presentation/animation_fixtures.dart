@@ -149,7 +149,7 @@ BuyOrder buyOrder({
   payinStatus: OrderPayinStatus.completed,
   payoutStatus: payout,
   createdAt: DateTime.utc(2026),
-  isTestnet: true,
+  environment: ExchangeEnvironment.testnet,
 ) as BuyOrder;
 
 Order sellOrder({
@@ -172,7 +172,7 @@ Order sellOrder({
   payinStatus: payin,
   payoutStatus: payout,
   createdAt: DateTime.utc(2026),
-  isTestnet: true,
+  environment: ExchangeEnvironment.testnet,
 );
 
 /// A pay order whose two legs are fiat: nothing to draw on a chain.
@@ -191,5 +191,5 @@ Order fiatOnlyPayOrder() => Order.fiatPayment(
   payinStatus: OrderPayinStatus.completed,
   payoutStatus: OrderPayoutStatus.inProgress,
   createdAt: DateTime.utc(2026),
-  isTestnet: true,
+  environment: ExchangeEnvironment.testnet,
 );

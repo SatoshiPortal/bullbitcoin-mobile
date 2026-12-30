@@ -181,13 +181,39 @@ void main() {
     final admission = await runtime();
     try {
       final storage = await open(admission);
-      expect(await storage.readApiKeyRecord(isTestnet: false), isNull);
+      expect(
+        await storage.readApiKeyRecord(
+          environment: ExchangeEnvironment.mainnet,
+        ),
+        isNull,
+      );
       const record = '{ "key" :"verbatim",  "isActive":true }';
-      await storage.writeApiKeyRecord(record, isTestnet: true);
-      expect(await storage.readApiKeyRecord(isTestnet: true), record);
-      expect(await storage.readApiKeyRecord(isTestnet: false), isNull);
-      await storage.writeApiKeyRecord(null, isTestnet: true);
-      expect(await storage.readApiKeyRecord(isTestnet: true), isNull);
+      await storage.writeApiKeyRecord(
+        record,
+        environment: ExchangeEnvironment.testnet,
+      );
+      expect(
+        await storage.readApiKeyRecord(
+          environment: ExchangeEnvironment.testnet,
+        ),
+        record,
+      );
+      expect(
+        await storage.readApiKeyRecord(
+          environment: ExchangeEnvironment.mainnet,
+        ),
+        isNull,
+      );
+      await storage.writeApiKeyRecord(
+        null,
+        environment: ExchangeEnvironment.testnet,
+      );
+      expect(
+        await storage.readApiKeyRecord(
+          environment: ExchangeEnvironment.testnet,
+        ),
+        isNull,
+      );
 
       await storage.writeBasicAuth(username: 'user', password: 'password');
       expect(await storage.readBasicAuth(), (
@@ -209,14 +235,22 @@ void main() {
     await provision();
     var admission = await runtime();
     var storage = await open(admission);
-    await storage.writeApiKeyRecord('stored', isTestnet: false);
+    await storage.writeApiKeyRecord(
+      'stored',
+      environment: ExchangeEnvironment.mainnet,
+    );
     await storage.close();
     await admission.close();
 
     admission = await runtime();
     try {
       storage = await open(admission);
-      expect(await storage.readApiKeyRecord(isTestnet: false), 'stored');
+      expect(
+        await storage.readApiKeyRecord(
+          environment: ExchangeEnvironment.mainnet,
+        ),
+        'stored',
+      );
       await storage.close();
     } finally {
       await admission.close();
@@ -229,7 +263,7 @@ void main() {
       await provision();
       final admission = await runtime();
       final storage = await open(admission);
-      await storage.readApiKeyRecord(isTestnet: false);
+      await storage.readApiKeyRecord(environment: ExchangeEnvironment.mainnet);
       await storage.close();
       await admission.close();
       final next = await gate.acquire(exclusive: true, timeout: Duration.zero);
@@ -244,7 +278,9 @@ void main() {
       final storage = await open(admission);
       final credentials = ExchangeCredentials.open(storage);
       expect(
-        await credentials.readActiveApiKey(isTestnet: true),
+        await credentials.readActiveApiKey(
+          environment: ExchangeEnvironment.testnet,
+        ),
         isA<Ok<String?, ExchangeFailure>>().having(
           (ok) => ok.value,
           'signed out',
@@ -253,10 +289,12 @@ void main() {
       );
       await storage.writeApiKeyRecord(
         '{"key":"session-key","isActive":true}',
-        isTestnet: true,
+        environment: ExchangeEnvironment.testnet,
       );
       expect(
-        await credentials.readActiveApiKey(isTestnet: true),
+        await credentials.readActiveApiKey(
+          environment: ExchangeEnvironment.testnet,
+        ),
         isA<Ok<String?, ExchangeFailure>>().having(
           (ok) => ok.value,
           'key',

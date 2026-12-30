@@ -44,11 +44,15 @@ void main() {
     storage.entries['mainnet'] = jsonEncode(_fields);
     storage.entries['testnet'] = jsonEncode({..._fields, 'key': 'test-only'});
     expect(
-      await repository.readActiveApiKey(isTestnet: false),
+      await repository.readActiveApiKey(
+        environment: ExchangeEnvironment.mainnet,
+      ),
       isA<Ok<String?, ExchangeFailure>>().having((r) => r.value, 'key', _key),
     );
     expect(
-      await repository.readActiveApiKey(isTestnet: true),
+      await repository.readActiveApiKey(
+        environment: ExchangeEnvironment.testnet,
+      ),
       isA<Ok<String?, ExchangeFailure>>().having(
         (r) => r.value,
         'key',
@@ -57,7 +61,9 @@ void main() {
     );
     storage.entries['mainnet'] = jsonEncode({..._fields, 'key': 'replacement'});
     expect(
-      await repository.readActiveApiKey(isTestnet: false),
+      await repository.readActiveApiKey(
+        environment: ExchangeEnvironment.mainnet,
+      ),
       isA<Ok<String?, ExchangeFailure>>().having(
         (r) => r.value,
         'key',
@@ -66,7 +72,9 @@ void main() {
     );
     storage.entries.remove('mainnet');
     expect(
-      await repository.readActiveApiKey(isTestnet: false),
+      await repository.readActiveApiKey(
+        environment: ExchangeEnvironment.mainnet,
+      ),
       isA<Ok<String?, ExchangeFailure>>().having((r) => r.value, 'key', isNull),
     );
     expect(storage.readKeys, ['mainnet', 'testnet', 'mainnet', 'mainnet']);
@@ -84,7 +92,9 @@ void main() {
         storage.entries['mainnet'] = stored;
       }
       expect(
-        await repository.readActiveApiKey(isTestnet: false),
+        await repository.readActiveApiKey(
+          environment: ExchangeEnvironment.mainnet,
+        ),
         isA<Ok<String?, ExchangeFailure>>().having(
           (r) => r.value,
           'key',
@@ -104,7 +114,9 @@ void main() {
         'expiresAt': 0,
       });
       expect(
-        await repository.readActiveApiKey(isTestnet: false),
+        await repository.readActiveApiKey(
+          environment: ExchangeEnvironment.mainnet,
+        ),
         isA<Ok<String?, ExchangeFailure>>().having((r) => r.value, 'key', _key),
       );
     },
@@ -121,7 +133,9 @@ void main() {
         jsonEncode({'key': _key, 'isActive': 'true'}),
       ]) {
         storage.entries['mainnet'] = record;
-        final result = await repository.readActiveApiKey(isTestnet: false);
+        final result = await repository.readActiveApiKey(
+          environment: ExchangeEnvironment.mainnet,
+        );
         expect(
           result,
           isA<Err<String?, ExchangeFailure>>().having(
@@ -140,7 +154,9 @@ void main() {
     () async {
       storage.entries['mainnet'] = jsonEncode(_fields);
       storage.scripted.add(Exception('keychain refused $_key'));
-      final result = await repository.readActiveApiKey(isTestnet: false);
+      final result = await repository.readActiveApiKey(
+        environment: ExchangeEnvironment.mainnet,
+      );
       expect(
         result,
         isA<Err<String?, ExchangeFailure>>().having(
@@ -164,7 +180,9 @@ void main() {
       'synthetic\u{1f600}',
     ]) {
       storage.entries['testnet'] = jsonEncode({'key': key, 'isActive': true});
-      final result = await repository.readActiveApiKey(isTestnet: true);
+      final result = await repository.readActiveApiKey(
+        environment: ExchangeEnvironment.testnet,
+      );
       expect(
         result is Err<String?, ExchangeFailure>,
         isTrue,
@@ -175,7 +193,10 @@ void main() {
 
   test('saves a domain credential in the existing JSON format', () async {
     expect(
-      await repository.saveApiKey(_credential(), isTestnet: true),
+      await repository.saveApiKey(
+        _credential(),
+        environment: ExchangeEnvironment.testnet,
+      ),
       isA<Ok<void, ExchangeFailure>>(),
     );
     expect(storage.entries.keys, ['testnet']);
@@ -188,7 +209,10 @@ void main() {
 
   test('save and delete failures are sanitized', () async {
     storage.scriptedWrites.add(Exception(_key));
-    final saved = await repository.saveApiKey(_credential(), isTestnet: false);
+    final saved = await repository.saveApiKey(
+      _credential(),
+      environment: ExchangeEnvironment.mainnet,
+    );
     expect(
       saved,
       isA<Err<void, ExchangeFailure>>().having(
@@ -202,7 +226,7 @@ void main() {
     }
     storage.scriptedWrites.add(Exception(_key));
     expect(
-      await repository.deleteApiKey(isTestnet: false),
+      await repository.deleteApiKey(environment: ExchangeEnvironment.mainnet),
       isA<Err<void, ExchangeFailure>>().having(
         (r) => r.failure,
         'failure',
@@ -215,7 +239,7 @@ void main() {
     storage.entries['mainnet'] = jsonEncode(_fields);
     storage.entries['testnet'] = jsonEncode(_fields);
     expect(
-      await repository.deleteApiKey(isTestnet: true),
+      await repository.deleteApiKey(environment: ExchangeEnvironment.testnet),
       isA<Ok<void, ExchangeFailure>>(),
     );
     expect(storage.entries.keys, ['mainnet']);

@@ -24,7 +24,7 @@ void main() {
       readSession: () => readLegacyExchangeSession(
         preferences: settings,
         readSession: () => null,
-        readKey: ({required isTestnet}) async => fail('unexpected key read'),
+        readKey: ({required environment}) async => fail('unexpected key read'),
       ),
       openClient: (_, _) => fail('unexpected HTTP request'),
     );

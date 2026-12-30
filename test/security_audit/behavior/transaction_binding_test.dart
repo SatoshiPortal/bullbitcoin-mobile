@@ -172,7 +172,7 @@ void main() {
             createdAt: DateTime.utc(2026, 7, 29, 12),
             bitcoinAddress: 'bc1qmywallet',
             bitcoinTransactionId: 'shared-txid',
-            isTestnet: false,
+            environment: ExchangeEnvironment.mainnet,
           ),
         ]),
       );

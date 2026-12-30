@@ -87,7 +87,7 @@ void main() {
     createdAt: DateTime.utc(2026, 7, 29, 12),
     bitcoinAddress: 'bc1qbuy',
     bitcoinTransactionId: 'buy-txid',
-    isTestnet: false,
+    environment: ExchangeEnvironment.mainnet,
   );
 
   Future<Result<Label, LabelFailure>> storeLabel(Invocation invocation) async {

@@ -31,7 +31,7 @@ void main() {
     bitcoinTransactionId: bitcoinTransactionId,
     bip21URI: bip21URI,
     payjoinDetails: payjoinDetails,
-    isTestnet: true,
+    environment: ExchangeEnvironment.testnet,
   );
 
   const endpoint = 'bitcoin:tb1qtest?amount=0.001&pj=HTTPS://PAYJO.IN/X%23EX1';

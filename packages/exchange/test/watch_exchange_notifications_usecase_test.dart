@@ -17,6 +17,8 @@ NotificationMessage _message(NotificationMessageKind kind) =>
     NotificationMessage(kind: kind);
 
 void main() {
+  setUpAll(() => registerFallbackValue(ExchangeEnvironment.mainnet));
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('only account-changing message kinds are emitted', () async {
@@ -62,9 +64,9 @@ void main() {
         'exchange_access': '{"enabled":true,"signOutPending":false}',
       });
       keys = _Keys();
-      when(() => keys.readActiveApiKey(isTestnet: any(named: 'isTestnet')))
+      when(() => keys.readActiveApiKey(environment: any(named: 'environment')))
           .thenAnswer((_) async => const Ok('active'));
-      when(() => keys.deleteApiKey(isTestnet: any(named: 'isTestnet')))
+      when(() => keys.deleteApiKey(environment: any(named: 'environment')))
           .thenAnswer((_) async => const Ok(null));
     });
 
@@ -76,7 +78,7 @@ void main() {
         var disconnects = 0;
         final access = legacyAccessForTesting(
           apiKeyRepository: keys,
-          readEnvironment: () async => false,
+          readEnvironment: () async => ExchangeEnvironment.mainnet,
           platformAllowed: () async => true,
           disconnectNotifications: () async => disconnects++,
           clearCookies: () async {},
@@ -107,11 +109,11 @@ void main() {
     );
 
     test('a new environment opens its own socket', () async {
-      var testnet = false;
+      var environment = ExchangeEnvironment.mainnet;
       final socket = <String>[];
       final access = legacyAccessForTesting(
         apiKeyRepository: keys,
-        readEnvironment: () async => testnet,
+        readEnvironment: () async => environment,
         platformAllowed: () async => true,
         disconnectNotifications: () async => socket.add('disconnect'),
         clearCookies: () async {},
@@ -122,7 +124,7 @@ void main() {
             ),
       );
       final _ = await access.resolve();
-      testnet = true;
+      environment = ExchangeEnvironment.testnet;
       final _ = await access.resolve();
 
       expect(socket, ['connect mainnet', 'disconnect', 'connect testnet']);
@@ -132,7 +134,7 @@ void main() {
       final socket = <String>[];
       final access = legacyAccessForTesting(
         apiKeyRepository: keys,
-        readEnvironment: () async => false,
+        readEnvironment: () async => ExchangeEnvironment.mainnet,
         platformAllowed: () async => true,
         disconnectNotifications: () async => socket.add('disconnect'),
         clearCookies: () async {},

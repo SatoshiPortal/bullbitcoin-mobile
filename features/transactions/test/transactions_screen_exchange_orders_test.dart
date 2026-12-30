@@ -124,7 +124,7 @@ void main() {
                     payinStatus: OrderPayinStatus.completed,
                     payoutStatus: OrderPayoutStatus.completed,
                     createdAt: DateTime.utc(2026),
-                    isTestnet: false,
+                    environment: ExchangeEnvironment.mainnet,
                   ),
                 ),
               ],

@@ -2058,7 +2058,7 @@ void main() {
                     ? OrderPayoutStatus.completed
                     : OrderPayoutStatus.inProgress,
                 createdAt: DateTime.utc(2026),
-                isTestnet: true,
+                environment: ExchangeEnvironment.testnet,
               ),
             ),
           );

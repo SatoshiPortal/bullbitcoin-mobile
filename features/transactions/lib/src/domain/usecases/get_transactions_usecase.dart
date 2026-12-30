@@ -88,9 +88,7 @@ class GetTransactionsUsecase {
         orders = const <Order>[];
         exchangeOrdersRead = const ExchangeOrdersPending();
       } else {
-        final exchangeEnvironment = environment.requireHistoricalTestnet()
-            ? ExchangeEnvironment.testnet
-            : ExchangeEnvironment.mainnet;
+        final exchangeEnvironment = exchangeEnvironmentOf(environment);
         final exchangeOrders = _exchange.orders(exchangeEnvironment);
         final result = capturedSession?.environment == exchangeEnvironment
             ? await exchangeOrders.watchOrders().firstWhere(
@@ -174,9 +172,7 @@ class GetTransactionsUsecase {
         NetworkCapability.exchange,
       );
       final exchangeEnvironment = supportsExchange
-          ? environment.requireHistoricalTestnet()
-                ? ExchangeEnvironment.testnet
-                : ExchangeEnvironment.mainnet
+          ? exchangeEnvironmentOf(environment)
           : null;
       if (exchangeEnvironment == null ||
           session?.environment != exchangeEnvironment) {

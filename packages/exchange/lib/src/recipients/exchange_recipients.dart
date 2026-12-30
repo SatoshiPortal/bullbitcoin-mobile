@@ -27,12 +27,12 @@ abstract interface class ExchangeRecipients {
   Future<Result<Recipient, RecipientsFailure>> saveRecipient(
     RecipientDetails details, {
     bool isFiatRecipient = true,
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   });
 
   @useResult
   Future<Result<RecipientPage, RecipientsFailure>> listRecipients({
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
     bool fiatOnly = true,
     int page = 1,
     int pageSize = 50,
@@ -44,13 +44,13 @@ abstract interface class ExchangeRecipients {
   @useResult
   Future<Result<String, RecipientsFailure>> checkSinpe({
     required String phoneNumber,
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   });
 
   @useResult
   Future<Result<List<CadBiller>, RecipientsFailure>> listCadBillers({
     required String searchTerm,
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   });
 
   @useResult
@@ -59,19 +59,19 @@ abstract interface class ExchangeRecipients {
     required String email,
     required String? securityQuestion,
     required String? securityAnswer,
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   });
 
   @useResult
   Future<Result<SepaVirtualPayeeStatus, RecipientsFailure>> activate({
     required String recipientId,
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   });
 
   @useResult
   Future<Result<SepaVirtualPayeeStatus?, RecipientsFailure>> findStatus({
     required String recipientId,
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   });
 }
 
@@ -101,20 +101,20 @@ final class ExchangeRecipientsImpl implements ExchangeRecipients {
   Future<Result<Recipient, RecipientsFailure>> saveRecipient(
     RecipientDetails details, {
     bool isFiatRecipient = true,
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) => _execute(
     _write,
-    _environment(isTestnet),
+    environment,
     (client) => BbxApiRecipientsRepository(api: client).saveRecipient(
       details,
       isFiatRecipient: isFiatRecipient,
-      isTestnet: isTestnet,
+      environment: environment,
     ),
   );
 
   @override
   Future<Result<RecipientPage, RecipientsFailure>> listRecipients({
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
     bool fiatOnly = true,
     int page = 1,
     int pageSize = 50,
@@ -123,9 +123,9 @@ final class ExchangeRecipientsImpl implements ExchangeRecipients {
     String? search,
   }) => _execute(
     _read,
-    _environment(isTestnet),
+    environment,
     (client) => BbxApiRecipientsRepository(api: client).listRecipients(
-      isTestnet: isTestnet,
+      environment: environment,
       fiatOnly: fiatOnly,
       page: page,
       pageSize: pageSize,
@@ -138,25 +138,25 @@ final class ExchangeRecipientsImpl implements ExchangeRecipients {
   @override
   Future<Result<String, RecipientsFailure>> checkSinpe({
     required String phoneNumber,
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) => _execute(
     _read,
-    _environment(isTestnet),
+    environment,
     (client) =>
         BbxApiRecipientsRepository(api: client)
-            .checkSinpe(isTestnet: isTestnet, phoneNumber: phoneNumber),
+            .checkSinpe(environment: environment, phoneNumber: phoneNumber),
   );
 
   @override
   Future<Result<List<CadBiller>, RecipientsFailure>> listCadBillers({
     required String searchTerm,
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) => _execute(
     _read,
-    _environment(isTestnet),
+    environment,
     (client) =>
         BbxApiRecipientsRepository(api: client)
-            .listCadBillers(isTestnet: isTestnet, searchTerm: searchTerm),
+            .listCadBillers(environment: environment, searchTerm: searchTerm),
   );
 
   @override
@@ -165,7 +165,7 @@ final class ExchangeRecipientsImpl implements ExchangeRecipients {
     required String email,
     required String? securityQuestion,
     required String? securityAnswer,
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) async {
     switch (InteracSecurityDetails.create(
       recipientId: recipientId,
@@ -178,11 +178,11 @@ final class ExchangeRecipientsImpl implements ExchangeRecipients {
       case Ok(value: final details):
         return _execute(
           _write,
-          _environment(isTestnet),
+          environment,
           (client) =>
               BbxApiRecipientsRepository(api: client)
                   .updateInteracSecurityDetails(
-                    isTestnet: isTestnet,
+                    environment: environment,
                     recipientId: details.recipientId,
                     email: details.email,
                     securityQuestion: details.securityQuestion,
@@ -195,29 +195,26 @@ final class ExchangeRecipientsImpl implements ExchangeRecipients {
   @override
   Future<Result<SepaVirtualPayeeStatus, RecipientsFailure>> activate({
     required String recipientId,
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) => _execute(
     _write,
-    _environment(isTestnet),
+    environment,
     (client) => BbxApiSepaVirtualPayeeRepository(
       mainnet: client,
       testnet: client,
-    ).activate(recipientId: recipientId, isTestnet: isTestnet),
+    ).activate(recipientId: recipientId, environment: environment),
   );
 
   @override
   Future<Result<SepaVirtualPayeeStatus?, RecipientsFailure>> findStatus({
     required String recipientId,
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) => _execute(
     _read,
-    _environment(isTestnet),
+    environment,
     (client) => BbxApiSepaVirtualPayeeRepository(
       mainnet: client,
       testnet: client,
-    ).findStatus(recipientId: recipientId, isTestnet: isTestnet),
+    ).findStatus(recipientId: recipientId, environment: environment),
   );
 }
-
-ExchangeEnvironment _environment(bool isTestnet) =>
-    isTestnet ? ExchangeEnvironment.testnet : ExchangeEnvironment.mainnet;

@@ -58,7 +58,7 @@ FiatPaymentOrder payOrder({
   confirmationDeadline: DateTime.utc(2026, 11, 24, 12),
   createdAt: DateTime.utc(2026, 11, 24, 10),
   bitcoinAddress: 'bc1qdeposit',
-  isTestnet: false,
+  environment: ExchangeEnvironment.mainnet,
 ) as FiatPaymentOrder;
 
 /// A third party's account: pay takes anyone's recipient.

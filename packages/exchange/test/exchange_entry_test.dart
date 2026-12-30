@@ -80,7 +80,7 @@ void main() {
       () async {
         final access = ExchangeAccessLifecycle.open(
           apiKeyRepository: _Credentials(),
-          readEnvironment: () async => false,
+          readEnvironment: () async => ExchangeEnvironment.mainnet,
           platformAllowed: () async => false,
           disconnectNotifications: () async {},
           clearCookies: () async {},

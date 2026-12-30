@@ -4,12 +4,12 @@ import 'package:meta/meta.dart';
 /// What the sign-in WebView needs once the web settings are read.
 @immutable
 final class ExchangeAuthConfig {
-  final bool isTestnet;
+  final ExchangeEnvironment environment;
   final Uri signInUrl;
   final ({String username, String password})? basicAuth;
 
   const ExchangeAuthConfig({
-    required this.isTestnet,
+    required this.environment,
     required this.signInUrl,
     this.basicAuth,
   });
@@ -17,12 +17,12 @@ final class ExchangeAuthConfig {
   @override
   bool operator ==(Object other) =>
       other is ExchangeAuthConfig &&
-      other.isTestnet == isTestnet &&
+      other.environment == environment &&
       other.signInUrl == signInUrl &&
       other.basicAuth == basicAuth;
 
   @override
-  int get hashCode => Object.hash(isTestnet, signInUrl, basicAuth);
+  int get hashCode => Object.hash(environment, signInUrl, basicAuth);
 }
 
 @immutable

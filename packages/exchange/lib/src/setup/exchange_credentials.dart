@@ -8,6 +8,7 @@ import '../data/stored_exchange_basic_auth.dart';
 import '../data/stored_exchange_credentials.dart';
 import '../domain/entities/exchange_api_key.dart';
 import '../domain/exchange_basic_auth.dart';
+import '../domain/exchange_environment.dart';
 import '../domain/exchange_failure.dart';
 
 /// Credential lifecycle for the host's access coordinator, backed by the
@@ -46,15 +47,17 @@ abstract interface class ExchangeCredentials {
   /// Storage failures are distinct and must never erase the stored session.
   @useResult
   Future<Result<String?, ExchangeFailure>> readActiveApiKey({
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   });
 
   @useResult
   Future<Result<void, ExchangeFailure>> saveApiKey(
     ExchangeApiKey apiKey, {
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   });
 
   @useResult
-  Future<Result<void, ExchangeFailure>> deleteApiKey({required bool isTestnet});
+  Future<Result<void, ExchangeFailure>> deleteApiKey({
+    required ExchangeEnvironment environment,
+  });
 }

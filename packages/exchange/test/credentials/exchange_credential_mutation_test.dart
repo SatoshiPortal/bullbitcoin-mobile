@@ -15,10 +15,10 @@ class _Storage extends InMemoryExchangeCredentialStorage {
   @override
   Future<void> writeApiKeyRecord(
     String? record, {
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) async {
     if (record == null) {
-      await super.writeApiKeyRecord(record, isTestnet: isTestnet);
+      await super.writeApiKeyRecord(record, environment: environment);
       operations.add('delete');
       return;
     }
@@ -28,7 +28,7 @@ class _Storage extends InMemoryExchangeCredentialStorage {
       operations.add('failed-write');
       throw Exception('Simulated refusal');
     }
-    await super.writeApiKeyRecord(record, isTestnet: isTestnet);
+    await super.writeApiKeyRecord(record, environment: environment);
     operations.add('write');
   }
 }
@@ -53,9 +53,14 @@ void main() {
       () async {
         final storage = _Storage()..failWrite = failWrite;
         final repository = ExchangeCredentials.open(storage);
-        final write = repository.saveApiKey(_credential(), isTestnet: true);
+        final write = repository.saveApiKey(
+          _credential(),
+          environment: ExchangeEnvironment.testnet,
+        );
         await storage.started.future;
-        final deletion = repository.deleteApiKey(isTestnet: true);
+        final deletion = repository.deleteApiKey(
+          environment: ExchangeEnvironment.testnet,
+        );
         storage.finish.complete();
         final saved = await write;
         final deleted = await deletion;

@@ -81,7 +81,7 @@ void main() {
         readSession: () => readLegacyExchangeSession(
           preferences: settings,
           readSession: () => null,
-          readKey: ({required isTestnet}) async => const Ok('synthetic-key'),
+          readKey: ({required environment}) async => const Ok('synthetic-key'),
         ),
         openClient: (endpoint, _) => openClient(endpoint),
       ).limitOrders;

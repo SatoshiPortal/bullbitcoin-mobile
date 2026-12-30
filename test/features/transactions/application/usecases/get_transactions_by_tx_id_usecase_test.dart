@@ -308,5 +308,5 @@ Order _buyOrder() => Order.buy(
   payoutStatus: OrderPayoutStatus.completed,
   createdAt: DateTime.utc(2026, 8, 19),
   payjoinDetails: OrderPayjoinDetails(txid: _txId),
-  isTestnet: false,
+  environment: ExchangeEnvironment.mainnet,
 );

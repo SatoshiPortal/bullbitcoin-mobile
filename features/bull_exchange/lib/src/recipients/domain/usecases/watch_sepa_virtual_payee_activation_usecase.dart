@@ -25,16 +25,16 @@ class WatchSepaVirtualPayeeActivationUsecase {
   Stream<Result<SepaVirtualPayeeStatus, RecipientsFailure>> execute({
     required String recipientId,
   }) async* {
-    final bool isTestnet;
+    final ExchangeEnvironment environment;
     switch (await _getRecipientsEnvironmentUsecase.execute()) {
       case Ok(:final value):
-        isTestnet = value.requireHistoricalTestnet();
+        environment = exchangeEnvironmentOf(value);
       case Err(:final failure):
         yield Err(failure);
         return;
     }
 
-    final initialStatus = await _findStatus(recipientId, isTestnet);
+    final initialStatus = await _findStatus(recipientId, environment);
     SepaVirtualPayeeStatus status;
     switch (initialStatus) {
       case Ok(:final value):
@@ -48,7 +48,7 @@ class WatchSepaVirtualPayeeActivationUsecase {
     if (!status.exists) {
       switch (await _sepaVirtualPayeeRepository.activate(
         recipientId: recipientId,
-        isTestnet: isTestnet,
+        environment: environment,
       )) {
         case Ok(:final value):
           if (value != status) yield Ok(value);
@@ -65,7 +65,7 @@ class WatchSepaVirtualPayeeActivationUsecase {
         polls < _initialPolls ? _initialPollInterval : _pollInterval,
       );
       polls++;
-      switch (await _findStatus(recipientId, isTestnet)) {
+      switch (await _findStatus(recipientId, environment)) {
         case Ok(:final value):
           if (value != status) yield Ok(value);
           status = value;
@@ -78,11 +78,11 @@ class WatchSepaVirtualPayeeActivationUsecase {
 
   Future<Result<SepaVirtualPayeeStatus, RecipientsFailure>> _findStatus(
     String recipientId,
-    bool isTestnet,
+    ExchangeEnvironment environment,
   ) async {
     final result = await _sepaVirtualPayeeRepository.findStatus(
       recipientId: recipientId,
-      isTestnet: isTestnet,
+      environment: environment,
     );
     return switch (result) {
       Ok(value: final SepaVirtualPayeeStatus status) => Ok(status),

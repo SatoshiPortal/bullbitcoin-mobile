@@ -38,6 +38,7 @@ export 'src/domain/exchange_call_result.dart';
 export 'src/domain/exchange_kyc_configuration.dart';
 export 'src/domain/exchange_failure.dart';
 export 'src/domain/exchange_environment.dart' show ExchangeEnvironment;
+export 'src/session/read_exchange_environment.dart' show exchangeEnvironmentOf;
 export 'src/exchange.dart' show Exchange;
 export 'src/domain/exchange_limit_orders.dart'
     show

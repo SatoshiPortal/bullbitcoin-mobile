@@ -26,6 +26,8 @@ ExchangeApiKey _apiKey(String id, String secret) =>
     };
 
 void main() {
+  setUpAll(() => registerFallbackValue(ExchangeEnvironment.mainnet));
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() {
@@ -38,12 +40,13 @@ void main() {
         'exchange_access': '{"enabled":true,"signOutPending":false}',
       });
       final keys = _Keys();
-      when(() => keys.readActiveApiKey(isTestnet: false))
-          .thenAnswer((_) async => const Ok('mainnet-key'));
+      when(
+        () => keys.readActiveApiKey(environment: ExchangeEnvironment.mainnet),
+      ).thenAnswer((_) async => const Ok('mainnet-key'));
 
       final lifecycle = legacyAccessForTesting(
         apiKeyRepository: keys,
-        readEnvironment: () async => false,
+        readEnvironment: () async => ExchangeEnvironment.mainnet,
         platformAllowed: () async => true,
         disconnectNotifications: () async {},
         clearCookies: () async {},
@@ -51,7 +54,9 @@ void main() {
 
       final _ = await lifecycle.resolve();
       expect(lifecycle.current, isA<ExchangeAccessSignedIn>());
-      verifyNever(() => keys.deleteApiKey(isTestnet: any(named: 'isTestnet')));
+      verifyNever(
+        () => keys.deleteApiKey(environment: any(named: 'environment')),
+      );
     });
 
     test('testnet expireSession failure sets expiryPendingTestnet only, blocks readmission on restart, and preserves mainnet', () async {
@@ -59,18 +64,20 @@ void main() {
         'exchange_access': '{"enabled":true,"signOutPending":false}',
       });
       final keys = _Keys();
-      when(() => keys.readActiveApiKey(isTestnet: true))
-          .thenAnswer((_) async => const Ok('stale-testnet-key'));
-      when(() => keys.readActiveApiKey(isTestnet: false))
-          .thenAnswer((_) async => const Ok('valid-mainnet-key'));
-      when(() => keys.deleteApiKey(isTestnet: true))
+      when(
+        () => keys.readActiveApiKey(environment: ExchangeEnvironment.testnet),
+      ).thenAnswer((_) async => const Ok('stale-testnet-key'));
+      when(
+        () => keys.readActiveApiKey(environment: ExchangeEnvironment.mainnet),
+      ).thenAnswer((_) async => const Ok('valid-mainnet-key'));
+      when(() => keys.deleteApiKey(environment: ExchangeEnvironment.testnet))
           .thenAnswer((_) async => const Err(ExchangeApiKeyDeleteFailure()));
-      when(() => keys.deleteApiKey(isTestnet: false))
+      when(() => keys.deleteApiKey(environment: ExchangeEnvironment.mainnet))
           .thenAnswer((_) async => const Ok(null));
 
       final lifecycle1 = legacyAccessForTesting(
         apiKeyRepository: keys,
-        readEnvironment: () async => true,
+        readEnvironment: () async => ExchangeEnvironment.testnet,
         platformAllowed: () async => true,
         disconnectNotifications: () async {},
         clearCookies: () async {},
@@ -80,7 +87,10 @@ void main() {
       final epoch =
           (lifecycle1.current as ExchangeAccessSignedIn).session.epoch;
 
-      final _ = await lifecycle1.expireSession(isTestnet: true, epoch: epoch);
+      final _ = await lifecycle1.expireSession(
+        environment: ExchangeEnvironment.testnet,
+        epoch: epoch,
+      );
       expect(lifecycle1.current, isA<ExchangeAccessExpiring>());
 
       final prefs = await SharedPreferences.getInstance();
@@ -90,23 +100,25 @@ void main() {
       expect(raw['expiryPendingTestnet'], isTrue);
       expect(raw['expiryPendingMainnet'] ?? false, isFalse);
 
-      // Simulate app restart while deleteApiKey(isTestnet: true) still fails:
+      // Simulate app restart while deleteApiKey(environment: ExchangeEnvironment.testnet) still fails:
       // testnet must NOT readmit the stale key!
       final lifecycle2 = legacyAccessForTesting(
         apiKeyRepository: keys,
-        readEnvironment: () async => true,
+        readEnvironment: () async => ExchangeEnvironment.testnet,
         platformAllowed: () async => true,
         disconnectNotifications: () async {},
         clearCookies: () async {},
       );
       final _ = await lifecycle2.resolve();
       expect(lifecycle2.current, isA<ExchangeAccessCredentialUnreadable>());
-      verifyNever(() => keys.deleteApiKey(isTestnet: false));
+      verifyNever(
+        () => keys.deleteApiKey(environment: ExchangeEnvironment.mainnet),
+      );
 
       // Mainnet must remain unaffected and signed in.
       final lifecycleMainnet = legacyAccessForTesting(
         apiKeyRepository: keys,
-        readEnvironment: () async => false,
+        readEnvironment: () async => ExchangeEnvironment.mainnet,
         platformAllowed: () async => true,
         disconnectNotifications: () async {},
         clearCookies: () async {},
@@ -114,15 +126,16 @@ void main() {
       final _ = await lifecycleMainnet.resolve();
       expect(lifecycleMainnet.current, isA<ExchangeAccessSignedIn>());
 
-      // Now deleteApiKey(isTestnet: true) succeeds on the next restart.
-      when(() => keys.deleteApiKey(isTestnet: true))
+      // Now deleteApiKey(environment: ExchangeEnvironment.testnet) succeeds on the next restart.
+      when(() => keys.deleteApiKey(environment: ExchangeEnvironment.testnet))
           .thenAnswer((_) async => const Ok(null));
-      when(() => keys.readActiveApiKey(isTestnet: true))
-          .thenAnswer((_) async => const Ok(null));
+      when(
+        () => keys.readActiveApiKey(environment: ExchangeEnvironment.testnet),
+      ).thenAnswer((_) async => const Ok(null));
 
       final lifecycle3 = legacyAccessForTesting(
         apiKeyRepository: keys,
-        readEnvironment: () async => true,
+        readEnvironment: () async => ExchangeEnvironment.testnet,
         platformAllowed: () async => true,
         disconnectNotifications: () async {},
         clearCookies: () async {},
@@ -140,14 +153,15 @@ void main() {
         'exchange_access': '{"enabled":false,"signOutPending":false,"expiryPendingTestnet":true}',
       });
       final keys = _Keys();
-      when(() => keys.readActiveApiKey(isTestnet: true))
-          .thenAnswer((_) async => const Ok('stale-testnet-key'));
-      when(() => keys.deleteApiKey(isTestnet: true))
+      when(
+        () => keys.readActiveApiKey(environment: ExchangeEnvironment.testnet),
+      ).thenAnswer((_) async => const Ok('stale-testnet-key'));
+      when(() => keys.deleteApiKey(environment: ExchangeEnvironment.testnet))
           .thenAnswer((_) async => const Err(ExchangeApiKeyDeleteFailure()));
 
       final lifecycle = legacyAccessForTesting(
         apiKeyRepository: keys,
-        readEnvironment: () async => true,
+        readEnvironment: () async => ExchangeEnvironment.testnet,
         platformAllowed: () async => true,
         disconnectNotifications: () async {},
         clearCookies: () async {},
@@ -157,7 +171,8 @@ void main() {
       final enabled = await lifecycle.enable();
       expect(enabled, isA<Err<void, ExchangeFailure>>());
       expect(lifecycle.current, isNot(isA<ExchangeAccessSignedIn>()));
-      verify(() => keys.deleteApiKey(isTestnet: true)).called(greaterThan(0));
+      verify(() => keys.deleteApiKey(environment: ExchangeEnvironment.testnet))
+          .called(greaterThan(0));
     });
 
     test('completeAuthentication keeps expiryPending set if saveApiKey fails, and clears it once saveApiKey succeeds', () async {
@@ -166,16 +181,18 @@ void main() {
       });
       final keys = _Keys();
       final newKey = _apiKey('new-1', 'new-secret-key-1234567890');
-      when(() => keys.deleteApiKey(isTestnet: true))
+      when(() => keys.deleteApiKey(environment: ExchangeEnvironment.testnet))
           .thenAnswer((_) async => const Err(ExchangeApiKeyDeleteFailure()));
-      when(() => keys.saveApiKey(any(), isTestnet: true))
-          .thenAnswer((_) async => const Err(ExchangeApiKeySaveFailure()));
-      when(() => keys.readActiveApiKey(isTestnet: true))
-          .thenAnswer((_) async => const Ok('stale-testnet-key'));
+      when(
+        () => keys.saveApiKey(any(), environment: ExchangeEnvironment.testnet),
+      ).thenAnswer((_) async => const Err(ExchangeApiKeySaveFailure()));
+      when(
+        () => keys.readActiveApiKey(environment: ExchangeEnvironment.testnet),
+      ).thenAnswer((_) async => const Ok('stale-testnet-key'));
 
       final lifecycle = legacyAccessForTesting(
         apiKeyRepository: keys,
-        readEnvironment: () async => true,
+        readEnvironment: () async => ExchangeEnvironment.testnet,
         platformAllowed: () async => true,
         disconnectNotifications: () async {},
         clearCookies: () async {},
@@ -184,7 +201,7 @@ void main() {
 
       final failedAuth = await lifecycle.completeAuthentication(
         generateApiKey: () async => Ok(newKey),
-        isTestnet: true,
+        environment: ExchangeEnvironment.testnet,
         isCurrent: () => true,
       );
       expect(failedAuth, isA<Err<void, ExchangeFailure>>());
@@ -196,16 +213,18 @@ void main() {
 
       // Now deleteApiKey + saveApiKey succeed -> 3-step sequence clears
       // expiryPendingTestnet and survives restart cleanly as SignedIn.
-      when(() => keys.deleteApiKey(isTestnet: true))
+      when(() => keys.deleteApiKey(environment: ExchangeEnvironment.testnet))
           .thenAnswer((_) async => const Ok(null));
-      when(() => keys.saveApiKey(any(), isTestnet: true))
-          .thenAnswer((_) async => const Ok(null));
-      when(() => keys.readActiveApiKey(isTestnet: true))
-          .thenAnswer((_) async => Ok(newKey.key));
+      when(
+        () => keys.saveApiKey(any(), environment: ExchangeEnvironment.testnet),
+      ).thenAnswer((_) async => const Ok(null));
+      when(
+        () => keys.readActiveApiKey(environment: ExchangeEnvironment.testnet),
+      ).thenAnswer((_) async => Ok(newKey.key));
 
       final okAuth = await lifecycle.completeAuthentication(
         generateApiKey: () async => Ok(newKey),
-        isTestnet: true,
+        environment: ExchangeEnvironment.testnet,
         isCurrent: () => true,
       );
       expect(okAuth, isA<Ok<void, ExchangeFailure>>());
@@ -218,7 +237,7 @@ void main() {
 
       final restarted = legacyAccessForTesting(
         apiKeyRepository: keys,
-        readEnvironment: () async => true,
+        readEnvironment: () async => ExchangeEnvironment.testnet,
         platformAllowed: () async => true,
         disconnectNotifications: () async {},
         clearCookies: () async {},

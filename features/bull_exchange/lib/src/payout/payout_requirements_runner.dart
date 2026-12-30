@@ -22,13 +22,12 @@ PayoutRequirementsCalls payoutRequirementsCallsOf(
   ExchangeSession session,
 ) {
   final environment = session.environment;
-  final isTestnet = environment == ExchangeEnvironment.testnet;
   Future<ExchangeRead<VirtualIban?>> find() async =>
       readOfResult(await exchange.virtualIbans.find(environment));
   Future<ExchangeRead<SepaVirtualPayeeStatus>> status(String id) async =>
       switch (await exchange.recipients.findStatus(
         recipientId: id,
-        isTestnet: isTestnet,
+        environment: environment,
       )) {
         Ok(value: final SepaVirtualPayeeStatus status) => ReadGot(status),
         Ok(value: null) => const ReadMissing(),
@@ -60,7 +59,10 @@ PayoutRequirementsCalls payoutRequirementsCallsOf(
     findVirtualIban: find,
     payeeStatus: status,
     activatePayee: (id) async => writeOfResult(
-      await exchange.recipients.activate(recipientId: id, isTestnet: isTestnet),
+      await exchange.recipients.activate(
+        recipientId: id,
+        environment: environment,
+      ),
     ),
   );
 }

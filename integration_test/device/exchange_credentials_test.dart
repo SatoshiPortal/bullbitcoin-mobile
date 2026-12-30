@@ -19,8 +19,10 @@ void main() {
   group('native exchange credential probes', () {
     late InMemoryExchangeCredentialStorage storage;
     late ExchangeCredentials repository;
-    Future<void> storeCredential(String value, {required bool isTestnet}) =>
-        storage.writeApiKeyRecord(value, isTestnet: isTestnet);
+    Future<void> storeCredential(
+      String value, {
+      required ExchangeEnvironment environment,
+    }) => storage.writeApiKeyRecord(value, environment: environment);
 
     var completedProbes = 0;
     // The production credential lives in the app's encrypted Exchange store,
@@ -48,16 +50,20 @@ void main() {
     testWidgets(
       'stored credentials preserve absence and inactive session semantics',
       (tester) async {
-        final absent = await repository.readActiveApiKey(isTestnet: true);
+        final absent = await repository.readActiveApiKey(
+          environment: ExchangeEnvironment.testnet,
+        );
         expect(
           absent is Ok<String?, ExchangeFailure> && absent.value == null,
           isTrue,
         );
         await storeCredential(
           jsonEncode({'key': 'synthetic', 'isActive': false}),
-          isTestnet: true,
+          environment: ExchangeEnvironment.testnet,
         );
-        final inactive = await repository.readActiveApiKey(isTestnet: true);
+        final inactive = await repository.readActiveApiKey(
+          environment: ExchangeEnvironment.testnet,
+        );
         expect(
           inactive is Ok<String?, ExchangeFailure> && inactive.value == null,
           isTrue,
@@ -70,13 +76,15 @@ void main() {
     ) async {
       await storeCredential(
         jsonEncode({'key': 'main-synthetic', 'isActive': true}),
-        isTestnet: false,
+        environment: ExchangeEnvironment.mainnet,
       );
       await storeCredential(
         jsonEncode({'key': 'test-synthetic', 'isActive': true}),
-        isTestnet: true,
+        environment: ExchangeEnvironment.testnet,
       );
-      final first = await repository.readActiveApiKey(isTestnet: true);
+      final first = await repository.readActiveApiKey(
+        environment: ExchangeEnvironment.testnet,
+      );
       expect(
         first is Ok<String?, ExchangeFailure> &&
             first.value == 'test-synthetic',
@@ -84,24 +92,30 @@ void main() {
       );
       await storeCredential(
         jsonEncode({'key': 'rotated-synthetic', 'isActive': true}),
-        isTestnet: true,
+        environment: ExchangeEnvironment.testnet,
       );
-      final rotated = await repository.readActiveApiKey(isTestnet: true);
+      final rotated = await repository.readActiveApiKey(
+        environment: ExchangeEnvironment.testnet,
+      );
       expect(
         rotated is Ok<String?, ExchangeFailure> &&
             rotated.value == 'rotated-synthetic',
         isTrue,
       );
       expect(
-        await repository.deleteApiKey(isTestnet: true),
+        await repository.deleteApiKey(environment: ExchangeEnvironment.testnet),
         isA<Ok<void, ExchangeFailure>>(),
       );
-      final revoked = await repository.readActiveApiKey(isTestnet: true);
+      final revoked = await repository.readActiveApiKey(
+        environment: ExchangeEnvironment.testnet,
+      );
       expect(
         revoked is Ok<String?, ExchangeFailure> && revoked.value == null,
         isTrue,
       );
-      final mainnet = await repository.readActiveApiKey(isTestnet: false);
+      final mainnet = await repository.readActiveApiKey(
+        environment: ExchangeEnvironment.mainnet,
+      );
       expect(
         mainnet is Ok<String?, ExchangeFailure> &&
             mainnet.value == 'main-synthetic',
@@ -118,9 +132,11 @@ void main() {
           'isActive': true,
           'createdAt': 'invalid',
         }),
-        isTestnet: true,
+        environment: ExchangeEnvironment.testnet,
       );
-      final value = await repository.readActiveApiKey(isTestnet: true);
+      final value = await repository.readActiveApiKey(
+        environment: ExchangeEnvironment.testnet,
+      );
       expect(
         value is Ok<String?, ExchangeFailure> && value.value == 'synthetic',
         isTrue,
@@ -131,8 +147,10 @@ void main() {
       tester,
     ) async {
       const corrupt = '{"key":"synthetic", broken';
-      await storeCredential(corrupt, isTestnet: true);
-      final invalid = await repository.readActiveApiKey(isTestnet: true);
+      await storeCredential(corrupt, environment: ExchangeEnvironment.testnet);
+      final invalid = await repository.readActiveApiKey(
+        environment: ExchangeEnvironment.testnet,
+      );
       expect(
         invalid is Err<String?, ExchangeFailure> &&
             invalid.failure is ExchangeApiKeyInvalidFailure,
@@ -140,7 +158,9 @@ void main() {
       );
       expect(storage.entries['testnet'] == corrupt, isTrue);
       storage.scripted.add(Exception());
-      final unavailable = await repository.readActiveApiKey(isTestnet: true);
+      final unavailable = await repository.readActiveApiKey(
+        environment: ExchangeEnvironment.testnet,
+      );
       expect(
         unavailable is Err<String?, ExchangeFailure> &&
             unavailable.failure is ExchangeCredentialReadFailure,
@@ -175,7 +195,9 @@ void main() {
         // The app's credential read as the package's own failure family, as
         // the composition root wires it.
         Future<Result<String?, BbxFailure>> credential() async =>
-            switch (await repository.readActiveApiKey(isTestnet: true)) {
+            switch (await repository.readActiveApiKey(
+              environment: ExchangeEnvironment.testnet,
+            )) {
               Ok(:final value) => Ok<String?, BbxFailure>(value),
               Err() => const Err<String?, BbxFailure>(
                 BbxCredentialUnavailableFailure(),
@@ -199,7 +221,7 @@ void main() {
         });
         await storeCredential(
           jsonEncode({'key': 'http-synthetic', 'isActive': true}),
-          isTestnet: true,
+          environment: ExchangeEnvironment.testnet,
         );
         // A harmless authenticated call: the stored credential must reach the
         // server on this request.
@@ -211,7 +233,7 @@ void main() {
         );
         await storeCredential(
           jsonEncode({'key': 'socket-synthetic', 'isActive': true}),
-          isTestnet: true,
+          environment: ExchangeEnvironment.testnet,
         );
         expect(
           await exchange.connectNotifications(ExchangeEnvironment.testnet),
@@ -238,7 +260,7 @@ void main() {
         String? preference;
         final access = ExchangeAccessLifecycle.open(
           apiKeyRepository: repository,
-          readEnvironment: () async => true,
+          readEnvironment: () async => ExchangeEnvironment.testnet,
           platformAllowed: () async => true,
           disconnectNotifications: () async {},
           clearCookies: () async {},
@@ -300,7 +322,7 @@ void main() {
       </script></body></html>''');
         await loaded.future.timeout(const Duration(seconds: 20));
         final result = await exchange.authenticateWebSession(
-          isTestnet: true,
+          environment: ExchangeEnvironment.testnet,
           isCurrent: () => true,
           evaluateJavaScript: (script) async {
             final ready = await controller.runJavaScriptReturningResult(
@@ -317,7 +339,9 @@ void main() {
           isTrue,
           reason: 'native WebView response must decode and persist',
         );
-        final credential = await repository.readActiveApiKey(isTestnet: true);
+        final credential = await repository.readActiveApiKey(
+          environment: ExchangeEnvironment.testnet,
+        );
         expect(
           credential is Ok<String?, ExchangeFailure> &&
               credential.value == 'webview-synthetic',
