@@ -133,7 +133,7 @@ class TransactionsCubit extends Cubit<TransactionsState> {
     if (state.transactions == null && !state.exchangeOnly) {
       final local = await _getTransactionsUsecase.execute(
         walletId: state.walletId,
-        includeExchangeOrders: false,
+        exchangeOrdersMode: ExchangeOrdersMode.skip,
       );
       if (_closing) return;
       if (local case Ok(:final value)) {

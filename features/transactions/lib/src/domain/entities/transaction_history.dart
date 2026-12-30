@@ -31,9 +31,22 @@ final class ExchangeOrdersPending extends ExchangeOrdersInHistory {
   const ExchangeOrdersPending();
 }
 
+/// Cached orders are displayed while a background network sync is running.
+final class ExchangeOrdersCached extends ExchangeOrdersInHistory {
+  const ExchangeOrdersCached();
+}
+
 /// The orders were read and merged into the list.
 final class ExchangeOrdersMerged extends ExchangeOrdersInHistory {
   const ExchangeOrdersMerged();
+}
+
+/// Network sync failed on a verified active session; cached orders are
+/// preserved and merged with the latest wallet transactions.
+final class ExchangeOrdersStale extends ExchangeOrdersInHistory {
+  const ExchangeOrdersStale(this.failure);
+
+  final ExchangeFailure failure;
 }
 
 /// No exchange account is stored on this device: there are no orders to read.

@@ -241,6 +241,73 @@ void main() {
     );
   });
 
+  group('findCreatedOrder', () {
+    const sent = OrderCreateSent(type: OrderType.buy, amount: FiatAmount(100));
+    final sentAt = DateTime.utc(2026, 7, 1, 12);
+
+    test(
+      'finds a full live match on a later page despite rejected elements',
+      () async {
+        final http = _Pages({
+          1: [
+            null,
+            orderJsonFixture(orderType: 'Sell Bitcoin', orderId: 'sell'),
+          ],
+          2: [
+            orderJsonFixture(
+              overrides: const {'bip21URI': 'bitcoin:synthetic'},
+            ),
+          ],
+        }, failurePage: 3);
+        final order = _valueOf(
+          await _repository(http).findCreatedOrder(sent, sentAt),
+        );
+        expect(
+          order,
+          isA<BuyOrder>().having(
+            (o) => o.bip21URI,
+            'BIP21',
+            'bitcoin:synthetic',
+          ),
+        );
+        expect(http.requests, hasLength(2));
+      },
+    );
+
+    for (final row in [
+      null,
+      orderJsonFixture(overrides: const {'createdAt': 'not a date'}),
+    ]) {
+      test(
+        'returns failure on absence after a ${row == null ? 'wire' : 'mapping'} rejection',
+        () async {
+          final http = _Pages({
+            1: [row],
+          });
+          expect(
+            await _repository(http).findCreatedOrder(sent, sentAt),
+            _fails(isA<ExchangeOrderLoadFailure>()),
+          );
+          expect(http.requests, hasLength(2));
+        },
+      );
+    }
+
+    test(
+      'proves absence only after reaching the empty page of a clean scan',
+      () async {
+        final http = _Pages({
+          1: [orderJsonFixture(orderType: 'Sell Bitcoin')],
+        });
+        expect(
+          _valueOf(await _repository(http).findCreatedOrder(sent, sentAt)),
+          isNull,
+        );
+        expect(http.requests, hasLength(2));
+      },
+    );
+  });
+
   test('txid lookup stops on a match before the next page', () async {
     final http = _Pages({
       1: [

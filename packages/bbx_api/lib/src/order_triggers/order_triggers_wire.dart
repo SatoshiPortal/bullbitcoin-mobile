@@ -1,7 +1,9 @@
+import 'package:bbx_api/src/bbx_failure.dart';
 import 'package:bbx_api/src/bbx_format_exception.dart';
 import 'package:bbx_api/src/json.dart';
 import 'package:bbx_api/src/order_triggers/dca.dart';
 import 'package:bbx_api/src/order_triggers/limit_order.dart';
+import 'package:primitives/primitives.dart';
 
 /// Throws a [BbxFormatException] naming the first invalid field.
 Dca parseDca(Map<String, dynamic> json) => Dca(
@@ -38,3 +40,32 @@ LimitOrder parseLimitOrder(Map<String, dynamic> json) => LimitOrder(
   executedOrderId: read<String?>(json['executedOrderId'], 'executedOrderId'),
   address: read<String?>(json['address'], 'address'),
 );
+
+/// Decodes a wire JSON map into a [LimitOrder], returning a typed format
+/// failure instead of throwing internal protocol exceptions.
+Result<LimitOrder, BbxResponseFormatFailure> decodeLimitOrder(
+  Map<String, dynamic> json,
+) {
+  try {
+    return Ok(parseLimitOrder(json));
+  } on BbxFormatException catch (e) {
+    return Err(BbxResponseFormatFailure(e.reason));
+  }
+}
+
+/// Encodes a [LimitOrder] into a wire-compatible JSON map.
+Map<String, Object?> encodeLimitOrder(LimitOrder order) => {
+  'limitOrderId': order.limitOrderId,
+  if (order.limitOrderNumber != null) 'limitOrderNbr': order.limitOrderNumber,
+  'fiatAmount': order.fiatAmount,
+  'currencyCode': order.currencyCode,
+  'limitPrice': order.limitPrice,
+  'estimatedBtcAmount': order.estimatedBtcAmount,
+  'status': order.status,
+  'createdAt': order.createdAt,
+  'expiresAt': order.expiresAt,
+  if (order.executedAt != null) 'executedAt': order.executedAt,
+  if (order.cancelledAt != null) 'cancelledAt': order.cancelledAt,
+  if (order.executedOrderId != null) 'executedOrderId': order.executedOrderId,
+  if (order.address != null) 'address': order.address,
+};
