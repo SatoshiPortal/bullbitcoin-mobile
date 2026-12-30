@@ -28,10 +28,10 @@ class SpAccountFilesDatasource {
   /// The pending-scan marker, or null when there is none.
   ///
   /// Throws [FormatException] when the file exists but does not hold this
-  /// version's shape: the caller owns the decision to delete it.
-  Future<({int? startHeight, bool isPaused})?> readPendingScan(
-    String dataDir,
-  ) async {
+  /// version's shape: the caller owns the decision to delete it. A marker an
+  /// earlier version wrote as paused is such a file: the user had stopped that
+  /// scan, so it approves nothing.
+  Future<({int? startHeight})?> readPendingScan(String dataDir) async {
     final file = _pendingScanFile(dataDir);
     final String raw;
     try {
@@ -41,10 +41,9 @@ class SpAccountFilesDatasource {
       return null;
     }
     final data = jsonDecode(raw);
-    if (data
-        case {'startHeight': final int? height, 'isPaused': final bool paused}
-        when height == null || height >= 0) {
-      return (startHeight: height, isPaused: paused);
+    if (data case {'startHeight': final int? height}
+        when (height == null || height >= 0) && data['isPaused'] != true) {
+      return (startHeight: height);
     }
     throw const FormatException('Invalid pending Silent Payments scan');
   }
@@ -55,7 +54,7 @@ class SpAccountFilesDatasource {
   /// leaves either the previous marker or the new one, never a truncated file.
   Future<void> writePendingScan(
     String dataDir,
-    ({int? startHeight, bool isPaused})? pending,
+    ({int? startHeight})? pending,
   ) async {
     final file = _pendingScanFile(dataDir);
     if (pending == null) {
@@ -64,10 +63,7 @@ class SpAccountFilesDatasource {
     }
     final temporary = File('${file.path}.tmp');
     await temporary.writeAsString(
-      jsonEncode({
-        'startHeight': pending.startHeight,
-        'isPaused': pending.isPaused,
-      }),
+      jsonEncode({'startHeight': pending.startHeight}),
       flush: true,
     );
     await temporary.rename(file.path);

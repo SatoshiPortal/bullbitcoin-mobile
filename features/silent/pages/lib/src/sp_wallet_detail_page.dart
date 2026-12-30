@@ -213,7 +213,7 @@ class SpWalletDetailPage extends StatelessWidget {
                           ),
                           const Gap(8),
                           Text(
-                            loc.silentActivityEmpty,
+                            loc.silentActivityNoTransactions,
                             style: context.bullType.body.copyWith(
                               color: context.bull.textMuted,
                             ),
@@ -239,7 +239,7 @@ class SpWalletDetailPage extends StatelessWidget {
                   pendingLabel: loc.transactionListPending,
                   todayLabel: loc.transactionListToday,
                   yesterdayLabel: loc.transactionListYesterday,
-                  emptyMessage: loc.silentActivityEmpty,
+                  emptyMessage: loc.silentActivityNoTransactions,
                 ),
             ],
           ),

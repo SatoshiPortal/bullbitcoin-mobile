@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:primitives/primitives.dart';
+import 'package:silent/src/domain/entities/sp_scan_status.dart';
 import 'package:silent/src/domain/silent_failure.dart';
 import 'package:silent/src/domain/usecases/get_sp_auto_scan_usecase.dart';
 import 'package:silent/src/domain/sp_scan_policy.dart';
 import 'package:silent/src/domain/usecases/get_sp_wallet_usecase.dart';
-import 'package:silent/src/domain/usecases/is_sp_scanning_usecase.dart';
 import 'package:silent/src/domain/usecases/scan_sp_wallet_usecase.dart';
 import 'package:silent/src/domain/usecases/sync_sp_wallet_usecase.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +15,9 @@ import '../../sp_fakes.dart';
 
 class _MockGetSpWalletUsecase extends Mock implements GetSpWalletUsecase {}
 
+// The month rule itself is the scan port's to apply, on what bwk reports: see
+// the repository tests and scanning_switch_test.dart. These cover when the
+// tick asks for the scanner at all.
 void main() {
   const tip = 900000;
 
@@ -27,7 +30,6 @@ void main() {
   SyncSpWalletUsecase build() => SyncSpWalletUsecase(
     repository: repo,
     getSpWalletUsecase: getWallet,
-    isSpScanningUsecase: IsSpScanningUsecase(repository: repo),
     scanSpWalletUsecase: ScanSpWalletUsecase(
       getSpFeatureGateUsecase: FakeSpFeatureGateUsecase(),
       repository: repo,
@@ -36,15 +38,10 @@ void main() {
     isForeground: () => isForeground,
   );
 
-  void walletAt(
-    int? lastScannedHeight, {
-    bool hasPendingScan = false,
-    bool isPendingScanPaused = false,
-  }) {
+  void walletAt(int? lastScannedHeight, {bool hasPendingScan = false}) {
     final wallet = spWallet(
       lastScannedHeight: lastScannedHeight,
       hasPendingScan: hasPendingScan,
-      isPendingScanPaused: isPendingScanPaused,
     );
     repo.setScanSnapshot(wallet);
     when(() => getWallet.execute()).thenAnswer((_) async => Ok(wallet));
@@ -52,132 +49,203 @@ void main() {
 
   setUp(() {
     repo = FakeSpAccountRepository();
-    repo.chainTipValue = tip;
     getWallet = _MockGetSpWalletUsecase();
     autoScanRepo = FakeSpAutoScanRepository();
+    repo.turnScanningOff = () => autoScanRepo.save(isEnabled: false);
     isForeground = true;
-    // Default: a wallet a few blocks behind, i.e. one a tick would scan.
     walletAt(tip - 10);
     usecase = build();
   });
 
-  group('SyncSpWalletUsecase resumes the scan', () {
-    test('scans when the cursor is close enough to the tip', () async {
-      walletAt(tip - 10);
-
+  group('SyncSpWalletUsecase asks for the scanner', () {
+    test('as a start of its own, limited to a month of blocks', () async {
       final result = await usecase.execute();
 
       expect(result, isA<Ok<void, SilentFailure>>());
-      expect(repo.scanOnceCount, 1);
+      expect(repo.startScanCount, 1);
+      expect(repo.lastScanWasAutomatic, isTrue);
+      expect(repo.lastScanMaxBlocks, spAutoScanMaxBlocksBehind);
       expect(
         repo.lastScanStartHeight,
         isNull,
-        reason: 'a resume scan continues from the stored cursor',
+        reason: 'the scanner continues from the stored cursor',
       );
     });
 
-    test('scans at exactly the threshold', () async {
-      walletAt(tip - spAutoScanMaxBlocksBehind);
+    // How far behind the wallet is plays no part here: only the scan port
+    // sees the range bwk is about to scan.
+    test('whatever the header tip says, or does not say yet', () async {
+      walletAt(tip - 100000);
+      repo.chainTipValue = null;
 
       await usecase.execute();
 
-      expect(repo.scanOnceCount, 1);
+      expect(repo.startScanCount, 1);
+      expect(autoScanRepo.isEnabledNow, isTrue);
+    });
+
+    // The scanner ended on a failure; this tick is its retry.
+    test('again after it failed', () async {
+      repo.scanStatusValue = const SpScanStatus(
+        activity: SpScanActivity.retrying,
+        failure: SilentBackendUnreachable('down'),
+      );
+
+      await usecase.execute();
+
+      expect(repo.startScanCount, 1);
+    });
+
+    // The app left and came back before the scanner had ended: nothing else
+    // would start it again once it has.
+    test('again when the app returns while it is still stopping', () async {
+      repo.scanStatusValue = const SpScanStatus(
+        activity: SpScanActivity.stopping,
+      );
+
+      await usecase.execute();
+
+      expect(repo.startScanCount, 1);
+    });
+
+    test('once the app is back in front', () async {
+      isForeground = false;
+      await usecase.execute();
+      isForeground = true;
+
+      await usecase.execute();
+
+      expect(repo.startScanCount, 1);
     });
   });
 
-  group('SyncSpWalletUsecase resumes a pending scan', () {
-    test('resumes a pending scan the policy would decline', () async {
-      // Far behind the tip: `SpScanPolicy` would leave this to the user, but
-      // the wallet already had a scan in flight, so it continues.
-      walletAt(tip - spAutoScanMaxBlocksBehind - 1, hasPendingScan: true);
+  group('SyncSpWalletUsecase leaves things as they are', () {
+    test('while scanning is off', () async {
+      await autoScanRepo.save(isEnabled: false);
 
       final result = await usecase.execute();
 
       expect(result, isA<Ok<void, SilentFailure>>());
-      expect(repo.scanOnceCount, 1);
+      expect(repo.startScanCount, 0);
+      expect(repo.stopScanCount, 0);
     });
 
-    test('resumes a pending scan with no cursor yet', () async {
-      walletAt(null, hasPendingScan: true);
+    test('while scanning is off, even with a catch-up to resume', () async {
+      await autoScanRepo.save(isEnabled: false);
+      walletAt(tip - 2, hasPendingScan: true);
 
       await usecase.execute();
 
-      expect(repo.scanOnceCount, 1);
+      expect(repo.startScanCount, 0);
     });
 
-    test('never resumes a pending scan the user stopped', () async {
-      walletAt(tip - 10, hasPendingScan: true, isPendingScanPaused: true);
+    for (final activity in [
+      SpScanActivity.starting,
+      SpScanActivity.scanning,
+      SpScanActivity.watching,
+    ]) {
+      test('while the scanner is ${activity.name}', () async {
+        repo.scanStatusValue = SpScanStatus(activity: activity);
 
-      await usecase.execute();
+        await usecase.execute();
 
-      expect(repo.scanOnceCount, 0);
-    });
-
-    test('honours the automatic scanning setting', () async {
-      autoScanRepo.save(isEnabled: false);
-      walletAt(tip - 10, hasPendingScan: true);
-
-      await usecase.execute();
-
-      expect(repo.scanOnceCount, 0);
-    });
-  });
-
-  group('SyncSpWalletUsecase resume-only retries', () {
-    test(
-      'retries a failed automatic scan without a persistent marker',
-      () async {
-        repo.canRetryAutomaticScan = true;
-        await usecase.execute(resumeOnly: true);
-        expect(repo.scanOnceCount, 1);
-      },
-    );
-
-    test('does not retry a now-stale automatic scan', () async {
-      repo.canRetryAutomaticScan = true;
-      walletAt(tip - spAutoScanMaxBlocksBehind - 1);
-      await usecase.execute(resumeOnly: true);
-      expect(repo.scanOnceCount, 0);
-    });
-
-    test('does not use a pending snapshot captured before Clear', () async {
-      when(() => getWallet.execute()).thenAnswer((_) async {
-        repo.scanRevisionValue++;
-        repo.setScanSnapshot(spWallet());
-        return Ok(spWallet(hasPendingScan: true));
+        verifyNever(() => getWallet.execute());
+        expect(repo.startScanCount, 0);
       });
-      await usecase.execute(resumeOnly: true);
-      expect(repo.scanOnceCount, 0);
+    }
+
+    test('when the wallet is not set up', () async {
+      when(() => getWallet.execute()).thenAnswer((_) async => const Ok(null));
+
+      final result = await usecase.execute();
+
+      expect(result, isA<Ok<void, SilentFailure>>());
+      expect(repo.startScanCount, 0);
+      expect(autoScanRepo.isEnabledNow, isTrue);
     });
-    test('resumes a pending scan without consulting the policy', () async {
-      walletAt(tip, hasPendingScan: true);
 
-      await usecase.execute(resumeOnly: true);
+    test('and reports a wallet that could not be read', () async {
+      when(() => getWallet.execute())
+          .thenAnswer((_) async => const Err(SilentSessionBusy('closing')));
 
-      expect(repo.scanOnceCount, 1);
-    });
+      final result = await usecase.execute();
 
-    test('never starts a fresh scan from the policy', () async {
-      walletAt(tip - 10);
-
-      await usecase.execute(resumeOnly: true);
-
-      expect(repo.scanOnceCount, 0);
+      expect(result, isA<Err<void, SilentFailure>>());
+      expect(repo.startScanCount, 0);
+      expect(autoScanRepo.isEnabledNow, isTrue);
     });
   });
 
-  group('SyncSpWalletUsecase automatic admission', () {
-    test('a decision whose revision moved on is refused', () async {
-      // A full tick reads the revision, then the session is recycled before
-      // the repository sees the launch: the state that decision belonged to is
-      // gone, so it must not scan.
-      walletAt(tip - 10);
+  group('SyncSpWalletUsecase and a start the scan port turns down', () {
+    // The port turned scanning off rather than start a wallet only the user
+    // may start. That is an answer, not a reason to ask again.
+    test('takes scanning turned off for an answer', () async {
+      walletAt(null);
+
+      final result = await usecase.execute();
+
+      expect(result, isA<Ok<void, SilentFailure>>());
+      expect(repo.unaskedRefusals, 1);
+      expect(repo.startScanCount, 0);
+      expect(autoScanRepo.isEnabledNow, isFalse);
+    });
+
+    // A tip, or the end of an earlier scanner, moved the scan state while the
+    // start was being decided. Nothing else would decide again: the event
+    // that moved it joined this very tick.
+    test('decides again when the state moved under it', () async {
+      var moved = false;
+      repo.beforeScanOnce = () {
+        if (moved) return;
+        moved = true;
+        repo.scanRevisionValue++;
+      };
+
+      final result = await usecase.execute();
+
+      expect(result, isA<Ok<void, SilentFailure>>());
+      expect(repo.automaticRefusals, 1);
+      expect(repo.startScanCount, 1);
+    });
+
+    // The status keeps reading "retrying" until the scanner started for the
+    // retry has reached the server. It runs all the same, so the tick must not
+    // take the unchanged status for a refused start and ask again.
+    test('does not ask twice for a retry that was started', () async {
+      repo.scanStatusValue = const SpScanStatus(
+        activity: SpScanActivity.retrying,
+        failure: SilentBackendUnreachable('down'),
+      );
+      repo.beforeScanOnce = () => repo.isScannerRunningValue = true;
+
+      final result = await usecase.execute();
+
+      expect(result, isA<Ok<void, SilentFailure>>());
+      verify(() => getWallet.execute()).called(1);
+    });
+
+    test('reports busy when the state never settles', () async {
       repo.beforeScanOnce = () => repo.scanRevisionValue++;
 
       final result = await usecase.execute();
 
+      expect(
+        (result as Err<void, SilentFailure>).failure,
+        isA<SilentScanBusy>(),
+      );
+      expect(repo.automaticRefusals, 3);
+      expect(repo.startScanCount, 0);
+    });
+
+    test('does not decide again once the app has left the front', () async {
+      repo.beforeScanOnce = () {
+        repo.scanRevisionValue++;
+        isForeground = false;
+      };
+
+      final result = await usecase.execute();
+
       expect(result, isA<Ok<void, SilentFailure>>());
-      expect(repo.scanOnceCount, 0);
       expect(repo.automaticRefusals, 1);
     });
   });
@@ -190,21 +258,11 @@ void main() {
 
       expect(result, isA<Ok<void, SilentFailure>>());
       verifyNever(() => getWallet.execute());
-      expect(repo.scanOnceCount, 0);
-    });
-
-    test('scans again once the app is back in front', () async {
-      isForeground = false;
-      await usecase.execute();
-      isForeground = true;
-
-      await usecase.execute();
-
-      expect(repo.scanOnceCount, 1);
+      expect(repo.startScanCount, 0);
     });
 
     test(
-      'does not scan if the app backgrounds while reading the wallet',
+      'does not start if the app backgrounds while reading the wallet',
       () async {
         final reading = Completer<void>();
         final release = Completer<void>();
@@ -220,93 +278,27 @@ void main() {
         release.complete();
         await sync;
 
-        expect(repo.scanOnceCount, 0);
-      },
-    );
-  });
-
-  group('SyncSpWalletUsecase leaves the scan to the user', () {
-    test('does not scan with no cursor yet', () async {
-      walletAt(null);
-
-      await usecase.execute();
-
-      expect(repo.scanOnceCount, 0);
-    });
-
-    test('does not scan while the tip is still unknown', () async {
-      repo.chainTipValue = null;
-
-      await usecase.execute();
-
-      expect(repo.scanOnceCount, 0);
-    });
-
-    test('does not scan when the cursor is already at the tip', () async {
-      walletAt(tip);
-
-      await usecase.execute();
-
-      expect(repo.scanOnceCount, 0);
-    });
-
-    test('does not scan when the cursor is ahead of the tip', () async {
-      // The cursor follows the blindbit tip, chainTip follows the header
-      // store, so it sits ahead while headers catch up.
-      walletAt(tip + 10);
-
-      await usecase.execute();
-
-      expect(repo.scanOnceCount, 0);
-    });
-
-    test('does not scan when too far behind', () async {
-      walletAt(tip - spAutoScanMaxBlocksBehind - 1);
-
-      await usecase.execute();
-
-      expect(repo.scanOnceCount, 0);
-    });
-
-    test(
-      'does not scan when the wallet is gone or the gate is closed',
-      () async {
-        when(() => getWallet.execute()).thenAnswer((_) async => const Ok(null));
-
-        final result = await usecase.execute();
-
-        expect(result, isA<Ok<void, SilentFailure>>());
-        expect(repo.scanOnceCount, 0);
+        expect(repo.startScanCount, 0);
       },
     );
 
-    test('does not scan while a scan is already running', () async {
-      repo.setScanningForTest(true);
+    test('leaving the foreground stops a scanner that only waits', () async {
+      repo.scanStatusValue = const SpScanStatus(
+        activity: SpScanActivity.watching,
+      );
 
-      final result = await usecase.execute();
+      await usecase.stopFollowing();
 
-      expect(result, isA<Ok<void, SilentFailure>>());
-      expect(repo.scanOnceCount, 0);
-    });
-  });
-
-  group('SyncSpWalletUsecase with auto scanning off', () {
-    test('does not scan even when close to the tip', () async {
-      autoScanRepo.save(isEnabled: false);
-      walletAt(tip - 2);
-
-      final result = await usecase.execute();
-
-      expect(result, isA<Ok<void, SilentFailure>>());
-      expect(repo.scanOnceCount, 0);
+      expect(repo.stopFollowingCalls, 1);
+      // Scanning stays on: the scanner starts again on return.
+      expect(autoScanRepo.isEnabledNow, isTrue);
     });
   });
 
   group('SyncSpWalletUsecase serializes ticks', () {
     test('a tick arriving mid-flight joins the one already running', () async {
       // The tip watcher and the sync coordinator drive this independently, and
-      // the isScanning check cannot separate them: two awaits elapse before
-      // scanOnce sets the flag.
+      // several awaits elapse before the scanner counts as running.
       final gate = Completer<void>();
       when(() => getWallet.execute()).thenAnswer((_) async {
         await gate.future;
@@ -321,50 +313,35 @@ void main() {
       expect(results.first, isA<Ok<void, SilentFailure>>());
       expect(results.last, isA<Ok<void, SilentFailure>>());
       verify(() => getWallet.execute()).called(1);
-      expect(repo.scanOnceCount, 1);
-    });
-
-    test('a full tick behind a resume-only one still gets its turn', () async {
-      final gate = Completer<void>();
-      when(() => getWallet.execute()).thenAnswer((_) async {
-        await gate.future;
-        return Ok(spWallet(lastScannedHeight: tip - 10));
-      });
-
-      final retry = usecase.execute(resumeOnly: true);
-      final tick = usecase.execute();
-      gate.complete();
-      await Future.wait([retry, tick]);
-
-      // The retry found nothing to resume, and the queued tick still judged
-      // the policy instead of being dropped.
-      expect(repo.automaticRefusals, 0);
-      expect(repo.scanOnceCount, 1);
+      expect(repo.startScanCount, 1);
     });
 
     test('a tick after the previous one settled runs again', () async {
       await usecase.execute();
+      repo.scanStatusValue = SpScanStatus.idle;
       await usecase.execute();
 
-      expect(repo.scanOnceCount, 2);
+      verify(() => getWallet.execute()).called(2);
     });
   });
 
-  group('SyncSpWalletUsecase leaves the electrum listener alone', () {
-    test('a tick that scans does not restart the listener', () async {
-      await usecase.execute();
+  // bwk does not report a tip it reaches one block at a time. The screens
+  // measure how far behind the wallet is against it, most of all with
+  // scanning off.
+  test('a tick reads the tip the header store knows, on or off', () async {
+    repo.storeTipValue = tip + 1;
+    await autoScanRepo.save(isEnabled: false);
 
-      expect(repo.scanOnceCount, 1);
-      expect(repo.restartElectrumCount, 0);
-    });
+    await usecase.execute();
 
-    test('a tick that does not scan does not restart the listener', () async {
-      walletAt(tip);
+    expect(repo.refreshChainTipCalls, 1);
+    expect(repo.chainTipValue, tip + 1);
+    expect(repo.startScanCount, 0);
+  });
 
-      await usecase.execute();
+  test('a tick does not restart the electrum listener', () async {
+    await usecase.execute();
 
-      expect(repo.scanOnceCount, 0);
-      expect(repo.restartElectrumCount, 0);
-    });
+    expect(repo.restartElectrumCount, 0);
   });
 }

@@ -126,6 +126,14 @@ pub enum SpNotification {
         /// The txid for a merkle proof, the outpoint for an output or a spend.
         subject: String,
     },
+    /// The scanner was started; it reports `ScanStarted` once it knows the
+    /// range of its first pass, or `ScanWaiting` when there is nothing to scan.
+    ScanStarting,
+    /// The scanner has caught up with the Blindbit server, whose tip is
+    /// `tip_height`, and asks it for the next block every two seconds.
+    ScanWaiting {
+        tip_height: u32,
+    },
 }
 
 #[frb(unignore)]

@@ -125,7 +125,6 @@ class EnsureSpSessionUsecase {
           balance: wallet.balance,
           isScanning: wallet.isScanning,
           hasPendingScan: wallet.hasPendingScan,
-          isPendingScanPaused: wallet.isPendingScanPaused,
           lastScannedHeight: wallet.lastScannedHeight,
         ),
       ),

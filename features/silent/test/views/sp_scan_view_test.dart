@@ -3,13 +3,11 @@ import 'package:bull_ui/bull_ui.dart'
 import 'package:bull_ui/testing.dart';
 import 'package:flutter/semantics.dart' show SemanticsAction;
 
-import 'dart:async';
-
 import 'package:silent/src/domain/silent_failure.dart';
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/presentation/sp_cubit.dart';
 import 'package:silent/src/views/sp_scan_view.dart';
-import 'package:silent/src/domain/entities/sp_notification.dart';
+import 'package:silent/src/domain/entities/sp_scan_status.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -60,6 +58,29 @@ void main() {
 
   tearDown(() => cubit.close());
 
+  /// A pass in flight over blocks [1, 9].
+  SpScanStatus pass({int current = 1, DateTime? startedAt}) => SpScanStatus(
+    activity: SpScanActivity.scanning,
+    phase: SpScanPhase.receive,
+    from: 1,
+    to: 9,
+    current: current,
+    startedAt: startedAt ?? DateTime.now(),
+  );
+
+  /// A pass that took a minute ends with the scanner caught up.
+  Future<void> finishPass(WidgetTester tester) async {
+    harness.scan(
+      pass(startedAt: DateTime.now().subtract(const Duration(minutes: 1))),
+    );
+    await tester.pump();
+    harness.scan(
+      const SpScanStatus(activity: SpScanActivity.watching, to: 900000),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+
   Future<void> loadWith(WidgetTester tester, SpWalletData data) async {
     when(() => loadUsecase.execute())
         .thenAnswer((_) async => Ok<SpWalletData, SilentFailure>(data));
@@ -74,7 +95,8 @@ void main() {
   });
 
   testWidgets('scanning shows progress indicator and Stop', (tester) async {
-    await loadWith(tester, spWalletData(isScanning: true));
+    harness.scan(pass());
+    await loadWith(tester, spWalletData());
 
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
     expect(_label('Stop'), findsOneWidget);
@@ -83,19 +105,12 @@ void main() {
   testWidgets('scan progress shows determinate bar and current/target', (
     tester,
   ) async {
-    final controller = StreamController<SpNotification>.broadcast();
-    addTearDown(controller.close);
-    when(() => watchUsecase.execute()).thenAnswer((_) => controller.stream);
-
     await cubit.load();
     await tester.pumpWidget(_buildPage(cubit));
 
-    // Two pumps per event: the first lets the broadcast stream deliver to the
-    // cubit, the second rebuilds on the emitted state.
-    controller.add(const SpScanStarted(1, 9));
-    await tester.pump();
-    await tester.pump();
-    controller.add(const SpScanReceiveProgress(5, 9));
+    // Two pumps: the first lets the broadcast stream deliver to the cubit,
+    // the second rebuilds on the emitted state.
+    harness.scan(pass(current: 5));
     await tester.pump();
     await tester.pump();
 
@@ -109,14 +124,35 @@ void main() {
     expect(indicator.value, closeTo(5 / 9, 0.001));
   });
 
-  testWidgets('Stop button calls stopScan usecase once', (tester) async {
-    await loadWith(tester, spWalletData(isScanning: true));
+  testWidgets('Stop turns scanning off', (tester) async {
+    harness.scan(pass());
+    await loadWith(tester, spWalletData());
 
     await tester.tap(_label('Stop'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
     verify(() => stopUsecase.execute()).called(1);
+    expect(harness.autoScanRepo.isEnabledNow, isFalse);
+  });
+
+  testWidgets('a scanner that is being retried says so, and can be stopped', (
+    tester,
+  ) async {
+    harness.scan(
+      const SpScanStatus(
+        activity: SpScanActivity.retrying,
+        phase: SpScanPhase.receive,
+        from: 1,
+        to: 9,
+        current: 5,
+        failure: SilentBackendUnreachable('HTTP GET failed: timeout'),
+      ),
+    );
+    await loadWith(tester, spWalletData());
+
+    expect(find.text("Can't reach the server. Retrying…"), findsOneWidget);
+    expect(_label('Stop'), findsOneWidget);
   });
 
   testWidgets('never scanned with bounds shows the start-height chooser', (
@@ -157,18 +193,28 @@ void main() {
     verify(() => harness.scanTipUsecase.execute()).called(1);
   });
 
-  testWidgets('offers to resume an interrupted first scan', (tester) async {
-    await loadWith(tester, spWalletData(hasPendingScan: true));
-    expect(find.text('Scan unfinished'), findsOneWidget);
-    expect(find.byType(Slider), findsNothing);
-    await tester.tap(_label('Resume scan'));
-    verify(() => scanUsecase.execute()).called(1);
-    verifyNever(() => harness.scanTipUsecase.execute());
+  testWidgets('behind with scanning on offers Stop, not Start', (tester) async {
+    await loadWith(
+      tester,
+      spWalletData(lastScannedHeight: 899990, chainTip: 900000),
+    );
+
+    expect(find.text('10 blocks behind'), findsOneWidget);
+    expect(_label('Start scan'), findsNothing);
+
+    await tester.tap(_label('Stop'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    verify(() => stopUsecase.execute()).called(1);
+    expect(harness.autoScanRepo.isEnabledNow, isFalse);
+    expect(_label('Start scan'), findsOneWidget);
   });
 
-  testWidgets('already scanned shows the next start read-only and resumes', (
+  testWidgets('behind with scanning off shows how far, and Start turns it on', (
     tester,
   ) async {
+    await harness.autoScanUsecase.execute(isEnabled: false);
     await loadWith(
       tester,
       spWalletData(lastScannedHeight: 800000, chainTip: 900000),
@@ -178,11 +224,15 @@ void main() {
     expect(find.text('~1 year 10 months'), findsOneWidget);
     expect(find.byType(Slider), findsNothing);
 
+    expect(find.text('Scanning is off'), findsOneWidget);
+
     await tester.tap(_label('Start scan'));
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
 
     // Resume: no start height (null) is forwarded.
     verify(() => scanUsecase.execute(startHeight: null)).called(1);
+    expect(harness.autoScanRepo.isEnabledNow, isTrue);
   });
 
   testWidgets('caught up with auto scanning off says so and offers a scan', (
@@ -198,7 +248,7 @@ void main() {
     // One message carrying both facts, not a status line contradicting a
     // bare "Caught up" underneath it.
     expect(find.text('Synced, automatic scanning is off'), findsOneWidget);
-    expect(find.text('Automatic scanning is on'), findsNothing);
+    expect(find.text('Scanning is on'), findsNothing);
     // Nothing else will scan, so the user needs the button back.
     expect(_label('Start scan'), findsOneWidget);
   });
@@ -213,19 +263,20 @@ void main() {
       spWalletData(lastScannedHeight: 899990, chainTip: 900000),
     );
 
-    expect(find.text('Automatic scanning is on'), findsOneWidget);
+    expect(find.text('Scanning is on'), findsOneWidget);
   });
 
-  testWidgets('caught up at the tip offers no scan action', (tester) async {
+  testWidgets('caught up at the tip offers Stop, not Start', (tester) async {
     await loadWith(
       tester,
       spWalletData(lastScannedHeight: 900000, chainTip: 900000),
     );
 
-    expect(find.text('Auto scan enabled, synced'), findsOneWidget);
+    expect(find.text(_synced), findsOneWidget);
     expect(find.byType(Slider), findsNothing);
-    // Nothing left to start by hand, so the button is gone.
+    // Nothing left to start: the action turns scanning off.
     expect(_label('Start scan'), findsNothing);
+    expect(_label('Stop'), findsOneWidget);
     verifyNever(
       () => scanUsecase.execute(startHeight: any(named: 'startHeight')),
     );
@@ -234,25 +285,14 @@ void main() {
   testWidgets('shows total scan duration after a completed scan', (
     tester,
   ) async {
-    final controller = StreamController<SpNotification>.broadcast();
-    addTearDown(controller.close);
-    when(() => watchUsecase.execute()).thenAnswer((_) => controller.stream);
-    when(() => loadUsecase.execute()).thenAnswer(
-      (_) async => Ok<SpWalletData, SilentFailure>(
-        spWalletData(lastScannedHeight: 900000, chainTip: 900000),
-      ),
+    await loadWith(
+      tester,
+      spWalletData(lastScannedHeight: 900000, chainTip: 900000),
     );
 
-    await cubit.load();
-    await tester.pumpWidget(_buildPage(cubit));
+    await finishPass(tester);
 
-    controller.add(const SpScanStarted(800000, 900000));
-    await tester.pump();
-    controller.add(const SpScanCompleted());
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
-
-    expect(find.text('Auto scan enabled, synced'), findsOneWidget);
+    expect(find.text(_synced), findsOneWidget);
     expect(find.textContaining('Scanned in'), findsOneWidget);
   });
 
@@ -261,19 +301,12 @@ void main() {
   ) async {
     final semantics = tester.ensureSemantics();
     try {
-      final controller = StreamController<SpNotification>.broadcast();
-      addTearDown(controller.close);
-      when(() => watchUsecase.execute()).thenAnswer((_) => controller.stream);
       await loadWith(
         tester,
         spWalletData(lastScannedHeight: 900000, chainTip: 900000),
       );
 
-      controller.add(const SpScanStarted(800000, 900000));
-      await tester.pump();
-      controller.add(const SpScanCompleted());
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 50));
+      await finishPass(tester);
 
       final dismiss = find.bySemanticsLabel('Dismiss scan summary');
       expect(dismiss, findsOneWidget);
@@ -293,13 +326,13 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.textContaining('Scanned in'), findsNothing);
-      expect(find.text('Auto scan enabled, synced'), findsOneWidget);
+      expect(find.text(_synced), findsOneWidget);
     } finally {
       semantics.dispose();
     }
   });
 
-  testWidgets('does not call stopScan on dispose', (tester) async {
+  testWidgets('does not stop the scanner on dispose', (tester) async {
     await tester.pumpWidget(_buildPage(cubit));
     await tester.pump();
 
@@ -312,6 +345,8 @@ void main() {
     verifyNever(() => stopUsecase.execute());
   });
 }
+
+const _synced = 'Synced. New blocks are scanned while the app is open.';
 
 /// Titles and buttons render their label in capitals; match the label itself.
 Finder _label(String label) => find.byWidgetPredicate(

@@ -107,7 +107,6 @@ void main() {
     when(() => spCubit.stream).thenAnswer((_) => const Stream.empty());
     when(() => spCubit.load()).thenAnswer((_) async {});
     when(() => spCubit.reloadAfterBackendChange()).thenAnswer((_) async {});
-    when(() => spCubit.scan()).thenAnswer((_) async {});
     when(() => spCubit.revokeWallet()).thenAnswer((_) async => true);
     when(() => settingsCubit.state).thenReturn(
       const SpSettingsState(
@@ -143,7 +142,7 @@ void main() {
       'Server settings',
       'Blindbit and Electrum',
       'Minimum scan amount',
-      'Automatic scanning',
+      'Scanning',
       'Scan',
       'Header validation',
       'Clear scan state',

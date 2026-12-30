@@ -24,6 +24,8 @@ export 'src/rust/api/simple.dart'
         SpNotification_HeaderCheckpointMismatch,
         SpNotification_ElectrumConnected,
         SpNotification_ValidationFailed,
+        SpNotification_ScanStarting,
+        SpNotification_ScanWaiting,
         RecipientView,
         RecipientView_Sp,
         RecipientView_Standard,

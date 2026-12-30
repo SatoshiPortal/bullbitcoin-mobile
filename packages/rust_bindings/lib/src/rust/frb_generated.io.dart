@@ -3222,6 +3222,16 @@ abstract class BullSdkApiImplPlatform extends BaseApiImpl<BullSdkWire> {
       wireObj.kind.ValidationFailed.subject = pre_subject;
       return;
     }
+    if (apiObj is SpNotification_ScanStarting) {
+      wireObj.tag = 21;
+      return;
+    }
+    if (apiObj is SpNotification_ScanWaiting) {
+      var pre_tip_height = cst_encode_u_32(apiObj.tipHeight);
+      wireObj.tag = 22;
+      wireObj.kind.ScanWaiting.tip_height = pre_tip_height;
+      return;
+    }
   }
 
   @protected
@@ -9809,6 +9819,21 @@ class BullSdkWire implements BaseWire {
             void Function(int, int, ffi.Pointer<wire_cst_tx_simulation>)
           >();
 
+  void wire__dart_bwk__api__sp_account__SpAccount_header_tip(
+    int port_,
+    int that,
+  ) {
+    return _wire__dart_bwk__api__sp_account__SpAccount_header_tip(port_, that);
+  }
+
+  late final _wire__dart_bwk__api__sp_account__SpAccount_header_tipPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Int64, ffi.UintPtr)>>(
+        'frbgen_rust_bindings_wire__dart_bwk__api__sp_account__SpAccount_header_tip',
+      );
+  late final _wire__dart_bwk__api__sp_account__SpAccount_header_tip =
+      _wire__dart_bwk__api__sp_account__SpAccount_header_tipPtr
+          .asFunction<void Function(int, int)>();
+
   WireSyncRust2DartDco wire__dart_bwk__api__sp_account__SpAccount_init(
     int that,
     ffi.Pointer<wire_cst_list_prim_u_8_strict> sink,
@@ -10049,28 +10074,28 @@ class BullSdkWire implements BaseWire {
       _wire__dart_bwk__api__sp_account__SpAccount_restart_electrumPtr
           .asFunction<void Function(int, int)>();
 
-  void wire__dart_bwk__api__sp_account__SpAccount_scan_once(
+  void wire__dart_bwk__api__sp_account__SpAccount_scan_continuous(
     int port_,
     int that,
     ffi.Pointer<ffi.Uint32> start_height,
   ) {
-    return _wire__dart_bwk__api__sp_account__SpAccount_scan_once(
+    return _wire__dart_bwk__api__sp_account__SpAccount_scan_continuous(
       port_,
       that,
       start_height,
     );
   }
 
-  late final _wire__dart_bwk__api__sp_account__SpAccount_scan_oncePtr =
+  late final _wire__dart_bwk__api__sp_account__SpAccount_scan_continuousPtr =
       _lookup<
         ffi.NativeFunction<
           ffi.Void Function(ffi.Int64, ffi.UintPtr, ffi.Pointer<ffi.Uint32>)
         >
       >(
-        'frbgen_rust_bindings_wire__dart_bwk__api__sp_account__SpAccount_scan_once',
+        'frbgen_rust_bindings_wire__dart_bwk__api__sp_account__SpAccount_scan_continuous',
       );
-  late final _wire__dart_bwk__api__sp_account__SpAccount_scan_once =
-      _wire__dart_bwk__api__sp_account__SpAccount_scan_oncePtr
+  late final _wire__dart_bwk__api__sp_account__SpAccount_scan_continuous =
+      _wire__dart_bwk__api__sp_account__SpAccount_scan_continuousPtr
           .asFunction<void Function(int, int, ffi.Pointer<ffi.Uint32>)>();
 
   WireSyncRust2DartDco
@@ -12229,6 +12254,8 @@ final class SpNotificationKind extends ffi.Union {
   external wire_cst_SpNotification_Reorg Reorg;
 
   external wire_cst_SpNotification_ValidationFailed ValidationFailed;
+
+  external wire_cst_SpNotification_ScanWaiting ScanWaiting;
 }
 
 final class TxFeeKind extends ffi.Union {
@@ -12528,6 +12555,18 @@ final class wire_cst_SpNotification_ScanStopped extends ffi.Struct {
   }) => $allocator<wire_cst_SpNotification_ScanStopped>()
     ..ref.last_scanned = last_scanned
     ..ref.last_spend = last_spend;
+}
+
+final class wire_cst_SpNotification_ScanWaiting extends ffi.Struct {
+  @ffi.Uint32()
+  external int tip_height;
+
+  static ffi.Pointer<wire_cst_SpNotification_ScanWaiting> $allocate(
+    ffi.Allocator $allocator, {
+    required int tip_height,
+  }) =>
+      $allocator<wire_cst_SpNotification_ScanWaiting>()
+        ..ref.tip_height = tip_height;
 }
 
 final class wire_cst_SpNotification_ValidationFailed extends ffi.Struct {

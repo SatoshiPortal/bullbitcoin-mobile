@@ -94,6 +94,10 @@ pub enum SpNotification {
         kind: dart_bwk::api::types::SpValidationFailureKind,
         subject: String,
     },
+    ScanStarting,
+    ScanWaiting {
+        tip_height: u32,
+    },
 }
 
 impl From<dart_bwk::api::types::SpNotification> for SpNotification {
@@ -185,6 +189,10 @@ impl From<dart_bwk::api::types::SpNotification> for SpNotification {
             }
             dart_bwk::api::types::SpNotification::ValidationFailed { kind, subject } => {
                 SpNotification::ValidationFailed { kind, subject }
+            }
+            dart_bwk::api::types::SpNotification::ScanStarting => SpNotification::ScanStarting,
+            dart_bwk::api::types::SpNotification::ScanWaiting { tip_height } => {
+                SpNotification::ScanWaiting { tip_height }
             }
         }
     }
@@ -279,6 +287,10 @@ impl From<SpNotification> for dart_bwk::api::types::SpNotification {
             }
             SpNotification::ValidationFailed { kind, subject } => {
                 dart_bwk::api::types::SpNotification::ValidationFailed { kind, subject }
+            }
+            SpNotification::ScanStarting => dart_bwk::api::types::SpNotification::ScanStarting,
+            SpNotification::ScanWaiting { tip_height } => {
+                dart_bwk::api::types::SpNotification::ScanWaiting { tip_height }
             }
         }
     }

@@ -58,6 +58,7 @@ import 'package:silent/src/domain/usecases/validate_sp_amount_usecase.dart';
 import 'package:silent/src/domain/usecases/validate_sp_recipient_usecase.dart';
 import 'package:silent/src/domain/usecases/watch_sp_notification_log_usecase.dart';
 import 'package:silent/src/domain/usecases/watch_sp_notifications_usecase.dart';
+import 'package:silent/src/domain/usecases/watch_sp_scan_status_usecase.dart';
 import 'package:silent/src/domain/usecases/watch_sp_updates_usecase.dart';
 import 'package:silent/src/presentation/sp_cubit.dart';
 import 'package:silent/src/presentation/sp_settings_cubit.dart';
@@ -102,10 +103,9 @@ abstract final class SilentGraph {
     });
   }
 
-  // The sync tick usually runs before the header store reports a tip, so the
-  // scan policy has to be re-judged once it lands, and a dropped electrum
-  // connection has to be restarted. Composition explicitly enables these
-  // watchers only in the foreground graph.
+  // A scanner that failed or was stopped has to be started again, and a
+  // dropped electrum connection restarted. Composition explicitly enables
+  // these watchers only in the foreground graph.
   static void startForegroundWatchers(GetIt locator) {
     locator<SpTipWatcher>().start();
     locator<SpElectrumReconnectWatcher>().start();
@@ -125,10 +125,13 @@ abstract final class SilentGraph {
   }
 
   // The single definition of "foreground" the scan path uses: the app is
-  // resumed. A binding that has not reported a state yet is NOT foreground, so
-  // an automatic scan never runs on a guess.
+  // resumed, or only inactive. Inactive is a notification shade, a system
+  // prompt or the app switcher over a running app, so the scanner is not
+  // stopped for it, as the electrum reconnect watcher already does. A binding
+  // that has not reported a state yet is NOT foreground, so an automatic scan
+  // never runs on a guess.
   static bool _isForegroundState(AppLifecycleState? state) =>
-      state == AppLifecycleState.resumed;
+      state == AppLifecycleState.resumed || state == AppLifecycleState.inactive;
 
   static bool _isForegroundNow() =>
       _isForegroundState(WidgetsBinding.instance.lifecycleState);
@@ -148,7 +151,7 @@ abstract final class SilentGraph {
     );
     // lazySingleton: exactly one owner of the live SpAccount session. Every
     // session interface below resolves to that same instance; the split only
-    // narrows what each consumer is handed, notably keeping `scanOnce`
+    // narrows what each consumer is handed, notably keeping `startScan`
     // (SpScanPort) away from everything but ScanSpWalletUsecase.
     locator.registerLazySingleton<BwkSpAccountRepository>(
       () => BwkSpAccountRepository(
@@ -156,8 +159,14 @@ abstract final class SilentGraph {
         files: locator<SpAccountFilesDatasource>(),
         allowScan: () =>
             locator.maybeGet<SilentExperimental>()?.effective.value ?? true,
-        allowAutomaticScan: () =>
-            _isForegroundNow() && locator<SpAutoScanRepository>().isEnabledNow,
+        // The feature gate is part of it: a scanner of a feature that was
+        // switched off is not wanted either.
+        isScannerWanted: () =>
+            (locator.maybeGet<SilentExperimental>()?.effective.value ?? true) &&
+            _isForegroundNow() &&
+            locator<SpAutoScanRepository>().isEnabledNow,
+        turnScanningOff: () =>
+            locator<SpAutoScanRepository>().save(isEnabled: false),
       ),
     );
     locator.registerLazySingleton<SpAccountRepository>(
@@ -222,7 +231,11 @@ abstract final class SilentGraph {
       () => GetSpAutoScanUsecase(repository: locator<SpAutoScanRepository>()),
     );
     locator.registerFactory<SetSpAutoScanUsecase>(
-      () => SetSpAutoScanUsecase(repository: locator<SpAutoScanRepository>()),
+      () => SetSpAutoScanUsecase(
+        repository: locator<SpAutoScanRepository>(),
+        scanSpWalletUsecase: locator<ScanSpWalletUsecase>(),
+        stopSpScanUsecase: locator<StopSpScanUsecase>(),
+      ),
     );
     locator.registerFactory<CheckSpWalletSetupUsecase>(
       () => CheckSpWalletSetupUsecase(
@@ -279,7 +292,6 @@ abstract final class SilentGraph {
       () => SyncSpWalletUsecase(
         repository: locator<SpAccountRepository>(),
         getSpWalletUsecase: locator<GetSpWalletUsecase>(),
-        isSpScanningUsecase: locator<IsSpScanningUsecase>(),
         scanSpWalletUsecase: locator<ScanSpWalletUsecase>(),
         getSpAutoScanUsecase: locator<GetSpAutoScanUsecase>(),
         isForeground: _isForegroundNow,
@@ -397,7 +409,7 @@ abstract final class SilentGraph {
         repository: locator<SpAccountRepository>(),
         files: locator<SpAccountFilesPort>(),
         configRepository: locator<SpBackendConfigRepository>(),
-        scanSpWalletUsecase: locator<ScanSpWalletUsecase>(),
+        setSpAutoScanUsecase: locator<SetSpAutoScanUsecase>(),
       ),
     );
     locator.registerFactory<UpdateSpBackendConfigUsecase>(
@@ -410,6 +422,10 @@ abstract final class SilentGraph {
         isScanning: locator<IsSpScanningUsecase>(),
         guard: locator<SpSessionGuard>(),
       ),
+    );
+    locator.registerFactory<WatchSpScanStatusUsecase>(
+      () =>
+          WatchSpScanStatusUsecase(repository: locator<SpAccountRepository>()),
     );
     locator.registerFactory<WatchSpUpdatesUsecase>(
       () => WatchSpUpdatesUsecase(repository: locator<SpAccountRepository>()),
@@ -466,13 +482,13 @@ abstract final class SilentGraph {
         loadSpWalletDataUsecase: locator<LoadSpWalletDataUsecase>(),
         restampSpPaymentTimesUsecase: locator<RestampSpPaymentTimesUsecase>(),
         spNotificationsWatcher: locator<SpNotificationsWatcher>(),
-        scanSpWalletUsecase: locator<ScanSpWalletUsecase>(),
-        stopSpScanUsecase: locator<StopSpScanUsecase>(),
         clearSpScanStateUsecase: locator<ClearSpScanStateUsecase>(),
         revokeSpWalletUsecase: locator<RevokeSpWalletUsecase>(),
         generateTaprootAddressUsecase: locator<GenerateTaprootAddressUsecase>(),
         setSpAutoScanUsecase: locator<SetSpAutoScanUsecase>(),
         getSpAutoScanUsecase: locator<GetSpAutoScanUsecase>(),
+        watchSpUpdatesUsecase: locator<WatchSpUpdatesUsecase>(),
+        watchSpScanStatusUsecase: locator<WatchSpScanStatusUsecase>(),
         headerRetryWatcher: SpHeaderRetryWatcher(
           resyncSpListenerUsecase: locator<ResyncSpListenerUsecase>(),
         ),

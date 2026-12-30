@@ -48,13 +48,6 @@ use crate::frb_generated::StreamSink;
 #[cfg(feature = "bull_sdk")]
 use crate::frb_generated::SpStreamSinkExt as _;
 
-// Prevent anyone from enabling continuous-scan mode across the FRB boundary.
-#[cfg(feature = "continuous-scan")]
-compile_error!(
-    "ScanMode::Continuous is intentionally not exposed across FRB. \
-     Removing this guard requires a deliberate design change."
-);
-
 // First mainnet block served by BlindBit's Silent Payments filters.
 const MAINNET_SCAN_MINIMUM: u32 = 709_656;
 
@@ -126,7 +119,7 @@ pub struct SpAccount {
     shutdown: Arc<AtomicBool>,
     notif_handle: Mutex<Option<JoinHandle<()>>>,
 
-    // Cancel signal for an in-flight `scan_once`. This is a clone of the
+    // Cancel signal for the scanner. This is a clone of the
     // bwk_sp::Account's internal `scanner_stop`. Flipping it to `true`
     // causes spdk-core's `process_blocks` to bail at the next per-block
     // checkpoint, releasing the inner mutex without us ever needing to
@@ -779,7 +772,7 @@ impl SpAccount {
     /// Arc may outlive the Dart-side handle for a finalizer cycle, leaking
     /// an open sqlite connection in the meantime.
     ///
-    /// If a `scan_once` is in flight when `dispose()` is called, the
+    /// If a scan pass is in flight when `dispose()` is called, the
     /// scan still holds the inner mutex via `&mut self`. Flipping
     /// `scan_cancel` causes spdk-core's `process_blocks` to bail at the
     /// next per-block checkpoint, the scan returns, and the inner Account
@@ -836,7 +829,7 @@ impl SpAccount {
         //    If we exceed the budget we surface that to the caller
         //    as an `Err` so `WalletBloc._onRefreshSpWallet` declines to
         //    open `account.sqlite` while the previous handle is still
-        //    writing. `scan_once`'s per-block checkpoint observes our
+        //    writing. The scanner's per-block checkpoint observes our
         //    cancel flag, but the other lock-holding methods
         //    (`prepare_psbt`, `finalize_psbt`, `sign_psbt`,
         //    `unified_history`, `unified_coins`) run to completion with
@@ -922,24 +915,23 @@ impl SpAccount {
             .map_err(|e| e.to_string())
     }
 
-    /// Starts a one-shot scan. The Dart ScanSpWalletUsecase accepts manual starts
-    /// and foreground starts admitted by its wallet sync policy.
+    /// Starts the scanner. It scans up to the tip, then keeps asking the
+    /// Blindbit server for new blocks and scans each one as it arrives, until
+    /// `stop_scan` or a failure ends it. `start_height` applies to the first
+    /// pass only (`None` resumes from the last scanned position).
     ///
-    /// The Rust bridge dispatches this off the Dart UI isolate. BWK owns the
-    /// scanner worker and publishes progress and terminal notifications.
+    /// Returns as soon as bwk has spawned its scanner thread. The thread
+    /// reports through the notification stream: `ScanStarting`, then for every
+    /// pass `ScanStarted` .. `ScanCompleted`, and `ScanWaiting` whenever it has
+    /// caught up with the server. A failure (`ScanFailed`) ends the scanner; it
+    /// does not restart by itself.
     ///
-    /// Cancellation: `stop_scan` flips `self.scan_cancel` (a clone of the
-    /// bwk_sp::Account's internal `scanner_stop`), which causes the scan
-    /// to bail at the next per-block checkpoint inside spdk-core's
-    /// `process_blocks`. bwk_sp resets the cancel flag at the start of
-    /// every OneShot run, so a stale `true` from a previous cancel does
-    /// not affect subsequent scans.
-    pub fn scan_once(&self, start_height: Option<u32>) -> Result<(), SpError> {
-        // Explicitly clear the cancel flag here too, even though bwk_sp's
-        // scan_oneshot resets it: this guards against the edge case where
-        // a previous `dispose()` flipped the flag and a brand-new
-        // SpAccount is being scanned. Cheap relaxed store.
-        self.scan_cancel.store(false, Ordering::Relaxed);
+    /// This is the only way a scan starts. The app runs the scanner while
+    /// scanning is on and the app is in front, and stops it in the background:
+    /// a scanner that waits still asks the server every two seconds.
+    pub fn scan_continuous(&self, start_height: Option<u32>) -> Result<(), SpError> {
+        // The cancel flag is not cleared here: bwk clears it once it accepts
+        // the start, so a refused start leaves a pending stop in place.
         let mut g = lock_inner(&self.inner)?;
         // A legacy account may have a persisted birthday below the filter
         // range. Retain native resume behavior for cursors already in range.
@@ -952,7 +944,7 @@ impl SpAccount {
             },
             (None, height) => height,
         };
-        g.start_scan(sp_account::ScanMode::OneShot, start_height)
+        g.start_scan(sp_account::ScanMode::Continuous, start_height)
             .map_err(|e| match e {
                 // Preserved as a variant: callers skip a redundant start
                 // instead of matching on the message.
@@ -963,18 +955,11 @@ impl SpAccount {
             })
     }
 
-    /// Cooperatively cancel an in-flight `scan_once`. Returns immediately
-    /// without touching the inner mutex (which the scan call still holds
-    /// via `&mut self` for its full duration); spdk-core's `process_blocks`
-    /// observes `scan_cancel` between blocks and returns `Ok(())` after
-    /// persisting state. The scan handler then emits `ScanStopped` with the
-    /// persisted frontiers and the cubit's `_onNotification` transitions out
-    /// of `isScanning`.
-    ///
-    /// Was `#[frb(sync)]`: that meant Dart's Stop button ran on the
-    /// UI isolate and blocked waiting for the inner mutex held by the
-    /// scan, freezing the UI for the rest of the scan. The new
-    /// signature is async + non-locking; the Stop button never deadlocks.
+    /// Ask the scanner to stop. Returns at once, without taking the inner
+    /// mutex: it flips bwk's cancel flag (`Account::cancel_flag`). A pass in
+    /// flight notices at its next block, a scanner that waits within its
+    /// two-second sleep; either way the scanner persists its state and reports
+    /// `ScanStopped`.
     ///
     /// Idempotent: re-flipping an already-`true` flag is a no-op.
     pub async fn stop_scan(&self) -> Result<(), String> {
@@ -995,6 +980,17 @@ impl SpAccount {
                 label: None,
             })
             .collect())
+    }
+
+    /// Height of the newest header the header store holds, `None` before it
+    /// holds one or without a header scanner. A local read, unlike
+    /// [`Self::block_height`]: bwk reports this tip only while it catches up
+    /// two or more blocks, so the app reads it. Not sync: a listener restart
+    /// holds the account lock across a blocking connect.
+    pub fn header_tip(&self) -> Result<Option<u32>, String> {
+        Ok(lock_inner(&self.inner)?
+            .header_store()
+            .and_then(|store| store.tip()))
     }
 
     #[frb(sync)]
@@ -1043,7 +1039,7 @@ impl SpAccount {
     /// getter.
     ///
     /// Store-only / pure-descriptor: it never contacts Electrum or Blindbit,
-    /// so it does not violate the no-chain-query-outside-`scan_once` invariant.
+    /// so it does not violate the no-chain-query-outside-the-scanner invariant.
     ///
     /// New SP wallets only register a taproot sub-account. Legacy wallets that
     /// were persisted with both a segwit and a taproot sub-account keep both
@@ -1417,7 +1413,7 @@ impl Drop for SpAccount {
         // sink lock if it would deadlock the runtime; instead we open-code
         // the minimum-needed shutdown.
         //
-        // Also flip the scan-cancel flag so an in-flight `scan_once`
+        // Also flip the scan-cancel flag so an in-flight scan pass
         // bails promptly. Without this, dropping an `SpAccount` while a
         // scan is in progress leaves the bwk_sp::Account pinned through
         // the scan's `&mut self` call frame, holding the sqlite handle
@@ -1619,10 +1615,7 @@ fn map_sp_notification(
     inner: &Arc<Mutex<SpAccountInner>>,
 ) -> Option<SpNotification> {
     match sp {
-        notification::SpNotification::StartingScan => {
-            log::trace!("SpAccount: StartingScan (skipped)");
-            None
-        }
+        notification::SpNotification::StartingScan => Some(SpNotification::ScanStarting),
         notification::SpNotification::ScanStarted { start, end } => {
             Some(SpNotification::ScanStarted {
                 from: start,
@@ -1631,6 +1624,8 @@ fn map_sp_notification(
         }
         notification::SpNotification::FailStartScanning { message } => Some(scan_failed(message)),
         notification::SpNotification::FailScan { message } => Some(scan_failed(message)),
+        // bwk sends it from `Account::stop_scan`, which this crate does not
+        // call: `stop_scan` here flips the cancel flag instead.
         notification::SpNotification::StoppingScan => {
             log::trace!("SpAccount: StoppingScan (skipped)");
             None
@@ -1671,12 +1666,12 @@ fn map_sp_notification(
         notification::SpNotification::FailBroadcast { message } => {
             Some(SpNotification::BroadcastFailed { message })
         }
-        notification::SpNotification::WaitingForBlocks { .. } => {
-            log::trace!("SpAccount: WaitingForBlocks (continuous-mode, skipped)");
-            None
+        notification::SpNotification::WaitingForBlocks { tip_height } => {
+            Some(SpNotification::ScanWaiting { tip_height })
         }
+        // The pass it announces reports itself with `ScanStarted` right after.
         notification::SpNotification::NewBlocksDetected { .. } => {
-            log::trace!("SpAccount: NewBlocksDetected (continuous-mode, skipped)");
+            log::trace!("SpAccount: NewBlocksDetected (skipped)");
             None
         }
         notification::SpNotification::Reorg { fork_height } => {
@@ -2586,6 +2581,58 @@ mod tests {
                 last_scanned: Some(200),
                 last_spend: None,
             })
+        ));
+    }
+
+    #[test]
+    fn a_refused_start_keeps_a_pending_stop() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let (_dir, account) = test_account("pending-stop");
+        account
+            .set_blindbit_url(format!("http://{}", listener.local_addr().unwrap()))
+            .unwrap();
+        account.scan_continuous(None).unwrap();
+
+        // Keep /info pending so the same worker is alive for both requests.
+        listener.set_nonblocking(true).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(5);
+        let socket = loop {
+            match listener.accept() {
+                Ok((socket, _)) => break socket,
+                Err(e) if e.kind() == ErrorKind::WouldBlock && Instant::now() < deadline => {
+                    std::thread::sleep(Duration::from_millis(5));
+                }
+                Err(e) => panic!("missing local /info request: {e}"),
+            }
+        };
+        futures_lite_block_on(account.stop_scan()).unwrap();
+        assert!(account.scan_cancel.load(Ordering::Relaxed));
+        let next = account.scan_continuous(None);
+        let still_cancelled = account.scan_cancel.load(Ordering::Relaxed);
+        futures_lite_block_on(account.stop_scan()).unwrap();
+        drop(socket);
+        drop(listener);
+        assert!(matches!(next, Err(SpError::ScannerAlreadyRunning)));
+        assert!(
+            still_cancelled,
+            "a refused start cleared the first scanner's stop"
+        );
+    }
+
+    #[test]
+    fn scanner_start_and_caught_up_are_forwarded() {
+        let (_dir, acc) = test_account("scan-starting-waiting");
+
+        let starting = map_sp_notification(notification::SpNotification::StartingScan, &acc.inner);
+        assert!(matches!(starting, Some(SpNotification::ScanStarting)));
+
+        let waiting = map_sp_notification(
+            notification::SpNotification::WaitingForBlocks { tip_height: 321 },
+            &acc.inner,
+        );
+        assert!(matches!(
+            waiting,
+            Some(SpNotification::ScanWaiting { tip_height: 321 })
         ));
     }
 

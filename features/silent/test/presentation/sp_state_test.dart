@@ -1,23 +1,11 @@
 import 'package:silent/src/domain/entities/sp_payment.dart';
-import 'package:silent/src/domain/sp_scan_policy.dart';
+import 'package:silent/src/domain/entities/sp_scan_status.dart';
 import 'package:silent/src/presentation/sp_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 
 void main() {
   const tip = 900000;
-
-  SpState stateWith({
-    int? lastScannedHeight = tip - 1,
-    int? chainTip = tip,
-    bool isAutoScanEnabled = false,
-    bool isScanning = false,
-  }) => SpState(
-    lastScannedHeight: lastScannedHeight,
-    chainTip: chainTip,
-    isAutoScanEnabled: isAutoScanEnabled,
-    isScanning: isScanning,
-  );
 
   group('scan freshness', () {
     test('does not claim to be caught up after header validation fails', () {
@@ -47,40 +35,70 @@ void main() {
     });
   });
 
-  group('SpState.needsScanNudge', () {
-    test('behind with auto scanning off asks the user', () {
-      expect(stateWith().needsScanNudge, isTrue);
-    });
-
-    test('never while a scan is already running', () {
-      // The nudge offers a scan, so it must not show when one cannot be started.
-      expect(stateWith(isScanning: true).needsScanNudge, isFalse);
-    });
-
-    test('never when auto scanning will catch it up', () {
-      expect(stateWith(isAutoScanEnabled: true).needsScanNudge, isFalse);
-    });
-
-    test(
-      'still asks when auto scanning is on but the wallet drifted too far',
-      () {
-        expect(
-          stateWith(
-            lastScannedHeight: tip - spAutoScanMaxBlocksBehind - 1,
-            isAutoScanEnabled: true,
-          ).needsScanNudge,
-          isTrue,
-        );
-      },
+  group('SpState.isScanning', () {
+    SpState stateWith(
+      SpScanActivity activity, {
+      int? lastScannedHeight = tip - 1,
+    }) => SpState(
+      lastScannedHeight: lastScannedHeight,
+      chainTip: tip,
+      scan: SpScanStatus(activity: activity),
     );
 
-    test('never when synced', () {
-      expect(stateWith(lastScannedHeight: tip).needsScanNudge, isFalse);
+    test('a pass, a retry and a stop under way all show as scanning', () {
+      for (final activity in [
+        SpScanActivity.scanning,
+        SpScanActivity.retrying,
+        SpScanActivity.stopping,
+      ]) {
+        expect(stateWith(activity).isScanning, isTrue, reason: activity.name);
+      }
     });
 
-    test('never without a cursor or a tip to compare against', () {
-      expect(stateWith(lastScannedHeight: null).needsScanNudge, isFalse);
-      expect(stateWith(chainTip: null).needsScanNudge, isFalse);
+    test('no scanner, or one that only watches, does not', () {
+      expect(stateWith(SpScanActivity.idle).isScanning, isFalse);
+      expect(stateWith(SpScanActivity.watching).isScanning, isFalse);
+    });
+
+    test('a scanner that starts on a wallet behind the tip does', () {
+      expect(stateWith(SpScanActivity.starting).isScanning, isTrue);
+    });
+
+    // The scanner starts on every return to the app; a synced wallet must not
+    // flash a scan for it.
+    test('a scanner that starts on a synced wallet does not', () {
+      expect(
+        stateWith(SpScanActivity.starting, lastScannedHeight: tip).isScanning,
+        isFalse,
+      );
+    });
+
+    // The app stops the scanner whenever it leaves the foreground. Coming
+    // back within a moment must not show a scan being stopped.
+    test('a scanner that stops on a synced wallet does not', () {
+      expect(
+        stateWith(SpScanActivity.stopping, lastScannedHeight: tip).isScanning,
+        isFalse,
+      );
+    });
+
+    test('a pass that is being stopped does, even at the tip', () {
+      const state = SpState(
+        lastScannedHeight: tip,
+        chainTip: tip,
+        scan: SpScanStatus(
+          activity: SpScanActivity.stopping,
+          phase: SpScanPhase.spend,
+        ),
+      );
+      expect(state.isScanning, isTrue);
+    });
+
+    test('only a retry is a retry, only a stop is a stop', () {
+      expect(stateWith(SpScanActivity.retrying).isRetryingScan, isTrue);
+      expect(stateWith(SpScanActivity.scanning).isRetryingScan, isFalse);
+      expect(stateWith(SpScanActivity.stopping).isStoppingScan, isTrue);
+      expect(stateWith(SpScanActivity.scanning).isStoppingScan, isFalse);
     });
   });
 

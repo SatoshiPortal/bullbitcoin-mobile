@@ -109,6 +109,9 @@ sealed class SpNotification with _$SpNotification {
     required SpValidationFailureKind kind,
     required String subject,
   }) = SpNotification_ValidationFailed;
+  const factory SpNotification.scanStarting() = SpNotification_ScanStarting;
+  const factory SpNotification.scanWaiting({required int tipHeight}) =
+      SpNotification_ScanWaiting;
 }
 
 @freezed

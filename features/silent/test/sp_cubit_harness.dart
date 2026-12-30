@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:silent/src/watchers/sp_header_retry_watcher.dart';
 import 'package:silent/src/domain/silent_failure.dart';
 import 'package:silent/src/watchers/sp_notifications_watcher.dart';
@@ -11,6 +13,10 @@ import 'package:silent/src/domain/usecases/revoke_sp_wallet_usecase.dart';
 import 'package:silent/src/domain/usecases/scan_sp_wallet_usecase.dart';
 import 'package:silent/src/domain/usecases/stop_sp_scan_usecase.dart';
 import 'package:silent/src/domain/usecases/watch_sp_notifications_usecase.dart';
+import 'package:silent/src/domain/usecases/watch_sp_scan_status_usecase.dart';
+import 'package:silent/src/domain/usecases/watch_sp_updates_usecase.dart';
+import 'package:silent/src/domain/entities/sp_update.dart';
+import 'package:silent/src/domain/entities/sp_scan_status.dart';
 import 'package:silent/src/domain/entities/sp_coin.dart';
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/domain/entities/sp_payment.dart';
@@ -79,6 +85,11 @@ class MockWatchSpNotificationsUsecase extends Mock
 
 class MockScanSpWalletUsecase extends Mock implements ScanSpWalletUsecase {}
 
+class MockSpUpdatesUsecase extends Mock implements WatchSpUpdatesUsecase {}
+
+class MockWatchSpScanStatusUsecase extends Mock
+    implements WatchSpScanStatusUsecase {}
+
 class MockRestampSpPaymentTimesUsecase extends Mock
     implements RestampSpPaymentTimesUsecase {}
 
@@ -98,14 +109,16 @@ class MockGenerateTaprootAddressUsecase extends Mock
 class MockEnsureSpSessionUsecase extends Mock
     implements EnsureSpSessionUsecase {}
 
-/// Holds the six SpCubit collaborator mocks and builds the cubit. Stubbing
-/// stays in the test's `setUp`.
+/// Holds the SpCubit collaborator mocks and builds the cubit. Stubbing stays in
+/// the test's `setUp`.
 class SpCubitHarness {
   final loadUsecase = MockLoadSpWalletDataUsecase();
   final scanTipUsecase = MockGetSpScanServerTipUsecase();
   final restampUsecase = MockRestampSpPaymentTimesUsecase();
   final watchUsecase = MockWatchSpNotificationsUsecase();
   final ensureUsecase = MockEnsureSpSessionUsecase();
+  // Turning scanning on reaches the scan use case, turning it off the stop
+  // one, both through the real SetSpAutoScanUsecase.
   final scanUsecase = MockScanSpWalletUsecase();
   final stopUsecase = MockStopSpScanUsecase();
   final clearScanStateUsecase = MockClearSpScanStateUsecase();
@@ -113,12 +126,47 @@ class SpCubitHarness {
   final generateUsecase = MockGenerateTaprootAddressUsecase();
   final resyncUsecase = MockResyncSpListenerUsecase();
   final autoScanRepo = FakeSpAutoScanRepository();
-  late final autoScanUsecase = SetSpAutoScanUsecase(repository: autoScanRepo);
+  final updatesUsecase = MockSpUpdatesUsecase();
+  final scanStatusUsecase = MockWatchSpScanStatusUsecase();
+  // Repository updates (a chain tip read from the header store) for the test
+  // to push.
+  final updates = StreamController<SilentUpdate>.broadcast();
+  final _scanStatus = StreamController<SpScanStatus>.broadcast();
+  SpScanStatus _scanStatusNow = SpScanStatus.idle;
+  late final autoScanUsecase = SetSpAutoScanUsecase(
+    repository: autoScanRepo,
+    scanSpWalletUsecase: scanUsecase,
+    stopSpScanUsecase: stopUsecase,
+  );
   late final getAutoScanUsecase = GetSpAutoScanUsecase(
     repository: autoScanRepo,
   );
 
+  SpCubitHarness() {
+    // Turning scanning on or off succeeds unless a test says otherwise. Set
+    // here, not in [build], so a stub the test makes before building wins.
+    when(() => scanUsecase.execute(startHeight: any(named: 'startHeight')))
+        .thenAnswer((_) async => const Ok<void, SilentFailure>(null));
+    when(() => stopUsecase.execute())
+        .thenAnswer((_) async => const Ok<void, SilentFailure>(null));
+  }
+
+  /// What the scanner reports doing. A cubit that subscribes later gets the
+  /// latest value first, as the repository hands it out.
+  void scan(SpScanStatus status) {
+    _scanStatusNow = status;
+    _scanStatus.add(status);
+  }
+
   SpCubit build() {
+    when(() => updatesUsecase.execute()).thenAnswer((_) => updates.stream);
+    when(() => scanStatusUsecase.execute()).thenAnswer(
+      (_) => Stream.multi((observer) {
+        final live = _scanStatus.stream.listen(observer.add);
+        observer.onCancel = live.cancel;
+        observer.add(_scanStatusNow);
+      }),
+    );
     // Default: a re-establish (only fired when the notification stream closes)
     // finds no wallet, so the watcher does not re-subscribe. Tests override it.
     when(() => ensureUsecase.execute()).thenAnswer((_) async => const Ok(null));
@@ -136,8 +184,6 @@ class SpCubitHarness {
         watchSpNotificationsUsecase: watchUsecase,
         ensureSpSessionUsecase: ensureUsecase,
       ),
-      scanSpWalletUsecase: scanUsecase,
-      stopSpScanUsecase: stopUsecase,
       clearSpScanStateUsecase: clearScanStateUsecase,
       revokeSpWalletUsecase: revokeUsecase,
       generateTaprootAddressUsecase: generateUsecase,
@@ -146,6 +192,8 @@ class SpCubitHarness {
       ),
       setSpAutoScanUsecase: autoScanUsecase,
       getSpAutoScanUsecase: getAutoScanUsecase,
+      watchSpUpdatesUsecase: updatesUsecase,
+      watchSpScanStatusUsecase: scanStatusUsecase,
     );
   }
 }

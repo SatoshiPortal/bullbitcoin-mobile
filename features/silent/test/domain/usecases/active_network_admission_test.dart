@@ -1,6 +1,8 @@
 import 'package:silent/src/domain/usecases/create_sp_wallet_usecase.dart';
 import 'package:silent/src/domain/usecases/recreate_sp_wallet_usecase.dart';
 import 'package:silent/src/domain/usecases/scan_sp_wallet_usecase.dart';
+import 'package:silent/src/domain/usecases/set_sp_auto_scan_usecase.dart';
+import 'package:silent/src/domain/usecases/stop_sp_scan_usecase.dart';
 import 'package:silent/src/domain/sp_session_guard.dart';
 
 import 'dart:async';
@@ -330,9 +332,13 @@ void main() {
         repository: account,
         files: account,
         configRepository: config,
-        scanSpWalletUsecase: ScanSpWalletUsecase(
-          getSpFeatureGateUsecase: gate,
-          repository: account,
+        setSpAutoScanUsecase: SetSpAutoScanUsecase(
+          repository: FakeSpAutoScanRepository(),
+          scanSpWalletUsecase: ScanSpWalletUsecase(
+            getSpFeatureGateUsecase: gate,
+            repository: account,
+          ),
+          stopSpScanUsecase: StopSpScanUsecase(repository: account),
         ),
       );
       final result = await create.execute(

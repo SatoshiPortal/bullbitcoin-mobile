@@ -134,9 +134,7 @@ class SpScanPage extends StatelessWidget {
                   const Gap(BullSpacing.xs),
                   Expanded(
                     child: Text(
-                      isEnabled
-                          ? loc.silentScanAutoScanOn
-                          : loc.silentScanCaughtUpManualDetail,
+                      isEnabled ? loc.silentScanAutoScanOn : loc.silentScanOff,
                       style: context.bullType.caption.copyWith(
                         color: context.bull.textMuted,
                       ),
@@ -183,6 +181,10 @@ class SpScanStatusSection extends StatelessWidget {
   final VoidCallback? onAction;
   final VoidCallback? onDismiss;
 
+  /// Turns scanning off. While scanning is on, the bottom action is Stop when
+  /// this is given, and absent otherwise.
+  final VoidCallback? onStop;
+
   const SpScanStatusSection.error({
     super.key,
     required String message,
@@ -196,7 +198,8 @@ class SpScanStatusSection extends StatelessWidget {
        blocksPerDay = 144,
        lastDurationSecs = null,
        onAction = onRetry,
-       onDismiss = null;
+       onDismiss = null,
+       onStop = null;
 
   const SpScanStatusSection.tipUnavailable({
     super.key,
@@ -210,7 +213,8 @@ class SpScanStatusSection extends StatelessWidget {
        blocksPerDay = 144,
        lastDurationSecs = null,
        onAction = onRetry,
-       onDismiss = null;
+       onDismiss = null,
+       onStop = null;
 
   const SpScanStatusSection.caughtUp({
     super.key,
@@ -218,6 +222,7 @@ class SpScanStatusSection extends StatelessWidget {
     required this.lastDurationSecs,
     required VoidCallback this.onDismiss,
     required VoidCallback onScan,
+    this.onStop,
   }) : kind = SpScanStatusKind.caughtUp,
        errorMessage = null,
        isTipUnavailable = false,
@@ -232,11 +237,12 @@ class SpScanStatusSection extends StatelessWidget {
     required this.blocksBehind,
     this.blocksPerDay = 144,
     this.lastDurationSecs,
+    this.isAutoScanEnabled = false,
     required VoidCallback onScan,
+    this.onStop,
   }) : kind = SpScanStatusKind.resume,
        errorMessage = null,
        isTipUnavailable = false,
-       isAutoScanEnabled = false,
        onAction = onScan,
        onDismiss = null;
 
@@ -280,10 +286,12 @@ class SpScanStatusSection extends StatelessWidget {
     final duration = lastDurationSecs == null
         ? null
         : loc.silentScanScannedIn(spFormatDuration(loc, lastDurationSecs ?? 0));
+    // While scanning is on there is nothing to start: the action turns it off.
+    final stops = isAutoScanEnabled && kind != SpScanStatusKind.error;
     final actionLabel = switch (kind) {
+      _ when stops => onStop == null ? null : loc.silentScanStopButton,
       SpScanStatusKind.error => loc.retry,
-      SpScanStatusKind.caughtUp =>
-        isAutoScanEnabled ? null : loc.silentScanStartButton,
+      SpScanStatusKind.caughtUp => loc.silentScanStartButton,
       SpScanStatusKind.resume =>
         isInterrupted ? loc.silentScanResumeButton : loc.silentScanStartButton,
     };
@@ -355,7 +363,11 @@ class SpScanStatusSection extends StatelessWidget {
           },
         ),
         if (actionLabel case final label?)
-          _BottomAction(label: label, onPressed: onAction, primary: true),
+          _BottomAction(
+            label: label,
+            onPressed: stops ? onStop : onAction,
+            primary: !stops,
+          ),
       ],
     );
   }

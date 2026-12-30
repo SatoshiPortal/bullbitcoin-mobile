@@ -4,17 +4,13 @@ import 'package:silent/src/domain/entities/sp_coin.dart';
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/domain/entities/sp_notification.dart';
 import 'package:silent/src/domain/entities/sp_payment.dart';
+import 'package:silent/src/domain/entities/sp_scan_status.dart';
 import 'package:silent/src/domain/entities/sp_balance.dart';
 import 'package:silent/src/domain/sp_blindbit_lag.dart';
 import 'package:silent/src/domain/silent_failure.dart';
-import 'package:silent/src/domain/sp_scan_policy.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'sp_state.freezed.dart';
-
-/// The two phases of an SP scan, reported separately by bwk: the receive
-/// (output) scan, then the spend (input) sweep.
-enum SpScanPhase { receive, spend }
 
 /// `reconnecting` is a transient initial-sync failure the cubit is retrying.
 /// `failed` means the retries ran out, or the stored chain itself is bad.
@@ -52,27 +48,20 @@ sealed class SpState with _$SpState {
     @Default([]) List<SpCoin> coins,
     BitcoinNetwork? network,
 
-    // Scan progress
-    @Default(false) bool isScanning,
-    @Default(false) bool hasPendingScan,
-    // Which phase the current scan is in (receive then spend); null when idle.
-    SpScanPhase? scanPhase,
-    // Start of the current scan (for the live elapsed timer); null when idle.
-    DateTime? scanStartTime,
+    // What the scanner is doing, as the repository reports it.
+    @Default(SpScanStatus.idle) SpScanStatus scan,
     // Estimated seconds remaining (null until the estimator warms up).
     int? scanEtaSecs,
     // Total duration of the just-finished scan; shown on the post-scan view.
     int? scanLastDurationSecs,
     int? lastScannedHeight,
-    int? scanFrom,
-    int? scanTo,
-    int? scanCurrent,
     // Chain tip + earliest scannable height; bound the start-height chooser.
     int? chainTip,
     int? minBirthdayHeight,
-    // Blindbit and header tips when the last scan started; null until one does.
+    // The Blindbit tip the scanner last reported, against the header tip at
+    // that moment; null until it reports one.
     SpBlindbitLag? blindbitLag,
-    // Whether the wallet may resume scanning without being asked.
+    // Whether scanning is on: the scanner runs whenever the app is in front.
     @Default(true) bool isAutoScanEnabled,
     @Default(SpHeaderValidationStatus.idle)
     SpHeaderValidationStatus headerValidationStatus,
@@ -84,6 +73,34 @@ sealed class SpState with _$SpState {
   const SpState._();
 
   Sats get totalBalance => balance?.totalUnifiedSat ?? Sats.zero;
+
+  /// True while the wallet is catching up: a pass runs, or is being retried or
+  /// stopped. The screens then show its progress and nothing else.
+  ///
+  /// A scanner that starts, stops or watches on a wallet already at the tip is
+  /// not that: there is nothing to catch up on, and the app starts and stops
+  /// it every time it comes to the front or leaves it.
+  bool get isScanning => switch (scan.activity) {
+    SpScanActivity.scanning || SpScanActivity.retrying => true,
+    SpScanActivity.starting ||
+    SpScanActivity.stopping => scan.phase != null || !isCaughtUp,
+    SpScanActivity.idle || SpScanActivity.watching => false,
+  };
+
+  /// The scanner ended on a failure and is started again shortly.
+  bool get isRetryingScan => scan.activity == SpScanActivity.retrying;
+  bool get isStoppingScan => scan.activity == SpScanActivity.stopping;
+
+  /// Which phase the current pass is in (receive then spend); null before the
+  /// scanner has reported one.
+  SpScanPhase? get scanPhase => scan.phase;
+  DateTime? get scanStartTime => scan.startedAt;
+  int? get scanFrom => scan.from;
+  int? get scanTo => scan.to;
+  int? get scanCurrent => scan.current;
+
+  bool get hasScanProgress =>
+      scanFrom != null && scanCurrent != null && scanTo != null;
 
   double get scanProgress =>
       // A phase's current can briefly sit outside [from, to] at a transition,
@@ -102,17 +119,7 @@ sealed class SpState with _$SpState {
     return floor != null && last < floor ? floor : last + 1;
   }
 
-  /// True when the wallet is behind and nothing will catch it up without the
-  /// user, so the screens show a nudge.
-  bool get needsScanNudge => !isScanning && _scanPolicy.needsUser;
-
-  SpScanPolicy get _scanPolicy => SpScanPolicy(
-    lastScannedHeight: lastScannedHeight,
-    chainTip: chainTip,
-    isAutoScanEnabled: isAutoScanEnabled,
-  );
-
-  /// True when the last scan stopped well below the header tip because the
+  /// True when the scanner stops well below the header tip because the
   /// Blindbit server is behind.
   bool get isBlindbitBehind => blindbitLag?.isBehind ?? false;
 
@@ -126,8 +133,7 @@ sealed class SpState with _$SpState {
   bool get isCaughtUp {
     final next = nextScanStart;
     final tip = chainTip;
-    return !hasPendingScan &&
-        !isBlindbitBehind &&
+    return !isBlindbitBehind &&
         isChainTipReliable &&
         next != null &&
         tip != null &&

@@ -201,7 +201,7 @@ abstract class SpAccount implements RustOpaqueInterface {
   /// Arc may outlive the Dart-side handle for a finalizer cycle, leaking
   /// an open sqlite connection in the meantime.
   ///
-  /// If a `scan_once` is in flight when `dispose()` is called, the
+  /// If a scan pass is in flight when `dispose()` is called, the
   /// scan still holds the inner mutex via `&mut self`. Flipping
   /// `scan_cancel` causes spdk-core's `process_blocks` to bail at the
   /// next per-block checkpoint, the scan returns, and the inner Account
@@ -252,6 +252,13 @@ abstract class SpAccount implements RustOpaqueInterface {
   /// re-selection here could ship a tx with different inputs, fee, or
   /// change address from the one shown on the Confirm page.
   Future<Uint8List> finalizePsbt({required TxSimulation simulation});
+
+  /// Height of the newest header the header store holds, `None` before it
+  /// holds one or without a header scanner. A local read, unlike
+  /// [`Self::block_height`]: bwk reports this tip only while it catches up
+  /// two or more blocks, so the app reads it. Not sync: a listener restart
+  /// holds the account lock across a blocking connect.
+  Future<int?> headerTip();
 
   Stream<SpNotification> init();
 
@@ -305,7 +312,7 @@ abstract class SpAccount implements RustOpaqueInterface {
   /// getter.
   ///
   /// Store-only / pure-descriptor: it never contacts Electrum or Blindbit,
-  /// so it does not violate the no-chain-query-outside-`scan_once` invariant.
+  /// so it does not violate the no-chain-query-outside-the-scanner invariant.
   ///
   /// New SP wallets only register a taproot sub-account. Legacy wallets that
   /// were persisted with both a segwit and a taproot sub-account keep both
@@ -343,19 +350,21 @@ abstract class SpAccount implements RustOpaqueInterface {
   /// reconnects + re-subscribes + re-syncs (re-detecting coins received away).
   Future<void> restartElectrum();
 
-  /// Starts a one-shot scan. The Dart ScanSpWalletUsecase accepts manual starts
-  /// and foreground starts admitted by its wallet sync policy.
+  /// Starts the scanner. It scans up to the tip, then keeps asking the
+  /// Blindbit server for new blocks and scans each one as it arrives, until
+  /// `stop_scan` or a failure ends it. `start_height` applies to the first
+  /// pass only (`None` resumes from the last scanned position).
   ///
-  /// The Rust bridge dispatches this off the Dart UI isolate. BWK owns the
-  /// scanner worker and publishes progress and terminal notifications.
+  /// Returns as soon as bwk has spawned its scanner thread. The thread
+  /// reports through the notification stream: `ScanStarting`, then for every
+  /// pass `ScanStarted` .. `ScanCompleted`, and `ScanWaiting` whenever it has
+  /// caught up with the server. A failure (`ScanFailed`) ends the scanner; it
+  /// does not restart by itself.
   ///
-  /// Cancellation: `stop_scan` flips `self.scan_cancel` (a clone of the
-  /// bwk_sp::Account's internal `scanner_stop`), which causes the scan
-  /// to bail at the next per-block checkpoint inside spdk-core's
-  /// `process_blocks`. bwk_sp resets the cancel flag at the start of
-  /// every OneShot run, so a stale `true` from a previous cancel does
-  /// not affect subsequent scans.
-  Future<void> scanOnce({int? startHeight});
+  /// This is the only way a scan starts. The app runs the scanner while
+  /// scanning is on and the app is in front, and stops it in the background:
+  /// a scanner that waits still asks the server every two seconds.
+  Future<void> scanContinuous({int? startHeight});
 
   /// Update the Blindbit backend URL at runtime.
   void setBlindbitUrl({required String url});
@@ -378,18 +387,11 @@ abstract class SpAccount implements RustOpaqueInterface {
   /// `#[frb(sync)]` so the listener setup runs off the Dart UI isolate.
   Future<void> startElectrum();
 
-  /// Cooperatively cancel an in-flight `scan_once`. Returns immediately
-  /// without touching the inner mutex (which the scan call still holds
-  /// via `&mut self` for its full duration); spdk-core's `process_blocks`
-  /// observes `scan_cancel` between blocks and returns `Ok(())` after
-  /// persisting state. The scan handler then emits `ScanStopped` with the
-  /// persisted frontiers and the cubit's `_onNotification` transitions out
-  /// of `isScanning`.
-  ///
-  /// Was `#[frb(sync)]`: that meant Dart's Stop button ran on the
-  /// UI isolate and blocked waiting for the inner mutex held by the
-  /// scan, freezing the UI for the rest of the scan. The new
-  /// signature is async + non-locking; the Stop button never deadlocks.
+  /// Ask the scanner to stop. Returns at once, without taking the inner
+  /// mutex: it flips bwk's cancel flag (`Account::cancel_flag`). A pass in
+  /// flight notices at its next block, a scanner that waits within its
+  /// two-second sleep; either way the scanner persists its state and reports
+  /// `ScanStopped`.
   ///
   /// Idempotent: re-flipping an already-`true` flag is a no-op.
   Future<void> stopScan();

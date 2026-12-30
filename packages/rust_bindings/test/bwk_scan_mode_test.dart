@@ -2,10 +2,11 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-// The bwk crate keeps ScanMode::Continuous Rust-side only: it must never cross
-// the bridge. Checked on the bindings the app ships, not a standalone build.
+// Scanning has one mode across the bridge: the continuous scanner. A one-shot
+// call would bring back a second way to start a scan. Checked on the bindings
+// the app ships, not a standalone build.
 void main() {
-  test('the BWK bindings never expose ScanMode::Continuous', () {
+  test('the BWK bindings expose scanContinuous and no one-shot scan', () {
     final packageRoot = Directory('packages/rust_bindings').existsSync()
         ? 'packages/rust_bindings'
         : '.';
@@ -19,12 +20,8 @@ void main() {
         .where((file) => file.path.endsWith('.dart'))
         .toList();
     expect(files, isNotEmpty);
-    for (final file in files) {
-      expect(
-        file.readAsStringSync(),
-        isNot(contains('Continuous')),
-        reason: file.path,
-      );
-    }
+    final all = files.map((file) => file.readAsStringSync()).join('\n');
+    expect(all, contains('scanContinuous('));
+    expect(all, isNot(contains('scanOnce(')));
   });
 }

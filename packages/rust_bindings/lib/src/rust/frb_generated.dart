@@ -102,7 +102,7 @@ class BullSdk extends BaseEntrypoint<BullSdkApi, BullSdkApiImpl, BullSdkWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -589986821;
+  int get rustContentHash => 1820659306;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -379,6 +379,8 @@ abstract class BullSdkApi extends BaseApi {
     required TxSimulation simulation,
   });
 
+  Future<int?> dartBwkApiSpAccountSpAccountHeaderTip({required SpAccount that});
+
   Stream<SpNotification> dartBwkApiSpAccountSpAccountInit({
     required SpAccount that,
   });
@@ -420,7 +422,7 @@ abstract class BullSdkApi extends BaseApi {
     required SpAccount that,
   });
 
-  Future<void> dartBwkApiSpAccountSpAccountScanOnce({
+  Future<void> dartBwkApiSpAccountSpAccountScanContinuous({
     required SpAccount that,
     int? startHeight,
   });
@@ -3324,6 +3326,39 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
       );
 
   @override
+  Future<int?> dartBwkApiSpAccountSpAccountHeaderTip({
+    required SpAccount that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          var arg0 =
+              cst_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpAccount(
+                that,
+              );
+          return wire.wire__dart_bwk__api__sp_account__SpAccount_header_tip(
+            port_,
+            arg0,
+          );
+        },
+        codec: DcoCodec(
+          decodeSuccessData: dco_decode_opt_box_autoadd_u_32,
+          decodeErrorData: dco_decode_String,
+        ),
+        constMeta: kDartBwkApiSpAccountSpAccountHeaderTipConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kDartBwkApiSpAccountSpAccountHeaderTipConstMeta =>
+      const TaskConstMeta(
+        debugName: "SpAccount_header_tip",
+        argNames: ["that"],
+      );
+
+  @override
   Stream<SpNotification> dartBwkApiSpAccountSpAccountInit({
     required SpAccount that,
   }) {
@@ -3716,7 +3751,7 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
       );
 
   @override
-  Future<void> dartBwkApiSpAccountSpAccountScanOnce({
+  Future<void> dartBwkApiSpAccountSpAccountScanContinuous({
     required SpAccount that,
     int? startHeight,
   }) {
@@ -3728,26 +3763,27 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
                 that,
               );
           var arg1 = cst_encode_opt_box_autoadd_u_32(startHeight);
-          return wire.wire__dart_bwk__api__sp_account__SpAccount_scan_once(
-            port_,
-            arg0,
-            arg1,
-          );
+          return wire
+              .wire__dart_bwk__api__sp_account__SpAccount_scan_continuous(
+                port_,
+                arg0,
+                arg1,
+              );
         },
         codec: DcoCodec(
           decodeSuccessData: dco_decode_unit,
           decodeErrorData: dco_decode_sp_error,
         ),
-        constMeta: kDartBwkApiSpAccountSpAccountScanOnceConstMeta,
+        constMeta: kDartBwkApiSpAccountSpAccountScanContinuousConstMeta,
         argValues: [that, startHeight],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kDartBwkApiSpAccountSpAccountScanOnceConstMeta =>
+  TaskConstMeta get kDartBwkApiSpAccountSpAccountScanContinuousConstMeta =>
       const TaskConstMeta(
-        debugName: "SpAccount_scan_once",
+        debugName: "SpAccount_scan_continuous",
         argNames: ["that", "startHeight"],
       );
 
@@ -11310,6 +11346,10 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
           kind: dco_decode_sp_validation_failure_kind(raw[1]),
           subject: dco_decode_String(raw[2]),
         );
+      case 21:
+        return SpNotification_ScanStarting();
+      case 22:
+        return SpNotification_ScanWaiting(tipHeight: dco_decode_u_32(raw[1]));
       default:
         throw Exception("unreachable");
     }
@@ -13700,6 +13740,11 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
           kind: var_kind,
           subject: var_subject,
         );
+      case 21:
+        return SpNotification_ScanStarting();
+      case 22:
+        var var_tipHeight = sse_decode_u_32(deserializer);
+        return SpNotification_ScanWaiting(tipHeight: var_tipHeight);
       default:
         throw UnimplementedError('');
     }
@@ -16396,6 +16441,11 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
         sse_encode_i_32(20, serializer);
         sse_encode_sp_validation_failure_kind(kind, serializer);
         sse_encode_String(subject, serializer);
+      case SpNotification_ScanStarting():
+        sse_encode_i_32(21, serializer);
+      case SpNotification_ScanWaiting(tipHeight: final tipHeight):
+        sse_encode_i_32(22, serializer);
+        sse_encode_u_32(tipHeight, serializer);
     }
   }
 
@@ -17113,7 +17163,7 @@ class SpAccountImpl extends RustOpaque implements SpAccount {
   /// Arc may outlive the Dart-side handle for a finalizer cycle, leaking
   /// an open sqlite connection in the meantime.
   ///
-  /// If a `scan_once` is in flight when `dispose()` is called, the
+  /// If a scan pass is in flight when `dispose()` is called, the
   /// scan still holds the inner mutex via `&mut self`. Flipping
   /// `scan_cancel` causes spdk-core's `process_blocks` to bail at the
   /// next per-block checkpoint, the scan returns, and the inner Account
@@ -17169,6 +17219,14 @@ class SpAccountImpl extends RustOpaque implements SpAccount {
         simulation: simulation,
       );
 
+  /// Height of the newest header the header store holds, `None` before it
+  /// holds one or without a header scanner. A local read, unlike
+  /// [`Self::block_height`]: bwk reports this tip only while it catches up
+  /// two or more blocks, so the app reads it. Not sync: a listener restart
+  /// holds the account lock across a blocking connect.
+  Future<int?> headerTip() =>
+      BullSdk.instance.api.dartBwkApiSpAccountSpAccountHeaderTip(that: this);
+
   Stream<SpNotification> init() =>
       BullSdk.instance.api.dartBwkApiSpAccountSpAccountInit(that: this);
 
@@ -17208,7 +17266,7 @@ class SpAccountImpl extends RustOpaque implements SpAccount {
   /// getter.
   ///
   /// Store-only / pure-descriptor: it never contacts Electrum or Blindbit,
-  /// so it does not violate the no-chain-query-outside-`scan_once` invariant.
+  /// so it does not violate the no-chain-query-outside-the-scanner invariant.
   ///
   /// New SP wallets only register a taproot sub-account. Legacy wallets that
   /// were persisted with both a segwit and a taproot sub-account keep both
@@ -17255,20 +17313,22 @@ class SpAccountImpl extends RustOpaque implements SpAccount {
   Future<void> restartElectrum() => BullSdk.instance.api
       .dartBwkApiSpAccountSpAccountRestartElectrum(that: this);
 
-  /// Starts a one-shot scan. The Dart ScanSpWalletUsecase accepts manual starts
-  /// and foreground starts admitted by its wallet sync policy.
+  /// Starts the scanner. It scans up to the tip, then keeps asking the
+  /// Blindbit server for new blocks and scans each one as it arrives, until
+  /// `stop_scan` or a failure ends it. `start_height` applies to the first
+  /// pass only (`None` resumes from the last scanned position).
   ///
-  /// The Rust bridge dispatches this off the Dart UI isolate. BWK owns the
-  /// scanner worker and publishes progress and terminal notifications.
+  /// Returns as soon as bwk has spawned its scanner thread. The thread
+  /// reports through the notification stream: `ScanStarting`, then for every
+  /// pass `ScanStarted` .. `ScanCompleted`, and `ScanWaiting` whenever it has
+  /// caught up with the server. A failure (`ScanFailed`) ends the scanner; it
+  /// does not restart by itself.
   ///
-  /// Cancellation: `stop_scan` flips `self.scan_cancel` (a clone of the
-  /// bwk_sp::Account's internal `scanner_stop`), which causes the scan
-  /// to bail at the next per-block checkpoint inside spdk-core's
-  /// `process_blocks`. bwk_sp resets the cancel flag at the start of
-  /// every OneShot run, so a stale `true` from a previous cancel does
-  /// not affect subsequent scans.
-  Future<void> scanOnce({int? startHeight}) =>
-      BullSdk.instance.api.dartBwkApiSpAccountSpAccountScanOnce(
+  /// This is the only way a scan starts. The app runs the scanner while
+  /// scanning is on and the app is in front, and stops it in the background:
+  /// a scanner that waits still asks the server every two seconds.
+  Future<void> scanContinuous({int? startHeight}) =>
+      BullSdk.instance.api.dartBwkApiSpAccountSpAccountScanContinuous(
         that: this,
         startHeight: startHeight,
       );
@@ -17299,18 +17359,11 @@ class SpAccountImpl extends RustOpaque implements SpAccount {
   Future<void> startElectrum() => BullSdk.instance.api
       .dartBwkApiSpAccountSpAccountStartElectrum(that: this);
 
-  /// Cooperatively cancel an in-flight `scan_once`. Returns immediately
-  /// without touching the inner mutex (which the scan call still holds
-  /// via `&mut self` for its full duration); spdk-core's `process_blocks`
-  /// observes `scan_cancel` between blocks and returns `Ok(())` after
-  /// persisting state. The scan handler then emits `ScanStopped` with the
-  /// persisted frontiers and the cubit's `_onNotification` transitions out
-  /// of `isScanning`.
-  ///
-  /// Was `#[frb(sync)]`: that meant Dart's Stop button ran on the
-  /// UI isolate and blocked waiting for the inner mutex held by the
-  /// scan, freezing the UI for the rest of the scan. The new
-  /// signature is async + non-locking; the Stop button never deadlocks.
+  /// Ask the scanner to stop. Returns at once, without taking the inner
+  /// mutex: it flips bwk's cancel flag (`Account::cancel_flag`). A pass in
+  /// flight notices at its next block, a scanner that waits within its
+  /// two-second sleep; either way the scanner persists its state and reports
+  /// `ScanStopped`.
   ///
   /// Idempotent: re-flipping an already-`true` flag is a no-op.
   Future<void> stopScan() =>

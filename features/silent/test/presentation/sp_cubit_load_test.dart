@@ -8,6 +8,7 @@ import 'package:silent/src/presentation/sp_state.dart';
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/domain/entities/sp_notification.dart';
 import 'package:silent/src/domain/entities/sp_payment.dart';
+import 'package:silent/src/domain/entities/sp_scan_status.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -181,42 +182,65 @@ void main() {
   );
 
   test(
-    'recreated cubit subscribes to the same broadcast stream (no init reuse)',
+    'recreated cubit restores current progress without another scan start',
     () async {
-      // Regression for: after first cubit closes (route leave), a second
-      // cubit (route re-entry) must still receive notifications. The usecase
-      // exposes a broadcast stream so both subscribe without depleting the
-      // single-take Rust receiver.
-      final controller = StreamController<SpNotification>.broadcast();
-      addTearDown(controller.close);
-      when(() => watchUsecase.execute()).thenAnswer((_) => controller.stream);
-
-      // First cubit
+      // After the first cubit closes (route leave), a second one (route
+      // re-entry) is handed what the scanner is doing and follows it.
       await cubit.load();
-      final firstEvents = <SpNotification>[];
-      final firstStateSub = cubit.stream.listen((s) {
-        if (s.isScanning) {
-          firstEvents.add(const SpScanStarted(1, 2));
-        }
-      });
-      controller.add(const SpScanStarted(1, 2));
-      await Future<void>.delayed(Duration.zero);
-      expect(firstEvents, isNotEmpty);
-      await firstStateSub.cancel();
+      harness.scan(
+        const SpScanStatus(
+          activity: SpScanActivity.scanning,
+          phase: SpScanPhase.receive,
+          from: 1,
+          to: 25,
+          current: 1,
+        ),
+      );
+      await pumpEventQueue();
+      expect(cubit.state.isScanning, isTrue);
       await cubit.close();
 
-      // Second cubit on the same notification stream
+      final startedAt = DateTime(2026, 11, 30);
+      // The scan moved on to its spend pass while no screen was open.
+      harness.scan(
+        SpScanStatus(
+          activity: SpScanActivity.scanning,
+          phase: SpScanPhase.spend,
+          from: 10,
+          to: 20,
+          current: 15,
+          startedAt: startedAt,
+        ),
+      );
       final cubit2 = buildCubit();
       addTearDown(cubit2.close);
 
       await cubit2.load();
-      controller.add(const SpScanStarted(10, 20));
-      await Future<void>.delayed(Duration.zero);
+      await pumpEventQueue();
       expect(cubit2.state.isScanning, true);
+      expect(cubit2.state.scanPhase, SpScanPhase.spend);
       expect(cubit2.state.scanFrom, 10);
+      expect(cubit2.state.scanCurrent, 15);
       expect(cubit2.state.scanTo, 20);
+      expect(cubit2.state.scanStartTime, startedAt);
+      expect(cubit2.state.scanProgress, closeTo(6 / 11, 0.001));
+      verifyNever(
+        () => scanUsecase.execute(startHeight: any(named: 'startHeight')),
+      );
     },
   );
+
+  test('a wallet read never decides whether a scan is running', () async {
+    // The read can race the end of a scan; only notifications say it runs.
+    when(() => loadUsecase.execute())
+        .thenAnswer((_) async => Ok(buildData(isScanning: true)));
+
+    await cubit.load();
+    await pumpEventQueue();
+
+    expect(cubit.state.isScanning, isFalse);
+    expect(cubit.state.hasScanProgress, isFalse);
+  });
 
   test('ScanSpWalletUsecase is never called during load()', () async {
     await cubit.load();

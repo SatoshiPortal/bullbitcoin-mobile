@@ -76,6 +76,35 @@ void main() {
       expect(failure, isA<SilentBackendUnreachable>());
       expect(failure.logMessage, 'no block header validated yet');
     });
+
+    test('scanFailed reads a failed Blindbit request as unreachable', () {
+      for (final message in [
+        'HTTP GET failed: io: Network is unreachable (os error 101)',
+        'HTTP GET failed: timeout: global',
+        'failed to read response body: io: Connection reset by peer',
+      ]) {
+        final mapped = SpNotificationMapper.toDomain(
+          bwk.SpNotification.scanFailed(
+            message: message,
+            noValidatedHeader: false,
+          ),
+        );
+        final failure = (mapped as SpScanFailed).failure;
+        expect(failure, isA<SilentBackendUnreachable>(), reason: message);
+        expect(failure.logMessage, message);
+      }
+    });
+
+    test('scanFailed keeps any other failure unexpected', () {
+      final mapped = SpNotificationMapper.toDomain(
+        const bwk.SpNotification.scanFailed(
+          message: 'invalid height range',
+          noValidatedHeader: false,
+        ),
+      );
+
+      expect((mapped as SpScanFailed).failure, isA<SilentUnexpected>());
+    });
   });
 
   group('SpNotificationMapper output and broadcast events', () {

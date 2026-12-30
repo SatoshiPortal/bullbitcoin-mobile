@@ -12,6 +12,7 @@ import 'package:silent/src/domain/ports/sp_scan_port.dart';
 import 'package:silent/src/domain/repositories/sp_account_repository.dart';
 import 'package:silent/src/domain/repositories/sp_auto_scan_repository.dart';
 import 'package:silent/src/domain/repositories/sp_backend_config_repository.dart';
+import 'package:silent/src/domain/sp_scan_policy.dart';
 import 'package:silent/src/presentation/sp_cubit.dart';
 import 'package:silent/src/silent.dart';
 import 'package:silent/src/silent_graph.dart';
@@ -31,13 +32,13 @@ import 'package:secrets/testing.dart' show unlockedSessionAuthority;
 // Real-wiring SP scan policy. Unlike the cubit-only cubit_scan_test,
 // this boots the SpCubit through the actual graph (LoadSpWalletData
 // -> EnsureSpSession -> the account repository port) with ONLY the outbound
-// repository port faked. FakeSpAccountRepository counts every scanOnce reaching
+// repository port faked. FakeSpAccountRepository counts every startScan reaching
 // the Rust boundary, so an accidental auto-scan anywhere in that chain trips the
 // counter. Every case runs under fakeAsync and elapses a window wide enough for
 // any stray timer- or lifecycle-driven scan to have fired.
 //
-// The sync tick is the one sanctioned automatic scan, so it is exercised here
-// too: it must scan only when SpScanPolicy allows it.
+// The sync tick is the one sanctioned automatic start, so it is exercised here
+// too: it must start the scanner only when SpScanPolicy allows it.
 
 class _MockSettingsRepository extends Mock implements Preferences {}
 
@@ -136,21 +137,21 @@ void main() {
           ),
         );
         await cubit.load();
-        await cubit.scan();
-        expect(fakeRepo.scanOnceCount, 0);
+        await cubit.setAutoScanEnabled(isEnabled: true);
+        expect(fakeRepo.startScanCount, 0);
         expect(fakeRepo.createCount, 0);
         expect(fakeRepo.hasSession, isTrue);
       },
     );
 
-    test('load() through the real graph never reaches scanOnce', () {
+    test('load() through the real graph never reaches startScan', () {
       fakeAsync((async) {
-        expect(fakeRepo.scanOnceCount, 0);
+        expect(fakeRepo.startScanCount, 0);
 
         unawaited(cubit.load());
         async.elapse(settleWindow);
 
-        expect(fakeRepo.scanOnceCount, 0);
+        expect(fakeRepo.startScanCount, 0);
       });
     });
 
@@ -171,20 +172,35 @@ void main() {
         fakeRepo.emitNotification(const SpScanCompleted());
         async.elapse(settleWindow);
 
-        expect(fakeRepo.scanOnceCount, 0);
+        expect(fakeRepo.startScanCount, 0);
       });
     });
 
-    test('only an explicit user scan() reaches scanOnce, exactly once', () {
+    test('the user turning scanning on reaches startScan, exactly once', () {
       fakeAsync((async) {
         unawaited(cubit.load());
         async.elapse(settleWindow);
-        expect(fakeRepo.scanOnceCount, 0);
+        expect(fakeRepo.startScanCount, 0);
 
-        unawaited(cubit.scan());
+        unawaited(cubit.setAutoScanEnabled(isEnabled: true));
         async.elapse(settleWindow);
 
-        expect(fakeRepo.scanOnceCount, 1);
+        expect(fakeRepo.startScanCount, 1);
+        expect(fakeRepo.lastScanWasAutomatic, isFalse);
+      });
+    });
+
+    test('the user turning scanning off stops the scanner, starts none', () {
+      fakeAsync((async) {
+        unawaited(cubit.load());
+        async.elapse(settleWindow);
+
+        unawaited(cubit.setAutoScanEnabled(isEnabled: false));
+        async.elapse(settleWindow);
+
+        expect(fakeRepo.startScanCount, 0);
+        expect(fakeRepo.stopScanCount, 1);
+        expect(locator<SpAutoScanRepository>().isEnabledNow, isFalse);
       });
     });
   });
@@ -195,25 +211,45 @@ void main() {
       async.elapse(settleWindow);
     }
 
-    test('does not scan with no cursor yet', () {
+    // The month rule is the scan port's to apply, on the range bwk reports
+    // (see the repository tests). What the graph must do is carry the limit
+    // to it with every start it decides on its own.
+    test('asks for the scanner with the month limit', () {
       fakeAsync((async) {
-        fakeRepo.setWalletForTest(spWallet());
-        fakeRepo.chainTipValue = 900000;
+        fakeRepo.setWalletForTest(spWallet(lastScannedHeight: 800000));
 
         syncTick(async);
 
-        expect(fakeRepo.scanOnceCount, 0);
+        expect(fakeRepo.startScanCount, 1);
+        expect(fakeRepo.lastScanWasAutomatic, isTrue);
+        expect(fakeRepo.lastScanMaxBlocks, spAutoScanMaxBlocksBehind);
       });
     });
 
-    test('does not scan when the wallet is far behind the tip', () {
+    test('a wallet that was never scanned is not started', () {
       fakeAsync((async) {
-        fakeRepo.setWalletForTest(spWallet(lastScannedHeight: 800000));
+        fakeRepo.setWalletForTest(spWallet());
+        // What the graph gives the live repository to turn scanning off with.
+        fakeRepo.turnScanningOff = () =>
+            locator<SpAutoScanRepository>().save(isEnabled: false);
+
+        syncTick(async);
+
+        expect(fakeRepo.startScanCount, 0);
+        expect(fakeRepo.unaskedRefusals, 1);
+        expect(locator<SpAutoScanRepository>().isEnabledNow, isFalse);
+      });
+    });
+
+    test('with scanning off it starts nothing, however close', () {
+      fakeAsync((async) {
+        unawaited(locator<SpAutoScanRepository>().save(isEnabled: false));
+        fakeRepo.setWalletForTest(spWallet(lastScannedHeight: 899990));
         fakeRepo.chainTipValue = 900000;
 
         syncTick(async);
 
-        expect(fakeRepo.scanOnceCount, 0);
+        expect(fakeRepo.startScanCount, 0);
       });
     });
 
@@ -224,7 +260,9 @@ void main() {
 
         syncTick(async);
 
-        expect(fakeRepo.scanOnceCount, 1);
+        expect(fakeRepo.startScanCount, 1);
+        expect(fakeRepo.lastScanWasAutomatic, isTrue);
+        expect(locator<SpAutoScanRepository>().isEnabledNow, isTrue);
       });
     });
 
@@ -242,7 +280,7 @@ void main() {
 
         syncTick(async);
 
-        expect(fakeRepo.scanOnceCount, 0);
+        expect(fakeRepo.startScanCount, 0);
       });
     });
 
@@ -255,7 +293,7 @@ void main() {
 
         syncTick(async);
 
-        expect(fakeRepo.scanOnceCount, 1);
+        expect(fakeRepo.startScanCount, 1);
       });
     });
   });

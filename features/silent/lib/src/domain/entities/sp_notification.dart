@@ -20,9 +20,11 @@ sealed class SpNotification {
     SpReorg() ||
     SpValidationFailed() ||
     SpScanCompleted() => true,
+    SpScanStarting() ||
     SpScanStarted() ||
     SpScanReceiveProgress() ||
     SpScanSpendProgress() ||
+    SpScanWaiting() ||
     SpScanStopped() ||
     SpScanFailed() ||
     SpBroadcasted() ||
@@ -44,10 +46,12 @@ sealed class SpNotification {
     SpHeaderProgress() ||
     SpHeaderProgressCompleted() ||
     SpHeaderProgressFailed() => true,
+    SpScanStarting() ||
     SpScanStarted() ||
     SpScanReceiveProgress() ||
     SpScanSpendProgress() ||
     SpScanCompleted() ||
+    SpScanWaiting() ||
     SpScanStopped() ||
     SpScanFailed() ||
     SpNewOutput() ||
@@ -69,10 +73,12 @@ sealed class SpNotification {
     SpHeaderProgressStarted(:final end) || SpHeaderProgress(:final end) => end,
     SpHeaderProgressCompleted() ||
     SpHeaderProgressFailed() ||
+    SpScanStarting() ||
     SpScanStarted() ||
     SpScanReceiveProgress() ||
     SpScanSpendProgress() ||
     SpScanCompleted() ||
+    SpScanWaiting() ||
     SpScanStopped() ||
     SpScanFailed() ||
     SpNewOutput() ||
@@ -92,7 +98,11 @@ sealed class SpNotification {
   /// event says nothing about it, so the caller keeps what it had.
   bool? get scanRunningAfter => switch (this) {
     SpScanStarted() => true,
-    SpScanCompleted() || SpScanStopped() || SpScanFailed() => false,
+    SpScanCompleted() ||
+    SpScanWaiting() ||
+    SpScanStopped() ||
+    SpScanFailed() => false,
+    SpScanStarting() ||
     SpScanReceiveProgress() ||
     SpScanSpendProgress() ||
     SpNewOutput() ||
@@ -126,6 +136,12 @@ enum SpValidationFailureKind {
   spSpend,
 }
 
+/// bwk started the scanner. It reports [SpScanStarted] once it knows the range
+/// of its first pass, or [SpScanWaiting] when there is nothing to scan.
+final class SpScanStarting extends SpNotification {
+  const SpScanStarting();
+}
+
 final class SpScanStarted extends SpNotification {
   final int from;
   final int to;
@@ -146,6 +162,13 @@ final class SpScanSpendProgress extends SpNotification {
 
 final class SpScanCompleted extends SpNotification {
   const SpScanCompleted();
+}
+
+/// The scanner has caught up with the Blindbit server, whose tip is [tip], and
+/// watches for the next block. It scans it by itself when it arrives.
+final class SpScanWaiting extends SpNotification {
+  final int tip;
+  const SpScanWaiting(this.tip);
 }
 
 final class SpScanStopped extends SpNotification {

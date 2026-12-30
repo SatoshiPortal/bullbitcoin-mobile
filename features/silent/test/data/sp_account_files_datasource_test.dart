@@ -28,39 +28,35 @@ void main() {
   );
 
   test('a written marker reads back unchanged', () async {
-    await files.writePendingScan(tempDir.path, (
-      startHeight: 975000,
-      isPaused: false,
-    ));
+    await files.writePendingScan(tempDir.path, (startHeight: 975000));
 
-    expect(await files.readPendingScan(tempDir.path), (
-      startHeight: 975000,
-      isPaused: false,
-    ));
+    expect(await files.readPendingScan(tempDir.path), (startHeight: 975000));
   });
 
-  test('a paused marker keeps its start height', () async {
-    await files.writePendingScan(tempDir.path, (
-      startHeight: 975000,
-      isPaused: true,
-    ));
+  // An earlier version kept the user's Stop in this file, as `isPaused`.
+  test('a marker an earlier version wrote unpaused still reads', () async {
+    markerFile()
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync('{"startHeight":975000,"isPaused":false}');
 
-    expect(await files.readPendingScan(tempDir.path), (
-      startHeight: 975000,
-      isPaused: true,
-    ));
+    expect(await files.readPendingScan(tempDir.path), (startHeight: 975000));
+  });
+
+  test('a marker an earlier version wrote paused is not this shape', () async {
+    markerFile()
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync('{"startHeight":975000,"isPaused":true}');
+
+    await expectLater(
+      files.readPendingScan(tempDir.path),
+      throwsFormatException,
+    );
   });
 
   test('a marker without a start height is valid', () async {
-    await files.writePendingScan(tempDir.path, (
-      startHeight: null,
-      isPaused: false,
-    ));
+    await files.writePendingScan(tempDir.path, (startHeight: null));
 
-    expect(await files.readPendingScan(tempDir.path), (
-      startHeight: null,
-      isPaused: false,
-    ));
+    expect(await files.readPendingScan(tempDir.path), (startHeight: null));
   });
 
   test('no marker on disk reads as absent', () async {
@@ -76,10 +72,7 @@ void main() {
   });
 
   test('writing null deletes the marker', () async {
-    await files.writePendingScan(tempDir.path, (
-      startHeight: 975000,
-      isPaused: false,
-    ));
+    await files.writePendingScan(tempDir.path, (startHeight: 975000));
 
     await files.writePendingScan(tempDir.path, null);
 
@@ -88,24 +81,15 @@ void main() {
   });
 
   test('the replacement leaves no temp file behind', () async {
-    await files.writePendingScan(tempDir.path, (
-      startHeight: 900000,
-      isPaused: true,
-    ));
-    await files.writePendingScan(tempDir.path, (
-      startHeight: 975000,
-      isPaused: false,
-    ));
+    await files.writePendingScan(tempDir.path, (startHeight: 900000));
+    await files.writePendingScan(tempDir.path, (startHeight: 975000));
 
     expect(
       File('${markerFile().path}.tmp').existsSync(),
       isFalse,
       reason: 'the temp file is renamed into place, never kept',
     );
-    expect(await files.readPendingScan(tempDir.path), (
-      startHeight: 975000,
-      isPaused: false,
-    ));
+    expect(await files.readPendingScan(tempDir.path), (startHeight: 975000));
   });
 
   test('unparseable contents raise FormatException', () async {
@@ -126,8 +110,8 @@ void main() {
     );
   });
 
-  test('a missing field raises FormatException', () async {
-    await markerFile().writeAsString('{"startHeight": 10}');
+  test('a missing start height raises FormatException', () async {
+    await markerFile().writeAsString('{"isPaused": false}');
 
     await expectLater(
       files.readPendingScan(tempDir.path),

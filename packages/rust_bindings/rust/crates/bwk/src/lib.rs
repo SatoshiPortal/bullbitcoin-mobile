@@ -167,6 +167,10 @@ mod frb_generated {
                     };
                     vec![20.into_dart(), kind_idx.into_dart(), subject.into_dart()].into_dart()
                 }
+                SpNotification::ScanStarting => vec![21.into_dart()].into_dart(),
+                SpNotification::ScanWaiting { tip_height } => {
+                    vec![22.into_dart(), tip_height.into_dart()].into_dart()
+                }
             }
         }
     }

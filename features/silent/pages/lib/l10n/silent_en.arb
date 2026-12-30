@@ -172,9 +172,9 @@
   "@silentConnectionFailed": {
     "description": "Silent Payments: backend connection failure status"
   },
-  "silentScanAutoScanOn": "Automatic scanning is on",
+  "silentScanAutoScanOn": "Scanning is on",
   "@silentScanAutoScanOn": {
-    "description": "Shown on the scan screen when the wallet is caught up: further scanning happens on its own, no tap needed"
+    "description": "Status shown when Silent Payments scanning is turned on"
   },
   "silentFailureInvalidAddress": "This is not a valid bitcoin or silent payment address.",
   "@silentFailureInvalidAddress": {
@@ -228,25 +228,21 @@
   "@receiveQRCode": {
     "description": "Section header for QR code display"
   },
-  "silentActivityEmpty": "Tap Scan to look for incoming silent payments",
-  "@silentActivityEmpty": {
-    "description": "Silent Payments: empty activity hint"
-  },
   "silentAddressTypeSilentPayment": "Silent Payment",
   "@silentAddressTypeSilentPayment": {
     "description": "Silent Payments: label for a silent payment address, on the badge and the receive tab"
   },
-  "silentAutoScanEntry": "Automatic scanning",
+  "silentAutoScanEntry": "Scanning",
   "@silentAutoScanEntry": {
-    "description": "Settings row with a switch that turns automatic Silent Payments scanning on or off"
+    "description": "Settings entry for the switch that turns Silent Payments scanning on or off"
   },
-  "silentAutoScanOffSubtitle": "Off, you start every scan",
+  "silentAutoScanOffSubtitle": "Off, nothing is scanned",
   "@silentAutoScanOffSubtitle": {
-    "description": "Subtitle on the automatic scanning row when the switch is off"
+    "description": "Subtitle of the scanning switch when it is off"
   },
-  "silentAutoScanOnSubtitle": "On, new blocks are scanned as they arrive",
+  "silentAutoScanOnSubtitle": "On, new blocks are scanned while the app is open",
   "@silentAutoScanOnSubtitle": {
-    "description": "Subtitle on the automatic scanning row when the switch is on"
+    "description": "Subtitle of the scanning switch when it is on"
   },
   "silentBlindbitBehindWarning": "The scan server is {count} blocks behind the chain, so recent payments may be missing until it catches up.",
   "@silentBlindbitBehindWarning": {
@@ -509,10 +505,6 @@
   "@silentReceiveGenerateNewAddress": {
     "description": "Silent Payments: generate a new taproot address button"
   },
-  "silentReceiveManualScanRequired": "Manual scan required",
-  "@silentReceiveManualScanRequired": {
-    "description": "Silent Payments: reusable address manual scan notice title"
-  },
   "silentReceiveReusableInfo": "This address is reusable. Incoming payments appear after they confirm and are scanned.",
   "@silentReceiveReusableInfo": {
     "description": "Silent Payments: reusable address info"
@@ -570,10 +562,6 @@
         "type": "int"
       }
     }
-  },
-  "silentScanCaughtUpManualDetail": "Automatic scanning is off, so you start each scan.",
-  "@silentScanCaughtUpManualDetail": {
-    "description": "Explains that scanning will not resume by itself because the user turned it off"
   },
   "silentScanChooseStartMessage": "Choose where to start scanning. Earlier means a longer scan; pick after the wallet first received funds.",
   "@silentScanChooseStartMessage": {
@@ -655,9 +643,9 @@
   "@silentScanStopButton": {
     "description": "Silent Payments: stop scan button"
   },
-  "silentScanSyncedAutoOn": "Auto scan enabled, synced",
+  "silentScanSyncedAutoOn": "Synced. New blocks are scanned while the app is open.",
   "@silentScanSyncedAutoOn": {
-    "description": "Scan screen message when the wallet is up to date and scanning continues on its own"
+    "description": "Shown on the Scan screen when the wallet is synced and scanning is on"
   },
   "silentScanSyncedManual": "Synced, automatic scanning is off",
   "@silentScanSyncedManual": {
@@ -747,7 +735,7 @@
   "silentWalletScanBehind": "Scan behind",
   "silentWalletScanRequired": "Scan needed",
   "silentWalletScanUnknown": "Scan status unknown",
-  "silentWalletScanUpToDate": "Scan up to date",
+  "silentWalletScanUpToDate": "Synced",
   "transactionListLoadingTransactions": "Loading transactions…",
   "@transactionListLoadingTransactions": {
     "description": "Message displayed while loading transactions"
@@ -771,5 +759,21 @@
   "viewerViewInExplorer": "View in explorer",
   "@viewerViewInExplorer": {
     "description": "Button to open address or transaction in block explorer"
+  },
+  "silentScanOff": "Scanning is off",
+  "@silentScanOff": {
+    "description": "Status shown when Silent Payments scanning is turned off"
+  },
+  "silentActivityNoTransactions": "No transactions yet.",
+  "@silentActivityNoTransactions": {
+    "description": "Empty Silent Payments wallet history; same text as the other wallets' empty transaction list"
+  },
+  "silentScanReconnecting": "Can't reach the server. Retrying…",
+  "@silentScanReconnecting": {
+    "description": "Shown in place of the scan progress title while a scan that lost the Silent Payments server waits for the automatic retry"
+  },
+  "silentScanRetrying": "Scan failed. Retrying…",
+  "@silentScanRetrying": {
+    "description": "Status shown while a failed Silent Payments scan is being started again, when the failure was not a lost connection"
   }
 }

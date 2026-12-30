@@ -1432,9 +1432,7 @@ void main() {
       }
       await tap(find.text('RECEIVE'));
       expect(
-        find.text(
-          enabled ? 'Automatic scanning is on' : 'Manual scan required',
-        ),
+        find.text(enabled ? 'Scanning is on' : 'Scanning is off'),
         findsOneWidget,
       );
       await tap(find.byTooltip('Close'));

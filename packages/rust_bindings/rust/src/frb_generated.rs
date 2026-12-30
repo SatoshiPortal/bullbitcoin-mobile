@@ -46,7 +46,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueNom,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -589986821;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1820659306;
 
 // Section: executor
 
@@ -2020,6 +2020,44 @@ fn wire__dart_bwk__api__sp_account__SpAccount_finalize_psbt_impl(
         },
     )
 }
+fn wire__dart_bwk__api__sp_account__SpAccount_header_tip_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    that: impl CstDecode<
+        RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SpAccount>>,
+    >,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::DcoCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "SpAccount_header_tip",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let api_that = that.cst_decode();
+            move |context| {
+                transform_result_dco::<_, _, String>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok =
+                        dart_bwk::api::sp_account::SpAccount::header_tip(&*api_that_guard)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__dart_bwk__api__sp_account__SpAccount_init_impl(
     that: impl CstDecode<
         RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SpAccount>>,
@@ -2448,7 +2486,7 @@ fn wire__dart_bwk__api__sp_account__SpAccount_restart_electrum_impl(
         },
     )
 }
-fn wire__dart_bwk__api__sp_account__SpAccount_scan_once_impl(
+fn wire__dart_bwk__api__sp_account__SpAccount_scan_continuous_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     that: impl CstDecode<
         RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SpAccount>>,
@@ -2457,7 +2495,7 @@ fn wire__dart_bwk__api__sp_account__SpAccount_scan_once_impl(
 ) {
     FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::DcoCodec, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "SpAccount_scan_once",
+            debug_name: "SpAccount_scan_continuous",
             port: Some(port_),
             mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
         },
@@ -2480,7 +2518,7 @@ fn wire__dart_bwk__api__sp_account__SpAccount_scan_once_impl(
                         }
                     }
                     let api_that_guard = api_that_guard.unwrap();
-                    let output_ok = dart_bwk::api::sp_account::SpAccount::scan_once(
+                    let output_ok = dart_bwk::api::sp_account::SpAccount::scan_continuous(
                         &*api_that_guard,
                         api_start_height,
                     )?;
@@ -10199,6 +10237,15 @@ impl SseDecode for crate::api::simple::SpNotification {
                     subject: var_subject,
                 };
             }
+            21 => {
+                return crate::api::simple::SpNotification::ScanStarting;
+            }
+            22 => {
+                let mut var_tipHeight = <u32>::sse_decode(deserializer);
+                return crate::api::simple::SpNotification::ScanWaiting {
+                    tip_height: var_tipHeight,
+                };
+            }
             _ => {
                 unimplemented!("");
             }
@@ -12405,6 +12452,10 @@ impl flutter_rust_bridge::IntoDart for crate::api::simple::SpNotification {
                 subject.into_into_dart().into_dart(),
             ]
             .into_dart(),
+            crate::api::simple::SpNotification::ScanStarting => [21.into_dart()].into_dart(),
+            crate::api::simple::SpNotification::ScanWaiting { tip_height } => {
+                [22.into_dart(), tip_height.into_into_dart().into_dart()].into_dart()
+            }
             _ => {
                 unimplemented!("");
             }
@@ -14698,6 +14749,13 @@ impl SseEncode for crate::api::simple::SpNotification {
                 <dart_bwk::api::types::SpValidationFailureKind>::sse_encode(kind, serializer);
                 <String>::sse_encode(subject, serializer);
             }
+            crate::api::simple::SpNotification::ScanStarting => {
+                <i32>::sse_encode(21, serializer);
+            }
+            crate::api::simple::SpNotification::ScanWaiting { tip_height } => {
+                <i32>::sse_encode(22, serializer);
+                <u32>::sse_encode(tip_height, serializer);
+            }
             _ => {
                 unimplemented!("");
             }
@@ -16628,6 +16686,13 @@ mod io {
                         subject: ans.subject.cst_decode(),
                     }
                 }
+                21 => crate::api::simple::SpNotification::ScanStarting,
+                22 => {
+                    let ans = unsafe { self.kind.ScanWaiting };
+                    crate::api::simple::SpNotification::ScanWaiting {
+                        tip_height: ans.tip_height.cst_decode(),
+                    }
+                }
                 _ => unreachable!(),
             }
         }
@@ -18484,6 +18549,14 @@ mod io {
     }
 
     #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_rust_bindings_wire__dart_bwk__api__sp_account__SpAccount_header_tip(
+        port_: i64,
+        that: usize,
+    ) {
+        wire__dart_bwk__api__sp_account__SpAccount_header_tip_impl(port_, that)
+    }
+
+    #[unsafe(no_mangle)]
     pub extern "C" fn frbgen_rust_bindings_wire__dart_bwk__api__sp_account__SpAccount_init(
         that: usize,
         sink: *mut wire_cst_list_prim_u_8_strict,
@@ -18590,12 +18663,12 @@ mod io {
     }
 
     #[unsafe(no_mangle)]
-    pub extern "C" fn frbgen_rust_bindings_wire__dart_bwk__api__sp_account__SpAccount_scan_once(
+    pub extern "C" fn frbgen_rust_bindings_wire__dart_bwk__api__sp_account__SpAccount_scan_continuous(
         port_: i64,
         that: usize,
         start_height: *mut u32,
     ) {
-        wire__dart_bwk__api__sp_account__SpAccount_scan_once_impl(port_, that, start_height)
+        wire__dart_bwk__api__sp_account__SpAccount_scan_continuous_impl(port_, that, start_height)
     }
 
     #[unsafe(no_mangle)]
@@ -21847,6 +21920,7 @@ mod io {
         HeaderProgressFailed: wire_cst_SpNotification_HeaderProgressFailed,
         Reorg: wire_cst_SpNotification_Reorg,
         ValidationFailed: wire_cst_SpNotification_ValidationFailed,
+        ScanWaiting: wire_cst_SpNotification_ScanWaiting,
         nil__: (),
     }
     #[repr(C)]
@@ -21942,6 +22016,11 @@ mod io {
     pub struct wire_cst_SpNotification_ValidationFailed {
         kind: i32,
         subject: *mut wire_cst_list_prim_u_8_strict,
+    }
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    pub struct wire_cst_SpNotification_ScanWaiting {
+        tip_height: u32,
     }
     #[repr(C)]
     #[derive(Clone, Copy)]

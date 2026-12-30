@@ -4,6 +4,7 @@ import 'package:silent/src/domain/entities/sp_coin.dart';
 import 'package:silent/src/domain/entities/sp_notif_log.dart';
 import 'package:silent/src/domain/entities/sp_notification.dart';
 import 'package:silent/src/domain/entities/sp_payment.dart';
+import 'package:silent/src/domain/entities/sp_scan_status.dart';
 import 'package:silent/src/domain/entities/sp_update.dart';
 import 'package:silent/src/domain/entities/sp_wallet.dart';
 import 'package:silent/src/domain/sp_config.dart';
@@ -92,8 +93,15 @@ abstract interface class SpAccountRepository {
   @useResult
   Result<BitcoinNetwork?, SilentFailure> network();
 
-  /// Latest header-store tip seen from header progress, or null if unknown.
+  /// Latest header-store tip seen from header progress or [refreshChainTip],
+  /// or null if unknown.
   int? chainTip();
+
+  /// Read the tip from the header store. bwk reports it only while catching
+  /// up two or more blocks, not after a restart or reconnect with a current
+  /// store, nor for each new block. Raises `SilentChainTipChanged` when it
+  /// moved up; does nothing without a session.
+  Future<void> refreshChainTip();
 
   /// Monotonic revision of the session and scan state. An automatic scan reads
   /// it before deciding, and the repository refuses to launch when the state
@@ -101,9 +109,25 @@ abstract interface class SpAccountRepository {
   /// longer the one in front of it.
   int get scanRevision;
 
-  /// A failed automatic scan in this session may be retried without granting
-  /// automatic resumption across account reopen or process restart.
-  bool get canRetryAutomaticScan;
+  /// True while a scanner is alive and has not been asked to stop: in a pass,
+  /// watching for the next block, or started and not yet heard from. Not the
+  /// same as the scan status, which keeps showing a retry until the scanner
+  /// that was started for it has reached the server.
+  bool get isScannerRunning;
+
+  /// The app left the foreground, so the scanner may no longer follow the
+  /// chain: it does not end at the tip, it keeps watching for the next block.
+  /// Ends it when it is only waiting for a block; a pass in flight finishes
+  /// first, then ends it. Scanning stays on: the next sync tick in the
+  /// foreground starts the scanner again.
+  Future<void> stopFollowingWhenIdle();
+
+  /// What the scanner is doing. A new listener gets the current value first,
+  /// then every change, for as long as the app runs: the stream outlives the
+  /// session.
+  Stream<SpScanStatus> get scanStatus;
+
+  SpScanStatus get scanStatusNow;
 
   /// Latest block available from the live session's Blindbit server. Async: the
   /// tip is read over HTTP, not from the account's electrum cursor, which lags

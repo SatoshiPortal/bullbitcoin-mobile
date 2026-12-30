@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:primitives/primitives.dart';
+import 'package:silent/src/domain/silent_failure.dart';
 import 'package:silent/src/domain/entities/sp_notif_log.dart';
 import 'package:silent/src/domain/entities/sp_notification.dart';
 import 'package:silent/src/domain/entities/sp_update.dart';
@@ -9,23 +11,33 @@ import 'package:silent/src/domain/usecases/watch_sp_notification_log_usecase.dar
 import 'package:silent/src/domain/usecases/watch_sp_updates_usecase.dart';
 import 'package:bull_logger/bull_logger.dart';
 
-/// Re-runs the SP sync when the chain tip lands, and retries a foreground scan
-/// that failed.
+/// Keeps the scanner running while scanning is on and the app is in front: it
+/// re-runs the SP sync when a session opens, when the chain tip lands, when the
+/// app returns to the foreground, and after the scanner failed or was stopped.
 ///
-/// A sync tick judges the scan policy with whatever tip it has, and at app start
-/// it usually runs before the header store has reported one, so it declines and
-/// nothing would resume the scan until the next foreground. Watching for the tip
-/// keeps that decision from depending on which finishes first.
+/// The scanner the sync starts keeps watching for new blocks by itself. It
+/// asks the server every two seconds while it waits, so it is stopped when the
+/// app leaves the foreground and started again by the sync on return.
 ///
-/// Both jobs are foreground-only: bwk's scan holds the account lock, and a
-/// backgrounded process can be frozen or killed mid-scan. A scan that fails
-/// while the app is in front is retried a bounded number of times with a
-/// growing delay, then left alone until the next tip or foreground.
+/// The sync does nothing when the scanner already runs, so running it again
+/// costs little, and each of these moments is one where it may not.
+///
+/// bwk's scanner ends on its first failure, so this starts it again, with a
+/// growing delay, for as long as the app stays in front. A scan that lost the
+/// server is retried every few seconds, since it picks up as soon as the
+/// network returns; any other failure backs off to about a minute, since it
+/// may well fail the same way again.
 class SpTipWatcher {
-  /// Three attempts, at 2 s, 4 s and 8 s: long enough to ride out a dropped
-  /// connection or a server restart, short enough to give up before the user
-  /// wonders whether the app is stuck.
-  static const int _maxRetries = 3;
+  /// The delay doubles from 2 s. A lost server stops at 8 s: a retry costs the
+  /// server one small request. Any other failure stops at 64 s.
+  static const int _maxDelayDoublingsUnreachable = 2;
+  static const int _maxDelayDoublings = 5;
+
+  /// A sync that fails before it starts any scanner (the wallet cannot be
+  /// read, the old scanner is still ending) is tried again this many times in
+  /// a row. Past that it is something waiting will not fix: the next session,
+  /// tip or return to the app tries again.
+  static const int _maxSyncRetries = 5;
 
   final WatchSpUpdatesUsecase _watchSpUpdatesUsecase;
   final SyncSpWalletUsecase _syncSpWalletUsecase;
@@ -37,6 +49,7 @@ class SpTipWatcher {
   StreamSubscription<bool>? _foregroundSubscription;
   Timer? _retry;
   int _attempts = 0;
+  int _syncFailures = 0;
   bool _foreground;
   int? _lastHandledTip;
 
@@ -55,10 +68,19 @@ class SpTipWatcher {
         .updates
         .listen((line) {
           switch (line.notification) {
-            case SpScanFailed():
-              _scheduleRetry();
-            case SpScanCompleted() || SpScanStopped():
+            case SpScanFailed(:final failure):
+              _scheduleRetry(
+                isUnreachable: failure is SilentBackendUnreachable,
+              );
+            // The scanner got through: nothing to retry.
+            case SpScanCompleted() || SpScanWaiting():
               _resetRetry();
+            // The scanner was stopped. When the user turned scanning off the
+            // sync does nothing. When the app had stopped it on leaving the
+            // foreground and is already back, nothing else starts it again.
+            case SpScanStopped():
+              _resetRetry();
+              if (_foreground) unawaited(_sync());
             default:
               break;
           }
@@ -68,40 +90,59 @@ class SpTipWatcher {
 
   Future<void> dispose() async {
     _resetRetry();
-    await _notificationSubscription?.cancel();
-    await _foregroundSubscription?.cancel();
-    await _subscription?.cancel();
+    final cancels = [
+      ?_notificationSubscription?.cancel(),
+      ?_foregroundSubscription?.cancel(),
+      ?_subscription?.cancel(),
+    ];
+    // Cleared before the cancels are awaited: a sync that returns meanwhile
+    // must already find the watcher stopped.
     _notificationSubscription = null;
     _foregroundSubscription = null;
     _subscription = null;
     _lastHandledTip = null;
+    await Future.wait(cancels);
   }
 
   void _onUpdate(SilentUpdate update) {
-    if (!_foreground || update is! SilentChainTipChanged) return;
-    // One sync per height: header progress reports the same tip repeatedly
-    // while it works through a batch.
-    if (update.tip == _lastHandledTip) return;
-    _lastHandledTip = update.tip;
-    unawaited(_sync());
+    switch (update) {
+      // A new session has no scanner yet, and announces the tip the last one
+      // already announced: forget that one, so it is not taken for a repeat.
+      case SilentSetupChanged():
+        _lastHandledTip = null;
+        if (_foreground) unawaited(_sync());
+      case SilentChainTipChanged(:final tip):
+        // One sync per height: header progress reports the same tip
+        // repeatedly while it works through a batch.
+        if (!_foreground || tip == _lastHandledTip) return;
+        _lastHandledTip = tip;
+        unawaited(_sync());
+      case SilentBalanceChanged():
+        break;
+    }
   }
 
   void _onForeground(bool foreground) {
     if (foreground == _foreground) return;
     _foreground = foreground;
     _resetRetry();
-    // The normal wallet sync also runs on resume. A deferred retry covers the
-    // case where that tick saw a still-running scan before the failure arrived.
-    if (foreground) _scheduleRetry();
+    if (!foreground) {
+      unawaited(_syncSpWalletUsecase.stopFollowing());
+      return;
+    }
+    unawaited(_sync());
   }
 
-  void _scheduleRetry() {
-    if (!_foreground || _retry != null || _attempts >= _maxRetries) return;
-    final delay = Duration(seconds: 2 << _attempts);
+  void _scheduleRetry({bool isUnreachable = false}) {
+    if (!_foreground || _retry != null) return;
+    final doublings = isUnreachable
+        ? _maxDelayDoublingsUnreachable
+        : _maxDelayDoublings;
+    final delay = Duration(seconds: 2 << min(_attempts, doublings));
     _retry = Timer(delay, () {
       _retry = null;
       _attempts++;
-      unawaited(_sync(resumeOnly: true));
+      unawaited(_sync());
     });
   }
 
@@ -109,15 +150,22 @@ class SpTipWatcher {
     _retry?.cancel();
     _retry = null;
     _attempts = 0;
+    _syncFailures = 0;
   }
 
-  Future<void> _sync({bool resumeOnly = false}) async {
-    final result = await (resumeOnly
-        ? _syncSpWalletUsecase.execute(resumeOnly: true)
-        : _syncSpWalletUsecase.execute());
-    if (result case Err(:final failure)) {
-      log.warning('SpTipWatcher: sync failed: ${failure.runtimeType}');
-      if (resumeOnly) _scheduleRetry();
+  Future<void> _sync() async {
+    final result = await _syncSpWalletUsecase.execute();
+    // Disposed while the sync was in flight: nothing more is scheduled.
+    if (_subscription == null) return;
+    switch (result) {
+      case Ok():
+        _syncFailures = 0;
+      case Err(:final failure):
+        log.warning('SpTipWatcher: sync failed: ${failure.runtimeType}');
+        // The scanner was not started, so no failure of its own will ask for
+        // the next attempt.
+        if (++_syncFailures > _maxSyncRetries) return;
+        _scheduleRetry(isUnreachable: failure is SilentBackendUnreachable);
     }
   }
 }

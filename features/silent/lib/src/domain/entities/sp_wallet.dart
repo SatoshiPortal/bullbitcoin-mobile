@@ -17,13 +17,9 @@ class SilentWallet {
   final SilentBalance balance;
   final bool isScanning;
 
-  /// True when a manual scan left a resume marker on disk, so a restart can
-  /// pick the scan up instead of waiting for the user.
+  /// True while a catch-up the user started has not reached the tip. It is
+  /// recorded on disk, so a restart resumes it however far behind it is.
   final bool hasPendingScan;
-
-  /// True when the pending scan was stopped by the user: it is reported, not
-  /// resumed automatically.
-  final bool isPendingScanPaused;
   final int? lastScannedHeight;
 
   const SilentWallet({
@@ -32,7 +28,6 @@ class SilentWallet {
     required this.balance,
     required this.isScanning,
     this.hasPendingScan = false,
-    this.isPendingScanPaused = false,
     this.lastScannedHeight,
   });
 }

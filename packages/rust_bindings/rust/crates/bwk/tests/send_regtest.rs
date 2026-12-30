@@ -4,6 +4,8 @@
 use dart_bwk::api::sp_account::SpAccount;
 use dart_bwk::api::types::{CoinSource, RecipientView, SpNetwork, UnifiedCoinStatus};
 
+mod common;
+
 fn should_run() -> bool {
     std::env::var("SP_NETWORK_TESTS").as_deref() == Ok("1")
 }
@@ -28,6 +30,13 @@ fn make_account(name: &str, dir: &std::path::Path) -> SpAccount {
         None,
     )
     .expect("create account")
+}
+
+/// Helper: scan up to the Blindbit tip of the regtest defaults.
+fn scan_to_tip(acc: &SpAccount) {
+    let defaults = dart_bwk::api::regtest::get_regtest_defaults();
+    assert!(defaults.is_ok, "minta unreachable: {}", defaults.error);
+    common::scan_to_tip(acc, &defaults.blindbit_url);
 }
 
 /// Helper: confirmed balance of the taproot sub-account, from its unspent coins.
@@ -100,7 +109,7 @@ fn send_pure_sp() {
     mine_block(&client);
 
     // Scan to pick up the SP coin.
-    acc.scan_once(None).expect("scan failed");
+    scan_to_tip(&acc);
     let balance_before = acc.confirmed_balance().expect("confirmed_balance");
     assert!(
         balance_before >= 100_000,
@@ -133,7 +142,7 @@ fn send_pure_sp() {
     mine_block(&client);
 
     // Scan again and verify balance decreased.
-    acc.scan_once(None).expect("second scan failed");
+    scan_to_tip(&acc);
     let balance_after = acc.confirmed_balance().expect("confirmed_balance");
     // Balance decreased by at least fee (self-send returns change + output).
     assert!(
@@ -211,7 +220,7 @@ fn send_mixed() {
     let sp_addr = acc.sp_address().expect("sp_address");
     fund_sp(&client, &sp_addr, 50_000);
     mine_block(&client);
-    acc.scan_once(None).expect("scan");
+    scan_to_tip(&acc);
     assert!(
         acc.confirmed_balance().expect("confirmed_balance") >= 50_000,
         "SP not funded"

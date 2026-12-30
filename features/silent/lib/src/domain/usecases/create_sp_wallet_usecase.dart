@@ -9,7 +9,7 @@ import 'package:primitives/primitives.dart';
 import 'package:silent/src/domain/entities/sp_backend_config.dart';
 import 'package:silent/src/domain/silent_failure.dart';
 import 'package:silent/src/domain/usecases/get_sp_secret_usecase.dart';
-import 'package:silent/src/domain/usecases/scan_sp_wallet_usecase.dart';
+import 'package:silent/src/domain/usecases/set_sp_auto_scan_usecase.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:meta/meta.dart';
 import 'package:secrets/secrets.dart' show Secret;
@@ -23,7 +23,7 @@ class CreateSpWalletUsecase {
   final SpAccountRepository _repository;
   final SpAccountFilesPort _files;
   final SpBackendConfigRepository _configRepository;
-  final ScanSpWalletUsecase _scanSpWalletUsecase;
+  final SetSpAutoScanUsecase _setSpAutoScanUsecase;
 
   final SpSessionGuard _guard;
   final bool Function()? _featureEnabled;
@@ -36,10 +36,10 @@ class CreateSpWalletUsecase {
     required this._repository,
     required this._files,
     required this._configRepository,
-    required this._scanSpWalletUsecase,
+    required this._setSpAutoScanUsecase,
   }) : _guard = guard ?? SpSessionGuard();
 
-  /// [scanFromNow] seeds the scan cursor at the current tip so the wallet skips
+  /// [scanFromNow] turns scanning on from the current tip, so the wallet skips
   /// its history. Leave it false to let the user pick a start height instead.
   @useResult
   Future<Result<void, SilentFailure>> execute({
@@ -233,7 +233,7 @@ class CreateSpWalletUsecase {
       if (await _checkActive(network) case final Err<void, SilentFailure> err) {
         return err;
       }
-      if (scanFromNow) await _seedScanCursor();
+      if (scanFromNow) await _scanFromTip();
       if (await _checkActive(network) case final Err<void, SilentFailure> err) {
         return err;
       }
@@ -270,26 +270,28 @@ class CreateSpWalletUsecase {
   Err<void, SilentFailure> _preferencesReadFailure() =>
       const Err(SilentUnexpected('SP wallet create failed'));
 
-  /// Scan tip to tip, which covers roughly no blocks and exists only to record
-  /// a cursor. A failure leaves the cursor unset, which just means the user
-  /// starts the first scan by hand, so it must not fail a setup whose wallet
-  /// and config already exist.
-  Future<void> _seedScanCursor() async {
+  /// Turn scanning on from the tip. A failure leaves the wallet unscanned,
+  /// which just means the user starts the first scan by hand, so it must not
+  /// fail a setup whose wallet and config already exist.
+  Future<void> _scanFromTip() async {
     try {
       final int tip;
       switch (await _repository.currentBlockHeight()) {
         case Err(:final failure):
-          log.warning('SP scan cursor seed failed: ${failure.runtimeType}');
+          log.warning('SP scan from tip failed: ${failure.runtimeType}');
           return;
         case Ok(:final value):
           tip = value;
       }
-      final result = await _scanSpWalletUsecase.execute(startHeight: tip);
+      final result = await _setSpAutoScanUsecase.execute(
+        isEnabled: true,
+        startHeight: tip,
+      );
       if (result case Err(:final failure)) {
-        log.warning('SP scan cursor seed failed: ${failure.runtimeType}');
+        log.warning('SP scan from tip failed: ${failure.runtimeType}');
       }
     } catch (e) {
-      log.warning('SP scan cursor seed failed: ${e.runtimeType}');
+      log.warning('SP scan from tip failed: ${e.runtimeType}');
     }
   }
 }

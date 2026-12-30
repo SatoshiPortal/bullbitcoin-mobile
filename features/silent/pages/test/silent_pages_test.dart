@@ -12,6 +12,7 @@ import 'package:silent_pages/silent_pages.dart'
         SpScanNudgeCard,
         SpScanStartDisplay,
         SpScanStartSection,
+        SpScanStatusSection,
         SpSettingsPage,
         SpSetupPage,
         SpTransactionDirectionDisplay,
@@ -240,6 +241,33 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Start scan from 898992'));
     expect(height, 898992);
   });
+
+  _testSemantics(
+    'the scan action stops while scanning is on, starts while off',
+    (tester) async {
+      final tapped = <String>[];
+      Widget page({required bool isOn}) => SpScanPage(
+        autoScanEnabled: isOn,
+        content: SpScanStatusSection.resume(
+          isInterrupted: false,
+          blocksBehind: 12,
+          isAutoScanEnabled: isOn,
+          onScan: () => tapped.add('start'),
+          onStop: () => tapped.add('stop'),
+        ),
+      );
+      await _pump(tester, page(isOn: true));
+      expect(find.text('Scanning is on'), findsOneWidget);
+      expect(find.bySemanticsLabel('Start scan'), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Stop'));
+
+      await _pump(tester, page(isOn: false));
+      expect(find.text('Scanning is off'), findsOneWidget);
+      expect(find.bySemanticsLabel('Stop'), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Start scan'));
+      expect(tapped, ['stop', 'start']);
+    },
+  );
 
   _testSemantics('settings rows dispatch and a disabled delete stays inert', (
     tester,
@@ -490,10 +518,7 @@ void main() {
           onSend: () => sent++,
         ),
       );
-      expect(
-        find.text('Tap Scan to look for incoming silent payments'),
-        findsOneWidget,
-      );
+      expect(find.text('No transactions yet.'), findsOneWidget);
       await tester.tap(find.byTooltip('Silent Payments Wallet Settings'));
       await tester.tap(find.bySemanticsLabel('Scan behind'));
       await tester.tap(find.text('Coins'));
