@@ -1657,7 +1657,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('TEST RECOVERY'), findsNothing);
       await _pumpUntilFound(tester, find.text('TEST RECOVERY'));
-      expect(find.text('Encrypted Vault created!'), findsOneWidget);
+      expect(find.text('BACKUP COMPLETED'), findsOneWidget);
       expect(testRuns, 0);
       await tester.ensureVisible(find.text('TEST RECOVERY'));
       await tester.tap(find.text('TEST RECOVERY'));
