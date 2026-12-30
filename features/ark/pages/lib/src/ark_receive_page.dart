@@ -88,7 +88,6 @@ class ArkReceivePage extends StatelessWidget {
   final Widget? amountInput;
   final VoidCallback onBack;
   final ValueChanged<bool> onSelect;
-  final ValueChanged<String> onCopy;
   final VoidCallback? onGenerate;
 
   const ArkReceivePage({
@@ -97,7 +96,6 @@ class ArkReceivePage extends StatelessWidget {
     required this.amountInput,
     required this.onBack,
     required this.onSelect,
-    required this.onCopy,
     required this.onGenerate,
   });
 
@@ -209,42 +207,21 @@ class ArkReceivePage extends StatelessWidget {
                       ),
                     if (data.destination case final destination?) ...[
                       const Gap(BullSpacing.md),
-                      // As the app shows a receive address: its label, then
-                      // one line in a bordered tile; a tap copies it.
-                      Text(
-                        destinationLabel,
-                        style: context.bullType.body.copyWith(
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const Gap(6),
-                      SizedBox(
-                        height: 56,
-                        child: Semantics(
-                          button: true,
-                          label: destination,
-                          onTap: () => onCopy(destination),
-                          excludeSemantics: true,
-                          child: BullBorderedTile(
-                            backgroundColor: context.bull.surface,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: BullSpacing.md,
-                            ),
-                            onTap: () => onCopy(destination),
-                            onLongPress: () => onCopy(destination),
-                            child: Align(
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                destination,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: context.bullType.body.copyWith(
-                                  decoration: TextDecoration.underline,
-                                  decorationStyle: TextDecorationStyle.dotted,
-                                ),
-                              ),
-                            ),
-                          ),
+                      // As Receive: one line under the QR, a tap opens the whole value, a long press copies it.
+                      BullTextLink(
+                        oneLine: true,
+                        textAlign: TextAlign.center,
+                        text: destination,
+                        semanticsLabel: '$destinationLabel: $destination',
+                        copyValue: destination,
+                        copiedMessage: loc.arkCopied,
+                        onLongPressHint: loc.arkCopy,
+                        onTap: () => BullIdentifierSheet.show(
+                          context,
+                          title: destinationLabel,
+                          value: destination,
+                          copyLabel: loc.arkCopy,
+                          copiedMessage: loc.arkCopied,
                         ),
                       ),
                       if (hasFacts) ...[

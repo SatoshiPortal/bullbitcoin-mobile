@@ -5,7 +5,6 @@ import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
-import 'package:atlas/frames/pages/receive_fixture.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// What each Lightning variant of the receive route shows: the amount typed,
@@ -115,7 +114,6 @@ class ArkReceiveFrame extends StatelessWidget {
           entry.id,
           value ? 'lightning-amount' : 'ark',
         ),
-        onCopy: (value) => copyReceiveFixture(context, value),
         onGenerate: switch (amount?.sats) {
           null || 0 => null,
           _ => () => AtlasFixtureVariants.select(

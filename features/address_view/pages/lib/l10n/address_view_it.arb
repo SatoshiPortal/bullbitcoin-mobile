@@ -13,11 +13,7 @@
   "addressViewReceiveType": "Ricezione",
   "addressViewChangeAddressesDescription": "Mostra gli indirizzi di resto del portafoglio",
   "addressViewerTitle": "Indirizzo",
-  "viewerTapToCopy": "Tocca per copiare",
   "viewerViewInExplorer": "Visualizza nell'explorer",
-  "viewerCopyLink": "Copiare link",
-  "viewerAddressTab": "Indirizzo",
-  "viewerPaymentUriTab": "URI di pagamento",
   "addressViewErrorWalletNotFound": "Impossibile trovare questo portafoglio.",
   "addressViewErrorLoadFailed": "Impossibile caricare i tuoi indirizzi. Riprova.",
   "copiedToClipboard": "Copiato negli appunti",
@@ -27,5 +23,7 @@
   "exchangeDcaAddressLabelLiquid": "Indirizzo Liquid",
   "exchangeDcaAddressLabelLightning": "Indirizzo Lightning",
   "destinationExpectedType": "Inserisci o scansiona un {type} valido.",
-  "sendTo": "A"
+  "sendTo": "A",
+  "copyDialogButton": "Copia",
+  "detailsShare": "Condividi"
 }

@@ -61,7 +61,7 @@ void main() {
     final clipboard = _mockClipboard(tester);
     final selected = await mountArkVariant(tester, 'ark-receive');
     await tester.pumpAndSettle();
-    await tester.tap(find.text(demoArkAddress));
+    await tester.longPress(find.bySemanticsLabel('Address: $demoArkAddress'));
     await tester.pumpAndSettle();
     expect(clipboard(), demoArkAddress);
     expect(find.text('Copied to clipboard'), findsOneWidget);
@@ -79,7 +79,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(selected['ark-receive'], 'lightning-invoice');
     final invoice = demoArkInvoice25000;
-    await tester.tap(find.text(invoice));
+    final request = find.bySemanticsLabel('Invoice: $invoice');
+    await tester.ensureVisible(request);
+    await tester.longPress(request);
     await tester.pumpAndSettle();
     expect(clipboard(), invoice);
     final page = tester.widget<ArkReceivePage>(find.byType(ArkReceivePage));

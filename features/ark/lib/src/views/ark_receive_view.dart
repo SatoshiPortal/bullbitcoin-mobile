@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:ark/ark.dart' show ArkDestinationKind;
 import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:primitives/primitives.dart' show Sats;
 
 import '../ark_amount.dart';
@@ -131,15 +130,9 @@ class _ArkReceiveViewState extends State<ArkReceiveView> {
           : null,
       onBack: () => Navigator.pop(context),
       onSelect: _select,
-      onCopy: _copy,
       onGenerate: state is ArkReceiveLoading || _amount.isEmpty
           ? null
           : () => widget.cubit.request(lightning: true, amount: _amount),
     );
-  }
-
-  void _copy(String value) {
-    Clipboard.setData(ClipboardData(text: value));
-    BullSnackBar.show(context, message: context.loc.copied);
   }
 }

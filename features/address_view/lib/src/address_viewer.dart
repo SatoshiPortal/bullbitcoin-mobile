@@ -1,15 +1,13 @@
-import 'package:bull_ui/bull_ui.dart' show BullSnackBar;
 import 'package:address_view_pages/address_view_pages.dart'
-    show ReceiveAddressDetailDialog, ReceiveAddressText;
-import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+    show AddressViewLocalizations, ReceiveAddressText;
+import 'package:bull_ui/bull_ui.dart'
+    show BullIdentifierSheet, copyWithFeedback;
 import 'package:material_ui/material_ui.dart';
-import 'package:mempool/mempool.dart';
 import 'package:primitives/primitives.dart' as primitives show Network;
-import 'package:primitives/primitives.dart'
-    show BitcoinNetwork, LiquidNetwork, NetworkCapabilities, NetworkCapability;
+import 'package:primitives/primitives.dart' show BitcoinNetwork, LiquidNetwork;
 import 'package:satoshifier/satoshifier.dart';
-import 'package:url_launcher/url_launcher.dart';
+
+import 'address_identifier_sheet.dart';
 
 /// Displays a blockchain address; resolves explorer and clipboard actions.
 class AddressViewer extends StatelessWidget {
@@ -40,19 +38,15 @@ class AddressViewer extends StatelessWidget {
     textAlign: textAlign,
     wrap: wrap,
     onOpen: () => showDetail(context, data: data, clipboardText: clipboardText),
-    onCopy: () {
-      Clipboard.setData(ClipboardData(text: clipboardText ?? data));
-      BullSnackBar.show(
-        context,
-        message: ReceiveAddressDetailDialog.copiedMessage(context),
-      );
-    },
+    onCopy: () => copyWithFeedback(
+      context,
+      clipboardText ?? data,
+      AddressViewLocalizations.of(context).copiedToClipboard,
+    ),
   );
 
-  static Future<String?> _getExplorerUrlFor(
-    String data,
-    MempoolLinks links,
-  ) async {
+  /// The address and network an explorer can open, or null for anything else.
+  static Future<(String, primitives.Network)?> _onChain(String data) async {
     final parsed = await Satoshifier.tryParse(data);
     final (address, network) = switch (parsed) {
       BitcoinAddress(:final address, :final network) ||
@@ -70,53 +64,43 @@ class AddressViewer extends StatelessWidget {
       Network.liquidRegtest => LiquidNetwork.regtest,
       null => null,
     };
-    if (address == null ||
-        concrete == null ||
-        !NetworkCapabilities.supports(
-          concrete,
-          NetworkCapability.publicExplorer,
-        )) {
-      return null;
-    }
-    final link = await links.address(address, network: concrete);
-    return link.fold((uri) => uri.toString(), (_) => null);
+    return address == null || concrete == null ? null : (address, concrete);
   }
 
-  /// Opens the detail dialog from any tappable address region.
+  /// Opens the full value and its actions from any tappable address region.
+  ///
+  /// The sheet shows and copies [clipboardText] when given, so what is read is what is copied; the explorer always opens the address in [data].
   static Future<void> showDetail(
     BuildContext context, {
     required String data,
     String? clipboardText,
-  }) {
-    final links = context.read<MempoolLinks>();
-    final copy = ReceiveAddressDetailDialog.localizedCopy(context);
-    final copiedMessage = ReceiveAddressDetailDialog.copiedMessage(context);
-    return ReceiveAddressDetailDialog.show(
+  }) async {
+    final onChain = await _onChain(data);
+    if (!context.mounted) return;
+    final loc = AddressViewLocalizations.of(context);
+    final value = clipboardText ?? data;
+    final onExplorer = onChain == null
+        ? null
+        : AddressIdentifierSheet.explorerAction(
+            context,
+            address: onChain.$1,
+            network: onChain.$2,
+            failureMessage: loc.oopsSomethingWentWrong,
+          );
+    return BullIdentifierSheet.show(
       context,
-      builder: (dialogContext) {
-        void copyAndClose(String text, {bool checkMounted = false}) {
-          Clipboard.setData(ClipboardData(text: text));
-          if (checkMounted && !dialogContext.mounted) return;
-          Navigator.of(dialogContext).pop();
-          BullSnackBar.show(dialogContext, message: copiedMessage);
-        }
-
-        return ReceiveAddressDetailDialog(
-          data: data,
-          clipboardText: clipboardText ?? data,
-          copy: copy,
-          getExplorerUrl: () => _getExplorerUrlFor(data, links),
-          onCopy: copyAndClose,
-          onCopyLink: (url) => copyAndClose(url, checkMounted: true),
-          onOpenLink: (url) async {
-            if (dialogContext.mounted) Navigator.of(dialogContext).pop();
-            await launchUrl(
-              Uri.parse(url),
-              mode: LaunchMode.externalApplication,
-            );
-          },
-        );
-      },
+      title: loc.addressViewerTitle,
+      value: value,
+      copyLabel: loc.copyDialogButton,
+      copiedMessage: loc.copiedToClipboard,
+      shareLabel: loc.detailsShare,
+      onShare: AddressIdentifierSheet.shareAction(
+        context,
+        address: value,
+        failureMessage: loc.oopsSomethingWentWrong,
+      ),
+      explorerLabel: onExplorer == null ? null : loc.viewerViewInExplorer,
+      onExplorer: onExplorer,
     );
   }
 }

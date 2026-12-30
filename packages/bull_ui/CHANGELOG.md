@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Remove `BullAddressText` and `BullCopyAction`: a copyable value is `BullCopyValue`, red and underlined, copied by a tap; `small` draws it at caption size.
 - Remove unused widgets: `BullActionBar`, `BullActionBarItem`, `BullActionButtons`, `BullConfirmationHeader`, `BullLanguagePicker`, `BullOnchainSendInfoSection`, `BullOnchainSendLabels`, `BullPaymentPreparationView`, `BullPaymentViewSwitch`, `BullPaymentViews`, `BullPriceCard`, `BullReferenceNotice`, `BullStepBar`, `BullSwipeAction`, `BullSyncButton`, `BullTabMenuVerticalButton`, `BullToolButton`, `BullTransactionDetailsPage`, `BullTransactionDirectionBadge`, `BullTransactionListItem`, `BullTransactionListItemData` and `BullTransactionStatusRow`, none of them referenced outside the kit. `BullActionBarSurface`, taken from the deleted `bull_action_bar.dart`, stays exported.
 - `BullScreenPrivacyGate` takes `protectionGranted`, the capture permission as it stands when the gate is built, and `protectionChanges`, its live updates, so a secret is hidden when the OS protection is revoked after the gate allowed it — even when the revocation settles before the gate is first built — and a later confirmed permission draws it again. `protectionGranted` is required: the feed is a broadcast stream, so it cannot supply what settled before the gate listened.
 - Add `BullKeyboardActions.onDone`, run when Done on the iOS accessory bar is tapped, so a form can apply its value there: the iOS number pad has no check key.

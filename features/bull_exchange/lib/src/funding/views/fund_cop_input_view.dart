@@ -3,7 +3,7 @@ import 'package:bull_exchange/src/funding/presentation/fund_flow.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
-        BullCopyField,
+        BullCopyValue,
         BullDropdown,
         BullFadingLinearProgress,
         BullNotice,
@@ -91,10 +91,11 @@ class _FundCopInputViewState extends State<FundCopInputView> {
             const Gap(24.0),
             _label(context, context.loc.fundExchangeCopSenderName),
             const Gap(8.0),
-            BullCopyField(
-              text: widget.senderName,
+            BullCopyValue(
+              value: widget.senderName,
+              semanticsLabel:
+                  '${context.loc.fundExchangeCopSenderName}: ${widget.senderName}',
               copiedMessage: BullUiLocalizations.of(context).copiedToClipboard,
-              backgroundColor: context.bull.cardBackground,
             ),
             const Gap(24.0),
             _label(context, context.loc.fundExchangeCopIssuingBank),

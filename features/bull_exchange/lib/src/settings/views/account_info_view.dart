@@ -8,7 +8,6 @@ import '../domain/exchange_settings_failure.dart';
 import '../presentation/exchange_settings_failure_l10n.dart';
 
 import 'package:bull_ui/bull_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -52,17 +51,6 @@ class _AccountInfoViewState extends State<AccountInfoView> {
               firstName: info.firstName,
               lastName: info.lastName,
             ),
-      onCopy: info == null
-          ? null
-          : () {
-              Clipboard.setData(
-                ClipboardData(text: info.userNumber.toString()),
-              );
-              BullSnackBar.show(
-                context,
-                message: loc.exchangeAccountInfoUserNumberCopiedMessage,
-              );
-            },
     );
   }
 }

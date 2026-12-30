@@ -1,7 +1,6 @@
 import 'package:ark/ark.dart';
 import 'package:bull_ark/src/views/ark_receive_view.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullBorderedTile, BullQrCode, ValueKey;
+import 'package:bull_ui/bull_ui.dart' show BullQrCode, ValueKey;
 import 'package:ark_pages/ark_pages.dart' show ArkReceivePage;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Size;
@@ -13,7 +12,7 @@ import 'fake_ark_client.dart';
 
 void main() {
   for (final kind in [ArkDestinationKind.ark, ArkDestinationKind.bolt11]) {
-    testWidgets('ready $kind shows its exact QR above its labelled value', (
+    testWidgets('ready $kind shows its exact QR above its named value', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(390, 844);
@@ -43,21 +42,13 @@ void main() {
       expect(tester.getSize(square), const Size(358, 358));
       expect(tester.getCenter(square).dx, 195);
       expect(qr.data, 'public-layout-fixture-$kind');
-      // The published kind names the value under the QR, in its tile.
-      final label = find.text(
-        kind == ArkDestinationKind.ark ? 'Address' : 'Invoice',
-      );
-      expect(label, findsOneWidget);
+      // The published kind names the value under the QR for a screen reader.
+      final name = kind == ArkDestinationKind.ark ? 'Address' : 'Invoice';
+      final value = find.bySemanticsLabel('$name: public-layout-fixture-$kind');
+      expect(value, findsOneWidget);
       expect(
-        tester.getTopLeft(label).dy,
+        tester.getTopLeft(value).dy,
         greaterThan(tester.getBottomLeft(square).dy),
-      );
-      expect(
-        find.descendant(
-          of: find.byType(BullBorderedTile),
-          matching: find.text('public-layout-fixture-$kind'),
-        ),
-        findsOneWidget,
       );
       expect(tester.takeException(), isNull);
       expect(client.calls, ['receive']);

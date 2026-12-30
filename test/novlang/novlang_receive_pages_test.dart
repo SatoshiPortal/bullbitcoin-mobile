@@ -61,7 +61,6 @@ void main() {
                 ],
                 referenceKind: referenceKind,
                 reference: 'receive-reference',
-                onCopyReference: () {},
               ),
             ),
           ),

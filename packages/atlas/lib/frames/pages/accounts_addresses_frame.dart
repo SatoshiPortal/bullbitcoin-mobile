@@ -5,6 +5,7 @@ import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/receive_fixture.dart'
     show copyReceiveFixture;
 import 'package:atlas/frames/wallet_demo.dart';
+import 'package:atlas/viewer/atlas_identifier_sheet.dart';
 import 'package:address_view_pages/address_view_pages.dart'
     show
         AddressViewLocalizations,
@@ -12,9 +13,8 @@ import 'package:address_view_pages/address_view_pages.dart'
         AddressDetailCard,
         AddressesPage,
         AddressesTab,
-        ReceiveAddressDetailDialog,
         ReceiveAddressText;
-import 'package:bull_ui/bull_ui.dart' show BullThemeX, BullTypographyX;
+import 'package:bull_ui/bull_ui.dart' show BullTypographyX;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -55,11 +55,14 @@ class AccountsAddressesFrame extends StatelessWidget {
             balanceLabel: copy.addressCardBalanceLabel,
             address: ReceiveAddressText(
               address.value,
-              style: context.bullType.subtitle.copyWith(
+              style: context.bullType.body.copyWith(
                 fontWeight: FontWeight.w500,
               ),
-              color: context.bull.primary,
-              onOpen: () => _openAddress(context, address.value),
+              onOpen: () => showAtlasIdentifier(
+                context,
+                title: copy.addressViewerTitle,
+                value: address.value,
+              ),
               onCopy: () => copyReceiveFixture(context, address.value),
             ),
             balance: AddressDetailBalance(balanceSat: address.sats),
@@ -68,25 +71,4 @@ class AccountsAddressesFrame extends StatelessWidget {
       );
     },
   );
-
-  Future<void> _openAddress(BuildContext context, String address) =>
-      ReceiveAddressDetailDialog.show(
-        context,
-        builder: (dialogContext) => ReceiveAddressDetailDialog(
-          data: address,
-          clipboardText: address,
-          copy: ReceiveAddressDetailDialog.localizedCopy(context),
-          getExplorerUrl: () async =>
-              'https://explorer.example.invalid/address/$address',
-          onCopy: (value) {
-            Navigator.of(dialogContext).pop();
-            copyReceiveFixture(context, value);
-          },
-          onCopyLink: (value) {
-            Navigator.of(dialogContext).pop();
-            copyReceiveFixture(context, value);
-          },
-          onOpenLink: (_) => Navigator.of(dialogContext).pop(),
-        ),
-      );
 }
