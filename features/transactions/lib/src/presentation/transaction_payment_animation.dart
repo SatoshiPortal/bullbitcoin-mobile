@@ -20,6 +20,7 @@ import 'package:transactions/src/domain/transaction_payment_projection.dart';
 import 'package:transactions/src/domain/transaction_settlement.dart';
 import 'package:transactions/src/presentation/blocs/transaction_details/transaction_details_cubit.dart';
 import 'package:transactions/src/presentation/exchange_order_animation.dart';
+import 'package:transactions/src/presentation/transactions_localizations_x.dart';
 
 /// What the payment status view plays for one transaction.
 final class TransactionPaymentAnimation {
@@ -220,6 +221,16 @@ TransactionPaymentAnimation? transactionPaymentAnimation(
   }
   return null;
 }
+
+/// The title of the status page of [swap], such as "Sending payment…", for the
+/// notices that lead to it.
+String swapPaymentTitle(BuildContext context, Swap swap) => _boltzSwap(
+  swap,
+  context.loc,
+  payment: TransactionPaymentProjection(Transaction(swap: swap)),
+  confirmed: false,
+  observed: null,
+).status.resolve(context);
 
 TransactionPaymentText _current(BullPaymentProgress progress) =>
     TransactionPaymentText.text(

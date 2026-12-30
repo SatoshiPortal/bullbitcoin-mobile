@@ -717,7 +717,7 @@ void main() {
     );
 
     expect(find.byType(PaymentReviewPage), findsOneWidget);
-    expect(find.text('Total sent'), findsOneWidget);
+    expect(find.text('Total to send'), findsOneWidget);
     expect(find.textContaining('2,000'), findsWidgets);
   });
 
