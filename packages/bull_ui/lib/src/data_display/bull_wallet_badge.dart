@@ -1,92 +1,75 @@
-import 'package:bull_ui/src/theme/bull_icon.dart';
 import 'package:bull_ui/src/theme/bull_shapes.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Visual account/network emblem variants rendered by [BullWalletBadge].
+/// Wallet variants, each drawn as a [BullWalletBadge] in its own colour.
 enum BullWalletBadgeKind {
-  /// Standard Bitcoin on-chain wallet (crisp circular Bitcoin SVG emblem).
+  /// Standard Bitcoin on-chain wallet.
   bitcoin,
 
-  /// Instant / Liquid / Lightning wallet (crisp circular Liquid SVG emblem).
+  /// Instant / Liquid / Lightning wallet.
   liquid,
 
-  /// Hardware signer or watch-only wallet (device icon badge).
+  /// Hardware signer or watch-only wallet.
   device,
 
-  /// Silent Payments wallet (shield icon badge).
+  /// Silent Payments wallet.
   silent,
 
-  /// Ark experimental wallet (Ark badge).
+  /// Ark experimental wallet.
   ark,
 }
 
-/// Shared wallet/network badge primitive owning the vector Bitcoin & Liquid
-/// emblems and matching container badges so every wallet surface renders
-/// identical proportions and sharpness.
+/// The wallet's colour marker: a small rounded square, the same one the
+/// wallet cards on the home screen show. Never a logo.
 class BullWalletBadge extends StatelessWidget {
-  const BullWalletBadge({super.key, required this.kind, this.size = 28});
-
-  static const String _bitcoinAsset = 'assets/logos/bitcoin.svg';
-  static const String _liquidAsset = 'assets/logos/liquid.svg';
+  const BullWalletBadge({
+    super.key,
+    required this.kind,
+    this.size = BullWalletMarker.defaultSize,
+  });
 
   final BullWalletBadgeKind kind;
   final double size;
 
-  @override
-  Widget build(BuildContext context) {
+  static Color colorOf(BuildContext context, BullWalletBadgeKind kind) {
     final colors = context.bull;
-    final iconSize = size * 0.6;
     return switch (kind) {
-      BullWalletBadgeKind.bitcoin => SvgPicture.asset(
-        _bitcoinAsset,
-        package: 'bull_ui',
-        width: size,
-        height: size,
-        excludeFromSemantics: true,
-      ),
-      BullWalletBadgeKind.liquid => SvgPicture.asset(
-        _liquidAsset,
-        package: 'bull_ui',
-        width: size,
-        height: size,
-        excludeFromSemantics: true,
-      ),
-      BullWalletBadgeKind.device => _box(
-        context,
-        background: colors.surface,
-        icon: BullIcon(BullIcons.device, size: iconSize, color: colors.text),
-      ),
-      BullWalletBadgeKind.silent => _box(
-        context,
-        background: colors.surface,
-        icon: BullIcon(BullIcons.privacy, size: iconSize, color: colors.text),
-      ),
-      BullWalletBadgeKind.ark => _box(
-        context,
-        background: colors.arkBlue,
-        icon: BullIcon(
-          BullIcons.boltOutlined,
-          size: iconSize,
-          color: colors.onPrimary,
-        ),
-      ),
+      BullWalletBadgeKind.bitcoin ||
+      BullWalletBadgeKind.silent => colors.bitcoinOrange,
+      BullWalletBadgeKind.liquid => colors.liquidTeal,
+      BullWalletBadgeKind.ark => colors.arkBlue,
+      BullWalletBadgeKind.device => colors.textMuted,
     };
   }
 
-  Widget _box(
-    BuildContext context, {
-    required Color background,
-    required Widget icon,
-  }) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(
-      color: background,
-      borderRadius: BorderRadius.circular(context.bullShapes.key),
+  @override
+  Widget build(BuildContext context) =>
+      BullWalletMarker(color: colorOf(context, kind), size: size);
+}
+
+/// A rounded colour square marking a wallet or a rail by its colour alone.
+class BullWalletMarker extends StatelessWidget {
+  const BullWalletMarker({
+    super.key,
+    required this.color,
+    this.size = defaultSize,
+  });
+
+  static const double defaultSize = 14;
+
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(context.bullShapes.badge),
+      ),
     ),
-    alignment: Alignment.center,
-    child: ExcludeSemantics(child: icon),
   );
 }

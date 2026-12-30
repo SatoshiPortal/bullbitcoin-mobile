@@ -285,7 +285,7 @@ class _BuyEntryViewState extends State<BuyEntryView> {
                 context,
                 isLiquid: wallet.rail == BtcNetwork.liquid,
               ),
-              leading: ExchangeRailIcon(wallet.rail),
+              leading: ExchangeRailMarker(wallet.rail),
               dividerBefore: false,
             ),
           (
