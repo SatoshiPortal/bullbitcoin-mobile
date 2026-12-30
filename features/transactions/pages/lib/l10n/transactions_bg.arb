@@ -267,7 +267,7 @@
   "@transactionListOngoingTransfersTitle": {
     "description": "Title for ongoing transfers section"
   },
-  "receivePaymentNormally": "Приемайте плащания по обичайния начин",
+  "receivePaymentNormally": "Получаване без Payjoin",
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
   },
@@ -499,7 +499,7 @@
   "transactionFilterFunding": "Захранване",
   "transactionFilterReward": "Награда",
   "transactionFilterRefund": "Възстановяване",
-  "transactionPayjoinSendWithout": "Изпрати без payjoin",
+  "transactionPayjoinSendWithout": "Изпращане без Payjoin",
   "transactionListLoadingFailed": "Транзакциите не можаха да бъдат заредени.",
   "transactionLabelNetworkFees": "Мрежови такси",
   "transactionSwapOpenWithin24h": "Отворете приложението в рамките на 24 часа, за да завършите обмена си.",

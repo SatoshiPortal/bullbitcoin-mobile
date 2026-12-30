@@ -178,7 +178,7 @@
   "@coreSwapsChainCompletedSuccess": {
     "description": "Status message for successfully completed chain swap"
   },
-  "receivePaymentNormally": "Receber pagamento normalmente",
+  "receivePaymentNormally": "Receber sem Payjoin",
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
   },
@@ -471,7 +471,7 @@
   "@transactionNoteAddTitle": {
     "description": "Title for add note dialog"
   },
-  "transactionPayjoinSendWithout": "Enviar sem pagamento",
+  "transactionPayjoinSendWithout": "Enviar sem Payjoin",
   "@transactionPayjoinSendWithout": {
     "description": "Button label to send transaction without payjoin"
   },

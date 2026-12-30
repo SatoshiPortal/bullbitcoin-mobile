@@ -122,7 +122,7 @@
   "@transactionListOngoingTransfersTitle": {
     "description": "Title for ongoing transfers section"
   },
-  "receivePaymentNormally": "지불을 일반적으로 받으십시오",
+  "receivePaymentNormally": "Payjoin 없이 받기",
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
   },
@@ -138,7 +138,7 @@
   "@coreSwapsLnSendRefundable": {
     "description": "Status message for refundable Lightning send swap"
   },
-  "transactionPayjoinSendWithout": "Payjoin 없이 보내십시오",
+  "transactionPayjoinSendWithout": "Payjoin 없이 보내기",
   "@transactionPayjoinSendWithout": {
     "description": "Button label to send transaction without payjoin"
   },

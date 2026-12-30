@@ -183,7 +183,7 @@
   "@transactionListOngoingTransfersTitle": {
     "description": "Title for ongoing transfers section"
   },
-  "receivePaymentNormally": "স্বাভাবিকভাবে পেমেন্ট গ্রহণ করুন",
+  "receivePaymentNormally": "Payjoin ছাড়া গ্রহণ করুন",
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
   },
@@ -496,7 +496,7 @@
   "@transactionNoteHint": {
     "description": "Hint text for note input field"
   },
-  "transactionPayjoinSendWithout": "পেজয়েন ছাড়া পাঠান",
+  "transactionPayjoinSendWithout": "Payjoin ছাড়া পাঠান",
   "@transactionPayjoinSendWithout": {
     "description": "Button label to send transaction without payjoin"
   },

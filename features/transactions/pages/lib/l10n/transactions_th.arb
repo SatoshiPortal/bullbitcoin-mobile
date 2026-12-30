@@ -178,7 +178,7 @@
   "@transactionListOngoingTransfersTitle": {
     "description": "Title for ongoing transfers section"
   },
-  "receivePaymentNormally": "รับการชําระเงิน",
+  "receivePaymentNormally": "รับโดยไม่ใช้ Payjoin",
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
   },
@@ -194,7 +194,7 @@
   "@coreSwapsLnSendRefundable": {
     "description": "Status message for refundable Lightning send swap"
   },
-  "transactionPayjoinSendWithout": "ชําระเงิน",
+  "transactionPayjoinSendWithout": "ส่งโดยไม่ใช้ Payjoin",
   "@transactionPayjoinSendWithout": {
     "description": "Button label to send transaction without payjoin"
   },

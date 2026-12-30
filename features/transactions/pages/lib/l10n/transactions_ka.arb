@@ -11,7 +11,7 @@
   "@transactionNoteHint": {
     "description": "Hint text for note input field"
   },
-  "transactionPayjoinSendWithout": "გაგზავნა payjoin-ის გარეშე",
+  "transactionPayjoinSendWithout": "გაგზავნა Payjoin-ის გარეშე",
   "@transactionPayjoinSendWithout": {
     "description": "Button label to send transaction without payjoin"
   },
@@ -105,7 +105,7 @@
   "coreSwapsChainFailed": "სვაპი ვერ შესრულდა.",
   "coreWalletTransactionStatusPending": "მოლოდინში",
   "retry": "ხელახლა ცდა",
-  "receivePaymentNormally": "გადახდის ჩვეულებრივად მიღება",
+  "receivePaymentNormally": "მიღება Payjoin-ის გარეშე",
   "buyTitle": "Bitcoin-ის ყიდვა",
   "sellTitle": "Bitcoin-ის გაყიდვა",
   "payViewReceipt": "ქვითრის ნახვა",

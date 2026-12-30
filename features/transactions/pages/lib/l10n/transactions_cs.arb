@@ -194,7 +194,7 @@
   "@transactionListOngoingTransfersTitle": {
     "description": "Title for ongoing transfers section"
   },
-  "receivePaymentNormally": "Přijímejte platbu normálně",
+  "receivePaymentNormally": "Přijmout bez Payjoin",
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
   },
@@ -206,7 +206,7 @@
   "@coreSwapsLnSendRefundable": {
     "description": "Status message for refundable Lightning send swap"
   },
-  "transactionPayjoinSendWithout": "Odeslat bez payjoin",
+  "transactionPayjoinSendWithout": "Odeslat bez Payjoin",
   "@transactionPayjoinSendWithout": {
     "description": "Button label to send transaction without payjoin"
   },

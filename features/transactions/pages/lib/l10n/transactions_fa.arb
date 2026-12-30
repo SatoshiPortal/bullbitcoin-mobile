@@ -158,7 +158,7 @@
   "@transactionDetailLabelPayinStatus": {
     "description": "Label for payin status"
   },
-  "receivePaymentNormally": "دریافت پرداخت به طور معمول",
+  "receivePaymentNormally": "دریافت بدون Payjoin",
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
   },

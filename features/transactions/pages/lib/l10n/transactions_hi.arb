@@ -187,7 +187,7 @@
   "@transactionListOngoingTransfersTitle": {
     "description": "Title for ongoing transfers section"
   },
-  "receivePaymentNormally": "सामान्य रूप से भुगतान प्राप्त करें",
+  "receivePaymentNormally": "Payjoin के बिना प्राप्त करें",
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
   },

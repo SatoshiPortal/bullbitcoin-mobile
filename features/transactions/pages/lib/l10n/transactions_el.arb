@@ -130,7 +130,7 @@
   "@transactionDetailLabelPayinStatus": {
     "description": "Label for payin status"
   },
-  "receivePaymentNormally": "Λήψη πληρωμής κανονικά",
+  "receivePaymentNormally": "Λήψη χωρίς Payjoin",
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
   },
@@ -142,7 +142,7 @@
   "@coreSwapsLnSendRefundable": {
     "description": "Status message for refundable Lightning send swap"
   },
-  "transactionPayjoinSendWithout": "Στείλε χωρίς payjoin",
+  "transactionPayjoinSendWithout": "Αποστολή χωρίς Payjoin",
   "@transactionPayjoinSendWithout": {
     "description": "Button label to send transaction without payjoin"
   },

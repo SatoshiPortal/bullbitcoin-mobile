@@ -38,7 +38,7 @@
   "coreWalletTransactionStatusPending": "অপেক্ষাৰত",
   "coreWalletTransactionStatusConfirmed": "নিশ্চিত হৈছে",
   "retry": "পুনৰ চেষ্টা কৰক",
-  "receivePaymentNormally": "সাধাৰণভাৱে পৰিশোধ গ্ৰহণ কৰক",
+  "receivePaymentNormally": "Payjoin অবিহনে গ্ৰহণ কৰক",
   "buyTitle": "Bitcoin কিনক",
   "sellTitle": "Bitcoin বিক্ৰী কৰক",
   "transactionDetailTitle": "লেনদেনৰ বিৱৰণ",

@@ -147,7 +147,7 @@
   "@retry": {
     "description": "Generic retry button label"
   },
-  "receivePaymentNormally": "Aam taur par payment prapt karo",
+  "receivePaymentNormally": "Payjoin ke bina prapt karo",
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
   },

@@ -46,7 +46,7 @@
   "coreSwapsLnReceiveFailed": "Swap fehlgeschlagen.",
   "transactionDetailLabelPayinStatus": "Einzahlungsstatus",
   "transactionListOngoingTransfersTitle": "Laufende Swaps",
-  "receivePaymentNormally": "Zahlung normal empfangen",
+  "receivePaymentNormally": "Ohne Payjoin empfangen",
   "transactionDetailLabelFromWallet": "Von Wallet",
   "coreSwapsLnSendRefundable": "Swap kann zurückerstattet werden.",
   "transactionPayjoinSendWithout": "Ohne Payjoin senden",
