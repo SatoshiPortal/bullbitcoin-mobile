@@ -1,3 +1,6 @@
+import '../generated/l10n/overview_localizations.dart'
+    show OverviewLocalizations;
+
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAmount,
@@ -8,7 +11,9 @@ import 'package:bull_ui/bull_ui.dart'
         BullThemeX,
         BullTypographyX,
         BullWalletBadgeKind,
-        Gap;
+        Gap,
+        bullDateLocale,
+        bullSatsMagnitude;
 import 'package:material_ui/material_ui.dart';
 
 /// Backward-compatible alias for [BullWalletBadgeKind].
@@ -230,7 +235,21 @@ class _WalletCardState extends State<WalletCard> {
             child: BullAmount.signedSats(
               balance,
               interactive: false,
-              style: amountStyle,
+              contentBuilder: (context, unit, hidden) {
+                final magnitude = bullSatsMagnitude(
+                  balance,
+                  unit,
+                  bullDateLocale(context),
+                );
+                return Text(
+                  hidden ? '**' : '$magnitude ${unit.code}',
+                  semanticsLabel: hidden
+                      ? OverviewLocalizations.of(context).amountHiddenSemantics
+                      : null,
+                  style: amountStyle,
+                  maxLines: 1,
+                );
+              },
             ),
           ),
           if (fiat != null) ...[
