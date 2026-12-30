@@ -1,3 +1,4 @@
+import 'package:bull_logger/bull_logger.dart';
 import 'package:exchange/exchange.dart';
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
@@ -23,16 +24,24 @@ class RefreshTransactionOrderUsecase {
       FiatPaymentOrder() => await orders.refreshPayOrder(id),
       _ => null,
     };
-    return switch (refreshed) {
-      Ok(:final value) when _hasNewPrice(value) => Ok(value),
+    switch (refreshed) {
+      case Ok(:final value) when _hasNewPrice(value):
+        return Ok(value);
       // The exchange answers an order it cannot price again as it stands.
-      null || Ok() || Err(failure: ExchangeOrderRejectedFailure()) => const Err(
-        TransactionOrderNotRefreshableFailure(),
-      ),
-      Err(:final failure) => Err(
-        TransactionOrderActionFailure('Refresh failed: ${failure.runtimeType}'),
-      ),
-    };
+      case Err(failure: final ExchangeOrderRejectedFailure failure):
+        log.warning('Exchange order refresh refused', error: '$failure');
+        return const Err(TransactionOrderNotRefreshableFailure());
+      case null || Ok():
+        log.warning('Exchange order refresh gave no new price');
+        return const Err(TransactionOrderNotRefreshableFailure());
+      case Err(:final failure):
+        log.warning('Exchange order refresh failed', error: '$failure');
+        return Err(
+          TransactionOrderActionFailure(
+            'Refresh failed: ${failure.runtimeType}',
+          ),
+        );
+    }
   }
 
   bool _hasNewPrice(Order order) =>

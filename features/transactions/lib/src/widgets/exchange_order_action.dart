@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:bull_payjoin/bull_payjoin.dart'
     show PayjoinSenderSession, PayjoinStatus;
-import 'package:bull_ui/bull_ui.dart' show BullConfirmSheet, BullExchangeWallet;
+import 'package:bull_ui/bull_ui.dart'
+    show BullConfirmSheet, BullExchangeWallet, BullSnackBar;
 import 'package:exchange/exchange.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:primitives/primitives.dart' show Err, Ok;
 import 'package:transactions/payment_status.dart'
     show ExchangeOrderStage, exchangeWalletOf;
 import 'package:transactions/src/domain/entities/transaction.dart';
@@ -14,6 +16,7 @@ import 'package:transactions/src/domain/usecases/cancel_transaction_order_usecas
     show canCancelOrder;
 import 'package:transactions/src/presentation/blocs/transaction_details/transaction_details_cubit.dart';
 import 'package:transactions/src/presentation/transaction_details_model.dart';
+import 'package:transactions/src/presentation/transaction_failure_l10n.dart';
 import 'package:transactions/src/presentation/transactions_localizations_x.dart';
 import 'package:transactions/src/transaction_ui_actions.dart';
 import 'package:transactions_pages/transactions_pages.dart'
@@ -117,9 +120,16 @@ TransactionDetailsAction _refreshAction(
     kind: .refreshRate,
     onPressed: () async {
       final cubit = context.read<TransactionDetailsCubit>();
-      final refreshed = await cubit.refreshOrderPrice();
-      if (refreshed == null || !context.mounted) return;
-      await _review(context, refreshed, actions);
+      final result = await cubit.refreshOrderPrice();
+      if (!context.mounted) return;
+      switch (result) {
+        case Ok(:final value):
+          await _review(context, value, actions);
+        case Err(:final failure):
+          _showActionFailure(context, failure);
+        case null:
+          return;
+      }
     },
   );
 }
@@ -180,9 +190,21 @@ TransactionDetailsAction? cancelOrderAction(
               cancelLabel: loc.paymentOrderKeep,
               confirmLabel: loc.paymentOrderCancel,
             );
-            if (confirmed && !cubit.isClosed) await cubit.cancelOrder();
+            if (!confirmed || cubit.isClosed) return;
+            final result = await cubit.cancelOrder();
+            if (result case Err(:final failure) when context.mounted) {
+              _showActionFailure(context, failure);
+            }
           },
   );
+}
+
+/// A refresh or cancel that failed this once, shown where it was tapped. One
+/// that cannot be refreshed is explained on the page instead, for as long as
+/// it shows.
+void _showActionFailure(BuildContext context, TransactionFailure failure) {
+  if (failure is TransactionOrderNotRefreshableFailure) return;
+  BullSnackBar.show(context, message: failure.toTranslated(context));
 }
 
 /// Opens the receipt of a SINPE Móvil payment, the only payout with one.

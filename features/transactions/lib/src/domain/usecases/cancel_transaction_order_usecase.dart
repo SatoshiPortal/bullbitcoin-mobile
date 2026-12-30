@@ -1,3 +1,4 @@
+import 'package:bull_logger/bull_logger.dart';
 import 'package:exchange/exchange.dart';
 import 'package:meta/meta.dart';
 import 'package:primitives/primitives.dart';
@@ -36,24 +37,37 @@ class CancelTransactionOrderUsecase {
       FinancialWriteKind.orderCancel,
       () => orders.cancelOrder(orderId),
     );
-    return switch (write) {
-      GateAdmitted(result: WriteDone(:final value)) => _cancelled(value),
+    switch (write) {
+      case GateAdmitted(result: WriteDone(:final value)):
+        return _cancelled(value);
       // It may have gone through: the order itself tells.
-      GateAdmitted(result: WriteOutcomeUnknown()) => switch (await orders
-          .getOrder(orderId)) {
-        Ok(:final value) => _cancelled(value),
-        Err() => const Err(TransactionOrderActionFailure('Cancel unknown')),
-      },
-      GateRefused() ||
-      GateAdmitted(
-        result: WriteRefused() || WriteNotSent() || WriteSessionRejected(),
-      ) => const Err(TransactionOrderActionFailure('Cancel not done')),
-    };
+      case GateAdmitted(result: WriteOutcomeUnknown()):
+        switch (await orders.getOrder(orderId)) {
+          case Ok(:final value):
+            return _cancelled(value);
+          case Err(:final failure):
+            log.warning('Exchange order cancel unknown', error: '$failure');
+            return const Err(TransactionOrderActionFailure('Cancel unknown'));
+        }
+      case GateRefused() ||
+          GateAdmitted(
+            result: WriteRefused() || WriteNotSent() || WriteSessionRejected(),
+          ):
+        log.warning(
+          'Exchange order cancel not done',
+          error: switch (write) {
+            GateAdmitted(:final result) => '${result.runtimeType}',
+            GateRefused(:final refusal) => '$refusal',
+          },
+        );
+        return const Err(TransactionOrderActionFailure('Cancel not done'));
+    }
   }
 
   /// The exchange answers an order it cannot cancel as it stands.
-  Result<Order, TransactionFailure> _cancelled(Order order) =>
-      order.orderStatus == OrderStatus.canceled
-      ? Ok(order)
-      : const Err(TransactionOrderActionFailure('Order not cancelled'));
+  Result<Order, TransactionFailure> _cancelled(Order order) {
+    if (order.orderStatus == OrderStatus.canceled) return Ok(order);
+    log.warning('Exchange order not cancelled');
+    return const Err(TransactionOrderActionFailure('Order not cancelled'));
+  }
 }

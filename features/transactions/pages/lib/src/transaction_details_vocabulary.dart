@@ -374,6 +374,13 @@ enum TransactionDetailsActionKind {
   cancelOrder,
   askAboutOrder;
 
+  /// Whether this is the main action of the status page, filled above an
+  /// outlined Details: reviewing an unpaid order or asking for its new price.
+  bool get leadsStatus => switch (this) {
+    reviewOrder || refreshRate || refreshingRate => true,
+    _ => false,
+  };
+
   String resolve(BuildContext context) {
     final loc = TransactionsLocalizations.of(context);
     return switch (this) {

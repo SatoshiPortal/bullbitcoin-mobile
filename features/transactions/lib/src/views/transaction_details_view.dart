@@ -428,12 +428,9 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
                   )) {
                     (final payjoin?, _) => PayjoinStatusNotes(payjoin: payjoin),
                     (_, final failure?) => StatusActionFailure(failure),
-                    // One that cannot be refreshed is explained already.
-                    _ => switch (detailsState.failure) {
-                      final TransactionOrderActionFailure failure =>
-                        StatusActionFailure(failure),
-                      _ => null,
-                    },
+                    // An order action that failed shows as a snackbar, and
+                    // one that cannot be refreshed is explained already.
+                    _ => null,
                   },
                   statusAction:
                       payjoinRetry ??

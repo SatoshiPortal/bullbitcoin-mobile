@@ -241,9 +241,7 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
       if (swap != null && !model.isRefund && !swap.swapCompleted)
         ?swap.detailsNotice(context),
       if (state.failure
-          case final TransactionFailure failure &&
-              (TransactionOrderActionFailure() ||
-                  TransactionOrderNotRefreshableFailure()))
+          case final TransactionOrderNotRefreshableFailure failure)
         ?text(failure.toTranslated(context)),
       if (swapFailure != null) ?text(swapFailure.toTranslated(context)),
       if (payjoin is PayjoinSenderSession && payjoin.spendFailure != null)

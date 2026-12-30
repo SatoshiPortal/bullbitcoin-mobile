@@ -21,7 +21,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:preferences/preferences.dart'
     show PaymentAnimationPreferencesReader, PreferencesFailure;
 import 'package:primitives/primitives.dart'
-    show BitcoinNetwork, BitcoinUnit, LiquidNetwork, Network, Ok, Result;
+    show BitcoinNetwork, BitcoinUnit, Err, LiquidNetwork, Network, Ok, Result;
 import 'package:secrets/secrets.dart' show WalletSigner;
 import 'package:secrets/testing.dart' show walletRegistrationForTesting;
 import 'package:swaps/order_swaps.dart'
@@ -56,14 +56,26 @@ class _FakeDetailsCubit extends Cubit<TransactionDetailsState>
   int orderRefreshes = 0;
   int orderCancels = 0;
 
-  @override
-  Future<Order?> refreshOrderPrice() async {
-    orderRefreshes++;
-    return state.transaction?.order;
+  /// What the next refresh or cancel answers; the order on screen when null.
+  Result<Order, TransactionFailure>? orderActionAnswer;
+
+  Result<Order, TransactionFailure>? _orderAction() {
+    final order = state.transaction?.order;
+    return orderActionAnswer ?? (order == null ? null : Ok(order));
   }
 
   @override
-  Future<void> cancelOrder() async => orderCancels++;
+  Future<Result<Order, TransactionFailure>?> refreshOrderPrice() async {
+    orderRefreshes++;
+    return _orderAction();
+  }
+
+  @override
+  Future<Result<Order, TransactionFailure>?> cancelOrder() async {
+    orderCancels++;
+    return _orderAction();
+  }
+
   final savedNotes = <String>[];
   final deletedNotes = <int>[];
   final loaded = <(String, String)>[];
@@ -1826,11 +1838,37 @@ void main() {
         await tester.pump(const Duration(seconds: 1));
         expect(button('Cancel order'), findsNothing);
         expect(button('Ask about this order'), findsNothing);
+        // The new price is the main action: filled, above an outlined Details.
+        final refresh = button('Refresh exchange rate');
+        expect(tester.widget<BullButton>(refresh).outlined, isFalse);
+        expect(tester.widget<BullButton>(button('Details')).outlined, isTrue);
+        expect(
+          tester.getTopLeft(refresh).dy,
+          lessThan(tester.getTopLeft(button('Details')).dy),
+        );
         await tester.tap(button('Refresh exchange rate'));
         await tester.pump();
         expect(details.orderRefreshes, 1);
         // Back from the confirm page the order is read again.
         expect(details.refreshes, 1);
+      });
+
+      testWidgets('a failed refresh shows once, where it was tapped', (
+        tester,
+      ) async {
+        await show(tester);
+        details.orderActionAnswer = const Err(TransactionOrderActionFailure());
+        await tester.pump(const Duration(seconds: 1));
+        await tester.tap(button('Refresh exchange rate'));
+        await tester.pump();
+        expect(details.orderRefreshes, 1);
+        expect(find.text('Oops! Something went wrong'), findsOneWidget);
+        // Nothing opened, so nothing is read again.
+        expect(details.refreshes, 0);
+        await tester.pump(const Duration(seconds: 4));
+        await tester.pumpAndSettle();
+        expect(find.text('Oops! Something went wrong'), findsNothing);
+        expect(button('Refresh exchange rate'), findsOneWidget);
       });
 
       testWidgets('with no new price can only be cancelled', (tester) async {
