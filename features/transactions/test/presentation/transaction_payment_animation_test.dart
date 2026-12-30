@@ -101,7 +101,7 @@ void main() {
       expect(
         quoted?.amountQualifier,
         const TransactionPaymentText.word(
-          TransactionPaymentWord.amountExpectedCredit,
+          TransactionPaymentWord.amountToReceive,
         ),
       );
       final completedWithoutCredit = transactionPaymentAnimation(
@@ -117,7 +117,7 @@ void main() {
       expect(
         completedWithoutCredit?.amountQualifier,
         const TransactionPaymentText.word(
-          TransactionPaymentWord.amountExpectedCredit,
+          TransactionPaymentWord.amountToReceive,
         ),
       );
       expectActualAmount(state(tx.copyWith(walletTransaction: payout)), 975);
@@ -175,14 +175,7 @@ void main() {
       ]) {
         final quoted = transactionPaymentAnimation(state(tx), labels);
         expect(quoted?.amountSat, 1000);
-        expect(
-          quoted?.amountQualifier,
-          tx.swap == null
-              ? const TransactionPaymentText.word(
-                  TransactionPaymentWord.amountRequested,
-                )
-              : isNull,
-        );
+        expect(quoted?.amountQualifier, isNull);
         expectActualAmount(
           state(
             tx.copyWith(

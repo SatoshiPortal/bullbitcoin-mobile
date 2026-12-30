@@ -29,9 +29,8 @@ enum TransactionDetailsLabelKind {
   payjoinUri,
   payinMethod,
   payoutMethod,
-  payWith,
   payinAmount,
-  recipientAmount,
+  payoutAmount,
   paymentDescription,
   recipient,
   referenceNumber,
@@ -41,7 +40,7 @@ enum TransactionDetailsLabelKind {
   cepLink,
   lightningInvoice,
   preimage,
-  originalFunding,
+  amountSent,
   fees,
   networkFee,
   lockupNetworkFee,
@@ -52,7 +51,7 @@ enum TransactionDetailsLabelKind {
   feeAdjustment,
   lockupAmount,
   totalDebit,
-  destinationQuote,
+  amountToReceive,
   refundCredit,
   received,
   estimatedTotalFees,
@@ -83,9 +82,8 @@ enum TransactionDetailsLabelKind {
       payjoinUri => loc.txDetailsPayjoinUri,
       payinMethod => loc.transactionDetailLabelPayinMethod,
       payoutMethod => loc.transactionDetailLabelPayoutMethod,
-      payWith => loc.txDetailsPayWith,
       payinAmount => loc.transactionDetailLabelPayinAmount,
-      recipientAmount => loc.txDetailsRecipientAmount,
+      payoutAmount => loc.transactionDetailLabelPayoutAmount,
       paymentDescription => loc.transactionDetailLabelPaymentDescription,
       recipient => loc.transactionDetailLabelRecipient,
       referenceNumber => loc.transactionOrderLabelReferenceNumber,
@@ -95,7 +93,7 @@ enum TransactionDetailsLabelKind {
       cepLink => loc.transactionOrderLabelCepLink,
       lightningInvoice => loc.txDetailsLightningInvoice,
       preimage => loc.transactionLabelPreimage,
-      originalFunding => loc.txDetailsOriginalFunding,
+      amountSent => loc.transactionDetailLabelAmountSent,
       fees => loc.txDetailsFees,
       networkFee => loc.txDetailsNetworkFee,
       lockupNetworkFee => loc.txDetailsLockupNetworkFee,
@@ -107,7 +105,7 @@ enum TransactionDetailsLabelKind {
       feeAdjustment => loc.txDetailsFeeAdjustment,
       lockupAmount => loc.txDetailsLockupAmount,
       totalDebit => loc.txDetailsTotalDebit,
-      destinationQuote => loc.txDetailsDestinationQuote,
+      amountToReceive => loc.txDetailsAmountToReceive,
       refundCredit => loc.txDetailsRefundCredit,
       received => loc.txDetailsReceived,
       estimatedTotalFees => loc.txDetailsEstimatedTotalFees,
@@ -153,8 +151,7 @@ final class _KnownLabel extends TransactionDetailsLabel {
   @override
   bool get wide =>
       kind == TransactionDetailsLabelKind.liquidTxId ||
-      kind == TransactionDetailsLabelKind.bitcoinTxId ||
-      kind == TransactionDetailsLabelKind.originalFunding;
+      kind == TransactionDetailsLabelKind.bitcoinTxId;
 }
 
 final class _TransferFeeLabel extends TransactionDetailsLabel {

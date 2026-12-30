@@ -131,12 +131,12 @@ void main() {
     expect(TransactionDetailsActionKind.retry.resolve(it), 'Riprova');
   });
 
-  testWidgets('wide labels are the long transaction id and funding labels', (
+  testWidgets('wide labels are the long transaction id and wallet labels', (
     tester,
   ) async {
     expect(const TransactionDetailsLabel.kind(.liquidTxId).wide, isTrue);
     expect(const TransactionDetailsLabel.kind(.bitcoinTxId).wide, isTrue);
-    expect(const TransactionDetailsLabel.kind(.originalFunding).wide, isTrue);
+    expect(const TransactionDetailsLabel.kind(.amountSent).wide, isFalse);
     expect(
       const TransactionDetailsLabel.fromNamedWallet('Savings').wide,
       isTrue,

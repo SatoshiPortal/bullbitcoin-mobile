@@ -148,10 +148,10 @@ class SwapStatusFrame extends StatelessWidget {
         ),
       );
       final qualifier = quote.external
-          ? (funded ? null : copy.txDetailsRequested)
+          ? null
           : observedCredit != null
-          ? copy.txDetailsDestinationCredit
-          : copy.txDetailsExpectedCredit;
+          ? copy.transactionDetailLabelAmountReceived
+          : copy.txDetailsAmountToReceive;
       return TransactionDetailsStatusSwitcher(
         showingStatus: showingStatus,
         onClose: close,

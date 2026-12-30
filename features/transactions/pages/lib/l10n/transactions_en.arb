@@ -1,16 +1,4 @@
 {
-  "paymentAmountExpectedCredit": "Expected payment",
-  "@paymentAmountExpectedCredit": {
-    "description": "Qualifies the estimated amount the destination wallet should receive before the payment is observed"
-  },
-  "paymentAmountRequestedNotReceived": "Requested amount · not received",
-  "@paymentAmountRequestedNotReceived": {
-    "description": "Qualifies a requested amount that never arrived in an expired Payjoin receiver session"
-  },
-  "paymentAmountUnfunded": "Not funded",
-  "@paymentAmountUnfunded": {
-    "description": "Qualifies the unsigned quote for a payment order whose funds have not been received"
-  },
   "@@locale": "en",
   "coreSwapsStatusPending": "Pending",
   "@coreSwapsStatusPending": {
@@ -968,45 +956,9 @@
   "@txDetailsExchangeOrder": {
     "description": "Transaction details: Exchange order"
   },
-  "txDetailsExpectedCredit": "Expected payment",
-  "@txDetailsExpectedCredit": {
-    "description": "Transaction details: Expected payment"
-  },
-  "txDetailsDestinationCredit": "Amount received",
-  "@txDetailsDestinationCredit": {
-    "description": "Transaction details: Amount received"
-  },
-  "txDetailsDestinationQuoteRefundPending": "Expected amount · Refund pending",
-  "@txDetailsDestinationQuoteRefundPending": {
-    "description": "Transaction details: Expected amount · Refund pending"
-  },
   "txDetailsRefundCredit": "Refunded amount",
   "@txDetailsRefundCredit": {
     "description": "Transaction details: Refunded amount"
-  },
-  "txDetailsFundingSent": "Sent",
-  "@txDetailsFundingSent": {
-    "description": "Transaction details: Sent"
-  },
-  "txDetailsFundingRefundPending": "Amount sent · Refund pending",
-  "@txDetailsFundingRefundPending": {
-    "description": "Transaction details: Amount sent · Refund pending"
-  },
-  "txDetailsRequested": "Requested amount",
-  "@txDetailsRequested": {
-    "description": "Transaction details: Requested amount"
-  },
-  "txDetailsRequestExpired": "Requested amount · Expired, not received",
-  "@txDetailsRequestExpired": {
-    "description": "Transaction details: Requested amount · Expired, not received"
-  },
-  "txDetailsNotFundedExpired": "Not funded · Expired",
-  "@txDetailsNotFundedExpired": {
-    "description": "Transaction details: Not funded · Expired"
-  },
-  "txDetailsPayWith": "Pay with",
-  "@txDetailsPayWith": {
-    "description": "Transaction details: Pay with"
   },
   "txDetailsShare": "Share",
   "@txDetailsShare": {
@@ -1064,10 +1016,6 @@
   "@txDetailsRefundFeeExplanation": {
     "description": "Transaction details: The refund only incurred lockup and refund network fees."
   },
-  "txDetailsDestinationQuote": "Expected amount",
-  "@txDetailsDestinationQuote": {
-    "description": "Transaction details: Expected amount"
-  },
   "txDetailsFeeExplanation": "Fee amounts shown are for this payment.",
   "@txDetailsFeeExplanation": {
     "description": "Transaction details: Fee amounts shown are for this payment."
@@ -1080,14 +1028,6 @@
         "type": "String"
       }
     }
-  },
-  "txDetailsOriginalFunding": "Amount sent",
-  "@txDetailsOriginalFunding": {
-    "description": "Transaction details: Amount sent"
-  },
-  "txDetailsRecipientAmount": "Recipient amount",
-  "@txDetailsRecipientAmount": {
-    "description": "Transaction details: Recipient amount"
   },
   "txDetailsStatusTitle": "Transaction status",
   "@txDetailsStatusTitle": {
@@ -1108,6 +1048,14 @@
   "txDetailsNetworkFee": "Network fee",
   "@txDetailsNetworkFee": {
     "description": "Mining fee for the network transaction"
+  },
+  "txDetailsAmountToReceive": "Amount to receive",
+  "@txDetailsAmountToReceive": {
+    "description": "Label of an amount that is still to be received"
+  },
+  "txDetailsNotReceived": "Not received",
+  "@txDetailsNotReceived": {
+    "description": "Label of an amount that was asked for and never came"
   },
   "txDetailsLockupAmount": "Amount sent to swap",
   "@txDetailsLockupAmount": {

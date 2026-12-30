@@ -330,11 +330,10 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
         ? _unitOverride?.unit ?? scope?.snapshot.unit ?? BitcoinUnit.sats
         : scope?.snapshot.unit ?? BitcoinUnit.sats;
     final status = [
-      if (amount.qualifier case final qualifier?)
-        qualifier.displayName(context),
+      ?amount.qualifier?.displayName(context),
       if (order != null &&
           order.orderStatus != OrderStatus.unknown &&
-          amount.qualifier != DetailsQualifier.notFundedExpired)
+          amount.qualifier != DetailsQualifier.expired)
         order.orderStatus.toTranslated(context),
     ].join(' · ');
     final generation = scope?.generation;
@@ -347,7 +346,7 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
       OrderStatus.orderExpired => BullStatusTone.warning,
       _ => BullStatusTone.neutral,
     };
-    final muted = amount.qualifier == DetailsQualifier.notFundedExpired;
+    final muted = amount.qualifier == DetailsQualifier.expired;
     final qualifier = status.isEmpty ? null : status;
     if (sats != null) {
       return transactionDetailsBitcoinHero(
