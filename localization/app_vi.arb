@@ -658,5 +658,6 @@
   "walletSpendBusy": "Ví đang bận. Hãy thử lại sau giây lát.",
   "walletDetailLiquidNote": "Dùng để chi tiêu. Giữ tiền tiết kiệm bằng bitcoin.",
   "walletDetailLiquidWhy": "Tại sao?",
-  "walletDetailConsolidationHint": "Quá nhiều đầu ra có thể khiến ví hoạt động không ổn định."
+  "walletDetailConsolidationHint": "Quá nhiều đầu ra có thể khiến ví hoạt động không ổn định.",
+  "sendTotalDebited": "Tổng đã gửi"
 }

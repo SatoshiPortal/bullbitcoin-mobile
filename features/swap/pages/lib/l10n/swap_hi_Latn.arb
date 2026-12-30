@@ -446,11 +446,11 @@
   "txDetailsFromWallet": "{wallet} se",
   "txDetailsFeeDetails": "Fees ki jaankari",
   "txDetailsTotalFees": "Total fees",
-  "txDetailsLockupNetworkFee": "Lock karne ki network fees",
+  "txDetailsLockupNetworkFee": "Swap ka network shulk",
   "txDetailsRefundNetworkFee": "Wapasi ki network fees",
   "txDetailsFeeExplanation": "Dikhayi gayi fees is bhugtan ki hain.",
-  "txDetailsExpectedCredit": "Apekshit jama",
-  "txDetailsOriginalFunding": "Mool funding",
+  "txDetailsExpectedCredit": "Apekshit bhugtan",
+  "txDetailsOriginalFunding": "Bheji gayi raashi",
   "txDetailsLoading": "Load ho raha hai",
   "transactionLabelReceiveNetworkFee": "Prapt Network Fee",
   "transactionLabelServerNetworkFees": "Server Network Fees",
@@ -479,5 +479,9 @@
   "swapSettingsZeroConfWarningTitle": "Unconfirmed payments accept karein?",
   "swapSettingsZeroConfWarningMessage": "Swap provider ka payment confirm hone se pehle hi aapka swap poora ho jaata hai. Confirm hone tak woh payment ab bhi badla ja sakta hai, aur aap swap ke funds kho sakte hain.",
   "swapSettingsZeroConfWarningConfirm": "Risk accept karo",
-  "swapSettingsZeroConfWarningCancel": "Band hi rakho"
+  "swapSettingsZeroConfWarningCancel": "Band hi rakho",
+  "swapReviewTotalDebit": "Kul bheja gaya",
+  "swapRescueOwnLockupLabel": "Aapne bheja",
+  "swapRescueProviderLockupLabel": "Aapke liye rakha gaya",
+  "swapReviewQuoteAdjustment": "Rate mein badlav"
 }

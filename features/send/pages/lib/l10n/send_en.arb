@@ -1070,13 +1070,13 @@
   "@sendReviewFees": {
     "description": "Combined network and service fees on the swap confirmation screen"
   },
-  "sendTotalDebited": "Total debit",
+  "sendTotalDebited": "Total sent",
   "@sendTotalDebited": {
-    "description": "Transaction confirmation: Total debit"
+    "description": "Transaction confirmation: Total sent"
   },
-  "sendReviewEstimatedDebit": "Estimated total debit",
+  "sendReviewEstimatedDebit": "Estimated total sent",
   "@sendReviewEstimatedDebit": {
-    "description": "Transaction confirmation: Estimated total debit"
+    "description": "Transaction confirmation: Estimated total sent"
   },
   "sendReviewEstimatedFees": "Estimated total fees",
   "@sendReviewEstimatedFees": {

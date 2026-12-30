@@ -2098,5 +2098,6 @@
   "walletSpendBusy": "Το πορτοφόλι είναι απασχολημένο. Δοκιμάστε ξανά σε λίγο.",
   "walletDetailLiquidNote": "Για έξοδα. Κράτα τις αποταμιεύσεις σου σε Bitcoin.",
   "walletDetailLiquidWhy": "Γιατί;",
-  "walletDetailConsolidationHint": "Οι υπερβολικά πολλές έξοδοι μπορεί να κάνουν το πορτοφόλι ασταθές."
+  "walletDetailConsolidationHint": "Οι υπερβολικά πολλές έξοδοι μπορεί να κάνουν το πορτοφόλι ασταθές.",
+  "sendTotalDebited": "Σύνολο αποστολής"
 }

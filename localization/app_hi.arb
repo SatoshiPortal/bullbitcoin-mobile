@@ -2118,5 +2118,6 @@
   "walletTypeBitcoinNetwork": "Bitcoin नेटवर्क",
   "walletDetailLiquidNote": "खर्च के लिए। अपनी बचत बिटकॉइन में रखें।",
   "walletDetailLiquidWhy": "क्यों?",
-  "walletDetailConsolidationHint": "बहुत ज़्यादा आउटपुट वॉलेट को अस्थिर कर सकते हैं।"
+  "walletDetailConsolidationHint": "बहुत ज़्यादा आउटपुट वॉलेट को अस्थिर कर सकते हैं।",
+  "sendTotalDebited": "कुल भेजा गया"
 }

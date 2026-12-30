@@ -2121,5 +2121,6 @@
   "walletTypeWatchOnly": "Sirf Dekhne Wala",
   "walletDetailLiquidNote": "Kharch ke liye. Apni bachat bitcoin mein rakhein.",
   "walletDetailLiquidWhy": "Kyon?",
-  "walletDetailConsolidationHint": "Bahut zyada outputs wallet ko asthir kar sakte hain."
+  "walletDetailConsolidationHint": "Bahut zyada outputs wallet ko asthir kar sakte hain.",
+  "sendTotalDebited": "Kul bheja gaya"
 }
