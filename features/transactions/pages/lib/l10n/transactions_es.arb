@@ -409,5 +409,6 @@
   "paymentOrderPayoutDelayedDetails": "El pago a tu destinatario está tardando más de lo habitual. Pregúntanos por esta orden.",
   "paymentOrderPayoutFailedDetails": "Tenemos tu bitcoin, pero tu destinatario no recibió el pago.",
   "transactionDetailInstantWithdrawal": "Retiro instantáneo",
-  "transactionDetailLabelTransferFeeWithRate": "Comisión de intercambio ({rate})"
+  "transactionDetailLabelTransferFeeWithRate": "Comisión de intercambio ({rate})",
+  "paymentStatusServerLockupConfirming": "Boltz ha enviado su parte. Esperando a que se confirme en la red {network}."
 }

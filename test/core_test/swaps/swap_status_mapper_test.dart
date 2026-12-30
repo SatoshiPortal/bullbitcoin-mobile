@@ -411,7 +411,11 @@ void main() {
         chain(status: 'paid', sendTxid: 'tx'),
         boltz.SwapStatus.txnServerMempool,
       );
-      expect(result, isA<SwapUnchanged>());
+      final updated = (result as SwapUpdated).swap as ChainSwapModel;
+      expect(updated.status, 'paid');
+      expect(updated.serverLockupSeen, isTrue);
+      expect(updated.sendTxid, 'tx');
+      expect(updated.receiveTxid, isNull);
     });
 
     test('a bitcoin server lockup in mempool is claimable once the user '
@@ -431,7 +435,11 @@ void main() {
         boltz.SwapStatus.txnServerMempool,
         zeroConf: const ZeroConfPolicy(liquid: false),
       );
-      expect(result, isA<SwapUnchanged>());
+      final updated = (result as SwapUpdated).swap as ChainSwapModel;
+      expect(updated.status, 'paid');
+      expect(updated.serverLockupSeen, isTrue);
+      expect(updated.sendTxid, 'tx');
+      expect(updated.receiveTxid, isNull);
     });
 
     test('server lockup confirmed is claimable when receiving bitcoin', () {

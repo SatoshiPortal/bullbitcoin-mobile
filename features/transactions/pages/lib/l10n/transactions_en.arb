@@ -1727,5 +1727,15 @@
         "type": "String"
       }
     }
+  },
+  "paymentStatusServerLockupConfirming": "Boltz has sent its side. Waiting for it to confirm on the {network} network.",
+  "@paymentStatusServerLockupConfirming": {
+    "description": "Under the headline of a swap whose provider has sent its side, while the app waits for that transaction to confirm before claiming",
+    "placeholders": {
+      "network": {
+        "type": "String",
+        "example": "Bitcoin"
+      }
+    }
   }
 }

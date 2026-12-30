@@ -29,6 +29,45 @@ void main() {
         sendTxid: sendTxid,
       ) as LnSendSwapModel;
 
+  ChainSwapModel chain({String status = 'paid'}) => SwapModel.chain(
+    id: 'chain-1',
+    type: SwapType.liquidToBitcoin.name,
+    status: status,
+    network: swapNetworkForType(
+      SwapType.liquidToBitcoin,
+      NetworkEnv.mainnet,
+    ).persistenceCode,
+    keyIndex: 0,
+    creationTime: DateTime(2026, 9).millisecondsSinceEpoch,
+    sendWalletId: 'w-liquid',
+    paymentAddress: 'lq1lockup',
+    paymentAmount: 100000,
+    sendTxid: 'our-lockup',
+  ) as ChainSwapModel;
+
+  for (final (event, claimable) in [
+    (boltz.SwapStatus.txnServerMempool, false),
+    (boltz.SwapStatus.txnServerConfirmed, true),
+  ]) {
+    test('$event on a Bitcoin claim without zero-conf records that Boltz '
+        'has sent its side', () {
+      expect(chain().serverLockupSeen, isFalse);
+      final mapping = mapper.map(
+        swap: chain(),
+        boltzStatus: event,
+        now: now,
+        zeroConf: const ZeroConfPolicy(),
+      );
+
+      final updated = (mapping as SwapUpdated).swap as ChainSwapModel;
+      expect(
+        updated.status,
+        claimable ? SwapStatus.claimable.name : SwapStatus.paid.name,
+      );
+      expect(updated.serverLockupSeen, isTrue);
+    });
+  }
+
   test('txnMempool records the Boltz-reported lockup txid when none is '
       'stored — the row must never read as "no funds moved"', () {
     final mapping = mapper.map(

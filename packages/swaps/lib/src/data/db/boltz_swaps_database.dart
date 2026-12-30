@@ -50,6 +50,8 @@ class Swaps extends Table {
   TextColumn get pendingLockupTx => text().nullable()();
   TextColumn get pendingLockupTxid => text().nullable()();
   BoolColumn get preimageSent => boolean().withDefault(const Constant(false))();
+  BoolColumn get serverLockupSeen =>
+      boolean().withDefault(const Constant(false))();
   TextColumn get pendingClaimTx => text().nullable()();
   TextColumn get pendingClaimTxid => text().nullable()();
   IntColumn get pendingClaimFee => integer().nullable()();
