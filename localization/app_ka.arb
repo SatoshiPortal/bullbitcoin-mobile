@@ -678,7 +678,6 @@
   "receiveErrorAddressUnavailable": "მიღების მისამართის მომზადება ვერ მოხერხდა. სცადეთ ხელახლა.",
   "receiveErrorBroadcastOriginal": "ტრანზაქციის გავრცელება ვერ მოხერხდა. შეამოწმეთ ინტერნეტკავშირი და სცადეთ ხელახლა.",
   "exchangeErrorNetwork": "შეამოწმეთ ინტერნეტკავშირი და სცადეთ ხელახლა.",
-  "walletBalancesMayBeStale": "თქვენი ნაშთების განახლება ვერ მოხერხდა და ისინი შეიძლება მოძველებული იყოს.",
   "recipientsTypeConfidentialSepa": "კონფიდენციალური SEPA",
   "recipientsVirtualIbanActivate": "კონფიდენციალური SEPA-ს გააქტიურება",
   "copiedToClipboard": "დაკოპირდა ბუფერში",

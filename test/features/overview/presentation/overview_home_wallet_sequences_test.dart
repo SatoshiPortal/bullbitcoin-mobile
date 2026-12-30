@@ -85,43 +85,37 @@ void main() {
     },
   );
 
-  test('a late finish keeps the failed round warning until a newer round clears it', () async {
-    final h = OverviewHomeHarness();
-    addTearDown(h.close);
-    await h.mount();
-    h.source.publish(
-      snapshot(OverviewCatalogueStatus.ready, [
-        homeWallet('btc:regtest', balanceSat: 100),
-      ]),
-    );
-    await flushEvents();
+  test(
+    'a late finish keeps the Electrum warning until a newer sync clears it',
+    () async {
+      final h = OverviewHomeHarness();
+      addTearDown(h.close);
+      await h.mount();
+      h.source.publish(
+        snapshot(OverviewCatalogueStatus.ready, [
+          homeWallet('btc:regtest', isDefault: true, balanceSat: 100),
+        ]),
+      );
+      await flushEvents();
 
-    h.sync.outcome = HomeSyncOutcome.failed;
-    await h.controller.refresh();
-    await flushEvents();
-    expect(
-      h.controller.current.loadFailure,
-      OverviewLoadFailure.balancesMayBeStale,
-    );
-    expect(h.controller.current.isRefreshing, isFalse);
+      h.emitElectrum(bitcoinKey, isLiquid: false, success: false);
+      await flushEvents();
+      h.emitElectrum(bitcoinKey, isLiquid: false, success: false, runId: 2);
+      await flushEvents();
+      expect(h.controller.current.networkWarnings, hasLength(1));
+      expect(h.controller.current.loadFailure, isNull);
 
-    // Each wallet's datasource fires its finish from a `finally`, so one
-    // arrives right after a failed round. It must not clear the warning.
-    h.finished.add(bitcoinKey);
-    await flushEvents();
-    expect(
-      h.controller.current.loadFailure,
-      OverviewLoadFailure.balancesMayBeStale,
-    );
-    expect(h.controller.current.rows, hasLength(1));
-    expect(h.controller.current.totalSat, 100);
+      h.finished.add(bitcoinKey);
+      await flushEvents();
+      expect(h.controller.current.networkWarnings, hasLength(1));
+      expect(h.controller.current.rows, hasLength(1));
+      expect(h.controller.current.totalSat, 100);
 
-    h.sync.outcome = HomeSyncOutcome.completed;
-    await h.controller.refresh();
-    await flushEvents();
-    expect(h.controller.current.loadFailure, isNull);
-    expect(h.controller.current.isRefreshing, isFalse);
-  });
+      h.emitElectrum(bitcoinKey, isLiquid: false, success: true, runId: 3);
+      await flushEvents();
+      expect(h.controller.current.networkWarnings, isEmpty);
+    },
+  );
 
   test('an empty catalogue only onboards once its reload settled', () async {
     final h = OverviewHomeHarness();

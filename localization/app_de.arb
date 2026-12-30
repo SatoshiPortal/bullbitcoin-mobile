@@ -772,7 +772,6 @@
   "receiveErrorAddressUnavailable": "Es konnte keine Empfangsadresse erstellt werden. Bitte versuche es erneut.",
   "receiveErrorBroadcastOriginal": "Wir konnten die Transaktion nicht senden. Überprüfe deine Internetverbindung und versuche es erneut.",
   "exchangeErrorNetwork": "Überprüfe deine Internetverbindung und versuche es erneut.",
-  "walletBalancesMayBeStale": "Deine Guthaben konnten nicht aktualisiert werden und sind möglicherweise nicht aktuell.",
   "sendErrorAddressNetworkMismatch": "Diese Adresse gehört zu einem anderen Netzwerk als deine Wallet.",
   "transactionListPending": "Ausstehend",
   "walletSpTitle": "Silent Payments",

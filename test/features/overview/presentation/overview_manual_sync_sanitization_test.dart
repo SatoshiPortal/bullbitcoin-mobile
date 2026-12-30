@@ -76,7 +76,7 @@ void main() {
       await home.refresh();
       expect(attempts, 1);
       expect(home.current.isRefreshing, isFalse);
-      expect(home.current.loadFailure, OverviewLoadFailure.balancesMayBeStale);
+      expect(home.current.loadFailure, isNull);
       expect(home.current.rows.single.balanceSat, 100);
       final messages = await log.readLogs();
       expect(

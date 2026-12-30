@@ -766,7 +766,6 @@
   "receiveErrorAddressUnavailable": "Não foi possível preparar um endereço de receção. Tente novamente.",
   "receiveErrorBroadcastOriginal": "Não foi possível transmitir a transação. Verifique a sua ligação à Internet e tente novamente.",
   "exchangeErrorNetwork": "Verifique a sua ligação à Internet e tente novamente.",
-  "walletBalancesMayBeStale": "Não foi possível atualizar os seus saldos e podem estar desatualizados.",
   "recipientsTypeConfidentialSepa": "SEPA Confidencial",
   "recipientsVirtualIbanActivate": "Ativar SEPA Confidencial",
   "copiedToClipboard": "Copiado para a área de transferência",

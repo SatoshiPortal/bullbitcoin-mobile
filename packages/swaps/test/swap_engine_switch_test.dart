@@ -21,11 +21,13 @@ class _Engine {
   final store = _MockStore();
   final boltz = _MockBoltz();
   final updates = StreamController<Swap>.broadcast();
+  final connection = StreamController<SwapServerConnection>.broadcast();
 
   _Engine({required NetworkEnv environment}) {
     when(() => boltz.isTestnet).thenReturn(environment == NetworkEnv.testnet);
     when(() => boltz.environment).thenReturn(environment);
     when(() => boltz.updates).thenAnswer((_) => updates.stream);
+    when(() => boltz.serverConnection).thenAnswer((_) => connection.stream);
     when(() => boltz.close()).thenAnswer((_) async => boltz.dispose());
     when(() => store.ongoing()).thenAnswer((_) async => const Ok([]));
   }
@@ -70,6 +72,29 @@ void main() {
       verify(() => testnet.store.ongoing()).called(1);
       verify(() => mainnet.boltz.dispose()).called(1);
       verifyNever(() => testnet.boltz.dispose());
+    });
+
+    test('server connection follows the current engine and restarts on '
+        'replace', () async {
+      final mainnet = _Engine(environment: NetworkEnv.mainnet);
+      final testnet = _Engine(environment: NetworkEnv.testnet);
+      final repository = SwitchableSwapEngine(mainnet.parts);
+      final seen = <SwapServerConnection>[];
+      final sub = repository.serverConnection.listen(seen.add);
+      addTearDown(sub.cancel);
+
+      mainnet.connection.add(SwapServerConnection.connectFailed);
+      await pumpEventQueue();
+      await repository.replace(testnet.parts);
+      mainnet.connection.add(SwapServerConnection.connectFailed);
+      testnet.connection.add(SwapServerConnection.connected);
+      await pumpEventQueue();
+
+      expect(seen, [
+        SwapServerConnection.connectFailed,
+        SwapServerConnection.restarted,
+        SwapServerConnection.connected,
+      ]);
     });
   });
 

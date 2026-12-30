@@ -732,7 +732,6 @@
   "receiveErrorAddressUnavailable": "无法准备接收地址。请重试。",
   "receiveErrorBroadcastOriginal": "我们无法广播该交易。请检查您的网络连接并重试。",
   "exchangeErrorNetwork": "请检查您的网络连接后重试。",
-  "walletBalancesMayBeStale": "无法更新您的余额，余额可能不是最新的。",
   "recipientsTypeConfidentialSepa": "保密 SEPA",
   "recipientsVirtualIbanActivate": "启用保密 SEPA",
   "copiedToClipboard": "已复制到剪贴板",

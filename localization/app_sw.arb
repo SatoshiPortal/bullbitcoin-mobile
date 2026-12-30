@@ -633,7 +633,6 @@
   "receiveErrorAddressUnavailable": "Haikuwezekana kutayarisha anwani ya kupokea. Tafadhali jaribu tena.",
   "receiveErrorBroadcastOriginal": "Hatukuweza kutangaza muamala. Angalia muunganisho wako wa intaneti na ujaribu tena.",
   "exchangeErrorNetwork": "Angalia muunganisho wako wa intaneti na ujaribu tena.",
-  "walletBalancesMayBeStale": "Salio lako halikuweza kusasishwa na huenda si la sasa.",
   "recipientsTypeConfidentialSepa": "SEPA ya Siri",
   "recipientsVirtualIbanActivate": "Washa SEPA ya Siri",
   "copiedToClipboard": "Imenakiliwa kwenye ubao wa kunakili",

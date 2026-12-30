@@ -758,7 +758,6 @@
   "receiveErrorAddressUnavailable": "Vastaanotto-osoitetta ei voitu valmistella. Yritä uudelleen.",
   "receiveErrorBroadcastOriginal": "Tapahtumaa ei voitu lähettää. Tarkista internet-yhteytesi ja yritä uudelleen.",
   "exchangeErrorNetwork": "Tarkista internet-yhteytesi ja yritä uudelleen.",
-  "walletBalancesMayBeStale": "Saldojasi ei voitu päivittää, ja ne voivat olla vanhentuneita.",
   "recipientsTypeConfidentialSepa": "Luottamuksellinen SEPA",
   "recipientsVirtualIbanActivate": "Aktivoi luottamuksellinen SEPA",
   "copiedToClipboard": "Kopioitu leikepöydälle",

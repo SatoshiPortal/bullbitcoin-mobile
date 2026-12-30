@@ -2070,7 +2070,6 @@
   "receiveErrorAddressUnavailable": "Δεν ήταν δυνατή η προετοιμασία διεύθυνσης λήψης. Δοκιμάστε ξανά.",
   "receiveErrorBroadcastOriginal": "Δεν μπορέσαμε να μεταδώσουμε τη συναλλαγή. Ελέγξτε τη σύνδεσή σας στο διαδίκτυο και δοκιμάστε ξανά.",
   "exchangeErrorNetwork": "Ελέγξτε τη σύνδεσή σας στο διαδίκτυο και δοκιμάστε ξανά.",
-  "walletBalancesMayBeStale": "Δεν ήταν δυνατή η ενημέρωση των υπολοίπων σας και ενδέχεται να μην είναι ενημερωμένα.",
   "recipientsTypeConfidentialSepa": "Εμπιστευτικό SEPA",
   "recipientsVirtualIbanActivate": "Ενεργοποίηση Εμπιστευτικού SEPA",
   "copiedToClipboard": "Αντιγράφηκε στο πρόχειρο",

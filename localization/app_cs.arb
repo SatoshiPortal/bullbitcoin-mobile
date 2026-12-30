@@ -1854,7 +1854,6 @@
   "receiveErrorAddressUnavailable": "Nepodařilo se připravit přijímací adresu. Zkuste to prosím znovu.",
   "receiveErrorBroadcastOriginal": "Transakci se nepodařilo odeslat. Zkontrolujte připojení k internetu a zkuste to znovu.",
   "exchangeErrorNetwork": "Zkontrolujte připojení k internetu a zkuste to znovu.",
-  "walletBalancesMayBeStale": "Vaše zůstatky se nepodařilo aktualizovat a nemusí být aktuální.",
   "recipientsTypeConfidentialSepa": "Důvěrný SEPA",
   "recipientsVirtualIbanActivate": "Aktivovat Důvěrný SEPA",
   "copiedToClipboard": "Zkopírováno do schránky",

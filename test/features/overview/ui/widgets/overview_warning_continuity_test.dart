@@ -13,7 +13,6 @@ import '../../support/overview_home_harness.dart';
 const _copy = (
   tor: (title: 'Tor unavailable', description: 'Tor settings'),
   swap: (title: 'Swap unavailable', description: 'Swap settings'),
-  balancesMayBeStale: 'Balances may be stale',
   cannotDeleteDefaultWallet: 'Default wallet',
   cannotDeleteWithOngoingSwaps: 'Ongoing swaps',
   walletNotFound: 'Wallet not found',
@@ -28,14 +27,20 @@ void main() {
     await tester.runAsync(() async {
       await h.mount();
       h.source.publish(
-        snapshot(OverviewCatalogueStatus.ready, [homeWallet('btc')]),
+        snapshot(OverviewCatalogueStatus.ready, [
+          homeWallet('btc', isDefault: true),
+        ]),
       );
       await flushEvents();
-      h.emitElectrum(
-        WalletKey(id: 'btc', network: BitcoinNetwork.regtest),
-        isLiquid: false,
-        success: false,
-      );
+      for (final runId in [1, 2]) {
+        h.emitElectrum(
+          WalletKey(id: 'btc', network: BitcoinNetwork.regtest),
+          isLiquid: false,
+          success: false,
+          runId: runId,
+        );
+        await flushEvents();
+      }
       await flushEvents();
     });
     final destinations = <HomeWarningDestination>[];

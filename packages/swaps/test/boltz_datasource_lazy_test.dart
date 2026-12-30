@@ -22,10 +22,11 @@ void main() {
         rows: _MockRowStore(),
         secrets: ReproKeychainBackend().capability,
       ),
-      webSocketFactory: (url, {headers, onDone, onError}) {
-        webSocketCreations++;
-        throw StateError('Websocket should stay lazy');
-      },
+      webSocketFactory:
+          (url, {headers, onDone, onError, onConnected, onConnectFailed}) {
+            webSocketCreations++;
+            throw StateError('Websocket should stay lazy');
+          },
     );
 
     expect(webSocketCreations, 0);

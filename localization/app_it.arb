@@ -763,7 +763,6 @@
   "receiveErrorAddressUnavailable": "Non è stato possibile preparare un indirizzo di ricezione. Riprova.",
   "receiveErrorBroadcastOriginal": "Non è stato possibile trasmettere la transazione. Controlla la connessione a Internet e riprova.",
   "exchangeErrorNetwork": "Controlla la connessione a Internet e riprova.",
-  "walletBalancesMayBeStale": "Non è stato possibile aggiornare i tuoi saldi, che potrebbero non essere aggiornati.",
   "recipientsTypeConfidentialSepa": "SEPA Riservato",
   "recipientsVirtualIbanActivate": "Attiva SEPA Riservato",
   "copiedToClipboard": "Copiato negli appunti",

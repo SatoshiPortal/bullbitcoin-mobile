@@ -12,7 +12,6 @@ import '../domain/overview_load_failure.dart';
 typedef HomeWarningsCopy = ({
   HomeWarningCopy tor,
   HomeWarningCopy swap,
-  String balancesMayBeStale,
   String cannotDeleteDefaultWallet,
   String cannotDeleteWithOngoingSwaps,
   String walletNotFound,
@@ -78,10 +77,6 @@ class OverviewHomeWarnings extends StatelessWidget {
       null => null,
       OverviewLoadFailure.loadFailed => HomeWarningCarousel.walletLoadWarning(
         context,
-      ),
-      OverviewLoadFailure.balancesMayBeStale => (
-        title: copy.balancesMayBeStale,
-        description: copy.retryHint,
       ),
       OverviewLoadFailure.cannotDeleteDefaultWallet => (
         title: copy.cannotDeleteDefaultWallet,

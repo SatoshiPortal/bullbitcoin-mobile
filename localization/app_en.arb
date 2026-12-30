@@ -2516,10 +2516,6 @@
   "@exchangeErrorNetwork": {
     "description": "Shown when the exchange API could not be reached or timed out. Same wording as recipientsErrorNetwork."
   },
-  "walletBalancesMayBeStale": "Your balances could not be updated and may be out of date.",
-  "@walletBalancesMayBeStale": {
-    "description": "Shown on the home screen when a refresh could not sync the wallets: the list is loaded but balances may be stale. Not a failed load. Non-English values are machine generated and want review."
-  },
   "recipientsTypeConfidentialSepa": "Confidential SEPA",
   "@recipientsTypeConfidentialSepa": {
     "description": "Recipient type label for a Confidential SEPA recipient"

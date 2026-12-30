@@ -297,13 +297,14 @@ void main() {
       webSocketUrl: 'ws://127.0.0.1:${server.port}/ws',
       environment: NetworkEnv.regtest,
       boltzStore: storage,
-      webSocketFactory: (url, {headers, onDone, onError}) {
-        if (onError == null) {
-          throw StateError('Expected BoltzDatasource to provide onError');
-        }
-        capturedOnError = onError;
-        return fakeWs;
-      },
+      webSocketFactory:
+          (url, {headers, onDone, onError, onConnected, onConnectFailed}) {
+            if (onError == null) {
+              throw StateError('Expected BoltzDatasource to provide onError');
+            }
+            capturedOnError = onError;
+            return fakeWs;
+          },
     );
 
     addTearDown(() async {

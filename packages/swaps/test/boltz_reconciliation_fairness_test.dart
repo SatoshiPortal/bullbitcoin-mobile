@@ -226,8 +226,14 @@ BoltzDatasource _datasource(_Rows rows) => BoltzDatasource(
     rows: rows,
     secrets: ReproKeychainBackend().capability,
   ),
-  webSocketFactory: (url, {headers, onDone, onError}) =>
-      throw StateError('Websocket must stay off'),
+  webSocketFactory: (
+    url, {
+    headers,
+    onDone,
+    onError,
+    onConnected,
+    onConnectFailed,
+  }) => throw StateError('Websocket must stay off'),
 )..zeroConf = () async => const ZeroConfPolicy();
 
 void _flush(FakeAsync clock) {

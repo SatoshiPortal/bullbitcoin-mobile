@@ -49,12 +49,13 @@ void main() {
         rows: _MockRowStore(),
         secrets: ReproKeychainBackend().capability,
       ),
-      webSocketFactory: (url, {headers, onDone, onError}) {
-        sockets.add((url: url, headers: headers));
-        final socket = _MockWebSocket();
-        when(() => socket.stream).thenAnswer((_) => const Stream.empty());
-        return socket;
-      },
+      webSocketFactory:
+          (url, {headers, onDone, onError, onConnected, onConnectFailed}) {
+            sockets.add((url: url, headers: headers));
+            final socket = _MockWebSocket();
+            when(() => socket.stream).thenAnswer((_) => const Stream.empty());
+            return socket;
+          },
     );
     addTearDown(boltz.dispose);
     return boltz;

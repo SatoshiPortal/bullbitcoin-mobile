@@ -8,7 +8,7 @@ import 'package:secrets/secrets.dart' show WalletSigner;
 import 'package:silent/silent.dart';
 import 'package:swap_feature/swap_feature.dart'
     show SwapActivity, SwapHomeServerCheck;
-import 'package:swaps/swaps.dart' show Swap;
+import 'package:swaps/swaps.dart' show Swap, SwapServerConnection;
 import 'package:sync/sync.dart' show WalletKey;
 
 /// Settles the chained microtasks of a controller without a widget pump.
@@ -172,19 +172,14 @@ final class FakeOngoingSwaps implements OngoingSwaps {
 }
 
 final class FakeSwapServerCheck implements SwapHomeServerCheck {
-  bool isReachable = true;
-  bool manual = false;
-  int checks = 0;
-  final pending = <Completer<bool>>[];
+  final _connection = StreamController<SwapServerConnection>.broadcast();
 
   @override
-  Future<bool> reachable() {
-    checks++;
-    if (!manual) return Future.value(isReachable);
-    final result = Completer<bool>();
-    pending.add(result);
-    return result.future;
-  }
+  Stream<SwapServerConnection> connection() => _connection.stream;
+
+  void emit(SwapServerConnection connection) => _connection.add(connection);
+
+  Future<void> close() => _connection.close();
 }
 
 final class FakeSilent extends Fake implements Silent {
@@ -310,6 +305,7 @@ final class OverviewHomeHarness {
     int runId = 1,
   }) {
     started.add((key: key, runId: runId));
+    finished.add(key);
     electrum.add((
       key: key,
       runId: runId,
@@ -334,5 +330,6 @@ final class OverviewHomeHarness {
     await electrum.close();
     await amountPreferences.close();
     await sync.close();
+    await swapServer.close();
   }
 }

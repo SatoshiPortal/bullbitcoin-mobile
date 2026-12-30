@@ -27,12 +27,13 @@ void main() {
         rows: _MockRowStore(),
         secrets: ReproKeychainBackend().capability,
       ),
-      webSocketFactory: (url, {headers, onDone, onError}) {
-        final socket = _MockWebSocket();
-        when(() => socket.stream).thenAnswer((_) => const Stream.empty());
-        opened.add(socket);
-        return socket;
-      },
+      webSocketFactory:
+          (url, {headers, onDone, onError, onConnected, onConnectFailed}) {
+            final socket = _MockWebSocket();
+            when(() => socket.stream).thenAnswer((_) => const Stream.empty());
+            opened.add(socket);
+            return socket;
+          },
     );
   });
 

@@ -1798,7 +1798,6 @@
   "receiveErrorAddressUnavailable": "수신 주소를 준비할 수 없습니다. 다시 시도해 주세요.",
   "receiveErrorBroadcastOriginal": "거래를 전송할 수 없습니다. 인터넷 연결을 확인한 후 다시 시도해 주세요.",
   "exchangeErrorNetwork": "인터넷 연결을 확인한 후 다시 시도해 주세요.",
-  "walletBalancesMayBeStale": "잔액을 업데이트하지 못해 최신 상태가 아닐 수 있습니다.",
   "recipientsTypeConfidentialSepa": "기밀 SEPA",
   "recipientsVirtualIbanActivate": "기밀 SEPA 활성화",
   "copiedToClipboard": "클립보드에 복사되었습니다",

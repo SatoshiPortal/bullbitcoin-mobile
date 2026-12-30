@@ -23,6 +23,7 @@ import 'package:swaps/src/domain/entities/pending_claim.dart';
 import 'package:swaps/src/domain/entities/zero_conf_policy.dart';
 import 'package:swaps/src/domain/entities/swap.dart' as swap_entity;
 import 'package:swaps/src/domain/entities/swap_server.dart';
+import 'package:swaps/src/domain/entities/swap_server_connection.dart';
 import 'package:swaps/src/domain/entities/swap_tx_outspend.dart';
 import 'package:swaps/src/log.dart';
 import 'package:swaps/src/swap_diagnostic_category.dart';
@@ -36,6 +37,8 @@ typedef BoltzWebSocketFactory = BoltzWebSocket Function(
   Map<String, String>? headers,
   void Function()? onDone,
   void Function(Object error)? onError,
+  void Function()? onConnected,
+  void Function(Object error)? onConnectFailed,
 });
 
 BoltzWebSocket _createBoltzWebSocket(
@@ -43,11 +46,15 @@ BoltzWebSocket _createBoltzWebSocket(
   Map<String, String>? headers,
   void Function()? onDone,
   void Function(Object error)? onError,
+  void Function()? onConnected,
+  void Function(Object error)? onConnectFailed,
 }) => BoltzWebSocket.create(
   boltzUrl,
   headers: headers,
   onDone: onDone,
   onError: onError,
+  onConnected: onConnected,
+  onConnectFailed: onConnectFailed,
 );
 
 BoltzApiException boltzApiException(BoltzError error) => BoltzApiException(
@@ -178,6 +185,8 @@ class BoltzDatasource {
 
   final StreamController<SwapModel> _swapUpdatesController =
       StreamController<SwapModel>.broadcast();
+  final StreamController<SwapServerConnection> _connectionController =
+      StreamController<SwapServerConnection>.broadcast();
 
   static const _feesTtl = Duration(minutes: 5);
   ReverseFeesAndLimits? _reverseFeesAndLimits;
@@ -392,6 +401,11 @@ class BoltzDatasource {
   SwapStorage get storage => _boltzStore;
 
   Stream<SwapModel> get swapUpdatesStream => _swapUpdatesController.stream;
+
+  /// One event per websocket connection attempt. Nothing is emitted while no
+  /// swap needs the socket, because it opens only to follow a swap.
+  Stream<SwapServerConnection> get connectionStream =>
+      _connectionController.stream;
 
   Future<swap_entity.SwapFees> getSwapFees(swap_entity.SwapType type) async {
     if (type.isReverse &&
@@ -1760,6 +1774,9 @@ class BoltzDatasource {
           'category=${swapDiagnosticCategory(error)}',
         );
       },
+      onConnected: () => _reportConnection(SwapServerConnection.connected),
+      onConnectFailed: (_) =>
+          _reportConnection(SwapServerConnection.connectFailed),
     );
     _boltzWebSocket = boltzWebSocket;
 
@@ -1781,6 +1798,10 @@ class BoltzDatasource {
       },
       cancelOnError: false,
     );
+  }
+
+  void _reportConnection(SwapServerConnection connection) {
+    if (!_disposed) _connectionController.add(connection);
   }
 
   /// On reconnect, reconcile each swap's status over REST: Boltz does not
@@ -2027,6 +2048,7 @@ class BoltzDatasource {
     _boltzWebSocket?.dispose();
     _boltzWebSocket = null;
     _subscribedSwapIds.clear();
+    _reportConnection(SwapServerConnection.restarted);
     _initializeBoltzWebSocket();
   }
 

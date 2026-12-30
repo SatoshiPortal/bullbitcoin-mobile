@@ -1,31 +1,21 @@
-import 'package:bull_logger/bull_logger.dart';
-import 'package:primitives/primitives.dart';
-import 'package:swaps/swaps.dart' show BoltzSwaps;
+import 'package:swaps/swaps.dart' show BoltzSwaps, SwapServerConnection;
 
-import '../domain/usecases/check_swap_server_usecase.dart';
+import '../domain/usecases/watch_swap_server_connection_usecase.dart';
 
-/// Safe server reachability for the Home warning, without returning details
-/// about configured credentials or the transport failure.
+/// The swap server's live-connection attempts for the Home warning, without
+/// details about configured credentials or the transport failure.
 abstract interface class SwapHomeServerCheck {
   factory SwapHomeServerCheck(BoltzSwaps boltz) = _SwapHomeServerCheck;
 
-  Future<bool> reachable();
+  Stream<SwapServerConnection> connection();
 }
 
 final class _SwapHomeServerCheck implements SwapHomeServerCheck {
-  final CheckSwapServerUsecase _check;
+  final WatchSwapServerConnectionUsecase _watch;
 
   _SwapHomeServerCheck(BoltzSwaps boltz)
-    : _check = CheckSwapServerUsecase(boltz);
+    : _watch = WatchSwapServerConnectionUsecase(boltz);
 
   @override
-  Future<bool> reachable() async {
-    switch (await _check.execute()) {
-      case Ok():
-        return true;
-      case Err(:final failure):
-        log.warning('Swap server unreachable (${failure.runtimeType})');
-        return false;
-    }
-  }
+  Stream<SwapServerConnection> connection() => _watch.execute();
 }

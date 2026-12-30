@@ -2054,7 +2054,6 @@
   "receiveErrorAddressUnavailable": "Alım adresi hazırlanamadı. Lütfen tekrar deneyin.",
   "receiveErrorBroadcastOriginal": "İşlemi yayınlayamadık. İnternet bağlantınızı kontrol edip tekrar deneyin.",
   "exchangeErrorNetwork": "İnternet bağlantınızı kontrol edip tekrar deneyin.",
-  "walletBalancesMayBeStale": "Bakiyeleriniz güncellenemedi ve güncel olmayabilir.",
   "recipientsTypeConfidentialSepa": "Gizli SEPA",
   "recipientsVirtualIbanActivate": "Gizli SEPA’yı etkinleştir",
   "copiedToClipboard": "Panoya kopyalandı",

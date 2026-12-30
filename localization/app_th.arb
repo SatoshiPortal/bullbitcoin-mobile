@@ -1990,7 +1990,6 @@
   "receiveErrorAddressUnavailable": "ไม่สามารถเตรียมที่อยู่รับได้ โปรดลองอีกครั้ง",
   "receiveErrorBroadcastOriginal": "เราไม่สามารถกระจายธุรกรรมได้ โปรดตรวจสอบการเชื่อมต่ออินเทอร์เน็ตของคุณแล้วลองอีกครั้ง",
   "exchangeErrorNetwork": "โปรดตรวจสอบการเชื่อมต่ออินเทอร์เน็ตของคุณแล้วลองอีกครั้ง",
-  "walletBalancesMayBeStale": "ไม่สามารถอัปเดตยอดคงเหลือของคุณได้ และยอดอาจไม่เป็นปัจจุบัน",
   "recipientsTypeConfidentialSepa": "SEPA แบบเป็นความลับ",
   "recipientsVirtualIbanActivate": "เปิดใช้งาน SEPA แบบเป็นความลับ",
   "copiedToClipboard": "คัดลอกไปยังคลิปบอร์ดแล้ว",

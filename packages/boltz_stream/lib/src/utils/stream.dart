@@ -26,6 +26,14 @@ class BoltzWebSocket {
   /// [stream] listeners.
   void Function(Object error)? onError;
 
+  /// Called when a connection attempt, the first one or a [reconnect], is
+  /// established.
+  void Function()? onConnected;
+
+  /// Called when a connection attempt, the first one or a [reconnect], fails
+  /// before it is established.
+  void Function(Object error)? onConnectFailed;
+
   String? _baseUrl;
   bool _disposed = false;
 
@@ -34,6 +42,8 @@ class BoltzWebSocket {
     this.headers,
     this.onDone,
     this.onError,
+    this.onConnected,
+    this.onConnectFailed,
   });
 
   Stream<SwapStreamStatus> get stream => _broadcastController!.stream;
@@ -44,12 +54,16 @@ class BoltzWebSocket {
     Duration pingInterval = const Duration(seconds: 30),
     void Function()? onDone,
     void Function(Object error)? onError,
+    void Function()? onConnected,
+    void Function(Object error)? onConnectFailed,
   }) {
     BoltzWebSocket stream = BoltzWebSocket._(
       headers: headers,
       pingInterval: pingInterval,
       onDone: onDone,
       onError: onError,
+      onConnected: onConnected,
+      onConnectFailed: onConnectFailed,
     );
     stream.initialize(boltzUrl);
     return stream;
@@ -58,14 +72,23 @@ class BoltzWebSocket {
   void initialize(String baseUrl) {
     _baseUrl = baseUrl;
     _disposed = false;
-    channel = IOWebSocketChannel.connect(
+    final attempt = IOWebSocketChannel.connect(
       wssProtocolCheck('$baseUrl/ws'),
       headers: headers,
       pingInterval: pingInterval,
     );
-    // A failed connection also completes `ready` with the error; the stream
-    // below already reports it, so `ready` must not surface it unhandled.
-    unawaited(channel!.ready.catchError((Object _) {}));
+    channel = attempt;
+    bool current() => !_disposed && identical(channel, attempt);
+    unawaited(
+      attempt.ready.then(
+        (_) {
+          if (current()) onConnected?.call();
+        },
+        onError: (Object error) {
+          if (current()) onConnectFailed?.call(error);
+        },
+      ),
+    );
     _broadcastController ??= StreamController<SwapStreamStatus>.broadcast();
     _channelSubscription = channel!.stream.listen(
       (msg) {
