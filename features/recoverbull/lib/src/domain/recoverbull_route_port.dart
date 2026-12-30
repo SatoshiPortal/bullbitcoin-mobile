@@ -27,12 +27,25 @@ abstract interface class WarmableRecoverBullRoutePort
   Future<void> warmUp();
 }
 
+/// HTTP authentication of one key server, never sent to another.
+final class RecoverBullAuthorization {
+  final Uri server;
+
+  /// The `Authorization` header value.
+  final String header;
+
+  const RecoverBullAuthorization({required this.server, required this.header});
+}
+
 final class RecoverBullRoute {
   final TorRoute route;
   final Future<void> Function() _release;
   Future<void>? _closing;
 
-  RecoverBullRoute(this.route, this._release);
+  /// Null for a server without HTTP authentication.
+  final RecoverBullAuthorization? authorization;
+
+  RecoverBullRoute(this.route, this._release, {this.authorization});
 
   Future<void> close() => _closing ??= _release();
 }
