@@ -1,10 +1,13 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show HandshakeException, SocketException;
 import 'dart:math';
 
 import 'package:bull_payjoin/src/data/payjoin_model.dart';
 import 'package:bull_payjoin/src/engine/payjoin_logger.dart';
 import 'package:bull_payjoin/src/engine/pdk_payjoin_datasource.dart';
 import 'package:dio/dio.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:payjoin/payjoin.dart' as pdk;
 import 'package:primitives/primitives.dart';
 import 'package:test/test.dart';
@@ -46,6 +49,28 @@ void main() {
   pdk.OhttpKeys keys() =>
       pdk.OhttpKeys.decode(bytes: base64Decode(_ohttpConfig));
 
+  pdk.PqKeyPostStep stored() => pdk.StoredPqKeyPostStep(
+    pdk.ReceiverBuilder(
+      address: _address,
+      directory: _directory,
+      ohttpKeys: keys(),
+    ).withExpiration(expirationSecs: 120).build(),
+  );
+
+  void transient(RequestOptions request, RequestInterceptorHandler handler) =>
+      handler.reject(
+        DioException.connectionError(requestOptions: request, reason: 'test'),
+      );
+
+  void ok(RequestOptions request, RequestInterceptorHandler handler) =>
+      handler.resolve(
+        Response<List<int>>(
+          requestOptions: request,
+          data: [0],
+          statusCode: 200,
+        ),
+      );
+
   Future<PayjoinReceiverModel> create({
     bool isTrade = false,
     ReceiverPqKeyResponse? keyResponse,
@@ -75,6 +100,145 @@ void main() {
       amountSat: 15000,
       isTrade: isTrade,
       pqPreparation: preparation,
+    );
+  }
+
+  for (final hanging in [false, true]) {
+    test('PQ transport ${hanging ? 'hang' : 'transient failure'} rotates', () {
+      fakeAsync((time) {
+        respond = (request, handler) {
+          if (requests.length == 1) {
+            if (!hanging) transient(request, handler);
+          } else {
+            ok(request, handler);
+          }
+        };
+        var nativeResponses = 0;
+        PayjoinReceiverModel? created;
+        Object? failure;
+        unawaited(
+          create(
+            keyResponse: (_, _, _) {
+              nativeResponses++;
+              return stored();
+            },
+          ).then<void>(
+            (value) => created = value,
+            onError: (Object error) {
+              failure = error;
+            },
+          ),
+        );
+        time.elapse(hanging ? const Duration(seconds: 5) : Duration.zero);
+        expect(failure, isNull);
+        expect(created, isNotNull);
+        expect(nativeResponses, 1);
+        expect(requests, hasLength(2));
+        expect(requests.last.uri.host, isNot(requests.first.uri.host));
+        expect(requests.last.data, isNot(orderedEquals(requests.first.data)));
+        if (hanging) expect(requests.first.cancelToken?.isCancelled, isTrue);
+      });
+    });
+  }
+
+  test('PQ transport and native retry share three attempts', () async {
+    respond = (request, handler) =>
+        (requests.length == 2 ? ok : transient)(request, handler);
+    var nativeResponses = 0;
+    await expectLater(
+      create(
+        keyResponse: (builder, body, context) {
+          nativeResponses++;
+          return builder.processKeyResponse(body: body, ctx: context);
+        },
+      ),
+      throwsA(isA<ReceiveCreationException>()),
+    );
+    expect(nativeResponses, 1);
+    expect(requests, hasLength(3));
+  });
+
+  test('PQ transport three hangs cancel within the global budget', () {
+    fakeAsync((time) {
+      respond = (_, _) {};
+      Object? failure;
+      unawaited(
+        create(keyResponse: (_, _, _) => fail('no response')).then<void>(
+          (_) => fail('unexpected receiver'),
+          onError: (Object e) {
+            failure = e;
+          },
+        ),
+      );
+      time.elapse(const Duration(seconds: 15));
+      expect(failure, isA<ReceiveCreationException>());
+      expect(requests, hasLength(3));
+      expect(requests.map((r) => r.cancelToken).toSet(), hasLength(3));
+      expect(
+        requests.map((r) => r.cancelToken?.isCancelled),
+        everyElement(isTrue),
+      );
+    });
+  });
+
+  for (final dispose in [false, true]) {
+    test(
+      'PQ transport stops on ${dispose ? 'disposal' : 'permission withdrawal'}',
+      () async {
+        var allowed = true;
+        respond = (request, handler) {
+          allowed = false;
+          if (dispose) unawaited(datasource.dispose());
+          transient(request, handler);
+        };
+        await expectLater(
+          create(
+            keyResponse: (_, _, _) => fail('no response'),
+            preparation: (
+              remaining: () => const Duration(seconds: 15),
+              permitted: () async => dispose || allowed,
+              policyRevoked: const Stream<void>.empty(),
+            ),
+          ),
+          throwsA(isA<ReceiveCreationException>()),
+        );
+        expect(requests, hasLength(1));
+      },
+    );
+  }
+
+  for (final (type, status, cause, attempts) in [
+    (DioExceptionType.badResponse, 408, null, 3),
+    (DioExceptionType.badResponse, 503, null, 3),
+    (DioExceptionType.badResponse, 429, null, 1),
+    (DioExceptionType.badResponse, 501, null, 1),
+    (DioExceptionType.badResponse, null, null, 1),
+    (DioExceptionType.unknown, null, const SocketException('test'), 3),
+    (DioExceptionType.unknown, null, const HandshakeException('test'), 1),
+    (DioExceptionType.badCertificate, null, null, 1),
+    (DioExceptionType.transformTimeout, null, null, 1),
+    (DioExceptionType.cancel, null, null, 1),
+  ]) {
+    test(
+      'PQ transport classifies $type $status ${cause.runtimeType}',
+      () async {
+        respond = (request, handler) => handler.reject(
+          DioException(
+            requestOptions: request,
+            type: type,
+            response: Response<void>(
+              requestOptions: request,
+              statusCode: status,
+            ),
+            error: cause,
+          ),
+        );
+        await expectLater(
+          create(keyResponse: (_, _, _) => fail('no response')),
+          throwsA(isA<ReceiveCreationException>()),
+        );
+        expect(requests, hasLength(attempts));
+      },
     );
   }
 

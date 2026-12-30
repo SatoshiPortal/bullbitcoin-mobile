@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:core';
-import 'dart:io' show TlsException;
+import 'dart:io' show SocketException, TlsException;
 import 'dart:core' as core;
 import 'dart:math';
 import 'dart:typed_data';
@@ -592,7 +592,10 @@ class PdkPayjoinDatasource {
     )..shuffle(_random);
     final cancellation = CancelToken();
     _receiverPqPosts.add(cancellation);
-    final timer = Timer(Duration(microseconds: budget), cancellation.cancel);
+    final totalBudget = Duration(microseconds: budget);
+    final timer = Timer(totalBudget, cancellation.cancel);
+    final elapsed = Stopwatch()..start();
+    Duration timeLeft() => totalBudget - elapsed.elapsed;
     final revocation = receiverPreparationRevocations?.listen(
       (_) => cancellation.cancel(),
     );
@@ -607,6 +610,7 @@ class PdkPayjoinDatasource {
           'Payjoin receiver preparation stopped',
         );
       }
+      _requirePqBudget(cancellation, timeLeft);
     }
 
     try {
@@ -616,14 +620,14 @@ class PdkPayjoinDatasource {
         final request = builder.createKeyRequest(
           ohttpRelay: relays[attempt % relays.length].toString(),
         );
-        final response = await postBytes(
+        final response = await _postPqAttempt(
           transport.dio,
-          request.request.url,
-          request.request.body,
-          request.request.contentType,
-          cancelToken: cancellation,
+          request.request,
+          cancellation,
+          timeLeft,
         );
         requireActive(await preparation?.permitted() ?? true);
+        if (response == null) continue;
         switch (_receiverPqKeyResponse(
           builder,
           response,
@@ -697,21 +701,23 @@ class PdkPayjoinDatasource {
     final cancelToken = CancelToken();
     _senderPqFetches.add(cancelToken);
     final timer = Timer(_senderPqKeyBudget, cancelToken.cancel);
+    final elapsed = Stopwatch()..start();
+    Duration timeLeft() => _senderPqKeyBudget - elapsed.elapsed;
     try {
       for (var attempt = 0; attempt < _senderPqKeyAttempts; attempt++) {
-        if (cancelToken.cancelError case final error?) throw error;
-        // Only a retryable response starts another request, with a fresh OHTTP context and another relay if available.
+        _requirePqBudget(cancelToken, timeLeft);
+        // Each attempt uses a fresh OHTTP context and the next available relay.
         final reqCtx = fetch.createRequest(
           ohttpRelay: relays[attempt % relays.length].toString(),
         );
-        final body = await postBytes(
+        final body = await _postPqAttempt(
           transport.dio,
-          reqCtx.request.url,
-          reqCtx.request.body,
-          reqCtx.request.contentType,
-          cancelToken: cancelToken,
+          reqCtx.request,
+          cancelToken,
+          timeLeft,
         );
-        if (cancelToken.cancelError case final error?) throw error;
+        _requirePqBudget(cancelToken, timeLeft);
+        if (body == null) continue;
         final (step: step, withKeys: withKeys) = _senderPqKeyResponse(
           fetch,
           body,
@@ -739,6 +745,79 @@ class PdkPayjoinDatasource {
       timer.cancel();
       _senderPqFetches.remove(cancelToken);
     }
+  }
+
+  static Duration _requirePqBudget(
+    CancelToken parent,
+    Duration Function() timeLeft,
+  ) {
+    final remaining = timeLeft();
+    if (remaining <= Duration.zero && !parent.isCancelled) parent.cancel();
+    if (parent.cancelError case final error?) throw error;
+    return remaining;
+  }
+
+  /// One relay attempt. A null response spends an attempt but permits retry.
+  static Future<Uint8List?> _postPqAttempt(
+    Dio dio,
+    Request request,
+    CancelToken parent,
+    Duration Function() timeLeft,
+  ) async {
+    final remaining = _requirePqBudget(parent, timeLeft);
+    const limit = Duration(seconds: 5);
+    final child = CancelToken();
+    CancelToken? activeChild = child;
+    unawaited(parent.whenCancel.then((_) => activeChild?.cancel()));
+    var timedOut = false;
+    final timer = Timer(remaining < limit ? remaining : limit, () {
+      if (parent.isCancelled || child.isCancelled) return;
+      timedOut = true;
+      child.cancel();
+    });
+    try {
+      final Uint8List body;
+      try {
+        body = await postBytes(
+          dio,
+          request.url,
+          request.body,
+          request.contentType,
+          cancelToken: child,
+        );
+      } on DioException catch (error) {
+        // A revocation or the global deadline always wins over a relay timeout.
+        _requirePqBudget(parent, timeLeft);
+        if ((timedOut && identical(error, child.cancelError)) ||
+            _isRetryablePqTransportError(error)) {
+          return null;
+        }
+        rethrow;
+      }
+      _requirePqBudget(parent, timeLeft);
+      return timedOut ? null : body;
+    } finally {
+      timer.cancel();
+      activeChild = null;
+    }
+  }
+
+  static bool _isRetryablePqTransportError(DioException error) {
+    if (error.error is TlsException) return false;
+    return switch (error.type) {
+      DioExceptionType.connectionTimeout ||
+      DioExceptionType.sendTimeout ||
+      DioExceptionType.receiveTimeout ||
+      DioExceptionType.connectionError => true,
+      DioExceptionType.badResponse => switch (error.response?.statusCode) {
+        408 || 500 || 502 || 503 || 504 => true,
+        _ => false,
+      },
+      DioExceptionType.unknown => error.error is SocketException,
+      DioExceptionType.cancel ||
+      DioExceptionType.badCertificate ||
+      DioExceptionType.transformTimeout => false,
+    };
   }
 
   Future<PayjoinSenderModel> createSender({

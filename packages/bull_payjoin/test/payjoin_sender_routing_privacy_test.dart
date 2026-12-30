@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show HandshakeException, SocketException;
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -110,6 +111,155 @@ void main() {
         amountSat: 10000,
         networkFeesSatPerVb: 4,
         persistBeforePost: (_) async => requestsAtPersist = requests.length,
+      );
+    }
+
+    final independentRelays = [
+      Uri.https('relay.example.org'),
+      Uri.https('relay.example.net'),
+    ];
+
+    void transient(RequestOptions request, RequestInterceptorHandler handler) =>
+        handler.reject(
+          DioException.connectionError(requestOptions: request, reason: 'test'),
+        );
+
+    void ok(RequestOptions request, RequestInterceptorHandler handler) =>
+        handler.resolve(
+          Response<List<int>>(
+            requestOptions: request,
+            data: [0],
+            statusCode: 200,
+          ),
+        );
+
+    for (final hanging in [false, true]) {
+      test('PQ transport ${hanging ? 'hang' : 'transient failure'} rotates', () {
+        fakeAsync((time) {
+          reply = (request, handler) {
+            if (requests.length == 1) {
+              if (!hanging) transient(request, handler);
+            } else {
+              ok(request, handler);
+            }
+          };
+          final keys = _FakePqKeys();
+          var nativeResponses = 0;
+          var applied = false;
+          Object? failure;
+          unawaited(
+            send(
+              _offer(),
+              servers: independentRelays,
+              keyResponse: (_, _, _) {
+                expect(requests, hasLength(2));
+                expect(requestsAtPersist, isNull);
+                nativeResponses++;
+                return (
+                  step: pdk.ReadyPqKeyFetchStep(keys),
+                  withKeys: (builder, received) {
+                    expect(received, same(keys));
+                    expect(requestsAtPersist, isNull);
+                    applied = true;
+                    return builder; // Native key application is covered by regtest.
+                  },
+                );
+              },
+            ).then<void>(
+              (_) => fail('the original response is not OHTTP'),
+              onError: (Object error) => failure = error,
+            ),
+          );
+          time.elapse(hanging ? const Duration(seconds: 5) : Duration.zero);
+          expect(failure, failed(originalMayBeDelivered: true));
+          expect(nativeResponses, 1);
+          expect(applied, isTrue);
+          expect(requestsAtPersist, 2);
+          // The unchanged original-post path tries both relays on a bad reply.
+          expect(requests, hasLength(4));
+          expect(requests[1].uri.host, isNot(requests[0].uri.host));
+          expect(requests[1].data, isNot(orderedEquals(requests[0].data)));
+          if (hanging) expect(requests.first.cancelToken?.isCancelled, isTrue);
+        });
+      });
+    }
+
+    test('PQ transport and native retry share three attempts', () async {
+      reply = (request, handler) =>
+          (requests.length == 2 ? ok : transient)(request, handler);
+      var nativeResponses = 0;
+      await expectLater(
+        send(
+          _offer(),
+          servers: independentRelays,
+          keyResponse: (fetch, body, context) {
+            nativeResponses++;
+            return (
+              step: fetch.processResponse(response: body, ohttpCtx: context),
+              withKeys: (_, _) => fail('unexpected key application'),
+            );
+          },
+        ),
+        throwsA(terminalFailure),
+      );
+      expect(nativeResponses, 1);
+      expect(requests, hasLength(3));
+      expect(requestsAtPersist, isNull);
+    });
+
+    test('PQ transport disposal prevents another request', () async {
+      reply = (request, handler) {
+        unawaited(datasource.dispose());
+        transient(request, handler);
+      };
+      await expectLater(
+        send(_offer(), servers: independentRelays),
+        throwsA(terminalFailure),
+      );
+      expect(requests, hasLength(1));
+      expect(requestsAtPersist, isNull);
+    });
+
+    for (final (type, status, cause, attempts) in [
+      (DioExceptionType.badResponse, 408, null, 3),
+      (DioExceptionType.badResponse, 500, null, 3),
+      (DioExceptionType.badResponse, 502, null, 3),
+      (DioExceptionType.badResponse, 504, null, 3),
+      (DioExceptionType.badResponse, 429, null, 1),
+      (DioExceptionType.badResponse, 501, null, 1),
+      (DioExceptionType.badResponse, null, null, 1),
+      (DioExceptionType.unknown, null, const SocketException('test'), 3),
+      (
+        DioExceptionType.connectionError,
+        null,
+        const HandshakeException('test'),
+        1,
+      ),
+      (DioExceptionType.badCertificate, null, null, 1),
+      (DioExceptionType.transformTimeout, null, null, 1),
+      (DioExceptionType.cancel, null, null, 1),
+    ]) {
+      test(
+        'PQ transport classifies $type $status ${cause.runtimeType}',
+        () async {
+          reply = (request, handler) => handler.reject(
+            DioException(
+              requestOptions: request,
+              type: type,
+              response: Response<void>(
+                requestOptions: request,
+                statusCode: status,
+              ),
+              error: cause,
+            ),
+          );
+          await expectLater(
+            send(_offer(), servers: independentRelays),
+            throwsA(terminalFailure),
+          );
+          expect(requests, hasLength(attempts));
+          expect(requestsAtPersist, isNull);
+        },
       );
     }
 
@@ -311,7 +461,7 @@ void main() {
       expect(requestsAtPersist, isNull);
     }, timeout: const Timeout(Duration(seconds: 5)));
 
-    test('the key fetch budget cancels a stalled relay', () {
+    test('PQ transport three hangs cancel within the global budget', () {
       fakeAsync((time) {
         reply = (_, _) {}; // Leave the request unresolved until cancellation.
         Object? failure;
@@ -325,8 +475,19 @@ void main() {
         );
         time.elapse(Duration.zero);
         expect(requests, hasLength(1));
-        time.elapse(const Duration(seconds: 15));
-        expect(requests.single.cancelToken?.isCancelled, isTrue);
+        time.elapse(const Duration(seconds: 5));
+        expect(requests, hasLength(2));
+        expect(requests.first.cancelToken?.isCancelled, isTrue);
+        time.elapse(const Duration(seconds: 5));
+        expect(requests, hasLength(3));
+        expect(requests[1].cancelToken?.isCancelled, isTrue);
+        time.elapse(const Duration(seconds: 5));
+        expect(requests, hasLength(3));
+        expect(requests.map((r) => r.cancelToken).toSet(), hasLength(3));
+        expect(
+          requests.map((r) => r.cancelToken?.isCancelled),
+          everyElement(isTrue),
+        );
         expect(failure, terminalFailure);
         expect(requestsAtPersist, isNull);
         unawaited(datasource.dispose());
