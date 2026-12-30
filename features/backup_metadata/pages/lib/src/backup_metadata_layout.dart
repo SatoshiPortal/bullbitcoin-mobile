@@ -349,7 +349,8 @@ class BackupFactsCard extends StatelessWidget {
   );
 }
 
-/// A centered outcome: an icon, a heading and a sentence.
+/// A centered outcome: an icon, a heading and a sentence. Without a [tint] it is
+/// a success and the icon is on a green disc.
 class BackupOutcome extends StatelessWidget {
   final IconData icon;
   final Color? tint;
@@ -372,7 +373,10 @@ class BackupOutcome extends StatelessWidget {
     children: [
       const Gap(BullSpacing.xl),
       Center(
-        child: BullIcon(icon, size: 64, color: tint ?? context.bull.success),
+        child: switch (tint) {
+          final tint? => BullIcon(icon, size: 64, color: tint),
+          null => BullSuccessIcon(icon),
+        },
       ),
       const Gap(BullSpacing.lg),
       Semantics(
