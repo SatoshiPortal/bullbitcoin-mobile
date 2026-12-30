@@ -1531,6 +1531,32 @@ void main() {
     expect(find.byType(BullFadingLinearProgress), findsOneWidget);
   });
 
+  testWidgets('the sent page waits for our own refund', (tester) async {
+    await pump(
+      tester,
+      state(step: SendStep.success).copyWith(
+        lightningSwap: Swap.lnSend(
+          id: 'boltz-1',
+          keyIndex: 0,
+          type: SwapType.bitcoinToLightning,
+          status: SwapStatus.refunded,
+          network: BitcoinNetwork.mainnet,
+          creationTime: DateTime.utc(2026),
+          sendWalletId: 'mono',
+          invoice: 'fixture-invoice',
+          paymentAddress: 'bc1qfixture',
+          paymentAmount: 10000,
+          sendTxid: 'lockup',
+        ) as LnSendSwap,
+      ),
+      silent: true,
+      settle: false,
+    );
+
+    expect(find.text('Swap Refund In Progress'), findsOneWidget);
+    expect(find.text('Swap Refund Completed'), findsNothing);
+  });
+
   testWidgets('mono Confirm starts one confirmation for repeated taps', (
     tester,
   ) async {

@@ -222,10 +222,10 @@ class TransactionDetailsRowsBuilder {
                 ),
           model.isRefund
               ? loc.transactionDetailLabelRefunded
-              : swap.status.displayName(context),
+              : swap.shownStatus.displayName(context),
           tone: model.isRefund || swap.swapCompleted
               ? BullStatusTone.success
-              : _swapTone(swap.status),
+              : _swapTone(swap.shownStatus),
         ),
       if (orderSwap != null) ...[
         if (_present(txId) || !_present(orderRef))
