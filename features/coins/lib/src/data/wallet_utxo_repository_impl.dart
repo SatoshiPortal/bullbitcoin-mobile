@@ -89,6 +89,12 @@ class WalletUtxoRepositoryImpl implements WalletUtxoRepository {
     final snapshot = wallet.snapshot;
     final partition = snapshot?.coins;
     if (partition == null) {
+      // An unreadable freeze store withholds the partition too; only an
+      // update in progress is worth reading again.
+      if (await _labelFrozenOutpoints() case Err(:final failure)
+          when failure is! SyncBusyFailure) {
+        throw _CoinsSyncException(failure);
+      }
       throw const _CoinsSyncException(SyncBusyFailure());
     }
 

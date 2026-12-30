@@ -78,7 +78,11 @@ void main() {
     dir.deleteSync(recursive: true);
   });
 
-  WalletUtxoRepositoryImpl repository(sync.Wallet wallet) {
+  WalletUtxoRepositoryImpl repository(
+    sync.Wallet wallet, {
+    Future<Result<Set<Outpoint>, sync.SyncFailure>> Function()?
+    labelFrozenOutpoints,
+  }) {
     final inventory = _Inventory();
     when(() => inventory.readWallet(walletId)).thenAnswer(
       (_) async => Ok(
@@ -95,9 +99,11 @@ void main() {
         expect(resolved, key);
         return Ok(wallet);
       },
-      labelFrozenOutpoints: () async => (await owner.coins.attributions()).map(
-        (rows) => {for (final row in rows) row.outpoint},
-      ),
+      labelFrozenOutpoints:
+          labelFrozenOutpoints ??
+          () async => (await owner.coins.attributions()).map(
+            (rows) => {for (final row in rows) row.outpoint},
+          ),
       freezeWalletOutpoints: (resolved, _) async {
         expect(resolved, key);
         return const Ok(null);
@@ -129,24 +135,37 @@ void main() {
     );
   });
 
-  test('unknown Labels cannot present a raw UTXO as unfrozen', () async {
-    final wallet = await testWallet(
-      key: key,
-      coins: [coin(kept)],
-      freezeFailure: const sync.SyncStorageFailure(),
-    );
-    expect(wallet.snapshot?.outpoints.single, kept);
-    expect(wallet.snapshot?.coins, isNull);
-    expect(
-      await repository(wallet).getWalletUtxos(walletId: walletId),
-      isA<Err<List<WalletUtxo>, CoinsFailure>>().having(
-        (err) => err.failure,
-        'failure',
-        isA<CoinsBusyFailure>(),
-      ),
-    );
-    verifyNever(() => labels.fetch(reference: any(named: 'reference')));
-  });
+  for (final (store, expected) in [
+    ('unreadable', isA<CoinsLoadFailure>()),
+    ('readable', isA<CoinsBusyFailure>()),
+  ]) {
+    test('unknown Labels cannot present a raw UTXO as unfrozen, and a '
+        '$store freeze store reads as ${store == 'readable' ? 'busy' : 'a '
+                  'load failure'}', () async {
+      final wallet = await testWallet(
+        key: key,
+        coins: [coin(kept)],
+        freezeFailure: const sync.SyncStorageFailure(),
+      );
+      expect(wallet.snapshot?.outpoints.single, kept);
+      expect(wallet.snapshot?.coins, isNull);
+      final result = await repository(
+        wallet,
+        labelFrozenOutpoints: () async => store == 'readable'
+            ? const Ok({})
+            : const Err(sync.SyncStorageFailure()),
+      ).getWalletUtxos(walletId: walletId);
+      expect(
+        result,
+        isA<Err<List<WalletUtxo>, CoinsFailure>>().having(
+          (err) => err.failure,
+          'failure',
+          expected,
+        ),
+      );
+      verifyNever(() => labels.fetch(reference: any(named: 'reference')));
+    });
+  }
 
   for (final mode in ['unchanged', 'withdrawn', 'replaced']) {
     test('Labels enrichment with a $mode coin partition', () async {
