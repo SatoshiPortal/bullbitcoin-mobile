@@ -53,6 +53,11 @@ abstract interface class ExchangeCredentialStorage {
 
   Future<void> writeBasicAuth({String? username, String? password});
 
+  /// Basic Auth of Bull Bitcoin's regtest servers, both null when none is set.
+  Future<ExchangeBasicAuthValues> readRegtestBasicAuth();
+
+  Future<void> writeRegtestBasicAuth({String? username, String? password});
+
   /// Confirms the native close or throws, leaving the admission to retain it.
   Future<void> close();
 }
@@ -207,6 +212,57 @@ final class _StoredCredentialStorage
       ],
     );
     if (changed != 1) throw const ExchangeStoreInvariantException();
+  }
+
+  static const _regtestUsername = 'username';
+  static const _regtestPassword = 'password';
+
+  @override
+  Future<ExchangeBasicAuthValues> readRegtestBasicAuth() async => (
+    username: await _readRegtest(_regtestUsername),
+    password: await _readRegtest(_regtestPassword),
+  );
+
+  @override
+  Future<void> writeRegtestBasicAuth({String? username, String? password}) =>
+      _db.transaction(() async {
+        await _writeRegtest(_regtestUsername, username);
+        await _writeRegtest(_regtestPassword, password);
+      });
+
+  /// Outside the published schema, so an earlier app keeps opening this store.
+  static const _createRegtestAccess =
+      'CREATE TABLE IF NOT EXISTS exchange_regtest_access '
+      '(name TEXT NOT NULL PRIMARY KEY, value TEXT NOT NULL)';
+
+  Future<String?> _readRegtest(String name) async {
+    final table = await _db
+        .customSelect(
+          "SELECT 1 FROM sqlite_master WHERE type = 'table' "
+          "AND name = 'exchange_regtest_access'",
+        )
+        .getSingleOrNull();
+    if (table == null) return null;
+    final row = await _db
+        .customSelect(
+          'SELECT value FROM exchange_regtest_access WHERE name = ?',
+          variables: [Variable<String>(name)],
+        )
+        .getSingleOrNull();
+    return row?.read<String>('value');
+  }
+
+  Future<void> _writeRegtest(String name, String? value) async {
+    await _db.customStatement(_createRegtestAccess);
+    await _db.customStatement(
+      'DELETE FROM exchange_regtest_access WHERE name = ?',
+      [name],
+    );
+    if (value == null) return;
+    await _db.customStatement(
+      'INSERT INTO exchange_regtest_access (name, value) VALUES (?, ?)',
+      [name, value],
+    );
   }
 
   @override

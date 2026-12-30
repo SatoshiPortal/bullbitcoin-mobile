@@ -19,7 +19,12 @@ abstract interface class ExchangeCredentials {
   /// The sandbox's Basic Auth in the same store.
   static ExchangeBasicAuthStore openBasicAuth(
     ExchangeCredentialStorage storage,
-  ) => StoredExchangeBasicAuth(storage);
+  ) => StoredExchangeBasicAuth.testnet(storage);
+
+  /// The Basic Auth of Bull Bitcoin's regtest servers in the same store.
+  static ExchangeBasicAuthStore openRegtestBasicAuth(
+    ExchangeCredentialStorage storage,
+  ) => StoredExchangeBasicAuth.regtest(storage);
 
   /// Decodes the WebView handoff without exposing its protocol model.
   @useResult

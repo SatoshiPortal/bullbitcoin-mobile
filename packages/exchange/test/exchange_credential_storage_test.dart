@@ -96,6 +96,49 @@ void main() {
     }
   });
 
+  test(
+    'the regtest Basic Auth is kept apart, and in stores made before it',
+    () async {
+      await provision();
+      final admission = await runtime();
+      try {
+        final storage = await open(admission);
+        expect(await storage.readRegtestBasicAuth(), (
+          username: null,
+          password: null,
+        ));
+        await storage.writeBasicAuth(username: 'testnet', password: 'one');
+        await storage.writeRegtestBasicAuth(
+          username: 'regtest',
+          password: 'two',
+        );
+        expect(await storage.readBasicAuth(), (
+          username: 'testnet',
+          password: 'one',
+        ));
+        await storage.close();
+
+        final reopened = await open(admission);
+        expect(await reopened.readRegtestBasicAuth(), (
+          username: 'regtest',
+          password: 'two',
+        ));
+        await reopened.writeRegtestBasicAuth();
+        expect(await reopened.readRegtestBasicAuth(), (
+          username: null,
+          password: null,
+        ));
+        expect(await reopened.readBasicAuth(), (
+          username: 'testnet',
+          password: 'one',
+        ));
+        await reopened.close();
+      } finally {
+        await admission.close();
+      }
+    },
+  );
+
   test('a store without a committed receipt is refused', () async {
     final exclusive = await gate.acquire(
       exclusive: true,

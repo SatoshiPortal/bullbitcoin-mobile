@@ -168,6 +168,7 @@ final class Exchange {
   final Preferences? _sessionPreferences;
   final ExchangeWebAuthEndpoints? _webAuthEndpoints;
   final ExchangeBasicAuthStore? _basicAuth;
+  final ExchangeBasicAuthStore? _regtestBasicAuth;
   final ExchangeRecipients recipients;
 
   /// One financial write at a time per account, shared by every flow.
@@ -196,6 +197,7 @@ final class Exchange {
     this._sessionPreferences,
     this._webAuthEndpoints,
     this._basicAuth,
+    this._regtestBasicAuth,
     this.writeGate,
   );
 
@@ -215,6 +217,7 @@ final class Exchange {
     Preferences? sessionPreferences,
     ExchangeWebAuthEndpoints? webAuthEndpoints,
     ExchangeBasicAuthStore? basicAuth,
+    ExchangeBasicAuthStore? regtestBasicAuth,
   }) => _open(
     mainnetEndpoint: mainnetEndpoint,
     testnetEndpoint: testnetEndpoint,
@@ -227,6 +230,7 @@ final class Exchange {
     sessionPreferences: sessionPreferences,
     webAuthEndpoints: webAuthEndpoints,
     basicAuth: basicAuth,
+    regtestBasicAuth: regtestBasicAuth,
     openClient: (endpoint, readKey) => Bbx.open(
       endpoint: endpoint.toString(),
       readActiveApiKey: readKey,
@@ -247,6 +251,7 @@ final class Exchange {
     Preferences? sessionPreferences,
     ExchangeWebAuthEndpoints? webAuthEndpoints,
     ExchangeBasicAuthStore? basicAuth,
+    ExchangeBasicAuthStore? regtestBasicAuth,
   }) {
     final ExchangeOrderCacheStorage? orderCacheStorage =
         switch (credentialStorage) {
@@ -805,6 +810,7 @@ final class Exchange {
       sessionPreferences,
       webAuthEndpoints,
       basicAuth,
+      regtestBasicAuth,
       ExchangeWriteGate(),
     );
   }
@@ -881,6 +887,22 @@ final class Exchange {
     String? password,
   }) async =>
       await _basicAuth?.save(username: username, password: password) ??
+      const Err(ExchangeBasicAuthSaveFailure());
+
+  /// The Basic Auth of Bull Bitcoin's regtest servers.
+  @useResult
+  Future<Result<ExchangeBasicAuthValues, ExchangeFailure>>
+  readRegtestBasicAuth() async =>
+      await _regtestBasicAuth?.read() ??
+      const Err(ExchangeCredentialReadFailure());
+
+  /// Replaces the regtest Basic Auth; a null field clears it.
+  @useResult
+  Future<Result<void, ExchangeFailure>> saveRegtestBasicAuth({
+    String? username,
+    String? password,
+  }) async =>
+      await _regtestBasicAuth?.save(username: username, password: password) ??
       const Err(ExchangeBasicAuthSaveFailure());
 
   /// Whether the active network has no Exchange service.
@@ -1320,6 +1342,7 @@ Exchange exchangeForTesting({
   ExchangeAccessLifecycle? access,
   Preferences? sessionPreferences,
   ExchangeBasicAuthStore? basicAuth,
+  ExchangeBasicAuthStore? regtestBasicAuth,
   ExchangeWriteGate? writeGate,
 }) => Exchange._(
   hasPendingOrders ?? () => throw StateError('Unexpected inventory request'),
@@ -1418,6 +1441,7 @@ Exchange exchangeForTesting({
   sessionPreferences,
   null,
   basicAuth,
+  regtestBasicAuth,
   writeGate ?? ExchangeWriteGate(),
 );
 

@@ -29,7 +29,10 @@ export 'src/domain/exchange_access.dart';
 export 'src/domain/exchange_account_deletion_outcome.dart';
 export 'src/domain/exchange_availability.dart';
 export 'src/domain/exchange_basic_auth.dart'
-    show ExchangeBasicAuthValues, ExchangeWebPreferences;
+    show
+        ExchangeBasicAuthHeader,
+        ExchangeBasicAuthValues,
+        ExchangeWebPreferences;
 export 'src/domain/exchange_preferences_patch.dart';
 export 'src/domain/exchange_call_result.dart';
 export 'src/domain/exchange_kyc_configuration.dart';

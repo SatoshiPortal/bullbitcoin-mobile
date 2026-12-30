@@ -18,6 +18,8 @@ class InMemoryExchangeCredentialStorage implements ExchangeCredentialStorage {
   final readKeys = <String>[];
   String? username;
   String? password;
+  String? regtestUsername;
+  String? regtestPassword;
   bool closed = false;
 
   @override
@@ -57,6 +59,19 @@ class InMemoryExchangeCredentialStorage implements ExchangeCredentialStorage {
   Future<void> writeBasicAuth({String? username, String? password}) async {
     this.username = username;
     this.password = password;
+  }
+
+  @override
+  Future<ExchangeBasicAuthValues> readRegtestBasicAuth() async =>
+      (username: regtestUsername, password: regtestPassword);
+
+  @override
+  Future<void> writeRegtestBasicAuth({
+    String? username,
+    String? password,
+  }) async {
+    regtestUsername = username;
+    regtestPassword = password;
   }
 
   @override

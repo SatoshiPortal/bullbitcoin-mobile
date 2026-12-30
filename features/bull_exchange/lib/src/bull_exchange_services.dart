@@ -50,6 +50,7 @@ abstract final class BullExchangeServices {
       credentialStorage: storage,
       sessionPreferences: preferences,
       basicAuth: basicAuth,
+      regtestBasicAuth: ExchangeCredentials.openRegtestBasicAuth(storage),
       webAuthEndpoints: (
         mainnet: Uri.parse(ExchangeDefaults.bbAuthUrl),
         testnet: Uri.parse(ExchangeDefaults.bbAuthTestUrl),
