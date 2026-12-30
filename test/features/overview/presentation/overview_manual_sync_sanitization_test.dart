@@ -48,6 +48,7 @@ void main() {
         readBackupWarning: () async => null,
         readPhysicalBackup: (_) async => false,
         proxyNeedsAttention: () async => false,
+        checkElectrumServer: offlineElectrumCheck,
         silentHome: SilentHomeObservation(h.silent),
         syncStarted: h.started.stream,
         syncFinished: h.finished.stream,

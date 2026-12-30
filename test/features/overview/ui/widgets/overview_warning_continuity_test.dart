@@ -13,6 +13,7 @@ import '../../support/overview_home_harness.dart';
 const _copy = (
   tor: (title: 'Tor unavailable', description: 'Tor settings'),
   swap: (title: 'Swap unavailable', description: 'Swap settings'),
+  balancesMayBeStale: 'Balances may be stale',
   cannotDeleteDefaultWallet: 'Default wallet',
   cannotDeleteWithOngoingSwaps: 'Ongoing swaps',
   walletNotFound: 'Wallet not found',

@@ -1420,6 +1420,87 @@ void main() {
     expect(h.controller.current.swapServerUnreachable, isFalse);
   });
 
+  test(
+    'an online server turns repeated failures into the wallet card only',
+    () async {
+      h.serverOnline = true;
+      await h.mount();
+      h.source.publish(
+        snapshot(OverviewCatalogueStatus.ready, [
+          homeWallet('btc:regtest', isDefault: true, balanceSat: 100),
+        ]),
+      );
+      await flushEvents();
+      h.emitElectrum(bitcoinKey, isLiquid: false, success: false);
+      await flushEvents();
+      expect(h.serverChecks, isEmpty);
+      h.emitElectrum(bitcoinKey, isLiquid: false, success: false, runId: 2);
+      await flushEvents();
+      expect(h.serverChecks, hasLength(1));
+      expect(h.controller.current.networkWarnings, isEmpty);
+      expect(
+        h.controller.current.loadFailure,
+        OverviewLoadFailure.balancesMayBeStale,
+      );
+
+      h.started.add((key: bitcoinKey, runId: 3));
+      await flushEvents();
+      expect(h.controller.current.loadFailure, isNull);
+
+      h.finished.add(bitcoinKey);
+      h.electrum.add((
+        key: bitcoinKey,
+        runId: 3,
+        isLiquid: false,
+        success: true,
+      ));
+      await flushEvents();
+      expect(h.controller.current.loadFailure, isNull);
+      expect(h.controller.current.networkWarnings, isEmpty);
+    },
+  );
+
+  test(
+    'an offline server turns repeated failures into the server card only',
+    () async {
+      await h.mount();
+      h.source.publish(
+        snapshot(OverviewCatalogueStatus.ready, [
+          homeWallet('btc:regtest', isDefault: true, balanceSat: 100),
+        ]),
+      );
+      await flushEvents();
+      h.emitElectrum(bitcoinKey, isLiquid: false, success: false);
+      await flushEvents();
+      h.emitElectrum(bitcoinKey, isLiquid: false, success: false, runId: 2);
+      await flushEvents();
+      expect(
+        h.controller.current.networkWarnings.single.reason,
+        ElectrumServerDown.bitcoin,
+      );
+      expect(h.controller.current.loadFailure, isNull);
+    },
+  );
+
+  test(
+    'a partly loaded list keeps the load card over the wallet card',
+    () async {
+      h.serverOnline = true;
+      await h.mount();
+      h.source.publish(
+        snapshot(OverviewCatalogueStatus.partial, [
+          homeWallet('btc:regtest', isDefault: true, balanceSat: 100),
+        ]),
+      );
+      await flushEvents();
+      h.emitElectrum(bitcoinKey, isLiquid: false, success: false);
+      await flushEvents();
+      h.emitElectrum(bitcoinKey, isLiquid: false, success: false, runId: 2);
+      await flushEvents();
+      expect(h.controller.current.loadFailure, OverviewLoadFailure.loadFailed);
+    },
+  );
+
   test('a failed refresh round alone raises no stale warning', () async {
     await h.mount();
     h.source.publish(

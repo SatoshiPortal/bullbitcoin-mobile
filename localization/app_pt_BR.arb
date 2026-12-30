@@ -2097,5 +2097,6 @@
   "walletSpendBusy": "A carteira está ocupada. Tente novamente em instantes.",
   "walletDetailLiquidNote": "Para gastar. Guarde suas economias em bitcoin.",
   "walletDetailLiquidWhy": "Por quê?",
-  "walletDetailConsolidationHint": "Muitas saídas podem deixar a carteira instável."
+  "walletDetailConsolidationHint": "Muitas saídas podem deixar a carteira instável.",
+  "walletBalancesMayBeStale": "Não foi possível atualizar seus saldos e eles podem estar desatualizados."
 }

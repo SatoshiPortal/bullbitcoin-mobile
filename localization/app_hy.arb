@@ -657,5 +657,6 @@
   "walletSpendBusy": "Դրամապանակը զբաղված է։ Կրկին փորձեք մի փոքր ուշ։",
   "walletDetailLiquidNote": "Ծախսերի համար։ Խնայողություններդ պահիր բիթքոյնով։",
   "walletDetailLiquidWhy": "Ինչո՞ւ։",
-  "walletDetailConsolidationHint": "Չափազանց շատ ելքերը կարող են անկայուն դարձնել դրամապանակը։"
+  "walletDetailConsolidationHint": "Չափազանց շատ ելքերը կարող են անկայուն դարձնել դրամապանակը։",
+  "walletBalancesMayBeStale": "Ձեր մնացորդները չհաջողվեց թարմացնել, և դրանք կարող են հնացած լինել։"
 }

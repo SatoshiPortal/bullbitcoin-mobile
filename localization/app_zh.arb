@@ -759,5 +759,6 @@
   "walletSpendBusy": "钱包正忙。请稍后重试。",
   "walletDetailLiquidNote": "用于日常支出。请用比特币存放储蓄。",
   "walletDetailLiquidWhy": "为什么？",
-  "walletDetailConsolidationHint": "输出过多可能导致钱包不稳定。"
+  "walletDetailConsolidationHint": "输出过多可能导致钱包不稳定。",
+  "walletBalancesMayBeStale": "无法更新您的余额，余额可能不是最新的。"
 }

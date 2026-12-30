@@ -2017,5 +2017,6 @@
   "walletSpendBusy": "กระเป๋าเงินไม่ว่าง โปรดลองอีกครั้งในอีกสักครู่",
   "walletDetailLiquidNote": "สำหรับใช้จ่าย เก็บเงินออมของคุณไว้ในบิตคอยน์",
   "walletDetailLiquidWhy": "ทำไม?",
-  "walletDetailConsolidationHint": "เอาต์พุตที่มากเกินไปอาจทำให้กระเป๋าเงินไม่เสถียร"
+  "walletDetailConsolidationHint": "เอาต์พุตที่มากเกินไปอาจทำให้กระเป๋าเงินไม่เสถียร",
+  "walletBalancesMayBeStale": "ไม่สามารถอัปเดตยอดคงเหลือของคุณได้ และยอดอาจไม่เป็นปัจจุบัน"
 }

@@ -14,15 +14,25 @@ void main() {
   group('HomeNetworkWarnings', () {
     late bool proxy;
     late int proxyReads;
+    late Map<WalletKey, bool> online;
+    late List<WalletKey> pings;
     late HomeNetworkWarnings warnings;
 
     setUp(() {
       proxy = false;
       proxyReads = 0;
-      warnings = HomeNetworkWarnings(() async {
-        proxyReads++;
-        return proxy;
-      });
+      online = {};
+      pings = [];
+      warnings = HomeNetworkWarnings(
+        serverOnline: (key) async {
+          pings.add(key);
+          return online[key] ?? false;
+        },
+        proxyNeedsAttention: () async {
+          proxyReads++;
+          return proxy;
+        },
+      );
     });
 
     Future<void> record(WalletKey key, {required bool success}) =>
@@ -33,48 +43,86 @@ void main() {
           isCurrent: () => true,
         );
 
-    test('one failed sync is not enough to warn', () async {
+    test('one failed sync shows nothing and pings no server', () async {
       await record(bitcoin, success: false);
       expect(warnings.visible(syncing: {}), isEmpty);
+      expect(warnings.walletNotUpdated(syncing: {}), isFalse);
+      expect(pings, isEmpty);
       expect(proxyReads, 0);
     });
 
-    test('two failed syncs in a row warn, a success clears at once', () async {
-      await record(bitcoin, success: false);
-      await record(bitcoin, success: false);
+    test(
+      'an offline server after two failures shows only the server card',
+      () async {
+        await record(bitcoin, success: false);
+        await record(bitcoin, success: false);
+        expect(pings, [bitcoin]);
+        expect(
+          warnings.visible(syncing: {}).single.reason,
+          ElectrumServerDown.bitcoin,
+        );
+        expect(warnings.walletNotUpdated(syncing: {}), isFalse);
+      },
+    );
+
+    test(
+      'an online server after two failures shows only the wallet card',
+      () async {
+        online[bitcoin] = true;
+        await record(bitcoin, success: false);
+        await record(bitcoin, success: false);
+        expect(warnings.visible(syncing: {}), isEmpty);
+        expect(warnings.walletNotUpdated(syncing: {}), isTrue);
+        expect(proxyReads, 0);
+      },
+    );
+
+    test('never both: an offline server hides the wallet card', () async {
+      online[liquid] = true;
+      for (final key in [bitcoin, bitcoin, liquid, liquid]) {
+        await record(key, success: false);
+      }
       expect(
         warnings.visible(syncing: {}).single.reason,
         ElectrumServerDown.bitcoin,
       );
-
+      expect(warnings.walletNotUpdated(syncing: {}), isFalse);
       await record(bitcoin, success: true);
       expect(warnings.visible(syncing: {}), isEmpty);
+      expect(warnings.walletNotUpdated(syncing: {}), isTrue);
     });
 
-    test('a success between failures restarts the count', () async {
+    test('a success clears both cards and a new streak starts over', () async {
+      await record(bitcoin, success: false);
       await record(bitcoin, success: false);
       await record(bitcoin, success: true);
       await record(bitcoin, success: false);
       expect(warnings.visible(syncing: {}), isEmpty);
+      expect(warnings.walletNotUpdated(syncing: {}), isFalse);
     });
 
     test('nothing shows for a wallet while it syncs', () async {
-      await record(bitcoin, success: false);
-      await record(bitcoin, success: false);
-      await record(liquid, success: false);
-      await record(liquid, success: false);
-      expect(
-        warnings.visible(syncing: {bitcoin}).single.reason,
-        ElectrumServerDown.liquid,
-      );
+      online[liquid] = true;
+      for (final key in [bitcoin, bitcoin, liquid, liquid]) {
+        await record(key, success: false);
+      }
+      expect(warnings.visible(syncing: {bitcoin}), isEmpty);
+      expect(warnings.walletNotUpdated(syncing: {bitcoin}), isTrue);
       expect(warnings.visible(syncing: {bitcoin, liquid}), isEmpty);
+      expect(warnings.walletNotUpdated(syncing: {bitcoin, liquid}), isFalse);
+    });
+
+    test('both chains offline combine in one server card', () async {
+      for (final key in [bitcoin, bitcoin, liquid, liquid]) {
+        await record(key, success: false);
+      }
       expect(
         warnings.visible(syncing: {}).single.reason,
         ElectrumServerDown.both,
       );
     });
 
-    test('the proxy is checked only once Bitcoin is down', () async {
+    test('the proxy is checked only for an offline Bitcoin server', () async {
       proxy = true;
       await record(liquid, success: false);
       await record(liquid, success: false);
@@ -83,9 +131,7 @@ void main() {
         warnings.visible(syncing: {}).single.action,
         WalletWarningAction.electrumSettings,
       );
-
       await record(bitcoin, success: false);
-      expect(proxyReads, 0);
       await record(bitcoin, success: false);
       expect(proxyReads, 1);
       expect(
@@ -94,18 +140,14 @@ void main() {
       );
     });
 
-    test('a wallet that is no longer a default is forgotten', () async {
-      await record(bitcoin, success: false);
-      await record(bitcoin, success: false);
-      warnings.retain({liquid});
-      expect(warnings.visible(syncing: {}), isEmpty);
-    });
-
     test(
-      'a retired proxy answer still keeps the failure it waited on',
+      'a newer run drops the pending check but keeps the failure count',
       () async {
         final answer = Completer<bool>();
-        warnings = HomeNetworkWarnings(() => answer.future);
+        warnings = HomeNetworkWarnings(
+          serverOnline: (_) => answer.future,
+          proxyNeedsAttention: () async => false,
+        );
         await record(bitcoin, success: false);
         var current = true;
         final pending = warnings.update(
@@ -115,56 +157,70 @@ void main() {
           isCurrent: () => current,
         );
         current = false;
-        answer.complete(true);
+        answer.complete(false);
         expect(await pending, isTrue);
-        final warning = warnings.visible(syncing: {}).single;
-        expect(warning.reason, ElectrumServerDown.bitcoin);
-        expect(warning.action, WalletWarningAction.electrumSettings);
+        expect(warnings.visible(syncing: {}), isEmpty);
       },
     );
 
-    test(
-      'retaining the defaults keeps an outcome waiting for the proxy',
-      () async {
-        final answer = Completer<bool>();
-        warnings = HomeNetworkWarnings(() => answer.future);
-        await record(bitcoin, success: false);
-        final pending = warnings.update(
-          key: bitcoin,
-          isLiquid: false,
-          success: false,
-          isCurrent: () => true,
-        );
-        warnings.retain({bitcoin, liquid});
-        answer.complete(true);
-        expect(await pending, isTrue);
-        expect(
-          warnings.visible(syncing: {}).single.action,
-          WalletWarningAction.torSettings,
-        );
-      },
-    );
-
-    test('a new catalogue epoch retires a pending proxy answer', () async {
+    test('retaining the defaults keeps a pending check', () async {
       final answer = Completer<bool>();
-      warnings = HomeNetworkWarnings(() => answer.future);
-      await record(bitcoin, success: false);
-      final pending = warnings.update(
-        key: bitcoin,
-        isLiquid: false,
-        success: false,
-        isCurrent: () => true,
+      warnings = HomeNetworkWarnings(
+        serverOnline: (_) => answer.future,
+        proxyNeedsAttention: () async => false,
       );
+      await record(bitcoin, success: false);
+      final pending = record(bitcoin, success: false);
+      warnings.retain({bitcoin, liquid});
+      answer.complete(false);
+      await pending;
+      expect(warnings.visible(syncing: {}), hasLength(1));
+    });
+
+    test('a new catalogue epoch drops a pending check', () async {
+      final answer = Completer<bool>();
+      warnings = HomeNetworkWarnings(
+        serverOnline: (_) => answer.future,
+        proxyNeedsAttention: () async => false,
+      );
+      await record(bitcoin, success: false);
+      final pending = record(bitcoin, success: false);
       warnings.reset();
-      answer.complete(true);
+      answer.complete(false);
       await pending;
       expect(warnings.visible(syncing: {}), isEmpty);
     });
 
-    test('reset forgets every count', () async {
+    test(
+      'a later failure keeps the earlier answer until its own arrives',
+      () async {
+        final answers = <Completer<bool>>[];
+        warnings = HomeNetworkWarnings(
+          serverOnline: (_) {
+            final answer = Completer<bool>();
+            answers.add(answer);
+            return answer.future;
+          },
+          proxyNeedsAttention: () async => false,
+        );
+        await record(bitcoin, success: false);
+        final second = record(bitcoin, success: false);
+        answers.single.complete(true);
+        await second;
+        expect(warnings.walletNotUpdated(syncing: {}), isTrue);
+        final third = record(bitcoin, success: false);
+        expect(warnings.walletNotUpdated(syncing: {}), isTrue);
+        answers.last.complete(false);
+        await third;
+        expect(warnings.walletNotUpdated(syncing: {}), isFalse);
+        expect(warnings.visible(syncing: {}), hasLength(1));
+      },
+    );
+
+    test('a wallet that is no longer a default is forgotten', () async {
       await record(bitcoin, success: false);
-      warnings.reset();
       await record(bitcoin, success: false);
+      warnings.retain({liquid});
       expect(warnings.visible(syncing: {}), isEmpty);
     });
   });

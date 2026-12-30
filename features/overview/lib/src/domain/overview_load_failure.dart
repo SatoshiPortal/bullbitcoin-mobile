@@ -4,6 +4,7 @@
 /// same category can stay untranslated-free and still read correctly in every
 /// locale (#1895).
 enum OverviewLoadFailure {
+  balancesMayBeStale,
   loadFailed,
   cannotDeleteDefaultWallet,
   cannotDeleteWithOngoingSwaps,

@@ -928,5 +928,6 @@
   "walletWarningSwapServerAction": "Touchez pour configurer",
   "walletDetailLiquidNote": "Pour les dépenses. Gardez votre épargne en bitcoin.",
   "walletDetailLiquidWhy": "Pourquoi ?",
-  "walletDetailConsolidationHint": "Trop de sorties peuvent rendre le portefeuille instable."
+  "walletDetailConsolidationHint": "Trop de sorties peuvent rendre le portefeuille instable.",
+  "walletBalancesMayBeStale": "Vos soldes n’ont pas pu être mis à jour et ne sont peut-être pas à jour."
 }

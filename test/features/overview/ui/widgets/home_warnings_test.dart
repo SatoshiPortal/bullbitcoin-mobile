@@ -29,6 +29,7 @@ HomeWarningsCopy _copy(BuildContext context) => (
     title: context.loc.walletWarningSwapServerUnreachable,
     description: context.loc.walletWarningSwapServerAction,
   ),
+  balancesMayBeStale: context.loc.walletBalancesMayBeStale,
   cannotDeleteDefaultWallet: context.loc.walletDeletionErrorDefaultWallet,
   cannotDeleteWithOngoingSwaps: context.loc.walletDeletionErrorOngoingSwaps,
   walletNotFound: context.loc.walletDeletionErrorWalletNotFound,
@@ -125,6 +126,7 @@ void main() {
         tester.element(find.byType(BullCarousel)),
       );
       final title = switch (failure) {
+        OverviewLoadFailure.balancesMayBeStale => l10n.walletBalancesMayBeStale,
         OverviewLoadFailure.loadFailed => l10n.walletLoadFailed,
         OverviewLoadFailure.cannotDeleteDefaultWallet =>
           l10n.walletDeletionErrorDefaultWallet,
@@ -146,18 +148,25 @@ void main() {
     expect(find.byType(BackupCard), findsNothing);
   });
 
-  testWidgets('a load failure and a server warning are both swipeable', (
+  testWidgets('a sync failure reports stale balances', (tester) async {
+    await _pump(tester, failure: OverviewLoadFailure.balancesMayBeStale);
+
+    expect(find.textContaining('may be out of date'), findsOneWidget);
+    expect(find.textContaining('could not be loaded'), findsNothing);
+  });
+
+  testWidgets('a sync failure and a server warning are both swipeable', (
     tester,
   ) async {
     await _pump(
       tester,
       network: [_bitcoinDown],
-      failure: OverviewLoadFailure.loadFailed,
+      failure: OverviewLoadFailure.balancesMayBeStale,
     );
 
     final l10n = AppLocalizations.of(tester.element(find.byType(BullCarousel)));
     final serverCard = find.text(l10n.walletWarningElectrumBitcoinDown);
-    final syncCard = find.text(l10n.walletLoadFailed);
+    final syncCard = find.text(l10n.walletBalancesMayBeStale);
     final screen = tester.getRect(find.byType(BullCarousel));
     expect(screen.overlaps(tester.getRect(serverCard)), isTrue);
     expect(screen.overlaps(tester.getRect(syncCard)), isFalse);

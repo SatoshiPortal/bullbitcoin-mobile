@@ -312,6 +312,7 @@ HomeWarningsCopy _warningsCopy(BuildContext context) => (
     title: context.loc.walletWarningSwapServerUnreachable,
     description: context.loc.walletWarningSwapServerAction,
   ),
+  balancesMayBeStale: context.loc.walletBalancesMayBeStale,
   cannotDeleteDefaultWallet: context.loc.walletDeletionErrorDefaultWallet,
   cannotDeleteWithOngoingSwaps: context.loc.walletDeletionErrorOngoingSwaps,
   walletNotFound: context.loc.walletDeletionErrorWalletNotFound,

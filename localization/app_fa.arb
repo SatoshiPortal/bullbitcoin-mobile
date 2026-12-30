@@ -2097,5 +2097,6 @@
   "walletSpendBusy": "کیف پول مشغول است. چند لحظه دیگر دوباره تلاش کنید.",
   "walletDetailLiquidNote": "برای خرج کردن. پس‌انداز خود را به بیت‌کوین نگه دارید.",
   "walletDetailLiquidWhy": "چرا؟",
-  "walletDetailConsolidationHint": "خروجی‌های بیش‌ازحد می‌توانند کیف پول را ناپایدار کنند."
+  "walletDetailConsolidationHint": "خروجی‌های بیش‌ازحد می‌توانند کیف پول را ناپایدار کنند.",
+  "walletBalancesMayBeStale": "موجودی‌های شما به‌روزرسانی نشد و ممکن است به‌روز نباشند."
 }

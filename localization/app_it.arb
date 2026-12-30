@@ -933,5 +933,6 @@
   "walletWarningSwapServerAction": "Tocca per configurare",
   "walletDetailLiquidNote": "Per le spese. Tieni i tuoi risparmi in bitcoin.",
   "walletDetailLiquidWhy": "Perché?",
-  "walletDetailConsolidationHint": "Troppi output possono rendere instabile il portafoglio."
+  "walletDetailConsolidationHint": "Troppi output possono rendere instabile il portafoglio.",
+  "walletBalancesMayBeStale": "Non è stato possibile aggiornare i tuoi saldi, che potrebbero non essere aggiornati."
 }

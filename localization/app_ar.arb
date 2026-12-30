@@ -2092,5 +2092,6 @@
   "walletSpendBusy": "المحفظة مشغولة. حاول مرة أخرى بعد قليل.",
   "walletDetailLiquidNote": "للإنفاق. احتفظ بمدخراتك في بيتكوين.",
   "walletDetailLiquidWhy": "لماذا؟",
-  "walletDetailConsolidationHint": "قد يؤدي وجود مخرجات كثيرة إلى عدم استقرار المحفظة."
+  "walletDetailConsolidationHint": "قد يؤدي وجود مخرجات كثيرة إلى عدم استقرار المحفظة.",
+  "walletBalancesMayBeStale": "تعذّر تحديث أرصدتك وقد لا تكون محدّثة."
 }

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:electrum/electrum.dart'
+    show ElectrumServerNetwork, ElectrumServerStatus;
 import 'package:mocktail/mocktail.dart';
 import 'package:overview/overview.dart';
 import 'package:preferences/preferences.dart';
@@ -11,6 +13,12 @@ import 'package:swap_feature/swap_feature.dart'
 import 'package:swaps/swaps.dart'
     show Swap, SwapServerConnection, SwapServerConnectionEvent;
 import 'package:sync/sync.dart' show WalletKey;
+
+/// An Electrum check that never finds the server, for controllers built
+/// outside [OverviewHomeHarness].
+final offlineElectrumCheck = CheckElectrumServerUsecase(
+  ({required network}) async => const Ok(ElectrumServerStatus.offline),
+);
 
 /// Settles the chained microtasks of a controller without a widget pump.
 Future<void> flushEvents([int turns = 12]) async {
@@ -249,6 +257,8 @@ final class OverviewHomeHarness {
   final pendingPhysicalBackups = <Completer<bool?>>[];
   bool manualPhysicalBackups = false;
   bool proxyNeedsAttention = false;
+  bool serverOnline = false;
+  final serverChecks = <ElectrumServerNetwork>[];
   bool manualProxy = false;
   final proxyReads = <Completer<bool>>[];
   int backupReadsStarted = 0;
@@ -284,6 +294,14 @@ final class OverviewHomeHarness {
       proxyReads.add(completer);
       return completer.future;
     },
+    checkElectrumServer: CheckElectrumServerUsecase(({required network}) async {
+      serverChecks.add(network);
+      return Ok(
+        serverOnline
+            ? ElectrumServerStatus.online
+            : ElectrumServerStatus.offline,
+      );
+    }),
     silentHome: SilentHomeObservation(silent),
     syncStarted: started.stream,
     syncFinished: finished.stream,

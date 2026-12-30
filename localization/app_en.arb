@@ -3112,5 +3112,9 @@
   "walletDetailConsolidationHint": "Too many outputs can make it unstable.",
   "@walletDetailConsolidationHint": {
     "description": "Short reason to consolidate the wallet’s unspent outputs"
+  },
+  "walletBalancesMayBeStale": "Your balances could not be updated and may be out of date.",
+  "@walletBalancesMayBeStale": {
+    "description": "Shown on the home screen when a refresh could not sync the wallets: the list is loaded but balances may be stale. Not a failed load. Non-English values are machine generated and want review."
   }
 }

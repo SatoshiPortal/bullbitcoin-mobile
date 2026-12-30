@@ -1825,5 +1825,6 @@
   "walletSpendBusy": "지갑이 사용 중입니다. 잠시 후 다시 시도하세요.",
   "walletDetailLiquidNote": "지출용입니다. 저축은 비트코인으로 보관하세요.",
   "walletDetailLiquidWhy": "왜요?",
-  "walletDetailConsolidationHint": "출력이 너무 많으면 지갑이 불안정해질 수 있습니다."
+  "walletDetailConsolidationHint": "출력이 너무 많으면 지갑이 불안정해질 수 있습니다.",
+  "walletBalancesMayBeStale": "잔액을 업데이트하지 못해 최신 상태가 아닐 수 있습니다."
 }

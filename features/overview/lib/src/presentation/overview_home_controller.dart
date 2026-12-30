@@ -11,6 +11,7 @@ import 'package:swap_feature/swap_feature.dart'
 import 'package:swaps/swaps.dart' show Swap, SwapServerConnectionEvent;
 import 'package:sync/sync.dart' show WalletKey;
 
+import '../domain/check_electrum_server_usecase.dart';
 import '../domain/home_network_warnings.dart';
 import '../domain/home_swap_server_warning.dart';
 import '../domain/home_sync_pass.dart';
@@ -44,6 +45,7 @@ final class OverviewHomeController
   final Future<bool?> Function() _readBackupWarning;
   final Future<bool?> Function(WalletKey) _readPhysicalBackup;
   final Future<bool> Function() _proxyNeedsAttention;
+  final CheckElectrumServerUsecase _checkElectrumServer;
   final SilentHomeObservation _silentHome;
   final DateTime Function() _clock;
 
@@ -52,7 +54,8 @@ final class OverviewHomeController
   );
 
   late final HomeNetworkWarnings _networkWarnings = HomeNetworkWarnings(
-    _proxyNeedsAttention,
+    serverOnline: _checkElectrumServer.execute,
+    proxyNeedsAttention: _proxyNeedsAttention,
   );
   late final StreamSubscription<void> _catalogueSubscription;
   late final StreamSubscription<HomeSyncStart> _startedSubscription;
@@ -105,6 +108,7 @@ final class OverviewHomeController
     required this._readBackupWarning,
     required this._readPhysicalBackup,
     required this._proxyNeedsAttention,
+    required this._checkElectrumServer,
     required this._silentHome,
     required Stream<HomeSyncStart> syncStarted,
     required Stream<WalletKey> syncFinished,
@@ -617,6 +621,8 @@ final class OverviewHomeController
   OverviewLoadFailure? _loadFailure() => switch (_status) {
     OverviewCatalogueStatus.unreadable ||
     OverviewCatalogueStatus.partial => OverviewLoadFailure.loadFailed,
+    _ when _networkWarnings.walletNotUpdated(syncing: _syncing) =>
+      OverviewLoadFailure.balancesMayBeStale,
     _ => null,
   };
 

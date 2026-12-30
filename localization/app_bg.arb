@@ -1821,5 +1821,6 @@
   "walletSpendBusy": "Портфейлът е зает. Опитайте отново след малко.",
   "walletDetailLiquidNote": "За харчене. Дръж спестяванията си в биткойн.",
   "walletDetailLiquidWhy": "Защо?",
-  "walletDetailConsolidationHint": "Твърде много изходи могат да направят портфейла нестабилен."
+  "walletDetailConsolidationHint": "Твърде много изходи могат да направят портфейла нестабилен.",
+  "walletBalancesMayBeStale": "Балансите ви не можаха да бъдат обновени и може да не са актуални."
 }

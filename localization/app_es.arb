@@ -928,5 +928,6 @@
   "walletWarningSwapServerAction": "Toca para configurar",
   "walletDetailLiquidNote": "Para gastar. Guarda tus ahorros en bitcoin.",
   "walletDetailLiquidWhy": "¿Por qué?",
-  "walletDetailConsolidationHint": "Demasiadas salidas pueden volver inestable la cartera."
+  "walletDetailConsolidationHint": "Demasiadas salidas pueden volver inestable la cartera.",
+  "walletBalancesMayBeStale": "No se pudieron actualizar tus saldos y es posible que no estén al día."
 }

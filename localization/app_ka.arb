@@ -705,5 +705,6 @@
   "walletSpendBusy": "საფულე დაკავებულია. სცადეთ ცოტა ხანში.",
   "walletDetailLiquidNote": "ხარჯებისთვის. დანაზოგი ბიტკოინში შეინახე.",
   "walletDetailLiquidWhy": "რატომ?",
-  "walletDetailConsolidationHint": "ზედმეტად ბევრმა გამოსავალმა შეიძლება საფულე არასტაბილური გახადოს."
+  "walletDetailConsolidationHint": "ზედმეტად ბევრმა გამოსავალმა შეიძლება საფულე არასტაბილური გახადოს.",
+  "walletBalancesMayBeStale": "თქვენი ნაშთების განახლება ვერ მოხერხდა და ისინი შეიძლება მოძველებული იყოს."
 }

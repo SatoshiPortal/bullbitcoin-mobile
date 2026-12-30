@@ -26,6 +26,7 @@ const pickerCopy = (
 const warningCopy = (
   tor: (title: 'Tor down', description: 'Tor'),
   swap: (title: 'Swap down', description: 'Swap'),
+  balancesMayBeStale: 'Stale',
   cannotDeleteDefaultWallet: 'Default',
   cannotDeleteWithOngoingSwaps: 'Swaps',
   walletNotFound: 'Missing',

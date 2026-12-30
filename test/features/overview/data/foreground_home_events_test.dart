@@ -65,6 +65,7 @@ void main() {
       readBackupWarning: () async => false,
       readPhysicalBackup: (_) async => false,
       proxyNeedsAttention: () async => false,
+      checkElectrumServer: offlineElectrumCheck,
       silentHome: SilentHomeObservation(silent),
       syncStarted: engine.runsStarted.map(
         (event) => (key: event.key, runId: event.runId),

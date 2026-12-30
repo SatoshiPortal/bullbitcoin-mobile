@@ -812,5 +812,6 @@
   "walletSpendBusy": "Die Wallet ist beschäftigt. Versuche es gleich noch einmal.",
   "walletDetailLiquidNote": "Zum Ausgeben. Bewahre deine Ersparnisse in Bitcoin auf.",
   "walletDetailLiquidWhy": "Warum?",
-  "walletDetailConsolidationHint": "Zu viele Ausgänge können deine Wallet instabil machen."
+  "walletDetailConsolidationHint": "Zu viele Ausgänge können deine Wallet instabil machen.",
+  "walletBalancesMayBeStale": "Deine Guthaben konnten nicht aktualisiert werden und sind möglicherweise nicht aktuell."
 }

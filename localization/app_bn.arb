@@ -2119,5 +2119,6 @@
   "walletTypeWatchSigner": "পর্যবেক্ষণ-স্বাক্ষরকারী",
   "walletDetailLiquidNote": "খরচের জন্য। আপনার সঞ্চয় বিটকয়েনে রাখুন।",
   "walletDetailLiquidWhy": "কেন?",
-  "walletDetailConsolidationHint": "অতিরিক্ত আউটপুট ওয়ালেটকে অস্থিতিশীল করতে পারে।"
+  "walletDetailConsolidationHint": "অতিরিক্ত আউটপুট ওয়ালেটকে অস্থিতিশীল করতে পারে।",
+  "walletBalancesMayBeStale": "আপনার ব্যালেন্স আপডেট করা যায়নি এবং সেগুলো পুরনো হতে পারে।"
 }

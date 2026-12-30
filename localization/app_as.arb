@@ -1587,5 +1587,6 @@
   "walletSpendBusy": "ৱালেটটো ব্যস্ত হৈ আছে। অলপ পিছত পুনৰ চেষ্টা কৰক।",
   "walletDetailLiquidNote": "খৰচৰ বাবে। আপোনাৰ সঞ্চয় বিটকইনত ৰাখক।",
   "walletDetailLiquidWhy": "কিয়?",
-  "walletDetailConsolidationHint": "অত্যধিক আউটপুটে ৱালেটটো অস্থিৰ কৰিব পাৰে।"
+  "walletDetailConsolidationHint": "অত্যধিক আউটপুটে ৱালেটটো অস্থিৰ কৰিব পাৰে।",
+  "walletBalancesMayBeStale": "আপোনাৰ বেলেঞ্চ আপডেট কৰিব পৰা নগ'ল আৰু সেয়া পুৰণি হ'ব পাৰে।"
 }
