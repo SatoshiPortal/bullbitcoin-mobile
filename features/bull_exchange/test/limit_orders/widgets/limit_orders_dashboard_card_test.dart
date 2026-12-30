@@ -148,7 +148,11 @@ void main() {
     expect(find.text(labels.limitOrderStatusActive), findsOneWidget);
     expect(find.text(labels.limitOrdersMaximumActiveHint), findsOneWidget);
 
-    await tester.tap(find.text(labels.limitOrdersCancelAll));
+    await tester.tap(
+      find.bySemanticsLabel(
+        RegExp('^${labels.limitOrdersCancelAll}\$', caseSensitive: false),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text(labels.limitOrdersCancelAllTitle), findsOneWidget);
     expect(find.text(labels.limitOrdersCancelAllMessage), findsOneWidget);
@@ -203,7 +207,11 @@ void main() {
     );
     await tester.tap(find.text(labels.limitOrdersTitle));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(labels.limitOrdersCancelAll));
+    await tester.tap(
+      find.bySemanticsLabel(
+        RegExp('^${labels.limitOrdersCancelAll}\$', caseSensitive: false),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(
       find
@@ -275,7 +283,11 @@ void main() {
     );
     await tester.tap(find.text(labels.limitOrdersTitle));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(labels.limitOrdersCancelAll));
+    await tester.tap(
+      find.bySemanticsLabel(
+        RegExp('^${labels.limitOrdersCancelAll}\$', caseSensitive: false),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(
       find

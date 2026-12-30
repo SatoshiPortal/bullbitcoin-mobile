@@ -410,16 +410,22 @@ LimitOrdersListNext transitionLimitOrdersList(
         authorization: value,
       ),
       ReadSessionRejected() => ListSignedOut(attempt),
-      ReadMissing() || ReadUnreachable() || ReadMalformed() => ListShown(
+      ReadMissing() => ListShown(
         orders,
         attempt,
-        problem: ListRefreshFailed(switch (read) {
-          ReadMissing() => const ReadProblemMissing(),
-          ReadUnreachable(:final isNetwork) => ReadProblemUnreachable(
-            isNetwork: isNetwork,
-          ),
-          _ => const ReadProblemMalformed(),
-        }),
+        problem: const ListRefreshFailed(ReadProblemMissing()),
+      ),
+      ReadUnreachable(:final isNetwork) => ListShown(
+        orders,
+        attempt,
+        problem: ListRefreshFailed(
+          ReadProblemUnreachable(isNetwork: isNetwork),
+        ),
+      ),
+      ReadMalformed() => ListShown(
+        orders,
+        attempt,
+        problem: const ListRefreshFailed(ReadProblemMalformed()),
       ),
     }),
   // A change seen while reading: the read in flight may predate it.
