@@ -68,6 +68,7 @@ export 'src/ark_movement_details_page.dart'
         ArkMovementDateRow,
         ArkMovementDetailRowData,
         ArkMovementDetailsData,
+        ArkMovementDetailsNotice,
         ArkMovementDetailsPage,
         ArkMovementDetailsTitle,
         ArkMovementFeeRow,

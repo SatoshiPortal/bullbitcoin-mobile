@@ -64,6 +64,9 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   );
 
   @protected
+  ScuttleExpiryPayout dco_decode_box_autoadd_scuttle_expiry_payout(dynamic raw);
+
+  @protected
   ScuttleExpiryPayoutSweep dco_decode_box_autoadd_scuttle_expiry_payout_sweep(
     dynamic raw,
   );
@@ -153,6 +156,11 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   );
 
   @protected
+  ScuttleExpiryPayout? dco_decode_opt_box_autoadd_scuttle_expiry_payout(
+    dynamic raw,
+  );
+
+  @protected
   ScuttleExpiryPayoutSweep?
   dco_decode_opt_box_autoadd_scuttle_expiry_payout_sweep(dynamic raw);
 
@@ -205,6 +213,9 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
 
   @protected
   ScuttleExitState dco_decode_scuttle_exit_state(dynamic raw);
+
+  @protected
+  ScuttleExpiryPayout dco_decode_scuttle_expiry_payout(dynamic raw);
 
   @protected
   ScuttleExpiryPayoutSweep dco_decode_scuttle_expiry_payout_sweep(dynamic raw);
@@ -332,6 +343,11 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   );
 
   @protected
+  ScuttleExpiryPayout sse_decode_box_autoadd_scuttle_expiry_payout(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ScuttleExpiryPayoutSweep sse_decode_box_autoadd_scuttle_expiry_payout_sweep(
     SseDeserializer deserializer,
   );
@@ -431,6 +447,11 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   );
 
   @protected
+  ScuttleExpiryPayout? sse_decode_opt_box_autoadd_scuttle_expiry_payout(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ScuttleExpiryPayoutSweep?
   sse_decode_opt_box_autoadd_scuttle_expiry_payout_sweep(
     SseDeserializer deserializer,
@@ -501,6 +522,11 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
 
   @protected
   ScuttleExitState sse_decode_scuttle_exit_state(SseDeserializer deserializer);
+
+  @protected
+  ScuttleExpiryPayout sse_decode_scuttle_expiry_payout(
+    SseDeserializer deserializer,
+  );
 
   @protected
   ScuttleExpiryPayoutSweep sse_decode_scuttle_expiry_payout_sweep(
@@ -648,6 +674,16 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
     // Codec=Cst (C-struct based), see doc to use other codecs
     return wire.cst_new_box_autoadd_scuttle_cosigner_verdict(
       cst_encode_scuttle_cosigner_verdict(raw),
+    );
+  }
+
+  @protected
+  ffi.Pointer<ffi.Int32> cst_encode_box_autoadd_scuttle_expiry_payout(
+    ScuttleExpiryPayout raw,
+  ) {
+    // Codec=Cst (C-struct based), see doc to use other codecs
+    return wire.cst_new_box_autoadd_scuttle_expiry_payout(
+      cst_encode_scuttle_expiry_payout(raw),
     );
   }
 
@@ -874,6 +910,16 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
     return raw == null
         ? ffi.nullptr
         : cst_encode_box_autoadd_scuttle_cosigner_verdict(raw);
+  }
+
+  @protected
+  ffi.Pointer<ffi.Int32> cst_encode_opt_box_autoadd_scuttle_expiry_payout(
+    ScuttleExpiryPayout? raw,
+  ) {
+    // Codec=Cst (C-struct based), see doc to use other codecs
+    return raw == null
+        ? ffi.nullptr
+        : cst_encode_box_autoadd_scuttle_expiry_payout(raw);
   }
 
   @protected
@@ -1251,7 +1297,9 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
     wireObj.expiry_height = cst_encode_u_32(apiObj.expiryHeight);
     wireObj.state = cst_encode_scuttle_vtxo_state(apiObj.state);
     wireObj.refresh_missed = cst_encode_bool(apiObj.refreshMissed);
-    wireObj.expiry_payout = cst_encode_bool(apiObj.expiryPayout);
+    wireObj.expiry_payout = cst_encode_opt_box_autoadd_scuttle_expiry_payout(
+      apiObj.expiryPayout,
+    );
     wireObj.cosigners = cst_encode_opt_box_autoadd_scuttle_cosigner_verdict(
       apiObj.cosigners,
     );
@@ -1289,6 +1337,9 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
 
   @protected
   int cst_encode_scuttle_exit_state(ScuttleExitState raw);
+
+  @protected
+  int cst_encode_scuttle_expiry_payout(ScuttleExpiryPayout raw);
 
   @protected
   int cst_encode_scuttle_lightning_receive_stage(
@@ -1370,6 +1421,12 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   @protected
   void sse_encode_box_autoadd_scuttle_cosigner_verdict(
     ScuttleCosignerVerdict self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_scuttle_expiry_payout(
+    ScuttleExpiryPayout self,
     SseSerializer serializer,
   );
 
@@ -1500,6 +1557,12 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_scuttle_expiry_payout(
+    ScuttleExpiryPayout? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_scuttle_expiry_payout_sweep(
     ScuttleExpiryPayoutSweep? self,
     SseSerializer serializer,
@@ -1589,6 +1652,12 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   @protected
   void sse_encode_scuttle_exit_state(
     ScuttleExitState self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_scuttle_expiry_payout(
+    ScuttleExpiryPayout self,
     SseSerializer serializer,
   );
 
@@ -1804,6 +1873,18 @@ class ScuttleCoreWire implements BaseWire {
       );
   late final _cst_new_box_autoadd_scuttle_cosigner_verdict =
       _cst_new_box_autoadd_scuttle_cosigner_verdictPtr
+          .asFunction<ffi.Pointer<ffi.Int32> Function(int)>();
+
+  ffi.Pointer<ffi.Int32> cst_new_box_autoadd_scuttle_expiry_payout(int value) {
+    return _cst_new_box_autoadd_scuttle_expiry_payout(value);
+  }
+
+  late final _cst_new_box_autoadd_scuttle_expiry_payoutPtr =
+      _lookup<ffi.NativeFunction<ffi.Pointer<ffi.Int32> Function(ffi.Int32)>>(
+        'frbgen_ark_cst_new_box_autoadd_scuttle_expiry_payout',
+      );
+  late final _cst_new_box_autoadd_scuttle_expiry_payout =
+      _cst_new_box_autoadd_scuttle_expiry_payoutPtr
           .asFunction<ffi.Pointer<ffi.Int32> Function(int)>();
 
   ffi.Pointer<wire_cst_scuttle_expiry_payout_sweep>
@@ -4202,8 +4283,7 @@ final class wire_cst_scuttle_vtxo extends ffi.Struct {
   @ffi.Bool()
   external bool refresh_missed;
 
-  @ffi.Bool()
-  external bool expiry_payout;
+  external ffi.Pointer<ffi.Int32> expiry_payout;
 
   external ffi.Pointer<ffi.Int32> cosigners;
 
@@ -4214,7 +4294,7 @@ final class wire_cst_scuttle_vtxo extends ffi.Struct {
     required int expiry_height,
     required int state,
     required bool refresh_missed,
-    required bool expiry_payout,
+    required ffi.Pointer<ffi.Int32> expiry_payout,
     required ffi.Pointer<ffi.Int32> cosigners,
   }) => $allocator<wire_cst_scuttle_vtxo>()
     ..ref.id = id

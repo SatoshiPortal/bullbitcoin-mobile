@@ -11,6 +11,7 @@ extension ArkMovementKindL10n on ArkMovementKind {
       ArkMovementKind.renewal => l10n.movementRenewal,
       ArkMovementKind.exit => l10n.movementExit,
       ArkMovementKind.lightningReceive => l10n.movementLightningReceipt,
+      ArkMovementKind.expiryPayout => l10n.arkMovementExpiryPayout,
       ArkMovementKind.unknown => l10n.unknownState,
     };
   }

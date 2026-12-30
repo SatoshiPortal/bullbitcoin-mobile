@@ -13,8 +13,12 @@ enum ArkMovementDetailsTitle {
   renewal,
   exit,
   lightningReceive,
+  expiryPayout,
   unknown,
 }
+
+/// What became of an expired VTXO, said under the details of its payout.
+enum ArkMovementDetailsNotice { payoutPending, payoutPaid, payoutNone }
 
 final class ArkMovementDetailsData {
   final ArkMovementDetailsTitle title;
@@ -23,6 +27,7 @@ final class ArkMovementDetailsData {
   final bool hidden;
   final bool unfundedBoard;
   final bool outcomeUnknown;
+  final ArkMovementDetailsNotice? notice;
   final List<ArkMovementDetailRowData> rows;
 
   const ArkMovementDetailsData({
@@ -32,6 +37,7 @@ final class ArkMovementDetailsData {
     required this.hidden,
     required this.unfundedBoard,
     required this.outcomeUnknown,
+    this.notice,
     required this.rows,
   });
 }
@@ -57,6 +63,7 @@ class ArkMovementDetailsPage extends StatelessWidget {
       ArkMovementDetailsTitle.exit => loc.arkMovementExit,
       ArkMovementDetailsTitle.lightningReceive =>
         loc.arkMovementLightningReceipt,
+      ArkMovementDetailsTitle.expiryPayout => loc.arkMovementExpiryPayout,
       ArkMovementDetailsTitle.unknown => loc.arkUnknownState,
     };
     return BullPageShell(
@@ -92,6 +99,18 @@ class ArkMovementDetailsPage extends StatelessWidget {
           if (data.outcomeUnknown) ...[
             const Gap(BullSpacing.md),
             BullNotice(body: loc.arkOperationUnknown, tinted: true),
+          ],
+          if (data.notice case final notice?) ...[
+            const Gap(BullSpacing.md),
+            BullNotice(
+              body: switch (notice) {
+                ArkMovementDetailsNotice.payoutPending =>
+                  loc.arkExpiryPayoutPending,
+                ArkMovementDetailsNotice.payoutPaid => loc.arkExpiryPayoutPaid,
+                ArkMovementDetailsNotice.payoutNone => loc.arkExpiryPayoutNone,
+              },
+              tinted: true,
+            ),
           ],
         ],
       ),

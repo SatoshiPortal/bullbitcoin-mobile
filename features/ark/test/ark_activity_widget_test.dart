@@ -334,6 +334,7 @@ void main() {
         'Renewal',
         'Exit',
         'Lightning',
+        'Expiry payout',
         'Unknown',
       ]) {
         expect(find.text(label), findsWidgets);
@@ -364,8 +365,8 @@ void main() {
           }
         },
       );
-      expect(actual, hasLength(6));
-      for (var i = 0; i < 6; i++) {
+      expect(actual, hasLength(data.length));
+      for (var i = 0; i < data.length; i++) {
         final row = actual[i];
         final incoming = switch (data[i].kind) {
           ArkMovementKind.board || ArkMovementKind.lightningReceive => true,
@@ -670,6 +671,50 @@ void main() {
     expect(find.text('MARCH 5, ${now.year - 1}'), findsOneWidget);
     // The pending movement is listed under Today, its row saying Pending.
     expect(find.text('Pending'), findsOneWidget);
+  });
+
+  testWidgets('an expired VTXO the server paid out is listed and explained', (
+    tester,
+  ) async {
+    final client = Client()
+      ..snapshot = Ok(
+        ArkSnapshot(
+          account: account(),
+          revision: 2,
+          observedAt: DateTime.now(),
+          tipHeight: 300,
+          vtxos: [
+            ArkVtxo(
+              id: 'expired',
+              amount: Sats.fromInt(29940),
+              expiryHeight: 299,
+              state: ArkVtxoState.spent,
+              payout: ArkExpiryPayout.pending,
+            ),
+          ],
+          recovery: ArkRecoveryStatus.complete,
+          renewal: ArkRenewalStatus.current,
+        ),
+      );
+    await tester.pumpWidget(app(screen(controller(client), [])));
+    await frame(tester);
+    expect(find.text('Expiry payout'), findsOneWidget);
+    expect(find.text('Pending'), findsOneWidget);
+    final row = (await details(
+      tester,
+      inspect: (_) async {
+        expect(
+          tester.widget<BullAmountHero>(find.byType(BullAmountHero)).amount,
+          '29,940',
+        );
+        expect(
+          find.text('Expired, being paid out to your Bitcoin wallet'),
+          findsOneWidget,
+        );
+      },
+    )).single;
+    expect(row.map((item) => item.label), ['From wallet', 'Status']);
+    expect(value(row, 'Status'), 'Pending');
   });
 
   testWidgets('a Board left before funding is not listed', (tester) async {

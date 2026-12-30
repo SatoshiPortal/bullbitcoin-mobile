@@ -91,6 +91,41 @@ void main() {
     expect(taps, ['txid', 'fees']);
   });
 
+  testWidgets('an expiry payout says what became of the expired funds', (
+    tester,
+  ) async {
+    for (final (notice, text) in [
+      (
+        ArkMovementDetailsNotice.payoutPending,
+        'Expired, being paid out to your Bitcoin wallet',
+      ),
+      (
+        ArkMovementDetailsNotice.payoutPaid,
+        'Expired, paid out to your Bitcoin wallet',
+      ),
+      (ArkMovementDetailsNotice.payoutNone, 'Expired, too small to pay out'),
+    ]) {
+      await mountArk(
+        tester,
+        ArkMovementDetailsPage(
+          data: ArkMovementDetailsData(
+            title: ArkMovementDetailsTitle.expiryPayout,
+            incoming: false,
+            sats: BigInt.from(29940),
+            hidden: false,
+            unfundedBoard: false,
+            outcomeUnknown: false,
+            notice: notice,
+            rows: const [],
+          ),
+          onClose: () {},
+        ),
+      );
+      expect(find.text('EXPIRY PAYOUT'), findsOneWidget);
+      expect(find.text(text), findsOneWidget);
+    }
+  });
+
   testWidgets('a hidden fee reads as the placeholder', (tester) async {
     await mountArk(
       tester,

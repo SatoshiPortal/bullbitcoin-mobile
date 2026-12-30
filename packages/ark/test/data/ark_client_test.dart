@@ -1377,7 +1377,7 @@ void main() {
       amount: Sats.fromInt(10000),
       expiryHeight: 1100,
       state: ArkVtxoState.spent,
-      expiryPayout: payout,
+      payout: payout ? ArkExpiryPayout.paid : null,
     );
     // The inventory after 'a' was renewed into 'r' with the wallet closed, and what a later pass makes of 'a'.
     Future<ArkVtxoState?> reopened(

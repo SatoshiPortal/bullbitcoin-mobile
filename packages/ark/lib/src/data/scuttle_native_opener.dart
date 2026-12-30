@@ -217,7 +217,12 @@ final class _ScuttleSession
           anchor: vtxo.id,
           pendingRound: pendingIds.contains(vtxo.id),
           refreshMissed: vtxo.refreshMissed,
-          expiryPayout: vtxo.expiryPayout,
+          payout: switch (vtxo.expiryPayout) {
+            scuttle.ScuttleExpiryPayout.pending => ArkExpiryPayout.pending,
+            scuttle.ScuttleExpiryPayout.paid => ArkExpiryPayout.paid,
+            scuttle.ScuttleExpiryPayout.forfeited => ArkExpiryPayout.forfeited,
+            null => null,
+          },
           cosigners: switch (vtxo.cosigners) {
             scuttle.ScuttleCosignerVerdict.awaiting =>
               ArkCosignerVerdict.awaiting,

@@ -55,7 +55,7 @@ Map<String, Object?> vtxoToJson(ArkVtxo v) => {
   'round': v.pendingRound,
   'scheduled': v.refreshScheduled,
   'missed': v.refreshMissed,
-  'payout': v.expiryPayout,
+  'payout': v.payout?.name,
   'cosigners': v.cosigners?.name,
 };
 ArkVtxo vtxoFromJson(Map<String, Object?> m) => _decode(
@@ -68,7 +68,12 @@ ArkVtxo vtxoFromJson(Map<String, Object?> m) => _decode(
     pendingRound: m['round'] as bool,
     refreshScheduled: m['scheduled'] as bool? ?? false,
     refreshMissed: m['missed'] as bool? ?? false,
-    expiryPayout: m['payout'] as bool? ?? false,
+    payout: switch (m['payout']) {
+      final String name => ArkExpiryPayout.values.byName(name),
+      // A store that kept only whether there was a payout: the next sync says which.
+      true => ArkExpiryPayout.paid,
+      _ => null,
+    },
     cosigners: switch (m['cosigners']) {
       final String name => ArkCosignerVerdict.values.byName(name),
       _ => null,

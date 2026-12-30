@@ -41,6 +41,8 @@ class ArkActivityList extends StatelessWidget {
                 ArkMovementKind.exit => ArkMovementDisplayKind.exit,
                 ArkMovementKind.lightningReceive =>
                   ArkMovementDisplayKind.lightningReceive,
+                ArkMovementKind.expiryPayout =>
+                  ArkMovementDisplayKind.expiryPayout,
                 ArkMovementKind.unknown => ArkMovementDisplayKind.unknown,
               },
               status: switch (movement.status) {

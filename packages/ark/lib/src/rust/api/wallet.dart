@@ -356,6 +356,16 @@ enum ScuttleCosignerVerdict {
   invalid,
 }
 
+/// What the server reports of the expiry payout of a VTXO.
+enum ScuttleExpiryPayout {
+  /// The server does not count its transaction as paid yet.
+  pending,
+  paid,
+
+  /// The VTXO was worth no more than the payout fee, so the server pays nothing.
+  forfeited,
+}
+
 enum ScuttleNetwork { bitcoin, testnet, signet, regtest }
 
 /// Local inventory and chain tip. Freshness comes from the sync stages the
@@ -488,8 +498,8 @@ class ScuttleVtxo {
   /// Whether the server still has not run this VTXO's scheduled refresh, past the delay the wallet allows it.
   final bool refreshMissed;
 
-  /// Whether the server settled this expired VTXO with an expiry payout.
-  final bool expiryPayout;
+  /// What the server reports of the expiry payout it settled this expired VTXO with, if any.
+  final ScuttleExpiryPayout? expiryPayout;
 
   /// What the wallet could verify of the cosigners of the refresh that made this VTXO. `None` for a VTXO that no refresh made, or when no cosigners are configured.
   final ScuttleCosignerVerdict? cosigners;
@@ -500,7 +510,7 @@ class ScuttleVtxo {
     required this.expiryHeight,
     required this.state,
     required this.refreshMissed,
-    required this.expiryPayout,
+    this.expiryPayout,
     this.cosigners,
   });
 

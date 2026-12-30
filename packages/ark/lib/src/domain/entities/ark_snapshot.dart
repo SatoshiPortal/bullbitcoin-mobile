@@ -33,6 +33,16 @@ enum ArkCosignerVerdict {
   invalid,
 }
 
+/// What the server reports of the expiry payout of a VTXO.
+enum ArkExpiryPayout {
+  /// The server does not count its transaction as paid yet.
+  pending,
+  paid,
+
+  /// The VTXO was worth no more than the payout fee, so the server pays nothing.
+  forfeited,
+}
+
 final class ArkVtxo {
   final String id;
   final Sats amount;
@@ -47,8 +57,8 @@ final class ArkVtxo {
   /// The server has not run the refresh scheduled for this VTXO, past the delay the wallet allows it.
   final bool refreshMissed;
 
-  /// The server settled this expired VTXO with an expiry payout.
-  final bool expiryPayout;
+  /// What the server reports of the expiry payout it settled this expired VTXO with; null when there is none.
+  final ArkExpiryPayout? payout;
 
   /// What the wallet verified of the co-signers of the refresh that made this VTXO; null when there is nothing to verify.
   final ArkCosignerVerdict? cosigners;
@@ -62,7 +72,7 @@ final class ArkVtxo {
     this.pendingRound = false,
     this.refreshScheduled = false,
     this.refreshMissed = false,
-    this.expiryPayout = false,
+    this.payout,
     this.cosigners,
   }) {
     if (id.isEmpty || expiryHeight < 0) throw ArgumentError('Invalid VTXO');
@@ -77,9 +87,12 @@ final class ArkVtxo {
     pendingRound: pendingRound,
     refreshScheduled: scheduled,
     refreshMissed: refreshMissed,
-    expiryPayout: expiryPayout,
+    payout: payout,
     cosigners: cosigners,
   );
+
+  /// The server settled this expired VTXO with an expiry payout.
+  bool get expiryPayout => payout != null;
 
   /// Without enough co-signers, the operator alone could take this VTXO back while its owner was away.
   bool get cosignersUnconfirmed =>
@@ -248,19 +261,53 @@ final class ArkSnapshot {
     }
   }
 
-  /// The history without the Boards whose review was left before funding was signed: no funds moved, and Bark keeps them pending until they near their expiry.
+  /// The history without the Boards whose review was left before funding was signed: no funds moved, and Bark keeps them pending until they near their expiry. With one entry for each VTXO the server settled with an expiry payout, placed where the VTXO expired.
   List<ArkMovement> get shownMovements {
     final abandoned = {
       for (final v in vtxos)
         if (v.state == ArkVtxoState.abandonedBoard) v.id,
     };
-    return [
+    final shown = [
       for (final m in movements)
         if (m.kind != ArkMovementKind.board ||
             m.outputVtxoIds.isEmpty ||
             !m.outputVtxoIds.every(abandoned.contains))
           m,
     ];
+    for (final payout in _expiryPayouts) {
+      final at = payout.createdAt;
+      final older = at == null
+          ? -1
+          : shown.indexWhere((m) => m.createdAt?.isBefore(at) ?? false);
+      shown.insert(older < 0 ? shown.length : older, payout);
+    }
+    return shown;
+  }
+
+  /// The wallet keeps no time for an expiry payout: each is dated from the expiry height of its VTXO, at ten minutes a block.
+  Iterable<ArkMovement> get _expiryPayouts sync* {
+    final tip = tipHeight;
+    for (final v in vtxos) {
+      final payout = v.payout;
+      if (payout == null || v.state != ArkVtxoState.spent) continue;
+      yield ArkMovement(
+        id: 'expiry-payout:${v.id}',
+        kind: ArkMovementKind.expiryPayout,
+        status: switch (payout) {
+          ArkExpiryPayout.pending => ArkMovementStatus.pending,
+          ArkExpiryPayout.paid => ArkMovementStatus.successful,
+          ArkExpiryPayout.forfeited => ArkMovementStatus.failed,
+        },
+        direction: ArkMovementDirection.outgoing,
+        amount: v.amount,
+        createdAt: tip == null || tip < v.expiryHeight
+            ? null
+            : observedAt.subtract(
+                Duration(minutes: (tip - v.expiryHeight) * 10),
+              ),
+        inputVtxoIds: [v.id],
+      );
+    }
   }
 
   bool get vtxoInventoryComplete =>
@@ -360,6 +407,9 @@ enum ArkMovementKind {
   renewal,
   exit,
   lightningReceive,
+
+  /// A VTXO the server settled with an expiry payout. The wallet records no movement for one.
+  expiryPayout,
   unknown,
 }
 

@@ -2257,6 +2257,14 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   }
 
   @protected
+  ScuttleExpiryPayout dco_decode_box_autoadd_scuttle_expiry_payout(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_scuttle_expiry_payout(raw);
+  }
+
+  @protected
   ScuttleExpiryPayoutSweep dco_decode_box_autoadd_scuttle_expiry_payout_sweep(
     dynamic raw,
   ) {
@@ -2432,6 +2440,16 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     return raw == null
         ? null
         : dco_decode_box_autoadd_scuttle_cosigner_verdict(raw);
+  }
+
+  @protected
+  ScuttleExpiryPayout? dco_decode_opt_box_autoadd_scuttle_expiry_payout(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_scuttle_expiry_payout(raw);
   }
 
   @protected
@@ -2626,6 +2644,12 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   ScuttleExitState dco_decode_scuttle_exit_state(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return ScuttleExitState.values[raw as int];
+  }
+
+  @protected
+  ScuttleExpiryPayout dco_decode_scuttle_expiry_payout(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return ScuttleExpiryPayout.values[raw as int];
   }
 
   @protected
@@ -2878,7 +2902,7 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
       expiryHeight: dco_decode_u_32(arr[2]),
       state: dco_decode_scuttle_vtxo_state(arr[3]),
       refreshMissed: dco_decode_bool(arr[4]),
-      expiryPayout: dco_decode_bool(arr[5]),
+      expiryPayout: dco_decode_opt_box_autoadd_scuttle_expiry_payout(arr[5]),
       cosigners: dco_decode_opt_box_autoadd_scuttle_cosigner_verdict(arr[6]),
     );
   }
@@ -2994,6 +3018,14 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_scuttle_cosigner_verdict(deserializer));
+  }
+
+  @protected
+  ScuttleExpiryPayout sse_decode_box_autoadd_scuttle_expiry_payout(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_scuttle_expiry_payout(deserializer));
   }
 
   @protected
@@ -3261,6 +3293,19 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   }
 
   @protected
+  ScuttleExpiryPayout? sse_decode_opt_box_autoadd_scuttle_expiry_payout(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_scuttle_expiry_payout(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   ScuttleExpiryPayoutSweep?
   sse_decode_opt_box_autoadd_scuttle_expiry_payout_sweep(
     SseDeserializer deserializer,
@@ -3494,6 +3539,15 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_i_32(deserializer);
     return ScuttleExitState.values[inner];
+  }
+
+  @protected
+  ScuttleExpiryPayout sse_decode_scuttle_expiry_payout(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return ScuttleExpiryPayout.values[inner];
   }
 
   @protected
@@ -3798,7 +3852,9 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     var var_expiryHeight = sse_decode_u_32(deserializer);
     var var_state = sse_decode_scuttle_vtxo_state(deserializer);
     var var_refreshMissed = sse_decode_bool(deserializer);
-    var var_expiryPayout = sse_decode_bool(deserializer);
+    var var_expiryPayout = sse_decode_opt_box_autoadd_scuttle_expiry_payout(
+      deserializer,
+    );
     var var_cosigners = sse_decode_opt_box_autoadd_scuttle_cosigner_verdict(
       deserializer,
     );
@@ -3911,6 +3967,12 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
 
   @protected
   int cst_encode_scuttle_exit_state(ScuttleExitState raw) {
+    // Codec=Cst (C-struct based), see doc to use other codecs
+    return cst_encode_i_32(raw.index);
+  }
+
+  @protected
+  int cst_encode_scuttle_expiry_payout(ScuttleExpiryPayout raw) {
     // Codec=Cst (C-struct based), see doc to use other codecs
     return cst_encode_i_32(raw.index);
   }
@@ -4065,6 +4127,15 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_scuttle_cosigner_verdict(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_scuttle_expiry_payout(
+    ScuttleExpiryPayout self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_scuttle_expiry_payout(self, serializer);
   }
 
   @protected
@@ -4326,6 +4397,19 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_scuttle_expiry_payout(
+    ScuttleExpiryPayout? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_scuttle_expiry_payout(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_box_autoadd_scuttle_expiry_payout_sweep(
     ScuttleExpiryPayoutSweep? self,
     SseSerializer serializer,
@@ -4511,6 +4595,15 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   @protected
   void sse_encode_scuttle_exit_state(
     ScuttleExitState self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_scuttle_expiry_payout(
+    ScuttleExpiryPayout self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -4754,7 +4847,10 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     sse_encode_u_32(self.expiryHeight, serializer);
     sse_encode_scuttle_vtxo_state(self.state, serializer);
     sse_encode_bool(self.refreshMissed, serializer);
-    sse_encode_bool(self.expiryPayout, serializer);
+    sse_encode_opt_box_autoadd_scuttle_expiry_payout(
+      self.expiryPayout,
+      serializer,
+    );
     sse_encode_opt_box_autoadd_scuttle_cosigner_verdict(
       self.cosigners,
       serializer,

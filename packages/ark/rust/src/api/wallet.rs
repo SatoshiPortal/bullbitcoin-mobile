@@ -10,7 +10,7 @@ use bark::onchain::{OnchainWallet, OnchainWalletTrait};
 use bark::payment_request::ArkAddressType;
 use bark::persist::BarkPersister;
 use bark::round::refresh_proof::Status;
-use bark::vtxo::VtxoState;
+use bark::vtxo::{ExpiryPayoutState, VtxoState};
 use bark::{Config, OpenWalletArgs, Wallet, WalletSeed};
 use bitcoin::bip32::{DerivationPath, Xpriv, Xpub};
 use bitcoin::hashes::{Hash, sha256};
@@ -81,6 +81,15 @@ pub enum ScuttleVtxoState {
     Exited,
 }
 
+/// What the server reports of the expiry payout of a VTXO.
+pub enum ScuttleExpiryPayout {
+    /// The server does not count its transaction as paid yet.
+    Pending,
+    Paid,
+    /// The VTXO was worth no more than the payout fee, so the server pays nothing.
+    Forfeited,
+}
+
 pub struct ScuttleVtxo {
     pub id: String,
     pub amount_sats: u64,
@@ -88,8 +97,8 @@ pub struct ScuttleVtxo {
     pub state: ScuttleVtxoState,
     /// Whether the server still has not run this VTXO's scheduled refresh, past the delay the wallet allows it.
     pub refresh_missed: bool,
-    /// Whether the server settled this expired VTXO with an expiry payout.
-    pub expiry_payout: bool,
+    /// What the server reports of the expiry payout it settled this expired VTXO with, if any.
+    pub expiry_payout: Option<ScuttleExpiryPayout>,
     /// What the wallet could verify of the cosigners of the refresh that made this VTXO. `None` for a VTXO that no refresh made, or when no cosigners are configured.
     pub cosigners: Option<ScuttleCosignerVerdict>,
 }
@@ -509,7 +518,11 @@ impl ScuttleWallet {
                         VtxoState::Exited => ScuttleVtxoState::Exited,
                     },
                     refresh_missed: missed.contains(&vtxo.id()),
-                    expiry_payout: vtxo.expiry_payout_state.is_some(),
+                    expiry_payout: vtxo.expiry_payout_state.map(|state| match state {
+                        ExpiryPayoutState::Pending => ScuttleExpiryPayout::Pending,
+                        ExpiryPayoutState::Paid => ScuttleExpiryPayout::Paid,
+                        ExpiryPayoutState::Forfeited => ScuttleExpiryPayout::Forfeited,
+                    }),
                     cosigners: verdicts.remove(&vtxo.id()).and_then(|v| match v.status {
                         Status::PolicyOff => None,
                         Status::AwaitingProof => Some(ScuttleCosignerVerdict::Awaiting),

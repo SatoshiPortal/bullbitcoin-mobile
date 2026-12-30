@@ -58,6 +58,32 @@ void main() {
     },
   );
 
+  testWidgets('an expiry payout is named and says while it is pending', (
+    tester,
+  ) async {
+    await mountArk(
+      tester,
+      BullScaffold(
+        body: _page(
+          rows: [
+            ArkActivityRowData(
+              index: 0,
+              sats: BigInt.from(29940),
+              direction: ArkMovementFlow.outgoing,
+              kind: ArkMovementDisplayKind.expiryPayout,
+              status: ArkMovementDisplayStatus.pending,
+              createdAt: DateTime.now(),
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(
+      find.bySemanticsLabel('29,940 sats, Expiry payout, Pending'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a settled movement is signed by its direction', (tester) async {
     await mountArk(
       tester,

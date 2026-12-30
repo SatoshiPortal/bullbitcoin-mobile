@@ -95,6 +95,8 @@ class ArkMovementDetailsView extends StatelessWidget {
             ArkMovementKind.exit => ArkMovementDetailsTitle.exit,
             ArkMovementKind.lightningReceive =>
               ArkMovementDetailsTitle.lightningReceive,
+            ArkMovementKind.expiryPayout =>
+              ArkMovementDetailsTitle.expiryPayout,
             ArkMovementKind.unknown => ArkMovementDetailsTitle.unknown,
           },
           incoming: incoming,
@@ -102,6 +104,15 @@ class ArkMovementDetailsView extends StatelessWidget {
           hidden: !arkAmountsVisible(context),
           unfundedBoard: movement.isUnfundedBoard,
           outcomeUnknown: movement.status == ArkMovementStatus.unknown,
+          notice: switch ((movement.kind, movement.status)) {
+            (ArkMovementKind.expiryPayout, ArkMovementStatus.pending) =>
+              ArkMovementDetailsNotice.payoutPending,
+            (ArkMovementKind.expiryPayout, ArkMovementStatus.successful) =>
+              ArkMovementDetailsNotice.payoutPaid,
+            (ArkMovementKind.expiryPayout, ArkMovementStatus.failed) =>
+              ArkMovementDetailsNotice.payoutNone,
+            _ => null,
+          },
           rows: [
             if (confirmed != null) ArkMovementDateRow(confirmed),
             if (txid != null && txid.trim().isNotEmpty)

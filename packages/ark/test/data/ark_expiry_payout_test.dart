@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:ark/ark.dart';
 import 'package:ark/ark_setup.dart';
 import 'package:ark/src/data/ark_address_lookup.dart';
+import 'package:ark/src/data/ark_codec.dart';
 import 'package:ark/src/data/ark_store.dart';
 import 'package:ark/src/data/bark_ark_client.dart';
 import 'package:primitives/primitives.dart';
@@ -222,13 +223,34 @@ void main() {
     });
   });
 
+  test('a stored VTXO keeps what the server reported of its payout', () {
+    ArkVtxo stored(ArkExpiryPayout? payout) => vtxoFromJson(
+      vtxoToJson(
+        ArkVtxo(
+          id: 'a',
+          amount: Sats.fromInt(50000),
+          expiryHeight: 50,
+          state: ArkVtxoState.spent,
+          payout: payout,
+        ),
+      ),
+    );
+    for (final payout in [...ArkExpiryPayout.values, null]) {
+      expect(stored(payout).payout, payout);
+    }
+    // A store that kept only whether there was a payout.
+    final old = vtxoToJson(stored(null));
+    expect(vtxoFromJson({...old, 'payout': true}).expiryPayout, true);
+    expect(vtxoFromJson({...old, 'payout': false}).expiryPayout, false);
+  });
+
   test('a payout accounts for its VTXO', () async {
     ArkVtxo expired(ArkVtxoState state, {bool payout = false}) => ArkVtxo(
       id: FakeOpener.firstId,
       amount: Sats.fromInt(50000),
       expiryHeight: 50,
       state: state,
-      expiryPayout: payout,
+      payout: payout ? ArkExpiryPayout.paid : null,
     );
     Future<ArkSnapshot> synchronize() async =>
         requireOk(await client.synchronize(account, renew: false)).snapshot;

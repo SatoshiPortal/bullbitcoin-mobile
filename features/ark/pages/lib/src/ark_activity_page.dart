@@ -17,6 +17,7 @@ enum ArkMovementDisplayKind {
   renewal,
   exit,
   lightningReceive,
+  expiryPayout,
   unknown,
 }
 
@@ -130,6 +131,7 @@ class ArkActivityTile extends StatelessWidget {
       ArkMovementDisplayKind.exit => loc.arkMovementExit,
       ArkMovementDisplayKind.lightningReceive =>
         loc.arkMovementLightningReceipt,
+      ArkMovementDisplayKind.expiryPayout => loc.arkMovementExpiryPayout,
       ArkMovementDisplayKind.unknown => loc.arkUnknownState,
     };
     final status = switch (data.status) {
