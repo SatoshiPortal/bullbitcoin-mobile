@@ -21,7 +21,7 @@ class _Engine {
   final store = _MockStore();
   final boltz = _MockBoltz();
   final updates = StreamController<Swap>.broadcast();
-  final connection = StreamController<SwapServerConnection>.broadcast();
+  final connection = StreamController<SwapServerConnectionEvent>.broadcast();
 
   _Engine({required NetworkEnv environment}) {
     when(() => boltz.isTestnet).thenReturn(environment == NetworkEnv.testnet);
@@ -80,14 +80,18 @@ void main() {
       final testnet = _Engine(environment: NetworkEnv.testnet);
       final repository = SwitchableSwapEngine(mainnet.parts);
       final seen = <SwapServerConnection>[];
-      final sub = repository.serverConnection.listen(seen.add);
+      final sub = repository.serverConnection.listen(
+        (event) => seen.add(event.kind),
+      );
       addTearDown(sub.cancel);
 
-      mainnet.connection.add(SwapServerConnection.connectFailed);
+      SwapServerConnectionEvent event(SwapServerConnection kind) =>
+          SwapServerConnectionEvent(kind, DateTime.now());
+      mainnet.connection.add(event(SwapServerConnection.connectFailed));
       await pumpEventQueue();
       await repository.replace(testnet.parts);
-      mainnet.connection.add(SwapServerConnection.connectFailed);
-      testnet.connection.add(SwapServerConnection.connected);
+      mainnet.connection.add(event(SwapServerConnection.connectFailed));
+      testnet.connection.add(event(SwapServerConnection.connected));
       await pumpEventQueue();
 
       expect(seen, [
@@ -311,5 +315,22 @@ void main() {
         );
       },
     );
+  });
+
+  test('a late listener to the engine receives the current sequence', () async {
+    final mainnet = _Engine(environment: NetworkEnv.mainnet);
+    final repository = SwitchableSwapEngine(mainnet.parts);
+    final failed = SwapServerConnectionEvent(
+      SwapServerConnection.connectFailed,
+      DateTime.utc(2026, 12, 30),
+    );
+    mainnet.connection
+      ..add(failed)
+      ..add(failed);
+    await pumpEventQueue();
+    expect(await repository.serverConnection.take(2).toList(), [
+      failed,
+      failed,
+    ]);
   });
 }

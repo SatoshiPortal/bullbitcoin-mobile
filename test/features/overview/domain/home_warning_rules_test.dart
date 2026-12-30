@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:overview/overview.dart';
 import 'package:primitives/primitives.dart';
-import 'package:swaps/swaps.dart' show SwapServerConnection;
+import 'package:swaps/swaps.dart'
+    show SwapServerConnection, SwapServerConnectionEvent;
 import 'package:sync/sync.dart' show WalletKey;
 
 void main() {
@@ -98,15 +101,63 @@ void main() {
       expect(warnings.visible(syncing: {}), isEmpty);
     });
 
-    test('a retired outcome changes nothing', () async {
+    test(
+      'a retired proxy answer still keeps the failure it waited on',
+      () async {
+        final answer = Completer<bool>();
+        warnings = HomeNetworkWarnings(() => answer.future);
+        await record(bitcoin, success: false);
+        var current = true;
+        final pending = warnings.update(
+          key: bitcoin,
+          isLiquid: false,
+          success: false,
+          isCurrent: () => current,
+        );
+        current = false;
+        answer.complete(true);
+        expect(await pending, isTrue);
+        final warning = warnings.visible(syncing: {}).single;
+        expect(warning.reason, ElectrumServerDown.bitcoin);
+        expect(warning.action, WalletWarningAction.electrumSettings);
+      },
+    );
+
+    test(
+      'retaining the defaults keeps an outcome waiting for the proxy',
+      () async {
+        final answer = Completer<bool>();
+        warnings = HomeNetworkWarnings(() => answer.future);
+        await record(bitcoin, success: false);
+        final pending = warnings.update(
+          key: bitcoin,
+          isLiquid: false,
+          success: false,
+          isCurrent: () => true,
+        );
+        warnings.retain({bitcoin, liquid});
+        answer.complete(true);
+        expect(await pending, isTrue);
+        expect(
+          warnings.visible(syncing: {}).single.action,
+          WalletWarningAction.torSettings,
+        );
+      },
+    );
+
+    test('a new catalogue epoch retires a pending proxy answer', () async {
+      final answer = Completer<bool>();
+      warnings = HomeNetworkWarnings(() => answer.future);
       await record(bitcoin, success: false);
-      final applied = await warnings.update(
+      final pending = warnings.update(
         key: bitcoin,
         isLiquid: false,
         success: false,
-        isCurrent: () => false,
+        isCurrent: () => true,
       );
-      expect(applied, isFalse);
+      warnings.reset();
+      answer.complete(true);
+      await pending;
       expect(warnings.visible(syncing: {}), isEmpty);
     });
 
@@ -119,34 +170,67 @@ void main() {
   });
 
   group('HomeSwapServerWarning', () {
+    final start = DateTime.utc(2026, 12, 30, 12);
+    SwapServerConnectionEvent at(SwapServerConnection kind, int seconds) =>
+        SwapServerConnectionEvent(kind, start.add(Duration(seconds: seconds)));
+    DateTime time(int seconds) => start.add(Duration(seconds: seconds));
+
     test('warns after two failed connection attempts in a row', () {
       final warning = HomeSwapServerWarning();
-      expect(warning.record(SwapServerConnection.connectFailed), isFalse);
-      expect(warning.visible(swapsInProgress: true), isFalse);
-      expect(warning.record(SwapServerConnection.connectFailed), isTrue);
-      expect(warning.visible(swapsInProgress: true), isTrue);
+      expect(
+        warning.record(at(SwapServerConnection.connectFailed, 0)),
+        isFalse,
+      );
+      expect(warning.visible(swapsInProgress: true, now: time(0)), isFalse);
+      expect(warning.record(at(SwapServerConnection.connectFailed, 2)), isTrue);
+      expect(warning.visible(swapsInProgress: true, now: time(2)), isTrue);
     });
 
     test('never warns without a swap in progress', () {
       final warning = HomeSwapServerWarning()
-        ..record(SwapServerConnection.connectFailed)
-        ..record(SwapServerConnection.connectFailed);
-      expect(warning.visible(swapsInProgress: false), isFalse);
+        ..record(at(SwapServerConnection.connectFailed, 0))
+        ..record(at(SwapServerConnection.connectFailed, 2));
+      expect(warning.visible(swapsInProgress: false, now: time(2)), isFalse);
     });
 
-    test('a connection or a restart clears the count', () {
-      for (final clear in [
-        SwapServerConnection.connected,
-        SwapServerConnection.restarted,
-      ]) {
-        final warning = HomeSwapServerWarning()
-          ..record(SwapServerConnection.connectFailed)
-          ..record(SwapServerConnection.connectFailed);
-        expect(warning.record(clear), isTrue);
-        expect(warning.visible(swapsInProgress: true), isFalse);
-        warning.record(SwapServerConnection.connectFailed);
-        expect(warning.visible(swapsInProgress: true), isFalse);
-      }
+    test('a connection that drops at once counts as a failure', () {
+      final warning = HomeSwapServerWarning()
+        ..record(at(SwapServerConnection.connected, 0))
+        ..record(at(SwapServerConnection.closed, 1))
+        ..record(at(SwapServerConnection.connected, 3));
+      expect(warning.visible(swapsInProgress: true, now: time(3)), isFalse);
+      warning.record(at(SwapServerConnection.closed, 4));
+      expect(warning.visible(swapsInProgress: true, now: time(4)), isTrue);
+    });
+
+    test('a connection clears the warning only once it has held', () {
+      final warning = HomeSwapServerWarning()
+        ..record(at(SwapServerConnection.connectFailed, 0))
+        ..record(at(SwapServerConnection.connectFailed, 2))
+        ..record(at(SwapServerConnection.connected, 4));
+      expect(warning.visible(swapsInProgress: true, now: time(5)), isTrue);
+      expect(warning.clearsAt, time(4).add(HomeSwapServerWarning.heldAfter));
+      expect(warning.visible(swapsInProgress: true, now: time(14)), isFalse);
+      warning.record(at(SwapServerConnection.closed, 300));
+      expect(warning.visible(swapsInProgress: true, now: time(300)), isFalse);
+      warning.record(at(SwapServerConnection.connectFailed, 301));
+      expect(warning.visible(swapsInProgress: true, now: time(301)), isFalse);
+    });
+
+    test('a restart clears the count', () {
+      final warning = HomeSwapServerWarning()
+        ..record(at(SwapServerConnection.connectFailed, 0))
+        ..record(at(SwapServerConnection.connectFailed, 2));
+      expect(warning.record(at(SwapServerConnection.restarted, 3)), isTrue);
+      warning.record(at(SwapServerConnection.connectFailed, 4));
+      expect(warning.visible(swapsInProgress: true, now: time(4)), isFalse);
+    });
+
+    test('a replayed streak from a listener that joined late still warns', () {
+      final warning = HomeSwapServerWarning()
+        ..record(at(SwapServerConnection.connectFailed, 0))
+        ..record(at(SwapServerConnection.connectFailed, 60));
+      expect(warning.visible(swapsInProgress: true, now: time(90)), isTrue);
     });
   });
 

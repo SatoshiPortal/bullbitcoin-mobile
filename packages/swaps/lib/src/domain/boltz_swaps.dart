@@ -35,10 +35,10 @@ abstract interface class BoltzSwaps {
   /// swap would: it succeeds only when the address and the credentials work.
   Future<Result<void, SwapsFailure>> checkServer();
 
-  /// One event per live-connection attempt to the swap server. The connection
-  /// opens only while a swap is followed, so a quiet stream means nothing
-  /// needed it.
-  Stream<SwapServerConnection> get serverConnection;
+  /// The swap server's live-connection attempts and closes. A new listener
+  /// first receives the current sequence. The connection opens only while a
+  /// swap is followed, so a quiet stream means nothing needed it.
+  Stream<SwapServerConnectionEvent> get serverConnection;
 
   /// Pays [invoice] from a Bitcoin wallet. Reuses the swap already created
   /// for the same invoice while nothing was locked into it.

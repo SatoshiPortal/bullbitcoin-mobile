@@ -8,7 +8,7 @@ import 'package:primitives/primitives.dart' show BitcoinNetwork, NetworkEnv, Ok;
 import 'package:silent/silent.dart' show SilentHomeObservation;
 import 'package:swap_feature/swap_feature.dart'
     show SwapActivity, SwapHomeServerCheck;
-import 'package:swaps/swaps.dart' show Swap, SwapServerConnection;
+import 'package:swaps/swaps.dart' show Swap, SwapServerConnectionEvent;
 import 'package:sync/sync.dart' show WalletKey;
 
 import '../domain/home_network_warnings.dart';
@@ -45,6 +45,7 @@ final class OverviewHomeController
   final Future<bool?> Function(WalletKey) _readPhysicalBackup;
   final Future<bool> Function() _proxyNeedsAttention;
   final SilentHomeObservation _silentHome;
+  final DateTime Function() _clock;
 
   final ValueNotifier<OverviewHomeState> _state = ValueNotifier(
     const OverviewHomeState.initial(),
@@ -58,7 +59,9 @@ final class OverviewHomeController
   late final StreamSubscription<WalletKey> _finishedSubscription;
   late final StreamSubscription<HomeElectrumOutcome> _electrumSubscription;
   late final StreamSubscription<bool> _activitySubscription;
-  late final StreamSubscription<SwapServerConnection> _swapServerSubscription;
+  late final StreamSubscription<SwapServerConnectionEvent>
+  _swapServerSubscription;
+  Timer? _swapServerClear;
   final Map<String, StreamSubscription<Swap>> _swapWatches = {};
   late final StreamSubscription<AmountDisplayPreferences?>
   _amountDisplaySubscription;
@@ -107,7 +110,8 @@ final class OverviewHomeController
     required Stream<WalletKey> syncFinished,
     required Stream<HomeElectrumOutcome> electrumResults,
     this._swapActivity,
-  }) {
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now {
     _catalogueSubscription = _catalogue.changes.listen(
       (_) => _onCatalogueChanged(),
     );
@@ -240,6 +244,7 @@ final class OverviewHomeController
     await _electrumSubscription.cancel();
     await _activitySubscription.cancel();
     await _swapServerSubscription.cancel();
+    _swapServerClear?.cancel();
     await _amountDisplaySubscription.cancel();
     for (final watch in _swapWatches.values) {
       await watch.cancel();
@@ -300,7 +305,6 @@ final class OverviewHomeController
         unawaited(watch.cancel());
       }
       _swapWatches.clear();
-      _swapServer.reset();
       _networkWarnings.reset();
       _syncRuns.clear();
     }
@@ -371,9 +375,18 @@ final class OverviewHomeController
     return ended.isNotEmpty;
   }
 
-  void _onSwapServerConnection(SwapServerConnection connection) {
+  void _onSwapServerConnection(SwapServerConnectionEvent event) {
     if (_closed) return;
-    if (_swapServer.record(connection)) _publish();
+    final changed = _swapServer.record(event);
+    _swapServerClear?.cancel();
+    if (_swapServer.clearsAt case final clearsAt?) {
+      final wait = clearsAt.difference(_clock());
+      _swapServerClear = Timer(
+        wait.isNegative ? Duration.zero : wait,
+        _publish,
+      );
+    }
+    if (changed) _publish();
   }
 
   /// Keep the last completed decision for this wallet set while rereading.
@@ -479,8 +492,7 @@ final class OverviewHomeController
       success: outcome.success,
       isCurrent: () => _acceptsElectrumOutcome(outcome),
     );
-    if (!_acceptsElectrumOutcome(outcome) || !applied) return;
-    _publish();
+    if (applied) _publish();
   }
 
   void _onSyncActivity(bool active) {
@@ -542,6 +554,7 @@ final class OverviewHomeController
       ),
       swapServerUnreachable: _swapServer.visible(
         swapsInProgress: _swaps.isNotEmpty,
+        now: _clock(),
       ),
       loadFailure: _loadFailure(),
       ongoingSwaps: List.unmodifiable(_swaps),

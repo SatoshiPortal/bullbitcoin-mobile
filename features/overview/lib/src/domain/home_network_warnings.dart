@@ -38,12 +38,13 @@ final class HomeNetworkWarnings {
   final Map<WalletKey, ({bool isLiquid, int failures})> _wallets = {};
   bool _proxyAttention = false;
   bool _closed = false;
-  int _version = 0;
+  int _proxyVersion = 0;
 
   HomeNetworkWarnings(this._proxyNeedsAttention);
 
-  /// Records one resolved sync of a default wallet. False retires this
-  /// outcome without changing the published decision.
+  /// Records one resolved sync of a default wallet at once; only the proxy
+  /// answer it may wait for can be retired, by a newer run of the wallet or a
+  /// new catalogue epoch. False once closed.
   Future<bool> update({
     required WalletKey key,
     required bool isLiquid,
@@ -51,19 +52,15 @@ final class HomeNetworkWarnings {
     required bool Function() isCurrent,
   }) async {
     if (_closed) return false;
-    final version = ++_version;
     final failures = success ? 0 : (_wallets[key]?.failures ?? 0) + 1;
-    final next = {..._wallets, key: (isLiquid: isLiquid, failures: failures)};
-    final bitcoinDown = next.values.any(
-      (wallet) =>
-          !wallet.isLiquid && wallet.failures >= homeWarningFailureThreshold,
-    );
-    final proxyAttention = bitcoinDown && await _proxyNeedsAttention();
-    if (_closed || version != _version || !isCurrent()) return false;
-    _wallets
-      ..clear()
-      ..addAll(next);
-    _proxyAttention = proxyAttention;
+    _wallets[key] = (isLiquid: isLiquid, failures: failures);
+    if (isLiquid || failures < homeWarningFailureThreshold) return true;
+    final proxyVersion = ++_proxyVersion;
+    final proxyAttention = await _proxyNeedsAttention();
+    if (_closed) return false;
+    if (proxyVersion == _proxyVersion && isCurrent()) {
+      _proxyAttention = proxyAttention;
+    }
     return true;
   }
 
@@ -99,17 +96,15 @@ final class HomeNetworkWarnings {
           )
           .map((entry) => entry.value);
 
-  /// Forgets wallets that are no longer defaults.
-  void retain(Set<WalletKey> defaults) {
-    final before = _wallets.length;
-    _wallets.removeWhere((key, _) => !defaults.contains(key));
-    if (_wallets.length != before) _version++;
-  }
+  /// Forgets wallets that are no longer defaults. Outcomes of the remaining
+  /// defaults, settled or still waiting for the proxy, stay.
+  void retain(Set<WalletKey> defaults) =>
+      _wallets.removeWhere((key, _) => !defaults.contains(key));
 
   /// Starts a new catalogue epoch: both the published facts and any pending
   /// proxy diagnostic belong to the retired inventory.
   void reset() {
-    _version++;
+    _proxyVersion++;
     _wallets.clear();
     _proxyAttention = false;
   }

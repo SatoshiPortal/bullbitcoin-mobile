@@ -1,9 +1,9 @@
-import 'package:swaps/swaps.dart' show BoltzSwaps, SwapServerConnection;
+import 'package:swaps/swaps.dart' show BoltzSwaps, SwapServerConnectionEvent;
 
 class WatchSwapServerConnectionUsecase {
   final BoltzSwaps _boltz;
 
   const WatchSwapServerConnectionUsecase(this._boltz);
 
-  Stream<SwapServerConnection> execute() => _boltz.serverConnection;
+  Stream<SwapServerConnectionEvent> execute() => _boltz.serverConnection;
 }

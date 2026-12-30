@@ -13,6 +13,7 @@ import 'dart:math';
 
 import 'package:swaps/src/util.dart';
 import 'package:swaps/src/data/swap_storage.dart';
+import 'package:swaps/src/data/swap_server_connection_log.dart';
 import 'package:swaps/src/data/models/swap_master_key_model.dart';
 import 'package:swaps/src/data/models/swap_model.dart';
 import 'package:swaps/src/data/models/swap_tx_outspend_model.dart';
@@ -185,8 +186,8 @@ class BoltzDatasource {
 
   final StreamController<SwapModel> _swapUpdatesController =
       StreamController<SwapModel>.broadcast();
-  final StreamController<SwapServerConnection> _connectionController =
-      StreamController<SwapServerConnection>.broadcast();
+  final SwapServerConnectionLog _connectionLog = SwapServerConnectionLog();
+  bool _connected = false;
 
   static const _feesTtl = Duration(minutes: 5);
   ReverseFeesAndLimits? _reverseFeesAndLimits;
@@ -402,10 +403,11 @@ class BoltzDatasource {
 
   Stream<SwapModel> get swapUpdatesStream => _swapUpdatesController.stream;
 
-  /// One event per websocket connection attempt. Nothing is emitted while no
-  /// swap needs the socket, because it opens only to follow a swap.
-  Stream<SwapServerConnection> get connectionStream =>
-      _connectionController.stream;
+  /// The websocket's connection attempts and closes, replayed for the current
+  /// sequence to each new listener. Nothing is emitted while no swap needs the
+  /// socket, because it opens only to follow a swap.
+  Stream<SwapServerConnectionEvent> get connectionStream =>
+      _connectionLog.stream;
 
   Future<swap_entity.SwapFees> getSwapFees(swap_entity.SwapType type) async {
     if (type.isReverse &&
@@ -1766,6 +1768,7 @@ class BoltzDatasource {
       headers: _authorizationHeaders,
       onDone: () {
         swapsLog.warning('[Boltz] websocket closed unexpectedly');
+        if (_connected) _reportConnection(SwapServerConnection.closed);
         _scheduleReconnect();
       },
       onError: (error) {
@@ -1801,7 +1804,9 @@ class BoltzDatasource {
   }
 
   void _reportConnection(SwapServerConnection connection) {
-    if (!_disposed) _connectionController.add(connection);
+    if (_disposed) return;
+    _connected = connection == SwapServerConnection.connected;
+    _connectionLog.add(SwapServerConnectionEvent(connection, DateTime.now()));
   }
 
   /// On reconnect, reconcile each swap's status over REST: Boltz does not
@@ -2079,6 +2084,7 @@ class BoltzDatasource {
     webSocket?.dispose();
     _subscribedSwapIds.clear();
     _http.close(force: true);
+    unawaited(_connectionLog.close());
   }
 
   /// Close read transports and join mutations already admitted from events.

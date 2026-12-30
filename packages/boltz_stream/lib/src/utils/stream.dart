@@ -17,6 +17,10 @@ class BoltzWebSocket {
   /// Sent with the connection request, on every reconnect too.
   final Map<String, String>? headers;
 
+  /// How long one connection attempt may take before it fails. Null picks
+  /// [connectTimeoutFor] the server address.
+  final Duration? connectTimeout;
+
   /// Called when the socket closes for any reason other than [dispose] or
   /// [reconnect]. Consumers should reconnect (with backoff) and re-subscribe
   /// their swap ids.
@@ -40,6 +44,7 @@ class BoltzWebSocket {
   BoltzWebSocket._({
     required this.pingInterval,
     this.headers,
+    this.connectTimeout,
     this.onDone,
     this.onError,
     this.onConnected,
@@ -52,6 +57,7 @@ class BoltzWebSocket {
     String boltzUrl, {
     Map<String, String>? headers,
     Duration pingInterval = const Duration(seconds: 30),
+    Duration? connectTimeout,
     void Function()? onDone,
     void Function(Object error)? onError,
     void Function()? onConnected,
@@ -60,6 +66,7 @@ class BoltzWebSocket {
     BoltzWebSocket stream = BoltzWebSocket._(
       headers: headers,
       pingInterval: pingInterval,
+      connectTimeout: connectTimeout,
       onDone: onDone,
       onError: onError,
       onConnected: onConnected,
@@ -72,10 +79,12 @@ class BoltzWebSocket {
   void initialize(String baseUrl) {
     _baseUrl = baseUrl;
     _disposed = false;
+    final url = wssProtocolCheck('$baseUrl/ws');
     final attempt = IOWebSocketChannel.connect(
-      wssProtocolCheck('$baseUrl/ws'),
+      url,
       headers: headers,
       pingInterval: pingInterval,
+      connectTimeout: connectTimeout ?? connectTimeoutFor(url),
     );
     channel = attempt;
     bool current() => !_disposed && identical(channel, attempt);
@@ -178,6 +187,16 @@ class BoltzWebSocket {
     _broadcastController?.close();
     channel?.sink.close();
   }
+}
+
+/// A blackholed network or a stalled route would otherwise hold a connection
+/// attempt until the operating system gives up. An onion service needs a
+/// circuit built first, so it gets longer.
+Duration connectTimeoutFor(String url) {
+  final host = Uri.tryParse(url)?.host ?? '';
+  return host.endsWith('.onion')
+      ? const Duration(seconds: 60)
+      : const Duration(seconds: 20);
 }
 
 String wssProtocolCheck(String url) {

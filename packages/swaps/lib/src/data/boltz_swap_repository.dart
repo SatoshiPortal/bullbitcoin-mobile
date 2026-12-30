@@ -2125,7 +2125,8 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   );
 
   @override
-  Stream<SwapServerConnection> get serverConnection => _boltz.connectionStream;
+  Stream<SwapServerConnectionEvent> get serverConnection =>
+      _boltz.connectionStream;
 
   @override
   Future<Result<void, SwapsFailure>> checkServer() => _guard(

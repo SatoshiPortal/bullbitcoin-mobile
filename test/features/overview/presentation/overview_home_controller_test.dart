@@ -349,43 +349,46 @@ void main() {
     OverviewCatalogueStatus.revoked,
     OverviewCatalogueStatus.replacing,
   ]) {
-    test('retired $retired forgets server failures and late finish', () async {
-      await h.mount();
-      h.source.publish(
-        snapshot(OverviewCatalogueStatus.ready, [
-          homeWallet('old', isDefault: true, balanceSat: 10),
-        ]),
-      );
-      await flushEvents();
-      h.swapServer.emit(SwapServerConnection.connectFailed);
-      h.swaps.manual = true;
-      final refresh = h.controller.refresh();
-      await flushEvents();
-      h.source.publish(snapshot(retired, []));
-      await flushEvents();
-      final retiredReads = h.swaps.reads;
-      final retiredBackups = h.backupReadsStarted;
-      h.finished.add(WalletKey(id: 'old', network: BitcoinNetwork.regtest));
-      await flushEvents();
-      expect(h.swaps.reads, retiredReads);
-      expect(h.backupReadsStarted, retiredBackups);
-      h.source.publish(
-        snapshot(OverviewCatalogueStatus.ready, [
-          homeWallet('new', isDefault: true, balanceSat: 20),
-        ]),
-      );
-      await flushEvents();
-      final reads = h.swaps.reads;
-      final backups = h.backupReadsStarted;
-      h.finished.add(WalletKey(id: 'old', network: BitcoinNetwork.regtest));
-      h.swapServer.emit(SwapServerConnection.connectFailed);
-      h.swaps.complete(Ok([pendingSwap('swap')]));
-      await refresh;
-      await flushEvents();
-      expect(h.controller.current.swapServerUnreachable, isFalse);
-      expect(h.swaps.reads, reads);
-      expect(h.backupReadsStarted, backups);
-    });
+    test(
+      'retired $retired shows no swap card and ignores a late finish',
+      () async {
+        await h.mount();
+        h.source.publish(
+          snapshot(OverviewCatalogueStatus.ready, [
+            homeWallet('old', isDefault: true, balanceSat: 10),
+          ]),
+        );
+        await flushEvents();
+        h.swapServer.emit(SwapServerConnection.connectFailed);
+        h.swaps.manual = true;
+        final refresh = h.controller.refresh();
+        await flushEvents();
+        h.source.publish(snapshot(retired, []));
+        await flushEvents();
+        final retiredReads = h.swaps.reads;
+        final retiredBackups = h.backupReadsStarted;
+        h.finished.add(WalletKey(id: 'old', network: BitcoinNetwork.regtest));
+        await flushEvents();
+        expect(h.swaps.reads, retiredReads);
+        expect(h.backupReadsStarted, retiredBackups);
+        h.source.publish(
+          snapshot(OverviewCatalogueStatus.ready, [
+            homeWallet('new', isDefault: true, balanceSat: 20),
+          ]),
+        );
+        await flushEvents();
+        final reads = h.swaps.reads;
+        final backups = h.backupReadsStarted;
+        h.finished.add(WalletKey(id: 'old', network: BitcoinNetwork.regtest));
+        h.swapServer.emit(SwapServerConnection.connectFailed);
+        h.swaps.complete(Ok([pendingSwap('swap')]));
+        await refresh;
+        await flushEvents();
+        expect(h.controller.current.swapServerUnreachable, isFalse);
+        expect(h.swaps.reads, reads);
+        expect(h.backupReadsStarted, backups);
+      },
+    );
   }
 
   test('non-admitted sync finish starts no follow-up work', () async {
@@ -1353,9 +1356,66 @@ void main() {
 
     h.swapServer.emit(SwapServerConnection.connected);
     await flushEvents();
+    expect(h.controller.current.swapServerUnreachable, isTrue);
+
+    h.swapServer.emit(SwapServerConnection.closed);
+    h.swapServer.emit(
+      SwapServerConnection.connected,
+      at: DateTime.now().subtract(HomeSwapServerWarning.heldAfter * 2),
+    );
+    await flushEvents();
     expect(h.controller.current.swapServerUnreachable, isFalse);
 
     h.swapServer.emit(SwapServerConnection.connectFailed);
+    await flushEvents();
+    expect(h.controller.current.swapServerUnreachable, isFalse);
+  });
+
+  test('a swap server that accepts and drops the socket still warns', () async {
+    h.swaps.result = Ok([pendingSwap('swap-1')]);
+    await h.mount();
+    h.source.publish(
+      snapshot(OverviewCatalogueStatus.ready, [
+        homeWallet('btc:regtest', isDefault: true, balanceSat: 100),
+      ]),
+    );
+    await flushEvents();
+    expect(h.controller.current.ongoingSwaps, hasLength(1));
+    for (var attempt = 0; attempt < 2; attempt++) {
+      h.swapServer.emit(SwapServerConnection.connected);
+      h.swapServer.emit(SwapServerConnection.closed);
+    }
+    await flushEvents();
+    expect(h.controller.current.swapServerUnreachable, isTrue);
+  });
+
+  test('a held connection clears the swap server card on its own', () async {
+    h.swaps.result = Ok([pendingSwap('swap-1')]);
+    await h.mount();
+    h.source.publish(
+      snapshot(OverviewCatalogueStatus.ready, [
+        homeWallet('btc:regtest', isDefault: true, balanceSat: 100),
+      ]),
+    );
+    await flushEvents();
+    final start = DateTime.now();
+    h.swapServer.emit(
+      SwapServerConnection.connectFailed,
+      at: start.subtract(const Duration(seconds: 12)),
+    );
+    h.swapServer.emit(
+      SwapServerConnection.connectFailed,
+      at: start.subtract(const Duration(seconds: 11)),
+    );
+    h.swapServer.emit(
+      SwapServerConnection.connected,
+      at: start.subtract(
+        HomeSwapServerWarning.heldAfter - const Duration(milliseconds: 300),
+      ),
+    );
+    await flushEvents();
+    expect(h.controller.current.swapServerUnreachable, isTrue);
+    await Future<void>.delayed(const Duration(milliseconds: 500));
     await flushEvents();
     expect(h.controller.current.swapServerUnreachable, isFalse);
   });

@@ -8,7 +8,8 @@ import 'package:secrets/secrets.dart' show WalletSigner;
 import 'package:silent/silent.dart';
 import 'package:swap_feature/swap_feature.dart'
     show SwapActivity, SwapHomeServerCheck;
-import 'package:swaps/swaps.dart' show Swap, SwapServerConnection;
+import 'package:swaps/swaps.dart'
+    show Swap, SwapServerConnection, SwapServerConnectionEvent;
 import 'package:sync/sync.dart' show WalletKey;
 
 /// Settles the chained microtasks of a controller without a widget pump.
@@ -172,12 +173,13 @@ final class FakeOngoingSwaps implements OngoingSwaps {
 }
 
 final class FakeSwapServerCheck implements SwapHomeServerCheck {
-  final _connection = StreamController<SwapServerConnection>.broadcast();
+  final _connection = StreamController<SwapServerConnectionEvent>.broadcast();
 
   @override
-  Stream<SwapServerConnection> connection() => _connection.stream;
+  Stream<SwapServerConnectionEvent> connection() => _connection.stream;
 
-  void emit(SwapServerConnection connection) => _connection.add(connection);
+  void emit(SwapServerConnection kind, {DateTime? at}) =>
+      _connection.add(SwapServerConnectionEvent(kind, at ?? DateTime.now()));
 
   Future<void> close() => _connection.close();
 }
