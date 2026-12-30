@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show WebSocketException;
 
 import 'package:bbx_api/bbx_api.dart';
 import 'package:bbx_api/bbx_api_testing.dart';
@@ -28,6 +29,7 @@ void main() {
   BbxNotificationSocket socket({
     String baseUrl = 'https://api.test',
     Future<Result<String?, BbxFailure>> Function()? readApiKey,
+    Future<String?> Function()? readAuthorization,
   }) => bbxNotificationSocketForTesting(
     baseUrl: baseUrl,
     readApiKey:
@@ -36,6 +38,7 @@ void main() {
           reads++;
           return const Ok('synthetic-key');
         },
+    readAuthorization: readAuthorization,
     connector: connector.call,
     log: (level, message, {error}) =>
         logs.add(LogRecord(level, message, error)),
@@ -45,6 +48,32 @@ void main() {
     connector = FakeConnector(onConnect: (channel) => channel.accept());
     logs = [];
     reads = 0;
+  });
+
+  group('a server behind HTTP authentication', () {
+    test('gets the login in the handshake', () async {
+      final subject = socket(readAuthorization: () async => 'Basic login');
+      addTearDown(subject.dispose);
+
+      await subject.connect();
+
+      expect(connector.handshakes.single.headers, {
+        'X-API-Key': 'synthetic-key',
+        'Authorization': 'Basic login',
+      });
+    });
+
+    test('a refused handshake is not blamed on the key', () async {
+      connector.onConnect = (channel) =>
+          channel.refuse(const WebSocketException('refused', 401));
+      final subject = socket(readAuthorization: () async => 'Basic login');
+      addTearDown(subject.dispose);
+
+      expect(
+        failureOfVoid(await subject.connect()),
+        isA<BbxServerLoginFailure>(),
+      );
+    });
   });
 
   group('webSocketUrl', () {

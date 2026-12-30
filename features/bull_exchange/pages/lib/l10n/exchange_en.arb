@@ -88,6 +88,10 @@
   "@exchangeDefaultWalletDelete": {
     "description": "Default wallet edit screen: removes the saved address"
   },
+  "exchangeErrorServerLogin": "Wrong or missing regtest login. Enter it in Settings > Danger Zone > Regtest credentials.",
+  "@exchangeErrorServerLogin": {
+    "description": "Shown when Bull Bitcoin's regtest servers refuse the regtest user name and password"
+  },
   "exchangeErrorNetwork": "Check your internet connection and try again.",
   "@exchangeErrorNetwork": {
     "description": "Shown when the exchange API could not be reached or timed out. Same wording as recipientsErrorNetwork."

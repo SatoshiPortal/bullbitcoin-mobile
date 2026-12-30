@@ -22,6 +22,7 @@
   "exchangeAuthErrorMessage": "Une erreur s'est produite, veuillez réessayer de vous connecter.",
   "exchangeBitcoinWalletsTitle": "Portefeuilles Bitcoin par défaut",
   "exchangeDefaultWalletDelete": "Supprimer cette adresse",
+  "exchangeErrorServerLogin": "Identifiants regtest incorrects ou manquants. Saisissez-les dans Paramètres > Zone dangereuse > Identifiants regtest.",
   "exchangeErrorNetwork": "Vérifiez votre connexion Internet et réessayez.",
   "exchangeErrorSavingPreferences": "Vos préférences n'ont pas pu être enregistrées. Veuillez réessayer.",
   "exchangeFileUploadButton": "Téléverser",

@@ -1193,6 +1193,7 @@ final class BbxApiOrderRepository implements ExchangeOrders {
               case bbx.BbxMissingCredentialFailure() ||
                   bbx.BbxCredentialUnavailableFailure() ||
                   bbx.BbxHttpFailure() ||
+                  bbx.BbxServerLoginFailure() ||
                   bbx.BbxTimeoutFailure() ||
                   bbx.BbxConnectionFailure() ||
                   bbx.BbxBadCertificateFailure() ||
@@ -1714,6 +1715,7 @@ final class BbxApiOrderRepository implements ExchangeOrders {
     bbx.BbxMissingCredentialFailure() ||
     bbx.BbxCredentialUnavailableFailure() ||
     bbx.BbxHttpFailure() ||
+    bbx.BbxServerLoginFailure() ||
     bbx.BbxTimeoutFailure() ||
     bbx.BbxConnectionFailure() ||
     bbx.BbxBadCertificateFailure() ||
@@ -2085,6 +2087,7 @@ final class BbxApiOrderRepository implements ExchangeOrders {
     bbx.BbxCredentialUnavailableFailure() =>
       const ExchangeCredentialReadFailure(),
     bbx.BbxHttpFailure(status: 401) => const ExchangeSessionRejectedFailure(),
+    bbx.BbxServerLoginFailure() => const ExchangeServerLoginFailure(),
     bbx.BbxConfidentialSepaInactiveFailure() =>
       const ExchangeConfidentialSepaInactiveFailure(),
     bbx.BbxOrderLimitFailure(:final bound, :final amount, :final currency) =>

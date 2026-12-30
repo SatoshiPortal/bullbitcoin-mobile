@@ -553,6 +553,67 @@ void main() {
     });
   });
 
+  group('a server behind HTTP authentication', () {
+    const challenge = {
+      'www-authenticate': ['Basic realm="regtest"'],
+    };
+
+    test('gets the login and the key, and no redirect is followed', () async {
+      final http = FakeHttp(body: {'result': null});
+      final client = bbx(http, readAuthorization: () async => 'Basic login');
+
+      await client.users.getUserSummary();
+
+      final request = http.requests.single;
+      expect(request.headers['Authorization'], 'Basic login');
+      expect(request.headers['X-API-Key'], 'test-key');
+      expect(request.followRedirects, isFalse);
+    });
+
+    test('any other server gets no login', () async {
+      final http = FakeHttp(body: {'result': null});
+
+      await bbx(http).users.getUserSummary();
+
+      expect(http.requests.single.headers, isNot(contains('Authorization')));
+      expect(http.requests.single.followRedirects, isTrue);
+    });
+
+    for (final login in ['Basic wrong', null]) {
+      test('a refused login ($login) keeps the session', () async {
+        final client = bbx(
+          FakeHttp(status: 401, headers: challenge),
+          readAuthorization: () async => login,
+        );
+
+        expect(
+          await failedCall(client.recipients.checkSinpe(phoneNumber: '1')),
+          isA<BbxServerLoginFailure>(),
+        );
+        expect(client.sessionRejected, isFalse);
+      });
+    }
+
+    test('a refused key still ends the session', () async {
+      final client = bbx(
+        FakeHttp(status: 401),
+        readAuthorization: () async => 'Basic login',
+      );
+
+      await client.users.getUserSummary();
+
+      expect(client.sessionRejected, isTrue);
+    });
+
+    test('without a login to send, any 401 is about the key', () async {
+      final client = bbx(FakeHttp(status: 401, headers: challenge));
+
+      await client.users.getUserSummary();
+
+      expect(client.sessionRejected, isTrue);
+    });
+  });
+
   group('timeouts', () {
     test('no timeout by default', () async {
       final http = FakeHttp(body: {'result': null});
