@@ -390,6 +390,10 @@ class SpScanStatusSection extends StatelessWidget {
 class SpScanStartSection extends StatefulWidget {
   final int minBirthday;
   final int tip;
+
+  /// The height selected at first, kept within the slider's range. Null
+  /// selects the earliest.
+  final int? initialHeight;
   final int blocksPerDay;
   final ValueChanged<int> onStart;
 
@@ -397,6 +401,7 @@ class SpScanStartSection extends StatefulWidget {
     super.key,
     required this.minBirthday,
     required this.tip,
+    this.initialHeight,
     this.blocksPerDay = 144,
     required this.onStart,
   });
@@ -406,7 +411,10 @@ class SpScanStartSection extends StatefulWidget {
 }
 
 class _SpScanStartSectionState extends State<SpScanStartSection> {
-  late int _height = widget.minBirthday;
+  late int _height = (widget.initialHeight ?? widget.minBirthday).clamp(
+    widget.minBirthday,
+    widget.tip,
+  );
   late final _controller = TextEditingController(text: '$_height');
 
   @override

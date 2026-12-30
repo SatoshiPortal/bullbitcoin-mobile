@@ -13,6 +13,9 @@ class SpWalletData {
   final int? chainTip;
   final int minBirthdayHeight;
 
+  /// The wallet's recorded birthday, if any; pre-selects the first scan's start.
+  final int? birthdayHeight;
+
   const SpWalletData({
     required this.wallet,
     required this.history,
@@ -20,5 +23,6 @@ class SpWalletData {
     required this.network,
     this.chainTip,
     this.minBirthdayHeight = 0,
+    this.birthdayHeight,
   });
 }

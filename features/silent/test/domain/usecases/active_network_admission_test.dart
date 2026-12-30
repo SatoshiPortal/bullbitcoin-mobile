@@ -337,6 +337,7 @@ void main() {
           scanSpWalletUsecase: ScanSpWalletUsecase(
             getSpFeatureGateUsecase: gate,
             repository: account,
+            configRepository: config,
           ),
           stopSpScanUsecase: StopSpScanUsecase(repository: account),
         ),

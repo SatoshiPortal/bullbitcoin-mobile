@@ -1,6 +1,8 @@
+import 'package:bull_logger/bull_logger.dart';
 import 'package:silent/src/domain/usecases/get_sp_feature_gate_usecase.dart';
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/domain/ports/sp_scan_port.dart';
+import 'package:silent/src/domain/repositories/sp_backend_config_repository.dart';
 import 'package:silent/src/domain/silent_failure.dart';
 import 'package:meta/meta.dart';
 
@@ -13,10 +15,12 @@ import 'package:meta/meta.dart';
 class ScanSpWalletUsecase {
   final GetSpFeatureGateUsecase _getSpFeatureGateUsecase;
   final SpScanPort _repository;
+  final SpBackendConfigRepository _configRepository;
 
   ScanSpWalletUsecase({
     required this._getSpFeatureGateUsecase,
     required this._repository,
+    required this._configRepository,
   });
 
   /// `startHeight` overrides where the first pass begins (null resumes from
@@ -33,9 +37,28 @@ class ScanSpWalletUsecase {
     if (!await _getSpFeatureGateUsecase.execute()) {
       return const Err(SilentUnsupportedNetwork());
     }
-    return _repository.startScan(
+    final result = await _repository.startScan(
       startHeight: startHeight,
       automatic: automatic,
     );
+    if (result case Ok() when startHeight != null) {
+      await _recordBirthday(startHeight);
+    }
+    return result;
+  }
+
+  /// The wallet's birthday is the lowest block a scan was asked to start from:
+  /// the tip for a new wallet, the chosen block for an existing one. The backup
+  /// carries it. A failed write only leaves the backup without a birthday, so
+  /// it never fails the start.
+  Future<void> _recordBirthday(int height) async {
+    try {
+      final saved = await _configRepository.recordBirthdayHeight(height);
+      if (saved case Err(:final failure)) {
+        log.warning('SP birthday save failed: ${failure.runtimeType}');
+      }
+    } catch (e) {
+      log.warning('SP birthday save failed: ${e.runtimeType}');
+    }
   }
 }

@@ -156,6 +156,8 @@ void main() {
     );
     when(() => configRepository.save(any()))
         .thenAnswer((_) async => const Ok(null));
+    when(() => configRepository.birthdayHeight())
+        .thenAnswer((_) async => const Ok(null));
 
     ensureSpSessionUsecase = EnsureSpSessionUsecase(
       getSpFeatureGateUsecase: FakeSpFeatureGateUsecase(),
@@ -166,6 +168,7 @@ void main() {
     );
     loadSpWalletDataUsecase = LoadSpWalletDataUsecase(
       repository: repository,
+      configRepository: configRepository,
       ensureSpSessionUsecase: ensureSpSessionUsecase,
     );
     recreateSpWalletUsecase = RecreateSpWalletUsecase(

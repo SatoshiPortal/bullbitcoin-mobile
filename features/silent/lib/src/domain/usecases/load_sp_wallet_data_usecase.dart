@@ -1,6 +1,7 @@
 import 'package:silent/src/domain/entities/sp_wallet_data.dart';
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/domain/repositories/sp_account_repository.dart';
+import 'package:silent/src/domain/repositories/sp_backend_config_repository.dart';
 import 'package:silent/src/domain/usecases/ensure_sp_session_usecase.dart';
 import 'package:silent/src/domain/silent_failure.dart';
 import 'package:silent/src/domain/entities/sp_wallet.dart';
@@ -8,10 +9,12 @@ import 'package:meta/meta.dart';
 
 class LoadSpWalletDataUsecase {
   final SpAccountRepository _repository;
+  final SpBackendConfigRepository _configRepository;
   final EnsureSpSessionUsecase _ensureSpSessionUsecase;
 
   LoadSpWalletDataUsecase({
     required this._repository,
+    required this._configRepository,
     required this._ensureSpSessionUsecase,
   });
 
@@ -74,6 +77,12 @@ class LoadSpWalletDataUsecase {
               network: network,
               chainTip: _repository.chainTip(),
               minBirthdayHeight: minBirthdayHeight,
+              // Only a default for the start chooser: a failed read shows the
+              // chooser at its earliest block, as before.
+              birthdayHeight: (await _configRepository.birthdayHeight()).fold(
+                (height) => height,
+                (_) => null,
+              ),
             ),
           );
       }

@@ -98,6 +98,7 @@ class SpCubit extends Cubit<SpState> {
             network: value.network,
             chainTip: value.chainTip,
             minBirthdayHeight: value.minBirthdayHeight,
+            birthdayHeight: value.birthdayHeight,
             isAutoScanEnabled: _getSpAutoScanUsecase.execute(),
           ),
         );

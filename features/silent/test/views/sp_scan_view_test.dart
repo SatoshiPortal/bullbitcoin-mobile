@@ -210,6 +210,21 @@ void main() {
     expect(_label('Start scan from 709632'), findsOneWidget);
   });
 
+  testWidgets('a known birthday is where the chooser starts', (tester) async {
+    await loadWith(
+      tester,
+      spWalletData(
+        chainTip: 900000,
+        minBirthdayHeight: 709632,
+        birthdayHeight: 850000,
+      ),
+    );
+
+    expect(_label('Start scan from 850000'), findsOneWidget);
+    // The earliest block is still one tap away.
+    expect(_label('Earliest'), findsOneWidget);
+  });
+
   testWidgets('tapping Start from chosen height scans from that height', (
     tester,
   ) async {

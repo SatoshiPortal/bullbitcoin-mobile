@@ -10,14 +10,71 @@ void main() {
   late MockSpAccountRepository repository;
   late ScanSpWalletUsecase usecase;
   late FakeSpFeatureGateUsecase gate;
+  late FakeSpBackendConfigRepository configs;
 
   setUp(() {
     repository = MockSpAccountRepository();
     gate = FakeSpFeatureGateUsecase();
+    configs = FakeSpBackendConfigRepository();
     usecase = ScanSpWalletUsecase(
       getSpFeatureGateUsecase: gate,
       repository: repository,
+      configRepository: configs,
     );
+  });
+
+  group('wallet birthday', () {
+    void scanAnswers(Result<void, SilentFailure> result) => when(
+      () => repository.startScan(
+        startHeight: any(named: 'startHeight'),
+        automatic: any(named: 'automatic'),
+      ),
+    ).thenAnswer((_) async => result);
+
+    setUp(() async {
+      scanAnswers(const Ok(null));
+      await configs.save(spBackendConfig());
+    });
+
+    test('the first chosen start block becomes the birthday', () async {
+      expect(await usecase.execute(startHeight: 900000), isA<Ok>());
+      expect(configs.birthday, 900000);
+    });
+
+    test('only a lower start block moves it', () async {
+      expect(await usecase.execute(startHeight: 900000), isA<Ok>());
+      expect(await usecase.execute(startHeight: 950000), isA<Ok>());
+      expect(configs.birthday, 900000);
+      expect(await usecase.execute(startHeight: 850000), isA<Ok>());
+      expect(configs.birthday, 850000);
+    });
+
+    test('a scan with no start block records nothing', () async {
+      expect(await usecase.execute(), isA<Ok>());
+      expect(await usecase.execute(automatic: (revision: 1)), isA<Ok>());
+      expect(configs.birthday, isNull);
+    });
+
+    test('a scan that did not start records nothing', () async {
+      scanAnswers(const Err(SilentUnexpected('refused')));
+      expect(await usecase.execute(startHeight: 900000), isA<Err>());
+      expect(configs.birthday, isNull);
+    });
+
+    test('the config itself is left as it was', () async {
+      expect(await usecase.execute(startHeight: 900000), isA<Ok>());
+      final stored = (await configs.fetch()).fold((c) => c, (_) => null);
+      expect(stored, spBackendConfig());
+    });
+
+    test('a failed write or a missing config never fails the scan', () async {
+      configs.birthdaySaveShouldFail = true;
+      expect(await usecase.execute(startHeight: 900000), isA<Ok>());
+      configs.birthdaySaveShouldFail = false;
+      await configs.delete();
+      expect(await usecase.execute(startHeight: 900000), isA<Ok>());
+      expect(configs.birthday, isNull);
+    });
   });
 
   test(

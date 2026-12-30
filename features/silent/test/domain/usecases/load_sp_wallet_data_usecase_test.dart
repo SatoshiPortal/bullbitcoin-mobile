@@ -17,13 +17,16 @@ class _MockEnsureSpSessionUsecase extends Mock
 void main() {
   late MockSpAccountRepository repository;
   late _MockEnsureSpSessionUsecase ensureSpSessionUsecase;
+  late FakeSpBackendConfigRepository configRepository;
   late LoadSpWalletDataUsecase usecase;
 
   setUp(() {
     repository = MockSpAccountRepository();
+    configRepository = FakeSpBackendConfigRepository();
     ensureSpSessionUsecase = _MockEnsureSpSessionUsecase();
     usecase = LoadSpWalletDataUsecase(
       repository: repository,
+      configRepository: configRepository,
       ensureSpSessionUsecase: ensureSpSessionUsecase,
     );
   });
@@ -56,11 +59,14 @@ void main() {
         when(() => repository.network()).thenReturn(Ok(BitcoinNetwork.mainnet));
         when(() => repository.chainTip()).thenReturn(101);
         when(() => repository.minBirthdayHeight()).thenReturn(const Ok(42));
+        await configRepository.save(spBackendConfig());
+        await configRepository.recordBirthdayHeight(77);
 
         final result = await usecase.execute();
 
         expect(result, isA<Ok<SpWalletData, SilentFailure>>());
         final data = (result as Ok).value as SpWalletData;
+        expect(data.birthdayHeight, 77);
         expect(data.wallet, same(wallet));
         // The repository already flagged each payment, so it passes through.
         expect(data.history.single.txid, history.single.txid);
@@ -73,6 +79,25 @@ void main() {
             .called(1);
       },
     );
+
+    test('an unreadable birthday only leaves it unknown', () async {
+      when(() => ensureSpSessionUsecase.execute())
+          .thenAnswer((_) async => Ok(spWallet()));
+      when(
+        () => repository.history(),
+      ).thenAnswer((_) async => const Ok<List<SpPayment>, SilentFailure>([]));
+      when(() => repository.coins())
+          .thenAnswer((_) async => const Ok<List<SpCoin>, SilentFailure>([]));
+      when(() => repository.network()).thenReturn(Ok(BitcoinNetwork.mainnet));
+      when(() => repository.chainTip()).thenReturn(101);
+      when(() => repository.minBirthdayHeight()).thenReturn(const Ok(42));
+      configRepository.readShouldFail = true;
+
+      final result = await usecase.execute();
+
+      expect(result, isA<Ok<SpWalletData, SilentFailure>>());
+      expect(((result as Ok).value as SpWalletData).birthdayHeight, isNull);
+    });
 
     test('returns SilentNotSetUp when the session is unavailable', () async {
       when(() => ensureSpSessionUsecase.execute())

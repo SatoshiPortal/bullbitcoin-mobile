@@ -164,6 +164,7 @@ class _FirstScanViewState extends State<_FirstScanView> {
   Widget _chooser(BuildContext context, int min, int tip) => SpScanStartSection(
     minBirthday: min,
     tip: tip,
+    initialHeight: widget.state.birthdayHeight,
     blocksPerDay: SpConfig.blocksPerDay,
     // Starting from the chosen height turns scanning on.
     onStart: (height) => unawaited(

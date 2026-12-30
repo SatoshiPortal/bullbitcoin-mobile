@@ -45,6 +45,7 @@ void main() {
       scanSpWalletUsecase: ScanSpWalletUsecase(
         getSpFeatureGateUsecase: FakeSpFeatureGateUsecase(),
         repository: accountRepo,
+        configRepository: configRepo,
       ),
       stopSpScanUsecase: StopSpScanUsecase(repository: accountRepo),
     ),
@@ -411,6 +412,22 @@ void main() {
 
       expect(autoScanRepo.isEnabledNow, isTrue);
       expect(autoScanRepo.stored, isTrue);
+    });
+
+    test('scanFromNow records the tip as the wallet birthday', () async {
+      accountRepo.currentBlockHeightValue = 912345;
+
+      await run(scanFromNow: true);
+
+      expect(configRepo.birthday, 912345);
+    });
+
+    test('without scanFromNow no birthday is recorded', () async {
+      accountRepo.currentBlockHeightValue = 912345;
+
+      await run();
+
+      expect(configRepo.birthday, isNull);
     });
 
     test('without scanFromNow nothing is scanned', () async {

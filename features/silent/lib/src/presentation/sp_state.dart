@@ -58,6 +58,8 @@ sealed class SpState with _$SpState {
     // Chain tip + earliest scannable height; bound the start-height chooser.
     int? chainTip,
     int? minBirthdayHeight,
+    // The wallet's recorded birthday; the chooser starts there when known.
+    int? birthdayHeight,
     // The Blindbit tip the scanner last reported, against the header tip at
     // that moment; null until it reports one.
     SpBlindbitLag? blindbitLag,

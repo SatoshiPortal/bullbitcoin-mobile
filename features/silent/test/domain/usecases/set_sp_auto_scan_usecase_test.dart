@@ -24,6 +24,7 @@ void main() {
       scanSpWalletUsecase: ScanSpWalletUsecase(
         getSpFeatureGateUsecase: gate,
         repository: account,
+        configRepository: FakeSpBackendConfigRepository(),
       ),
       stopSpScanUsecase: StopSpScanUsecase(repository: account),
     );

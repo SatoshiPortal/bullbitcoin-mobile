@@ -89,6 +89,7 @@ void main() {
     final scan = ScanSpWalletUsecase(
       getSpFeatureGateUsecase: gate,
       repository: repo,
+      configRepository: FakeSpBackendConfigRepository(),
     );
     setScanning = SetSpAutoScanUsecase(
       repository: switchRepo,

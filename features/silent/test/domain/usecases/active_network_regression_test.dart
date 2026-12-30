@@ -50,6 +50,7 @@ void main() {
             scanSpWalletUsecase: ScanSpWalletUsecase(
               getSpFeatureGateUsecase: FakeSpFeatureGateUsecase(),
               repository: account,
+              configRepository: config,
             ),
             stopSpScanUsecase: StopSpScanUsecase(repository: account),
           ),

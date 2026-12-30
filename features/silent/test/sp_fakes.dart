@@ -522,6 +522,12 @@ class FakeSpBackendConfigRepository implements SpBackendConfigRepository {
 
   SpBackendConfig? _config;
 
+  /// The birthday kept beside the config.
+  int? birthday;
+
+  /// Model a birthday write that fails on disk.
+  bool birthdaySaveShouldFail = false;
+
   /// Model a corrupt stored config: callers fold this to "not configured".
   bool failFetch = false;
 
@@ -559,6 +565,25 @@ class FakeSpBackendConfigRepository implements SpBackendConfigRepository {
   @override
   Future<Result<void, SilentFailure>> delete() async {
     _config = null;
+    birthday = null;
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<int?, SilentFailure>> birthdayHeight() async {
+    if (readShouldFail) {
+      return const Err(SilentUnexpected('birthday read failed'));
+    }
+    return Ok(_config == null ? null : birthday);
+  }
+
+  @override
+  Future<Result<void, SilentFailure>> recordBirthdayHeight(int height) async {
+    if (birthdaySaveShouldFail) {
+      return const Err(SilentUnexpected('birthday save failed on disk'));
+    }
+    final known = birthday;
+    if (_config != null && (known == null || height < known)) birthday = height;
     return const Ok(null);
   }
 }

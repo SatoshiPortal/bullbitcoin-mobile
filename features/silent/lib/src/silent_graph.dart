@@ -302,6 +302,7 @@ abstract final class SilentGraph {
       () => ScanSpWalletUsecase(
         getSpFeatureGateUsecase: locator<GetSpFeatureGateUsecase>(),
         repository: locator<SpScanPort>(),
+        configRepository: locator<SpBackendConfigRepository>(),
       ),
     );
     locator.registerFactory<StopSpScanUsecase>(
@@ -362,6 +363,7 @@ abstract final class SilentGraph {
     locator.registerFactory<LoadSpWalletDataUsecase>(
       () => LoadSpWalletDataUsecase(
         repository: locator<SpAccountRepository>(),
+        configRepository: locator<SpBackendConfigRepository>(),
         ensureSpSessionUsecase: locator<EnsureSpSessionUsecase>(),
       ),
     );

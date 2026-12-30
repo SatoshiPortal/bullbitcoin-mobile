@@ -220,6 +220,45 @@ void main() {
     },
   );
 
+  _testSemantics('scan ruler starts at a known birthday, within its range', (
+    tester,
+  ) async {
+    int? height;
+    await _pump(
+      tester,
+      SpScanPage(
+        autoScanEnabled: false,
+        content: SpScanStartSection(
+          minBirthday: 895000,
+          tip: 900000,
+          initialHeight: 897000,
+          onStart: (selected) => height = selected,
+        ),
+      ),
+    );
+    // Every earlier block stays selectable: the birthday is only the default.
+    expect(find.bySemanticsLabel('Earliest'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Start scan from 897000'));
+    expect(height, 897000);
+
+    for (final (initial, shown) in [(1, 895000), (999999, 900000)]) {
+      await _pump(
+        tester,
+        SpScanPage(
+          autoScanEnabled: false,
+          content: SpScanStartSection(
+            key: ValueKey(initial),
+            minBirthday: 895000,
+            tip: 900000,
+            initialHeight: initial,
+            onStart: (_) {},
+          ),
+        ),
+      );
+      expect(find.bySemanticsLabel('Start scan from $shown'), findsOneWidget);
+    }
+  });
+
   _testSemantics('scan ruler updates the height sent to the existing action', (
     tester,
   ) async {

@@ -31,6 +31,7 @@ void main() {
     scanSpWalletUsecase: ScanSpWalletUsecase(
       getSpFeatureGateUsecase: FakeSpFeatureGateUsecase(),
       repository: repo,
+      configRepository: FakeSpBackendConfigRepository(),
     ),
     getSpAutoScanUsecase: GetSpAutoScanUsecase(repository: autoScanRepo),
     isForeground: () => isForeground,

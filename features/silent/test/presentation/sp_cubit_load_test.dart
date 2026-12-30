@@ -47,6 +47,7 @@ void main() {
     history: history ?? <SpPayment>[],
     coins: const [],
     network: BitcoinNetwork.regtest,
+    birthdayHeight: 912345,
   );
 
   SpCubit buildCubit() => harness.build();
@@ -85,6 +86,7 @@ void main() {
     expect(cubit.state.isScanning, false);
     expect(cubit.state.isLoading, false);
     expect(cubit.state.network, BitcoinNetwork.regtest);
+    expect(cubit.state.birthdayHeight, 912345);
   });
 
   test('load() sets isLoading to false after completion', () async {

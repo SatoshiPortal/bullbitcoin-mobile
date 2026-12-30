@@ -49,6 +49,7 @@ SpWalletData spWalletData({
   BitcoinNetwork? network = BitcoinNetwork.mainnet,
   int? chainTip,
   int minBirthdayHeight = 0,
+  int? birthdayHeight,
 }) => SpWalletData(
   wallet: SilentWallet(
     spAddress: spAddress,
@@ -68,6 +69,7 @@ SpWalletData spWalletData({
   network: network,
   chainTip: chainTip,
   minBirthdayHeight: minBirthdayHeight,
+  birthdayHeight: birthdayHeight,
 );
 
 // Shared mocks + cubit wiring for the SP presentation cubit tests. Each test
