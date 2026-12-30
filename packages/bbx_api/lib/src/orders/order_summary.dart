@@ -61,6 +61,11 @@ class OrderSummary {
   final String? originName;
   final String? originCedula;
 
+  /// The tracking key of a SPEI payout, and the link to its CEP, the receipt
+  /// of the Mexican central bank.
+  final String? claveDeRastreo;
+  final String? cepLink;
+
   const OrderSummary({
     required this.orderId,
     required this.orderType,
@@ -109,6 +114,8 @@ class OrderSummary {
     this.referenceNumber,
     this.originName,
     this.originCedula,
+    this.claveDeRastreo,
+    this.cepLink,
   });
 }
 
