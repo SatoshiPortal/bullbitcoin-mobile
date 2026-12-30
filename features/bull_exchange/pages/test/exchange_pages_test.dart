@@ -321,6 +321,47 @@ void main() {
     });
   }
 
+  _testPage('dashboard money actions stay on screen over long content', (
+    tester,
+  ) async {
+    var deposits = 0;
+    await _mount(
+      tester,
+      Scaffold(
+        body: ExchangeDashboardPage(
+          top: const ExchangeDashboardTop(
+            amount: 250,
+            currencyCode: 'CAD',
+            actions: SizedBox.shrink(),
+          ),
+          rows: [
+            for (var i = 0; i < 20; i++)
+              ExchangeLimitOrdersRow(title: 'Row $i', onTap: _noop),
+          ],
+          onRefresh: () async {},
+          onDeposit: () => deposits++,
+          onWithdraw: _noop,
+          onExit: _noop,
+          onOpenSettings: _noop,
+        ),
+      ),
+    );
+    final buttons = find.byType(BullReceiveSendButtons);
+    final resting = tester.getRect(buttons);
+    expect(resting.bottom, lessThanOrEqualTo(844));
+    await tester.tap(find.bySemanticsLabel('Deposit'));
+    expect(deposits, 1);
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -3000));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(buttons), resting);
+    // Scrolled to the end, the list keeps its own gap above the bar, which starts 16 dp of padding above the buttons: nothing is covered.
+    expect(
+      tester.getRect(find.byType(BullListGroup)).bottom,
+      lessThanOrEqualTo(resting.top - 16 - BullSpacing.sm),
+    );
+  });
+
   _testPage('dashboard displays resolved balances and fixed money actions', (
     tester,
   ) async {
