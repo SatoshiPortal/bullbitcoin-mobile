@@ -75,7 +75,14 @@ class SyncSpWalletUsecase {
 
   /// One decision. `Ok(true)` when it asked for the scanner.
   Future<Result<bool, SilentFailure>> _decide() async {
-    if (!_isForeground() || _scannerRuns) return const Ok(false);
+    if (!_isForeground()) return const Ok(false);
+    if (_scannerRuns) {
+      // A scanner that waits says so once, with the Blindbit tip of that
+      // moment. The header tip is read on every tick, so a Blindbit server
+      // that stopped advancing shows as the wallet falling behind.
+      await _repository.refreshChainTip();
+      return const Ok(false);
+    }
 
     // Ok(null) when the feature gate is closed or the wallet is not set up.
     switch (await _getSpWalletUsecase.execute()) {

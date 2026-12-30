@@ -464,6 +464,24 @@ void main() {
     });
   });
 
+  // The live repository and bwk's header store, not the fakes of each.
+  test('a waiting scanner still learns of new blocks', () async {
+    bwk.headerTipValue = tip;
+    await sync.execute();
+    await report(const SpNotification.scanWaiting(tipHeight: tip));
+    expect(repo.isScannerRunning, isTrue);
+    expect(repo.chainTip(), tip);
+
+    // The scan server stays at the old tip, so bwk reports nothing more.
+    for (var blocks = 1; blocks <= 12; blocks++) {
+      bwk.headerTipValue = tip + blocks;
+      await sync.execute();
+    }
+
+    expect(bwk.scanStarts, [null]);
+    expect(repo.chainTip(), tip + 12);
+  });
+
   group('leaving the foreground and coming back', () {
     test('before the scanner has ended starts it again', () async {
       await sync.execute();

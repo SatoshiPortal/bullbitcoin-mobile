@@ -339,6 +339,37 @@ void main() {
     expect(repo.startScanCount, 0);
   });
 
+  // A scanner that waits says so once, with the scan server's tip of that
+  // moment. If that server stops advancing, nothing else tells the app that
+  // the chain moved on: the wallet would read as synced while it falls behind.
+  test('a tick reads it while the scanner waits, too', () async {
+    repo.scanStatusValue = const SpScanStatus(
+      activity: SpScanActivity.watching,
+      to: tip,
+    );
+
+    for (var blocks = 1; blocks <= 3; blocks++) {
+      repo.storeTipValue = tip + blocks;
+      await usecase.execute();
+      expect(repo.chainTipValue, tip + blocks);
+    }
+
+    expect(repo.refreshChainTipCalls, 3);
+    expect(repo.startScanCount, 0);
+  });
+
+  test('a tick in the background reads nothing', () async {
+    repo.scanStatusValue = const SpScanStatus(
+      activity: SpScanActivity.watching,
+      to: tip,
+    );
+    isForeground = false;
+
+    await usecase.execute();
+
+    expect(repo.refreshChainTipCalls, 0);
+  });
+
   test('a tick does not restart the electrum listener', () async {
     await usecase.execute();
 

@@ -38,7 +38,10 @@ class FakeBwk extends BwkSpAccountDatasource {
   }
 
   @override
-  Future<int?> headerTip() async => null;
+  Future<int?> headerTip() async => headerTipValue;
+
+  /// What the header store holds; null as long as a test does not say.
+  int? headerTipValue;
 
   @override
   String spAddress() => 'sp1test';
