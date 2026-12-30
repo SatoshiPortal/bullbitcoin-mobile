@@ -131,8 +131,7 @@ void main() {
   ]) {
     testWidgets('home notice copy in ${locale.languageCode}', (tester) async {
       await _pump(tester, [_swap(SwapType.bitcoinToLiquid)], locale: locale);
-      expect(find.text(status), findsOneWidget);
-      expect(find.text('BTC → L-BTC'), findsOneWidget);
+      expect(find.text('$status · BTC → L-BTC'), findsOneWidget);
     });
   }
 }
