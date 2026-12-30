@@ -169,6 +169,11 @@ SpWalletHeroStatus? _heroStatus(SpState state) {
     return const SpWalletHeroScanStatus(SpWalletScanStatusDisplay.scanning);
   }
   if (!scanKnown) return null;
+  // Synced only says something while scanning is on: off, the wallet falls
+  // behind with the next block.
+  if (!state.isAutoScanEnabled) {
+    return const SpWalletHeroScanStatus(SpWalletScanStatusDisplay.off);
+  }
   return state.isCaughtUp
       ? const SpWalletHeroScanStatus(SpWalletScanStatusDisplay.upToDate)
       : state.isChainTipReliable

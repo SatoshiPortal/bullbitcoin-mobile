@@ -471,6 +471,53 @@ void main() {
     expect(find.text('Synced'), findsNothing);
   });
 
+  group('the scan status', () {
+    Future<void> loadAt(WidgetTester tester, {required int scanned}) async {
+      when(() => loadUsecase.execute()).thenAnswer(
+        (_) async => Ok<SpWalletData, SilentFailure>(
+          _walletData(lastScannedHeight: scanned, chainTip: 900000),
+        ),
+      );
+      await cubit.load();
+      await pumpPage(tester);
+      await tester.pump();
+    }
+
+    testWidgets('of a wallet at the tip is Synced while scanning is on', (
+      tester,
+    ) async {
+      await loadAt(tester, scanned: 900000);
+
+      expect(find.text('Synced'), findsOneWidget);
+      expect(find.text('Scanning is off'), findsNothing);
+    });
+
+    // Off, the wallet falls behind with the next block: Synced would not
+    // hold for long, and would hide that nothing is scanning.
+    testWidgets('of a wallet at the tip is off while scanning is off', (
+      tester,
+    ) async {
+      await harness.autoScanUsecase.execute(isEnabled: false);
+
+      await loadAt(tester, scanned: 900000);
+
+      expect(find.text('Scanning is off'), findsOneWidget);
+      expect(find.text('Synced'), findsNothing);
+    });
+
+    testWidgets('of a wallet behind is off, with the card that scans', (
+      tester,
+    ) async {
+      await harness.autoScanUsecase.execute(isEnabled: false);
+
+      await loadAt(tester, scanned: 899990);
+
+      expect(find.text('Scanning is off'), findsOneWidget);
+      expect(find.text('Scan behind'), findsNothing);
+      expect(find.textContaining('Last scanned'), findsOneWidget);
+    });
+  });
+
   testWidgets('shows scan strip when scanning', (tester) async {
     when(() => loadUsecase.execute()).thenAnswer(
       (_) async => Ok<SpWalletData, SilentFailure>(

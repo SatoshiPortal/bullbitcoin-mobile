@@ -26,7 +26,8 @@ enum SpWalletScanStatusDisplay {
   scanning,
   upToDate,
   behind,
-  unknown;
+  unknown,
+  off;
 
   String label(SilentLocalizations loc) => switch (this) {
     resumeInterrupted => loc.silentScanResumeInterrupted,
@@ -35,12 +36,13 @@ enum SpWalletScanStatusDisplay {
     upToDate => loc.silentWalletScanUpToDate,
     behind => loc.silentWalletScanBehind,
     unknown => loc.silentWalletScanUnknown,
+    off => loc.silentScanOff,
   };
 
   BullStatusTone get tone => switch (this) {
     resumeInterrupted || scanRequired || behind => BullStatusTone.warning,
     upToDate => BullStatusTone.success,
-    scanning || unknown => BullStatusTone.neutral,
+    scanning || unknown || off => BullStatusTone.neutral,
   };
 }
 
