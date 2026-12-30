@@ -312,7 +312,8 @@ final _table = <_S, Map<int, _Next>>{
   },
   _external: {
     33: _Next(PayinCompleted(_seen, null), [_stop]),
-    34: _Next(PayinRefusedByExchange(_ended, null), [_stop]),
+    // Expired before the exchange saw a payin: a new price, not a refusal.
+    34: _Next(PayinQuoteLapsed(_ended), [_stop]),
     35: _Next(PayinExternal(_o, _t, WatchPaused<Order>(_o, 0, 0, 2)), [
       _cancelPoll,
     ]),
@@ -321,7 +322,8 @@ final _table = <_S, Map<int, _Next>>{
   },
   _leaving: {
     33: _Next(PayinCompleted(_seen, null), [_stop]),
-    34: _Next(PayinRefusedByExchange(_ended, null), [_stop]),
+    // Expired before the exchange saw a payin: a new price, not a refusal.
+    34: _Next(PayinQuoteLapsed(_ended), [_stop]),
     35: _Next(PayinExternalLeaving(_o, _t, WatchPaused<Order>(_o, 0, 0, 2)), [
       _cancelPoll,
     ]),
@@ -371,6 +373,46 @@ void main() {
       );
     }
   }
+
+  group('an order ending while another wallet pays', () {
+    _Next polled(PayinState<String> state, Order order) => transitionPayin(
+      _policy,
+      state,
+      PayinWatchEvent(WatchPolled('o-1', 1, ReadGot(order))),
+    );
+
+    for (final status in [OrderStatus.expired, OrderStatus.orderExpired]) {
+      test('$status with no payin seen lapses to a new price', () {
+        final order = _order(orderStatus: status);
+        final lapsed = _Next(PayinQuoteLapsed(order), [_stop]);
+        expect(polled(_external, order), lapsed);
+        expect(polled(_leaving, order), lapsed);
+      });
+    }
+
+    test('a refused payin is still refused', () {
+      final order = _order(
+        orderStatus: OrderStatus.expired,
+        payinStatus: OrderPayinStatus.rejected,
+      );
+      expect(
+        polled(_external, order),
+        _Next(PayinRefusedByExchange(order, null), [_stop]),
+      );
+    });
+
+    test('a cancelled order is not given a new price', () {
+      final order = _order(orderStatus: OrderStatus.canceled);
+      expect(
+        polled(_external, order),
+        _Next(PayinRefusedByExchange(order, null), [_stop]),
+      );
+    });
+
+    test('an order that expires after this app sent its payin is refused', () {
+      expect(polled(_watching, _ended), _Next(_refused, [_stop]));
+    });
+  });
 
   group('start', () {
     const wallet = PayinFromAppWallet('w1', BtcNetwork.bitcoin);
