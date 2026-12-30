@@ -34,6 +34,7 @@ ChainSwap chain({
   String? receiveTxid,
   String? sendTxid = 'lockup',
   SwapFees? fees,
+  bool serverLockupSeen = false,
 }) => Swap.chain(
   id: 'chain',
   keyIndex: 0,
@@ -48,6 +49,7 @@ ChainSwap chain({
   sendTxid: sendTxid,
   receiveTxid: receiveTxid,
   fees: fees,
+  serverLockupSeen: serverLockupSeen,
 ) as ChainSwap;
 
 TransactionPaymentAnimation _play(
@@ -547,6 +549,35 @@ void main() {
         const TransactionPaymentText.word(TransactionPaymentWord.swapSending),
       );
     });
+
+    for (final seen in [false, true]) {
+      test(
+        'a paid chain swap ${seen ? 'whose provider has sent its side '
+                  'waits for that to confirm' : 'waits for the provider'}',
+        () {
+          final animation = _play(
+            state(
+              Transaction(
+                swap: chain(status: SwapStatus.paid, serverLockupSeen: seen),
+              ),
+            ),
+            labels,
+          );
+          expect(animation.progress.completed, 1);
+          expect(
+            animation.explanation,
+            seen
+                ? const TransactionPaymentText.on(
+                    BullPaymentNetwork.liquid,
+                    TransactionPaymentChainWord.serverLockupConfirming,
+                  )
+                : const TransactionPaymentText.word(
+                    TransactionPaymentWord.chainSwapping,
+                  ),
+          );
+        },
+      );
+    }
 
     test('a refundable swap holds its refund and stays recoverable', () {
       final transaction = Transaction(

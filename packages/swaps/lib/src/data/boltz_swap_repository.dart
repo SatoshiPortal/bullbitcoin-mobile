@@ -2700,14 +2700,20 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       }
       if (e is SwapsFailure) rethrow;
       if (_isLockupNotVisible(e)) {
+        final unconfirmed =
+            e is BoltzApiException &&
+            e.failedWith(const {'LockupNotConfirmed'});
+        final outcome = unconfirmed
+            ? 'waits for the lockup to confirm'
+            : 'found no lockup on electrum server';
         swapsLog.fine(
-          'SWAPS: claim found no lockup on electrum server '
+          'SWAPS: claim $outcome '
           'connect_ms=$connectedMs total_ms=${clock.elapsedMilliseconds}',
         );
         await swapsLog.flush();
         listen([swap.id]);
         return Err(
-          e is BoltzApiException && e.failedWith(const {'LockupNotConfirmed'})
+          unconfirmed
               ? const SwapsLockupNotVisibleFailure.awaitingConfirmation()
               : const SwapsLockupNotVisibleFailure(),
         );

@@ -379,6 +379,7 @@ class SwapStatusMapper {
           status: claimable
               ? swap_entity.SwapStatus.claimable.name
               : swap_entity.SwapStatus.paid.name,
+          serverLockupSeen: true,
         );
     }
   }

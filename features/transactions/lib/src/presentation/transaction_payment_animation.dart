@@ -696,8 +696,17 @@ TransactionPaymentAnimation _chainSwap(
   final (status, explanation) =
       _stoppedCaption(progress, own: own) ??
       (own
-          ? _ownSwapCaption(progress, phase, route.last)
-          : _chainPaymentCaption(progress, route.last));
+          ? _ownSwapCaption(
+              progress,
+              phase,
+              route.last,
+              serverLockupSeen: swap.serverLockupSeen,
+            )
+          : _chainPaymentCaption(
+              progress,
+              route.last,
+              serverLockupSeen: swap.serverLockupSeen,
+            ));
   return TransactionPaymentAnimation._forPayment(
     payment: payment,
     labels: labels,
@@ -721,8 +730,9 @@ TransactionPaymentAnimation _chainSwap(
 (TransactionPaymentText, TransactionPaymentText) _ownSwapCaption(
   BullPaymentProgress progress,
   BullPaymentPhase phase,
-  BullPaymentNetwork target,
-) => switch (progress.completed) {
+  BullPaymentNetwork target, {
+  required bool serverLockupSeen,
+}) => switch (progress.completed) {
   _ when phase == BullPaymentPhase.success => (
     const TransactionPaymentText.word(TransactionPaymentWord.swapConfirmed),
     TransactionPaymentText.on(target, TransactionPaymentChainWord.swapSettled),
@@ -731,6 +741,13 @@ TransactionPaymentAnimation _chainSwap(
     TransactionPaymentWord.swapInProgress,
     TransactionPaymentWord.swapSending,
   )),
+  1 when serverLockupSeen => (
+    const TransactionPaymentText.word(TransactionPaymentWord.swapInProgress),
+    TransactionPaymentText.on(
+      target,
+      TransactionPaymentChainWord.serverLockupConfirming,
+    ),
+  ),
   1 => _words((
     TransactionPaymentWord.swapInProgress,
     TransactionPaymentWord.swapWaiting,
@@ -747,12 +764,20 @@ TransactionPaymentAnimation _chainSwap(
 
 (TransactionPaymentText, TransactionPaymentText) _chainPaymentCaption(
   BullPaymentProgress progress,
-  BullPaymentNetwork target,
-) => switch (progress.completed) {
+  BullPaymentNetwork target, {
+  required bool serverLockupSeen,
+}) => switch (progress.completed) {
   0 => _words((
     TransactionPaymentWord.sendingPayment,
     TransactionPaymentWord.swapSending,
   )),
+  1 when serverLockupSeen => (
+    const TransactionPaymentText.word(TransactionPaymentWord.sendingPayment),
+    TransactionPaymentText.on(
+      target,
+      TransactionPaymentChainWord.serverLockupConfirming,
+    ),
+  ),
   1 => _words((
     TransactionPaymentWord.sendingPayment,
     TransactionPaymentWord.chainSwapping,

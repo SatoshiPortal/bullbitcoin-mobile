@@ -132,6 +132,7 @@ enum TransactionPaymentWord {
 /// The sentences of the payment status scene that name a chain.
 enum TransactionPaymentChainWord {
   claimReady,
+  serverLockupConfirming,
   swapSettling,
   swapSettled,
   chainPaying,
@@ -147,6 +148,7 @@ enum TransactionPaymentChainWord {
     final name = transactionNetworkName(context, network);
     return switch (this) {
       claimReady => loc.paymentStatusClaimReady(name),
+      serverLockupConfirming => loc.paymentStatusServerLockupConfirming(name),
       swapSettling => loc.paymentStatusSwapSettling(name),
       swapSettled => loc.paymentStatusSwapSettled(name),
       chainPaying => loc.paymentStatusChainPaying(name),

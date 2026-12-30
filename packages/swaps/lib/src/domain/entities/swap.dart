@@ -240,6 +240,10 @@ sealed class Swap with _$Swap {
     // a cooperative claim failed after the preimage went to Boltz. From then
     // on the swap is only claimed on the script path, also after the timeout.
     @Default(false) bool preimageSent,
+
+    /// Boltz's own lockup has been seen, confirmed or not: the provider has
+    /// done its part and the claim waits only on the chain.
+    @Default(false) bool serverLockupSeen,
     // Our signed claim, stored before it is broadcast and dropped once
     // [receiveTxid] is recorded: it is rebroadcast, never signed again.
     PendingClaim? pendingClaim,
