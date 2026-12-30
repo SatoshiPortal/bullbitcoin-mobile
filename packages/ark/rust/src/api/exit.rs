@@ -493,7 +493,7 @@ async fn exit_states(session: &ScuttleSession) -> Result<String, String> {
 
 /// Asks the chain source for its fee rates. The library only asks in a sync of its own, which this wallet never runs, and prices every fee at its fallback rate until then. Without an answer that rate stays.
 #[frb(ignore)]
-async fn update_fee_rates(wallet: &bark::Wallet) {
+pub(super) async fn update_fee_rates(wallet: &bark::Wallet) {
     let fallback = wallet.config().fallback_fee_rate;
     let _ = wallet.chain().update_fee_rates(fallback).await;
 }

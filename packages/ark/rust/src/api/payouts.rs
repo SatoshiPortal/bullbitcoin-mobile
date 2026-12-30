@@ -13,7 +13,7 @@ use bitcoin::{
 };
 use flutter_rust_bridge::frb;
 
-use super::exit::{parse_destination, verify_confirmed_inputs};
+use super::exit::{parse_destination, update_fee_rates, verify_confirmed_inputs};
 use super::wallet::ScuttleWallet;
 
 /// The depth at which the server counts an expiry payout as paid.
@@ -116,6 +116,7 @@ impl ScuttleWallet {
             .map(|(point, output)| (*point, output, None))
             .collect::<Vec<_>>();
         verify_confirmed_inputs(session, &evidence).await?;
+        update_fee_rates(&session.wallet).await;
         let rate = chain.fee_rates().await.regular;
         let exiting = !session
             .exit_mgr()
