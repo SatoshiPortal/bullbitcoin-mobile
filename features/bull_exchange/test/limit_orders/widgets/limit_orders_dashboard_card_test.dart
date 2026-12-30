@@ -4,7 +4,8 @@ import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:bull_exchange/src/limit_orders/presentation/limit_orders_list.dart';
 import 'package:bull_exchange/src/limit_orders/presentation/limit_orders_list_bloc.dart';
 import 'package:bull_exchange/src/limit_orders/widgets/limit_orders_dashboard_card.dart';
-import 'package:bull_ui/bull_ui.dart' show BullShimmerLine;
+import 'package:bull_ui/bull_ui.dart'
+    show BullButton, BullFadingLinearProgress, BullShimmerLine;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/testing.dart';
@@ -19,11 +20,92 @@ import '../limit_order_fixtures.dart';
 class _Orders extends Mock implements ExchangeLimitOrders {}
 
 void main() {
+  testWidgets(
+    'cached rows never authorize writes; Retry recovers authorization',
+    (tester) async {
+      final initial = Completer<ExchangeRead<LimitOrderActiveSnapshot>>();
+      final cached = [limitOrder(id: 'cached')];
+      final live = [limitOrder(id: 'live'), limitOrder(id: 'second')];
+      var authorizations = 0;
+      final bloc = LimitOrdersListBloc(
+        calls: (
+          listCached: () async => Ok(cached),
+          listAuthorized: () => authorizations++ == 0
+              ? initial.future
+              : Future.value(ReadGot(limitSnapshot(live))),
+          cancelAll: () async => throw StateError('Unexpected cancel all'),
+        ),
+        notifications: const Stream.empty(),
+      );
+      addTearDown(bloc.close);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(extensions: testBullExtensions),
+          localizationsDelegates: ExchangeLocalizations.localizationsDelegates,
+          supportedLocales: ExchangeLocalizations.supportedLocales,
+          home: Scaffold(
+            body: BlocProvider.value(
+              value: bloc,
+              child: const LimitOrdersDashboardCard(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final labels = ExchangeLocalizations.of(
+        tester.element(find.byType(LimitOrdersDashboardCard)),
+      );
+      expect(find.text(labels.limitOrdersOpenCount(1)), findsOneWidget);
+      await tester.tap(find.text(labels.limitOrdersTitle));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(find.byType(BullShimmerLine), findsNothing);
+      expect(
+        tester
+            .widget<BullFadingLinearProgress>(
+              find.byType(BullFadingLinearProgress),
+            )
+            .trigger,
+        isTrue,
+      );
+      expect(find.text(labels.limitOrderStatusActive), findsOneWidget);
+      BullButton button(String label) => tester.widget<BullButton>(
+        find.byWidgetPredicate(
+          (widget) => widget is BullButton && widget.label == label,
+        ),
+      );
+      expect(button(labels.limitOrdersCreateNew).disabled, isTrue);
+      expect(button(labels.limitOrdersCancelAll).disabled, isTrue);
+
+      initial.complete(ReadGot(limitSnapshot(live, contradiction: true)));
+      await tester.pumpAndSettle();
+      expect(find.text(labels.limitOrderStatusActive), findsNWidgets(2));
+      expect(
+        find.text(labels.limitOrdersAuthorizationUnavailable),
+        findsOneWidget,
+      );
+      expect(button(labels.limitOrdersCreateNew).disabled, isTrue);
+      expect(button(labels.limitOrdersCancelAll).disabled, isTrue);
+
+      await tester.tap(find.text(labels.retry));
+      await tester.pumpAndSettle();
+      expect(authorizations, 2);
+      expect(
+        find.text(labels.limitOrdersAuthorizationUnavailable),
+        findsNothing,
+      );
+      expect(button(labels.limitOrdersCreateNew).disabled, isFalse);
+      expect(button(labels.limitOrdersCancelAll).disabled, isFalse);
+    },
+  );
+
   testWidgets('the row counts open orders and opens them as rows with Cancel '
       'all behind a confirm (prototype ex-dash, ex-limit-list, '
       'ex-limit-cancel-all)', (tester) async {
     final orders = _Orders();
-    when(() => orders.listActive()).thenAnswer((_) async => Ok([limitOrder()]));
+    when(() => orders.listActiveCached()).thenAnswer((_) async => const Ok([]));
+    when(() => orders.listActiveAuthorized())
+        .thenAnswer((_) async => Ok(limitSnapshot([limitOrder()])));
     final exchange = exchangeForTesting(
       limitOrders: orders,
       access: fixedAccessForTesting(const ExchangeAccessSignedIn(limitSession)),
@@ -66,7 +148,11 @@ void main() {
     expect(find.text(labels.limitOrderStatusActive), findsOneWidget);
     expect(find.text(labels.limitOrdersMaximumActiveHint), findsOneWidget);
 
-    await tester.tap(find.text(labels.limitOrdersCancelAll));
+    await tester.tap(
+      find.bySemanticsLabel(
+        RegExp('^${labels.limitOrdersCancelAll}\$', caseSensitive: false),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text(labels.limitOrdersCancelAllTitle), findsOneWidget);
     expect(find.text(labels.limitOrdersCancelAllMessage), findsOneWidget);
@@ -82,7 +168,7 @@ void main() {
 
   testWidgets('Cancel all goes from the orders to the empty list without a '
       'loading skeleton in between', (tester) async {
-    final reread = Completer<ExchangeRead<List<LimitOrder>>>();
+    final reread = Completer<ExchangeRead<LimitOrderActiveSnapshot>>();
     var reads = 0;
     final notifications =
         StreamController<
@@ -91,8 +177,9 @@ void main() {
     addTearDown(notifications.close);
     final bloc = LimitOrdersListBloc(
       calls: (
-        list: () => reads++ == 0
-            ? Future.value(ReadGot([limitOrder()]))
+        listCached: () async => const Ok([]),
+        listAuthorized: () => reads++ == 0
+            ? Future.value(ReadGot(limitSnapshot([limitOrder()])))
             : reread.future,
         cancelAll: () async => const CancelAllDone(),
       ),
@@ -120,7 +207,11 @@ void main() {
     );
     await tester.tap(find.text(labels.limitOrdersTitle));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(labels.limitOrdersCancelAll));
+    await tester.tap(
+      find.bySemanticsLabel(
+        RegExp('^${labels.limitOrdersCancelAll}\$', caseSensitive: false),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(
       find
@@ -129,7 +220,8 @@ void main() {
           )
           .last,
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
 
     // The cancel answered and the list is being read again.
     expect(bloc.state, isA<ListRefreshing>());
@@ -142,7 +234,7 @@ void main() {
     await tester.pump();
     expect(find.byType(BullShimmerLine), findsNothing);
 
-    reread.complete(const ReadGot([]));
+    reread.complete(ReadGot(limitSnapshot([])));
     await tester.pumpAndSettle();
     expect(bloc.state, isA<ListShown>());
     expect(find.text(labels.limitOrdersNoneOpen), findsWidgets);
@@ -150,10 +242,10 @@ void main() {
 
   testWidgets('after Cancel all, a new order makes the empty page load '
       'again instead of saying none are open', (tester) async {
-    final third = Completer<ExchangeRead<List<LimitOrder>>>();
-    final answers = <Future<ExchangeRead<List<LimitOrder>>>>[
-      Future.value(ReadGot([limitOrder()])),
-      Future.value(const ReadGot(<LimitOrder>[])),
+    final third = Completer<ExchangeRead<LimitOrderActiveSnapshot>>();
+    final answers = <Future<ExchangeRead<LimitOrderActiveSnapshot>>>[
+      Future.value(ReadGot(limitSnapshot([limitOrder()]))),
+      Future.value(ReadGot(limitSnapshot([]))),
       third.future,
     ];
     final notifications =
@@ -163,7 +255,8 @@ void main() {
     addTearDown(notifications.close);
     final bloc = LimitOrdersListBloc(
       calls: (
-        list: () => answers.removeAt(0),
+        listCached: () async => const Ok([]),
+        listAuthorized: () => answers.removeAt(0),
         cancelAll: () async => const CancelAllDone(),
       ),
       notifications: notifications.stream,
@@ -190,7 +283,11 @@ void main() {
     );
     await tester.tap(find.text(labels.limitOrdersTitle));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(labels.limitOrdersCancelAll));
+    await tester.tap(
+      find.bySemanticsLabel(
+        RegExp('^${labels.limitOrdersCancelAll}\$', caseSensitive: false),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(
       find
@@ -211,7 +308,7 @@ void main() {
     expect(find.text(labels.limitOrdersNoneOpen), findsNothing);
     expect(find.text(labels.limitOrdersCreateNew.toUpperCase()), findsNothing);
 
-    third.complete(ReadGot([limitOrder()]));
+    third.complete(ReadGot(limitSnapshot([limitOrder()])));
     await tester.pumpAndSettle();
     expect(find.text(labels.limitOrderStatusActive), findsOneWidget);
   });

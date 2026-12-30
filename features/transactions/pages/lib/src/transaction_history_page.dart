@@ -384,9 +384,11 @@ class TransactionHistoryPage extends StatelessWidget {
         if (notice != null && failure == null)
           SliverToBoxAdapter(child: notice),
         if (loading)
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: const Center(child: BullRefreshCubes(looping: true)),
+          const SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.only(top: BullSpacing.md),
+              child: ExcludeSemantics(child: BullTransactionListShimmer()),
+            ),
           )
         else if (showEmpty)
           SliverFillRemaining(

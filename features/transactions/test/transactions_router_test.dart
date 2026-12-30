@@ -299,6 +299,18 @@ void main() {
     });
   }
 
+  testWidgets('an order from history enters through the transaction seed', (
+    tester,
+  ) async {
+    final transaction = Transaction(order: fiatOnlyPayOrder());
+    await pump(tester, (context) {
+      if (TransactionDetailsTarget.of(transaction) case final target?) {
+        TransactionsNavigation.openDetails(context, target, fromHistory: true);
+      }
+    });
+    expect(details.shown, [transaction]);
+  });
+
   for (final (label, transaction, load) in [
     ('wallet transaction', sent, 'wallet:tx:wallet'),
     ('swap', swap, 'swap:chain'),

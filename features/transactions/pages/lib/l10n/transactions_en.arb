@@ -848,6 +848,18 @@
   "@transactionOrderTypeBalanceAdjustment": {
     "description": "Order type of an exchange balance adjustment"
   },
+  "transactionListExchangeOrdersStale": "Showing cached exchange orders — couldn’t refresh.",
+  "@transactionListExchangeOrdersStale": {
+    "description": "Warns that cached exchange orders are visible because refresh failed"
+  },
+  "transactionOrderDetailsLoading": "Loading full order details…",
+  "@transactionOrderDetailsLoading": {
+    "description": "Inline label while fetching details beyond the cached order summary"
+  },
+  "transactionOrderDetailsOffline": "Full order details unavailable offline",
+  "@transactionOrderDetailsOffline": {
+    "description": "Inline warning when only the cached order summary is available"
+  },
   "transactionListExchangeOrdersUnavailable": "Exchange orders could not be loaded.",
   "@transactionListExchangeOrdersUnavailable": {
     "description": "Notice on the transaction history when the exchange orders could not be read; wallet transactions are still listed. Shown with a Retry button."

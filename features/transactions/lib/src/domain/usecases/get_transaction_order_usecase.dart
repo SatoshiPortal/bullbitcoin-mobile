@@ -30,15 +30,18 @@ class GetTransactionOrderUsecase {
     switch (await _exchange.orders(environment).getOrder(orderId)) {
       case Ok(:final value):
         return Ok(value);
-      case Err(failure: final e):
+      case Err(:final failure):
         log.severe(
           message: 'Failed to load the order of a transaction',
-          error: e,
+          error: failure,
           trace: StackTrace.current,
         );
-        return Err(
-          TransactionUnexpectedFailure('getOrder failed: ${e.runtimeType}'),
-        );
+        final detail = 'getOrder failed: ${failure.runtimeType}';
+        return Err(switch (failure) {
+          ExchangeNetworkFailure() || ExchangeOrderLoadFailure() =>
+            TransactionOrderUnavailableFailure(detail),
+          _ => TransactionUnexpectedFailure(detail),
+        });
     }
   }
 }

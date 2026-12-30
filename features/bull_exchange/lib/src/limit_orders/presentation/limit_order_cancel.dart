@@ -2,8 +2,8 @@ import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:meta/meta.dart';
 
-/// Cancelling one limit order (LIM-3). Every state holds the order as last
-/// read, so the page never shows a status the exchange did not report. Any
+/// Cancelling one limit order (LIM-3). A display seed is read-only until
+/// verified. Every other state holds the order as last read. Any
 /// answer but a cancelled order re-reads it: the re-read, not the answer,
 /// decides what the page shows and whether Cancel is offered again.
 @immutable
@@ -14,6 +14,30 @@ sealed class LimitCancelState {
 
   /// The last cancel attempt; the next one is [attempt] + 1.
   int get attempt;
+}
+
+/// Details can display the opener's copy, but it does not authorize Cancel.
+final class CancelAwaitingRead extends LimitCancelState {
+  @override
+  final LimitOrder order;
+  final int readAttempt;
+  final ReadProblem? problem;
+
+  const CancelAwaitingRead(this.order, this.readAttempt, {this.problem});
+
+  @override
+  int get attempt => 0;
+
+  @override
+  bool operator ==(Object other) =>
+      other is CancelAwaitingRead &&
+      identical(other.order, order) &&
+      other.readAttempt == readAttempt &&
+      other.problem == problem;
+
+  @override
+  int get hashCode =>
+      Object.hash(CancelAwaitingRead, order.id, readAttempt, problem);
 }
 
 /// Why the last cancel did not cancel the order.
@@ -281,7 +305,7 @@ LimitCancelNext transitionLimitCancel(
       CancelSend(order.id, attempt + 1),
     ]),
   (
-    CancelIdle(),
+    CancelAwaitingRead() || CancelIdle(),
     CancelPressed() ||
         CancelAnswered() ||
         CancelChecked() ||
@@ -355,6 +379,7 @@ LimitCancelNext transitionLimitCancel(
 /// Whether a cancel may be in flight: the page keeps Back as a stay.
 bool limitCancelRunning(LimitCancelState state) => switch (state) {
   CancelSending() || CancelChecking() => true,
+  CancelAwaitingRead() ||
   CancelIdle() ||
   CancelUnverified() ||
   CancelDone() ||

@@ -266,6 +266,7 @@ class TransactionsLocator {
             locator<BroadcastOriginalTransactionUsecase>(),
         retryPayjoinProposalUsecase: locator<RetryPayjoinProposalUsecase>(),
         retrySwapUsecase: locator<RetrySwapUsecase>(),
+        currentExchangeSession: () => locator<Exchange>().currentSession,
       ),
     );
   }

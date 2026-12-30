@@ -8,8 +8,9 @@ import 'package:transactions/src/domain/entities/transaction_history.dart';
 import 'package:transactions/src/presentation/blocs/transactions_cubit.dart';
 import 'package:transactions/src/presentation/transactions_localizations_x.dart';
 
-/// Says that the list holds wallet activity only because the exchange orders
-/// could not be read, with a Retry that reloads the history.
+import 'exchange_order_warning.dart';
+
+/// Distinguishes cached activity from an unavailable exchange order list.
 class ExchangeOrdersNotice extends StatelessWidget {
   const ExchangeOrdersNotice({super.key});
 
@@ -17,6 +18,7 @@ class ExchangeOrdersNotice extends StatelessWidget {
     ExchangeOrdersUnavailable() || ExchangeOrdersStale() => true,
     null ||
     ExchangeOrdersPending() ||
+    ExchangeOrdersPartial() ||
     ExchangeOrdersCached() ||
     ExchangeOrdersMerged() ||
     ExchangeOrdersNoAccount() ||
@@ -29,24 +31,33 @@ class ExchangeOrdersNotice extends StatelessWidget {
       (TransactionsCubit cubit) => cubit.state.exchangeOrders,
     );
     if (!shows(read)) return const SizedBox.shrink();
+    void retry() => unawaited(context.read<TransactionsCubit>().loadTxs());
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: BullText(
-              context.loc.transactionListExchangeOrdersUnavailable,
-              style: context.bullType.body,
-              color: context.bull.error,
+      child: read is ExchangeOrdersStale
+          ? ExchangeOrderWarning(
+              message: context.loc.transactionListExchangeOrdersStale,
+              retryLabel: context.loc.retry,
+              onRetry: retry,
+            )
+          : Row(
+              children: [
+                Expanded(
+                  child: BullText(
+                    context.loc.transactionListExchangeOrdersUnavailable,
+                    style: context.bullType.body,
+                    color: context.bull.error,
+                  ),
+                ),
+                BullInlineTextButton(
+                  onPressed: retry,
+                  child: BullText(
+                    context.loc.retry,
+                    style: context.bullType.label,
+                  ),
+                ),
+              ],
             ),
-          ),
-          BullInlineTextButton(
-            onPressed: () =>
-                unawaited(context.read<TransactionsCubit>().loadTxs()),
-            child: BullText(context.loc.retry, style: context.bullType.label),
-          ),
-        ],
-      ),
     );
   }
 }

@@ -215,7 +215,7 @@ void main() {
         ),
       );
       expect(
-        await limits.listActive(),
+        await limits.listActiveAuthorized(),
         isA<Err>().having(
           (r) => r.failure,
           'limit orders',
@@ -240,7 +240,7 @@ void main() {
         ),
       );
       expect(
-        await limits.listActive(),
+        await limits.listActiveAuthorized(),
         isA<Err>().having(
           (r) => r.failure,
           'limit orders unavailable',

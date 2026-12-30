@@ -9,12 +9,25 @@ import 'exchange_call_result.dart';
 import 'exchange_failure.dart';
 import 'order_create_matching.dart';
 
-/// Cached regular exchange orders returned without network I/O.
-final class CachedExchangeOrders {
-  final List<Order> orders;
-  final bool isWarm;
+enum ExchangeOrdersFreshness { cached, partial, complete, stale }
 
-  const CachedExchangeOrders({required this.orders, required this.isWarm});
+/// Snapshot emitted by [ExchangeOrders.watchOrders].
+final class ExchangeOrdersSnapshot {
+  final List<Order> orders;
+  final ExchangeOrdersFreshness freshness;
+  final ExchangeFailure? failure;
+
+  const ExchangeOrdersSnapshot({
+    required this.orders,
+    required this.freshness,
+    this.failure,
+  }) : assert(
+         (freshness == ExchangeOrdersFreshness.stale) == (failure != null),
+       );
+
+  bool get isTerminal =>
+      freshness == ExchangeOrdersFreshness.complete ||
+      freshness == ExchangeOrdersFreshness.stale;
 }
 
 /// Orders for the selected backend; requests require the matching session.
@@ -104,18 +117,6 @@ abstract interface class ExchangeOrders {
   @useResult
   Future<Result<Order?, ExchangeFailure>> getOrderByTxId(String txId);
 
-  /// Instant local cache read (zero network I/O) for passive history display.
-  /// Returns an empty cold result when unauthenticated, non-active, or degraded.
-  /// Returns the same display-only, potentially minimized projections as
-  /// [getOrders]; never use them for pay-in, flow, or other financial actions.
-  /// Use [getOrder] for full details or [findCreatedOrder] for create recovery.
-  @useResult
-  Future<Result<CachedExchangeOrders, ExchangeFailure>> getCachedOrders({
-    int? limit,
-    int? offset,
-    OrderType? type,
-  });
-
   /// No stored session returns an empty history, not proof of no pending orders.
   /// Uses incremental head sync + periodic full reconciliation when cache is
   /// available. Orders are display-only, potentially partial projections: they
@@ -130,6 +131,13 @@ abstract interface class ExchangeOrders {
     int? offset,
     OrderType? type,
   });
+
+  /// Previews a warm cache before requesting the network, or emits cumulative
+  /// partial snapshots during a cold backfill. Closes after one complete
+  /// snapshot, stale fallback, or failure. As with [getOrders], these
+  /// projections are display-only.
+  @useResult
+  Stream<Result<ExchangeOrdersSnapshot, ExchangeFailure>> watchOrders();
 
   /// Searches live orders for recovery after an uncertain create. Returns
   /// `Ok(null)` only after a complete scan without rejected rows.

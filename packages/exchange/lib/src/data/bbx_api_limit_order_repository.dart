@@ -11,6 +11,7 @@ import '../domain/entities/limit_order_rate.dart';
 import '../domain/exchange_call_result.dart';
 import '../domain/exchange_failure.dart';
 import '../domain/exchange_limit_orders.dart';
+import '../domain/order_create_matching.dart' as matching;
 import 'exchange_call_classifier.dart';
 import 'exchange_order_cache_coordinator.dart';
 import 'limit_order_status_wire.dart';
@@ -83,32 +84,29 @@ final class BbxApiLimitOrderRepository {
     }
   }
 
-  /// Records a durable `'pending_create'` (or `'terminal'`) guard when a
-  /// limit-order creation is confirmed via recovery (`CreatedOrderFound`).
-  static Future<void> recordRecoveredCreation({
-    required LimitOrder order,
-    required ExchangeOrderCacheStorage? storage,
-    required ExchangeOrderCacheCoordinator? coordinator,
-    required CacheSessionKey? session,
-  }) async {
-    if (coordinator == null || session == null) return;
+  Future<bool> _recordRecoveredCreation(LimitOrder order) async {
+    final storage = _cacheStorage;
+    final coordinator = _coordinator;
+    final session = _session;
+    if (coordinator == null || session == null) return _sessionStillMatches();
     final scope = _scopeOf(session);
-    await coordinator.runMutation<void>(scope, () async {
+    return coordinator.runMutation<bool>(scope, () async {
+      if (!await _sessionStillMatches()) return false;
       final key = _entryKeyOf(session, order.id);
       final guard = order.isOpen
           ? pendingCreateLimitOrderGuardOf(order.id)
           : terminalLimitOrderGuardOf(order);
-      if (guard == null) return;
+      if (guard == null) return true;
       coordinator.recordConfirmedMutation(
         key: key,
         entity: order,
         rank: limitOrderStatusRank(order.status),
         guard: guard,
       );
-      if (storage == null) return;
+      if (storage == null) return true;
       try {
-        final owner = await storage.readAuthoritativeOwner(session.environment);
-        if (owner == null || owner.fingerprint != session.fingerprint) return;
+        final owner = await _readOwner(session);
+        if (owner == null) return true;
         await storage.upsertGuard(
           environment: session.environment,
           expectedOwner: owner,
@@ -120,6 +118,7 @@ final class BbxApiLimitOrderRepository {
       } on StateError {
         // In-memory mirror remains active for the session.
       }
+      return true;
     });
   }
 
@@ -524,7 +523,7 @@ final class BbxApiLimitOrderRepository {
 
   /// The most recent page of limit orders, every status (newest first).
   /// Pure live 1-page network response — ZERO overlay injection or substitution.
-  Future<Result<List<LimitOrder>, ExchangeFailure>> listRecent() async {
+  Future<Result<List<LimitOrder>, ExchangeFailure>> _listRecent() async {
     final coordinator = _coordinator;
     final session = _session;
     Future<Result<List<LimitOrder>, ExchangeFailure>> perform(
@@ -536,7 +535,9 @@ final class BbxApiLimitOrderRepository {
         'list the recent limit orders',
         ExchangeLimitOrderProblem.load,
         (api) async {
-          final reply = await api.orderTriggers.listLimitOrders();
+          final reply = await api.orderTriggers.listLimitOrders(
+            requireElements: true,
+          );
           if (reply case Ok(:final value)) rawWire = value;
           return reply;
         },
@@ -580,6 +581,24 @@ final class BbxApiLimitOrderRepository {
 
     if (coordinator == null || session == null) return perform(null);
     return coordinator.runRead((startSeq) => perform(startSeq));
+  }
+
+  Future<Result<LimitOrder?, ExchangeFailure>> findCreatedLimitOrder(
+    LimitOrderDraft draft,
+  ) async {
+    switch (await _listRecent()) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok(:final value):
+        final found = matching.findCreatedLimitOrder(draft, value);
+        if (found != null && !await _recordRecoveredCreation(found)) {
+          return const Err(ExchangeOperationStaleFailure());
+        }
+        if (!await _sessionStillMatches()) {
+          return const Err(ExchangeOperationStaleFailure());
+        }
+        return Ok(found);
+    }
   }
 
   /// Pure live authoritative read — ZERO overlay or minimized SQLite substitution.

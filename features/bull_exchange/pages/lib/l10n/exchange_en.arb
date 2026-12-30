@@ -2247,6 +2247,10 @@
   "@limitOrderNotFoundError": {
     "description": "Shown when a Limit Order no longer exists"
   },
+  "limitOrdersAuthorizationUnavailable": "Couldn’t verify all open orders. Creating and cancelling are paused.",
+  "@limitOrdersAuthorizationUnavailable": {
+    "description": "Explains why write actions are disabled when the active limit-order inventory could not be verified"
+  },
   "limitOrdersLoadError": "Limit orders could not be loaded. Please try again.",
   "@limitOrdersLoadError": {
     "description": "Shown when Limit Orders cannot be loaded"
