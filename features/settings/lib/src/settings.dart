@@ -19,7 +19,9 @@ import 'domain/usecases/set_screen_capture_protection_usecase.dart';
 import 'domain/usecases/set_show_payment_animations_usecase.dart';
 import 'domain/usecases/set_currency_usecase.dart';
 import 'domain/usecases/load_exchange_testnet_basic_auth_usecase.dart';
+import 'domain/usecases/load_regtest_basic_auth_usecase.dart';
 import 'domain/usecases/set_exchange_testnet_basic_auth_usecase.dart';
+import 'domain/usecases/set_regtest_basic_auth_usecase.dart';
 import 'domain/usecases/set_hide_amounts_usecase.dart';
 import 'domain/usecases/revoke_sp_wallet_for_settings_usecase.dart';
 import 'domain/usecases/mark_payjoin_disclaimer_shown_usecase.dart';
@@ -217,6 +219,12 @@ class Settings {
           settingsRepository: preferences,
         ),
         setExchangeTestnetBasicAuthUsecase: SetExchangeTestnetBasicAuthUsecase(
+          exchange: exchange,
+        ),
+        loadRegtestBasicAuthUsecase: LoadRegtestBasicAuthUsecase(
+          exchange: exchange,
+        ),
+        setRegtestBasicAuthUsecase: SetRegtestBasicAuthUsecase(
           exchange: exchange,
         ),
         setPayjoinEnabledUsecase: setPayjoinEnabled,

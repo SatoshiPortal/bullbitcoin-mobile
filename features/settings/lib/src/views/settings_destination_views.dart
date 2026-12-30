@@ -176,7 +176,10 @@ class _DangerZoneViewState extends State<DangerZoneView> {
                 ],
                 for (final item in items.inOrder(
                   SettingsItemSection.experimental,
-                  const [SettingsItemId.testnetCredentials],
+                  const [
+                    SettingsItemId.testnetCredentials,
+                    SettingsItemId.regtestCredentials,
+                  ],
                 ))
                   item.buildTile(context),
               ],

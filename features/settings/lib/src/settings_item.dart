@@ -73,6 +73,7 @@ enum SettingsItemId {
   devMode,
   dataBackupFlag,
   testnetCredentials,
+  regtestCredentials,
   errorReporting,
   permissions,
 }
@@ -1039,6 +1040,26 @@ List<SettingsItem> buildSettingsItems({
           localization.settingsSearchTestnetCredentialsKeywords,
           english.settingsSearchTestnetCredentialsKeywords,
           [english.exchangeTestnetBasicAuthTitle],
+        ),
+      ),
+    if (isSuperuser &&
+        environment == NetworkEnv.regtest &&
+        RegtestProfile.fromBuildEnvironment()?.asksForLogin == true)
+      SettingsItem(
+        id: SettingsItemId.regtestCredentials,
+        section: SettingsItemSection.experimental,
+        title: localization.exchangeRegtestBasicAuthTitle,
+        path: path(
+          SettingsItemSection.experimental,
+          localization.exchangeRegtestBasicAuthTitle,
+        ),
+        icon: BullIcons.lockOutlined,
+        open: showRegtestBasicAuthDialog,
+        isSuperuser: true,
+        keywords: _keywords(
+          localization.settingsSearchRegtestCredentialsKeywords,
+          english.settingsSearchRegtestCredentialsKeywords,
+          [english.exchangeRegtestBasicAuthTitle],
         ),
       ),
   ].where((item) {

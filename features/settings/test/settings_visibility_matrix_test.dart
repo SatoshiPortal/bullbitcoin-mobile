@@ -191,6 +191,8 @@ void main() {
                     ],
                     if (network == NetworkEnv.testnet)
                       SettingsItemId.testnetCredentials,
+                    if (network == NetworkEnv.regtest)
+                      SettingsItemId.regtestCredentials,
                   ],
                 ]),
               );

@@ -259,6 +259,14 @@
   "@exchangeTestnetBasicAuthDescription": {
     "description": "Explanation of what the testnet exchange basic auth credentials are used for"
   },
+  "exchangeRegtestBasicAuthTitle": "Regtest credentials",
+  "@exchangeRegtestBasicAuthTitle": {
+    "description": "Title of the regtest login entry in Danger Zone and of its dialog"
+  },
+  "exchangeRegtestBasicAuthDescription": "Login for Bull Bitcoin's regtest servers.",
+  "@exchangeRegtestBasicAuthDescription": {
+    "description": "Description of the regtest login dialog"
+  },
   "exchangeTestnetBasicAuthUsernameLabel": "Username",
   "@exchangeTestnetBasicAuthUsernameLabel": {
     "description": "Label for the username field in the testnet exchange credentials dialog"
@@ -530,6 +538,10 @@
   "settingsSearchTestnetCredentialsKeywords": "testnet user credentials|testnet login|testnet username|testnet password|basic auth",
   "@settingsSearchTestnetCredentialsKeywords": {
     "description": "Pipe-separated search aliases for Testnet Credentials. Search metadata; not displayed."
+  },
+  "settingsSearchRegtestCredentialsKeywords": "regtest user credentials|regtest login|regtest username|regtest password|basic auth",
+  "@settingsSearchRegtestCredentialsKeywords": {
+    "description": "Pipe-separated search aliases for Regtest Credentials. Search metadata; not displayed."
   },
   "settingsSearchErrorReportingKeywords": "crash reports|bug reports|diagnostics|telemetry|error logs",
   "@settingsSearchErrorReportingKeywords": {

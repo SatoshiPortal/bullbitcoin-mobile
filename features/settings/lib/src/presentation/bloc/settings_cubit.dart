@@ -18,7 +18,9 @@ import 'package:settings/src/domain/usecases/set_environment_usecase.dart';
 import 'package:settings/src/domain/usecases/set_hide_amounts_usecase.dart';
 import 'package:settings/src/domain/usecases/set_is_dev_mode_usecase.dart';
 import 'package:settings/src/domain/usecases/load_exchange_testnet_basic_auth_usecase.dart';
+import 'package:settings/src/domain/usecases/load_regtest_basic_auth_usecase.dart';
 import 'package:settings/src/domain/usecases/set_exchange_testnet_basic_auth_usecase.dart';
+import 'package:settings/src/domain/usecases/set_regtest_basic_auth_usecase.dart';
 import 'package:settings/src/domain/usecases/set_is_superuser_usecase.dart';
 import 'package:settings/src/domain/usecases/set_language_usecase.dart';
 import 'package:settings/src/domain/usecases/set_payjoin_enabled_usecase.dart';
@@ -60,6 +62,8 @@ class SettingsCubit extends Cubit<SettingsState> {
     required this._loadExchangeTestnetBasicAuthUsecase,
     required this._setShowPaymentAnimationsUsecase,
     required this._setExchangeTestnetBasicAuthUsecase,
+    required this._loadRegtestBasicAuthUsecase,
+    required this._setRegtestBasicAuthUsecase,
     required this._setPayjoinEnabledUsecase,
     required this._watchPayjoinPolicyUsecase,
     required this._setPayjoinMinAmountUsecase,
@@ -93,6 +97,8 @@ class SettingsCubit extends Cubit<SettingsState> {
   _loadExchangeTestnetBasicAuthUsecase;
   final SetShowPaymentAnimationsUsecase _setShowPaymentAnimationsUsecase;
   final SetExchangeTestnetBasicAuthUsecase _setExchangeTestnetBasicAuthUsecase;
+  final LoadRegtestBasicAuthUsecase _loadRegtestBasicAuthUsecase;
+  final SetRegtestBasicAuthUsecase _setRegtestBasicAuthUsecase;
   final SetPayjoinEnabledUsecase _setPayjoinEnabledUsecase;
   final WatchPayjoinPolicyUsecase _watchPayjoinPolicyUsecase;
   final SetPayjoinMinAmountUsecase _setPayjoinMinAmountUsecase;
@@ -111,9 +117,10 @@ class SettingsCubit extends Cubit<SettingsState> {
   }
 
   Future<void> init() async {
-    final (result, basicAuth, appInfo) = await (
+    final (result, basicAuth, regtestLogin, appInfo) = await (
       _loadPreferencesUsecase.execute(),
       _loadExchangeTestnetBasicAuthUsecase.execute(),
+      _loadRegtestBasicAuthUsecase.execute(),
       PackageInfo.fromPlatform(),
     ).wait;
     if (isClosed) return;
@@ -137,15 +144,21 @@ class SettingsCubit extends Cubit<SettingsState> {
       Ok(:final value) => value,
       Err() => null,
     };
+    final regtestValues = switch (regtestLogin) {
+      Ok(:final value) => value,
+      Err() => null,
+    };
     emit(
       state.copyWith(
         storedSettings: storedSettings,
         appVersion: appVersion,
         exchangeTestnetBasicAuthUsername: basicAuthValues?.username,
         exchangeTestnetBasicAuthPassword: basicAuthValues?.password,
-        failure: switch (basicAuth) {
-          Err(:final failure) => failure,
-          Ok() => state.failure,
+        regtestBasicAuthUsername: regtestValues?.username,
+        regtestBasicAuthPassword: regtestValues?.password,
+        failure: switch ((basicAuth, regtestLogin)) {
+          (Err(:final failure), _) || (_, Err(:final failure)) => failure,
+          (Ok(), Ok()) => state.failure,
         },
       ),
     );
@@ -414,10 +427,8 @@ class SettingsCubit extends Cubit<SettingsState> {
     String? username,
     String? password,
   }) async {
-    final trimmedUsername = username?.trim();
-    final trimmedPassword = password?.trim();
-    final user = (trimmedUsername?.isEmpty ?? true) ? null : trimmedUsername;
-    final pass = (trimmedPassword?.isEmpty ?? true) ? null : trimmedPassword;
+    final user = _filled(username);
+    final pass = _filled(password);
     final result = await _setExchangeTestnetBasicAuthUsecase.execute(
       username: user,
       password: pass,
@@ -433,6 +444,31 @@ class SettingsCubit extends Cubit<SettingsState> {
         exchangeTestnetBasicAuthPassword: pass,
       ),
     );
+  }
+
+  Future<void> setRegtestBasicAuth({String? username, String? password}) async {
+    final user = _filled(username);
+    final pass = _filled(password);
+    final result = await _setRegtestBasicAuthUsecase.execute(
+      username: user,
+      password: pass,
+    );
+    if (result case Err(:final failure)) {
+      emit(state.copyWith(failure: failure));
+      return;
+    }
+
+    emit(
+      state.copyWith(
+        regtestBasicAuthUsername: user,
+        regtestBasicAuthPassword: pass,
+      ),
+    );
+  }
+
+  static String? _filled(String? text) {
+    final trimmed = text?.trim();
+    return trimmed == null || trimmed.isEmpty ? null : trimmed;
   }
 
   Future<bool> toggleErrorReporting(bool enabled) async {
