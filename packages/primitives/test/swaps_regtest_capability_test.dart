@@ -29,7 +29,6 @@ void main() {
     ]) {
       for (final capability in [
         NetworkCapability.exchange,
-        NetworkCapability.publicExplorer,
         NetworkCapability.publicFeeEstimates,
         NetworkCapability.hardwareWallet,
       ]) {

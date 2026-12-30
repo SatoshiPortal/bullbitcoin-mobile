@@ -1,4 +1,5 @@
 import 'network.dart';
+import 'regtest_profile.dart';
 
 /// Permission on a concrete chain; consent and backend readiness still apply.
 enum NetworkCapability {
@@ -16,6 +17,17 @@ enum NetworkCapability {
 
 /// Pure policy. A feature owns the failure it returns when permission is absent.
 abstract final class NetworkCapabilities {
+  /// Only a regtest with its own explorers has them.
+  static final _regtestExplorers = _explorersOf(
+    RegtestProfile.fromBuildEnvironment(),
+  );
+
+  static ({bool bitcoin, bool liquid}) _explorersOf(RegtestProfile? regtest) =>
+      (
+        bitcoin: regtest?.explorerBitcoin != null,
+        liquid: regtest?.explorerLiquid != null,
+      );
+
   static bool supports(Network network, NetworkCapability capability) =>
       switch (network) {
         BitcoinNetwork.mainnet ||
@@ -52,12 +64,14 @@ abstract final class NetworkCapabilities {
           NetworkCapability.exchange ||
           NetworkCapability.automaticSwaps ||
           NetworkCapability.hardwareWallet ||
-          NetworkCapability.publicExplorer ||
           NetworkCapability.publicFeeEstimates => false,
+          NetworkCapability.publicExplorer => _regtestExplorers.bitcoin,
         },
-        LiquidNetwork.regtest =>
-          capability == NetworkCapability.softwareWallet ||
-              capability == NetworkCapability.swaps,
+        LiquidNetwork.regtest => switch (capability) {
+          NetworkCapability.softwareWallet || NetworkCapability.swaps => true,
+          NetworkCapability.publicExplorer => _regtestExplorers.liquid,
+          _ => false,
+        },
         BitcoinNetwork.signet => false,
       };
 }

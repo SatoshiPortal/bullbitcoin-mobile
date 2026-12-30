@@ -721,7 +721,7 @@ void main() {
           OrderSwapNetwork.bitcoin,
           OrderSwapNetwork.liquid,
           BitcoinNetwork.regtest,
-          null,
+          LiquidNetwork.regtest,
         ),
       ]) {
     testWidgets(

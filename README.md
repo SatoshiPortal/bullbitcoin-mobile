@@ -112,6 +112,7 @@ The old keys are silently ignored on rebuild. To migrate, replace each old key (
 | `ELECTRUM_LIQUID` | `BULL_REGTEST_ELECTRUM_LIQUID` | `tcp` or `ssl`, with port and no path |
 | `ESPLORA_BITCOIN` | `BULL_REGTEST_ESPLORA_BITCOIN` | `http` or `https` |
 | `ESPLORA_LIQUID` | `BULL_REGTEST_ESPLORA_LIQUID` | `http` or `https` |
+| - | `BULL_REGTEST_EXPLORER_BITCOIN`, `BULL_REGTEST_EXPLORER_LIQUID` | `https`. Each is optional: without it, that chain's transactions and addresses on regtest have no explorer link |
 | `BOLTZ_API` | `BULL_REGTEST_BOLTZ_API` | `http` or `https`, with optional `/v2` |
 | `BOLTZ_WS` | `BULL_REGTEST_BOLTZ_WS` | `ws` or `wss`, ending in `/ws` |
 | `RECOVERBULL` | `BULL_REGTEST_RECOVERBULL` | `https`, or `http` to an onion service; always uses embedded Tor, regardless of the loopback proxy preference. Optional: without it, encrypted-vault recovery is unavailable |

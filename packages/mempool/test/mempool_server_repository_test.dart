@@ -80,6 +80,25 @@ void main() {
     },
   );
 
+  test('regtest uses the explorers of the build, never stored ones', () async {
+    final repository = DriftMempoolServerRepository(
+      mempoolServerStorageDatasource: MempoolDao(database),
+    );
+
+    for (final (network, url) in <(Network, String)>[
+      (BitcoinNetwork.regtest, 'https://mempool.regtest.bull-wallet.com'),
+      (LiquidNetwork.regtest, 'https://liquid-mempool.regtest.bull-wallet.com'),
+    ]) {
+      final server = (await repository.fetchDefaultServer(network))
+          .fold((value) => value, (failure) => fail('$failure'));
+
+      expect(server.fullUrl, url);
+      expect(server.network, network);
+      expect(server.isCustom, isFalse);
+    }
+    expect(await database.select(database.mempoolServers).get(), isEmpty);
+  });
+
   for (final storedCode in [
     'bitcoinSignet',
     'bitcoinRegtest',

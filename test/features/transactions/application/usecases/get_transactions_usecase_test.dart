@@ -254,7 +254,7 @@ void main() {
       expect(rows.map((row) => row.orderSwap?.localId), everyElement(isNull));
       expect(rows.single.walletTransaction, walletTx);
       expect(rows.single.swap, same(swap));
-      expect(rows.single.supportsPublicExplorer, false);
+      expect(rows.single.supportsPublicExplorer, true);
       expect(exchangeOrdersRequests, isEmpty);
       verifyZeroInteractions(mainnetOrderRepository);
       verifyZeroInteractions(testnetOrderRepository);

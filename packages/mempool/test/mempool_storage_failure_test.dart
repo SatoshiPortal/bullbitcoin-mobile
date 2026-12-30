@@ -487,11 +487,39 @@ void main() {
     );
   });
 
-  for (final network in <Network>[
-    BitcoinNetwork.signet,
-    BitcoinNetwork.regtest,
-    LiquidNetwork.regtest,
+  for (final (network, explorer) in <(Network, String)>[
+    (BitcoinNetwork.regtest, 'https://mempool.regtest.bull-wallet.com'),
+    (LiquidNetwork.regtest, 'https://liquid-mempool.regtest.bull-wallet.com'),
   ]) {
+    test('$network has explorer links but no choice of server', () async {
+      expect(
+        await mempool.links.transaction('txid', network: network),
+        isA<Ok<Uri, MempoolFailure>>().having(
+          (result) => result.value,
+          'link',
+          Uri.parse('$explorer/tx/txid'),
+        ),
+      );
+      final server = MempoolServer.existing(
+        url: 'other.example.com',
+        network: network,
+        isCustom: true,
+      );
+      expect(await mempool.servers.fetch(network: network), isA<Err>());
+      expect(await mempool.servers.store(server), isA<Err>());
+      expect(await mempool.servers.trash(network: network), isA<Err>());
+      expect(await mempool.servers.validate(server), isA<Err>());
+      expect(
+        MempoolServer.tryCreateCustom(
+          url: 'other.example.com',
+          network: network,
+        ),
+        isA<Err>(),
+      );
+    });
+  }
+
+  for (final network in <Network>[BitcoinNetwork.signet]) {
     test(
       '$network returns an unsupported failure before server lookup',
       () async {

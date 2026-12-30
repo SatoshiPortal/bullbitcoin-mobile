@@ -102,6 +102,9 @@ class DriftMempoolServerRepository implements MempoolServerRepository {
     if (!_supportsExplorer(network)) {
       return Err(MempoolUnsupportedNetworkFailure(network));
     }
+    // Chosen by the build, so it is never stored: a stored one could outlive
+    // the regtest it belongs to.
+    if (network.env == NetworkEnv.regtest) return _regtestServer(network);
     try {
       final row = await _datasource.fetchDefaultServerByNetwork(network);
       if (row == null) {
@@ -153,6 +156,26 @@ class DriftMempoolServerRepository implements MempoolServerRepository {
       );
       return Err(MempoolDeleteFailure(_describe(e)));
     }
+  }
+
+  static Result<MempoolServer, MempoolFailure> _regtestServer(Network network) {
+    final regtest = RegtestProfile.fromBuildEnvironment();
+    final explorer = switch (network) {
+      BitcoinNetwork() => regtest?.explorerBitcoin,
+      LiquidNetwork() => regtest?.explorerLiquid,
+    };
+    if (explorer == null) {
+      return Err(MempoolUnsupportedNetworkFailure(network));
+    }
+    final (:cleanUrl, :enableSsl) = MempoolUrlParser.parse(explorer.toString());
+    return Ok(
+      MempoolServer.existing(
+        url: cleanUrl,
+        network: network,
+        isCustom: false,
+        enableSsl: enableSsl,
+      ),
+    );
   }
 
   static bool _supportsExplorer(Network network) =>

@@ -17,6 +17,11 @@ final class RegtestProfile {
   final Uri esploraBitcoin;
   final Uri esploraLiquid;
 
+  /// The web site of each chain's explorer, or null when this regtest has
+  /// none.
+  final Uri? explorerBitcoin;
+  final Uri? explorerLiquid;
+
   /// An `http` or `https` API base, normalised to end with `/v2`.
   final Uri boltzApi;
 
@@ -37,6 +42,8 @@ final class RegtestProfile {
     required this.electrumLiquid,
     required this.esploraBitcoin,
     required this.esploraLiquid,
+    required this.explorerBitcoin,
+    required this.explorerLiquid,
     required this.boltzApi,
     required this.boltzWebSocket,
     required this.recoverBull,
@@ -48,6 +55,8 @@ final class RegtestProfile {
   static const _electrumLiquid = 'BULL_REGTEST_ELECTRUM_LIQUID';
   static const _esploraBitcoin = 'BULL_REGTEST_ESPLORA_BITCOIN';
   static const _esploraLiquid = 'BULL_REGTEST_ESPLORA_LIQUID';
+  static const _explorerBitcoin = 'BULL_REGTEST_EXPLORER_BITCOIN';
+  static const _explorerLiquid = 'BULL_REGTEST_EXPLORER_LIQUID';
   static const _boltzApi = 'BULL_REGTEST_BOLTZ_API';
   static const _boltzWs = 'BULL_REGTEST_BOLTZ_WS';
   static const _recoverBull = 'BULL_REGTEST_RECOVERBULL';
@@ -59,6 +68,8 @@ final class RegtestProfile {
     _electrumLiquid: 'ssl://electrum-liquid.regtest.bull-wallet.com:50003',
     _esploraBitcoin: 'https://btc.regtest.bull-wallet.com',
     _esploraLiquid: 'https://liquid.regtest.bull-wallet.com',
+    _explorerBitcoin: 'https://mempool.regtest.bull-wallet.com',
+    _explorerLiquid: 'https://liquid-mempool.regtest.bull-wallet.com',
     _boltzApi: 'https://boltz.regtest.bull-wallet.com/v2',
     _boltzWs: 'wss://boltz.regtest.bull-wallet.com/v2/ws',
     _blindbit: 'https://blindbit.regtest.bull-wallet.com',
@@ -69,6 +80,8 @@ final class RegtestProfile {
     _electrumLiquid: String.fromEnvironment(_electrumLiquid),
     _esploraBitcoin: String.fromEnvironment(_esploraBitcoin),
     _esploraLiquid: String.fromEnvironment(_esploraLiquid),
+    _explorerBitcoin: String.fromEnvironment(_explorerBitcoin),
+    _explorerLiquid: String.fromEnvironment(_explorerLiquid),
     _boltzApi: String.fromEnvironment(_boltzApi),
     _boltzWs: String.fromEnvironment(_boltzWs),
     _recoverBull: String.fromEnvironment(_recoverBull),
@@ -182,6 +195,8 @@ final class RegtestProfile {
       electrumLiquid: resolve(_electrumLiquid, electrum, 'tcp', 50001),
       esploraBitcoin: resolve(_esploraBitcoin, http, 'http', 3000),
       esploraLiquid: resolve(_esploraLiquid, http, 'http', 3001),
+      explorerBitcoin: _siteOf(selected, _explorerBitcoin),
+      explorerLiquid: _siteOf(selected, _explorerLiquid),
       boltzApi: resolve(_boltzApi, http, 'http', 9001, path: '/v2'),
       boltzWebSocket: resolve(_boltzWs, const {'ws', 'wss'}, 'ws', 9004),
       recoverBull: find(
@@ -196,6 +211,14 @@ final class RegtestProfile {
       blindbit: find(_blindbit, http, 'http', 8000),
     );
   }
+
+  static Uri? _siteOf(Map<String, String> defines, String name) =>
+      switch (defines[name]) {
+        final value? when value.isNotEmpty => _parseUrl(value, name, const {
+          'https',
+        }),
+        _ => null,
+      };
 
   static String _parseHost(String host) {
     final address = Uri.tryParse('regtest://$host');

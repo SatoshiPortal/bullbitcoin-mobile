@@ -63,6 +63,35 @@ void main() {
     }
   });
 
+  test('only the built-in regtest has explorers unless they are set', () {
+    expect(
+      _profile().explorerBitcoin,
+      Uri.parse('https://mempool.regtest.bull-wallet.com'),
+    );
+    expect(
+      _profile().explorerLiquid,
+      Uri.parse('https://liquid-mempool.regtest.bull-wallet.com'),
+    );
+    for (final other in [
+      _profile(defines: _explicit),
+      _profile(host: 'localhost'),
+    ]) {
+      expect(other.explorerBitcoin, isNull);
+      expect(other.explorerLiquid, isNull);
+    }
+    Uri? withExplorer(String url) =>
+        _profile(defines: {..._explicit, 'BULL_REGTEST_EXPLORER_BITCOIN': url})
+            .explorerBitcoin;
+    expect(
+      withExplorer('https://explorer.example.invalid')?.host,
+      'explorer.example.invalid',
+    );
+    expect(
+      () => withExplorer('http://explorer.example.invalid'),
+      throwsArgumentError,
+    );
+  });
+
   test('isConfigured never throws when reading this build', () {
     expect(() => RegtestProfile.isConfigured, returnsNormally);
     if (const bool.fromEnvironment('EXPECT_INVALID_REGTEST_PROFILE')) {

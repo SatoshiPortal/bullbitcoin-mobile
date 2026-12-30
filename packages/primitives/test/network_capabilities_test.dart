@@ -33,9 +33,11 @@ void main() {
       NetworkCapability.swaps,
       NetworkCapability.payjoin,
       NetworkCapability.silentPayments,
+      NetworkCapability.publicExplorer,
     },
     BitcoinNetwork.signet: {},
     LiquidNetwork.regtest: {
+      NetworkCapability.publicExplorer,
       NetworkCapability.softwareWallet,
       NetworkCapability.swaps,
     },

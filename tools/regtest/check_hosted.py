@@ -2,7 +2,7 @@
 
 Usage: python3 tools/regtest/check_hosted.py tools/regtest/hosted.json
 
-Every check only reads: Esplora and Electrum tips, the Boltz version and its
+Every check only reads: Esplora, explorer and Electrum tips, the Boltz version and its
 websocket handshake, the Blindbit index, the Ark server and, when the file names
 one and TOR_SOCKS=host:port a Tor SOCKS proxy, the RecoverBull key server info. Exits non-zero on any failure.
 """
@@ -30,6 +30,13 @@ def tip(url):
     height = int(body)
     assert status == 200 and height > 0
     return height
+
+
+def explorer(url):
+    """The web page answers and its API reports a tip."""
+    status, body = get(url)
+    assert status == 200 and b"<html" in body.lower()
+    return tip(url.rstrip("/") + "/api")
 
 
 def electrum_tip(url):
@@ -110,6 +117,8 @@ def main():
     checks = [
         ("Esplora Bitcoin", tip, defines["BULL_REGTEST_ESPLORA_BITCOIN"]),
         ("Esplora Liquid", tip, defines["BULL_REGTEST_ESPLORA_LIQUID"]),
+        ("Bitcoin explorer", explorer, defines["BULL_REGTEST_EXPLORER_BITCOIN"]),
+        ("Liquid explorer", explorer, defines["BULL_REGTEST_EXPLORER_LIQUID"]),
         ("Electrum Bitcoin", electrum_tip, defines["BULL_REGTEST_ELECTRUM_BITCOIN"]),
         ("Electrum Liquid", electrum_tip, defines["BULL_REGTEST_ELECTRUM_LIQUID"]),
         ("Boltz API", boltz, defines["BULL_REGTEST_BOLTZ_API"]),
