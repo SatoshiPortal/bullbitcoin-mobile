@@ -323,22 +323,26 @@ class _SwapServerEditorState extends State<_SwapServerEditor> {
         }),
       ),
       invalidAddress: _invalid,
-      username: (
-        value: _username,
-        onChanged: (value) => setState(() {
-          _username = value;
-          _credentialsAreStored = false;
-          _invalid = false;
-        }),
-      ),
-      password: (
-        value: _password,
-        onChanged: (value) => setState(() {
-          _password = value;
-          _credentialsAreStored = false;
-          _invalid = false;
-        }),
-      ),
+      username: !state.developerMode
+          ? null
+          : (
+              value: _username,
+              onChanged: (value) => setState(() {
+                _username = value;
+                _credentialsAreStored = false;
+                _invalid = false;
+              }),
+            ),
+      password: !state.developerMode
+          ? null
+          : (
+              value: _password,
+              onChanged: (value) => setState(() {
+                _password = value;
+                _credentialsAreStored = false;
+                _invalid = false;
+              }),
+            ),
       onSave: saving
           ? null
           : () => _save(_input, username: _username, password: _password),

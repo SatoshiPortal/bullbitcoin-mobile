@@ -9,6 +9,7 @@ abstract class SwapSettingsState with _$SwapSettingsState {
     NetworkEnv? swapServerEnvironment,
     @Default(ZeroConfPolicy()) ZeroConfPolicy zeroConf,
     @Default(false) bool saving,
+    @Default(false) bool developerMode,
     SwapsFailure? failure,
   }) = _SwapSettingsState;
   const SwapSettingsState._();
