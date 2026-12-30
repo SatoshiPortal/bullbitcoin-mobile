@@ -3,6 +3,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 
 void main() {
+  test('the key origin is the BIP352 account 0 of the network', () {
+    final seed = Fingerprint('d34db33f');
+
+    expect(
+      SpConfig.keyOrigin(seed, BitcoinNetwork.mainnet),
+      '[d34db33f/352h/0h/0h]',
+    );
+    for (final network in [
+      BitcoinNetwork.signet,
+      BitcoinNetwork.testnet,
+      BitcoinNetwork.regtest,
+    ]) {
+      expect(SpConfig.keyOrigin(seed, network), '[d34db33f/352h/1h/0h]');
+    }
+  });
+
   group('SpConfig.headerCheckpoint', () {
     test('mainnet is pinned to block 969696', () {
       final checkpoint = SpConfig.headerCheckpoint(BitcoinNetwork.mainnet);

@@ -14,6 +14,14 @@ import 'package:bull_logger/bull_logger.dart';
 import 'package:meta/meta.dart';
 import 'package:secrets/secrets.dart' show Secret;
 
+/// A restore from a backup: the seed it belongs to, whether that scope still
+/// holds, and the birthday the backup recorded, if any.
+typedef SilentRecovery = ({
+  Fingerprint parent,
+  bool Function() current,
+  int? birthdayHeight,
+});
+
 /// Orchestrates SP wallet creation for the setup flow: gate on superuser +
 /// dev mode, block a double setup, clear any stale revoked state, then create
 /// the on-disk account.
@@ -41,13 +49,16 @@ class CreateSpWalletUsecase {
 
   /// [scanFromNow] turns scanning on from the current tip, so the wallet skips
   /// its history. Leave it false to let the user pick a start height instead.
+  ///
+  /// A [recovery] may carry the birthday its backup recorded. It is kept
+  /// beside the config and only pre-selects the first scan's start.
   @useResult
   Future<Result<void, SilentFailure>> execute({
     required BitcoinNetwork network,
     required String blindbitUrl,
     required String electrumUrl,
     required bool scanFromNow,
-    ({Fingerprint parent, bool Function() current})? recovery,
+    SilentRecovery? recovery,
   }) => _guard.exclusive(
     () => _create(
       network: network,
@@ -63,7 +74,7 @@ class CreateSpWalletUsecase {
     required String blindbitUrl,
     required String electrumUrl,
     required bool scanFromNow,
-    required ({Fingerprint parent, bool Function() current})? recovery,
+    required SilentRecovery? recovery,
   }) async {
     // Outer boundary: any Exception from the settings/secret/sentinel/save reads
     // becomes an Err so execute() is total.
@@ -196,6 +207,14 @@ class CreateSpWalletUsecase {
       }
       if (await _configRepository.save(config) case Err(:final failure)) {
         return Err(failure);
+      }
+      // Only a default for the first scan's start, so a failed write does not
+      // fail the restore.
+      if (recovery?.birthdayHeight case final height?) {
+        final kept = await _configRepository.recordBirthdayHeight(height);
+        if (kept case Err(:final failure)) {
+          log.warning('SP birthday save failed: ${failure.runtimeType}');
+        }
       }
       if (recovery != null && !recovery.current()) {
         final rollback = await _configRepository.delete();

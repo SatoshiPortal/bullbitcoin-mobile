@@ -53,9 +53,21 @@ final class BackupDerivation {
 /// Public recovery information for the seed's Silent Payments account.
 final class BackupSilentAccount {
   final String address;
-  final int scanFloor;
 
-  const BackupSilentAccount({required this.address, required this.scanFloor});
+  /// The seed fingerprint and the account's derivation path, written like a
+  /// descriptor's key origin. Null only when read from a backup written
+  /// before it was kept; such a record is never written again.
+  final String? origin;
+
+  /// The block height the wallet was born at: the lowest block a scan of it
+  /// was asked to start from. Null when the wallet recorded none.
+  final int? birthdayHeight;
+
+  const BackupSilentAccount({
+    required this.address,
+    this.origin,
+    this.birthdayHeight,
+  });
 }
 
 /// Everything one group writes: labels and freezes, its public accounts and

@@ -24,6 +24,7 @@ void main() {
       secret: _Secret(),
       wallet: _Wallet(),
       account: account,
+      config: FakeSpBackendConfigRepository(),
       create: _Create(),
     );
     final events = <void>[];

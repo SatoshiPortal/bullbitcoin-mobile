@@ -88,7 +88,7 @@ void main() {
         blindbitUrl: 'http://blindbit.example',
         electrumUrl: 'tcp://electrum.example:50001',
         scanFromNow: false,
-        recovery: (parent: parent, current: () => live),
+        recovery: (parent: parent, current: () => live, birthdayHeight: null),
       );
 
       accountRepo.accountDir = false;
@@ -111,6 +111,29 @@ void main() {
       if (saved case Ok(:final value)) expect(value?.minScanAmountSat, 0);
     },
   );
+
+  test('a recovery keeps the birthday its backup recorded', () async {
+    final secret = await spSecret();
+    accountRepo.accountDir = false;
+    accountRepo.currentBlockHeightValue = 912345;
+
+    final result = await usecase.execute(
+      network: BitcoinNetwork.testnet,
+      blindbitUrl: 'http://blindbit.example',
+      electrumUrl: 'tcp://electrum.example:50001',
+      scanFromNow: false,
+      recovery: (
+        parent: secret.id,
+        current: () => true,
+        birthdayHeight: 850000,
+      ),
+    );
+
+    expect(result, isA<Ok<void, SilentFailure>>());
+    // Kept for the start chooser; nothing is scanned by the restore itself.
+    expect(accountRepo.startScanCount, 0);
+    expect(configRepo.birthday, 850000);
+  });
 
   group('CreateSpWalletUsecase gates', () {
     test(

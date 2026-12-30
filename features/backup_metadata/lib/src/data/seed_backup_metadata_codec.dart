@@ -25,6 +25,9 @@ final _privateKey = RegExp(
 );
 final _confidential = RegExp(r'\bct\s*\(', caseSensitive: false);
 
+/// A descriptor key origin: the seed fingerprint, then the derivation path.
+final _keyOrigin = RegExp(r'^\[[0-9a-f]{8}(/[0-9]{1,10}h?){1,10}\]$');
+
 int _bucket(int length) {
   var bucket = 256;
   while (bucket < length + 4) {
@@ -182,7 +185,7 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
       'accounts': accounts,
       'proprietary': {
         'bull': {
-          'v': content.silentAccount == null ? 3 : 4,
+          'v': content.silentAccount == null ? 3 : 5,
           'kind': 'seed',
           'liquid': oldVendor['liquid'],
           'derivations': oldVendor['derivations'],
@@ -287,28 +290,58 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
     'spendable': ?record.spendable,
   };
 
+  static final _silentAddress = RegExp(
+    r'^(sp1|tsp1)[023456789acdefghjklmnpqrstuvwxyz]{20,200}$',
+  );
+
+  static bool _isHeight(Object? value) =>
+      value is int && value >= 0 && value <= 0xffffffff;
+
+  /// Always the current record: an account without its path is not written.
   static Map<String, Object?> _silent(BackupSilentAccount account) {
-    if (!RegExp(r'^(sp1|tsp1)[023456789acdefghjklmnpqrstuvwxyz]{20,200}$')
-            .hasMatch(account.address) ||
-        account.scanFloor < 0 ||
-        account.scanFloor > 0xffffffff) {
+    final origin = account.origin;
+    final birthday = account.birthdayHeight;
+    if (!_silentAddress.hasMatch(account.address) ||
+        origin == null ||
+        !_keyOrigin.hasMatch(origin) ||
+        (birthday != null && !_isHeight(birthday))) {
       throw const _Rejected();
     }
-    return {'address': account.address, 'scan_floor': account.scanFloor};
+    return {
+      'address': account.address,
+      'origin': origin,
+      'birthday_height': ?birthday,
+    };
   }
 
   static BackupSilentAccount? _readSilent(Object? value) {
     if (value == null) return null;
-    final data = _only(
-      _object(value),
-      const {'address', 'scan_floor'},
-      required: const {'address', 'scan_floor'},
+    final data = _object(value);
+    if (data.containsKey('scan_floor')) {
+      // The version 4 record. Its floor was the same protocol constant in
+      // every backup and was never used to restore: only the address is kept.
+      _only(
+        data,
+        const {'address', 'scan_floor'},
+        required: const {'address', 'scan_floor'},
+      );
+      final address = _requiredText(data['address']);
+      if (!_silentAddress.hasMatch(address) || !_isHeight(data['scan_floor'])) {
+        throw const _Rejected();
+      }
+      return BackupSilentAccount(address: address);
+    }
+    _only(
+      data,
+      const {'address', 'origin', 'birthday_height'},
+      required: const {'address', 'origin'},
     );
-    final height = data['scan_floor'];
-    if (height is! int) throw const _Rejected();
+    final birthday = data['birthday_height'];
+    if (birthday != null && birthday is! int) throw const _Rejected();
     final result = BackupSilentAccount(
       address: _requiredText(data['address']),
-      scanFloor: height,
+      origin: _requiredText(data['origin']),
+      birthdayHeight: birthday as int?,
     );
     _silent(result);
     return result;
@@ -367,9 +400,14 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
       const {'v', 'kind', 'liquid', 'derivations', 'unattributed', 'silent'},
       required: const {'v', 'kind', 'liquid', 'derivations'},
     );
-    if (vendor['v'] != 3 && vendor['v'] != 4) throw const _Rejected();
-    if ((vendor['v'] == 4) != vendor.containsKey('silent') ||
-        (vendor['v'] == 4 && vendor['silent'] == null)) {
+    // 3: no Silent Payments account. 4, read only: its address and a scan
+    // floor. 5: its address, its derivation path and, when recorded, its
+    // birthday height.
+    final version = vendor['v'];
+    if (version != 3 && version != 4 && version != 5) throw const _Rejected();
+    if ((version != 3) != vendor.containsKey('silent')) throw const _Rejected();
+    if (version != 3 &&
+        (version == 4) != _object(vendor['silent']).containsKey('scan_floor')) {
       throw const _Rejected();
     }
     if (vendor['kind'] != 'seed' || group.isWatchOnly) return null;

@@ -399,6 +399,7 @@ abstract final class SilentGraph {
         secret: locator<GetSpSecretUsecase>(),
         wallet: locator<GetSpWalletUsecase>(),
         account: locator<SpAccountRepository>(),
+        config: locator<SpBackendConfigRepository>(),
         create: locator<CreateSpWalletUsecase>(),
       ),
     );

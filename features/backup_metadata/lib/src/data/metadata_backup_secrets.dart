@@ -43,7 +43,8 @@ final class MetadataBackupSecrets implements BackupSecretsPort {
       Ok(value: final account?) => Ok(
         BackupSilentAccount(
           address: account.address,
-          scanFloor: account.scanFloor,
+          origin: account.origin,
+          birthdayHeight: account.birthdayHeight,
         ),
       ),
       Ok() => const Ok(null),
@@ -230,7 +231,11 @@ final class MetadataBackupSecrets implements BackupSecretsPort {
         network: group.network,
         parent: parent,
         current: () => session.isCurrent,
-        account: (address: account.address, scanFloor: account.scanFloor),
+        account: (
+          address: account.address,
+          origin: account.origin,
+          birthdayHeight: account.birthdayHeight,
+        ),
       );
       if (recovered case Err()) {
         return const Err(BackupMetadataIncompatibleFailure());
