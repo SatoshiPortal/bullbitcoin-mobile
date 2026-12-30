@@ -25,7 +25,7 @@ typedef CoinRowData = ({
 /// Layout (§14):
 /// - L1: amount (tabular) + keychain badge.
 /// - L2: fiat (when available).
-/// - L3: truncated address + copy · conf pill.
+/// - L3: shortened address, copied by a tap · conf pill.
 /// - L4: Frozen pill + label chips.
 /// A frozen tile is dimmed with an info-blue left accent; a selected tile shows
 /// only its ticked box. In selection mode a compact box
@@ -40,7 +40,6 @@ class UtxoTile extends StatelessWidget {
     this.onOpen,
     required this.onLongPress,
     required this.onToggle,
-    required this.onCopied,
   });
 
   final CoinRowData data;
@@ -54,9 +53,6 @@ class UtxoTile extends StatelessWidget {
 
   /// Toggle this coin's checkbox (selection mode only).
   final VoidCallback onToggle;
-
-  /// Address was copied to the clipboard.
-  final VoidCallback onCopied;
 
   @override
   Widget build(BuildContext context) {
@@ -236,7 +232,13 @@ class UtxoTile extends StatelessWidget {
         Flexible(
           child: ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-            child: BullAddressText(address: data.address, onCopied: onCopied),
+            child: BullCopyValue(
+              value: data.address,
+              text: bullShortIdentifier(data.address),
+              small: true,
+              semanticsLabel: data.address,
+              copiedMessage: CoinsLocalizations.of(context).coinsAddressCopied,
+            ),
           ),
         ),
         const SizedBox(width: 8),

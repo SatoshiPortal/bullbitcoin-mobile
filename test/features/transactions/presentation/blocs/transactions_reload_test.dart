@@ -25,15 +25,19 @@ void main() {
     final finishes = StreamController<String>.broadcast();
     final facade = walletHistoryEvents(revisions.stream);
     var reads = 0;
-    when(() => read.execute(walletId: 'a', includeExchangeOrders: false))
-        .thenAnswer(
-          (_) async => const Ok(
-            TransactionHistory(
-              transactions: [],
-              exchangeOrders: ExchangeOrdersPending(),
-            ),
-          ),
-        );
+    when(
+      () => read.execute(
+        walletId: 'a',
+        exchangeOrdersMode: ExchangeOrdersMode.skip,
+      ),
+    ).thenAnswer(
+      (_) async => const Ok(
+        TransactionHistory(
+          transactions: [],
+          exchangeOrders: ExchangeOrdersPending(),
+        ),
+      ),
+    );
     when(() => read.execute(walletId: 'a')).thenAnswer((_) async {
       reads++;
       return const Ok(
@@ -114,7 +118,7 @@ void main() {
     when(
       () => read.execute(
         walletId: any(named: 'walletId'),
-        includeExchangeOrders: false,
+        exchangeOrdersMode: ExchangeOrdersMode.skip,
       ),
     ).thenAnswer(
       (_) async => const Ok(

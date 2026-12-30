@@ -86,12 +86,15 @@ void main() {
         openClient: (endpoint, _) => openClient(endpoint),
       ).limitOrders;
 
-  ExchangeLimitOrders repository(FakeBbxHttp mainnet, {FakeBbxHttp? testnet}) =>
-      fromClient(
-        (endpoint) => endpoint.host.startsWith('testnet')
-            ? (testnet ?? FakeBbxHttp()).client()
-            : mainnet.client(),
-      );
+  ExchangeLimitOrders repository(FakeBbxHttp mainnet, {FakeBbxHttp? testnet}) {
+    mainnet.endHistoryAfterFirstPage = true;
+    testnet?.endHistoryAfterFirstPage = true;
+    return fromClient(
+      (endpoint) => endpoint.host.startsWith('testnet')
+          ? (testnet ?? FakeBbxHttp()).client()
+          : mainnet.client(),
+    );
+  }
 
   ExchangeLimitOrders withClient(Bbx client) => fromClient((_) => client);
 

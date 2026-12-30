@@ -40,6 +40,9 @@ final class BullTextLink extends StatelessWidget {
   /// gives way to "…" so both ends stay readable. It is spoken whole.
   final bool oneLine;
 
+  /// Draws the text at caption size, for a dense row such as a coin's.
+  final bool small;
+
   const BullTextLink({
     super.key,
     required this.text,
@@ -54,6 +57,7 @@ final class BullTextLink extends StatelessWidget {
     this.bold = false,
     this.uppercase = false,
     this.oneLine = false,
+    this.small = false,
   });
 
   String _copiedMessage(BuildContext context) {
@@ -102,7 +106,11 @@ final class BullTextLink extends StatelessWidget {
     // Uppercase is the prototype's `.link`: the small tracked section label,
     // not body text.
     final style =
-        (uppercase ? context.bullType.sectionLabel : context.bullType.body)
+        (uppercase
+                ? context.bullType.sectionLabel
+                : small
+                ? context.bullType.caption
+                : context.bullType.body)
             .copyWith(color: color, fontWeight: bold ? FontWeight.w700 : null);
     Widget underlined(String value) => OffsetUnderline(
       text: value,

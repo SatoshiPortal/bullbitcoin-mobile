@@ -13,11 +13,7 @@
   "addressViewChangeAddressesComingSoon": "Adresses de change à venir",
   "addressViewChangeAddressesDescription": "Afficher les adresses de change du portefeuille",
   "addressViewerTitle": "Adresse",
-  "viewerTapToCopy": "Appuyez pour copier",
   "viewerViewInExplorer": "Voir dans l'explorateur",
-  "viewerCopyLink": "Copier le lien",
-  "viewerAddressTab": "Adresse",
-  "viewerPaymentUriTab": "URI de paiement",
   "addressViewErrorWalletNotFound": "Ce portefeuille est introuvable.",
   "addressViewErrorLoadFailed": "Impossible de charger vos adresses. Veuillez réessayer.",
   "copiedToClipboard": "Copié dans le presse-papiers",
@@ -28,5 +24,7 @@
   "exchangeDcaAddressLabelLightning": "Adresse Lightning",
   "destinationAmountFromQr": "{type} · {amount} sats depuis le QR",
   "comingSoonTitle": "Fonctionnalité bientôt disponible",
-  "sendTo": "À"
+  "sendTo": "À",
+  "copyDialogButton": "Copier",
+  "detailsShare": "Partager"
 }

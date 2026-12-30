@@ -137,6 +137,19 @@ final class _ExchangeAccessLifecycle implements ExchangeAccessLifecycle {
   int _generation = 0;
   int _authenticationGeneration = 0;
   _PendingCleanup? _pendingCleanup;
+  bool _expiryPendingMainnet = false;
+  bool _expiryPendingTestnet = false;
+
+  bool _isExpiryPending(bool isTestnet) =>
+      isTestnet ? _expiryPendingTestnet : _expiryPendingMainnet;
+
+  void _setExpiryPending(bool isTestnet, bool value) {
+    if (isTestnet) {
+      _expiryPendingTestnet = value;
+    } else {
+      _expiryPendingMainnet = value;
+    }
+  }
 
   static Future<void> _noSocket(
     ExchangeEnvironment _, {
@@ -219,10 +232,23 @@ final class _ExchangeAccessLifecycle implements ExchangeAccessLifecycle {
     return completer.future;
   }
 
-  Future<({bool? enabled, bool pending})> _read() async {
+  Future<
+    ({
+      bool? enabled,
+      bool pending,
+      bool expiryPendingMainnet,
+      bool expiryPendingTestnet,
+    })
+  >
+  _read() async {
     final raw = await _readPreference();
     if (raw == null) {
-      return (enabled: null, pending: false);
+      return (
+        enabled: null,
+        pending: false,
+        expiryPendingMainnet: false,
+        expiryPendingTestnet: false,
+      );
     }
     if (raw is! String) {
       throw const FormatException();
@@ -231,34 +257,80 @@ final class _ExchangeAccessLifecycle implements ExchangeAccessLifecycle {
     if (decoded is! Map<String, dynamic> ||
         (decoded['enabled'] != null && decoded['enabled'] is! bool) ||
         decoded['signOutPending'] is! bool ||
-        !decoded.containsKey('enabled')) {
+        !decoded.containsKey('enabled') ||
+        (decoded.containsKey('expiryPendingMainnet') &&
+            decoded['expiryPendingMainnet'] is! bool) ||
+        (decoded.containsKey('expiryPendingTestnet') &&
+            decoded['expiryPendingTestnet'] is! bool)) {
       throw const FormatException();
     }
+    final expiryMainnet = decoded['expiryPendingMainnet'] as bool? ?? false;
+    final expiryTestnet = decoded['expiryPendingTestnet'] as bool? ?? false;
+    _expiryPendingMainnet = expiryMainnet;
+    _expiryPendingTestnet = expiryTestnet;
     return (
       enabled: decoded['enabled'] as bool?,
       pending: decoded['signOutPending'] as bool,
+      expiryPendingMainnet: expiryMainnet,
+      expiryPendingTestnet: expiryTestnet,
     );
   }
 
   Future<bool> _write(
     bool enabled, {
     required bool pending,
+    bool? expiryPendingMainnet,
+    bool? expiryPendingTestnet,
     required bool Function() admit,
   }) {
     // Separate from the operation queue: journal promptly even during a slow
     // operation, but never let older preference writes overtake that journal.
     final write = _preferenceWrites.then((_) async {
       if (!admit()) return false;
+      final nextMainnet = expiryPendingMainnet ?? _expiryPendingMainnet;
+      final nextTestnet = expiryPendingTestnet ?? _expiryPendingTestnet;
       try {
-        return await _writePreference(
-          jsonEncode({'enabled': enabled, 'signOutPending': pending}),
+        final ok = await _writePreference(
+          jsonEncode({
+            'enabled': enabled,
+            'signOutPending': pending,
+            if (nextMainnet) 'expiryPendingMainnet': true,
+            if (nextTestnet) 'expiryPendingTestnet': true,
+          }),
         );
+        if (ok) {
+          _expiryPendingMainnet = nextMainnet;
+          _expiryPendingTestnet = nextTestnet;
+        }
+        return ok;
       } on Exception {
         return false;
       }
     });
     _preferenceWrites = write.then((_) {});
     return write;
+  }
+
+  Future<bool> _replayPendingExpiry({
+    required bool isTestnet,
+    required bool enabledForJournal,
+    required bool Function() admit,
+  }) async {
+    if (!_isExpiryPending(isTestnet)) return true;
+    var removed = false;
+    try {
+      final deleted = await _keys.deleteApiKey(isTestnet: isTestnet);
+      removed = deleted is Ok;
+    } on Exception catch (_) {}
+    final cookies = await _attempt(_clearCookies);
+    if (!removed || !cookies) return false;
+    return _write(
+      enabledForJournal,
+      pending: false,
+      expiryPendingMainnet: isTestnet ? null : false,
+      expiryPendingTestnet: isTestnet ? false : null,
+      admit: admit,
+    );
   }
 
   static ExchangeEnvironment _environment(bool isTestnet) =>
@@ -291,9 +363,32 @@ final class _ExchangeAccessLifecycle implements ExchangeAccessLifecycle {
           return await running;
         }
         final environment = _environment(await _readEnvironment());
-        final key = await _keys.readActiveApiKey(
-          isTestnet: environment == ExchangeEnvironment.testnet,
-        );
+        final isTestnet = environment == ExchangeEnvironment.testnet;
+        if (_isExpiryPending(!isTestnet)) {
+          await _replayPendingExpiry(
+            isTestnet: !isTestnet,
+            enabledForJournal: preference.enabled ?? true,
+            admit: () => token == _generation && _pendingCleanup == null,
+          );
+          if (token != _generation) return const Ok(null);
+        }
+        if (_isExpiryPending(isTestnet)) {
+          final cleared = await _replayPendingExpiry(
+            isTestnet: isTestnet,
+            enabledForJournal: preference.enabled ?? true,
+            admit: () => token == _generation && _pendingCleanup == null,
+          );
+          if (token != _generation) return const Ok(null);
+          if (!cleared) {
+            _apply(
+              preference.enabled == false
+                  ? const AccessFoundDisabled()
+                  : AccessKeyUnreadable(environment),
+            );
+            return const Err(ExchangeSessionClearFailure());
+          }
+        }
+        final key = await _keys.readActiveApiKey(isTestnet: isTestnet);
         if (token != _generation) {
           return const Ok(null);
         }
@@ -367,9 +462,32 @@ final class _ExchangeAccessLifecycle implements ExchangeAccessLifecycle {
           return const Err(ExchangePlatformNotAllowedFailure());
         }
         final environment = _environment(await _readEnvironment());
-        final key = await _keys.readActiveApiKey(
-          isTestnet: environment == ExchangeEnvironment.testnet,
-        );
+        final isTestnet = environment == ExchangeEnvironment.testnet;
+        if (_isExpiryPending(!isTestnet)) {
+          await _replayPendingExpiry(
+            isTestnet: !isTestnet,
+            enabledForJournal: choice || (preference.enabled ?? false),
+            admit: () => token == _generation && _pendingCleanup == null,
+          );
+          if (token != _generation || _pendingCleanup != null) {
+            return const Err(ExchangeUnexpectedFailure());
+          }
+        }
+        if (_isExpiryPending(isTestnet)) {
+          final cleared = await _replayPendingExpiry(
+            isTestnet: isTestnet,
+            enabledForJournal: choice || (preference.enabled ?? false),
+            admit: () => token == _generation && _pendingCleanup == null,
+          );
+          if (token != _generation || _pendingCleanup != null) {
+            return const Err(ExchangeUnexpectedFailure());
+          }
+          if (!cleared) {
+            _apply(AccessKeyUnreadable(environment));
+            return const Err(ExchangeSessionClearFailure());
+          }
+        }
+        final key = await _keys.readActiveApiKey(isTestnet: isTestnet);
         if (key case Err()) {
           return const Err(ExchangeApiKeyStorageFailure());
         }
@@ -488,7 +606,13 @@ final class _ExchangeAccessLifecycle implements ExchangeAccessLifecycle {
         return const Err(ExchangeSessionClearFailure());
       }
     }
-    final saved = await _write(cleanup.enabled, pending: false, admit: current);
+    final saved = await _write(
+      cleanup.enabled,
+      pending: false,
+      expiryPendingMainnet: false,
+      expiryPendingTestnet: false,
+      admit: current,
+    );
     if (!current()) return superseded;
     if (!saved) {
       _apply(const AccessSignOutFailed());
@@ -613,6 +737,8 @@ final class _ExchangeAccessLifecycle implements ExchangeAccessLifecycle {
         final saved = await _write(
           true,
           pending: false,
+          expiryPendingMainnet: isTestnet ? null : true,
+          expiryPendingTestnet: isTestnet ? true : null,
           admit: () =>
               _pendingCleanup == null &&
               _current == ExchangeAccessExpiring(session),
@@ -632,6 +758,22 @@ final class _ExchangeAccessLifecycle implements ExchangeAccessLifecycle {
         } on Exception catch (_) {}
         final cookies = await _attempt(_clearCookies);
         if (!removed || !cookies) {
+          _apply(AccessExpiryFailed(epoch));
+          return const Err(ExchangeSessionClearFailure());
+        }
+        final clearedMarker = await _write(
+          true,
+          pending: false,
+          expiryPendingMainnet: isTestnet ? null : false,
+          expiryPendingTestnet: isTestnet ? false : null,
+          admit: () =>
+              _pendingCleanup == null &&
+              _current == ExchangeAccessExpiring(session),
+        );
+        if (_current != ExchangeAccessExpiring(session)) {
+          return const Ok(null);
+        }
+        if (!clearedMarker) {
           _apply(AccessExpiryFailed(epoch));
           return const Err(ExchangeSessionClearFailure());
         }
@@ -675,11 +817,50 @@ final class _ExchangeAccessLifecycle implements ExchangeAccessLifecycle {
           !isCurrent()) {
         return const Err(ExchangeAuthenticationFailure());
       }
+      // Crash-safe 3-step sequence when an expired key is still pending cleanup:
+      // 1) delete expired key (+ atomic cache wipe) AND clear cookies,
+      // 2) clear expiryPending, 3) recheck admission and save new key.
+      var deletedExpiredKey = false;
+      if (_isExpiryPending(isTestnet)) {
+        final deleted = await _keys.deleteApiKey(isTestnet: isTestnet);
+        final cookiesCleared = await _attempt(_clearCookies);
+        if (deleted case Err()) {
+          return const Err(ExchangeSessionClearFailure());
+        }
+        deletedExpiredKey = true;
+        if (!cookiesCleared) {
+          _apply(AccessFoundSignedOut(_environment(isTestnet)));
+          return const Err(ExchangeSessionClearFailure());
+        }
+        final clearedMarker = await _write(
+          true,
+          pending: false,
+          expiryPendingMainnet: isTestnet ? null : false,
+          expiryPendingTestnet: isTestnet ? false : null,
+          admit: () => _pendingCleanup == null && acceptsKey(),
+        );
+        if (!clearedMarker) {
+          _setExpiryPending(isTestnet, true);
+          _apply(AccessFoundSignedOut(_environment(isTestnet)));
+          return const Err(ExchangeUnexpectedFailure());
+        }
+        if (!isCurrent() ||
+            !acceptsKey() ||
+            await _readEnvironment() != isTestnet ||
+            !acceptsKey() ||
+            !isCurrent()) {
+          _apply(AccessFoundSignedOut(_environment(isTestnet)));
+          return const Err(ExchangeAuthenticationFailure());
+        }
+      }
       final result = await _keys.saveApiKey(
         (generated as Ok).value,
         isTestnet: isTestnet,
       );
       if (result case Err()) {
+        if (deletedExpiredKey) {
+          _apply(AccessFoundSignedOut(_environment(isTestnet)));
+        }
         return const Err(ExchangeApiKeyStorageFailure());
       }
       // A committed native write cannot be undone by merely closing its view.
