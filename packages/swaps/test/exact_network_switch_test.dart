@@ -45,6 +45,8 @@ void main() {
           when(() => provider.isTestnet)
               .thenReturn(environment != NetworkEnv.mainnet);
           when(() => provider.updates).thenAnswer((_) => const Stream.empty());
+          when(() => provider.serverConnection)
+              .thenAnswer((_) => const Stream.empty());
           when(provider.close).thenAnswer((_) async {});
           return (store: _Store(), boltz: provider);
         }

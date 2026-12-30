@@ -22,6 +22,7 @@ import 'package:swaps/src/domain/entities/zero_conf_policy.dart';
 import 'package:swaps/src/domain/entities/swap.dart';
 import 'package:swaps/src/domain/entities/swap_master_key_info.dart';
 import 'package:swaps/src/domain/entities/swap_server.dart';
+import 'package:swaps/src/domain/entities/swap_server_connection.dart';
 import 'package:swaps/src/domain/entities/swap_tx_outspend.dart'
     hide SwapDirection;
 import 'package:swaps/src/domain/entities/swap_tx_outspend.dart' as outspend;
@@ -2122,6 +2123,10 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     () => getSwapLimitsAndFees(type),
     classify: classifySwapCreationFailure,
   );
+
+  @override
+  Stream<SwapServerConnectionEvent> get serverConnection =>
+      _boltz.connectionStream;
 
   @override
   Future<Result<void, SwapsFailure>> checkServer() => _guard(

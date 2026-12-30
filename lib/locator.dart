@@ -30,7 +30,11 @@ import 'package:bull_recoverbull/setup.dart';
 import 'package:overview/setup.dart';
 import 'package:overview/catalogue.dart';
 import 'package:overview/overview.dart'
-    show OngoingSwaps, OverviewAmountDisplay, OverviewHomeController;
+    show
+        CheckElectrumServerUsecase,
+        OngoingSwaps,
+        OverviewAmountDisplay,
+        OverviewHomeController;
 import 'package:startup/setup.dart';
 import 'package:startup/startup.dart';
 import 'package:provisioning/provisioning.dart';
@@ -882,6 +886,9 @@ class AppLocator {
         },
         proxyNeedsAttention: () async =>
             (await torProxy.check()).needsSettingsAttention,
+        checkElectrumServer: CheckElectrumServerUsecase(
+          locator<Electrum>().servers.check,
+        ),
         silentHome: SilentHomeObservation(locator<Silent>()),
         syncStarted: electrumSync.runsStarted.map(
           (event) => (key: event.key, runId: event.runId),

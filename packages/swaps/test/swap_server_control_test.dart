@@ -101,6 +101,8 @@ void main() {
     when(() => provider.isTestnet).thenReturn(false);
     when(() => provider.environment).thenReturn(NetworkEnv.mainnet);
     when(() => provider.updates).thenAnswer((_) => updates.stream);
+    when(() => provider.serverConnection)
+        .thenAnswer((_) => const Stream.empty());
     when(() => provider.close()).thenAnswer((_) async {});
     when(() => watcher.stop()).thenAnswer((_) async => const Ok(null));
     when(() => watcher.drained).thenAnswer((_) => Future.value());

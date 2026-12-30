@@ -48,6 +48,7 @@ void main() {
         readBackupWarning: () async => null,
         readPhysicalBackup: (_) async => false,
         proxyNeedsAttention: () async => false,
+        checkElectrumServer: offlineElectrumCheck,
         silentHome: SilentHomeObservation(h.silent),
         syncStarted: h.started.stream,
         syncFinished: h.finished.stream,
@@ -76,7 +77,7 @@ void main() {
       await home.refresh();
       expect(attempts, 1);
       expect(home.current.isRefreshing, isFalse);
-      expect(home.current.loadFailure, OverviewLoadFailure.balancesMayBeStale);
+      expect(home.current.loadFailure, isNull);
       expect(home.current.rows.single.balanceSat, 100);
       final messages = await log.readLogs();
       expect(

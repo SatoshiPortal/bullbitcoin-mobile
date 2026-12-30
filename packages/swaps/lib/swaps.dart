@@ -24,6 +24,7 @@ export 'package:swaps/src/domain/entities/zero_conf_policy.dart';
 export 'package:swaps/src/domain/entities/swap.dart';
 export 'package:swaps/src/domain/entities/swap_failure.dart';
 export 'package:swaps/src/domain/entities/swap_master_key_info.dart';
+export 'package:swaps/src/domain/entities/swap_server_connection.dart';
 export 'package:swaps/src/data/models/swap_model.dart';
 export 'package:swaps/src/domain/swap_store.dart';
 export 'package:swaps/src/domain/swap_resolver.dart';

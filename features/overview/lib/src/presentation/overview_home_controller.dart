@@ -8,10 +8,12 @@ import 'package:primitives/primitives.dart' show BitcoinNetwork, NetworkEnv, Ok;
 import 'package:silent/silent.dart' show SilentHomeObservation;
 import 'package:swap_feature/swap_feature.dart'
     show SwapActivity, SwapHomeServerCheck;
-import 'package:swaps/swaps.dart' show Swap;
+import 'package:swaps/swaps.dart' show Swap, SwapServerConnectionEvent;
 import 'package:sync/sync.dart' show WalletKey;
 
+import '../domain/check_electrum_server_usecase.dart';
 import '../domain/home_network_warnings.dart';
+import '../domain/home_swap_server_warning.dart';
 import '../domain/home_sync_pass.dart';
 import '../domain/ongoing_swaps.dart';
 import '../domain/overview_amount_display.dart';
@@ -43,20 +45,26 @@ final class OverviewHomeController
   final Future<bool?> Function() _readBackupWarning;
   final Future<bool?> Function(WalletKey) _readPhysicalBackup;
   final Future<bool> Function() _proxyNeedsAttention;
+  final CheckElectrumServerUsecase _checkElectrumServer;
   final SilentHomeObservation _silentHome;
+  final DateTime Function() _clock;
 
   final ValueNotifier<OverviewHomeState> _state = ValueNotifier(
     const OverviewHomeState.initial(),
   );
 
   late final HomeNetworkWarnings _networkWarnings = HomeNetworkWarnings(
-    _proxyNeedsAttention,
+    serverOnline: _checkElectrumServer.execute,
+    proxyNeedsAttention: _proxyNeedsAttention,
   );
   late final StreamSubscription<void> _catalogueSubscription;
   late final StreamSubscription<HomeSyncStart> _startedSubscription;
   late final StreamSubscription<WalletKey> _finishedSubscription;
   late final StreamSubscription<HomeElectrumOutcome> _electrumSubscription;
   late final StreamSubscription<bool> _activitySubscription;
+  late final StreamSubscription<SwapServerConnectionEvent>
+  _swapServerSubscription;
+  Timer? _swapServerClear;
   final Map<String, StreamSubscription<Swap>> _swapWatches = {};
   late final StreamSubscription<AmountDisplayPreferences?>
   _amountDisplaySubscription;
@@ -66,9 +74,7 @@ final class OverviewHomeController
   final _syncing = <WalletKey>{};
   final _syncRuns = <WalletKey, int>{};
   final _swaps = <Swap>[];
-  var _warnings = <WalletWarning>[];
-  var _swapServerUnreachable = false;
-  OverviewLoadFailure? _syncFailure;
+  final _swapServer = HomeSwapServerWarning();
   AmountDisplayPreferences? _amountPreferences;
   var _isRefreshing = false;
   var _isSyncPassActive = false;
@@ -86,7 +92,6 @@ final class OverviewHomeController
   Future<void>? _refresh;
   var _refreshGeneration = 0;
   var _swapsReadVersion = 0;
-  var _swapCheckVersion = 0;
   var _backupReadVersion = 0;
   var _silentRetired = false;
   String? _publishedMembership;
@@ -103,12 +108,14 @@ final class OverviewHomeController
     required this._readBackupWarning,
     required this._readPhysicalBackup,
     required this._proxyNeedsAttention,
+    required this._checkElectrumServer,
     required this._silentHome,
     required Stream<HomeSyncStart> syncStarted,
     required Stream<WalletKey> syncFinished,
     required Stream<HomeElectrumOutcome> electrumResults,
     this._swapActivity,
-  }) {
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now {
     _catalogueSubscription = _catalogue.changes.listen(
       (_) => _onCatalogueChanged(),
     );
@@ -116,6 +123,9 @@ final class OverviewHomeController
     _finishedSubscription = syncFinished.listen(_onSyncFinished);
     _electrumSubscription = electrumResults.listen(_enqueueElectrumOutcome);
     _activitySubscription = _sync.activity.listen(_onSyncActivity);
+    _swapServerSubscription = _swapServerCheck.connection().listen(
+      _onSwapServerConnection,
+    );
     _amountDisplaySubscription = _amountDisplay.watch().listen(
       _onAmountDisplay,
     );
@@ -237,6 +247,8 @@ final class OverviewHomeController
     await _finishedSubscription.cancel();
     await _electrumSubscription.cancel();
     await _activitySubscription.cancel();
+    await _swapServerSubscription.cancel();
+    _swapServerClear?.cancel();
     await _amountDisplaySubscription.cancel();
     for (final watch in _swapWatches.values) {
       await watch.cancel();
@@ -255,7 +267,6 @@ final class OverviewHomeController
     _swapsReadVersion++;
     _isRefreshing = true;
     _publish();
-    unawaited(_checkSwapServer());
     final refresh = _performRefresh(
       generation: generation,
       trigger: trigger,
@@ -272,17 +283,10 @@ final class OverviewHomeController
   }) async {
     if (retrySwaps) unawaited(_swapActivity?.retryOngoingSwaps());
     _refreshSilent();
-    final outcome = await _sync.sync(trigger: trigger);
+    await _sync.sync(trigger: trigger);
     if (_closed || generation != _refreshGeneration) return;
-    // A busy pass is still someone else's live work, not a failure. Anything
-    // else that failed means the rows kept their previous, possibly stale,
-    // balances.
     await _readSwaps();
     if (_closed || generation != _refreshGeneration) return;
-    _syncFailure = switch (outcome) {
-      HomeSyncOutcome.completed || HomeSyncOutcome.busy => null,
-      HomeSyncOutcome.failed => OverviewLoadFailure.balancesMayBeStale,
-    };
     unawaited(_verifyBackup());
     _refreshSilent();
     if (generation == _refreshGeneration) _isRefreshing = false;
@@ -299,16 +303,12 @@ final class OverviewHomeController
     if (retired) {
       _refreshGeneration++;
       _swapsReadVersion++;
-      _swapCheckVersion++;
       _isRefreshing = false;
-      _syncFailure = null;
       _swaps.clear();
       for (final watch in _swapWatches.values) {
         unawaited(watch.cancel());
       }
       _swapWatches.clear();
-      _warnings = [];
-      _swapServerUnreachable = false;
       _networkWarnings.reset();
       _syncRuns.clear();
     }
@@ -332,6 +332,7 @@ final class OverviewHomeController
       unawaited(_verifyBackup());
     }
     _syncing.removeWhere((key) => !keys.contains(key));
+    _networkWarnings.retain(defaults);
     _updateSilent(snapshot);
     _publish();
   }
@@ -378,13 +379,18 @@ final class OverviewHomeController
     return ended.isNotEmpty;
   }
 
-  Future<void> _checkSwapServer() async {
-    final version = ++_swapCheckVersion;
-    final reachable = await _swapServerCheck.reachable();
-    if (_closed || version != _swapCheckVersion) return;
-    if (_swapServerUnreachable == !reachable) return;
-    _swapServerUnreachable = !reachable;
-    _publish();
+  void _onSwapServerConnection(SwapServerConnectionEvent event) {
+    if (_closed) return;
+    final changed = _swapServer.record(event);
+    _swapServerClear?.cancel();
+    if (_swapServer.clearsAt case final clearsAt?) {
+      final wait = clearsAt.difference(_clock());
+      _swapServerClear = Timer(
+        wait.isNegative ? Duration.zero : wait,
+        _publish,
+      );
+    }
+    if (changed) _publish();
   }
 
   /// Keep the last completed decision for this wallet set while rereading.
@@ -476,20 +482,21 @@ final class OverviewHomeController
         _status != OverviewCatalogueStatus.revoked &&
         _status != OverviewCatalogueStatus.replacing &&
         _status != OverviewCatalogueStatus.closed &&
-        _wallets.any((wallet) => wallet.entry.key == outcome.key) &&
+        _wallets.any(
+          (wallet) => wallet.entry.isDefault && wallet.entry.key == outcome.key,
+        ) &&
         _syncRuns[outcome.key] == outcome.runId;
   }
 
   Future<void> _applyElectrumOutcome(HomeElectrumOutcome outcome) async {
     if (!_acceptsElectrumOutcome(outcome)) return;
-    final warnings = await _networkWarnings.update(
+    final applied = await _networkWarnings.update(
+      key: outcome.key,
       isLiquid: outcome.isLiquid,
       success: outcome.success,
       isCurrent: () => _acceptsElectrumOutcome(outcome),
     );
-    if (!_acceptsElectrumOutcome(outcome) || warnings == null) return;
-    _warnings = warnings;
-    _publish();
+    if (applied) _publish();
   }
 
   void _onSyncActivity(bool active) {
@@ -546,8 +553,13 @@ final class OverviewHomeController
       isRefreshing: _isRefreshing,
       isSyncPassActive: _isSyncPassActive,
       hideAmounts: _amountPreferences?.hideAmounts,
-      networkWarnings: List.unmodifiable(_warnings),
-      swapServerUnreachable: _swapServerUnreachable,
+      networkWarnings: List.unmodifiable(
+        _networkWarnings.visible(syncing: _syncing),
+      ),
+      swapServerUnreachable: _swapServer.visible(
+        swapsInProgress: _swaps.isNotEmpty,
+        now: _clock(),
+      ),
       loadFailure: _loadFailure(),
       ongoingSwaps: List.unmodifiable(_swaps),
       backupCard: _backupNeeded == true,
@@ -604,11 +616,14 @@ final class OverviewHomeController
         (wallet.entry.key.id, wallet.entry.masterFingerprint?.hex ?? ''),
   ].toString();
 
+  /// A wallet missing from the list must never go unexplained: it would read
+  /// as lost funds.
   OverviewLoadFailure? _loadFailure() => switch (_status) {
-    OverviewCatalogueStatus.unreadable => OverviewLoadFailure.loadFailed,
-    // The list loaded in part; the missing rows are why a balance can lag.
-    OverviewCatalogueStatus.partial => OverviewLoadFailure.balancesMayBeStale,
-    _ => _syncFailure,
+    OverviewCatalogueStatus.unreadable ||
+    OverviewCatalogueStatus.partial => OverviewLoadFailure.loadFailed,
+    _ when _networkWarnings.walletNotUpdated(syncing: _syncing) =>
+      OverviewLoadFailure.balancesMayBeStale,
+    _ => null,
   };
 
   /// Funds and no backup: the balances that can be read must hold something.

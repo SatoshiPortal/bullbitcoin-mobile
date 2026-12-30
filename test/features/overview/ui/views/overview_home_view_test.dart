@@ -130,6 +130,7 @@ void main() {
       'first',
       network: BitcoinNetwork.mainnet,
       label: 'First',
+      isDefault: true,
       balanceSat: 5,
     );
     h.source.publish(snapshot(OverviewCatalogueStatus.ready, [row]));
@@ -146,6 +147,8 @@ void main() {
     );
     await tester.pump();
     h.emitElectrum(row.entry.key, isLiquid: false, success: false);
+    await tester.runAsync(flushEvents);
+    h.emitElectrum(row.entry.key, isLiquid: false, success: false, runId: 2);
     await tester.pump();
     await tester.pump();
 
@@ -177,13 +180,10 @@ void main() {
     tester,
   ) async {
     final h = OverviewHomeHarness();
-    h.swapServer.isReachable = false;
     h.source.publish(emptySnapshot);
-    expect(h.swapServer.checks, 0);
     final router = await pumpHome(tester, h);
     await tester.pump();
 
-    expect(h.swapServer.checks, 1);
     expect(find.text('empty'), findsOneWidget);
     expect(find.byType(WalletPicker), findsNothing);
     expect(find.text('announcements'), findsNothing);
@@ -195,8 +195,8 @@ void main() {
     );
     await tester.runAsync(flushEvents);
     await tester.pumpAndSettle();
-    expect(h.swapServer.checks, 1);
-    expect(find.text('Swap down'), findsOneWidget);
+    expect(find.byType(WalletPicker), findsOneWidget);
+    expect(find.text('Swap down'), findsNothing);
 
     await disposeHome(tester, h, router);
   });
