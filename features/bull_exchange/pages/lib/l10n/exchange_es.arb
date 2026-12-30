@@ -528,6 +528,7 @@
   "limitOrderStatusFailed": "Fallida",
   "limitOrdersAccountUnavailableError": "No se pudieron cargar tu cuenta de Bull Bitcoin o tus saldos. Inténtalo de nuevo.",
   "limitOrderNotFoundError": "No se encontró esta orden límite.",
+  "limitOrdersAuthorizationUnavailable": "No se pudieron verificar todas las órdenes abiertas. La creación y la cancelación están en pausa.",
   "limitOrdersLoadError": "No se pudieron cargar las órdenes límite. Inténtalo de nuevo.",
   "limitOrderCancellationError": "No se pudo cancelar la orden límite. Inténtalo de nuevo.",
   "limitOrderDetailsEstimatedBitcoin": "Bitcoin estimado",

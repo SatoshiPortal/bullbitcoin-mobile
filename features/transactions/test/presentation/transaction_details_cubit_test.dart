@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bull_payjoin/bull_payjoin.dart';
+import 'package:exchange/exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
@@ -22,6 +23,8 @@ class _WatchTx extends Mock implements WatchWalletTransactionByTxIdUsecase {}
 class _Swap extends Mock implements GetTransactionSwapUsecase {}
 
 class _WatchSwap extends Mock implements WatchTransactionSwapUsecase {}
+
+class _Order extends Mock implements GetTransactionOrderUsecase {}
 
 class _ReceiverSessions extends Fake implements PayjoinSessions {
   final PayjoinReceiverSession session;
@@ -65,6 +68,8 @@ void main() {
   late _ByTxId byTxId;
   late _Swap swaps;
   late _WatchSwap swapEvents;
+  late _Order orders;
+  late ExchangeSession? exchangeSession;
   late TransactionDetailsCubit cubit;
 
   final sent = Transaction(walletTransaction: walletTx('tx'));
@@ -81,6 +86,8 @@ void main() {
         walletEvents: walletEvents,
         swaps: swaps,
         swapEvents: swapEvents,
+        orders: orders,
+        exchangeSession: () => exchangeSession,
         sessions: sessions,
       );
 
@@ -91,6 +98,12 @@ void main() {
     byTxId = _ByTxId();
     swaps = _Swap();
     swapEvents = _WatchSwap();
+    orders = _Order();
+    exchangeSession = const ExchangeSession(
+      environment: ExchangeEnvironment.testnet,
+      epoch: 1,
+      sessionId: 'test-session',
+    );
     cubit = createCubit();
     addTearDown(cubit.close);
   });
@@ -284,6 +297,179 @@ void main() {
     }
   });
 
+  test(
+    'a partial order stays visible while loading and retries after failure',
+    () async {
+      final seed = fiatOnlyPayOrder();
+      final initial = Completer<Result<Order, TransactionFailure>>();
+      final retry = Completer<Result<Order, TransactionFailure>>();
+      var count = 0;
+      when(() => orders.execute(seed.orderId))
+          .thenAnswer((_) => count++ == 0 ? initial.future : retry.future);
+      cubit.showTransaction(Transaction(order: seed));
+      expect(cubit.state.orderDetailsStatus, OrderDetailsStatus.loading);
+      expect(cubit.state.transaction?.order, same(seed));
+      initial.complete(const Err(TransactionOrderUnavailableFailure()));
+      await pumpEventQueue();
+      expect(cubit.state.orderDetailsStatus, OrderDetailsStatus.failedOffline);
+      expect(cubit.state.transaction?.order, same(seed));
+      expect(cubit.state.loadFailure, isNull);
+
+      final reload = cubit.retryOrderDetails();
+      expect(cubit.state.orderDetailsStatus, OrderDetailsStatus.loading);
+      retry.complete(Ok(seed));
+      await reload;
+      expect(cubit.state.orderDetailsStatus, OrderDetailsStatus.complete);
+      verify(() => orders.execute(seed.orderId)).called(2);
+    },
+  );
+
+  group('order details failures', () {
+    final seed = fiatOnlyPayOrder();
+
+    for (final linked in [false, true]) {
+      test(
+        'session change clears a pending order seed (linked=$linked)',
+        () async {
+          final pending = Completer<Result<Order, TransactionFailure>>();
+          when(() => orders.execute(seed.orderId))
+              .thenAnswer((_) => pending.future);
+          cubit.showTransaction(
+            linked ? sent.copyWith(order: seed) : Transaction(order: seed),
+          );
+          expect(cubit.state.orderDetailsStatus, OrderDetailsStatus.loading);
+
+          exchangeSession = null;
+          pending.complete(
+            linked ? const Err(TransactionNotFoundFailure()) : Ok(seed),
+          );
+          await pumpEventQueue();
+
+          expect(
+            cubit.state.orderDetailsStatus,
+            OrderDetailsStatus.notRequested,
+          );
+          expect(cubit.state.transaction, linked ? sent : null);
+          expect(cubit.state.failure, isNull);
+        },
+      );
+    }
+
+    test(
+      'a non-network failure during enrichment is not an offline state',
+      () async {
+        const failure = TransactionNotFoundFailure();
+        when(() => orders.execute(seed.orderId))
+            .thenAnswer((_) async => const Err(failure));
+
+        cubit.showTransaction(Transaction(order: seed));
+        await pumpEventQueue();
+
+        expect(cubit.state.orderDetailsStatus, OrderDetailsStatus.notRequested);
+        expect(cubit.state.transaction?.order, same(seed));
+        expect(cubit.state.failure, same(failure));
+      },
+    );
+
+    test(
+      'a failed refresh is recorded without removing complete details',
+      () async {
+        const failure = TransactionNotFoundFailure();
+        when(() => orders.execute(seed.orderId))
+            .thenAnswer((_) async => Ok(seed));
+        await cubit.initByOrderId(seed.orderId);
+        when(() => orders.execute(seed.orderId))
+            .thenAnswer((_) async => const Err(failure));
+
+        await cubit.refresh();
+
+        expect(cubit.state.orderDetailsStatus, OrderDetailsStatus.complete);
+        expect(cubit.state.transaction?.order, same(seed));
+        expect(cubit.state.failure, same(failure));
+      },
+    );
+
+    test('a live order does not suppress a failed details load', () async {
+      const failure = TransactionNotFoundFailure();
+      when(() => orders.execute(seed.orderId))
+          .thenAnswer((_) async => const Err(failure));
+      cubit.showOrder(seed);
+
+      await cubit.initByOrderId(seed.orderId);
+
+      expect(cubit.state.orderDetailsStatus, OrderDetailsStatus.notRequested);
+      expect(cubit.state.transaction?.order, same(seed));
+      expect(cubit.state.failure, same(failure));
+    });
+  });
+
+  group('showOrder', () {
+    final seed = fiatOnlyPayOrder();
+    final completed = seed.copyWith(orderStatus: OrderStatus.completed);
+
+    test(
+      'updates a complete order without replacing the wallet transaction',
+      () async {
+        when(() => orders.execute(seed.orderId))
+            .thenAnswer((_) async => Ok(seed));
+        cubit.showTransaction(sent.copyWith(order: seed));
+        await pumpEventQueue();
+        expect(cubit.state.orderDetailsStatus, OrderDetailsStatus.complete);
+
+        cubit.showOrder(completed);
+
+        expect(cubit.state.transaction, sent.copyWith(order: completed));
+        expect(cubit.state.orderDetailsStatus, OrderDetailsStatus.complete);
+        verify(() => orders.execute(seed.orderId)).called(1);
+      },
+    );
+
+    test(
+      'does not enter loading after an offline failure without a retry',
+      () async {
+        when(() => orders.execute(seed.orderId)).thenAnswer(
+          (_) async => const Err(TransactionOrderUnavailableFailure()),
+        );
+        cubit.showTransaction(Transaction(order: seed));
+        await pumpEventQueue();
+        expect(
+          cubit.state.orderDetailsStatus,
+          OrderDetailsStatus.failedOffline,
+        );
+
+        cubit.showOrder(completed);
+
+        expect(
+          cubit.state.orderDetailsStatus,
+          OrderDetailsStatus.failedOffline,
+        );
+        expect(cubit.state.transaction?.order, same(completed));
+        verify(() => orders.execute(seed.orderId)).called(1);
+      },
+    );
+
+    test(
+      'a live order renders without entering the history loading state',
+      () async {
+        final pending = Completer<Result<Order, TransactionFailure>>();
+        when(() => orders.execute(seed.orderId))
+            .thenAnswer((_) => pending.future);
+
+        cubit.showOrder(seed);
+        final load = cubit.initByOrderId(seed.orderId);
+
+        expect(cubit.state.transaction?.order, same(seed));
+        expect(cubit.state.orderDetailsStatus, OrderDetailsStatus.notRequested);
+        pending.complete(Ok(seed));
+        await load;
+        expect(cubit.state.orderDetailsStatus, OrderDetailsStatus.complete);
+        cubit.showOrder(completed);
+        expect(cubit.state.transaction?.order, same(completed));
+        expect(cubit.state.orderDetailsStatus, OrderDetailsStatus.complete);
+      },
+    );
+  });
+
   for (final incoming in [true, false]) {
     test(
       'a refund needs an incoming credit in the source wallet ($incoming)',
@@ -324,6 +510,46 @@ void main() {
   }
 
   group('showTransaction', () {
+    test(
+      'a wallet reload prefers a fresh order over the pinned order',
+      () async {
+        final seed = fiatOnlyPayOrder();
+        final completed = seed.copyWith(orderStatus: OrderStatus.completed);
+        when(() => orders.execute(seed.orderId))
+            .thenAnswer((_) async => Ok(seed));
+        when(() => wallets.execute('wallet'))
+            .thenAnswer((_) async => Ok(wallet));
+        when(() => walletEvents.execute(txId: 'tx', walletId: 'wallet'))
+            .thenAnswer((_) => const Stream<WalletTransaction>.empty());
+        when(() => byTxId.execute('tx'))
+            .thenAnswer((_) async => Ok([sent.copyWith(order: seed)]));
+        cubit.showTransaction(sent.copyWith(order: seed), walletId: 'wallet');
+        await pumpEventQueue();
+        await cubit.initByWalletTxId('tx', walletId: 'wallet');
+        expect(cubit.state.transaction?.order, same(seed));
+
+        when(() => byTxId.execute('tx'))
+            .thenAnswer((_) async => Ok([sent.copyWith(order: completed)]));
+        await cubit.refresh();
+
+        expect(cubit.state.transaction?.order, same(completed));
+        expect(cubit.state.orderDetailsStatus, OrderDetailsStatus.complete);
+
+        when(() => byTxId.execute('tx')).thenAnswer((_) async => Ok([sent]));
+        await cubit.refresh();
+        expect(cubit.state.transaction?.order, same(completed));
+
+        exchangeSession = const ExchangeSession(
+          environment: ExchangeEnvironment.testnet,
+          epoch: 2,
+          sessionId: 'other-session',
+        );
+        await cubit.refresh();
+        expect(cubit.state.transaction, sent);
+        expect(cubit.state.orderDetailsStatus, OrderDetailsStatus.notRequested);
+      },
+    );
+
     test('shows the transaction at once, then its wallet', () async {
       when(() => wallets.execute('wallet')).thenAnswer((_) async => Ok(wallet));
 

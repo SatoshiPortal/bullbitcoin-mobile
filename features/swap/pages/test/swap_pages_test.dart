@@ -107,7 +107,7 @@ Widget _internalReview({
           (kind: SwapFeeLineKind.transferFee, sats: 250),
         ],
         totalSats: 468,
-        afterTotal: [(kind: SwapFeeLineKind.expectedCredit, sats: 99549)],
+        afterTotal: [(kind: SwapFeeLineKind.amountToReceive, sats: 99549)],
         transferFeePercent: transferFeePercent,
       ),
       warnings: [],
@@ -1022,7 +1022,7 @@ void main() {
                   ],
                   totalSats: 100933,
                   afterTotal: [
-                    (kind: SwapFeeLineKind.expectedCredit, sats: 1234567),
+                    (kind: SwapFeeLineKind.amountToReceive, sats: 1234567),
                   ],
                   transferFeePercent: null,
                 ),

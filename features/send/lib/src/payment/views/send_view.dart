@@ -2394,7 +2394,7 @@ class SendSucessView extends StatelessWidget {
                     ),
                   ] else if (orderSwap?.localStatus ==
                           OrderSwapLocalStatus.refunded ||
-                      boltzSwap?.status == SwapStatus.refunded ||
+                      boltzSwap?.shownStatus == SwapStatus.refunded ||
                       chainSwap?.refundTxid != null ||
                       lightningSwap?.refundTxid != null) ...[
                     BullText(
@@ -2416,7 +2416,7 @@ class SendSucessView extends StatelessWidget {
                       orderSwap?.localStatus == OrderSwapLocalStatus.expired ||
                       boltzSwap?.status == SwapStatus.failed ||
                       boltzSwap?.status == SwapStatus.expired ||
-                      boltzSwap?.status == SwapStatus.refundable) ...[
+                      boltzSwap?.shownStatus == SwapStatus.refundable) ...[
                     BullText(
                       context.loc.sendSwapRefundInProgress,
                       style: context.bullType.subtitle.copyWith(

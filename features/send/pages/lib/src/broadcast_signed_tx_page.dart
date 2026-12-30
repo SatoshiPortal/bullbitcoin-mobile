@@ -433,7 +433,7 @@ class BroadcastTransactionReview extends StatelessWidget {
         null => null,
       }),
       if (data.totalDebitedSat case final total?)
-        _fact(copy.sendTotalDebited, sats(total, debit: true)),
+        _fact(copy.sendReviewTotalToSend, sats(total, debit: true)),
     ],
   );
 

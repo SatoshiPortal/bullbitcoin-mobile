@@ -386,6 +386,25 @@ void main() {
       }
     });
 
+    test(
+      'malformed or missing order details are not a retryable load failure',
+      () async {
+        for (final http in [
+          FakeBbxHttp(
+            body: {
+              'result': {'orderId': 'o-1'},
+            },
+          ),
+          FakeBbxHttp(status: 404, body: const {}),
+        ]) {
+          expect(
+            await _repository(http).getOrder('o-1'),
+            _fails(isA<ExchangeUnexpectedFailure>()),
+          );
+        }
+      },
+    );
+
     test('a JSON-RPC rejection omits its message', () async {
       expect(
         await _repository(FakeBbxHttp(body: _rpcError)).getOrder('o-1'),

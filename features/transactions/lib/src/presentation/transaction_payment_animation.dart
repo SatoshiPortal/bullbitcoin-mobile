@@ -20,6 +20,7 @@ import 'package:transactions/src/domain/transaction_payment_projection.dart';
 import 'package:transactions/src/domain/transaction_settlement.dart';
 import 'package:transactions/src/presentation/blocs/transaction_details/transaction_details_cubit.dart';
 import 'package:transactions/src/presentation/exchange_order_animation.dart';
+import 'package:transactions/src/presentation/transactions_localizations_x.dart';
 
 /// What the payment status view plays for one transaction.
 final class TransactionPaymentAnimation {
@@ -134,15 +135,13 @@ final class TransactionPaymentAnimation {
       amountQualifier:
           explanation == null && isEstimate && sats != null && sats > 0
           ? switch (amount.qualifier) {
-              DetailsQualifier.expectedCredit => TransactionPaymentText.word(
-                TransactionPaymentWord.amountExpectedCredit,
+              DetailsQualifier.toReceive => TransactionPaymentText.word(
+                TransactionPaymentWord.amountToReceive,
               ),
-              DetailsQualifier.requestExpired => TransactionPaymentText.word(
-                TransactionPaymentWord.amountRequestedNotReceived,
+              DetailsQualifier.notReceived => TransactionPaymentText.word(
+                TransactionPaymentWord.amountNotReceived,
               ),
-              _ => TransactionPaymentText.word(
-                TransactionPaymentWord.amountRequested,
-              ),
+              _ => null,
             }
           : null,
     );
@@ -220,6 +219,16 @@ TransactionPaymentAnimation? transactionPaymentAnimation(
   }
   return null;
 }
+
+/// The title of the status page of [swap], such as "Sending payment…", for the
+/// notices that lead to it.
+String swapPaymentTitle(BuildContext context, Swap swap) => _boltzSwap(
+  swap,
+  context.loc,
+  payment: TransactionPaymentProjection(Transaction(swap: swap)),
+  confirmed: false,
+  observed: null,
+).status.resolve(context);
 
 TransactionPaymentText _current(BullPaymentProgress progress) =>
     TransactionPaymentText.text(
@@ -939,9 +948,6 @@ TransactionPaymentAnimation? _genericOrder(
     amountSat: _orderDisplaySats(order),
     fiatAmount: _orderDisplayFiat(order),
     amountIsFunded: _orderPayinObserved(order),
-    amountQualifier: _orderPayinPending(order)
-        ? TransactionPaymentText.word(TransactionPaymentWord.amountUnfunded)
-        : null,
   );
 }
 
@@ -968,8 +974,3 @@ bool _orderPayinObserved(Order order) =>
       OrderPayinStatus.underReview => true,
       _ => false,
     };
-
-bool _orderPayinPending(Order order) =>
-    !order.isPayoutCompleted &&
-    (order.payinStatus == OrderPayinStatus.awaitingPayment ||
-        order.payinStatus == OrderPayinStatus.notStarted);

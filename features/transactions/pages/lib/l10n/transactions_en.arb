@@ -1,16 +1,4 @@
 {
-  "paymentAmountExpectedCredit": "Expected payment",
-  "@paymentAmountExpectedCredit": {
-    "description": "Qualifies the estimated amount the destination wallet should receive before the payment is observed"
-  },
-  "paymentAmountRequestedNotReceived": "Requested amount · not received",
-  "@paymentAmountRequestedNotReceived": {
-    "description": "Qualifies a requested amount that never arrived in an expired Payjoin receiver session"
-  },
-  "paymentAmountUnfunded": "Not funded",
-  "@paymentAmountUnfunded": {
-    "description": "Qualifies the unsigned quote for a payment order whose funds have not been received"
-  },
   "@@locale": "en",
   "coreSwapsStatusPending": "Pending",
   "@coreSwapsStatusPending": {
@@ -180,14 +168,6 @@
   "@transactionDetailTitle": {
     "description": "Title for transaction details screen"
   },
-  "transactionDetailTransferProgress": "Swap Progress",
-  "@transactionDetailTransferProgress": {
-    "description": "Title for ongoing transfer details"
-  },
-  "transactionDetailSwapProgress": "Swap Progress",
-  "@transactionDetailSwapProgress": {
-    "description": "Title for ongoing swap details"
-  },
   "transactionDetailAddNote": "Add note",
   "@transactionDetailAddNote": {
     "description": "Button label to add a note to a transaction"
@@ -268,30 +248,6 @@
   "@transactionStatusPending": {
     "description": "Status label for pending transactions"
   },
-  "transactionStatusTransferCompleted": "Swap Completed",
-  "@transactionStatusTransferCompleted": {
-    "description": "Status label for completed transfers"
-  },
-  "transactionStatusTransferInProgress": "Swap In Progress",
-  "@transactionStatusTransferInProgress": {
-    "description": "Status label for transfers in progress"
-  },
-  "transactionStatusTransferFailed": "Swap Failed",
-  "@transactionStatusTransferFailed": {
-    "description": "Status label for failed transfers"
-  },
-  "transactionStatusSwapFailed": "Swap Failed",
-  "@transactionStatusSwapFailed": {
-    "description": "Status label for failed swaps"
-  },
-  "transactionStatusTransferExpired": "Swap Expired",
-  "@transactionStatusTransferExpired": {
-    "description": "Status label for expired transfers"
-  },
-  "transactionStatusSwapExpired": "Swap Expired",
-  "@transactionStatusSwapExpired": {
-    "description": "Status label for expired swaps"
-  },
   "transactionNotesLabel": "Transaction notes",
   "@transactionNotesLabel": {
     "description": "Label for transaction notes section"
@@ -307,106 +263,6 @@
   "transactionPayjoinSendWithout": "Send without Payjoin",
   "@transactionPayjoinSendWithout": {
     "description": "Button label to send transaction without payjoin"
-  },
-  "transactionSwapStatusTransferStatus": "Swap Status",
-  "@transactionSwapStatusTransferStatus": {
-    "description": "Header for transfer status section"
-  },
-  "transactionSwapStatusSwapStatus": "Swap Status",
-  "@transactionSwapStatusSwapStatus": {
-    "description": "Header for swap status section"
-  },
-  "transactionSwapDescLnReceivePending": "Your swap has been initiated. We are waiting for a payment to be received on the Lightning Network.",
-  "@transactionSwapDescLnReceivePending": {
-    "description": "Description for pending Lightning receive swap"
-  },
-  "transactionSwapDescLnReceiveClaimable": "The on-chain transaction has been confirmed. We are now claiming the funds to complete your swap.",
-  "@transactionSwapDescLnReceiveClaimable": {
-    "description": "Description for claimable Lightning receive swap"
-  },
-  "transactionSwapDescLnReceiveCompleted": "Your swap has been completed successfully! The funds should now be available in your wallet.",
-  "@transactionSwapDescLnReceiveCompleted": {
-    "description": "Description for completed Lightning receive swap"
-  },
-  "transactionSwapDescLnReceiveFailed": "There was an issue with your swap. Please contact support if funds have not been returned within 24 hours.",
-  "@transactionSwapDescLnReceiveFailed": {
-    "description": "Description for failed Lightning receive swap"
-  },
-  "transactionSwapDescLnReceiveExpired": "This swap has expired. Any funds sent will be automatically returned to the sender.",
-  "@transactionSwapDescLnReceiveExpired": {
-    "description": "Description for expired Lightning receive swap"
-  },
-  "transactionSwapDescLnReceiveDefault": "Your swap is in progress. This process is automated and may take some time to complete.",
-  "@transactionSwapDescLnReceiveDefault": {
-    "description": "Default description for Lightning receive swap"
-  },
-  "transactionSwapDescLnSendPending": "Your swap has been initiated. We are broadcasting the on-chain transaction to lock your funds.",
-  "@transactionSwapDescLnSendPending": {
-    "description": "Description for pending Lightning send swap"
-  },
-  "transactionSwapDescLnSendCompleted": "The Lightning payment has been sent successfully! Your swap is now complete.",
-  "@transactionSwapDescLnSendCompleted": {
-    "description": "Description for completed Lightning send swap"
-  },
-  "transactionSwapDescLnSendFailed": "There was an issue with your swap. Your funds will be returned to your wallet automatically.",
-  "@transactionSwapDescLnSendFailed": {
-    "description": "Description for failed Lightning send swap"
-  },
-  "transactionSwapDescLnSendExpired": "This swap has expired. Your funds will be automatically returned to your wallet.",
-  "@transactionSwapDescLnSendExpired": {
-    "description": "Description for expired Lightning send swap"
-  },
-  "transactionSwapDescLnSendDefault": "Your swap is in progress. This process is automated and may take some time to complete.",
-  "@transactionSwapDescLnSendDefault": {
-    "description": "Default description for Lightning send swap"
-  },
-  "transactionSwapDescChainPending": "Your swap has been created but not initiated yet.",
-  "@transactionSwapDescChainPending": {
-    "description": "Description for pending chain swap"
-  },
-  "transactionSwapDescChainClaimable": "The lockup transaction has been confirmed. You are now claiming the funds to complete your swap.",
-  "@transactionSwapDescChainClaimable": {
-    "description": "Description for claimable chain swap"
-  },
-  "transactionSwapDescChainRefundable": "The swap will be refunded. Your funds will be returned to your wallet automatically.",
-  "@transactionSwapDescChainRefundable": {
-    "description": "Description for refundable chain swap"
-  },
-  "transactionSwapDescChainCompleted": "Your swap has been completed successfully! The funds should now be available in your wallet.",
-  "@transactionSwapDescChainCompleted": {
-    "description": "Description for completed chain swap"
-  },
-  "transactionSwapDescChainFailed": "There was an issue with your swap. Please contact support if funds have not been returned within 24 hours.",
-  "@transactionSwapDescChainFailed": {
-    "description": "Description for failed chain swap"
-  },
-  "transactionSwapDescChainExpired": "This swap has expired. Your funds will be automatically returned to your wallet.",
-  "@transactionSwapDescChainExpired": {
-    "description": "Description for expired chain swap"
-  },
-  "transactionSwapDescChainDefault": "Your swap is in progress. This process is automated and may take some time to complete.",
-  "@transactionSwapDescChainDefault": {
-    "description": "Default description for chain swap"
-  },
-  "transactionSwapInfoChainDelay": "On-chain swaps may take some time to complete due to blockchain confirmation times.",
-  "@transactionSwapInfoChainDelay": {
-    "description": "Additional info about chain transfer delays"
-  },
-  "transactionSwapInfoClaimableTransfer": "The swap will be completed automatically within a few seconds. If not, you can attempt a manual claim by clicking the \"Retry Swap Claim\" button.",
-  "@transactionSwapInfoClaimableTransfer": {
-    "description": "Additional info for claimable transfers"
-  },
-  "transactionSwapInfoClaimableSwap": "The swap will be completed automatically within a few seconds. If not, you can attempt a manual claim by clicking the \"Retry Swap Claim\" button.",
-  "@transactionSwapInfoClaimableSwap": {
-    "description": "Additional info for claimable swaps"
-  },
-  "transactionSwapInfoRefundableTransfer": "This swap will be refunded automatically within a few seconds. If not, you can attempt a manual refund by clicking the \"Retry Swap Refund\" button.",
-  "@transactionSwapInfoRefundableTransfer": {
-    "description": "Additional info for refundable transfers"
-  },
-  "transactionSwapInfoRefundableSwap": "This swap will be refunded automatically within a few seconds. If not, you can attempt a manual refund by clicking the \"Retry Swap Refund\" button.",
-  "@transactionSwapInfoRefundableSwap": {
-    "description": "Additional info for refundable swaps"
   },
   "transactionListOngoingTransfersTitle": "Ongoing Swaps",
   "@transactionListOngoingTransfersTitle": {
@@ -495,6 +351,18 @@
   "transactionOrderLabelOriginCedula": "Origin Cedula",
   "@transactionOrderLabelOriginCedula": {
     "description": "Label for origin cedula in fiat payment order"
+  },
+  "transactionOrderLabelClaveDeRastreo": "Tracking Key",
+  "@transactionOrderLabelClaveDeRastreo": {
+    "description": "Label for the tracking key (clave de rastreo) of a SPEI payout"
+  },
+  "transactionOrderLabelCepLink": "CEP Link",
+  "@transactionOrderLabelCepLink": {
+    "description": "Label for the CEP of a SPEI payout, the receipt of the Mexican central bank"
+  },
+  "transactionOrderSeeCepReceipt": "See CEP receipt",
+  "@transactionOrderSeeCepReceipt": {
+    "description": "Link that opens the CEP receipt of a SPEI payout"
   },
   "transactionDetailAccelerate": "Speed up",
   "@transactionDetailAccelerate": {
@@ -688,10 +556,6 @@
   "@transactionHistoryTitle": {
     "description": "Title for the transaction history page and settings entry"
   },
-  "exportTransactionsDescription": "Export all your wallet transactions (Bitcoin, Liquid, Lightning and swaps) as a CSV file. Optionally filter by date range.",
-  "@exportTransactionsDescription": {
-    "description": "Description of the CSV export functionality"
-  },
   "exportTransactionsStartDate": "Start date",
   "@exportTransactionsStartDate": {
     "description": "Label for the export start date field"
@@ -847,6 +711,18 @@
   "transactionOrderTypeBalanceAdjustment": "Balance Adjustment",
   "@transactionOrderTypeBalanceAdjustment": {
     "description": "Order type of an exchange balance adjustment"
+  },
+  "transactionListExchangeOrdersStale": "Showing cached exchange orders — couldn’t refresh.",
+  "@transactionListExchangeOrdersStale": {
+    "description": "Warns that cached exchange orders are visible because refresh failed"
+  },
+  "transactionOrderDetailsLoading": "Loading full order details…",
+  "@transactionOrderDetailsLoading": {
+    "description": "Inline label while fetching details beyond the cached order summary"
+  },
+  "transactionOrderDetailsOffline": "Full order details unavailable offline",
+  "@transactionOrderDetailsOffline": {
+    "description": "Inline warning when only the cached order summary is available"
   },
   "transactionListExchangeOrdersUnavailable": "Exchange orders could not be loaded.",
   "@transactionListExchangeOrdersUnavailable": {
@@ -1080,45 +956,9 @@
   "@txDetailsExchangeOrder": {
     "description": "Transaction details: Exchange order"
   },
-  "txDetailsExpectedCredit": "Expected payment",
-  "@txDetailsExpectedCredit": {
-    "description": "Transaction details: Expected payment"
-  },
-  "txDetailsDestinationCredit": "Amount received",
-  "@txDetailsDestinationCredit": {
-    "description": "Transaction details: Amount received"
-  },
-  "txDetailsDestinationQuoteRefundPending": "Expected amount · Refund pending",
-  "@txDetailsDestinationQuoteRefundPending": {
-    "description": "Transaction details: Expected amount · Refund pending"
-  },
   "txDetailsRefundCredit": "Refunded amount",
   "@txDetailsRefundCredit": {
     "description": "Transaction details: Refunded amount"
-  },
-  "txDetailsFundingSent": "Sent",
-  "@txDetailsFundingSent": {
-    "description": "Transaction details: Sent"
-  },
-  "txDetailsFundingRefundPending": "Amount sent · Refund pending",
-  "@txDetailsFundingRefundPending": {
-    "description": "Transaction details: Amount sent · Refund pending"
-  },
-  "txDetailsRequested": "Requested amount",
-  "@txDetailsRequested": {
-    "description": "Transaction details: Requested amount"
-  },
-  "txDetailsRequestExpired": "Requested amount · Expired, not received",
-  "@txDetailsRequestExpired": {
-    "description": "Transaction details: Requested amount · Expired, not received"
-  },
-  "txDetailsNotFundedExpired": "Not funded · Expired",
-  "@txDetailsNotFundedExpired": {
-    "description": "Transaction details: Not funded · Expired"
-  },
-  "txDetailsPayWith": "Pay with",
-  "@txDetailsPayWith": {
-    "description": "Transaction details: Pay with"
   },
   "txDetailsShare": "Share",
   "@txDetailsShare": {
@@ -1127,10 +967,6 @@
   "txDetailsCopy": "Copy",
   "@txDetailsCopy": {
     "description": "Transaction details: Copy"
-  },
-  "txDetailsSave": "Save",
-  "@txDetailsSave": {
-    "description": "Transaction details: Save"
   },
   "txDetailsLoading": "Loading",
   "@txDetailsLoading": {
@@ -1180,10 +1016,6 @@
   "@txDetailsRefundFeeExplanation": {
     "description": "Transaction details: The refund only incurred lockup and refund network fees."
   },
-  "txDetailsDestinationQuote": "Expected amount",
-  "@txDetailsDestinationQuote": {
-    "description": "Transaction details: Expected amount"
-  },
   "txDetailsFeeExplanation": "Fee amounts shown are for this payment.",
   "@txDetailsFeeExplanation": {
     "description": "Transaction details: Fee amounts shown are for this payment."
@@ -1196,14 +1028,6 @@
         "type": "String"
       }
     }
-  },
-  "txDetailsOriginalFunding": "Amount sent",
-  "@txDetailsOriginalFunding": {
-    "description": "Transaction details: Amount sent"
-  },
-  "txDetailsRecipientAmount": "Recipient amount",
-  "@txDetailsRecipientAmount": {
-    "description": "Transaction details: Recipient amount"
   },
   "txDetailsStatusTitle": "Transaction status",
   "@txDetailsStatusTitle": {
@@ -1224,6 +1048,14 @@
   "txDetailsNetworkFee": "Network fee",
   "@txDetailsNetworkFee": {
     "description": "Mining fee for the network transaction"
+  },
+  "txDetailsAmountToReceive": "Amount to receive",
+  "@txDetailsAmountToReceive": {
+    "description": "Label of an amount that is still to be received"
+  },
+  "txDetailsNotReceived": "Not received",
+  "@txDetailsNotReceived": {
+    "description": "Label of an amount that was asked for and never came"
   },
   "txDetailsLockupAmount": "Amount sent to swap",
   "@txDetailsLockupAmount": {
@@ -1260,10 +1092,6 @@
   "activityNoMatches": "No transactions match this filter.",
   "@activityNoMatches": {
     "description": "Message when Activity exists but no transaction or order matches the selected filter."
-  },
-  "activityApply": "Apply",
-  "@activityApply": {
-    "description": "Button that applies the draft filter choice and closes the Activity filter sheet."
   },
   "activityReceive": "Receive",
   "@activityReceive": {
@@ -1874,6 +1702,10 @@
         "type": "String"
       }
     }
+  },
+  "paymentOrderCreditDelayedDetails": "Adding the money to your balance is taking longer than usual. Please ask us about this order.",
+  "@paymentOrderCreditDelayedDetails": {
+    "description": "Under the status of a sell order whose money is late in reaching the user's own balance"
   },
   "paymentOrderPayoutDelayedDetails": "Paying your recipient is taking longer than usual. Please ask us about this order.",
   "@paymentOrderPayoutDelayedDetails": {

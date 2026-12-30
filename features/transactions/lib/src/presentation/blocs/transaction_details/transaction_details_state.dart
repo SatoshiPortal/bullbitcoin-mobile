@@ -1,5 +1,7 @@
 part of 'transaction_details_cubit.dart';
 
+enum OrderDetailsStatus { notRequested, loading, failedOffline, complete }
+
 @freezed
 sealed class TransactionDetailsState with _$TransactionDetailsState {
   const factory TransactionDetailsState({
@@ -15,6 +17,8 @@ sealed class TransactionDetailsState with _$TransactionDetailsState {
     @Default(false) bool isBroadcastingPayjoinOriginalTx,
     @Default(false) bool isRetryingPayjoinProposal,
     @Default(false) bool retryingSwap,
+    @Default(OrderDetailsStatus.notRequested)
+    OrderDetailsStatus orderDetailsStatus,
     TransactionFailure? failure,
   }) = _TransactionDetailsState;
   const TransactionDetailsState._();

@@ -1,4 +1,5 @@
 import 'package:bull_payjoin/bull_payjoin.dart';
+import 'package:exchange/exchange.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:swaps/swaps.dart';
 import 'package:transactions/testing.dart';
@@ -48,6 +49,8 @@ TransactionDetailsCubit detailsCubitFixture({
   GetTransactionsByTxIdUsecase? byTxId,
   GetTransactionSwapUsecase? swaps,
   WatchTransactionSwapUsecase? swapEvents,
+  GetTransactionOrderUsecase? orders,
+  ExchangeSession? Function()? exchangeSession,
 }) => TransactionDetailsCubit(
   getTransactionWalletUsecase: wallets,
   getTransactionsByTxIdUsecase: byTxId ?? _ByTxId(),
@@ -64,7 +67,7 @@ TransactionDetailsCubit detailsCubitFixture({
   waitForPayjoinStorageUsecase: WaitForPayjoinStorageUsecase(
     untilReopened ?? () async {},
   ),
-  getTransactionOrderUsecase: _Order(),
+  getTransactionOrderUsecase: orders ?? _Order(),
   watchTransactionSwapUsecase: swapEvents ?? _WatchSwap(),
   watchPayjoinUsecase: sessions == null
       ? _WatchPayjoin()
@@ -76,4 +79,5 @@ TransactionDetailsCubit detailsCubitFixture({
   broadcastOriginalTransactionUsecase: _Broadcast(),
   retryPayjoinProposalUsecase: _RetryPayjoin(),
   retrySwapUsecase: _RetrySwap(),
+  currentExchangeSession: exchangeSession,
 );

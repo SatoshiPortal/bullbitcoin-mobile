@@ -143,6 +143,8 @@ Order orderFromBbxApi(bbx.OrderSummary s, {required bool isTestnet}) {
         bip21URI: s.bip21URI,
         payjoinDetails: payjoinDetailsObj,
         isTestnet: isTestnet,
+        claveDeRastreo: s.claveDeRastreo,
+        cepLink: s.cepLink,
       );
     case OrderType.fiatPayment:
       return Order.fiatPayment(
@@ -190,6 +192,8 @@ Order orderFromBbxApi(bbx.OrderSummary s, {required bool isTestnet}) {
         referenceNumber: s.referenceNumber,
         originName: s.originName,
         originCedula: s.originCedula,
+        claveDeRastreo: s.claveDeRastreo,
+        cepLink: s.cepLink,
       );
     case OrderType.funding:
       return Order.funding(
@@ -253,6 +257,8 @@ Order orderFromBbxApi(bbx.OrderSummary s, {required bool isTestnet}) {
         completedAt: completedAtDt,
         sentAt: sentAtDt,
         isTestnet: isTestnet,
+        claveDeRastreo: s.claveDeRastreo,
+        cepLink: s.cepLink,
       );
     case OrderType.reward:
       return Order.reward(

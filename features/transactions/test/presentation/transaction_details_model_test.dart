@@ -100,7 +100,7 @@ void main() {
       );
       expect(resolved.hero?.magnitude, 99240);
       expect(resolved.hero?.sign, DetailsSign.credit);
-      expect(resolved.hero?.qualifier, DetailsQualifier.refundCredit);
+      expect(resolved.hero?.qualifier, DetailsQualifier.refunded);
       expect(resolved.date, confirmedAt);
     },
   );
@@ -246,7 +246,7 @@ void main() {
       magnitude: 100,
       currency: 'CAD',
       sign: DetailsSign.none,
-      qualifier: DetailsQualifier.notFundedExpired,
+      qualifier: DetailsQualifier.expired,
     ));
     expect(model.canAddNote, isFalse);
   });

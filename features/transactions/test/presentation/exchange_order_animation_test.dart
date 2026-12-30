@@ -377,6 +377,27 @@ void main() {
     });
   }
 
+  test('a late payout names your balance only when that is where it goes', () {
+    final late = OrderMessage(code: 'PAYOUT_PROCESSING_DELAYED', message: '');
+    final sell = _sell(
+      payin: OrderPayinStatus.completed,
+      payout: OrderPayoutStatus.inProgress,
+    );
+    final pay = _pay(
+      payin: OrderPayinStatus.completed,
+      payout: OrderPayoutStatus.inProgress,
+      code: late.code,
+    );
+    expect(
+      _play((sell as SellOrder).copyWith(message: late)).explanation,
+      _text(labels.paymentOrderCreditDelayedDetails),
+    );
+    expect(
+      _play(pay).explanation,
+      _text(labels.paymentOrderPayoutDelayedDetails),
+    );
+  });
+
   test('a batched buy says when it leaves and can leave now', () {
     final waiting = _play(
       _buy(payout: OrderPayoutStatus.scheduled, scheduled: _batch),
