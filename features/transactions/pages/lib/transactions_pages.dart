@@ -40,6 +40,7 @@ export 'src/transaction_details_view_page.dart'
         TransactionDetailsFeeLine,
         TransactionDetailsFeeRow,
         TransactionDetailsIdentifierRow,
+        TransactionDetailsLinkRow,
         TransactionDetailsNote,
         TransactionDetailsNotes,
         TransactionDetailsNotice,

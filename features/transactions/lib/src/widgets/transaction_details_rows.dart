@@ -432,6 +432,19 @@ class TransactionDetailsRowsBuilder {
           payment.originCedula,
         ),
       ],
+      ...switch (order) {
+        SellOrder(:final claveDeRastreo, :final cepLink) ||
+        FiatPaymentOrder(:final claveDeRastreo, :final cepLink) ||
+        WithdrawOrder(:final claveDeRastreo, :final cepLink) => [
+          _copy(
+            context,
+            const TransactionDetailsLabel.kind(.claveDeRastreo),
+            claveDeRastreo,
+          ),
+          _cepLink(context, cepLink),
+        ],
+        _ => const <TransactionDetailsRowItem?>[],
+      },
       if (rate case (final amount, final currency))
         TransactionDetailsAmountRow(
           label: TransactionDetailsLabel.text(
@@ -598,6 +611,17 @@ class TransactionDetailsRowsBuilder {
       onShare: share == null
           ? null
           : () => shareTransactionIdentifier(context, value, share: share),
+    );
+  }
+
+  /// The receipt opens outside the app, so only a secure link is offered.
+  TransactionDetailsRowItem? _cepLink(BuildContext context, String? value) {
+    final link = Uri.tryParse(value ?? '');
+    if (link == null || !link.isScheme('https')) return null;
+    return TransactionDetailsLinkRow(
+      label: const TransactionDetailsLabel.kind(.cepLink),
+      value: context.loc.transactionOrderSeeCepReceipt,
+      onTap: () => _openLink(context, link),
     );
   }
 

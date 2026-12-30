@@ -378,6 +378,39 @@ void main() {
     );
   });
 
+  testWidgets('a SPEI payout shows its tracking key and opens its receipt', (
+    tester,
+  ) async {
+    const channel = MethodChannel('plugins.flutter.io/url_launcher');
+    final opened = <Object?>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      opened.add((call.arguments as Map)['url']);
+      return true;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    final order = fiatOnlyPayOrder() as FiatPaymentOrder;
+    Future<void> show(String? cepLink) => pump(
+      tester,
+      query: '?view=details',
+      animationsEnabled: false,
+      transaction: Transaction(
+        order: order.copyWith(claveDeRastreo: 'BB123', cepLink: cepLink),
+      ),
+    );
+
+    await show('http://cep.example/1');
+    expect(find.text('BB123'), findsOneWidget);
+    expect(find.text('See CEP receipt'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    await show('https://cep.example/1');
+    await tester.ensureVisible(find.text('See CEP receipt'));
+    await tester.tap(find.text('See CEP receipt'));
+    await tester.pump();
+    expect(opened, ['https://cep.example/1']);
+  });
+
   testWidgets('orders show only their creation date', (tester) async {
     final created = DateTime(2026, 12, 1, 9);
     await pump(
