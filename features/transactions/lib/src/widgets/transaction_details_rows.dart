@@ -572,7 +572,6 @@ class TransactionDetailsRowsBuilder {
     if (!transactionId && explorer == null && share == null) {
       return _copy(context, label, value);
     }
-    final loc = context.loc;
     return TransactionDetailsIdentifierRow(
       label: label,
       value: value,
@@ -590,25 +589,29 @@ class TransactionDetailsRowsBuilder {
                 ),
                 (false, _, _) => await links.address(value, network: explorer),
               };
-              if (result case Ok(:final value)) {
-                if (await launchUrl(
-                  value,
-                  mode: LaunchMode.externalApplication,
-                )) {
-                  return;
-                }
-              }
-              if (context.mounted) {
-                BullSnackBar.show(
-                  context,
-                  message: loc.transactionDetailLoadError,
-                );
-              }
+              if (!context.mounted) return;
+              await _openLink(context, switch (result) {
+                Ok(:final value) => value,
+                Err() => null,
+              });
             },
       onShare: share == null
           ? null
           : () => shareTransactionIdentifier(context, value, share: share),
     );
+  }
+
+  Future<void> _openLink(BuildContext context, Uri? link) async {
+    if (link != null &&
+        await launchUrl(link, mode: LaunchMode.externalApplication)) {
+      return;
+    }
+    if (context.mounted) {
+      BullSnackBar.show(
+        context,
+        message: context.loc.transactionDetailLoadError,
+      );
+    }
   }
 
   TransactionDetailsRowItem? _text(
