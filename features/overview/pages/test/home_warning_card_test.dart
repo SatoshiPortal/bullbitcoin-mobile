@@ -107,25 +107,10 @@ void main() {
     }
   });
 
-  testWidgets('the longest shipped translation grows the card', (tester) async {
-    const title =
-        'Deine Wallets konnten nicht geladen werden. Prüfe deine Verbindung '
-        'und versuche es erneut.';
-    const description =
-        'Zum Aktualisieren nach unten ziehen und erneut versuchen';
-    final height = await _pump(
-      tester,
-      title: title,
-      description: description,
-      width: 360,
-      scale: 1,
-    );
-    expect(height, greaterThan(BullSizes.homeCard));
-  });
-
   for (final (width, scale) in [(402.0, 1.3), (402.0, 2.0), (360.0, 1.0)]) {
-    testWidgets('warnings grow instead of shrinking text at ${width}pt, '
-        '$scale×', (tester) async {
+    testWidgets('warnings stay one Home card tall at ${width}pt, $scale×', (
+      tester,
+    ) async {
       for (final (title, description) in _warnings) {
         final height = await _pump(
           tester,
@@ -134,14 +119,7 @@ void main() {
           width: width,
           scale: scale,
         );
-        expect(height, greaterThanOrEqualTo(BullSizes.homeCard));
-        final titleSize = tester.getSize(find.text(title));
-        final style = tester.widget<Text>(find.text(title)).style!;
-        expect(
-          titleSize.height,
-          greaterThanOrEqualTo(style.fontSize! * scale),
-          reason: title,
-        );
+        expect(height, BullSizes.homeCard, reason: title);
       }
     });
   }
