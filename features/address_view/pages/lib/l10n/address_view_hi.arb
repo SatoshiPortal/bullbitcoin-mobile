@@ -52,11 +52,7 @@
     "description": "Description for the coming soon dialog when trying to view change addresses"
   },
   "addressViewerTitle": "पता",
-  "viewerTapToCopy": "कॉपी करने के लिए टैप करें",
   "viewerViewInExplorer": "एक्सप्लोरर में देखें",
-  "viewerCopyLink": "प्रतिरूप जोड़ना",
-  "viewerAddressTab": "पता",
-  "viewerPaymentUriTab": "भुगतान URI",
   "addressViewErrorWalletNotFound": "यह वॉलेट नहीं मिल सका।",
   "addressViewErrorLoadFailed": "आपके पते लोड नहीं हो सके। कृपया पुनः प्रयास करें।",
   "copiedToClipboard": "क्लिपबोर्ड पर कॉपी किया गया",
@@ -80,5 +76,7 @@
   "sendTo": "को",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  }
+  },
+  "copyDialogButton": "कॉपी",
+  "detailsShare": "शेयर करें"
 }

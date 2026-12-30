@@ -117,8 +117,6 @@ class ReceiveLightningQrFrame extends StatelessWidget {
               ],
               referenceKind: ReceiveFeeReferenceKind.swapId,
               reference: _reference,
-              onCopyReference: () =>
-                  copyReceiveFixture(sheetContext, _reference),
             ),
           ),
         ),

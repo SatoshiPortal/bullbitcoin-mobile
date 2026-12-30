@@ -11,6 +11,7 @@ import 'package:exchange_pages/exchange_pages.dart'
         ExchangeRecipientTile,
         ExchangeSecureFileUploadPage,
         ExchangeUploadStatus;
+import 'package:exchange_pages/src/exchange_fund_detail.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -185,7 +186,7 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(BullCopyAction), findsNothing);
+    expect(find.byIcon(BullIcons.contentCopy), findsNothing);
     expect(
       tester.widget<BullCopyValue>(find.byType(BullCopyValue)).value,
       'demo.recipient@example.com',
@@ -193,6 +194,33 @@ void main() {
     await tester.tap(find.text('demo.recipient@example.com'));
     await tester.pump();
     expect(copied, ['demo.recipient@example.com']);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('a bank detail copies from the value, no icon', (tester) async {
+    final copied = <Object?>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') {
+        copied.add((call.arguments as Map)['text']);
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    await mount(
+      tester,
+      const Scaffold(
+        body: FundExchangeDetail(label: 'IBAN', value: 'FR7616958', number: 1),
+      ),
+    );
+    expect(find.byIcon(BullIcons.contentCopy), findsNothing);
+    await tester.tap(find.bySemanticsLabel('IBAN: FR7616958'));
+    await tester.pump();
+    await tester.pump();
+    expect(copied, ['FR7616958']);
+    expect(find.text('Copied to clipboard'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
   });
 

@@ -75,4 +75,32 @@ void main() {
     expect(copied, [_address]);
     await tester.pump(const Duration(seconds: 5));
   });
+
+  testWidgets('small draws the value at caption size, with a full tap target', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: testBullExtensions),
+        home: const Scaffold(
+          body: Center(
+            child: BullCopyValue(
+              value: 'bc1qr28',
+              copiedMessage: 'Copied',
+              small: true,
+            ),
+          ),
+        ),
+      ),
+    );
+    final context = tester.element(find.byType(BullCopyValue));
+    expect(
+      tester.widget<Text>(find.text('bc1qr28')).style?.fontSize,
+      context.bullType.caption.fontSize,
+    );
+    expect(
+      tester.getSize(find.byType(BullCopyValue)).height,
+      greaterThanOrEqualTo(48),
+    );
+  });
 }

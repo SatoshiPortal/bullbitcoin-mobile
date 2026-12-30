@@ -40,11 +40,7 @@
     "description": "Description for the coming soon dialog when trying to view change addresses"
   },
   "addressViewerTitle": "Adresa",
-  "viewerTapToCopy": "Klepněte pro kopírování",
   "viewerViewInExplorer": "Zobrazit v prohlížeči",
-  "viewerCopyLink": "Kopírovat odkaz",
-  "viewerAddressTab": "Adresa",
-  "viewerPaymentUriTab": "Platební URI",
   "addressViewErrorWalletNotFound": "Tuto peněženku nelze najít.",
   "addressViewErrorLoadFailed": "Vaše adresy se nepodařilo načíst. Zkuste to prosím znovu.",
   "copiedToClipboard": "Zkopírováno do schránky",
@@ -68,5 +64,7 @@
   "sendTo": "V",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  }
+  },
+  "copyDialogButton": "Kopírovat",
+  "detailsShare": "Sdílet"
 }

@@ -1,9 +1,7 @@
 {
   "oopsSomethingWentWrong": "Ուպս։ Ինչ-որ բան սխալ գնաց",
   "addressViewerTitle": "Հասցե",
-  "viewerTapToCopy": "Հպեք պատճենելու համար",
   "viewerViewInExplorer": "Դիտել հետախույզում",
-  "viewerCopyLink": "Պատճենել հղումը",
   "addressViewAddressesTitle": "Հասցեներ",
   "addressCardUsedLabel": "Օգտագործված",
   "addressCardUnusedLabel": "Չօգտագործված",
@@ -16,8 +14,6 @@
   "addressViewNoAddressesFound": "Հասցեներ չեն գտնվել",
   "addressViewChangeAddressesComingSoon": "Մանրադրամի հասցեները շուտով",
   "addressViewChangeAddressesDescription": "Ցուցադրել դրամապանակի մանրադրամի հասցեները",
-  "viewerAddressTab": "Հասցե",
-  "viewerPaymentUriTab": "Վճարման URI",
   "addressViewErrorWalletNotFound": "Այս դրամապանակը չի գտնվել։",
   "addressViewErrorLoadFailed": "Ձեր հասցեները չհաջողվեց բեռնել։ Խնդրում ենք կրկին փորձել։",
   "copiedToClipboard": "Պատճենվեց սեղմատախտակին",
@@ -26,5 +22,7 @@
   "exchangeDcaAddressLabelLiquid": "Liquid հասցե",
   "exchangeDcaAddressLabelLightning": "Lightning հասցե",
   "destinationExpectedType": "Մուտքագրեք կամ սկանավորեք վավեր {type}։",
-  "sendTo": "Ում"
+  "sendTo": "Ում",
+  "copyDialogButton": "Պատճենել",
+  "detailsShare": "Կիսվել"
 }
