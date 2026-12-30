@@ -238,7 +238,7 @@ class ActivityTransactionDetailsFrame extends StatelessWidget {
                     status: order
                         ? copy.coreSwapsStatusCompleted
                         : orderSwap
-                        ? copy.txDetailsDestinationCredit
+                        ? copy.transactionDetailLabelAmountReceived
                         : null,
                     statusTone: order
                         ? BullStatusTone.success
@@ -314,7 +314,7 @@ class ActivityTransactionDetailsFrame extends StatelessWidget {
                   ),
                   TransactionDetailsAmountRow(
                     label: sell
-                        ? const .kind(.recipientAmount)
+                        ? const .kind(.payoutAmount)
                         : const .kind(.payinAmount),
                     amount: .currency(funding ? 250 : 125, 'CAD'),
                   ),

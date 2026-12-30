@@ -509,6 +509,7 @@
   "limitOrderStatusFailed": "Fehlgeschlagen",
   "limitOrdersAccountUnavailableError": "Dein Bull-Bitcoin-Konto oder deine Guthaben konnten nicht geladen werden. Bitte versuche es erneut.",
   "limitOrderNotFoundError": "Dieser Limitauftrag wurde nicht gefunden.",
+  "limitOrdersAuthorizationUnavailable": "Nicht alle offenen Aufträge konnten geprüft werden. Erstellen und Stornieren sind vorübergehend nicht möglich.",
   "limitOrdersLoadError": "Die Limitaufträge konnten nicht geladen werden. Bitte versuche es erneut.",
   "limitOrderCancellationError": "Der Limitauftrag konnte nicht storniert werden. Bitte versuche es erneut.",
   "limitOrderDetailsEstimatedBitcoin": "Voraussichtlicher Bitcoin-Betrag",

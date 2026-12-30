@@ -100,7 +100,9 @@ Widget _bottom(
       CancelIdle(:final order) when order.isActive =>
         ExchangeLimitCancelAction.cancel,
       CancelSending() || CancelChecking() => ExchangeLimitCancelAction.pending,
+      CancelAwaitingRead(problem: ReadProblem()) ||
       CancelUnverified() => ExchangeLimitCancelAction.recheck,
+      CancelAwaitingRead() ||
       CancelIdle() ||
       CancelDone() ||
       CancelSessionEnded() => ExchangeLimitCancelAction.unavailable,
@@ -148,9 +150,13 @@ final class _Details extends StatelessWidget {
         refusal.toTranslated(context),
       CancelIdle(problem: CancelNotApplied()) =>
         context.loc.limitOrderCancellationError,
+      CancelAwaitingRead(problem: final problem?) => problem.toTranslated(
+        context,
+      ),
       CancelUnverified(:final problem) =>
         '${context.loc.exchangeStepUnverified}\n'
             '${problem.toTranslated(context)}',
+      CancelAwaitingRead() ||
       CancelIdle() ||
       CancelSending() ||
       CancelChecking() ||

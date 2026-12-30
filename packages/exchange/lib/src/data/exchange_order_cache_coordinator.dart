@@ -55,6 +55,8 @@ final class ExchangeOrderCacheCoordinator {
   final Map<CacheScopeKey, Lock> _mutationLocks = {};
   final List<int> _activeReadStartSeqs = [];
   final Map<CacheScopeKey, _TwoSlotFlight<List<Order>>> _orderSyncFlights = {};
+  final Map<CacheScopeKey, _OrderSyncProgress> _orderSyncProgress = {};
+  final Map<CacheScopeKey, _PeriodicFlight> _periodicOrderFlights = {};
   final Set<CacheScopeKey> _limitSnapshotInvalidatedScopes = {};
 
   int get currentMutationSeq => _mutationSeq;
@@ -84,6 +86,14 @@ final class ExchangeOrderCacheCoordinator {
       (k, _) => !keep(k.environment, k.epoch, k.fingerprint),
     );
     _orderSyncFlights.removeWhere(
+      (k, _) => !keep(k.environment, k.epoch, k.fingerprint),
+    );
+    for (final scope in _orderSyncProgress.keys.toList()) {
+      if (!keep(scope.environment, scope.epoch, scope.fingerprint)) {
+        clearOrderSyncProgress(scope, invalidate: true);
+      }
+    }
+    _periodicOrderFlights.removeWhere(
       (k, _) => !keep(k.environment, k.epoch, k.fingerprint),
     );
     _limitSnapshotInvalidatedScopes.removeWhere(
@@ -122,7 +132,104 @@ final class ExchangeOrderCacheCoordinator {
       scope,
       _TwoSlotFlight<List<Order>>.new,
     );
-    return flight.run(sync);
+    return flight.run(() async {
+      try {
+        return await sync();
+      } finally {
+        clearOrderSyncProgress(scope);
+      }
+    });
+  }
+
+  void publishOrderSyncProgress(CacheScopeKey scope, List<Order> orders) {
+    final progress = _orderSyncProgress.putIfAbsent(
+      scope,
+      _OrderSyncProgress.new,
+    );
+    final snapshot = List<Order>.unmodifiable(orders);
+    progress.latest = snapshot;
+    progress.controller.add(snapshot);
+  }
+
+  Stream<List<Order>> subscribeOrderSyncProgress(CacheScopeKey scope) =>
+      Stream.multi((listener) {
+        final progress = _orderSyncProgress.putIfAbsent(
+          scope,
+          _OrderSyncProgress.new,
+        );
+        final subscription = progress.controller.stream.listen(
+          listener.add,
+          onDone: listener.close,
+        );
+        if (progress.latest case final latest?) listener.add(latest);
+        listener.onCancel = () async {
+          await subscription.cancel();
+          if (identical(_orderSyncProgress[scope], progress) &&
+              progress.latest == null &&
+              !progress.controller.hasListener) {
+            clearOrderSyncProgress(scope);
+          }
+        };
+      });
+
+  void clearOrderSyncProgress(CacheScopeKey scope, {bool invalidate = false}) {
+    final progress = _orderSyncProgress[scope];
+    if (progress == null) return;
+    progress.latest = null;
+    // A queued watcher may still need progress from a follow-up cold flight.
+    if (invalidate || !progress.controller.hasListener) {
+      _orderSyncProgress.remove(scope);
+      unawaited(progress.controller.close());
+    }
+  }
+
+  /// Called under the scope mutation lock after a foreground cache write.
+  /// Only a running periodic scan needs to remember these observations.
+  void recordForegroundOrderWrites(CacheScopeKey scope, Iterable<String> ids) {
+    _periodicOrderFlights[scope]?.foregroundWriteIds?.addAll(ids);
+  }
+
+  Set<String> foregroundOrderWritesDuringReconcile(CacheScopeKey scope) =>
+      _periodicOrderFlights[scope]?.foregroundWriteIds ?? const {};
+
+  void recordForegroundOrderReconciliation(CacheScopeKey scope) {
+    if (_periodicOrderFlights[scope] case final periodic?) {
+      periodic.foregroundReconciled = true;
+    }
+  }
+
+  bool hasForegroundOrderReconciliation(CacheScopeKey scope) =>
+      _periodicOrderFlights[scope]?.foregroundReconciled ?? false;
+
+  /// Start when the foreground queue first empties. Subsequent reads do not
+  /// invalidate the scan. Session invalidation removes the token immediately
+  /// so a new schedule never waits for an obsolete request to drain.
+  void schedulePeriodicOrderReconcile(
+    CacheScopeKey scope,
+    Future<void> Function(bool Function()) reconcile,
+  ) {
+    if (_periodicOrderFlights.containsKey(scope)) return;
+    final periodic = _PeriodicFlight();
+    _periodicOrderFlights[scope] = periodic;
+    bool stillCurrent() => identical(_periodicOrderFlights[scope], periodic);
+    unawaited(
+      Future<void>(() async {
+        try {
+          while (stillCurrent()) {
+            final idle = _orderSyncFlights[scope]?.idle;
+            if (idle == null) break;
+            await idle;
+          }
+          if (!stillCurrent()) return;
+          periodic.foregroundWriteIds = {};
+          await reconcile(stillCurrent);
+        } finally {
+          if (identical(_periodicOrderFlights[scope], periodic)) {
+            _periodicOrderFlights.remove(scope);
+          }
+        }
+      }),
+    );
   }
 
   /// Records a confirmed mutation BEFORE attempting best-effort SQLite
@@ -578,11 +685,15 @@ final class ExchangeOrderCacheCoordinator {
 final class _TwoSlotFlight<T> {
   Future<Result<T, ExchangeFailure>>? _active;
   Completer<Result<T, ExchangeFailure>>? _queued;
+  Completer<void>? _idle;
+
+  Future<void>? get idle => _idle?.future;
 
   Future<Result<T, ExchangeFailure>> run(
     Future<Result<T, ExchangeFailure>> Function() work,
   ) {
     if (_active == null) {
+      _idle ??= Completer<void>();
       Future<Result<T, ExchangeFailure>> execute() async {
         try {
           return await Future.sync(work);
@@ -594,6 +705,9 @@ final class _TwoSlotFlight<T> {
             unawaited(
               run(work).then(next.complete, onError: next.completeError),
             );
+          } else {
+            _idle?.complete();
+            _idle = null;
           }
         }
       }
@@ -605,4 +719,14 @@ final class _TwoSlotFlight<T> {
     final queued = _queued ??= Completer<Result<T, ExchangeFailure>>();
     return queued.future;
   }
+}
+
+final class _PeriodicFlight {
+  Set<String>? foregroundWriteIds;
+  bool foregroundReconciled = false;
+}
+
+final class _OrderSyncProgress {
+  final controller = StreamController<List<Order>>.broadcast();
+  List<Order>? latest;
 }

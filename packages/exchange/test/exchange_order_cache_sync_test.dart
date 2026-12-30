@@ -8,6 +8,7 @@ import 'package:dio/dio.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/src/data/bbx_api_order_repository.dart';
 import 'package:exchange/src/data/exchange_order_cache_coordinator.dart';
+import 'package:exchange/src/data/order_cache_codec.dart';
 import 'package:exchange/src/data/storage/exchange_order_cache_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
@@ -70,6 +71,7 @@ BbxApiOrderRepository _repo({
   required ExchangeOrderCacheStorage storage,
   required ExchangeOrderCacheCoordinator coordinator,
   required CacheSessionKey session,
+  Future<Result<CacheSessionKey?, ExchangeFailure>> Function()? readSession,
 }) {
   final client = http.client();
   Future<Result<T, ExchangeFailure>> run<T>(
@@ -82,11 +84,345 @@ BbxApiOrderRepository _repo({
     isTestnet: false,
     cacheStorage: storage,
     coordinator: coordinator,
-    readSession: () async => Ok(session),
+    readSession: readSession ?? () async => Ok(session),
   );
 }
 
+int _requestedPage(RequestOptions options) {
+  final data = options.data as Map<String, Object?>;
+  final params = data['params'] as Map<String, Object?>;
+  final paginator = params['paginator'] as Map<String, Object?>;
+  return paginator['page'] as int;
+}
+
+ResponseBody _page(List<Map<String, Object?>> rows) => _jsonResponse({
+  'result': {'elements': rows},
+});
+
+Map<String, Object?> _numberedOrder(int page) => _orderAt(
+  id: 'o-$page',
+  orderNumber: page,
+  createdAt: '2026-07-01T12:00:00.000Z',
+);
+
+typedef _ProgressResult = Result<ExchangeOrdersSnapshot, ExchangeFailure>;
+
+ExchangeOrdersSnapshot _snapshot(_ProgressResult result) => switch (result) {
+  Ok(:final value) => value,
+  Err(:final failure) => fail('Expected order progress, got $failure'),
+};
+
 void main() {
+  group('Warm order progress', () {
+    for (final status in [500, 401]) {
+      test(
+        'previews before network I/O and settles after HTTP $status',
+        () async {
+          final ctx = await _openCache();
+          addTearDown(ctx.dispose);
+          var offline = false;
+          final http = _OrderHttp((options) async {
+            if (offline) return _jsonResponse({}, status: status);
+            return _page([if (_requestedPage(options) == 1) _numberedOrder(1)]);
+          });
+          final repo = _repo(
+            http: http,
+            storage: ctx.storage,
+            coordinator: ctx.coordinator,
+            session: ctx.session!,
+          );
+          expect(
+            await repo.getOrders(),
+            isA<Ok<List<Order>, ExchangeFailure>>(),
+          );
+          offline = true;
+          final previousRequests = http.requests.length;
+          final snapshots = await repo.watchOrders().map((result) {
+            if (result case Ok(value: final snapshot)
+                when snapshot.freshness == ExchangeOrdersFreshness.cached) {
+              expect(http.requests, hasLength(previousRequests));
+            }
+            return result;
+          }).toList();
+
+          expect(snapshots, hasLength(2));
+          final cached = _snapshot(snapshots.first);
+          expect(cached.freshness, ExchangeOrdersFreshness.cached);
+          expect(cached.isTerminal, isFalse);
+          expect(cached.failure, isNull);
+          if (status == 500) {
+            final stale = _snapshot(snapshots.last);
+            expect(stale.freshness, ExchangeOrdersFreshness.stale);
+            expect(stale.isTerminal, isTrue);
+            expect(stale.failure, isA<ExchangeOrderLoadFailure>());
+            expect(stale.orders.map((order) => order.orderId), ['o-1']);
+          } else {
+            expect(
+              snapshots.last,
+              isA<Err<ExchangeOrdersSnapshot, ExchangeFailure>>(),
+            );
+          }
+        },
+      );
+    }
+  });
+
+  group('Cold order progress', () {
+    test(
+      'publishes pages 1 and 5 before commit and replays to a late watcher',
+      () async {
+        final ctx = await _openCache();
+        addTearDown(ctx.dispose);
+        final page2 = Completer<void>();
+        final page6 = Completer<void>();
+        final enteredPage2 = Completer<void>();
+        final enteredPage6 = Completer<void>();
+        addTearDown(() {
+          if (!page2.isCompleted) page2.complete();
+          if (!page6.isCompleted) page6.complete();
+        });
+        final requested = <int>[];
+        final repo = _repo(
+          http: _OrderHttp((options) async {
+            final page = _requestedPage(options);
+            requested.add(page);
+            if (page == 2) {
+              if (!enteredPage2.isCompleted) enteredPage2.complete();
+              await page2.future;
+            }
+            if (page == 6) {
+              if (!enteredPage6.isCompleted) enteredPage6.complete();
+              await page6.future;
+            }
+            return _page([if (page <= 5) _numberedOrder(page)]);
+          }),
+          storage: ctx.storage,
+          coordinator: ctx.coordinator,
+          session: ctx.session!,
+        );
+        final owner = (await ctx.storage.readAuthoritativeOwner(
+          ExchangeEnvironment.mainnet,
+        ))!;
+        Future<bool> isComplete() async =>
+            (await ctx.storage.readSyncState(
+              environment: ExchangeEnvironment.mainnet,
+              expectedOwner: owner,
+            ))?.backfillComplete ??
+            false;
+        final first = StreamIterator(repo.watchOrders());
+        addTearDown(first.cancel);
+        expect(await first.moveNext(), isTrue);
+        expect(
+          _snapshot(first.current).freshness,
+          ExchangeOrdersFreshness.partial,
+        );
+        expect(_snapshot(first.current).orders.map((o) => o.orderId), ['o-1']);
+        expect(await isComplete(), isFalse);
+
+        final late = StreamIterator(repo.watchOrders());
+        addTearDown(late.cancel);
+        expect(await late.moveNext(), isTrue);
+        expect(_snapshot(late.current).orders.map((o) => o.orderId), ['o-1']);
+        expect(
+          _snapshot(late.current).freshness,
+          ExchangeOrdersFreshness.partial,
+        );
+        await enteredPage2.future;
+        expect(requested, [1, 2]);
+
+        page2.complete();
+        for (final watcher in [first, late]) {
+          expect(await watcher.moveNext(), isTrue);
+          expect(
+            _snapshot(watcher.current).freshness,
+            ExchangeOrdersFreshness.partial,
+          );
+          expect(_snapshot(watcher.current).orders, hasLength(5));
+        }
+        await enteredPage6.future;
+        expect(requested, [1, 2, 3, 4, 5, 6]);
+        expect(await isComplete(), isFalse);
+
+        page6.complete();
+        for (final watcher in [first, late]) {
+          expect(await watcher.moveNext(), isTrue);
+          expect(
+            _snapshot(watcher.current).freshness,
+            ExchangeOrdersFreshness.complete,
+          );
+          expect(_snapshot(watcher.current).orders, hasLength(5));
+          expect(await watcher.moveNext(), isFalse);
+        }
+        expect(await isComplete(), isTrue);
+      },
+    );
+
+    test(
+      'partial excludes old and rejected rows and respects guards and overlays',
+      () async {
+        final ctx = await _openCache();
+        addTearDown(ctx.dispose);
+        var initial = true;
+        final repo = _repo(
+          http: _OrderHttp((options) async {
+            if (_requestedPage(options) != 1) {
+              return initial ? _jsonResponse({}, status: 500) : _page([]);
+            }
+            return _page([
+              if (initial) ...[
+                _numberedOrder(1),
+                {..._numberedOrder(2), 'orderStatus': 'In progress'},
+                _numberedOrder(3),
+              ] else ...[
+                {..._numberedOrder(2), 'orderStatus': 'In progress'},
+                {'orderId': 'o-3'},
+                {..._numberedOrder(4), 'orderStatus': 'In progress'},
+                _numberedOrder(5),
+              ],
+            ]);
+          }),
+          storage: ctx.storage,
+          coordinator: ctx.coordinator,
+          session: ctx.session!,
+        );
+        final initialResults = await repo.watchOrders().toList();
+        expect(
+          initialResults.last,
+          isA<Err<ExchangeOrdersSnapshot, ExchangeFailure>>(),
+        );
+        final partialOrders = _snapshot(initialResults.first).orders;
+        final session = ctx.session!;
+        for (final order in partialOrders.where((o) => o.orderId != 'o-3')) {
+          ctx.coordinator.recordConfirmedMutation(
+            key: (
+              environment: session.environment,
+              epoch: session.epoch,
+              fingerprint: session.fingerprint,
+              scope: ExchangeOrderCacheStorage.ordersScope,
+              id: order.orderId,
+            ),
+            entity: order.copyWith(orderStatus: OrderStatus.completed),
+            rank: orderStatusRank(OrderStatus.completed),
+          );
+        }
+        final owner = (await ctx.storage.readAuthoritativeOwner(
+          ExchangeEnvironment.mainnet,
+        ))!;
+        await ctx.storage.upsertGuard(
+          environment: ExchangeEnvironment.mainnet,
+          scope: ExchangeOrderCacheStorage.ordersScope,
+          expectedOwner: owner,
+          guard: (
+            itemId: 'o-4',
+            kind: OrderGuardKind.terminal,
+            statusValue: OrderStatus.completed.value,
+            referenceDeadlineMs: null,
+          ),
+        );
+        initial = false;
+        final results = await repo.watchOrders().toList();
+        final partial = _snapshot(results.first);
+        expect(partial.freshness, ExchangeOrdersFreshness.partial);
+        expect(
+          {
+            for (final order in partial.orders)
+              order.orderId: order.orderStatus,
+          },
+          {'o-2': OrderStatus.completed, 'o-5': OrderStatus.completed},
+        );
+        expect(
+          _snapshot(results.last).freshness,
+          ExchangeOrdersFreshness.complete,
+        );
+      },
+    );
+
+    test(
+      'cancelling the watcher does not cancel its shared backfill',
+      () async {
+        final ctx = await _openCache();
+        addTearDown(ctx.dispose);
+        final release = Completer<void>();
+        final repo = _repo(
+          http: _OrderHttp((options) async {
+            final page = _requestedPage(options);
+            if (page == 2) await release.future;
+            return _page([if (page <= 2) _numberedOrder(page)]);
+          }),
+          storage: ctx.storage,
+          coordinator: ctx.coordinator,
+          session: ctx.session!,
+        );
+        final cancelled = StreamIterator(repo.watchOrders());
+        expect(await cancelled.moveNext(), isTrue);
+        final joining = repo.getOrders();
+        await cancelled.cancel();
+        expect(release.isCompleted, isFalse);
+        release.complete();
+        expect(
+          (await joining as Ok<List<Order>, ExchangeFailure>).value,
+          hasLength(2),
+        );
+        final owner = (await ctx.storage.readAuthoritativeOwner(
+          ExchangeEnvironment.mainnet,
+        ))!;
+        expect(
+          (await ctx.storage.readSyncState(
+            environment: ExchangeEnvironment.mainnet,
+            expectedOwner: owner,
+          ))?.backfillComplete,
+          isTrue,
+        );
+      },
+    );
+
+    test(
+      'logout closes with a stale failure while the next page is blocked',
+      () async {
+        final ctx = await _openCache();
+        addTearDown(ctx.dispose);
+        final release = Completer<void>();
+        CacheSessionKey? active = ctx.session;
+        final repo = _repo(
+          http: _OrderHttp((options) async {
+            final page = _requestedPage(options);
+            if (page == 2) await release.future;
+            return _page([if (page <= 2) _numberedOrder(page)]);
+          }),
+          storage: ctx.storage,
+          coordinator: ctx.coordinator,
+          session: ctx.session!,
+          readSession: () async => Ok(active),
+        );
+        final watcher = StreamIterator(repo.watchOrders());
+        expect(await watcher.moveNext(), isTrue);
+        expect(
+          _snapshot(watcher.current).freshness,
+          ExchangeOrdersFreshness.partial,
+        );
+        final joining = repo.getOrders();
+        await pumpEventQueue();
+        try {
+          active = null;
+          ctx.coordinator.retainOnlySession(null);
+          expect(await watcher.moveNext(), isTrue);
+          expect(
+            watcher.current,
+            isA<Err<ExchangeOrdersSnapshot, ExchangeFailure>>().having(
+              (err) => err.failure,
+              'failure',
+              isA<ExchangeOperationStaleFailure>(),
+            ),
+          );
+          expect(await watcher.moveNext(), isFalse);
+        } finally {
+          release.complete();
+          await joining;
+        }
+      },
+    );
+  });
+
   group('BbxApiOrderRepository cache & incremental sync', () {
     test('Mode 1 backfill interrupted mid-run keeps complete=0; retry completes backfill and subsequent sync stops at cached overlap', () async {
       final ctx = await _openCache();
@@ -208,11 +544,9 @@ void main() {
       expect(listCalls, [1, 2]);
 
       // Instant cached read returns all 5 orders without network.
-      final cached = await repo.getCachedOrders();
-      expect(cached, isA<Ok<CachedExchangeOrders, ExchangeFailure>>());
-      final cachedValue =
-          (cached as Ok<CachedExchangeOrders, ExchangeFailure>).value;
-      expect(cachedValue.isWarm, isTrue);
+      final cachedValue = _snapshot(await repo.watchOrders().first);
+      expect(cachedValue.freshness, ExchangeOrdersFreshness.cached);
+      expect(listCalls, [1, 2]);
       expect(cachedValue.orders.map((o) => o.orderId).toList(), [
         'o-4',
         'o-3',
@@ -547,12 +881,10 @@ void main() {
       headOnly = true;
       final sync = await repo.getOrders() as Ok<List<Order>, ExchangeFailure>;
       final requestCount = http.requests.length;
-      final cache =
-          await repo.getCachedOrders()
-              as Ok<CachedExchangeOrders, ExchangeFailure>;
-      expect(cache.value.isWarm, isTrue);
+      final cache = _snapshot(await repo.watchOrders().first);
+      expect(cache.freshness, ExchangeOrdersFreshness.cached);
       expect(http.requests, hasLength(requestCount));
-      for (final orders in [sync.value, cache.value.orders]) {
+      for (final orders in [sync.value, cache.orders]) {
         final order = orders.singleWhere(
           (o) => o.orderId == 'order-1',
         ) as FiatPaymentOrder;
@@ -574,6 +906,156 @@ void main() {
       expect(live.message.message, 'synthetic private text');
     });
 
+    test(
+      'a periodic sweep survives foreground list and detail writes',
+      () async {
+        final ctx = await _openCache();
+        addTearDown(ctx.dispose);
+        final owner =
+            await ctx.storage.readAuthoritativeOwner(
+              ExchangeEnvironment.mainnet,
+            ) ??
+            fail('Expected a cache owner');
+        final initial = DateTime.utc(2026, 7, 5);
+        var now = initial;
+        final enteredTail = Completer<void>();
+        final releaseTail = Completer<void>();
+        final reachedEnd = Completer<void>();
+        var headAmount = 100;
+        final repo = _repo(
+          http: _OrderHttp((options) async {
+            final data = options.data as Map<String, Object?>;
+            if (data['method'] == 'getOrderSummary') {
+              return _jsonResponse({
+                'result': orderJsonFixture(
+                  orderId: 'detail',
+                  overrides: {'payinAmount': 300},
+                ),
+              });
+            }
+            final page = _requestedPage(options);
+            if (now != initial && page == 2 && !enteredTail.isCompleted) {
+              enteredTail.complete();
+              await releaseTail.future;
+            }
+            if (now != initial && page == 3 && !reachedEnd.isCompleted) {
+              reachedEnd.complete();
+            }
+            return _page(switch (page) {
+              1 => [
+                orderJsonFixture(
+                  orderId: 'head',
+                  overrides: {'payinAmount': headAmount},
+                ),
+              ],
+              2 => [orderJsonFixture(orderId: 'detail')],
+              _ => [],
+            });
+          }),
+          storage: ctx.storage,
+          coordinator: ctx.coordinator,
+          session: ctx.session ?? fail('Expected a seeded test session'),
+        );
+
+        await withClock(Clock(() => now), () async {
+          expect(
+            await repo.getOrders(),
+            isA<Ok<List<Order>, ExchangeFailure>>(),
+          );
+          now = initial.add(const Duration(hours: 25));
+          expect(
+            await repo.getOrders(),
+            isA<Ok<List<Order>, ExchangeFailure>>(),
+          );
+          try {
+            await enteredTail.future.timeout(const Duration(seconds: 3));
+            headAmount = 200;
+            final list = await repo.getOrders().timeout(
+              const Duration(seconds: 3),
+            ) as Ok<List<Order>, ExchangeFailure>;
+            expect(
+              list.value.singleWhere((o) => o.orderId == 'head').payinAmount,
+              200,
+            );
+            expect(
+              await repo.getOrder('detail'),
+              isA<Ok<Order, ExchangeFailure>>(),
+            );
+          } finally {
+            releaseTail.complete();
+          }
+
+          await reachedEnd.future.timeout(const Duration(seconds: 3));
+          OrderSyncStateSnapshot? state;
+          for (var attempt = 0; attempt < 10; attempt++) {
+            await pumpEventQueue();
+            state = await ctx.storage.readSyncState(
+              environment: ExchangeEnvironment.mainnet,
+              expectedOwner: owner,
+            );
+            if (state?.lastFullReconcileAtMs == now.millisecondsSinceEpoch) {
+              break;
+            }
+          }
+          expect(state?.lastFullReconcileAtMs, now.millisecondsSinceEpoch);
+          final cache = _snapshot(await repo.watchOrders().first);
+          expect(cache.freshness, ExchangeOrdersFreshness.cached);
+          expect(
+            {
+              for (final order in cache.orders)
+                order.orderId: order.payinAmount,
+            },
+            {'head': 200, 'detail': 300},
+          );
+        });
+      },
+    );
+
+    test(
+      'a sweep overdue by more than 48 hours blocks the foreground read',
+      () async {
+        final ctx = await _openCache();
+        addTearDown(ctx.dispose);
+        final owner =
+            await ctx.storage.readAuthoritativeOwner(
+              ExchangeEnvironment.mainnet,
+            ) ??
+            fail('Expected a cache owner');
+        var now = DateTime.utc(2026, 7, 5);
+        final pages = <int>[];
+        final repo = _repo(
+          http: _OrderHttp((options) async {
+            final page = _requestedPage(options);
+            pages.add(page);
+            return _page([if (page < 3) _numberedOrder(page)]);
+          }),
+          storage: ctx.storage,
+          coordinator: ctx.coordinator,
+          session: ctx.session ?? fail('Expected a seeded test session'),
+        );
+        await withClock(Clock(() => now), () async {
+          expect(
+            await repo.getOrders(),
+            isA<Ok<List<Order>, ExchangeFailure>>(),
+          );
+          now = now.add(const Duration(hours: 48, milliseconds: 1));
+          pages.clear();
+
+          expect(
+            await repo.getOrders(),
+            isA<Ok<List<Order>, ExchangeFailure>>(),
+          );
+
+          expect(pages, [1, 2, 3]);
+          final state = await ctx.storage.readSyncState(
+            environment: ExchangeEnvironment.mainnet,
+            expectedOwner: owner,
+          );
+          expect(state?.lastFullReconcileAtMs, now.millisecondsSinceEpoch);
+        });
+      },
+    );
+
     test('a full sweep with rejected rows keeps old rows and retries only after the TTL', () async {
       final ctx = await _openCache();
       addTearDown(ctx.dispose);
@@ -582,12 +1064,19 @@ void main() {
       ))!;
       var now = DateTime.utc(2026, 7, 5);
       var reject = false;
+      Completer<void>? fullScanStarted;
+      Completer<void>? releaseFullScan;
+      final session = ctx.session ?? fail('Expected a seeded test session');
       final pages = <int>[];
       final http = _OrderHttp((options) async {
         final data = options.data as Map<String, Object?>;
         final page =
             ((data['params'] as Map)['paginator'] as Map)['page'] as int;
         pages.add(page);
+        if (page == 2 && fullScanStarted != null) {
+          fullScanStarted?.complete();
+          await releaseFullScan?.future;
+        }
         return _jsonResponse({
           'result': {
             'elements': switch (page) {
@@ -603,52 +1092,97 @@ void main() {
         http: http,
         storage: ctx.storage,
         coordinator: ctx.coordinator,
-        session: ctx.session!,
+        session: session,
       );
 
       await withClock(Clock(() => now), () async {
         expect(await repo.getOrders(), isA<Ok<List<Order>, ExchangeFailure>>());
+        Future<OrderSyncStateSnapshot?> readState() =>
+            ctx.storage.readSyncState(
+              environment: ExchangeEnvironment.mainnet,
+              expectedOwner: owner,
+            );
+        final initial = now;
+        Future<void> expectPeriodicReconcile(
+          DateTime previous, {
+          bool concurrent = false,
+        }) async {
+          fullScanStarted = Completer<void>();
+          releaseFullScan = Completer<void>();
+          pages.clear();
+          try {
+            final visible = await Future.wait([
+              repo.getOrders(),
+              if (concurrent)
+                _repo(
+                  http: http,
+                  storage: ctx.storage,
+                  coordinator: ctx.coordinator,
+                  session: session,
+                ).getOrders(),
+            ]).timeout(const Duration(seconds: 3));
+            for (final reply in visible) {
+              expect(
+                (reply as Ok<List<Order>, ExchangeFailure>).value.map(
+                  (order) => order.orderId,
+                ),
+                contains('old-tail'),
+              );
+            }
+            await fullScanStarted?.future.timeout(const Duration(seconds: 3));
+            expect(pages, [1, if (concurrent) 1, 1, 2]);
+            expect(
+              (await readState())?.lastFullReconcileAtMs,
+              previous.millisecondsSinceEpoch,
+            );
+          } finally {
+            releaseFullScan?.complete();
+          }
+          for (var attempt = 0; attempt < 10; attempt++) {
+            await pumpEventQueue();
+            if ((await readState())?.lastFullReconcileAtMs ==
+                now.millisecondsSinceEpoch) {
+              break;
+            }
+          }
+          expect(
+            (await readState())?.lastFullReconcileAtMs,
+            now.millisecondsSinceEpoch,
+          );
+          expect(pages, [1, if (concurrent) 1, 1, 2, 3]);
+        }
+
         reject = true;
         now = now.add(const Duration(hours: 25));
-        pages.clear();
-        final degraded =
-            await repo.getOrders() as Ok<List<Order>, ExchangeFailure>;
-        expect(pages, [1, 2, 3]);
-        expect(
-          degraded.value.map((order) => order.orderId),
-          contains('old-tail'),
-        );
-        final state = await ctx.storage.readSyncState(
-          environment: ExchangeEnvironment.mainnet,
-          expectedOwner: owner,
-        );
+        await expectPeriodicReconcile(initial, concurrent: true);
+        final state = await readState();
         expect(state?.hadRejectedRows, isTrue);
         expect(state?.reconcileRequired, isFalse);
 
-        now = now.add(const Duration(hours: 24));
+        final reconciledAt = now;
+        now = reconciledAt.add(const Duration(hours: 24));
         pages.clear();
         final boundary =
             await repo.getOrders() as Ok<List<Order>, ExchangeFailure>;
+        await pumpEventQueue();
         expect(pages, [1], reason: 'exactly 24 hours does not expire the TTL');
         expect(
           boundary.value.map((order) => order.orderId),
           contains('old-tail'),
         );
 
-        now = now.add(const Duration(milliseconds: 1));
-        pages.clear();
-        final expired =
-            await repo.getOrders() as Ok<List<Order>, ExchangeFailure>;
-        expect(pages, [1, 2, 3]);
-        expect(
-          expired.value.map((order) => order.orderId),
-          contains('old-tail'),
-        );
+        now = reconciledAt.subtract(const Duration(milliseconds: 1));
+        await expectPeriodicReconcile(reconciledAt);
 
-        now = now.subtract(const Duration(milliseconds: 1));
+        // An incompatible payload still needs a blocking full reconciliation.
+        await ctx.db.customStatement(
+          'UPDATE exchange_order_sync_state SET payload_version = 0',
+        );
+        fullScanStarted = null;
+        releaseFullScan = null;
         pages.clear();
         expect(await repo.getOrders(), isA<Ok<List<Order>, ExchangeFailure>>());
-        expect(pages, [1, 2, 3], reason: 'a backwards clock expires the TTL');
+        expect(pages, [1, 2, 3]);
       });
     });
 
@@ -799,11 +1333,12 @@ void main() {
         expectedOwner: owner,
       );
       expect(guardsAfter, isEmpty);
-      final cached =
-          await repo.getCachedOrders()
-              as Ok<CachedExchangeOrders, ExchangeFailure>;
+      final cached = await ctx.storage.readOrdersSnapshot(
+        environment: ExchangeEnvironment.mainnet,
+        expectedOwner: owner,
+      );
       expect(
-        cached.value.orders.map((o) => o.orderId),
+        cached?.rows.map((o) => o.orderId),
         unorderedEquals(['o-exp', 'o-term']),
       );
       final displayed =

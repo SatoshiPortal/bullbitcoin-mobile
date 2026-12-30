@@ -178,8 +178,8 @@
   "txDetailsLockupNetworkFee": "Мережева комісія за обмін",
   "txDetailsRefundNetworkFee": "Мережева комісія за повернення",
   "txDetailsFeeExplanation": "Показані комісії стосуються цього платежу.",
-  "txDetailsExpectedCredit": "Очікуваний платіж",
-  "txDetailsOriginalFunding": "Сума відправлена",
+  "swapReviewAmountToReceive": "Сума до отримання",
+  "swapReviewAmountToSend": "Сума до надсилання",
   "txDetailsLoading": "Завантаження",
   "transactionDetailLabelTransferFee": "Комісія обміну",
   "swapConfirmFees": "Комісії",
@@ -203,6 +203,7 @@
   "swapSettingsZeroConfWarningCancel": "Залишити вимкненим",
   "globalDefaultBitcoinWalletLabel": "Безпечний біткоїн",
   "swapReviewTotalDebit": "Усього надіслано",
+  "swapReviewTotalToSend": "Усього до надсилання",
   "swapRescueOwnLockupLabel": "Ви надіслали",
   "swapRescueProviderLockupLabel": "Зарезервовано для вас",
   "swapReviewQuoteAdjustment": "Зміна курсу"

@@ -141,6 +141,35 @@ void main() {
         }
       }
 
+      for (final orderType in ['Sell Bitcoin', 'Fiat Payment', 'Withdraw']) {
+        test(
+          '$orderType keeps the tracking key and receipt of a SPEI payout',
+          () {
+            final order = _new(
+              orderJsonFixture(
+                orderType: orderType,
+                overrides: const {
+                  'claveDeRastreo': 'BB123',
+                  'cepLink': 'https://cep.example/1',
+                },
+              ),
+            );
+            expect(
+              switch (order) {
+                SellOrder(:final claveDeRastreo, :final cepLink) ||
+                FiatPaymentOrder(:final claveDeRastreo, :final cepLink) ||
+                WithdrawOrder(
+                  :final claveDeRastreo,
+                  :final cepLink,
+                ) => (claveDeRastreo, cepLink),
+                _ => null,
+              },
+              ('BB123', 'https://cep.example/1'),
+            );
+          },
+        );
+      }
+
       test('unknown statuses and methods fall back the same way', () {
         final json = orderJsonFixture(
           orderStatus: 'Some Future Status',

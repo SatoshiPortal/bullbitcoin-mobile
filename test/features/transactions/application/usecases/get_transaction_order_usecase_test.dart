@@ -97,7 +97,7 @@ void main() {
 
   test('sanitizes an exchange API error', () async {
     when(() => getOrder.getOrder('order-1'))
-        .thenAnswer((_) async => const Err(ExchangeOrderLoadFailure()));
+        .thenAnswer((_) async => const Err(ExchangeUnexpectedFailure()));
 
     final result = await usecase.execute('order-1');
 
@@ -107,4 +107,25 @@ void main() {
     expect(failure.logMessage, isNot(contains('bb_live')));
     expect(failure.logMessage, isNot(contains('api key')));
   });
+
+  for (final failure in [
+    const ExchangeNetworkFailure(),
+    const ExchangeOrderLoadFailure(),
+    const ExchangeNotAuthenticatedFailure(),
+  ]) {
+    test(
+      'preserves whether ${failure.runtimeType} is a fetch failure',
+      () async {
+        when(() => getOrder.getOrder('order-1'))
+            .thenAnswer((_) async => Err(failure));
+
+        expect(
+          _failureOf(await usecase.execute('order-1')),
+          failure is ExchangeNotAuthenticatedFailure
+              ? isA<TransactionUnexpectedFailure>()
+              : isA<TransactionOrderUnavailableFailure>(),
+        );
+      },
+    );
+  }
 }

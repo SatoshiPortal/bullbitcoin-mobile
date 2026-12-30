@@ -586,33 +586,24 @@ void main() {
       }
     });
 
-    test('the re-read finds the created order by what was sent', () {
-      final request = (_live as LimitReview).request;
-      final order = LimitOrder(
-        id: 'lo-9',
-        number: 'LO-9',
-        fiatAmount: 200,
-        currencyCode: 'CAD',
-        limitPrice: request.target.limitPrice,
-        estimatedBtcAmount: 0.002,
-        status: LimitOrderStatus.active,
-        createdAt: DateTime.utc(2026, 11, 24),
-        expiresAt: DateTime.utc(2026, 12, 24),
-        address: limitBitcoinAddress,
-      );
-      expect(
-        limitOrderCreateCheck(request, ReadGot([limitOrder(), order])),
-        isA<ConfirmSeenApplied<LimitOrder>>().having(
-          (c) => c.confirmed,
-          'order',
-          order,
-        ),
-      );
-      expect(
-        limitOrderCreateCheck(request, ReadGot([limitOrder()])),
-        isA<ConfirmSeenNotApplied<LimitOrder>>(),
-      );
-    });
+    test(
+      'the recovery answer distinguishes a found order from clean absence',
+      () {
+        final order = limitOrder();
+        expect(
+          limitOrderCreateCheck(ReadGot(order)),
+          isA<ConfirmSeenApplied<LimitOrder>>().having(
+            (c) => c.confirmed,
+            'order',
+            order,
+          ),
+        );
+        expect(
+          limitOrderCreateCheck(const ReadGot(null)),
+          isA<ConfirmSeenNotApplied<LimitOrder>>(),
+        );
+      },
+    );
 
     test('Back from a refused create ends the flow', () {
       final refused = transitionLimitFlow(

@@ -115,6 +115,21 @@ void main() {
     );
   });
 
+  testWidgets('a refund still to come is not listed as refunded', (
+    tester,
+  ) async {
+    final swap = (chainSwap(status: SwapStatus.refunded) as ChainSwap).copyWith(
+      sendTxid: 'lockup',
+      completionTime: DateTime.utc(2026),
+    );
+    await _pump(tester, Transaction(swap: swap));
+    expect(find.text('In Progress'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Refunded')), findsNothing);
+
+    await _pump(tester, Transaction(swap: swap.copyWith(refundTxid: 'refund')));
+    expect(find.bySemanticsLabel(RegExp('Refunded')), findsOneWidget);
+  });
+
   testWidgets('a wallet-scoped transfer without a leg retains negative sats', (
     tester,
   ) async {
@@ -516,12 +531,7 @@ void main() {
         'fromHistory': 'true',
       });
       // The details render what the row already holds while they load.
-      expect(
-        destination?.extra,
-        expectedRoute == TransactionsRoute.orderTransactionDetails
-            ? transaction.order
-            : transaction,
-      );
+      expect(destination?.extra, transaction);
     });
   }
 

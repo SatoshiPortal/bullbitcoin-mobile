@@ -268,6 +268,7 @@ export 'src/feedback/bull_guidance_block.dart';
 export 'src/data_display/bull_list_group.dart';
 export 'src/data_display/bull_status_dot.dart';
 export 'src/data_display/bull_steps.dart';
+export 'src/data_display/bull_success_icon.dart';
 export 'src/data_display/bull_options_tag.dart';
 export 'src/data_display/bull_qr_code.dart';
 export 'src/data_display/bull_section_header.dart';

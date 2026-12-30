@@ -1070,13 +1070,13 @@
   "@sendReviewFees": {
     "description": "Combined network and service fees on the swap confirmation screen"
   },
-  "sendTotalDebited": "Total sent",
-  "@sendTotalDebited": {
-    "description": "Transaction confirmation: Total sent"
+  "sendReviewTotalToSend": "Total to send",
+  "@sendReviewTotalToSend": {
+    "description": "Send review: what will leave the wallet, fees included"
   },
-  "sendReviewEstimatedDebit": "Estimated total sent",
-  "@sendReviewEstimatedDebit": {
-    "description": "Transaction confirmation: Estimated total sent"
+  "sendReviewEstimatedTotalToSend": "Estimated total to send",
+  "@sendReviewEstimatedTotalToSend": {
+    "description": "Send review: estimate of what will leave the wallet, fees included"
   },
   "sendReviewEstimatedFees": "Estimated total fees",
   "@sendReviewEstimatedFees": {

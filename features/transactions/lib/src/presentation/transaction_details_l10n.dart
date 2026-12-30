@@ -41,20 +41,18 @@ extension TransactionDetailsCopy on TransactionDetailsModel {
 }
 
 extension DetailsQualifierL10n on DetailsQualifier {
-  String displayName(BuildContext context) {
+  /// Null where the status beside the amount already says it all.
+  String? displayName(BuildContext context) {
     final loc = context.loc;
     return switch (this) {
-      DetailsQualifier.expectedCredit => loc.txDetailsExpectedCredit,
-      DetailsQualifier.destinationCredit => loc.txDetailsDestinationCredit,
-      DetailsQualifier.destinationQuoteRefundPending =>
-        loc.txDetailsDestinationQuoteRefundPending,
-      DetailsQualifier.refundCredit => loc.txDetailsRefundCredit,
-      DetailsQualifier.fundingSent => loc.txDetailsFundingSent,
-      DetailsQualifier.fundingRefundPending =>
-        loc.txDetailsFundingRefundPending,
-      DetailsQualifier.requested => loc.txDetailsRequested,
-      DetailsQualifier.requestExpired => loc.txDetailsRequestExpired,
-      DetailsQualifier.notFundedExpired => loc.txDetailsNotFundedExpired,
+      DetailsQualifier.toReceive => loc.txDetailsAmountToReceive,
+      DetailsQualifier.received => loc.transactionDetailLabelAmountReceived,
+      DetailsQualifier.refundPendingToReceive ||
+      DetailsQualifier.refundPendingSent => loc.paymentStatusRefundInProgress,
+      DetailsQualifier.refunded => loc.txDetailsRefundCredit,
+      DetailsQualifier.requested => null,
+      DetailsQualifier.notReceived => loc.txDetailsNotReceived,
+      DetailsQualifier.expired => loc.coreSwapsStatusExpired,
     };
   }
 }

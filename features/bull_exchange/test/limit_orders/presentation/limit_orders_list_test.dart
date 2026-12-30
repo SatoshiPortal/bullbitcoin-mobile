@@ -27,7 +27,7 @@ final _failed = _apply(_loading, const [
 final _signedOut = _apply(_loading, const [
   ListLoaded(1, ReadSessionRejected(ExchangeSessionRejection.server)),
 ]);
-final _shown = _apply(_loading, [ListLoaded(1, ReadGot(_two))]);
+final _shown = _apply(_loading, [ListLoaded(1, ReadGot(limitSnapshot(_two)))]);
 final _refreshing = _apply(_shown, const [ListRefreshRequested()]);
 final _cancelling = _apply(_shown, const [ListCancelAllPressed()]);
 
@@ -42,7 +42,7 @@ final _states = <String, LimitOrdersListState>{
 
 /// Answers of attempt 1: only the first load's are current.
 final _events = <String, LimitOrdersListEvent>{
-  'loaded': ListLoaded(1, ReadGot(_two)),
+  'loaded': ListLoaded(1, ReadGot(limitSnapshot(_two))),
   'refresh': const ListRefreshRequested(),
   'retry': const ListRetryPressed(),
   'cancelAll': const ListCancelAllPressed(),
@@ -108,14 +108,18 @@ void main() {
   test('a list read that started before a cancel-all is a stay (LIM-7)', () {
     final refreshing = _refreshing as ListRefreshing;
     final cancelling = transitionLimitOrdersList(
-      ListShown(refreshing.orders, refreshing.attempt),
+      ListShown(
+        refreshing.orders,
+        refreshing.attempt,
+        authorization: limitSnapshot(refreshing.orders),
+      ),
       const ListCancelAllPressed(),
     ).state;
     expect(
       identical(
         transitionLimitOrdersList(
           cancelling,
-          ListLoaded(refreshing.attempt, ReadGot(_two)),
+          ListLoaded(refreshing.attempt, ReadGot(limitSnapshot(_two))),
         ).state,
         cancelling,
       ),
@@ -143,7 +147,7 @@ void main() {
     ).state;
     final shown = transitionLimitOrdersList(
       refreshing,
-      ListLoaded(refreshing.attempt, ReadGot(_two)),
+      ListLoaded(refreshing.attempt, ReadGot(limitSnapshot(_two))),
     ).state;
     expect(
       shown,
@@ -154,6 +158,60 @@ void main() {
       ),
     );
   });
+
+  test(
+    'passive rows and a contradictory verification cannot authorize writes',
+    () {
+      final preview = transitionLimitOrdersList(
+        _loading,
+        ListCacheLoaded(1, _two),
+      );
+      expect(preview.state, isA<ListRefreshing>());
+      expect(preview.effects, const [ListFetch(1)]);
+      expect(
+        transitionLimitOrdersList(
+          preview.state,
+          const ListCancelAllPressed(),
+        ).effects,
+        isEmpty,
+      );
+
+      final cancelling = _cancelling as ListCancellingAll;
+      final verifying = transitionLimitOrdersList(
+        cancelling,
+        ListCancelAllAnswered(cancelling.attempt, const CancelAllUnsure()),
+      ).state;
+      final blocked = transitionLimitOrdersList(
+        verifying,
+        ListLoaded(
+          verifying.attempt,
+          ReadGot(limitSnapshot(_two, contradiction: true)),
+        ),
+      ).state;
+      expect(
+        blocked,
+        isA<ListShown>()
+            .having((s) => s.canCreate, 'canCreate', isFalse)
+            .having((s) => s.canCancelAll, 'canCancelAll', isFalse)
+            .having(
+              (s) => s.authorizationUnavailable,
+              'authorizationUnavailable',
+              isTrue,
+            ),
+      );
+      expect(
+        transitionLimitOrdersList(
+          blocked,
+          const ListCancelAllPressed(),
+        ).effects,
+        isEmpty,
+      );
+      expect(
+        transitionLimitOrdersList(blocked, const ListRetryPressed()).effects,
+        [ListFetch(blocked.attempt + 1)],
+      );
+    },
+  );
 
   test('a refused cancel-all keeps the orders and says why', () {
     final cancelling = _cancelling as ListCancellingAll;
@@ -167,9 +225,9 @@ void main() {
           ),
         ),
       ).state,
-      isA<ListShown>().having(
-        (s) => s.problem,
-        'problem',
+      isA<ListRefreshing>().having(
+        (s) => s.pending,
+        'pending',
         isA<ListCancelAllRefused>(),
       ),
     );
@@ -187,17 +245,33 @@ void main() {
       ).state,
       isA<ListShown>()
           .having((s) => s.orders, 'orders', same(_two))
-          .having((s) => s.problem, 'problem', isA<ListRefreshFailed>()),
+          .having((s) => s.problem, 'problem', isA<ListRefreshFailed>())
+          .having((s) => s.canCreate, 'canCreate', isFalse)
+          .having((s) => s.canCancelAll, 'canCancelAll', isFalse),
     );
   });
 
   test('the maximum of active orders stops creating', () {
-    expect(ListShown(_orders(4), 1).canCreate, isTrue);
-    expect(ListShown(_orders(maximumActiveLimitOrders), 1).canCreate, isFalse);
+    final four = _orders(4);
+    expect(
+      ListShown(four, 1, authorization: limitSnapshot(four)).canCreate,
+      isTrue,
+    );
+    expect(
+      ListShown(
+        four,
+        1,
+        authorization: limitSnapshot(four, effectiveOpenCount: 5),
+      ).canCreate,
+      isFalse,
+    );
+    expect(ListShown(four, 1).canCreate, isFalse);
   });
 
   test('only the read after a new order knows the list misses it', () {
-    final shownEmpty = _apply(_loading, const [ListLoaded(1, ReadGot([]))]);
+    final shownEmpty = _apply(_loading, [
+      ListLoaded(1, ReadGot(limitSnapshot([]))),
+    ]);
     // A notification (one arrives for each cancelled order) or any other
     // read leaves the empty list as the best known.
     expect(
@@ -222,10 +296,10 @@ void main() {
   });
 
   test('an empty list whose read failed loads when read again', () {
-    final failedEmpty = _apply(_loading, const [
-      ListLoaded(1, ReadGot([])),
-      ListRefreshRequested(created: true),
-      ListLoaded(2, ReadUnreachable('down', isNetwork: true)),
+    final failedEmpty = _apply(_loading, [
+      ListLoaded(1, ReadGot(limitSnapshot([]))),
+      const ListRefreshRequested(created: true),
+      const ListLoaded(2, ReadUnreachable('down', isNetwork: true)),
     ]);
     expect(
       failedEmpty,

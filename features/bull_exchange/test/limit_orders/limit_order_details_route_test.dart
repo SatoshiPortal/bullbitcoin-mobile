@@ -69,6 +69,7 @@ void main() {
     );
     await tester.pump();
     expect(find.text('ASK ABOUT THIS ORDER'), findsOneWidget);
+    expect(find.text('CANCEL ORDER'), findsNothing);
     verify(() => orders.get('selected')).called(1);
     read.complete(
       Ok(limitOrder(id: 'selected', status: LimitOrderStatus.executed)),

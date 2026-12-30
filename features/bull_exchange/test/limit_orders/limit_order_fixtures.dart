@@ -1,5 +1,15 @@
 import 'package:exchange/exchange.dart';
 
+LimitOrderActiveSnapshot limitSnapshot(
+  List<LimitOrder> orders, {
+  bool contradiction = false,
+  int? effectiveOpenCount,
+}) => LimitOrderActiveSnapshot(
+  orders: orders,
+  effectiveOpenCount: effectiveOpenCount ?? orders.length,
+  hasUnresolvedContradiction: contradiction,
+);
+
 UserSummary userSummary({
   List<UserBalance> balances = const [
     UserBalance(amount: 500, currencyCode: 'CAD'),

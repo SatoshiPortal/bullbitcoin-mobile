@@ -31,6 +31,11 @@ final class ExchangeOrdersPending extends ExchangeOrdersInHistory {
   const ExchangeOrdersPending();
 }
 
+/// The cold backfill has found display-only orders and is still running.
+final class ExchangeOrdersPartial extends ExchangeOrdersInHistory {
+  const ExchangeOrdersPartial();
+}
+
 /// Cached orders are displayed while a background network sync is running.
 final class ExchangeOrdersCached extends ExchangeOrdersInHistory {
   const ExchangeOrdersCached();

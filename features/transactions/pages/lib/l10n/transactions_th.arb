@@ -1,14 +1,7 @@
 {
-  "paymentAmountExpectedCredit": "ยอดชำระที่คาดไว้",
-  "paymentAmountRequestedNotReceived": "จำนวนที่ขอ · ยังไม่ได้รับ",
-  "paymentAmountUnfunded": "ยังไม่ได้รับเงิน",
   "transactionDetailLabelTransactionFee": "ค่าธรรมเนียม",
   "@transactionDetailLabelTransactionFee": {
     "description": "Label for transaction fee"
-  },
-  "transactionSwapDescLnSendPending": "บันทึกของคุณได้รับการเริ่มต้น เราออกอากาศในการทําธุรกรรมของโซ่เพื่อล็อคเงินของคุณ.",
-  "@transactionSwapDescLnSendPending": {
-    "description": "Description for pending Lightning send swap"
   },
   "transactionNoteHint": "หมายเหตุ",
   "@transactionNoteHint": {
@@ -26,18 +19,6 @@
   "@transactionDetailLabelConfirmationTime": {
     "description": "Label for confirmation time"
   },
-  "transactionSwapDescChainPending": "Swap ของคุณถูกสร้างขึ้นแล้ว แต่ยังไม่ได้เริ่มต้น",
-  "@transactionSwapDescChainPending": {
-    "description": "Description for pending chain swap"
-  },
-  "transactionSwapStatusSwapStatus": "สถานะ",
-  "@transactionSwapStatusSwapStatus": {
-    "description": "Header for swap status section"
-  },
-  "transactionStatusTransferFailed": "Swap ล้มเหลว",
-  "@transactionStatusTransferFailed": {
-    "description": "Status label for failed transfers"
-  },
   "transactionFilterTransfer": "Swap",
   "@transactionFilterTransfer": {
     "description": "Filter option to show only transfer/swap transactions"
@@ -53,10 +34,6 @@
   "globalDefaultBitcoinWalletLabel": "รักษาความปลอดภัย Bitcoin",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
-  },
-  "transactionStatusSwapExpired": "วันหมดอายุ",
-  "@transactionStatusSwapExpired": {
-    "description": "Status label for expired swaps"
   },
   "transactionFilterBuy": "ซื้อ",
   "@transactionFilterBuy": {
@@ -78,29 +55,9 @@
   "@coreSwapsChainFailedRefunding": {
     "description": "Status message for failed chain swap that will be refunded"
   },
-  "transactionSwapDescChainFailed": "เกิดปัญหากับ Swap ของคุณ โปรดติดต่อฝ่ายสนับสนุนหากยังไม่ได้รับเงินคืนภายใน 24 ชั่วโมง",
-  "@transactionSwapDescChainFailed": {
-    "description": "Description for failed chain swap"
-  },
-  "transactionSwapDescLnSendDefault": "บันทึกของคุณอยู่ในความคืบหน้า กระบวนการนี้ใช้โดยอัตโนมัติและอาจใช้เวลา.",
-  "@transactionSwapDescLnSendDefault": {
-    "description": "Default description for Lightning send swap"
-  },
   "buyTitle": "ซื้อ Bitcoin",
   "@buyTitle": {
     "description": "Screen title for buying Bitcoin"
-  },
-  "transactionSwapDescLnSendFailed": "มีปัญหากับรหัสของคุณ เงินทุนของคุณจะได้รับคืนไปยังกระเป๋าสตางค์ของคุณโดยอัตโนมัติ.",
-  "@transactionSwapDescLnSendFailed": {
-    "description": "Description for failed Lightning send swap"
-  },
-  "transactionSwapDescLnSendExpired": "รหัสนี้หมดอายุ เงินทุนของคุณจะถูกส่งคืนโดยอัตโนมัติ.",
-  "@transactionSwapDescLnSendExpired": {
-    "description": "Description for expired Lightning send swap"
-  },
-  "transactionSwapDescLnReceiveExpired": "รหัสนี้หมดอายุ เงินทุนใด ๆ จะส่งคืนโดยอัตโนมัติ.",
-  "@transactionSwapDescLnReceiveExpired": {
-    "description": "Description for expired Lightning receive swap"
   },
   "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
   "@transactionSwapLiquidToBitcoin": {
@@ -134,21 +91,9 @@
   "@transactionDetailLabelPayjoinExpired": {
     "description": "Payjoin expired status"
   },
-  "transactionSwapDescLnSendCompleted": "การชําระเงินไร้สายได้รับการส่ง! รหัสของคุณเสร็จสมบูรณ์.",
-  "@transactionSwapDescLnSendCompleted": {
-    "description": "Description for completed Lightning send swap"
-  },
   "transactionListNoTransactions": "ไม่มีการทําธุรกรรม.",
   "@transactionListNoTransactions": {
     "description": "Message displayed when there are no transactions"
-  },
-  "transactionStatusTransferInProgress": "Swap กำลังดำเนินการ",
-  "@transactionStatusTransferInProgress": {
-    "description": "Status label for transfers in progress"
-  },
-  "transactionDetailTransferProgress": "ความคืบหน้าของ Swap",
-  "@transactionDetailTransferProgress": {
-    "description": "Title for ongoing transfer details"
   },
   "transactionDetailLabelPayinAmount": "จํานวนเงิน",
   "@transactionDetailLabelPayinAmount": {
@@ -161,10 +106,6 @@
   "coreSwapsLnReceivePaid": "ส่งใบแจ้งหนี้.",
   "@coreSwapsLnReceivePaid": {
     "description": "Status message for paid Lightning receive swap"
-  },
-  "transactionSwapInfoClaimableTransfer": "Swap จะเสร็จสมบูรณ์โดยอัตโนมัติภายในไม่กี่วินาที หากไม่สำเร็จ คุณสามารถลองเคลมด้วยตนเองได้โดยกดปุ่ม\"ลองเคลม Swap อีกครั้ง\"",
-  "@transactionSwapInfoClaimableTransfer": {
-    "description": "Additional info for claimable transfers"
   },
   "transactionDetailLabelRefunded": "การคืนเงิน",
   "@transactionDetailLabelRefunded": {
@@ -186,10 +127,6 @@
   "@transactionLabelReceiveNetworkFee": {
     "description": "Label for receive network fee in swap details"
   },
-  "transactionSwapDescChainExpired": "Swap นี้หมดอายุแล้ว เงินของคุณจะถูกคืนเข้ากระเป๋าเงินโดยอัตโนมัติ",
-  "@transactionSwapDescChainExpired": {
-    "description": "Description for expired chain swap"
-  },
   "coreSwapsChainCompletedRefunded": "Swap ได้รับการคืนเงินแล้ว",
   "@coreSwapsChainCompletedRefunded": {
     "description": "Status message for chain swap completed via refund"
@@ -201,10 +138,6 @@
   "coreSwapsLnSendCompletedSuccess": "แปลงเสร็จสมบูรณ์.",
   "@coreSwapsLnSendCompletedSuccess": {
     "description": "Status message for successfully completed Lightning send swap"
-  },
-  "transactionSwapDescLnReceiveDefault": "บันทึกของคุณอยู่ในความคืบหน้า กระบวนการนี้ใช้โดยอัตโนมัติและอาจใช้เวลา.",
-  "@transactionSwapDescLnReceiveDefault": {
-    "description": "Default description for Lightning receive swap"
   },
   "transactionSwapDoNotUninstall": "อย่าถอนการติดตั้งแอปจนกว่าจะโหลด.",
   "@transactionSwapDoNotUninstall": {
@@ -242,15 +175,7 @@
   "@transactionListOngoingTransfersTitle": {
     "description": "Title for ongoing transfers section"
   },
-  "transactionSwapDescChainClaimable": "ธุรกรรมล็อกเงินได้รับการยืนยันแล้ว ขณะนี้คุณกำลังเคลมเงินเพื่อให้ Swap ของคุณเสร็จสมบูรณ์",
-  "@transactionSwapDescChainClaimable": {
-    "description": "Description for claimable chain swap"
-  },
-  "transactionSwapDescChainRefundable": "Swap จะได้รับการคืนเงิน เงินของคุณจะถูกคืนเข้ากระเป๋าเงินโดยอัตโนมัติ",
-  "@transactionSwapDescChainRefundable": {
-    "description": "Description for refundable chain swap"
-  },
-  "receivePaymentNormally": "รับการชําระเงิน",
+  "receivePaymentNormally": "รับโดยไม่ใช้ Payjoin",
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
   },
@@ -258,23 +183,15 @@
   "@coreSwapsStatusInProgress": {
     "description": "Display name for in-progress swap status (paid, claimable, refundable, canCoop)"
   },
-  "transactionSwapDescLnReceivePending": "บันทึกของคุณได้รับการเริ่มต้น เรารอให้การชําระเงินจะได้รับในเครือข่ายไร้สาย.",
-  "@transactionSwapDescLnReceivePending": {
-    "description": "Description for pending Lightning receive swap"
-  },
   "transactionDetailLabelFromWallet": "จากกระเป๋าเงิน",
   "@transactionDetailLabelFromWallet": {
     "description": "Label for source wallet"
-  },
-  "transactionSwapDescChainCompleted": "Swap ของคุณเสร็จสมบูรณ์เรียบร้อยแล้ว! ตอนนี้เงินควรอยู่ในกระเป๋าเงินของคุณแล้ว",
-  "@transactionSwapDescChainCompleted": {
-    "description": "Description for completed chain swap"
   },
   "coreSwapsLnSendRefundable": "ฝากเงินพร้อมรับเงินคืน.",
   "@coreSwapsLnSendRefundable": {
     "description": "Status message for refundable Lightning send swap"
   },
-  "transactionPayjoinSendWithout": "ชําระเงิน",
+  "transactionPayjoinSendWithout": "ส่งโดยไม่ใช้ Payjoin",
   "@transactionPayjoinSendWithout": {
     "description": "Button label to send transaction without payjoin"
   },
@@ -322,14 +239,6 @@
   "@transactionFeesTotalDeducted": {
     "description": "Fee deduction explanation for sending swaps"
   },
-  "transactionSwapInfoRefundableTransfer": "Swap นี้จะได้รับการคืนเงินโดยอัตโนมัติภายในไม่กี่วินาที หากไม่สำเร็จ คุณสามารถลองขอคืนเงินด้วยตนเองได้โดยกดปุ่ม\"ลองคืนเงิน Swap อีกครั้ง\"",
-  "@transactionSwapInfoRefundableTransfer": {
-    "description": "Additional info for refundable transfers"
-  },
-  "transactionSwapDescLnReceiveCompleted": "การสแกนของคุณประสบความสําเร็จ! เงินทุนควรอยู่ในกระเป๋าสตางค์ของคุณ.",
-  "@transactionSwapDescLnReceiveCompleted": {
-    "description": "Description for completed Lightning receive swap"
-  },
   "transactionDetailLabelPayoutStatus": "สถานะการชําระเงิน",
   "@transactionDetailLabelPayoutStatus": {
     "description": "Label for payout status"
@@ -337,10 +246,6 @@
   "coreSwapsLnSendCompletedRefunded": "รับเงินคืน.",
   "@coreSwapsLnSendCompletedRefunded": {
     "description": "Status message for Lightning send swap completed via refund"
-  },
-  "transactionSwapInfoClaimableSwap": "สัญญาณจะเสร็จสมบูรณ์ภายในไม่กี่วินาที หากคุณไม่สามารถพยายามแจ้งคําแนะนําโดยคลิกที่ \"Retry การเรียกร้อง\" ปุ่ม.",
-  "@transactionSwapInfoClaimableSwap": {
-    "description": "Additional info for claimable swaps"
   },
   "transactionListLoadingTransactions": "โหลดการทําธุรกรรม ...",
   "@transactionListLoadingTransactions": {
@@ -362,10 +267,6 @@
   "@transactionDetailLabelPayinMethod": {
     "description": "Label for payin method"
   },
-  "transactionStatusTransferCompleted": "Swap เสร็จสมบูรณ์",
-  "@transactionStatusTransferCompleted": {
-    "description": "Status label for completed transfers"
-  },
   "transactionLabelServerNetworkFees": "ค่าธรรมเนียมเครือข่าย",
   "@transactionLabelServerNetworkFees": {
     "description": "Label for server network fees in swap details"
@@ -373,10 +274,6 @@
   "coreSwapsChainPaid": "กำลังรอการยืนยันการชำระเงินจากผู้ให้บริการ Swap ซึ่งอาจใช้เวลาสักครู่",
   "@coreSwapsChainPaid": {
     "description": "Status message for paid chain swap"
-  },
-  "transactionSwapDescChainDefault": "Swap ของคุณกำลังดำเนินการ ขั้นตอนนี้เป็นแบบอัตโนมัติและอาจใช้เวลาสักครู่จึงจะเสร็จสมบูรณ์",
-  "@transactionSwapDescChainDefault": {
-    "description": "Default description for chain swap"
   },
   "coreSwapsChainClaimable": "Swap พร้อมให้เคลมแล้ว",
   "@coreSwapsChainClaimable": {
@@ -399,7 +296,6 @@
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
   },
   "transactionHistoryTitle": "ประวัติธุรกรรม",
-  "exportTransactionsDescription": "ส่งออกธุรกรรมทั้งหมดของกระเป๋าเงิน (Bitcoin, Liquid, Lightning และ swaps) เป็นไฟล์ CSV เลือกกรองตามช่วงวันที่ได้",
   "exportTransactionsStartDate": "วันที่เริ่มต้น",
   "exportTransactionsEndDate": "วันที่สิ้นสุด",
   "exportTransactionsAnyDate": "ใดๆ",
@@ -413,10 +309,6 @@
   "exportTransactionsInvalidDateRange": "วันที่เริ่มต้นต้องอยู่ก่อนวันที่สิ้นสุด",
   "@exportTransactionsInvalidDateRange": {
     "description": "Message shown when start date is after end date"
-  },
-  "transactionSwapInfoRefundableSwap": "การโอนเงินนี้จะถูกคืนเงินภายในไม่กี่วินาที หากไม่สามารถพยายามคืนเงินด้วยตนเองโดยคลิกที่ \"บันทึกการคืนเงิน\" ปุ่ม.",
-  "@transactionSwapInfoRefundableSwap": {
-    "description": "Additional info for refundable swaps"
   },
   "transactionDetailLabelAddressNotes": "หมายเหตุที่อยู่",
   "@transactionDetailLabelAddressNotes": {
@@ -462,10 +354,6 @@
   "@transactionFilterSell": {
     "description": "Filter option to show only sell orders"
   },
-  "transactionSwapInfoChainDelay": "Swap ออนเชนอาจใช้เวลาสักครู่จึงจะเสร็จสมบูรณ์ เนื่องจากเวลาในการยืนยันของบล็อกเชน",
-  "@transactionSwapInfoChainDelay": {
-    "description": "Additional info about chain transfer delays"
-  },
   "sellTitle": "ขาย Bitcoin",
   "@sellTitle": {
     "description": "AppBar title for sell screen"
@@ -489,10 +377,6 @@
   "transactionDetailLabelTransferFees": "ค่าธรรมเนียม Swap",
   "@transactionDetailLabelTransferFees": {
     "description": "Label for transfer fees"
-  },
-  "transactionSwapStatusTransferStatus": "สถานะ Swap",
-  "@transactionSwapStatusTransferStatus": {
-    "description": "Header for transfer status section"
   },
   "transactionDetailLabelOrderType": "ประเภทการสั่งซื้อ",
   "@transactionDetailLabelOrderType": {
@@ -535,10 +419,6 @@
   "@transactionOrderLabelOriginCedula": {
     "description": "Label for origin cedula in fiat payment order"
   },
-  "transactionStatusTransferExpired": "Swap หมดอายุ",
-  "@transactionStatusTransferExpired": {
-    "description": "Status label for expired transfers"
-  },
   "coreSwapsLnReceiveCompleted": "รหัสเสร็จสิ้น.",
   "@coreSwapsLnReceiveCompleted": {
     "description": "Status message for completed Lightning receive swap"
@@ -559,18 +439,6 @@
   "@coreWalletTransactionStatusConfirmed": {
     "description": "Display name for confirmed wallet transaction status"
   },
-  "transactionStatusSwapFailed": "ปฏิทิน",
-  "@transactionStatusSwapFailed": {
-    "description": "Status label for failed swaps"
-  },
-  "transactionSwapDescLnReceiveFailed": "มีปัญหากับรหัสของคุณ โปรดติดต่อหากเงินจะส่งคืนภายใน 24 ชั่วโมง.",
-  "@transactionSwapDescLnReceiveFailed": {
-    "description": "Description for failed Lightning receive swap"
-  },
-  "transactionDetailSwapProgress": "ความคืบหน้า",
-  "@transactionDetailSwapProgress": {
-    "description": "Title for ongoing swap details"
-  },
   "transactionFilterSend": "ส่ง",
   "@transactionFilterSend": {
     "description": "Filter option to show only sent transactions"
@@ -590,10 +458,6 @@
   "transactionDetailLabelSwapId": "รหัส",
   "@transactionDetailLabelSwapId": {
     "description": "Label for swap ID"
-  },
-  "transactionSwapDescLnReceiveClaimable": "การทําธุรกรรมของโซ่ได้รับการยืนยัน เราอ้างว่าเงินทุนเพื่อเสร็จสมบูรณ์.",
-  "@transactionSwapDescLnReceiveClaimable": {
-    "description": "Description for claimable Lightning receive swap"
   },
   "transactionNotesLabel": "หมายเหตุธุรกรรม",
   "@transactionNotesLabel": {
@@ -636,6 +500,9 @@
   "transactionPayjoinOriginalUnavailable": "ธุรกรรมต้นฉบับไม่สามารถเผยแพร่ได้อีกต่อไป",
   "transactionLabelLimitReached": "คุณสามารถมีป้ายกำกับได้สูงสุด 10 รายการ",
   "copiedToClipboard": "คัดลอกไปยังคลิปบอร์ดแล้ว",
+  "transactionListExchangeOrdersStale": "กำลังแสดงคำสั่งซื้อขายที่บันทึกไว้ — ไม่สามารถรีเฟรชได้",
+  "transactionOrderDetailsLoading": "กำลังโหลดรายละเอียดคำสั่งทั้งหมด…",
+  "transactionOrderDetailsOffline": "ไม่สามารถดูรายละเอียดคำสั่งทั้งหมดขณะออฟไลน์",
   "transactionListExchangeOrdersUnavailable": "ไม่สามารถโหลดคำสั่งซื้อขายของ Exchange ได้",
   "paymentTitleBuy": "ซื้อ",
   "paymentTitleSell": "ขาย",
@@ -646,7 +513,6 @@
   "txDetailsLightningReceive": "รับผ่าน Lightning",
   "txDetailsShare": "แชร์",
   "txDetailsCopy": "คัดลอก",
-  "txDetailsSave": "บันทึก",
   "txDetailsLoading": "กำลังโหลด",
   "txDetailsLightningInvoice": "ใบแจ้งหนี้",
   "txDetailsTotalFees": "ค่าธรรมเนียม",
@@ -670,16 +536,7 @@
   "txDetailsBitcoinSale": "ขายบิตคอยน์",
   "txDetailsSoldBitcoin": "ขายบิตคอยน์แล้ว",
   "txDetailsExchangeOrder": "คำสั่งแลกเปลี่ยน",
-  "txDetailsExpectedCredit": "ยอดชำระที่คาดไว้",
-  "txDetailsDestinationCredit": "จํานวน",
-  "txDetailsDestinationQuoteRefundPending": "ยอดที่คาดไว้ · รอคืนเงิน",
   "txDetailsRefundCredit": "ยอดที่คืนแล้ว",
-  "txDetailsFundingSent": "ส่งแล้ว",
-  "txDetailsFundingRefundPending": "จํานวน · รอคืนเงิน",
-  "txDetailsRequested": "ยอดที่ขอ",
-  "txDetailsRequestExpired": "ยอดที่ขอ · หมดอายุและยังไม่ได้รับ",
-  "txDetailsNotFundedExpired": "ยังไม่ได้เติมเงิน · หมดอายุ",
-  "txDetailsPayWith": "ชำระด้วย",
   "txDetailsRetryClaim": "ลองรับเงินอีกครั้ง",
   "txDetailsRetryRefund": "ลองคืนเงินอีกครั้ง",
   "txDetailsAskAboutOrder": "สอบถามเกี่ยวกับคำสั่งนี้",
@@ -689,15 +546,14 @@
   "txDetailsLockupNetworkFee": "ค่าธรรมเนียมเครือข่ายเข้า Swap",
   "txDetailsRefundNetworkFee": "ค่าธรรมเนียมเครือข่ายสำหรับการคืนเงิน",
   "txDetailsRefundFeeExplanation": "การคืนเงินมีเพียงค่าธรรมเนียมเครือข่ายสำหรับการล็อกและการคืนเงินเท่านั้น",
-  "txDetailsDestinationQuote": "ยอดที่คาดไว้",
   "txDetailsFeeExplanation": "ค่าธรรมเนียมที่แสดงเป็นของการชำระเงินรายการนี้",
   "txDetailsFromWallet": "จาก {wallet}",
-  "txDetailsOriginalFunding": "จํานวน",
-  "txDetailsRecipientAmount": "ยอดของผู้รับ",
   "txDetailsFees": "ค่าธรรมเนียม",
   "txDetailsEstimatedTotalFees": "ค่าธรรมเนียมรวมโดยประมาณ",
   "txDetailsTotalDebit": "ยอดส่งทั้งหมด",
   "txDetailsNetworkFee": "ค่าธรรมเนียมเครือข่าย",
+  "txDetailsAmountToReceive": "ยอดที่จะได้รับ",
+  "txDetailsNotReceived": "ไม่ได้รับ",
   "txDetailsLockupAmount": "ยอดที่ส่งเข้า Swap",
   "txDetailsUnconfidentialAddress": "ที่อยู่ที่ไม่เป็นส่วนตัว",
   "txDetailsFeeAdjustment": "ค่าธรรมเนียมเปลี่ยน",
@@ -707,7 +563,6 @@
   "activityEmptyTitle": "ยังไม่มีกิจกรรม",
   "activityEmptyBody": "การชำระเงินที่คุณส่งและรับ รวมถึงคำสั่งแลกเปลี่ยนของคุณ จะแสดงที่นี่",
   "activityNoMatches": "ไม่มีธุรกรรมที่ตรงกับตัวกรองนี้",
-  "activityApply": "นำไปใช้",
   "activityReceive": "รับ",
   "activityExchangeRail": "บริการซื้อขาย",
   "activityEmptyBuy": "ซื้อ Bitcoin",

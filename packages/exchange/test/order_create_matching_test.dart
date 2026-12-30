@@ -1,6 +1,6 @@
 import 'package:exchange/exchange.dart';
 import 'package:exchange/src/domain/order_create_matching.dart'
-    show orderCreateWindow;
+    show findCreatedLimitOrder, orderCreateWindow;
 import 'package:test/test.dart';
 
 final _sentAt = DateTime.utc(2026, 11, 24, 8);

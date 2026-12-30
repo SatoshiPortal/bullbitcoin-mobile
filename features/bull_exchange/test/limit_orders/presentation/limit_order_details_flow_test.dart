@@ -1,7 +1,8 @@
 import 'package:bull_exchange/src/limit_orders/presentation/limit_order_cancel.dart';
 import 'package:bull_exchange/src/limit_orders/presentation/limit_order_details_flow.dart';
 import 'package:exchange/exchange.dart';
-import 'package:exchange/steps.dart' show ReadProblemMissing;
+import 'package:exchange/steps.dart'
+    show ReadProblemMissing, ReadProblemUnreachable;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../limit_order_fixtures.dart';
@@ -58,7 +59,6 @@ const _moves = <(String, String), Type>{
   ('failed', 'retry'): DetailsLoading,
   ('failed', 'back'): DetailsClosed,
   ('failed', 'session'): DetailsSessionEnded,
-  ('shown', 'loaded'): DetailsShown,
   ('shown', 'cancel'): DetailsShown,
   ('shown', 'back'): DetailsClosed,
   ('shown', 'session'): DetailsSessionEnded,
@@ -162,9 +162,55 @@ void main() {
   group('an order the opener already holds', () {
     final executed = limitOrder(status: LimitOrderStatus.executed);
 
+    test(
+      'cannot cancel a cached row until the authoritative read succeeds',
+      () {
+        const cancel = DetailsCancelChanged(CancelPressed());
+        final start = limitDetailsStart(
+          limitSession,
+          _active.id,
+          known: _active,
+        );
+        final pendingCancel = transitionLimitDetails(start.state, cancel);
+        expect(pendingCancel.effects, isEmpty);
+        expect(pendingCancel.state, same(start.state));
+
+        final failed = transitionLimitDetails(
+          start.state,
+          const DetailsLoaded(1, ReadUnreachable('down', isNetwork: true)),
+        );
+        final failedCancel = transitionLimitDetails(failed.state, cancel);
+        expect(failedCancel.effects, isEmpty);
+        expect(failedCancel.state, same(failed.state));
+
+        final retry = transitionLimitDetails(
+          failed.state,
+          const DetailsRetryPressed(),
+        );
+        expect(retry.effects, [DetailsRead(_active.id, 2)]);
+        expect(
+          transitionLimitDetails(
+            retry.state,
+            DetailsLoaded(1, ReadGot(_active)),
+          ).state,
+          same(retry.state),
+        );
+        final refreshed = transitionLimitDetails(
+          retry.state,
+          DetailsLoaded(2, ReadGot(limitOrder())),
+        );
+        expect(transitionLimitDetails(refreshed.state, cancel).effects, [
+          DetailsCancelEffect(CancelSend(_active.id, 1)),
+        ]);
+      },
+    );
+
     test('is shown at once while a read refreshes it', () {
       final start = limitDetailsStart(limitSession, _active.id, known: _active);
-      expect(start.state, DetailsShown(limitSession, CancelIdle(_active)));
+      expect(
+        start.state,
+        DetailsShown(limitSession, CancelAwaitingRead(_active, 1)),
+      );
       expect(start.effects, [DetailsRead(_active.id, 1)]);
     });
 
@@ -201,7 +247,20 @@ void main() {
         shown,
         const DetailsLoaded(1, ReadUnreachable('down', isNetwork: true)),
       );
-      expect(identical(next.state, shown), isTrue);
+      expect(
+        next.state,
+        isA<DetailsShown>()
+            .having((s) => s.order, 'order', same(_active))
+            .having(
+              (s) => s.cancel,
+              'cancel',
+              isA<CancelAwaitingRead>().having(
+                (s) => s.problem,
+                'problem',
+                isA<ReadProblemUnreachable>(),
+              ),
+            ),
+      );
     });
 
     test('that is gone says so, and Retry reads again', () {

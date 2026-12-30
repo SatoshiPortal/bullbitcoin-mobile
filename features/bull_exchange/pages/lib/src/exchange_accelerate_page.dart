@@ -144,26 +144,3 @@ class ExchangeAcceleratePage extends StatelessWidget {
     );
   }
 }
-
-/// The mark of a finished exchange step for `BullSuccessScreen`'s icon: the
-/// [icon] in a green disc, such as the bolt of an accelerated payout
-/// (prototype `ex-accelerate-done`) or the repeat of a recurring buy
-/// (`ex-dca-done`).
-class ExchangeSuccessIcon extends StatelessWidget {
-  const ExchangeSuccessIcon(this.icon, {super.key});
-
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: Container(
-      width: 72,
-      height: 72,
-      decoration: BoxDecoration(
-        color: context.bull.success,
-        shape: BoxShape.circle,
-      ),
-      child: BullIcon(icon, size: 36, color: context.bull.onSuccess),
-    ),
-  );
-}

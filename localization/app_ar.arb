@@ -35,14 +35,6 @@
   "@coreScreensTransferFeeLabel": {
     "description": "Label for transfer fee field"
   },
-  "transactionSwapStatusSwapStatus": "Swap Status",
-  "@transactionSwapStatusSwapStatus": {
-    "description": "Header for swap status section"
-  },
-  "transactionStatusTransferFailed": "فشلت المبادلة",
-  "@transactionStatusTransferFailed": {
-    "description": "Status label for failed transfers"
-  },
   "receiveServerNetworkFees": "شبكة السيرفر",
   "@receiveServerNetworkFees": {
     "description": "Label for network fees charged by the swap server"
@@ -75,10 +67,6 @@
   "save": "أنقذ",
   "@save": {
     "description": "Generic save button label"
-  },
-  "transactionStatusSwapExpired": "Swap Expired",
-  "@transactionStatusSwapExpired": {
-    "description": "Status label for expired swaps"
   },
   "swapAmountPlaceholder": "صفر",
   "@swapAmountPlaceholder": {
@@ -320,10 +308,6 @@
     "description": "Error when payment request is invalid"
   },
   "sendErrorUnsupportedQrCodeFormat": "تنسيق رمز QR غير مدعوم",
-  "transactionStatusTransferInProgress": "المبادلة قيد التنفيذ",
-  "@transactionStatusTransferInProgress": {
-    "description": "Status label for transfers in progress"
-  },
   "appStartupErrorMessage": "فشل تشغيل التطبيق. حاول إيقاف التطبيق بالكامل وإعادة تشغيله. إذا استمر الخطأ، تواصل مع الدعم وشارك السجلات.",
   "@appStartupErrorMessage": {
     "description": "Error message shown when app startup fails"
@@ -344,10 +328,6 @@
         "type": "String"
       }
     }
-  },
-  "transactionDetailTransferProgress": "تقدّم المبادلة",
-  "@transactionDetailTransferProgress": {
-    "description": "Title for ongoing transfer details"
   },
   "swapTransferFrom": "مبادلة من",
   "@swapTransferFrom": {
@@ -393,10 +373,6 @@
   "confirmButton": "Confirm",
   "@confirmButton": {
     "description": "Button label to confirm action"
-  },
-  "transactionSwapInfoClaimableTransfer": "ستكتمل المبادلة تلقائياً خلال ثوانٍ قليلة. وإن لم يحدث ذلك، يمكنك محاولة المطالبة يدوياً بالضغط على زر \"إعادة محاولة المطالبة بالمبادلة\".",
-  "@transactionSwapInfoClaimableTransfer": {
-    "description": "Additional info for claimable transfers"
   },
   "swapValidationSelectFromWallet": "يرجى اختيار محفظة للمبادلة منها",
   "@swapValidationSelectFromWallet": {
@@ -711,10 +687,6 @@
   "@delete": {
     "description": "Generic delete button label"
   },
-  "transactionSwapDescLnReceivePending": "مبادلتك بدأت نحن في انتظار الحصول على دفعة على شبكة البرق.",
-  "@transactionSwapDescLnReceivePending": {
-    "description": "Description for pending Lightning receive swap"
-  },
   "swapConfirmTitle": "تأكيد المبادلة",
   "@swapConfirmTitle": {
     "description": "AppBar title for swap confirmation screen"
@@ -852,10 +824,6 @@
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "transactionSwapInfoRefundableTransfer": "سيتم استرداد هذه المبادلة تلقائياً خلال ثوانٍ قليلة. وإن لم يحدث ذلك، يمكنك محاولة الاسترداد يدوياً بالضغط على زر \"إعادة محاولة استرداد المبادلة\".",
-  "@transactionSwapInfoRefundableTransfer": {
-    "description": "Additional info for refundable transfers"
-  },
   "confirmLogoutMessage": "هل أنت متأكد من أنك تريد أن تخرج من حسابك؟ عليك أن تدخل مرة أخرى إلى ملامح التبادل.",
   "@confirmLogoutMessage": {
     "description": "Confirmation message explaining logout consequences"
@@ -903,10 +871,6 @@
   "coreSwapsLnSendCompletedRefunded": "تم إسترجاع \"سواب\".",
   "@coreSwapsLnSendCompletedRefunded": {
     "description": "Status message for Lightning send swap completed via refund"
-  },
-  "transactionSwapInfoClaimableSwap": "ستكتمل المبادلة تلقائياً خلال ثوانٍ قليلة إن لم يكن كذلك، يمكنك محاولة طلب يدوي عن طريق ضغط زر \"مطالبة السحب\".",
-  "@transactionSwapInfoClaimableSwap": {
-    "description": "Additional info for claimable swaps"
   },
   "allSeedViewShowSeedsButton": "بذور العرض",
   "@allSeedViewShowSeedsButton": {
@@ -979,10 +943,6 @@
   "autoswapEnable": "تفعيل المبادلة التلقائية",
   "@autoswapEnable": {
     "description": "Toggle label to enable auto transfer"
-  },
-  "transactionStatusTransferCompleted": "اكتملت المبادلة",
-  "@transactionStatusTransferCompleted": {
-    "description": "Status label for completed transfers"
   },
   "coreScreensFromLabel": "من",
   "@coreScreensFromLabel": {
@@ -1069,7 +1029,6 @@
     "description": "Warning message about deleting a seed"
   },
   "transactionHistoryTitle": "سجل المعاملات",
-  "exportTransactionsDescription": "صدّر جميع معاملات محفظتك (بيتكوين، ليكويد، لايتنينغ، والمبادلات) كملف CSV. يمكنك تصفية النطاق الزمني اختيارياً.",
   "autoswapEnableToggleLabel": "تفعيل المبادلة التلقائية",
   "@autoswapEnableToggleLabel": {
     "description": "Label for the main toggle switch to enable/disable auto transfer feature"
@@ -1087,10 +1046,6 @@
   "receiveTitle": "الاستلام",
   "@receiveTitle": {
     "description": "Main screen title for receive feature"
-  },
-  "transactionSwapInfoRefundableSwap": "هذا التبديل سيعاد تمويله تلقائياً في غضون ثوانٍ قليلة إن لم يكن كذلك، يمكنك محاولة إسترجاع يدوي بضغط زر \"إستعادة السوائب\".",
-  "@transactionSwapInfoRefundableSwap": {
-    "description": "Additional info for refundable swaps"
   },
   "allSeedViewTitle": "Seed Viewer",
   "@allSeedViewTitle": {
@@ -1196,10 +1151,6 @@
   "replaceByFeeFastestDescription": "الإنجاز المقدر: 10 دقائق",
   "@replaceByFeeFastestDescription": {
     "description": "Description for fastest fee option"
-  },
-  "transactionSwapInfoChainDelay": "قد تستغرق المبادلات على السلسلة بعض الوقت لتكتمل بسبب أوقات تأكيد البلوكتشين.",
-  "@transactionSwapInfoChainDelay": {
-    "description": "Additional info about chain transfer delays"
   },
   "sellExchangeRate": "سعر الصرف",
   "@sellExchangeRate": {
@@ -1329,10 +1280,6 @@
   "swapMaxButton": "MAX",
   "@swapMaxButton": {
     "description": "Button to use maximum available balance"
-  },
-  "transactionSwapStatusTransferStatus": "حالة المبادلة",
-  "@transactionSwapStatusTransferStatus": {
-    "description": "Header for transfer status section"
   },
   "sendSlowPaymentWarning": "بطء الإنذار بالمدفوعات",
   "@sendSlowPaymentWarning": {
@@ -1465,10 +1412,6 @@
   "@transactionListOngoingTransfersDescription": {
     "description": "Description for ongoing transfers section"
   },
-  "transactionStatusTransferExpired": "انتهت صلاحية المبادلة",
-  "@transactionStatusTransferExpired": {
-    "description": "Status label for expired transfers"
-  },
   "coreSwapsLnReceiveCompleted": "تم الانتهاء من التبديل.",
   "@coreSwapsLnReceiveCompleted": {
     "description": "Status message for completed Lightning receive swap"
@@ -1505,10 +1448,6 @@
   "@backupWalletImportanceWarning": {
     "description": "Warning message emphasizing the importance of creating a backup"
   },
-  "transactionStatusSwapFailed": "Swap Failed",
-  "@transactionStatusSwapFailed": {
-    "description": "Status label for failed swaps"
-  },
   "continueButton": "استمر",
   "@continueButton": {
     "description": "Default button text for success state"
@@ -1516,10 +1455,6 @@
   "sendErrorBuildFailed": "لم يتم تحضير هذا الدفع. يرجى المحاولة مرة أخرى.",
   "@sendErrorBuildFailed": {
     "description": "Error title when transaction build fails"
-  },
-  "transactionDetailSwapProgress": "Swap Progress",
-  "@transactionDetailSwapProgress": {
-    "description": "Title for ongoing swap details"
   },
   "swapTransferPendingTitle": "المبادلة قيد الانتظار",
   "@swapTransferPendingTitle": {
@@ -1679,37 +1614,13 @@
   "@swapProgressRefunded": {
     "description": "Refunded transfer status"
   },
-  "transactionSwapDescLnSendPending": "مبادلتك بدأت نحن نبث صفقة على سلسلة لحجز أموالك.",
-  "@transactionSwapDescLnSendPending": {
-    "description": "Description for pending Lightning send swap"
-  },
-  "transactionSwapDescChainPending": "تم إنشاء مبادلتك ولكنها لم تبدأ بعد.",
-  "@transactionSwapDescChainPending": {
-    "description": "Description for pending chain swap"
-  },
   "autoswapUpdateSettingsError": "فشل في تحديث نظام تبادل السيارات",
   "@autoswapUpdateSettingsError": {
     "description": "Error message when updating settings fails"
   },
-  "transactionSwapDescChainFailed": "حدثت مشكلة في مبادلتك. يرجى التواصل مع الدعم إذا لم تُعَد الأموال خلال 24 ساعة.",
-  "@transactionSwapDescChainFailed": {
-    "description": "Description for failed chain swap"
-  },
   "autoswapWarningTitle": "ومُكِّن برنامج \" أوتوسوب \" من القيام بالتجهيزات التالية:",
   "@autoswapWarningTitle": {
     "description": "Title text in the autoswap warning bottom sheet"
-  },
-  "transactionSwapDescLnSendDefault": "مبادلتك جارية وهذه العملية آلية وقد تستغرق بعض الوقت لاستكمالها.",
-  "@transactionSwapDescLnSendDefault": {
-    "description": "Default description for Lightning send swap"
-  },
-  "transactionSwapDescLnSendFailed": "كان هناك مشكلة مع مبادلة الخاص بك. ستُعاد أموالك إلى محفظتك تلقائياً.",
-  "@transactionSwapDescLnSendFailed": {
-    "description": "Description for failed Lightning send swap"
-  },
-  "transactionSwapDescLnSendExpired": "هذا المبادلة انتهت أموالك ستعاد تلقائياً إلى محفظتك.",
-  "@transactionSwapDescLnSendExpired": {
-    "description": "Description for expired Lightning send swap"
   },
   "autoswapSelectWalletError": "من فضلك إختار محفظة (بيتكوين) المستلمة",
   "@autoswapSelectWalletError": {
@@ -1719,14 +1630,6 @@
   "@autoswapRecipientWalletInfoText": {
     "description": "Help text explaining wallet selection"
   },
-  "transactionSwapDescLnReceiveExpired": "هذا المبادلة انتهت أي أموال ترسل سيتم إعادتها تلقائيا إلى المرسل.",
-  "@transactionSwapDescLnReceiveExpired": {
-    "description": "Description for expired Lightning receive swap"
-  },
-  "transactionSwapDescLnSendCompleted": "دفعة البرق تم إرسالها بنجاح مبادلتك قد اكتملت الآن.",
-  "@transactionSwapDescLnSendCompleted": {
-    "description": "Description for completed Lightning send swap"
-  },
   "autoswapTriggerBalanceError": "يجب أن يكون الرصيد الأقصى 2x على الأقل من الرصيد المستهدف",
   "@autoswapTriggerBalanceError": {
     "description": "Validation error shown when maximum balance is less than 2x the target balance"
@@ -1735,17 +1638,9 @@
   "@autoswapLoadSettingsError": {
     "description": "Error message when loading settings fails"
   },
-  "transactionSwapDescChainExpired": "انتهت صلاحية هذه المبادلة. ستُعاد أموالك تلقائياً إلى محفظتك.",
-  "@transactionSwapDescChainExpired": {
-    "description": "Description for expired chain swap"
-  },
   "backupWalletHowToDecideBackupPhysicalRecommendationText": "أنت واثق من قدراتك الأمنية للعمليات الخاصة لإخفاء وحفظ كلماتك البذرة.",
   "@backupWalletHowToDecideBackupPhysicalRecommendationText": {
     "description": "Recommendation text for when to use physical backup"
-  },
-  "transactionSwapDescLnReceiveDefault": "مبادلتك جارية وهذه العملية آلية وقد تستغرق بعض الوقت لاستكمالها.",
-  "@transactionSwapDescLnReceiveDefault": {
-    "description": "Default description for Lightning receive swap"
   },
   "autoswapTriggerAtBalanceInfoText": "(أوتوسوراب) سيبدأ عندما يرتفع رصيدك إلى أعلى من هذا التوازن الأقصى.",
   "@autoswapTriggerAtBalanceInfoText": {
@@ -1759,14 +1654,6 @@
   "@autoswapWarningExplanation": {
     "description": "Explanation text in the autoswap warning bottom sheet"
   },
-  "transactionSwapDescChainClaimable": "تم تأكيد معاملة القفل. أنت الآن تطالب بالأموال لإكمال مبادلتك.",
-  "@transactionSwapDescChainClaimable": {
-    "description": "Description for claimable chain swap"
-  },
-  "transactionSwapDescChainRefundable": "سيتم استرداد المبادلة. ستُعاد أموالك إلى محفظتك تلقائياً.",
-  "@transactionSwapDescChainRefundable": {
-    "description": "Description for refundable chain swap"
-  },
   "autoswapInfoRemindLater": "ذكريني لاحقا",
   "@autoswapInfoRemindLater": {
     "description": "Tertiary action to close sheet without dismissing"
@@ -1774,10 +1661,6 @@
   "ledgerDefaultWalletLabel": "Ledger Wallet",
   "@ledgerDefaultWalletLabel": {
     "description": "Default label for imported Ledger wallet"
-  },
-  "transactionSwapDescChainCompleted": "اكتملت مبادلتك بنجاح! يجب أن تكون الأموال متاحة الآن في محفظتك.",
-  "@transactionSwapDescChainCompleted": {
-    "description": "Description for completed chain swap"
   },
   "autoswapAlwaysBlockInfoEnabled": "عند التفعيل، سيتم دائماً حظر المبادلات التلقائية التي تتجاوز رسومها الحد المحدد",
   "@autoswapAlwaysBlockInfoEnabled": {
@@ -1799,17 +1682,9 @@
   "@autoswapInfoTitle": {
     "description": "Title for autoswap information bottom sheet"
   },
-  "transactionSwapDescLnReceiveCompleted": "مبادلتك قد اكتملت بنجاح يجب أن تكون الأموال متاحة الآن في محفظتك.",
-  "@transactionSwapDescLnReceiveCompleted": {
-    "description": "Description for completed Lightning receive swap"
-  },
   "autoswapAlwaysBlockLabel": "\"دائماً \"بلوك هاي فيز",
   "@autoswapAlwaysBlockLabel": {
     "description": "Label for toggle to always block high fee transfers"
-  },
-  "transactionSwapDescChainDefault": "مبادلتك قيد التنفيذ. هذه العملية تلقائية وقد تستغرق بعض الوقت.",
-  "@transactionSwapDescChainDefault": {
-    "description": "Default description for chain swap"
   },
   "autoswapBaseBalanceInfoText": "رصيد محفظة الدفع الفوري الخاص بك سوف يعود إلى هذا التوازن الهدف بعد التبديل الآلي.",
   "@autoswapBaseBalanceInfoText": {
@@ -1865,10 +1740,6 @@
   "@autoswapMaxFeeInfoText": {
     "description": "Help text explaining how the max fee threshold works"
   },
-  "transactionSwapDescLnReceiveFailed": "كان هناك مشكلة مع مبادلة الخاص بك. يرجى الاتصال بالدعم إذا لم تُعاد الأموال في غضون 24 ساعة.",
-  "@transactionSwapDescLnReceiveFailed": {
-    "description": "Description for failed Lightning receive swap"
-  },
   "autoswapSaveButton": "أنقذ",
   "@autoswapSaveButton": {
     "description": "Save button label at bottom of settings sheet"
@@ -1885,10 +1756,6 @@
         "type": "String"
       }
     }
-  },
-  "transactionSwapDescLnReceiveClaimable": "وقد تم تأكيد الصفقة التي تجري في سلسلة. نحن الآن نطلب الأموال لإكمال مبادلة الخاص بك.",
-  "@transactionSwapDescLnReceiveClaimable": {
-    "description": "Description for claimable Lightning receive swap"
   },
   "autoswapAlwaysBlockInfoDisabled": "عند التعطيل، ستُمنح خيار السماح بمبادلة تلقائية تم حظرها بسبب ارتفاع الرسوم",
   "@autoswapAlwaysBlockInfoDisabled": {

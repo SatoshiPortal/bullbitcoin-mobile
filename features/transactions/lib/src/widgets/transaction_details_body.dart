@@ -21,6 +21,7 @@ import '../presentation/transaction_failure_l10n.dart';
 import '../presentation/transactions_localizations_x.dart';
 import '../transaction_ui_actions.dart';
 import '../transactions_navigation.dart';
+import 'exchange_order_warning.dart';
 import 'transaction_details_rows.dart';
 
 import 'package:transactions/src/widgets/exchange_order_action.dart';
@@ -142,6 +143,35 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
         actions: actions,
       ).build(context),
       extras: [
+        if (order != null)
+          ?switch (state.orderDetailsStatus) {
+            OrderDetailsStatus.loading => Padding(
+              padding: const EdgeInsets.only(top: BullSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  BullText(
+                    context.loc.transactionOrderDetailsLoading,
+                    style: context.bullType.caption,
+                    color: context.bull.textMuted,
+                  ),
+                  const Gap(BullSpacing.xs),
+                  const BullShimmerLine(
+                    height: 6,
+                    width: 136,
+                    padding: EdgeInsets.zero,
+                  ),
+                ],
+              ),
+            ),
+            OrderDetailsStatus.failedOffline => ExchangeOrderWarning(
+              message: context.loc.transactionOrderDetailsOffline,
+              retryLabel: context.loc.retry,
+              onRetry: cubit.retryOrderDetails,
+            ),
+            OrderDetailsStatus.notRequested ||
+            OrderDetailsStatus.complete => null,
+          },
         ?notices,
         if (order is BuyOrder && model.payment.canAccelerateBuy)
           actions.accelerateOrder(context, order.orderId),
@@ -300,11 +330,10 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
         ? _unitOverride?.unit ?? scope?.snapshot.unit ?? BitcoinUnit.sats
         : scope?.snapshot.unit ?? BitcoinUnit.sats;
     final status = [
-      if (amount.qualifier case final qualifier?)
-        qualifier.displayName(context),
+      ?amount.qualifier?.displayName(context),
       if (order != null &&
           order.orderStatus != OrderStatus.unknown &&
-          amount.qualifier != DetailsQualifier.notFundedExpired)
+          amount.qualifier != DetailsQualifier.expired)
         order.orderStatus.toTranslated(context),
     ].join(' · ');
     final generation = scope?.generation;
@@ -317,7 +346,7 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
       OrderStatus.orderExpired => BullStatusTone.warning,
       _ => BullStatusTone.neutral,
     };
-    final muted = amount.qualifier == DetailsQualifier.notFundedExpired;
+    final muted = amount.qualifier == DetailsQualifier.expired;
     final qualifier = status.isEmpty ? null : status;
     if (sats != null) {
       return transactionDetailsBitcoinHero(

@@ -137,6 +137,8 @@ OrderSummary parseOrderSummary(Map<String, dynamic> json) {
     referenceNumber: string('referenceNumber'),
     originName: string('originName'),
     originCedula: string('originCedula'),
+    claveDeRastreo: string('claveDeRastreo'),
+    cepLink: string('cepLink'),
   );
 }
 

@@ -568,7 +568,9 @@ final class _PaymentReviewDisplay {
           },
         ),
       sendReviewText(
-        data.estimated ? copy.sendReviewEstimatedDebit : copy.sendTotalDebited,
+        data.estimated
+            ? copy.sendReviewEstimatedTotalToSend
+            : copy.sendReviewTotalToSend,
         debit == null
             ? unavailable
             : '${approximate ? '≈ ' : ''}${money(debit, debit: true)}',
