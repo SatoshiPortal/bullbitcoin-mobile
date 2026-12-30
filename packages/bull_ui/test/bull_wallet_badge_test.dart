@@ -39,7 +39,10 @@ void main() {
           final box = tester.widget<Container>(
             find.descendant(of: badge, matching: find.byType(Container)),
           );
-          final decoration = box.decoration! as BoxDecoration;
+          final decoration = switch (box.decoration) {
+            final BoxDecoration d => d,
+            _ => fail('no BoxDecoration'),
+          };
           expect(decoration.color, color, reason: kind.name);
           expect(
             decoration.borderRadius,
