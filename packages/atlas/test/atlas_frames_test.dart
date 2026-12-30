@@ -37,7 +37,6 @@ import 'package:address_view_pages/address_view_pages.dart'
         AddressDetailBalance,
         AddressesPage,
         PaymentDestinationContent,
-        ReceiveAddressDetailDialog,
         ReceiveAddressText;
 import 'package:all_seed_view_pages/all_seed_view_pages.dart'
     show SeedViewerPage;
@@ -2389,7 +2388,7 @@ void main() {
         'Change',
         'Fee rate',
         'Fees',
-        'Total sent',
+        'Total to send',
       ]);
       expect(items.every((item) => item.mutedLabel), isTrue);
       await tester.tap(
@@ -2891,37 +2890,33 @@ void main() {
     }
   });
 
-  testWidgets(
-    'Send copies its offline Bitcoin explorer link without opening it',
-    (tester) async {
-      final copied = <Object?>[];
-      final messenger = tester.binding.defaultBinaryMessenger;
-      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-        if (call.method == 'Clipboard.setData') copied.add(call.arguments);
-        return null;
-      });
-      addTearDown(
-        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
-      );
-      await pumpVariant(tester, 'send-payment', 'address-recognized');
-      await tester.tap(find.byType(ReceiveAddressText));
-      await tester.pumpAndSettle();
-      final dialog = find.byType(ReceiveAddressDetailDialog);
-      expect(dialog, findsOneWidget);
-      await tester.tap(find.text('View in explorer'));
-      await tester.pumpAndSettle();
-      expect(dialog, findsOneWidget);
-      expect(copied, isEmpty);
-      await tester.tap(find.text('Copy link'));
-      await tester.pumpAndSettle();
-      expect(copied, [
-        {'text': sendDemoExplorerUrl},
-      ]);
-      expect(dialog, findsNothing);
-      await tester.pump(const Duration(seconds: 3));
-      await tester.pumpAndSettle();
-    },
-  );
+  testWidgets('Send opens its whole address and copies it', (tester) async {
+    final copied = <Object?>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copied.add(call.arguments);
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    await pumpVariant(tester, 'send-payment', 'address-recognized');
+    await tester.tap(find.byType(ReceiveAddressText));
+    await tester.pumpAndSettle();
+    final sheet = find.byType(BullIdentifierSheet);
+    expect(sheet, findsOneWidget);
+    await tester.tap(find.byIcon(Icons.open_in_new));
+    await tester.pumpAndSettle();
+    expect(copied, isEmpty);
+    final value = tester.widget<BullIdentifierSheet>(sheet).value;
+    await tester.tap(find.byIcon(Icons.copy_outlined));
+    await tester.pumpAndSettle();
+    expect(copied, [
+      {'text': value},
+    ]);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+  });
 
   for (final (id, variant, type, sats, btc, fee, debit) in [
     (
@@ -3424,11 +3419,20 @@ void main() {
     expect(receiveAddress, findsOneWidget);
     await tester.tap(receiveAddress);
     await tester.pumpAndSettle();
-    expect(find.byType(ReceiveAddressDetailDialog), findsOneWidget);
-    await tester.tap(find.text('Tap to copy'));
+    final sheet = find.byType(BullIdentifierSheet);
+    expect(sheet, findsOneWidget);
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (_) async => null,
+    );
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    await tester.tap(find.byIcon(Icons.copy_outlined));
     await tester.pumpAndSettle();
-    expect(find.byType(ReceiveAddressDetailDialog), findsNothing);
     expect(find.text('Copied to clipboard'), findsOneWidget);
+    Navigator.of(tester.element(sheet)).pop();
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Change'));
@@ -5318,11 +5322,9 @@ void main() {
       tester.widget<SpReceivePage>(find.byType(SpReceivePage)).reusableAddress,
       spDemoReusableAddress,
     );
-    final copy = find.byWidgetPredicate(
-      (widget) => widget is BullButton && widget.label == 'Copy',
-    );
-    await tester.ensureVisible(copy);
-    await tester.tap(copy);
+    final address = find.bySemanticsLabel(spDemoReusableAddress);
+    await tester.ensureVisible(address);
+    await tester.longPress(address);
     await tester.pumpAndSettle();
     expect(copied, [
       {'text': spDemoReusableAddress},
@@ -5683,8 +5685,8 @@ void main() {
       'Server network fees',
       'Swap fee (0.25%)',
       'Total fees',
-      'Amount sent',
-      'Total sent',
+      'Amount to send',
+      'Total to send',
     ];
     for (var i = 1; i < feeLabels.length; i++) {
       expect(

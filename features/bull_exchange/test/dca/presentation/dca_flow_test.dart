@@ -20,14 +20,14 @@ final _events = <String, DcaFlowEvent>{
   'contextLoaded': DcaContextLoaded(1, ReadGot(dcaContext)),
   'retry': const DcaRetryPressed(),
   'amount': const DcaAmountChanged(AmountTyped('5')),
-  'frequency': const DcaFrequencyPicked(DcaBuyFrequency.daily),
+  'frequency': const DcaFrequencyPicked(DcaBuyFrequency.hourly),
   'continue': const DcaContinuePressed(),
   'fundingReturned': const DcaFundingReturned(),
   'kycReturned': const DcaKycReturned(),
   'detourLoaded': DcaDetourLoaded(ReadGot(dcaContext)),
   'payout': const DcaPayoutChosen(dcaPayout),
-  'walletsReturned': const DcaDefaultWalletsReturned(),
-  'walletsLoaded': const DcaDefaultWalletsLoaded(0, ReadGot(DefaultWallets())),
+  'walletChosen': const DcaWalletChosen(dcaBitcoinWallet),
+  'addressRead': const DcaWalletAddressRead(dcaBitcoinWallet, 'bc1qdefault'),
   'confirmPressed': const DcaConfirmPressed(),
   'confirm': DcaConfirmChanged(
     ConfirmAnswered(1, GateAdmitted(WriteDone(dcaPlan))),
@@ -48,8 +48,7 @@ const _moves = <(String, String), Type>{
   ('setup', 'back'): DcaClosed,
   ('setup', 'session'): DcaSessionEnded,
   ('payout', 'payout'): DcaReview,
-  ('payout', 'walletsReturned'): DcaPayoutPick,
-  ('payout', 'walletsLoaded'): DcaPayoutPick,
+  ('payout', 'walletChosen'): DcaPayoutPick,
   ('payout', 'back'): DcaSetup,
   ('payout', 'session'): DcaSessionEnded,
   ('review', 'confirmPressed'): DcaConfirming,
@@ -131,20 +130,18 @@ void main() {
     ]);
   });
 
-  test('Continue without a frequency says so and keeps the amount', () {
+  test('Continue without touching the frequency buys daily', () {
     final next = applyDca(dcaSetupState, const [
       DcaAmountChanged(AmountTyped('10')),
       DcaContinuePressed(),
     ]).state;
     expect(
       next,
-      isA<DcaSetup>()
-          .having((s) => s.frequencyMissing, 'missing', isTrue)
-          .having(
-            (s) => s.amount,
-            'amount',
-            isA<AmountEditing>().having((a) => a.draft.text, 'text', '10'),
-          ),
+      isA<DcaPayoutPick>().having(
+        (s) => s.frequency,
+        'frequency',
+        DcaBuyFrequency.daily,
+      ),
     );
   });
 
@@ -152,7 +149,7 @@ void main() {
       'same draft', () {
     final detour = applyDca(dcaSetupState, const [
       DcaAmountChanged(AmountTyped('500')),
-      DcaFrequencyPicked(DcaBuyFrequency.daily),
+      DcaFrequencyPicked(DcaBuyFrequency.hourly),
       DcaContinuePressed(),
     ]).state;
     expect((detour as DcaSetup).amount, isA<AmountFundingDetour>());
@@ -171,7 +168,7 @@ void main() {
       (back as DcaSetup).amount,
       isA<AmountEditing>().having((s) => s.draft.text, 'text', '500'),
     );
-    expect(back.frequency, DcaBuyFrequency.daily);
+    expect(back.frequency, DcaBuyFrequency.hourly);
   });
 
   test('a KYC level too low is the KYC detour; it returns to the draft', () {
@@ -182,7 +179,7 @@ void main() {
         AmountRateArrived(ExchangeCatalog.cad, ReadGot(50000.0)),
       ),
       const DcaAmountChanged(AmountTyped('10')),
-      const DcaFrequencyPicked(DcaBuyFrequency.daily),
+      const DcaFrequencyPicked(DcaBuyFrequency.hourly),
       const DcaContinuePressed(),
     ]).state;
     expect((detour as DcaSetup).amount, isA<AmountKycDetour>());
@@ -196,7 +193,7 @@ void main() {
       (back as DcaSetup).amount,
       isA<AmountEditing>().having((s) => s.draft.text, 'text', '10'),
     );
-    expect(back.frequency, DcaBuyFrequency.daily);
+    expect(back.frequency, DcaBuyFrequency.hourly);
   });
 
   test('no funded balance has no market; funding reloads', () {
@@ -211,25 +208,57 @@ void main() {
     ]);
   });
 
-  test('the default wallets re-read after the editor; a stale answer is '
-      'dropped', () {
-    final asked = applyDca(dcaPayoutState, const [
-      DcaDefaultWalletsReturned(),
-      DcaDefaultWalletsReturned(),
-    ]);
-    expect(asked.effects, [const DcaLoadDefaultWallets(2)]);
-    final stale = transitionDcaFlow(
-      asked.state,
-      const DcaDefaultWalletsLoaded(1, ReadGot(DefaultWallets())),
+  group('an app wallet', () {
+    final asked = transitionDcaFlow(
+      dcaPayoutState,
+      const DcaWalletChosen(dcaLiquidWallet),
     );
-    expect(identical(stale.state, asked.state), isTrue);
-    final fresh =
-        transitionDcaFlow(
-              asked.state,
-              const DcaDefaultWalletsLoaded(2, ReadGot(DefaultWallets())),
-            ).state
-            as DcaPayoutPick;
-    expect(fresh.open.context.defaultAddressOf(BtcNetwork.bitcoin), isNull);
+
+    test('has its address read, then is reviewed with it', () {
+      expect(asked.effects, [const DcaReadWalletAddress(dcaLiquidWallet)]);
+      final review = transitionDcaFlow(
+        asked.state,
+        const DcaWalletAddressRead(dcaLiquidWallet, 'lq1fresh'),
+      ).state;
+      expect(
+        (review as DcaReview).plan.payout,
+        const DcaPayout(BtcNetwork.liquid, 'lq1fresh', wallet: dcaLiquidWallet),
+      );
+    });
+
+    test('is the only one answered: another address or payout is dropped', () {
+      for (final event in const <DcaFlowEvent>[
+        DcaWalletAddressRead(dcaBitcoinWallet, 'bc1qother'),
+        DcaWalletChosen(dcaBitcoinWallet),
+        DcaPayoutChosen(DcaPayout(BtcNetwork.lightning, 'me@example.com')),
+      ]) {
+        final next = transitionDcaFlow(asked.state, event);
+        expect(identical(next.state, asked.state), isTrue);
+        expect(next.effects, isEmpty);
+      }
+    });
+
+    test('without an address stays on the pick and says so', () {
+      final failed = transitionDcaFlow(
+        asked.state,
+        const DcaWalletAddressRead(dcaLiquidWallet, null),
+      ).state;
+      expect(
+        failed,
+        isA<DcaPayoutPick>()
+            .having((s) => s.addressUnavailable, 'unavailable', isTrue)
+            .having((s) => s.resolving, 'resolving', isNull),
+      );
+    });
+
+    test('answered after Back does not open the review', () {
+      final back = transitionDcaFlow(asked.state, const DcaBackPressed()).state;
+      final late = transitionDcaFlow(
+        back,
+        const DcaWalletAddressRead(dcaLiquidWallet, 'lq1fresh'),
+      ).state;
+      expect(identical(late, back), isTrue);
+    });
   });
 
   test('Back from the payout keeps the draft and the frequency', () {

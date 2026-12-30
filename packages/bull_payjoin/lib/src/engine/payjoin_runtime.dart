@@ -88,6 +88,9 @@ Future<Result<PayjoinLifecycle, PayjoinFailure>> openPayjoinWithStorage({
   /// discovery open and observe what startReceiver does while it waits. The
   /// app never passes it.
   OhttpKeysFetcher? ohttpKeysFetcher,
+
+  /// Test-only transport for the production network pool, not regtest.
+  Dio? sessionDio,
 }) async {
   // Scoped to this runtime rather than held in a library global: two runtimes
   // in one isolate (a retried open, a test) would otherwise overwrite each
@@ -125,13 +128,15 @@ Future<Result<PayjoinLifecycle, PayjoinFailure>> openPayjoinWithStorage({
       regtestProfile: regtestProfile,
       hasRegtestFixture: localProfile != null,
       ohttpKeysFetcher: ohttpKeysFetcher,
-      dio: Dio(
-        BaseOptions(
-          connectTimeout: const Duration(seconds: 10),
-          sendTimeout: const Duration(seconds: 10),
-          receiveTimeout: const Duration(seconds: 35),
-        ),
-      ),
+      dio:
+          sessionDio ??
+          Dio(
+            BaseOptions(
+              connectTimeout: const Duration(seconds: 10),
+              sendTimeout: const Duration(seconds: 10),
+              receiveTimeout: const Duration(seconds: 35),
+            ),
+          ),
       log: payjoinLog,
       codec: codec,
     );
@@ -208,6 +213,9 @@ final class _PayjoinLifecycle implements PayjoinLifecycle {
   Future<void> suspend() => dispose();
 
   @override
+  Future<void> untilReopened() => Future<void>.value();
+
+  @override
   void reopen() {}
 }
 
@@ -261,13 +269,7 @@ abstract interface class _PayjoinRuntimeContract {
 const _suspendedMessage = 'Payjoin is suspended';
 
 final class _PayjoinRoles implements _PayjoinRuntimeContract {
-  /// How long starting a receiver may spend preparing the two network inputs a
-  /// session needs: the live fee estimate and the directory's OHTTP keys.
-  ///
-  /// They are launched together (see [startReceiver]) because each is a round
-  /// trip the user waits on before the QR settles. The estimate yields the
-  /// floor on timeout and key discovery keeps its own 30 s budget, so this is
-  /// the single deadline both are launched against.
+  /// The fee estimate and OHTTP discovery start together. A non-trade key post can use only the time left over.
   static const _receiverPreparationBudget = Duration(seconds: 30);
 
   final PayjoinRepositoryImpl _engine;
@@ -461,13 +463,18 @@ final class _PayjoinRoles implements _PayjoinRuntimeContract {
     // their sum. Neither is reused across receivers: every session gets a
     // fresh estimate and a freshly shuffled directory and relay.
     final launched = Stopwatch()..start();
-    // The estimate already falls back to the floor when the fee source fails;
-    // a timeout joins that fallback, so a stalled fee source costs at most a
-    // declined payjoin, never the receive.
+    var feeTimedOut = false;
+    Duration remaining() =>
+        feeTimedOut ? Duration.zero : _remainingPreparationBudget(launched);
+    // A fee-source failure falls back to the conservative floor. A timeout
+    // also supplies the floor, but exhausts preparation for non-trade receivers.
     final maxFeeRateSatPerVb =
         receiverMaxFeeRateSatPerVb(_fees, request.network).timeout(
           _remainingPreparationBudget(launched),
-          onTimeout: () => PayjoinConstants.minMaxFeeRateSatPerVb,
+          onTimeout: () {
+            feeTimedOut = true;
+            return PayjoinConstants.minMaxFeeRateSatPerVb;
+          },
         );
     // Key discovery decides the outcome first, and a failure below returns
     // without awaiting the fee: this abandoned future must never report an
@@ -478,6 +485,7 @@ final class _PayjoinRoles implements _PayjoinRuntimeContract {
       directory = await _engine.discoverReceiverDirectory(
         network: request.network,
         isTrade: request.isTrade,
+        preparationRemaining: request.isTrade ? null : remaining,
       );
     } on PayjoinNetworkUnavailableException catch (error) {
       return Err(PayjoinUnavailableFailure(error.message));
@@ -491,6 +499,9 @@ final class _PayjoinRoles implements _PayjoinRuntimeContract {
       return const Err(PayjoinProtocolRejectedFailure('Receiver start failed'));
     }
     if (directory == null) {
+      if (!payjoinAdmitted()) {
+        return const Err(PayjoinUnavailableFailure(_suspendedMessage));
+      }
       // No directory answered within its own budget: the same outcome as a
       // discovery that threw, and never worth waiting for the fee.
       _log.warning(
@@ -506,25 +517,47 @@ final class _PayjoinRoles implements _PayjoinRuntimeContract {
     if (!payjoinAdmitted()) {
       return const Err(PayjoinUnavailableFailure(_suspendedMessage));
     }
+    var expireAfterSec = lifetime.inSeconds;
+    if (!request.isTrade) {
+      if (remaining() <= Duration.zero) {
+        return const Err(
+          PayjoinProtocolRejectedFailure('Receiver preparation timed out'),
+        );
+      }
+      final expiresAt = request.expiresAt;
+      if (expiresAt != null) {
+        final secondsLeft = expiresAt.difference(DateTime.now()).inSeconds;
+        if (secondsLeft <= 0) {
+          return const Err(
+            PayjoinInvalidInputFailure('Invalid receiver expiry'),
+          );
+        }
+        if (secondsLeft < expireAfterSec) expireAfterSec = secondsLeft;
+      }
+    }
     try {
       final session = await _engine.createPayjoinReceiver(
         walletId: request.walletId,
         address: request.address,
         network: request.network,
         maxFeeRateSatPerVb: maxFeeRate,
-        expireAfterSec: lifetime.inSeconds,
+        expireAfterSec: expireAfterSec,
         directory: directory,
         amountSat: request.amount?.value.toInt(),
         isTrade: request.isTrade,
+        preparationRemaining: request.isTrade ? null : remaining,
       );
       return Ok(_toSession(session) as PayjoinReceiverSession);
     } on PayjoinNetworkUnavailableException catch (error) {
       return Err(PayjoinUnavailableFailure(error.message));
-    } catch (error, trace) {
+    } catch (_, trace) {
+      if (!payjoinAdmitted()) {
+        return const Err(PayjoinUnavailableFailure(_suspendedMessage));
+      }
       _log.warning(
         code: PayjoinLogCode.sessionStartFailed,
         role: PayjoinLogRole.receiver,
-        error: error,
+        error: const ReceiveCreationException('Receiver start failed'),
         trace: trace,
       );
       return const Err(PayjoinProtocolRejectedFailure('Receiver start failed'));

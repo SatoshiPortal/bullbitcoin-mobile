@@ -325,9 +325,8 @@ class _ActiveStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.bull;
     return _StatusLayout(
-      icon: BullIcon(BullIcons.checkCircle, size: 48, color: colors.success),
+      icon: const Center(child: BullSuccessIcon(BullIcons.accountBalance)),
       title: context.loc.recipientsVirtualIbanActivatedTitle,
       description: switch (purpose) {
         VirtualIbanOnboardingPurpose.withdraw =>

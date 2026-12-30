@@ -31,7 +31,7 @@ final class FlowAction {
 class FlowStatusView extends StatelessWidget {
   const FlowStatusView({
     super.key,
-    required this.title,
+    this.title,
     required this.onBack,
     this.headline,
     this.message,
@@ -41,7 +41,7 @@ class FlowStatusView extends StatelessWidget {
     this.inkPrimary = false,
   });
 
-  final String title;
+  final String? title;
 
   /// Sends the flow's back event; null shows no back.
   final VoidCallback? onBack;

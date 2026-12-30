@@ -198,5 +198,6 @@
   "settingsPayjoinDisclaimerTitle": "Попередження про Payjoin",
   "okButton": "ЗАРЕЄСТРУВАТИСЯ",
   "consolidationRowTransactions": "Транзакції",
-  "backupSettingsMetadataTitle": "Метадані"
+  "backupSettingsMetadataTitle": "Метадані",
+  "globalDefaultBitcoinWalletLabel": "Безпечний біткоїн"
 }

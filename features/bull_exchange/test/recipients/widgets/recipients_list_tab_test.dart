@@ -352,6 +352,42 @@ void main() {
     expect(find.text(loc.recipientsListEmpty), findsNothing);
   });
 
+  testWidgets('the first frame shows the skeleton, not the empty message', (
+    tester,
+  ) async {
+    // The bloc has not started its first fetch yet: nothing loaded, the
+    // loading flag still false.
+    final loc = await pumpList(
+      tester,
+      initialState: RecipientsState(
+        allowedRecipientFilters: RecipientFilterCriteria(
+          types: [RecipientType.sepaEur],
+          isOwner: true,
+        ),
+        jurisdictionFilter: const {Jurisdiction.europe},
+      ),
+    );
+    expect(find.text(loc.recipientsListEmpty), findsNothing);
+    expect(find.byType(BullShimmerBox), findsWidgets);
+  });
+
+  testWidgets('a failed first load shows its problem, not the skeleton', (
+    tester,
+  ) async {
+    await pumpList(
+      tester,
+      initialState: RecipientsState(
+        allowedRecipientFilters: RecipientFilterCriteria(
+          types: [RecipientType.sepaEur],
+          isOwner: true,
+        ),
+        jurisdictionFilter: const {Jurisdiction.europe},
+        failedToLoadRecipients: const RecipientsNetworkFailure(),
+      ),
+    );
+    expect(find.byType(BullShimmerBox), findsNothing);
+  });
+
   testWidgets('loading rows cannot be picked', (tester) async {
     final updates = StreamController<RecipientsState>.broadcast();
     addTearDown(updates.close);

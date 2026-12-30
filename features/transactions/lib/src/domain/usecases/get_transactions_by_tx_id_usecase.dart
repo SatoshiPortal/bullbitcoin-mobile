@@ -65,6 +65,9 @@ class GetTransactionsByTxIdUsecase {
                   : ExchangeEnvironment.mainnet,
             )
           : null;
+      final capturedSession = exchangeOrders != null
+          ? _exchange.currentSession
+          : null;
 
       // Fetch wallet transactions, swap and payjoins by txId
       final (
@@ -92,16 +95,19 @@ class GetTransactionsByTxIdUsecase {
       final walletTransactions =
           (walletResult as Ok<List<WalletTransaction>, TransactionFailure>)
               .value;
-      final order = switch (orderResult) {
-        null => null,
-        Ok(:final value) => value,
-        Err(:final failure) => () {
-          log.warning(
-            'Exchange enrichment unavailable: ${failure.runtimeType}',
-          );
-          return null;
-        }(),
-      };
+      final sessionValid = _exchange.currentSession == capturedSession;
+      final order = !sessionValid
+          ? null
+          : switch (orderResult) {
+              null => null,
+              Ok(:final value) => value,
+              Err(:final failure) => () {
+                log.warning(
+                  'Exchange enrichment unavailable: ${failure.runtimeType}',
+                );
+                return null;
+              }(),
+            };
       final payjoins = switch (payjoinResult) {
         Ok(:final value) => value,
         Err() => <PayjoinSession>[],

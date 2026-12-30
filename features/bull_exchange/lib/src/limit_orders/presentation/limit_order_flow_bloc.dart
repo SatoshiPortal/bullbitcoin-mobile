@@ -24,7 +24,7 @@ typedef LimitFlowCalls = ({
     ConfirmSend<LimitOrderRequest> effect,
   )
   create,
-  Future<ExchangeRead<List<LimitOrder>>> Function() recentOrders,
+  Future<ExchangeRead<LimitOrder?>> Function(LimitOrderDraft) findCreated,
 });
 
 /// Why a destination could not be used.
@@ -157,8 +157,9 @@ LimitFlowCalls limitFlowCallsOf(
           ? const WriteNotSent(ExchangeNotSentReason.sessionChanged)
           : await exchange.limitOrders.create(request.draft),
     ),
-    recentOrders: () async =>
-        readOfResult(await exchange.limitOrders.listRecent()),
+    findCreated: (draft) async => exchange.currentSession != session
+        ? const ReadSessionRejected(ExchangeSessionRejection.sessionChanged)
+        : readOfResult(await exchange.limitOrders.findCreatedLimitOrder(draft)),
   );
 }
 
@@ -264,11 +265,13 @@ class LimitFlowBloc extends Bloc<LimitFlowEvent, LimitFlowState> {
         _answer(calls.create(send).then(LimitConfirmChanged.new));
       case ConfirmVerify(:final target, :final attempt):
         _answer(
-          calls.recentOrders().then(
-            (read) => LimitConfirmChanged(
-              ConfirmVerified(attempt, limitOrderCreateCheck(target, read)),
-            ),
-          ),
+          calls
+              .findCreated(target.draft)
+              .then(
+                (read) => LimitConfirmChanged(
+                  ConfirmVerified(attempt, limitOrderCreateCheck(read)),
+                ),
+              ),
         );
     }
   }

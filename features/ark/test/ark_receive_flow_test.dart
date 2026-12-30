@@ -70,16 +70,12 @@ void main() {
       await tester.pumpAndSettle();
       // Already ready: nothing is requested again on open.
       expect(client.calls, ['receive']);
-      expect(find.text('Invoice'), findsOneWidget);
-      final tile = find.byType(BullBorderedTile);
-      expect(
-        find.descendant(of: tile, matching: find.text(destination().value)),
-        findsOneWidget,
-      );
+      final value = find.bySemanticsLabel('Invoice: ${destination().value}');
+      expect(value, findsOneWidget);
       final qr = tester.widget<BullQrCode>(find.byType(BullQrCode));
       expect(qr.data, destination().value);
       expect(qr.semanticsLabel, 'Lightning invoice');
-      // A tap copies exactly the displayed value.
+      // A long press copies exactly the displayed value.
       final copied = <Object?>[];
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         SystemChannels.platform,
@@ -94,10 +90,11 @@ void main() {
           null,
         ),
       );
-      // The full-width QR can push the tile below the fold.
-      await tester.ensureVisible(tile);
+      // The full-width QR can push the value below the fold.
+      await tester.ensureVisible(value);
       await tester.pumpAndSettle();
-      await tester.tap(tile);
+      await tester.longPress(value);
+      await tester.pump();
       await tester.pump();
       expect(copied, [
         {'text': destination().value},

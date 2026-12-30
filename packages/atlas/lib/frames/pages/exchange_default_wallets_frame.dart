@@ -27,19 +27,19 @@ class ExchangeDefaultWalletsFrame extends StatelessWidget {
           rows: [
             (
               markerColor: context.bull.bitcoinOrange,
-              title: loc.dcaWalletTypeBitcoin,
+              title: loc.exchangeBitcoinWalletsBitcoinAddressLabel,
               address: 'tb1qa7jw5vxv0gak4tjwf6m4l9kmc34mr89usc2v2p',
               onTap: () {},
             ),
             (
               markerColor: context.bull.text,
-              title: loc.dcaWalletTypeLightning,
+              title: loc.exchangeBitcoinWalletsLightningAddressLabel,
               address: 'demo@testnet.example',
               onTap: () {},
             ),
             (
               markerColor: context.bull.liquidTeal,
-              title: loc.dcaWalletTypeLiquid,
+              title: loc.exchangeBitcoinWalletsLiquidAddressLabel,
               address: null,
               onTap: () {},
             ),

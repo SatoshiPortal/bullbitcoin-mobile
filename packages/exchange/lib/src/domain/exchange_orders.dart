@@ -7,6 +7,28 @@ import 'entities/order.dart';
 import 'entities/sepa_payment_processor.dart';
 import 'exchange_call_result.dart';
 import 'exchange_failure.dart';
+import 'order_create_matching.dart';
+
+enum ExchangeOrdersFreshness { cached, partial, complete, stale }
+
+/// Snapshot emitted by [ExchangeOrders.watchOrders].
+final class ExchangeOrdersSnapshot {
+  final List<Order> orders;
+  final ExchangeOrdersFreshness freshness;
+  final ExchangeFailure? failure;
+
+  const ExchangeOrdersSnapshot({
+    required this.orders,
+    required this.freshness,
+    this.failure,
+  }) : assert(
+         (freshness == ExchangeOrdersFreshness.stale) == (failure != null),
+       );
+
+  bool get isTerminal =>
+      freshness == ExchangeOrdersFreshness.complete ||
+      freshness == ExchangeOrdersFreshness.stale;
+}
 
 /// Orders for the selected backend; requests require the matching session.
 abstract interface class ExchangeOrders {
@@ -96,12 +118,34 @@ abstract interface class ExchangeOrders {
   Future<Result<Order?, ExchangeFailure>> getOrderByTxId(String txId);
 
   /// No stored session returns an empty history, not proof of no pending orders.
+  /// Uses incremental head sync + periodic full reconciliation when cache is
+  /// available. Orders are display-only, potentially partial projections: they
+  /// can omit `paymentDescription`, `referenceNumber`, `originName`,
+  /// `originCedula`, beneficiary details behind `recipientToDisplay`,
+  /// `lightningInvoice`, `bip21URI`, `lnUrl`, and `message.message`.
+  /// Never use them for pay-in, flow, or other financial actions. Use [getOrder]
+  /// for full details or [findCreatedOrder] for create recovery.
   @useResult
   Future<Result<List<Order>, ExchangeFailure>> getOrders({
     int? limit,
     int? offset,
     OrderType? type,
   });
+
+  /// Previews a warm cache before requesting the network, or emits cumulative
+  /// partial snapshots during a cold backfill. Closes after one complete
+  /// snapshot, stale fallback, or failure. As with [getOrders], these
+  /// projections are display-only.
+  @useResult
+  Stream<Result<ExchangeOrdersSnapshot, ExchangeFailure>> watchOrders();
+
+  /// Searches live orders for recovery after an uncertain create. Returns
+  /// `Ok(null)` only after a complete scan without rejected rows.
+  @useResult
+  Future<Result<Order?, ExchangeFailure>> findCreatedOrder(
+    OrderCreateSent sent,
+    DateTime sentAt,
+  );
 
   /// A create that may have reached the server without a readable answer,
   /// including a created DCA whose reply can't be mapped, is

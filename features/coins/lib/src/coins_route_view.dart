@@ -156,7 +156,6 @@ class CoinsView extends StatelessWidget {
           onSelect: cubit.toggle,
           onToggle: cubit.toggle,
           onUnfreeze: () => _unfreeze(context, state),
-          onAddressCopied: CoinsPage.showAddressCopied,
           onRefresh: cubit.refresh,
         );
       },

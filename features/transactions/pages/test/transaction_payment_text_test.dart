@@ -116,14 +116,8 @@ void main() {
         TransactionPaymentWord.titleBuy: 'Buy',
         TransactionPaymentWord.titleSell: 'Sell',
         TransactionPaymentWord.titlePay: 'Pay',
-        TransactionPaymentWord.amountExpectedCredit: 'Expected payment',
-        TransactionPaymentWord.amountRequestedNotReceived:
-            TransactionsLocalizations.of(context)
-                .paymentAmountRequestedNotReceived,
-        TransactionPaymentWord.amountRequested: 'Requested amount',
-        TransactionPaymentWord.amountUnfunded: TransactionsLocalizations.of(
-          context,
-        ).paymentAmountUnfunded,
+        TransactionPaymentWord.amountToReceive: 'Amount to receive',
+        TransactionPaymentWord.amountNotReceived: 'Not received',
       },
     );
   });

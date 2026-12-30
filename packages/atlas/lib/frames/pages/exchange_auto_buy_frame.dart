@@ -38,21 +38,21 @@ final class ExchangeAutoBuyFrame extends StatelessWidget {
             rows: [
               (
                 markerColor: context.bull.bitcoinOrange,
-                title: loc.dcaWalletTypeBitcoin,
+                title: loc.exchangeBitcoinWalletsBitcoinAddressLabel,
                 address: _address,
                 onTap: () =>
                     AtlasLink.open(context, 'exchange-default-wallets'),
               ),
               (
                 markerColor: context.bull.text,
-                title: loc.dcaWalletTypeLightning,
+                title: loc.exchangeBitcoinWalletsLightningAddressLabel,
                 address: null,
                 onTap: () =>
                     AtlasLink.open(context, 'exchange-default-wallets'),
               ),
               (
                 markerColor: context.bull.liquidTeal,
-                title: loc.dcaWalletTypeLiquid,
+                title: loc.exchangeBitcoinWalletsLiquidAddressLabel,
                 address: null,
                 onTap: () =>
                     AtlasLink.open(context, 'exchange-default-wallets'),

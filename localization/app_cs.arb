@@ -55,10 +55,6 @@
   "@addressViewAddressesTitle": {
     "description": "Title for the addresses section in wallet options"
   },
-  "transactionSwapDescLnSendPending": "Vaše výměna byla zahájena. Vysíláme transakci on-chain, aby zamknout vaše prostředky.",
-  "@transactionSwapDescLnSendPending": {
-    "description": "Description for pending Lightning send swap"
-  },
   "receiveInvoice": "Blesková faktura",
   "@receiveInvoice": {
     "description": "Label for Lightning invoice"
@@ -83,25 +79,13 @@
   "@replaceByFeeErrorNoFeeRateSelected": {
     "description": "Error message when no fee rate is selected"
   },
-  "transactionSwapDescChainPending": "Váš swap byl vytvořen, ale ještě nebyl zahájen.",
-  "@transactionSwapDescChainPending": {
-    "description": "Description for pending chain swap"
-  },
   "coreScreensTransferFeeLabel": "Poplatek za swap",
   "@coreScreensTransferFeeLabel": {
     "description": "Label for transfer fee field"
   },
-  "transactionSwapStatusSwapStatus": "Stav Swapu",
-  "@transactionSwapStatusSwapStatus": {
-    "description": "Header for swap status section"
-  },
   "autoswapUpdateSettingsError": "Vypnuto aktualizovat nastavení automatického swapu",
   "@autoswapUpdateSettingsError": {
     "description": "Error message when updating settings fails"
-  },
-  "transactionStatusTransferFailed": "Swap selhal",
-  "@transactionStatusTransferFailed": {
-    "description": "Status label for failed transfers"
   },
   "receiveServerNetworkFees": "Server Síťové poplatky",
   "@receiveServerNetworkFees": {
@@ -172,10 +156,6 @@
   "@coreSwapsChainFailedRefunding": {
     "description": "Status message for failed chain swap that will be refunded"
   },
-  "transactionSwapDescChainFailed": "U vašeho swapu došlo k problému. Pokud vám prostředky nebudou vráceny do 24 hodin, kontaktujte podporu.",
-  "@transactionSwapDescChainFailed": {
-    "description": "Description for failed chain swap"
-  },
   "autoswapWarningTitle": "Autoswap je povolen s následujícími nastaveními:",
   "@autoswapWarningTitle": {
     "description": "Title text in the autoswap warning bottom sheet"
@@ -183,10 +163,6 @@
   "backupWalletHowToDecideBackupLosePhysical": "Jedním z nejčastějších způsobů, jak lidé ztratí svůj Bitcoin je proto, že ztratí fyzickou zálohu. Každý, kdo zjistí, že vaše fyzické zálohování bude schopen vzít všechny vaše Bitcoin. Pokud jste velmi přesvědčeni, že ho můžete dobře skrýt a nikdy neztratíte, je to dobrá volba.",
   "@backupWalletHowToDecideBackupLosePhysical": {
     "description": "Explanation of physical backup risks in decision help modal"
-  },
-  "transactionSwapDescLnSendDefault": "Váš swap je v průběhu. Tento proces je automatizovaný a může trvat nějaký čas k dokončení.",
-  "@transactionSwapDescLnSendDefault": {
-    "description": "Default description for Lightning send swap"
   },
   "coreScreensReceiveNetworkFeeLabel": "Obdržet Síťový poplatek",
   "@coreScreensReceiveNetworkFeeLabel": {
@@ -200,10 +176,6 @@
   "@swapErrorBalanceTooLow": {
     "description": "Error when balance is below minimum swap limit"
   },
-  "transactionSwapDescLnSendFailed": "Byl problém s vaším swapem. Vaše prostředky budou automaticky vráceny do Vaší peněženky.",
-  "@transactionSwapDescLnSendFailed": {
-    "description": "Description for failed Lightning send swap"
-  },
   "sendErrorSwapFeesNotLoaded": "Výměnné poplatky nejsou načteny",
   "@sendErrorSwapFeesNotLoaded": {
     "description": "Error when swap fee information is unavailable"
@@ -215,10 +187,6 @@
   "testBackupTapWordsInOrder": "Klepněte na slova obnovení ve slovech\nsprávnou objednávku",
   "@testBackupTapWordsInOrder": {
     "description": "Instruction header for word selection quiz"
-  },
-  "transactionSwapDescLnSendExpired": "Tento swap skončil. Vaše prostředky budou automaticky vráceny do Vaší peněženky.",
-  "@transactionSwapDescLnSendExpired": {
-    "description": "Description for expired Lightning send swap"
   },
   "coreScreensInternalTransfer": "Interní swap",
   "@coreScreensInternalTransfer": {
@@ -267,10 +235,6 @@
   "swapTransferRefundedMessage": "Swap byl úspěšně vrácen.",
   "@swapTransferRefundedMessage": {
     "description": "Refund completion message"
-  },
-  "transactionSwapDescLnReceiveExpired": "Tento swap skončil. Jakékoliv finanční prostředky budou automaticky vráceny odesílateli.",
-  "@transactionSwapDescLnReceiveExpired": {
-    "description": "Description for expired Lightning receive swap"
   },
   "physicalBackupTitle": "Fyzická záloha",
   "@physicalBackupTitle": {
@@ -337,10 +301,6 @@
   "@sendErrorBitcoinWalletRequired": {
     "description": "Error when wrong wallet type used for Bitcoin to Lightning swap"
   },
-  "transactionSwapDescLnSendCompleted": "Splatek blesku byla úspěšně odeslána! Vaše výměna je nyní kompletní.",
-  "@transactionSwapDescLnSendCompleted": {
-    "description": "Description for completed Lightning send swap"
-  },
   "allSeedViewOldWallets": "Staré Peněženky ({count})",
   "@allSeedViewOldWallets": {
     "description": "Section header for old wallets with count",
@@ -356,10 +316,6 @@
     "description": "Error when payment request is invalid"
   },
   "sendErrorUnsupportedQrCodeFormat": "Nepodporovaný formát QR kódu",
-  "transactionStatusTransferInProgress": "Swap probíhá",
-  "@transactionStatusTransferInProgress": {
-    "description": "Status label for transfers in progress"
-  },
   "appStartupErrorMessage": "Aplikaci se nepodařilo spustit. Zkuste ji úplně zavřít a znovu spustit. Pokud problém přetrvává, kontaktujte podporu a sdílejte své logy.",
   "@appStartupErrorMessage": {
     "description": "Error message shown when app startup fails"
@@ -380,10 +336,6 @@
         "type": "String"
       }
     }
-  },
-  "transactionDetailTransferProgress": "Průběh swapu",
-  "@transactionDetailTransferProgress": {
-    "description": "Title for ongoing transfer details"
   },
   "swapTransferFrom": "Swap z",
   "@swapTransferFrom": {
@@ -425,10 +377,6 @@
   "sendNetworkFees": "Síťové poplatky",
   "@sendNetworkFees": {
     "description": "Label for network transaction fees"
-  },
-  "transactionSwapInfoClaimableTransfer": "Swap bude automaticky dokončen během několika sekund. Pokud ne, můžete zkusit ruční uplatnění kliknutím na tlačítko „Zkusit uplatnění swapu znovu“.",
-  "@transactionSwapInfoClaimableTransfer": {
-    "description": "Additional info for claimable transfers"
   },
   "swapValidationSelectFromWallet": "Vyberte prosím peněženku, ze které se má swap provést",
   "@swapValidationSelectFromWallet": {
@@ -514,10 +462,6 @@
   "@backupSettingsLabelsButton": {
     "description": "Button text to manage transaction labels"
   },
-  "transactionSwapDescChainExpired": "Platnost tohoto swapu vypršela. Vaše prostředky budou automaticky vráceny do vaší peněženky.",
-  "@transactionSwapDescChainExpired": {
-    "description": "Description for expired chain swap"
-  },
   "coreScreensSendAmountLabel": "Odeslat částku",
   "@coreScreensSendAmountLabel": {
     "description": "Label for send amount field"
@@ -582,10 +526,6 @@
   "swapTransferTo": "Swap na",
   "@swapTransferTo": {
     "description": "Label for destination wallet dropdown"
-  },
-  "transactionSwapDescLnReceiveDefault": "Váš swap je v průběhu. Tento proces je automatizovaný a může trvat nějaký čas k dokončení.",
-  "@transactionSwapDescLnReceiveDefault": {
-    "description": "Default description for Lightning receive swap"
   },
   "sendRefundProcessed": "Vaše náhrada byla zpracována.",
   "@sendRefundProcessed": {
@@ -688,17 +628,9 @@
   "@autoswapWarningExplanation": {
     "description": "Explanation text in the autoswap warning bottom sheet"
   },
-  "transactionSwapDescChainClaimable": "Uzamykací transakce byla potvrzena. Nyní uplatňujete prostředky k dokončení swapu.",
-  "@transactionSwapDescChainClaimable": {
-    "description": "Description for claimable chain swap"
-  },
   "sendSwapDetails": "Detaily Swapu",
   "@sendSwapDetails": {
     "description": "Section header for swap information"
-  },
-  "transactionSwapDescChainRefundable": "Swap bude vrácen. Vaše prostředky budou automaticky vráceny do vaší peněženky.",
-  "@transactionSwapDescChainRefundable": {
-    "description": "Description for refundable chain swap"
   },
   "sendPaymentWillTakeTime": "Platba bude trvat čas",
   "@sendPaymentWillTakeTime": {
@@ -728,10 +660,6 @@
   "@autoswapInfoRemindLater": {
     "description": "Tertiary action to close sheet without dismissing"
   },
-  "transactionSwapDescLnReceivePending": "Vaše výměna byla zahájena. Na bleskové síti čekáme platby.",
-  "@transactionSwapDescLnReceivePending": {
-    "description": "Description for pending Lightning receive swap"
-  },
   "swapConfirmTitle": "Potvrdit swap",
   "@swapConfirmTitle": {
     "description": "AppBar title for swap confirmation screen"
@@ -760,10 +688,6 @@
   "ledgerDefaultWalletLabel": "Ledger Peněženka",
   "@ledgerDefaultWalletLabel": {
     "description": "Default label for imported Ledger wallet"
-  },
-  "transactionSwapDescChainCompleted": "Váš swap byl úspěšně dokončen! Prostředky by nyní měly být dostupné ve vaší peněžence.",
-  "@transactionSwapDescChainCompleted": {
-    "description": "Description for completed chain swap"
   },
   "coreSwapsLnSendRefundable": "Swap je připraven na vrácení peněz.",
   "@coreSwapsLnSendRefundable": {
@@ -861,10 +785,6 @@
   "@receiveTotalFee": {
     "description": "Label for the total fee in a receive transaction"
   },
-  "transactionSwapInfoRefundableTransfer": "Tento swap bude automaticky vrácen během několika sekund. Pokud ne, můžete zkusit ruční vrácení kliknutím na tlačítko „Zkusit vrácení swapu znovu“.",
-  "@transactionSwapInfoRefundableTransfer": {
-    "description": "Additional info for refundable transfers"
-  },
   "confirmLogoutMessage": "Jste si jisti, že se chcete přihlásit z účtu Bull Bitcoin? Budete muset znovu přihlásit k funkcím výměny.",
   "@confirmLogoutMessage": {
     "description": "Confirmation message explaining logout consequences"
@@ -897,17 +817,9 @@
   "@swapTransferRefundInProgressMessage": {
     "description": "Message during refund process"
   },
-  "transactionSwapDescLnReceiveCompleted": "Vaše výměna byla úspěšně dokončena! Finanční prostředky by měly být k dispozici ve vaší peněžence.",
-  "@transactionSwapDescLnReceiveCompleted": {
-    "description": "Description for completed Lightning receive swap"
-  },
   "coreSwapsLnSendCompletedRefunded": "Swap byl vrácen.",
   "@coreSwapsLnSendCompletedRefunded": {
     "description": "Status message for Lightning send swap completed via refund"
-  },
-  "transactionSwapInfoClaimableSwap": "Výměna bude automaticky dokončena během několika sekund. Pokud ne, můžete zkusit ruční reklamaci kliknutím na tlačítko \"Retry Swap Claim\".",
-  "@transactionSwapInfoClaimableSwap": {
-    "description": "Additional info for claimable swaps"
   },
   "allSeedViewShowSeedsButton": "Zobrazit Seeds",
   "@allSeedViewShowSeedsButton": {
@@ -961,10 +873,6 @@
   "@autoswapEnable": {
     "description": "Toggle label to enable auto transfer"
   },
-  "transactionStatusTransferCompleted": "Swap dokončen",
-  "@transactionStatusTransferCompleted": {
-    "description": "Status label for completed transfers"
-  },
   "sendEstimatedDelivery10to30Minutes": "10-30 minut",
   "@sendEstimatedDelivery10to30Minutes": {
     "description": "Estimated delivery time of 10 to 30 minutes"
@@ -984,10 +892,6 @@
   "autoswapAlwaysBlockLabel": "Vždy blokovat vysoké poplatky",
   "@autoswapAlwaysBlockLabel": {
     "description": "Label for toggle to always block high fee transfers"
-  },
-  "transactionSwapDescChainDefault": "Váš swap probíhá. Tento proces je automatický a jeho dokončení může chvíli trvat.",
-  "@transactionSwapDescChainDefault": {
-    "description": "Default description for chain swap"
   },
   "coreSwapsChainClaimable": "Swap je připraven k uplatnění.",
   "@coreSwapsChainClaimable": {
@@ -1050,7 +954,6 @@
     "description": "Warning message about deleting a seed"
   },
   "transactionHistoryTitle": "Historie transakcí",
-  "exportTransactionsDescription": "Exportujte všechny transakce své peněženky (Bitcoin, Liquid, Lightning a swapy) jako soubor CSV. Volitelně filtrujte podle časového rozsahu.",
   "autoswapBaseBalanceInfoText": "Po autoswapu se vrátí vaše okamžitý zůstatek platební peněženky.",
   "@autoswapBaseBalanceInfoText": {
     "description": "Info text explaining what happens to the balance after an autoswap"
@@ -1068,10 +971,6 @@
         "format": "decimalPattern"
       }
     }
-  },
-  "transactionSwapInfoRefundableSwap": "Tento swap se automaticky vrátí během několika sekund. Pokud ne, můžete zkusit manuální vrácení kliknutím na tlačítko \"Retry Swap vracení peněz\".",
-  "@transactionSwapInfoRefundableSwap": {
-    "description": "Additional info for refundable swaps"
   },
   "allSeedViewTitle": "Semena Viewer",
   "@allSeedViewTitle": {
@@ -1157,10 +1056,6 @@
   "replaceByFeeFastestDescription": "Odhadováno doručení ~ 10 minut",
   "@replaceByFeeFastestDescription": {
     "description": "Description for fastest fee option"
-  },
-  "transactionSwapInfoChainDelay": "Swapy on-chain mohou kvůli době potvrzení blockchainu chvíli trvat.",
-  "@transactionSwapInfoChainDelay": {
-    "description": "Additional info about chain transfer delays"
   },
   "sellExchangeRate": "Směnný kurz",
   "@sellExchangeRate": {
@@ -1309,10 +1204,6 @@
   "@exchangeAuthErrorMessage": {
     "description": "Login error message"
   },
-  "transactionSwapStatusTransferStatus": "Stav swapu",
-  "@transactionSwapStatusTransferStatus": {
-    "description": "Header for transfer status section"
-  },
   "sendSlowPaymentWarning": "Pomalá platba",
   "@sendSlowPaymentWarning": {
     "description": "Warning title for slow payment confirmation"
@@ -1428,10 +1319,6 @@
   "@autoswapMaxFeeLabel": {
     "description": "Label for fee threshold percentage input field"
   },
-  "transactionStatusTransferExpired": "Swap vypršel",
-  "@transactionStatusTransferExpired": {
-    "description": "Status label for expired transfers"
-  },
   "coreSwapsLnReceiveCompleted": "Swap je dokončen.",
   "@coreSwapsLnReceiveCompleted": {
     "description": "Status message for completed Lightning receive swap"
@@ -1460,17 +1347,9 @@
   "@autoswapMaxFeeInfoText": {
     "description": "Help text explaining how the max fee threshold works"
   },
-  "transactionSwapDescLnReceiveFailed": "Byl problém s vaším swapem. Máte-li finanční prostředky vráceny do 24 hodin.",
-  "@transactionSwapDescLnReceiveFailed": {
-    "description": "Description for failed Lightning receive swap"
-  },
   "sendErrorBuildFailed": "Tuto platbu nebylo možné připravit. Zkuste to prosím znovu.",
   "@sendErrorBuildFailed": {
     "description": "Error title when transaction build fails"
-  },
-  "transactionDetailSwapProgress": "Výměny",
-  "@transactionDetailSwapProgress": {
-    "description": "Title for ongoing swap details"
   },
   "swapTransferPendingTitle": "Swap čeká na zpracování",
   "@swapTransferPendingTitle": {
@@ -1594,10 +1473,6 @@
   "@exchangeDcaAddressLabelLightning": {
     "description": "Label for Lightning address in DCA settings"
   },
-  "transactionSwapDescLnReceiveClaimable": "Byla potvrzena transakce na řetězci. Nyní prohlašujeme, že finanční prostředky dokončí váš swap.",
-  "@transactionSwapDescLnReceiveClaimable": {
-    "description": "Description for claimable Lightning receive swap"
-  },
   "swapProgressPendingMessage": "Swap probíhá. Potvrzení bitcoinových transakcí může chvíli trvat. Můžete se vrátit na domovskou obrazovku a počkat.",
   "@swapProgressPendingMessage": {
     "description": "Pending transfer message"
@@ -1655,10 +1530,6 @@
   "@autoswapRecipientWalletRequired": {
     "description": "Required field indicator asterisk"
   },
-  "transactionStatusSwapExpired": "Swap vypršel",
-  "@transactionStatusSwapExpired": {
-    "description": "Status label for expired swaps"
-  },
   "confirmButton": "Potvrdit",
   "@confirmButton": {
     "description": "Button label to confirm action"
@@ -1678,10 +1549,6 @@
   "swapContinueButton": "Pokračovat",
   "@swapContinueButton": {
     "description": "Button to proceed from amount page to confirmation"
-  },
-  "transactionStatusSwapFailed": "Swap selhal.",
-  "@transactionStatusSwapFailed": {
-    "description": "Status label for failed swaps"
   },
   "continueButton": "Pokračovat",
   "@continueButton": {

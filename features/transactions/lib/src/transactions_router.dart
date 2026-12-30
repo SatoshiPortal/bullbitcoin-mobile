@@ -212,6 +212,10 @@ class TransactionsRouter {
             _details(
               () => locator<TransactionDetailsCubit>()..showOrder(order.value),
             ),
+          final Transaction known when known.order?.orderId == orderId =>
+            _details(
+              () => locator<TransactionDetailsCubit>()..showTransaction(known),
+            ),
           Order(orderId: final id) when id == orderId => _details(
             () => locator<TransactionDetailsCubit>()
               ..showOrder(extra)

@@ -44,6 +44,11 @@ class WalletPicker extends StatelessWidget {
   final ValueChanged<OverviewWalletSelection>? onSelected;
   final bool localSignersOnly;
 
+  /// A payment the picked wallet must cover: a wallet whose known balance is
+  /// no more than [sats] shows [shortLabel] and cannot be picked. A balance
+  /// still loading stays pickable; the spend itself checks it.
+  final ({int sats, String shortLabel})? needs;
+
   const WalletPicker({
     super.key,
     required this.rows,
@@ -51,7 +56,8 @@ class WalletPicker extends StatelessWidget {
     this.silent,
     this.padding,
     this.onSelected,
-  }) : localSignersOnly = false;
+  }) : localSignersOnly = false,
+       needs = null;
 
   const WalletPicker.localSigners({
     super.key,
@@ -59,6 +65,7 @@ class WalletPicker extends StatelessWidget {
     required this.copy,
     this.silent,
     this.onSelected,
+    this.needs,
   }) : padding = EdgeInsets.zero,
        localSignersOnly = true;
 
@@ -90,6 +97,8 @@ class WalletPicker extends StatelessWidget {
       onSelectWallet: select == null
           ? null
           : (index) => select(ordered[index].selection),
+      walletProblem: (index) =>
+          _short(ordered[index]) ? needs?.shortLabel : null,
       onOpenSilent: silentCard?.onOpen,
       silent: silentCard == null
           ? null
@@ -101,6 +110,12 @@ class WalletPicker extends StatelessWidget {
               isSyncing: silentCard.isSyncing,
             ),
     );
+  }
+
+  bool _short(WalletPickerRow row) {
+    final balance = row.balanceSat;
+    final need = needs;
+    return need != null && balance != null && balance <= need.sats;
   }
 
   WalletCardData _card(WalletPickerRow row) {

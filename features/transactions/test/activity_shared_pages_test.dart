@@ -1,4 +1,5 @@
 import 'package:transactions_pages/transactions_pages.dart';
+import 'package:bitcoin_price/testing.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -18,15 +19,18 @@ class _ExportCubit extends Mock implements ExportTransactionsCubit {}
 
 void main() {
   setUpAll(() => registerFallbackValue(const <TransactionsFilter>{}));
-  Widget app(Widget home) => MaterialApp(
-    theme: AppTheme.themeData(AppThemeType.light),
-    localizationsDelegates: [
-      TransactionsLocalizations.delegate,
-      bullUiLocalizationsDelegate,
-      ...TransactionsLocalizations.localizationsDelegates,
-    ],
-    supportedLocales: TransactionsLocalizations.supportedLocales,
-    home: home,
+  Widget app(Widget home) => MultiBlocProvider(
+    providers: [BitcoinPriceFixture.prices()],
+    child: MaterialApp(
+      theme: AppTheme.themeData(AppThemeType.light),
+      localizationsDelegates: [
+        TransactionsLocalizations.delegate,
+        bullUiLocalizationsDelegate,
+        ...TransactionsLocalizations.localizationsDelegates,
+      ],
+      supportedLocales: TransactionsLocalizations.supportedLocales,
+      home: home,
+    ),
   );
 
   testWidgets('history View mounts the shared page with its live filters', (

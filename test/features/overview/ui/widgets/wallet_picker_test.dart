@@ -141,8 +141,9 @@ void main() {
       (context) => PayinSourceView(
         title: 'Pay Sam Lee',
         headline: 'Pay with',
+        amountSats: 1000,
         ui: (
-          walletCards: (context, onSelected) => WalletPicker.localSigners(
+          walletCards: (context, onSelected, _) => WalletPicker.localSigners(
             rows: [remote, btc, watch, savings],
             copy: _copy(context),
             silent: (
@@ -275,8 +276,9 @@ void main() {
       (context) => PayinSourceView(
         title: 'Pay Sam Lee',
         headline: 'Pay with',
+        amountSats: 1000,
         ui: (
-          walletCards: (context, onSelected) => WalletPicker.localSigners(
+          walletCards: (context, onSelected, _) => WalletPicker.localSigners(
             rows: rows,
             copy: _copy(context),
             silent: (

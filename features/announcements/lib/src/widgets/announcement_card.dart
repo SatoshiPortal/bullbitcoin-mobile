@@ -33,8 +33,9 @@ class AnnouncementCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
+    // Plain news stays in ink; only what needs attention is coloured.
     final toneColor = switch (tone) {
-      AnnouncementTone.info => colors.info,
+      AnnouncementTone.info => colors.text,
       AnnouncementTone.warning => colors.warning,
       AnnouncementTone.success => colors.success,
     };
@@ -49,10 +50,8 @@ class AnnouncementCard extends StatelessWidget {
           title: title,
           description: description,
           tagColor: toneColor,
-          bgColor: Color.alphaBlend(
-            toneColor.withValues(alpha: 0.12),
-            colors.background,
-          ),
+          bgColor: colors.cardBackground,
+          tile: true,
           onTap: onTap,
           expanded: expanded,
           // Keeps a long title clear of the dismiss icon.

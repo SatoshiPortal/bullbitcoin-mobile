@@ -11,6 +11,7 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:exchange_pages/exchange_pages.dart' show ExchangeLimitOrdersRow;
 import 'package:exchange/exchange.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart' show EdgeInsetsDirectional;
 import 'package:primitives/primitives.dart' show FormatAmount;
 
 /// Prototype `ex-dash`: the Limit orders row, with how many are open. With
@@ -50,9 +51,9 @@ final class LimitOrdersDashboardCard extends StatelessWidget {
               label: context.loc.retry,
               onPressed: () => bloc.add(const ListRetryPressed()),
             ),
-      onTap: switch (count) {
-        null => null,
-        0 => () => _openCreate(context),
+      onTap: switch (state) {
+        ListLoading() || ListFailed() || ListSignedOut() => null,
+        ListShown(orders: [], canCreate: true) => () => _openCreate(context),
         _ => () => _openList(context),
       },
     );
@@ -83,6 +84,7 @@ final class _LimitOrdersListPage extends StatelessWidget {
     return BullPageShell(
       title: context.loc.limitOrdersTitle,
       onBack: () => Navigator.of(context).pop(),
+      progress: BullFadingLinearProgress(trigger: state is ListRefreshing),
       body: _content(context, state),
     );
   }
@@ -125,60 +127,36 @@ final class _LimitOrdersListPage extends StatelessWidget {
       ListFailed() || ListShown(orders: [], problem: ListRefreshFailed()) =>
         failed(context.loc.limitOrdersLoadError),
       ListSignedOut() => failed(context.loc.limitOrdersAccountUnavailableError),
-      // Any other empty list read again (after Cancel all, or on a
-      // notification) stays the empty list: a skeleton there would flash.
-      ListShown(orders: []) ||
-      ListRefreshing(orders: []) ||
-      ListCancellingAll(orders: []) => Column(
-        key: const ValueKey('none'),
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            context.loc.limitOrdersNoneOpen,
-            style: context.bullType.body.copyWith(
-              color: context.bull.textMuted,
-            ),
-          ),
-          const Gap(BullSpacing.md),
-          BullButton.primary(
-            label: context.loc.limitOrdersCreateNew,
-            iconData: BullIcons.add,
-            iconFirst: true,
-            uppercase: true,
-            onPressed: () => _openCreate(context),
-          ),
-        ],
-      ),
-      ListShown(:final orders, :final problem) => _active(
-        context,
-        orders,
-        problem: problem,
-        cancelling: false,
-      ),
-      ListRefreshing(:final orders) => _active(
-        context,
-        orders,
-        problem: null,
-        cancelling: false,
-      ),
-      ListCancellingAll(:final orders) => _active(
-        context,
-        orders,
-        problem: null,
-        cancelling: true,
-      ),
+      ListShown(
+        :final orders,
+        :final problem,
+        :final canCreate,
+        :final canCancelAll,
+        :final authorizationUnavailable,
+      ) =>
+        _active(
+          context,
+          orders,
+          problem: problem,
+          canCreate: canCreate,
+          canCancelAll: canCancelAll,
+          authorizationUnavailable: authorizationUnavailable,
+        ),
+      ListRefreshing(:final orders) ||
+      ListCancellingAll(:final orders) => _active(context, orders),
     };
   }
 
   Widget _active(
     BuildContext context,
     List<LimitOrder> orders, {
-    required LimitListProblem? problem,
-    required bool cancelling,
+    LimitListProblem? problem,
+    bool canCreate = false,
+    bool canCancelAll = false,
+    bool authorizationUnavailable = false,
   }) {
-    final canCreate = orders.length < maximumActiveLimitOrders;
     final message = switch (problem) {
-      ListRefreshFailed() => context.loc.limitOrdersLoadError,
+      ListRefreshFailed() => null,
       ListCancelAllRefused(:final refusal) => refusal.toTranslated(context),
       ListCancelAllNotApplied() => context.loc.limitOrderCancellationError,
       null => null,
@@ -189,60 +167,95 @@ final class _LimitOrdersListPage extends StatelessWidget {
       key: const ValueKey('active'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        BullListGroup(
-          children: [
-            for (final order in orders)
-              BullListRow(
-                title: context.loc.limitOrdersBuyAt(
-                  FormatAmount.fiat(order.limitPrice, order.currencyCode),
-                ),
-                subtitle: FormatAmount.fiat(
-                  order.fiatAmount,
-                  order.currencyCode,
-                ),
-                trailing: BullBadge(
-                  label: limitOrderStatusText(context, order.status),
-                  background: context.bull.successContainer,
-                  foreground: context.bull.success,
-                ),
-                showChevron: true,
-                onTap: () => _openDetails(context, order),
-              ),
-          ],
-        ),
-        const Gap(BullSpacing.sm),
-        Text(
-          context.loc.limitOrdersMaximumActiveHint,
-          style: context.bullType.caption.copyWith(
+        if (orders.isEmpty && !authorizationUnavailable)
+          BullText(
+            context.loc.limitOrdersNoneOpen,
+            style: context.bullType.body,
             color: context.bull.textMuted,
+          )
+        else if (orders.isNotEmpty) ...[
+          BullListGroup(
+            children: [
+              for (final order in orders)
+                BullListRow(
+                  title: context.loc.limitOrdersBuyAt(
+                    FormatAmount.fiat(order.limitPrice, order.currencyCode),
+                  ),
+                  subtitle: FormatAmount.fiat(
+                    order.fiatAmount,
+                    order.currencyCode,
+                  ),
+                  trailing: BullBadge(
+                    label: limitOrderStatusText(context, order.status),
+                    background: context.bull.successContainer,
+                    foreground: context.bull.success,
+                  ),
+                  showChevron: true,
+                  onTap: () => _openDetails(context, order),
+                ),
+            ],
           ),
-        ),
+          const Gap(BullSpacing.sm),
+          Text(
+            context.loc.limitOrdersMaximumActiveHint,
+            style: context.bullType.caption.copyWith(
+              color: context.bull.textMuted,
+            ),
+          ),
+        ],
+        if (authorizationUnavailable) ...[
+          const Gap(BullSpacing.sm),
+          Container(
+            decoration: BoxDecoration(
+              color: context.bull.surfaceContainer,
+              borderRadius: BorderRadius.circular(context.bullShapes.card),
+            ),
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              BullSpacing.sm,
+              0,
+              0,
+              0,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: BullText(
+                    context.loc.limitOrdersAuthorizationUnavailable,
+                    style: context.bullType.body,
+                    color: context.bull.textMuted,
+                  ),
+                ),
+                BullInlineTextButton(
+                  onPressed: () => context.read<LimitOrdersListBloc>().add(
+                    const ListRetryPressed(),
+                  ),
+                  child: BullText(
+                    context.loc.retry,
+                    style: context.bullType.label,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
         if (message != null) ...[
           const Gap(BullSpacing.sm),
           Text(message, style: TextStyle(color: context.bull.error)),
         ],
         const Gap(BullSpacing.sm),
-        Center(
-          child: BullTextLink(
-            text: context.loc.limitOrdersCancelAll,
-            tone: BullStatusTone.error,
-            bold: true,
-            textAlign: TextAlign.center,
-            onTap: () {
-              if (!cancelling) _confirmCancelAll(context);
-            },
+        if (orders.isNotEmpty || authorizationUnavailable)
+          BullButton.secondary(
+            label: context.loc.limitOrdersCancelAll,
+            onPressed: canCancelAll ? () => _confirmCancelAll(context) : null,
           ),
+        const Gap(BullSpacing.sm),
+        BullButton.primary(
+          label: context.loc.limitOrdersCreateNew,
+          iconData: BullIcons.add,
+          iconFirst: true,
+          uppercase: true,
+          onPressed: canCreate ? () => _openCreate(context) : null,
         ),
-        if (canCreate) ...[
-          const Gap(BullSpacing.sm),
-          BullButton.primary(
-            label: context.loc.limitOrdersCreateNew,
-            iconData: BullIcons.add,
-            iconFirst: true,
-            uppercase: true,
-            onPressed: () => _openCreate(context),
-          ),
-        ],
       ],
     );
   }
@@ -256,6 +269,8 @@ Future<void> _openDetails(BuildContext context, LimitOrder order) async {
 
 Future<void> _openCreate(BuildContext context) async {
   final bloc = context.read<LimitOrdersListBloc>();
+  final state = bloc.state;
+  if (state is! ListShown || !state.canCreate) return;
   final created = await LimitOrdersNavigation.openCreate(context);
   if (created == null || !context.mounted) return;
   // Opened from here, so a cancel there reloads this list (LIM-5).

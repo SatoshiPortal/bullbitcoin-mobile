@@ -346,4 +346,19 @@ void main() {
       isFalse,
     );
   });
+
+  test('a refund on the provider side alone is not shown as our refund', () {
+    for (final swap in [
+      submarine(SwapStatus.refunded, sendTxid: 'l'),
+      chain(SwapStatus.refunded, sendTxid: 'l'),
+    ]) {
+      expect(swap.shownStatus, SwapStatus.refundable);
+    }
+    expect(reverse(SwapStatus.refunded).shownStatus, SwapStatus.failed);
+    expect(
+      chain(SwapStatus.refunded, sendTxid: 'l', refundTxid: 'r').shownStatus,
+      SwapStatus.refunded,
+    );
+    expect(chain(SwapStatus.paid).shownStatus, SwapStatus.paid);
+  });
 }

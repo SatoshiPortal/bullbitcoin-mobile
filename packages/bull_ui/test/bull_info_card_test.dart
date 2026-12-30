@@ -109,4 +109,32 @@ void main() {
     expect(find.byType(InkWell), findsNothing);
     expect(find.text('Keep the payment reference'), findsOneWidget);
   });
+
+  testWidgets('a tile is outlined, with a tinted title and no icon', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      wrapWithTheme(
+        BullInfoCard(
+          title: 'Bank holiday',
+          description: 'Banks are closed.',
+          tagColor: testBullTheme.warning,
+          bgColor: testBullTheme.cardBackground,
+          tile: true,
+        ),
+      ),
+    );
+    final title = tester.widget<Text>(find.text('Bank holiday'));
+    expect(title.style?.color, testBullTheme.warning);
+    expect(find.byType(Icon), findsNothing);
+    final description = tester.widget<Text>(find.text('Banks are closed.'));
+    expect(description.style?.fontSize, 14);
+    final fill = tester.widget<Container>(find.byType(Container));
+    expect(
+      fill.decoration,
+      isA<BoxDecoration>()
+          .having((d) => d.border, 'border', isNotNull)
+          .having((d) => d.color, 'fill', testBullTheme.cardBackground),
+    );
+  });
 }

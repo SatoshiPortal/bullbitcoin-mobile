@@ -369,6 +369,8 @@ sealed class Order with _$Order {
     String? bip21URI,
     OrderPayjoinDetails? payjoinDetails,
     required bool isTestnet,
+    String? claveDeRastreo,
+    String? cepLink,
   }) = SellOrder;
 
   const factory Order.fiatPayment({
@@ -416,6 +418,8 @@ sealed class Order with _$Order {
     String? referenceNumber,
     String? originName,
     String? originCedula,
+    String? claveDeRastreo,
+    String? cepLink,
   }) = FiatPaymentOrder;
 
   const factory Order.funding({
@@ -479,6 +483,8 @@ sealed class Order with _$Order {
     DateTime? completedAt,
     DateTime? sentAt,
     required bool isTestnet,
+    String? claveDeRastreo,
+    String? cepLink,
   }) = WithdrawOrder;
 
   const factory Order.reward({

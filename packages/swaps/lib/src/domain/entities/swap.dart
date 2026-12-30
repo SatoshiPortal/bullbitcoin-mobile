@@ -387,6 +387,15 @@ sealed class Swap with _$Swap {
     LnReceiveSwap() => false,
   };
 
+  /// [status] as the user should read it. A swap that is refunded on the
+  /// provider's side only still has our refund to come, and a Lightning payment
+  /// to us that the provider took back never arrived.
+  SwapStatus get shownStatus => switch (this) {
+    _ when status != SwapStatus.refunded || isRefundedToUs => status,
+    LnReceiveSwap() => SwapStatus.failed,
+    LnSendSwap() || ChainSwap() => SwapStatus.refundable,
+  };
+
   /// Our lockup is in while the swap still waits on the provider, with
   /// nothing of the provider's to claim. Should it never finish, only the
   /// script-path refund recovers the funds once the timelock passes; the

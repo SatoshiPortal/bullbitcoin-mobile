@@ -21,10 +21,10 @@ enum SwapFeeLineKind {
   serverNetworkFees,
   transferFee,
   quoteAdjustment,
-  originalFunding,
-  totalDebit,
+  amountToSend,
+  totalToSend,
   receiveAmount,
-  expectedCredit,
+  amountToReceive,
 }
 
 /// One fee line in sats; the page formats it and chooses the sign.
@@ -109,10 +109,10 @@ class SwapConfirmPage extends StatelessWidget {
       null => copy.transactionDetailLabelTransferFee,
     },
     SwapFeeLineKind.quoteAdjustment => copy.swapReviewQuoteAdjustment,
-    SwapFeeLineKind.originalFunding => copy.txDetailsOriginalFunding,
-    SwapFeeLineKind.totalDebit => copy.swapReviewTotalDebit,
+    SwapFeeLineKind.amountToSend => copy.swapReviewAmountToSend,
+    SwapFeeLineKind.totalToSend => copy.swapReviewTotalToSend,
     SwapFeeLineKind.receiveAmount => copy.coreScreensReceiveAmountLabel,
-    SwapFeeLineKind.expectedCredit => copy.txDetailsExpectedCredit,
+    SwapFeeLineKind.amountToReceive => copy.swapReviewAmountToReceive,
   };
 
   @override
@@ -163,8 +163,8 @@ class SwapConfirmPage extends StatelessWidget {
     String? totalText(int? value) => value == null ? null : signed(value);
     String afterTotal(SwapFeeItem row) => switch (row.kind) {
       SwapFeeLineKind.receiveAmount => sats(row.sats, BullAmountSign.none),
-      SwapFeeLineKind.expectedCredit => sats(row.sats, BullAmountSign.credit),
-      SwapFeeLineKind.originalFunding => signed(row.sats),
+      SwapFeeLineKind.amountToReceive => sats(row.sats, BullAmountSign.credit),
+      SwapFeeLineKind.amountToSend => signed(row.sats),
       _ => sats(row.sats, BullAmountSign.debit),
     };
     final totalFees = totalText(fees?.totalSats);
@@ -197,7 +197,7 @@ class SwapConfirmPage extends StatelessWidget {
     final feesLabel = copy.swapConfirmFees;
     final qualifier = external
         ? copy.coreScreensExternalTransfer
-        : copy.txDetailsExpectedCredit;
+        : copy.swapReviewAmountToReceive;
     final reviewSign = external ? BullAmountSign.debit : BullAmountSign.credit;
 
     return BullPageShell(
@@ -271,47 +271,43 @@ class SwapConfirmPage extends StatelessWidget {
                 BullDetailsTableItem(
                   label: feesLabel,
                   mutedLabel: true,
-                  displayWidget: _withFiat(
-                    context,
-                    BullTextLink(
-                      text: totalFees ?? copy.swapRescueAmountUnknown,
-                      semanticsLabel:
-                          '$feesLabel: ${totalFees ?? copy.swapRescueAmountUnknown}',
-                      textAlign: .end,
-                      onTap: () => BullBottomSheet.show<void>(
-                        context: context,
-                        child: BullFeeSheet(
-                          title: copy.txDetailsFeeDetails,
-                          rows: [
-                            for (final row in fees.rows)
-                              _feeLine(
-                                copy,
-                                row,
-                                signed(row.sats),
-                                fiat(row.sats),
-                                transferFeeRate,
-                              ),
-                          ],
-                          total: BullFeeLine(
-                            label: copy.txDetailsTotalFees,
-                            value: totalFees ?? copy.swapRescueAmountUnknown,
-                            detail: totalFeesFiat,
-                          ),
-                          afterTotal: [
-                            for (final row in fees.afterTotal)
-                              _feeLine(
-                                copy,
-                                row,
-                                afterTotal(row),
-                                null,
-                                transferFeeRate,
-                              ),
-                          ],
-                          explanation: copy.txDetailsFeeExplanation,
+                  displayWidget: BullTextLink(
+                    text: totalFees ?? copy.swapRescueAmountUnknown,
+                    semanticsLabel:
+                        '$feesLabel: ${totalFees ?? copy.swapRescueAmountUnknown}',
+                    textAlign: .end,
+                    onTap: () => BullBottomSheet.show<void>(
+                      context: context,
+                      child: BullFeeSheet(
+                        title: copy.txDetailsFeeDetails,
+                        rows: [
+                          for (final row in fees.rows)
+                            _feeLine(
+                              copy,
+                              row,
+                              signed(row.sats),
+                              fiat(row.sats),
+                              transferFeeRate,
+                            ),
+                        ],
+                        total: BullFeeLine(
+                          label: copy.txDetailsTotalFees,
+                          value: totalFees ?? copy.swapRescueAmountUnknown,
+                          detail: totalFeesFiat,
                         ),
+                        afterTotal: [
+                          for (final row in fees.afterTotal)
+                            _feeLine(
+                              copy,
+                              row,
+                              afterTotal(row),
+                              fiat(row.sats),
+                              transferFeeRate,
+                            ),
+                        ],
+                        explanation: copy.txDetailsFeeExplanation,
                       ),
                     ),
-                    totalFeesFiat,
                   ),
                 )
               else
@@ -397,24 +393,6 @@ class SwapConfirmPage extends StatelessWidget {
     value: value,
     detail: fiat,
   );
-
-  Widget _withFiat(BuildContext context, Widget value, String? fiat) {
-    if (fiat == null) return value;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        value,
-        Text(
-          fiat,
-          textAlign: TextAlign.end,
-          style: context.bullType.caption.copyWith(
-            color: context.bull.textMuted,
-          ),
-        ),
-      ],
-    );
-  }
 
   Widget _reviewRow(
     BuildContext context,

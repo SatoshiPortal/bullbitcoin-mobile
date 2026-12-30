@@ -8,6 +8,7 @@ import 'package:secrets/secrets.dart' show DatabaseKeys;
 
 import '../../domain/exchange_basic_auth.dart';
 import '../../domain/exchange_failure.dart';
+import 'exchange_account_fingerprint.dart';
 import 'exchange_database.dart';
 import 'exchange_readiness.dart';
 import 'exchange_store.dart';
@@ -78,11 +79,22 @@ Future<Result<ExchangeCredentialStorage, ExchangeFailure>> _admit(
   return Ok(_StoredCredentialStorage(store));
 }
 
-final class _StoredCredentialStorage implements ExchangeCredentialStorage {
+/// Internal bridge exposing the single admitted [ExchangeStore] to order-cache
+/// storage inside `packages/exchange` without widening the published
+/// [ExchangeCredentialStorage] interface.
+abstract interface class ExchangeStoreCarrier {
+  ExchangeStore get exchangeStore;
+}
+
+final class _StoredCredentialStorage
+    implements ExchangeCredentialStorage, ExchangeStoreCarrier {
   static const _settingsRow = 1;
   final ExchangeStore _store;
 
   const _StoredCredentialStorage(this._store);
+
+  @override
+  ExchangeStore get exchangeStore => _store;
 
   ExchangeDatabase get _db => _store.database;
 
@@ -104,15 +116,67 @@ final class _StoredCredentialStorage implements ExchangeCredentialStorage {
     String? record, {
     required bool isTestnet,
   }) async {
-    final changed = await _db.customUpdate(
-      'UPDATE exchange_api_credentials SET encoded_record = ? '
-      'WHERE environment = ?',
-      variables: [
-        Variable<String>(record),
-        Variable<String>(_environment(isTestnet)),
-      ],
-    );
-    if (changed != 1) throw const ExchangeStoreInvariantException();
+    final env = _environment(isTestnet);
+    await _db.transaction(() async {
+      final changed = await _db.customUpdate(
+        'UPDATE exchange_api_credentials SET encoded_record = ? '
+        'WHERE environment = ?',
+        variables: [Variable<String>(record), Variable<String>(env)],
+      );
+      if (changed != 1) throw const ExchangeStoreInvariantException();
+
+      final existingCacheTables = await _existingCacheTables();
+      if (existingCacheTables.isEmpty) {
+        // Intermediate develop v1 DB without cache tables: nothing to wipe.
+        return;
+      }
+
+      const wipeTargets = <String>[
+        'exchange_order_cache',
+        'exchange_limit_order_cache',
+        'exchange_order_sync_state',
+        'exchange_order_guards',
+      ];
+      for (final table in wipeTargets) {
+        if (existingCacheTables.contains(table)) {
+          await _db.customUpdate(
+            'DELETE FROM $table WHERE environment = ?',
+            variables: [Variable<String>(env)],
+          );
+        }
+      }
+
+      if (existingCacheTables.contains('exchange_cache_owner')) {
+        final fingerprint = fingerprintOfCredentialRecord(record);
+        await _db.customStatement(
+          'INSERT INTO exchange_cache_owner '
+          '(environment, owner_generation, account_fingerprint) '
+          'VALUES (?, 1, ?) '
+          'ON CONFLICT(environment) DO UPDATE SET '
+          'owner_generation = owner_generation + 1, '
+          'account_fingerprint = excluded.account_fingerprint',
+          [env, fingerprint],
+        );
+      }
+    });
+  }
+
+  Future<Set<String>> _existingCacheTables() async {
+    final placeholders = List.filled(
+      ExchangeDatabase.cacheTableNames.length,
+      '?',
+    ).join(', ');
+    final rows = await _db
+        .customSelect(
+          "SELECT name FROM sqlite_master WHERE type = 'table' "
+          'AND name IN ($placeholders)',
+          variables: [
+            for (final name in ExchangeDatabase.cacheTableNames)
+              Variable<String>(name),
+          ],
+        )
+        .get();
+    return {for (final row in rows) row.read<String>('name')};
   }
 
   @override

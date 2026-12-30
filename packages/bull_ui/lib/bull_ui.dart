@@ -5,7 +5,6 @@
 /// Internals live under `lib/src/`.
 library;
 
-export 'src/buttons/bull_copy_action.dart';
 export 'src/buttons/bull_field_action.dart';
 export 'src/inputs/bull_qr_viewfinder.dart'
     show
@@ -248,7 +247,6 @@ export 'src/data_display/bull_amount.dart';
 export 'src/data_display/bull_amount_scope.dart';
 export 'src/data_display/bull_fiat_equivalent.dart';
 export 'generated/l10n/bull_ui_localizations.dart';
-export 'src/data_display/bull_address_text.dart';
 export 'src/data_display/bull_address_grid.dart';
 export 'src/data_display/bull_summary_row.dart';
 export 'src/data_display/bull_backup_option_card.dart';
@@ -270,6 +268,7 @@ export 'src/feedback/bull_guidance_block.dart';
 export 'src/data_display/bull_list_group.dart';
 export 'src/data_display/bull_status_dot.dart';
 export 'src/data_display/bull_steps.dart';
+export 'src/data_display/bull_success_icon.dart';
 export 'src/data_display/bull_options_tag.dart';
 export 'src/data_display/bull_qr_code.dart';
 export 'src/data_display/bull_section_header.dart';

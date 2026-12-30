@@ -315,7 +315,7 @@ class _SwapServerEditorState extends State<_SwapServerEditor> {
           _input = value;
           _invalid = false;
           // Credentials stored for one server are not sent to another.
-          if (_credentialsAreStored) {
+          if (_credentialsAreStored && state.developerMode) {
             _username = '';
             _password = '';
             _credentialsAreStored = false;
@@ -345,7 +345,9 @@ class _SwapServerEditorState extends State<_SwapServerEditor> {
             ),
       onSave: saving
           ? null
-          : () => _save(_input, username: _username, password: _password),
+          : () => _credentialsAreStored && _input != _savedInput
+                ? _save(_input)
+                : _save(_input, username: _username, password: _password),
       onReset: saving ? null : () => _save(''),
       connectionTest: _SwapServerTest(server: widget.initial, canTest: canTest),
     );

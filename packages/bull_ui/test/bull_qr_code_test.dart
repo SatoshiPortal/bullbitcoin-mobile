@@ -167,6 +167,34 @@ void main() {
     expect(find.byType(FlutterLogo), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+  for (final length in [20, 40, 60, 90]) {
+    testWidgets('the mark clears a square of whole modules, $length chars', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        app(
+          BullQrCode(data: 'a' * length, size: 300, logo: const FlutterLogo()),
+          box: const Size(300, 300),
+        ),
+      );
+      final code = tester.getRect(paints);
+      final step = code.width / (17 + 4 * painter(tester).version);
+      final cleared = tester.getRect(
+        find
+            .ancestor(
+              of: find.byType(FlutterLogo),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      expect(cleared.width, closeTo(cleared.height, 0.000001));
+      final modules = cleared.width / step;
+      expect(modules, closeTo(modules.roundToDouble(), 0.000001));
+      final offset = (cleared.left - code.left) / step;
+      expect(offset, closeTo(offset.roundToDouble(), 0.000001));
+    });
+  }
+
   testWidgets('a payload too long for the mark keeps its code without it', (
     tester,
   ) async {

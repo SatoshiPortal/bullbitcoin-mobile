@@ -175,7 +175,7 @@ class CoinSelectionContent extends StatelessWidget {
                               addressBuilder?.call(
                                 coin.address,
                                 type.label,
-                                colors.onSurface,
+                                colors.primaryText,
                               ) ??
                               BullText(coin.address, style: type.label),
                         ),

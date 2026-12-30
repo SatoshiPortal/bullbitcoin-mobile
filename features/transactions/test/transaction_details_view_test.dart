@@ -1,4 +1,5 @@
 import 'package:transactions_pages/transactions_pages.dart';
+import 'package:bitcoin_price/testing.dart';
 
 import 'dart:async';
 import 'dart:io';
@@ -50,6 +51,7 @@ class _FakeDetailsCubit extends Cubit<TransactionDetailsState>
 
   int refreshes = 0;
   Completer<void>? refreshGate;
+  Completer<void>? orderRetryGate;
   int payjoinRetries = 0;
   final savedNotes = <String>[];
   final deletedNotes = <int>[];
@@ -99,6 +101,16 @@ class _FakeDetailsCubit extends Cubit<TransactionDetailsState>
 
   @override
   Future<void> initByOrderId(String orderId) async => loadedOrders.add(orderId);
+
+  @override
+  Future<void> retryOrderDetails() async {
+    setOrderDetailsStatus(OrderDetailsStatus.loading);
+    await orderRetryGate?.future;
+    setOrderDetailsStatus(OrderDetailsStatus.complete);
+  }
+
+  void setOrderDetailsStatus(OrderDetailsStatus status) =>
+      emit(state.copyWith(orderDetailsStatus: status));
 
   /// Intercepted by name so this test compiles against the previous head, where
   /// the details cubit does not own the retry yet: the pointer to the new
@@ -322,11 +334,15 @@ void main() {
                   child: content,
                 )
               : content;
+          final priced = MultiBlocProvider(
+            providers: [BitcoinPriceFixture.prices()],
+            child: amounts,
+          );
           return mempoolLinks == null
-              ? amounts
+              ? priced
               : RepositoryProvider<MempoolLinks>.value(
                   value: mempoolLinks,
-                  child: amounts,
+                  child: priced,
                 );
         },
         theme: AppTheme.themeData(theme),
@@ -378,6 +394,39 @@ void main() {
     );
   });
 
+  testWidgets('a SPEI payout shows its tracking key and opens its receipt', (
+    tester,
+  ) async {
+    const channel = MethodChannel('plugins.flutter.io/url_launcher');
+    final opened = <Object?>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      opened.add((call.arguments as Map)['url']);
+      return true;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    final order = fiatOnlyPayOrder() as FiatPaymentOrder;
+    Future<void> show(String? cepLink) => pump(
+      tester,
+      query: '?view=details',
+      animationsEnabled: false,
+      transaction: Transaction(
+        order: order.copyWith(claveDeRastreo: 'BB123', cepLink: cepLink),
+      ),
+    );
+
+    await show('http://cep.example/1');
+    expect(find.text('BB123'), findsOneWidget);
+    expect(find.text('See CEP receipt'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    await show('https://cep.example/1');
+    await tester.ensureVisible(find.text('See CEP receipt'));
+    await tester.tap(find.text('See CEP receipt'));
+    await tester.pump();
+    expect(opened, ['https://cep.example/1']);
+  });
+
   testWidgets('orders show only their creation date', (tester) async {
     final created = DateTime(2026, 12, 1, 9);
     await pump(
@@ -397,6 +446,55 @@ void main() {
     expect(find.textContaining('Dec 2, 2026'), findsNothing);
     expect(find.textContaining('Dec 3, 2026'), findsNothing);
     expect(find.text('Completed at'), findsNothing);
+  });
+
+  testWidgets('partial order details stay visible through loading and Retry', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      path: '/transaction/order/pay',
+      query: '?view=details',
+      animationsEnabled: false,
+      detailsState: TransactionDetailsState(
+        transaction: Transaction(order: fiatOnlyPayOrder()),
+        orderDetailsStatus: OrderDetailsStatus.loading,
+      ),
+    );
+    final loading = find.text('Loading full order details…');
+    final offline = find.text('Full order details unavailable offline');
+    final date = find.text('Date');
+    expect(date, findsOneWidget);
+    expect(loading, findsOneWidget);
+    expect(tester.getTopLeft(loading).dx, tester.getTopLeft(date).dx);
+    final shimmer = find.descendant(
+      of: detailsBody,
+      matching: find.byType(BullShimmerLine),
+    );
+    expect(shimmer, findsOneWidget);
+    expect(tester.getTopLeft(shimmer).dx, tester.getTopLeft(date).dx);
+    expect(tester.widget<BullShimmerLine>(shimmer).padding, EdgeInsets.zero);
+
+    details.setOrderDetailsStatus(OrderDetailsStatus.complete);
+    await tester.pump();
+    expect(date, findsOneWidget);
+    expect(loading, findsNothing);
+
+    details.setOrderDetailsStatus(OrderDetailsStatus.failedOffline);
+    await tester.pump();
+    expect(date, findsOneWidget);
+    expect(offline, findsOneWidget);
+    final retry = Completer<void>();
+    details.orderRetryGate = retry;
+    await tester.tap(find.text('Retry'));
+    await tester.pump();
+    expect(offline, findsNothing);
+    expect(loading, findsOneWidget);
+    retry.complete();
+    await tester.pump();
+    expect(date, findsOneWidget);
+    expect(loading, findsNothing);
+    expect(offline, findsNothing);
   });
 
   testWidgets('external swap heroes debit the amount for the payout rail', (
@@ -433,6 +531,21 @@ void main() {
       expect(hero.sign, BullAmountSign.debit);
       expect(hero.amount, amount);
     }
+  });
+
+  testWidgets('the details say refunded only once our refund exists', (
+    tester,
+  ) async {
+    final swap = (refundableSwap().swap as ChainSwap).copyWith(
+      status: SwapStatus.refunded,
+    );
+    await pump(
+      tester,
+      transaction: Transaction(swap: swap),
+      animationsEnabled: false,
+    );
+    expect(find.text('Refund in progress'), findsOneWidget);
+    expect(find.text('Refunded'), findsNothing);
   });
 
   testWidgets('internal Boltz source row includes the send network fee', (

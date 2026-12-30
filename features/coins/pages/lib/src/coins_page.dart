@@ -89,7 +89,6 @@ class CoinsPage extends StatelessWidget {
   final ValueChanged<String> onSelect;
   final ValueChanged<String> onToggle;
   final VoidCallback onUnfreeze;
-  final ValueChanged<BuildContext> onAddressCopied;
   final Future<void> Function() onRefresh;
 
   const CoinsPage({
@@ -119,19 +118,12 @@ class CoinsPage extends StatelessWidget {
     required this.onSelect,
     required this.onToggle,
     required this.onUnfreeze,
-    required this.onAddressCopied,
     required this.onRefresh,
   });
 
   bool get _ready =>
       status == CoinsPageStatus.ready ||
       status == CoinsPageStatus.filteredEmpty;
-
-  static void showAddressCopied(BuildContext context) => BullSnackBar.show(
-    context,
-    message: CoinsLocalizations.of(context).coinsAddressCopied,
-    leadingIcon: BullIcons.contentCopy,
-  );
 
   /// Words a failure the host reports outside the list, as a snack bar,
   /// only while the Coins screen is the one in front.
@@ -476,7 +468,6 @@ class _UtxoList extends StatelessWidget {
             selecting: true,
             onLongPress: () => view.onSelect(coin.id),
             onToggle: () => view.onToggle(coin.id),
-            onCopied: () => view.onAddressCopied(context),
           );
         },
       ),

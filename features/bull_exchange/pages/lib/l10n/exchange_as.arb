@@ -252,7 +252,7 @@
   "exchangeAmountInputValidationInvalid": "অবৈধ পৰিমাণ",
   "exchangeAmountOverBalance": "আপোনাৰ {amount} বেলেন্সতকৈ বেছি",
   "exchangeBitcoinWalletsBitcoinAddressLabel": "Bitcoin ঠিকনা",
-  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning (LN ঠিকনা)",
+  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning ঠিকনা",
   "exchangeBitcoinWalletsLiquidAddressLabel": "Liquid ঠিকনা",
   "exchangeBitcoinWalletsEnterAddressHint": "ঠিকনা দিয়ক",
   "exchangeBitcoinWalletsSaveSuccess": "Wallet ঠিকনা সফলভাৱে সংৰক্ষণ হৈছে",
@@ -509,6 +509,7 @@
   "limitOrderStatusFailed": "Failed",
   "limitOrdersAccountUnavailableError": "Your Bull Bitcoin account or balances could not be loaded. Please try again.",
   "limitOrderNotFoundError": "This limit order could not be found.",
+  "limitOrdersAuthorizationUnavailable": "সকলো খোলা অৰ্ডাৰ পৰীক্ষা কৰিব পৰা নগ’ল। নতুন অৰ্ডাৰ দিয়া আৰু বাতিল কৰা সাময়িকভাৱে বন্ধ আছে।",
   "limitOrdersLoadError": "Limit orders could not be loaded. Please try again.",
   "limitOrderCancellationError": "The limit order could not be cancelled. Please try again.",
   "limitOrdersMaximumActiveError": "You already have five active limit orders. Cancel one before creating another.",
@@ -555,8 +556,8 @@
   "@dcaBackToHomeButton": {
     "description": "Button label to return to exchange home screen"
   },
-  "dcaNetworkValidationError": "অনুগ্ৰহ কৰি এটা নেটৱৰ্ক বাছনি কৰক",
-  "@dcaNetworkValidationError": {
+  "dcaPayoutChoiceMissing": "আপোনাৰ বিটকইন ক'ত গ্ৰহণ কৰিব বাছনি কৰক",
+  "@dcaPayoutChoiceMissing": {
     "description": "Form validation error when no network is selected"
   },
   "dcaEnterLightningAddressLabel": "Lightning ঠিকনা দিয়ক",
@@ -571,17 +572,9 @@
   "@dcaWalletSelectionContinueButton": {
     "description": "Button label to proceed to confirmation screen"
   },
-  "dcaWalletTypeBitcoin": "Bitcoin",
-  "@dcaWalletTypeBitcoin": {
-    "description": "Radio button option for Bitcoin wallet"
-  },
   "dcaWalletTypeLightning": "Lightning",
   "@dcaWalletTypeLightning": {
     "description": "Radio button option for Lightning wallet"
-  },
-  "dcaWalletTypeLiquid": "Liquid",
-  "@dcaWalletTypeLiquid": {
-    "description": "Radio button option for Liquid wallet"
   },
   "dcaWalletBitcoinSubtitle": "ন্যূনতম 0.001 BTC",
   "@dcaWalletBitcoinSubtitle": {
@@ -590,10 +583,6 @@
   "dcaWalletLightningSubtitle": "সামঞ্জস্যপূৰ্ণ ৱালেট প্ৰয়োজন, সৰ্বোচ্চ 0.25 BTC",
   "@dcaWalletLightningSubtitle": {
     "description": "Subtitle/description for Lightning wallet option"
-  },
-  "dcaWalletLiquidSubtitle": "সামঞ্জস্যপূৰ্ণ ৱালেট প্ৰয়োজন",
-  "@dcaWalletLiquidSubtitle": {
-    "description": "Subtitle/description for Liquid wallet option"
   },
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
@@ -613,10 +602,6 @@
   "dcaSetupFundAccount": "আপোনাৰ একাউণ্টত পুঁজি যোগ কৰক",
   "@dcaSetupFundAccount": {
     "description": "Button to fund account"
-  },
-  "dcaSetupFrequencyError": "অনুগ্ৰহ কৰি এটা পৌনঃপুনিকতা বাছনি কৰক",
-  "@dcaSetupFrequencyError": {
-    "description": "Frequency validation error"
   },
   "dcaSetupContinue": "পৰৱৰ্তী",
   "@dcaSetupContinue": {
@@ -638,21 +623,9 @@
   "@dcaConfirmFrequencyMonthly": {
     "description": "Monthly frequency label"
   },
-  "dcaConfirmNetwork": "নেটৱৰ্ক",
-  "@dcaConfirmNetwork": {
-    "description": "Field label for network"
-  },
-  "dcaConfirmNetworkBitcoin": "Bitcoin",
-  "@dcaConfirmNetworkBitcoin": {
-    "description": "Bitcoin network label"
-  },
   "dcaConfirmNetworkLightning": "Lightning",
   "@dcaConfirmNetworkLightning": {
     "description": "Lightning network label"
-  },
-  "dcaConfirmNetworkLiquid": "Liquid",
-  "@dcaConfirmNetworkLiquid": {
-    "description": "Liquid network label"
   },
   "dcaConfirmLightningAddress": "Lightning ঠিকনা",
   "@dcaConfirmLightningAddress": {
@@ -740,12 +713,8 @@
   "payToRecipient": "{name}ক পৰিশোধ কৰক",
   "payMessageOptional": "তেওঁলৈ বাৰ্তা (ঐচ্ছিক)",
   "payNext": "পৰৱৰ্তী",
-  "payRecipientType": "প্ৰাপকৰ ধৰণ",
   "payRecipientName": "প্ৰাপকৰ নাম",
   "payOrderNumber": "অৰ্ডাৰ নম্বৰ",
-  "payPayFromWallet": "Wallet-ৰ পৰা পৰিশোধ কৰক",
-  "payInstantPayments": "তাৎক্ষণিক পৰিশোধ",
-  "paySecureBitcoinWallet": "সুৰক্ষিত Bitcoin wallet",
   "payFeePriority": "মাচুলৰ অগ্ৰাধিকাৰ",
   "payFastest": "দ্ৰুততম",
   "payNetworkFees": "নেটৱৰ্ক মাচুল",
@@ -899,13 +868,8 @@
   "withdrawConfirmOutcomeUnknownError": "আপোনাৰ উঠোৱা সম্পন্ন হ'ল নে নাই আমি নিশ্চিত কৰিব নোৱাৰিলোঁ। নতুন উঠোৱা আৰম্ভ কৰাৰ আগতে পুনৰ পৰীক্ষা কৰক।",
   "withdrawConfirmCheckAgainButton": "পুনৰ পৰীক্ষা কৰক",
   "limitOrderStatusUnknown": "স্থিতি অজ্ঞাত",
-  "dcaUseDefaultBitcoinWallet": "মোৰ ডিফল্ট Bitcoin ৱালেট ব্যৱহাৰ কৰক",
-  "dcaUseDefaultLiquidWallet": "মোৰ ডিফল্ট Liquid ৱালেট ব্যৱহাৰ কৰক",
-  "dcaNoDefaultBitcoinWallet": "আপোনাৰ Bull Bitcoin একাউণ্টত কোনো ডিফল্ট Bitcoin ৱালেট নাই। এটা ছেট কৰক, নহ'লে তলত এটা Bitcoin ঠিকনা দিয়ক।",
-  "dcaNoDefaultLiquidWallet": "আপোনাৰ Bull Bitcoin একাউণ্টত কোনো ডিফল্ট Liquid ৱালেট নাই। এটা ছেট কৰক, নহ'লে তলত এটা Liquid ঠিকনা দিয়ক।",
   "dcaManageDefaultWallets": "ডিফল্ট ৱালেট সলনি কৰক",
   "dcaEnterBitcoinAddressLabel": "Bitcoin ঠিকনা দিয়ক",
-  "dcaEnterLiquidAddressLabel": "Liquid ঠিকনা দিয়ক",
   "dcaConfirmPayoutAddress": "গ্ৰহণ কৰা ঠিকনা",
   "exchangePaymentOutcomeUnknownChecking": "আপোনাৰ পৰিশোধ পঠোৱা হ'ল নে নাই পৰীক্ষা কৰি থকা হৈছে…",
   "walletSpendAwaitingObservation": "এই ৱালেটটো ছিংক হৈ নেটৱৰ্কত ইয়াৰ আগৰ পৰিশোধসমূহ নেদেখালৈকে খৰচ কৰিব নোৱাৰি। ৱালেটটো ৰিফ্ৰেছ কৰক বা \"হেৰোৱা লেনদেন স্কেন কৰক\" ব্যৱহাৰ কৰক, তাৰ পিছত পুনৰ চেষ্টা কৰক।",
@@ -950,7 +914,6 @@
   "exchangePayinLeaveTitle": "এই পৰিশোধ এৰি যাবনে?",
   "exchangePayinLeaveMessage": "আপুনি যদি ইতিমধ্যে পৰিশোধ কৰিছে, Exchange-এ তথাপি সেয়া পাব। যদি কৰা নাই, তেন্তে নিৰ্ধাৰিত সময়সীমাত অৰ্ডাৰটোৰ ম্যাদ উকলিব।",
   "exchangePayinStay": "থাকক",
-  "exchangePayinExternalWaiting": "আপোনাৰ পৰিশোধৰ বাবে অপেক্ষা কৰি থকা হৈছে…",
   "exchangePayinRefusedByExchange": "Exchange-এ এই পৰিশোধ গ্ৰহণ নকৰিলে। অৰ্ডাৰ নম্বৰটোসহ সহায় দলৰ সৈতে যোগাযোগ কৰক।",
   "exchangePayinOrderEnded": "আপোনাৰ পৰিশোধ পঠোৱাৰ আগতেই এই অৰ্ডাৰটো শেষ হ'ল। একো পঠোৱা হোৱা নাই।",
   "exchangePayinDepositRefused": "এই ৱালেটৰ পৰা এই অৰ্ডাৰৰ পৰিশোধ কৰিব নোৱাৰি। একো পঠোৱা হোৱা নাই।",
@@ -1071,5 +1034,10 @@
   "sellNotEnoughFunds": "এই ৱালেটত মাচুলসহ পৰ্যাপ্ত পুঁজি নাই। আপুনি {amount} লৈকে বিক্ৰী কৰিব পাৰে।",
   "withdrawInteracSecurityIntro": "ই-ট্ৰান্সফাৰ গ্ৰহণ কৰিবলৈ উত্তৰটো প্ৰয়োজন।",
   "exchangePayinExternalForRecipient": "{recipient}লৈ {amount}ৰ বাবে",
-  "exchangeCopyAmount": "পৰিমাণ কপি কৰক"
+  "exchangeCopyAmount": "পৰিমাণ কপি কৰক",
+  "payPaymentMethod": "পৰিশোধৰ পদ্ধতি",
+  "payRecipientLabel": "প্ৰাপকৰ লেবেল",
+  "exchangeSeeTradeDetails": "লেনদেনৰ বিৱৰণ চাওক",
+  "dcaConfirmNetworkBitcoin": "Bitcoin",
+  "dcaConfirmNetworkLiquid": "Liquid"
 }

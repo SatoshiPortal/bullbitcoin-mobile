@@ -98,7 +98,14 @@ void main() {
 
   testWidgets('the list shows each rail, its address or Add', (tester) async {
     final loc = await pump(tester);
-    expect(find.text(loc.dcaConfirmNetworkBitcoin), findsOneWidget);
+    expect(
+      find.text(loc.exchangeBitcoinWalletsBitcoinAddressLabel),
+      findsOneWidget,
+    );
+    expect(
+      find.text(loc.exchangeBitcoinWalletsLiquidAddressLabel),
+      findsOneWidget,
+    );
     expect(find.text('tb1qa7jw…usc2v2p'), findsOneWidget);
     expect(
       find.text(kitLoc(tester).exchangeDefaultWalletNotSet),
@@ -133,7 +140,7 @@ void main() {
 
   testWidgets('a saved address can be deleted from its editor', (tester) async {
     final loc = await pump(tester);
-    await tester.tap(find.text(loc.dcaConfirmNetworkBitcoin));
+    await tester.tap(find.text(loc.exchangeBitcoinWalletsBitcoinAddressLabel));
     await tester.pumpAndSettle();
     await tester.tap(find.text(loc.exchangeDefaultWalletDelete));
     await tester.pumpAndSettle();
@@ -148,7 +155,7 @@ void main() {
 
   testWidgets('Cancel leaves the editor without saving', (tester) async {
     final loc = await pump(tester);
-    await tester.tap(find.text(loc.dcaConfirmNetworkBitcoin));
+    await tester.tap(find.text(loc.exchangeBitcoinWalletsBitcoinAddressLabel));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('address')), 'bc1qother');
     await tester.pump();

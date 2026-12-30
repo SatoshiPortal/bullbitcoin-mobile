@@ -368,7 +368,7 @@ class BackupMetadataRestoreResultView extends StatelessWidget {
       onBack: null,
       children: [
         BackupOutcome(
-          icon: incomplete ? BullIcons.warningAmber : BullIcons.checkCircle,
+          icon: incomplete ? BullIcons.warningAmber : BullIcons.history,
           tint: incomplete ? context.bull.warning : null,
           title: incomplete ? l10n.restoredPartialTitle : l10n.restoredTitle,
           text: coinsPending > 0 && coinsFrozen == 0

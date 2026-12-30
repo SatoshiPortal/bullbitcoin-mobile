@@ -33,7 +33,7 @@ void main() {
       payjoinSessions: _unexpected,
       labels: _unexpected,
       ui: (
-        walletCards: (_, _) => _unexpected(),
+        walletCards: (_, _, _) => _unexpected(),
         openWalletHome: (_) => _unexpected(),
       ),
     ));

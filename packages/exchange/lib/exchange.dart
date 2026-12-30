@@ -37,13 +37,18 @@ export 'src/domain/exchange_failure.dart';
 export 'src/domain/exchange_environment.dart' show ExchangeEnvironment;
 export 'src/exchange.dart' show Exchange;
 export 'src/domain/exchange_limit_orders.dart'
-    show ExchangeLimitOrders, LimitOrderRefusal, limitOrderRefusalOf;
+    show
+        ExchangeLimitOrders,
+        LimitOrderActiveSnapshot,
+        LimitOrderRefusal,
+        limitOrderRefusalOf;
 export 'src/domain/exchange_funding.dart' show ExchangeFunding;
 export 'src/domain/exchange_virtual_ibans.dart' show ExchangeVirtualIbans;
-export 'src/domain/exchange_orders.dart' show ExchangeOrders;
+export 'src/domain/exchange_orders.dart'
+    show ExchangeOrders, ExchangeOrdersFreshness, ExchangeOrdersSnapshot;
 export 'src/domain/order_deadline_scheduler.dart';
 export 'src/domain/order_create_matching.dart'
-    show OrderCreateSent, findCreatedLimitOrder, findCreatedOrder;
+    show OrderCreateSent, findCreatedOrder;
 export 'src/domain/exchange_write_gate.dart';
 export 'src/domain/payin_broadcast.dart';
 

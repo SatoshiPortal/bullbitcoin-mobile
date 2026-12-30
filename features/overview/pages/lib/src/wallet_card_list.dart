@@ -22,6 +22,10 @@ class WalletCardList extends StatelessWidget {
   /// Supplies each card's fiat line from its balance; null shows none.
   final WalletCardFiatBuilder Function(int balanceSat)? fiat;
 
+  /// Why the wallet at an index cannot be picked, or null when it can. A
+  /// wallet with a problem shows it as red error text and does not respond.
+  final String? Function(int index)? walletProblem;
+
   const WalletCardList({
     super.key,
     this.padding,
@@ -31,6 +35,7 @@ class WalletCardList extends StatelessWidget {
     this.onOpenSilent,
     required this.unavailableLabel,
     this.fiat,
+    this.walletProblem,
   });
 
   @override
@@ -61,13 +66,17 @@ class WalletCardList extends StatelessWidget {
                 (final builder?, final balance?) => builder(balance),
                 _ => null,
               },
-              onTap: _onTap(index),
+              problem: _problem(index),
+              onTap: _problem(index) == null ? _onTap(index) : null,
             ),
           ],
         ],
       ),
     );
   }
+
+  String? _problem(int index) =>
+      index < rows.length ? walletProblem?.call(index) : null;
 
   VoidCallback? _onTap(int index) {
     if (index == rows.length) return onOpenSilent;

@@ -454,7 +454,6 @@ void main() {
         ],
         referenceKind: ReceiveFeeReferenceKind.swapId,
         reference: null,
-        onCopyReference: null,
       );
     }
 

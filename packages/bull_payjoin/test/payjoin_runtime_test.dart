@@ -11,6 +11,7 @@ import 'package:bull_payjoin/src/data/payjoin_policy_store.dart';
 import 'package:bull_payjoin/src/engine/payjoin_runtime.dart';
 import 'package:bull_payjoin/src/engine/pdk_payjoin_datasource.dart';
 import 'package:bull_payjoin/testing.dart';
+import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:fake_async/fake_async.dart';
@@ -1186,12 +1187,14 @@ void main() {
       return lifecycle;
     }
 
-    StartPayjoinReceiver receiverRequest() => StartPayjoinReceiver(
-      walletId: 'wallet-1',
-      network: BitcoinNetwork.regtest,
-      // BIP 173 test vector: a valid bech32 P2WPKH address the PDK accepts.
-      address: 'tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx',
-    );
+    StartPayjoinReceiver receiverRequest({bool isTrade = false}) =>
+        StartPayjoinReceiver(
+          walletId: 'wallet-1',
+          network: BitcoinNetwork.regtest,
+          // BIP 173 test vector: a valid bech32 P2WPKH address the PDK accepts.
+          address: 'tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx',
+          isTrade: isTrade,
+        );
 
     String regtestDatabasePath() => '${directory.path}/payjoin.sqlite';
 
@@ -1225,7 +1228,9 @@ void main() {
         ohttpKeysFetcher: discovery.fetcher,
       );
 
-      final starting = lifecycle.payjoin.receiver.start(receiverRequest());
+      final starting = lifecycle.payjoin.receiver.start(
+        receiverRequest(isTrade: true),
+      );
       await until(() => fees.started, 'the fee estimate never went out');
       await until(
         () => discovery.started,
@@ -1252,7 +1257,9 @@ void main() {
         ohttpKeysFetcher: discovery.fetcher,
       );
 
-      final starting = lifecycle.payjoin.receiver.start(receiverRequest());
+      final starting = lifecycle.payjoin.receiver.start(
+        receiverRequest(isTrade: true),
+      );
       await until(() => discovery.started, 'key discovery never started');
 
       fees.gate.complete();
@@ -1304,70 +1311,106 @@ void main() {
       timeout: const Timeout(Duration(seconds: 15)),
     );
 
-    test('a fee estimate that never answers gives up at the floor', () async {
-      // The preparation budget is a wall-clock deadline, so the test runs the
-      // runtime on fake time: in-memory storage keeps every await in this
-      // isolate, and therefore in the fake zone.
-      final database = PayjoinDatabase.forTesting(NativeDatabase.memory());
-      final policy = PayjoinPolicyStore(database);
-      await policy.ensureDefaults();
-      await policy.setActionEnabled(PayjoinAction.receive, enabled: true);
+    for (final isTrade in [true, false]) {
+      test(
+        isTrade
+            ? 'a stalled fee estimate falls back to the floor for a trade receiver'
+            : 'a stalled fee estimate leaves no budget for the receiver key post',
+        () async {
+          // The preparation budget is a wall-clock deadline, so the test runs the
+          // runtime on fake time: in-memory storage keeps every await in this
+          // isolate, and therefore in the fake zone.
+          final database = PayjoinDatabase.forTesting(NativeDatabase.memory());
+          final policy = PayjoinPolicyStore(database);
+          await policy.ensureDefaults();
+          await policy.setActionEnabled(PayjoinAction.receive, enabled: true);
 
-      final fees = _GatedFees();
-      final opened = await openPayjoinWithStorage(
-        openStorage: () async => Ok((database: database, close: () async {})),
-        wallet: _WalletPort(),
-        blockchain: _BlockchainPort(),
-        fees: fees,
-        transactions: _TransactionPort(),
-        labels: _LabelsPort(),
-        log: _LogPort(),
-        codec: const TestPayjoinCodec(),
-        regtestProfile: fixture.profile,
-        ohttpKeysFetcher: ({
-          required ohttpRelayUrl,
-          required directoryUrl,
-          required timeout,
-        }) async => _ohttpKeys(),
+          final fees = _GatedFees();
+          final opened = await openPayjoinWithStorage(
+            openStorage: () async =>
+                Ok((database: database, close: () async {})),
+            wallet: _WalletPort(),
+            blockchain: _BlockchainPort(),
+            fees: fees,
+            transactions: _TransactionPort(),
+            labels: _LabelsPort(),
+            log: _LogPort(),
+            codec: const TestPayjoinCodec(),
+            regtestProfile: fixture.profile,
+            ohttpKeysFetcher: ({
+              required ohttpRelayUrl,
+              required directoryUrl,
+              required timeout,
+            }) async => _ohttpKeys(),
+          );
+          final lifecycle = switch (opened) {
+            Ok(:final value) => value,
+            Err(:final failure) => throw failure,
+          };
+
+          BigInt? storedMaxFeeRate;
+          fakeAsync((async) {
+            Result<PayjoinReceiverSession, PayjoinFailure>? outcome;
+            lifecycle.payjoin.receiver
+                .start(receiverRequest(isTrade: isTrade))
+                .then((result) {
+                  outcome = result;
+                });
+            async.elapse(Duration.zero);
+
+            expect(fees.started, isTrue);
+            expect(
+              outcome,
+              isNull,
+              reason: 'the fee estimate is still in flight',
+            );
+
+            async.elapse(const Duration(seconds: 31));
+
+            if (isTrade) {
+              expect(
+                outcome,
+                isA<Ok<PayjoinReceiverSession, PayjoinFailure>>(),
+              );
+              final session =
+                  (outcome as Ok<PayjoinReceiverSession, PayjoinFailure>).value;
+              LocalPayjoinDatasource(db: database)
+                  .fetchReceiver(
+                    network: BitcoinNetwork.regtest,
+                    id: session.id,
+                  )
+                  .then(
+                    (model) => storedMaxFeeRate = model?.maxFeeRateSatPerVb,
+                  );
+            } else {
+              expect(
+                outcome,
+                isA<Err<PayjoinReceiverSession, PayjoinFailure>>().having(
+                  (result) => result.failure.logMessage,
+                  'reason',
+                  'Receiver preparation timed out',
+                ),
+              );
+            }
+            async.elapse(Duration.zero);
+
+            // The runtime and its storage were opened in this fake zone, so their
+            // close futures only settle on fake time: teardown runs here.
+            unawaited(lifecycle.dispose());
+            unawaited(database.close());
+            async.flushMicrotasks();
+          });
+
+          expect(
+            storedMaxFeeRate,
+            isTrade
+                ? BigInt.from(PayjoinConstants.minMaxFeeRateSatPerVb)
+                : null,
+          );
+        },
+        timeout: const Timeout(Duration(seconds: 30)),
       );
-      final lifecycle = switch (opened) {
-        Ok(:final value) => value,
-        Err(:final failure) => throw failure,
-      };
-
-      BigInt? storedMaxFeeRate;
-      fakeAsync((async) {
-        Result<PayjoinReceiverSession, PayjoinFailure>? outcome;
-        lifecycle.payjoin.receiver.start(receiverRequest()).then((result) {
-          outcome = result;
-        });
-        async.elapse(Duration.zero);
-
-        expect(fees.started, isTrue);
-        expect(outcome, isNull, reason: 'the fee estimate is still in flight');
-
-        async.elapse(const Duration(seconds: 31));
-
-        expect(outcome, isA<Ok<PayjoinReceiverSession, PayjoinFailure>>());
-        final session =
-            (outcome as Ok<PayjoinReceiverSession, PayjoinFailure>).value;
-        LocalPayjoinDatasource(db: database)
-            .fetchReceiver(network: BitcoinNetwork.regtest, id: session.id)
-            .then((model) => storedMaxFeeRate = model?.maxFeeRateSatPerVb);
-        async.elapse(Duration.zero);
-
-        // The runtime and its storage were opened in this fake zone, so their
-        // close futures only settle on fake time: teardown runs here.
-        unawaited(lifecycle.dispose());
-        unawaited(database.close());
-        async.flushMicrotasks();
-      });
-
-      expect(
-        storedMaxFeeRate,
-        BigInt.from(PayjoinConstants.minMaxFeeRateSatPerVb),
-      );
-    }, timeout: const Timeout(Duration(seconds: 30)));
+    }
 
     test('a suspension during preparation creates no session', () async {
       final fees = _GatedFees();
@@ -1408,5 +1451,83 @@ void main() {
       await suspending;
       expect(await storedReceivers(), isEmpty);
     });
+
+    for (final mode in ['suspension', 'policy withdrawal', 'disposal']) {
+      test('receiver key post stops on $mode before publishing', () async {
+        final database = PayjoinDatabase.forTesting(NativeDatabase.memory());
+        addTearDown(database.close);
+        final policy = PayjoinPolicyStore(database);
+        await policy.ensureDefaults();
+        await policy.setActionEnabled(PayjoinAction.receive, enabled: true);
+        final started = Completer<RequestOptions>();
+        var contacts = 0;
+        final dio = Dio()
+          ..interceptors.add(
+            InterceptorsWrapper(
+              onRequest: (options, _) {
+                contacts++;
+                if (!started.isCompleted) started.complete(options);
+              },
+            ),
+          );
+        addTearDown(() => dio.close(force: true));
+        final runtime = RecoverablePayjoin(
+          () => openPayjoinWithStorage(
+            openStorage: () async =>
+                Ok((database: database, close: () async {})),
+            wallet: _WalletPort(),
+            blockchain: _BlockchainPort(),
+            fees: _FeesPort(),
+            transactions: _TransactionPort(),
+            labels: _LabelsPort(),
+            log: _LogPort(),
+            codec: const TestPayjoinCodec(),
+            ohttpKeysFetcher: ({
+              required ohttpRelayUrl,
+              required directoryUrl,
+              required timeout,
+            }) async => _ohttpKeys(),
+            sessionDio: dio,
+          ),
+        );
+        addTearDown(runtime.dispose);
+        final starting = runtime.payjoin.receiver.start(
+          StartPayjoinReceiver(
+            walletId: 'wallet-1',
+            network: BitcoinNetwork.testnet,
+            address: 'tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx',
+          ),
+        );
+        final post = await started.future;
+        final local = LocalPayjoinDatasource(db: database);
+        expect(await local.fetchReceivers(), isEmpty);
+        switch (mode) {
+          case 'suspension':
+            await runtime.suspend();
+          case 'disposal':
+            await runtime.dispose();
+          default:
+            expect(
+              await runtime.payjoin.policy.setActionEnabled(
+                PayjoinAction.receive,
+                enabled: false,
+              ),
+              isA<Ok>(),
+            );
+        }
+        final result = await starting;
+        final failure =
+            (result as Err<PayjoinReceiverSession, PayjoinFailure>).failure;
+        expect(
+          failure,
+          mode == 'policy withdrawal'
+              ? isA<PayjoinProtocolRejectedFailure>()
+              : isA<PayjoinUnavailableFailure>(),
+        );
+        expect(post.cancelToken?.isCancelled, isTrue);
+        expect(await local.fetchReceivers(), isEmpty);
+        expect(contacts, 1);
+      }, timeout: const Timeout(Duration(seconds: 5)));
+    }
   });
 }

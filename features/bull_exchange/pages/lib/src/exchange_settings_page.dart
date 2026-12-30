@@ -297,7 +297,7 @@ final class ExchangeDeletionRequestedSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = ExchangeLocalizations.of(context);
     return _ExchangeAccountNotice(
-      icon: Icons.check_circle_outline,
+      icon: BullIcons.schedule,
       title: loc.deleteAccountSuccessTitle,
       description: loc.deleteAccountSuccessDescription,
       actions: SizedBox(

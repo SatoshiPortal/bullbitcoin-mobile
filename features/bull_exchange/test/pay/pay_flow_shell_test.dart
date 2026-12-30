@@ -53,17 +53,28 @@ RecipientsServices _recipients() {
   );
 }
 
+/// The sats the last wallet cards were asked to cover.
+int? _cardsAmountSats;
+
 final ExchangePayinUi _ui = (
-  walletCards: (_, onSelected) => TextButton(
-    onPressed: () => onSelected?.call((
-      key: WalletKey(id: 'btc:regtest', network: BitcoinNetwork.regtest),
-      label: null,
-      isDefault: true,
-    )),
-    child: const Text('Pick Bitcoin wallet'),
+  walletCards: (_, onSelected, amountSats) => _recordAmount(
+    amountSats,
+    TextButton(
+      onPressed: () => onSelected?.call((
+        key: WalletKey(id: 'btc:regtest', network: BitcoinNetwork.regtest),
+        label: null,
+        isDefault: true,
+      )),
+      child: const Text('Pick Bitcoin wallet'),
+    ),
   ),
   openWalletHome: (context) {},
 );
+
+Widget _recordAmount(int amountSats, Widget cards) {
+  _cardsAmountSats = amountSats;
+  return cards;
+}
 
 Future<ExchangeLocalizations> _pump(
   WidgetTester tester,
@@ -119,6 +130,32 @@ void main() {
     );
   });
 
+  testWidgets('another wallet stays folded until asked for', (tester) async {
+    final events = <PayFlowEvent>[];
+    final loc = await _pump(tester, paySourceState, events: events);
+    final link = find.bySemanticsLabel(loc.exchangeAnotherWallet);
+    expect(link, findsOneWidget);
+    expect(find.text(loc.sellLiquidNetwork), findsNothing);
+
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(loc.sellLiquidNetwork));
+    expect(
+      (events.single as PaySourcePicked).source,
+      const PayinFromExternal(BtcNetwork.liquid),
+    );
+  });
+
+  testWidgets('the wallet cards are asked to cover the order amount', (
+    tester,
+  ) async {
+    _cardsAmountSats = null;
+    await _pump(tester, paySourceState);
+    final source = paySourceState as PaySource;
+    expect(_cardsAmountSats, source.amount.sats);
+    expect(_cardsAmountSats, greaterThan(0));
+  });
+
   testWidgets('back cancels Pay source selection without picking a wallet', (
     tester,
   ) async {
@@ -139,7 +176,9 @@ void main() {
     expect(find.byType(PayinView), findsOneWidget);
   });
 
-  testWidgets('the amount and source steps name who is paid', (tester) async {
+  testWidgets('only the amount step titles its bar with who is paid', (
+    tester,
+  ) async {
     final name =
         payBankRecipient.onRail.displayName ?? fail('the fixture has a name');
     var loc = await _pump(tester, payAmountState);
@@ -148,8 +187,12 @@ void main() {
     expect(buttonLabeled(loc.payNext), findsOneWidget);
 
     loc = await _pump(tester, paySourceState);
-    // The amount step stays under the source step, with the same title.
-    expect(find.text(loc.payToRecipient(name).toUpperCase()), findsWidgets);
+    // The amount step stays under the source step, out of sight.
+    expect(
+      find.text(loc.payToRecipient(name).toUpperCase()).hitTestable(),
+      findsNothing,
+    );
+    expect(find.text(loc.payTitle.toUpperCase()), findsNothing);
     expect(find.text(loc.exchangePayWith), findsOneWidget);
     expect(
       find.text(
@@ -160,6 +203,16 @@ void main() {
       ),
       findsOneWidget,
     );
+
+    for (final state in [payReviewState, payPayingState]) {
+      loc = await _pump(tester, state);
+      expect(find.text(loc.payTitle.toUpperCase()), findsNothing);
+    }
+  });
+
+  testWidgets('loading the recipients still names the flow', (tester) async {
+    final loc = await _pump(tester, payLoadingState);
+    expect(find.text(loc.payTitle.toUpperCase()), findsOneWidget);
   });
 
   testWidgets('the recipient comes first', (tester) async {
@@ -167,13 +220,13 @@ void main() {
     expect(find.byType(RecipientPickView), findsOneWidget);
   });
 
-  testWidgets('the review names an unnamed source wallet by its network', (
+  testWidgets('the review names who is paid, with muted labels', (
     tester,
   ) async {
     final labels = await _pump(tester, payReviewState);
-    expect(find.text(labels.payPayFromWallet), findsOneWidget);
-    expect(find.text(labels.sellBitcoinOnChain), findsOneWidget);
-    expect(find.text(payAppWallet.walletId), findsNothing);
+    // Neither the source wallet nor the deposit address is a row.
+    expect(find.text(labels.sellBitcoinOnChain), findsNothing);
+    expect(find.text(labels.payDepositAddress), findsNothing);
     final labelsInReview = tester.widgetList<BullDetailsTableItem>(
       find.descendant(
         of: find.byType(QuoteReviewView),
@@ -190,6 +243,54 @@ void main() {
           .every((row) => row.mutedLabel),
       isTrue,
     );
+  });
+
+  testWidgets('the review ends on You send; trade details fold', (
+    tester,
+  ) async {
+    final labels = await _pump(tester, payReviewState);
+    double top(Finder finder) => tester.getTopLeft(finder).dy;
+    expect(
+      top(find.text(labels.payRecipientName)),
+      lessThan(top(find.text(labels.payPaymentMethod))),
+    );
+    final rows = find.descendant(
+      of: find.byType(QuoteReviewView),
+      matching: find.byType(BullDetailsTableItem),
+    );
+    final last = rows
+        .evaluate()
+        .map((element) => element.widget as BullDetailsTableItem)
+        .reduce(
+          (a, b) => top(find.byWidget(a)) > top(find.byWidget(b)) ? a : b,
+        );
+    expect(last.label, labels.exchangeYouSend);
+    expect(last.emphasized, isTrue);
+    expect(find.text(labels.sellOrderNumber), findsNothing);
+
+    final fold = find.bySemanticsLabel(labels.exchangeSeeTradeDetails);
+    // How long the price holds comes before the fold.
+    expect(top(find.text(labels.exchangePriceHeldFor)), lessThan(top(fold)));
+    // Advanced settings sits on the confirm button and stays put.
+    final advanced = find.text(labels.payAdvancedSettings.toUpperCase());
+    final advancedTop = top(advanced);
+    expect(
+      advancedTop,
+      lessThan(
+        top(
+          find.descendant(
+            of: find.byType(BullActionStack),
+            matching: find.byType(BullButton),
+          ),
+        ),
+      ),
+    );
+    await tester.ensureVisible(fold);
+    await tester.tap(fold);
+    await tester.pumpAndSettle();
+    expect(top(advanced), advancedTop);
+    expect(find.text(labels.sellOrderNumber), findsOneWidget);
+    expect(find.text(labels.payDepositAddress), findsNothing);
   });
 
   testWidgets('the review shows a payout email whole; a tap copies it', (
@@ -314,8 +415,9 @@ void main() {
     final events = <PayFlowEvent>[];
     final labels = await _pump(tester, payReviewState, events: events);
     expect(find.text(labels.exchangePriceHeldFor), findsOneWidget);
-    expect(find.text(labels.payDepositAddress), findsOneWidget);
-    expect(find.text(labels.payRecipientType), findsOneWidget);
+    // The deposit address waits under "See trade details".
+    expect(find.text(labels.payDepositAddress), findsNothing);
+    expect(find.text(labels.payPaymentMethod), findsOneWidget);
     // The fee priority is behind the link under the summary, not in it.
     expect(find.text(labels.payFeePriority), findsNothing);
     expect(find.text(labels.payAdvancedSettings.toUpperCase()), findsOneWidget);

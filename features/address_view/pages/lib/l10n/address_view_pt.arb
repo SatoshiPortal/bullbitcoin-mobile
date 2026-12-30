@@ -13,11 +13,7 @@
   "addressViewReceiveType": "Receber",
   "addressViewChangeAddressesDescription": "Carteira de exibição Alterar endereços",
   "addressViewerTitle": "Endereço",
-  "viewerTapToCopy": "Toque para copiar",
   "viewerViewInExplorer": "Ver no explorador",
-  "viewerCopyLink": "Copiar link",
-  "viewerAddressTab": "Endereço",
-  "viewerPaymentUriTab": "URI de pagamento",
   "addressViewErrorWalletNotFound": "Não foi possível encontrar esta carteira.",
   "addressViewErrorLoadFailed": "Não foi possível carregar os seus endereços. Tente novamente.",
   "copiedToClipboard": "Copiado para a área de transferência",
@@ -26,5 +22,7 @@
   "exchangeDcaAddressLabelLiquid": "Endereço líquido",
   "exchangeDcaAddressLabelLightning": "Endereço de iluminação",
   "destinationExpectedType": "Introduza ou digitalize um {type} válido.",
-  "sendTo": "Para"
+  "sendTo": "Para",
+  "copyDialogButton": "Entendido",
+  "detailsShare": "Partilhar"
 }

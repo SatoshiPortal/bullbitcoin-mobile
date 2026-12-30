@@ -1,5 +1,5 @@
 import 'package:bull_ui/bull_ui.dart'
-    show BullAmountLocalUnitScope, BullRefreshBody, BullThemeX;
+    show BullAmountLocalUnitScope, BullRefreshBody, BullSizes, BullThemeX;
 import 'package:material_ui/material_ui.dart';
 
 /// The wallet home layout, with a pinned header and payment actions.
@@ -36,8 +36,8 @@ class WalletHomePage extends StatelessWidget {
     required this.bottomActions,
   });
 
-  /// Height the pinned Receive/Send bar occupies.
-  static const double _bottomBarHeight = 52.0 + 16.0 * 2;
+  /// Height the pinned Receive/Send bar occupies: a button and its padding.
+  static const double _bottomBarHeight = BullSizes.button + 16.0 * 2;
 
   @override
   Widget build(BuildContext context) {

@@ -13,11 +13,7 @@
   "addressViewChangeAddressesComingSoon": "Vaihtoraha-osoitteet tulossa pian",
   "addressViewChangeAddressesDescription": "Näytä lompakon vaihtoraha-osoitteet",
   "addressViewerTitle": "Osoite",
-  "viewerTapToCopy": "Kopioi napauttamalla",
   "viewerViewInExplorer": "Näytä selaimessa",
-  "viewerCopyLink": "Kopioi linkki",
-  "viewerAddressTab": "Osoite",
-  "viewerPaymentUriTab": "Maksu-URI",
   "addressViewErrorWalletNotFound": "Tätä lompakkoa ei löytynyt.",
   "addressViewErrorLoadFailed": "Osoitteidesi lataaminen ei onnistunut. Yritä uudelleen.",
   "copiedToClipboard": "Kopioitu leikepöydälle",
@@ -26,5 +22,7 @@
   "exchangeDcaAddressLabelLiquid": "Liquid-osoite",
   "exchangeDcaAddressLabelLightning": "Lightning-osoite",
   "destinationExpectedType": "Syötä tai skannaa kelvollinen {type}.",
-  "sendTo": "Vastaanottaja"
+  "sendTo": "Vastaanottaja",
+  "copyDialogButton": "Kopioi",
+  "detailsShare": "Jaa"
 }

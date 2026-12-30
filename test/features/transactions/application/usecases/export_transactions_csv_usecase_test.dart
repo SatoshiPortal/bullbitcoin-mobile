@@ -326,6 +326,15 @@ void main() {
     },
   );
 
+  test('a refund still to come is exported as pending', () async {
+    final swap = _lnSend(sendTxid: 'send_txid')
+        .copyWith(status: SwapStatus.refunded);
+    stub([Transaction(swap: swap)]);
+    final row = (await buildCsv()).trim().split('\n')[1].split(',');
+    expect(row, contains('pending'));
+    expect(row, isNot(contains('refunded')));
+  });
+
   test('LN send swap row has preimage, empty network and address', () async {
     final swap = _lnSend(sendTxid: 'send_txid', preimage: 'abc123preimage');
     stub([

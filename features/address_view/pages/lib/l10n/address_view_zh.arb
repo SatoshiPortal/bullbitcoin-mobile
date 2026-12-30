@@ -13,11 +13,7 @@
   "addressViewReceiveType": "收 款",
   "addressViewChangeAddressesDescription": "显示钱包找零地址",
   "addressViewerTitle": "地址",
-  "viewerTapToCopy": "点击复制",
   "viewerViewInExplorer": "在浏览器中查看",
-  "viewerCopyLink": "复制链接",
-  "viewerAddressTab": "地址",
-  "viewerPaymentUriTab": "付款 URI",
   "addressViewErrorWalletNotFound": "找不到此钱包。",
   "addressViewErrorLoadFailed": "无法加载您的地址，请重试。",
   "copiedToClipboard": "已复制到剪贴板",
@@ -25,5 +21,7 @@
   "exchangeDcaAddressLabelLiquid": "流动资金",
   "exchangeDcaAddressLabelLightning": "照明地址",
   "destinationExpectedType": "请输入或扫描有效的{type}。",
-  "sendTo": "致"
+  "sendTo": "致",
+  "copyDialogButton": "复制",
+  "detailsShare": "分享"
 }
