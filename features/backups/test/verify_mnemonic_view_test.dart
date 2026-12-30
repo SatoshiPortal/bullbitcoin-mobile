@@ -8,7 +8,6 @@ import 'package:backups/src/presentation/bloc/test_wallet_backup_bloc.dart';
 import 'package:backups/src/views/verify_mnemonic_view.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
-        BullBrandAssets,
         BullMnemonicWordsShimmer,
         BullText,
         BullThemeX,
@@ -50,10 +49,7 @@ void main() {
           supportedLocales: const [Locale('en')],
           home: BlocProvider<TestWalletBackupBloc>.value(
             value: bloc,
-            child: VerifyMnemonicView(
-              onTestSucceeded: (_) {},
-              successImage: BullBrandAssets.success,
-            ),
+            child: VerifyMnemonicView(onTestSucceeded: (_) {}),
           ),
         ),
       );

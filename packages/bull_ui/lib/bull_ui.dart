@@ -23,6 +23,7 @@ export 'src/animations/bull_payment_step_rail.dart';
 export 'src/animations/bull_payment_transition.dart';
 export 'src/animations/recoverbull/bull_recoverbull_connection.dart';
 export 'src/animations/recoverbull/bull_recoverbull_vault.dart';
+export 'src/animations/recoverbull/bull_tested_phrase.dart';
 
 export 'package:flutter/services.dart'
     show SmartDashesType, SmartQuotesType, HapticFeedback;

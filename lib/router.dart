@@ -566,7 +566,6 @@ class AppRouter {
                 records: (_) => locator<RecoverBullWalletBackups>(),
                 vaultStatus: (context) =>
                     locator<RecoverBullFacade>().status(context),
-                successImage: BullBrandAssets.success,
                 onTestSucceeded: _onBackupTestSucceeded,
                 onExportTransactions: TransactionsNavigation.openExport,
                 dataBackup: locator.isRegistered<BackupMetadataFeature>()

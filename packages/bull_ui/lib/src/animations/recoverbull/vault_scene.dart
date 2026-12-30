@@ -1159,3 +1159,66 @@ class _VaultArt {
     }
   }
 }
+
+/// When the last word of a tested phrase has lit up, in seconds.
+const phraseTestLandsAt = .9;
+
+/// The recovery phrase test, passed: its words turn green in order, then the
+/// frame closes on the card with a flash.
+void paintPhraseTest(
+  Canvas canvas,
+  Size size, {
+  required double elapsed,
+  required bool still,
+  required PaymentAnimationPalette palette,
+}) {
+  if (size.isEmpty) return;
+  _still = still;
+  final scale = math.min(size.width / 336, size.height / 302);
+  canvas.save();
+  canvas.clipRect(Offset.zero & size);
+  canvas.drawColor(palette.background, BlendMode.srcOver);
+  canvas.translate(
+    (size.width - 336 * scale) / 2,
+    (size.height - 302 * scale) / 2 - 169 * scale,
+  );
+  canvas.scale(scale);
+  _chrome(
+    canvas,
+    BullPaymentPhase.success,
+    0,
+    palette,
+    const PaymentSceneText(),
+    alert: false,
+    showLabels: false,
+    framed: true,
+  );
+  final art = _VaultArt(
+    canvas,
+    palette,
+    VaultTimeline(BullVaultFlow.test).scene,
+    still,
+    const [],
+  );
+  const x = 168.0, y = 320.0;
+  final lit = still ? 1.0 : _progress(elapsed, .2, phraseTestLandsAt);
+  final landed = still
+      ? 1.0
+      : _ease(
+          _progress(elapsed, phraseTestLandsAt - .15, phraseTestLandsAt + .1),
+        );
+  final ink = _mix(palette.foreground, palette.success, landed);
+  art._cadran(x, y, .4, .13);
+  art._phrase(x, y, 2.6, col: palette.foreground, lit: lit);
+  art._brackets(
+    x,
+    y,
+    _lerp(190, 146, landed),
+    _lerp(232, 188, landed),
+    14,
+    ink,
+    1.6 + landed,
+  );
+  _glint(canvas, const Offset(x, y), 150, elapsed - phraseTestLandsAt, palette);
+  canvas.restore();
+}

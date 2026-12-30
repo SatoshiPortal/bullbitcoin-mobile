@@ -30,11 +30,9 @@ import 'package:secrets/secrets.dart' show Secret, SecretExtension;
 class ShowMnemonicView extends StatefulWidget {
   final Access access;
   final void Function(BuildContext) onTestSucceeded;
-  final ImageProvider successImage;
   const ShowMnemonicView({
     super.key,
     required this.onTestSucceeded,
-    required this.successImage,
     this.access = const Access(),
   });
 
@@ -106,7 +104,6 @@ class _ShowMnemonicViewState extends State<ShowMnemonicView>
                         MaterialPageRoute(
                           builder: (context) => VerifyMnemonicView(
                             onTestSucceeded: widget.onTestSucceeded,
-                            successImage: widget.successImage,
                           ),
                         ),
                       );
