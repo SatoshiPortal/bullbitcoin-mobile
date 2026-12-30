@@ -7,10 +7,6 @@
   "@transactionDetailLabelTransactionFee": {
     "description": "Label for transaction fee"
   },
-  "transactionSwapDescLnSendPending": "আপনার সোয়াপ শুরু হয়েছে। আপনার তহবিল লক করতে আমরা ব্লকচেইন ট্রান্স্যাকশন প্রচার করছি।",
-  "@transactionSwapDescLnSendPending": {
-    "description": "Description for pending Lightning send swap"
-  },
   "transactionLabelPreimage": "পূর্বচিত্র",
   "@transactionLabelPreimage": {
     "description": "Label for preimage in Lightning swap details"
@@ -22,14 +18,6 @@
   "transactionDetailLabelConfirmationTime": "নিশ্চিতকরণ সময়",
   "@transactionDetailLabelConfirmationTime": {
     "description": "Label for confirmation time"
-  },
-  "transactionSwapDescChainPending": "আপনার সোয়াপ তৈরি হয়েছে কিন্তু এখনও শুরু করা হয়নি।",
-  "@transactionSwapDescChainPending": {
-    "description": "Description for pending chain swap"
-  },
-  "transactionStatusTransferFailed": "সোয়াপ ব্যর্থ",
-  "@transactionStatusTransferFailed": {
-    "description": "Status label for failed transfers"
   },
   "transactionFilterTransfer": "সোয়াপ",
   "@transactionFilterTransfer": {
@@ -46,10 +34,6 @@
   "globalDefaultBitcoinWalletLabel": "সুরক্ষিত বিটকয়েন",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
-  },
-  "transactionStatusSwapExpired": "সোয়াপ মেয়াদ শেষ হয়েছে।",
-  "@transactionStatusSwapExpired": {
-    "description": "Status label for expired swaps"
   },
   "transactionFilterBuy": "ক্রয়",
   "@transactionFilterBuy": {
@@ -71,29 +55,9 @@
   "@coreSwapsChainFailedRefunding": {
     "description": "Status message for failed chain swap that will be refunded"
   },
-  "transactionSwapDescChainFailed": "আপনার সোয়াপে সমস্যা হয়েছে। ২৪ ঘণ্টার মধ্যে তহবিল আপনার ওয়ালেটে ফিরে না এলে সাপোর্টে যোগাযোগ করুন।",
-  "@transactionSwapDescChainFailed": {
-    "description": "Description for failed chain swap"
-  },
-  "transactionSwapDescLnSendDefault": "আপনার সোয়াপ প্রক্রিয়াধীন। এই প্রক্রিয়াটি স্বয়ংক্রিয় এবং সম্পূর্ণ হতে কিছু সময় লাগতে পারে।",
-  "@transactionSwapDescLnSendDefault": {
-    "description": "Default description for Lightning send swap"
-  },
   "buyTitle": "Bitcoin কিনুন",
   "@buyTitle": {
     "description": "Screen title for buying Bitcoin"
-  },
-  "transactionSwapDescLnSendFailed": "আপনার সোয়াপে সমস্যা হয়েছে। আপনার তহবিল স্বয়ংক্রিয়ভাবে আপনার ওয়ালেটে ফিরে আসবে।",
-  "@transactionSwapDescLnSendFailed": {
-    "description": "Description for failed Lightning send swap"
-  },
-  "transactionSwapDescLnSendExpired": "এই সোয়াপটির মেয়াদ শেষ হয়েছে। আপনার তহবিল স্বয়ংক্রিয়ভাবে আপনার ওয়ালেটে ফিরে যাবে।",
-  "@transactionSwapDescLnSendExpired": {
-    "description": "Description for expired Lightning send swap"
-  },
-  "transactionSwapDescLnReceiveExpired": "এই সোয়াপটির মেয়াদ শেষ হয়েছে। প্রেরকের কাছে স্বয়ংক্রিয়ভাবে তহবিল ফিরে যাবে।",
-  "@transactionSwapDescLnReceiveExpired": {
-    "description": "Description for expired Lightning receive swap"
   },
   "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
   "@transactionSwapLiquidToBitcoin": {
@@ -127,21 +91,9 @@
   "@transactionDetailLabelPayjoinExpired": {
     "description": "Payjoin expired status"
   },
-  "transactionSwapDescLnSendCompleted": "লাইটনিং পেমেন্ট সফলভাবে পাঠানো হয়েছে! আপনার সোয়াপ এখন সম্পূর্ণ হয়েছে।",
-  "@transactionSwapDescLnSendCompleted": {
-    "description": "Description for completed Lightning send swap"
-  },
   "transactionListNoTransactions": "এখনও কোনো লেনদেন হয়নি।",
   "@transactionListNoTransactions": {
     "description": "Message displayed when there are no transactions"
-  },
-  "transactionStatusTransferInProgress": "সোয়াপ প্রক্রিয়াধীন",
-  "@transactionStatusTransferInProgress": {
-    "description": "Status label for transfers in progress"
-  },
-  "transactionDetailTransferProgress": "সোয়াপের অগ্রগতি",
-  "@transactionDetailTransferProgress": {
-    "description": "Title for ongoing transfer details"
   },
   "transactionDetailLabelPayinAmount": "পে-ইন পরিমাণ",
   "@transactionDetailLabelPayinAmount": {
@@ -154,10 +106,6 @@
   "coreSwapsLnReceivePaid": "প্রেরক ইনভয়েস পরিশোধ করেছেন।",
   "@coreSwapsLnReceivePaid": {
     "description": "Status message for paid Lightning receive swap"
-  },
-  "transactionSwapInfoClaimableTransfer": "সোয়াপটি কয়েক সেকেন্ডের মধ্যে স্বয়ংক্রিয়ভাবে সম্পন্ন হবে। যদি না হয়, 'সোয়াপ দাবি পুনরায় চেষ্টা করুন' বোতামে ক্লিক করে ম্যানুয়ালি দাবি করার চেষ্টা করতে পারেন।",
-  "@transactionSwapInfoClaimableTransfer": {
-    "description": "Additional info for claimable transfers"
   },
   "transactionDetailLabelRefunded": "ফেরত দেওয়া হয়েছে",
   "@transactionDetailLabelRefunded": {
@@ -183,10 +131,6 @@
   "@transactionLabelReceiveNetworkFee": {
     "description": "Label for receive network fee in swap details"
   },
-  "transactionSwapDescChainExpired": "এই সোয়াপের মেয়াদ শেষ হয়েছে। আপনার তহবিল স্বয়ংক্রিয়ভাবে আপনার ওয়ালেটে ফিরে যাবে।",
-  "@transactionSwapDescChainExpired": {
-    "description": "Description for expired chain swap"
-  },
   "coreSwapsChainCompletedRefunded": "সোয়াপ ফেরত দেওয়া হয়েছে।",
   "@coreSwapsChainCompletedRefunded": {
     "description": "Status message for chain swap completed via refund"
@@ -202,10 +146,6 @@
   "coreSwapsLnSendCompletedSuccess": "Swap সফলভাবে সম্পন্ন হয়েছে।",
   "@coreSwapsLnSendCompletedSuccess": {
     "description": "Status message for successfully completed Lightning send swap"
-  },
-  "transactionSwapDescLnReceiveDefault": "আপনার সোয়াপ প্রক্রিয়াধীন। এই প্রক্রিয়াটি স্বয়ংক্রিয় এবং সম্পূর্ণ হতে কিছু সময় লাগতে পারে।",
-  "@transactionSwapDescLnReceiveDefault": {
-    "description": "Default description for Lightning receive swap"
   },
   "transactionSwapDoNotUninstall": "বদল সম্পূর্ণ না হওয়া পর্যন্ত অ্যাপটি আনইনস্টল করবেন না।",
   "@transactionSwapDoNotUninstall": {
@@ -243,15 +183,7 @@
   "@transactionListOngoingTransfersTitle": {
     "description": "Title for ongoing transfers section"
   },
-  "transactionSwapDescChainClaimable": "লকআপ ট্রানজেকশন নিশ্চিত হয়েছে। আপনার সোয়াপ সম্পূর্ণ করতে আপনি এখন তহবিল দাবি করছেন।",
-  "@transactionSwapDescChainClaimable": {
-    "description": "Description for claimable chain swap"
-  },
-  "transactionSwapDescChainRefundable": "সোয়াপটি ফেরত দেওয়া হবে। আপনার তহবিল স্বয়ংক্রিয়ভাবে আপনার ওয়ালেটে ফিরে যাবে।",
-  "@transactionSwapDescChainRefundable": {
-    "description": "Description for refundable chain swap"
-  },
-  "receivePaymentNormally": "স্বাভাবিকভাবে পেমেন্ট গ্রহণ করুন",
+  "receivePaymentNormally": "Payjoin ছাড়া গ্রহণ করুন",
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
   },
@@ -262,10 +194,6 @@
   "transactionDetailLabelFromWallet": "ওয়ালেট থেকে",
   "@transactionDetailLabelFromWallet": {
     "description": "Label for source wallet"
-  },
-  "transactionSwapDescChainCompleted": "আপনার সোয়াপ সফলভাবে সম্পন্ন হয়েছে! তহবিল এখন আপনার ওয়ালেটে পাওয়া যাওয়ার কথা।",
-  "@transactionSwapDescChainCompleted": {
-    "description": "Description for completed chain swap"
   },
   "coreSwapsLnSendRefundable": "Swap ফেরত দেওয়ার জন্য প্রস্তুত।",
   "@coreSwapsLnSendRefundable": {
@@ -315,10 +243,6 @@
   "@transactionFeesTotalDeducted": {
     "description": "Fee deduction explanation for sending swaps"
   },
-  "transactionSwapInfoRefundableTransfer": "এই সোয়াপটি কয়েক সেকেন্ডের মধ্যে স্বয়ংক্রিয়ভাবে ফেরত দেওয়া হবে। যদি না হয়, 'সোয়াপ ফেরত পুনরায় চেষ্টা করুন' বোতামে ক্লিক করে ম্যানুয়ালি ফেরতের চেষ্টা করতে পারেন।",
-  "@transactionSwapInfoRefundableTransfer": {
-    "description": "Additional info for refundable transfers"
-  },
   "transactionDetailLabelPayoutStatus": "Payout অবস্থা",
   "@transactionDetailLabelPayoutStatus": {
     "description": "Label for payout status"
@@ -326,10 +250,6 @@
   "coreSwapsLnSendCompletedRefunded": "Swap ফেরত দেওয়া হয়েছে।",
   "@coreSwapsLnSendCompletedRefunded": {
     "description": "Status message for Lightning send swap completed via refund"
-  },
-  "transactionSwapInfoClaimableSwap": "বদলটি কয়েক সেকেন্ডের মধ্যে স্বয়ংক্রিয়ভাবে সম্পন্ন হবে। যদি না হয়, তবে 'বদল দাবি পুনরায় চেষ্টা করুন' বোতামে ক্লিক করে ম্যানুয়ালা দাবি করার চেষ্টা করতে পারেন।",
-  "@transactionSwapInfoClaimableSwap": {
-    "description": "Additional info for claimable swaps"
   },
   "transactionListLoadingTransactions": "লেনদেনগুলো লোড হচ্ছে।",
   "@transactionListLoadingTransactions": {
@@ -351,10 +271,6 @@
   "@transactionDetailLabelPayinMethod": {
     "description": "Label for payin method"
   },
-  "transactionStatusTransferCompleted": "সোয়াপ সম্পন্ন",
-  "@transactionStatusTransferCompleted": {
-    "description": "Status label for completed transfers"
-  },
   "transactionDetailLabelLiquidTxId": "Liquid লেনদেন নম্বর",
   "@transactionDetailLabelLiquidTxId": {
     "description": "Label for Liquid transaction ID"
@@ -366,10 +282,6 @@
   "coreSwapsChainPaid": "সোয়াপ প্রদানকারীর পেমেন্ট নিশ্চিতের জন্য অপেক্ষা করা হচ্ছে। এটি সম্পন্ন হতে কিছু সময় লাগতে পারে।",
   "@coreSwapsChainPaid": {
     "description": "Status message for paid chain swap"
-  },
-  "transactionSwapDescChainDefault": "আপনার সোয়াপ প্রক্রিয়াধীন। এটি স্বয়ংক্রিয় এবং সম্পূর্ণ হতে কিছু সময় লাগতে পারে।",
-  "@transactionSwapDescChainDefault": {
-    "description": "Default description for chain swap"
   },
   "coreSwapsChainClaimable": "সোয়াপ দাবি করার জন্য প্রস্তুত।",
   "@coreSwapsChainClaimable": {
@@ -390,10 +302,6 @@
   "globalDefaultLiquidWalletLabel": "তাত্ক্ষণিক লেনদেন",
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
-  },
-  "transactionSwapInfoRefundableSwap": "এই বদলটি কয়েক সেকেন্ডের মধ্যে স্বয়ংক্রিয়ভাবে ফেরত দেওয়া হবে। যদি না হয়, তবে 'বদল ফেরত দাবি পুনরায় চেষ্টা করুন' বোতামে ক্লিক করে ম্যানুয়াল ফেরতের চেষ্টা করতে পারেন।",
-  "@transactionSwapInfoRefundableSwap": {
-    "description": "Additional info for refundable swaps"
   },
   "transactionDetailLabelAddressNotes": "ঠিকানার নোট",
   "@transactionDetailLabelAddressNotes": {
@@ -438,10 +346,6 @@
   "transactionFilterSell": "বিক্রি",
   "@transactionFilterSell": {
     "description": "Filter option to show only sell orders"
-  },
-  "transactionSwapInfoChainDelay": "ব্লকচেইন নিশ্চিতকরণের সময়ের কারণে অন-চেইন সোয়াপ সম্পূর্ণ হতে কিছু সময় লাগতে পারে।",
-  "@transactionSwapInfoChainDelay": {
-    "description": "Additional info about chain transfer delays"
   },
   "sellTitle": "Bitcoin বিক্রি করুন",
   "@sellTitle": {
@@ -516,10 +420,6 @@
   "@transactionOrderLabelOriginCedula": {
     "description": "Label for origin cedula in fiat payment order"
   },
-  "transactionStatusTransferExpired": "সোয়াপের মেয়াদ শেষ",
-  "@transactionStatusTransferExpired": {
-    "description": "Status label for expired transfers"
-  },
   "coreSwapsLnReceiveCompleted": "Swap সম্পন্ন হয়েছে।",
   "@coreSwapsLnReceiveCompleted": {
     "description": "Status message for completed Lightning receive swap"
@@ -539,18 +439,6 @@
   "coreWalletTransactionStatusConfirmed": "নিশ্চিত",
   "@coreWalletTransactionStatusConfirmed": {
     "description": "Display name for confirmed wallet transaction status"
-  },
-  "transactionStatusSwapFailed": "আদল-বদল ব্যর্থ",
-  "@transactionStatusSwapFailed": {
-    "description": "Status label for failed swaps"
-  },
-  "transactionSwapDescLnReceiveFailed": "আপনার সোয়াপ নিয়ে সমস্যা হয়েছে। ২৪ ঘণ্টার মধ্যে তহবিল যদি ফিরেফেরা না আসে, তবে দয়া করে সাপোর্টে যোগাযোগ করুন।",
-  "@transactionSwapDescLnReceiveFailed": {
-    "description": "Description for failed Lightning receive swap"
-  },
-  "transactionDetailSwapProgress": "বদলের অগ্রগতি",
-  "@transactionDetailSwapProgress": {
-    "description": "Title for ongoing swap details"
   },
   "transactionDetailLabelOrderStatus": "আদেশ অবস্থা",
   "@transactionDetailLabelOrderStatus": {
@@ -608,32 +496,11 @@
   "@transactionNoteHint": {
     "description": "Hint text for note input field"
   },
-  "transactionPayjoinSendWithout": "পেজয়েন ছাড়া পাঠান",
+  "transactionPayjoinSendWithout": "Payjoin ছাড়া পাঠান",
   "@transactionPayjoinSendWithout": {
     "description": "Button label to send transaction without payjoin"
   },
-  "transactionSwapStatusTransferStatus": "সোয়াপের অবস্থা",
-  "@transactionSwapStatusTransferStatus": {
-    "description": "Header for transfer status section"
-  },
-  "transactionSwapStatusSwapStatus": "সোয়াপ স্ট্যাটাস",
-  "@transactionSwapStatusSwapStatus": {
-    "description": "Header for swap status section"
-  },
-  "transactionSwapDescLnReceivePending": "আপনার সোয়াপ শুরু হয়েছে। আমরা লাইটনিং নেটওয়ার্কে পেমেন্ট পাওয়ার অপেক্ষায় আছি।",
-  "@transactionSwapDescLnReceivePending": {
-    "description": "Description for pending Lightning receive swap"
-  },
-  "transactionSwapDescLnReceiveClaimable": "অন-চেইন ট্রানজেকশন নিশ্চিত হয়েছে। আমরা এখন আপনার সোয়াপ সম্পন্ন করতে তহবিল দাবি করছি।",
-  "@transactionSwapDescLnReceiveClaimable": {
-    "description": "Description for claimable Lightning receive swap"
-  },
-  "transactionSwapDescLnReceiveCompleted": "আপনার সোয়াপ সফলভাবে সম্পন্ন হয়েছে! তহবিল এখন আপনার ওয়ালেটে পাওয়া উচিত।",
-  "@transactionSwapDescLnReceiveCompleted": {
-    "description": "Description for completed Lightning receive swap"
-  },
   "transactionHistoryTitle": "লেনদেনের ইতিহাস",
-  "exportTransactionsDescription": "আপনার সমস্ত ওয়ালেট লেনদেন (Bitcoin, Liquid, Lightning এবং সোয়াপ) CSV ফাইল হিসাবে এক্সপোর্ট করুন। ঐচ্ছিকভাবে তারিখের পরিসর দ্বারা ফিল্টার করুন।",
   "exportTransactionsStartDate": "শুরুর তারিখ",
   "exportTransactionsEndDate": "শেষ তারিখ",
   "exportTransactionsAnyDate": "যেকোনো",
@@ -695,7 +562,6 @@
   "txDetailsLightningReceive": "লাইটনিং গ্রহণ",
   "txDetailsShare": "শেয়ার করুন",
   "txDetailsCopy": "কপি",
-  "txDetailsSave": "সংরক্ষণ করুন",
   "txDetailsLoading": "লোড হচ্ছে",
   "txDetailsLightningInvoice": "Lightning ইনভয়েস",
   "txDetailsTotalFees": "মোট ফি",
@@ -756,7 +622,6 @@
   "activityEmptyTitle": "এখনও কোনো কার্যকলাপ নেই",
   "activityEmptyBody": "আপনি যে পেমেন্ট পাঠান ও গ্রহণ করেন এবং আপনার এক্সচেঞ্জ অর্ডার এখানে দেখা যাবে।",
   "activityNoMatches": "এই ফিল্টারের সঙ্গে কোনো লেনদেন মেলেনি।",
-  "activityApply": "প্রয়োগ করুন",
   "activityReceive": "গ্রহণ করুন",
   "activityExchangeRail": "বিনিময়",
   "activityEmptyBuy": "Bitcoin কিনুন",

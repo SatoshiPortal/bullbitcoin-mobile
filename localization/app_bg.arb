@@ -88,10 +88,6 @@
   "@transactionStatusPending": {
     "description": "Status label for pending transactions"
   },
-  "transactionStatusSwapFailed": "Обмена се провали.",
-  "@transactionStatusSwapFailed": {
-    "description": "Status label for failed swaps"
-  },
   "closeDialogButton": "Затвори",
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
@@ -108,17 +104,9 @@
   "@replaceByFeeErrorNoFeeRateSelected": {
     "description": "Error message when no fee rate is selected"
   },
-  "transactionSwapDescChainPending": "Вашият обмен е създаден, но все още не е иницииран.",
-  "@transactionSwapDescChainPending": {
-    "description": "Description for pending chain swap"
-  },
   "autoswapUpdateSettingsError": "Неуспешно актуализиране на настройките за автообмен",
   "@autoswapUpdateSettingsError": {
     "description": "Error message when updating settings fails"
-  },
-  "transactionStatusTransferFailed": "Обменът се провали",
-  "@transactionStatusTransferFailed": {
-    "description": "Status label for failed transfers"
   },
   "receiveServerNetworkFees": "Сървърни такси за мрежата",
   "@receiveServerNetworkFees": {
@@ -148,10 +136,6 @@
   "globalDefaultBitcoinWalletLabel": "Безопасен Биткойн",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
-  },
-  "transactionStatusSwapExpired": "Обмяната е изтекла.",
-  "@transactionStatusSwapExpired": {
-    "description": "Status label for expired swaps"
   },
   "swapAmountPlaceholder": "0",
   "@swapAmountPlaceholder": {
@@ -193,10 +177,6 @@
   "@bip85Mnemonic": {
     "description": "Label for mnemonic type entropy"
   },
-  "transactionSwapDescChainFailed": "Възникна проблем с вашия обмен. Моля, свържете се с поддръжката, ако средствата не са върнати в рамките на 24 часа.",
-  "@transactionSwapDescChainFailed": {
-    "description": "Description for failed chain swap"
-  },
   "autoswapWarningTitle": "Автообменът е активиран с следните настройки:",
   "@autoswapWarningTitle": {
     "description": "Title text in the autoswap warning bottom sheet"
@@ -204,10 +184,6 @@
   "backupWalletHowToDecideBackupLosePhysical": "Един от най-често срещаните начини, по които хората губят своите биткойни, е като загубят физическото резервно копие. Всеки, който намери вашето физическо резервно копие, ще може да открадне всички ваши биткойни. Ако сте много уверени, че можете да го скриете добре и никога да не го изгубите, това е добър вариант.",
   "@backupWalletHowToDecideBackupLosePhysical": {
     "description": "Explanation of physical backup risks in decision help modal"
-  },
-  "transactionSwapDescLnSendDefault": "Вашият обмен е в процес на изпълнение. Този процес е автоматизиран и може да отнеме известно време.",
-  "@transactionSwapDescLnSendDefault": {
-    "description": "Default description for Lightning send swap"
   },
   "sendSelectedUtxosInsufficient": "Избраните UTXO не покриват необходимата сума",
   "@sendSelectedUtxosInsufficient": {
@@ -221,10 +197,6 @@
   "@fromLabel": {
     "description": "Label for source wallet in transaction details"
   },
-  "transactionSwapDescLnSendFailed": "Възникна проблем с вашия обмен. Вашите средства ще бъдат върнати автоматично във вашия портфейл.",
-  "@transactionSwapDescLnSendFailed": {
-    "description": "Description for failed Lightning send swap"
-  },
   "sendErrorSwapFeesNotLoaded": "Таксите за обмен не са заредени",
   "@sendErrorSwapFeesNotLoaded": {
     "description": "Error when swap fee information is unavailable"
@@ -236,10 +208,6 @@
   "testBackupTapWordsInOrder": "Докоснете думите за възстановяване в правилния ред",
   "@testBackupTapWordsInOrder": {
     "description": "Instruction header for word selection quiz"
-  },
-  "transactionSwapDescLnSendExpired": "Този обмен е изтекъл. Вашите средства ще бъдат автоматично върнати във вашия портфейл.",
-  "@transactionSwapDescLnSendExpired": {
-    "description": "Description for expired Lightning send swap"
   },
   "sendSwapWillTakeTime": "Ще отнеме известно време за потвърждение",
   "@sendSwapWillTakeTime": {
@@ -358,19 +326,11 @@
   "@sendErrorBitcoinWalletRequired": {
     "description": "Error when wrong wallet type used for Bitcoin to Lightning swap"
   },
-  "transactionSwapDescLnSendCompleted": "Плащането по Lightning е успешно изпратено! Вашият обмен вече е завършен.",
-  "@transactionSwapDescLnSendCompleted": {
-    "description": "Description for completed Lightning send swap"
-  },
   "sendErrorInvalidAddressOrInvoice": "Невалиден адрес за плащане на Биткойн или фактура",
   "@sendErrorInvalidAddressOrInvoice": {
     "description": "Error when payment request is invalid"
   },
   "sendErrorUnsupportedQrCodeFormat": "Неподдържан формат на QR код",
-  "transactionStatusTransferInProgress": "Обменът е в процес",
-  "@transactionStatusTransferInProgress": {
-    "description": "Status label for transfers in progress"
-  },
   "sendSignWithBitBox": "Подпиши с BitBox",
   "@sendSignWithBitBox": {
     "description": "Button to sign transaction with BitBox hardware wallet"
@@ -387,10 +347,6 @@
         "type": "String"
       }
     }
-  },
-  "transactionDetailTransferProgress": "Напредък на обмена",
-  "@transactionDetailTransferProgress": {
-    "description": "Title for ongoing transfer details"
   },
   "swapTransferFrom": "Обмен от",
   "@swapTransferFrom": {
@@ -420,10 +376,6 @@
   "confirmButton": "Потвърди",
   "@confirmButton": {
     "description": "Button label to confirm action"
-  },
-  "transactionSwapInfoClaimableTransfer": "Обменът ще бъде завършен автоматично за няколко секунди. Ако не стане, можете да опитате ръчно получаване, като натиснете бутона „Повторен опит за получаване на обмена“.",
-  "@transactionSwapInfoClaimableTransfer": {
-    "description": "Additional info for claimable transfers"
   },
   "swapValidationSelectFromWallet": "Моля, изберете портфейл, от който да обменяте",
   "@swapValidationSelectFromWallet": {
@@ -500,10 +452,6 @@
   "backupSettingsLabelsButton": "Етикети",
   "@backupSettingsLabelsButton": {
     "description": "Button text to manage transaction labels"
-  },
-  "transactionSwapDescChainExpired": "Този обмен е изтекъл. Вашите средства ще бъдат автоматично върнати във вашия портфейл.",
-  "@transactionSwapDescChainExpired": {
-    "description": "Description for expired chain swap"
   },
   "sendDone": "Готово",
   "@sendDone": {
@@ -663,10 +611,6 @@
   "@settingsCurrencyTitle": {
     "description": "Title for the currency settings section in the settings menu"
   },
-  "transactionSwapDescChainClaimable": "Транзакцията за заключване е потвърдена. Сега получавате средствата, за да завършите обмена си.",
-  "@transactionSwapDescChainClaimable": {
-    "description": "Description for claimable chain swap"
-  },
   "sendSwapDetails": "Подробности за размяната",
   "@sendSwapDetails": {
     "description": "Section header for swap information"
@@ -674,10 +618,6 @@
   "sendSats": "сатоши",
   "@sendSats": {
     "description": "Unit label for satoshis"
-  },
-  "transactionSwapDescChainRefundable": "Обменът ще бъде възстановен. Вашите средства ще бъдат върнати автоматично във вашия портфейл.",
-  "@transactionSwapDescChainRefundable": {
-    "description": "Description for refundable chain swap"
   },
   "sendPaymentWillTakeTime": "Плащането ще отнеме време",
   "@sendPaymentWillTakeTime": {
@@ -731,10 +671,6 @@
         "type": "String"
       }
     }
-  },
-  "transactionSwapDescChainCompleted": "Вашият обмен е успешно завършен! Средствата вече трябва да са налични във вашия портфейл.",
-  "@transactionSwapDescChainCompleted": {
-    "description": "Description for completed chain swap"
   },
   "sendTo": "До",
   "@sendTo": {
@@ -820,10 +756,6 @@
   "@receiveTotalFee": {
     "description": "Label for the total fee in a receive transaction"
   },
-  "transactionSwapInfoRefundableTransfer": "Този обмен ще бъде автоматично възстановен за няколко секунди. Ако не стане, можете да опитате ръчно възстановяване, като натиснете бутона „Повторен опит за възстановяване на обмена“.",
-  "@transactionSwapInfoRefundableTransfer": {
-    "description": "Additional info for refundable transfers"
-  },
   "confirmLogoutMessage": "Сигурни ли сте, че искате да излезете от акаунта си в Bull Bitcoin? За да имате достъп до функциите на борсата, трябва да се впишете отново.",
   "@confirmLogoutMessage": {
     "description": "Confirmation message explaining logout consequences"
@@ -863,10 +795,6 @@
   "testBackupNext": "Напред",
   "@testBackupNext": {
     "description": "Button to proceed to verification quiz"
-  },
-  "transactionSwapInfoClaimableSwap": "Размяната ще бъде завършена автоматично за няколко секунди. Ако не стане, можете да опитате ръчно искане на претенция за размяна, като щракнете върху бутона „Повторно искане за претенция за размяна“.",
-  "@transactionSwapInfoClaimableSwap": {
-    "description": "Additional info for claimable swaps"
   },
   "testBackupScreenshot": "Екранна снимка",
   "@testBackupScreenshot": {
@@ -912,10 +840,6 @@
   "@receiveTransferFee": {
     "description": "Label for the transfer fee in a receive transaction"
   },
-  "transactionStatusTransferCompleted": "Обменът е завършен",
-  "@transactionStatusTransferCompleted": {
-    "description": "Status label for completed transfers"
-  },
   "sendEstimatedDelivery10to30Minutes": "10-30 минути",
   "@sendEstimatedDelivery10to30Minutes": {
     "description": "Estimated delivery time of 10 to 30 minutes"
@@ -931,10 +855,6 @@
   "autoswapAlwaysBlockLabel": "Винаги блокирай високи такси",
   "@autoswapAlwaysBlockLabel": {
     "description": "Label for toggle to always block high fee transfers"
-  },
-  "transactionSwapDescChainDefault": "Вашият обмен е в процес на изпълнение. Този процес е автоматизиран и може да отнеме известно време за завършване.",
-  "@transactionSwapDescChainDefault": {
-    "description": "Default description for chain swap"
   },
   "onboardingBullBitcoin": "Bull Bitcoin",
   "@onboardingBullBitcoin": {
@@ -985,7 +905,6 @@
     "description": "Payment method: Instant SEPA (Europe)"
   },
   "transactionHistoryTitle": "История на транзакциите",
-  "exportTransactionsDescription": "Експортирайте всички транзакции на вашия портфейл (Bitcoin, Liquid, Lightning и суапове) като CSV файл. По избор филтрирайте по период.",
   "autoswapBaseBalanceInfoText": "Балансът на вашия портфейл за мигновени плащания ще се върне към това целево ниво след авторазмяна.",
   "@autoswapBaseBalanceInfoText": {
     "description": "Info text explaining what happens to the balance after an autoswap"
@@ -997,10 +916,6 @@
   "receiveTitle": "Получаване",
   "@receiveTitle": {
     "description": "Main screen title for receive feature"
-  },
-  "transactionSwapInfoRefundableSwap": "Размяната ще бъде автоматично възстановена за няколко секунди. Ако не стане, можете да опитате ръчно възстановяване, като щракнете върху бутона „Повторно искане за възстановяване на размяната“.",
-  "@transactionSwapInfoRefundableSwap": {
-    "description": "Additional info for refundable swaps"
   },
   "sendFastFee": "Бързо",
   "@sendFastFee": {
@@ -1086,10 +1001,6 @@
   "replaceByFeeFastestDescription": "Очаквано време за потвърждение ~ 10 минути.",
   "@replaceByFeeFastestDescription": {
     "description": "Description for fastest fee option"
-  },
-  "transactionSwapInfoChainDelay": "Обмените по веригата може да отнемат известно време за завършване поради времето за потвърждение в блокчейна.",
-  "@transactionSwapInfoChainDelay": {
-    "description": "Additional info about chain transfer delays"
   },
   "sellExchangeRate": "Курс на обмен",
   "@sellExchangeRate": {
@@ -1340,10 +1251,6 @@
   "@autoswapMaxFeeLabel": {
     "description": "Label for fee threshold percentage input field"
   },
-  "transactionStatusTransferExpired": "Обменът е изтекъл",
-  "@transactionStatusTransferExpired": {
-    "description": "Status label for expired transfers"
-  },
   "coreSwapsLnReceiveCompleted": "Обмяната е завършена.",
   "@coreSwapsLnReceiveCompleted": {
     "description": "Status message for completed Lightning receive swap"
@@ -1383,10 +1290,6 @@
   "sendErrorBuildFailed": "Това плащане не можа да бъде подготвено. Моля, опитайте отново.",
   "@sendErrorBuildFailed": {
     "description": "Error title when transaction build fails"
-  },
-  "transactionDetailSwapProgress": "Напредък на обмяната",
-  "@transactionDetailSwapProgress": {
-    "description": "Title for ongoing swap details"
   },
   "swapTransferPendingTitle": "Обмен в процес",
   "@swapTransferPendingTitle": {
@@ -1647,15 +1550,6 @@
   "logsExportedMessage": "Журналите са експортирани успешно",
   "logsExportFailedMessage": "Неуспешно експортиране на журналите",
   "mempoolServerStatusUnknown": "Неизвестен",
-  "transactionSwapStatusTransferStatus": "Статус на обмена",
-  "transactionSwapStatusSwapStatus": "Статус на обмена",
-  "transactionSwapDescLnReceivePending": "Обменът ви е инициран. Изчакваме получаване на плащане в мрежата Lightning.",
-  "transactionSwapDescLnReceiveClaimable": "Верижната транзакция е потвърдена. В момента получаваме средствата, за да завършим вашия обмен.",
-  "transactionSwapDescLnReceiveCompleted": "Обменът ви беше завършен успешно! Средствата вече трябва да са налични във вашия портфейл.",
-  "transactionSwapDescLnReceiveFailed": "Възникна проблем с вашия обмен. Моля, свържете се с поддръжката, ако средствата не са върнати в рамките на 24 часа.",
-  "transactionSwapDescLnReceiveExpired": "Този обмен е изтекъл. Всички изпратени средства ще бъдат автоматично върнати на изпращача.",
-  "transactionSwapDescLnReceiveDefault": "Обменът ви е в процес на изпълнение. Този процес е автоматизиран и може да отнеме известно време.",
-  "transactionSwapDescLnSendPending": "Обменът ви е инициран. Излъчваме верижната транзакция, за да заключим средствата ви.",
   "receiveLiquidRiskDisclosureLabel": "Плащанията ще бъдат конвертирани в Liquid L-BTC (не BTC). Научете повече.",
   "liquidRiskDisclosureSemanticLabel": "Отвори разкриването на риска за Liquid Bitcoin",
   "liquidRiskDisclosureTitle": "Разкриване на риска за Liquid Bitcoin в Портфейла за мигновени плащания",

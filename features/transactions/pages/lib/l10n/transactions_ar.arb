@@ -22,14 +22,6 @@
   "@transactionDetailLabelConfirmationTime": {
     "description": "Label for confirmation time"
   },
-  "transactionSwapStatusSwapStatus": "Swap Status",
-  "@transactionSwapStatusSwapStatus": {
-    "description": "Header for swap status section"
-  },
-  "transactionStatusTransferFailed": "فشلت المبادلة",
-  "@transactionStatusTransferFailed": {
-    "description": "Status label for failed transfers"
-  },
   "transactionFilterTransfer": "مبادلة",
   "@transactionFilterTransfer": {
     "description": "Filter option to show only transfer/swap transactions"
@@ -45,10 +37,6 @@
   "globalDefaultBitcoinWalletLabel": "Secure Bitcoin",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
-  },
-  "transactionStatusSwapExpired": "Swap Expired",
-  "@transactionStatusSwapExpired": {
-    "description": "Status label for expired swaps"
   },
   "transactionFilterBuy": "اشتري",
   "@transactionFilterBuy": {
@@ -110,14 +98,6 @@
   "@transactionListNoTransactions": {
     "description": "Message displayed when there are no transactions"
   },
-  "transactionStatusTransferInProgress": "المبادلة قيد التنفيذ",
-  "@transactionStatusTransferInProgress": {
-    "description": "Status label for transfers in progress"
-  },
-  "transactionDetailTransferProgress": "تقدّم المبادلة",
-  "@transactionDetailTransferProgress": {
-    "description": "Title for ongoing transfer details"
-  },
   "transactionDetailLabelPayinAmount": "المبلغ المدفوع",
   "@transactionDetailLabelPayinAmount": {
     "description": "Label for payin amount"
@@ -129,10 +109,6 @@
   "coreSwapsLnReceivePaid": "(سندر) دفع الفواتير.",
   "@coreSwapsLnReceivePaid": {
     "description": "Status message for paid Lightning receive swap"
-  },
-  "transactionSwapInfoClaimableTransfer": "ستكتمل المبادلة تلقائياً خلال ثوانٍ قليلة. وإن لم يحدث ذلك، يمكنك محاولة المطالبة يدوياً بالضغط على زر \"إعادة محاولة المطالبة بالمبادلة\".",
-  "@transactionSwapInfoClaimableTransfer": {
-    "description": "Additional info for claimable transfers"
   },
   "transactionDetailLabelRefunded": "مستردة",
   "@transactionDetailLabelRefunded": {
@@ -210,17 +186,13 @@
   "@transactionListOngoingTransfersTitle": {
     "description": "Title for ongoing transfers section"
   },
-  "receivePaymentNormally": "السداد عادة",
+  "receivePaymentNormally": "استلام بدون Payjoin",
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
   },
   "coreSwapsStatusInProgress": "التقدم المحرز",
   "@coreSwapsStatusInProgress": {
     "description": "Display name for in-progress swap status (paid, claimable, refundable, canCoop)"
-  },
-  "transactionSwapDescLnReceivePending": "مبادلتك بدأت نحن في انتظار الحصول على دفعة على شبكة البرق.",
-  "@transactionSwapDescLnReceivePending": {
-    "description": "Description for pending Lightning receive swap"
   },
   "transactionDetailLabelFromWallet": "من المحفظة",
   "@transactionDetailLabelFromWallet": {
@@ -230,7 +202,7 @@
   "@coreSwapsLnSendRefundable": {
     "description": "Status message for refundable Lightning send swap"
   },
-  "transactionPayjoinSendWithout": "إرسال بدون دفع",
+  "transactionPayjoinSendWithout": "إرسال بدون Payjoin",
   "@transactionPayjoinSendWithout": {
     "description": "Button label to send transaction without payjoin"
   },
@@ -278,10 +250,6 @@
   "@transactionFeesTotalDeducted": {
     "description": "Fee deduction explanation for sending swaps"
   },
-  "transactionSwapInfoRefundableTransfer": "سيتم استرداد هذه المبادلة تلقائياً خلال ثوانٍ قليلة. وإن لم يحدث ذلك، يمكنك محاولة الاسترداد يدوياً بالضغط على زر \"إعادة محاولة استرداد المبادلة\".",
-  "@transactionSwapInfoRefundableTransfer": {
-    "description": "Additional info for refundable transfers"
-  },
   "transactionDetailLabelPayoutStatus": "المرتب",
   "@transactionDetailLabelPayoutStatus": {
     "description": "Label for payout status"
@@ -289,10 +257,6 @@
   "coreSwapsLnSendCompletedRefunded": "تم إسترجاع \"سواب\".",
   "@coreSwapsLnSendCompletedRefunded": {
     "description": "Status message for Lightning send swap completed via refund"
-  },
-  "transactionSwapInfoClaimableSwap": "ستكتمل المبادلة تلقائياً خلال ثوانٍ قليلة إن لم يكن كذلك، يمكنك محاولة طلب يدوي عن طريق ضغط زر \"مطالبة السحب\".",
-  "@transactionSwapInfoClaimableSwap": {
-    "description": "Additional info for claimable swaps"
   },
   "transactionListLoadingTransactions": "صفقات النقل.",
   "@transactionListLoadingTransactions": {
@@ -313,10 +277,6 @@
   "transactionDetailLabelPayinMethod": "طريقة الدفع",
   "@transactionDetailLabelPayinMethod": {
     "description": "Label for payin method"
-  },
-  "transactionStatusTransferCompleted": "اكتملت المبادلة",
-  "@transactionStatusTransferCompleted": {
-    "description": "Status label for completed transfers"
   },
   "transactionDetailLabelLiquidTxId": "هوية المعاملات السائلة",
   "@transactionDetailLabelLiquidTxId": {
@@ -351,7 +311,6 @@
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
   },
   "transactionHistoryTitle": "سجل المعاملات",
-  "exportTransactionsDescription": "صدّر جميع معاملات محفظتك (بيتكوين، ليكويد، لايتنينغ، والمبادلات) كملف CSV. يمكنك تصفية النطاق الزمني اختيارياً.",
   "exportTransactionsStartDate": "تاريخ البدء",
   "exportTransactionsEndDate": "تاريخ الانتهاء",
   "exportTransactionsAnyDate": "أي",
@@ -365,10 +324,6 @@
   "exportTransactionsInvalidDateRange": "يجب أن يكون تاريخ البدء قبل تاريخ الانتهاء",
   "@exportTransactionsInvalidDateRange": {
     "description": "Message shown when start date is after end date"
-  },
-  "transactionSwapInfoRefundableSwap": "هذا التبديل سيعاد تمويله تلقائياً في غضون ثوانٍ قليلة إن لم يكن كذلك، يمكنك محاولة إسترجاع يدوي بضغط زر \"إستعادة السوائب\".",
-  "@transactionSwapInfoRefundableSwap": {
-    "description": "Additional info for refundable swaps"
   },
   "transactionDetailLabelAddressNotes": "ملاحظات",
   "@transactionDetailLabelAddressNotes": {
@@ -414,10 +369,6 @@
   "@transactionFilterSell": {
     "description": "Filter option to show only sell orders"
   },
-  "transactionSwapInfoChainDelay": "قد تستغرق المبادلات على السلسلة بعض الوقت لتكتمل بسبب أوقات تأكيد البلوكتشين.",
-  "@transactionSwapInfoChainDelay": {
-    "description": "Additional info about chain transfer delays"
-  },
   "sellTitle": "Sell Bitcoin",
   "@sellTitle": {
     "description": "AppBar title for sell screen"
@@ -441,10 +392,6 @@
   "transactionDetailLabelTransferFees": "رسوم المبادلة",
   "@transactionDetailLabelTransferFees": {
     "description": "Label for transfer fees"
-  },
-  "transactionSwapStatusTransferStatus": "حالة المبادلة",
-  "@transactionSwapStatusTransferStatus": {
-    "description": "Header for transfer status section"
   },
   "transactionDetailLabelOrderType": "النوع",
   "@transactionDetailLabelOrderType": {
@@ -495,10 +442,6 @@
   "@transactionOrderLabelOriginCedula": {
     "description": "Label for origin cedula in fiat payment order"
   },
-  "transactionStatusTransferExpired": "انتهت صلاحية المبادلة",
-  "@transactionStatusTransferExpired": {
-    "description": "Status label for expired transfers"
-  },
   "coreSwapsLnReceiveCompleted": "تم الانتهاء من التبديل.",
   "@coreSwapsLnReceiveCompleted": {
     "description": "Status message for completed Lightning receive swap"
@@ -518,14 +461,6 @@
   "coreWalletTransactionStatusConfirmed": "تم تأكيدها",
   "@coreWalletTransactionStatusConfirmed": {
     "description": "Display name for confirmed wallet transaction status"
-  },
-  "transactionStatusSwapFailed": "Swap Failed",
-  "@transactionStatusSwapFailed": {
-    "description": "Status label for failed swaps"
-  },
-  "transactionDetailSwapProgress": "Swap Progress",
-  "@transactionDetailSwapProgress": {
-    "description": "Title for ongoing swap details"
   },
   "transactionDetailLabelOrderStatus": "النظام",
   "@transactionDetailLabelOrderStatus": {
@@ -558,74 +493,6 @@
   "transactionDetailLabelRecipientAddress": "العنوان المستقبلي",
   "@transactionDetailLabelRecipientAddress": {
     "description": "Label for recipient address"
-  },
-  "transactionSwapDescLnSendPending": "مبادلتك بدأت نحن نبث صفقة على سلسلة لحجز أموالك.",
-  "@transactionSwapDescLnSendPending": {
-    "description": "Description for pending Lightning send swap"
-  },
-  "transactionSwapDescChainPending": "تم إنشاء مبادلتك ولكنها لم تبدأ بعد.",
-  "@transactionSwapDescChainPending": {
-    "description": "Description for pending chain swap"
-  },
-  "transactionSwapDescChainFailed": "حدثت مشكلة في مبادلتك. يرجى التواصل مع الدعم إذا لم تُعَد الأموال خلال 24 ساعة.",
-  "@transactionSwapDescChainFailed": {
-    "description": "Description for failed chain swap"
-  },
-  "transactionSwapDescLnSendDefault": "مبادلتك جارية وهذه العملية آلية وقد تستغرق بعض الوقت لاستكمالها.",
-  "@transactionSwapDescLnSendDefault": {
-    "description": "Default description for Lightning send swap"
-  },
-  "transactionSwapDescLnSendFailed": "كان هناك مشكلة مع مبادلة الخاص بك. ستُعاد أموالك إلى محفظتك تلقائياً.",
-  "@transactionSwapDescLnSendFailed": {
-    "description": "Description for failed Lightning send swap"
-  },
-  "transactionSwapDescLnSendExpired": "هذا المبادلة انتهت أموالك ستعاد تلقائياً إلى محفظتك.",
-  "@transactionSwapDescLnSendExpired": {
-    "description": "Description for expired Lightning send swap"
-  },
-  "transactionSwapDescLnReceiveExpired": "هذا المبادلة انتهت أي أموال ترسل سيتم إعادتها تلقائيا إلى المرسل.",
-  "@transactionSwapDescLnReceiveExpired": {
-    "description": "Description for expired Lightning receive swap"
-  },
-  "transactionSwapDescLnSendCompleted": "دفعة البرق تم إرسالها بنجاح مبادلتك قد اكتملت الآن.",
-  "@transactionSwapDescLnSendCompleted": {
-    "description": "Description for completed Lightning send swap"
-  },
-  "transactionSwapDescChainExpired": "انتهت صلاحية هذه المبادلة. ستُعاد أموالك تلقائياً إلى محفظتك.",
-  "@transactionSwapDescChainExpired": {
-    "description": "Description for expired chain swap"
-  },
-  "transactionSwapDescLnReceiveDefault": "مبادلتك جارية وهذه العملية آلية وقد تستغرق بعض الوقت لاستكمالها.",
-  "@transactionSwapDescLnReceiveDefault": {
-    "description": "Default description for Lightning receive swap"
-  },
-  "transactionSwapDescChainClaimable": "تم تأكيد معاملة القفل. أنت الآن تطالب بالأموال لإكمال مبادلتك.",
-  "@transactionSwapDescChainClaimable": {
-    "description": "Description for claimable chain swap"
-  },
-  "transactionSwapDescChainRefundable": "سيتم استرداد المبادلة. ستُعاد أموالك إلى محفظتك تلقائياً.",
-  "@transactionSwapDescChainRefundable": {
-    "description": "Description for refundable chain swap"
-  },
-  "transactionSwapDescChainCompleted": "اكتملت مبادلتك بنجاح! يجب أن تكون الأموال متاحة الآن في محفظتك.",
-  "@transactionSwapDescChainCompleted": {
-    "description": "Description for completed chain swap"
-  },
-  "transactionSwapDescLnReceiveCompleted": "مبادلتك قد اكتملت بنجاح يجب أن تكون الأموال متاحة الآن في محفظتك.",
-  "@transactionSwapDescLnReceiveCompleted": {
-    "description": "Description for completed Lightning receive swap"
-  },
-  "transactionSwapDescChainDefault": "مبادلتك قيد التنفيذ. هذه العملية تلقائية وقد تستغرق بعض الوقت.",
-  "@transactionSwapDescChainDefault": {
-    "description": "Default description for chain swap"
-  },
-  "transactionSwapDescLnReceiveFailed": "كان هناك مشكلة مع مبادلة الخاص بك. يرجى الاتصال بالدعم إذا لم تُعاد الأموال في غضون 24 ساعة.",
-  "@transactionSwapDescLnReceiveFailed": {
-    "description": "Description for failed Lightning receive swap"
-  },
-  "transactionSwapDescLnReceiveClaimable": "وقد تم تأكيد الصفقة التي تجري في سلسلة. نحن الآن نطلب الأموال لإكمال مبادلة الخاص بك.",
-  "@transactionSwapDescLnReceiveClaimable": {
-    "description": "Description for claimable Lightning receive swap"
   },
   "transactionSwapOpenWithin24h": "افتح التطبيق خلال 24 ساعة لإكمال عملية المبادلة الخاصة بك",
   "viewerTapToCopy": "انقر للنسخ",
@@ -672,7 +539,6 @@
   "txDetailsLightningReceive": "استلام عبر البرق",
   "txDetailsShare": "مشاركة",
   "txDetailsCopy": "نسخ",
-  "txDetailsSave": "حفظ",
   "txDetailsLoading": "جارٍ التحميل",
   "txDetailsLightningInvoice": "فاتورة البرق",
   "txDetailsTotalFees": "مجموع الرسوم",
@@ -733,7 +599,6 @@
   "activityEmptyTitle": "لا يوجد نشاط بعد",
   "activityEmptyBody": "تظهر هنا المدفوعات التي ترسلها وتتلقاها، وكذلك طلبات التداول الخاصة بك.",
   "activityNoMatches": "لا توجد معاملات تطابق عامل التصفية هذا.",
-  "activityApply": "تطبيق",
   "activityReceive": "الاستلام",
   "activityExchangeRail": "الصرف",
   "activityEmptyBuy": "شراء بيتكوين",
