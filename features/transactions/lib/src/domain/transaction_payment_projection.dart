@@ -338,10 +338,7 @@ final class TransactionPaymentProjection {
     return tx.walletId == walletId && tx.txId == txId ? tx : null;
   }
 
-  bool get isRefund => switch (transaction?.swap) {
-    final swap? => swap.swapRefunded || swap.refundTxId != null,
-    _ => false,
-  };
+  bool get isRefund => transaction?.swap?.isRefundedToUs ?? false;
 
   int? get originalDestinationQuoteSat {
     final swap = transaction?.swap;

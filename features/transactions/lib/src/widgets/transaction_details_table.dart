@@ -347,7 +347,7 @@ class TransactionDetailsTable extends StatelessWidget {
                     swap.isLnSendSwap &&
                         (swap as LnSendSwap).refundTxid != null)
                 ? context.loc.transactionDetailLabelRefunded
-                : swap.status.displayName(context),
+                : swap.shownStatus.displayName(context),
             expansion: TransactionDetailsExplanation(
               message: swap.detailsNotice(context)?.resolve(context) ?? '',
               maxLines: 5,

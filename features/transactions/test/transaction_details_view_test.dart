@@ -435,6 +435,21 @@ void main() {
     }
   });
 
+  testWidgets('the details say refunded only once our refund exists', (
+    tester,
+  ) async {
+    final swap = (refundableSwap().swap as ChainSwap).copyWith(
+      status: SwapStatus.refunded,
+    );
+    await pump(
+      tester,
+      transaction: Transaction(swap: swap),
+      animationsEnabled: false,
+    );
+    expect(find.text('Refund in progress'), findsOneWidget);
+    expect(find.text('Refunded'), findsNothing);
+  });
+
   testWidgets('internal Boltz source row includes the send network fee', (
     tester,
   ) async {

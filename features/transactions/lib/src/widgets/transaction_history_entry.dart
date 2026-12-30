@@ -214,7 +214,9 @@ class TransactionHistoryEntry extends StatelessWidget {
         ),
         settled: false,
       );
-    } else if (tx.swap?.status == SwapStatus.failed ||
+    } else if (tx.swap?.shownStatus == SwapStatus.refundable) {
+      return plain(.inProgress);
+    } else if (tx.swap?.shownStatus == SwapStatus.failed ||
         tx.orderSwap?.localStatus == OrderSwapLocalStatus.failed) {
       return plain(.failed);
     } else if (tx.isSwap &&

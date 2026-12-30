@@ -10,9 +10,10 @@ extension SwapStatusL10nX on SwapStatus {
         return context.loc.coreSwapsStatusPending;
       case SwapStatus.paid:
       case SwapStatus.claimable:
-      case SwapStatus.refundable:
       case SwapStatus.canCoop:
         return context.loc.coreSwapsStatusInProgress;
+      case SwapStatus.refundable:
+        return context.loc.paymentStatusRefundInProgress;
       case SwapStatus.completed:
         return context.loc.coreSwapsStatusCompleted;
       case SwapStatus.refunded:
