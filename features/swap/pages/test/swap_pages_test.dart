@@ -858,7 +858,7 @@ void main() {
   });
 
   testWidgets('the fee breakdown names the provider rate and the fiat value '
-      'of every fee', (tester) async {
+      'of every line, and the Fees row has no fiat', (tester) async {
     const rate = 1000000.0;
     String fiat(int sats) =>
         FormatAmount.fiat(ConvertAmount.satsToFiat(sats, rate), 'CAD');
@@ -870,7 +870,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text(fiat(468)), findsOneWidget);
+    expect(find.text(fiat(468)), findsNothing);
     await tester.tap(find.bySemanticsLabel('Fees: −468 sats'));
     await tester.pumpAndSettle();
     expect(find.text('Swap fee (0.25%)'), findsOneWidget);
@@ -879,8 +879,8 @@ void main() {
       expect(find.text('−$sats sats'), findsOneWidget);
       expect(find.text(fiat(sats)), findsOneWidget);
     }
-    expect(find.text(fiat(468)), findsNWidgets(2));
-    expect(find.text(fiat(99549)), findsNothing);
+    expect(find.text(fiat(468)), findsOneWidget);
+    expect(find.text(fiat(99549)), findsOneWidget);
   });
 
   testWidgets('the fee breakdown stays in sats without a rate, a price or '
