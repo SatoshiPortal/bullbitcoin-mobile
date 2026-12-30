@@ -15,7 +15,17 @@ class LocalPayjoinDatasource {
 
   LocalPayjoinDatasource({required this._db});
 
-  Future<void> storeReceiver(PayjoinReceiverModel receiver) async {
+  Future<void> storeReceiver(
+    PayjoinReceiverModel receiver, {
+    Future<void> Function()? beforeCommit,
+  }) async {
+    if (beforeCommit != null) {
+      await _db.transaction(() async {
+        await _db.into(_db.payjoinReceivers).insert(receiver.toSqlite());
+        await beforeCommit();
+      });
+      return;
+    }
     try {
       final row = receiver.toSqlite();
       await _db.into(_db.payjoinReceivers).insert(row);

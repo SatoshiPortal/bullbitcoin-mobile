@@ -212,7 +212,7 @@ void main() {
 
   group('fetchDirectoryKeys', () {
     test(
-      'receiver creation uses the prepared directory without discovery',
+      'trade receiver creation uses the prepared directory without discovery',
       () async {
         var fetches = 0;
         final datasource = PdkPayjoinDatasource(
@@ -236,6 +236,7 @@ void main() {
             network: BitcoinNetwork.testnet,
             maxFeeRateSatPerVb: BigInt.one,
             expireAfterSec: 60,
+            isTrade: true,
             directory: (
               keys: _fakeOhttpKeys(),
               directory: 'https://payjoin.lab.vinteum.org',
@@ -611,6 +612,7 @@ void main() {
               network: BitcoinNetwork.testnet,
               maxFeeRateSatPerVb: BigInt.from(10),
               expireAfterSec: 600,
+              isTrade: true,
               directory: (
                 keys: _fakeOhttpKeys(),
                 directory: directory.toString(),

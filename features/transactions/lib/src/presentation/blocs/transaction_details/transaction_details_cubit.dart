@@ -23,6 +23,7 @@ import 'package:transactions/src/domain/usecases/get_transaction_wallet_usecase.
 import 'package:transactions/src/domain/usecases/get_transactions_by_tx_id_usecase.dart';
 import 'package:transactions/src/domain/usecases/save_transaction_note_usecase.dart';
 import 'package:transactions/src/domain/usecases/watch_payjoin_usecase.dart';
+import 'package:transactions/src/domain/usecases/wait_for_payjoin_storage_usecase.dart';
 import 'package:transactions/src/domain/usecases/watch_transaction_order_swap_usecase.dart';
 import 'package:transactions/src/domain/usecases/watch_transaction_swap_usecase.dart';
 import 'package:transactions/src/domain/entities/transaction.dart';
@@ -45,6 +46,7 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
     required this._getTransactionSwapUsecase,
     required this._getPayjoinByIdUsecase,
     required this._getPayjoinByTxIdUsecase,
+    required this._waitForPayjoinStorageUsecase,
     required this._getTransactionOrderUsecase,
     required this._watchTransactionSwapUsecase,
     required this._watchPayjoinUsecase,
@@ -70,6 +72,7 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
   final GetTransactionSwapUsecase _getTransactionSwapUsecase;
   final GetPayjoinByIdUsecase _getPayjoinByIdUsecase;
   final GetPayjoinByTxIdUsecase _getPayjoinByTxIdUsecase;
+  final WaitForPayjoinStorageUsecase _waitForPayjoinStorageUsecase;
   final GetTransactionOrderUsecase _getTransactionOrderUsecase;
   final WatchTransactionSwapUsecase _watchTransactionSwapUsecase;
   final WatchPayjoinUsecase _watchPayjoinUsecase;
@@ -117,6 +120,7 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
 
   @override
   Future<void> close() async {
+    _initGeneration++;
     await Future.wait([
       _walletTransactionSubscription?.cancel() ?? Future.value(),
       _swapSubscription?.cancel() ?? Future.value(),
@@ -707,22 +711,25 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
     // Keep manual refresh available even when the initial read fails before a
     // network-scoped watcher can be armed.
     _reload ??= () => initByPayjoinId(payjoinId);
+    final generation = ++_initGeneration;
+    await _waitForPayjoinStorageUsecase.execute();
+    if (_superseded(generation)) return;
     // Cancel any prior subscription (a re-entry, or one armed by the
     //  by-wallet-tx path) before replacing it — otherwise the old listener
     //  leaks and keeps firing duplicate _loadDetailsByPayjoinId runs.
     _watchedPayjoinId = null;
     await _payjoinSubscription?.cancel();
+    if (_superseded(generation)) return;
     final initial = await _getPayjoinByIdUsecase.execute(payjoinId);
+    if (_superseded(generation)) return;
     final PayjoinSession initialPayjoin;
     switch (initial) {
       case Ok(:final value):
         initialPayjoin = value;
       case Err(:final failure):
-        if (isClosed) return;
         emit(state.copyWith(failure: failure));
         return;
     }
-    if (isClosed) return;
     _payjoinSubscription = _watchPayjoinUsecase
         .execute(ids: [payjoinId], network: initialPayjoin.network)
         .listen((result) {
@@ -737,7 +744,7 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
 
     // Read the render state after arming the watcher, as before network
     // scoping: the prefetch above selects the filter, not the state to render.
-    await _loadDetailsByPayjoinId(payjoinId);
+    return _loadDetailsByPayjoinId(payjoinId);
   }
 
   Future<void> initByPayjoinTxId(
@@ -745,12 +752,19 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
     required String walletId,
   }) async {
     _reload ??= () => initByPayjoinTxId(txId, walletId: walletId);
-    switch (await _getPayjoinByTxIdUsecase.execute(txId, walletId: walletId)) {
+    final generation = ++_initGeneration;
+    await _waitForPayjoinStorageUsecase.execute();
+    if (_superseded(generation)) return;
+    final result = await _getPayjoinByTxIdUsecase.execute(
+      txId,
+      walletId: walletId,
+    );
+    if (_superseded(generation)) return;
+    switch (result) {
       case Ok(:final value):
         await initByPayjoinId(value.id);
         return;
       case Err(:final failure):
-        if (isClosed) return;
         emit(state.copyWith(failure: failure));
     }
   }
