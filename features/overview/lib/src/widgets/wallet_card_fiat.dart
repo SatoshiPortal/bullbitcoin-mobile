@@ -11,5 +11,4 @@ WalletCardFiatBuilder walletCardFiat(int balanceSat) =>
           BullAmountScope.maybeOf(context)?.snapshot.hideAmounts ?? true,
       style: style,
       color: style.color,
-      amountOnly: true,
     );
