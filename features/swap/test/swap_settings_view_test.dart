@@ -85,6 +85,7 @@ void main() {
       tester,
       const SwapSettingsState(
         loaded: true,
+        developerMode: true,
         swapServerEnvironment: NetworkEnv.mainnet,
       ),
     );
@@ -148,6 +149,27 @@ void main() {
     );
   }
 
+  for (final developerMode in [false, true]) {
+    testWidgets('basic authentication is offered only in developer mode '
+        '(developerMode: $developerMode)', (tester) async {
+      await pump(
+        tester,
+        SwapSettingsState(
+          loaded: true,
+          developerMode: developerMode,
+          swapServerEnvironment: NetworkEnv.mainnet,
+        ),
+      );
+      await tester.tap(find.text('Swap server'));
+      await tester.pumpAndSettle();
+
+      final matcher = developerMode ? findsOneWidget : findsNothing;
+      expect(find.text('Username'), matcher);
+      expect(find.text('Password'), matcher);
+      expect(find.byType(TextField), findsNWidgets(developerMode ? 3 : 1));
+    });
+  }
+
   testWidgets('stored credentials do not follow an edited server address', (
     tester,
   ) async {
@@ -155,6 +177,7 @@ void main() {
       tester,
       SwapSettingsState(
         loaded: true,
+        developerMode: true,
         swapServerEnvironment: NetworkEnv.mainnet,
         swapServer: SwapServer.mainnetDefault.withCredentials(
           const SwapServerCredentials(username: 'bull', password: 'secret'),

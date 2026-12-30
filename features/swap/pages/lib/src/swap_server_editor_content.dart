@@ -14,8 +14,8 @@ class SwapServerEditorContent extends StatelessWidget {
   final String defaultHost;
   final SwapServerEditorField address;
   final bool invalidAddress;
-  final SwapServerEditorField username;
-  final SwapServerEditorField password;
+  final SwapServerEditorField? username;
+  final SwapServerEditorField? password;
   final VoidCallback? onSave;
   final VoidCallback? onReset;
   final Widget? connectionTest;
@@ -71,25 +71,27 @@ class SwapServerEditorContent extends StatelessWidget {
             color: context.bull.error,
           ),
         ],
-        const Gap(16),
-        BullText(
-          copy.swapServerBasicAuthSubtitle,
-          style: context.bullType.label.copyWith(fontWeight: FontWeight.w400),
-          color: context.bull.textMuted,
-        ),
-        const Gap(8),
-        _input(
-          username,
-          hint: copy.swapServerBasicAuthUsernameHint,
-          label: copy.swapServerBasicAuthUsernameHint,
-        ),
-        const Gap(8),
-        _input(
-          password,
-          hint: copy.swapServerBasicAuthPasswordHint,
-          label: copy.swapServerBasicAuthPasswordHint,
-          obscure: true,
-        ),
+        if ((username, password) case (final username?, final password?)) ...[
+          const Gap(16),
+          BullText(
+            copy.swapServerBasicAuthSubtitle,
+            style: context.bullType.label.copyWith(fontWeight: FontWeight.w400),
+            color: context.bull.textMuted,
+          ),
+          const Gap(8),
+          _input(
+            username,
+            hint: copy.swapServerBasicAuthUsernameHint,
+            label: copy.swapServerBasicAuthUsernameHint,
+          ),
+          const Gap(8),
+          _input(
+            password,
+            hint: copy.swapServerBasicAuthPasswordHint,
+            label: copy.swapServerBasicAuthPasswordHint,
+            obscure: true,
+          ),
+        ],
         const Gap(24),
         BullButton.primary(label: copy.save, onPressed: onSave),
         const Gap(8),
