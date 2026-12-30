@@ -380,6 +380,50 @@ void main() {
   });
 
   group('freeze / unfreeze', () {
+    test(
+      'a busy reload after a freeze hides the list until it reads again',
+      () {
+        fakeAsync((async) {
+          final before = [walletUtxoFixture(txId: 'a')];
+          final after = [walletUtxoFixture(txId: 'a', isFrozen: true)];
+          final answers = <Result<List<WalletUtxo>, CoinsFailure>>[
+            Ok(before),
+            const Err(CoinsBusyFailure()),
+            Ok(after),
+          ];
+          var loadCalls = 0;
+          when(() => getUtxos.execute(walletId: any(named: 'walletId')))
+              .thenAnswer((_) async => answers[loadCalls++]);
+          when(
+            () => freezeUtxos.execute(
+              walletId: any(named: 'walletId'),
+              outpoints: any(named: 'outpoints'),
+            ),
+          ).thenAnswer((_) async => const Ok(null));
+          final cubit = buildCubit();
+          cubit.load();
+          async.flushMicrotasks();
+          expect(cubit.state.status, CoinsStatus.ready);
+
+          bool? ok;
+          cubit.freeze(['a:0']).then((value) => ok = value);
+          async.flushMicrotasks();
+
+          expect(ok, isTrue);
+          expect(cubit.state.status, CoinsStatus.loading);
+
+          async.elapse(const Duration(seconds: 3));
+          async.flushMicrotasks();
+
+          expect(loadCalls, 3);
+          expect(cubit.state.status, CoinsStatus.ready);
+          expect(cubit.state.utxos, after);
+          cubit.close();
+          async.flushMicrotasks();
+        });
+      },
+    );
+
     test('freeze success reloads and exits selection', () async {
       when(() => getUtxos.execute(walletId: any(named: 'walletId')))
           .thenAnswer((_) async => Ok([walletUtxoFixture(txId: 'a')]));

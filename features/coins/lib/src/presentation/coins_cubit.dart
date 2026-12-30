@@ -87,7 +87,9 @@ class CoinsCubit extends Cubit<CoinsState> {
 
   // ── Loading ───────────────────────────────────────────────────────────────
 
-  Future<void> load() async {
+  /// [afterChange] hides a list that a busy read would leave showing freeze
+  /// states from before the change.
+  Future<void> load({bool afterChange = false}) async {
     _debounceTimer?.cancel();
     if (_closing) return;
     if (state.status == CoinsStatus.error) {
@@ -97,6 +99,9 @@ class CoinsCubit extends Cubit<CoinsState> {
     switch (result) {
       case Err(failure: CoinsBusyFailure()) when _busyRetries < _busyRetryLimit:
         _busyRetries++;
+        if (afterChange && !isClosed) {
+          emit(state.copyWith(status: CoinsStatus.loading));
+        }
         await _scheduleReload();
       case Err(:final failure):
         _busyRetries = 0;
@@ -214,7 +219,7 @@ class CoinsCubit extends Cubit<CoinsState> {
         if (!isClosed) emit(state.copyWith(failure: failure));
         return false;
       case Ok():
-        await load();
+        await load(afterChange: true);
         if (!isClosed) exitSelect();
         return true;
     }
@@ -232,7 +237,7 @@ class CoinsCubit extends Cubit<CoinsState> {
         if (!isClosed) emit(state.copyWith(failure: failure));
         return false;
       case Ok():
-        await load();
+        await load(afterChange: true);
         if (!isClosed) exitSelect();
         return true;
     }
