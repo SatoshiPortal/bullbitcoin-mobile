@@ -98,6 +98,9 @@ class _WalletCardState extends State<WalletCard> {
       decoration: BoxDecoration(
         color: pressed ? colors.surfaceContainer : colors.cardBackground,
         borderRadius: radius,
+      ),
+      foregroundDecoration: BoxDecoration(
+        borderRadius: radius,
         border: Border.all(color: pressed ? colors.outline : colors.cardBorder),
       ),
       child: ClipRRect(

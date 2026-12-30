@@ -1,10 +1,10 @@
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/bull_ui.dart' show BullCarousel, BullInfoCard;
+import 'package:bull_ui/bull_ui.dart' show BullCarousel;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:overview/overview.dart';
 import 'package:overview_pages/overview_pages.dart'
-    show HomeWarningDestination, OverviewLocalizations;
+    show HomeWarningCard, HomeWarningDestination, OverviewLocalizations;
 import 'package:primitives/primitives.dart';
 import 'package:sync/sync.dart' show WalletKey;
 
@@ -60,7 +60,9 @@ void main() {
     );
     expect(find.text('Bitcoin server unavailable'), findsOneWidget);
     final warningsBefore = h.controller.current.networkWarnings;
-    final card = tester.widget<BullInfoCard>(find.byType(BullInfoCard).first);
+    final card = tester.widget<HomeWarningCard>(
+      find.byType(HomeWarningCard).first,
+    );
     card.onTap?.call();
     await tester.runAsync(flushEvents);
     await tester.pump();

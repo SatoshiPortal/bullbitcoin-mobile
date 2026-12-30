@@ -1,6 +1,7 @@
-import 'package:bull_ui/bull_ui.dart'
-    show BullCarousel, BullInfoCard, BullSizes, BullThemeX;
+import 'package:bull_ui/bull_ui.dart' show BullCarousel, BullSizes;
 import 'package:material_ui/material_ui.dart';
+
+import 'home_warning_card.dart';
 
 import '../generated/l10n/overview_localizations.dart';
 
@@ -91,13 +92,9 @@ class HomeWarningCarousel extends StatelessWidget {
     BuildContext context,
     HomeWarningCopy copy, [
     HomeWarningDestination? destination,
-  ]) => _sized(
-    BullInfoCard(
-      title: copy.title,
-      description: copy.description,
-      tagColor: context.bull.error,
-      bgColor: context.bull.errorContainer,
-      onTap: destination == null ? null : () => onOpen(destination),
-    ),
+  ]) => HomeWarningCard(
+    title: copy.title,
+    description: copy.description,
+    onTap: destination == null ? null : () => onOpen(destination),
   );
 }

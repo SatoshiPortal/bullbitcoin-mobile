@@ -3,11 +3,12 @@ import 'package:bb_mobile/generated/flutter_gen/assets.gen.dart';
 import 'package:bb_mobile/localization/app_localizations_context.dart';
 import 'package:bb_mobile/localizations.dart';
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/bull_ui.dart' show BullCarousel, BullInfoCard;
+import 'package:bull_ui/bull_ui.dart' show BullCarousel;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:overview/overview.dart';
-import 'package:overview_pages/overview_pages.dart' show HomeWarningDestination;
+import 'package:overview_pages/overview_pages.dart'
+    show HomeWarningCard, HomeWarningDestination;
 
 const _bitcoinDown = WalletWarning(
   reason: ElectrumServerDown.bitcoin,
@@ -200,11 +201,10 @@ void main() {
       );
       final carousel = tester.widget<BullCarousel>(find.byType(BullCarousel));
       final children = carousel.children
-          .cast<ConstrainedBox>()
-          .map((box) => box.child)
+          .map((child) => child is ConstrainedBox ? child.child : child)
           .toList();
       expect(children.last, isA<BackupCard>());
-      final cards = children.whereType<BullInfoCard>().toList();
+      final cards = children.whereType<HomeWarningCard>().toList();
       final l10n = AppLocalizations.of(
         tester.element(find.byType(BullCarousel)),
       );
