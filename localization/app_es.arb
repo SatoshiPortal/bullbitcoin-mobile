@@ -863,7 +863,7 @@
   "sendAmountFromQrEditable": "Monto del QR, editable",
   "sendToRecipients": "A los destinatarios",
   "sendEstimatedNetworkFee": "Comisión de red estimada",
-  "sendTotalDebited": "Total debitado",
+  "sendTotalDebited": "Total enviado",
   "sendLightningInvoiceAmount": "Factura Lightning · {amount} sats",
   "sendSilentPaymentAddress": "Dirección de pago silencioso",
   "sendPsbtRequest": "PSBT",

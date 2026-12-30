@@ -1813,7 +1813,7 @@
   "@swapProgressCompleted": {
     "description": "Completed transfer status"
   },
-  "swapProgressCompletedMessage": "Wow, you waited! The swap has completed sucessfully.",
+  "swapProgressCompletedMessage": "Wow, you waited! The swap has completed successfully.",
   "@swapProgressCompletedMessage": {
     "description": "Completed transfer message"
   },
@@ -1829,7 +1829,7 @@
   "@swapProgressRefunded": {
     "description": "Refunded transfer status"
   },
-  "swapProgressRefundedMessage": "The swap has been sucessfully refunded.",
+  "swapProgressRefundedMessage": "The swap has been successfully refunded.",
   "@swapProgressRefundedMessage": {
     "description": "Refunded transfer message"
   },
@@ -2856,7 +2856,7 @@
   "@sendEstimatedNetworkFee": {
     "description": "Send payment form"
   },
-  "sendTotalDebited": "Total debited",
+  "sendTotalDebited": "Total sent",
   "@sendTotalDebited": {
     "description": "Send payment form"
   },

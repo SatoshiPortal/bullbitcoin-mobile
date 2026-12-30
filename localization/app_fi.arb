@@ -788,5 +788,6 @@
   "walletTypeWatchOnly": "Vain katselu",
   "walletDetailLiquidNote": "Kulutukseen. Pidä säästösi bitcoinissa.",
   "walletDetailLiquidWhy": "Miksi?",
-  "walletDetailConsolidationHint": "Liian monet tulosteet voivat tehdä lompakosta epävakaan."
+  "walletDetailConsolidationHint": "Liian monet tulosteet voivat tehdä lompakosta epävakaan.",
+  "sendTotalDebited": "Lähetetty yhteensä"
 }

@@ -182,11 +182,11 @@
   "txDetailsFromWallet": "De {wallet}",
   "txDetailsFeeDetails": "Detalhes das taxas",
   "txDetailsTotalFees": "Taxas totais",
-  "txDetailsLockupNetworkFee": "Taxa de rede do bloqueio",
+  "txDetailsLockupNetworkFee": "Taxa de rede para o swap",
   "txDetailsRefundNetworkFee": "Taxa de rede do reembolso",
   "txDetailsFeeExplanation": "As taxas apresentadas são deste pagamento.",
-  "txDetailsExpectedCredit": "Crédito esperado",
-  "txDetailsOriginalFunding": "Financiamento original",
+  "txDetailsExpectedCredit": "Pagamento esperado",
+  "txDetailsOriginalFunding": "Montante enviado",
   "txDetailsLoading": "A carregar",
   "transactionLabelReceiveNetworkFee": "Receber Taxas de Rede",
   "transactionLabelServerNetworkFees": "Taxas de rede do servidor",
@@ -209,5 +209,9 @@
   "swapSettingsZeroConfWarningTitle": "Aceitar pagamentos não confirmados?",
   "swapSettingsZeroConfWarningMessage": "O seu swap é concluído antes de o pagamento do fornecedor do swap ser confirmado. Até ser confirmado, esse pagamento ainda pode ser substituído e poderá perder os fundos do swap.",
   "swapSettingsZeroConfWarningConfirm": "Aceitar o risco",
-  "swapSettingsZeroConfWarningCancel": "Manter desligado"
+  "swapSettingsZeroConfWarningCancel": "Manter desligado",
+  "swapReviewTotalDebit": "Total enviado",
+  "swapRescueOwnLockupLabel": "Enviaste",
+  "swapRescueProviderLockupLabel": "Reservado para ti",
+  "swapReviewQuoteAdjustment": "Alteração da cotação"
 }

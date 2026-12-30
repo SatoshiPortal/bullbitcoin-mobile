@@ -149,11 +149,11 @@
   "txDetailsFromWallet": "საფულიდან {wallet}",
   "txDetailsFeeDetails": "საკომისიოს დეტალები",
   "txDetailsTotalFees": "ჯამური საკომისიო",
-  "txDetailsLockupNetworkFee": "დაბლოკვის ქსელის საკომისიო",
+  "txDetailsLockupNetworkFee": "ქსელის საკომისიო სვაპისთვის",
   "txDetailsRefundNetworkFee": "დაბრუნების ქსელის საკომისიო",
   "txDetailsFeeExplanation": "ნაჩვენები საკომისიოები ამ გადახდას ეკუთვნის.",
-  "txDetailsExpectedCredit": "მოსალოდნელი ჩარიცხვა",
-  "txDetailsOriginalFunding": "თავდაპირველი დაფინანსება",
+  "txDetailsExpectedCredit": "მოსალოდნელი გადახდა",
+  "txDetailsOriginalFunding": "გაგზავნილი თანხა",
   "txDetailsLoading": "იტვირთება",
   "transactionLabelReceiveNetworkFee": "მიღების ქსელის საკომისიო",
   "transactionLabelServerNetworkFees": "სერვერის ქსელის საკომისიო",
@@ -176,5 +176,9 @@
   "swapSettingsZeroConfWarningTitle": "მივიღოთ დაუდასტურებელი გადახდები?",
   "swapSettingsZeroConfWarningMessage": "თქვენი სვაპი სრულდება მანამ, სანამ სვაპის პროვაიდერის გადახდა დადასტურდება. დადასტურებამდე ეს გადახდა ჯერ კიდევ შეიძლება ჩანაცვლდეს და შეიძლება დაკარგოთ სვაპის თანხა.",
   "swapSettingsZeroConfWarningConfirm": "რისკის მიღება",
-  "swapSettingsZeroConfWarningCancel": "გამორთული დარჩეს"
+  "swapSettingsZeroConfWarningCancel": "გამორთული დარჩეს",
+  "swapReviewTotalDebit": "სულ გაგზავნილი",
+  "swapRescueOwnLockupLabel": "თქვენ გაგზავნეთ",
+  "swapRescueProviderLockupLabel": "თქვენთვის შენახული",
+  "swapReviewQuoteAdjustment": "კურსის ცვლილება"
 }

@@ -5,7 +5,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 
 void main() {
-  const steps = ['Unrolling', 'Delay', 'Claimable', 'Broadcast', 'Confirmed'];
+  const steps = [
+    'Unrolling',
+    'Delay',
+    'Ready to claim',
+    'Broadcast',
+    'Confirmed',
+  ];
   ArkExit exit(ArkExitStatus status, {int? height, String? txid}) => ArkExit(
     id: 'exit',
     amount: Sats.fromInt(1234),

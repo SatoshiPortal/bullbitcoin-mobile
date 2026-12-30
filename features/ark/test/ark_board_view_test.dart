@@ -171,7 +171,7 @@ void main() {
       expect(row('From', 'On-chain wallet'), findsOneWidget);
       expect(find.text('source-wallet'), findsNothing);
       expect(row('To', 'Ark'), findsOneWidget);
-      expect(row('Total debit', '−1,100 sats'), findsOneWidget);
+      expect(row('Total sent', '−1,100 sats'), findsOneWidget);
       final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
       expect((hero.amount, hero.sign), ('990', BullAmountSign.credit));
       expect(hero.status, isNull);
@@ -388,8 +388,8 @@ void main() {
   });
 
   for (final (status, label) in [
-    (ArkOperationStatus.pending, 'Funding sent'),
-    (ArkOperationStatus.outcomeUnknown, 'Funding outcome unknown'),
+    (ArkOperationStatus.pending, 'Sent'),
+    (ArkOperationStatus.outcomeUnknown, 'Sending status unknown'),
   ]) {
     testWidgets('the Board status shows $label without changing navigation', (
       tester,
@@ -620,8 +620,8 @@ void main() {
     expect(rig.cubit.state, isA<ArkBoardBusy>());
     expect(find.byType(BullPaymentTransition), findsOneWidget);
     // No operation yet: the funding is being sent, not sent.
-    expect(find.text('SENDING FUNDING'), findsOneWidget);
-    expect(find.textContaining('Funding sent'), findsNothing);
+    expect(find.text('SENDING'), findsOneWidget);
+    expect(find.textContaining('Sent'), findsNothing);
     expect(
       tester
           .widget<BullPaymentTransition>(find.byType(BullPaymentTransition))

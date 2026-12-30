@@ -661,5 +661,6 @@
   "walletSpendBusy": "Pochi ina shughuli. Jaribu tena baada ya muda mfupi.",
   "walletDetailLiquidNote": "Kwa matumizi. Weka akiba yako katika bitcoin.",
   "walletDetailLiquidWhy": "Kwa nini?",
-  "walletDetailConsolidationHint": "Matokeo mengi sana yanaweza kufanya pochi isifanye kazi kwa uthabiti."
+  "walletDetailConsolidationHint": "Matokeo mengi sana yanaweza kufanya pochi isifanye kazi kwa uthabiti.",
+  "sendTotalDebited": "Jumla iliyotumwa"
 }

@@ -181,7 +181,7 @@ void main() {
       'From': 'Ark',
       'To': 'reviewe…ination',
       'Fees': '−100 sats',
-      'Total debit': '−1,000 sats',
+      'Total sent': '−1,000 sats',
     });
     expect(button(tester, 'Confirm').disabled, false);
     expect(r.client.calls, ['quote']);
