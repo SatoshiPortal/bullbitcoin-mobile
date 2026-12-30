@@ -127,7 +127,8 @@ class _ReceiveQrContainerState extends State<ReceiveQrContainer> {
           child: const ReceiveFeesContainer(),
         ),
       ),
-      disclosure: state.wallet?.isLiquid == true
+      // A Liquid address says it is Liquid. A Lightning invoice does not.
+      disclosure: lightning && state.wallet?.isLiquid == true
           ? const ReceiveLiquidDisclosure()
           : null,
       advancedSettings: lightning
