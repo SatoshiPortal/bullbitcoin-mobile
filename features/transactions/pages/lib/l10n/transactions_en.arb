@@ -496,6 +496,18 @@
   "@transactionOrderLabelOriginCedula": {
     "description": "Label for origin cedula in fiat payment order"
   },
+  "transactionOrderLabelClaveDeRastreo": "Tracking Key",
+  "@transactionOrderLabelClaveDeRastreo": {
+    "description": "Label for the tracking key (clave de rastreo) of a SPEI payout"
+  },
+  "transactionOrderLabelCepLink": "CEP Link",
+  "@transactionOrderLabelCepLink": {
+    "description": "Label for the CEP of a SPEI payout, the receipt of the Mexican central bank"
+  },
+  "transactionOrderSeeCepReceipt": "See CEP receipt",
+  "@transactionOrderSeeCepReceipt": {
+    "description": "Link that opens the CEP receipt of a SPEI payout"
+  },
   "transactionDetailAccelerate": "Speed up",
   "@transactionDetailAccelerate": {
     "description": "Button label for accelerating (RBF) an unconfirmed transaction"

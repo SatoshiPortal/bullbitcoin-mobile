@@ -195,6 +195,18 @@ final class TransactionDetailsCopyRow extends TransactionDetailsRowItem {
   }
 }
 
+/// A row whose value opens a page outside the app.
+final class TransactionDetailsLinkRow extends TransactionDetailsRowItem {
+  final String value;
+  final VoidCallback onTap;
+
+  const TransactionDetailsLinkRow({
+    required super.label,
+    required this.value,
+    required this.onTap,
+  });
+}
+
 typedef TransactionDetailsFeeLine = ({
   TransactionDetailsLabel label,
   TransactionDetailsAmount amount,
@@ -369,6 +381,16 @@ class TransactionDetailsRowsList extends StatelessWidget {
             wideLabel: row.label.wide,
             value: row._copy(context, row.label.resolve(context)),
           ),
+          TransactionDetailsLinkRow(:final label, :final value, :final onTap) =>
+            TransactionDetailsViewRow(
+              label: label.resolve(context),
+              wideLabel: label.wide,
+              value: BullTextLink(
+                text: value,
+                textAlign: TextAlign.end,
+                onTap: onTap,
+              ),
+            ),
           final TransactionDetailsFeeRow row => TransactionDetailsViewRow(
             label: row.label.resolve(context),
             wideLabel: row.label.wide,
