@@ -690,6 +690,7 @@ void main() {
               expiryHeight: 299,
               state: ArkVtxoState.spent,
               payout: ArkExpiryPayout.pending,
+              payoutAt: DateTime.now(),
             ),
           ],
           recovery: ArkRecoveryStatus.complete,

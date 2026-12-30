@@ -60,6 +60,9 @@ final class ArkVtxo {
   /// What the server reports of the expiry payout it settled this expired VTXO with; null when there is none.
   final ArkExpiryPayout? payout;
 
+  /// When the expiry payout was made, as worked out when the wallet first saw it; null when nothing dates it yet.
+  final DateTime? payoutAt;
+
   /// What the wallet verified of the co-signers of the refresh that made this VTXO; null when there is nothing to verify.
   final ArkCosignerVerdict? cosigners;
 
@@ -73,6 +76,7 @@ final class ArkVtxo {
     this.refreshScheduled = false,
     this.refreshMissed = false,
     this.payout,
+    this.payoutAt,
     this.cosigners,
   }) {
     if (id.isEmpty || expiryHeight < 0) throw ArgumentError('Invalid VTXO');
@@ -88,6 +92,21 @@ final class ArkVtxo {
     refreshScheduled: scheduled,
     refreshMissed: refreshMissed,
     payout: payout,
+    payoutAt: payoutAt,
+    cosigners: cosigners,
+  );
+
+  ArkVtxo withPayoutAt(DateTime? at) => ArkVtxo(
+    id: id,
+    amount: amount,
+    expiryHeight: expiryHeight,
+    state: state,
+    anchor: anchor,
+    pendingRound: pendingRound,
+    refreshScheduled: refreshScheduled,
+    refreshMissed: refreshMissed,
+    payout: payout,
+    payoutAt: at,
     cosigners: cosigners,
   );
 
@@ -284,9 +303,7 @@ final class ArkSnapshot {
     return shown;
   }
 
-  /// The wallet keeps no time for an expiry payout: each is dated from the expiry height of its VTXO, at ten minutes a block.
   Iterable<ArkMovement> get _expiryPayouts sync* {
-    final tip = tipHeight;
     for (final v in vtxos) {
       final payout = v.payout;
       if (payout == null || v.state != ArkVtxoState.spent) continue;
@@ -300,11 +317,7 @@ final class ArkSnapshot {
         },
         direction: ArkMovementDirection.outgoing,
         amount: v.amount,
-        createdAt: tip == null || tip < v.expiryHeight
-            ? null
-            : observedAt.subtract(
-                Duration(minutes: (tip - v.expiryHeight) * 10),
-              ),
+        createdAt: v.payoutAt,
         inputVtxoIds: [v.id],
       );
     }

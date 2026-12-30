@@ -866,6 +866,28 @@ final class BarkArkClient implements ArkClient {
       previousRecovery: _storedRecovery(store, previous),
     );
     onNativeStaleness?.call(observed.stale);
+    // The wallet library keeps no time for an expiry payout. Each is dated when first observed, from the expiry height of its VTXO at ten minutes a block, and keeps that time: worked out again on every pass, it would move with the pace of the blocks.
+    final dated = {
+      for (final v in previous?.vtxos ?? const <ArkVtxo>[]) v.id: v.payoutAt,
+    };
+    final observedAt = observed.observedAt, tip = observed.tipHeight;
+    observed = copySnapshot(
+      observed,
+      vtxos: [
+        for (final v in observed.vtxos)
+          if (v.expiryPayout)
+            v.withPayoutAt(
+              dated[v.id] ??
+                  (tip == null || tip < v.expiryHeight
+                      ? null
+                      : observedAt.subtract(
+                          Duration(minutes: (tip - v.expiryHeight) * 10),
+                        )),
+            )
+          else
+            v,
+      ],
+    );
     // Without a live server connection Bark reports no server information.
     // Keep the last observed one instead of erasing it from the snapshot.
     if ((observed.serverInfo, previous?.serverInfo) case (null, final kept?)) {

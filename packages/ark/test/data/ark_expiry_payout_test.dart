@@ -242,6 +242,40 @@ void main() {
     final old = vtxoToJson(stored(null));
     expect(vtxoFromJson({...old, 'payout': true}).expiryPayout, true);
     expect(vtxoFromJson({...old, 'payout': false}).expiryPayout, false);
+    expect(stored(null).payoutAt, isNull);
+    final at = DateTime.utc(2026, 11, 16, 23);
+    expect(
+      vtxoFromJson(vtxoToJson(stored(null).withPayoutAt(at))).payoutAt,
+      at,
+    );
+  });
+
+  test('a payout keeps the time worked out when it was first seen', () async {
+    ArkVtxo expired(ArkExpiryPayout payout) => ArkVtxo(
+      id: FakeOpener.firstId,
+      amount: Sats.fromInt(50000),
+      expiryHeight: 94,
+      state: ArkVtxoState.spent,
+      payout: payout,
+    );
+    Future<DateTime?> listedAt() async =>
+        requireOk(await client.synchronize(account, renew: false))
+            .snapshot
+            .shownMovements
+            .singleWhere((m) => m.kind == ArkMovementKind.expiryPayout)
+            .createdAt;
+    // Six blocks after the expiry, at ten minutes a block.
+    final first = DateTime.utc(2026, 11, 16, 23);
+    native.tip = 100;
+    native.inventoryOverride = [expired(ArkExpiryPayout.pending)];
+    expect(await listedAt(), first);
+
+    native.tip = 130;
+    native.inventoryOverride = [expired(ArkExpiryPayout.paid)];
+    expect(await listedAt(), first);
+    await client.close();
+    client = build(ArkExecutionMode.foreground);
+    expect(await listedAt(), first);
   });
 
   test('a payout accounts for its VTXO', () async {
