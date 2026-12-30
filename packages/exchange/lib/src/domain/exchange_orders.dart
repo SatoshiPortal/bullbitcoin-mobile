@@ -7,6 +7,15 @@ import 'entities/order.dart';
 import 'entities/sepa_payment_processor.dart';
 import 'exchange_call_result.dart';
 import 'exchange_failure.dart';
+import 'order_create_matching.dart';
+
+/// Cached regular exchange orders returned without network I/O.
+final class CachedExchangeOrders {
+  final List<Order> orders;
+  final bool isWarm;
+
+  const CachedExchangeOrders({required this.orders, required this.isWarm});
+}
 
 /// Orders for the selected backend; requests require the matching session.
 abstract interface class ExchangeOrders {
@@ -95,13 +104,40 @@ abstract interface class ExchangeOrders {
   @useResult
   Future<Result<Order?, ExchangeFailure>> getOrderByTxId(String txId);
 
+  /// Instant local cache read (zero network I/O) for passive history display.
+  /// Returns an empty cold result when unauthenticated, non-active, or degraded.
+  /// Returns the same display-only, potentially minimized projections as
+  /// [getOrders]; never use them for pay-in, flow, or other financial actions.
+  /// Use [getOrder] for full details or [findCreatedOrder] for create recovery.
+  @useResult
+  Future<Result<CachedExchangeOrders, ExchangeFailure>> getCachedOrders({
+    int? limit,
+    int? offset,
+    OrderType? type,
+  });
+
   /// No stored session returns an empty history, not proof of no pending orders.
+  /// Uses incremental head sync + periodic full reconciliation when cache is
+  /// available. Orders are display-only, potentially partial projections: they
+  /// can omit `paymentDescription`, `referenceNumber`, `originName`,
+  /// `originCedula`, beneficiary details behind `recipientToDisplay`,
+  /// `lightningInvoice`, `bip21URI`, `lnUrl`, and `message.message`.
+  /// Never use them for pay-in, flow, or other financial actions. Use [getOrder]
+  /// for full details or [findCreatedOrder] for create recovery.
   @useResult
   Future<Result<List<Order>, ExchangeFailure>> getOrders({
     int? limit,
     int? offset,
     OrderType? type,
   });
+
+  /// Searches live orders for recovery after an uncertain create. Returns
+  /// `Ok(null)` only after a complete scan without rejected rows.
+  @useResult
+  Future<Result<Order?, ExchangeFailure>> findCreatedOrder(
+    OrderCreateSent sent,
+    DateTime sentAt,
+  );
 
   /// A create that may have reached the server without a readable answer,
   /// including a created DCA whose reply can't be mapped, is

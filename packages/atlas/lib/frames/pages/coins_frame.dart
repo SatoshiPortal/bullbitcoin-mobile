@@ -238,7 +238,6 @@ class CoinsFrame extends StatelessWidget {
           onUndo: () => session.setFrozen(walletId, ids, frozen: true),
         );
       },
-      onAddressCopied: CoinsPage.showAddressCopied,
       onRefresh: simulateAtlasRefresh,
     );
   }

@@ -52,11 +52,7 @@
     "description": "Error title when something goes wrong"
   },
   "addressViewerTitle": "Διεύθυνση",
-  "viewerTapToCopy": "Πατήστε για αντιγραφή",
   "viewerViewInExplorer": "Προβολή στον εξερευνητή",
-  "viewerCopyLink": "Αντιγραφή συνδέσμου",
-  "viewerAddressTab": "Διεύθυνση",
-  "viewerPaymentUriTab": "URI πληρωμής",
   "addressViewErrorWalletNotFound": "Δεν βρέθηκε αυτό το πορτοφόλι.",
   "addressViewErrorLoadFailed": "Δεν ήταν δυνατή η φόρτωση των διευθύνσεών σας. Δοκιμάστε ξανά.",
   "copiedToClipboard": "Αντιγράφηκε στο πρόχειρο",
@@ -80,5 +76,7 @@
   "sendTo": "Για να",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  }
+  },
+  "copyDialogButton": "Αντιγραφή",
+  "detailsShare": "Κοινοποίηση"
 }

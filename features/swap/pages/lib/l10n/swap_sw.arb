@@ -140,11 +140,11 @@
   "txDetailsFromWallet": "Kutoka {wallet}",
   "txDetailsFeeDetails": "Maelezo ya ada",
   "txDetailsTotalFees": "Jumla ya ada",
-  "txDetailsLockupNetworkFee": "Ada ya mtandao ya kufunga fedha",
+  "txDetailsLockupNetworkFee": "Ada ya mtandao kwa swap",
   "txDetailsRefundNetworkFee": "Ada ya mtandao ya kurejesha fedha",
   "txDetailsFeeExplanation": "Ada zinazoonyeshwa ni za malipo haya.",
-  "txDetailsExpectedCredit": "Kiasi kinachotarajiwa kuingia",
-  "txDetailsOriginalFunding": "Fedha za awali",
+  "txDetailsExpectedCredit": "Malipo yanayotarajiwa",
+  "txDetailsOriginalFunding": "Kiasi kilichotumwa",
   "txDetailsLoading": "Inapakia",
   "transactionLabelReceiveNetworkFee": "Ada ya Mtandao ya Kupokea",
   "transactionLabelServerNetworkFees": "Ada za Mtandao za Seva",
@@ -167,5 +167,9 @@
   "swapSettingsZeroConfWarningTitle": "Ukubali malipo ambayo hayajathibitishwa?",
   "swapSettingsZeroConfWarningMessage": "Swap yako inakamilishwa kabla malipo ya mtoa huduma wa swap hayajathibitishwa. Hadi yathibitishwe, malipo hayo bado yanaweza kubadilishwa, na unaweza kupoteza fedha za swap.",
   "swapSettingsZeroConfWarningConfirm": "Kubali hatari",
-  "swapSettingsZeroConfWarningCancel": "Acha ikiwa imezimwa"
+  "swapSettingsZeroConfWarningCancel": "Acha ikiwa imezimwa",
+  "swapReviewTotalDebit": "Jumla iliyotumwa",
+  "swapRescueOwnLockupLabel": "Ulituma",
+  "swapRescueProviderLockupLabel": "Imehifadhiwa kwa ajili yako",
+  "swapReviewQuoteAdjustment": "Mabadiliko ya kiwango"
 }

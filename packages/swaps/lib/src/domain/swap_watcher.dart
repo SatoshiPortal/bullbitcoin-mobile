@@ -24,6 +24,7 @@ class SwapWatcher {
   final Duration _heartbeat;
   final Duration _requestBudget;
   final Duration _retryDelay;
+  final List<Duration> _lockupRetryDelays;
 
   final List<StreamSubscription<Swap>> _updates = [];
   Timer? _heartbeatTimer;
@@ -37,6 +38,7 @@ class SwapWatcher {
   Future<void>? _providerWork;
   final Map<String, SwapStatus> _failedIn = {};
   final Map<String, Timer> _retryTimers = {};
+  final Map<String, int> _lockupRetries = {};
 
   SwapWatcher({
     required this._store,
@@ -44,6 +46,11 @@ class SwapWatcher {
     this._heartbeat = const Duration(minutes: 3),
     this._requestBudget = const Duration(milliseconds: 100),
     this._retryDelay = const Duration(seconds: 9),
+    this._lockupRetryDelays = const [
+      Duration(seconds: 2),
+      Duration(seconds: 4),
+      Duration(seconds: 8),
+    ],
   });
 
   bool get isRunning =>
@@ -291,7 +298,9 @@ class SwapWatcher {
   /// Hands a swap that an event reported to its provider's resolver. Safe
   /// to call repeatedly: resolution is idempotent on recorded txids and
   /// concurrent calls for the same swap coalesce. A failed attempt is
-  /// followed by one retry [_retryDelay] later and then by nothing: an event
+  /// followed by one retry [_retryDelay] later and then by nothing, except a
+  /// claim whose lockup the server does not list yet, which is tried again
+  /// after each of [_lockupRetryDelays] in turn: an event
   /// that repeats the status the swap failed in is not an attempt. The swap
   /// is tried again when its status changes, on the heartbeat and on a sync,
   /// and every attempt reads the chain afresh.
@@ -355,10 +364,11 @@ class SwapWatcher {
         );
       case Err(:final failure):
         _failedIn[swap.id] = swap.status;
-        if (!isRetry) {
+        final delay = _nextRetryDelay(swap.id, failure, isRetry: isRetry);
+        if (delay != null) {
           _retryTimers.remove(swap.id)?.cancel();
           _retryTimers[swap.id] = Timer(
-            _retryDelay,
+            delay,
             () => unawaited(_retryScheduled(swap.id)),
           );
         }
@@ -367,6 +377,23 @@ class SwapWatcher {
           'op=watcher_action category=${swapDiagnosticCategory(failure)}',
         );
     }
+  }
+
+  Duration? _nextRetryDelay(
+    String swapId,
+    SwapsFailure failure, {
+    required bool isRetry,
+  }) {
+    if (!isRetry) _lockupRetries.remove(swapId);
+    if (failure case SwapsLockupNotVisibleFailure(
+      awaitingConfirmation: false,
+    )) {
+      final attempt = _lockupRetries[swapId] ?? 0;
+      if (attempt >= _lockupRetryDelays.length) return null;
+      _lockupRetries[swapId] = attempt + 1;
+      return _lockupRetryDelays[attempt];
+    }
+    return isRetry ? null : _retryDelay;
   }
 
   Future<void> _retryScheduled(String swapId) async {
@@ -378,6 +405,7 @@ class SwapWatcher {
 
   void _clearRetries(String swapId) {
     _failedIn.remove(swapId);
+    _lockupRetries.remove(swapId);
     _retryTimers.remove(swapId)?.cancel();
   }
 
@@ -391,5 +419,6 @@ class SwapWatcher {
   void _forgetRetries() {
     _cancelRetryTimers();
     _failedIn.clear();
+    _lockupRetries.clear();
   }
 }

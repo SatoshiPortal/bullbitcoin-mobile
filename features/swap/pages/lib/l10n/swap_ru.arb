@@ -182,11 +182,11 @@
   "txDetailsFromWallet": "Из кошелька {wallet}",
   "txDetailsFeeDetails": "Подробности о комиссиях",
   "txDetailsTotalFees": "Итого, сборы",
-  "txDetailsLockupNetworkFee": "Сетевая комиссия за блокировку",
+  "txDetailsLockupNetworkFee": "Сетевая комиссия за своп",
   "txDetailsRefundNetworkFee": "Сетевая комиссия за возврат",
   "txDetailsFeeExplanation": "Показаны комиссии за этот платёж.",
-  "txDetailsExpectedCredit": "Ожидаемое зачисление",
-  "txDetailsOriginalFunding": "Первоначальное финансирование",
+  "txDetailsExpectedCredit": "Ожидаемый платёж",
+  "txDetailsOriginalFunding": "Высланная сумма",
   "txDetailsLoading": "Загрузка",
   "transactionLabelReceiveNetworkFee": "Получение сетевой платы",
   "transactionLabelServerNetworkFees": "Фейсы сети сервера",
@@ -209,5 +209,9 @@
   "swapSettingsZeroConfWarningTitle": "Принимать неподтверждённые платежи?",
   "swapSettingsZeroConfWarningMessage": "Ваш своп завершается до того, как платёж провайдера свопа подтверждён. Пока он не подтверждён, этот платёж ещё может быть заменён, и вы можете потерять средства свопа.",
   "swapSettingsZeroConfWarningConfirm": "Принять риск",
-  "swapSettingsZeroConfWarningCancel": "Оставить выключенным"
+  "swapSettingsZeroConfWarningCancel": "Оставить выключенным",
+  "swapReviewTotalDebit": "Всего отправлено",
+  "swapRescueOwnLockupLabel": "Вы отправили",
+  "swapRescueProviderLockupLabel": "Зарезервировано для вас",
+  "swapReviewQuoteAdjustment": "Изменение курса"
 }

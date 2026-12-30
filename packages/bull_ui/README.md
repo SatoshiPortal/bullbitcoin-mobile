@@ -104,7 +104,7 @@ the field), `BullLabeledTextInput`, `BullSecretTextInput`, `BullPasteInput`, `Bu
 
 **Layout** — `BullScrollableColumn`, `BullStackedPage`, `BullPullableBody`.
 
-**Data display** — `BullAddressText`, `BullBadge`, `BullInfoBar`,
+**Data display** — `BullCopyValue`, `BullBadge`, `BullInfoBar`,
 `BullLabelChip`, `BullStatTile`, `BullText`, `BullOptionsTag`,
 `BullInfoCard`, `BullAlertCard`, `BullBackupOptionCard`, `BullBorderedTile`,
 `BullSettingsEntryItem`, `BullDetailsTable` + `BullDetailsTableItem`, `BullQrCode`, `BullInvoiceViewer`, `BullTransactionViewer`, and `BullConfirmationRow`.

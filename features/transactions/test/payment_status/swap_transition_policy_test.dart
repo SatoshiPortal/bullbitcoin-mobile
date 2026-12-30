@@ -46,7 +46,7 @@ void main() {
       );
 
   group('Boltz chain swap', () {
-    const external = ['Sending', 'Sent', 'Claimable', 'Claim broadcast'];
+    const external = ['Sending', 'Sent', 'Ready to claim', 'Claim sent'];
     const owned = [...external, 'Confirmed'];
     final toWallet = swap.copyWith(receiveWalletId: 'receiver');
 

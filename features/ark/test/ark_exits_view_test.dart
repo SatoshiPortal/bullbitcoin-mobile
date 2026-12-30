@@ -303,7 +303,7 @@ void main() {
       items(tester).where((i) => i.label == 'Claim transaction'),
       hasLength(1),
     );
-    expect(find.text('Claimable'), findsWidgets);
+    expect(find.text('Ready to claim'), findsWidgets);
     await tester.tap(find.text('observed-txid'));
     await tester.pumpAndSettle();
     expect(
@@ -474,7 +474,7 @@ void main() {
     );
     await tester.pumpWidget(app(h.screen));
     expect(find.text('Claiming'), findsOneWidget);
-    expect(find.text('Claimable'), findsNothing);
+    expect(find.text('Ready to claim'), findsNothing);
     await openDetail(tester);
     expect(
       find.text('Claim transaction sent. Waiting for confirmation.'),
@@ -523,7 +523,7 @@ void main() {
         items(tester).where((i) => i.label == 'Claim transaction'),
         isEmpty,
       );
-      expect(find.textContaining('Claimable at block'), findsNothing);
+      expect(find.textContaining('Ready to claim at block'), findsNothing);
     },
   );
   testWidgets('a long claim transaction id shows on one line, copies whole', (
@@ -979,7 +979,7 @@ void main() {
                 'Unknown',
                 'No exit observed',
                 'Pending',
-                'Claimable',
+                'Ready to claim',
                 'Claiming',
                 'Claimed',
                 'Failed',
@@ -988,7 +988,7 @@ void main() {
                 'Inconnu',
                 'Aucune sortie observée',
                 'En attente',
-                'Récupérable',
+                'Prêt à récupérer',
                 'Récupération',
                 'Récupéré',
                 'Échec',

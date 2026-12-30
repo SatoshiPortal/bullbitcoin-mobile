@@ -138,34 +138,30 @@ class _VirtualIbanDetails extends StatelessWidget {
                   const Gap(24),
                   BullDetailsTable(
                     items: [
-                      BullDetailsTableItem(
-                        label: context.loc.recipientsVirtualIbanIbanLabel,
-                        displayValue: virtualIban.iban,
-                        copyValue: virtualIban.iban,
-                        copiedMessage: copied,
+                      _copyRow(
+                        context.loc.recipientsVirtualIbanIbanLabel,
+                        virtualIban.iban,
+                        copied,
                       ),
-                      BullDetailsTableItem(
-                        label: context.loc.recipientsVirtualIbanRecipientName,
-                        displayValue: accountOwnerName,
-                        copyValue: accountOwnerName,
-                        copiedMessage: copied,
+                      _copyRow(
+                        context.loc.recipientsVirtualIbanRecipientName,
+                        accountOwnerName,
+                        copied,
                       ),
-                      BullDetailsTableItem(
-                        label: context.loc.recipientsVirtualIbanBankAddress,
-                        displayValue: virtualIban.bankAddress,
-                        copyValue: virtualIban.bankAddress,
-                        copiedMessage: copied,
+                      _copyRow(
+                        context.loc.recipientsVirtualIbanBankAddress,
+                        virtualIban.bankAddress,
+                        copied,
                       ),
                       if (virtualIban.ibanCountry case final country?)
                         BullDetailsTableItem(
                           label: context.loc.recipientsVirtualIbanCountry,
                           displayValue: country,
                         ),
-                      BullDetailsTableItem(
-                        label: context.loc.recipientsVirtualIbanBic,
-                        displayValue: virtualIban.bicCode,
-                        copyValue: virtualIban.bicCode,
-                        copiedMessage: copied,
+                      _copyRow(
+                        context.loc.recipientsVirtualIbanBic,
+                        virtualIban.bicCode,
+                        copied,
                       ),
                     ],
                   ),
@@ -193,4 +189,15 @@ class _VirtualIbanDetails extends StatelessWidget {
       ),
     );
   }
+
+  BullDetailsTableItem _copyRow(String label, String value, String copied) =>
+      BullDetailsTableItem(
+        label: label,
+        displayWidget: BullCopyValue(
+          value: value,
+          textAlign: TextAlign.end,
+          semanticsLabel: '$label: $value',
+          copiedMessage: copied,
+        ),
+      );
 }

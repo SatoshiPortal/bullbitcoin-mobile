@@ -55,25 +55,9 @@
   "@addressViewerTitle": {
     "description": "Title shown in the address detail dialog"
   },
-  "viewerTapToCopy": "Tap to copy",
-  "@viewerTapToCopy": {
-    "description": "Hint text in viewer detail dialogs"
-  },
   "viewerViewInExplorer": "View in explorer",
   "@viewerViewInExplorer": {
     "description": "Button to open address or transaction in block explorer"
-  },
-  "viewerCopyLink": "Copy link",
-  "@viewerCopyLink": {
-    "description": "Button to copy the block explorer URL to clipboard"
-  },
-  "viewerAddressTab": "Address",
-  "@viewerAddressTab": {
-    "description": "Segment label to show/copy the bare address in the address viewer dialog"
-  },
-  "viewerPaymentUriTab": "Payment URI",
-  "@viewerPaymentUriTab": {
-    "description": "Segment label to show/copy the BIP21 payment URI in the address viewer dialog"
   },
   "addressViewErrorWalletNotFound": "This wallet could not be found.",
   "@addressViewErrorWalletNotFound": {
@@ -130,5 +114,13 @@
   "sendTo": "To",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
+  },
+  "copyDialogButton": "Copy",
+  "@copyDialogButton": {
+    "description": "Address sheet action"
+  },
+  "detailsShare": "Share",
+  "@detailsShare": {
+    "description": "Address sheet action"
   }
 }

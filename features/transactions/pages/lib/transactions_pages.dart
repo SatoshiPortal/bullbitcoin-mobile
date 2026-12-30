@@ -58,6 +58,7 @@ export 'src/transaction_history_page.dart'
     show
         TransactionHistoryDirection,
         TransactionHistoryEmptyData,
+        TransactionHistoryFiatBuilder,
         TransactionHistoryRow,
         TransactionHistoryRowData,
         TransactionHistoryStatusData,

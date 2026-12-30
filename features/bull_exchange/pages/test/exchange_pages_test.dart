@@ -410,15 +410,13 @@ void main() {
           showDescription: true,
           rows: [
             (
-              icon: BullIcons.currencyBitcoin,
-              iconColor: null,
+              markerColor: const Color(0xFFF7931A),
               title: 'Bitcoin',
               address: 'tb1qa7jw5vxv0gak4tjwf6m4l9kmc34mr89usc2v2p',
               onTap: () => opened.add('Bitcoin'),
             ),
             (
-              icon: BullIcons.waterDrop,
-              iconColor: null,
+              markerColor: const Color(0xFF2FA7A0),
               title: 'Liquid',
               address: null,
               onTap: () => opened.add('Liquid'),

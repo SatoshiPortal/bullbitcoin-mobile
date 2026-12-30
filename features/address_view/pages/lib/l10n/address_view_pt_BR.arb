@@ -52,11 +52,7 @@
     "description": "Error title when something goes wrong"
   },
   "addressViewerTitle": "Endereço",
-  "viewerTapToCopy": "Toque para copiar",
   "viewerViewInExplorer": "Ver no explorador",
-  "viewerCopyLink": "Copiar link",
-  "viewerAddressTab": "Endereço",
-  "viewerPaymentUriTab": "URI de pagamento",
   "addressViewErrorWalletNotFound": "Não foi possível encontrar esta carteira.",
   "addressViewErrorLoadFailed": "Não foi possível carregar seus endereços. Tente novamente.",
   "copiedToClipboard": "Copiado para a área de transferência",
@@ -80,5 +76,7 @@
   "sendTo": "Para",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  }
+  },
+  "copyDialogButton": "Entendido",
+  "detailsShare": "Compartilhar"
 }

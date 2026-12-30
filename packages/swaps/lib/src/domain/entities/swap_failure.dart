@@ -66,10 +66,17 @@ final class SwapsRefundNotFinalFailure extends SwapsFailure {
   const SwapsRefundNotFinalFailure([super.logMessage]);
 }
 
-/// The user's own chain server does not list Boltz's lockup yet: nothing
-/// was signed, and the claim is tried again shortly.
+/// The user's own chain server does not list Boltz's lockup yet, or lists it
+/// unconfirmed when the claim waits for a confirmation: nothing was signed,
+/// and the claim is tried again.
 final class SwapsLockupNotVisibleFailure extends SwapsFailure {
-  const SwapsLockupNotVisibleFailure([super.logMessage]);
+  final bool awaitingConfirmation;
+
+  const SwapsLockupNotVisibleFailure([super.logMessage])
+    : awaitingConfirmation = false;
+
+  const SwapsLockupNotVisibleFailure.awaitingConfirmation([super.logMessage])
+    : awaitingConfirmation = true;
 }
 
 /// Boltz's lockup is spent by a confirmed transaction that is not our claim:

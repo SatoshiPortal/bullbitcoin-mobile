@@ -93,7 +93,7 @@ void main() {
     when(
       () => getTransactionsUsecase.execute(
         walletId: any(named: 'walletId'),
-        includeExchangeOrders: false,
+        exchangeOrdersMode: ExchangeOrdersMode.skip,
       ),
     ).thenAnswer(
       (_) async => Ok(
@@ -127,7 +127,7 @@ void main() {
     when(
       () => getTransactionsUsecase.execute(
         walletId: any(named: 'walletId'),
-        includeExchangeOrders: false,
+        exchangeOrdersMode: ExchangeOrdersMode.skip,
       ),
     ).thenAnswer(
       (_) async => const Ok(
@@ -158,7 +158,7 @@ void main() {
     when(
       () => getTransactionsUsecase.execute(
         walletId: any(named: 'walletId'),
-        includeExchangeOrders: false,
+        exchangeOrdersMode: ExchangeOrdersMode.skip,
       ),
     ).thenAnswer(
       (_) async => const Ok(
@@ -174,7 +174,7 @@ void main() {
     verify(
       () => getTransactionsUsecase.execute(
         walletId: any(named: 'walletId'),
-        includeExchangeOrders: false,
+        exchangeOrdersMode: ExchangeOrdersMode.skip,
       ),
     ).called(1);
     verifyNever(
@@ -197,7 +197,7 @@ void main() {
       verifyNever(
         () => getTransactionsUsecase.execute(
           walletId: any(named: 'walletId'),
-          includeExchangeOrders: false,
+          exchangeOrdersMode: ExchangeOrdersMode.skip,
         ),
       );
       full.complete(
@@ -230,7 +230,7 @@ void main() {
     verifyNever(
       () => getTransactionsUsecase.execute(
         walletId: any(named: 'walletId'),
-        includeExchangeOrders: false,
+        exchangeOrdersMode: ExchangeOrdersMode.skip,
       ),
     );
     full.complete(
@@ -254,7 +254,7 @@ void main() {
     when(
       () => getTransactionsUsecase.execute(
         walletId: any(named: 'walletId'),
-        includeExchangeOrders: false,
+        exchangeOrdersMode: ExchangeOrdersMode.skip,
       ),
     ).thenAnswer(
       (_) async => Ok(
@@ -290,7 +290,7 @@ void main() {
     when(
       () => getTransactionsUsecase.execute(
         walletId: any(named: 'walletId'),
-        includeExchangeOrders: false,
+        exchangeOrdersMode: ExchangeOrdersMode.skip,
       ),
     ).thenAnswer((_) => local.future);
     final load = cubit.loadTxs();
@@ -315,7 +315,7 @@ void main() {
     when(
       () => getTransactionsUsecase.execute(
         walletId: any(named: 'walletId'),
-        includeExchangeOrders: false,
+        exchangeOrdersMode: ExchangeOrdersMode.skip,
       ),
     ).thenAnswer(
       (_) async => Ok(

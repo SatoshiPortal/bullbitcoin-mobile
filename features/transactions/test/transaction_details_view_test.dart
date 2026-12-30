@@ -1,4 +1,5 @@
 import 'package:transactions_pages/transactions_pages.dart';
+import 'package:bitcoin_price/testing.dart';
 
 import 'dart:async';
 import 'dart:io';
@@ -322,11 +323,15 @@ void main() {
                   child: content,
                 )
               : content;
+          final priced = MultiBlocProvider(
+            providers: [BitcoinPriceFixture.prices()],
+            child: amounts,
+          );
           return mempoolLinks == null
-              ? amounts
+              ? priced
               : RepositoryProvider<MempoolLinks>.value(
                   value: mempoolLinks,
-                  child: amounts,
+                  child: priced,
                 );
         },
         theme: AppTheme.themeData(theme),
@@ -534,8 +539,8 @@ void main() {
       expect(sheet.rows.map((line) => line.value), ['−27 sats', '−34 sats']);
       expect(sheet.total.value, '−61 sats');
       expect(sheet.afterTotal.map((line) => (line.label, line.value)), [
-        ('Lockup amount', '−1,034 sats'),
-        ('Total debit', '−1,061 sats'),
+        ('Amount sent to swap', '−1,034 sats'),
+        ('Total sent', '−1,061 sats'),
       ]);
     },
   );
@@ -793,10 +798,7 @@ void main() {
           find.byType(BullIdentifierSheet),
         );
         expect(sheet.value, address);
-        expect(
-          sheet.title,
-          extra == null ? 'Unconfidential address' : 'Address',
-        );
+        expect(sheet.title, extra == null ? 'Non-private address' : 'Address');
         await tester.tap(find.text('COPY'));
         // The copy confirmation schedules its own dismissal.
         await tester.pump();

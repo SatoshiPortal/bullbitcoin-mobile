@@ -94,7 +94,7 @@ class _DcaPayoutViewState extends State<DcaPayoutView> {
           context,
           isLiquid: wallet.rail == BtcNetwork.liquid,
         ),
-        leading: ExchangeRailIcon(wallet.rail),
+        leading: ExchangeRailMarker(wallet.rail),
         selected: switch (_choice) {
           _AppWallet(wallet: final chosen) => chosen == wallet,
           _LightningAddress() || _ExternalBitcoin() || null => false,
@@ -136,7 +136,7 @@ class _DcaPayoutViewState extends State<DcaPayoutView> {
                     final saved? => context.loc.exchangeYourDefault(saved),
                     null => context.loc.dcaWalletLightningSubtitle,
                   },
-                  leading: const ExchangeRailIcon(BtcNetwork.lightning),
+                  leading: const ExchangeRailMarker(BtcNetwork.lightning),
                   selected: choice is _LightningAddress,
                   enabled: !resolving,
                   onTap: () => _choose(const _LightningAddress()),

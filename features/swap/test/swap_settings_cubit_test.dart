@@ -5,6 +5,7 @@ import 'package:primitives/primitives.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:swap_feature/src/domain/usecases/check_swap_server_usecase.dart';
+import 'package:swap_feature/src/domain/usecases/get_swap_developer_mode_usecase.dart';
 import 'package:swap_feature/src/domain/usecases/get_swap_route_settings_usecase.dart';
 import 'package:swap_feature/src/domain/usecases/get_swap_server_usecase.dart';
 import 'package:swap_feature/src/domain/usecases/get_zero_conf_policy_usecase.dart';
@@ -32,6 +33,9 @@ class _MockGetZeroConfPolicyUsecase extends Mock
 class _MockSetZeroConfPolicyUsecase extends Mock
     implements SetZeroConfPolicyUsecase {}
 
+class _MockGetSwapDeveloperModeUsecase extends Mock
+    implements GetSwapDeveloperModeUsecase {}
+
 void main() {
   late _MockGetSwapRouteSettingsUsecase getSettings;
   late _MockSetSwapRouteOverrideUsecase setOverride;
@@ -40,6 +44,7 @@ void main() {
   late _MockCheckSwapServerUsecase checkServer;
   late _MockGetZeroConfPolicyUsecase getZeroConf;
   late _MockSetZeroConfPolicyUsecase setZeroConf;
+  late _MockGetSwapDeveloperModeUsecase getDeveloperMode;
 
   setUpAll(() {
     registerFallbackValue(SwapRouteOverride.boltz);
@@ -55,6 +60,8 @@ void main() {
     checkServer = _MockCheckSwapServerUsecase();
     getZeroConf = _MockGetZeroConfPolicyUsecase();
     setZeroConf = _MockSetZeroConfPolicyUsecase();
+    getDeveloperMode = _MockGetSwapDeveloperModeUsecase();
+    when(() => getDeveloperMode.execute()).thenAnswer((_) async => false);
     when(() => getZeroConf.execute(any()))
         .thenAnswer((_) async => const Ok(ZeroConfPolicy()));
     when(
@@ -81,7 +88,21 @@ void main() {
     checkSwapServerUsecase: checkServer,
     getZeroConfPolicyUsecase: getZeroConf,
     setZeroConfPolicyUsecase: setZeroConf,
+    getSwapDeveloperModeUsecase: getDeveloperMode,
   );
+
+  test('loads whether developer mode is on', () async {
+    final cubit = build();
+    addTearDown(cubit.close);
+    await cubit.load();
+    expect(cubit.state.developerMode, isFalse);
+
+    when(() => getDeveloperMode.execute()).thenAnswer((_) async => true);
+    final developer = build();
+    addTearDown(developer.close);
+    await developer.load();
+    expect(developer.state.developerMode, isTrue);
+  });
 
   test('loads the zero-conf choice of the environment in use', () async {
     when(() => getZeroConf.execute(NetworkEnv.mainnet)).thenAnswer(

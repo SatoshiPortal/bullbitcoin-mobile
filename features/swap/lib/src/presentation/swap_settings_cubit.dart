@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../domain/usecases/check_swap_server_usecase.dart';
+import '../domain/usecases/get_swap_developer_mode_usecase.dart';
 import '../domain/usecases/get_swap_route_settings_usecase.dart';
 import '../domain/usecases/get_swap_server_usecase.dart';
 import '../domain/usecases/get_zero_conf_policy_usecase.dart';
@@ -23,6 +24,7 @@ class SwapSettingsCubit extends Cubit<SwapSettingsState> {
     required this._checkSwapServerUsecase,
     required this._getZeroConfPolicyUsecase,
     required this._setZeroConfPolicyUsecase,
+    required this._getSwapDeveloperModeUsecase,
   }) : super(const SwapSettingsState());
 
   final GetSwapRouteSettingsUsecase _getSwapRouteSettingsUsecase;
@@ -32,6 +34,7 @@ class SwapSettingsCubit extends Cubit<SwapSettingsState> {
   final CheckSwapServerUsecase _checkSwapServerUsecase;
   final GetZeroConfPolicyUsecase _getZeroConfPolicyUsecase;
   final SetZeroConfPolicyUsecase _setZeroConfPolicyUsecase;
+  final GetSwapDeveloperModeUsecase _getSwapDeveloperModeUsecase;
 
   Future<void> load() async {
     final swapServer = await _getSwapServerUsecase.execute();
@@ -59,6 +62,9 @@ class SwapSettingsCubit extends Cubit<SwapSettingsState> {
         emit(state.copyWith(failure: failure));
         return;
     }
+    final developerMode = await _getSwapDeveloperModeUsecase.execute();
+    if (isClosed) return;
+    emit(state.copyWith(developerMode: developerMode));
     final routeSettings = await _getSwapRouteSettingsUsecase.execute();
     if (isClosed) return;
     switch (routeSettings) {

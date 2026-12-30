@@ -7,6 +7,13 @@ import 'package:material_ui/material_ui.dart';
 
 enum TransactionHistoryDirection { incoming, outgoing, transfer, exchange }
 
+/// The host provides a fiat quote styled for the line under a Bitcoin amount,
+/// without linking this page package to the price feature.
+typedef TransactionHistoryFiatBuilder = Widget Function(
+  BuildContext context,
+  TextStyle style,
+);
+
 /// Resolved labels and presentation for a row. The amount and notes are slots
 /// so the app can retain its amount preferences and label rendering.
 class TransactionHistoryRowData {
@@ -16,6 +23,10 @@ class TransactionHistoryRowData {
   final Widget? amount;
   final int? signedSats;
   final String? amountLabel;
+
+  /// Shows [signedSats] as Home does: the number without its unit, with this
+  /// fiat quote under it.
+  final TransactionHistoryFiatBuilder? fiat;
   final List<Widget> labels;
   final TransactionHistoryStatusData status;
   final VoidCallback onTap;
@@ -27,6 +38,7 @@ class TransactionHistoryRowData {
     this.amount,
     this.signedSats,
     this.amountLabel,
+    this.fiat,
     required this.status,
     required this.onTap,
     this.labels = const [],
@@ -80,6 +92,51 @@ class TransactionHistoryRow extends StatelessWidget {
     return '$hidden ${label.substring(space + 1)}';
   }
 
+  static Widget _bitcoinAmount(
+    BuildContext context,
+    int sats, {
+    required bool showPositiveSign,
+    required TextStyle style,
+    required TransactionHistoryFiatBuilder? fiat,
+  }) {
+    if (fiat == null) {
+      return BullAmount.signedSats(
+        sats,
+        interactive: false,
+        showPositiveSign: showPositiveSign,
+        style: style,
+        textAlign: TextAlign.end,
+      );
+    }
+    return BullAmount.signedSats(
+      sats,
+      interactive: false,
+      contentBuilder: (context, unit, hidden) {
+        final locale = bullDateLocale(context);
+        final magnitude = bullSatsMagnitude(sats.abs(), unit, locale);
+        final sign = hidden || sats == 0
+            ? BullAmountSign.none
+            : sats.isNegative
+            ? BullAmountSign.debit
+            : showPositiveSign
+            ? BullAmountSign.credit
+            : BullAmountSign.none;
+        final text = bullSignedAmount(magnitude, sign, locale: locale);
+        return Text(
+          hidden ? TransactionsLocalizations.of(context).amountHidden : text,
+          semanticsLabel: hidden
+              ? BullUiLocalizations.of(context).amountHiddenSemantics
+              : '$text ${unit.code}',
+          style: style.copyWith(
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+          textAlign: TextAlign.end,
+          maxLines: 1,
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
@@ -101,19 +158,21 @@ class TransactionHistoryRow extends StatelessWidget {
               (highlightPendingIncoming || data.status.stateLabel != null)
         ? colors.success
         : colors.text;
+    final fiat = data.fiat;
     final amount = switch ((data.amount, data.signedSats, data.amountLabel)) {
       (final child?, _, _) => child,
-      (_, final sats?, _) => BullAmount.signedSats(
+      (_, final sats?, _) => _bitcoinAmount(
+        context,
         outgoing
             ? -sats.abs()
             : direction == TransactionHistoryDirection.transfer
             ? sats
             : sats.abs(),
-        interactive: false,
         showPositiveSign: incoming || outgoing,
-        style: style,
-        color: sats == 0 && !failed ? colors.text : amountColor,
-        textAlign: TextAlign.end,
+        style: style.copyWith(
+          color: sats == 0 && !failed ? colors.text : amountColor,
+        ),
+        fiat: fiat,
       ),
       (_, _, final label?) => Text(
         hidden
@@ -141,6 +200,28 @@ class TransactionHistoryRow extends StatelessWidget {
             fit: BoxFit.scaleDown,
             alignment: AlignmentDirectional.centerEnd,
             child: amount,
+          );
+    final amountColumn =
+        data.amount != null || fiat == null || data.signedSats == null
+        ? fittedAmount
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              fittedAmount,
+              const Gap(2),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerEnd,
+                child: fiat(
+                  context,
+                  context.bullType.caption.copyWith(
+                    color: colors.textMuted,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ],
           );
     final statusAction = onStatusTap;
     final statusLabel = subtitle ?? data.status.label;
@@ -175,7 +256,7 @@ class TransactionHistoryRow extends StatelessWidget {
                 builder: (context, constraints) => large
                     ? Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [details, const Gap(4), fittedAmount],
+                        children: [details, const Gap(4), amountColumn],
                       )
                     : Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -186,7 +267,7 @@ class TransactionHistoryRow extends StatelessWidget {
                             constraints: BoxConstraints(
                               maxWidth: constraints.maxWidth * .48,
                             ),
-                            child: fittedAmount,
+                            child: amountColumn,
                           ),
                         ],
                       ),

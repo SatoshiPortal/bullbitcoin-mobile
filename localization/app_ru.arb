@@ -797,5 +797,6 @@
   "walletSpendBusy": "Кошелёк занят. Повторите попытку через минуту.",
   "walletDetailLiquidNote": "Для расходов. Храните сбережения в биткоине.",
   "walletDetailLiquidWhy": "Почему?",
-  "walletDetailConsolidationHint": "Слишком много выходов могут нарушить стабильную работу кошелька."
+  "walletDetailConsolidationHint": "Слишком много выходов могут нарушить стабильную работу кошелька.",
+  "sendTotalDebited": "Всего отправлено"
 }

@@ -52,11 +52,7 @@
     "description": "Description for the coming soon dialog when trying to view change addresses"
   },
   "addressViewerTitle": "ঠিকানা",
-  "viewerTapToCopy": "কপি করতে ট্যাপ করুন",
   "viewerViewInExplorer": "এক্সপ্লোরারে দেখুন",
-  "viewerCopyLink": "লিঙ্ক কপি করুন",
-  "viewerAddressTab": "ঠিকানা",
-  "viewerPaymentUriTab": "পেমেন্ট URI",
   "addressViewErrorWalletNotFound": "এই ওয়ালেটটি খুঁজে পাওয়া যায়নি।",
   "addressViewErrorLoadFailed": "আপনার ঠিকানাগুলো লোড করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
   "copiedToClipboard": "ক্লিপবোর্ডে কপি করা হয়েছে",
@@ -80,5 +76,7 @@
   "sendTo": "প্রাপক",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  }
+  },
+  "copyDialogButton": "কপি",
+  "detailsShare": "শেয়ার করুন"
 }

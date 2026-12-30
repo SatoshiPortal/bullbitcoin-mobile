@@ -52,11 +52,7 @@
     "description": "Description for the coming soon dialog when trying to view change addresses"
   },
   "addressViewerTitle": "العنوان",
-  "viewerTapToCopy": "انقر للنسخ",
   "viewerViewInExplorer": "عرض في المستكشف",
-  "viewerCopyLink": "انسخ الرابط",
-  "viewerAddressTab": "العنوان",
-  "viewerPaymentUriTab": "رابط الدفع (URI)",
   "addressViewErrorWalletNotFound": "لم يتم العثور على هذه المحفظة.",
   "addressViewErrorLoadFailed": "تعذر تحميل عناوينك. يرجى المحاولة مرة أخرى.",
   "copiedToClipboard": "تم النسخ إلى الحافظة",
@@ -80,5 +76,7 @@
   "sendTo": "إلى",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  }
+  },
+  "copyDialogButton": "نسخ",
+  "detailsShare": "مشاركة"
 }

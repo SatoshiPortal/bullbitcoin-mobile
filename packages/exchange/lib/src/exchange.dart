@@ -20,7 +20,11 @@ import 'data/bbx_api_virtual_iban_repository.dart';
 import 'data/exchange_call_classifier.dart';
 import 'data/exchange_notification_service.dart';
 import 'data/exchange_kyc_configuration_repository.dart';
+import 'data/exchange_order_cache_coordinator.dart';
 import 'data/pending_orders.dart';
+import 'data/storage/exchange_account_fingerprint.dart';
+import 'data/storage/exchange_credential_storage.dart';
+import 'data/storage/exchange_order_cache_storage.dart';
 import 'domain/entities/announcement.dart';
 import 'domain/entities/btc_network.dart';
 import 'domain/entities/confidential_sepa_availability.dart';
@@ -207,6 +211,7 @@ final class Exchange {
     Uri? paymentReturnUrl,
     ExchangeKycSetup? kyc,
     ExchangeAccessLifecycle? access,
+    ExchangeCredentialStorage? credentialStorage,
     Preferences? sessionPreferences,
     ExchangeWebAuthEndpoints? webAuthEndpoints,
     ExchangeBasicAuthStore? basicAuth,
@@ -218,6 +223,7 @@ final class Exchange {
     paymentReturnUrl: paymentReturnUrl,
     kyc: kyc,
     access: access,
+    credentialStorage: credentialStorage,
     sessionPreferences: sessionPreferences,
     webAuthEndpoints: webAuthEndpoints,
     basicAuth: basicAuth,
@@ -237,10 +243,27 @@ final class Exchange {
     Uri? paymentReturnUrl,
     ExchangeKycSetup? kyc,
     ExchangeAccessLifecycle? access,
+    ExchangeCredentialStorage? credentialStorage,
     Preferences? sessionPreferences,
     ExchangeWebAuthEndpoints? webAuthEndpoints,
     ExchangeBasicAuthStore? basicAuth,
   }) {
+    final ExchangeOrderCacheStorage? orderCacheStorage =
+        switch (credentialStorage) {
+          final ExchangeStoreCarrier carrier => ExchangeOrderCacheStorage(
+            carrier.exchangeStore,
+          ),
+          _ => null,
+        };
+    final orderCacheCoordinator = ExchangeOrderCacheCoordinator();
+    final accessWatchSub = orderCacheStorage == null
+        ? null
+        : access?.watch().listen((state) {
+            if (state.signedInSession == null) {
+              orderCacheCoordinator.retainOnlySession(null);
+            }
+          });
+
     Future<Result<InventorySession, ExchangeFailure>> sessionSnapshot() async =>
         (await readSession()).map(
           (session) => (
@@ -254,10 +277,39 @@ final class Exchange {
           ),
         );
 
-    Future<Result<T, ExchangeFailure>> withClient<T>(
-      Future<Result<T, ExchangeFailure>> Function(Bbx) operation, {
+    CacheSessionKey? cacheSessionKeyOf(InventorySession s) {
+      final key = s.apiKey;
+      if (key == null || key.isEmpty) {
+        orderCacheCoordinator.retainOnlySession(null);
+        return null;
+      }
+      final sessionKey = (
+        environment: s.environment,
+        epoch: s.epoch,
+        fingerprint: fingerprintOfApiKey(key),
+      );
+      orderCacheCoordinator.retainOnlySession(sessionKey);
+      return sessionKey;
+    }
+
+    Future<Result<CacheSessionKey?, ExchangeFailure>> cacheSession() async =>
+        (await sessionSnapshot()).map(cacheSessionKeyOf);
+
+    bool matchesCacheSession(InventorySession s, CacheSessionKey expected) {
+      final key = s.apiKey;
+      return key != null &&
+          key.isNotEmpty &&
+          s.environment == expected.environment &&
+          s.epoch == expected.epoch &&
+          fingerprintOfApiKey(key) == expected.fingerprint;
+    }
+
+    Future<Result<T, ExchangeFailure>> withClientAndSession<T>(
+      Future<Result<T, ExchangeFailure>> Function(Bbx, InventorySession)
+      operation, {
       ExchangeEnvironment? environment,
       ExchangeSession? expectedSession,
+      CacheSessionKey? expectedCacheSession,
       ExchangeFailure Function()? credentialReadFailure,
       _CompletionCheck completionCheck = _CompletionCheck.none,
     }) async {
@@ -276,6 +328,10 @@ final class Exchange {
                     value.environment != expectedSession.environment ||
                     value.epoch != expectedSession.epoch):
           return const Err(ExchangeOperationStaleFailure());
+        case Ok(:final value)
+            when expectedCacheSession != null &&
+                !matchesCacheSession(value, expectedCacheSession):
+          return const Err(ExchangeOperationStaleFailure());
         case Ok(:final value):
           var stale = false;
           Future<Result<String?, BbxCredentialUnavailableFailure>>
@@ -283,7 +339,9 @@ final class Exchange {
             if (await sessionSnapshot() case Ok(value: final current)
                 when current == value &&
                     (expectedSession == null ||
-                        access?.session == expectedSession)) {
+                        access?.session == expectedSession) &&
+                    (expectedCacheSession == null ||
+                        matchesCacheSession(current, expectedCacheSession))) {
               return Ok(value.apiKey);
             }
             stale = true;
@@ -291,7 +349,7 @@ final class Exchange {
           }
           final client = openClient(value.endpoint, readKey);
           try {
-            final result = await operation(client);
+            final result = await operation(client, value);
             // A committed write remains successful even if the session
             // changes before its response arrives. An unknown recipient save
             // also belongs to the session that sent it: it may have committed,
@@ -330,6 +388,22 @@ final class Exchange {
       }
     }
 
+    Future<Result<T, ExchangeFailure>> withClient<T>(
+      Future<Result<T, ExchangeFailure>> Function(Bbx) operation, {
+      ExchangeEnvironment? environment,
+      ExchangeSession? expectedSession,
+      CacheSessionKey? expectedCacheSession,
+      ExchangeFailure Function()? credentialReadFailure,
+      _CompletionCheck completionCheck = _CompletionCheck.none,
+    }) => withClientAndSession<T>(
+      (client, _) => operation(client),
+      environment: environment,
+      expectedSession: expectedSession,
+      expectedCacheSession: expectedCacheSession,
+      credentialReadFailure: credentialReadFailure,
+      completionCheck: completionCheck,
+    );
+
     Future<Result<void, ExchangeFailure>> sendChatMessage({
       required String text,
       List<SupportChatMessageAttachment>? attachments,
@@ -351,11 +425,23 @@ final class Exchange {
       ExchangeLimitOrderProblem problem,
       Future<Result<T, ExchangeFailure>> Function(BbxApiLimitOrderRepository)
       call,
-    ) => withClient(
-      (client) => call(BbxApiLimitOrderRepository(client)),
+    ) => withClientAndSession(
+      (client, snapshot) => call(
+        BbxApiLimitOrderRepository(
+          client,
+          cacheStorage: orderCacheStorage,
+          coordinator: orderCacheCoordinator,
+          session: cacheSessionKeyOf(snapshot),
+          isCurrentSession: () async => switch (await sessionSnapshot()) {
+            Ok(value: final current) => current == snapshot,
+            Err() => false,
+          },
+        ),
+      ),
       credentialReadFailure: () =>
           ExchangeLimitOrderFailure(problem, 'Exchange credential unavailable'),
     );
+
     final fundingReturnUrl =
         paymentReturnUrl ?? Uri.parse('https://app.bullbitcoin.com');
     Future<ExchangeRead<T>> fundRead<T>(
@@ -507,16 +593,23 @@ final class Exchange {
       ),
       (environment) => BbxApiOrderRepository(
         isTestnet: environment == ExchangeEnvironment.testnet,
-        read: <T>(operation) => withClient<T>(
-          (client) => operation(client),
-          environment: environment,
-          completionCheck: _CompletionCheck.read,
-        ),
-        write: <T>(operation) => withClient<T>(
-          (client) => operation(client),
-          environment: environment,
-          completionCheck: _CompletionCheck.write,
-        ),
+        cacheStorage: orderCacheStorage,
+        coordinator: orderCacheCoordinator,
+        readSession: cacheSession,
+        read: <T>(operation, {CacheSessionKey? expectedSession}) =>
+            withClient<T>(
+              (client) => operation(client),
+              environment: environment,
+              expectedCacheSession: expectedSession,
+              completionCheck: _CompletionCheck.read,
+            ),
+        write: <T>(operation, {CacheSessionKey? expectedSession}) =>
+            withClient<T>(
+              (client) => operation(client),
+              environment: environment,
+              expectedCacheSession: expectedSession,
+              completionCheck: _CompletionCheck.write,
+            ),
       ),
       (
         getMessages: ({page, pageSize}) => withClient(
@@ -574,13 +667,37 @@ final class Exchange {
         close: () async {
           if (closed) return;
           closed = true;
+          await accessWatchSub?.cancel();
+          orderCacheCoordinator.retainOnlySession(null);
           await notificationService?.dispose();
         },
       ),
       ExchangeLimitOrdersImpl(
+        listCached: () async {
+          final sessionKey = switch (await cacheSession()) {
+            Ok(:final value) => value,
+            Err() => null,
+          };
+          if (sessionKey == null) return const Ok(<LimitOrder>[]);
+          final cached = await BbxApiLimitOrderRepository.listActiveCached(
+            storage: orderCacheStorage,
+            coordinator: orderCacheCoordinator,
+            session: sessionKey,
+          );
+          final afterKey = switch (await cacheSession()) {
+            Ok(:final value) => value,
+            Err() => null,
+          };
+          if (afterKey != sessionKey) return const Ok(<LimitOrder>[]);
+          return cached;
+        },
         list: () => limitOrder(
           ExchangeLimitOrderProblem.load,
           (repository) => repository.listActive(),
+        ),
+        listAuthorized: () => limitOrder(
+          ExchangeLimitOrderProblem.load,
+          (repository) => repository.listActiveAuthorized(),
         ),
         listRecent: () => limitOrder(
           ExchangeLimitOrderProblem.load,
@@ -590,15 +707,38 @@ final class Exchange {
           ExchangeLimitOrderProblem.load,
           (repository) => repository.get(id),
         ),
-        create: (draft) async {
-          return switch (await withClient<ExchangeWrite<LimitOrder>>(
-            (client) async =>
-                Ok(await BbxApiLimitOrderRepository(client).create(draft)),
-            completionCheck: _CompletionCheck.write,
-          )) {
+        create: (draft) async =>
+            switch (await withClientAndSession<ExchangeWrite<LimitOrder>>(
+              (client, snapshot) async => Ok(
+                await BbxApiLimitOrderRepository(
+                  client,
+                  cacheStorage: orderCacheStorage,
+                  coordinator: orderCacheCoordinator,
+                  session: cacheSessionKeyOf(snapshot),
+                ).create(draft),
+              ),
+              completionCheck: _CompletionCheck.write,
+            )) {
+              Ok(:final value) => value,
+              Err(:final failure) => writeNotRun<LimitOrder>(failure),
+            },
+        recordRecoveredCreation: (order, expectedSession) async {
+          if (access != null && access.session != expectedSession) return;
+          final sessionKey = switch (await cacheSession()) {
             Ok(:final value) => value,
-            Err(:final failure) => writeNotRun<LimitOrder>(failure),
+            Err() => null,
           };
+          if (sessionKey == null ||
+              sessionKey.environment != expectedSession.environment ||
+              sessionKey.epoch != expectedSession.epoch) {
+            return;
+          }
+          await BbxApiLimitOrderRepository.recordRecoveredCreation(
+            order: order,
+            storage: orderCacheStorage,
+            coordinator: orderCacheCoordinator,
+            session: sessionKey,
+          );
         },
         cancel: (id) => limitOrder(
           ExchangeLimitOrderProblem.cancel,

@@ -79,6 +79,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
+        BullWalletBadge,
+        BullWalletBadgeKind,
         BullActionStack,
         BullAmount,
         BullKeyboardActions,
@@ -2803,12 +2805,8 @@ Widget _sendFromRow(BuildContext context, SendState state, {Widget? trailing}) {
   if (selected == null) return const SizedBox.shrink();
   final locked =
       state.usesSelectedInputsOnly || state.selectedBitcoinWallet == null;
-  Widget coin({required bool isLiquid}) => BullIcon(
-    isLiquid ? BullIcons.waterDrop : BullIcons.currencyBitcoin,
-    size: 22,
-    color: isLiquid
-        ? context.appColors.liquidTeal
-        : context.appColors.bitcoinOrange,
+  Widget coin({required bool isLiquid}) => BullWalletBadge(
+    kind: isLiquid ? BullWalletBadgeKind.liquid : BullWalletBadgeKind.bitcoin,
   );
   final wallets = state.selectableWallets;
   return BullDropdown<String>(

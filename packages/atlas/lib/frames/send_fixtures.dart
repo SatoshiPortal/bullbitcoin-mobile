@@ -22,14 +22,11 @@ const sendDemoInvoiceSats = 1000;
 
 const sendDemoAmount = 250000;
 const sendDemoNote = 'Coffee';
-const sendDemoExplorerUrl =
-    'https://explorer.invalid/address/$sendDemoBitcoinAddress';
 
 enum SendRecipientFixture {
   empty(),
   recognized(
     value: sendDemoBitcoinAddress,
-    explorerUrl: sendDemoExplorerUrl,
     showSettings: true,
     nextVariant: 'amount',
   ),
@@ -56,7 +53,6 @@ enum SendRecipientFixture {
   liquid(standalone: true, kind: SendDestinationKind.liquid);
 
   final String value;
-  final String? explorerUrl;
   final int? amountSat;
   final SendDestinationKind kind;
   final SendDestinationError? error;
@@ -67,7 +63,6 @@ enum SendRecipientFixture {
 
   const SendRecipientFixture({
     this.value = '',
-    this.explorerUrl,
     this.amountSat,
     this.kind = SendDestinationKind.bitcoin,
     this.error,

@@ -1882,5 +1882,6 @@
   "walletSpendBusy": "Peněženka je zaneprázdněná. Zkuste to za chvíli znovu.",
   "walletDetailLiquidNote": "Na utrácení. Úspory mějte v bitcoinu.",
   "walletDetailLiquidWhy": "Proč?",
-  "walletDetailConsolidationHint": "Příliš mnoho výstupů může způsobit nestabilitu peněženky."
+  "walletDetailConsolidationHint": "Příliš mnoho výstupů může způsobit nestabilitu peněženky.",
+  "sendTotalDebited": "Celkem odesláno"
 }

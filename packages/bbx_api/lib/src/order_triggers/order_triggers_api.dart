@@ -1,4 +1,5 @@
 import 'package:bbx_api/src/bbx_failure.dart';
+import 'package:bbx_api/src/bbx_format_exception.dart';
 import 'package:bbx_api/src/bbx_transport.dart';
 import 'package:bbx_api/src/json.dart';
 import 'package:bbx_api/src/order_triggers/dca.dart';
@@ -49,15 +50,19 @@ final class OrderTriggersApi {
     },
   );
 
-  /// One page of the user's limit orders, newest first. A missing element
-  /// list is empty.
+  /// One page of the user's limit orders, newest first.
+  ///
+  /// When [requireElements] is false, a missing element list is empty.
+  /// When [requireElements] is true, a missing element list or an order with
+  /// an empty [LimitOrder.limitOrderId] fails with [BbxResponseFormatFailure].
   Future<Result<List<LimitOrder>, BbxFailure>> listLimitOrders({
     int page = 1,
     int pageSize = 50,
+    bool requireElements = false,
   }) => _limitOrderCall('listLimitOrders', {
     'paginator': {'page': page, 'pageSize': pageSize},
     'sortBy': {'id': 'createdAt', 'sort': 'desc'},
-  }, parse: _limitOrders);
+  }, parse: requireElements ? _strictLimitOrders : _limitOrders);
 
   /// The limit order [limitOrderId].
   Future<Result<LimitOrder, BbxFailure>> getLimitOrder(String limitOrderId) =>
@@ -115,6 +120,21 @@ final class OrderTriggersApi {
 
   static List<LimitOrder> _limitOrders(Map<String, dynamic> result) =>
       readList(result['elements'], 'elements', parseLimitOrder);
+
+  static List<LimitOrder> _strictLimitOrders(Map<String, dynamic> result) {
+    final rows = read<List<dynamic>>(result['elements'], 'elements');
+    final orders = <LimitOrder>[];
+    for (final row in rows) {
+      final order = parseLimitOrder(
+        read<Map<String, dynamic>>(row, 'elements'),
+      );
+      if (order.limitOrderId.trim().isEmpty) {
+        throw const BbxFormatException('invalid limitOrderId');
+      }
+      orders.add(order);
+    }
+    return orders;
+  }
 }
 
 /// Reads the JSON-RPC [error] of a limit order call. Its

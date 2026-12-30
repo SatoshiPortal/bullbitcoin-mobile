@@ -83,15 +83,9 @@ PayFlowCalls payFlowCallsOf(
       },
     ),
     findCreated: (request, sentAt) async =>
-        switch (await orders.getOrders(type: request.sent.type)) {
-          Ok(:final value) => switch (findCreatedOrder(
-            request.sent,
-            sentAt,
-            value,
-          )) {
-            final order? => ReadGot(order),
-            null => const ReadMissing(),
-          },
+        switch (await orders.findCreatedOrder(request.sent, sentAt)) {
+          Ok(value: final order?) => ReadGot(order),
+          Ok() => const ReadMissing(),
           Err(:final failure) => readOfExchangeFailure(failure),
         },
     refresh: (order) async =>

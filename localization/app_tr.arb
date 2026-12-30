@@ -2082,5 +2082,6 @@
   "walletSpendBusy": "Cüzdan meşgul. Birazdan tekrar deneyin.",
   "walletDetailLiquidNote": "Harcamak için. Birikimlerini Bitcoin’de tut.",
   "walletDetailLiquidWhy": "Neden?",
-  "walletDetailConsolidationHint": "Çok fazla çıktı cüzdanı kararsız hâle getirebilir."
+  "walletDetailConsolidationHint": "Çok fazla çıktı cüzdanı kararsız hâle getirebilir.",
+  "sendTotalDebited": "Toplam gönderilen"
 }

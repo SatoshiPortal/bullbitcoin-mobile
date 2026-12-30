@@ -492,7 +492,6 @@ class ReceiveFeesSection extends StatelessWidget {
     required this.fees,
     required this.referenceKind,
     required this.reference,
-    required this.onCopyReference,
     this.total,
     this.transferFeePercent,
   });
@@ -509,7 +508,6 @@ class ReceiveFeesSection extends StatelessWidget {
   final ReceiveAmountData? total;
   final ReceiveFeeReferenceKind referenceKind;
   final String? reference;
-  final VoidCallback? onCopyReference;
 
   @override
   Widget build(BuildContext context) {
@@ -564,33 +562,15 @@ class ReceiveFeesSection extends StatelessWidget {
               value: _ReceiveAmountValue(total),
             ),
           if (reference != null && reference.isNotEmpty)
-            Semantics(
-              button: true,
-              label: '${loc.copyDialogButton} $referenceLabel',
-              value: reference,
-              excludeSemantics: true,
-              onTap: onCopyReference,
-              child: InkWell(
-                onTap: onCopyReference,
-                child: BullSummaryRow(
-                  label: referenceLabel,
-                  divider: false,
-                  value: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          reference,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: BullAddressGrid.style(context, compact: true),
-                        ),
-                      ),
-                      const Gap(6),
-                      const BullIcon(BullIcons.contentCopy, size: 14),
-                    ],
-                  ),
-                ),
+            BullSummaryRow(
+              label: referenceLabel,
+              divider: false,
+              value: BullCopyValue(
+                value: reference,
+                oneLine: true,
+                textAlign: TextAlign.end,
+                semanticsLabel: '$referenceLabel: $reference',
+                copiedMessage: loc.copiedToClipboard,
               ),
             ),
           const Gap(BullSpacing.sm),

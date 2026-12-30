@@ -352,7 +352,10 @@ class PhysicalBackupChallengeTile extends StatelessWidget {
                     minWidth: BullSizes.touchTarget,
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: BullSpacing.xs,
+                      vertical: 10,
+                    ),
                     child: Row(
                       children: [
                         SizedBox(
