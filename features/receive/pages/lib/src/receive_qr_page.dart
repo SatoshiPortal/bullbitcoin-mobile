@@ -79,6 +79,8 @@ class ReceiveQrPage extends StatefulWidget {
   final ReceiveInvoiceData? invoice;
   final VoidCallback? onEditAmount;
   final VoidCallback? onShowFees;
+
+  /// Shown under the details of an [invoice].
   final Widget? disclosure;
   final Widget? advancedSettings;
   final String? warningId;
@@ -283,10 +285,6 @@ class _ReceiveQrPageState extends State<ReceiveQrPage> {
               onLongPress: widget.onCopyAddress,
               onLongPressHint: loc.copyDialogButton,
             ),
-          if (widget.disclosure case final disclosure?) ...[
-            const Gap(BullSpacing.xs),
-            Center(child: disclosure),
-          ],
         ],
       ],
     );
