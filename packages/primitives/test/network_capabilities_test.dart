@@ -31,6 +31,7 @@ void main() {
     LiquidNetwork.testnet: historicalLiquid,
     BitcoinNetwork.regtest: {
       NetworkCapability.softwareWallet,
+      NetworkCapability.exchange,
       NetworkCapability.ark,
       NetworkCapability.swaps,
       NetworkCapability.payjoin,
@@ -41,6 +42,7 @@ void main() {
     LiquidNetwork.regtest: {
       NetworkCapability.publicExplorer,
       NetworkCapability.softwareWallet,
+      NetworkCapability.exchange,
       NetworkCapability.swaps,
     },
   };

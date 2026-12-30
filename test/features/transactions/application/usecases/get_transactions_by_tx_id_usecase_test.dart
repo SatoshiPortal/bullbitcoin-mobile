@@ -86,6 +86,8 @@ void main() {
   test(
     'regtest tx lookup keeps the indexed swap lockup without querying Exchange',
     () async {
+      NetworkCapabilities.regtestExchange = false;
+      addTearDown(() => NetworkCapabilities.regtestExchange = null);
       when(settingsRepository.fetch).thenAnswer(
         (_) async => Ok(
           const SettingsEntity(

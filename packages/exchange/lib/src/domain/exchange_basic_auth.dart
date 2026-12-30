@@ -17,12 +17,11 @@ extension ExchangeBasicAuthHeader on ExchangeBasicAuthValues {
   };
 }
 
-/// The settings the Exchange WebViews load: the active network and, on
-/// testnet, the sandbox's Basic Auth.
+/// The settings the Exchange WebViews load: the active network and, on testnet
+/// and regtest, its servers' Basic Auth.
 typedef ExchangeWebPreferences = ({
   Environment environment,
-  String? exchangeTestnetBasicAuthUsername,
-  String? exchangeTestnetBasicAuthPassword,
+  ({String username, String password})? basicAuth,
 });
 
 /// Stored Basic Auth of the testnet or regtest servers.

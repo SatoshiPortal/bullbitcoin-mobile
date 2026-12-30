@@ -1,6 +1,7 @@
 import 'package:exchange/testing.dart';
 import 'package:exchange/exchange.dart';
-import 'package:primitives/primitives.dart' show Err, Ok, Result;
+import 'package:primitives/primitives.dart'
+    show NetworkCapabilities, Err, Ok, Result;
 import 'package:primitives/primitives.dart' show BitcoinNetwork, BitcoinUnit;
 
 import 'dart:async';
@@ -116,6 +117,9 @@ class _Harness {
 }
 
 void main() {
+  setUp(() => NetworkCapabilities.regtestExchange = false);
+  tearDown(() => NetworkCapabilities.regtestExchange = null);
+
   testWidgets('finish then revision then explicit pull reads history once', (
     tester,
   ) async {

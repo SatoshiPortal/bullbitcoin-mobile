@@ -279,6 +279,7 @@ void main() {
           webAuthEndpoints: (
             mainnet: Uri.parse(ExchangeDefaults.bbAuthUrl),
             testnet: Uri.parse(ExchangeDefaults.bbAuthTestUrl),
+            regtest: null,
           ),
         );
         addTearDown(exchange.close);

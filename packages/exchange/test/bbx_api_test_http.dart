@@ -76,6 +76,7 @@ Future<Result<String?, BbxFailure>> Function() bbxCredentialRead(
 class FakeBbxHttp implements HttpClientAdapter {
   final int status;
   final Object? body;
+  final Map<String, List<String>> headers;
   final DioExceptionType? error;
   final Object? Function(RequestOptions)? respond;
   final List<RequestOptions> requests = [];
@@ -83,7 +84,13 @@ class FakeBbxHttp implements HttpClientAdapter {
   /// When set, history pages after the first answer an empty page.
   bool endHistoryAfterFirstPage = false;
 
-  FakeBbxHttp({this.status = 200, this.body, this.error, this.respond});
+  FakeBbxHttp({
+    this.status = 200,
+    this.body,
+    this.headers = const {},
+    this.error,
+    this.respond,
+  });
 
   bool _pastFirstHistoryPage(RequestOptions options) {
     if (!endHistoryAfterFirstPage) return false;
@@ -116,6 +123,7 @@ class FakeBbxHttp implements HttpClientAdapter {
       status,
       headers: {
         Headers.contentTypeHeader: [Headers.jsonContentType],
+        ...headers,
       },
     );
   }

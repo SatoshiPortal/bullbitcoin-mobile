@@ -496,20 +496,25 @@ void main() {
       expect(testnet.requests, hasLength(1));
     });
 
-    test('regtest refuses before either client', () async {
-      useEnvironment(Environment.regtest);
-      final mainnet = FakeBbxHttp();
-      final testnet = FakeBbxHttp();
+    test(
+      'a regtest without an exchange refuses before either client',
+      () async {
+        NetworkCapabilities.regtestExchange = false;
+        addTearDown(() => NetworkCapabilities.regtestExchange = null);
+        useEnvironment(Environment.regtest);
+        final mainnet = FakeBbxHttp();
+        final testnet = FakeBbxHttp();
 
-      expect(
-        _failureOf(
-          await repository(mainnet, testnet: testnet).listActiveAuthorized(),
-        ),
-        isA<ExchangeUnsupportedNetworkFailure>(),
-      );
-      expect(mainnet.requests, isEmpty);
-      expect(testnet.requests, isEmpty);
-    });
+        expect(
+          _failureOf(
+            await repository(mainnet, testnet: testnet).listActiveAuthorized(),
+          ),
+          isA<ExchangeUnsupportedNetworkFailure>(),
+        );
+        expect(mainnet.requests, isEmpty);
+        expect(testnet.requests, isEmpty);
+      },
+    );
   });
 
   group('failures', () {

@@ -24,11 +24,13 @@ class BbxApiNotificationDatasource {
   factory BbxApiNotificationDatasource({
     required String baseUrl,
     required NotificationKeyReader readApiKey,
+    Future<String?> Function()? readAuthorization,
     void Function()? onSessionRejected,
   }) {
     final client = Bbx.open(
       endpoint: baseUrl,
       readActiveApiKey: () => _apiKey(readApiKey),
+      readAuthorization: readAuthorization,
       notificationLog: _log,
     );
     return BbxApiNotificationDatasource._(

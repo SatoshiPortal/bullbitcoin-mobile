@@ -4,7 +4,8 @@ import 'package:primitives/primitives.dart' show BitcoinNetwork, LiquidNetwork;
 /// orders settle on.
 enum ExchangeEnvironment {
   mainnet(BitcoinNetwork.mainnet, LiquidNetwork.mainnet),
-  testnet(BitcoinNetwork.testnet, LiquidNetwork.testnet);
+  testnet(BitcoinNetwork.testnet, LiquidNetwork.testnet),
+  regtest(BitcoinNetwork.regtest, LiquidNetwork.regtest);
 
   final BitcoinNetwork bitcoin;
   final LiquidNetwork liquid;

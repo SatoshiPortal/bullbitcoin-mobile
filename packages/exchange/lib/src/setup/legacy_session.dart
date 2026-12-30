@@ -4,6 +4,7 @@ import 'package:primitives/primitives.dart';
 import '../domain/exchange_access.dart';
 import '../domain/exchange_environment.dart';
 import '../domain/exchange_failure.dart';
+import '../session/read_exchange_environment.dart';
 
 /// Captures the environment and credential under the same session. The epoch
 /// is the current session's, or 0 while no session is signed in.
@@ -48,11 +49,8 @@ Future<Result<ExchangeEnvironment, ExchangeFailure>>
 readLegacyExchangeEnvironment(Preferences preferences) async =>
     switch (await preferences.fetch()) {
       Err() => const Err(ExchangeAccountUnavailableFailure()),
-      Ok(value: SettingsEntity(environment: Environment.mainnet)) => const Ok(
-        ExchangeEnvironment.mainnet,
-      ),
-      Ok(value: SettingsEntity(environment: Environment.testnet)) => const Ok(
-        ExchangeEnvironment.testnet,
-      ),
+      Ok(value: SettingsEntity(:final environment))
+          when exchangeNetworkAvailable(environment) =>
+        Ok(exchangeEnvironmentOf(environment)),
       Ok() => const Err(ExchangeUnsupportedNetworkFailure()),
     };

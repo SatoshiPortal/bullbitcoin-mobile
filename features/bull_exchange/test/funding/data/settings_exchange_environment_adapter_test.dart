@@ -10,6 +10,8 @@ class _Settings extends Mock implements Preferences {}
 
 void main() {
   test('regtest refuses funding before either repository', () async {
+    NetworkCapabilities.regtestExchange = false;
+    addTearDown(() => NetworkCapabilities.regtestExchange = null);
     final settings = _Settings();
     when(() => settings.fetch()).thenAnswer(
       (_) async => Ok(

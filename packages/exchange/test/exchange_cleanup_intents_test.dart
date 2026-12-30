@@ -6,7 +6,15 @@ import 'package:exchange/setup.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 
-enum _Boundary { journal, notifications, mainnet, testnet, cookies, complete }
+enum _Boundary {
+  journal,
+  notifications,
+  mainnet,
+  testnet,
+  regtest,
+  cookies,
+  complete,
+}
 
 class _Store implements ExchangeCredentials {
   final List<ExchangeEnvironment> deletions = [];
@@ -73,6 +81,7 @@ class _Store implements ExchangeCredentials {
         switch (environment) {
           ExchangeEnvironment.mainnet => _Boundary.mainnet,
           ExchangeEnvironment.testnet => _Boundary.testnet,
+          ExchangeEnvironment.regtest => _Boundary.regtest,
         }) {
       return const Err(ExchangeApiKeyDeleteFailure());
     }

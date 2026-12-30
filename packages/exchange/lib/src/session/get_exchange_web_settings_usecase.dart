@@ -10,14 +10,16 @@ import 'read_exchange_environment.dart';
 class GetExchangeWebSettingsUsecase {
   final ActiveEnvironmentReader _environment;
   final ExchangeBasicAuthStore _basicAuth;
+  final ExchangeBasicAuthStore? _regtestBasicAuth;
 
   GetExchangeWebSettingsUsecase({
     required this._environment,
     required this._basicAuth,
+    this._regtestBasicAuth,
   });
 
-  /// The sandbox credential is read only on testnet. A failed read is reported:
-  /// loading the WebView without it would look like a rejected login.
+  /// The credential of testnet or regtest is read only there. A failed read is
+  /// reported: loading the WebView without it would look like a rejected login.
   @useResult
   Future<Result<ExchangeWebPreferences, ExchangeFailure>> execute() async {
     try {
@@ -32,21 +34,26 @@ class GetExchangeWebSettingsUsecase {
       if (!exchangeNetworkAvailable(environment)) {
         return const Err(ExchangeUnsupportedNetworkFailure());
       }
-      if (environment != Environment.testnet) {
-        return Ok((
-          environment: environment,
-          exchangeTestnetBasicAuthUsername: null,
-          exchangeTestnetBasicAuthPassword: null,
-        ));
-      }
-      return switch (await _basicAuth.read()) {
-        Ok(:final value) => Ok((
-          environment: environment,
-          exchangeTestnetBasicAuthUsername: value.username,
-          exchangeTestnetBasicAuthPassword: value.password,
-        )),
-        Err(:final failure) => Err(failure),
+      final store = switch (environment) {
+        Environment.mainnet => null,
+        Environment.testnet => _basicAuth,
+        Environment.regtest => _regtestBasicAuth,
       };
+      if (store == null) return Ok((environment: environment, basicAuth: null));
+      switch (await store.read()) {
+        case Err(:final failure):
+          return Err(failure);
+        case Ok(value: (username: final username?, password: final password?)):
+          return Ok((
+            environment: environment,
+            basicAuth: (username: username, password: password),
+          ));
+        case Ok():
+          if (environment == Environment.regtest && _regtestAsksForLogin) {
+            return const Err(ExchangeServerLoginFailure());
+          }
+          return Ok((environment: environment, basicAuth: null));
+      }
     } on Exception catch (exception, trace) {
       log.warning(
         'Could not load exchange web settings: ${exception.runtimeType}',
@@ -55,4 +62,10 @@ class GetExchangeWebSettingsUsecase {
       return const Err(ExchangeUnexpectedFailure());
     }
   }
+
+  static bool get _regtestAsksForLogin =>
+      switch (RegtestProfile.fromBuildEnvironment()?.exchange) {
+        final exchange? => RegtestProfile.isBehindLogin(exchange.accounts),
+        null => false,
+      };
 }

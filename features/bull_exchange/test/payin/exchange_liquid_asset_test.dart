@@ -16,7 +16,21 @@ void main() {
   });
 
   group('paymentUri', () {
-    for (final environment in ExchangeEnvironment.values) {
+    test('is the address alone on regtest', () {
+      expect(
+        ExchangeLiquidAsset.paymentUri(
+          address: 'el1qqexample',
+          amountBtc: 0.001,
+          environment: ExchangeEnvironment.regtest,
+        ),
+        'el1qqexample',
+      );
+    });
+
+    for (final environment in [
+      ExchangeEnvironment.mainnet,
+      ExchangeEnvironment.testnet,
+    ]) {
       test('carries the ${environment.name} asset id', () {
         final uri = Uri.parse(
           ExchangeLiquidAsset.paymentUri(

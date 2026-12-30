@@ -112,6 +112,9 @@ final class _StoredCredentialStorage
   Future<String?> readApiKeyRecord({
     required ExchangeEnvironment environment,
   }) async {
+    if (environment == ExchangeEnvironment.regtest) {
+      return _readRegtest(_regtestApiKey);
+    }
     final row = await _db
         .customSelect(
           'SELECT encoded_record FROM exchange_api_credentials '
@@ -130,12 +133,20 @@ final class _StoredCredentialStorage
   }) async {
     final env = environment.name;
     await _db.transaction(() async {
-      final changed = await _db.customUpdate(
-        'UPDATE exchange_api_credentials SET encoded_record = ? '
-        'WHERE environment = ?',
-        variables: [Variable<String>(record), Variable<String>(env)],
-      );
-      if (changed != 1) throw const ExchangeStoreInvariantException();
+      if (environment == ExchangeEnvironment.regtest) {
+        // Most installs never use regtest: signing out leaves no trace of it.
+        if (record == null && await _readRegtest(_regtestApiKey) == null) {
+          return;
+        }
+        await _writeRegtest(_regtestApiKey, record);
+      } else {
+        final changed = await _db.customUpdate(
+          'UPDATE exchange_api_credentials SET encoded_record = ? '
+          'WHERE environment = ?',
+          variables: [Variable<String>(record), Variable<String>(env)],
+        );
+        if (changed != 1) throw const ExchangeStoreInvariantException();
+      }
 
       final existingCacheTables = await _existingCacheTables();
       if (existingCacheTables.isEmpty) {
@@ -221,6 +232,7 @@ final class _StoredCredentialStorage
     if (changed != 1) throw const ExchangeStoreInvariantException();
   }
 
+  static const _regtestApiKey = 'api_key';
   static const _regtestUsername = 'username';
   static const _regtestPassword = 'password';
 

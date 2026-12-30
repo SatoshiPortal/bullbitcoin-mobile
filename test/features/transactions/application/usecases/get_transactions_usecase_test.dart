@@ -185,6 +185,8 @@ void main() {
   });
 
   test('local regtest history reports exchange is not offered', () async {
+    NetworkCapabilities.regtestExchange = false;
+    addTearDown(() => NetworkCapabilities.regtestExchange = null);
     when(settingsRepository.fetch).thenAnswer(
       (_) async => const Ok(
         SettingsEntity(
@@ -207,6 +209,8 @@ void main() {
   test(
     'regtest history keeps wallet swaps without reading Exchange order swaps',
     () async {
+      NetworkCapabilities.regtestExchange = false;
+      addTearDown(() => NetworkCapabilities.regtestExchange = null);
       when(settingsRepository.fetch).thenAnswer(
         (_) async => Ok(
           const SettingsEntity(

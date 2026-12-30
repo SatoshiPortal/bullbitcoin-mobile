@@ -78,14 +78,19 @@ void main() {
   }
 
   test(
-    'disable attempts both keys and cookies despite a deletion failure',
+    'disable attempts every key and the cookies despite a deletion failure',
     () async {
       SharedPreferences.setMockInitialValues({});
       final keys = _Keys();
       when(() => keys.deleteApiKey(environment: ExchangeEnvironment.mainnet))
           .thenAnswer((_) async => const Err(ExchangeApiKeyDeleteFailure()));
-      when(() => keys.deleteApiKey(environment: ExchangeEnvironment.testnet))
-          .thenAnswer((_) async => const Ok(null));
+      for (final environment in [
+        ExchangeEnvironment.testnet,
+        ExchangeEnvironment.regtest,
+      ]) {
+        when(() => keys.deleteApiKey(environment: environment))
+            .thenAnswer((_) async => const Ok(null));
+      }
       var cookiesCleared = false;
       final repository = legacyAccessForTesting(
         apiKeyRepository: keys,
@@ -103,6 +108,8 @@ void main() {
       verify(() => keys.deleteApiKey(environment: ExchangeEnvironment.mainnet))
           .called(1);
       verify(() => keys.deleteApiKey(environment: ExchangeEnvironment.testnet))
+          .called(1);
+      verify(() => keys.deleteApiKey(environment: ExchangeEnvironment.regtest))
           .called(1);
     },
   );

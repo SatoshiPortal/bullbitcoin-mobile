@@ -202,6 +202,7 @@ final class ExchangeRecipientsImpl implements ExchangeRecipients {
     (client) => BbxApiSepaVirtualPayeeRepository(
       mainnet: client,
       testnet: client,
+      regtest: client,
     ).activate(recipientId: recipientId, environment: environment),
   );
 
@@ -215,6 +216,7 @@ final class ExchangeRecipientsImpl implements ExchangeRecipients {
     (client) => BbxApiSepaVirtualPayeeRepository(
       mainnet: client,
       testnet: client,
+      regtest: client,
     ).findStatus(recipientId: recipientId, environment: environment),
   );
 }

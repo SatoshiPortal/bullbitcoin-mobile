@@ -128,7 +128,7 @@ typedef ExchangeNotificationOperations = ({
   Future<void> Function() close,
 });
 
-typedef ExchangeWebAuthEndpoints = ({Uri mainnet, Uri testnet});
+typedef ExchangeWebAuthEndpoints = ({Uri mainnet, Uri testnet, Uri? regtest});
 
 enum _CompletionCheck { none, read, write }
 
@@ -211,6 +211,7 @@ final class Exchange {
   static Exchange open({
     required Uri mainnetEndpoint,
     required Uri testnetEndpoint,
+    Uri? regtestEndpoint,
     required ExchangeSessionReader readSession,
     ExchangeNotificationBindings? notifications,
     Uri? paymentReturnUrl,
@@ -224,6 +225,7 @@ final class Exchange {
   }) => _open(
     mainnetEndpoint: mainnetEndpoint,
     testnetEndpoint: testnetEndpoint,
+    regtestEndpoint: regtestEndpoint,
     readSession: readSession,
     notifications: notifications,
     paymentReturnUrl: paymentReturnUrl,
@@ -237,6 +239,7 @@ final class Exchange {
     openClient: (endpoint, readKey) => Bbx.open(
       endpoint: endpoint.toString(),
       readActiveApiKey: readKey,
+      readAuthorization: _regtestLogin(endpoint, regtestBasicAuth),
       timeouts: BbxTimeouts.standard,
     ),
   );
@@ -244,6 +247,7 @@ final class Exchange {
   static Exchange _open({
     required Uri mainnetEndpoint,
     required Uri testnetEndpoint,
+    Uri? regtestEndpoint,
     required ExchangeSessionReader readSession,
     required OpenInventoryClient openClient,
     ExchangeNotificationBindings? notifications,
@@ -272,18 +276,27 @@ final class Exchange {
             }
           });
 
-    Future<Result<InventorySession, ExchangeFailure>> sessionSnapshot() async =>
-        (await readSession()).map(
-          (session) => (
-            endpoint: switch (session.environment) {
-              ExchangeEnvironment.mainnet => mainnetEndpoint,
-              ExchangeEnvironment.testnet => testnetEndpoint,
-            },
+    Future<Result<InventorySession, ExchangeFailure>> sessionSnapshot() async {
+      switch (await readSession()) {
+        case Err(:final failure):
+          return Err(failure);
+        case Ok(value: final session):
+          final endpoint = switch (session.environment) {
+            ExchangeEnvironment.mainnet => mainnetEndpoint,
+            ExchangeEnvironment.testnet => testnetEndpoint,
+            ExchangeEnvironment.regtest => regtestEndpoint,
+          };
+          if (endpoint == null) {
+            return const Err(ExchangeUnsupportedNetworkFailure());
+          }
+          return Ok((
+            endpoint: endpoint,
             environment: session.environment,
             epoch: session.epoch,
             apiKey: session.apiKey,
-          ),
-        );
+          ));
+      }
+    }
 
     CacheSessionKey? cacheSessionKeyOf(InventorySession s) {
       final key = s.apiKey;
@@ -491,6 +504,7 @@ final class Exchange {
         int? keyEpoch;
         return BbxApiNotificationDatasource(
           baseUrl: endpoint.toString(),
+          readAuthorization: _regtestLogin(endpoint, regtestBasicAuth),
           readApiKey: () {
             keyEpoch = access?.session?.epoch;
             return readKey(environment);
@@ -515,6 +529,9 @@ final class Exchange {
           testnetEndpoint,
           ExchangeEnvironment.testnet,
         ),
+        regtestDatasource: regtestEndpoint == null
+            ? null
+            : datasource(regtestEndpoint, ExchangeEnvironment.regtest),
       );
     }
 
@@ -788,7 +805,11 @@ final class Exchange {
           ? null
           : ExchangeKycConfigurationRepository(
               kyc,
-              () => _loadWebPreferences(sessionPreferences, basicAuth),
+              () => _loadWebPreferences(
+                sessionPreferences,
+                basicAuth,
+                regtestBasicAuth,
+              ),
             ),
       () => withClient((client) async {
         switch (await BbxApiUserRepository(api: client).getUserSummary()) {
@@ -869,12 +890,14 @@ final class Exchange {
 
   @useResult
   Future<Result<ExchangeWebPreferences, ExchangeFailure>>
-  loadWebPreferences() => _loadWebPreferences(_sessionPreferences, _basicAuth);
+  loadWebPreferences() =>
+      _loadWebPreferences(_sessionPreferences, _basicAuth, _regtestBasicAuth);
 
   static Future<Result<ExchangeWebPreferences, ExchangeFailure>>
   _loadWebPreferences(
     ActiveEnvironmentReader? environment,
     ExchangeBasicAuthStore? basicAuth,
+    ExchangeBasicAuthStore? regtestBasicAuth,
   ) async {
     if (environment == null || basicAuth == null) {
       return const Err(ExchangeUnexpectedFailure());
@@ -882,8 +905,22 @@ final class Exchange {
     return GetExchangeWebSettingsUsecase(
       environment: environment,
       basicAuth: basicAuth,
+      regtestBasicAuth: regtestBasicAuth,
     ).execute();
   }
+
+  /// Reads the regtest login for [endpoint], or null when [endpoint] is not one
+  /// of the servers it belongs to. An unreadable login is sent as none, which
+  /// those servers refuse.
+  static Future<String?> Function()? _regtestLogin(
+    Uri endpoint,
+    ExchangeBasicAuthStore? store,
+  ) => store == null || !RegtestProfile.isBehindLogin(endpoint)
+      ? null
+      : () async => (await store.read()).fold(
+          (values) => values.authorizationHeader,
+          (_) => null,
+        );
 
   /// The sandbox's Basic Auth as stored. A failed read is not an empty value.
   @useResult
@@ -954,13 +991,18 @@ final class Exchange {
     if (access == null || endpoints == null) {
       return const Err(ExchangeAuthenticationFailure());
     }
+    final signInUrl = switch (environment) {
+      ExchangeEnvironment.mainnet => endpoints.mainnet,
+      ExchangeEnvironment.testnet => endpoints.testnet,
+      ExchangeEnvironment.regtest => endpoints.regtest,
+    };
+    if (signInUrl == null) {
+      return const Err(ExchangeUnsupportedNetworkFailure());
+    }
     return CompleteExchangeAuthenticationUsecase(
       authRepository: ExchangeAuthRepositoryImpl(
         datasource: ExchangeWebAuthDatasource(
-          signInUrl: switch (environment) {
-            ExchangeEnvironment.mainnet => endpoints.mainnet,
-            ExchangeEnvironment.testnet => endpoints.testnet,
-          },
+          signInUrl: signInUrl,
           evaluateJavaScript: evaluateJavaScript,
           isOpen: isCurrent,
         ),
@@ -1466,6 +1508,7 @@ Exchange exchangeWithTransportForTesting({
 }) => Exchange._open(
   mainnetEndpoint: Uri.parse('https://mainnet.example.invalid'),
   testnetEndpoint: Uri.parse('https://testnet.example.invalid'),
+  regtestEndpoint: Uri.parse('https://regtest.example.invalid'),
   readSession: readSession,
   openClient: openClient,
   access: access,

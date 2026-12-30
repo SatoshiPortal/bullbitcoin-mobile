@@ -13,6 +13,7 @@ final class BbxApiSepaVirtualPayeeRepository
     implements SepaVirtualPayeeRepository {
   final bbx.Bbx _mainnet;
   final bbx.Bbx _testnet;
+  final bbx.Bbx _regtest;
 
   static const _pageSize = 50;
   static const _maxPages = 20;
@@ -20,6 +21,7 @@ final class BbxApiSepaVirtualPayeeRepository
   const BbxApiSepaVirtualPayeeRepository({
     required this._mainnet,
     required this._testnet,
+    required this._regtest,
   });
 
   @override
@@ -115,6 +117,7 @@ final class BbxApiSepaVirtualPayeeRepository
   bbx.Bbx _api(ExchangeEnvironment environment) => switch (environment) {
     ExchangeEnvironment.mainnet => _mainnet,
     ExchangeEnvironment.testnet => _testnet,
+    ExchangeEnvironment.regtest => _regtest,
   };
 
   static SepaVirtualPayeeStatus _status(bbx.SepaVirtualPayee payee) =>

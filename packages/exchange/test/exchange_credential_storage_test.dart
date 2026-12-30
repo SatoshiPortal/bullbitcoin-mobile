@@ -4,6 +4,8 @@ import 'package:exchange/exchange.dart';
 import 'package:exchange/setup.dart';
 import 'package:exchange/src/data/storage/exchange_credential_import.dart'
     show exchangeCredentialImportForTesting;
+import 'package:exchange/src/data/storage/exchange_credential_storage.dart'
+    show ExchangeStoreCarrier;
 import 'package:exchange/src/data/storage/exchange_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:legacy_storage/coordination.dart';
@@ -94,6 +96,50 @@ void main() {
     } finally {
       await admission.close();
     }
+  });
+
+  test('the regtest key is kept apart, and signing out leaves no trace '
+      'where regtest was never used', () async {
+    await provision();
+    final admission = await runtime();
+    addTearDown(admission.close);
+    final storage = await open(admission);
+    Future<int> tables() async =>
+        (await (storage as ExchangeStoreCarrier).exchangeStore.database
+                .customSelect(
+                  "SELECT name FROM sqlite_master "
+                  "WHERE name = 'exchange_regtest_access'",
+                )
+                .get())
+            .length;
+    Future<String?> key(ExchangeEnvironment environment) =>
+        storage.readApiKeyRecord(environment: environment);
+
+    await storage.writeApiKeyRecord(
+      null,
+      environment: ExchangeEnvironment.regtest,
+    );
+    expect(await tables(), 0);
+
+    await storage.writeApiKeyRecord(
+      'main',
+      environment: ExchangeEnvironment.mainnet,
+    );
+    await storage.writeApiKeyRecord(
+      'regtest',
+      environment: ExchangeEnvironment.regtest,
+    );
+    expect(await key(ExchangeEnvironment.mainnet), 'main');
+    expect(await key(ExchangeEnvironment.testnet), isNull);
+    expect(await key(ExchangeEnvironment.regtest), 'regtest');
+
+    await storage.writeApiKeyRecord(
+      null,
+      environment: ExchangeEnvironment.regtest,
+    );
+    expect(await key(ExchangeEnvironment.regtest), isNull);
+    expect(await key(ExchangeEnvironment.mainnet), 'main');
+    await storage.close();
   });
 
   test(

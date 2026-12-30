@@ -3,12 +3,14 @@ import 'package:primitives/primitives.dart';
 
 import '../domain/exchange_environment.dart';
 
-/// The exchange backend of [environment]. One without a backend is refused, so
-/// it can never select another's.
+/// The exchange backend of [environment]. A regtest without an exchange is
+/// refused, so it can never select another's.
 ExchangeEnvironment exchangeEnvironmentOf(Environment environment) =>
     switch (environment) {
       Environment.mainnet => ExchangeEnvironment.mainnet,
       Environment.testnet => ExchangeEnvironment.testnet,
+      Environment.regtest when exchangeNetworkAvailable(environment) =>
+        ExchangeEnvironment.regtest,
       Environment.regtest => throw const UnsupportedEnvironmentException(),
     };
 

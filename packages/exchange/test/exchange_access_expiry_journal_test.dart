@@ -35,6 +35,41 @@ void main() {
   });
 
   group('ExchangeAccessLifecycle expiry journal', () {
+    test('a rejected regtest key is removed alone, also when it had to wait '
+        'for the next start', () async {
+      SharedPreferences.setMockInitialValues({
+        'exchange_access': '{"enabled":true,"signOutPending":false,"expiryPendingRegtest":true}',
+      });
+      final keys = _Keys();
+      when(() => keys.readActiveApiKey(environment: any(named: 'environment')))
+          .thenAnswer((_) async => const Ok('mainnet-key'));
+      when(() => keys.deleteApiKey(environment: any(named: 'environment')))
+          .thenAnswer((_) async => const Ok(null));
+      final access = legacyAccessForTesting(
+        apiKeyRepository: keys,
+        readEnvironment: () async => ExchangeEnvironment.mainnet,
+        platformAllowed: () async => true,
+        disconnectNotifications: () async {},
+        clearCookies: () async {},
+      );
+
+      expect(await access.resolve(), isA<Ok<void, ExchangeFailure>>());
+
+      expect(access.session?.environment, ExchangeEnvironment.mainnet);
+      verify(() => keys.deleteApiKey(environment: ExchangeEnvironment.regtest))
+          .called(1);
+      verifyNever(
+        () => keys.deleteApiKey(environment: ExchangeEnvironment.mainnet),
+      );
+      final stored = (await SharedPreferences.getInstance()).getString(
+        'exchange_access',
+      );
+      expect(jsonDecode(stored ?? ''), {
+        'enabled': true,
+        'signOutPending': false,
+      });
+    });
+
     test('backward-compatible read decodes legacy preference JSON without expiryPending fields', () async {
       SharedPreferences.setMockInitialValues({
         'exchange_access': '{"enabled":true,"signOutPending":false}',

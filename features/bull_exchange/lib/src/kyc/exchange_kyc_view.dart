@@ -13,6 +13,7 @@ import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
 
 import '../auth/exchange_auth_machine.dart';
+import '../auth/regtest_login_answers.dart';
 import 'exchange_kyc_host.dart';
 import 'exchange_kyc_navigation.dart';
 
@@ -30,6 +31,7 @@ class _ExchangeKycViewState extends State<ExchangeKycView> {
   ExchangeKycState _kyc = ExchangeKycState.browsing;
   bool _isLoadingConfiguration = true;
   ExchangeFailure? _configurationFailure;
+  final _regtestLogin = RegtestLoginAnswers();
 
   @override
   void initState() {
@@ -59,6 +61,7 @@ class _ExchangeKycViewState extends State<ExchangeKycView> {
   }
 
   Future<void> _load() async {
+    _regtestLogin.pageLoaded();
     final result = await widget.host.loadConfiguration();
     if (!mounted) return;
     // Not final: Dart 3.14.0 AOT crashes on a switch-assigned final captured by a closure (dart-lang/sdk#64917).
@@ -126,12 +129,23 @@ class _ExchangeKycViewState extends State<ExchangeKycView> {
               request.onCancel();
               return;
             }
+            if (_regtestLogin.answer(request.host) ==
+                RegtestLoginAnswer.refused) {
+              request.onCancel();
+              if (!mounted) return;
+              setState(
+                () =>
+                    _configurationFailure = const ExchangeServerLoginFailure(),
+              );
+              return;
+            }
             request.onProceed(
               WebViewCredential(user: auth.username, password: auth.password),
             );
           },
           onPageStarted: (String url) {},
           onPageFinished: (String url) async {
+            _regtestLogin.pageLoaded();
             // Even though the onPageFinished callback is called when the
             //  page is fully loaded, the Flutter web app inside the WebView
             //  might not have rendered correctly yet, if that happens, we should

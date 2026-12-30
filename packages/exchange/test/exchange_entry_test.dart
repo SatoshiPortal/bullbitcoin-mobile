@@ -30,6 +30,8 @@ void main() {
     );
 
     test('only a network without Exchange redirects entry', () async {
+      NetworkCapabilities.regtestExchange = false;
+      addTearDown(() => NetworkCapabilities.regtestExchange = null);
       final exchange = open();
 
       stubEnvironment(Environment.regtest);

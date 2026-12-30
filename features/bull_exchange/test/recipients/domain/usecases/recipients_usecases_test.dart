@@ -238,6 +238,32 @@ void main() {
       }
     });
 
+    test('regtest has recipients only where it has an exchange', () async {
+      addTearDown(() => NetworkCapabilities.regtestExchange = null);
+      final settings = _MockSettingsRepository();
+      when(() => settings.fetch()).thenAnswer(
+        (_) async => Ok(
+          const SettingsEntity(
+            environment: Environment.regtest,
+            bitcoinUnit: BitcoinUnit.sats,
+            currencyCode: 'USD',
+          ),
+        ),
+      );
+      final usecase = GetRecipientsEnvironmentUsecase(settings);
+
+      expect(
+        (await usecase.execute() as Ok<Environment, RecipientsFailure>).value,
+        Environment.regtest,
+      );
+      NetworkCapabilities.regtestExchange = false;
+      expect(
+        (await usecase.execute() as Err<Environment, RecipientsFailure>)
+            .failure,
+        isA<RecipientsUnsupportedNetworkFailure>(),
+      );
+    });
+
     test('returns the environment on success', () async {
       final settings = _MockSettingsRepository();
       when(() => settings.fetch()).thenAnswer(

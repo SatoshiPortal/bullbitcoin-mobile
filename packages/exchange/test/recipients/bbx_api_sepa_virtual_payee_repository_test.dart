@@ -67,6 +67,7 @@ BbxApiSepaVirtualPayeeRepository _repository(
 ]) => BbxApiSepaVirtualPayeeRepository(
   mainnet: mainnet.client(),
   testnet: (testnet ?? FakeBbxHttp()).client(),
+  regtest: FakeBbxHttp().client(),
 );
 
 List<(String, String, Object?)> _sent(FakeBbxHttp http) => [
@@ -140,6 +141,7 @@ void main() {
       final repository = BbxApiSepaVirtualPayeeRepository(
         mainnet: http.client(readApiKey: () async => const Ok(null)),
         testnet: FakeBbxHttp().client(),
+        regtest: FakeBbxHttp().client(),
       );
 
       expect(
@@ -160,6 +162,7 @@ void main() {
           readApiKey: () async => const Err(BbxCredentialUnavailableFailure()),
         ),
         testnet: FakeBbxHttp().client(),
+        regtest: FakeBbxHttp().client(),
       );
 
       final failure = _failureOf(

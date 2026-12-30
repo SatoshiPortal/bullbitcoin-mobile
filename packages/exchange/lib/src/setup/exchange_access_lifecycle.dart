@@ -256,6 +256,7 @@ final class _ExchangeAccessLifecycle implements ExchangeAccessLifecycle {
       switch (environment) {
         ExchangeEnvironment.mainnet => 'expiryPendingMainnet',
         ExchangeEnvironment.testnet => 'expiryPendingTestnet',
+        ExchangeEnvironment.regtest => 'expiryPendingRegtest',
       };
 
   /// [expiry] replaces the pending expiries it is given; without it they

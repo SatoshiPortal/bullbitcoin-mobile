@@ -1,3 +1,5 @@
+import 'package:meta/meta.dart';
+
 import 'network.dart';
 import 'regtest_profile.dart';
 
@@ -20,6 +22,17 @@ enum NetworkCapability {
 
 /// Pure policy. A feature owns the failure it returns when permission is absent.
 abstract final class NetworkCapabilities {
+  static bool _regtestExchange = _builtWithExchange;
+
+  static bool get _builtWithExchange =>
+      RegtestProfile.fromBuildEnvironment()?.exchange != null;
+
+  /// Whether regtest has an exchange, whatever this build was given; null
+  /// restores what it was given.
+  @visibleForTesting
+  static set regtestExchange(bool? value) =>
+      _regtestExchange = value ?? _builtWithExchange;
+
   /// Only a regtest with its own explorers has them.
   static final _regtestExplorers = _explorersOf(
     RegtestProfile.fromBuildEnvironment(),
@@ -66,15 +79,16 @@ abstract final class NetworkCapabilities {
           NetworkCapability.swaps ||
           NetworkCapability.payjoin ||
           NetworkCapability.silentPayments => true,
-          NetworkCapability.exchange ||
           NetworkCapability.orderSwaps ||
           NetworkCapability.automaticSwaps ||
           NetworkCapability.hardwareWallet ||
           NetworkCapability.publicFeeEstimates => false,
           NetworkCapability.publicExplorer => _regtestExplorers.bitcoin,
+          NetworkCapability.exchange => _regtestExchange,
         },
         LiquidNetwork.regtest => switch (capability) {
           NetworkCapability.softwareWallet || NetworkCapability.swaps => true,
+          NetworkCapability.exchange => _regtestExchange,
           NetworkCapability.publicExplorer => _regtestExplorers.liquid,
           _ => false,
         },

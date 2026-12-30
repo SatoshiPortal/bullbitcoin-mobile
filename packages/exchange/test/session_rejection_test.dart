@@ -83,4 +83,50 @@ void main() {
       ),
     );
   });
+
+  test('regtest calls go to its own server; a refused login keeps the '
+      'session', () async {
+    final hosts = <String>[];
+    final exchange = exchangeWithTransportForTesting(
+      readSession: () async => const Ok((
+        environment: ExchangeEnvironment.regtest,
+        epoch: 7,
+        apiKey: 'synthetic-key',
+      )),
+      openClient: (endpoint, readKey) {
+        hosts.add(endpoint.host);
+        return bbxForTesting(
+          endpoint: endpoint.toString(),
+          adapter: FakeBbxHttp(
+            status: 401,
+            body: const {},
+            headers: const {
+              'www-authenticate': ['Basic realm="regtest"'],
+            },
+          ),
+          readActiveApiKey: readKey,
+          readAuthorization: () async => 'Basic wrong',
+        );
+      },
+      access: access,
+    );
+
+    expect(
+      await exchange.getUserSummary(ExchangeEnvironment.regtest),
+      isA<Err<UserSummary, ExchangeFailure>>().having(
+        (err) => err.failure,
+        'failure',
+        isA<ExchangeServerLoginFailure>(),
+      ),
+    );
+    await pumpEventQueue();
+
+    expect(hosts, ['regtest.example.invalid']);
+    verifyNever(
+      () => access.expireSession(
+        epoch: any(named: 'epoch'),
+        environment: any(named: 'environment'),
+      ),
+    );
+  });
 }

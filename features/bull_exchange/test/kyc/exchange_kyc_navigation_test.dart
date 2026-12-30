@@ -50,4 +50,18 @@ void main() {
       expect(policy.isIncode(Uri.parse(url)), isFalse, reason: url);
     }
   });
+
+  test('the regtest login goes to the regtest sites only', () {
+    final regtest = ExchangeKycNavigation(
+      'https://app.regtest.bull-wallet.com/kyc',
+    );
+    expect(regtest.allowsAuthentication('app.regtest.bull-wallet.com'), isTrue);
+    expect(regtest.allowsAuthentication('api.regtest.bull-wallet.com'), isTrue);
+    expect(
+      regtest.allowsAuthentication('btc.regtest.bull-wallet.com'),
+      isFalse,
+    );
+    expect(regtest.allowsAuthentication('api.bullbitcoin.com'), isFalse);
+    expect(policy.allowsAuthentication('api.regtest.bull-wallet.com'), isFalse);
+  });
 }

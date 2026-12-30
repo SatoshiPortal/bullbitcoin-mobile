@@ -20,6 +20,8 @@ void main() {
     '/settings/exchange-settings',
   ]) {
     testWidgets('Regtest deep link $path exposes no actions', (tester) async {
+      NetworkCapabilities.regtestExchange = false;
+      addTearDown(() => NetworkCapabilities.regtestExchange = null);
       final credentials = _Credentials();
       final access = ExchangeAccessLifecycle.open(
         apiKeyRepository: credentials,

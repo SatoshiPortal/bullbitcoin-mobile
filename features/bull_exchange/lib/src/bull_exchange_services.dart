@@ -44,9 +44,11 @@ abstract final class BullExchangeServices {
       writePreference: (value) async => (await SharedPreferences.getInstance())
           .setString(ExchangeAccessLifecycle.preferenceKey, value),
     );
+    final regtest = RegtestProfile.fromBuildEnvironment()?.exchange;
     exchange = Exchange.open(
       mainnetEndpoint: Uri.parse(ExchangeDefaults.bbApiUrl),
       testnetEndpoint: Uri.parse(ExchangeDefaults.bbApiTestUrl),
+      regtestEndpoint: regtest?.api,
       paymentReturnUrl: Uri.parse(ExchangeDefaults.bbAppUrl),
       access: access,
       credentialStorage: storage,
@@ -56,10 +58,12 @@ abstract final class BullExchangeServices {
       webAuthEndpoints: (
         mainnet: Uri.parse(ExchangeDefaults.bbAuthUrl),
         testnet: Uri.parse(ExchangeDefaults.bbAuthTestUrl),
+        regtest: regtest?.accounts,
       ),
       kyc: (
         mainnetUrl: Uri.parse(ExchangeDefaults.bbKycUrl),
         testnetUrl: Uri.parse(ExchangeDefaults.bbKycTestUrl),
+        regtestUrl: regtest?.app.resolve('/kyc'),
       ),
       readSession: () => readLegacyExchangeSession(
         preferences: preferences,

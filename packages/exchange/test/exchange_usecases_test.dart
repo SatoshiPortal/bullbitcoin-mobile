@@ -67,7 +67,9 @@ void main() {
     verifyZeroInteractions(testnetUsers);
   });
 
-  test('regtest refuses the exchange web settings', () async {
+  test('a regtest without an exchange refuses its web settings', () async {
+    NetworkCapabilities.regtestExchange = false;
+    addTearDown(() => NetworkCapabilities.regtestExchange = null);
     when(settings.readActiveEnvironment)
         .thenAnswer((_) async => const Ok(Environment.regtest));
     final result = await GetExchangeWebSettingsUsecase(
