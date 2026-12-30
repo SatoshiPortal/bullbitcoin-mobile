@@ -5,6 +5,9 @@ import 'regtest_profile.dart';
 enum NetworkCapability {
   softwareWallet,
   exchange,
+
+  /// Lightning and cross-chain swaps through the exchange's swap service.
+  orderSwaps,
   swaps,
   automaticSwaps,
   payjoin,
@@ -35,6 +38,7 @@ abstract final class NetworkCapabilities {
           NetworkCapability.ark => false,
           NetworkCapability.softwareWallet ||
           NetworkCapability.exchange ||
+          NetworkCapability.orderSwaps ||
           NetworkCapability.swaps ||
           NetworkCapability.automaticSwaps ||
           NetworkCapability.payjoin ||
@@ -49,6 +53,7 @@ abstract final class NetworkCapabilities {
           NetworkCapability.silentPayments => false,
           NetworkCapability.softwareWallet ||
           NetworkCapability.exchange ||
+          NetworkCapability.orderSwaps ||
           NetworkCapability.swaps ||
           NetworkCapability.automaticSwaps ||
           NetworkCapability.hardwareWallet ||
@@ -62,6 +67,7 @@ abstract final class NetworkCapabilities {
           NetworkCapability.payjoin ||
           NetworkCapability.silentPayments => true,
           NetworkCapability.exchange ||
+          NetworkCapability.orderSwaps ||
           NetworkCapability.automaticSwaps ||
           NetworkCapability.hardwareWallet ||
           NetworkCapability.publicFeeEstimates => false,

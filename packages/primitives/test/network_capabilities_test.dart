@@ -5,6 +5,7 @@ void main() {
   const historicalBitcoin = {
     NetworkCapability.softwareWallet,
     NetworkCapability.exchange,
+    NetworkCapability.orderSwaps,
     NetworkCapability.swaps,
     NetworkCapability.automaticSwaps,
     NetworkCapability.payjoin,
@@ -16,6 +17,7 @@ void main() {
   const historicalLiquid = {
     NetworkCapability.softwareWallet,
     NetworkCapability.exchange,
+    NetworkCapability.orderSwaps,
     NetworkCapability.swaps,
     NetworkCapability.automaticSwaps,
     NetworkCapability.hardwareWallet,

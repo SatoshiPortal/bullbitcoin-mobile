@@ -203,7 +203,6 @@ class GetTransactionsUsecase {
         try {
           final inputs = await (local ??= _loadLocal(
             environment: environment,
-            supportsExchange: true,
             walletId: null,
             sync: false,
           ));
@@ -324,7 +323,6 @@ class GetTransactionsUsecase {
     // On terminal success, labels must exist before wallet hydration.
     final local = await _loadLocal(
       environment: environment,
-      supportsExchange: supportsExchange,
       walletId: walletId,
       sync: sync,
     );
@@ -349,7 +347,6 @@ class GetTransactionsUsecase {
 
   Future<Result<_LocalHistoryInputs, TransactionFailure>> _loadLocal({
     required Environment environment,
-    required bool supportsExchange,
     required String? walletId,
     required bool sync,
   }) async {
@@ -367,7 +364,10 @@ class GetTransactionsUsecase {
       ),
       _swapStore.all(walletId: walletId),
       // The order-swap store is not scoped to the active network.
-      supportsExchange
+      NetworkCapabilities.supports(
+            environment.bitcoinNetwork,
+            NetworkCapability.orderSwaps,
+          )
           ? _getTransactionOrderSwapsUsecase.execute(walletId: walletId)
           : Future.value(
               const Ok<List<OrderSwapRecord>, TransactionFailure>([]),

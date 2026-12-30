@@ -81,7 +81,10 @@ class GetTransactionsByTxIdUsecase {
         _payjoinSessions.byTransactionId(txId),
         exchangeOrders?.getOrderByTxId(txId) ??
             Future<Result<Order?, ExchangeFailure>?>.value(null),
-        exchangeOrders != null
+        NetworkCapabilities.supports(
+              environment.bitcoinNetwork,
+              NetworkCapability.orderSwaps,
+            )
             ? _getTransactionOrderSwapsUsecase.execute()
             : Future.value(
                 const Ok<List<OrderSwapRecord>, TransactionFailure>([]),
