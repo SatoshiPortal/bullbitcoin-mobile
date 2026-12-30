@@ -1731,6 +1731,10 @@
       }
     }
   },
+  "paymentOrderCreditDelayedDetails": "Adding the money to your balance is taking longer than usual. Please ask us about this order.",
+  "@paymentOrderCreditDelayedDetails": {
+    "description": "Under the status of a sell order whose money is late in reaching the user's own balance"
+  },
   "paymentOrderPayoutDelayedDetails": "Paying your recipient is taking longer than usual. Please ask us about this order.",
   "@paymentOrderPayoutDelayedDetails": {
     "description": "Under Payout delayed"
