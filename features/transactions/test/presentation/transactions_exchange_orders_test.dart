@@ -13,19 +13,6 @@ void main() {
   late TransactionsCubit cubit;
 
   void answer(ExchangeOrdersInHistory exchangeOrders) {
-    when(
-      () => read.execute(
-        walletId: any(named: 'walletId'),
-        exchangeOrdersMode: ExchangeOrdersMode.cachedOnly,
-      ),
-    ).thenAnswer(
-      (_) async => const Ok(
-        TransactionHistory(
-          transactions: [],
-          exchangeOrders: ExchangeOrdersPending(),
-        ),
-      ),
-    );
     when(() => read.watch(walletId: any(named: 'walletId'))).thenAnswer(
       (_) => Stream.value(
         Ok(

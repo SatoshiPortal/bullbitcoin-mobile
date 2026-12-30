@@ -841,40 +841,15 @@ void main() {
     },
   );
 
-  test('cachedOnly returns ExchangeOrdersCached when cache is warm without calling getOrders', () async {
-    final cachedOrder = _sellOrder('cached-tx');
-    when(() => mainnetOrderRepository.getCachedOrders()).thenAnswer(
-      (_) async =>
-          Ok(CachedExchangeOrders(orders: [cachedOrder], isWarm: true)),
-    );
-    when(() => payjoinSessions.list(any()))
-        .thenAnswer((_) async => const Ok([]));
-
-    final history = historyOf(
-      await usecase.execute(exchangeOrdersMode: ExchangeOrdersMode.cachedOnly),
-    );
-    expect(history.exchangeOrders, isA<ExchangeOrdersCached>());
-    expect(history.transactions.single.order, cachedOrder);
-    verify(() => mainnetOrderRepository.getCachedOrders()).called(1);
-    verifyNever(() => mainnetOrderRepository.getOrders());
-  });
-
   test(
-    'cachedOnly returns ExchangeOrdersPending when cache has no completed sync',
+    'watch emits only local history when there is no exchange session',
     () async {
-      when(() => mainnetOrderRepository.getCachedOrders()).thenAnswer(
-        (_) async => const Ok(CachedExchangeOrders(orders: [], isWarm: false)),
-      );
       when(() => payjoinSessions.list(any()))
           .thenAnswer((_) async => const Ok([]));
 
-      final history = historyOf(
-        await usecase.execute(
-          exchangeOrdersMode: ExchangeOrdersMode.cachedOnly,
-        ),
-      );
-      expect(history.exchangeOrders, isA<ExchangeOrdersPending>());
-      expect(history.transactions, isEmpty);
+      final history = historyOf(await usecase.watch().single);
+      expect(history.exchangeOrders, isA<ExchangeOrdersNoAccount>());
+      verifyNever(() => mainnetOrderRepository.watchOrders());
       verifyNever(() => mainnetOrderRepository.getOrders());
     },
   );
@@ -897,11 +872,6 @@ void main() {
         addTearDown(orderStream.close);
         when(() => mainnetOrderRepository.watchOrders())
             .thenAnswer((_) => orderStream.stream);
-        // Even if another flight warms the cache meanwhile, these cold previews
-        // must never be retained as stale data on terminal failure.
-        when(() => mainnetOrderRepository.getCachedOrders()).thenAnswer(
-          (_) async => Ok(CachedExchangeOrders(orders: [first], isWarm: true)),
-        );
         when(() => payjoinSessions.list(any()))
             .thenAnswer((_) async => const Ok([]));
         var reads = 0;
@@ -946,11 +916,19 @@ void main() {
         addTearDown(histories.cancel);
         final preview = histories.moveNext();
         orderStream.add(
-          Ok(ExchangeOrdersSnapshot(orders: [first], isComplete: false)),
+          Ok(
+            ExchangeOrdersSnapshot(
+              orders: [first],
+              freshness: ExchangeOrdersFreshness.partial,
+            ),
+          ),
         );
         orderStream.add(
           Ok(
-            ExchangeOrdersSnapshot(orders: [first, second], isComplete: false),
+            ExchangeOrdersSnapshot(
+              orders: [first, second],
+              freshness: ExchangeOrdersFreshness.partial,
+            ),
           ),
         );
         await pumpEventQueue();
@@ -967,7 +945,7 @@ void main() {
               ? Ok(
                   ExchangeOrdersSnapshot(
                     orders: [first, second],
-                    isComplete: true,
+                    freshness: ExchangeOrdersFreshness.complete,
                   ),
                 )
               : Err(failure),
@@ -994,33 +972,22 @@ void main() {
             ),
           );
         }
-        verifyNever(() => mainnetOrderRepository.getCachedOrders());
+        verifyNever(() => mainnetOrderRepository.getOrders());
         expect(reads, 2);
         expect(await histories.moveNext(), isFalse);
       },
     );
   }
 
-  test('sync falls back to ExchangeOrdersStale on ExchangeNetworkFailure when session is active and cache is warm, and never on auth failure', () async {
+  test('watch merges cached and stale snapshots without relabeling', () async {
     final cachedOrder = _sellOrder('stale-tx');
-    when(() => mainnetOrderRepository.getOrders())
-        .thenAnswer((_) async => const Err(ExchangeNetworkFailure()));
-    when(() => mainnetOrderRepository.getCachedOrders()).thenAnswer(
-      (_) async =>
-          Ok(CachedExchangeOrders(orders: [cachedOrder], isWarm: true)),
-    );
+    final stream =
+        StreamController<Result<ExchangeOrdersSnapshot, ExchangeFailure>>();
+    addTearDown(stream.close);
+    when(() => mainnetOrderRepository.watchOrders())
+        .thenAnswer((_) => stream.stream);
     when(() => payjoinSessions.list(any()))
         .thenAnswer((_) async => const Ok([]));
-
-    // Without an active session, stale fallback is refused.
-    final noSessionHistory = historyOf(
-      await usecase.execute(exchangeOrdersMode: ExchangeOrdersMode.sync),
-    );
-    expect(noSessionHistory.exchangeOrders, isA<ExchangeOrdersUnavailable>());
-    expect(noSessionHistory.transactions, isEmpty);
-
-    // With a verified active session, ExchangeNetworkFailure falls back to
-    // ExchangeOrdersStale with warm cached orders.
     final signedInUsecase = GetTransactionsUsecase(
       settingsRepository: settingsRepository,
       walletTransactionRepository: walletTransactionRepository,
@@ -1044,24 +1011,47 @@ void main() {
       getTransactionOrderSwapsUsecase: getOrderSwaps,
     );
 
-    final staleHistory = historyOf(
-      await signedInUsecase.execute(
-        exchangeOrdersMode: ExchangeOrdersMode.sync,
+    final histories = StreamIterator(signedInUsecase.watch());
+    addTearDown(histories.cancel);
+    final preview = histories.moveNext();
+    stream.add(
+      Ok(
+        ExchangeOrdersSnapshot(
+          orders: [cachedOrder],
+          freshness: ExchangeOrdersFreshness.cached,
+        ),
       ),
     );
-    expect(staleHistory.exchangeOrders, isA<ExchangeOrdersStale>());
-    expect(staleHistory.transactions.single.order, cachedOrder);
+    expect(await preview, isTrue);
+    final cached = historyOf(histories.current);
+    expect(cached.exchangeOrders, isA<ExchangeOrdersCached>());
+    expect(cached.transactions.single.order, cachedOrder);
 
-    // Auth failure must NEVER serve stale cached orders even with active session.
-    when(() => mainnetOrderRepository.getOrders())
-        .thenAnswer((_) async => const Err(ExchangeNotAuthenticatedFailure()));
-    final authHistory = historyOf(
-      await signedInUsecase.execute(
-        exchangeOrdersMode: ExchangeOrdersMode.sync,
+    const failure = ExchangeNetworkFailure();
+    stream.add(
+      Ok(
+        ExchangeOrdersSnapshot(
+          orders: [cachedOrder],
+          freshness: ExchangeOrdersFreshness.stale,
+          failure: failure,
+        ),
       ),
     );
-    expect(authHistory.exchangeOrders, isA<ExchangeOrdersNoAccount>());
-    expect(authHistory.transactions, isEmpty);
+    expect(await histories.moveNext(), isTrue);
+    final stale = historyOf(histories.current);
+    expect(
+      stale.exchangeOrders,
+      isA<ExchangeOrdersStale>().having(
+        (state) => state.failure,
+        'failure',
+        failure,
+      ),
+    );
+    expect(stale.transactions.single.order, cachedOrder);
+    verifyNever(
+      () => labelExchangeOrdersUsecase.execute(orders: any(named: 'orders')),
+    );
+    expect(await histories.moveNext(), isFalse);
   });
 
   for (final stale in [false, true]) {
@@ -1077,13 +1067,18 @@ void main() {
             payjoinTxid: 'payjoin-buy-tx',
           ),
         ];
-        when(() => mainnetOrderRepository.getOrders()).thenAnswer(
-          (_) async =>
-              stale ? const Err(ExchangeNetworkFailure()) : Ok(projections),
-        );
-        when(() => mainnetOrderRepository.getCachedOrders()).thenAnswer(
-          (_) async =>
-              Ok(CachedExchangeOrders(orders: projections, isWarm: true)),
+        when(() => mainnetOrderRepository.watchOrders()).thenAnswer(
+          (_) => Stream.value(
+            Ok(
+              ExchangeOrdersSnapshot(
+                orders: projections,
+                freshness: stale
+                    ? ExchangeOrdersFreshness.stale
+                    : ExchangeOrdersFreshness.complete,
+                failure: stale ? const ExchangeNetworkFailure() : null,
+              ),
+            ),
+          ),
         );
         when(() => payjoinSessions.list(any()))
             .thenAnswer((_) async => const Ok([]));
@@ -1144,12 +1139,8 @@ void main() {
         expect(csv, contains('wallet-only-tx'));
         expect(csv, isNot(contains('sell-tx')));
         expect(csv, isNot(contains('payjoin-buy-tx')));
-        verify(() => mainnetOrderRepository.getOrders()).called(1);
-        if (stale) {
-          verify(() => mainnetOrderRepository.getCachedOrders()).called(1);
-        } else {
-          verifyNever(() => mainnetOrderRepository.getCachedOrders());
-        }
+        verify(() => mainnetOrderRepository.watchOrders()).called(1);
+        verifyNever(() => mainnetOrderRepository.getOrders());
       },
     );
   }

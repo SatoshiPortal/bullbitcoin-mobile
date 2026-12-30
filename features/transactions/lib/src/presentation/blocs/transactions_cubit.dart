@@ -136,10 +136,10 @@ class TransactionsCubit extends Cubit<TransactionsState> {
   Future<void> _loadTxs() async {
     emit(state.copyWith(isSyncing: true));
 
-    if (state.transactions == null) {
+    if (state.transactions == null && state.walletId != null) {
       final local = await _getTransactionsUsecase.execute(
         walletId: state.walletId,
-        exchangeOrdersMode: ExchangeOrdersMode.cachedOnly,
+        exchangeOrdersMode: ExchangeOrdersMode.skip,
       );
       if (_closing) return;
       if (local case Ok(:final value)) {
@@ -150,9 +150,7 @@ class TransactionsCubit extends Cubit<TransactionsState> {
           isSyncing: !isFinal,
           failure: null,
         );
-        if (isFinal ||
-            value.exchangeOrders is ExchangeOrdersCached ||
-            value.transactions.isNotEmpty) {
+        if (isFinal || value.transactions.isNotEmpty) {
           _loadGeneration++;
           emit(preview);
         }
@@ -169,17 +167,19 @@ class TransactionsCubit extends Cubit<TransactionsState> {
             if (_closing || done.isCompleted) return;
             switch (result) {
               case Ok(:final value):
-                final isPartial = value.exchangeOrders is ExchangeOrdersPartial;
+                final isPreview =
+                    value.exchangeOrders is ExchangeOrdersCached ||
+                    value.exchangeOrders is ExchangeOrdersPartial;
                 _loadGeneration++;
                 emit(
                   state.copyWith(
                     transactions: value.transactions,
                     exchangeOrders: value.exchangeOrders,
-                    isSyncing: isPartial,
+                    isSyncing: isPreview,
                     failure: null,
                   ),
                 );
-                if (!isPartial && !done.isCompleted) done.complete();
+                if (!isPreview && !done.isCompleted) done.complete();
               case Err(:final failure):
                 emit(state.copyWith(failure: failure, isSyncing: false));
                 if (!done.isCompleted) done.complete();

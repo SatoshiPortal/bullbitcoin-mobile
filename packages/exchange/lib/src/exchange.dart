@@ -691,17 +691,9 @@ final class Exchange {
           if (afterKey != sessionKey) return const Ok(<LimitOrder>[]);
           return cached;
         },
-        list: () => limitOrder(
-          ExchangeLimitOrderProblem.load,
-          (repository) => repository.listActive(),
-        ),
         listAuthorized: () => limitOrder(
           ExchangeLimitOrderProblem.load,
           (repository) => repository.listActiveAuthorized(),
-        ),
-        listRecent: () => limitOrder(
-          ExchangeLimitOrderProblem.load,
-          (repository) => repository.listRecent(),
         ),
         get: (id) => limitOrder(
           ExchangeLimitOrderProblem.load,
@@ -722,24 +714,10 @@ final class Exchange {
               Ok(:final value) => value,
               Err(:final failure) => writeNotRun<LimitOrder>(failure),
             },
-        recordRecoveredCreation: (order, expectedSession) async {
-          if (access != null && access.session != expectedSession) return;
-          final sessionKey = switch (await cacheSession()) {
-            Ok(:final value) => value,
-            Err() => null,
-          };
-          if (sessionKey == null ||
-              sessionKey.environment != expectedSession.environment ||
-              sessionKey.epoch != expectedSession.epoch) {
-            return;
-          }
-          await BbxApiLimitOrderRepository.recordRecoveredCreation(
-            order: order,
-            storage: orderCacheStorage,
-            coordinator: orderCacheCoordinator,
-            session: sessionKey,
-          );
-        },
+        findCreated: (draft) => limitOrder(
+          ExchangeLimitOrderProblem.load,
+          (repository) => repository.findCreatedLimitOrder(draft),
+        ),
         cancel: (id) => limitOrder(
           ExchangeLimitOrderProblem.cancel,
           (repository) => repository.cancel(id),
@@ -1401,10 +1379,12 @@ Exchange exchangeForTesting({
       ),
   limitOrders ??
       ExchangeLimitOrdersImpl(
-        list: () => throw StateError('Unexpected limit order listing'),
-        listRecent: () => throw StateError('Unexpected limit order listing'),
+        listCached: () => throw StateError('Unexpected cached limit orders'),
+        listAuthorized: () =>
+            throw StateError('Unexpected authorized limit orders'),
         get: (_) => throw StateError('Unexpected limit order read'),
         create: (_) => throw StateError('Unexpected limit order create'),
+        findCreated: (_) => throw StateError('Unexpected limit order recovery'),
         cancel: (_) => throw StateError('Unexpected limit order cancel'),
         cancelAll: () => throw StateError('Unexpected limit order bulk cancel'),
         rate: (_) => throw StateError('Unexpected limit order rate'),

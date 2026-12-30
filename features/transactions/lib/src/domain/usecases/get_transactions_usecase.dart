@@ -22,9 +22,6 @@ enum ExchangeOrdersMode {
   /// Skip reading exchange orders (local wallet activity only).
   skip,
 
-  /// Read cached exchange orders only (zero network I/O).
-  cachedOnly,
-
   /// Synchronize exchange orders incrementally and fall back to warm cache on
   /// transient network/load failures for a verified active session.
   sync,
@@ -91,33 +88,27 @@ class GetTransactionsUsecase {
         orders = const <Order>[];
         exchangeOrdersRead = const ExchangeOrdersPending();
       } else {
-        final exchangeOrders = _exchange.orders(
-          environment.requireHistoricalTestnet()
-              ? ExchangeEnvironment.testnet
-              : ExchangeEnvironment.mainnet,
+        final exchangeEnvironment = environment.requireHistoricalTestnet()
+            ? ExchangeEnvironment.testnet
+            : ExchangeEnvironment.mainnet;
+        final exchangeOrders = _exchange.orders(exchangeEnvironment);
+        final result = capturedSession?.environment == exchangeEnvironment
+            ? await exchangeOrders.watchOrders().firstWhere(
+                (result) => switch (result) {
+                  Ok(:final value) => value.isTerminal,
+                  Err() => true,
+                },
+              )
+            : (await exchangeOrders.getOrders()).map(
+                (orders) => ExchangeOrdersSnapshot(
+                  orders: orders,
+                  freshness: ExchangeOrdersFreshness.complete,
+                ),
+              );
+        (orders, exchangeOrdersRead) = await _resolveOrders(
+          capturedSession,
+          result,
         );
-        switch (exchangeOrdersMode) {
-          case ExchangeOrdersMode.skip:
-            throw StateError('unreachable');
-          case ExchangeOrdersMode.cachedOnly:
-            switch (await exchangeOrders.getCachedOrders()) {
-              case Ok(:final value) when value.isWarm:
-                orders = value.orders;
-                exchangeOrdersRead = const ExchangeOrdersCached();
-              case Ok():
-                orders = const <Order>[];
-                exchangeOrdersRead = const ExchangeOrdersPending();
-              case Err():
-                orders = const <Order>[];
-                exchangeOrdersRead = const ExchangeOrdersPending();
-            }
-          case ExchangeOrdersMode.sync:
-            (orders, exchangeOrdersRead) = await _resolveOrders(
-              exchangeOrders,
-              capturedSession,
-              await exchangeOrders.getOrders(),
-            );
-        }
       }
 
       return await _hydrateHistory(
@@ -189,15 +180,26 @@ class GetTransactionsUsecase {
           : null;
       if (exchangeEnvironment == null ||
           session?.environment != exchangeEnvironment) {
-        finish(await execute());
+        finish(
+          await _hydrateHistory(
+            environment: environment,
+            supportsExchange: supportsExchange,
+            capturedSession: session,
+            walletId: null,
+            sync: false,
+            orders: const [],
+            exchangeOrdersRead: supportsExchange
+                ? const ExchangeOrdersNoAccount()
+                : const ExchangeOrdersNotOffered(),
+          ),
+        );
         return;
       }
 
       final orders = _exchange.orders(exchangeEnvironment);
       Future<Result<_LocalHistoryInputs, TransactionFailure>>? local;
-      List<Order>? pending;
+      ExchangeOrdersSnapshot? pending;
       var merging = false;
-      var sawColdProgress = false;
 
       Future<void> publishLatest() async {
         if (merging || stopped || resolvingTerminal) return;
@@ -218,12 +220,13 @@ class GetTransactionsUsecase {
           pending = null;
           if (latest == null) return;
           if (inputs case Ok(:final value)) {
+            final (orders, read) = _historyOrders(latest);
             listener.addSync(
               Ok(
                 _mergeHistory(
                   value,
-                  orders: latest,
-                  exchangeOrdersRead: const ExchangeOrdersPartial(),
+                  orders: orders,
+                  exchangeOrdersRead: read,
                   walletId: null,
                 ),
               ),
@@ -235,16 +238,11 @@ class GetTransactionsUsecase {
       }
 
       Future<void> onTerminal(
-        Result<List<Order>, ExchangeFailure> result,
+        Result<ExchangeOrdersSnapshot, ExchangeFailure> result,
       ) async {
         resolvingTerminal = true;
         pending = null;
-        final (resolved, read) = await _resolveOrders(
-          orders,
-          session,
-          result,
-          allowStale: !sawColdProgress,
-        );
+        final (resolved, read) = await _resolveOrders(session, result);
         if (stopped) return;
         finish(
           await _hydrateHistory(
@@ -263,14 +261,11 @@ class GetTransactionsUsecase {
         (result) {
           if (stopped || resolvingTerminal) return;
           switch (result) {
-            case Ok(:final value) when !value.isComplete:
-              sawColdProgress = true;
-              pending = value.orders;
+            case Ok(:final value) when !value.isTerminal:
+              pending = value;
               unawaited(publishLatest().catchError(fail));
-            case Ok(:final value):
-              unawaited(onTerminal(Ok(value.orders)).catchError(fail));
-            case Err(:final failure):
-              unawaited(onTerminal(Err(failure)).catchError(fail));
+            case Ok() || Err():
+              unawaited(onTerminal(result).catchError(fail));
           }
         },
         onError: fail,
@@ -292,36 +287,34 @@ class GetTransactionsUsecase {
   });
 
   Future<_HistoryOrders> _resolveOrders(
-    ExchangeOrders exchangeOrders,
     ExchangeSession? capturedSession,
-    Result<List<Order>, ExchangeFailure> result, {
-    bool allowStale = true,
-  }) async {
+    Result<ExchangeOrdersSnapshot, ExchangeFailure> result,
+  ) async {
     switch (result) {
       case Ok(:final value):
-        if (_exchange.currentSession == capturedSession) {
-          await _labelExchangeOrdersUsecase.execute(orders: value);
+        if (value.freshness == ExchangeOrdersFreshness.complete &&
+            _exchange.currentSession == capturedSession) {
+          await _labelExchangeOrdersUsecase.execute(orders: value.orders);
         }
-        return (value, const ExchangeOrdersMerged());
+        return _historyOrders(value);
       case Err(:final failure):
         log.warning('Exchange orders unavailable: ${failure.runtimeType}');
-        if (!allowStale) {
-          return (const <Order>[], ExchangeOrdersInHistory.ofFailure(failure));
-        }
-        final canUseStaleCache =
-            (failure is ExchangeNetworkFailure ||
-                failure is ExchangeOrderLoadFailure) &&
-            capturedSession != null &&
-            _exchange.currentSession == capturedSession;
-        if (canUseStaleCache) {
-          if (await exchangeOrders.getCachedOrders() case Ok(:final value)
-              when value.isWarm) {
-            return (value.orders, ExchangeOrdersStale(failure));
-          }
-        }
         return (const <Order>[], ExchangeOrdersInHistory.ofFailure(failure));
     }
   }
+
+  _HistoryOrders _historyOrders(ExchangeOrdersSnapshot snapshot) => (
+    snapshot.orders,
+    switch (snapshot.freshness) {
+      ExchangeOrdersFreshness.cached => const ExchangeOrdersCached(),
+      ExchangeOrdersFreshness.partial => const ExchangeOrdersPartial(),
+      ExchangeOrdersFreshness.complete => const ExchangeOrdersMerged(),
+      ExchangeOrdersFreshness.stale => switch (snapshot.failure) {
+        final failure? => ExchangeOrdersStale(failure),
+        null => throw StateError('Stale orders snapshot has no failure'),
+      },
+    },
+  );
 
   Future<Result<TransactionHistory, TransactionFailure>> _hydrateHistory({
     required Environment environment,

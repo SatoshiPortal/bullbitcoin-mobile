@@ -13,7 +13,8 @@ final class _Calls {
   final log = <String>[];
   final sessions = <ExchangeSession>[];
   Completer<GatedWrite<ExchangeWrite<LimitOrder>>> createAnswer = Completer();
-  ExchangeRead<List<LimitOrder>> recent = const ReadGot([]);
+  ExchangeRead<LimitOrder?> recovered = const ReadGot(null);
+  LimitOrderDraft? recoveryDraft;
 
   LimitFlowCalls of(ExchangeSession session) {
     sessions.add(session);
@@ -42,9 +43,10 @@ final class _Calls {
         log.add('create ${effect.attempt}');
         return ConfirmAnswered(effect.attempt, await createAnswer.future);
       },
-      recentOrders: () async {
-        log.add('recent');
-        return recent;
+      findCreated: (draft) async {
+        log.add('recover');
+        recoveryDraft = draft;
+        return recovered;
       },
     );
   }
@@ -108,13 +110,13 @@ void main() {
   });
 
   test('Confirm pressed twice sends one create; an unknown outcome '
-      're-reads the recent orders', () async {
+      'recovers the order from the submitted draft', () async {
     await _settle();
     await toReview();
     await send(const [LimitConfirmPressed(), LimitConfirmPressed()]);
     expect(calls.log.where((l) => l.startsWith('create')), ['create 1']);
     final request = (bloc.state as LimitCreating).request;
-    calls.recent = ReadGot([
+    calls.recovered = ReadGot(
       LimitOrder(
         id: 'lo-7',
         number: 'LO-7',
@@ -127,14 +129,16 @@ void main() {
         expiresAt: DateTime.utc(2026, 12, 24),
         address: limitBitcoinAddress,
       ),
-    ]);
+    );
     calls.createAnswer.complete(
       const GateAdmitted(WriteOutcomeUnknown('lost')),
     );
     await _settle();
     await _settle();
     await _settle();
-    expect(calls.log.last, 'recent');
+    expect(calls.log.last, 'recover');
+    expect(calls.recoveryDraft?.limitPrice, request.target.limitPrice);
+    expect(calls.recoveryDraft?.address, limitBitcoinAddress);
     expect(
       bloc.state,
       isA<LimitDone>().having((s) => s.order.id, 'order', 'lo-7'),

@@ -33,19 +33,6 @@ void main() {
       ),
     );
     var localTransactions = [pending];
-    when(
-      () => read.execute(
-        walletId: null,
-        exchangeOrdersMode: ExchangeOrdersMode.cachedOnly,
-      ),
-    ).thenAnswer(
-      (_) async => Ok(
-        TransactionHistory(
-          transactions: localTransactions,
-          exchangeOrders: const ExchangeOrdersPending(),
-        ),
-      ),
-    );
     when(() => read.watch(walletId: null)).thenAnswer(
       (_) => Stream.value(
         Ok(
@@ -91,12 +78,6 @@ void main() {
     await cubit.refreshLabels();
     expect(cubit.state.transactions, isEmpty);
     verify(() => read.watch(walletId: null)).called(2);
-    verify(
-      () => read.execute(
-        walletId: null,
-        exchangeOrdersMode: ExchangeOrdersMode.cachedOnly,
-      ),
-    ).called(1);
     await tester.pump(const Duration(seconds: 4));
     verifyNoMoreInteractions(read);
   });

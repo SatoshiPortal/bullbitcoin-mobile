@@ -113,6 +113,60 @@ ExchangeOrdersSnapshot _snapshot(_ProgressResult result) => switch (result) {
 };
 
 void main() {
+  group('Warm order progress', () {
+    for (final status in [500, 401]) {
+      test(
+        'previews before network I/O and settles after HTTP $status',
+        () async {
+          final ctx = await _openCache();
+          addTearDown(ctx.dispose);
+          var offline = false;
+          final http = _OrderHttp((options) async {
+            if (offline) return _jsonResponse({}, status: status);
+            return _page([if (_requestedPage(options) == 1) _numberedOrder(1)]);
+          });
+          final repo = _repo(
+            http: http,
+            storage: ctx.storage,
+            coordinator: ctx.coordinator,
+            session: ctx.session!,
+          );
+          expect(
+            await repo.getOrders(),
+            isA<Ok<List<Order>, ExchangeFailure>>(),
+          );
+          offline = true;
+          final previousRequests = http.requests.length;
+          final snapshots = await repo.watchOrders().map((result) {
+            if (result case Ok(value: final snapshot)
+                when snapshot.freshness == ExchangeOrdersFreshness.cached) {
+              expect(http.requests, hasLength(previousRequests));
+            }
+            return result;
+          }).toList();
+
+          expect(snapshots, hasLength(2));
+          final cached = _snapshot(snapshots.first);
+          expect(cached.freshness, ExchangeOrdersFreshness.cached);
+          expect(cached.isTerminal, isFalse);
+          expect(cached.failure, isNull);
+          if (status == 500) {
+            final stale = _snapshot(snapshots.last);
+            expect(stale.freshness, ExchangeOrdersFreshness.stale);
+            expect(stale.isTerminal, isTrue);
+            expect(stale.failure, isA<ExchangeOrderLoadFailure>());
+            expect(stale.orders.map((order) => order.orderId), ['o-1']);
+          } else {
+            expect(
+              snapshots.last,
+              isA<Err<ExchangeOrdersSnapshot, ExchangeFailure>>(),
+            );
+          }
+        },
+      );
+    }
+  });
+
   group('Cold order progress', () {
     test(
       'publishes pages 1 and 5 before commit and replays to a late watcher',
@@ -158,7 +212,10 @@ void main() {
         final first = StreamIterator(repo.watchOrders());
         addTearDown(first.cancel);
         expect(await first.moveNext(), isTrue);
-        expect(_snapshot(first.current).isComplete, isFalse);
+        expect(
+          _snapshot(first.current).freshness,
+          ExchangeOrdersFreshness.partial,
+        );
         expect(_snapshot(first.current).orders.map((o) => o.orderId), ['o-1']);
         expect(await isComplete(), isFalse);
 
@@ -166,14 +223,20 @@ void main() {
         addTearDown(late.cancel);
         expect(await late.moveNext(), isTrue);
         expect(_snapshot(late.current).orders.map((o) => o.orderId), ['o-1']);
-        expect(_snapshot(late.current).isComplete, isFalse);
+        expect(
+          _snapshot(late.current).freshness,
+          ExchangeOrdersFreshness.partial,
+        );
         await enteredPage2.future;
         expect(requested, [1, 2]);
 
         page2.complete();
         for (final watcher in [first, late]) {
           expect(await watcher.moveNext(), isTrue);
-          expect(_snapshot(watcher.current).isComplete, isFalse);
+          expect(
+            _snapshot(watcher.current).freshness,
+            ExchangeOrdersFreshness.partial,
+          );
           expect(_snapshot(watcher.current).orders, hasLength(5));
         }
         await enteredPage6.future;
@@ -183,7 +246,10 @@ void main() {
         page6.complete();
         for (final watcher in [first, late]) {
           expect(await watcher.moveNext(), isTrue);
-          expect(_snapshot(watcher.current).isComplete, isTrue);
+          expect(
+            _snapshot(watcher.current).freshness,
+            ExchangeOrdersFreshness.complete,
+          );
           expect(_snapshot(watcher.current).orders, hasLength(5));
           expect(await watcher.moveNext(), isFalse);
         }
@@ -219,17 +285,14 @@ void main() {
           coordinator: ctx.coordinator,
           session: ctx.session!,
         );
+        final initialResults = await repo.watchOrders().toList();
         expect(
-          await repo.getOrders(),
-          isA<Err<List<Order>, ExchangeFailure>>(),
+          initialResults.last,
+          isA<Err<ExchangeOrdersSnapshot, ExchangeFailure>>(),
         );
-        final cached =
-            await repo.getCachedOrders()
-                as Ok<CachedExchangeOrders, ExchangeFailure>;
+        final partialOrders = _snapshot(initialResults.first).orders;
         final session = ctx.session!;
-        for (final order in cached.value.orders.where(
-          (o) => o.orderId != 'o-3',
-        )) {
+        for (final order in partialOrders.where((o) => o.orderId != 'o-3')) {
           ctx.coordinator.recordConfirmedMutation(
             key: (
               environment: session.environment,
@@ -259,7 +322,7 @@ void main() {
         initial = false;
         final results = await repo.watchOrders().toList();
         final partial = _snapshot(results.first);
-        expect(partial.isComplete, isFalse);
+        expect(partial.freshness, ExchangeOrdersFreshness.partial);
         expect(
           {
             for (final order in partial.orders)
@@ -267,7 +330,10 @@ void main() {
           },
           {'o-2': OrderStatus.completed, 'o-5': OrderStatus.completed},
         );
-        expect(_snapshot(results.last).isComplete, isTrue);
+        expect(
+          _snapshot(results.last).freshness,
+          ExchangeOrdersFreshness.complete,
+        );
       },
     );
 
@@ -330,7 +396,10 @@ void main() {
         );
         final watcher = StreamIterator(repo.watchOrders());
         expect(await watcher.moveNext(), isTrue);
-        expect(_snapshot(watcher.current).isComplete, isFalse);
+        expect(
+          _snapshot(watcher.current).freshness,
+          ExchangeOrdersFreshness.partial,
+        );
         final joining = repo.getOrders();
         await pumpEventQueue();
         try {
@@ -475,11 +544,9 @@ void main() {
       expect(listCalls, [1, 2]);
 
       // Instant cached read returns all 5 orders without network.
-      final cached = await repo.getCachedOrders();
-      expect(cached, isA<Ok<CachedExchangeOrders, ExchangeFailure>>());
-      final cachedValue =
-          (cached as Ok<CachedExchangeOrders, ExchangeFailure>).value;
-      expect(cachedValue.isWarm, isTrue);
+      final cachedValue = _snapshot(await repo.watchOrders().first);
+      expect(cachedValue.freshness, ExchangeOrdersFreshness.cached);
+      expect(listCalls, [1, 2]);
       expect(cachedValue.orders.map((o) => o.orderId).toList(), [
         'o-4',
         'o-3',
@@ -814,12 +881,10 @@ void main() {
       headOnly = true;
       final sync = await repo.getOrders() as Ok<List<Order>, ExchangeFailure>;
       final requestCount = http.requests.length;
-      final cache =
-          await repo.getCachedOrders()
-              as Ok<CachedExchangeOrders, ExchangeFailure>;
-      expect(cache.value.isWarm, isTrue);
+      final cache = _snapshot(await repo.watchOrders().first);
+      expect(cache.freshness, ExchangeOrdersFreshness.cached);
       expect(http.requests, hasLength(requestCount));
-      for (final orders in [sync.value, cache.value.orders]) {
+      for (final orders in [sync.value, cache.orders]) {
         final order = orders.singleWhere(
           (o) => o.orderId == 'order-1',
         ) as FiatPaymentOrder;
@@ -933,12 +998,11 @@ void main() {
             }
           }
           expect(state?.lastFullReconcileAtMs, now.millisecondsSinceEpoch);
-          final cache =
-              await repo.getCachedOrders()
-                  as Ok<CachedExchangeOrders, ExchangeFailure>;
+          final cache = _snapshot(await repo.watchOrders().first);
+          expect(cache.freshness, ExchangeOrdersFreshness.cached);
           expect(
             {
-              for (final order in cache.value.orders)
+              for (final order in cache.orders)
                 order.orderId: order.payinAmount,
             },
             {'head': 200, 'detail': 300},
@@ -1269,11 +1333,12 @@ void main() {
         expectedOwner: owner,
       );
       expect(guardsAfter, isEmpty);
-      final cached =
-          await repo.getCachedOrders()
-              as Ok<CachedExchangeOrders, ExchangeFailure>;
+      final cached = await ctx.storage.readOrdersSnapshot(
+        environment: ExchangeEnvironment.mainnet,
+        expectedOwner: owner,
+      );
       expect(
-        cached.value.orders.map((o) => o.orderId),
+        cached?.rows.map((o) => o.orderId),
         unorderedEquals(['o-exp', 'o-term']),
       );
       final displayed =

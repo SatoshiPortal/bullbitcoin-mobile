@@ -223,7 +223,6 @@ void main() {
           ),
         );
         final limitOrders = _LimitOrders();
-        when(limitOrders.listActive).thenAnswer((_) async => const Ok([]));
         when(limitOrders.listActiveCached)
             .thenAnswer((_) async => const Ok([]));
         when(limitOrders.listActiveAuthorized).thenAnswer(
@@ -235,7 +234,6 @@ void main() {
             ),
           ),
         );
-        when(limitOrders.listRecent).thenAnswer((_) async => const Ok([]));
         final capability = exchangeForTesting(
           access: access,
           getUserSummary: (_) async => const Ok(summary),

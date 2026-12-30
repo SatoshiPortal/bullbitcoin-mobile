@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/src/data/bbx_api_limit_order_repository.dart';
+import 'package:exchange/src/data/exchange_order_cache_coordinator.dart';
 import 'package:exchange/src/data/storage/exchange_order_cache_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
@@ -64,6 +65,66 @@ Future<InMemoryExchangeCache> _openCache({
 
 void main() {
   group('BbxApiLimitOrderRepository cache & strict authorization', () {
+    test('recovered create durably reserves capacity when missing from the active scan', () async {
+      final ctx = await _openCache();
+      addTearDown(ctx.dispose);
+      var recovering = true;
+      final http = _LimitHttp((options) async {
+        final data = options.data as Map<String, Object?>;
+        final params = data['params'] as Map?;
+        final paginator = params?['paginator'] as Map?;
+        final elements = switch (paginator?['page']) {
+          1 when recovering => [_limitOrderJson(id: 'recovered')],
+          1 => [
+            for (var i = 1; i <= 4; i++)
+              _limitOrderJson(id: 'existing-$i', number: '$i'),
+          ],
+          _ => <Map<String, Object?>>[],
+        };
+        return _jsonResponse({
+          'result': {'elements': elements},
+        });
+      });
+      final repo = BbxApiLimitOrderRepository(
+        http.client(),
+        cacheStorage: ctx.storage,
+        coordinator: ctx.coordinator,
+        session: ctx.session,
+      );
+      final recovered = await repo.findCreatedLimitOrder(
+        LimitOrderDraft(
+          limitPrice: 90000,
+          fiatAmount: 100,
+          currency: FiatCurrency.cad,
+          address: 'bc1qsecretaddress',
+        ),
+      );
+      expect(
+        recovered,
+        isA<Ok<LimitOrder?, ExchangeFailure>>().having(
+          (result) => result.value?.id,
+          'recovered order',
+          'recovered',
+        ),
+      );
+
+      // Use a new coordinator so an in-memory guard alone cannot pass.
+      recovering = false;
+      final reopened = BbxApiLimitOrderRepository(
+        http.client(),
+        cacheStorage: ctx.storage,
+        coordinator: ExchangeOrderCacheCoordinator(),
+        session: ctx.session,
+      );
+      final snapshot = await reopened.listActiveAuthorized();
+      expect(
+        snapshot,
+        isA<Ok<LimitOrderActiveSnapshot, ExchangeFailure>>()
+            .having((result) => result.value.effectiveOpenCount, 'count', 5)
+            .having((result) => result.value.canCreate, 'can create', isFalse),
+      );
+    });
+
     test('listActiveAuthorized paginates past short page 1 until explicit empty elements[] and strips address from cache', () async {
       final ctx = await _openCache();
       addTearDown(ctx.dispose);
@@ -174,16 +235,18 @@ void main() {
       final ctx = await _openCache();
       addTearDown(ctx.dispose);
       final pages = <int>[];
+      var recovering = false;
       final http = _LimitHttp((options) async {
         final data = options.data as Map<String, Object?>;
         expect(data['method'], 'listLimitOrders');
         final paginator = (data['params'] as Map)['paginator'] as Map;
         final page = paginator['page'] as int;
-        expect(paginator['pageSize'], 50);
+        if (!recovering) expect(paginator['pageSize'], 50);
         pages.add(page);
         return _jsonResponse({
           'result': {
             'elements': switch (page) {
+              1 when recovering => [_limitOrderJson(id: 'overlay')],
               1 => [
                 _limitOrderJson(id: 'page-one'),
                 _limitOrderJson(id: 'terminal'),
@@ -226,24 +289,23 @@ void main() {
       );
       expect(full.value.hasUnresolvedContradiction, isTrue);
 
-      final overlay = LimitOrder(
-        id: 'overlay',
-        number: '3',
-        fiatAmount: 100,
-        currencyCode: 'CAD',
-        limitPrice: 90000,
-        estimatedBtcAmount: 0.001,
-        status: LimitOrderStatus.active,
-        createdAt: DateTime.utc(2026, 11, 22),
-        expiresAt: DateTime.utc(2026, 12, 22),
-        address: 'synthetic',
+      recovering = true;
+      expect(
+        await repo.findCreatedLimitOrder(
+          LimitOrderDraft(
+            limitPrice: 90000,
+            fiatAmount: 100,
+            currency: FiatCurrency.cad,
+            address: 'bc1qsecretaddress',
+          ),
+        ),
+        isA<Ok<LimitOrder?, ExchangeFailure>>().having(
+          (result) => result.value?.id,
+          'recovered order',
+          'overlay',
+        ),
       );
-      await BbxApiLimitOrderRepository.recordRecoveredCreation(
-        order: overlay,
-        storage: null,
-        coordinator: ctx.coordinator,
-        session: session,
-      );
+      recovering = false;
 
       pages.clear();
       final passive =

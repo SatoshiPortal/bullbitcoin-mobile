@@ -361,32 +361,19 @@ final class BbxApiOrderRepository implements ExchangeOrders {
     };
   });
 
-  @override
-  Future<Result<CachedExchangeOrders, ExchangeFailure>> getCachedOrders({
-    int? limit,
-    int? offset,
-    OrderType? type,
-  }) async {
+  Future<List<Order>?> _readCachedOrders(CacheSessionKey session) async {
     final storage = _cacheStorage;
     final coordinator = _coordinator;
-    if (storage == null || coordinator == null) {
-      return const Ok(CachedExchangeOrders(orders: [], isWarm: false));
-    }
-    final session = await _activeSession();
-    if (session == null) {
-      return const Ok(CachedExchangeOrders(orders: [], isWarm: false));
-    }
+    if (storage == null || coordinator == null) return null;
     final owner = await _readOwner(session);
-    if (owner == null) {
-      return const Ok(CachedExchangeOrders(orders: [], isWarm: false));
-    }
+    if (owner == null) return null;
     try {
       final snapshot = await storage.readOrdersSnapshot(
         environment: _environment,
         expectedOwner: owner,
       );
-      if (snapshot == null) {
-        return const Ok(CachedExchangeOrders(orders: [], isWarm: false));
+      if (snapshot == null || snapshot.syncState?.backfillComplete != true) {
+        return null;
       }
       final decoded = <Order>[];
       var sawCorrupted = false;
@@ -418,26 +405,11 @@ final class BbxApiOrderRepository implements ExchangeOrders {
         orders: decoded,
         guards: guards,
       );
-      final syncState = snapshot.syncState;
-      final isWarm = syncState != null && syncState.backfillComplete;
-      if (!await _sessionStillMatches(session)) {
-        return const Ok(CachedExchangeOrders(orders: [], isWarm: false));
-      }
-      return Ok(
-        CachedExchangeOrders(
-          orders: _sliceOrders(
-            merged,
-            type: type,
-            offset: offset,
-            limit: limit,
-          ),
-          isWarm: isWarm,
-        ),
-      );
+      return _sliceOrders(merged);
     } on Exception {
-      return const Ok(CachedExchangeOrders(orders: [], isWarm: false));
+      return null;
     } on StateError {
-      return const Ok(CachedExchangeOrders(orders: [], isWarm: false));
+      return null;
     }
   }
 
@@ -508,16 +480,11 @@ final class BbxApiOrderRepository implements ExchangeOrders {
           return progress?.cancel();
         };
 
-        void finish(Result<List<Order>, ExchangeFailure> result) {
+        void finish(Result<ExchangeOrdersSnapshot, ExchangeFailure> result) {
           if (finished) return;
           finished = true;
           unawaited(progress?.cancel());
-          listener.add(
-            result.map(
-              (orders) =>
-                  ExchangeOrdersSnapshot(orders: orders, isComplete: true),
-            ),
-          );
+          listener.add(result);
           listener.close();
         }
 
@@ -528,7 +495,26 @@ final class BbxApiOrderRepository implements ExchangeOrders {
                 ? null
                 : await _activeSession();
             if (finished) return;
+            List<Order>? cached;
+            var sawColdProgress = false;
             if (session != null && coordinator != null) {
+              cached = await _readCachedOrders(session);
+              if (!await _sessionStillMatches(session)) {
+                finish(const Err(ExchangeOperationStaleFailure()));
+                return;
+              }
+              if (finished) return;
+              if (cached != null) {
+                listener.addSync(
+                  Ok(
+                    ExchangeOrdersSnapshot(
+                      orders: cached,
+                      freshness: ExchangeOrdersFreshness.cached,
+                    ),
+                  ),
+                );
+              }
+              if (finished) return;
               List<Order>? pending;
               var checking = false;
               Future<void> publishLatest() async {
@@ -545,7 +531,7 @@ final class BbxApiOrderRepository implements ExchangeOrders {
                       Ok(
                         ExchangeOrdersSnapshot(
                           orders: orders,
-                          isComplete: false,
+                          freshness: ExchangeOrdersFreshness.partial,
                         ),
                       ),
                     );
@@ -563,6 +549,7 @@ final class BbxApiOrderRepository implements ExchangeOrders {
               progress = coordinator
                   .subscribeOrderSyncProgress(_scope(session))
                   .listen((orders) {
+                    sawColdProgress = true;
                     pending = orders;
                     unawaited(publishLatest());
                   }, onDone: () => unawaited(publishLatest()));
@@ -571,9 +558,29 @@ final class BbxApiOrderRepository implements ExchangeOrders {
             if (finished) return;
             if (session != null && !await _sessionStillMatches(session)) {
               finish(const Err(ExchangeOperationStaleFailure()));
-            } else {
-              finish(result);
+              return;
             }
+            finish(switch (result) {
+              Ok(:final value) => Ok(
+                ExchangeOrdersSnapshot(
+                  orders: value,
+                  freshness: ExchangeOrdersFreshness.complete,
+                ),
+              ),
+              Err(:final failure)
+                  when !sawColdProgress &&
+                      cached != null &&
+                      (failure is ExchangeNetworkFailure ||
+                          failure is ExchangeOrderLoadFailure) =>
+                Ok(
+                  ExchangeOrdersSnapshot(
+                    orders: cached,
+                    freshness: ExchangeOrdersFreshness.stale,
+                    failure: failure,
+                  ),
+                ),
+              Err(:final failure) => Err(failure),
+            });
           } on Exception {
             finish(const Err(ExchangeUnexpectedFailure()));
           } catch (error, stackTrace) {
