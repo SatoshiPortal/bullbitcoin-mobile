@@ -135,8 +135,8 @@ void main() {
       ),
     );
 
-    expect(find.text('Locked for you'), findsOneWidget);
-    expect(find.text('You locked'), findsOneWidget);
+    expect(find.text('Held for you'), findsOneWidget);
+    expect(find.text('You sent'), findsOneWidget);
     expect(find.textContaining('99'), findsWidgets);
     expect(find.text('Amount is lower than expected'), findsNothing);
     expect(button(tester, 'Restore').disabled, isFalse);
@@ -195,8 +195,8 @@ void main() {
       ),
     );
 
-    expect(find.text('Locked for you'), findsNothing);
-    expect(find.text('You locked'), findsNothing);
+    expect(find.text('Held for you'), findsNothing);
+    expect(find.text('You sent'), findsNothing);
     expect(find.byType(BullNotice), findsOneWidget);
     expect(button(tester, 'Restore anyway').disabled, isFalse);
     expect(button(tester, 'Check the amount again').disabled, isFalse);

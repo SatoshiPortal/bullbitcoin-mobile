@@ -43,6 +43,7 @@ export 'src/domain/usecases/refresh_transaction_labels_usecase.dart';
 export 'src/domain/usecases/retry_payjoin_proposal_usecase.dart';
 export 'src/domain/usecases/save_transaction_note_usecase.dart';
 export 'src/domain/usecases/save_transactions_csv_usecase.dart';
+export 'src/domain/usecases/wait_for_payjoin_storage_usecase.dart';
 export 'src/domain/usecases/watch_payjoin_usecase.dart';
 export 'src/domain/usecases/watch_settlement_transaction_usecase.dart';
 export 'src/domain/usecases/watch_transaction_order_swap_usecase.dart';

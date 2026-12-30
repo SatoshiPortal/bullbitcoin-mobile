@@ -5,6 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:preferences/preferences.dart'
+    show
+        Preferences,
+        PreferencesReadFailure,
+        PreferencesFailure,
+        SettingsEntity;
 import 'package:primitives/primitives.dart';
 import 'package:swap_feature/swap_feature.dart';
 import 'package:swap_feature/src/swap_feature.dart' show swapSettingsRoute;
@@ -22,6 +28,12 @@ class _MockSwapRouting extends Mock implements SwapRouting {}
 class _MockSwapServerSettings extends Mock implements SwapServerSettings {}
 
 class _MockBoltzSwaps extends Mock implements BoltzSwaps {}
+
+class _UnreadablePreferences extends Fake implements Preferences {
+  @override
+  Future<Result<SettingsEntity, PreferencesFailure>> fetch() async =>
+      const Err(PreferencesReadFailure());
+}
 
 class _DefaultZeroConf implements ZeroConfPolicySettings {
   @override
@@ -104,6 +116,7 @@ void main() {
         servers,
         _MockBoltzSwaps(),
         zeroConf: _DefaultZeroConf(),
+        preferences: _UnreadablePreferences(),
         createAutoSwapSettings: () => AutoSwapSettingsCubit(
           loadAutoswapSettingsUsecase: load,
           saveAutoswapSettingsUsecase: _MockSaveAutoSwapSettings(),
@@ -216,6 +229,7 @@ void main() {
           servers,
           _MockBoltzSwaps(),
           zeroConf: _DefaultZeroConf(),
+          preferences: _UnreadablePreferences(),
           createAutoSwapSettings: () => AutoSwapSettingsCubit(
             loadAutoswapSettingsUsecase: load,
             saveAutoswapSettingsUsecase: save,

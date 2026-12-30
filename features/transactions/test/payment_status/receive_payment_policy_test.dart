@@ -59,7 +59,7 @@ void main() {
       in reverseCases) {
     test('reverse $status txid=$txid confirmed=$confirmed', () {
       final progress = receiveLightningProgress(
-        steps: const ['Boltz lockup', 'Claim broadcast'],
+        steps: const ['Swap funded by Boltz', 'Claim sent'],
         status: status,
         wasDirectPayment: false,
         hasReceiveTxid: txid,

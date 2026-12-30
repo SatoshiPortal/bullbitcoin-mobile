@@ -446,11 +446,11 @@
   "txDetailsFromWallet": "من {wallet}",
   "txDetailsFeeDetails": "تفاصيل الرسوم",
   "txDetailsTotalFees": "مجموع الرسوم",
-  "txDetailsLockupNetworkFee": "رسوم شبكة القفل",
+  "txDetailsLockupNetworkFee": "رسوم الشبكة للمبادلة",
   "txDetailsRefundNetworkFee": "رسوم شبكة الاسترداد",
   "txDetailsFeeExplanation": "الرسوم المعروضة تخص هذه الدفعة.",
-  "txDetailsExpectedCredit": "مبلغ متوقع إضافته",
-  "txDetailsOriginalFunding": "التمويل الأصلي",
+  "swapReviewAmountToReceive": "المبلغ المراد استلامه",
+  "swapReviewAmountToSend": "المبلغ المراد إرساله",
   "txDetailsLoading": "جارٍ التحميل",
   "transactionLabelReceiveNetworkFee": "شبكة الاستقبال",
   "transactionLabelServerNetworkFees": "شبكة السيرفر",
@@ -479,5 +479,9 @@
   "swapSettingsZeroConfWarningTitle": "قبول الدفعات غير المؤكدة؟",
   "swapSettingsZeroConfWarningMessage": "تُتم مبادلتك قبل تأكيد دفعة مزوّد المبادلة. وإلى أن تُؤكَّد، يمكن استبدال تلك الدفعة، وقد تخسر أموال المبادلة.",
   "swapSettingsZeroConfWarningConfirm": "قبول المخاطرة",
-  "swapSettingsZeroConfWarningCancel": "إبقاؤه متوقفًا"
+  "swapSettingsZeroConfWarningCancel": "إبقاؤه متوقفًا",
+  "swapReviewTotalToSend": "الإجمالي المراد إرساله",
+  "swapRescueOwnLockupLabel": "أرسلت",
+  "swapRescueProviderLockupLabel": "محجوز لك",
+  "swapReviewQuoteAdjustment": "تغيّر السعر"
 }

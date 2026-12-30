@@ -321,6 +321,47 @@ void main() {
     });
   }
 
+  _testPage('dashboard money actions stay on screen over long content', (
+    tester,
+  ) async {
+    var deposits = 0;
+    await _mount(
+      tester,
+      Scaffold(
+        body: ExchangeDashboardPage(
+          top: const ExchangeDashboardTop(
+            amount: 250,
+            currencyCode: 'CAD',
+            actions: SizedBox.shrink(),
+          ),
+          rows: [
+            for (var i = 0; i < 20; i++)
+              ExchangeLimitOrdersRow(title: 'Row $i', onTap: _noop),
+          ],
+          onRefresh: () async {},
+          onDeposit: () => deposits++,
+          onWithdraw: _noop,
+          onExit: _noop,
+          onOpenSettings: _noop,
+        ),
+      ),
+    );
+    final buttons = find.byType(BullReceiveSendButtons);
+    final resting = tester.getRect(buttons);
+    expect(resting.bottom, lessThanOrEqualTo(844));
+    await tester.tap(find.bySemanticsLabel('Deposit'));
+    expect(deposits, 1);
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -3000));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(buttons), resting);
+    // Scrolled to the end, the list keeps its own gap above the bar, which starts 16 dp of padding above the buttons: nothing is covered.
+    expect(
+      tester.getRect(find.byType(BullListGroup)).bottom,
+      lessThanOrEqualTo(resting.top - 16 - BullSpacing.sm),
+    );
+  });
+
   _testPage('dashboard displays resolved balances and fixed money actions', (
     tester,
   ) async {
@@ -410,15 +451,13 @@ void main() {
           showDescription: true,
           rows: [
             (
-              icon: BullIcons.currencyBitcoin,
-              iconColor: null,
+              markerColor: const Color(0xFFF7931A),
               title: 'Bitcoin',
               address: 'tb1qa7jw5vxv0gak4tjwf6m4l9kmc34mr89usc2v2p',
               onTap: () => opened.add('Bitcoin'),
             ),
             (
-              icon: BullIcons.waterDrop,
-              iconColor: null,
+              markerColor: const Color(0xFF2FA7A0),
               title: 'Liquid',
               address: null,
               onTap: () => opened.add('Liquid'),

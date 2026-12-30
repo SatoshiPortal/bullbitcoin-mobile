@@ -3,10 +3,6 @@
   "@swapMax": {
     "description": "MAX button label"
   },
-  "transactionSwapDescLnSendPending": "บันทึกของคุณได้รับการเริ่มต้น เราออกอากาศในการทําธุรกรรมของโซ่เพื่อล็อคเงินของคุณ.",
-  "@transactionSwapDescLnSendPending": {
-    "description": "Description for pending Lightning send swap"
-  },
   "autoswapAlwaysBlockEnabledInfo": "เมื่อเปิดใช้งาน Auto Swap ที่มีค่าธรรมเนียมสูงกว่าขีดจำกัดที่ตั้งไว้จะถูกบล็อกเสมอ",
   "@autoswapAlwaysBlockEnabledInfo": {
     "description": "Info text when always block is enabled"
@@ -27,25 +23,13 @@
   "@replaceByFeeErrorNoFeeRateSelected": {
     "description": "Error message when no fee rate is selected"
   },
-  "transactionSwapDescChainPending": "Swap ของคุณถูกสร้างขึ้นแล้ว แต่ยังไม่ได้เริ่มต้น",
-  "@transactionSwapDescChainPending": {
-    "description": "Description for pending chain swap"
-  },
   "coreScreensTransferFeeLabel": "ค่าธรรมเนียม Swap",
   "@coreScreensTransferFeeLabel": {
     "description": "Label for transfer fee field"
   },
-  "transactionSwapStatusSwapStatus": "สถานะ",
-  "@transactionSwapStatusSwapStatus": {
-    "description": "Header for swap status section"
-  },
   "autoswapUpdateSettingsError": "ตรวจสอบการตั้งค่าอัตโนมัติ",
   "@autoswapUpdateSettingsError": {
     "description": "Error message when updating settings fails"
-  },
-  "transactionStatusTransferFailed": "Swap ล้มเหลว",
-  "@transactionStatusTransferFailed": {
-    "description": "Status label for failed transfers"
   },
   "receiveServerNetworkFees": "ค่าธรรมเนียมเครือข่าย",
   "@receiveServerNetworkFees": {
@@ -79,10 +63,6 @@
   "save": "บันทึก",
   "@save": {
     "description": "Generic save button label"
-  },
-  "transactionStatusSwapExpired": "วันหมดอายุ",
-  "@transactionStatusSwapExpired": {
-    "description": "Status label for expired swaps"
   },
   "swapAmountPlaceholder": "0",
   "@swapAmountPlaceholder": {
@@ -132,10 +112,6 @@
   "@bip85Mnemonic": {
     "description": "Label for mnemonic type entropy"
   },
-  "transactionSwapDescChainFailed": "เกิดปัญหากับ Swap ของคุณ โปรดติดต่อฝ่ายสนับสนุนหากยังไม่ได้รับเงินคืนภายใน 24 ชั่วโมง",
-  "@transactionSwapDescChainFailed": {
-    "description": "Description for failed chain swap"
-  },
   "autoswapWarningTitle": "Autoswap เป็นการตั้งค่าต่อไปนี้:",
   "@autoswapWarningTitle": {
     "description": "Title text in the autoswap warning bottom sheet"
@@ -143,10 +119,6 @@
   "backupWalletHowToDecideBackupLosePhysical": "หนึ่งในวิธีที่สําคัญที่สุดที่สูญเสีย Bitcoin เพราะพวกเขาสูญเสียการสํารองข้อมูลทางกายภาพ คุณค้นหาการสํารองข้อมูลทางกายภาพของคุณจะสามารถเข้าถึง Bitcoin ของคุณ หากคุณมีความมั่นใจมากที่คุณสามารถซ่อนมันและไม่เคยสูญเสียมันเป็นตัวเลือกที่ดี.",
   "@backupWalletHowToDecideBackupLosePhysical": {
     "description": "Explanation of physical backup risks in decision help modal"
-  },
-  "transactionSwapDescLnSendDefault": "บันทึกของคุณอยู่ในความคืบหน้า กระบวนการนี้ใช้โดยอัตโนมัติและอาจใช้เวลา.",
-  "@transactionSwapDescLnSendDefault": {
-    "description": "Default description for Lightning send swap"
   },
   "coreScreensReceiveNetworkFeeLabel": "รับค่าธรรมเนียมเครือข่าย",
   "@coreScreensReceiveNetworkFeeLabel": {
@@ -164,10 +136,6 @@
   "@fromLabel": {
     "description": "Label for source wallet in transaction details"
   },
-  "transactionSwapDescLnSendFailed": "มีปัญหากับรหัสของคุณ เงินทุนของคุณจะได้รับคืนไปยังกระเป๋าสตางค์ของคุณโดยอัตโนมัติ.",
-  "@transactionSwapDescLnSendFailed": {
-    "description": "Description for failed Lightning send swap"
-  },
   "sendErrorSwapFeesNotLoaded": "ค่าธรรมเนียม",
   "@sendErrorSwapFeesNotLoaded": {
     "description": "Error when swap fee information is unavailable"
@@ -179,10 +147,6 @@
   "testBackupTapWordsInOrder": "แตะคํากู้คืนในคําพูด\nคําสั่งซื้อ",
   "@testBackupTapWordsInOrder": {
     "description": "Instruction header for word selection quiz"
-  },
-  "transactionSwapDescLnSendExpired": "รหัสนี้หมดอายุ เงินทุนของคุณจะถูกส่งคืนโดยอัตโนมัติ.",
-  "@transactionSwapDescLnSendExpired": {
-    "description": "Description for expired Lightning send swap"
   },
   "coreScreensInternalTransfer": "Swap ภายใน",
   "@coreScreensInternalTransfer": {
@@ -239,10 +203,6 @@
   "swapTransferRefundedMessage": "คืนเงิน Swap เรียบร้อยแล้ว",
   "@swapTransferRefundedMessage": {
     "description": "Refund completion message"
-  },
-  "transactionSwapDescLnReceiveExpired": "รหัสนี้หมดอายุ เงินทุนใด ๆ จะส่งคืนโดยอัตโนมัติ.",
-  "@transactionSwapDescLnReceiveExpired": {
-    "description": "Description for expired Lightning receive swap"
   },
   "physicalBackupTitle": "การสํารองข้อมูลทางกายภาพ",
   "@physicalBackupTitle": {
@@ -321,10 +281,6 @@
   "@sendErrorBitcoinWalletRequired": {
     "description": "Error when wrong wallet type used for Bitcoin to Lightning swap"
   },
-  "transactionSwapDescLnSendCompleted": "การชําระเงินไร้สายได้รับการส่ง! รหัสของคุณเสร็จสมบูรณ์.",
-  "@transactionSwapDescLnSendCompleted": {
-    "description": "Description for completed Lightning send swap"
-  },
   "allSeedViewOldWallets": "Old Wallets ({count})",
   "@allSeedViewOldWallets": {
     "description": "Section header for old wallets with count",
@@ -344,10 +300,6 @@
     "description": "Error when payment request is invalid"
   },
   "sendErrorUnsupportedQrCodeFormat": "รูปแบบรหัส QR ที่ไม่รองรับ",
-  "transactionStatusTransferInProgress": "Swap กำลังดำเนินการ",
-  "@transactionStatusTransferInProgress": {
-    "description": "Status label for transfers in progress"
-  },
   "appStartupErrorMessage": "แอปไม่สามารถเริ่มต้นได้ ลองปิดแอปทั้งหมดแล้วเปิดใหม่อีกครั้ง หากยังมีปัญหา กรุณาติดต่อฝ่ายสนับสนุนและส่งบันทึกของคุณ",
   "@appStartupErrorMessage": {
     "description": "Error message shown when app startup fails"
@@ -368,10 +320,6 @@
         "type": "String"
       }
     }
-  },
-  "transactionDetailTransferProgress": "ความคืบหน้าของ Swap",
-  "@transactionDetailTransferProgress": {
-    "description": "Title for ongoing transfer details"
   },
   "swapTransferFrom": "Swap จาก",
   "@swapTransferFrom": {
@@ -413,10 +361,6 @@
   "confirmButton": "ยืนยัน",
   "@confirmButton": {
     "description": "Button label to confirm action"
-  },
-  "transactionSwapInfoClaimableTransfer": "Swap จะเสร็จสมบูรณ์โดยอัตโนมัติภายในไม่กี่วินาที หากไม่สำเร็จ คุณสามารถลองเคลมด้วยตนเองได้โดยกดปุ่ม\"ลองเคลม Swap อีกครั้ง\"",
-  "@transactionSwapInfoClaimableTransfer": {
-    "description": "Additional info for claimable transfers"
   },
   "swapValidationSelectFromWallet": "โปรดเลือกกระเป๋าเงินต้นทางที่จะSwap จาก",
   "@swapValidationSelectFromWallet": {
@@ -502,10 +446,6 @@
   "@backupSettingsLabelsButton": {
     "description": "Button text to manage transaction labels"
   },
-  "transactionSwapDescChainExpired": "Swap นี้หมดอายุแล้ว เงินของคุณจะถูกคืนเข้ากระเป๋าเงินโดยอัตโนมัติ",
-  "@transactionSwapDescChainExpired": {
-    "description": "Description for expired chain swap"
-  },
   "sendDone": "อย่าลืม",
   "@sendDone": {
     "description": "Button label for completing the send flow"
@@ -578,10 +518,6 @@
   "swapTransferTo": "Swap ไปยัง",
   "@swapTransferTo": {
     "description": "Label for destination wallet dropdown"
-  },
-  "transactionSwapDescLnReceiveDefault": "บันทึกของคุณอยู่ในความคืบหน้า กระบวนการนี้ใช้โดยอัตโนมัติและอาจใช้เวลา.",
-  "@transactionSwapDescLnReceiveDefault": {
-    "description": "Default description for Lightning receive swap"
   },
   "sendRefundProcessed": "การคืนเงินของคุณจะถูกประมวลผล.",
   "@sendRefundProcessed": {
@@ -712,10 +648,6 @@
   "@settingsCurrencyTitle": {
     "description": "Title for the currency settings section in the settings menu"
   },
-  "transactionSwapDescChainClaimable": "ธุรกรรมล็อกเงินได้รับการยืนยันแล้ว ขณะนี้คุณกำลังเคลมเงินเพื่อให้ Swap ของคุณเสร็จสมบูรณ์",
-  "@transactionSwapDescChainClaimable": {
-    "description": "Description for claimable chain swap"
-  },
   "sendSwapDetails": "รายละเอียด",
   "@sendSwapDetails": {
     "description": "Section header for swap information"
@@ -723,10 +655,6 @@
   "sendSats": "นอน",
   "@sendSats": {
     "description": "Unit label for satoshis"
-  },
-  "transactionSwapDescChainRefundable": "Swap จะได้รับการคืนเงิน เงินของคุณจะถูกคืนเข้ากระเป๋าเงินโดยอัตโนมัติ",
-  "@transactionSwapDescChainRefundable": {
-    "description": "Description for refundable chain swap"
   },
   "sendPaymentWillTakeTime": "ชําระเงิน",
   "@sendPaymentWillTakeTime": {
@@ -760,10 +688,6 @@
   "@autoswapInfoRemindLater": {
     "description": "Tertiary action to close sheet without dismissing"
   },
-  "transactionSwapDescLnReceivePending": "บันทึกของคุณได้รับการเริ่มต้น เรารอให้การชําระเงินจะได้รับในเครือข่ายไร้สาย.",
-  "@transactionSwapDescLnReceivePending": {
-    "description": "Description for pending Lightning receive swap"
-  },
   "swapConfirmTitle": "ยืนยัน Swap",
   "@swapConfirmTitle": {
     "description": "AppBar title for swap confirmation screen"
@@ -796,10 +720,6 @@
   "ledgerDefaultWalletLabel": "จอแสดงผล LED",
   "@ledgerDefaultWalletLabel": {
     "description": "Default label for imported Ledger wallet"
-  },
-  "transactionSwapDescChainCompleted": "Swap ของคุณเสร็จสมบูรณ์เรียบร้อยแล้ว! ตอนนี้เงินควรอยู่ในกระเป๋าเงินของคุณแล้ว",
-  "@transactionSwapDescChainCompleted": {
-    "description": "Description for completed chain swap"
   },
   "coreSwapsLnSendRefundable": "ฝากเงินพร้อมรับเงินคืน.",
   "@coreSwapsLnSendRefundable": {
@@ -921,10 +841,6 @@
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "transactionSwapInfoRefundableTransfer": "Swap นี้จะได้รับการคืนเงินโดยอัตโนมัติภายในไม่กี่วินาที หากไม่สำเร็จ คุณสามารถลองขอคืนเงินด้วยตนเองได้โดยกดปุ่ม\"ลองคืนเงิน Swap อีกครั้ง\"",
-  "@transactionSwapInfoRefundableTransfer": {
-    "description": "Additional info for refundable transfers"
-  },
   "confirmLogoutMessage": "คุณแน่ใจว่าคุณต้องเข้าสู่ระบบบัญชี Bitcoin ของคุณ? คุณจะต้องเข้าสู่ระบบอีกครั้งเพื่อเข้าถึงคุณสมบัติ.",
   "@confirmLogoutMessage": {
     "description": "Confirmation message explaining logout consequences"
@@ -961,10 +877,6 @@
   "@swapTransferRefundInProgressMessage": {
     "description": "Message during refund process"
   },
-  "transactionSwapDescLnReceiveCompleted": "การสแกนของคุณประสบความสําเร็จ! เงินทุนควรอยู่ในกระเป๋าสตางค์ของคุณ.",
-  "@transactionSwapDescLnReceiveCompleted": {
-    "description": "Description for completed Lightning receive swap"
-  },
   "testBackupNext": "ถัดไป",
   "@testBackupNext": {
     "description": "Button to proceed to verification quiz"
@@ -972,10 +884,6 @@
   "coreSwapsLnSendCompletedRefunded": "รับเงินคืน.",
   "@coreSwapsLnSendCompletedRefunded": {
     "description": "Status message for Lightning send swap completed via refund"
-  },
-  "transactionSwapInfoClaimableSwap": "สัญญาณจะเสร็จสมบูรณ์ภายในไม่กี่วินาที หากคุณไม่สามารถพยายามแจ้งคําแนะนําโดยคลิกที่ \"Retry การเรียกร้อง\" ปุ่ม.",
-  "@transactionSwapInfoClaimableSwap": {
-    "description": "Additional info for claimable swaps"
   },
   "allSeedViewShowSeedsButton": "แสดงเมล็ดพันธุ์",
   "@allSeedViewShowSeedsButton": {
@@ -1049,10 +957,6 @@
   "@autoswapEnable": {
     "description": "Toggle label to enable auto transfer"
   },
-  "transactionStatusTransferCompleted": "Swap เสร็จสมบูรณ์",
-  "@transactionStatusTransferCompleted": {
-    "description": "Status label for completed transfers"
-  },
   "coreScreensFromLabel": "จาก",
   "@coreScreensFromLabel": {
     "description": "Label for source/sender field"
@@ -1076,10 +980,6 @@
   "autoswapAlwaysBlockLabel": "รายงานค่าใช้จ่ายสูง",
   "@autoswapAlwaysBlockLabel": {
     "description": "Label for toggle to always block high fee transfers"
-  },
-  "transactionSwapDescChainDefault": "Swap ของคุณกำลังดำเนินการ ขั้นตอนนี้เป็นแบบอัตโนมัติและอาจใช้เวลาสักครู่จึงจะเสร็จสมบูรณ์",
-  "@transactionSwapDescChainDefault": {
-    "description": "Default description for chain swap"
   },
   "onboardingBullBitcoin": "เงิน",
   "@onboardingBullBitcoin": {
@@ -1146,7 +1046,6 @@
     "description": "Warning message about deleting a seed"
   },
   "transactionHistoryTitle": "ประวัติธุรกรรม",
-  "exportTransactionsDescription": "ส่งออกธุรกรรมทั้งหมดของกระเป๋าเงิน (Bitcoin, Liquid, Lightning และ swaps) เป็นไฟล์ CSV เลือกกรองตามช่วงวันที่ได้",
   "autoswapBaseBalanceInfoText": "ยอดเงินการชําระเงินทันทีของคุณจะได้รับผลตอบแทนในเป้าหมายนี้หลังจากค่าอัตโนมัติ.",
   "@autoswapBaseBalanceInfoText": {
     "description": "Info text explaining what happens to the balance after an autoswap"
@@ -1164,10 +1063,6 @@
         "format": "decimalPattern"
       }
     }
-  },
-  "transactionSwapInfoRefundableSwap": "การโอนเงินนี้จะถูกคืนเงินภายในไม่กี่วินาที หากไม่สามารถพยายามคืนเงินด้วยตนเองโดยคลิกที่ \"บันทึกการคืนเงิน\" ปุ่ม.",
-  "@transactionSwapInfoRefundableSwap": {
-    "description": "Additional info for refundable swaps"
   },
   "allSeedViewTitle": "โพสต์เมล็ดพันธุ์",
   "@allSeedViewTitle": {
@@ -1265,10 +1160,6 @@
   "replaceByFeeFastestDescription": "ราคาโดยประมาณ ~ 10 นาที",
   "@replaceByFeeFastestDescription": {
     "description": "Description for fastest fee option"
-  },
-  "transactionSwapInfoChainDelay": "Swap ออนเชนอาจใช้เวลาสักครู่จึงจะเสร็จสมบูรณ์ เนื่องจากเวลาในการยืนยันของบล็อกเชน",
-  "@transactionSwapInfoChainDelay": {
-    "description": "Additional info about chain transfer delays"
   },
   "sellExchangeRate": "อัตราแลกเปลี่ยน",
   "@sellExchangeRate": {
@@ -1421,10 +1312,6 @@
   "@swapMaxButton": {
     "description": "Button to use maximum available balance"
   },
-  "transactionSwapStatusTransferStatus": "สถานะ Swap",
-  "@transactionSwapStatusTransferStatus": {
-    "description": "Header for transfer status section"
-  },
   "sendSlowPaymentWarning": "คําเตือน",
   "@sendSlowPaymentWarning": {
     "description": "Warning title for slow payment confirmation"
@@ -1564,10 +1451,6 @@
   "@autoswapMaxFeeLabel": {
     "description": "Label for fee threshold percentage input field"
   },
-  "transactionStatusTransferExpired": "Swap หมดอายุ",
-  "@transactionStatusTransferExpired": {
-    "description": "Status label for expired transfers"
-  },
   "coreSwapsLnReceiveCompleted": "รหัสเสร็จสิ้น.",
   "@coreSwapsLnReceiveCompleted": {
     "description": "Status message for completed Lightning receive swap"
@@ -1612,25 +1495,13 @@
   "@autoswapMaxFeeInfoText": {
     "description": "Help text explaining how the max fee threshold works"
   },
-  "transactionStatusSwapFailed": "ปฏิทิน",
-  "@transactionStatusSwapFailed": {
-    "description": "Status label for failed swaps"
-  },
   "continueButton": "อ่านต่อ",
   "@continueButton": {
     "description": "Default button text for success state"
   },
-  "transactionSwapDescLnReceiveFailed": "มีปัญหากับรหัสของคุณ โปรดติดต่อหากเงินจะส่งคืนภายใน 24 ชั่วโมง.",
-  "@transactionSwapDescLnReceiveFailed": {
-    "description": "Description for failed Lightning receive swap"
-  },
   "sendErrorBuildFailed": "ไม่สามารถเตรียมการชำระเงินนี้ได้ โปรดลองอีกครั้ง",
   "@sendErrorBuildFailed": {
     "description": "Error title when transaction build fails"
-  },
-  "transactionDetailSwapProgress": "ความคืบหน้า",
-  "@transactionDetailSwapProgress": {
-    "description": "Title for ongoing swap details"
   },
   "swapTransferPendingTitle": "Swap รอดำเนินการ",
   "@swapTransferPendingTitle": {
@@ -1761,10 +1632,6 @@
   "exchangeDcaAddressLabelLightning": "ที่อยู่",
   "@exchangeDcaAddressLabelLightning": {
     "description": "Label for Lightning address in DCA settings"
-  },
-  "transactionSwapDescLnReceiveClaimable": "การทําธุรกรรมของโซ่ได้รับการยืนยัน เราอ้างว่าเงินทุนเพื่อเสร็จสมบูรณ์.",
-  "@transactionSwapDescLnReceiveClaimable": {
-    "description": "Description for claimable Lightning receive swap"
   },
   "swapProgressPendingMessage": "Swap กำลังดำเนินการ ธุรกรรม Bitcoin อาจใช้เวลายืนยันสักครู่ คุณสามารถกลับไปหน้าหลักแล้วรอได้",
   "@swapProgressPendingMessage": {
@@ -1990,6 +1857,7 @@
   "receiveErrorAddressUnavailable": "ไม่สามารถเตรียมที่อยู่รับได้ โปรดลองอีกครั้ง",
   "receiveErrorBroadcastOriginal": "เราไม่สามารถกระจายธุรกรรมได้ โปรดตรวจสอบการเชื่อมต่ออินเทอร์เน็ตของคุณแล้วลองอีกครั้ง",
   "exchangeErrorNetwork": "โปรดตรวจสอบการเชื่อมต่ออินเทอร์เน็ตของคุณแล้วลองอีกครั้ง",
+  "walletBalancesMayBeStale": "ไม่สามารถอัปเดตยอดคงเหลือของคุณได้ และยอดอาจไม่เป็นปัจจุบัน",
   "recipientsTypeConfidentialSepa": "SEPA แบบเป็นความลับ",
   "recipientsVirtualIbanActivate": "เปิดใช้งาน SEPA แบบเป็นความลับ",
   "copiedToClipboard": "คัดลอกไปยังคลิปบอร์ดแล้ว",
@@ -2018,5 +1886,5 @@
   "walletDetailLiquidNote": "สำหรับใช้จ่าย เก็บเงินออมของคุณไว้ในบิตคอยน์",
   "walletDetailLiquidWhy": "ทำไม?",
   "walletDetailConsolidationHint": "เอาต์พุตที่มากเกินไปอาจทำให้กระเป๋าเงินไม่เสถียร",
-  "walletBalancesMayBeStale": "ไม่สามารถอัปเดตยอดคงเหลือของคุณได้ และยอดอาจไม่เป็นปัจจุบัน"
+  "sendTotalDebited": "ยอดส่งทั้งหมด"
 }

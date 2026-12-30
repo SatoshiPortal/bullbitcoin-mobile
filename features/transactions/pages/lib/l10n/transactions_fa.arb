@@ -1,7 +1,4 @@
 {
-  "paymentAmountExpectedCredit": "مبلغ مورد انتظار برای واریز به مقصد",
-  "paymentAmountRequestedNotReceived": "مبلغ درخواستی · دریافت نشده",
-  "paymentAmountUnfunded": "وجهی واریز نشده",
   "transactionDetailLabelTransactionFee": "هزینه معاملات",
   "@transactionDetailLabelTransactionFee": {
     "description": "Label for transaction fee"
@@ -18,14 +15,6 @@
   "@transactionDetailLabelConfirmationTime": {
     "description": "Label for confirmation time"
   },
-  "transactionSwapStatusSwapStatus": "تغییر وضعیت",
-  "@transactionSwapStatusSwapStatus": {
-    "description": "Header for swap status section"
-  },
-  "transactionStatusTransferFailed": "مبادله ناموفق بود",
-  "@transactionStatusTransferFailed": {
-    "description": "Status label for failed transfers"
-  },
   "transactionFilterTransfer": "مبادله",
   "@transactionFilterTransfer": {
     "description": "Filter option to show only transfer/swap transactions"
@@ -41,10 +30,6 @@
   "globalDefaultBitcoinWalletLabel": "Bitcoin امن",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
-  },
-  "transactionStatusSwapExpired": "تغییر",
-  "@transactionStatusSwapExpired": {
-    "description": "Status label for expired swaps"
   },
   "transactionFilterBuy": "خرید",
   "@transactionFilterBuy": {
@@ -97,14 +82,6 @@
   "transactionDetailLabelPayjoinExpired": "تایید شده",
   "@transactionDetailLabelPayjoinExpired": {
     "description": "Payjoin expired status"
-  },
-  "transactionStatusTransferInProgress": "مبادله در حال انجام",
-  "@transactionStatusTransferInProgress": {
-    "description": "Status label for transfers in progress"
-  },
-  "transactionDetailTransferProgress": "پیشرفت مبادله",
-  "@transactionDetailTransferProgress": {
-    "description": "Title for ongoing transfer details"
   },
   "transactionDetailLabelPayinAmount": "پرداخت",
   "@transactionDetailLabelPayinAmount": {
@@ -178,17 +155,13 @@
   "@transactionDetailLabelPayinStatus": {
     "description": "Label for payin status"
   },
-  "receivePaymentNormally": "دریافت پرداخت به طور معمول",
+  "receivePaymentNormally": "دریافت بدون Payjoin",
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
   },
   "coreSwapsStatusInProgress": "پیشرفت در پیشرفت",
   "@coreSwapsStatusInProgress": {
     "description": "Display name for in-progress swap status (paid, claimable, refundable, canCoop)"
-  },
-  "transactionSwapDescLnReceivePending": "مبادله شما آغاز شده است. ما منتظر پرداخت در شبکه لایتنینگ هستیم.",
-  "@transactionSwapDescLnReceivePending": {
-    "description": "Description for pending Lightning receive swap"
   },
   "transactionDetailLabelFromWallet": "کیف پول",
   "@transactionDetailLabelFromWallet": {
@@ -266,10 +239,6 @@
   "@transactionDetailLabelPayinMethod": {
     "description": "Label for payin method"
   },
-  "transactionStatusTransferCompleted": "مبادله کامل شد",
-  "@transactionStatusTransferCompleted": {
-    "description": "Status label for completed transfers"
-  },
   "transactionDetailLabelLiquidTxId": "تراکنش نقدینگی ID",
   "@transactionDetailLabelLiquidTxId": {
     "description": "Label for Liquid transaction ID"
@@ -299,7 +268,6 @@
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
   },
   "transactionHistoryTitle": "تاریخچه تراکنش‌ها",
-  "exportTransactionsDescription": "همه تراکنش‌های کیف پول خود (بیت‌کوین، لیکویید، لایتنینگ و سوآپ‌ها) را به‌صورت فایل CSV صادر کنید. به‌صورت اختیاری بر اساس بازه زمانی فیلتر کنید.",
   "exportTransactionsStartDate": "تاریخ شروع",
   "exportTransactionsEndDate": "تاریخ پایان",
   "exportTransactionsAnyDate": "هر تاریخ",
@@ -366,10 +334,6 @@
   "@transactionDetailLabelTransferFees": {
     "description": "Label for transfer fees"
   },
-  "transactionSwapStatusTransferStatus": "وضعیت مبادله",
-  "@transactionSwapStatusTransferStatus": {
-    "description": "Header for transfer status section"
-  },
   "transactionDetailLabelOrderType": "سفارش نوع",
   "@transactionDetailLabelOrderType": {
     "description": "Label for order type"
@@ -415,10 +379,6 @@
   "@transactionOrderLabelOriginCedula": {
     "description": "Label for origin cedula in fiat payment order"
   },
-  "transactionStatusTransferExpired": "مبادله منقضی شد",
-  "@transactionStatusTransferExpired": {
-    "description": "Status label for expired transfers"
-  },
   "coreSwapsLnReceiveCompleted": "به پایان رسید.",
   "@coreSwapsLnReceiveCompleted": {
     "description": "Status message for completed Lightning receive swap"
@@ -438,14 +398,6 @@
   "coreWalletTransactionStatusConfirmed": "تایید",
   "@coreWalletTransactionStatusConfirmed": {
     "description": "Display name for confirmed wallet transaction status"
-  },
-  "transactionStatusSwapFailed": "عدم تغییر",
-  "@transactionStatusSwapFailed": {
-    "description": "Status label for failed swaps"
-  },
-  "transactionDetailSwapProgress": "تغییر در پیشرفت",
-  "@transactionDetailSwapProgress": {
-    "description": "Title for ongoing swap details"
   },
   "transactionDetailLabelOrderStatus": "سفارش وضعیت",
   "@transactionDetailLabelOrderStatus": {
@@ -483,41 +435,13 @@
   "@transactionLabelPreimage": {
     "description": "Label for preimage in Lightning swap details"
   },
-  "transactionSwapDescChainPending": "مبادله شما ایجاد شده اما هنوز آغاز نشده است.",
-  "@transactionSwapDescChainPending": {
-    "description": "Description for pending chain swap"
-  },
-  "transactionSwapDescLnSendPending": "مبادله شما آغاز شده است. ما در حال پخش معامله زنجیره ای برای قفل کردن وجوه شما هستیم.",
-  "@transactionSwapDescLnSendPending": {
-    "description": "Description for pending Lightning send swap"
-  },
-  "transactionSwapDescLnSendDefault": "مبادله شما در حال پیشرفت است. این فرآیند خودکار است و ممکن است مدتی طول بکشد تا تکمیل شود.",
-  "@transactionSwapDescLnSendDefault": {
-    "description": "Default description for Lightning send swap"
-  },
-  "transactionSwapDescLnSendFailed": "یک مسئله با مبادله شما وجود دارد. وجوه شما به طور خودکار به کیف پول شما بازگردانده خواهد شد.",
-  "@transactionSwapDescLnSendFailed": {
-    "description": "Description for failed Lightning send swap"
-  },
-  "transactionSwapDescLnSendExpired": "این مبادله منقضی شده است. وجوه شما به طور خودکار به کیف پول شما بازگردانده خواهد شد.",
-  "@transactionSwapDescLnSendExpired": {
-    "description": "Description for expired Lightning send swap"
-  },
   "transactionLabelReceiveAmount": "دریافت مبلغ",
   "@transactionLabelReceiveAmount": {
     "description": "Label for receive amount in swap details"
   },
-  "transactionSwapDescChainFailed": "مشکلی در مبادله شما پیش آمد. اگر وجوه ظرف ۲۴ ساعت بازگردانده نشد، لطفاً با پشتیبانی تماس بگیرید.",
-  "@transactionSwapDescChainFailed": {
-    "description": "Description for failed chain swap"
-  },
   "transactionListNoTransactions": "هنوز معاملات نیست.",
   "@transactionListNoTransactions": {
     "description": "Message displayed when there are no transactions"
-  },
-  "transactionSwapDescLnSendCompleted": "پرداخت رعد و برق با موفقیت ارسال شده است! مبادله شما در حال حاضر کامل است.",
-  "@transactionSwapDescLnSendCompleted": {
-    "description": "Description for completed Lightning send swap"
   },
   "transactionLabelSendAmount": "ارسال مبلغ",
   "@transactionLabelSendAmount": {
@@ -527,18 +451,6 @@
   "@transactionLabelReceiveNetworkFee": {
     "description": "Label for receive network fee in swap details"
   },
-  "transactionSwapInfoClaimableTransfer": "این مبادله به‌طور خودکار ظرف چند ثانیه تکمیل خواهد شد. اگر نشد، می‌توانید با کلیک روی دکمه “Retry Swap Claim” یک برداشت دستی را امتحان کنید.",
-  "@transactionSwapInfoClaimableTransfer": {
-    "description": "Additional info for claimable transfers"
-  },
-  "transactionSwapDescChainExpired": "این مبادله منقضی شده است. وجوه شما به طور خودکار به کیف پول شما بازگردانده خواهد شد.",
-  "@transactionSwapDescChainExpired": {
-    "description": "Description for expired chain swap"
-  },
-  "transactionSwapDescLnReceiveDefault": "مبادله شما در حال پیشرفت است. این فرآیند خودکار است و ممکن است مدتی طول بکشد تا تکمیل شود.",
-  "@transactionSwapDescLnReceiveDefault": {
-    "description": "Default description for Lightning receive swap"
-  },
   "transactionListOngoingTransfersTitle": "مبادله‌های در حال انجام",
   "@transactionListOngoingTransfersTitle": {
     "description": "Title for ongoing transfers section"
@@ -546,18 +458,6 @@
   "transactionSwapDoNotUninstall": "برنامه را تا زمانی که مبادله کامل شود، نصب نکنید.",
   "@transactionSwapDoNotUninstall": {
     "description": "Warning message to not uninstall app during swap"
-  },
-  "transactionSwapDescChainClaimable": "تراکنش قفل‌سازی تأیید شده است. اکنون وجوه را برداشت می‌کنید تا مبادله شما تکمیل شود.",
-  "@transactionSwapDescChainClaimable": {
-    "description": "Description for claimable chain swap"
-  },
-  "transactionSwapDescChainRefundable": "این مبادله بازپرداخت خواهد شد. وجوه شما به طور خودکار به کیف پول شما بازگردانده خواهد شد.",
-  "@transactionSwapDescChainRefundable": {
-    "description": "Description for refundable chain swap"
-  },
-  "transactionSwapDescChainCompleted": "مبادله شما با موفقیت تکمیل شده است! حالا باید در کیف پول شما در دسترس باشد.",
-  "@transactionSwapDescChainCompleted": {
-    "description": "Description for completed chain swap"
   },
   "transactionFeesTotalDeducted": "این کل هزینه ای است که از مبلغ ارسال شده کسر می شود",
   "@transactionFeesTotalDeducted": {
@@ -570,22 +470,6 @@
   "transactionLabelServerNetworkFees": "هزینه های شبکه سرور",
   "@transactionLabelServerNetworkFees": {
     "description": "Label for server network fees in swap details"
-  },
-  "transactionSwapDescLnReceiveCompleted": "معامله شما با موفقیت تکمیل شده است! حالا باید در کیف پول شما در دسترس باشد.",
-  "@transactionSwapDescLnReceiveCompleted": {
-    "description": "Description for completed Lightning receive swap"
-  },
-  "transactionSwapInfoRefundableTransfer": "این مبادله به طور خودکار در عرض چند ثانیه بازپرداخت خواهد شد. اگر نه، می توانید با کلیک بر روی دکمه “Retry Swap Refund” یک بازپرداخت دستی را امتحان کنید.",
-  "@transactionSwapInfoRefundableTransfer": {
-    "description": "Additional info for refundable transfers"
-  },
-  "transactionSwapInfoClaimableSwap": "این مبادله به طور خودکار در عرض چند ثانیه تکمیل خواهد شد. اگر نه، شما می توانید یک ادعا دستی را با کلیک بر روی دکمه “Retry Request” امتحان کنید.",
-  "@transactionSwapInfoClaimableSwap": {
-    "description": "Additional info for claimable swaps"
-  },
-  "transactionSwapDescChainDefault": "مبادله شما در حال پیشرفت است. این فرآیند خودکار است و ممکن است مدتی طول بکشد تا تکمیل شود.",
-  "@transactionSwapDescChainDefault": {
-    "description": "Default description for chain swap"
   },
   "transactionLabelSendNetworkFees": "ارسال هزینه های شبکه",
   "@transactionLabelSendNetworkFees": {
@@ -603,29 +487,9 @@
   "@transactionListToday": {
     "description": "Date label for today's transactions"
   },
-  "transactionSwapInfoChainDelay": "مبادله‌های On-chain ممکن است به دلیل زمان تأیید بلاک‌چین مدتی طول بکشند تا تکمیل شوند.",
-  "@transactionSwapInfoChainDelay": {
-    "description": "Additional info about chain transfer delays"
-  },
-  "transactionSwapDescLnReceiveExpired": "این مبادله منقضی شده است. هرگونه پول ارسال شده به صورت خودکار به فرستنده بازگردانده می شود.",
-  "@transactionSwapDescLnReceiveExpired": {
-    "description": "Description for expired Lightning receive swap"
-  },
-  "transactionSwapInfoRefundableSwap": "این مبادله به طور خودکار در عرض چند ثانیه بازپرداخت خواهد شد. اگر نه، می توانید با کلیک بر روی دکمه “Retry Refund”، بازپرداخت دستی را امتحان کنید.",
-  "@transactionSwapInfoRefundableSwap": {
-    "description": "Additional info for refundable swaps"
-  },
   "transactionListOngoingTransfersDescription": "این مبادله ها در حال حاضر در حال پیشرفت هستند. وجوه شما امن است و در هنگام تکمیل مبادله در دسترس خواهد بود.",
   "@transactionListOngoingTransfersDescription": {
     "description": "Description for ongoing transfers section"
-  },
-  "transactionSwapDescLnReceiveFailed": "یک مسئله با مبادله شما وجود دارد. لطفا پشتیبانی تماس بگیرید اگر وجوه در عرض 24 ساعت بازگردانده نشده باشد.",
-  "@transactionSwapDescLnReceiveFailed": {
-    "description": "Description for failed Lightning receive swap"
-  },
-  "transactionSwapDescLnReceiveClaimable": "معامله در زنجیره تایید شده است. ما در حال حاضر ادعا می کنیم که وجوه برای تکمیل مبادله شما.",
-  "@transactionSwapDescLnReceiveClaimable": {
-    "description": "Description for claimable Lightning receive swap"
   },
   "viewerTapToCopy": "برای کپی ضربه بزنید",
   "viewerViewInExplorer": "مشاهده در اکسپلورر",
@@ -660,6 +524,9 @@
   "transactionPayjoinOriginalUnavailable": "تراکنش اصلی دیگر برای انتشار در دسترس نیست.",
   "transactionLabelLimitReached": "حداکثر می‌توانید ۱۰ برچسب داشته باشید.",
   "copiedToClipboard": "در کلیپ‌بورد کپی شد",
+  "transactionListExchangeOrdersStale": "سفارش‌های ذخیره‌شدهٔ صرافی نمایش داده می‌شوند — به‌روزرسانی ممکن نبود.",
+  "transactionOrderDetailsLoading": "در حال بارگیری جزئیات کامل سفارش…",
+  "transactionOrderDetailsOffline": "جزئیات کامل سفارش در حالت آفلاین در دسترس نیست",
   "transactionListExchangeOrdersUnavailable": "بارگذاری سفارش‌های صرافی ممکن نشد.",
   "paymentTitleBuy": "خرید",
   "paymentTitleSell": "فروش",
@@ -670,7 +537,6 @@
   "txDetailsLightningReceive": "دریافت Lightning",
   "txDetailsShare": "اشتراک‌گذاری",
   "txDetailsCopy": "کپی رایت",
-  "txDetailsSave": "ذخیره",
   "txDetailsLoading": "در حال بارگیری",
   "txDetailsLightningInvoice": "کاهش فاکتور",
   "txDetailsTotalFees": "مجموع هزینه ها",
@@ -694,44 +560,33 @@
   "txDetailsBitcoinSale": "فروش بیت‌کوین",
   "txDetailsSoldBitcoin": "بیت‌کوین فروخته شد",
   "txDetailsExchangeOrder": "سفارش صرافی",
-  "txDetailsExpectedCredit": "واریز مورد انتظار",
-  "txDetailsDestinationCredit": "به مقصد واریز شد",
-  "txDetailsDestinationQuoteRefundPending": "پیشنهاد اولیهٔ مقصد · بازپرداخت در انتظار",
   "txDetailsRefundCredit": "مبلغ بازپرداخت‌شده",
-  "txDetailsFundingSent": "وجه ارسال شد",
-  "txDetailsFundingRefundPending": "وجه اولیه · بازپرداخت در انتظار",
-  "txDetailsRequested": "مبلغ درخواستی",
-  "txDetailsRequestExpired": "مبلغ درخواستی · منقضی شد و دریافت نشد",
-  "txDetailsNotFundedExpired": "تأمین مالی نشد · منقضی شد",
-  "txDetailsPayWith": "پرداخت با",
   "txDetailsRetryClaim": "تلاش دوباره برای دریافت",
   "txDetailsRetryRefund": "تلاش دوباره برای بازپرداخت",
   "txDetailsAskAboutOrder": "دربارهٔ این سفارش بپرسید",
   "txDetailsPayjoinUri": "نشانی Payjoin",
   "txDetailsOrderId": "شناسهٔ سفارش",
   "txDetailsFeeDetails": "جزئیات کارمزد",
-  "txDetailsLockupNetworkFee": "کارمزد شبکهٔ قفل",
+  "txDetailsLockupNetworkFee": "کارمزد شبکه برای مبادله",
   "txDetailsRefundNetworkFee": "کارمزد شبکهٔ بازپرداخت",
   "txDetailsRefundFeeExplanation": "برای بازپرداخت فقط کارمزد شبکهٔ قفل و بازپرداخت پرداخت شد.",
-  "txDetailsDestinationQuote": "پیشنهاد اولیهٔ مقصد",
   "txDetailsFeeExplanation": "کارمزدهای نمایش‌داده‌شده مربوط به این پرداخت‌اند.",
   "txDetailsFromWallet": "از {wallet}",
-  "txDetailsOriginalFunding": "وجه اولیه",
-  "txDetailsRecipientAmount": "مبلغ گیرنده",
   "txDetailsFees": "کارمزدها",
   "txDetailsEstimatedTotalFees": "مجموع کارمزد تخمینی",
-  "txDetailsTotalDebit": "مجموع برداشت",
+  "txDetailsTotalDebit": "مجموع ارسالی",
   "txDetailsNetworkFee": "هزینه های شبکه",
-  "txDetailsLockupAmount": "مبلغ قفل‌شده",
-  "txDetailsUnconfidentialAddress": "آدرس غیرمحرمانه",
-  "txDetailsFeeAdjustment": "تعدیل کارمزد",
+  "txDetailsAmountToReceive": "مبلغ قابل دریافت",
+  "txDetailsNotReceived": "دریافت نشد",
+  "txDetailsLockupAmount": "مبلغ ارسال‌شده به مبادله",
+  "txDetailsUnconfidentialAddress": "آدرس غیرخصوصی",
+  "txDetailsFeeAdjustment": "تغییر کارمزد",
   "activityTitle": "فعالیت",
   "activityWallet": "فعالیت کیف پول",
   "activityOrders": "سفارش‌های صرافی",
   "activityEmptyTitle": "هنوز فعالیتی وجود ندارد",
   "activityEmptyBody": "پرداخت‌هایی که ارسال و دریافت می‌کنید و سفارش‌های صرافی شما اینجا نمایش داده می‌شوند.",
   "activityNoMatches": "هیچ تراکنشی با این فیلتر مطابقت ندارد.",
-  "activityApply": "اعمال",
   "activityReceive": "دریافت",
   "activityExchangeRail": "صرافی",
   "activityEmptyBuy": "خرید Bitcoin",
@@ -741,5 +596,13 @@
   },
   "@activityEmptyBuy": {
     "description": "Screen title for buying Bitcoin"
-  }
+  },
+  "paymentStatusLockupSent": "به مبادله ارسال شد",
+  "paymentStatusSendingLockup": "در حال ارسال به مبادله",
+  "paymentStatusBoltzLockup": "مبادله توسط Boltz تأمین شد",
+  "paymentStatusClaimable": "آماده دریافت",
+  "paymentStatusPayinBroadcast": "پرداخت ارسال شد",
+  "paymentStatusSendingPayin": "در حال ارسال پرداخت",
+  "paymentStatusPayoutBroadcast": "تسویه ارسال شد",
+  "paymentStatusClaimBroadcast": "درخواست دریافت ارسال شد"
 }

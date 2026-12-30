@@ -49,7 +49,7 @@ Widget exchangeOrderFixture(
         amount: amount,
         frequency: loc.exchangeEveryWeek,
         currency: 'CAD',
-        network: loc.dcaConfirmNetworkBitcoin,
+        destination: loc.globalDefaultBitcoinWalletLabel,
         address: _payoutAddress,
         onBack: backToEntry,
       );

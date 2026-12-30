@@ -755,10 +755,6 @@
   "@walletLoadFailed": {
     "description": "Shown on the wallet home when loading the wallets fails. Previously this state rendered a 0-sat home screen with no explanation (#1895)."
   },
-  "swapHomeInProgress": "Swap in progress",
-  "@swapHomeInProgress": {
-    "description": "Subtitle of the home card for a swap that is still in progress"
-  },
   "swapHomeBitcoinToLiquid": "BTC → L-BTC",
   "@swapHomeBitcoinToLiquid": {
     "description": "Swap type on the home notice for a swap in progress, naming what is swapped into what"
@@ -809,11 +805,11 @@
       }
     }
   },
-  "swapRescueProviderLockupLabel": "Locked for you",
+  "swapRescueProviderLockupLabel": "Held for you",
   "@swapRescueProviderLockupLabel": {
     "description": "Rescue details row: the amount the swap provider locked on chain for the user"
   },
-  "swapRescueOwnLockupLabel": "You locked",
+  "swapRescueOwnLockupLabel": "You sent",
   "@swapRescueOwnLockupLabel": {
     "description": "Rescue details row: the amount the user locked on chain"
   },
@@ -870,9 +866,9 @@
   "@txDetailsTotalFees": {
     "description": "Transaction details: Total fees"
   },
-  "txDetailsLockupNetworkFee": "Lockup network fee",
+  "txDetailsLockupNetworkFee": "Network fee to swap",
   "@txDetailsLockupNetworkFee": {
-    "description": "Transaction details: Lockup network fee"
+    "description": "Transaction details: Network fee to swap"
   },
   "txDetailsRefundNetworkFee": "Refund network fee",
   "@txDetailsRefundNetworkFee": {
@@ -882,13 +878,13 @@
   "@txDetailsFeeExplanation": {
     "description": "Transaction details: Fee amounts shown are for this payment."
   },
-  "txDetailsExpectedCredit": "Expected credit",
-  "@txDetailsExpectedCredit": {
-    "description": "Transaction details: Expected credit"
+  "swapReviewAmountToReceive": "Amount to receive",
+  "@swapReviewAmountToReceive": {
+    "description": "Swap review: what the destination wallet will receive"
   },
-  "txDetailsOriginalFunding": "Original funding",
-  "@txDetailsOriginalFunding": {
-    "description": "Transaction details: Original funding"
+  "swapReviewAmountToSend": "Amount to send",
+  "@swapReviewAmountToSend": {
+    "description": "Swap review: the amount sent into the swap, before the network fee"
   },
   "txDetailsLoading": "Loading",
   "@txDetailsLoading": {
@@ -910,13 +906,13 @@
   "@swapConfirmFees": {
     "description": "Combined network and service fees on the swap confirmation screen"
   },
-  "swapReviewQuoteAdjustment": "Quote adjustment",
+  "swapReviewQuoteAdjustment": "Rate change",
   "@swapReviewQuoteAdjustment": {
     "description": "Difference between the quoted transfer cost and the itemized fees"
   },
-  "swapReviewTotalDebit": "Total debit",
-  "@swapReviewTotalDebit": {
-    "description": "Total debited from the source wallet"
+  "swapReviewTotalToSend": "Total to send",
+  "@swapReviewTotalToSend": {
+    "description": "Swap review: what will leave the source wallet, fees included"
   },
   "swapReviewShare": "Share",
   "@swapReviewShare": {

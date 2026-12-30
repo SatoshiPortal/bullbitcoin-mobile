@@ -60,10 +60,8 @@ enum TransactionPaymentWord {
   titleBuy,
   titleSell,
   titlePay,
-  amountExpectedCredit,
-  amountRequestedNotReceived,
-  amountRequested,
-  amountUnfunded;
+  amountToReceive,
+  amountNotReceived;
 
   String resolve(BuildContext context) {
     final loc = TransactionsLocalizations.of(context);
@@ -121,10 +119,8 @@ enum TransactionPaymentWord {
       titleBuy => loc.paymentTitleBuy,
       titleSell => loc.paymentTitleSell,
       titlePay => loc.paymentTitlePay,
-      amountExpectedCredit => loc.paymentAmountExpectedCredit,
-      amountRequestedNotReceived => loc.paymentAmountRequestedNotReceived,
-      amountRequested => loc.txDetailsRequested,
-      amountUnfunded => loc.paymentAmountUnfunded,
+      amountToReceive => loc.txDetailsAmountToReceive,
+      amountNotReceived => loc.txDetailsNotReceived,
     };
   }
 }

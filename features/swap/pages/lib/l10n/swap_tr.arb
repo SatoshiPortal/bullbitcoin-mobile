@@ -206,7 +206,7 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "globalDefaultBitcoinWalletLabel": "Güvenli Bitcoin Bitcoin",
+  "globalDefaultBitcoinWalletLabel": "Güvenli Bitcoin",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
@@ -442,11 +442,11 @@
   "txDetailsFromWallet": "{wallet} cüzdanından",
   "txDetailsFeeDetails": "Ücret ayrıntıları",
   "txDetailsTotalFees": "Toplam ücret Toplam ücretleri",
-  "txDetailsLockupNetworkFee": "Kilitleme ağ ücreti",
+  "txDetailsLockupNetworkFee": "Takas için ağ ücreti",
   "txDetailsRefundNetworkFee": "İade ağ ücreti",
   "txDetailsFeeExplanation": "Gösterilen ücretler bu ödemeye aittir.",
-  "txDetailsExpectedCredit": "Beklenen alacak",
-  "txDetailsOriginalFunding": "İlk fonlama",
+  "swapReviewAmountToReceive": "Alınacak tutar",
+  "swapReviewAmountToSend": "Gönderilecek tutar",
   "txDetailsLoading": "Yükleniyor",
   "transactionLabelReceiveNetworkFee": "Ağ Ücreti Al",
   "transactionLabelServerNetworkFees": "Server Network Fees",
@@ -475,5 +475,9 @@
   "swapSettingsZeroConfWarningTitle": "Onaylanmamış ödemeler kabul edilsin mi?",
   "swapSettingsZeroConfWarningMessage": "Takasınız, takas sağlayıcısının ödemesi onaylanmadan tamamlanır. Onaylanana kadar bu ödeme hâlâ değiştirilebilir ve takasın fonlarını kaybedebilirsiniz.",
   "swapSettingsZeroConfWarningConfirm": "Riski kabul et",
-  "swapSettingsZeroConfWarningCancel": "Kapalı kalsın"
+  "swapSettingsZeroConfWarningCancel": "Kapalı kalsın",
+  "swapReviewTotalToSend": "Gönderilecek toplam",
+  "swapRescueOwnLockupLabel": "Gönderdiğiniz",
+  "swapRescueProviderLockupLabel": "Sizin için ayrıldı",
+  "swapReviewQuoteAdjustment": "Kur değişikliği"
 }

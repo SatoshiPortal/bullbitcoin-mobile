@@ -12,6 +12,7 @@ dependencies:
   bbx_api:
   bull_logger:
   clock: ^1.1.2
+  crypto: ^3.0.7
   drift: ^2.35.4
   freezed_annotation: ^3.1.0
   legacy_storage:

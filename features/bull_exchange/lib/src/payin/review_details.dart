@@ -171,6 +171,41 @@ List<Widget> recipientReviewRows(
   ];
 }
 
+/// A payment's recipient rows (prototype `ex-pay-review`): who is paid,
+/// then how. The name and label show only when set, and the label not when
+/// the rail already shows it as the name (bill payments and bank transfers
+/// fall back to it).
+List<Widget> payRecipientReviewRows(
+  BuildContext context, {
+  required ReadyRecipient recipient,
+}) {
+  final chosen = recipient.chosen.recipient;
+  final details = chosen.onRail;
+  final account = details.accountRows.firstOrNull;
+  final name = details.displayName?.trim();
+  final label = chosen.label?.trim();
+  return [
+    if (name != null && name.isNotEmpty)
+      BullDetailsTableItem(
+        label: context.loc.payRecipientName,
+        displayValue: name,
+        mutedLabel: true,
+      ),
+    if (label != null && label.isNotEmpty && label != name)
+      BullDetailsTableItem(
+        label: context.loc.payRecipientLabel,
+        displayValue: label,
+        mutedLabel: true,
+      ),
+    if (account != null) _accountRow(context, account),
+    BullDetailsTableItem(
+      label: context.loc.payPaymentMethod,
+      displayValue: recipient.rail.label(context),
+      mutedLabel: true,
+    ),
+  ];
+}
+
 /// The payin amount in sats of [order].
 int payinAmountSat(Order order) => ConvertAmount.btcToSats(order.payinAmount);
 

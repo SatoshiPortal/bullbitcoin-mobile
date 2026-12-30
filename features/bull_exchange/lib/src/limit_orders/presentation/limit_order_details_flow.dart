@@ -199,14 +199,14 @@ typedef LimitDetailsNext = StepNext<LimitDetailsState, LimitDetailsEffect>;
 ///
 /// The order the opener already holds ([known]: the one just created, or the
 /// list's row) is shown at once while a read refreshes it, so the details
-/// never wait on the network to appear.
+/// never wait on the network to appear. Only the fresh read enables Cancel.
 LimitDetailsNext limitDetailsStart(
   ExchangeSession? session,
   String orderId, {
   LimitOrder? known,
 }) => switch ((session, known)) {
   (final session?, final order?) when order.id == orderId => LimitDetailsNext(
-    DetailsShown(session, CancelIdle(order)),
+    DetailsShown(session, CancelAwaitingRead(order, 1)),
     [DetailsRead(orderId, 1)],
   ),
   (final session?, _) => LimitDetailsNext(DetailsLoading(session, orderId, 1), [
@@ -249,6 +249,7 @@ LimitDetailsNext _cancelNext(
   CancelSessionEnded() => LimitDetailsNext(
     const DetailsSessionEnded(changed: true),
   ),
+  CancelAwaitingRead() ||
   CancelIdle() ||
   CancelSending() ||
   CancelChecking() ||
@@ -333,6 +334,26 @@ LimitDetailsNext transitionLimitDetails(
         stale: stale,
       ),
     (
+      DetailsShown(
+        :final session,
+        :final stale,
+        cancel: CancelAwaitingRead(
+          :final order,
+          :final readAttempt,
+          problem: ReadProblem(),
+        ),
+      ),
+      DetailsRetryPressed(),
+    ) =>
+      LimitDetailsNext(
+        DetailsShown(
+          session,
+          CancelAwaitingRead(order, readAttempt + 1),
+          stale: stale,
+        ),
+        [DetailsRead(order.id, readAttempt + 1)],
+      ),
+    (
       DetailsShown(:final session, :final cancel, :final stale),
       DetailsRetryPressed(),
     ) =>
@@ -347,19 +368,21 @@ LimitDetailsNext transitionLimitDetails(
       limitCancelRunning(cancel)
           ? LimitDetailsNext.stay(state)
           : LimitDetailsNext(DetailsClosed(changed: _changed(state))),
-    // The refresh of an order shown from the opener, until a cancel starts
-    // (which reads the order itself). It replaces the order; an order that
-    // is gone or a rejected session ends what is shown, as on a first read;
-    // a read that did not get through keeps it. An order that is gone, or
-    // whose row is no longer the opener's, makes the opener read again.
+    // The initial read replaces the display seed. A failed read leaves the
+    // seed visible and read-only; missing or rejected ends what is shown.
     (
       DetailsShown(
         :final session,
         :final stale,
-        cancel: CancelIdle(:final order, attempt: 0, problem: null),
+        cancel: CancelAwaitingRead(
+          :final order,
+          :final readAttempt,
+          problem: null,
+        ),
       ),
       DetailsLoaded(:final attempt, :final read),
-    ) =>
+    )
+        when attempt == readAttempt =>
       switch (read) {
         ReadGot(value: final fresh) when fresh.id == order.id =>
           LimitDetailsNext(
@@ -381,9 +404,17 @@ LimitDetailsNext transitionLimitDetails(
         ReadSessionRejected() => LimitDetailsNext(
           DetailsSessionEnded(changed: stale),
         ),
-        ReadGot() ||
-        ReadUnreachable() ||
-        ReadMalformed() => LimitDetailsNext.stay(state),
+        ReadGot() || ReadUnreachable() || ReadMalformed() => LimitDetailsNext(
+          DetailsShown(
+            session,
+            CancelAwaitingRead(
+              order,
+              attempt,
+              problem: ReadProblem.of(read) ?? const ReadProblemMalformed(),
+            ),
+            stale: stale,
+          ),
+        ),
       },
     (DetailsShown(), DetailsLoaded()) => LimitDetailsNext.stay(state),
     (DetailsSessionEnded(:final changed), DetailsBackPressed()) =>

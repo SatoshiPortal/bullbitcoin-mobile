@@ -15,6 +15,10 @@ abstract interface class PayjoinLifecycle {
   /// future completes only once the native storage is confirmed closed.
   Future<void> suspend();
 
+  /// Waits for a suspension to end. Disposal or a failed stop releases
+  /// waiters so the next role call can report the actual failure.
+  Future<void> untilReopened();
+
   /// Lets the next [resume] or role call open the storage again. A suspension
   /// whose stop is not yet confirmed stays suspended.
   void reopen();

@@ -1,3 +1,5 @@
+import 'package:bull_exchange/src/buy/presentation/buy_flow.dart'
+    show BuyPayoutWallet;
 import 'package:bull_exchange/src/dca/presentation/dca_flow.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
@@ -7,22 +9,29 @@ import '../buy/buy_fixtures.dart';
 export '../buy/buy_fixtures.dart'
     show buyOtherSession, buySession, buySummaryWith;
 
-const dcaWallets = DefaultWallets(
-  bitcoin: DefaultWallet(
-    walletType: BtcNetwork.bitcoin,
-    address: 'bc1qdefault',
-    isDefault: true,
-  ),
+const dcaBitcoinWallet = BuyPayoutWallet(
+  walletId: 'w-btc',
+  rail: BtcNetwork.bitcoin,
+  isDefault: true,
+);
+const dcaLiquidWallet = BuyPayoutWallet(
+  walletId: 'w-lq',
+  rail: BtcNetwork.liquid,
+  isDefault: true,
 );
 
 DcaContext dcaContextWith({
   UserSummary? summary,
-  DefaultWallets wallets = dcaWallets,
-}) => DcaContext(summary: summary ?? buySummaryWith(), defaultWallets: wallets);
+  List<BuyPayoutWallet> wallets = const [dcaBitcoinWallet, dcaLiquidWallet],
+}) => DcaContext(summary: summary ?? buySummaryWith(), wallets: wallets);
 
 final dcaContext = dcaContextWith();
 
-const dcaPayout = DcaPayout(BtcNetwork.bitcoin, 'bc1qdefault', isDefault: true);
+const dcaPayout = DcaPayout(
+  BtcNetwork.bitcoin,
+  'bc1qdefault',
+  wallet: dcaBitcoinWallet,
+);
 
 DcaFlowNext applyDca(DcaFlowState state, List<DcaFlowEvent> events) {
   var next = DcaFlowNext.stay(state);
@@ -45,7 +54,8 @@ final dcaPayoutState = applyDca(dcaSetupState, const [
   DcaContinuePressed(),
 ]).state;
 final dcaReviewState = applyDca(dcaPayoutState, const [
-  DcaPayoutChosen(dcaPayout),
+  DcaWalletChosen(dcaBitcoinWallet),
+  DcaWalletAddressRead(dcaBitcoinWallet, 'bc1qdefault'),
 ]).state;
 final dcaConfirmingState = applyDca(dcaReviewState, const [
   DcaConfirmPressed(),

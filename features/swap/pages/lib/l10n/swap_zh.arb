@@ -181,11 +181,11 @@
   "txDetailsFromWallet": "来自 {wallet}",
   "txDetailsFeeDetails": "费用详情",
   "txDetailsTotalFees": "总费用",
-  "txDetailsLockupNetworkFee": "锁定网络费",
+  "txDetailsLockupNetworkFee": "Swap 网络费",
   "txDetailsRefundNetworkFee": "退款网络费",
   "txDetailsFeeExplanation": "所示费用属于这笔付款。",
-  "txDetailsExpectedCredit": "预计到账",
-  "txDetailsOriginalFunding": "初始资金",
+  "swapReviewAmountToReceive": "待收金额",
+  "swapReviewAmountToSend": "待发送金额",
   "txDetailsLoading": "正在加载",
   "transactionDetailLabelTransferFee": "Swap 费用",
   "swapConfirmFees": "手续费",
@@ -206,5 +206,9 @@
   "swapSettingsZeroConfWarningTitle": "接受未确认的付款？",
   "swapSettingsZeroConfWarningMessage": "您的 Swap 会在 Swap 服务商的付款确认之前完成。在确认之前，该付款仍可能被替换，您可能会损失该 Swap 的资金。",
   "swapSettingsZeroConfWarningConfirm": "接受风险",
-  "swapSettingsZeroConfWarningCancel": "保持关闭"
+  "swapSettingsZeroConfWarningCancel": "保持关闭",
+  "swapReviewTotalToSend": "待发送总额",
+  "swapRescueOwnLockupLabel": "你发出",
+  "swapRescueProviderLockupLabel": "为你保留",
+  "swapReviewQuoteAdjustment": "汇率变化"
 }

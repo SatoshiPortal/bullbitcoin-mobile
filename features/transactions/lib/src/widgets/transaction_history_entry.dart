@@ -1,7 +1,9 @@
 import 'package:transactions_pages/transactions_pages.dart';
+import 'package:bitcoin_price/bitcoin_price.dart' show FiatAmountText;
 import 'package:exchange/exchange.dart' show Order, OrderStatus, OrderType;
 import 'package:swaps/swaps.dart';
-import 'package:bull_ui/bull_ui.dart' show BullThemeX, BullTypographyX;
+import 'package:bull_ui/bull_ui.dart'
+    show BullAmountScope, BullThemeX, BullTypographyX;
 import 'package:label_editor/label_editor.dart';
 import 'package:swaps/order_swaps.dart';
 import 'package:transactions/src/domain/entities/transaction.dart';
@@ -80,6 +82,13 @@ class TransactionHistoryEntry extends StatelessWidget {
               : TransactionHistoryTitle.kind(headingKind),
       };
     }
+    final sats = fiat != null
+        ? null
+        : orderAmount != null
+        ? orderAmount.$1.toInt()
+        : _walletLeg
+        ? _tx.walletListAmountSat
+        : _tx.swapListAmountSat;
     final timestamp = walletScoped
         ? (status.settled && !_tx.isOngoingSwap
               ? _timestamp(_tx)?.toLocal()
@@ -110,13 +119,8 @@ class TransactionHistoryEntry extends StatelessWidget {
       amountLabel: fiat != null
           ? '${fiat.$1.abs().toStringAsFixed(2)} ${fiat.$2}'
           : null,
-      signedSats: fiat != null
-          ? null
-          : orderAmount != null
-          ? orderAmount.$1.toInt()
-          : _walletLeg
-          ? _tx.walletListAmountSat
-          : _tx.swapListAmountSat,
+      signedSats: sats,
+      fiat: sats == null ? null : _fiatQuote(sats.abs()),
       labels: labels.isEmpty
           ? const []
           : [
@@ -141,6 +145,16 @@ class TransactionHistoryEntry extends StatelessWidget {
       onTap: () => _openTransaction(context, _tx, onDetailsClosed),
     );
   }
+
+  static TransactionHistoryFiatBuilder _fiatQuote(int sats) =>
+      (context, style) => FiatAmountText.quote(
+        sats,
+        hideAmounts:
+            BullAmountScope.maybeOf(context)?.snapshot.hideAmounts ?? true,
+        style: style,
+        color: style.color,
+        amountOnly: true,
+      );
 
   bool get _walletLeg =>
       walletScoped && _tx.isSwap && _tx.walletTransaction != null;
@@ -214,7 +228,9 @@ class TransactionHistoryEntry extends StatelessWidget {
         ),
         settled: false,
       );
-    } else if (tx.swap?.status == SwapStatus.failed ||
+    } else if (tx.swap?.shownStatus == SwapStatus.refundable) {
+      return plain(.inProgress);
+    } else if (tx.swap?.shownStatus == SwapStatus.failed ||
         tx.orderSwap?.localStatus == OrderSwapLocalStatus.failed) {
       return plain(.failed);
     } else if (tx.isSwap &&

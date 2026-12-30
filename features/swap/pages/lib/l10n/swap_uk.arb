@@ -175,11 +175,11 @@
   "txDetailsFromWallet": "З гаманця {wallet}",
   "txDetailsFeeDetails": "Деталі комісій",
   "txDetailsTotalFees": "Загальна вартість",
-  "txDetailsLockupNetworkFee": "Мережева комісія за блокування",
+  "txDetailsLockupNetworkFee": "Мережева комісія за обмін",
   "txDetailsRefundNetworkFee": "Мережева комісія за повернення",
   "txDetailsFeeExplanation": "Показані комісії стосуються цього платежу.",
-  "txDetailsExpectedCredit": "Очікуване зарахування",
-  "txDetailsOriginalFunding": "Початкове фінансування",
+  "swapReviewAmountToReceive": "Сума до отримання",
+  "swapReviewAmountToSend": "Сума до надсилання",
   "txDetailsLoading": "Завантаження",
   "transactionDetailLabelTransferFee": "Комісія обміну",
   "swapConfirmFees": "Комісії",
@@ -200,5 +200,11 @@
   "swapSettingsZeroConfWarningTitle": "Приймати непідтверджені платежі?",
   "swapSettingsZeroConfWarningMessage": "Ваш своп завершується до того, як платіж провайдера свопу підтверджено. Доки його не підтверджено, цей платіж ще можна замінити, і ви можете втратити кошти свопу.",
   "swapSettingsZeroConfWarningConfirm": "Прийняти ризик",
-  "swapSettingsZeroConfWarningCancel": "Залишити вимкненим"
+  "swapSettingsZeroConfWarningCancel": "Залишити вимкненим",
+  "globalDefaultBitcoinWalletLabel": "Безпечний біткоїн",
+  "swapReviewTotalDebit": "Усього надіслано",
+  "swapReviewTotalToSend": "Усього до надсилання",
+  "swapRescueOwnLockupLabel": "Ви надіслали",
+  "swapRescueProviderLockupLabel": "Зарезервовано для вас",
+  "swapReviewQuoteAdjustment": "Зміна курсу"
 }

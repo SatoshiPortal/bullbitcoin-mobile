@@ -217,7 +217,8 @@ void main() {
     watcher = SwapWatcher(
       store: store,
       resolvers: {SwapProvider.boltz: resolver},
-      retryDelay: const Duration(milliseconds: 20),
+      retryDelay: const Duration(seconds: 30),
+      lockupRetryDelays: const [Duration(milliseconds: 20)],
     );
     await watcher.start();
 
@@ -226,6 +227,95 @@ void main() {
 
     expect(resolves, 2);
   });
+
+  test('a claim whose lockup stays unlisted is tried at each step of its '
+      'ladder and then left to the heartbeat', () async {
+    final swap = chainSwap(SwapStatus.claimable);
+    when(() => resolver.resolve(any()))
+        .thenAnswer((_) async => const Err(SwapsLockupNotVisibleFailure()));
+    when(() => store.get(any())).thenAnswer((_) async => Ok(swap));
+    await watcher.stop();
+    watcher = SwapWatcher(
+      store: store,
+      resolvers: {SwapProvider.boltz: resolver},
+      retryDelay: const Duration(seconds: 30),
+      lockupRetryDelays: const [
+        Duration(milliseconds: 10),
+        Duration(milliseconds: 20),
+        Duration(milliseconds: 30),
+      ],
+    );
+    await watcher.start();
+
+    await watcher.processSwap(swap);
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    verify(() => resolver.resolve(any())).called(4);
+
+    await watcher.processSwap(swap);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    verifyNever(() => resolver.resolve(any()));
+  });
+
+  test(
+    'a lockup waiting for a confirmation keeps the single slow retry',
+    () async {
+      final swap = chainSwap(SwapStatus.claimable);
+      when(() => resolver.resolve(any())).thenAnswer(
+        (_) async =>
+            const Err(SwapsLockupNotVisibleFailure.awaitingConfirmation()),
+      );
+      when(() => store.get(any())).thenAnswer((_) async => Ok(swap));
+      await watcher.stop();
+      watcher = SwapWatcher(
+        store: store,
+        resolvers: {SwapProvider.boltz: resolver},
+        retryDelay: const Duration(milliseconds: 120),
+        lockupRetryDelays: const [
+          Duration(milliseconds: 10),
+          Duration(milliseconds: 20),
+          Duration(milliseconds: 30),
+        ],
+      );
+      await watcher.start();
+
+      await watcher.processSwap(swap);
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      verify(() => resolver.resolve(any())).called(1);
+
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      verify(() => resolver.resolve(any())).called(1);
+    },
+  );
+
+  test(
+    'a lockup that shows up partway up the ladder ends the retries',
+    () async {
+      final swap = chainSwap(SwapStatus.claimable);
+      var resolves = 0;
+      when(() => resolver.resolve(any())).thenAnswer(
+        (_) async => ++resolves <= 2
+            ? const Err(SwapsLockupNotVisibleFailure())
+            : Ok(swap),
+      );
+      when(() => store.get(any())).thenAnswer((_) async => Ok(swap));
+      await watcher.stop();
+      watcher = SwapWatcher(
+        store: store,
+        resolvers: {SwapProvider.boltz: resolver},
+        lockupRetryDelays: const [
+          Duration(milliseconds: 10),
+          Duration(milliseconds: 20),
+          Duration(milliseconds: 30),
+        ],
+      );
+      await watcher.start();
+
+      await watcher.processSwap(swap);
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+
+      expect(resolves, 3);
+    },
+  );
 
   test('the user can retry a claim the watcher keeps failing', () async {
     when(() => resolver.resolve(any()))

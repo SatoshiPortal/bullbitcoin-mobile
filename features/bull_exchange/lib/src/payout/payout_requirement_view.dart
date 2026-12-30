@@ -11,13 +11,13 @@ import 'package:exchange/steps.dart';
 class PayoutRequirementView extends StatelessWidget {
   const PayoutRequirementView({
     super.key,
-    required this.title,
+    this.title,
     required this.running,
     required this.onEvent,
     required this.onBack,
   });
 
-  final String title;
+  final String? title;
   final RequirementsRunning running;
 
   /// The flow's back event, on every requirement page.

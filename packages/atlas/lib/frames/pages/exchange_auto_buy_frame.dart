@@ -2,7 +2,7 @@ import 'package:atlas/atlas_entry.dart';
 import 'package:atlas/frames/atlas_fixture_variants.dart';
 import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
-import 'package:bull_ui/bull_ui.dart' show BullIcons;
+import 'package:bull_ui/bull_ui.dart' show BullThemeX;
 import 'package:exchange_pages/exchange_pages.dart'
     show
         ExchangeAutoBuyPage,
@@ -37,25 +37,22 @@ final class ExchangeAutoBuyFrame extends StatelessWidget {
             showDescription: true,
             rows: [
               (
-                icon: BullIcons.currencyBitcoin,
-                iconColor: null,
-                title: loc.dcaWalletTypeBitcoin,
+                markerColor: context.bull.bitcoinOrange,
+                title: loc.exchangeBitcoinWalletsBitcoinAddressLabel,
                 address: _address,
                 onTap: () =>
                     AtlasLink.open(context, 'exchange-default-wallets'),
               ),
               (
-                icon: BullIcons.waterDrop,
-                iconColor: null,
-                title: loc.dcaWalletTypeLightning,
+                markerColor: context.bull.text,
+                title: loc.exchangeBitcoinWalletsLightningAddressLabel,
                 address: null,
                 onTap: () =>
                     AtlasLink.open(context, 'exchange-default-wallets'),
               ),
               (
-                icon: BullIcons.waterDrop,
-                iconColor: null,
-                title: loc.dcaWalletTypeLiquid,
+                markerColor: context.bull.liquidTeal,
+                title: loc.exchangeBitcoinWalletsLiquidAddressLabel,
                 address: null,
                 onTap: () =>
                     AtlasLink.open(context, 'exchange-default-wallets'),

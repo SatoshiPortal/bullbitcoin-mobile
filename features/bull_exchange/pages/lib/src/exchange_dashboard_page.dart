@@ -39,6 +39,9 @@ class ExchangeDashboardPage extends StatelessWidget {
     super.key,
   });
 
+  /// Height the pinned Deposit/Withdraw bar occupies: a button and its padding.
+  static const double _bottomBarHeight = BullSizes.button + 16.0 * 2;
+
   @override
   Widget build(BuildContext context) =>
       BullRefreshLineAnchor(builder: (line) => _buildDashboard(context, line));
@@ -76,8 +79,15 @@ class ExchangeDashboardPage extends StatelessWidget {
               ),
             ),
           ],
-          // The wallet home's Receive/Send bar: same buttons, size and inset.
-          bottomChild: SafeArea(
+          // The last row scrolls clear of the pinned Deposit/Withdraw bar.
+          bottomInset: _bottomBarHeight + MediaQuery.paddingOf(context).bottom,
+        ),
+        // The wallet home's Receive/Send bar: same buttons, size and inset, pinned over the body so it stays on screen however long the content is.
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: SafeArea(
             top: false,
             child: Padding(
               padding: const EdgeInsets.symmetric(

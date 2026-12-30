@@ -2,6 +2,7 @@ import 'package:swaps/order_swaps.dart';
 import 'package:primitives/primitives.dart';
 import 'package:exchange/testing.dart';
 
+import 'dart:async';
 import 'dart:collection';
 import 'dart:typed_data';
 
@@ -131,7 +132,7 @@ void main() {
         .thenAnswer((_) async => const bb.Ok([]));
     when(() => mainnetOrderRepository.getOrders())
         .thenAnswer((_) async => Ok(orders));
-    when(() => labelExchangeOrdersUsecase.execute(orders: orders))
+    when(() => labelExchangeOrdersUsecase.execute(orders: any(named: 'orders')))
         .thenAnswer((_) async {});
     when(() => getOrderSwaps.execute(walletId: any(named: 'walletId')))
         .thenAnswer(
@@ -173,15 +174,12 @@ void main() {
     when(() => payjoinSessions.list(any()))
         .thenAnswer((_) async => const Ok([]));
     final history = historyOf(
-      await usecase.execute(includeExchangeOrders: false),
+      await usecase.execute(exchangeOrdersMode: ExchangeOrdersMode.skip),
     );
     expect(history.exchangeOrders, isA<ExchangeOrdersPending>());
     expect(history.transactions.single.walletTransaction, walletTx);
     expect(exchangeOrdersRequests, isEmpty);
     verifyNever(() => mainnetOrderRepository.getOrders());
-    verifyNever(
-      () => labelExchangeOrdersUsecase.execute(orders: any(named: 'orders')),
-    );
     verify(() => getOrderSwaps.execute(walletId: any(named: 'walletId')))
         .called(1);
   });
@@ -199,14 +197,11 @@ void main() {
     when(() => payjoinSessions.list(any()))
         .thenAnswer((_) async => const Ok([]));
     final history = historyOf(
-      await usecase.execute(includeExchangeOrders: false),
+      await usecase.execute(exchangeOrdersMode: ExchangeOrdersMode.skip),
     );
     expect(history.exchangeOrders, isA<ExchangeOrdersNotOffered>());
     expect(exchangeOrdersRequests, isEmpty);
     verifyNever(() => mainnetOrderRepository.getOrders());
-    verifyNever(
-      () => labelExchangeOrdersUsecase.execute(orders: any(named: 'orders')),
-    );
   });
 
   test(
@@ -263,7 +258,6 @@ void main() {
       expect(exchangeOrdersRequests, isEmpty);
       verifyZeroInteractions(mainnetOrderRepository);
       verifyZeroInteractions(testnetOrderRepository);
-      verifyZeroInteractions(labelExchangeOrdersUsecase);
       final filter =
           verify(() => payjoinSessions.list(captureAny())).captured.single
               as PayjoinSessionFilter;
@@ -293,9 +287,6 @@ void main() {
       ).thenAnswer((_) async => Ok([tx]));
       when(() => payjoinSessions.list(any()))
           .thenAnswer((_) async => const Ok([]));
-      when(
-        () => labelExchangeOrdersUsecase.execute(orders: any(named: 'orders')),
-      ).thenAnswer((_) async {});
       final history = historyOf(await usecase.execute());
       expect(history.transactions, hasLength(1));
       expect(history.transactions.single.walletTransaction?.txId, 'wallet-tx');
@@ -307,9 +298,6 @@ void main() {
           isA<ExchangeCredentialReadFailure>(),
         ),
         reason: 'a failed order read is shown, never an empty order list',
-      );
-      verifyNever(
-        () => labelExchangeOrdersUsecase.execute(orders: any(named: 'orders')),
       );
     },
   );
@@ -713,9 +701,6 @@ void main() {
       ]);
       orders = countedOrders;
       when(
-        () => labelExchangeOrdersUsecase.execute(orders: any(named: 'orders')),
-      ).thenAnswer((_) async {});
-      when(
         () => walletTransactionRepository.getWalletTransactions(
           walletId: any(named: 'walletId'),
           sync: any(named: 'sync'),
@@ -749,8 +734,6 @@ void main() {
     );
 
     orders = [_sellOrder('exchange-tx')];
-    when(() => labelExchangeOrdersUsecase.execute(orders: any(named: 'orders')))
-        .thenAnswer((_) async {});
     when(() => payjoinSessions.list(any()))
         .thenAnswer((_) async => const Ok([]));
     when(() => getOrderSwaps.execute(walletId: any(named: 'walletId')))
@@ -792,9 +775,6 @@ void main() {
       );
       final valid = _sellOrder('valid-tx', payinAmount: 0.000005);
       orders = [malformed, valid];
-      when(
-        () => labelExchangeOrdersUsecase.execute(orders: any(named: 'orders')),
-      ).thenAnswer((_) async {});
       when(() => payjoinSessions.list(any()))
           .thenAnswer((_) async => const Ok([]));
       when(() => getOrderSwaps.execute(walletId: any(named: 'walletId')))
@@ -860,6 +840,310 @@ void main() {
       expect(failure.logMessage, isNot(contains('connection reset')));
     },
   );
+
+  test(
+    'watch emits only local history when there is no exchange session',
+    () async {
+      when(() => payjoinSessions.list(any()))
+          .thenAnswer((_) async => const Ok([]));
+
+      final history = historyOf(await usecase.watch().single);
+      expect(history.exchangeOrders, isA<ExchangeOrdersNoAccount>());
+      verifyNever(() => mainnetOrderRepository.watchOrders());
+      verifyNever(() => mainnetOrderRepository.getOrders());
+    },
+  );
+
+  for (final failure in [
+    null,
+    const ExchangeNetworkFailure(),
+    const ExchangeNotAuthenticatedFailure(),
+  ]) {
+    final succeeds = failure == null;
+    test(
+      'watch coalesces cold previews and settles ${succeeds ? 'after labeling' : 'without stale orders on ${failure.runtimeType}'}',
+      () async {
+        final first = _sellOrder('partial-first');
+        final second = _sellOrder('partial-second');
+        final walletRead =
+            Completer<Result<List<WalletTransaction>, TransactionFailure>>();
+        final orderStream =
+            StreamController<Result<ExchangeOrdersSnapshot, ExchangeFailure>>();
+        addTearDown(orderStream.close);
+        when(() => mainnetOrderRepository.watchOrders())
+            .thenAnswer((_) => orderStream.stream);
+        when(() => payjoinSessions.list(any()))
+            .thenAnswer((_) async => const Ok([]));
+        var reads = 0;
+        var labeled = false;
+        when(
+          () =>
+              labelExchangeOrdersUsecase.execute(orders: any(named: 'orders')),
+        ).thenAnswer((_) async => labeled = true);
+        when(
+          () => walletTransactionRepository.getWalletTransactions(
+            walletId: any(named: 'walletId'),
+            sync: any(named: 'sync'),
+            environment: any(named: 'environment'),
+          ),
+        ).thenAnswer((_) {
+          if (++reads == 1) return walletRead.future;
+          expect(labeled, succeeds);
+          return Future.value(const Ok([]));
+        });
+        final signedIn = GetTransactionsUsecase(
+          settingsRepository: settingsRepository,
+          walletTransactionRepository: walletTransactionRepository,
+          swapStore: swapStore,
+          payjoinSessions: payjoinSessions,
+          exchange: exchangeForTesting(
+            access: fixedAccessForTesting(
+              const ExchangeAccessSignedIn(
+                ExchangeSession(
+                  environment: ExchangeEnvironment.mainnet,
+                  epoch: 1,
+                  sessionId: 'session-1',
+                ),
+              ),
+            ),
+            orders: (_) => mainnetOrderRepository,
+          ),
+          labelExchangeOrdersUsecase: labelExchangeOrdersUsecase,
+          getTransactionOrderSwapsUsecase: getOrderSwaps,
+        );
+
+        final histories = StreamIterator(signedIn.watch());
+        addTearDown(histories.cancel);
+        final preview = histories.moveNext();
+        orderStream.add(
+          Ok(
+            ExchangeOrdersSnapshot(
+              orders: [first],
+              freshness: ExchangeOrdersFreshness.partial,
+            ),
+          ),
+        );
+        orderStream.add(
+          Ok(
+            ExchangeOrdersSnapshot(
+              orders: [first, second],
+              freshness: ExchangeOrdersFreshness.partial,
+            ),
+          ),
+        );
+        await pumpEventQueue();
+        expect(reads, 1);
+        expect(labeled, isFalse);
+        walletRead.complete(const Ok([]));
+        expect(await preview, isTrue);
+        final partial = historyOf(histories.current);
+        expect(partial.exchangeOrders, isA<ExchangeOrdersPartial>());
+        expect(partial.transactions.map((tx) => tx.order), [first, second]);
+
+        orderStream.add(
+          failure == null
+              ? Ok(
+                  ExchangeOrdersSnapshot(
+                    orders: [first, second],
+                    freshness: ExchangeOrdersFreshness.complete,
+                  ),
+                )
+              : Err(failure),
+        );
+        expect(await histories.moveNext(), isTrue);
+        final terminal = historyOf(histories.current);
+        if (succeeds) {
+          expect(terminal.exchangeOrders, isA<ExchangeOrdersMerged>());
+          expect(terminal.transactions.map((tx) => tx.order), [first, second]);
+          verify(
+            () => labelExchangeOrdersUsecase.execute(orders: [first, second]),
+          ).called(1);
+        } else {
+          expect(
+            terminal.exchangeOrders,
+            failure is ExchangeNotAuthenticatedFailure
+                ? isA<ExchangeOrdersNoAccount>()
+                : isA<ExchangeOrdersUnavailable>(),
+          );
+          expect(terminal.transactions, isEmpty);
+          verifyNever(
+            () => labelExchangeOrdersUsecase.execute(
+              orders: any(named: 'orders'),
+            ),
+          );
+        }
+        verifyNever(() => mainnetOrderRepository.getOrders());
+        expect(reads, 2);
+        expect(await histories.moveNext(), isFalse);
+      },
+    );
+  }
+
+  test('watch merges cached and stale snapshots without relabeling', () async {
+    final cachedOrder = _sellOrder('stale-tx');
+    final stream =
+        StreamController<Result<ExchangeOrdersSnapshot, ExchangeFailure>>();
+    addTearDown(stream.close);
+    when(() => mainnetOrderRepository.watchOrders())
+        .thenAnswer((_) => stream.stream);
+    when(() => payjoinSessions.list(any()))
+        .thenAnswer((_) async => const Ok([]));
+    final signedInUsecase = GetTransactionsUsecase(
+      settingsRepository: settingsRepository,
+      walletTransactionRepository: walletTransactionRepository,
+      swapStore: swapStore,
+      payjoinSessions: payjoinSessions,
+      exchange: exchangeForTesting(
+        access: fixedAccessForTesting(
+          const ExchangeAccessSignedIn(
+            ExchangeSession(
+              environment: ExchangeEnvironment.mainnet,
+              epoch: 1,
+              sessionId: 'session-1',
+            ),
+          ),
+        ),
+        orders: (environment) => environment == ExchangeEnvironment.testnet
+            ? testnetOrderRepository
+            : mainnetOrderRepository,
+      ),
+      labelExchangeOrdersUsecase: labelExchangeOrdersUsecase,
+      getTransactionOrderSwapsUsecase: getOrderSwaps,
+    );
+
+    final histories = StreamIterator(signedInUsecase.watch());
+    addTearDown(histories.cancel);
+    final preview = histories.moveNext();
+    stream.add(
+      Ok(
+        ExchangeOrdersSnapshot(
+          orders: [cachedOrder],
+          freshness: ExchangeOrdersFreshness.cached,
+        ),
+      ),
+    );
+    expect(await preview, isTrue);
+    final cached = historyOf(histories.current);
+    expect(cached.exchangeOrders, isA<ExchangeOrdersCached>());
+    expect(cached.transactions.single.order, cachedOrder);
+
+    const failure = ExchangeNetworkFailure();
+    stream.add(
+      Ok(
+        ExchangeOrdersSnapshot(
+          orders: [cachedOrder],
+          freshness: ExchangeOrdersFreshness.stale,
+          failure: failure,
+        ),
+      ),
+    );
+    expect(await histories.moveNext(), isTrue);
+    final stale = historyOf(histories.current);
+    expect(
+      stale.exchangeOrders,
+      isA<ExchangeOrdersStale>().having(
+        (state) => state.failure,
+        'failure',
+        failure,
+      ),
+    );
+    expect(stale.transactions.single.order, cachedOrder);
+    verifyNever(
+      () => labelExchangeOrdersUsecase.execute(orders: any(named: 'orders')),
+    );
+    expect(await histories.moveNext(), isFalse);
+  });
+
+  for (final stale in [false, true]) {
+    test(
+      'CSV excludes wallet transactions associated with ${stale ? 'stale' : 'synced'} minimized orders, including Payjoin',
+      () async {
+        final projections = [
+          _sellOrder('sell-tx'),
+          _buyOrder(
+            txId: null,
+            address: 'bc1qbuy',
+            payoutAmountBtc: 0.001,
+            payjoinTxid: 'payjoin-buy-tx',
+          ),
+        ];
+        when(() => mainnetOrderRepository.watchOrders()).thenAnswer(
+          (_) => Stream.value(
+            Ok(
+              ExchangeOrdersSnapshot(
+                orders: projections,
+                freshness: stale
+                    ? ExchangeOrdersFreshness.stale
+                    : ExchangeOrdersFreshness.complete,
+                failure: stale ? const ExchangeNetworkFailure() : null,
+              ),
+            ),
+          ),
+        );
+        when(() => payjoinSessions.list(any()))
+            .thenAnswer((_) async => const Ok([]));
+        when(
+          () => walletTransactionRepository.getWalletTransactions(
+            walletId: any(named: 'walletId'),
+            sync: any(named: 'sync'),
+            environment: any(named: 'environment'),
+          ),
+        ).thenAnswer(
+          (_) async => Ok([
+            _walletTransaction(
+              txId: 'sell-tx',
+              walletId: 'w',
+              isIncoming: false,
+            ),
+            _walletTransaction(
+              txId: 'payjoin-buy-tx',
+              walletId: 'w',
+              isIncoming: true,
+              amountSat: 100000,
+              address: 'bc1qbuy',
+            ),
+            _walletTransaction(
+              txId: 'wallet-only-tx',
+              walletId: 'w',
+              isIncoming: true,
+            ),
+          ]),
+        );
+        final signedInUsecase = GetTransactionsUsecase(
+          settingsRepository: settingsRepository,
+          walletTransactionRepository: walletTransactionRepository,
+          swapStore: swapStore,
+          payjoinSessions: payjoinSessions,
+          exchange: exchangeForTesting(
+            access: fixedAccessForTesting(
+              const ExchangeAccessSignedIn(
+                ExchangeSession(
+                  environment: ExchangeEnvironment.mainnet,
+                  epoch: 1,
+                  sessionId: 'session-1',
+                ),
+              ),
+            ),
+            orders: (_) => mainnetOrderRepository,
+          ),
+          labelExchangeOrdersUsecase: labelExchangeOrdersUsecase,
+          getTransactionOrderSwapsUsecase: getOrderSwaps,
+        );
+        final result = await ExportTransactionsCsvUsecase(
+          getTransactionsUsecase: signedInUsecase,
+          formatter: CsvTransactionExportFormatter(),
+        ).execute();
+
+        expect(result, isA<Ok<String, TransactionFailure>>());
+        final csv = (result as Ok<String, TransactionFailure>).value;
+        expect(csv, contains('wallet-only-tx'));
+        expect(csv, isNot(contains('sell-tx')));
+        expect(csv, isNot(contains('payjoin-buy-tx')));
+        verify(() => mainnetOrderRepository.watchOrders()).called(1);
+        verifyNever(() => mainnetOrderRepository.getOrders());
+      },
+    );
+  }
 }
 
 WalletTransaction _walletTransaction({

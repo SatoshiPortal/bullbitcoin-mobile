@@ -140,11 +140,11 @@
   "txDetailsFromWallet": "{wallet} դրամապանակից",
   "txDetailsFeeDetails": "Միջնորդավճարների մանրամասներ",
   "txDetailsTotalFees": "Ընդհանուր վճարներ",
-  "txDetailsLockupNetworkFee": "Կողպման ցանցային վճար",
+  "txDetailsLockupNetworkFee": "Ցանցի վճար փոխանակման համար",
   "txDetailsRefundNetworkFee": "Վերադարձի ցանցային վճար",
   "txDetailsFeeExplanation": "Ցուցադրված վճարները վերաբերում են այս գործարքին։",
-  "txDetailsExpectedCredit": "Ակնկալվող մուտք",
-  "txDetailsOriginalFunding": "Սկզբնական միջոցներ",
+  "swapReviewAmountToReceive": "Ստացվելիք գումար",
+  "swapReviewAmountToSend": "Ուղարկվելիք գումար",
   "txDetailsLoading": "Բեռնվում է",
   "transactionLabelReceiveNetworkFee": "Ստացման ցանցի վճար",
   "transactionLabelServerNetworkFees": "Սերվերի ցանցի վճարներ",
@@ -167,5 +167,9 @@
   "swapSettingsZeroConfWarningTitle": "Ընդունե՞լ չհաստատված վճարումներ",
   "swapSettingsZeroConfWarningMessage": "Ձեր փոխանակումն ավարտվում է նախքան փոխանակման մատակարարի վճարման հաստատումը։ Քանի դեռ այն հաստատված չէ, այդ վճարումը դեռ կարող է փոխարինվել, և դուք կարող եք կորցնել փոխանակման միջոցները։",
   "swapSettingsZeroConfWarningConfirm": "Ընդունել ռիսկը",
-  "swapSettingsZeroConfWarningCancel": "Թողնել անջատված"
+  "swapSettingsZeroConfWarningCancel": "Թողնել անջատված",
+  "swapReviewTotalToSend": "Ընդամենը ուղարկվելիք",
+  "swapRescueOwnLockupLabel": "Դուք ուղարկեցիք",
+  "swapRescueProviderLockupLabel": "Պահված է ձեզ համար",
+  "swapReviewQuoteAdjustment": "Փոխարժեքի փոփոխություն"
 }

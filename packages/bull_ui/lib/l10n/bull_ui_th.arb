@@ -11,7 +11,7 @@
   "copiedToClipboard": "คัดลอกไปยังคลิปบอร์ดแล้ว",
   "txDetailsShare": "แชร์",
   "viewerViewInExplorer": "ดูในเอ็กซ์พลอเรอร์",
-  "txDetailsLockupNetworkFee": "ค่าธรรมเนียมเครือข่ายสำหรับการล็อก",
+  "txDetailsLockupNetworkFee": "ค่าธรรมเนียมเครือข่ายเข้า Swap",
   "importWalletBitBox": "BitBox02",
   "importWalletBitBoxNova": "BitBox02 Nova",
   "importWalletTitle": "เพิ่มกระเป๋าสตางค์ใหม่",

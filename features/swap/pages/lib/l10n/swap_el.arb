@@ -446,11 +446,11 @@
   "txDetailsFromWallet": "Από το {wallet}",
   "txDetailsFeeDetails": "Λεπτομέρειες χρεώσεων",
   "txDetailsTotalFees": "Σύνολο τελών",
-  "txDetailsLockupNetworkFee": "Χρέωση δικτύου κλειδώματος",
+  "txDetailsLockupNetworkFee": "Χρέωση δικτύου προς την ανταλλαγή",
   "txDetailsRefundNetworkFee": "Χρέωση δικτύου επιστροφής",
   "txDetailsFeeExplanation": "Οι χρεώσεις που εμφανίζονται αφορούν αυτή την πληρωμή.",
-  "txDetailsExpectedCredit": "Αναμενόμενη πίστωση",
-  "txDetailsOriginalFunding": "Αρχική χρηματοδότηση",
+  "swapReviewAmountToReceive": "Ποσό προς λήψη",
+  "swapReviewAmountToSend": "Ποσό προς αποστολή",
   "txDetailsLoading": "Φόρτωση",
   "transactionLabelReceiveNetworkFee": "Λήψη δικτύου Fee",
   "transactionLabelServerNetworkFees": "Δίκτυο server Fees",
@@ -479,5 +479,9 @@
   "swapSettingsZeroConfWarningTitle": "Αποδοχή ανεπιβεβαίωτων πληρωμών;",
   "swapSettingsZeroConfWarningMessage": "Η ανταλλαγή σας ολοκληρώνεται πριν επιβεβαιωθεί η πληρωμή του παρόχου ανταλλαγής. Μέχρι να επιβεβαιωθεί, αυτή η πληρωμή μπορεί ακόμη να αντικατασταθεί και ενδέχεται να χάσετε τα κεφάλαια της ανταλλαγής.",
   "swapSettingsZeroConfWarningConfirm": "Αποδοχή του κινδύνου",
-  "swapSettingsZeroConfWarningCancel": "Να μείνει απενεργοποιημένο"
+  "swapSettingsZeroConfWarningCancel": "Να μείνει απενεργοποιημένο",
+  "swapReviewTotalToSend": "Σύνολο προς αποστολή",
+  "swapRescueOwnLockupLabel": "Στείλατε",
+  "swapRescueProviderLockupLabel": "Δεσμευμένο για εσάς",
+  "swapReviewQuoteAdjustment": "Αλλαγή ισοτιμίας"
 }

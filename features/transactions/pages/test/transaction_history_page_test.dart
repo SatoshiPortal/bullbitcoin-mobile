@@ -25,7 +25,7 @@ TransactionHistoryPage _page({
 
 void main() {
   for (final theme in [Brightness.light, Brightness.dark]) {
-    testWidgets('initial loading shows the looping cubes in ${theme.name}', (
+    testWidgets('initial loading shows the row shimmer in ${theme.name}', (
       tester,
     ) async {
       final semantics = tester.ensureSemantics();
@@ -43,11 +43,11 @@ void main() {
       final progress = find.byWidgetPredicate(
         (widget) => widget is BullFadingLinearProgress && widget.trigger,
       );
-      final mark = find.byType(BullRefreshCubes);
-      expect(mark, findsOneWidget);
-      expect(tester.widget<BullRefreshCubes>(mark).looping, isTrue);
+      final shimmer = find.byType(BullTransactionListShimmer);
+      expect(shimmer, findsOneWidget);
+      expect(find.byType(BullRefreshCubes), findsNothing);
       expect(
-        tester.getTopLeft(mark).dy,
+        tester.getTopLeft(shimmer).dy,
         greaterThan(tester.getBottomLeft(progress).dy),
       );
       expect(find.bySemanticsLabel('Loading transactions…'), findsOneWidget);

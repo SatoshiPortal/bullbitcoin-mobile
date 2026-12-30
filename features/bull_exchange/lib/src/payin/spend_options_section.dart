@@ -224,7 +224,10 @@ class _PayjoinSwitch extends StatelessWidget {
           child: ExcludeSemantics(
             child: Text(
               context.loc.payjoinUseToggle,
-              style: context.bullType.body,
+              // Muted, as the labels of the rows around it.
+              style: context.bullType.body.copyWith(
+                color: context.bull.textMuted,
+              ),
             ),
           ),
         ),

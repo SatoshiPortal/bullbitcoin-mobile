@@ -5,13 +5,14 @@ import 'package:exchange_pages/exchange_pages.dart'
 
 /// Confirmation is enabled only for a live quote with chosen spend options.
 class QuoteReviewView extends StatelessWidget {
-  final String title;
+  /// The top bar's title; none leaves the bar to its back button.
+  final String? title;
   final List<(String, String)> rows;
   final DateTime? deadline;
   final String? refreshLabel;
   final List<Widget> details;
 
-  /// Under the summary and its caption, such as the fee options.
+  /// Pinned right above the confirm button, such as the fee options.
   final Widget? links;
 
   /// A choice about how the total is sent (payjoin), right under it.
@@ -25,11 +26,15 @@ class QuoteReviewView extends StatelessWidget {
   final String? orderReference;
   final String? notice;
   final (String, String)? total;
+
+  /// Rows folded under "See trade details" under how long the price holds, the order
+  /// number with them.
+  final List<Widget>? tradeDetails;
   final String? confirmLabel;
 
   const QuoteReviewView({
     super.key,
-    required this.title,
+    this.title,
     required this.rows,
     required this.status,
     required this.onConfirm,
@@ -45,6 +50,7 @@ class QuoteReviewView extends StatelessWidget {
     this.orderReference,
     this.notice,
     this.total,
+    this.tradeDetails,
     this.confirmLabel,
   });
 
@@ -68,5 +74,6 @@ class QuoteReviewView extends StatelessWidget {
     notice: notice,
     total: total,
     confirmLabel: confirmLabel,
+    tradeDetails: tradeDetails,
   );
 }

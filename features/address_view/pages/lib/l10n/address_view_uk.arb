@@ -11,11 +11,7 @@
   "addressViewReceiveType": "Отримати",
   "addressViewChangeAddressesDescription": "Показати гаманець Зміна адрес",
   "addressViewerTitle": "Адреса",
-  "viewerTapToCopy": "Натисніть для копіювання",
   "viewerViewInExplorer": "Переглянути в оглядачі",
-  "viewerCopyLink": "Копіювати посилання",
-  "viewerAddressTab": "Адреса",
-  "viewerPaymentUriTab": "URI платежу",
   "addressViewErrorWalletNotFound": "Не вдалося знайти цей гаманець.",
   "addressViewErrorLoadFailed": "Не вдалося завантажити ваші адреси. Спробуйте ще раз.",
   "copiedToClipboard": "Скопійовано в буфер обміну",
@@ -23,5 +19,7 @@
   "exchangeDcaAddressLabelBitcoin": "Bitcoin адреса",
   "exchangeDcaAddressLabelLightning": "Адреса блискавки",
   "destinationExpectedType": "Введіть або відскануйте дійсний {type}.",
-  "sendTo": "До"
+  "sendTo": "До",
+  "copyDialogButton": "Копіювати",
+  "detailsShare": "Поділитися"
 }

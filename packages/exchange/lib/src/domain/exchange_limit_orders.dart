@@ -26,14 +26,39 @@ LimitOrderRefusal limitOrderRefusalOf(ExchangeRefusal refusal) =>
       _ => LimitOrderRefusal.other,
     };
 
+/// Result of a strict exhaustive `listActiveAuthorized` scan combining the
+/// display list with financial action authorization (capacity reservation and
+/// guard consistency).
+final class LimitOrderActiveSnapshot {
+  static const maxActiveLimitOrders = 5;
+
+  final List<LimitOrder> orders;
+  final int effectiveOpenCount;
+  final bool hasUnresolvedContradiction;
+
+  const LimitOrderActiveSnapshot({
+    required this.orders,
+    required this.effectiveOpenCount,
+    required this.hasUnresolvedContradiction,
+  });
+
+  bool get canCreate =>
+      !hasUnresolvedContradiction && effectiveOpenCount < maxActiveLimitOrders;
+  bool get canCancelAll => !hasUnresolvedContradiction && orders.isNotEmpty;
+}
+
 /// Limit-order queries and commands. The Exchange session selects the backend.
 abstract interface class ExchangeLimitOrders {
+  /// Instant local cache read of open limit orders for passive display only.
   @useResult
-  Future<Result<List<LimitOrder>, ExchangeFailure>> listActive();
+  Future<Result<List<LimitOrder>, ExchangeFailure>> listActiveCached();
 
-  /// The most recent limit orders in every status, newest first.
+  /// Strict exhaustive active limit-order scan returning both display orders
+  /// and financial action authorization state.
   @useResult
-  Future<Result<List<LimitOrder>, ExchangeFailure>> listRecent();
+  Future<Result<LimitOrderActiveSnapshot, ExchangeFailure>>
+  listActiveAuthorized();
+
   @useResult
   Future<Result<LimitOrder, ExchangeFailure>> get(String id);
 
@@ -41,6 +66,13 @@ abstract interface class ExchangeLimitOrders {
   /// limit orders ([findCreatedLimitOrder]) before creating again.
   @useResult
   Future<ExchangeWrite<LimitOrder>> create(LimitOrderDraft draft);
+
+  /// Searches recent live limit orders after an uncertain create, and reserves
+  /// capacity for a recovered open order before returning it.
+  @useResult
+  Future<Result<LimitOrder?, ExchangeFailure>> findCreatedLimitOrder(
+    LimitOrderDraft draft,
+  );
   @useResult
   Future<Result<LimitOrder, ExchangeFailure>> cancel(String id);
   @useResult
@@ -57,11 +89,14 @@ abstract interface class ExchangeLimitOrders {
 }
 
 final class ExchangeLimitOrdersImpl implements ExchangeLimitOrders {
-  final Future<Result<List<LimitOrder>, ExchangeFailure>> Function() _list;
   final Future<Result<List<LimitOrder>, ExchangeFailure>> Function()
-  _listRecent;
+  _listCached;
+  final Future<Result<LimitOrderActiveSnapshot, ExchangeFailure>> Function()
+  _listAuthorized;
   final Future<Result<LimitOrder, ExchangeFailure>> Function(String) _get;
   final Future<ExchangeWrite<LimitOrder>> Function(LimitOrderDraft) _create;
+  final Future<Result<LimitOrder?, ExchangeFailure>> Function(LimitOrderDraft)
+  _findCreated;
   final Future<Result<LimitOrder, ExchangeFailure>> Function(String) _cancel;
   final Future<Result<List<LimitOrder>, ExchangeFailure>> Function() _cancelAll;
   final Future<Result<LimitOrderRate, ExchangeFailure>> Function(String) _rate;
@@ -69,10 +104,11 @@ final class ExchangeLimitOrdersImpl implements ExchangeLimitOrders {
   _sellRate;
 
   const ExchangeLimitOrdersImpl({
-    required this._list,
-    required this._listRecent,
+    required this._listCached,
+    required this._listAuthorized,
     required this._get,
     required this._create,
+    required this._findCreated,
     required this._cancel,
     required this._cancelAll,
     required this._rate,
@@ -80,15 +116,20 @@ final class ExchangeLimitOrdersImpl implements ExchangeLimitOrders {
   });
 
   @override
-  Future<Result<List<LimitOrder>, ExchangeFailure>> listActive() => _list();
+  Future<Result<List<LimitOrder>, ExchangeFailure>> listActiveCached() =>
+      _listCached();
   @override
-  Future<Result<List<LimitOrder>, ExchangeFailure>> listRecent() =>
-      _listRecent();
+  Future<Result<LimitOrderActiveSnapshot, ExchangeFailure>>
+  listActiveAuthorized() => _listAuthorized();
   @override
   Future<Result<LimitOrder, ExchangeFailure>> get(String id) => _get(id);
   @override
   Future<ExchangeWrite<LimitOrder>> create(LimitOrderDraft draft) =>
       _create(draft);
+  @override
+  Future<Result<LimitOrder?, ExchangeFailure>> findCreatedLimitOrder(
+    LimitOrderDraft draft,
+  ) => _findCreated(draft);
   @override
   Future<Result<LimitOrder, ExchangeFailure>> cancel(String id) => _cancel(id);
   @override

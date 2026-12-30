@@ -389,6 +389,7 @@ void main() {
         expect(transaction.isUnfundedSwap, isTrue);
         expect(state.ongoingSwaps, isEmpty);
         expect(listed(state), isEmpty);
+        expect(state.walletHistoryByDay, isEmpty);
       });
     }
 
@@ -403,6 +404,9 @@ void main() {
 
         expect(transaction.isUnfundedSwap, isFalse);
         expect(state.ongoingSwaps, [transaction]);
+        expect(state.walletHistoryByDay, {
+          _pendingDay: [transaction],
+        });
       });
     }
   });
@@ -419,7 +423,20 @@ void main() {
       );
       expect(state.ongoingSwaps, [transaction]);
       expect(state.filteredTransactionsByDay, isEmpty);
+      expect(state.walletHistoryByDay, {
+        _pendingDay: [transaction],
+      });
     }
+  });
+
+  test('keeps a completed swap under its date in the wallet history', () {
+    final transaction = Transaction(
+      orderSwap: _orderSwap(status: OrderSwapLocalStatus.completed),
+    );
+    final state = TransactionsState(transactions: [transaction]);
+
+    expect(state.walletHistoryByDay, state.filteredTransactionsByDay);
+    expect(state.walletHistoryByDay!.keys, isNot(contains(_pendingDay)));
   });
 
   test('shows a completed Exchange swap in the dated list', () {
@@ -474,6 +491,8 @@ void main() {
     ]);
   });
 }
+
+const _pendingDay = 8640000000000000;
 
 Iterable<Transaction> _filteredRows(
   List<Transaction> transactions, {

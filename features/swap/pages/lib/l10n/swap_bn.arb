@@ -446,11 +446,11 @@
   "txDetailsFromWallet": "{wallet} থেকে",
   "txDetailsFeeDetails": "ফির বিবরণ",
   "txDetailsTotalFees": "মোট ফি",
-  "txDetailsLockupNetworkFee": "লক করার নেটওয়ার্ক ফি",
+  "txDetailsLockupNetworkFee": "সোয়াপের নেটওয়ার্ক ফি",
   "txDetailsRefundNetworkFee": "ফেরতের নেটওয়ার্ক ফি",
   "txDetailsFeeExplanation": "দেখানো ফি এই পেমেন্টের জন্য।",
-  "txDetailsExpectedCredit": "প্রত্যাশিত জমা",
-  "txDetailsOriginalFunding": "মূল তহবিল",
+  "swapReviewAmountToReceive": "যে পরিমাণ পাবেন",
+  "swapReviewAmountToSend": "যে পরিমাণ পাঠাবেন",
   "txDetailsLoading": "লোড হচ্ছে",
   "transactionLabelReceiveNetworkFee": "প্রাপ্ত নেটওয়ার্ক ফি",
   "transactionLabelServerNetworkFees": "সার্ভার নেটওয়ার্ক ফি",
@@ -479,5 +479,9 @@
   "swapSettingsZeroConfWarningTitle": "অনিশ্চিত পেমেন্ট গ্রহণ করবেন?",
   "swapSettingsZeroConfWarningMessage": "সোয়াপ প্রদানকারীর পেমেন্ট নিশ্চিত হওয়ার আগেই আপনার সোয়াপ সম্পূর্ণ হয়। নিশ্চিত না হওয়া পর্যন্ত সেই পেমেন্ট এখনও প্রতিস্থাপিত হতে পারে, এবং আপনি সোয়াপের তহবিল হারাতে পারেন।",
   "swapSettingsZeroConfWarningConfirm": "ঝুঁকি গ্রহণ করুন",
-  "swapSettingsZeroConfWarningCancel": "বন্ধ রাখুন"
+  "swapSettingsZeroConfWarningCancel": "বন্ধ রাখুন",
+  "swapReviewTotalToSend": "মোট পাঠাবেন",
+  "swapRescueOwnLockupLabel": "আপনি পাঠিয়েছেন",
+  "swapRescueProviderLockupLabel": "আপনার জন্য রাখা হয়েছে",
+  "swapReviewQuoteAdjustment": "রেটে পরিবর্তন"
 }

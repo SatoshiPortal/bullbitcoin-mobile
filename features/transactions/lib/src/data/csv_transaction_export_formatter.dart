@@ -204,7 +204,7 @@ class CsvTransactionExportFormatter implements TransactionExportFormatter {
     PayjoinSession? payjoin,
   ) {
     if (swap != null) {
-      return switch (swap.status) {
+      return switch (swap.shownStatus) {
         SwapStatus.pending ||
         SwapStatus.paid ||
         SwapStatus.claimable ||

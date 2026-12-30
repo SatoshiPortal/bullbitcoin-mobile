@@ -1,13 +1,25 @@
 import 'package:ark_pages/ark_pages.dart';
+import 'package:bull_ui/bull_ui.dart' show BullIdentifierSheet;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'ark_test_app.dart';
 
 void main() {
   testWidgets(
-    'receive displays a labelled QR and reports copying its address',
+    'receive displays a labelled QR, opens its address and copies it',
     (tester) async {
-      final copied = <String>[];
+      final copied = <Object?>[];
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied.add((call.arguments as Map)['text']);
+        }
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+      );
       await mountArk(
         tester,
         ArkReceivePage(
@@ -22,14 +34,23 @@ void main() {
           amountInput: null,
           onBack: () {},
           onSelect: (_) {},
-          onCopy: copied.add,
           onGenerate: null,
         ),
       );
       expect(find.bySemanticsLabel('Ark address'), findsOneWidget);
-      expect(find.bySemanticsLabel('atlas-demo-address'), findsOneWidget);
-      await tester.tap(find.text('atlas-demo-address'));
+      final address = find.bySemanticsLabel('Address: atlas-demo-address');
+      expect(address, findsOneWidget);
+      await tester.longPress(address);
       expect(copied, ['atlas-demo-address']);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.tap(address);
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<BullIdentifierSheet>(find.byType(BullIdentifierSheet))
+            .value,
+        'atlas-demo-address',
+      );
     },
   );
 
@@ -55,11 +76,13 @@ void main() {
         amountInput: null,
         onBack: () {},
         onSelect: (_) {},
-        onCopy: (_) {},
         onGenerate: null,
       ),
     );
-    expect(find.text('Invoice'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Invoice: lnbcrt-demo-invoice'),
+      findsOneWidget,
+    );
     expect(find.text('40'), findsOneWidget);
     expect(find.text('124960'), findsOneWidget);
     expect(find.text('~124.96 USD'), findsOneWidget);
@@ -86,11 +109,13 @@ void main() {
         amountInput: null,
         onBack: () {},
         onSelect: (_) {},
-        onCopy: (_) {},
         onGenerate: null,
       ),
     );
-    expect(find.text('Invoice'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Invoice: lnbcrt-demo-invoice'),
+      findsOneWidget,
+    );
     expect(find.text('40'), findsNothing);
     expect(find.textContaining('124960'), findsNothing);
     expect(find.textContaining('124.96'), findsNothing);

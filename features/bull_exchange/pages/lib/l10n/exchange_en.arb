@@ -1088,11 +1088,11 @@
       }
     }
   },
-  "exchangeBitcoinWalletsBitcoinAddressLabel": "Bitcoin Address",
+  "exchangeBitcoinWalletsBitcoinAddressLabel": "Bitcoin address",
   "@exchangeBitcoinWalletsBitcoinAddressLabel": {
     "description": "Label for Bitcoin address field in exchange Bitcoin wallets"
   },
-  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning (LN address)",
+  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning address",
   "@exchangeBitcoinWalletsLightningAddressLabel": {
     "description": "Label for Lightning address field in exchange Bitcoin wallets"
   },
@@ -2247,6 +2247,10 @@
   "@limitOrderNotFoundError": {
     "description": "Shown when a Limit Order no longer exists"
   },
+  "limitOrdersAuthorizationUnavailable": "Couldn’t verify all open orders. Creating and cancelling are paused.",
+  "@limitOrdersAuthorizationUnavailable": {
+    "description": "Explains why write actions are disabled when the active limit-order inventory could not be verified"
+  },
   "limitOrdersLoadError": "Limit orders could not be loaded. Please try again.",
   "@limitOrdersLoadError": {
     "description": "Shown when Limit Orders cannot be loaded"
@@ -2415,9 +2419,9 @@
   "@dcaBackToHomeButton": {
     "description": "Button label to return to exchange home screen"
   },
-  "dcaNetworkValidationError": "Please select a network",
-  "@dcaNetworkValidationError": {
-    "description": "Form validation error when no network is selected"
+  "dcaPayoutChoiceMissing": "Choose where to receive your bitcoin",
+  "@dcaPayoutChoiceMissing": {
+    "description": "Recurring buy destination step: shown when Next is pressed before a wallet or an address is chosen"
   },
   "dcaEnterLightningAddressLabel": "Enter Lightning Address",
   "@dcaEnterLightningAddressLabel": {
@@ -2431,17 +2435,9 @@
   "@dcaWalletSelectionContinueButton": {
     "description": "Button label to proceed to confirmation screen"
   },
-  "dcaWalletTypeBitcoin": "Bitcoin",
-  "@dcaWalletTypeBitcoin": {
-    "description": "Radio button option for Bitcoin wallet"
-  },
   "dcaWalletTypeLightning": "Lightning",
   "@dcaWalletTypeLightning": {
     "description": "Radio button option for Lightning wallet"
-  },
-  "dcaWalletTypeLiquid": "Liquid",
-  "@dcaWalletTypeLiquid": {
-    "description": "Radio button option for Liquid wallet"
   },
   "dcaWalletBitcoinSubtitle": "Minimum 0.001 BTC",
   "@dcaWalletBitcoinSubtitle": {
@@ -2450,10 +2446,6 @@
   "dcaWalletLightningSubtitle": "Requires compatible wallet, maximum 0.25 BTC",
   "@dcaWalletLightningSubtitle": {
     "description": "Subtitle/description for Lightning wallet option"
-  },
-  "dcaWalletLiquidSubtitle": "Requires compatible wallet",
-  "@dcaWalletLiquidSubtitle": {
-    "description": "Subtitle/description for Liquid wallet option"
   },
   "dcaSetupTitle": "Set Recurring Buy",
   "@dcaSetupTitle": {
@@ -2470,10 +2462,6 @@
   "dcaSetupFundAccount": "Fund your account",
   "@dcaSetupFundAccount": {
     "description": "Button to fund account"
-  },
-  "dcaSetupFrequencyError": "Please select a frequency",
-  "@dcaSetupFrequencyError": {
-    "description": "Frequency validation error"
   },
   "dcaSetupContinue": "Next",
   "@dcaSetupContinue": {
@@ -2495,21 +2483,9 @@
   "@dcaConfirmFrequencyMonthly": {
     "description": "Monthly frequency label"
   },
-  "dcaConfirmNetwork": "Network",
-  "@dcaConfirmNetwork": {
-    "description": "Field label for network"
-  },
-  "dcaConfirmNetworkBitcoin": "Bitcoin",
-  "@dcaConfirmNetworkBitcoin": {
-    "description": "Bitcoin network label"
-  },
   "dcaConfirmNetworkLightning": "Lightning",
   "@dcaConfirmNetworkLightning": {
     "description": "Lightning network label"
-  },
-  "dcaConfirmNetworkLiquid": "Liquid",
-  "@dcaConfirmNetworkLiquid": {
-    "description": "Liquid network label"
   },
   "dcaConfirmLightningAddress": "Lightning address",
   "@dcaConfirmLightningAddress": {
@@ -2583,22 +2559,6 @@
   "@buyPayoutStillPending": {
     "description": "On the buy success page when the payout could not be read for a while or is taking longer than expected; the order is confirmed"
   },
-  "dcaUseDefaultBitcoinWallet": "Use my default Bitcoin wallet",
-  "@dcaUseDefaultBitcoinWallet": {
-    "description": "Checkbox in recurring buy wallet selection: pay out to the Bitcoin address saved in the user's exchange default wallets."
-  },
-  "dcaUseDefaultLiquidWallet": "Use my default Liquid wallet",
-  "@dcaUseDefaultLiquidWallet": {
-    "description": "Checkbox in recurring buy wallet selection: pay out to the Liquid address saved in the user's exchange default wallets."
-  },
-  "dcaNoDefaultBitcoinWallet": "You have no default Bitcoin wallet on your Bull Bitcoin account. Set one, or enter a Bitcoin address below.",
-  "@dcaNoDefaultBitcoinWallet": {
-    "description": "Shown in recurring buy wallet selection when Bitcoin is chosen and the user's exchange account has no default Bitcoin wallet."
-  },
-  "dcaNoDefaultLiquidWallet": "You have no default Liquid wallet on your Bull Bitcoin account. Set one, or enter a Liquid address below.",
-  "@dcaNoDefaultLiquidWallet": {
-    "description": "Shown in recurring buy wallet selection when Liquid is chosen and the user's exchange account has no default Liquid wallet."
-  },
   "dcaManageDefaultWallets": "Change default wallets",
   "@dcaManageDefaultWallets": {
     "description": "Button in recurring buy wallet selection that opens the exchange default wallets editor."
@@ -2606,10 +2566,6 @@
   "dcaEnterBitcoinAddressLabel": "Enter Bitcoin address",
   "@dcaEnterBitcoinAddressLabel": {
     "description": "Label of the field where the user types the Bitcoin address that receives the recurring buys."
-  },
-  "dcaEnterLiquidAddressLabel": "Enter Liquid address",
-  "@dcaEnterLiquidAddressLabel": {
-    "description": "Label of the field where the user types the Liquid address that receives the recurring buys."
   },
   "dcaConfirmPayoutAddress": "Receiving address",
   "@dcaConfirmPayoutAddress": {
@@ -2776,10 +2732,6 @@
   "@payNext": {
     "description": "Button that leaves the pay amount step"
   },
-  "payRecipientType": "Recipient type",
-  "@payRecipientType": {
-    "description": "Label for recipient type"
-  },
   "payRecipientName": "Recipient name",
   "@payRecipientName": {
     "description": "Label for recipient name"
@@ -2787,18 +2739,6 @@
   "payOrderNumber": "Order number",
   "@payOrderNumber": {
     "description": "Label for order number"
-  },
-  "payPayFromWallet": "Pay from wallet",
-  "@payPayFromWallet": {
-    "description": "Label for wallet used for payment"
-  },
-  "payInstantPayments": "Instant payments",
-  "@payInstantPayments": {
-    "description": "Display text for instant payment wallet"
-  },
-  "paySecureBitcoinWallet": "Secure Bitcoin wallet",
-  "@paySecureBitcoinWallet": {
-    "description": "Display text for secure Bitcoin wallet"
   },
   "payFeePriority": "Fee priority",
   "@payFeePriority": {
@@ -3352,10 +3292,6 @@
   "exchangePayinStay": "Stay",
   "@exchangePayinStay": {
     "description": "Payin from an external wallet: cancel leaving"
-  },
-  "exchangePayinExternalWaiting": "Waiting for your payment…",
-  "@exchangePayinExternalWaiting": {
-    "description": "Payin from an external wallet: the order watch is running"
   },
   "exchangePayinRefusedByExchange": "The exchange did not accept this payment. Contact support with the order number.",
   "@exchangePayinRefusedByExchange": {
@@ -3929,5 +3865,25 @@
   "exchangeCopyAmount": "Copy amount",
   "@exchangeCopyAmount": {
     "description": "Button that copies the exact bitcoin amount to send from another wallet."
+  },
+  "payPaymentMethod": "Payment method",
+  "@payPaymentMethod": {
+    "description": "Pay review: the row naming how the recipient is paid (for example Interac e-Transfer or SINPE)"
+  },
+  "payRecipientLabel": "Recipient label",
+  "@payRecipientLabel": {
+    "description": "Pay review: the row with the label the user gave the recipient"
+  },
+  "exchangeSeeTradeDetails": "See trade details",
+  "@exchangeSeeTradeDetails": {
+    "description": "Review: disclosure that opens the less used trade details (exchange rate, order number, deposit address)"
+  },
+  "dcaConfirmNetworkBitcoin": "Bitcoin",
+  "@dcaConfirmNetworkBitcoin": {
+    "description": "Bitcoin network label"
+  },
+  "dcaConfirmNetworkLiquid": "Liquid",
+  "@dcaConfirmNetworkLiquid": {
+    "description": "Liquid network label"
   }
 }

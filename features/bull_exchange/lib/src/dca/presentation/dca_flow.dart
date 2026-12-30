@@ -1,12 +1,10 @@
+import 'package:bull_exchange/src/buy/presentation/buy_flow.dart'
+    show BuyPayoutWallet;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:meta/meta.dart';
 
-/// The recurring buy (composition §5, DCA): session → account and exchange
-/// default wallets → amount and frequency (funding detour back to the same
-/// draft) → payout (an exchange default wallet, a typed address or a
-/// Lightning address; bd t-54y) → review → create (a server confirm through
-/// the write gate) → done.
+/// The recurring buy (composition §5, DCA): session → account and app wallets → amount and frequency (funding detour back to the same draft) → payout (an app wallet, a Lightning address or an external Bitcoin address) → review → create (a server confirm through the write gate) → done.
 @immutable
 sealed class DcaFlowState {
   const DcaFlowState();
@@ -34,14 +32,13 @@ bool _listEquals(List<Object?> a, List<Object?> b) {
   return true;
 }
 
-/// What the flow loads before the amount: the account and the exchange
-/// default wallets.
+/// What the flow loads before the amount: the account and the app wallets the runs can pay out to.
 @immutable
 final class DcaContext {
   final UserSummary summary;
-  final DefaultWallets defaultWallets;
+  final List<BuyPayoutWallet> wallets;
 
-  const DcaContext({required this.summary, required this.defaultWallets});
+  const DcaContext({required this.summary, required this.wallets});
 
   AmountContext get amountContext => AmountContext(
     kycGroups: summary.kycGroups,
@@ -65,30 +62,17 @@ final class DcaContext {
   /// The Lightning address saved for AutoBuy, offered as the default one.
   String? get defaultLightningAddress => summary.autoBuy.addresses.lightning;
 
-  /// The exchange default wallet address of [rail], if one is saved.
-  String? defaultAddressOf(BtcNetwork rail) {
-    final wallet = switch (rail) {
-      BtcNetwork.bitcoin => defaultWallets.bitcoin,
-      BtcNetwork.liquid => defaultWallets.liquid,
-      BtcNetwork.lightning => null,
-    };
-    return (wallet?.isNotEmpty ?? false) ? wallet!.address : null;
-  }
-
-  DcaContext withWallets(DefaultWallets wallets) =>
-      DcaContext(summary: summary, defaultWallets: wallets);
-
   DcaContext withAccount(DcaContext loaded) =>
-      DcaContext(summary: loaded.summary, defaultWallets: defaultWallets);
+      DcaContext(summary: loaded.summary, wallets: wallets);
 
   @override
   bool operator ==(Object other) =>
       other is DcaContext &&
       other.summary == summary &&
-      identical(other.defaultWallets, defaultWallets);
+      _listEquals(other.wallets, wallets);
 
   @override
-  int get hashCode => Object.hash(summary, defaultWallets);
+  int get hashCode => Object.hash(summary, Object.hashAll(wallets));
 }
 
 @immutable
@@ -112,20 +96,20 @@ final class DcaPayout {
   final BtcNetwork network;
   final String address;
 
-  /// The exchange default wallet or the saved Lightning address.
-  final bool isDefault;
+  /// The app wallet [address] belongs to; null for an address the user entered.
+  final BuyPayoutWallet? wallet;
 
-  const DcaPayout(this.network, this.address, {this.isDefault = false});
+  const DcaPayout(this.network, this.address, {this.wallet});
 
   @override
   bool operator ==(Object other) =>
       other is DcaPayout &&
       other.network == network &&
       other.address == address &&
-      other.isDefault == isDefault;
+      other.wallet == wallet;
 
   @override
-  int get hashCode => Object.hash(network, address, isDefault);
+  int get hashCode => Object.hash(network, address, wallet);
 }
 
 /// The recurring buy the flow creates.
@@ -199,24 +183,19 @@ final class DcaLoading extends DcaFlowState {
 
 /// The amount and the frequency.
 final class DcaSetup extends DcaFlowState {
+  /// How often a new recurring buy runs until the user picks otherwise.
+  static const defaultFrequency = DcaBuyFrequency.daily;
+
   final DcaOpen open;
 
   /// Never [AmountDone] or [AmountSessionRejected].
   final AmountEntryState amount;
-  final DcaBuyFrequency? frequency;
+  final DcaBuyFrequency frequency;
 
-  /// Continue was pressed with no frequency.
-  final bool frequencyMissing;
-
-  const DcaSetup(
-    this.open,
-    this.amount,
-    this.frequency, {
-    this.frequencyMissing = false,
-  });
+  const DcaSetup(this.open, this.amount, this.frequency);
 
   @override
-  List<Object?> get _props => [open, amount, frequency, frequencyMissing];
+  List<Object?> get _props => [open, amount, frequency];
 }
 
 /// Where the runs pay out.
@@ -225,18 +204,28 @@ final class DcaPayoutPick extends DcaFlowState {
   final EnteredAmount amount;
   final DcaBuyFrequency frequency;
 
-  /// The last default wallets read asked for; older answers are dropped.
-  final int walletsTicket;
+  /// The app wallet whose receive address is being read.
+  final BuyPayoutWallet? resolving;
+
+  /// The last app wallet picked gave no receive address.
+  final bool addressUnavailable;
 
   const DcaPayoutPick(
     this.open,
     this.amount,
     this.frequency, {
-    this.walletsTicket = 0,
+    this.resolving,
+    this.addressUnavailable = false,
   });
 
   @override
-  List<Object?> get _props => [open, amount, frequency, walletsTicket];
+  List<Object?> get _props => [
+    open,
+    amount,
+    frequency,
+    resolving,
+    addressUnavailable,
+  ];
 }
 
 final class DcaReview extends DcaFlowState {
@@ -341,16 +330,19 @@ final class DcaPayoutChosen extends DcaFlowEvent {
   const DcaPayoutChosen(this.payout);
 }
 
-/// Back from the default wallets editor.
-final class DcaDefaultWalletsReturned extends DcaFlowEvent {
-  const DcaDefaultWalletsReturned();
+/// Next with an app wallet chosen: its receive address is read first.
+final class DcaWalletChosen extends DcaFlowEvent {
+  final BuyPayoutWallet wallet;
+
+  const DcaWalletChosen(this.wallet);
 }
 
-final class DcaDefaultWalletsLoaded extends DcaFlowEvent {
-  final int ticket;
-  final ExchangeRead<DefaultWallets> read;
+/// The receive address of [wallet]; null when it gave none.
+final class DcaWalletAddressRead extends DcaFlowEvent {
+  final BuyPayoutWallet wallet;
+  final String? address;
 
-  const DcaDefaultWalletsLoaded(this.ticket, this.read);
+  const DcaWalletAddressRead(this.wallet, this.address);
 }
 
 final class DcaConfirmPressed extends DcaFlowEvent {
@@ -418,17 +410,17 @@ final class DcaFetchRate extends DcaFlowEffect {
   int get hashCode => Object.hash(DcaFetchRate, market);
 }
 
-final class DcaLoadDefaultWallets extends DcaFlowEffect {
-  final int ticket;
+final class DcaReadWalletAddress extends DcaFlowEffect {
+  final BuyPayoutWallet wallet;
 
-  const DcaLoadDefaultWallets(this.ticket);
+  const DcaReadWalletAddress(this.wallet);
 
   @override
   bool operator ==(Object other) =>
-      other is DcaLoadDefaultWallets && other.ticket == ticket;
+      other is DcaReadWalletAddress && other.wallet == wallet;
 
   @override
-  int get hashCode => Object.hash(DcaLoadDefaultWallets, ticket);
+  int get hashCode => Object.hash(DcaReadWalletAddress, wallet);
 }
 
 final class DcaConfirmEffect extends DcaFlowEffect {
@@ -500,8 +492,8 @@ DcaFlowNext transitionDcaFlow(DcaFlowState state, DcaFlowEvent event) {
       DcaKycReturned() ||
       DcaDetourLoaded() ||
       DcaPayoutChosen() ||
-      DcaDefaultWalletsReturned() ||
-      DcaDefaultWalletsLoaded() ||
+      DcaWalletChosen() ||
+      DcaWalletAddressRead() ||
       DcaConfirmPressed() ||
       DcaConfirmChanged() ||
       DcaSessionChanged() => DcaFlowNext.stay(state),
@@ -526,8 +518,8 @@ DcaFlowNext _loading(DcaLoading state, DcaFlowEvent event) {
         DcaKycReturned() ||
         DcaDetourLoaded() ||
         DcaPayoutChosen() ||
-        DcaDefaultWalletsReturned() ||
-        DcaDefaultWalletsLoaded() ||
+        DcaWalletChosen() ||
+        DcaWalletAddressRead() ||
         DcaConfirmPressed() ||
         DcaConfirmChanged() ||
         DcaSessionChanged():
@@ -543,7 +535,7 @@ DcaFlowNext _loading(DcaLoading state, DcaFlowEvent event) {
         context.amountContext,
         preferred: context.preferredMarket,
       ),
-      null,
+      DcaSetup.defaultFrequency,
     ),
     ContextSessionRejected() => _ended,
     ContextLoading() || ContextFailed() => DcaFlowNext(
@@ -563,7 +555,7 @@ DcaFlowNext _loading(DcaLoading state, DcaFlowEvent event) {
 DcaFlowNext _setupOf(
   DcaOpen open,
   AmountEntryNext amount,
-  DcaBuyFrequency? frequency,
+  DcaBuyFrequency frequency,
 ) {
   final effects = <DcaFlowEffect>[
     for (final effect in amount.effects)
@@ -576,16 +568,10 @@ DcaFlowNext _setupOf(
   ];
   return switch (amount.state) {
     AmountSessionRejected() => _ended,
-    AmountDone(amount: final entered) => switch (frequency) {
-      final frequency? => DcaFlowNext(
-        DcaPayoutPick(open, entered, frequency),
-        effects,
-      ),
-      null => DcaFlowNext(
-        DcaSetup(open, _editing(open, entered), null, frequencyMissing: true),
-        effects,
-      ),
-    },
+    AmountDone(amount: final entered) => DcaFlowNext(
+      DcaPayoutPick(open, entered, frequency),
+      effects,
+    ),
     AmountNoMarket() ||
     AmountEditing() ||
     AmountKycDetour() ||
@@ -605,7 +591,7 @@ AmountEditing _editing(DcaOpen open, EnteredAmount entered) => AmountEditing(
 DcaFlowNext _stepped(
   DcaSetup state,
   AmountEntryNext next,
-  DcaBuyFrequency? frequency,
+  DcaBuyFrequency frequency,
 ) => identical(next.state, state.amount) && next.effects.isEmpty
     ? DcaFlowNext.stay(state)
     : _setupOf(state.open, next, frequency);
@@ -627,17 +613,12 @@ DcaFlowNext _setup(DcaSetup state, DcaFlowEvent event) => switch (event) {
     state.frequency,
   ),
   DcaFrequencyPicked(:final frequency) =>
-    frequency == state.frequency && !state.frequencyMissing
+    frequency == state.frequency
         ? DcaFlowNext.stay(state)
         : DcaFlowNext(DcaSetup(state.open, state.amount, frequency)),
   DcaFundingReturned() => switch (state.amount) {
     AmountFundingDetour() || AmountNoMarket() => DcaFlowNext(
-      DcaSetup(
-        state.open,
-        state.amount,
-        state.frequency,
-        frequencyMissing: state.frequencyMissing,
-      ),
+      DcaSetup(state.open, state.amount, state.frequency),
       const [DcaReloadForDetour()],
     ),
     AmountKycDetour() ||
@@ -647,12 +628,7 @@ DcaFlowNext _setup(DcaSetup state, DcaFlowEvent event) => switch (event) {
   },
   DcaKycReturned() => switch (state.amount) {
     AmountKycDetour() => DcaFlowNext(
-      DcaSetup(
-        state.open,
-        state.amount,
-        state.frequency,
-        frequencyMissing: state.frequencyMissing,
-      ),
+      DcaSetup(state.open, state.amount, state.frequency),
       const [DcaReloadForDetour()],
     ),
     AmountFundingDetour() ||
@@ -689,8 +665,8 @@ DcaFlowNext _setup(DcaSetup state, DcaFlowEvent event) => switch (event) {
   DcaContextLoaded() ||
   DcaRetryPressed() ||
   DcaPayoutChosen() ||
-  DcaDefaultWalletsReturned() ||
-  DcaDefaultWalletsLoaded() ||
+  DcaWalletChosen() ||
+  DcaWalletAddressRead() ||
   DcaConfirmPressed() ||
   DcaConfirmChanged() ||
   DcaDonePressed() ||
@@ -712,34 +688,40 @@ DcaSetup dcaSetupUnder(DcaOpen open, EnteredAmount amount, DcaBuyFrequency f) =>
     DcaSetup(open, _editing(open, amount), f);
 
 DcaFlowNext _payout(DcaPayoutPick state, DcaFlowEvent event) => switch (event) {
-  DcaPayoutChosen(:final payout) => DcaFlowNext(
-    DcaReview(state.open, DcaPlan(state.amount, state.frequency, payout)),
+  DcaPayoutChosen(:final payout) when state.resolving == null => _reviewOf(
+    state,
+    payout,
   ),
-  DcaDefaultWalletsReturned() => DcaFlowNext(
-    DcaPayoutPick(
-      state.open,
-      state.amount,
-      state.frequency,
-      walletsTicket: state.walletsTicket + 1,
-    ),
-    [DcaLoadDefaultWallets(state.walletsTicket + 1)],
-  ),
-  // A failed read keeps the wallets shown; the user can still type an
-  // address or open the editor again.
-  DcaDefaultWalletsLoaded(:final ticket, read: ReadGot(value: final wallets))
-      when ticket == state.walletsTicket =>
+  DcaWalletChosen(:final wallet)
+      when state.resolving == null &&
+          state.open.context.wallets.contains(wallet) =>
     DcaFlowNext(
       DcaPayoutPick(
-        DcaOpen(state.open.session, state.open.context.withWallets(wallets)),
+        state.open,
         state.amount,
         state.frequency,
-        walletsTicket: state.walletsTicket,
+        resolving: wallet,
       ),
+      [DcaReadWalletAddress(wallet)],
     ),
+  DcaWalletAddressRead(:final wallet, :final address)
+      when wallet == state.resolving =>
+    address == null
+        ? DcaFlowNext(
+            DcaPayoutPick(
+              state.open,
+              state.amount,
+              state.frequency,
+              addressUnavailable: true,
+            ),
+          )
+        : _reviewOf(state, DcaPayout(wallet.rail, address, wallet: wallet)),
   DcaBackPressed() => DcaFlowNext(
     dcaSetupUnder(state.open, state.amount, state.frequency),
   ),
-  DcaDefaultWalletsLoaded() ||
+  DcaPayoutChosen() ||
+  DcaWalletChosen() ||
+  DcaWalletAddressRead() ||
   DcaContextLoaded() ||
   DcaRetryPressed() ||
   DcaAmountChanged() ||
@@ -753,6 +735,10 @@ DcaFlowNext _payout(DcaPayoutPick state, DcaFlowEvent event) => switch (event) {
   DcaDonePressed() ||
   DcaSessionChanged() => DcaFlowNext.stay(state),
 };
+
+DcaFlowNext _reviewOf(DcaPayoutPick state, DcaPayout payout) => DcaFlowNext(
+  DcaReview(state.open, DcaPlan(state.amount, state.frequency, payout)),
+);
 
 DcaFlowNext _review(DcaReview state, DcaFlowEvent event) => switch (event) {
   DcaConfirmPressed() => _confirmNext(
@@ -772,8 +758,8 @@ DcaFlowNext _review(DcaReview state, DcaFlowEvent event) => switch (event) {
   DcaKycReturned() ||
   DcaDetourLoaded() ||
   DcaPayoutChosen() ||
-  DcaDefaultWalletsReturned() ||
-  DcaDefaultWalletsLoaded() ||
+  DcaWalletChosen() ||
+  DcaWalletAddressRead() ||
   DcaConfirmChanged() ||
   DcaDonePressed() ||
   DcaSessionChanged() => DcaFlowNext.stay(state),
@@ -821,8 +807,8 @@ DcaFlowNext _confirming(DcaConfirming state, DcaFlowEvent event) {
         DcaKycReturned() ||
         DcaDetourLoaded() ||
         DcaPayoutChosen() ||
-        DcaDefaultWalletsReturned() ||
-        DcaDefaultWalletsLoaded() ||
+        DcaWalletChosen() ||
+        DcaWalletAddressRead() ||
         DcaDonePressed() ||
         DcaSessionChanged():
       return DcaFlowNext.stay(state);

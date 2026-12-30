@@ -52,11 +52,7 @@
     "description": "Description for the coming soon dialog when trying to view change addresses"
   },
   "addressViewerTitle": "Address",
-  "viewerTapToCopy": "Copy karne ke liye tap karo",
   "viewerViewInExplorer": "Explorer mein dekho",
-  "viewerCopyLink": "Link copy karo",
-  "viewerAddressTab": "Address",
-  "viewerPaymentUriTab": "Payment URI",
   "addressViewErrorWalletNotFound": "Yah wallet nahi mil saka.",
   "addressViewErrorLoadFailed": "Aapke address load nahi ho sake. Kripya phir se koshish karein.",
   "copiedToClipboard": "Clipboard par copy kiya gaya",
@@ -80,5 +76,7 @@
   "sendTo": "Ko",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  }
+  },
+  "copyDialogButton": "Copy Karo",
+  "detailsShare": "Share karein"
 }

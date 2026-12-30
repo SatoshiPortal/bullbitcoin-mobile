@@ -324,7 +324,9 @@ _Caption _payinCaption(
       return _caption(
         paid,
         line: labels.paymentOrderPayoutDelayed,
-        details: labels.paymentOrderPayoutDelayedDetails,
+        details: credits
+            ? labels.paymentOrderCreditDelayedDetails
+            : labels.paymentOrderPayoutDelayedDetails,
       );
     case ExchangeOrderStage.done:
       return _caption(

@@ -1,7 +1,4 @@
 {
-  "paymentAmountExpectedCredit": "Destination par jama hone ki ummeed wali raqam",
-  "paymentAmountRequestedNotReceived": "Maangi gayi raqam · nahi mili",
-  "paymentAmountUnfunded": "Paisa jama nahi hua",
   "@@locale": "hi_Latn",
   "coreSwapsStatusPending": "Baaki Hai",
   "@coreSwapsStatusPending": {
@@ -147,7 +144,7 @@
   "@retry": {
     "description": "Generic retry button label"
   },
-  "receivePaymentNormally": "Aam taur par payment prapt karo",
+  "receivePaymentNormally": "Payjoin ke bina prapt karo",
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
   },
@@ -162,14 +159,6 @@
   "transactionDetailTitle": "Transaction ki jaankari",
   "@transactionDetailTitle": {
     "description": "Title for transaction details screen"
-  },
-  "transactionDetailTransferProgress": "Swap ki pragati",
-  "@transactionDetailTransferProgress": {
-    "description": "Title for ongoing transfer details"
-  },
-  "transactionDetailSwapProgress": "Swap ki pragati",
-  "@transactionDetailSwapProgress": {
-    "description": "Title for ongoing swap details"
   },
   "transactionDetailAddNote": "Note jodo",
   "@transactionDetailAddNote": {
@@ -251,30 +240,6 @@
   "@transactionStatusPending": {
     "description": "Status label for pending transactions"
   },
-  "transactionStatusTransferCompleted": "Swap Poora Hua",
-  "@transactionStatusTransferCompleted": {
-    "description": "Status label for completed transfers"
-  },
-  "transactionStatusTransferInProgress": "Swap Chal Raha Hai",
-  "@transactionStatusTransferInProgress": {
-    "description": "Status label for transfers in progress"
-  },
-  "transactionStatusTransferFailed": "Swap Fail Ho Gaya",
-  "@transactionStatusTransferFailed": {
-    "description": "Status label for failed transfers"
-  },
-  "transactionStatusSwapFailed": "Swap Fail Ho Gaya",
-  "@transactionStatusSwapFailed": {
-    "description": "Status label for failed swaps"
-  },
-  "transactionStatusTransferExpired": "Swap Khatam Ho Gaya",
-  "@transactionStatusTransferExpired": {
-    "description": "Status label for expired transfers"
-  },
-  "transactionStatusSwapExpired": "Swap Khatam Ho Gaya",
-  "@transactionStatusSwapExpired": {
-    "description": "Status label for expired swaps"
-  },
   "transactionNotesLabel": "Transaction ke notes",
   "@transactionNotesLabel": {
     "description": "Label for transaction notes section"
@@ -290,106 +255,6 @@
   "transactionPayjoinSendWithout": "Payjoin ke bina bhejo",
   "@transactionPayjoinSendWithout": {
     "description": "Button label to send transaction without payjoin"
-  },
-  "transactionSwapStatusTransferStatus": "Swap ki Sthiti",
-  "@transactionSwapStatusTransferStatus": {
-    "description": "Header for transfer status section"
-  },
-  "transactionSwapStatusSwapStatus": "Swap ki Sthiti",
-  "@transactionSwapStatusSwapStatus": {
-    "description": "Header for swap status section"
-  },
-  "transactionSwapDescLnReceivePending": "Aapka swap shuru ho gaya hai. Hum Lightning Network par payment aane ka intezaar kar rahe hain.",
-  "@transactionSwapDescLnReceivePending": {
-    "description": "Description for pending Lightning receive swap"
-  },
-  "transactionSwapDescLnReceiveClaimable": "On-chain transaction confirm ho gayi. Ab hum aapka swap poora karne ke liye paise claim kar rahe hain.",
-  "@transactionSwapDescLnReceiveClaimable": {
-    "description": "Description for claimable Lightning receive swap"
-  },
-  "transactionSwapDescLnReceiveCompleted": "Aapka swap kamyabi se poora ho gaya! Paise ab aapke wallet mein milne chahiye.",
-  "@transactionSwapDescLnReceiveCompleted": {
-    "description": "Description for completed Lightning receive swap"
-  },
-  "transactionSwapDescLnReceiveFailed": "Aapke swap mein kuch problem aayi. Agar 24 ghante mein paise wapas nahi aaye toh support se sampark karo.",
-  "@transactionSwapDescLnReceiveFailed": {
-    "description": "Description for failed Lightning receive swap"
-  },
-  "transactionSwapDescLnReceiveExpired": "Yeh swap khatam ho gaya. Bheje gaye koi bhi paise bhejne wale ko apne aap wapas ho jayenge.",
-  "@transactionSwapDescLnReceiveExpired": {
-    "description": "Description for expired Lightning receive swap"
-  },
-  "transactionSwapDescLnReceiveDefault": "Aapka swap chal raha hai. Yeh process apne aap hoti hai aur poori hone mein thoda waqt lag sakta hai.",
-  "@transactionSwapDescLnReceiveDefault": {
-    "description": "Default description for Lightning receive swap"
-  },
-  "transactionSwapDescLnSendPending": "Aapka swap shuru ho gaya hai. Hum aapke paise lock karne ke liye on-chain transaction broadcast kar rahe hain.",
-  "@transactionSwapDescLnSendPending": {
-    "description": "Description for pending Lightning send swap"
-  },
-  "transactionSwapDescLnSendCompleted": "Lightning payment kamyabi se bheja gaya! Aapka swap ab poora ho gaya.",
-  "@transactionSwapDescLnSendCompleted": {
-    "description": "Description for completed Lightning send swap"
-  },
-  "transactionSwapDescLnSendFailed": "Aapke swap mein kuch problem aayi. Aapke paise apne aap wallet mein wapas aa jayenge.",
-  "@transactionSwapDescLnSendFailed": {
-    "description": "Description for failed Lightning send swap"
-  },
-  "transactionSwapDescLnSendExpired": "Yeh swap khatam ho gaya. Aapke paise apne aap wallet mein wapas aa jayenge.",
-  "@transactionSwapDescLnSendExpired": {
-    "description": "Description for expired Lightning send swap"
-  },
-  "transactionSwapDescLnSendDefault": "Aapka swap chal raha hai. Yeh process apne aap hoti hai aur poori hone mein thoda waqt lag sakta hai.",
-  "@transactionSwapDescLnSendDefault": {
-    "description": "Default description for Lightning send swap"
-  },
-  "transactionSwapDescChainPending": "Aapka swap bana diya gaya hai lekin abhi shuru nahi hua.",
-  "@transactionSwapDescChainPending": {
-    "description": "Description for pending chain swap"
-  },
-  "transactionSwapDescChainClaimable": "Lockup transaction confirm ho gayi. Ab aap swap poora karne ke liye paise claim kar rahe ho.",
-  "@transactionSwapDescChainClaimable": {
-    "description": "Description for claimable chain swap"
-  },
-  "transactionSwapDescChainRefundable": "Swap refund kiya jayega. Aapke paise apne aap wallet mein wapas aa jayenge.",
-  "@transactionSwapDescChainRefundable": {
-    "description": "Description for refundable chain swap"
-  },
-  "transactionSwapDescChainCompleted": "Aapka swap kamyabi se poora ho gaya! Paise ab aapke wallet mein milne chahiye.",
-  "@transactionSwapDescChainCompleted": {
-    "description": "Description for completed chain swap"
-  },
-  "transactionSwapDescChainFailed": "Aapke swap mein kuch problem aayi. Agar 24 ghante mein paise wapas nahi aaye toh support se sampark karo.",
-  "@transactionSwapDescChainFailed": {
-    "description": "Description for failed chain swap"
-  },
-  "transactionSwapDescChainExpired": "Yeh swap khatam ho gaya. Aapke paise apne aap wallet mein wapas aa jayenge.",
-  "@transactionSwapDescChainExpired": {
-    "description": "Description for expired chain swap"
-  },
-  "transactionSwapDescChainDefault": "Aapka swap chal raha hai. Yeh process apne aap hoti hai aur poori hone mein thoda waqt lag sakta hai.",
-  "@transactionSwapDescChainDefault": {
-    "description": "Default description for chain swap"
-  },
-  "transactionSwapInfoChainDelay": "On-chain swaps mein blockchain confirmation times ki wajah se thoda waqt lag sakta hai.",
-  "@transactionSwapInfoChainDelay": {
-    "description": "Additional info about chain transfer delays"
-  },
-  "transactionSwapInfoClaimableTransfer": "Swap kuch seconds mein apne aap poora ho jayega. Agar nahi hua toh \"Retry Swap Claim\" button dabake manually claim karne ki koshish karo.",
-  "@transactionSwapInfoClaimableTransfer": {
-    "description": "Additional info for claimable transfers"
-  },
-  "transactionSwapInfoClaimableSwap": "Swap kuch seconds mein apne aap poora ho jayega. Agar nahi hua toh \"Retry Swap Claim\" button dabake manually claim karne ki koshish karo.",
-  "@transactionSwapInfoClaimableSwap": {
-    "description": "Additional info for claimable swaps"
-  },
-  "transactionSwapInfoRefundableTransfer": "Yeh swap kuch seconds mein apne aap wapas ho jayega. Agar nahi hua toh \"Retry Swap Refund\" button dabake manually refund karne ki koshish karo.",
-  "@transactionSwapInfoRefundableTransfer": {
-    "description": "Additional info for refundable transfers"
-  },
-  "transactionSwapInfoRefundableSwap": "Yeh swap kuch seconds mein apne aap wapas ho jayega. Agar nahi hua toh \"Retry Swap Refund\" button dabake manually refund karne ki koshish karo.",
-  "@transactionSwapInfoRefundableSwap": {
-    "description": "Additional info for refundable swaps"
   },
   "transactionListOngoingTransfersTitle": "Chal Rahe Swaps",
   "@transactionListOngoingTransfersTitle": {
@@ -633,7 +498,6 @@
     "description": "Error title when something goes wrong"
   },
   "transactionHistoryTitle": "Lenden Itihaas",
-  "exportTransactionsDescription": "Apne wallet ke sabhi lenden (Bitcoin, Liquid, Lightning aur swaps) ko CSV file ke roop mein export karein. Vaikalpik roop se date range se filter karein.",
   "exportTransactionsStartDate": "Shuru ki taarikh",
   "exportTransactionsEndDate": "Antim taarikh",
   "exportTransactionsAnyDate": "Koi bhi",
@@ -682,6 +546,9 @@
   "transactionPayjoinOriginalUnavailable": "Original transaction ab broadcast ke liye available nahin hai.",
   "transactionLabelLimitReached": "Aap zyada se zyada 10 labels rakh sakte hain.",
   "copiedToClipboard": "Clipboard par copy kiya gaya",
+  "transactionListExchangeOrdersStale": "Cache mein save kiye gaye exchange order dikh rahe hain — refresh nahi ho saka.",
+  "transactionOrderDetailsLoading": "Order ki poori jaankari load ho rahi hai…",
+  "transactionOrderDetailsOffline": "Offline hone par order ki poori jaankari nahi mil sakti",
   "transactionListExchangeOrdersUnavailable": "Exchange orders load nahi ho sake.",
   "paymentTitleBuy": "Kharido",
   "paymentTitleSell": "Becho",
@@ -692,7 +559,6 @@
   "txDetailsLightningReceive": "Lightning Receive",
   "txDetailsShare": "Share karein",
   "txDetailsCopy": "Copy Karo",
-  "txDetailsSave": "Save karein",
   "txDetailsLoading": "Load ho raha hai",
   "txDetailsLightningInvoice": "Lightning invoice",
   "txDetailsTotalFees": "Total fees",
@@ -716,44 +582,33 @@
   "txDetailsBitcoinSale": "Bitcoin bikri",
   "txDetailsSoldBitcoin": "Bitcoin becha gaya",
   "txDetailsExchangeOrder": "Exchange ka order",
-  "txDetailsExpectedCredit": "Apekshit jama",
-  "txDetailsDestinationCredit": "Manzil par jama hua",
-  "txDetailsDestinationQuoteRefundPending": "Manzil ka mool quote · Wapasi baaki",
-  "txDetailsRefundCredit": "Wapas mili raqam",
-  "txDetailsFundingSent": "Funds bheje gaye",
-  "txDetailsFundingRefundPending": "Mool funding · Wapasi baaki",
-  "txDetailsRequested": "Maangi gayi raqam",
-  "txDetailsRequestExpired": "Maangi gayi raqam · Samay seema khatam, prapt nahi hui",
-  "txDetailsNotFundedExpired": "Funds nahi mile · Samay seema khatam",
-  "txDetailsPayWith": "Isse bhugtan karein",
+  "txDetailsRefundCredit": "Wapas ki gayi raashi",
   "txDetailsRetryClaim": "Daava phir karein",
   "txDetailsRetryRefund": "Wapasi ki phir koshish karein",
   "txDetailsAskAboutOrder": "Is order ke baare mein poochhein",
   "txDetailsPayjoinUri": "Payjoin URI",
   "txDetailsOrderId": "Order ki ID",
   "txDetailsFeeDetails": "Fees ki jaankari",
-  "txDetailsLockupNetworkFee": "Lock karne ki network fees",
+  "txDetailsLockupNetworkFee": "Swap ka network shulk",
   "txDetailsRefundNetworkFee": "Wapasi ki network fees",
   "txDetailsRefundFeeExplanation": "Wapasi par sirf lock aur wapasi ki network fees lagi.",
-  "txDetailsDestinationQuote": "Manzil ka mool quote",
   "txDetailsFeeExplanation": "Dikhayi gayi fees is bhugtan ki hain.",
   "txDetailsFromWallet": "{wallet} se",
-  "txDetailsOriginalFunding": "Mool funding",
-  "txDetailsRecipientAmount": "Prapt karta ki raqam",
   "txDetailsFees": "Fees",
   "txDetailsEstimatedTotalFees": "Anumaanit kul shulk",
-  "txDetailsTotalDebit": "Kul debit",
+  "txDetailsTotalDebit": "Kul bheja gaya",
   "txDetailsNetworkFee": "Network fees",
-  "txDetailsLockupAmount": "Lock ki gayi rashi",
-  "txDetailsUnconfidentialAddress": "Gair-gopniya pata",
-  "txDetailsFeeAdjustment": "Fees ka samayojan",
+  "txDetailsAmountToReceive": "Milne wali raashi",
+  "txDetailsNotReceived": "Prapt nahi hui",
+  "txDetailsLockupAmount": "Swap mein bheji gayi raashi",
+  "txDetailsUnconfidentialAddress": "Gair-niji address",
+  "txDetailsFeeAdjustment": "Fee mein badlav",
   "activityTitle": "Gatividhi",
   "activityWallet": "Wallet ki gatividhi",
   "activityOrders": "Exchange ke orders",
   "activityEmptyTitle": "Abhi koi gatividhi nahin hai",
   "activityEmptyBody": "Aapke bheje aur prapt kiye gaye payments aur exchange orders yahan dikhenge.",
   "activityNoMatches": "Is filter se koi transaction mel nahin khata.",
-  "activityApply": "Apply karo",
   "activityReceive": "Prapt Karo",
   "activityExchangeRail": "Exchange",
   "activityEmptyBuy": "Bitcoin Kharido",
@@ -763,5 +618,13 @@
   },
   "@activityEmptyBuy": {
     "description": "Screen title for buying Bitcoin"
-  }
+  },
+  "paymentStatusLockupSent": "Swap mein bheja gaya",
+  "paymentStatusSendingLockup": "Swap mein bheja ja raha hai",
+  "paymentStatusBoltzLockup": "Boltz ne swap fund kiya",
+  "paymentStatusClaimable": "Claim ke liye taiyaar",
+  "paymentStatusPayinBroadcast": "Bhugtan bheja gaya",
+  "paymentStatusSendingPayin": "Bhugtan bheja ja raha hai",
+  "paymentStatusPayoutBroadcast": "Payout bheja gaya",
+  "paymentStatusClaimBroadcast": "Claim bheja gaya"
 }

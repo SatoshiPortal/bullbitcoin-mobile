@@ -8,6 +8,7 @@ import 'package:overview_pages/overview_pages.dart'
         WalletCardKind,
         WalletCardList,
         WalletHomePage,
+        WalletPaymentActions,
         WalletHomeTopSection;
 
 import 'dart:async';
@@ -195,6 +196,60 @@ void main() {
     expect(tester.getRect(header), headerAtRest);
     expect(tester.getRect(wallets), walletsAtRest);
     expect(tester.getRect(actions), actionsAtRest);
+  });
+
+  testWidgets('home payment actions stay on screen over long content', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: testBullThemeData(Brightness.light),
+        localizationsDelegates: const [
+          OverviewLocalizations.delegate,
+          ...bullUiLocalizationsDelegates,
+        ],
+        supportedLocales: BullUiLocalizations.supportedLocales,
+        home: Scaffold(
+          body: WalletHomePage(
+            waitForRefresh: () async {},
+            onRefresh: () async {},
+            headerBackgroundHeight: (_) => 80,
+            header: const SizedBox(height: 80),
+            wallets: Column(
+              children: [
+                for (var i = 0; i < 20; i++)
+                  SizedBox(
+                    key: i == 19 ? const ValueKey('last-wallet') : null,
+                    height: 80,
+                    child: Text('Wallet $i'),
+                  ),
+              ],
+            ),
+            // The real bar, so the reserved space is checked against its true height.
+            bottomActions: WalletPaymentActions(
+              key: const ValueKey('actions'),
+              onReceive: () {},
+              onSend: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    final actions = find.byKey(const ValueKey('actions'));
+    final resting = tester.getRect(actions);
+    expect(resting.bottom, lessThanOrEqualTo(844));
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -3000));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(actions), resting);
+    // The last wallet ends at the bar: its bottom edge reaches no lower than the 16 dp of padding above the buttons.
+    expect(
+      tester.getRect(find.byKey(const ValueKey('last-wallet'))).bottom,
+      lessThanOrEqualTo(resting.top - 16),
+    );
   });
 
   testWidgets('home exposes wallet, privacy and named payment actions', (

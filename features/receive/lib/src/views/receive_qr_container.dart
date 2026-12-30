@@ -218,9 +218,6 @@ class ReceiveFeesContainer extends StatelessWidget {
           ? ReceiveFeeReferenceKind.swapId
           : ReceiveFeeReferenceKind.transfer,
       reference: reference,
-      onCopyReference: reference == null
-          ? null
-          : () => _copy(context, reference),
     );
   }
 }

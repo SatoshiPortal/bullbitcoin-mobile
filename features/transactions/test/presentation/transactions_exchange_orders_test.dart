@@ -13,27 +13,11 @@ void main() {
   late TransactionsCubit cubit;
 
   void answer(ExchangeOrdersInHistory exchangeOrders) {
-    when(
-      () => read.execute(
-        walletId: any(named: 'walletId'),
-        includeExchangeOrders: false,
-      ),
-    ).thenAnswer(
-      (_) async => const Ok(
-        TransactionHistory(
-          transactions: [],
-          exchangeOrders: ExchangeOrdersPending(),
+    when(() => read.watch(walletId: any(named: 'walletId'))).thenAnswer(
+      (_) => Stream.value(
+        Ok(
+          TransactionHistory(transactions: [], exchangeOrders: exchangeOrders),
         ),
-      ),
-    );
-    when(
-      () => read.execute(
-        walletId: any(named: 'walletId'),
-        sync: any(named: 'sync'),
-      ),
-    ).thenAnswer(
-      (_) async => Ok(
-        TransactionHistory(transactions: [], exchangeOrders: exchangeOrders),
       ),
     );
   }
@@ -77,12 +61,9 @@ void main() {
   test('a failed whole read keeps the last known order state', () async {
     answer(const ExchangeOrdersUnavailable(ExchangeNetworkFailure()));
     await cubit.loadTxs();
-    when(
-      () => read.execute(
-        walletId: any(named: 'walletId'),
-        sync: any(named: 'sync'),
-      ),
-    ).thenAnswer((_) async => const Err(TransactionAggregationFailure()));
+    when(() => read.watch(walletId: any(named: 'walletId'))).thenAnswer(
+      (_) => Stream.value(const Err(TransactionAggregationFailure())),
+    );
 
     await cubit.loadTxs();
 

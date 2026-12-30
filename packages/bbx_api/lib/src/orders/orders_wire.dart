@@ -1,8 +1,10 @@
+import 'package:bbx_api/src/bbx_failure.dart';
 import 'package:bbx_api/src/bbx_format_exception.dart';
 import 'package:bbx_api/src/json.dart';
 import 'package:bbx_api/src/orders/order_limits.dart';
 import 'package:bbx_api/src/orders/order_stats.dart';
 import 'package:bbx_api/src/orders/order_summary.dart';
+import 'package:primitives/primitives.dart';
 
 OrderLimits parseOrderLimits(Map<String, dynamic> json) {
   final limits = read<Map<String, dynamic>?>(json['limits'], 'limits');
@@ -135,6 +137,8 @@ OrderSummary parseOrderSummary(Map<String, dynamic> json) {
     referenceNumber: string('referenceNumber'),
     originName: string('originName'),
     originCedula: string('originCedula'),
+    claveDeRastreo: string('claveDeRastreo'),
+    cepLink: string('cepLink'),
   );
 }
 
@@ -158,3 +162,87 @@ OrderPayinAmountChanged parseOrderPayinAmountChanged(
 
 OrderPayjoinDetails parseOrderPayjoinDetails(Map<String, dynamic> json) =>
     OrderPayjoinDetails(txid: read<String?>(json['txid'], 'txid'));
+
+/// Decodes a wire JSON map into an [OrderSummary], returning a typed format
+/// failure instead of throwing internal protocol exceptions.
+Result<OrderSummary, BbxResponseFormatFailure> decodeOrderSummary(
+  Map<String, dynamic> json,
+) {
+  try {
+    return Ok(parseOrderSummary(json));
+  } on BbxFormatException catch (e) {
+    return Err(BbxResponseFormatFailure(e.reason));
+  }
+}
+
+/// Encodes an [OrderSummary] into a wire-compatible JSON map.
+Map<String, Object?> encodeOrderSummary(OrderSummary s) => {
+  'orderId': s.orderId,
+  'orderType': s.orderType,
+  if (s.orderSubtype != null) 'orderSubtype': s.orderSubtype,
+  'orderNumber': s.orderNumber,
+  if (s.exchangeRateAmount != null) 'exchangeRateAmount': s.exchangeRateAmount,
+  if (s.exchangeRateCurrency != null)
+    'exchangeRateCurrency': s.exchangeRateCurrency,
+  if (s.indexRateAmount != null) 'indexRateAmount': s.indexRateAmount,
+  if (s.indexRateCurrency != null) 'indexRateCurrency': s.indexRateCurrency,
+  if (s.payinAmount != null) 'payinAmount': s.payinAmount,
+  if (s.payinCurrency != null) 'payinCurrency': s.payinCurrency,
+  if (s.payoutAmount != null) 'payoutAmount': s.payoutAmount,
+  if (s.payoutCurrency != null) 'payoutCurrency': s.payoutCurrency,
+  if (s.orderStatus != null) 'orderStatus': s.orderStatus,
+  if (s.payinStatus != null) 'payinStatus': s.payinStatus,
+  if (s.payoutStatus != null) 'payoutStatus': s.payoutStatus,
+  if (s.scheduledPayoutTime != null)
+    'scheduledPayoutTime': s.scheduledPayoutTime,
+  'createdAt': s.createdAt,
+  if (s.completedAt != null) 'completedAt': s.completedAt,
+  if (s.message case final msg?)
+    'message': {
+      if (msg.code != null) 'code': msg.code,
+      if (msg.message != null) 'message': msg.message,
+    },
+  if (s.sentAt != null) 'sentAt': s.sentAt,
+  if (s.payinMethod != null) 'payinMethod': s.payinMethod,
+  if (s.payoutMethod != null) 'payoutMethod': s.payoutMethod,
+  if (s.triggerType != null) 'triggerType': s.triggerType,
+  if (s.confirmationDeadline != null)
+    'confirmationDeadline': s.confirmationDeadline,
+  if (s.bitcoinTransactionId != null)
+    'bitcoinTransactionId': s.bitcoinTransactionId,
+  if (s.lnUrl != null) 'lnUrl': s.lnUrl,
+  if (s.lightningVoucherExpiresAt != null)
+    'lightningVoucherExpiresAt': s.lightningVoucherExpiresAt,
+  if (s.isPPBitcoinOutUpdatable != null)
+    'isPPBitcoinOutUpdatable': s.isPPBitcoinOutUpdatable,
+  if (s.payinAmountChanged case final changed?)
+    'payinAmountChanged': {
+      if (changed.requestedAmount != null)
+        'requestedAmount': changed.requestedAmount,
+      if (changed.receivedAmount != null)
+        'receivedAmount': changed.receivedAmount,
+    },
+  if (s.lightningInvoice != null) 'lightningInvoice': s.lightningInvoice,
+  if (s.bitcoinAddress != null) 'bitcoinAddress': s.bitcoinAddress,
+  if (s.liquidAddress != null) 'liquidAddress': s.liquidAddress,
+  if (s.liquidTransactionId != null)
+    'liquidTransactionId': s.liquidTransactionId,
+  if (s.lightningAddress != null) 'lightningAddress': s.lightningAddress,
+  if (s.beneficiaryName != null) 'beneficiaryName': s.beneficiaryName,
+  if (s.beneficiaryLabel != null) 'beneficiaryLabel': s.beneficiaryLabel,
+  if (s.beneficiaryAccountNumber != null)
+    'beneficiaryAccountNumber': s.beneficiaryAccountNumber,
+  if (s.beneficiaryETransferAddress != null)
+    'beneficiaryETransferAddress': s.beneficiaryETransferAddress,
+  if (s.securityQuestion != null) 'securityQuestion': s.securityQuestion,
+  if (s.securityAnswer != null) 'securityAnswer': s.securityAnswer,
+  if (s.paymentDescription != null) 'paymentDescription': s.paymentDescription,
+  if (s.unbatchedBuyOnchainFees != null)
+    'unbatchedBuyOnchainFees': s.unbatchedBuyOnchainFees,
+  if (s.bip21URI != null) 'bip21URI': s.bip21URI,
+  if (s.payjoinDetails case final details?)
+    'payjoinDetails': {if (details.txid != null) 'txid': details.txid},
+  if (s.referenceNumber != null) 'referenceNumber': s.referenceNumber,
+  if (s.originName != null) 'originName': s.originName,
+  if (s.originCedula != null) 'originCedula': s.originCedula,
+};

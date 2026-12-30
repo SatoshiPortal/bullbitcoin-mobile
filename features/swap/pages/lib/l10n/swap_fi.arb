@@ -182,11 +182,11 @@
   "txDetailsFromWallet": "Lompakosta {wallet}",
   "txDetailsFeeDetails": "Kulujen erittely",
   "txDetailsTotalFees": "Kokonaiskulut",
-  "txDetailsLockupNetworkFee": "Lukituksen verkkomaksu",
+  "txDetailsLockupNetworkFee": "Verkkokulu swappiin",
   "txDetailsRefundNetworkFee": "Palautuksen verkkomaksu",
   "txDetailsFeeExplanation": "Näytetyt kulut koskevat tätä maksua.",
-  "txDetailsExpectedCredit": "Odotettu hyvitys",
-  "txDetailsOriginalFunding": "Alkuperäinen rahoitus",
+  "swapReviewAmountToReceive": "Vastaanotettava määrä",
+  "swapReviewAmountToSend": "Lähetettävä määrä",
   "txDetailsLoading": "Ladataan",
   "transactionLabelReceiveNetworkFee": "Vastaanoton verkkokulu",
   "transactionLabelServerNetworkFees": "Palvelimen verkkokulut",
@@ -209,5 +209,9 @@
   "swapSettingsZeroConfWarningTitle": "Hyväksytäänkö vahvistamattomat maksut?",
   "swapSettingsZeroConfWarningMessage": "Swappisi viimeistellään ennen kuin swapin palveluntarjoajan maksu on vahvistettu. Kunnes se on vahvistettu, maksu voidaan vielä korvata, ja voit menettää swapin varat.",
   "swapSettingsZeroConfWarningConfirm": "Hyväksy riski",
-  "swapSettingsZeroConfWarningCancel": "Pidä pois päältä"
+  "swapSettingsZeroConfWarningCancel": "Pidä pois päältä",
+  "swapReviewTotalToSend": "Lähetettävä yhteensä",
+  "swapRescueOwnLockupLabel": "Lähetit",
+  "swapRescueProviderLockupLabel": "Varattu sinulle",
+  "swapReviewQuoteAdjustment": "Kurssimuutos"
 }

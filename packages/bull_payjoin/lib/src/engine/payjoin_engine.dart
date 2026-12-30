@@ -8,6 +8,7 @@ import 'package:bull_payjoin/src/data/payjoin_model.dart';
 import 'package:bull_payjoin/src/data/payjoin_policy_store.dart';
 import 'package:bull_payjoin/src/domain/payjoin_policy.dart';
 import 'package:bull_payjoin/src/engine/payjoin.dart';
+import 'package:bull_payjoin/src/engine/payjoin_admission.dart';
 import 'package:bull_payjoin/src/engine/payjoin_engine_contract.dart';
 import 'package:bull_payjoin/src/engine/payjoin_engine_exception.dart';
 import 'package:bull_payjoin/src/engine/payjoin_logger.dart';
@@ -39,6 +40,8 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   // queued on it. Keyed by network and id: one id may name a session on each
   // network, and their effects never serialize against each other.
   final Map<_SessionRef, Lock> _sessionLocks = {};
+  final Map<_SessionRef, Completer<void>> _publishingPqReceivers = {};
+  int _receiverPublicationRollbacks = 0;
 
   /// Shared across screens for the lifetime of this engine. A cold restart
   /// restores the previous immediate-fallback behavior without a schema change.
@@ -165,6 +168,12 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   /// the datasource's lifecycle (it's the sole subscriber to its streams).
   Future<void> dispose() async {
     _disposed = true;
+    // Storage must remain available until any unpublished receiver can roll back.
+    if (_publishingPqReceivers.isNotEmpty) {
+      await Future.wait(
+        _publishingPqReceivers.values.map((publication) => publication.future),
+      );
+    }
     for (final retry in _proposalRetries.values) {
       retry.stop();
       retry.expiryTimer?.cancel();
@@ -291,10 +300,17 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
 
   @override
   Future<Payjoin?> getPayjoinById(String payjoinId) async {
-    final model = await _resolveById(payjoinId);
-    if (model == null) return null;
-    if (model is PayjoinSenderModel && model.isAwaitingAdmission) return null;
-    return model.toEntity();
+    while (true) {
+      final rollbacks = _receiverPublicationRollbacks;
+      final model = await _resolveById(payjoinId);
+      if (model == null) return null;
+      if (model is PayjoinReceiverModel) {
+        if (rollbacks != _receiverPublicationRollbacks) continue;
+        if (_publishingPqReceivers.containsKey(_refOf(model))) return null;
+      }
+      if (model is PayjoinSenderModel && model.isAwaitingAdmission) return null;
+      return model.toEntity();
+    }
   }
 
   @override
@@ -319,17 +335,23 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
     bool onlyOngoing = false,
     primitives.BitcoinNetwork? network,
   }) async {
-    final models = await _localPayjoinDatasource.fetchAll(
-      walletId: walletId,
-      onlyUnfinished: onlyOngoing,
-      network: network,
-    );
-
-    return [
-      for (final model in models)
-        if (model is! PayjoinSenderModel || !model.isAwaitingAdmission)
-          model.toEntity(),
-    ];
+    while (true) {
+      final rollbacks = _receiverPublicationRollbacks;
+      final models = await _localPayjoinDatasource.fetchAll(
+        walletId: walletId,
+        onlyUnfinished: onlyOngoing,
+        network: network,
+      );
+      // A snapshot taken during publication can outlive the row's rollback.
+      if (rollbacks != _receiverPublicationRollbacks) continue;
+      return [
+        for (final model in models)
+          if (model is! PayjoinSenderModel || !model.isAwaitingAdmission)
+            if (model is! PayjoinReceiverModel ||
+                !_publishingPqReceivers.containsKey(_refOf(model)))
+              model.toEntity(),
+      ];
+    }
   }
 
   @override
@@ -417,6 +439,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   Future<ReceiverDirectory?> discoverReceiverDirectory({
     required primitives.BitcoinNetwork network,
     required bool isTrade,
+    Duration Function()? preparationRemaining,
   }) async {
     // Refused before the network, exactly like the creation that follows: a
     // receiver the policy does not permit must not discover keys either.
@@ -424,7 +447,15 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
     if (!_isReceiverPermitted(policy, isTrade: isTrade)) {
       throw StateError('Payjoin is disabled for this receiver');
     }
-    return _pdkPayjoinDatasource.fetchDirectoryKeys(network: network);
+    final remaining = preparationRemaining?.call();
+    if (remaining == null) {
+      return _pdkPayjoinDatasource.fetchDirectoryKeys(network: network);
+    }
+    if (remaining <= Duration.zero || !payjoinAdmitted()) return null;
+    return _pdkPayjoinDatasource.fetchDirectoryKeys(
+      network: network,
+      timeout: remaining,
+    );
   }
 
   @override
@@ -437,10 +468,17 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
     required ReceiverDirectory directory,
     int? amountSat,
     bool isTrade = false,
+    Duration Function()? preparationRemaining,
   }) async {
     final initialPolicy = await _policy.load();
     if (!_isReceiverPermitted(initialPolicy, isTrade: isTrade)) {
       throw StateError('Payjoin is disabled for this receiver');
+    }
+
+    Future<bool> pqPermitted() async {
+      if (_disposed || !payjoinAdmitted()) return false;
+      final policy = await _policy.load();
+      return !_disposed && payjoinAdmitted() && policy.receiveEnabled;
     }
 
     final model = await _pdkPayjoinDatasource.createReceiver(
@@ -452,23 +490,63 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
       directory: directory,
       amountSat: amountSat,
       isTrade: isTrade,
+      pqPreparation: isTrade
+          ? null
+          : (
+              remaining:
+                  preparationRemaining ?? () => const Duration(seconds: 15),
+              permitted: pqPermitted,
+              policyRevoked: _policy
+                  .watch()
+                  .where((policy) => !policy.receiveEnabled)
+                  .map<void>((_) {}),
+            ),
     );
 
-    return _withSessionLock(_refOf(model), () async {
+    Future<void> requirePqPublication() async {
+      if (!await pqPermitted() ||
+          model.expiresAt <= DateTime.now().millisecondsSinceEpoch ~/ 1000) {
+        throw const ReceiveCreationException(
+          'Payjoin receiver publication stopped',
+        );
+      }
+    }
+
+    final ref = _refOf(model);
+    return _withSessionLock(ref, () async {
       var stored = false;
       var settled = false;
+      var releasePublication = true;
+      final publication = isTrade ? null : Completer<void>();
+      if (publication != null) {
+        if (_publishingPqReceivers.containsKey(ref)) {
+          throw const ReceiveCreationException(
+            'A Payjoin receiver publication is already pending',
+          );
+        }
+        _publishingPqReceivers[ref] = publication;
+      }
       try {
-        // Persist before the final settings check. A concurrent disable sweep
-        // can now either see this row and wait for this lock, or finish first
-        // and make the check below fail closed.
-        await _localPayjoinDatasource.storeReceiver(model);
-        stored = true;
-
-        final policy = await _policy.load();
-        if (!_isReceiverPermitted(policy, isTrade: isTrade)) {
-          await _settleReceiverAfterDisable(model);
-          settled = true;
-          throw StateError('Payjoin was disabled while creating the receiver');
+        if (isTrade) {
+          await _localPayjoinDatasource.storeReceiver(model);
+          stored = true;
+          final policy = await _policy.load();
+          if (!_isReceiverPermitted(policy, isTrade: true)) {
+            await _settleReceiverAfterDisable(model);
+            settled = true;
+            throw StateError(
+              'Payjoin was disabled while creating the receiver',
+            );
+          }
+        } else {
+          // The mailbox contains only the key message. Keep the URI private until the checked row is durable.
+          await requirePqPublication();
+          await _localPayjoinDatasource.storeReceiver(
+            model,
+            beforeCommit: requirePqPublication,
+          );
+          stored = true;
+          await requirePqPublication();
         }
 
         final receiver = model.toEntity() as PayjoinReceiver;
@@ -485,12 +563,28 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
         if (stored && !settled) {
           // The row is still idle while this session lock is held. If another
           // path already settled it, the conditional delete is a no-op.
-          await _localPayjoinDatasource.deleteIdleReceiver(
+          // Keep an uncertain rollback concealed in this runtime if storage fails.
+          releasePublication = isTrade;
+          final deleted = await _localPayjoinDatasource.deleteIdleReceiver(
             network: model.network,
             id: model.id,
           );
+          if (!isTrade) {
+            if (!deleted && await _fetchReceiver(ref) != null) {
+              throw const ReceiveCreationException(
+                'Could not withdraw the unpublished Payjoin receiver',
+              );
+            }
+            _receiverPublicationRollbacks++;
+          }
+          releasePublication = true;
         }
         rethrow;
+      } finally {
+        if (!isTrade && releasePublication) {
+          _publishingPqReceivers.remove(ref);
+        }
+        publication?.complete();
       }
     });
   }
@@ -2410,6 +2504,7 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
     // recovery retry, not a manual action.
     final receivers = await _localPayjoinDatasource.fetchReceivers();
     for (final receiver in receivers) {
+      if (_publishingPqReceivers.containsKey(_refOf(receiver))) continue;
       if (receiver.isCompleted || receiver.isAborted) continue;
       try {
         await _withSessionLock(_refOf(receiver), () async {
@@ -2582,6 +2677,24 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   }
 
   Future<void> _resumeOne(PayjoinModel model) async {
+    if (model is PayjoinReceiverModel && !model.isTrade) {
+      final ref = _refOf(model);
+      while (true) {
+        final rollbacks = _receiverPublicationRollbacks;
+        final fresh = await _fetchReceiver(ref);
+        // A rollback can invalidate this snapshot without affecting this receiver.
+        if (rollbacks != _receiverPublicationRollbacks) continue;
+        if (fresh == null ||
+            fresh.isCompleted ||
+            fresh.isAborted ||
+            fresh.isExpired ||
+            _publishingPqReceivers.containsKey(ref)) {
+          return;
+        }
+        model = fresh;
+        break;
+      }
+    }
     if (model is PayjoinSenderModel && model.isAwaitingAdmission) {
       if (model.isExpiryTimePassed) await _processExpiredPayjoin(model);
       return;

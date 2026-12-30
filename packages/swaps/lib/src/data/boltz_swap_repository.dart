@@ -2435,6 +2435,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     bool scriptPathOnly = false,
     bool replaceRefused = false,
   }) async {
+    final clock = Stopwatch()..start();
     final stored = await getSwap(swapId: swap.id);
     final existing = switch (stored) {
       LnReceiveSwap(:final receiveTxid) => receiveTxid,
@@ -2480,12 +2481,17 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
 
     var broadcastRejected = false;
     var broadcastUnanswered = false;
+    var connectedMs = 0;
+    var feeMs = 0;
+    var signedMs = 0;
     try {
       final txid = await _electrum.run(
         isLiquid: claimOnLiquid,
         environment: _environment,
         isTransient: _isServerFailure,
         operation: (connection) async {
+          connectedMs = clock.elapsedMilliseconds;
+          feeMs = connectedMs;
           Future<PendingClaim> signNew(String claimAddress) async {
             // The claim fee quoted at creation is what the swap amount was
             // built around: a cross-chain payment promised its recipient an
@@ -2567,6 +2573,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
             }
 
             final fee = await claimFeeRate();
+            feeMs = clock.elapsedMilliseconds;
             final acceptZeroConf = (await _zeroConf()).accepts(
               isLiquid: claimOnLiquid,
             );
@@ -2620,6 +2627,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
             (null, final String address) => pending = await signNew(address),
             (null, null) => throw StateError('claim without an address'),
           };
+          signedMs = clock.elapsedMilliseconds;
           final String txid;
           try {
             txid = await _broadcastPendingClaim(
@@ -2640,7 +2648,12 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
             rethrow;
           }
           await _recordClaimed(swap, claim, txid);
-          swapsLog.fine('SWAPS: claim succeeded');
+          final totalMs = clock.elapsedMilliseconds;
+          swapsLog.fine(
+            'SWAPS: claim succeeded connect_ms=$connectedMs '
+            'fee_ms=${feeMs - connectedMs} sign_ms=${signedMs - feeMs} '
+            'broadcast_ms=${totalMs - signedMs} total_ms=$totalMs',
+          );
           await swapsLog.flush();
           return txid;
         },
@@ -2692,10 +2705,17 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       }
       if (e is SwapsFailure) rethrow;
       if (_isLockupNotVisible(e)) {
-        swapsLog.fine('SWAPS: claim found no lockup on electrum server');
+        swapsLog.fine(
+          'SWAPS: claim found no lockup on electrum server '
+          'connect_ms=$connectedMs total_ms=${clock.elapsedMilliseconds}',
+        );
         await swapsLog.flush();
         listen([swap.id]);
-        return const Err(SwapsLockupNotVisibleFailure());
+        return Err(
+          e is BoltzApiException && e.failedWith(const {'LockupNotConfirmed'})
+              ? const SwapsLockupNotVisibleFailure.awaitingConfirmation()
+              : const SwapsLockupNotVisibleFailure(),
+        );
       }
       // The script-path-only (zero-Boltz) retry must not fall back to the
       // outspend recovery or re-subscribe over the Boltz websocket, both of

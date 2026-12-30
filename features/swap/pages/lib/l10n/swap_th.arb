@@ -442,11 +442,11 @@
   "txDetailsFromWallet": "จาก {wallet}",
   "txDetailsFeeDetails": "รายละเอียดค่าธรรมเนียม",
   "txDetailsTotalFees": "ค่าธรรมเนียม",
-  "txDetailsLockupNetworkFee": "ค่าธรรมเนียมเครือข่ายสำหรับการล็อก",
+  "txDetailsLockupNetworkFee": "ค่าธรรมเนียมเครือข่ายเข้า Swap",
   "txDetailsRefundNetworkFee": "ค่าธรรมเนียมเครือข่ายสำหรับการคืนเงิน",
   "txDetailsFeeExplanation": "ค่าธรรมเนียมที่แสดงเป็นของการชำระเงินรายการนี้",
-  "txDetailsExpectedCredit": "ยอดที่คาดว่าจะได้รับ",
-  "txDetailsOriginalFunding": "เงินทุนเดิม",
+  "swapReviewAmountToReceive": "จำนวนที่จะได้รับ",
+  "swapReviewAmountToSend": "จำนวนที่จะส่ง",
   "txDetailsLoading": "กำลังโหลด",
   "transactionLabelReceiveNetworkFee": "รับค่าธรรมเนียมเครือข่าย",
   "transactionLabelServerNetworkFees": "ค่าธรรมเนียมเครือข่าย",
@@ -475,5 +475,9 @@
   "swapSettingsZeroConfWarningTitle": "ยอมรับการชำระเงินที่ยังไม่ยืนยันหรือไม่?",
   "swapSettingsZeroConfWarningMessage": "Swap ของคุณจะเสร็จสิ้นก่อนที่การชำระเงินของผู้ให้บริการ Swap จะได้รับการยืนยัน จนกว่าจะได้รับการยืนยัน การชำระเงินนั้นยังอาจถูกแทนที่ได้ และคุณอาจสูญเสียเงินของ Swap",
   "swapSettingsZeroConfWarningConfirm": "ยอมรับความเสี่ยง",
-  "swapSettingsZeroConfWarningCancel": "ปิดไว้"
+  "swapSettingsZeroConfWarningCancel": "ปิดไว้",
+  "swapReviewTotalToSend": "ยอดรวมที่จะส่ง",
+  "swapRescueOwnLockupLabel": "คุณส่ง",
+  "swapRescueProviderLockupLabel": "เก็บไว้ให้คุณ",
+  "swapReviewQuoteAdjustment": "อัตราเปลี่ยน"
 }

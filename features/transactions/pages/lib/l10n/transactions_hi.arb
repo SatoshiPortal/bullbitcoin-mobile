@@ -1,15 +1,8 @@
 {
-  "paymentAmountExpectedCredit": "गंतव्य पर जमा होने की अपेक्षित राशि",
-  "paymentAmountRequestedNotReceived": "अनुरोधित राशि · प्राप्त नहीं हुई",
-  "paymentAmountUnfunded": "धन जमा नहीं हुआ",
   "@@locale": "hi",
   "transactionDetailLabelTransactionFee": "लेनदेन शुल्क",
   "@transactionDetailLabelTransactionFee": {
     "description": "Label for transaction fee"
-  },
-  "transactionSwapDescLnSendPending": "आपका swap शुरू हो गया है। हम आपकी राशि लॉक करने के लिए ऑन-चेन लेनदेन प्रसारित कर रहे हैं।",
-  "@transactionSwapDescLnSendPending": {
-    "description": "Description for pending Lightning send swap"
   },
   "transactionNoteHint": "नोट",
   "@transactionNoteHint": {
@@ -27,18 +20,6 @@
   "@transactionDetailLabelConfirmationTime": {
     "description": "Label for confirmation time"
   },
-  "transactionSwapDescChainPending": "आपका स्वैप बन गया है लेकिन अभी शुरू नहीं हुआ है।",
-  "@transactionSwapDescChainPending": {
-    "description": "Description for pending chain swap"
-  },
-  "transactionSwapStatusSwapStatus": "Swap स्थिति",
-  "@transactionSwapStatusSwapStatus": {
-    "description": "Header for swap status section"
-  },
-  "transactionStatusTransferFailed": "स्वैप विफल",
-  "@transactionStatusTransferFailed": {
-    "description": "Status label for failed transfers"
-  },
   "transactionFilterTransfer": "स्वैप",
   "@transactionFilterTransfer": {
     "description": "Filter option to show only transfer/swap transactions"
@@ -54,10 +35,6 @@
   "globalDefaultBitcoinWalletLabel": "सुरक्षित Bitcoin",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
-  },
-  "transactionStatusSwapExpired": "Swap समयसीमा समाप्त",
-  "@transactionStatusSwapExpired": {
-    "description": "Status label for expired swaps"
   },
   "transactionFilterBuy": "खरीदें",
   "@transactionFilterBuy": {
@@ -79,29 +56,9 @@
   "@coreSwapsChainFailedRefunding": {
     "description": "Status message for failed chain swap that will be refunded"
   },
-  "transactionSwapDescChainFailed": "आपके स्वैप में कोई समस्या आई। यदि 24 घंटों के भीतर फंड वापस नहीं मिले तो कृपया सहायता से संपर्क करें।",
-  "@transactionSwapDescChainFailed": {
-    "description": "Description for failed chain swap"
-  },
-  "transactionSwapDescLnSendDefault": "आपका swap प्रगति में है। यह प्रक्रिया स्वचालित है और इसे पूरा होने में कुछ समय लग सकता है।",
-  "@transactionSwapDescLnSendDefault": {
-    "description": "Default description for Lightning send swap"
-  },
   "buyTitle": "Bitcoin खरीदें",
   "@buyTitle": {
     "description": "Screen title for buying Bitcoin"
-  },
-  "transactionSwapDescLnSendFailed": "आपके swap में कोई समस्या हुई। आपकी राशि स्वचालित रूप से आपके वॉलेट में वापस की जाएगी।",
-  "@transactionSwapDescLnSendFailed": {
-    "description": "Description for failed Lightning send swap"
-  },
-  "transactionSwapDescLnSendExpired": "यह swap समाप्त हो गया है। आपके फंड स्वचालित रूप से आपके wallet में वापस कर दिए जाएंगे।",
-  "@transactionSwapDescLnSendExpired": {
-    "description": "Description for expired Lightning send swap"
-  },
-  "transactionSwapDescLnReceiveExpired": "यह swap समयसीमा समाप्त हो गई है। भेजी गई कोई भी राशि स्वचालित रूप से प्रेषक को वापस की जाएगी।",
-  "@transactionSwapDescLnReceiveExpired": {
-    "description": "Description for expired Lightning receive swap"
   },
   "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
   "@transactionSwapLiquidToBitcoin": {
@@ -135,21 +92,9 @@
   "@transactionDetailLabelPayjoinExpired": {
     "description": "Payjoin expired status"
   },
-  "transactionSwapDescLnSendCompleted": "Lightning भुगतान सफलतापूर्वक भेज दिया गया! आपका swap अब पूर्ण है।",
-  "@transactionSwapDescLnSendCompleted": {
-    "description": "Description for completed Lightning send swap"
-  },
   "transactionListNoTransactions": "अभी तक कोई लेनदेन नहीं।",
   "@transactionListNoTransactions": {
     "description": "Message displayed when there are no transactions"
-  },
-  "transactionStatusTransferInProgress": "स्वैप प्रगति में",
-  "@transactionStatusTransferInProgress": {
-    "description": "Status label for transfers in progress"
-  },
-  "transactionDetailTransferProgress": "स्वैप की प्रगति",
-  "@transactionDetailTransferProgress": {
-    "description": "Title for ongoing transfer details"
   },
   "transactionDetailLabelPayinAmount": "Payin राशि",
   "@transactionDetailLabelPayinAmount": {
@@ -162,10 +107,6 @@
   "coreSwapsLnReceivePaid": "प्रेषक ने invoice का भुगतान कर दिया है।",
   "@coreSwapsLnReceivePaid": {
     "description": "Status message for paid Lightning receive swap"
-  },
-  "transactionSwapInfoClaimableTransfer": "स्वैप कुछ ही सेकंड में स्वचालित रूप से पूरा हो जाएगा। यदि नहीं, तो आप \"Retry Swap Claim\" बटन पर क्लिक करके मैन्युअल दावे का प्रयास कर सकते हैं।",
-  "@transactionSwapInfoClaimableTransfer": {
-    "description": "Additional info for claimable transfers"
   },
   "transactionDetailLabelRefunded": "वापस किया गया",
   "@transactionDetailLabelRefunded": {
@@ -191,10 +132,6 @@
   "@transactionLabelReceiveNetworkFee": {
     "description": "Label for receive network fee in swap details"
   },
-  "transactionSwapDescChainExpired": "यह स्वैप समाप्त हो गया है। आपके फंड स्वचालित रूप से आपके वॉलेट में वापस कर दिए जाएंगे।",
-  "@transactionSwapDescChainExpired": {
-    "description": "Description for expired chain swap"
-  },
   "coreSwapsChainCompletedRefunded": "स्वैप वापस कर दिया गया है।",
   "@coreSwapsChainCompletedRefunded": {
     "description": "Status message for chain swap completed via refund"
@@ -210,10 +147,6 @@
   "coreSwapsLnSendCompletedSuccess": "Swap सफलतापूर्वक पूर्ण हो गया है।",
   "@coreSwapsLnSendCompletedSuccess": {
     "description": "Status message for successfully completed Lightning send swap"
-  },
-  "transactionSwapDescLnReceiveDefault": "आपका swap प्रगति में है। यह प्रक्रिया स्वचालित है और इसे पूरा होने में कुछ समय लग सकता है।",
-  "@transactionSwapDescLnReceiveDefault": {
-    "description": "Default description for Lightning receive swap"
   },
   "transactionSwapDoNotUninstall": "Swap पूरा होने तक ऐप अनइंस्टॉल न करें।",
   "@transactionSwapDoNotUninstall": {
@@ -251,15 +184,7 @@
   "@transactionListOngoingTransfersTitle": {
     "description": "Title for ongoing transfers section"
   },
-  "transactionSwapDescChainClaimable": "लॉकअप लेनदेन की पुष्टि हो गई है। अब आप अपना स्वैप पूर्ण करने के लिए फंड का दावा कर रहे हैं।",
-  "@transactionSwapDescChainClaimable": {
-    "description": "Description for claimable chain swap"
-  },
-  "transactionSwapDescChainRefundable": "स्वैप वापस किया जाएगा। आपके फंड स्वचालित रूप से आपके वॉलेट में वापस कर दिए जाएंगे।",
-  "@transactionSwapDescChainRefundable": {
-    "description": "Description for refundable chain swap"
-  },
-  "receivePaymentNormally": "सामान्य रूप से भुगतान प्राप्त करें",
+  "receivePaymentNormally": "Payjoin के बिना प्राप्त करें",
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
   },
@@ -267,17 +192,9 @@
   "@coreSwapsStatusInProgress": {
     "description": "Display name for in-progress swap status (paid, claimable, refundable, canCoop)"
   },
-  "transactionSwapDescLnReceivePending": "आपका swap शुरू हो गया है। हम Lightning Network पर भुगतान प्राप्त होने की प्रतीक्षा कर रहे हैं।",
-  "@transactionSwapDescLnReceivePending": {
-    "description": "Description for pending Lightning receive swap"
-  },
   "transactionDetailLabelFromWallet": "Wallet से",
   "@transactionDetailLabelFromWallet": {
     "description": "Label for source wallet"
-  },
-  "transactionSwapDescChainCompleted": "आपका स्वैप सफलतापूर्वक पूर्ण हो गया! फंड अब आपके वॉलेट में उपलब्ध होने चाहिए।",
-  "@transactionSwapDescChainCompleted": {
-    "description": "Description for completed chain swap"
   },
   "coreSwapsLnSendRefundable": "Swap वापसी के लिए तैयार है।",
   "@coreSwapsLnSendRefundable": {
@@ -331,14 +248,6 @@
   "@transactionFeesTotalDeducted": {
     "description": "Fee deduction explanation for sending swaps"
   },
-  "transactionSwapInfoRefundableTransfer": "यह स्वैप कुछ ही सेकंड में स्वचालित रूप से वापस हो जाएगा। यदि नहीं, तो आप \"Retry Swap Refund\" बटन पर क्लिक करके मैन्युअल रिफंड का प्रयास कर सकते हैं।",
-  "@transactionSwapInfoRefundableTransfer": {
-    "description": "Additional info for refundable transfers"
-  },
-  "transactionSwapDescLnReceiveCompleted": "आपका swap सफलतापूर्वक पूर्ण हो गया! राशि अब आपके वॉलेट में उपलब्ध होनी चाहिए।",
-  "@transactionSwapDescLnReceiveCompleted": {
-    "description": "Description for completed Lightning receive swap"
-  },
   "transactionDetailLabelPayoutStatus": "Payout स्थिति",
   "@transactionDetailLabelPayoutStatus": {
     "description": "Label for payout status"
@@ -346,10 +255,6 @@
   "coreSwapsLnSendCompletedRefunded": "Swap वापस कर दिया गया है।",
   "@coreSwapsLnSendCompletedRefunded": {
     "description": "Status message for Lightning send swap completed via refund"
-  },
-  "transactionSwapInfoClaimableSwap": "Swap कुछ ही सेकंड में स्वचालित रूप से पूरा हो जाएगा। यदि नहीं, तो आप \"Retry Swap Claim\" बटन पर क्लिक करके मैन्युअल claim का प्रयास कर सकते हैं।",
-  "@transactionSwapInfoClaimableSwap": {
-    "description": "Additional info for claimable swaps"
   },
   "transactionListLoadingTransactions": "लेनदेन लोड हो रहे हैं...",
   "@transactionListLoadingTransactions": {
@@ -371,10 +276,6 @@
   "@transactionDetailLabelPayinMethod": {
     "description": "Label for payin method"
   },
-  "transactionStatusTransferCompleted": "स्वैप पूर्ण",
-  "@transactionStatusTransferCompleted": {
-    "description": "Status label for completed transfers"
-  },
   "transactionDetailLabelLiquidTxId": "Liquid लेनदेन ID",
   "@transactionDetailLabelLiquidTxId": {
     "description": "Label for Liquid transaction ID"
@@ -386,10 +287,6 @@
   "coreSwapsChainPaid": "स्वैप प्रदाता के भुगतान की पुष्टि की प्रतीक्षा है। इसे पूर्ण होने में कुछ समय लग सकता है।",
   "@coreSwapsChainPaid": {
     "description": "Status message for paid chain swap"
-  },
-  "transactionSwapDescChainDefault": "आपका स्वैप प्रगति में है। यह प्रक्रिया स्वचालित है और इसे पूरा होने में कुछ समय लग सकता है।",
-  "@transactionSwapDescChainDefault": {
-    "description": "Default description for chain swap"
   },
   "coreSwapsChainClaimable": "स्वैप दावा करने के लिए तैयार है।",
   "@coreSwapsChainClaimable": {
@@ -412,7 +309,6 @@
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
   },
   "transactionHistoryTitle": "लेनदेन इतिहास",
-  "exportTransactionsDescription": "अपने वॉलेट के सभी लेनदेन (Bitcoin, Liquid, Lightning और स्वैप) को CSV फ़ाइल के रूप में निर्यात करें। वैकल्पिक रूप से तिथि सीमा द्वारा फ़िल्टर करें।",
   "exportTransactionsStartDate": "प्रारंभ तिथि",
   "exportTransactionsEndDate": "समाप्ति तिथि",
   "exportTransactionsAnyDate": "कोई भी",
@@ -426,10 +322,6 @@
   "exportTransactionsInvalidDateRange": "प्रारंभ तिथि समाप्ति तिथि से पहले होनी चाहिए",
   "@exportTransactionsInvalidDateRange": {
     "description": "Message shown when start date is after end date"
-  },
-  "transactionSwapInfoRefundableSwap": "यह swap कुछ ही सेकंड में स्वचालित रूप से वापस हो जाएगा। यदि नहीं, तो आप \"Retry Swap Refund\" बटन पर क्लिक करके मैन्युअल refund का प्रयास कर सकते हैं।",
-  "@transactionSwapInfoRefundableSwap": {
-    "description": "Additional info for refundable swaps"
   },
   "transactionDetailLabelAddressNotes": "पते की टिप्पणियां",
   "@transactionDetailLabelAddressNotes": {
@@ -475,10 +367,6 @@
   "@transactionFilterSell": {
     "description": "Filter option to show only sell orders"
   },
-  "transactionSwapInfoChainDelay": "ब्लॉकचेन पुष्टि के समय के कारण ऑन-चेन स्वैप को पूरा होने में कुछ समय लग सकता है।",
-  "@transactionSwapInfoChainDelay": {
-    "description": "Additional info about chain transfer delays"
-  },
   "sellTitle": "Bitcoin बेचें",
   "@sellTitle": {
     "description": "AppBar title for sell screen"
@@ -502,10 +390,6 @@
   "transactionDetailLabelTransferFees": "स्वैप शुल्क",
   "@transactionDetailLabelTransferFees": {
     "description": "Label for transfer fees"
-  },
-  "transactionSwapStatusTransferStatus": "स्वैप की स्थिति",
-  "@transactionSwapStatusTransferStatus": {
-    "description": "Header for transfer status section"
   },
   "transactionDetailLabelOrderType": "ऑर्डर प्रकार",
   "@transactionDetailLabelOrderType": {
@@ -556,10 +440,6 @@
   "@transactionOrderLabelOriginCedula": {
     "description": "Label for origin cedula in fiat payment order"
   },
-  "transactionStatusTransferExpired": "स्वैप की समयसीमा समाप्त",
-  "@transactionStatusTransferExpired": {
-    "description": "Status label for expired transfers"
-  },
   "coreSwapsLnReceiveCompleted": "Swap पूर्ण हो गया है।",
   "@coreSwapsLnReceiveCompleted": {
     "description": "Status message for completed Lightning receive swap"
@@ -579,18 +459,6 @@
   "coreWalletTransactionStatusConfirmed": "पुष्टि हो गई",
   "@coreWalletTransactionStatusConfirmed": {
     "description": "Display name for confirmed wallet transaction status"
-  },
-  "transactionStatusSwapFailed": "Swap विफल",
-  "@transactionStatusSwapFailed": {
-    "description": "Status label for failed swaps"
-  },
-  "transactionSwapDescLnReceiveFailed": "आपके swap में कोई समस्या हुई। यदि 24 घंटों के भीतर राशि वापस नहीं आती तो कृपया सहायता से संपर्क करें।",
-  "@transactionSwapDescLnReceiveFailed": {
-    "description": "Description for failed Lightning receive swap"
-  },
-  "transactionDetailSwapProgress": "Swap प्रगति",
-  "@transactionDetailSwapProgress": {
-    "description": "Title for ongoing swap details"
   },
   "transactionDetailLabelOrderStatus": "ऑर्डर स्थिति",
   "@transactionDetailLabelOrderStatus": {
@@ -615,10 +483,6 @@
   "transactionDetailLabelSwapId": "Swap ID",
   "@transactionDetailLabelSwapId": {
     "description": "Label for swap ID"
-  },
-  "transactionSwapDescLnReceiveClaimable": "ऑन-चेन लेनदेन की पुष्टि हो गई है। अब हम आपका swap पूर्ण करने के लिए राशि का दावा कर रहे हैं।",
-  "@transactionSwapDescLnReceiveClaimable": {
-    "description": "Description for claimable Lightning receive swap"
   },
   "transactionNotesLabel": "लेनदेन नोट",
   "@transactionNotesLabel": {
@@ -667,6 +531,9 @@
   "transactionPayjoinOriginalUnavailable": "मूल लेन-देन अब प्रसारण के लिए उपलब्ध नहीं है।",
   "transactionLabelLimitReached": "आप अधिकतम 10 लेबल रख सकते हैं।",
   "copiedToClipboard": "क्लिपबोर्ड पर कॉपी किया गया",
+  "transactionListExchangeOrdersStale": "कैश में सहेजे गए एक्सचेंज ऑर्डर दिख रहे हैं — रीफ़्रेश नहीं हो सका।",
+  "transactionOrderDetailsLoading": "ऑर्डर की पूरी जानकारी लोड हो रही है…",
+  "transactionOrderDetailsOffline": "ऑफ़लाइन होने पर ऑर्डर की पूरी जानकारी उपलब्ध नहीं है",
   "transactionListExchangeOrdersUnavailable": "एक्सचेंज ऑर्डर लोड नहीं हो सके।",
   "paymentTitleBuy": "खरीदें",
   "paymentTitleSell": "बेचें",
@@ -677,7 +544,6 @@
   "txDetailsLightningReceive": "Lightning प्राप्त करें",
   "txDetailsShare": "शेयर करें",
   "txDetailsCopy": "कॉपी",
-  "txDetailsSave": "सहेजें",
   "txDetailsLoading": "लोड हो रहा है",
   "txDetailsLightningInvoice": "Lightning invoice",
   "txDetailsTotalFees": "कुल शुल्क",
@@ -701,44 +567,33 @@
   "txDetailsBitcoinSale": "बिटकॉइन बिक्री",
   "txDetailsSoldBitcoin": "बिटकॉइन बेचा गया",
   "txDetailsExchangeOrder": "एक्सचेंज ऑर्डर",
-  "txDetailsExpectedCredit": "अपेक्षित जमा",
-  "txDetailsDestinationCredit": "गंतव्य में जमा हुआ",
-  "txDetailsDestinationQuoteRefundPending": "गंतव्य का मूल कोट · वापसी बाकी",
-  "txDetailsRefundCredit": "वापस मिली राशि",
-  "txDetailsFundingSent": "फंड भेजे गए",
-  "txDetailsFundingRefundPending": "मूल फंडिंग · वापसी बाकी",
-  "txDetailsRequested": "अनुरोधित राशि",
-  "txDetailsRequestExpired": "अनुरोधित राशि · समयसीमा समाप्त, प्राप्त नहीं हुई",
-  "txDetailsNotFundedExpired": "फंड नहीं मिले · समयसीमा समाप्त",
-  "txDetailsPayWith": "इससे भुगतान करें",
+  "txDetailsRefundCredit": "वापस की गई राशि",
   "txDetailsRetryClaim": "दावा दोबारा करें",
   "txDetailsRetryRefund": "वापसी की फिर कोशिश करें",
   "txDetailsAskAboutOrder": "इस ऑर्डर के बारे में पूछें",
   "txDetailsPayjoinUri": "Payjoin URI",
   "txDetailsOrderId": "ऑर्डर आईडी",
   "txDetailsFeeDetails": "शुल्क का विवरण",
-  "txDetailsLockupNetworkFee": "लॉक करने का नेटवर्क शुल्क",
+  "txDetailsLockupNetworkFee": "स्वैप का नेटवर्क शुल्क",
   "txDetailsRefundNetworkFee": "वापसी का नेटवर्क शुल्क",
   "txDetailsRefundFeeExplanation": "वापसी पर केवल लॉक और वापसी के नेटवर्क शुल्क लगे।",
-  "txDetailsDestinationQuote": "गंतव्य का मूल कोट",
   "txDetailsFeeExplanation": "दिखाए गए शुल्क इस भुगतान के हैं।",
   "txDetailsFromWallet": "{wallet} से",
-  "txDetailsOriginalFunding": "मूल फंडिंग",
-  "txDetailsRecipientAmount": "प्राप्तकर्ता की राशि",
   "txDetailsFees": "शुल्क",
   "txDetailsEstimatedTotalFees": "अनुमानित कुल शुल्क",
-  "txDetailsTotalDebit": "कुल डेबिट",
+  "txDetailsTotalDebit": "कुल भेजा गया",
   "txDetailsNetworkFee": "नेटवर्क शुल्क",
-  "txDetailsLockupAmount": "लॉक की गई राशि",
-  "txDetailsUnconfidentialAddress": "गैर-गोपनीय पता",
-  "txDetailsFeeAdjustment": "शुल्क समायोजन",
+  "txDetailsAmountToReceive": "मिलने वाली राशि",
+  "txDetailsNotReceived": "प्राप्त नहीं हुई",
+  "txDetailsLockupAmount": "स्वैप में भेजी गई राशि",
+  "txDetailsUnconfidentialAddress": "गैर-निजी पता",
+  "txDetailsFeeAdjustment": "शुल्क में बदलाव",
   "activityTitle": "गतिविधि",
   "activityWallet": "वॉलेट की गतिविधि",
   "activityOrders": "एक्सचेंज ऑर्डर",
   "activityEmptyTitle": "अभी कोई गतिविधि नहीं है",
   "activityEmptyBody": "आपके भेजे और प्राप्त किए गए भुगतान और आपके एक्सचेंज ऑर्डर यहाँ दिखेंगे।",
   "activityNoMatches": "इस फ़िल्टर से कोई लेनदेन मेल नहीं खाता।",
-  "activityApply": "लागू करें",
   "activityReceive": "प्राप्त करें",
   "activityExchangeRail": "विनिमय",
   "activityEmptyBuy": "Bitcoin खरीदें",
@@ -748,5 +603,13 @@
   },
   "@activityEmptyBuy": {
     "description": "Screen title for buying Bitcoin"
-  }
+  },
+  "paymentStatusLockupSent": "स्वैप में भेजा गया",
+  "paymentStatusSendingLockup": "स्वैप में भेजा जा रहा है",
+  "paymentStatusBoltzLockup": "Boltz ने स्वैप फंड किया",
+  "paymentStatusClaimable": "क्लेम के लिए तैयार",
+  "paymentStatusPayinBroadcast": "भुगतान भेजा गया",
+  "paymentStatusSendingPayin": "भुगतान भेजा जा रहा है",
+  "paymentStatusPayoutBroadcast": "पेआउट भेजा गया",
+  "paymentStatusClaimBroadcast": "क्लेम भेजा गया"
 }

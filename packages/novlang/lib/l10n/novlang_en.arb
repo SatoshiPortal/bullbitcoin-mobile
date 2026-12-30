@@ -173,141 +173,9 @@
   "@app__sellExchangeRate_apple": {
     "description": "Apple (App Store) wording for the root catalogue key sellExchangeRate."
   },
-  "app__transactionDetailTransferProgress_apple": "Transfer Progress",
-  "@app__transactionDetailTransferProgress_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionDetailTransferProgress."
-  },
-  "app__transactionDetailSwapProgress_apple": "Transfer Progress",
-  "@app__transactionDetailSwapProgress_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionDetailSwapProgress."
-  },
   "app__transactionFilterTransfer_apple": "Transfer",
   "@app__transactionFilterTransfer_apple": {
     "description": "Apple (App Store) wording for the root catalogue key transactionFilterTransfer."
-  },
-  "app__transactionStatusTransferCompleted_apple": "Transfer Completed",
-  "@app__transactionStatusTransferCompleted_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionStatusTransferCompleted."
-  },
-  "app__transactionStatusTransferInProgress_apple": "Transfer In Progress",
-  "@app__transactionStatusTransferInProgress_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionStatusTransferInProgress."
-  },
-  "app__transactionStatusTransferFailed_apple": "Transfer Failed",
-  "@app__transactionStatusTransferFailed_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionStatusTransferFailed."
-  },
-  "app__transactionStatusSwapFailed_apple": "Transfer Failed",
-  "@app__transactionStatusSwapFailed_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionStatusSwapFailed."
-  },
-  "app__transactionStatusTransferExpired_apple": "Transfer Expired",
-  "@app__transactionStatusTransferExpired_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionStatusTransferExpired."
-  },
-  "app__transactionStatusSwapExpired_apple": "Transfer Expired",
-  "@app__transactionStatusSwapExpired_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionStatusSwapExpired."
-  },
-  "app__transactionSwapStatusTransferStatus_apple": "Transfer Status",
-  "@app__transactionSwapStatusTransferStatus_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionSwapStatusTransferStatus."
-  },
-  "app__transactionSwapStatusSwapStatus_apple": "Transfer Status",
-  "@app__transactionSwapStatusSwapStatus_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionSwapStatusSwapStatus."
-  },
-  "app__transactionSwapDescLnReceivePending_apple": "Your transfer has been initiated. We are waiting for a payment to be received on the Lightning Network.",
-  "@app__transactionSwapDescLnReceivePending_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionSwapDescLnReceivePending."
-  },
-  "app__transactionSwapDescLnReceiveClaimable_apple": "The on-chain transaction has been confirmed. We are now claiming the funds to complete your transfer.",
-  "@app__transactionSwapDescLnReceiveClaimable_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionSwapDescLnReceiveClaimable."
-  },
-  "app__transactionSwapDescLnReceiveCompleted_apple": "Your transfer has been completed successfully! The funds should now be available in your wallet.",
-  "@app__transactionSwapDescLnReceiveCompleted_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionSwapDescLnReceiveCompleted."
-  },
-  "app__transactionSwapDescLnReceiveFailed_apple": "There was an issue with your transfer. Please contact support if funds have not been returned within 24 hours.",
-  "@app__transactionSwapDescLnReceiveFailed_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionSwapDescLnReceiveFailed."
-  },
-  "app__transactionSwapDescLnReceiveExpired_apple": "This transfer has expired. Any funds sent will be automatically returned to the sender.",
-  "@app__transactionSwapDescLnReceiveExpired_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionSwapDescLnReceiveExpired."
-  },
-  "app__transactionSwapDescLnReceiveDefault_apple": "Your transfer is in progress. This process is automated and may take some time to complete.",
-  "@app__transactionSwapDescLnReceiveDefault_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionSwapDescLnReceiveDefault."
-  },
-  "app__transactionSwapDescLnSendPending_apple": "Your transfer has been initiated. We are broadcasting the on-chain transaction to lock your funds.",
-  "@app__transactionSwapDescLnSendPending_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionSwapDescLnSendPending."
-  },
-  "app__transactionSwapDescLnSendCompleted_apple": "The Lightning payment has been sent successfully! Your transfer is now complete.",
-  "@app__transactionSwapDescLnSendCompleted_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionSwapDescLnSendCompleted."
-  },
-  "app__transactionSwapDescLnSendFailed_apple": "There was an issue with your transfer. Your funds will be returned to your wallet automatically.",
-  "@app__transactionSwapDescLnSendFailed_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionSwapDescLnSendFailed."
-  },
-  "app__transactionSwapDescLnSendExpired_apple": "This transfer has expired. Your funds will be automatically returned to your wallet.",
-  "@app__transactionSwapDescLnSendExpired_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionSwapDescLnSendExpired."
-  },
-  "app__transactionSwapDescLnSendDefault_apple": "Your transfer is in progress. This process is automated and may take some time to complete.",
-  "@app__transactionSwapDescLnSendDefault_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionSwapDescLnSendDefault."
-  },
-  "app__transactionSwapDescChainPending_apple": "Your transfer has been created but not initiated yet.",
-  "@app__transactionSwapDescChainPending_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionSwapDescChainPending."
-  },
-  "app__transactionSwapDescChainClaimable_apple": "The lockup transaction has been confirmed. You are now claiming the funds to complete your transfer.",
-  "@app__transactionSwapDescChainClaimable_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionSwapDescChainClaimable."
-  },
-  "app__transactionSwapDescChainRefundable_apple": "The transfer will be refunded. Your funds will be returned to your wallet automatically.",
-  "@app__transactionSwapDescChainRefundable_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionSwapDescChainRefundable."
-  },
-  "app__transactionSwapDescChainCompleted_apple": "Your transfer has been completed successfully! The funds should now be available in your wallet.",
-  "@app__transactionSwapDescChainCompleted_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionSwapDescChainCompleted."
-  },
-  "app__transactionSwapDescChainFailed_apple": "There was an issue with your transfer. Please contact support if funds have not been returned within 24 hours.",
-  "@app__transactionSwapDescChainFailed_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionSwapDescChainFailed."
-  },
-  "app__transactionSwapDescChainExpired_apple": "This transfer has expired. Your funds will be automatically returned to your wallet.",
-  "@app__transactionSwapDescChainExpired_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionSwapDescChainExpired."
-  },
-  "app__transactionSwapDescChainDefault_apple": "Your transfer is in progress. This process is automated and may take some time to complete.",
-  "@app__transactionSwapDescChainDefault_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionSwapDescChainDefault."
-  },
-  "app__transactionSwapInfoChainDelay_apple": "On-chain transfers may take some time to complete due to blockchain confirmation times.",
-  "@app__transactionSwapInfoChainDelay_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionSwapInfoChainDelay."
-  },
-  "app__transactionSwapInfoClaimableTransfer_apple": "The transfer will be completed automatically within a few seconds. If not, you can attempt a manual claim by clicking the \"Retry Transfer Claim\" button.",
-  "@app__transactionSwapInfoClaimableTransfer_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionSwapInfoClaimableTransfer."
-  },
-  "app__transactionSwapInfoClaimableSwap_apple": "The transfer will be completed automatically within a few seconds. If not, you can attempt a manual claim by clicking the \"Retry Transfer Claim\" button.",
-  "@app__transactionSwapInfoClaimableSwap_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionSwapInfoClaimableSwap."
-  },
-  "app__transactionSwapInfoRefundableTransfer_apple": "This transfer will be refunded automatically within a few seconds. If not, you can attempt a manual refund by clicking the \"Retry Transfer Refund\" button.",
-  "@app__transactionSwapInfoRefundableTransfer_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionSwapInfoRefundableTransfer."
-  },
-  "app__transactionSwapInfoRefundableSwap_apple": "This transfer will be refunded automatically within a few seconds. If not, you can attempt a manual refund by clicking the \"Retry Transfer Refund\" button.",
-  "@app__transactionSwapInfoRefundableSwap_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key transactionSwapInfoRefundableSwap."
   },
   "app__transactionListOngoingTransfersTitle_apple": "Ongoing Transfers",
   "@app__transactionListOngoingTransfersTitle_apple": {
@@ -678,10 +546,6 @@
   "@app__sellUpdatingRate_apple": {
     "description": "Apple (App Store) wording for the root catalogue key sellUpdatingRate."
   },
-  "app__exportTransactionsDescription_apple": "Export all your wallet transactions (Bitcoin, Liquid, Lightning and transfers) as a CSV file. Optionally filter by date range.",
-  "@app__exportTransactionsDescription_apple": {
-    "description": "Apple (App Store) wording for the root catalogue key exportTransactionsDescription."
-  },
   "app__swapTitle_apple": "Internal Transfer",
   "@app__swapTitle_apple": {
     "description": "Apple (App Store) wording for the root catalogue key swapTitle."
@@ -710,7 +574,7 @@
   "@app__swapProgressCompleted_apple": {
     "description": "Apple (App Store) wording for the root catalogue key swapProgressCompleted."
   },
-  "app__swapProgressCompletedMessage_apple": "Wow, you waited! The transfer has completed sucessfully.",
+  "app__swapProgressCompletedMessage_apple": "Wow, you waited! The transfer has completed successfully.",
   "@app__swapProgressCompletedMessage_apple": {
     "description": "Apple (App Store) wording for the root catalogue key swapProgressCompletedMessage."
   },
@@ -726,7 +590,7 @@
   "@app__swapProgressRefunded_apple": {
     "description": "Apple (App Store) wording for the root catalogue key swapProgressRefunded."
   },
-  "app__swapProgressRefundedMessage_apple": "The transfer has been sucessfully refunded.",
+  "app__swapProgressRefundedMessage_apple": "The transfer has been successfully refunded.",
   "@app__swapProgressRefundedMessage_apple": {
     "description": "Apple (App Store) wording for the root catalogue key swapProgressRefundedMessage."
   },

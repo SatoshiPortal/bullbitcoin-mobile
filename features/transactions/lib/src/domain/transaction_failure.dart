@@ -14,6 +14,11 @@ final class TransactionNotFoundFailure extends TransactionFailure {
   const TransactionNotFoundFailure([super.logMessage]);
 }
 
+/// The exchange order details could not be fetched.
+final class TransactionOrderUnavailableFailure extends TransactionFailure {
+  const TransactionOrderUnavailableFailure([super.logMessage]);
+}
+
 /// The swap behind an exchange order could not be read or watched.
 final class TransactionSwapUnavailableFailure extends TransactionFailure {
   const TransactionSwapUnavailableFailure([super.logMessage]);

@@ -46,7 +46,7 @@ import 'package:sync/sync.dart' show WalletKey;
 import 'sell_fixtures.dart';
 
 final ExchangePayinUi _ui = (
-  walletCards: (_, onSelected) => TextButton(
+  walletCards: (_, onSelected, _) => TextButton(
     onPressed: () => onSelected?.call((
       key: WalletKey(id: 'liquid:regtest', network: LiquidNetwork.regtest),
       label: 'Savings',
@@ -500,6 +500,15 @@ void main() {
     expect(find.byType(BullQrCode), findsOneWidget);
     // On its white card with the mark, as Receive draws it.
     expect(find.byType(BullQrCard), findsOneWidget);
+    // The price hold sits right above the buttons, on the amount's left edge.
+    expect(
+      tester.getTopLeft(find.text(labels.exchangePriceHeldFor)).dx,
+      tester.getTopLeft(find.byType(BullAmountHero)).dx,
+    );
+    double top(Finder finder) => tester.getTopLeft(finder).dy;
+    final held = top(find.text(labels.exchangePriceHeldFor));
+    expect(held, greaterThan(top(find.byType(BullQrCard))));
+    expect(held, lessThan(top(find.byType(BullActionStack))));
     // Edge to edge, as on Receive: as wide as the amount above it.
     expect(
       tester.getSize(find.byType(BullQrCard)).width,

@@ -131,12 +131,12 @@ void main() {
     expect(TransactionDetailsActionKind.retry.resolve(it), 'Riprova');
   });
 
-  testWidgets('wide labels are the long transaction id and funding labels', (
+  testWidgets('wide labels are the long transaction id and wallet labels', (
     tester,
   ) async {
     expect(const TransactionDetailsLabel.kind(.liquidTxId).wide, isTrue);
     expect(const TransactionDetailsLabel.kind(.bitcoinTxId).wide, isTrue);
-    expect(const TransactionDetailsLabel.kind(.originalFunding).wide, isTrue);
+    expect(const TransactionDetailsLabel.kind(.amountSent).wide, isFalse);
     expect(
       const TransactionDetailsLabel.fromNamedWallet('Savings').wide,
       isTrue,
@@ -382,7 +382,7 @@ void main() {
       expect(find.text('Fee details'), findsOneWidget);
       expect(find.text('Network fee'), findsOneWidget);
       expect(find.text('Estimated total fees'), findsOneWidget);
-      expect(find.text('Lockup amount'), findsOneWidget);
+      expect(find.text('Amount sent to swap'), findsOneWidget);
       expect(find.text('−250,000 sats'), findsOneWidget);
       final context = tester.element(find.text('Fee details'));
       expect(

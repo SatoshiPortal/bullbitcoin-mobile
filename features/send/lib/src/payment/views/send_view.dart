@@ -79,6 +79,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
+        BullWalletBadge,
+        BullWalletBadgeKind,
         BullActionStack,
         BullAmount,
         BullKeyboardActions,
@@ -2392,7 +2394,7 @@ class SendSucessView extends StatelessWidget {
                     ),
                   ] else if (orderSwap?.localStatus ==
                           OrderSwapLocalStatus.refunded ||
-                      boltzSwap?.status == SwapStatus.refunded ||
+                      boltzSwap?.shownStatus == SwapStatus.refunded ||
                       chainSwap?.refundTxid != null ||
                       lightningSwap?.refundTxid != null) ...[
                     BullText(
@@ -2414,7 +2416,7 @@ class SendSucessView extends StatelessWidget {
                       orderSwap?.localStatus == OrderSwapLocalStatus.expired ||
                       boltzSwap?.status == SwapStatus.failed ||
                       boltzSwap?.status == SwapStatus.expired ||
-                      boltzSwap?.status == SwapStatus.refundable) ...[
+                      boltzSwap?.shownStatus == SwapStatus.refundable) ...[
                     BullText(
                       context.loc.sendSwapRefundInProgress,
                       style: context.bullType.subtitle.copyWith(
@@ -2803,12 +2805,8 @@ Widget _sendFromRow(BuildContext context, SendState state, {Widget? trailing}) {
   if (selected == null) return const SizedBox.shrink();
   final locked =
       state.usesSelectedInputsOnly || state.selectedBitcoinWallet == null;
-  Widget coin({required bool isLiquid}) => BullIcon(
-    isLiquid ? BullIcons.waterDrop : BullIcons.currencyBitcoin,
-    size: 22,
-    color: isLiquid
-        ? context.appColors.liquidTeal
-        : context.appColors.bitcoinOrange,
+  Widget coin({required bool isLiquid}) => BullWalletBadge(
+    kind: isLiquid ? BullWalletBadgeKind.liquid : BullWalletBadgeKind.bitcoin,
   );
   final wallets = state.selectableWallets;
   return BullDropdown<String>(

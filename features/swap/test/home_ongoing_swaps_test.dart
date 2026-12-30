@@ -7,8 +7,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:swap_feature/swap_feature.dart';
 import 'package:swaps/swaps.dart';
 import 'package:swap_pages/swap_pages.dart' show SwapLocalizations;
+import 'package:transactions/setup.dart' show TransactionsLocalizations;
 
-Swap _swap(SwapType type) {
+Swap _swap(SwapType type, {SwapStatus status = SwapStatus.paid}) {
   final created = DateTime.utc(2026, 1, type.index + 1);
   final Network network = switch (type) {
     SwapType.lightningToBitcoin ||
@@ -23,7 +24,7 @@ Swap _swap(SwapType type) {
       id: type.name,
       keyIndex: 0,
       type: type,
-      status: SwapStatus.paid,
+      status: status,
       network: network,
       creationTime: created,
       receiveWalletId: 'receive-wallet',
@@ -33,7 +34,7 @@ Swap _swap(SwapType type) {
       id: type.name,
       keyIndex: 0,
       type: type,
-      status: SwapStatus.paid,
+      status: status,
       network: network,
       creationTime: created,
       sendWalletId: 'send-wallet',
@@ -45,10 +46,11 @@ Swap _swap(SwapType type) {
       id: type.name,
       keyIndex: 0,
       type: type,
-      status: SwapStatus.paid,
+      status: status,
       network: network,
       creationTime: created,
       sendWalletId: 'send-wallet',
+      receiveWalletId: 'receive-wallet',
       paymentAddress: 'lockup',
       paymentAmount: 1000,
     ),
@@ -71,6 +73,7 @@ Future<void> _pump(
     ],
     localizationsDelegates: const [
       SwapLocalizations.delegate,
+      TransactionsLocalizations.delegate,
       ...bullUiLocalizationsDelegates,
     ],
     home: Scaffold(
@@ -97,7 +100,14 @@ void main() {
     final cards = tester
         .widgetList<BullHomeNotice>(find.byType(BullHomeNotice))
         .toList();
-    expect(cards.map((card) => card.status), everyElement('Échange en cours'));
+    expect(cards.map((card) => card.status), [
+      'Paiement entrant',
+      'Paiement entrant',
+      'Envoi du paiement…',
+      'Envoi du paiement…',
+      'Échange en cours',
+      'Échange en cours',
+    ]);
     expect(cards.map((card) => card.detail), [
       'Lightning → BTC',
       'Lightning → L-BTC',
@@ -124,6 +134,21 @@ void main() {
     );
   });
 
+  testWidgets('a swap that failed says so while its refund is pending', (
+    tester,
+  ) async {
+    await _pump(tester, [
+      _swap(SwapType.liquidToLightning, status: SwapStatus.refundable),
+      _swap(SwapType.bitcoinToLiquid, status: SwapStatus.refundable),
+    ]);
+    expect(
+      tester
+          .widgetList<BullHomeNotice>(find.byType(BullHomeNotice))
+          .map((card) => card.status),
+      ['Payment failed', 'Swap failed'],
+    );
+  });
+
   for (final (locale, status) in [
     (const Locale('en'), 'Swap in progress'),
     (const Locale('es'), 'Intercambio en curso'),
@@ -131,8 +156,7 @@ void main() {
   ]) {
     testWidgets('home notice copy in ${locale.languageCode}', (tester) async {
       await _pump(tester, [_swap(SwapType.bitcoinToLiquid)], locale: locale);
-      expect(find.text(status), findsOneWidget);
-      expect(find.text('BTC → L-BTC'), findsOneWidget);
+      expect(find.text('$status · BTC → L-BTC'), findsOneWidget);
     });
   }
 }

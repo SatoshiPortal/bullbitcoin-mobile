@@ -101,7 +101,7 @@ void main() {
       expect(
         quoted?.amountQualifier,
         const TransactionPaymentText.word(
-          TransactionPaymentWord.amountExpectedCredit,
+          TransactionPaymentWord.amountToReceive,
         ),
       );
       final completedWithoutCredit = transactionPaymentAnimation(
@@ -117,7 +117,7 @@ void main() {
       expect(
         completedWithoutCredit?.amountQualifier,
         const TransactionPaymentText.word(
-          TransactionPaymentWord.amountExpectedCredit,
+          TransactionPaymentWord.amountToReceive,
         ),
       );
       expectActualAmount(state(tx.copyWith(walletTransaction: payout)), 975);
@@ -175,14 +175,7 @@ void main() {
       ]) {
         final quoted = transactionPaymentAnimation(state(tx), labels);
         expect(quoted?.amountSat, 1000);
-        expect(
-          quoted?.amountQualifier,
-          tx.swap == null
-              ? const TransactionPaymentText.word(
-                  TransactionPaymentWord.amountRequested,
-                )
-              : isNull,
-        );
+        expect(quoted?.amountQualifier, isNull);
         expectActualAmount(
           state(
             tx.copyWith(
@@ -436,7 +429,10 @@ void main() {
       );
       expect(unconfirmed.network, BullPaymentNetwork.lightning);
       expect(unconfirmed.direction, BullPaymentDirection.incoming);
-      expect(unconfirmed.progress.steps, ['Boltz lockup', 'Claim broadcast']);
+      expect(unconfirmed.progress.steps, [
+        'Swap funded by Boltz',
+        'Claim sent',
+      ]);
       expect(unconfirmed.progress.completed, 1);
       expect(unconfirmed.route, [
         BullPaymentNetwork.lightning,
@@ -469,8 +465,8 @@ void main() {
       );
       expect(animation.direction, BullPaymentDirection.outgoing);
       expect(animation.progress.steps, [
-        'Sending lockup',
-        'Lockup sent',
+        'Sending to swap',
+        'Sent to swap',
         'Invoice paid',
         'Completed',
       ]);
@@ -556,8 +552,8 @@ void main() {
         const TransactionPaymentText.word(TransactionPaymentWord.paymentFailed),
       );
       expect(animation.progress.steps, [
-        'Sending lockup',
-        'Lockup sent',
+        'Sending to swap',
+        'Sent to swap',
         'Failed',
         'Refund in progress',
         'Refunded',
@@ -897,10 +893,10 @@ void main() {
       final waiting = _play(state(transaction), labels);
       expect(waiting.network, BullPaymentNetwork.exchange);
       expect(waiting.progress.steps, [
-        'Sending payin',
-        'Payin broadcast',
+        'Sending payment',
+        'Payment sent',
         'Payout in progress',
-        'Payout broadcast',
+        'Payout sent',
         'Confirmed',
       ]);
       expect(waiting.progress.completed, 3);
@@ -964,7 +960,7 @@ void main() {
         ),
         labels,
       );
-      expect(animation.progress.steps.first, 'Sending payin');
+      expect(animation.progress.steps.first, 'Sending payment');
       expect(animation.amountSat, 990);
       expect(animation.direction, BullPaymentDirection.outgoing);
     });

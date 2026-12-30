@@ -111,7 +111,7 @@ void main() {
     );
   });
 
-  testWidgets('copies the reusable address from its Copy button', (
+  testWidgets('copies the whole reusable address on a long press', (
     tester,
   ) async {
     final address = 'sp1q'.padRight(95, 'q');
@@ -136,9 +136,9 @@ void main() {
     final loc = BullUiLocalizations.of(
       tester.element(find.byType(SpReceiveView)),
     );
-    final copyAction = _button(loc.copyDialogButton);
+    final copyAction = find.bySemanticsLabel(address);
     expect(tester.getSize(copyAction).shortestSide, greaterThanOrEqualTo(48));
-    await tester.tap(copyAction);
+    await tester.longPress(copyAction);
     await tester.pumpAndSettle();
     expect(copied, [address]);
     expect(find.text(loc.copiedToClipboard), findsOneWidget);
