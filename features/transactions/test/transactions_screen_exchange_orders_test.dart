@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bitcoin_price/testing.dart';
 import 'package:transactions_pages/transactions_pages.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
@@ -46,17 +47,20 @@ void main() {
     AppThemeType theme = AppThemeType.light,
   }) async {
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.themeData(theme),
-        localizationsDelegates: [
-          TransactionsLocalizations.delegate,
-          bullUiLocalizationsDelegate,
-          ...TransactionsLocalizations.localizationsDelegates,
+      MultiBlocProvider(
+        providers: [
+          BitcoinPriceFixture.prices(),
+          BlocProvider.value(value: cubit),
         ],
-        supportedLocales: TransactionsLocalizations.supportedLocales,
-        home: BlocProvider.value(
-          value: cubit,
-          child: TransactionsView(
+        child: MaterialApp(
+          theme: AppTheme.themeData(theme),
+          localizationsDelegates: [
+            TransactionsLocalizations.delegate,
+            bullUiLocalizationsDelegate,
+            ...TransactionsLocalizations.localizationsDelegates,
+          ],
+          supportedLocales: TransactionsLocalizations.supportedLocales,
+          home: TransactionsView(
             refreshWallets: (_) async {},
             openReceive: (_) {},
             openBuy: (_) {},
