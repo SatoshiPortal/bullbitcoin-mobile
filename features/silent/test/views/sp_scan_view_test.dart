@@ -247,7 +247,7 @@ void main() {
 
     // One message carrying both facts, not a status line contradicting a
     // bare "Caught up" underneath it.
-    expect(find.text('Synced, automatic scanning is off'), findsOneWidget);
+    expect(find.text('Synced. Scanning is off.'), findsOneWidget);
     expect(find.text('Scanning is on'), findsNothing);
     // Nothing else will scan, so the user needs the button back.
     expect(_label('Start scan'), findsOneWidget);

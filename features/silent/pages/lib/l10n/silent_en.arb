@@ -647,9 +647,9 @@
   "@silentScanSyncedAutoOn": {
     "description": "Shown on the Scan screen when the wallet is synced and scanning is on"
   },
-  "silentScanSyncedManual": "Synced, automatic scanning is off",
+  "silentScanSyncedManual": "Synced. Scanning is off.",
   "@silentScanSyncedManual": {
-    "description": "Scan screen message when the wallet is up to date but the user starts each scan"
+    "description": "Shown on the Scan screen when the wallet is synced and scanning is off"
   },
   "silentScanTickEarliest": "Earliest",
   "@silentScanTickEarliest": {

@@ -141,7 +141,7 @@
   "silentScanStep": "Étape {step} sur {total} : {phase}",
   "silentScanStopButton": "Arrêter",
   "silentScanSyncedAutoOn": "Synchronisé. Les nouveaux blocs sont analysés tant que l’application est ouverte.",
-  "silentScanSyncedManual": "Portefeuille synchronisé, analyse automatique désactivée",
+  "silentScanSyncedManual": "Synchronisé. L’analyse est désactivée.",
   "silentScanTickEarliest": "Le plus ancien",
   "silentScanTipUnavailable": "Impossible d’obtenir le dernier bloc auprès du serveur d’analyse.",
   "silentSelfSend": "Envoi à soi-même",

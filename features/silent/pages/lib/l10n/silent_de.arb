@@ -140,7 +140,7 @@
   "silentScanStep": "Schritt {step} von {total}: {phase}",
   "silentScanStopButton": "Stoppen",
   "silentScanSyncedAutoOn": "Synchronisiert. Neue Blöcke werden gescannt, solange die App geöffnet ist.",
-  "silentScanSyncedManual": "Synchronisiert – automatisches Scannen deaktiviert",
+  "silentScanSyncedManual": "Synchronisiert. Scannen ist deaktiviert.",
   "silentScanTickEarliest": "Frühester Zeitpunkt",
   "silentScanTipUnavailable": "Der neueste Block konnte nicht vom Scan-Server abgerufen werden.",
   "silentSelfSend": "An sich selbst gesendet",
