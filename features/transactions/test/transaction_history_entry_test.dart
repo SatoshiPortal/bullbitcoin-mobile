@@ -1,4 +1,6 @@
 import 'package:transactions_pages/transactions_pages.dart';
+import 'package:bitcoin_price/testing.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
@@ -43,31 +45,34 @@ Future<void> _pump(
   bool walletScoped = true,
   double textScale = 1,
 }) => tester.pumpWidget(
-  MaterialApp(
-    theme: AppTheme.themeData(AppThemeType.light),
-    localizationsDelegates: const [
-      ...TransactionsLocalizations.localizationsDelegates,
-      TransactionsLocalizations.delegate,
-      bullUiLocalizationsDelegate,
-    ],
-    supportedLocales: TransactionsLocalizations.supportedLocales,
-    builder: (context, child) => MediaQuery(
-      data: MediaQuery.of(context)
-          .copyWith(textScaler: TextScaler.linear(textScale)),
-      child: child ?? const SizedBox.shrink(),
-    ),
-    home: BullAmountScope(
-      snapshot: const BullAmountSnapshot(
-        unit: BitcoinUnit.sats,
-        hideAmounts: false,
-        isReady: true,
+  MultiBlocProvider(
+    providers: [BitcoinPriceFixture.prices()],
+    child: MaterialApp(
+      theme: AppTheme.themeData(AppThemeType.light),
+      localizationsDelegates: const [
+        ...TransactionsLocalizations.localizationsDelegates,
+        TransactionsLocalizations.delegate,
+        bullUiLocalizationsDelegate,
+      ],
+      supportedLocales: TransactionsLocalizations.supportedLocales,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child ?? const SizedBox.shrink(),
       ),
-      writeUnit: (_) async => true,
-      child: Scaffold(
-        body: TransactionHistoryEntry(
-          transaction,
-          onDetailsClosed: () {},
-          walletScoped: walletScoped,
+      home: BullAmountScope(
+        snapshot: const BullAmountSnapshot(
+          unit: BitcoinUnit.sats,
+          hideAmounts: false,
+          isReady: true,
+        ),
+        writeUnit: (_) async => true,
+        child: Scaffold(
+          body: TransactionHistoryEntry(
+            transaction,
+            onDetailsClosed: () {},
+            walletScoped: walletScoped,
+          ),
         ),
       ),
     ),
@@ -483,15 +488,18 @@ void main() {
       );
       addTearDown(router.dispose);
       await tester.pumpWidget(
-        MaterialApp.router(
-          routerConfig: router,
-          theme: AppTheme.themeData(AppThemeType.light),
-          localizationsDelegates: const [
-            ...TransactionsLocalizations.localizationsDelegates,
-            TransactionsLocalizations.delegate,
-            bullUiLocalizationsDelegate,
-          ],
-          supportedLocales: TransactionsLocalizations.supportedLocales,
+        MultiBlocProvider(
+          providers: [BitcoinPriceFixture.prices()],
+          child: MaterialApp.router(
+            routerConfig: router,
+            theme: AppTheme.themeData(AppThemeType.light),
+            localizationsDelegates: const [
+              ...TransactionsLocalizations.localizationsDelegates,
+              TransactionsLocalizations.delegate,
+              bullUiLocalizationsDelegate,
+            ],
+            supportedLocales: TransactionsLocalizations.supportedLocales,
+          ),
         ),
       );
       await tester.pumpAndSettle();

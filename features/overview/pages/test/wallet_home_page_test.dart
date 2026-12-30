@@ -433,15 +433,15 @@ void main() {
 
     expect(find.text('1,250,000'), findsOneWidget);
     expect(find.text('SATS'), findsOneWidget);
-    expect(find.text('1,000,000'), findsOneWidget);
-    expect(find.text('250,000'), findsOneWidget);
+    expect(find.text('1,000,000 sats'), findsOneWidget);
+    expect(find.text('250,000 sats'), findsOneWidget);
 
     await tester.tap(find.text('1,250,000'));
     await tester.pump();
 
     expect(find.text('0.0125'), findsOneWidget);
     expect(find.text('BTC'), findsOneWidget);
-    expect(find.text('0.01'), findsOneWidget);
-    expect(find.text('0.0025'), findsOneWidget);
+    expect(find.text('0.01 BTC'), findsOneWidget);
+    expect(find.text('0.0025 BTC'), findsOneWidget);
   });
 }

@@ -1,4 +1,5 @@
 import 'package:transactions_pages/transactions_pages.dart';
+import 'package:bitcoin_price/testing.dart';
 
 import 'dart:async';
 import 'dart:io';
@@ -322,11 +323,15 @@ void main() {
                   child: content,
                 )
               : content;
+          final priced = MultiBlocProvider(
+            providers: [BitcoinPriceFixture.prices()],
+            child: amounts,
+          );
           return mempoolLinks == null
-              ? amounts
+              ? priced
               : RepositoryProvider<MempoolLinks>.value(
                   value: mempoolLinks,
-                  child: amounts,
+                  child: priced,
                 );
         },
         theme: AppTheme.themeData(theme),
