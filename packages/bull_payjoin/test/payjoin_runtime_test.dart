@@ -425,6 +425,56 @@ void main() {
   );
 
   test(
+    'the built-in regtest is asked for its keys through its own relay',
+    () async {
+      final asked = <(String, String)>[];
+      final runtime = switch (await open(
+        host: RegtestProfile.fromBuildEnvironment(),
+        ohttpKeysFetcher:
+            ({
+              required ohttpRelayUrl,
+              required directoryUrl,
+              required timeout,
+            }) async {
+              asked.add((ohttpRelayUrl, directoryUrl));
+              throw const FormatException('no keys in this test');
+            },
+      )) {
+        Ok(:final value) => value,
+        Err(:final failure) => throw failure,
+      };
+      addTearDown(runtime.dispose);
+
+      expect(
+        await runtime.payjoin.policy.setActionEnabled(
+          PayjoinAction.receive,
+          enabled: true,
+        ),
+        isA<Ok>(),
+      );
+      final receiver = await runtime.payjoin.receiver.start(
+        StartPayjoinReceiver(
+          walletId: 'wallet',
+          network: BitcoinNetwork.regtest,
+          address: 'bcrt1fixture',
+        ),
+      );
+
+      expect(
+        (receiver as Err<PayjoinReceiverSession, PayjoinFailure>).failure,
+        isNot(isA<PayjoinUnavailableFailure>()),
+      );
+      expect(asked, isNotEmpty);
+      expect(asked.toSet(), {
+        (
+          'https://payjoin-relay.regtest.bull-wallet.com:8041',
+          'https://payjoin.regtest.bull-wallet.com',
+        ),
+      });
+    },
+  );
+
+  test(
     'a profile without a local host refuses regtest operations, not the store',
     () async {
       final production = File('${directory.path}/payjoin.sqlite');

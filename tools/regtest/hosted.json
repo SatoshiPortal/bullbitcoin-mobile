@@ -12,6 +12,8 @@
   "BULL_REGTEST_EXCHANGE_API": "https://api.regtest.bull-wallet.com",
   "BULL_REGTEST_EXCHANGE_ACCOUNTS": "https://accounts.regtest.bull-wallet.com",
   "BULL_REGTEST_EXCHANGE_APP": "https://app.regtest.bull-wallet.com",
+  "BULL_REGTEST_PAYJOIN_DIRECTORY": "https://payjoin.regtest.bull-wallet.com",
+  "BULL_REGTEST_PAYJOIN_RELAY": "https://payjoin-relay.regtest.bull-wallet.com:8041",
   "BULL_ARK_REGTEST_URL": "https://ark.regtest.bull-wallet.com",
   "BULL_ARK_REGTEST_ESPLORA_URL": "https://btc.regtest.bull-wallet.com",
   "BULL_ARK_REGTEST_INITIALIZE_NEW": "true"

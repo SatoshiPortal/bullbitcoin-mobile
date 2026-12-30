@@ -3,14 +3,15 @@
 Usage: python3 tools/regtest/check_hosted.py tools/regtest/hosted.json
 
 Every check only reads: Esplora, explorer and Electrum tips, the Boltz version and its
-websocket handshake, the Blindbit index, the Ark server, the exchange's sites
-when the file names them and, when it names one and TOR_SOCKS=host:port a Tor
-SOCKS proxy, the RecoverBull key server info. The exchange and the key server may
-ask for the regtest login, which this check never sends. Exits non-zero on any
-failure.
+websocket handshake, the Blindbit index, the Payjoin directory through its relay,
+the Ark server, the exchange's sites when the file names them and, when it names
+one and TOR_SOCKS=host:port a Tor SOCKS proxy, the RecoverBull key server info.
+The exchange and the key server may ask for the regtest login, which this check
+never sends. Exits non-zero on any failure.
 """
 
 import base64
+import http.client
 import json
 import os
 import socket
@@ -86,6 +87,45 @@ def websocket(url):
     return status
 
 
+def payjoin(directory, relay):
+    """Reads the directory's OHTTP keys through the relay, as the app does."""
+    target = urllib.parse.urlsplit(directory)
+    proxy = urllib.parse.urlsplit(relay)
+    authority = f"{target.hostname}:{target.port or 443}"
+    connection = http.client.HTTPSConnection(proxy.hostname, proxy.port or 443, timeout=TIMEOUT)
+    connection.connect()
+    connection.sock.sendall(f"CONNECT {authority} HTTP/1.1\r\nHost: {authority}\r\n\r\n".encode())
+    head = b""
+    while b"\r\n\r\n" not in head:
+        chunk = connection.sock.recv(1)
+        assert chunk, "relay closed the connection"
+        head += chunk
+    assert b" 200" in head.splitlines()[0], head.splitlines()[0]
+    tls = ssl.MemoryBIO(), ssl.MemoryBIO()
+    inner = ssl.create_default_context().wrap_bio(*tls, server_hostname=target.hostname)
+
+    def pump(step):
+        while True:
+            try:
+                return step()
+            except ssl.SSLWantReadError:
+                connection.sock.sendall(tls[1].read())
+                data = connection.sock.recv(65536)
+                assert data, "relay closed the tunnel"
+                tls[0].write(data)
+
+    pump(inner.do_handshake)
+    inner.write(
+        f"GET /.well-known/ohttp-gateway HTTP/1.1\r\nHost: {target.hostname}\r\n"
+        "Accept: application/ohttp-keys\r\nConnection: close\r\n\r\n".encode()
+    )
+    connection.sock.sendall(tls[1].read())
+    status = pump(lambda: inner.read(4096)).splitlines()[0].decode()
+    connection.close()
+    assert " 200" in status, status
+    return status
+
+
 def ark(url):
     status, _ = get(url)
     assert status < 400
@@ -140,6 +180,11 @@ def main():
         ("Boltz API", boltz, defines["BULL_REGTEST_BOLTZ_API"]),
         ("Boltz websocket", websocket, defines["BULL_REGTEST_BOLTZ_WS"]),
         ("Blindbit", blindbit, defines["BULL_REGTEST_BLINDBIT"]),
+        (
+            "Payjoin through its relay",
+            lambda directory: payjoin(directory, defines["BULL_REGTEST_PAYJOIN_RELAY"]),
+            defines["BULL_REGTEST_PAYJOIN_DIRECTORY"],
+        ),
         ("Ark server", ark, defines["BULL_ARK_REGTEST_URL"]),
     ]
     checks += [

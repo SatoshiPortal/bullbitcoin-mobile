@@ -40,6 +40,10 @@ final class RegtestProfile {
   /// The Silent Payments index, or null when this regtest has none.
   final Uri? blindbit;
 
+  /// The Payjoin directory and its relay, set together. Null on a local
+  /// fixture, whose Payjoin servers have a pinned certificate instead.
+  final ({Uri directory, Uri relay})? payjoin;
+
   const RegtestProfile._({
     required this.host,
     required this.electrumBitcoin,
@@ -53,6 +57,7 @@ final class RegtestProfile {
     required this.recoverBull,
     required this.recoverBullUsesLocalFixture,
     required this.blindbit,
+    required this.payjoin,
     required this.exchange,
   });
 
@@ -66,6 +71,8 @@ final class RegtestProfile {
   static const _boltzWs = 'BULL_REGTEST_BOLTZ_WS';
   static const _recoverBull = 'BULL_REGTEST_RECOVERBULL';
   static const _blindbit = 'BULL_REGTEST_BLINDBIT';
+  static const _payjoinDirectory = 'BULL_REGTEST_PAYJOIN_DIRECTORY';
+  static const _payjoinRelay = 'BULL_REGTEST_PAYJOIN_RELAY';
   static const _exchangeApi = 'BULL_REGTEST_EXCHANGE_API';
   static const _exchangeAccounts = 'BULL_REGTEST_EXCHANGE_ACCOUNTS';
   static const _exchangeApp = 'BULL_REGTEST_EXCHANGE_APP';
@@ -83,6 +90,8 @@ final class RegtestProfile {
     _recoverBull:
         'http://ait7jqiiv2gobns4t7cjg2mlalnsguxhahoeqiezux4ktajbev2uslyd.onion',
     _blindbit: 'https://blindbit.regtest.bull-wallet.com',
+    _payjoinDirectory: 'https://payjoin.regtest.bull-wallet.com',
+    _payjoinRelay: 'https://payjoin-relay.regtest.bull-wallet.com:8041',
     _exchangeApi: 'https://api.regtest.bull-wallet.com',
     _exchangeAccounts: 'https://accounts.regtest.bull-wallet.com',
     _exchangeApp: 'https://app.regtest.bull-wallet.com',
@@ -107,6 +116,8 @@ final class RegtestProfile {
     _boltzWs: String.fromEnvironment(_boltzWs),
     _recoverBull: String.fromEnvironment(_recoverBull),
     _blindbit: String.fromEnvironment(_blindbit),
+    _payjoinDirectory: String.fromEnvironment(_payjoinDirectory),
+    _payjoinRelay: String.fromEnvironment(_payjoinRelay),
     _exchangeApi: String.fromEnvironment(_exchangeApi),
     _exchangeAccounts: String.fromEnvironment(_exchangeAccounts),
     _exchangeApp: String.fromEnvironment(_exchangeApp),
@@ -250,6 +261,7 @@ final class RegtestProfile {
       recoverBullUsesLocalFixture:
           local != null && defines[_recoverBull]?.isNotEmpty != true,
       blindbit: find(_blindbit, http, 'http', 8000),
+      payjoin: _payjoinOf(selected),
       exchange: _exchangeOf(selected),
     );
   }
@@ -278,6 +290,19 @@ final class RegtestProfile {
       (null, null, null) => null,
       _ => throw ArgumentError(
         'Set $_exchangeApi, $_exchangeAccounts and $_exchangeApp together',
+      ),
+    };
+  }
+
+  static ({Uri directory, Uri relay})? _payjoinOf(Map<String, String> defines) {
+    return switch ((
+      _siteOf(defines, _payjoinDirectory),
+      _siteOf(defines, _payjoinRelay),
+    )) {
+      (final directory?, final relay?) => (directory: directory, relay: relay),
+      (null, null) => null,
+      _ => throw ArgumentError(
+        'Set both $_payjoinDirectory and $_payjoinRelay',
       ),
     };
   }

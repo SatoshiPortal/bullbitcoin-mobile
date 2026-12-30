@@ -8,6 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:preferences/preferences.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 class _MockSettingsCubit extends Mock implements SettingsCubit {}
 
@@ -93,6 +95,34 @@ void main() {
       findsNWidgets(PayjoinConstants.serverUrls.length),
     );
   });
+
+  for (final (environment, shown, hidden) in [
+    (Environment.mainnet, 'pj.bullbitcoin.com', 'payjoin.regtest'),
+    (Environment.regtest, 'payjoin.regtest.bull-wallet.com', 'pj.'),
+  ]) {
+    testWidgets('lists the servers used on $environment', (tester) async {
+      when(() => settingsCubit.state).thenReturn(
+        SettingsState(
+          storedSettings: SettingsEntity(
+            environment: environment,
+            bitcoinUnit: BitcoinUnit.sats,
+            currencyCode: 'USD',
+          ),
+          payjoinPolicy: PayjoinPolicy.defaults(),
+        ),
+      );
+      await tester.pumpWidget(_buildPage(settingsCubit));
+
+      expect(find.text(shown), findsOneWidget);
+      expect(find.textContaining(hidden), findsNothing);
+      if (environment == Environment.regtest) {
+        expect(
+          find.text('payjoin-relay.regtest.bull-wallet.com:8041'),
+          findsOneWidget,
+        );
+      }
+    });
+  }
 
   testWidgets('rejects the same minimum above the ceiling as the atlas', (
     tester,

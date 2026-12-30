@@ -127,6 +127,7 @@ Future<Result<PayjoinLifecycle, PayjoinFailure>> openPayjoinWithStorage({
     final pdk = PdkPayjoinDatasource(
       regtestProfile: regtestProfile,
       hasRegtestFixture: localProfile != null,
+      regtestServers: selected?.payjoin,
       ohttpKeysFetcher: ohttpKeysFetcher,
       dio:
           sessionDio ??

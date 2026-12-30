@@ -118,10 +118,11 @@ The old keys are silently ignored on rebuild. To migrate, replace each old key (
 | `RECOVERBULL` | `BULL_REGTEST_RECOVERBULL` | `https`, or `http` to an onion service; always uses embedded Tor, regardless of the loopback proxy preference. Optional: without it, encrypted-vault recovery is unavailable |
 | - | `BULL_REGTEST_BLINDBIT` | `http` or `https`. Optional: without it, Silent Payments looks its servers up at runtime |
 | - | `BULL_REGTEST_EXCHANGE_API`, `BULL_REGTEST_EXCHANGE_ACCOUNTS`, `BULL_REGTEST_EXCHANGE_APP` | `https`, all three or none. Optional: without them, regtest has no exchange. Swaps run by the exchange stay off on regtest |
+| - | `BULL_REGTEST_PAYJOIN_DIRECTORY`, `BULL_REGTEST_PAYJOIN_RELAY` | `https`, both or none. Optional: without them, Payjoin on regtest needs `BULL_REGTEST_HOST` |
 
 Service URLs must include a host and must not contain credentials, whitespace, a query or a fragment.
 
-`make regtest-hosted-check` checks that the built-in regtest is reachable. Its RecoverBull key server and its exchange (API, sign-in and web app) ask for the regtest login, entered in the app under Settings > Danger Zone > Regtest credentials. The app sends that login only to Bull Bitcoin's regtest servers. Its Payjoin directory is not built in yet.
+`make regtest-hosted-check` checks that the built-in regtest is reachable. Its RecoverBull key server and its exchange (API, sign-in and web app) ask for the regtest login, entered in the app under Settings > Danger Zone > Regtest credentials. The app sends that login only to Bull Bitcoin's regtest servers.
 
 Payjoin on Regtest requires a local host for its logical HTTPS endpoints `localhost:8040` and `127.0.0.1:8041`. Pass `BULL_PAYJOIN_CERT_DER_BASE64` and `BULL_PAYJOIN_CERT_SHA256` as build defines for the approved fixture certificate. Missing or mismatched trust disables Regtest Payjoin without weakening TLS.
 

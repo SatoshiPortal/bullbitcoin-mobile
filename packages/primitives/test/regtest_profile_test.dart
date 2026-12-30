@@ -122,6 +122,35 @@ void main() {
     }
   });
 
+  test('Payjoin needs a directory and a relay, over HTTPS', () {
+    const payjoin = {
+      'BULL_REGTEST_PAYJOIN_DIRECTORY': 'https://directory.example.invalid',
+      'BULL_REGTEST_PAYJOIN_RELAY': 'https://relay.example.invalid:8041',
+    };
+    expect(
+      _profile().payjoin?.directory.host,
+      'payjoin.regtest.bull-wallet.com',
+    );
+    expect(_profile(defines: _explicit).payjoin, isNull);
+    expect(_profile(host: 'localhost').payjoin, isNull);
+    expect(
+      _profile(defines: {..._explicit, ...payjoin}).payjoin?.relay.port,
+      8041,
+    );
+    for (final name in payjoin.keys) {
+      expect(
+        () => _profile(defines: {..._explicit, ...payjoin, name: ''}),
+        throwsArgumentError,
+      );
+      expect(
+        () => _profile(
+          defines: {..._explicit, ...payjoin, name: 'http://example.invalid'},
+        ),
+        throwsArgumentError,
+      );
+    }
+  });
+
   test('only the built-in regtest has explorers unless they are set', () {
     expect(
       _profile().explorerBitcoin,

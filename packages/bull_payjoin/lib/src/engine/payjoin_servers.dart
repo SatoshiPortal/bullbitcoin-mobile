@@ -18,12 +18,34 @@ class PayjoinRelayUnavailableException implements Exception {
 ///
 /// Throws [PayjoinRelayUnavailableException] rather than returning an empty
 /// list, so no caller can mistake "no safe relay" for "no constraint".
-List<Uri> allowedRelays(String payjoinUri, {required List<Uri> servers}) {
+List<Uri> allowedRelays(
+  String payjoinUri, {
+  required List<Uri> servers,
+  Uri? relay,
+}) {
   final directory = payjoinDirectoryOf(payjoinUri);
   if (directory == null) {
     throw const PayjoinRelayUnavailableException('no payjoin directory in URI');
   }
-  return relaysOutsideDomainOf(directory, servers: servers);
+  return relaysOf(directory, servers: servers, relay: relay);
+}
+
+/// The servers that may relay a request to [directory]: [relaysOutsideDomainOf]
+/// it, or only [relay] when [servers] have a relay of their own. The regtest
+/// has one operator for both roles, so it makes no claim of separation, and
+/// its relay reaches no other directory.
+List<Uri> relaysOf(
+  Uri directory, {
+  required List<Uri> servers,
+  required Uri? relay,
+}) {
+  if (relay == null) return relaysOutsideDomainOf(directory, servers: servers);
+  if (!servers.any((server) => server.origin == directory.origin)) {
+    throw const PayjoinRelayUnavailableException(
+      'the relay serves another directory',
+    );
+  }
+  return [relay];
 }
 
 /// Every one of [servers] outside the domain of [directory]. Used directly

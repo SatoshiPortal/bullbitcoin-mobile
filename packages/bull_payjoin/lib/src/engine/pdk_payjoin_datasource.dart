@@ -94,6 +94,7 @@ class PdkPayjoinDatasource {
   // store. A build without that trust leaves this null, and only a regtest
   // operation observes it.
   final PayjoinRegtestProfile? _regtestProfile;
+  final ({core.Uri directory, core.Uri relay})? _regtestServers;
   final bool _hasRegtestFixture;
   _NetworkTransport? _regtestTransport;
   final StreamController<PayjoinReceiverModel> _payjoinRequestedController;
@@ -150,6 +151,7 @@ class PdkPayjoinDatasource {
 
   PdkPayjoinDatasource({
     this._regtestProfile,
+    this._regtestServers,
     this._hasRegtestFixture = false,
     List<core.Uri>? servers,
     Random? random,
@@ -185,6 +187,15 @@ class PdkPayjoinDatasource {
     }
     final built = _regtestTransport;
     if (built != null) return built;
+    if (_regtestServers case (:final directory, :final relay)) {
+      // Public servers with ordinary certificates: the production client.
+      return _regtestTransport = _NetworkTransport(
+        servers: [directory],
+        relay: relay,
+        dio: _dio,
+        fetchOhttpKeys: _fetchOhttpKeys,
+      );
+    }
     final profile = _regtestProfile;
     if (profile == null) {
       throw PayjoinNetworkUnavailableException(
@@ -299,7 +310,7 @@ class PdkPayjoinDatasource {
           ensureActive();
           final keys = await _throughRelays(
             directory,
-            relaysOutsideDomainOf(directory, servers: transport.servers),
+            transport.relaysFor(directory),
             (relay) async {
               ensureActive();
               final remaining = timeout - elapsed.elapsed;
@@ -360,10 +371,14 @@ class PdkPayjoinDatasource {
     Future<T> Function(String relay) request, {
     CancelToken? cancelToken,
   }) {
-    final servers = _transportFor(network).servers;
+    final transport = _transportFor(network);
     return _throughRelays(
       payjoinDirectoryOf(payjoinUri),
-      allowedRelays(payjoinUri, servers: servers),
+      allowedRelays(
+        payjoinUri,
+        servers: transport.servers,
+        relay: transport.relay,
+      ),
       request,
       cancelToken: cancelToken,
     );
@@ -586,10 +601,8 @@ class PdkPayjoinDatasource {
       );
     }
     final transport = _transportFor(network);
-    final relays = relaysOutsideDomainOf(
-      core.Uri.parse(directory),
-      servers: transport.servers,
-    )..shuffle(_random);
+    final relays = transport.relaysFor(core.Uri.parse(directory))
+      ..shuffle(_random);
     final cancellation = CancelToken();
     _receiverPqPosts.add(cancellation);
     final totalBudget = Duration(microseconds: budget);
@@ -694,10 +707,8 @@ class PdkPayjoinDatasource {
   ) async {
     final transport = _transportFor(network);
     // Same relay separation as other session requests, using the original protocol endpoint.
-    final relays = relaysOutsideDomainOf(
-      core.Uri.parse(uri.pjEndpoint()),
-      servers: transport.servers,
-    )..shuffle(_random);
+    final relays = transport.relaysFor(core.Uri.parse(uri.pjEndpoint()))
+      ..shuffle(_random);
     final cancelToken = CancelToken();
     _senderPqFetches.add(cancelToken);
     final timer = Timer(_senderPqKeyBudget, cancelToken.cancel);
@@ -1946,6 +1957,10 @@ List<String> _decodeEvents(
 /// One network's way of reaching its directories.
 final class _NetworkTransport {
   final List<core.Uri> servers;
+
+  /// The only relay of a regtest whose one directory and relay have fixed
+  /// roles; null when every server may relay for another domain.
+  final core.Uri? relay;
   final Dio dio;
   final OhttpKeysFetcher fetchOhttpKeys;
 
@@ -1954,8 +1969,12 @@ final class _NetworkTransport {
 
   const _NetworkTransport({
     required this.servers,
+    this.relay,
     required this.dio,
     required this.fetchOhttpKeys,
     this.owned,
   });
+
+  List<core.Uri> relaysFor(core.Uri directory) =>
+      relaysOf(directory, servers: servers, relay: relay);
 }
