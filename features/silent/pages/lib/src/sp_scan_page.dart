@@ -163,7 +163,7 @@ class SpScanPage extends StatelessWidget {
   }
 }
 
-enum SpScanStatusKind { error, caughtUp, resume }
+enum SpScanStatusKind { error, caughtUp, resume, retrying }
 
 enum SpScanPhaseDisplay { receiving, checkingSpends }
 
@@ -241,6 +241,22 @@ class SpScanStatusSection extends StatelessWidget {
        onAction = onScan,
        onDismiss = null;
 
+  /// The scanner lost its server with no pass under way and is started again
+  /// by itself: there is no progress to show, only [message] and Stop.
+  const SpScanStatusSection.retrying({
+    super.key,
+    required String message,
+    required VoidCallback this.onStop,
+  }) : kind = SpScanStatusKind.retrying,
+       errorMessage = message,
+       isTipUnavailable = false,
+       isAutoScanEnabled = true,
+       blocksBehind = null,
+       blocksPerDay = 144,
+       lastDurationSecs = null,
+       onAction = null,
+       onDismiss = null;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
@@ -250,6 +266,7 @@ class SpScanStatusSection extends StatelessWidget {
       SpScanStatusKind.error => BullStatusTone.error,
       SpScanStatusKind.caughtUp => BullStatusTone.success,
       SpScanStatusKind.resume => BullStatusTone.neutral,
+      SpScanStatusKind.retrying => BullStatusTone.warning,
     };
     final title = switch (kind) {
       SpScanStatusKind.error =>
@@ -264,6 +281,7 @@ class SpScanStatusSection extends StatelessWidget {
         blocksBehind != null
             ? loc.silentScanBlocksBehind(blocksBehind ?? 0)
             : loc.silentWalletScanUnknown,
+      SpScanStatusKind.retrying => errorMessage ?? loc.silentScanRetrying,
     };
     final detail = switch (kind) {
       SpScanStatusKind.resume when blocksBehind != null =>
@@ -286,6 +304,8 @@ class SpScanStatusSection extends StatelessWidget {
       SpScanStatusKind.error => loc.retry,
       SpScanStatusKind.caughtUp ||
       SpScanStatusKind.resume => loc.silentScanStartButton,
+      // Always on, so the action above already is Stop.
+      SpScanStatusKind.retrying => null,
     };
     final muted = type.body.copyWith(color: colors.textMuted);
     final summary = SingleChildScrollView(

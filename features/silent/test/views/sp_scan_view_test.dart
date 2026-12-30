@@ -152,7 +152,49 @@ void main() {
     await loadWith(tester, spWalletData());
 
     expect(find.text("Can't reach the server. Retrying…"), findsOneWidget);
+    // The pass it was in keeps its progress.
+    expect(find.text('56%'), findsOneWidget);
     expect(_label('Stop'), findsOneWidget);
+  });
+
+  testWidgets('a synced wallet that lost its server shows no progress figure', (
+    tester,
+  ) async {
+    // What a scanner waiting at the tip leaves behind when it fails: the tip
+    // it had reached, and no pass.
+    harness.scan(
+      const SpScanStatus(
+        activity: SpScanActivity.retrying,
+        to: 9,
+        failure: SilentBackendUnreachable('HTTP GET failed: unreachable'),
+      ),
+    );
+    await loadWith(tester, spWalletData());
+
+    expect(find.text("Can't reach the server. Retrying…"), findsOneWidget);
+    expect(find.text('0%'), findsNothing);
+    expect(find.text('Scanning'), findsNothing);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(_label('Stop'), findsOneWidget);
+  });
+
+  testWidgets('Stop while retrying with no pass turns scanning off', (
+    tester,
+  ) async {
+    harness.scan(
+      const SpScanStatus(
+        activity: SpScanActivity.retrying,
+        to: 9,
+        failure: SilentBackendUnreachable('HTTP GET failed: unreachable'),
+      ),
+    );
+    await loadWith(tester, spWalletData());
+
+    await tester.tap(_label('Stop'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(harness.autoScanRepo.isEnabledNow, isFalse);
   });
 
   testWidgets('never scanned with bounds shows the start-height chooser', (

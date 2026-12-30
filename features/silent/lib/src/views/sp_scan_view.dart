@@ -32,6 +32,23 @@ class SpScanView extends StatelessWidget {
     void turnOff() => unawaited(cubit.setAutoScanEnabled(isEnabled: false));
     if (state.isScanning) {
       final loc = SilentLocalizations.of(context);
+      // A scanner that failed is started again by itself: say so, in place of
+      // the failure it is recovering from.
+      final retrying = !state.isRetryingScan
+          ? null
+          : state.scan.failure is SilentBackendUnreachable
+          ? loc.silentScanReconnecting
+          : loc.silentScanRetrying;
+      // It failed with no pass under way, most often a synced wallet that lost
+      // its server: there is no progress to show, only that it is retrying.
+      if (retrying != null && state.scanPhase == null) {
+        return SpScanPage(
+          content: SpScanStatusSection.retrying(
+            message: retrying,
+            onStop: turnOff,
+          ),
+        );
+      }
       return SpScanPage(
         content: SpScanProgressSection(
           phase: switch (state.scanPhase) {
@@ -44,13 +61,7 @@ class SpScanView extends StatelessWidget {
           targetBlock: state.scanTo,
           startTime: state.scanStartTime,
           etaSecs: state.scanEtaSecs,
-          // A scanner that failed is started again by itself: say so, in
-          // place of the failure it is recovering from.
-          error: state.isRetryingScan
-              ? (state.scan.failure is SilentBackendUnreachable
-                    ? loc.silentScanReconnecting
-                    : loc.silentScanRetrying)
-              : state.error?.toTranslated(context),
+          error: retrying ?? state.error?.toTranslated(context),
           onStop: turnOff,
         ),
       );
