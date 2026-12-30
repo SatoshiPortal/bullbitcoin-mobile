@@ -440,14 +440,14 @@ void main() {
         'From': 'Ark',
         'To': destination,
         'Fees': '−100 sats',
-        'Total debit': '−1,000 sats',
+        'Total sent': '−1,000 sats',
       });
       final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
       expect(
         (hero.amount, hero.sign, hero.status),
         ('900', BullAmountSign.debit, null),
       );
-      expect(details(tester).keys, ['From', 'To', 'Fees', 'Total debit']);
+      expect(details(tester).keys, ['From', 'To', 'Fees', 'Total sent']);
       expect(find.textContaining('+'), findsNothing);
       await tester.tap(find.bySemanticsLabel('Fees: −100 sats'));
       await tester.pumpAndSettle();
@@ -516,7 +516,7 @@ void main() {
         tester.widget<BullAmountHero>(find.byType(BullAmountHero)).amount,
         '1,900',
       );
-      expect(details(tester)['Total debit'], '−2,000 sats');
+      expect(details(tester)['Total sent'], '−2,000 sats');
       cancelAction(tester)();
       await frame(tester);
       expect(input(tester, 1).value, '2000');

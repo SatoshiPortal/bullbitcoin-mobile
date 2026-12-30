@@ -140,11 +140,11 @@
   "txDetailsFromWallet": "Từ {wallet}",
   "txDetailsFeeDetails": "Chi tiết phí",
   "txDetailsTotalFees": "Tổng phí",
-  "txDetailsLockupNetworkFee": "Phí mạng khóa tiền",
+  "txDetailsLockupNetworkFee": "Phí mạng vào swap",
   "txDetailsRefundNetworkFee": "Phí mạng hoàn tiền",
   "txDetailsFeeExplanation": "Phí hiển thị là của khoản thanh toán này.",
-  "txDetailsExpectedCredit": "Khoản dự kiến nhận",
-  "txDetailsOriginalFunding": "Tiền nạp ban đầu",
+  "txDetailsExpectedCredit": "Khoản thanh toán dự kiến",
+  "txDetailsOriginalFunding": "Số tiền đã gửi",
   "txDetailsLoading": "Đang tải",
   "transactionLabelReceiveNetworkFee": "Phí mạng nhận",
   "transactionLabelServerNetworkFees": "Phí mạng của máy chủ",
@@ -167,5 +167,9 @@
   "swapSettingsZeroConfWarningTitle": "Chấp nhận thanh toán chưa xác nhận?",
   "swapSettingsZeroConfWarningMessage": "Swap của bạn được hoàn tất trước khi khoản thanh toán của nhà cung cấp swap được xác nhận. Cho đến khi được xác nhận, khoản thanh toán đó vẫn có thể bị thay thế và bạn có thể mất tiền của swap.",
   "swapSettingsZeroConfWarningConfirm": "Chấp nhận rủi ro",
-  "swapSettingsZeroConfWarningCancel": "Giữ tắt"
+  "swapSettingsZeroConfWarningCancel": "Giữ tắt",
+  "swapReviewTotalDebit": "Tổng đã gửi",
+  "swapRescueOwnLockupLabel": "Bạn đã gửi",
+  "swapRescueProviderLockupLabel": "Giữ cho bạn",
+  "swapReviewQuoteAdjustment": "Tỷ giá thay đổi"
 }

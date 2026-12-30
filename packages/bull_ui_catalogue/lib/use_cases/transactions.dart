@@ -58,7 +58,7 @@ Widget transactionAmount(BuildContext context) => _frame(
         unit: 'sats',
         sign: BullAmountSign.credit,
         fiat: r'$60.08',
-        status: 'Credited to destination',
+        status: 'Amount received',
         statusTone: BullStatusTone.success,
         compact: true,
       ),

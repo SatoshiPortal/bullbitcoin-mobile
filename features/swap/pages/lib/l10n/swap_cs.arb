@@ -410,11 +410,11 @@
   "txDetailsFromWallet": "Z peněženky {wallet}",
   "txDetailsFeeDetails": "Podrobnosti o poplatcích",
   "txDetailsTotalFees": "Celkové poplatky",
-  "txDetailsLockupNetworkFee": "Síťový poplatek za uzamčení",
+  "txDetailsLockupNetworkFee": "Síťový poplatek do swapu",
   "txDetailsRefundNetworkFee": "Síťový poplatek za vrácení",
   "txDetailsFeeExplanation": "Zobrazené poplatky se týkají této platby.",
-  "txDetailsExpectedCredit": "Očekávané připsání",
-  "txDetailsOriginalFunding": "Původní financování",
+  "txDetailsExpectedCredit": "Očekávaná platba",
+  "txDetailsOriginalFunding": "Částka odeslána",
   "txDetailsLoading": "Načítání",
   "transactionLabelReceiveNetworkFee": "Obdržet Síťový poplatek",
   "transactionLabelServerNetworkFees": "Server Síťové poplatky",
@@ -439,5 +439,9 @@
   "swapSettingsZeroConfWarningTitle": "Přijímat nepotvrzené platby?",
   "swapSettingsZeroConfWarningMessage": "Váš swap se dokončí dříve, než je platba poskytovatele swapu potvrzena. Dokud není potvrzena, může být tato platba ještě nahrazena a mohli byste přijít o prostředky swapu.",
   "swapSettingsZeroConfWarningConfirm": "Přijmout riziko",
-  "swapSettingsZeroConfWarningCancel": "Nechat vypnuté"
+  "swapSettingsZeroConfWarningCancel": "Nechat vypnuté",
+  "swapReviewTotalDebit": "Celkem odesláno",
+  "swapRescueOwnLockupLabel": "Odeslali jste",
+  "swapRescueProviderLockupLabel": "Drženo pro vás",
+  "swapReviewQuoteAdjustment": "Změna kurzu"
 }

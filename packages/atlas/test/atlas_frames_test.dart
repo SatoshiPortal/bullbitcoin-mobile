@@ -2389,7 +2389,7 @@ void main() {
         'Change',
         'Fee rate',
         'Fees',
-        'Total debit',
+        'Total sent',
       ]);
       expect(items.every((item) => item.mutedLabel), isTrue);
       await tester.tap(
@@ -5678,13 +5678,13 @@ void main() {
     await tester.tap(fees);
     await tester.pumpAndSettle();
     final feeLabels = [
-      'Lockup network fee',
+      'Network fee to swap',
       'Receive network fee',
       'Server network fees',
       'Swap fee (0.25%)',
       'Total fees',
-      'Original funding',
-      'Total debit',
+      'Amount sent',
+      'Total sent',
     ];
     for (var i = 1; i < feeLabels.length; i++) {
       expect(
@@ -5714,10 +5714,10 @@ void main() {
     );
     expect(status.data.progress.completed, 0);
     expect(status.data.progress.steps, [
-      'Sending lockup',
-      'Lockup sent',
-      'Claimable',
-      'Claim broadcast',
+      'Sending to swap',
+      'Sent to swap',
+      'Ready to claim',
+      'Claim sent',
       'Confirmed',
     ]);
     await tester.tap(find.widgetWithText(BullButton, 'DETAILS'));
@@ -6181,7 +6181,7 @@ void main() {
     expect(fees.estimate, isTrue);
     expect(fees.total.resolve(context), '−856 sats');
     expect(_feeLines(context, fees.afterTotal), [
-      (label: 'Lockup amount', value: '−100,000 sats'),
+      (label: 'Amount sent to swap', value: '−100,000 sats'),
     ]);
   });
 
@@ -6358,14 +6358,14 @@ void main() {
         everyElement(endsWith(' CAD')),
       );
       expect(_feeLines(context, fee.fees), [
-        (label: 'Lockup network fee', value: '−400 sats'),
+        (label: 'Network fee to swap', value: '−400 sats'),
         (label: 'Receive network fee', value: '−23 sats'),
         (label: 'Server network fees', value: '−178 sats'),
         (label: 'Swap fee (0.25%)', value: '−318 sats'),
-        if (adjustment != null) (label: 'Fee adjustment', value: adjustment),
+        if (adjustment != null) (label: 'Fee change', value: adjustment),
       ]);
       expect(_feeLines(context, fee.afterTotal), [
-        (label: 'Lockup amount', value: '−125,000 sats'),
+        (label: 'Amount sent to swap', value: '−125,000 sats'),
         if (received != null) (label: 'Received', value: received),
       ]);
       final feeLink = find.bySemanticsLabel('Fees: $total');
@@ -6373,7 +6373,7 @@ void main() {
       await tester.tap(feeLink);
       await tester.pumpAndSettle();
       expect(find.text(totalLabel), findsOneWidget);
-      expect(find.text('Lockup amount'), findsOneWidget);
+      expect(find.text('Amount sent to swap'), findsOneWidget);
       expect(
         find.text('Received'),
         received == null ? findsNothing : findsOneWidget,
@@ -6531,8 +6531,8 @@ void main() {
       'Transfer ID',
       'Type',
       'Transfer status',
-      'Locked for you',
-      'You locked',
+      'Held for you',
+      'You sent',
       'Route',
     ];
     for (var i = 1; i < details.length; i++) {

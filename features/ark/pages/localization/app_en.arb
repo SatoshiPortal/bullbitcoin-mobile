@@ -122,7 +122,7 @@
   "@exitedState": {},
   "unknownState": "Unknown",
   "@unknownState": {},
-  "claimableHeight": "Claimable at block",
+  "claimableHeight": "Ready to claim at block",
   "@claimableHeight": {},
   "claimTxid": "Claim transaction",
   "@claimTxid": {},
@@ -182,7 +182,7 @@
   "@exitStatusNone": {},
   "exitStatusPending": "Pending",
   "@exitStatusPending": {},
-  "exitStatusClaimable": "Claimable",
+  "exitStatusClaimable": "Ready to claim",
   "@exitStatusClaimable": {},
   "exitStatusSubmitted": "Claiming",
   "@exitStatusSubmitted": {},
@@ -204,11 +204,11 @@
   "@operationPending": {},
   "operationCompleted": "Completed",
   "@operationCompleted": {},
-  "operationFundingSent": "Funding sent",
+  "operationFundingSent": "Sent",
   "@operationFundingSent": {},
-  "operationSendingFunding": "Sending funding",
+  "operationSendingFunding": "Sending",
   "@operationSendingFunding": {},
-  "operationFundingUnknown": "Funding outcome unknown",
+  "operationFundingUnknown": "Sending status unknown",
   "@operationFundingUnknown": {},
   "operationFailed": "Failed",
   "@operationFailed": {},
@@ -557,7 +557,7 @@
   "@boardArkFee": {
     "description": "Fee the Ark server charges to board, from the funding review"
   },
-  "boardTotalDebit": "Total debited",
+  "boardTotalDebit": "Total sent",
   "@boardTotalDebit": {
     "description": "Amount plus miner fee taken from the on-chain source wallet"
   },
@@ -1220,7 +1220,7 @@
   "@detailsPaymentSent": {
     "description": "Transaction details: Ark payment sent"
   },
-  "detailsExpectedCredit": "Expected credit",
+  "detailsExpectedCredit": "Expected payment",
   "@detailsExpectedCredit": {
     "description": "A label in transaction details"
   },
@@ -1236,7 +1236,7 @@
   "@sendReviewFees": {
     "description": "Confirmation: label for the fee breakdown link"
   },
-  "sendTotalDebited": "Total debit",
+  "sendTotalDebited": "Total sent",
   "@sendTotalDebited": {
     "description": "Confirmation: total amount debited from the source wallet"
   },
@@ -1797,7 +1797,7 @@
   "@arkBoardArkFee": {
     "description": "Fee the Ark server charges to board, from the funding review"
   },
-  "arkSendTotalDebited": "Total debit",
+  "arkSendTotalDebited": "Total sent",
   "@arkSendTotalDebited": {
     "description": "Confirmation: total amount debited from the source wallet"
   },
@@ -1906,7 +1906,7 @@
   "@arkExitStatusNone": {},
   "arkExitStatusPending": "Pending",
   "@arkExitStatusPending": {},
-  "arkExitStatusClaimable": "Claimable",
+  "arkExitStatusClaimable": "Ready to claim",
   "@arkExitStatusClaimable": {},
   "arkExitStatusSubmitted": "Claiming",
   "@arkExitStatusSubmitted": {},

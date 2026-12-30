@@ -308,9 +308,9 @@
   },
   "sendBalance": "Balance",
   "@sendBalance": {},
-  "txDetailsLockupNetworkFee": "Lockup network fee",
+  "txDetailsLockupNetworkFee": "Network fee to swap",
   "@txDetailsLockupNetworkFee": {
-    "description": "Transaction details: Lockup network fee"
+    "description": "Transaction details: Network fee to swap"
   },
   "amountHiddenSemantics": "Amount hidden",
   "@amountHiddenSemantics": {
