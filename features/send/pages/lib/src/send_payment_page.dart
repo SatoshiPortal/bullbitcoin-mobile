@@ -172,12 +172,10 @@ Widget sendWalletPicker(
       BullPickerItem(
         value: wallet.id,
         label: wallet.label,
-        leading: BullIcon(
-          wallet.liquid ? BullIcons.waterDrop : BullIcons.currencyBitcoin,
-          size: 22,
-          color: wallet.liquid
-              ? context.bull.liquidTeal
-              : context.bull.bitcoinOrange,
+        leading: BullWalletBadge(
+          kind: wallet.liquid
+              ? BullWalletBadgeKind.liquid
+              : BullWalletBadgeKind.bitcoin,
         ),
       ),
   ],

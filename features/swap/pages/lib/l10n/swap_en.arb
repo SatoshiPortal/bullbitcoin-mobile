@@ -809,11 +809,11 @@
       }
     }
   },
-  "swapRescueProviderLockupLabel": "Locked for you",
+  "swapRescueProviderLockupLabel": "Held for you",
   "@swapRescueProviderLockupLabel": {
     "description": "Rescue details row: the amount the swap provider locked on chain for the user"
   },
-  "swapRescueOwnLockupLabel": "You locked",
+  "swapRescueOwnLockupLabel": "You sent",
   "@swapRescueOwnLockupLabel": {
     "description": "Rescue details row: the amount the user locked on chain"
   },
@@ -870,9 +870,9 @@
   "@txDetailsTotalFees": {
     "description": "Transaction details: Total fees"
   },
-  "txDetailsLockupNetworkFee": "Lockup network fee",
+  "txDetailsLockupNetworkFee": "Network fee to swap",
   "@txDetailsLockupNetworkFee": {
-    "description": "Transaction details: Lockup network fee"
+    "description": "Transaction details: Network fee to swap"
   },
   "txDetailsRefundNetworkFee": "Refund network fee",
   "@txDetailsRefundNetworkFee": {
@@ -882,13 +882,13 @@
   "@txDetailsFeeExplanation": {
     "description": "Transaction details: Fee amounts shown are for this payment."
   },
-  "txDetailsExpectedCredit": "Expected credit",
+  "txDetailsExpectedCredit": "Expected payment",
   "@txDetailsExpectedCredit": {
-    "description": "Transaction details: Expected credit"
+    "description": "Transaction details: Expected payment"
   },
-  "txDetailsOriginalFunding": "Original funding",
+  "txDetailsOriginalFunding": "Amount sent",
   "@txDetailsOriginalFunding": {
-    "description": "Transaction details: Original funding"
+    "description": "Transaction details: Amount sent"
   },
   "txDetailsLoading": "Loading",
   "@txDetailsLoading": {
@@ -910,13 +910,13 @@
   "@swapConfirmFees": {
     "description": "Combined network and service fees on the swap confirmation screen"
   },
-  "swapReviewQuoteAdjustment": "Quote adjustment",
+  "swapReviewQuoteAdjustment": "Rate change",
   "@swapReviewQuoteAdjustment": {
     "description": "Difference between the quoted transfer cost and the itemized fees"
   },
-  "swapReviewTotalDebit": "Total debit",
+  "swapReviewTotalDebit": "Total sent",
   "@swapReviewTotalDebit": {
-    "description": "Total debited from the source wallet"
+    "description": "Total sent from the source wallet"
   },
   "swapReviewShare": "Share",
   "@swapReviewShare": {

@@ -63,53 +63,55 @@ class WalletDetailPage extends StatelessWidget {
       : BullPatternTone.bitcoin;
 
   @override
-  Widget build(BuildContext context) => WalletDetailScaffold(
-    walletName: wallet.name,
-    settingsTooltip:
-        settingsTooltip ??
-        OverviewLocalizations.of(context).settingsWalletSettingsTitle,
-    onSettings: onSettings,
-    isLoading: wallet.isLoading,
-    unavailableMessage:
-        unavailableMessage ??
-        OverviewLocalizations.of(context).walletLoadFailed,
-    tone: _tone,
-    body: wallet.balanceSat == null
-        ? null
-        : scopeHistory(
-            Builder(
-              builder: (context) => BullRefreshBody.pullOnly(
-                onRefresh: () => onRefresh(context),
-                showProgress: false,
-                slowPlane: WalletDetailHero(
-                  tone: _tone,
-                  child: balanceCard(context),
-                ),
-                slivers: [
-                  if (syncingIndicator case final indicator?)
-                    SliverToBoxAdapter(child: indicator),
-                  if (!wallet.isLiquid)
-                    SliverToBoxAdapter(child: coinsEntry(context)),
-                  if (wallet.isLiquid) ...[
-                    SliverToBoxAdapter(child: liquidDisclosure(context)),
-                    SliverToBoxAdapter(child: consolidation(context)),
+  Widget build(BuildContext context) => BullAmountLocalUnitScope(
+    child: WalletDetailScaffold(
+      walletName: wallet.name,
+      settingsTooltip:
+          settingsTooltip ??
+          OverviewLocalizations.of(context).settingsWalletSettingsTitle,
+      onSettings: onSettings,
+      isLoading: wallet.isLoading,
+      unavailableMessage:
+          unavailableMessage ??
+          OverviewLocalizations.of(context).walletLoadFailed,
+      tone: _tone,
+      body: wallet.balanceSat == null
+          ? null
+          : scopeHistory(
+              Builder(
+                builder: (context) => BullRefreshBody.pullOnly(
+                  onRefresh: () => onRefresh(context),
+                  showProgress: false,
+                  slowPlane: WalletDetailHero(
+                    tone: _tone,
+                    child: balanceCard(context),
+                  ),
+                  slivers: [
+                    if (syncingIndicator case final indicator?)
+                      SliverToBoxAdapter(child: indicator),
+                    if (!wallet.isLiquid)
+                      SliverToBoxAdapter(child: coinsEntry(context)),
+                    if (wallet.isLiquid) ...[
+                      SliverToBoxAdapter(child: liquidDisclosure(context)),
+                      SliverToBoxAdapter(child: consolidation(context)),
+                    ],
+                    const SliverToBoxAdapter(child: Gap(16)),
+                    history(context),
                   ],
-                  const SliverToBoxAdapter(child: Gap(16)),
-                  history(context),
-                ],
+                ),
               ),
             ),
-          ),
-    bottomActions: switch (onReceive) {
-      final receive? => WalletPaymentActions(
-        receiveLabel: receiveLabel,
-        sendLabel: sendLabel,
-        onReceive: receive,
-        onSend: wallet.watchOnly ? null : onSend,
-        sendIcon: BullIcons.arrowUpward,
-      ),
-      null => const SizedBox.shrink(),
-    },
+      bottomActions: switch (onReceive) {
+        final receive? => WalletPaymentActions(
+          receiveLabel: receiveLabel,
+          sendLabel: sendLabel,
+          onReceive: receive,
+          onSend: wallet.watchOnly ? null : onSend,
+          sendIcon: BullIcons.arrowUpward,
+        ),
+        null => const SizedBox.shrink(),
+      },
+    ),
   );
 }
 

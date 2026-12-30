@@ -244,8 +244,8 @@ List<String> animationStepLabels(BullPaymentNetwork network) =>
         'Confirmed in a block',
       ],
       BullPaymentNetwork.lightning => const [
-        'Sending lockup',
-        'Lockup sent',
+        'Sending to swap',
+        'Sent to swap',
         'Invoice paid',
         'Completed',
       ],
@@ -256,10 +256,10 @@ List<String> animationStepLabels(BullPaymentNetwork network) =>
         'Confirmed in a block',
       ],
       BullPaymentNetwork.boltz => const [
-        'Sending lockup',
-        'Lockup sent',
-        'Claimable',
-        'Claim broadcast',
+        'Sending to swap',
+        'Sent to swap',
+        'Ready to claim',
+        'Claim sent',
         'Confirmed',
       ],
       BullPaymentNetwork.ark => const [
@@ -270,7 +270,7 @@ List<String> animationStepLabels(BullPaymentNetwork network) =>
       BullPaymentNetwork.arkExit => const [
         'Exit started',
         'Timelock running',
-        'Claimable',
+        'Ready to claim',
         'Claimed',
       ],
       BullPaymentNetwork.exchange => const [

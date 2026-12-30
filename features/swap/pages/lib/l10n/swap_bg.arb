@@ -398,11 +398,11 @@
   "txDetailsFromWallet": "От {wallet}",
   "txDetailsFeeDetails": "Подробности за таксите",
   "txDetailsTotalFees": "Общи такси",
-  "txDetailsLockupNetworkFee": "Мрежова такса за заключване",
+  "txDetailsLockupNetworkFee": "Мрежова такса към суапа",
   "txDetailsRefundNetworkFee": "Мрежова такса за възстановяване",
   "txDetailsFeeExplanation": "Показаните такси са за това плащане.",
-  "txDetailsExpectedCredit": "Очаквано постъпление",
-  "txDetailsOriginalFunding": "Първоначално финансиране",
+  "txDetailsExpectedCredit": "Очаквано плащане",
+  "txDetailsOriginalFunding": "Изпратена сума",
   "txDetailsLoading": "Зарежда се",
   "transactionLabelReceiveNetworkFee": "Такса за мрежата при получаване.",
   "transactionLabelServerNetworkFees": "Сървърни такси за мрежата",
@@ -431,5 +431,9 @@
   "swapSettingsZeroConfWarningTitle": "Да се приемат ли непотвърдени плащания?",
   "swapSettingsZeroConfWarningMessage": "Обменът ти се завършва, преди плащането на доставчика на обмена да е потвърдено. Докато не бъде потвърдено, това плащане още може да бъде заменено и може да загубиш средствата от обмена.",
   "swapSettingsZeroConfWarningConfirm": "Приемам риска",
-  "swapSettingsZeroConfWarningCancel": "Остави изключено"
+  "swapSettingsZeroConfWarningCancel": "Остави изключено",
+  "swapReviewTotalDebit": "Общо изпратено",
+  "swapRescueOwnLockupLabel": "Вие изпратихте",
+  "swapRescueProviderLockupLabel": "Задържано за вас",
+  "swapReviewQuoteAdjustment": "Промяна в курса"
 }

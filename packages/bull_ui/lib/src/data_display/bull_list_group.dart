@@ -233,6 +233,7 @@ class BullListRow extends StatelessWidget {
       );
     }
 
+    final screenWidth = MediaQuery.maybeSizeOf(context)?.width ?? 0;
     Widget rowContent = ConstrainedBox(
       constraints: BoxConstraints(minHeight: _minHeight),
       child: Padding(
@@ -243,13 +244,19 @@ class BullListRow extends StatelessWidget {
             Expanded(child: body),
             if (valueBlock != null) ...[
               const Gap(BullSpacing.sm),
-              Flexible(
-                child: Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  heightFactor: 1,
+              if (screenWidth > 0)
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: screenWidth * 0.4),
                   child: valueBlock,
+                )
+              else
+                Flexible(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    heightFactor: 1,
+                    child: valueBlock,
+                  ),
                 ),
-              ),
             ],
             if (trailing case final trailingWidget?) ...[
               const Gap(BullSpacing.sm),

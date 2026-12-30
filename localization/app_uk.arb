@@ -750,5 +750,6 @@
   "walletSpendBusy": "Гаманець зайнятий. Повторіть спробу за мить.",
   "walletDetailLiquidNote": "Для витрат. Зберігайте заощадження в біткоїні.",
   "walletDetailLiquidWhy": "Чому?",
-  "walletDetailConsolidationHint": "Забагато виходів можуть зробити гаманець нестабільним."
+  "walletDetailConsolidationHint": "Забагато виходів можуть зробити гаманець нестабільним.",
+  "sendTotalDebited": "Усього надіслано"
 }

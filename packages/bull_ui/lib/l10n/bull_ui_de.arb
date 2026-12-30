@@ -5,7 +5,7 @@
   "copiedToClipboard": "In die Zwischenablage kopiert",
   "txDetailsShare": "Teilen",
   "viewerViewInExplorer": "Im Explorer anzeigen",
-  "txDetailsLockupNetworkFee": "Netzwerkgebühr der Sperrtransaktion",
+  "txDetailsLockupNetworkFee": "Netzwerkgebühr zum Swap",
   "importWalletBitBox": "BitBox02",
   "importWalletBitBoxNova": "BitBox02 Nova",
   "importWalletTitle": "Neue Wallet hinzufügen",

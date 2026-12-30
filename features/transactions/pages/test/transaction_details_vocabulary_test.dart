@@ -382,7 +382,7 @@ void main() {
       expect(find.text('Fee details'), findsOneWidget);
       expect(find.text('Network fee'), findsOneWidget);
       expect(find.text('Estimated total fees'), findsOneWidget);
-      expect(find.text('Lockup amount'), findsOneWidget);
+      expect(find.text('Amount sent to swap'), findsOneWidget);
       expect(find.text('−250,000 sats'), findsOneWidget);
       final context = tester.element(find.text('Fee details'));
       expect(

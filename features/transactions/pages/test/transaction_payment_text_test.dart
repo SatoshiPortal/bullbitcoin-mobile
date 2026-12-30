@@ -116,8 +116,7 @@ void main() {
         TransactionPaymentWord.titleBuy: 'Buy',
         TransactionPaymentWord.titleSell: 'Sell',
         TransactionPaymentWord.titlePay: 'Pay',
-        TransactionPaymentWord.amountExpectedCredit:
-            'Expected destination credit',
+        TransactionPaymentWord.amountExpectedCredit: 'Expected payment',
         TransactionPaymentWord.amountRequestedNotReceived:
             TransactionsLocalizations.of(context)
                 .paymentAmountRequestedNotReceived,

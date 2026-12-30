@@ -1,4 +1,6 @@
 import 'package:transactions_pages/transactions_pages.dart';
+import 'package:bitcoin_price/testing.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
@@ -42,32 +44,38 @@ Future<void> _pump(
   Transaction transaction, {
   bool walletScoped = true,
   double textScale = 1,
+  bool hideAmounts = false,
 }) => tester.pumpWidget(
-  MaterialApp(
-    theme: AppTheme.themeData(AppThemeType.light),
-    localizationsDelegates: const [
-      ...TransactionsLocalizations.localizationsDelegates,
-      TransactionsLocalizations.delegate,
-      bullUiLocalizationsDelegate,
+  MultiBlocProvider(
+    providers: [
+      BitcoinPriceFixture.prices(currency: 'CAD', bitcoinPrice: 100000),
     ],
-    supportedLocales: TransactionsLocalizations.supportedLocales,
-    builder: (context, child) => MediaQuery(
-      data: MediaQuery.of(context)
-          .copyWith(textScaler: TextScaler.linear(textScale)),
-      child: child ?? const SizedBox.shrink(),
-    ),
-    home: BullAmountScope(
-      snapshot: const BullAmountSnapshot(
-        unit: BitcoinUnit.sats,
-        hideAmounts: false,
-        isReady: true,
+    child: MaterialApp(
+      theme: AppTheme.themeData(AppThemeType.light),
+      localizationsDelegates: const [
+        ...TransactionsLocalizations.localizationsDelegates,
+        TransactionsLocalizations.delegate,
+        bullUiLocalizationsDelegate,
+      ],
+      supportedLocales: TransactionsLocalizations.supportedLocales,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child ?? const SizedBox.shrink(),
       ),
-      writeUnit: (_) async => true,
-      child: Scaffold(
-        body: TransactionHistoryEntry(
-          transaction,
-          onDetailsClosed: () {},
-          walletScoped: walletScoped,
+      home: BullAmountScope(
+        snapshot: BullAmountSnapshot(
+          unit: BitcoinUnit.sats,
+          hideAmounts: hideAmounts,
+          isReady: true,
+        ),
+        writeUnit: (_) async => true,
+        child: Scaffold(
+          body: TransactionHistoryEntry(
+            transaction,
+            onDetailsClosed: () {},
+            walletScoped: walletScoped,
+          ),
         ),
       ),
     ),
@@ -99,7 +107,7 @@ void main() {
       ),
       walletScoped: true,
     );
-    final amount = find.text('-50,000 sats');
+    final amount = find.text('-50,000');
     expect(amount, findsOneWidget);
     expect(
       tester.widget<Text>(amount).style?.color,
@@ -117,7 +125,7 @@ void main() {
       ),
       walletScoped: true,
     );
-    expect(find.text('-50,000 sats'), findsOneWidget);
+    expect(find.text('-50,000'), findsOneWidget);
   });
 
   for (final scale in [1.0, 2.0]) {
@@ -136,7 +144,7 @@ void main() {
         walletScoped: true,
         textScale: scale,
       );
-      final amount = find.text('-2,100,000,000,000,000 sats');
+      final amount = find.text('-2,100,000,000,000,000');
       final title = find.text('Sent');
       expect(tester.getSize(amount).height, tester.getSize(title).height);
       if (scale == 2) {
@@ -226,7 +234,7 @@ void main() {
         Transaction(order: exchangeOrder(OrderType.sell, status)),
         walletScoped: false,
       );
-      expect(find.text('100,000 sats'), findsOneWidget);
+      expect(find.text('100,000'), findsOneWidget);
     });
   }
 
@@ -248,7 +256,7 @@ void main() {
   });
 
   for (final (currency, amount) in [
-    ('BTC', '+100,000 sats'),
+    ('BTC', '+100,000'),
     ('CAD', '+125.00 CAD'),
   ]) {
     testWidgets('a balance adjustment credits $currency', (tester) async {
@@ -272,8 +280,8 @@ void main() {
     tester,
   ) async {
     for (final (direction, magnitude, visible) in [
-      (WalletTransactionDirection.outgoing, 75000, '-75,000 sats'),
-      (WalletTransactionDirection.incoming, -75000, '+75,000 sats'),
+      (WalletTransactionDirection.outgoing, 75000, '-75,000'),
+      (WalletTransactionDirection.incoming, -75000, '+75,000'),
     ]) {
       await _pump(
         tester,
@@ -333,13 +341,13 @@ void main() {
         expect(tx.walletListAmountSat, 75000);
         await _pump(tester, tx);
 
-        final amount = find.textContaining('75,000 sats');
+        final amount = find.textContaining('75,000');
         expect(amount, findsOneWidget);
         final text = tester.widget<Text>(amount);
         final sign = NumberFormat.decimalPattern('en').symbols;
         expect(
           text.data,
-          '${incoming ? sign.PLUS_SIGN : sign.MINUS_SIGN}75,000 sats',
+          '${incoming ? sign.PLUS_SIGN : sign.MINUS_SIGN}75,000',
         );
         final colors = tester.element(amount).bull;
         expect(text.style?.color, incoming ? colors.success : colors.text);
@@ -354,7 +362,7 @@ void main() {
       walletScoped: false,
     );
     expect(find.byType(TransactionHistoryRow), findsOneWidget);
-    expect(find.text('-75,000 sats'), findsOneWidget);
+    expect(find.text('-75,000'), findsOneWidget);
   });
 
   final swap = Swap.chain(
@@ -483,15 +491,18 @@ void main() {
       );
       addTearDown(router.dispose);
       await tester.pumpWidget(
-        MaterialApp.router(
-          routerConfig: router,
-          theme: AppTheme.themeData(AppThemeType.light),
-          localizationsDelegates: const [
-            ...TransactionsLocalizations.localizationsDelegates,
-            TransactionsLocalizations.delegate,
-            bullUiLocalizationsDelegate,
-          ],
-          supportedLocales: TransactionsLocalizations.supportedLocales,
+        MultiBlocProvider(
+          providers: [BitcoinPriceFixture.prices()],
+          child: MaterialApp.router(
+            routerConfig: router,
+            theme: AppTheme.themeData(AppThemeType.light),
+            localizationsDelegates: const [
+              ...TransactionsLocalizations.localizationsDelegates,
+              TransactionsLocalizations.delegate,
+              bullUiLocalizationsDelegate,
+            ],
+            supportedLocales: TransactionsLocalizations.supportedLocales,
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -567,7 +578,61 @@ void main() {
       ),
     );
 
-    expect(find.text('+49,500 sats'), findsOneWidget);
+    expect(find.text('+49,500'), findsOneWidget);
     expect(find.text('Received'), findsOneWidget);
+  });
+
+  for (final walletScoped in [true, false]) {
+    testWidgets('a Bitcoin amount has no unit and its fiat value under it '
+        '(walletScoped: $walletScoped)', (tester) async {
+      await _pump(
+        tester,
+        Transaction(
+          walletTransaction: _walletTx(txId: 'fiat', amountSat: 50000),
+        ),
+        walletScoped: walletScoped,
+      );
+
+      final amount = find.text('-50,000');
+      final fiat = find.text('50.00');
+      expect(amount, findsOneWidget);
+      expect(fiat, findsOneWidget);
+      expect(find.textContaining('sats'), findsNothing);
+      expect(find.textContaining('CAD'), findsNothing);
+      expect(
+        tester.getTopLeft(fiat).dy,
+        greaterThan(tester.getBottomLeft(amount).dy),
+      );
+    });
+  }
+
+  testWidgets('hiding amounts masks the fiat line with the amount', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      Transaction(walletTransaction: _walletTx(txId: 'hide', amountSat: 50000)),
+      hideAmounts: true,
+    );
+
+    expect(find.textContaining('50,000'), findsNothing);
+    expect(find.textContaining('50.00'), findsNothing);
+  });
+
+  testWidgets('a fiat order amount has no second fiat line', (tester) async {
+    await _pump(
+      tester,
+      Transaction(
+        order: exchangeOrder(
+          OrderType.sellUsdt,
+          OrderStatus.completed,
+          settled: true,
+        ),
+      ),
+      walletScoped: false,
+    );
+
+    expect(find.text('+125.00 CAD'), findsOneWidget);
+    expect(find.text('125.00'), findsNothing);
   });
 }

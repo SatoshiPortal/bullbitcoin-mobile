@@ -710,7 +710,7 @@
   "@app__swapProgressCompleted_apple": {
     "description": "Apple (App Store) wording for the root catalogue key swapProgressCompleted."
   },
-  "app__swapProgressCompletedMessage_apple": "Wow, you waited! The transfer has completed sucessfully.",
+  "app__swapProgressCompletedMessage_apple": "Wow, you waited! The transfer has completed successfully.",
   "@app__swapProgressCompletedMessage_apple": {
     "description": "Apple (App Store) wording for the root catalogue key swapProgressCompletedMessage."
   },
@@ -726,7 +726,7 @@
   "@app__swapProgressRefunded_apple": {
     "description": "Apple (App Store) wording for the root catalogue key swapProgressRefunded."
   },
-  "app__swapProgressRefundedMessage_apple": "The transfer has been sucessfully refunded.",
+  "app__swapProgressRefundedMessage_apple": "The transfer has been successfully refunded.",
   "@app__swapProgressRefundedMessage_apple": {
     "description": "Apple (App Store) wording for the root catalogue key swapProgressRefundedMessage."
   },

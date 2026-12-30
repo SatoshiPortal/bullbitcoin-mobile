@@ -1,6 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart'
-    show Image, ImageProvider, ScrollViewKeyboardDismissBehavior;
+    show ScrollViewKeyboardDismissBehavior;
 import 'package:primitives/primitives.dart' show BitcoinUnit, ConvertAmount;
 
 import '../generated/l10n/swap_localizations.dart';
@@ -26,7 +26,7 @@ typedef AutoSwapMaxFeeFieldData = ({
 typedef AutoSwapWalletOption = ({
   String value,
   String name,
-  ImageProvider logo,
+  BullWalletBadgeKind kind,
 });
 
 typedef AutoSwapWalletFieldData = ({
@@ -166,7 +166,7 @@ class AutoSwapSettingsPage extends StatelessWidget {
                 BullPickerItem(
                   value: item.value,
                   label: item.name,
-                  leading: Image(image: item.logo, width: 20, height: 20),
+                  leading: BullWalletBadge(kind: item.kind),
                 ),
             ],
             value: data.value,

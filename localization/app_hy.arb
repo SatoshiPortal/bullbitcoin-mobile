@@ -658,5 +658,6 @@
   "walletSpendBusy": "Դրամապանակը զբաղված է։ Կրկին փորձեք մի փոքր ուշ։",
   "walletDetailLiquidNote": "Ծախսերի համար։ Խնայողություններդ պահիր բիթքոյնով։",
   "walletDetailLiquidWhy": "Ինչո՞ւ։",
-  "walletDetailConsolidationHint": "Չափազանց շատ ելքերը կարող են անկայուն դարձնել դրամապանակը։"
+  "walletDetailConsolidationHint": "Չափազանց շատ ելքերը կարող են անկայուն դարձնել դրամապանակը։",
+  "sendTotalDebited": "Ընդհանուր ուղարկված"
 }

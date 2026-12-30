@@ -794,5 +794,6 @@
   "walletSpendBusy": "A carteira está ocupada. Tente novamente dentro de momentos.",
   "walletDetailLiquidNote": "Para gastar. Guarda as tuas poupanças em bitcoin.",
   "walletDetailLiquidWhy": "Porquê?",
-  "walletDetailConsolidationHint": "Demasiadas saídas podem tornar a carteira instável."
+  "walletDetailConsolidationHint": "Demasiadas saídas podem tornar a carteira instável.",
+  "sendTotalDebited": "Total enviado"
 }

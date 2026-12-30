@@ -64,14 +64,20 @@ abstract class TransactionsState with _$TransactionsState {
     return ongoingList;
   }
 
-  Map<int, List<Transaction>>? get transactionsByDay {
+  Map<int, List<Transaction>>? get transactionsByDay => _transactionsByDay();
+
+  Map<int, List<Transaction>>? _transactionsByDay({
+    bool ongoingSwapsPending = false,
+  }) {
     final txList = transactions;
     if (txList == null) return null;
 
     final Map<int, List<Transaction>> grouped = {};
 
     for (final tx in txList) {
-      final timestamp = tx.timestamp?.toLocal();
+      final timestamp = ongoingSwapsPending && tx.isOngoingSwap
+          ? null
+          : tx.timestamp?.toLocal();
       // Pending transactions can't be assigned to a specific day yet, since
       // they are in the future we assign them to a day that is always
       // greater than any other day. This way they will always be at the top
@@ -107,14 +113,21 @@ abstract class TransactionsState with _$TransactionsState {
   Map<int, List<Transaction>>? get filteredTransactionsByDay =>
       _transactionsByFilters(filters);
 
+  /// Funded ongoing swaps stay in the list, grouped as pending.
+  Map<int, List<Transaction>>? get walletHistoryByDay =>
+      _transactionsByFilters(filters, includeOngoingSwaps: true);
+
   bool get hasActivity =>
       (_transactionsByFilters(const {})?.isNotEmpty ?? false) ||
       (ongoingSwaps?.isNotEmpty ?? false);
 
   Map<int, List<Transaction>>? _transactionsByFilters(
-    Set<TransactionsFilter> activeFilters,
-  ) {
-    final txByDay = transactionsByDay;
+    Set<TransactionsFilter> activeFilters, {
+    bool includeOngoingSwaps = false,
+  }) {
+    final txByDay = _transactionsByDay(
+      ongoingSwapsPending: includeOngoingSwaps,
+    );
     if (txByDay == null) return null;
 
     final showAll =
@@ -123,8 +136,7 @@ abstract class TransactionsState with _$TransactionsState {
 
     for (final entry in txByDay.entries) {
       final filteredTxs = entry.value.where((tx) {
-        // Skip ongoing swaps as they will be shown in their own section
-        if (tx.isOngoingSwap) {
+        if (tx.isOngoingSwap && (!includeOngoingSwaps || tx.isUnfundedSwap)) {
           return false;
         }
 
