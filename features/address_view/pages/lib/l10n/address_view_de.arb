@@ -13,11 +13,7 @@
   "okButton": "OK",
   "addressViewChangeType": "Wechselgeld",
   "addressViewerTitle": "Adresse",
-  "viewerTapToCopy": "Zum Kopieren tippen",
   "viewerViewInExplorer": "Im Explorer anzeigen",
-  "viewerCopyLink": "Link kopieren",
-  "viewerAddressTab": "Adresse",
-  "viewerPaymentUriTab": "Zahlungs-URI",
   "addressViewErrorWalletNotFound": "Diese Wallet konnte nicht gefunden werden.",
   "addressViewErrorLoadFailed": "Deine Adressen konnten nicht geladen werden. Bitte versuche es erneut.",
   "copiedToClipboard": "In die Zwischenablage kopiert",
@@ -27,5 +23,7 @@
   "exchangeDcaAddressLabelLiquid": "Liquid-Adresse",
   "exchangeDcaAddressLabelLightning": "Lightning-Adresse",
   "destinationExpectedType": "Gib eine gültige {type} ein oder scanne sie.",
-  "sendTo": "An"
+  "sendTo": "An",
+  "copyDialogButton": "Kopieren",
+  "detailsShare": "Teilen"
 }

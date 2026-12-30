@@ -13,11 +13,7 @@
   "addressViewChangeAddressesComingSoon": "Direcciones de cambio próximamente",
   "addressViewChangeAddressesDescription": "Exhiba direcciones de cambio de la billetera",
   "addressViewerTitle": "Dirección",
-  "viewerTapToCopy": "Toca para copiar",
   "viewerViewInExplorer": "Ver en explorador",
-  "viewerCopyLink": "Copiar enlace",
-  "viewerAddressTab": "Dirección",
-  "viewerPaymentUriTab": "URI de pago",
   "addressViewErrorWalletNotFound": "No se pudo encontrar esta cartera.",
   "addressViewErrorLoadFailed": "No se pudieron cargar tus direcciones. Inténtalo de nuevo.",
   "copiedToClipboard": "Copiado al portapapeles",
@@ -28,5 +24,7 @@
   "exchangeDcaAddressLabelLiquid": "Dirección Liquid",
   "exchangeDcaAddressLabelLightning": "Dirección Lightning",
   "destinationAmountFromQr": "{type} · {amount} sats del QR",
-  "sendTo": "A"
+  "sendTo": "A",
+  "copyDialogButton": "Copiar",
+  "detailsShare": "Compartir"
 }

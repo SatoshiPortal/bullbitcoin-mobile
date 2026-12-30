@@ -33,15 +33,11 @@
     "description": "Address type label for external/receive addresses"
   },
   "addressViewerTitle": "Адрес",
-  "viewerTapToCopy": "Натиснете за копиране",
   "viewerViewInExplorer": "Виж в експлорър",
-  "viewerCopyLink": "Копиране на връзка",
   "addressViewBalance": "Баланс",
   "addressViewNoAddressesFound": "Не са намерени адреси",
   "addressViewChangeAddressesComingSoon": "Ресто адресите очаквайте скоро",
   "addressViewChangeAddressesDescription": "Показва ресто адресите на портфейла",
-  "viewerAddressTab": "Адрес",
-  "viewerPaymentUriTab": "URI за плащане",
   "addressViewErrorWalletNotFound": "Този портфейл не беше намерен.",
   "addressViewErrorLoadFailed": "Адресите ви не можаха да бъдат заредени. Моля, опитайте отново.",
   "copiedToClipboard": "Копирано в клипборда",
@@ -56,5 +52,7 @@
   "sendTo": "До",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  }
+  },
+  "copyDialogButton": "Копирай",
+  "detailsShare": "Споделяне"
 }

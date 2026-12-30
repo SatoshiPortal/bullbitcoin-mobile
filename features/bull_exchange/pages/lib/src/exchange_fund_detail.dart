@@ -1,22 +1,17 @@
-import 'dart:async';
-
 import 'package:bull_ui/bull_ui.dart'
     show
-        BullFieldAction,
-        BullIcons,
+        BullCopyValue,
         BullShimmerLine,
-        BullSnackBar,
         BullSpacing,
         BullThemeX,
         BullTypographyX,
         Gap;
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../generated/l10n/exchange_localizations.dart';
 
 /// One detail to copy into the user's bank (prototype `ex-sepa`): its step
-/// [number], what it is, its value and Copy.
+/// [number], what it is, its value, copied by a tap.
 class FundExchangeDetail extends StatelessWidget {
   const FundExchangeDetail({
     super.key,
@@ -65,11 +60,11 @@ class FundExchangeDetail extends StatelessWidget {
                 ),
                 const Gap(BullSpacing.xxs),
                 if (value != null)
-                  SelectableText(
-                    value,
-                    style: context.bullType.body.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                  BullCopyValue(
+                    value: value,
+                    semanticsLabel: '$label: $value',
+                    copiedMessage: ExchangeLocalizations.of(context)
+                        .copiedToClipboard,
                   )
                 else
                   const BullShimmerLine(),
@@ -84,20 +79,6 @@ class FundExchangeDetail extends StatelessWidget {
                 ],
               ],
             ),
-          ),
-          BullFieldAction(
-            label: MaterialLocalizations.of(context).copyButtonLabel,
-            icon: BullIcons.contentCopy,
-            onPressed: value == null
-                ? null
-                : () {
-                    unawaited(Clipboard.setData(ClipboardData(text: value)));
-                    BullSnackBar.show(
-                      context,
-                      message: ExchangeLocalizations.of(context)
-                          .copiedToClipboard,
-                    );
-                  },
           ),
         ],
       ),

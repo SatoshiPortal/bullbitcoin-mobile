@@ -1,9 +1,7 @@
 {
   "oopsSomethingWentWrong": "უპს! რაღაც ვერ მოხერხდა",
   "addressViewerTitle": "მისამართი",
-  "viewerTapToCopy": "კოპირებისთვის შეეხეთ ღილაკს",
   "viewerViewInExplorer": "Დათვალიერება ექსპლორერში",
-  "viewerCopyLink": "ბმულის კოპირება",
   "addressViewAddressesTitle": "მისამართები",
   "addressCardUsedLabel": "გამოყენებული",
   "addressCardUnusedLabel": "გამოუყენებელი",
@@ -16,8 +14,6 @@
   "addressViewNoAddressesFound": "მისამართები ვერ მოიძებნა",
   "addressViewChangeAddressesComingSoon": "ხურდის მისამართები მალე დაემატება",
   "addressViewChangeAddressesDescription": "საფულის ხურდის მისამართების ჩვენება",
-  "viewerAddressTab": "მისამართი",
-  "viewerPaymentUriTab": "გადახდის URI",
   "addressViewErrorWalletNotFound": "ეს საფულე ვერ მოიძებნა.",
   "addressViewErrorLoadFailed": "თქვენი მისამართების ჩატვირთვა ვერ მოხერხდა. გთხოვთ, სცადოთ ხელახლა.",
   "copiedToClipboard": "დაკოპირდა ბუფერში",
@@ -26,5 +22,7 @@
   "exchangeDcaAddressLabelLiquid": "Liquid მისამართი",
   "exchangeDcaAddressLabelLightning": "Lightning მისამართი",
   "destinationExpectedType": "შეიყვანეთ ან დაასკანერეთ სწორი {type}.",
-  "sendTo": "სად"
+  "sendTo": "სად",
+  "copyDialogButton": "კოპირება",
+  "detailsShare": "გაზიარება"
 }

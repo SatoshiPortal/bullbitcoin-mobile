@@ -2,6 +2,7 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:coins_pages/coins_pages.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show Builder, Navigator, PageRouteBuilder;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp, Size, ThemeData;
@@ -132,6 +133,41 @@ void main() {
     );
   });
 
+  testWidgets('a long press on a coin address selects the coin, not copies', (
+    tester,
+  ) async {
+    final copied = <Object?>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copied.add(call.arguments);
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    final toggled = <String>[];
+    await _mountCoins(
+      tester,
+      status: CoinsPageStatus.ready,
+      onSelect: toggled.add,
+      onToggle: toggled.add,
+    );
+
+    await tester.longPress(find.byType(BullCopyValue).first);
+    await tester.pump();
+
+    expect(toggled, ['first']);
+    expect(copied, isEmpty);
+
+    await tester.tap(find.byType(BullCopyValue).first);
+    await tester.pump(const Duration(seconds: 5));
+
+    expect(toggled, ['first']);
+    expect(copied, [
+      {'text': 'first address'},
+    ]);
+  });
+
   testWidgets('coin rows and their alternatives are independently named', (
     tester,
   ) async {
@@ -140,6 +176,17 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
+    final copied = <Object?>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') {
+        copied.add((call.arguments as Map)['text']);
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
     final toggled = <String>[];
     var exits = 0;
     var selectAlls = 0;
@@ -172,10 +219,20 @@ void main() {
     final second = find.semantics.byLabel(secondLabel);
     expect(first, findsOne);
     expect(second, findsOne);
-    expect(find.semantics.byLabel('Copy first address'), findsOne);
-    expect(find.semantics.byLabel('Copy second address'), findsOne);
+    expect(find.semantics.byLabel('first address'), findsOne);
+    expect(find.semantics.byLabel('second address'), findsOne);
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+
+    // The address copies itself: no icon, and the coin is not ticked.
+    expect(find.byIcon(BullIcons.contentCopy), findsNothing);
+    tester.semantics.tap(find.semantics.byLabel('first address'));
+    await tester.pump();
+    await tester.pump();
+    expect(copied, ['first address']);
+    expect(find.text('Address copied to clipboard'), findsOneWidget);
+    expect(toggled, isEmpty);
+    await tester.pump(const Duration(seconds: 5));
 
     void performAction(FinderBase<SemanticsNode> node, String label) {
       tester.semantics.performAction(
@@ -433,7 +490,6 @@ Future<void> _mountCoins(
       onSelect: onSelect,
       onToggle: onToggle,
       onUnfreeze: _noop,
-      onAddressCopied: (_) {},
       onRefresh: onRefresh,
     ),
   ),

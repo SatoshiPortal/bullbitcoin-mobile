@@ -307,16 +307,6 @@ List<Component<Widget, StoryArgs<Widget>>> catalogueComponents() => [
     ],
   ),
   Component(
-    name: 'BullAddressText',
-    path: 'data_display',
-    stories: [
-      CatalogueStory.withArgs(
-        name: 'Default',
-        preview: bullAddressTextUseCase(),
-      ),
-    ],
-  ),
-  Component(
     name: 'BullAmount',
     path: 'data_display',
     stories: [

@@ -15,7 +15,6 @@ class ExchangeAccountInfoFrame extends StatelessWidget {
     entry: entry,
     builder: (context) => ExchangeAccountInfoPage(
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'exchange-access'),
-      onCopy: () {},
       info: (
         userNumber: '•••• 0042',
         verification: ExchangeVerificationLevel.light,

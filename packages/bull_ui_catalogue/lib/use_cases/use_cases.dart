@@ -647,33 +647,6 @@ m.Widget bullSelectableListUseCase(m.BuildContext context) {
 // Data display
 // ---------------------------------------------------------------------------
 
-CataloguePreview bullAddressTextUseCase() {
-  final headArg = IntArg(
-    8,
-    name: 'head',
-    style: SliderIntArgStyle(min: 4, max: 16, divisions: 16 - 4),
-  );
-  final tailArg = IntArg(
-    8,
-    name: 'tail',
-    style: SliderIntArgStyle(min: 4, max: 16, divisions: 16 - 4),
-  );
-  return (
-    args: [headArg, tailArg],
-    builder: (context) {
-      return _frame(
-        context,
-        BullAddressText(
-          address: 'bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq',
-          onCopied: () {},
-          head: headArg.value,
-          tail: tailArg.value,
-        ),
-      );
-    },
-  );
-}
-
 CataloguePreview bullBackupOptionCardUseCase() {
   final titleArg = StringArg('Recovery phrase', name: 'title');
   final withTagArg = BoolArg(true, name: 'with tag');

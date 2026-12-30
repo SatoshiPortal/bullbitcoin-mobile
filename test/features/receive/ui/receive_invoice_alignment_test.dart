@@ -167,9 +167,9 @@ void main() {
     await tester.tap(find.text('Fees'));
     await tester.pumpAndSettle();
     expect(find.text('Server network fees'), findsOneWidget);
-    final identifier = tester.widget<Text>(find.text('public-swap-1234'));
-    expect(identifier.maxLines, 1);
-    expect(identifier.overflow, TextOverflow.ellipsis);
+    final identifier = tester.widget<BullCopyValue>(find.byType(BullCopyValue));
+    expect(identifier.value, 'public-swap-1234');
+    expect(identifier.oneLine, isTrue);
     final sheetValues = find.descendant(
       of: find.byType(ReceiveFeesSection),
       matching: find.byType(BullAmount),

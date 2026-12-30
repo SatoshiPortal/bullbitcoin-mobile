@@ -9,7 +9,7 @@ import 'package:atlas/viewer/atlas_amount_preview.dart';
 import 'package:atlas/viewer/atlas_identifier_sheet.dart';
 import 'package:bull_ui/bull_ui.dart' show BullTypographyX, copyWithFeedback;
 import 'package:address_view_pages/address_view_pages.dart'
-    show ReceiveAddressDetailDialog, ReceiveAddressText;
+    show AddressViewLocalizations, ReceiveAddressText;
 import 'package:overview_pages/overview_pages.dart' show WalletEmptySlot;
 import 'package:send_pages/send_pages.dart'
     show
@@ -104,13 +104,7 @@ class SendPaymentFrame extends StatelessWidget {
       onPaste: () {},
       onScan: () =>
           AtlasLink.follow(context, AtlasNavigationAction.scanRecipientQr),
-      validAddress: next == null
-          ? null
-          : _addressText(
-              context,
-              fixture.value,
-              explorerUrl: fixture.explorerUrl,
-            ),
+      validAddress: next == null ? null : _addressText(context, fixture.value),
       error: fixture.error,
       kind: fixture.kind,
       amountSat: fixture.amountSat,
@@ -222,38 +216,21 @@ class SendPaymentFrame extends StatelessWidget {
     );
   }
 
-  ReceiveAddressText _addressText(
-    BuildContext context,
-    String value, {
-    String? explorerUrl,
-  }) {
-    final copy = ReceiveAddressDetailDialog.localizedCopy(context);
-    final copiedMessage = ReceiveAddressDetailDialog.copiedMessage(context);
-    return ReceiveAddressText(
-      value,
-      style: context.bullType.body,
-      onCopy: () => copyWithFeedback(context, value, copiedMessage),
-      onOpen: () => ReceiveAddressDetailDialog.show(
-        context,
-        builder: (dialogContext) {
-          void copyAndClose(String text) {
-            copyWithFeedback(dialogContext, text, copiedMessage);
-            Navigator.of(dialogContext).pop();
-          }
-
-          return ReceiveAddressDetailDialog(
-            data: value,
-            clipboardText: value,
-            copy: copy,
-            getExplorerUrl: () async => explorerUrl,
-            onCopy: copyAndClose,
-            onCopyLink: copyAndClose,
-            onOpenLink: (_) {},
-          );
-        },
-      ),
-    );
-  }
+  ReceiveAddressText _addressText(BuildContext context, String value) =>
+      ReceiveAddressText(
+        value,
+        style: context.bullType.body,
+        onCopy: () => copyWithFeedback(
+          context,
+          value,
+          AddressViewLocalizations.of(context).copiedToClipboard,
+        ),
+        onOpen: () => showAtlasIdentifier(
+          context,
+          title: AddressViewLocalizations.of(context).addressViewerTitle,
+          value: value,
+        ),
+      );
 
   PaymentReviewPage _confirm(BuildContext context, SendAmountFixture fixture) {
     final demo = AtlasWalletScope.of(context);

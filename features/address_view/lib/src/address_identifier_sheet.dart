@@ -83,11 +83,13 @@ abstract final class AddressIdentifierSheet {
     };
   }
 
+  /// Pass [links] when [context] may be unmounted by the time the action runs; otherwise it is read from [context] then.
   static VoidCallback? explorerAction(
     BuildContext context, {
     required String address,
     required Network? network,
     required String failureMessage,
+    MempoolLinks? links,
   }) {
     if (network == null ||
         !NetworkCapabilities.supports(
@@ -97,7 +99,7 @@ abstract final class AddressIdentifierSheet {
       return null;
     }
     return () async {
-      final link = await context.read<MempoolLinks>().address(
+      final link = await (links ?? context.read<MempoolLinks>()).address(
         address,
         network: network,
       );

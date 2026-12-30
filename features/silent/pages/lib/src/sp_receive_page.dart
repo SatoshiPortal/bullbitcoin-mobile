@@ -146,37 +146,21 @@ class _SpReceivePageState extends State<SpReceivePage> {
           )
         : null;
     final share = widget.onShare;
+    if (generate == null && share == null) return null;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: BullSpacing.xs,
       children: [
-        if (generate case final button?) ...[button, const Gap(BullSpacing.xs)],
-        Row(
-          children: [
-            if (share != null) ...[
-              Expanded(
-                child: BullButton.secondary(
-                  label: loc.silentShare,
-                  iconData: Icons.ios_share,
-                  iconFirst: true,
-                  uppercase: true,
-                  onPressed: () => share(address),
-                ),
-              ),
-              const Gap(BullSpacing.sm),
-            ],
-            Expanded(
-              child: BullButton.ink(
-                label: loc.copyDialogButton,
-                iconData: BullIcons.contentCopy,
-                iconFirst: true,
-                uppercase: true,
-                onPressed: () =>
-                    copyWithFeedback(context, address, loc.copiedToClipboard),
-              ),
-            ),
-          ],
-        ),
+        ?generate,
+        if (share != null)
+          BullButton.ink(
+            label: loc.silentShare,
+            iconData: Icons.ios_share,
+            iconFirst: true,
+            uppercase: true,
+            onPressed: () => share(address),
+          ),
       ],
     );
   }
@@ -223,7 +207,24 @@ class _SpReceivePageState extends State<SpReceivePage> {
           ),
         ),
         const Gap(BullSpacing.md),
-        BullAddressGrid(address, compact: true),
+        // One line under the QR; a tap opens the whole address, a long press copies it.
+        BullTextLink(
+          oneLine: true,
+          textAlign: TextAlign.center,
+          text: address,
+          copyValue: address,
+          copiedMessage: loc.copiedToClipboard,
+          onLongPressHint: loc.copyDialogButton,
+          onTap: () => BullIdentifierSheet.show(
+            context,
+            title: _taproot
+                ? loc.silentReceiveTabTaproot
+                : loc.silentAddressTypeSilentPayment,
+            value: address,
+            copyLabel: loc.copyDialogButton,
+            copiedMessage: loc.copiedToClipboard,
+          ),
+        ),
       ],
     );
   }

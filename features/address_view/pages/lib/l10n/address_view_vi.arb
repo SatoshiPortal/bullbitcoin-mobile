@@ -1,9 +1,7 @@
 {
   "oopsSomethingWentWrong": "Rất tiếc! Đã xảy ra lỗi",
   "addressViewerTitle": "Địa chỉ",
-  "viewerTapToCopy": "Nhấn để sao chép",
   "viewerViewInExplorer": "Xem trong trình duyệt",
-  "viewerCopyLink": "Sao chép liên kết",
   "addressViewAddressesTitle": "Địa chỉ",
   "addressCardUsedLabel": "Đã dùng",
   "addressCardUnusedLabel": "Chưa dùng",
@@ -16,8 +14,6 @@
   "addressViewNoAddressesFound": "Không tìm thấy địa chỉ nào",
   "addressViewChangeAddressesComingSoon": "Địa chỉ tiền thối sắp ra mắt",
   "addressViewChangeAddressesDescription": "Hiển thị địa chỉ tiền thối của ví",
-  "viewerAddressTab": "Địa chỉ",
-  "viewerPaymentUriTab": "URI thanh toán",
   "addressViewErrorWalletNotFound": "Không tìm thấy ví này.",
   "addressViewErrorLoadFailed": "Không thể tải địa chỉ của bạn. Vui lòng thử lại.",
   "copiedToClipboard": "Đã sao chép vào bộ nhớ tạm",
@@ -26,5 +22,7 @@
   "exchangeDcaAddressLabelLiquid": "Địa chỉ Liquid",
   "exchangeDcaAddressLabelLightning": "Địa chỉ Lightning",
   "destinationExpectedType": "Nhập hoặc quét {type} hợp lệ.",
-  "sendTo": "Đến"
+  "sendTo": "Đến",
+  "copyDialogButton": "Sao chép",
+  "detailsShare": "Chia sẻ"
 }

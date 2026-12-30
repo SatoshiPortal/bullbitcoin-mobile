@@ -18,6 +18,12 @@ final class BullCopyValue extends StatelessWidget {
   /// value is still what a tap or long press copies.
   final bool oneLine;
 
+  /// Draws the value at caption size, for a dense row such as a coin's.
+  final bool small;
+
+  /// Whether a long press copies too. Turn it off inside a row that has its own long press, such as a coin's selection; a tap still copies.
+  final bool copyOnLongPress;
+
   const BullCopyValue({
     super.key,
     required this.value,
@@ -27,16 +33,19 @@ final class BullCopyValue extends StatelessWidget {
     this.tone,
     this.textAlign = TextAlign.start,
     this.oneLine = false,
+    this.small = false,
+    this.copyOnLongPress = true,
   });
 
   @override
   Widget build(BuildContext context) => BullTextLink(
     text: oneLine ? value : text ?? value,
     oneLine: oneLine,
+    small: small,
     tone: tone,
     semanticsLabel: semanticsLabel,
     textAlign: textAlign,
-    copyValue: value,
+    copyValue: copyOnLongPress ? value : null,
     copiedMessage: copiedMessage,
     onTap: () => copyWithFeedback(context, value, copiedMessage),
   );
