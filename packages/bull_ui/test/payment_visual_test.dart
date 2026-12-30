@@ -151,7 +151,6 @@ void main() {
       expect(light(peak, 179, 322), greaterThan(light(held, 179, 322) + 25));
       expect(light(held, 168, 322), greaterThan(220));
       expect(debugSetupGeometry, isNotNull);
-      expect(debugSetupGeometry?.badge, isNull);
     },
   );
 

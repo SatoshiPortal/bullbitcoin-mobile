@@ -332,6 +332,7 @@ class PaymentScenes {
     double? currentFraction,
     BullSetupScene? setup,
     BullSetupScene? previousSetup,
+    WalletSetupBeats? setupBeats,
     BullExchangeScene? exchange,
     BullSwapRoute? swapRoute,
     Image? exchangeMark,
@@ -412,10 +413,9 @@ class PaymentScenes {
             elapsed,
             time,
             palette,
-            steps,
             setup,
             tilt,
-            previousSetup,
+            setupBeats,
           );
         } else {
           assert(false, 'Setup network requires matching setup scene details.');
@@ -765,8 +765,8 @@ enum _BadgeKind { ok, refund, fail }
 
 /// A success is a green tick; a refunded swap a white return arrow (nothing
 /// was lost); a failure with nothing to recover a red cross. A refund that is
-/// still available is not terminal: no badge. Only the Ark, setup and vault
-/// scenes stamp one: the others break where the payment failed.
+/// still available is not terminal: no badge. Only the Ark scenes stamp one,
+/// and the vault scene for a failure.
 _BadgeKind? _badgeKind(BullPaymentPhase phase, _Steps s) => switch (phase) {
   BullPaymentPhase.success => _BadgeKind.ok,
   BullPaymentPhase.failed => switch (s.refund) {
@@ -1204,6 +1204,34 @@ void _flash(
   if (e < 0) return;
   final burst = e < .06 ? e / .06 : math.max(0.0, 1 - (e - .06) / 1.24);
   _cubeFlash(c, p, cx, cy, 52, -.55 + spring * .3, e, burst, signal: accent);
+}
+
+/// The small flash of a finished step, [e] seconds after it: a burst of light
+/// on what was finished, at [center] and as far as [reach].
+void _glint(
+  Canvas c,
+  Offset center,
+  double reach,
+  double e,
+  PaymentAnimationPalette p,
+) {
+  const duration = .55;
+  if (_still || e < 0 || e >= duration) return;
+  final burst = e < .05 ? e / .05 : 1 - (e - .05) / (duration - .05);
+  c.drawRect(
+    Rect.fromCircle(center: center, radius: reach),
+    Paint()
+      ..shader = Gradient.radial(
+        center,
+        reach,
+        [
+          _alpha(p.foreground, .9 * burst),
+          _alpha(p.foreground, .35 * burst),
+          _alpha(p.foreground, 0),
+        ],
+        const [0, .35, 1],
+      ),
+  );
 }
 
 /// Runs [draw] with [hide] of its opacity removed, from 0 to 1.

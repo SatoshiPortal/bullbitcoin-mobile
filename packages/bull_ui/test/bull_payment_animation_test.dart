@@ -30,17 +30,10 @@ BullSetupScene? setupDetails(BullPaymentNetwork network) => switch (network) {
   ),
   BullPaymentNetwork.walletSetup => BullWalletSetupScene(
     accounts: const [
-      BullSetupAccount(
-        id: 'account',
-        label: 'Account',
-        accent: BullSetupAccent.orange,
-        state: BullSetupAccountState.creating,
-      ),
+      BullSetupAccount(id: 'account', state: BullSetupAccountState.creating),
     ],
     backup: BullSetupBackupState.none,
     secretState: BullSetupSecretState.resolved,
-    walletLabel: 'Wallet',
-    backupLabel: 'Backup',
   ),
   _ => null,
 };
