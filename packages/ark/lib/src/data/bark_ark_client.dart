@@ -52,7 +52,7 @@ final class BarkArkClient implements ArkClient {
     required this.stageBudget,
     required this.opener,
     required this.preflight,
-    this.nativeVersion = 'scuttle-c95ffd4a',
+    this.nativeVersion = 'scuttle-6a265e42',
     this.boardAbandonment,
     this.exitObserver,
     DateTime Function()? clock,
