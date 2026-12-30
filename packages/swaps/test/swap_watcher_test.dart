@@ -257,6 +257,37 @@ void main() {
   });
 
   test(
+    'a lockup waiting for a confirmation keeps the single slow retry',
+    () async {
+      final swap = chainSwap(SwapStatus.claimable);
+      when(() => resolver.resolve(any())).thenAnswer(
+        (_) async =>
+            const Err(SwapsLockupNotVisibleFailure.awaitingConfirmation()),
+      );
+      when(() => store.get(any())).thenAnswer((_) async => Ok(swap));
+      await watcher.stop();
+      watcher = SwapWatcher(
+        store: store,
+        resolvers: {SwapProvider.boltz: resolver},
+        retryDelay: const Duration(milliseconds: 120),
+        lockupRetryDelays: const [
+          Duration(milliseconds: 10),
+          Duration(milliseconds: 20),
+          Duration(milliseconds: 30),
+        ],
+      );
+      await watcher.start();
+
+      await watcher.processSwap(swap);
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      verify(() => resolver.resolve(any())).called(1);
+
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      verify(() => resolver.resolve(any())).called(1);
+    },
+  );
+
+  test(
     'a lockup that shows up partway up the ladder ends the retries',
     () async {
       final swap = chainSwap(SwapStatus.claimable);

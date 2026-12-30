@@ -2430,6 +2430,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     bool scriptPathOnly = false,
     bool replaceRefused = false,
   }) async {
+    final clock = Stopwatch()..start();
     final stored = await getSwap(swapId: swap.id);
     final existing = switch (stored) {
       LnReceiveSwap(:final receiveTxid) => receiveTxid,
@@ -2475,7 +2476,6 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
 
     var broadcastRejected = false;
     var broadcastUnanswered = false;
-    final clock = Stopwatch()..start();
     var connectedMs = 0;
     var feeMs = 0;
     var signedMs = 0;
@@ -2486,6 +2486,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         isTransient: _isServerFailure,
         operation: (connection) async {
           connectedMs = clock.elapsedMilliseconds;
+          feeMs = connectedMs;
           Future<PendingClaim> signNew(String claimAddress) async {
             // The claim fee quoted at creation is what the swap amount was
             // built around: a cross-chain payment promised its recipient an
@@ -2642,10 +2643,11 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
             rethrow;
           }
           await _recordClaimed(swap, claim, txid);
+          final totalMs = clock.elapsedMilliseconds;
           swapsLog.fine(
             'SWAPS: claim succeeded connect_ms=$connectedMs '
-            'fee_ms=$feeMs sign_ms=$signedMs '
-            'total_ms=${clock.elapsedMilliseconds}',
+            'fee_ms=${feeMs - connectedMs} sign_ms=${signedMs - feeMs} '
+            'broadcast_ms=${totalMs - signedMs} total_ms=$totalMs',
           );
           await swapsLog.flush();
           return txid;
@@ -2700,11 +2702,15 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       if (_isLockupNotVisible(e)) {
         swapsLog.fine(
           'SWAPS: claim found no lockup on electrum server '
-          'elapsed_ms=${clock.elapsedMilliseconds}',
+          'connect_ms=$connectedMs total_ms=${clock.elapsedMilliseconds}',
         );
         await swapsLog.flush();
         listen([swap.id]);
-        return const Err(SwapsLockupNotVisibleFailure());
+        return Err(
+          e is BoltzApiException && e.failedWith(const {'LockupNotConfirmed'})
+              ? const SwapsLockupNotVisibleFailure.awaitingConfirmation()
+              : const SwapsLockupNotVisibleFailure(),
+        );
       }
       // The script-path-only (zero-Boltz) retry must not fall back to the
       // outspend recovery or re-subscribe over the Boltz websocket, both of

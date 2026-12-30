@@ -385,7 +385,9 @@ class SwapWatcher {
     required bool isRetry,
   }) {
     if (!isRetry) _lockupRetries.remove(swapId);
-    if (failure is SwapsLockupNotVisibleFailure) {
+    if (failure case SwapsLockupNotVisibleFailure(
+      awaitingConfirmation: false,
+    )) {
       final attempt = _lockupRetries[swapId] ?? 0;
       if (attempt >= _lockupRetryDelays.length) return null;
       _lockupRetries[swapId] = attempt + 1;

@@ -17,6 +17,8 @@ String swapDiagnosticCategory(Object error) => switch (error) {
   SwapsStorageFailure() || SwapAmbiguousIdentityException() => 'storage',
   SwapsInvalidLockupFailure() => 'invalid_lockup',
   SwapsRefundNotFinalFailure() => 'timelock',
+  SwapsLockupNotVisibleFailure(awaitingConfirmation: true) =>
+    'lockup_not_confirmed',
   SwapsLockupNotVisibleFailure() => 'lockup_not_visible',
   SwapsServerLockupSpentFailure() => 'server_lockup_spent',
   SwapsAuthorizationFailure() => 'authorization',
