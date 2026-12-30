@@ -2,6 +2,7 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:coins_pages/coins_pages.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/widgets.dart' show Builder, Navigator, PageRouteBuilder;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp, Size, ThemeData;
 import 'package:primitives/primitives.dart' show BitcoinUnit;
@@ -43,6 +44,46 @@ void main() {
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     handle.dispose();
+  });
+
+  testWidgets('a failure is worded only while the Coins screen is in front', (
+    tester,
+  ) async {
+    late BuildContext coinsContext;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: testBullExtensions),
+        localizationsDelegates: [
+          CoinsLocalizations.delegate,
+          ...bullUiLocalizationsDelegates,
+        ],
+        supportedLocales: BullUiLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) {
+            coinsContext = context;
+            return const BullScaffold(body: SizedBox());
+          },
+        ),
+      ),
+    );
+    const message = "Couldn't load your coins. Pull to refresh to try again.";
+
+    Navigator.of(coinsContext).push(
+      PageRouteBuilder<void>(
+        pageBuilder: (_, _, _) => const BullScaffold(body: SizedBox()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    CoinsPage.showFailure(coinsContext, CoinsPageError.loadFailed);
+    await tester.pump();
+    expect(find.text(message), findsNothing);
+
+    Navigator.of(coinsContext).pop();
+    await tester.pumpAndSettle();
+    CoinsPage.showFailure(coinsContext, CoinsPageError.loadFailed);
+    await tester.pump();
+    expect(find.text(message), findsOne);
+    await tester.pumpAndSettle(const Duration(seconds: 10));
   });
 
   testWidgets('freeze confirmation words its count, body and warning', (

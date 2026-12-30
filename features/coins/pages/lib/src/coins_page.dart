@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:material_ui/material_ui.dart' show ModalRoute;
 import 'package:primitives/primitives.dart'
     show BitcoinUnit, ConvertAmount, FormatAmount;
 
@@ -132,12 +133,15 @@ class CoinsPage extends StatelessWidget {
     leadingIcon: BullIcons.contentCopy,
   );
 
-  /// Words a failure the host reports outside the list, as a snack bar.
-  static void showFailure(BuildContext context, CoinsPageError error) =>
-      BullSnackBar.show(
-        context,
-        message: coinsErrorText(CoinsLocalizations.of(context), error),
-      );
+  /// Words a failure the host reports outside the list, as a snack bar,
+  /// only while the Coins screen is the one in front.
+  static void showFailure(BuildContext context, CoinsPageError error) {
+    if (ModalRoute.isCurrentOf(context) == false) return;
+    BullSnackBar.show(
+      context,
+      message: coinsErrorText(CoinsLocalizations.of(context), error),
+    );
+  }
 
   /// Reports coins frozen.
   static void showFrozen(BuildContext context, {required int count}) =>
