@@ -755,10 +755,6 @@
   "@walletLoadFailed": {
     "description": "Shown on the wallet home when loading the wallets fails. Previously this state rendered a 0-sat home screen with no explanation (#1895)."
   },
-  "swapHomeInProgress": "Swap in progress",
-  "@swapHomeInProgress": {
-    "description": "Subtitle of the home card for a swap that is still in progress"
-  },
   "swapHomeBitcoinToLiquid": "BTC → L-BTC",
   "@swapHomeBitcoinToLiquid": {
     "description": "Swap type on the home notice for a swap in progress, naming what is swapped into what"

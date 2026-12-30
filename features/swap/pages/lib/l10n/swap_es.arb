@@ -220,7 +220,6 @@
   "swapArkRouteUnavailable": "Esta transferencia no está disponible.",
   "swapInternalTransferDescription": "Transfiere bitcoin fácilmente entre tus billeteras. Guarda en la Billetera de Pagos Instantáneos solo lo que necesites para tus gastos diarios.",
   "swapTransferDirection": "Invertir el origen y el destino de la transferencia",
-  "swapHomeInProgress": "Intercambio en curso",
   "swapHomeBitcoinToLiquid": "BTC → L-BTC",
   "swapHomeLiquidToBitcoin": "L-BTC → BTC",
   "swapHomeLightningToLiquid": "Lightning → L-BTC",
