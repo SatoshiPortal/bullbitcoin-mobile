@@ -83,6 +83,8 @@ class PaymentRig {
       ReviewArkPaymentUsecase(
         const ParseArkDestinationUsecase(),
         QuoteArkOperationUsecase(repository, preferences),
+        // Before any invoice these tests pay was made: none has expired.
+        now: () => DateTime.utc(2026),
       ),
       ConfirmArkOperationUsecase(repository, preferences),
       () => 'payment-${++ids}',
