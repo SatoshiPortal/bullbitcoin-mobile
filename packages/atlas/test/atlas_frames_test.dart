@@ -2418,9 +2418,10 @@ void main() {
     expect(
       tester
           .widget<BroadcastSignedTxPage>(find.byType(BroadcastSignedTxPage))
-          .successImage,
-      isNotNull,
+          .sent,
+      isTrue,
     );
+    expect(find.text('SENT'), findsOneWidget);
     expect(find.byType(BroadcastTransactionReview), findsNothing);
     final done = find.widgetWithText(BullButton, 'DONE');
     await tester.ensureVisible(done);
@@ -2497,7 +2498,10 @@ void main() {
 
     await choose('input');
     expect(input, findsOneWidget);
-    await choose('success');
+    // The payment scene keeps moving: it never settles.
+    variant.value = 'success';
+    await tester.pump();
+    expect(tester.widget<BroadcastSignedTxPage>(page).sent, isTrue);
     await choose('input');
     expect(review, findsNothing);
     expect(input, findsOneWidget);

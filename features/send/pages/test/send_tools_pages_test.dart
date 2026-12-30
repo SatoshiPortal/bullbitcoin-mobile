@@ -96,6 +96,36 @@ void main() {
     });
   }
 
+  testWidgets('a broadcast transaction ends on the Bitcoin send scene', (
+    tester,
+  ) async {
+    var done = 0;
+    await tester.pumpWidget(
+      _wrapSendPage(
+        BroadcastSignedTxPage(
+          forSend: false,
+          onBack: () {},
+          onPaste: (_) {},
+          onCamera: null,
+          onNfc: null,
+          onScanPushTx: null,
+          onDone: () => done++,
+          sent: true,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 2));
+    final scene = tester.widget<BullPaymentTransition>(
+      find.byType(BullPaymentTransition),
+    );
+    expect(scene.network, BullPaymentNetwork.bitcoin);
+    expect(scene.progress?.hasReachedSent, isTrue);
+    expect(find.text('SENT'), findsOneWidget);
+    expect(find.byType(BullSuccessIcon), findsNothing);
+    await tester.tap(find.text('DONE'));
+    expect(done, 1);
+  });
+
   for (final theme in Brightness.values) {
     testWidgets('consolidation review order and large text in $theme', (
       tester,

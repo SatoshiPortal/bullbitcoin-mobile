@@ -40,7 +40,7 @@ class BroadcastSignedTxPage extends StatelessWidget {
     required this.onScanPushTx,
     required this.onDone,
     this.review,
-    this.successImage,
+    this.sent = false,
     this.error,
     this.showPushTx = false,
     this.onSharePushTx,
@@ -56,7 +56,9 @@ class BroadcastSignedTxPage extends StatelessWidget {
   final VoidCallback? onScanPushTx;
   final VoidCallback onDone;
   final Widget? review;
-  final ImageProvider? successImage;
+
+  /// The transaction is broadcast: only its confirmation shows.
+  final bool sent;
   final BroadcastSignedTxIssue? error;
   final bool showPushTx;
   final VoidCallback? onSharePushTx;
@@ -66,9 +68,49 @@ class BroadcastSignedTxPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final copy = SendLocalizations.of(context);
+    if (sent) {
+      return ColoredBox(
+        color: PaymentAnimationPalette.standard.background,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: BullPaymentTransition(
+                network: BullPaymentNetwork.bitcoin,
+                phase: BullPaymentPhase.sending,
+                progress: BullPaymentProgress(
+                  steps: [copy.broadcastSignedTxSent],
+                  completed: 1,
+                  sentStep: 0,
+                ),
+                title: copy.broadcastSignedTxBroadcast,
+                status: copy.broadcastSignedTxSent,
+                useStatusCaption: true,
+                extraFooterHeight: BullSizes.button + BullSpacing.page,
+                onBack: onBack,
+                onDone: () {},
+              ),
+            ),
+            SafeArea(
+              top: false,
+              minimum: const EdgeInsets.fromLTRB(
+                BullSpacing.page,
+                0,
+                BullSpacing.page,
+                BullSpacing.page,
+              ),
+              child: BullButton.primary(
+                label: copy.broadcastSignedTxDoneButton,
+                onPressed: onDone,
+                uppercase: true,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     final reviewing = review != null;
-    final success = successImage;
-    final entering = !reviewing && success == null;
+    final entering = !reviewing;
     final colors = context.bull;
 
     return BullPageShell(
@@ -77,15 +119,7 @@ class BroadcastSignedTxPage extends StatelessWidget {
       // The review section brings its own page gutter.
       applyHorizontalPadding: entering,
       // Pin actions so an error does not move them.
-      footer: entering
-          ? _inputActions(copy)
-          : reviewing
-          ? _broadcastActions(copy)
-          : BullButton.primary(
-              label: copy.broadcastSignedTxDoneButton,
-              onPressed: onDone,
-              uppercase: true,
-            ),
+      footer: entering ? _inputActions(copy) : _broadcastActions(copy),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -112,7 +146,7 @@ class BroadcastSignedTxPage extends StatelessWidget {
             ),
           ],
           ?review,
-          if (error case final issue? when success == null) ...[
+          if (error case final issue?) ...[
             const Gap(BullSpacing.md),
             if (reviewing)
               Padding(
@@ -135,7 +169,6 @@ class BroadcastSignedTxPage extends StatelessWidget {
             else
               _errorText(context, issue.localized(copy)),
           ],
-          if (success != null) BullSuccessAnimation(image: success),
         ],
       ),
     );

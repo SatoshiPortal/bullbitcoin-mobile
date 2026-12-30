@@ -36,7 +36,7 @@ import 'package:bull_exchange/bull_exchange.dart'
         SellRoute;
 import 'package:bitcoin_price/bitcoin_price.dart'
     show BitcoinPriceFeature, HomeFiatBalance;
-import 'package:bull_ui/bull_ui.dart' show BullBrandAssets, BullShareIdentifier;
+import 'package:bull_ui/bull_ui.dart' show BullShareIdentifier;
 import 'package:settings/settings.dart';
 import 'package:shortcuts/shortcuts.dart';
 import 'package:shortcuts/setup.dart';
@@ -367,7 +367,6 @@ class AppRouter {
     electrum: locator<Electrum>(),
     environment: locator<ActiveEnvironmentReader>(),
     goToWalletHome: (context) => context.goNamed(WalletRoute.walletHome.name),
-    broadcastSuccessImage: BullBrandAssets.success,
     missingWalletRedirect: WalletRoute.walletHome.path,
     selectBalanceSat: _selectBalanceSat,
     payment: () => (

@@ -17,12 +17,10 @@ class BroadcastSignedTxView extends StatelessWidget {
     super.key,
     required this.createReview,
     required this.onDone,
-    required this.successImage,
   });
 
   final TransactionReviewCubit Function() createReview;
   final void Function(BuildContext) onDone;
-  final ImageProvider successImage;
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +53,7 @@ class BroadcastSignedTxView extends StatelessWidget {
                   child: _TransactionReviewSection(bitcoinTx: transaction.tx),
                 )
               : null,
-          successImage: state.isBroadcasted ? successImage : null,
+          sent: state.isBroadcasted,
           showPushTx: state.pushTxUri != null && !forSend,
           broadcasting: state.isBroadcasting,
           onSharePushTx: state.isBroadcasting ? null : cubit.pushTxUri,
