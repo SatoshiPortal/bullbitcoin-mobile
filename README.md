@@ -94,7 +94,7 @@ Development is tracked in [GitHub issues](https://github.com/SatoshiPortal/bullb
 
 ## Regtest profile
 
-Regtest is offered only in developer mode and only when the build configures a valid profile. There is no default target. Use `BULL_REGTEST_HOST` for a local fixture or supply all seven service URLs without a host. If both are set, each non-empty URL overrides its service on the fixture.
+Regtest is offered only in developer mode. A build without regtest defines uses Bull Bitcoin's regtest, listed in [`tools/regtest/hosted.json`](tools/regtest/hosted.json). To use another one, set `BULL_REGTEST_HOST` for a local fixture, or supply the service URLs without a host. If both are set, each non-empty URL overrides its service on the fixture. Setting any define turns the built-in addresses off, so two chains are never mixed. An invalid or incomplete selection offers no Regtest.
 
 Start the local Bitcoin, Liquid and Boltz core with `make regtest-up`. See the [local regtest guide](tools/regtest/README.md) for setup, ports, and which services the extras overlay adds.
 
@@ -102,7 +102,7 @@ Start the local Bitcoin, Liquid and Boltz core with `make regtest-up`. See the [
 fvm flutter run --dart-define=BULL_REGTEST_HOST=stack.example
 ```
 
-Use `BULL_REGTEST_HOST=127.0.0.1` explicitly when the fixture is forwarded to loopback. Use a bare host (a bracketed IPv6 address is also accepted), without a scheme, port, path or credentials. Fixture defaults are TCP Electrum on 50000/50001, HTTP Esplora on 3000/3001, Boltz HTTP on 9001 (`/v2`) and WebSocket on 9004, and the RecoverBull fixture onion through the host's SOCKS proxy on 59051. The Silent Payments profile expects Blindbit at port 8000 of the same host; the core stack does not serve it yet. Configure access and forwarding separately.
+Use `BULL_REGTEST_HOST=127.0.0.1` explicitly when the fixture is forwarded to loopback. Use a bare host (a bracketed IPv6 address is also accepted), without a scheme, port, path or credentials. Fixture defaults are TCP Electrum on 50000/50001, HTTP Esplora on 3000/3001, Boltz HTTP on 9001 (`/v2`) and WebSocket on 9004, and the RecoverBull fixture onion through the host's SOCKS proxy on 59051. Silent Payments expects Blindbit at port 8000 of the same host; the core stack does not serve it yet. Configure access and forwarding separately.
 
 The old keys are silently ignored on rebuild. To migrate, replace each old key (`BULL_REGTEST` + `_HOSTED_` + the suffix shown below) with its new name:
 
@@ -114,14 +114,15 @@ The old keys are silently ignored on rebuild. To migrate, replace each old key (
 | `ESPLORA_LIQUID` | `BULL_REGTEST_ESPLORA_LIQUID` | `http` or `https` |
 | `BOLTZ_API` | `BULL_REGTEST_BOLTZ_API` | `http` or `https`, with optional `/v2` |
 | `BOLTZ_WS` | `BULL_REGTEST_BOLTZ_WS` | `ws` or `wss`, ending in `/ws` |
-| `RECOVERBULL` | `BULL_REGTEST_RECOVERBULL` | `https`, or `http` to an onion service; always uses embedded Tor, regardless of the loopback proxy preference |
+| `RECOVERBULL` | `BULL_REGTEST_RECOVERBULL` | `https`, or `http` to an onion service; always uses embedded Tor, regardless of the loopback proxy preference. Optional: without it, encrypted-vault recovery is unavailable |
+| - | `BULL_REGTEST_BLINDBIT` | `http` or `https`. Optional: without it, Silent Payments looks its servers up at runtime |
 
 Service URLs must include a host and must not contain credentials, whitespace, a query or a fragment.
 
-[`tools/regtest/hosted.json`](tools/regtest/hosted.json) is an opt-in example (`--dart-define-from-file=tools/regtest/hosted.json`). `make regtest-hosted-check` checks that deployment's reachability; it checks the RecoverBull onion only when `TOR_SOCKS=host:port` is set.
+`make regtest-hosted-check` checks that the built-in regtest is reachable. That regtest has no RecoverBull address yet, and its Payjoin directory is not public.
 
 Payjoin on Regtest requires a local host for its logical HTTPS endpoints `localhost:8040` and `127.0.0.1:8041`. Pass `BULL_PAYJOIN_CERT_DER_BASE64` and `BULL_PAYJOIN_CERT_SHA256` as build defines for the approved fixture certificate. Missing or mismatched trust disables Regtest Payjoin without weakening TLS.
 
 Ark is configured independently with `BULL_ARK_REGTEST_URL` and `BULL_ARK_REGTEST_ESPLORA_URL`. Both must be set; one alone silently leaves Ark unavailable. `BULL_ARK_REGTEST_INITIALIZE_NEW` defaults to `false`; opt in only to initialize a fresh, controlled Ark profile.
 
-A saved Regtest installation fails to start without a valid profile. To recover it, rebuild with `BULL_REGTEST_HOST` or all seven explicit service URLs. It does not fall back to mainnet, testnet, or loopback. Liquid regtest receive QR codes and links contain the bare address: the displayed requested amount and note are not encoded until an interoperable regtest URI/asset contract is supported.
+A saved Regtest installation fails to start when the build's regtest defines are invalid. To recover it, rebuild without them or with a complete set. It does not fall back to mainnet, testnet, or loopback. Liquid regtest receive QR codes and links contain the bare address: the displayed requested amount and note are not encoded until an interoperable regtest URI/asset contract is supported.

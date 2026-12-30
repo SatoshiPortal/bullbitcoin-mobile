@@ -1,10 +1,12 @@
 import 'network.dart';
 
-/// The build-selected regtest services.
+/// The regtest services of this build.
 ///
-/// `BULL_REGTEST_HOST` names a local stack on the fixture ports. An explicit
-/// `BULL_REGTEST_<SERVICE>` URL overrides that service, including on a local
-/// stack. Without a host, all seven service URLs are required.
+/// A build without regtest defines uses Bull Bitcoin's regtest. The defines
+/// select another one: `BULL_REGTEST_HOST` names a local stack on the fixture
+/// ports, and an explicit `BULL_REGTEST_<SERVICE>` URL overrides that service.
+/// Without a host, the Electrum, Esplora and Boltz URLs are all required, so
+/// two regtest chains are never mixed.
 ///
 /// Explicit endpoints may use `tcp`, `http` or `ws` instead of TLS where
 /// supported: the build author explicitly chooses these services.
@@ -21,8 +23,13 @@ final class RegtestProfile {
   /// The base to which the client appends `/ws`. Explicit `ws` or `wss`
   /// defines must include that terminal `/ws`; the fixture base has no path.
   final Uri boltzWebSocket;
-  final Uri recoverBull;
+
+  /// Null when this regtest has no key server.
+  final Uri? recoverBull;
   final bool recoverBullUsesLocalFixture;
+
+  /// The Silent Payments index, or null when this regtest has none.
+  final Uri? blindbit;
 
   const RegtestProfile._({
     required this.host,
@@ -34,6 +41,7 @@ final class RegtestProfile {
     required this.boltzWebSocket,
     required this.recoverBull,
     required this.recoverBullUsesLocalFixture,
+    required this.blindbit,
   });
 
   static const _electrumBitcoin = 'BULL_REGTEST_ELECTRUM_BITCOIN';
@@ -43,6 +51,18 @@ final class RegtestProfile {
   static const _boltzApi = 'BULL_REGTEST_BOLTZ_API';
   static const _boltzWs = 'BULL_REGTEST_BOLTZ_WS';
   static const _recoverBull = 'BULL_REGTEST_RECOVERBULL';
+  static const _blindbit = 'BULL_REGTEST_BLINDBIT';
+
+  /// Bull Bitcoin's regtest, checked by `make regtest-hosted-check`.
+  static const _bullBitcoin = {
+    _electrumBitcoin: 'ssl://electrum-btc.regtest.bull-wallet.com:50002',
+    _electrumLiquid: 'ssl://electrum-liquid.regtest.bull-wallet.com:50003',
+    _esploraBitcoin: 'https://btc.regtest.bull-wallet.com',
+    _esploraLiquid: 'https://liquid.regtest.bull-wallet.com',
+    _boltzApi: 'https://boltz.regtest.bull-wallet.com/v2',
+    _boltzWs: 'wss://boltz.regtest.bull-wallet.com/v2/ws',
+    _blindbit: 'https://blindbit.regtest.bull-wallet.com',
+  };
 
   static const _buildDefines = {
     _electrumBitcoin: String.fromEnvironment(_electrumBitcoin),
@@ -52,6 +72,7 @@ final class RegtestProfile {
     _boltzApi: String.fromEnvironment(_boltzApi),
     _boltzWs: String.fromEnvironment(_boltzWs),
     _recoverBull: String.fromEnvironment(_recoverBull),
+    _blindbit: String.fromEnvironment(_blindbit),
   };
   static final _whitespace = RegExp(r'\s');
   static final _authority = RegExp(
@@ -61,10 +82,10 @@ final class RegtestProfile {
 
   bool get usesLocalFixture => host != null;
 
-  /// Whether this build can offer the regtest runtime.
+  /// Whether this build can offer the regtest runtime: its defines are valid.
   static bool get isConfigured => fromBuildEnvironment() != null;
 
-  /// The configured profile, or null if absent or invalid.
+  /// This build's profile, or null if its defines are invalid.
   static RegtestProfile? fromBuildEnvironment() {
     try {
       return forRegtest();
@@ -74,7 +95,7 @@ final class RegtestProfile {
   }
 
   /// Resolves the URL of each service or throws [ArgumentError] on an invalid
-  /// or incomplete configuration. An explicit [defines] map replaces the
+  /// or incomplete selection. An explicit [defines] map replaces the
   /// build's service defines and uses the same keys.
   static RegtestProfile? forNetwork(
     NetworkEnv environment, {
@@ -90,8 +111,12 @@ final class RegtestProfile {
     Map<String, String> defines = _buildDefines,
   }) {
     final local = host.isEmpty ? null : _parseHost(host);
+    final selected =
+        local == null && defines.values.every((value) => value.isEmpty)
+        ? _bullBitcoin
+        : defines;
 
-    Uri resolve(
+    Uri? find(
       String name,
       Set<String> schemes,
       String scheme,
@@ -99,7 +124,7 @@ final class RegtestProfile {
       String? path,
       String? fixtureHost,
     }) {
-      final value = defines[name];
+      final value = selected[name];
       if (value != null && value.isNotEmpty) {
         final uri = _parseUrl(value, name, schemes);
         if (schemes.contains('tcp') && (!uri.hasPort || uri.path.isNotEmpty)) {
@@ -130,9 +155,7 @@ final class RegtestProfile {
         }
         return uri;
       }
-      if (local == null) {
-        throw ArgumentError('Set BULL_REGTEST_HOST or supply $name');
-      }
+      if (local == null) return null;
       return Uri(
         scheme: scheme,
         host: fixtureHost ?? local,
@@ -140,6 +163,16 @@ final class RegtestProfile {
         path: path,
       );
     }
+
+    Uri resolve(
+      String name,
+      Set<String> schemes,
+      String scheme,
+      int port, {
+      String? path,
+    }) =>
+        find(name, schemes, scheme, port, path: path) ??
+        (throw ArgumentError('Set BULL_REGTEST_HOST or supply $name'));
 
     const electrum = {'tcp', 'ssl'};
     const http = {'http', 'https'};
@@ -151,14 +184,16 @@ final class RegtestProfile {
       esploraLiquid: resolve(_esploraLiquid, http, 'http', 3001),
       boltzApi: resolve(_boltzApi, http, 'http', 9001, path: '/v2'),
       boltzWebSocket: resolve(_boltzWs, const {'ws', 'wss'}, 'ws', 9004),
-      recoverBull: resolve(
+      recoverBull: find(
         _recoverBull,
         http,
         'http',
         3000,
         fixtureHost: 'regtest.recoverbull.onion',
       ),
-      recoverBullUsesLocalFixture: defines[_recoverBull]?.isNotEmpty != true,
+      recoverBullUsesLocalFixture:
+          local != null && defines[_recoverBull]?.isNotEmpty != true,
+      blindbit: find(_blindbit, http, 'http', 8000),
     );
   }
 

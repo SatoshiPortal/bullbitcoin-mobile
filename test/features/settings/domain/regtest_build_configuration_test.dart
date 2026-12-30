@@ -81,8 +81,11 @@ void main() {
     );
   }
 
-  test('an empty host selects no local Electrum stack', () {
-    expect(() => RegtestElectrumProfile(host: ''), throwsFormatException);
+  test('an empty host selects the built-in Electrum servers', () {
+    final builtIn = RegtestProfile.forRegtest(host: '', defines: const {});
+    final electrum = RegtestElectrumProfile(host: '');
+    expect(electrum.bitcoin, builtIn.electrumBitcoin.toString());
+    expect(electrum.liquid, builtIn.electrumLiquid.toString());
   });
 
   for (final host in [

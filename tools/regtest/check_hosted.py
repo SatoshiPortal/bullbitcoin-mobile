@@ -1,10 +1,10 @@
-"""Read-only reachability check of the hosted regtest stack.
+"""Read-only reachability check of Bull Bitcoin's regtest.
 
 Usage: python3 tools/regtest/check_hosted.py tools/regtest/hosted.json
 
 Every check only reads: Esplora and Electrum tips, the Boltz version and its
-websocket handshake, the Ark server and, when TOR_SOCKS=host:port names a Tor
-SOCKS proxy, the RecoverBull key server info. Exits non-zero on any failure.
+websocket handshake, the Blindbit index, the Ark server and, when the file names
+one and TOR_SOCKS=host:port a Tor SOCKS proxy, the RecoverBull key server info. Exits non-zero on any failure.
 """
 
 import base64
@@ -48,6 +48,13 @@ def boltz(url):
     status, body = get(url.rstrip("/") + "/version")
     assert status == 200
     return json.loads(body)["version"]
+
+
+def blindbit(url):
+    status, body = get(url.rstrip("/") + "/info")
+    info = json.loads(body)
+    assert status == 200 and info["network"] == "regtest"
+    return info["height"]
 
 
 def websocket(url):
@@ -107,6 +114,7 @@ def main():
         ("Electrum Liquid", electrum_tip, defines["BULL_REGTEST_ELECTRUM_LIQUID"]),
         ("Boltz API", boltz, defines["BULL_REGTEST_BOLTZ_API"]),
         ("Boltz websocket", websocket, defines["BULL_REGTEST_BOLTZ_WS"]),
+        ("Blindbit", blindbit, defines["BULL_REGTEST_BLINDBIT"]),
         ("Ark server", ark, defines["BULL_ARK_REGTEST_URL"]),
     ]
     failed = False
@@ -117,8 +125,10 @@ def main():
             failed = True
             print(f"FAIL {name} ({url}): {error}")
     proxy = os.environ.get("TOR_SOCKS")
-    url = defines["BULL_REGTEST_RECOVERBULL"]
-    if proxy:
+    url = defines.get("BULL_REGTEST_RECOVERBULL")
+    if not url:
+        print("skip RecoverBull: this regtest has no key server")
+    elif proxy:
         try:
             print(f"ok   RecoverBull: {recoverbull(url, proxy)}")
         except Exception as error:  # noqa: BLE001

@@ -12,7 +12,11 @@ const _explicit = {
   'BULL_REGTEST_BOLTZ_API': 'http://boltz.example',
   'BULL_REGTEST_BOLTZ_WS': 'ws://boltz.example/v2/ws',
   'BULL_REGTEST_RECOVERBULL': 'http://keyserver.onion',
+  'BULL_REGTEST_BLINDBIT': 'https://blindbit.example',
 };
+
+/// A regtest may lack these services.
+const _optional = {'BULL_REGTEST_RECOVERBULL', 'BULL_REGTEST_BLINDBIT'};
 
 RegtestProfile _profile({
   String host = '',
@@ -26,26 +30,37 @@ RegtestProfile _profile({
   null => throw StateError('Expected regtest profile'),
 };
 
-List<String> _urls(RegtestProfile profile) => [
+List<String?> _urls(RegtestProfile profile) => [
   profile.electrumBitcoin.toString(),
   profile.electrumLiquid.toString(),
   profile.esploraBitcoin.toString(),
   profile.esploraLiquid.toString(),
   profile.boltzApi.toString(),
   profile.boltzWebSocket.toString(),
-  profile.recoverBull.toString(),
+  profile.recoverBull?.toString(),
+  profile.blindbit?.toString(),
 ];
 
 void main() {
-  test('an empty host and defines do not configure regtest', () {
-    expect(
-      () => RegtestProfile.forNetwork(
-        NetworkEnv.regtest,
-        host: '',
-        defines: const {},
-      ),
-      throwsArgumentError,
-    );
+  test('without defines, a build uses the Bull Bitcoin regtest', () {
+    for (final profile in [
+      _profile(),
+      _profile(defines: {for (final key in _explicit.keys) key: ''}),
+    ]) {
+      expect(profile.host, isNull);
+      expect(profile.usesLocalFixture, isFalse);
+      expect(profile.recoverBullUsesLocalFixture, isFalse);
+      expect(_urls(profile), [
+        'ssl://electrum-btc.regtest.bull-wallet.com:50002',
+        'ssl://electrum-liquid.regtest.bull-wallet.com:50003',
+        'https://btc.regtest.bull-wallet.com',
+        'https://liquid.regtest.bull-wallet.com',
+        'https://boltz.regtest.bull-wallet.com/v2',
+        'wss://boltz.regtest.bull-wallet.com/v2',
+        null,
+        'https://blindbit.regtest.bull-wallet.com',
+      ]);
+    }
   });
 
   test('isConfigured never throws when reading this build', () {
@@ -72,6 +87,7 @@ void main() {
       'http://regtest.example:9001/v2',
       'ws://regtest.example:9004',
       'http://regtest.recoverbull.onion:3000',
+      'http://regtest.example:8000',
     ]);
     final ipv6 = _profile(host: '[::1]');
     expect(ipv6.host, '::1');
@@ -117,7 +133,7 @@ void main() {
     }
   });
 
-  test('all seven explicit URLs configure a profile without a host', () {
+  test('explicit URLs configure a profile without a host', () {
     final profile = _profile(defines: _explicit);
     expect(profile.host, isNull);
     expect(profile.usesLocalFixture, isFalse);
@@ -130,6 +146,7 @@ void main() {
       'http://boltz.example/v2',
       'ws://boltz.example/v2',
       'http://keyserver.onion',
+      'https://blindbit.example',
     ]);
   });
 
@@ -165,7 +182,22 @@ void main() {
     );
   });
 
-  for (final key in _explicit.keys) {
+  test('a regtest without a key server or Blindbit is complete', () {
+    final profile = _profile(
+      defines: {..._explicit}..removeWhere((key, _) => _optional.contains(key)),
+    );
+    expect(profile.recoverBull, isNull);
+    expect(profile.recoverBullUsesLocalFixture, isFalse);
+    expect(profile.blindbit, isNull);
+  });
+
+  test('one explicit URL never completes itself from the built-in regtest', () {
+    for (final MapEntry(:key, :value) in _explicit.entries) {
+      expect(() => _profile(defines: {key: value}), throwsArgumentError);
+    }
+  });
+
+  for (final key in _explicit.keys.toSet().difference(_optional)) {
     test('without a host, $key cannot be missing or empty', () {
       expect(
         () => _profile(defines: {..._explicit}..remove(key)),
@@ -230,6 +262,7 @@ void main() {
     ('BOLTZ_WS', 'wss://boltz.example/ws/'),
     ('BOLTZ_WS', 'wss://boltz.example/ws#'),
     ('RECOVERBULL', 'http://keyserver.example'),
+    ('BLINDBIT', 'ftp://blindbit.example'),
   ]) {
     test('refuses $service URL $url even with a host fallback', () {
       final key = 'BULL_REGTEST_$service';
@@ -265,24 +298,16 @@ void main() {
       host: 'localhost',
       defines: const {'BULL_REGTEST_RECOVERBULL': 'https://keyserver.example'},
     );
-    expect(profile.recoverBull.host, 'keyserver.example');
+    expect(profile.recoverBull?.host, 'keyserver.example');
     expect(profile.recoverBullUsesLocalFixture, isFalse);
   });
 
-  test('the opt-in deployment JSON resolves every explicit service', () {
+  test('the checked deployment is the built-in one', () {
     const path = 'tools/regtest/hosted.json';
     final fromRoot = File(path);
     final file = fromRoot.existsSync() ? fromRoot : File('../../$path');
     final defines = (jsonDecode(file.readAsStringSync()) as Map)
         .cast<String, String>();
-    final profile = _profile(defines: defines);
-    expect(profile.host, isNull);
-    expect(_urls(profile), [
-      for (final key in _explicit.keys)
-        if (key == 'BULL_REGTEST_BOLTZ_WS')
-          defines[key]?.replaceFirst(RegExp(r'/ws$'), '')
-        else
-          defines[key],
-    ]);
+    expect(_urls(_profile(defines: defines)), _urls(_profile()));
   });
 }
