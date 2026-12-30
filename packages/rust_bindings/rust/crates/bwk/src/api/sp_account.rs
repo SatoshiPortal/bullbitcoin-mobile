@@ -772,24 +772,23 @@ impl SpAccount {
     /// Arc may outlive the Dart-side handle for a finalizer cycle, leaking
     /// an open sqlite connection in the meantime.
     ///
-    /// If a scan pass is in flight when `dispose()` is called, the
-    /// scan still holds the inner mutex via `&mut self`. Flipping
-    /// `scan_cancel` causes spdk-core's `process_blocks` to bail at the
-    /// next per-block checkpoint, the scan returns, and the inner Account
-    /// becomes free to drop. Without this signal, the next
-    /// `SpAccount::load` would open `account.sqlite` while the previous
-    /// scan was still writing — the exact double-handle race we are
-    /// trying to prevent.
+    /// If the scanner is running when `dispose()` is called, flipping
+    /// `scan_cancel` asks it to stop: a pass in flight notices at its next
+    /// block, a scanner that waits within its two-second sleep. The scanner
+    /// runs on bwk's own thread and does not hold the inner mutex, so
+    /// `dispose()` does not wait for it to end. [release] does: dropping the
+    /// account joins the scanner thread before the sqlite handle closes, so
+    /// the next `SpAccount::load` does not open `account.sqlite` while the
+    /// previous scanner is still writing.
     ///
-    /// Not `#[frb(sync)]`: dispose() now waits for an in-flight
-    /// scan to release the lock, which can take up to ~30 seconds (the
-    /// `update_time` checkpoint cadence in spdk-core's `process_blocks`)
-    /// in the worst case. Running that on the Dart UI isolate would freeze
-    /// the UI. FRB dispatches `async` methods on a worker isolate.
+    /// Not `#[frb(sync)]`: `dispose()` waits up to five seconds for a call
+    /// that holds the inner mutex, and joins the notification thread.
+    /// Running that on the Dart UI isolate would freeze the UI. FRB
+    /// dispatches `async` methods on a worker isolate.
     ///
     /// Return contract: returns `Ok(())` when the inner mutex
     /// became reacquirable within the bounded budget (i.e. the previous
-    /// holder of the lock — a scan, a long `unified_history`/
+    /// holder of the lock — a long `unified_history`/
     /// `unified_coins`, an `prepare_psbt`/`finalize_psbt`/`sign_psbt`
     /// invocation — actually released it). Returns `Err("dispose timed
     /// out: inner lock still held; retry or restart")` when the budget
@@ -805,37 +804,27 @@ impl SpAccount {
     /// subsequent dispose() call observes a clean state. Only the
     /// inner-lock contract is violated.
     pub async fn dispose(&self) -> Result<(), SpError> {
-        // 1. Signal any in-flight scan to bail at the next block checkpoint.
-        //    This must happen BEFORE we attempt to take the inner mutex —
-        //    the scan call frame holds the mutex via `&mut self`, so we
-        //    cannot acquire it until the scan returns.
+        // 1. Ask the scanner to stop. It runs on bwk's own thread and ends
+        //    at its next block, or within its two-second sleep when it
+        //    waits. Nothing here waits for it: dropping the account in
+        //    `release` joins that thread.
         self.scan_cancel.store(true, Ordering::Relaxed);
 
         // 2. Flip the notification-thread shutdown flag.
         self.shutdown.store(true, Ordering::Release);
 
-        // 3. Wait for the inner mutex to be free (i.e. the scan has
-        //    bailed). We don't actually need to hold it — we just need to
+        // 3. Wait for the inner mutex to be free: a call that holds it
+        //    (`prepare_psbt`, `finalize_psbt`, `sign_psbt`,
+        //    `unified_history`, `unified_coins`) is still using the
+        //    account. We don't actually need to hold it — we just need to
         //    confirm it is reacquirable so the next `SpAccount::load`
         //    won't race the sqlite handle.
         //
-        //    Bounded poll: spdk-core's `process_blocks` checks the cancel
-        //    flag before every block, plus has a 30-second `update_time`
-        //    persistence cycle. A 5-second budget covers the common case
-        //    (per-block check fires within ms) without making the worst
-        //    case (a long blindbit RPC blocking inside `process_block`)
-        //    hang the UI indefinitely.
-        //
-        //    If we exceed the budget we surface that to the caller
-        //    as an `Err` so `WalletBloc._onRefreshSpWallet` declines to
-        //    open `account.sqlite` while the previous handle is still
-        //    writing. The scanner's per-block checkpoint observes our
-        //    cancel flag, but the other lock-holding methods
-        //    (`prepare_psbt`, `finalize_psbt`, `sign_psbt`,
-        //    `unified_history`, `unified_coins`) run to completion with
-        //    no cancellation hook today — see follow-up Change C in the
-        //    R6 report. The caller can retry the refresh once the
-        //    in-flight method finishes.
+        //    Those calls run to completion, with no cancellation hook, so
+        //    the wait is bounded at five seconds. Past that we surface an
+        //    `Err`, so the caller declines to open `account.sqlite` while
+        //    the previous handle is still in use, and can retry once the
+        //    in-flight call has finished.
         let deadline = std::time::Instant::now() + Duration::from_secs(5);
         let mut lock_freed = false;
         while std::time::Instant::now() < deadline {
@@ -1413,11 +1402,9 @@ impl Drop for SpAccount {
         // sink lock if it would deadlock the runtime; instead we open-code
         // the minimum-needed shutdown.
         //
-        // Also flip the scan-cancel flag so an in-flight scan pass
-        // bails promptly. Without this, dropping an `SpAccount` while a
-        // scan is in progress leaves the bwk_sp::Account pinned through
-        // the scan's `&mut self` call frame, holding the sqlite handle
-        // open past the FRB-side drop.
+        // Also flip the scan-cancel flag, so a running scanner starts
+        // winding down now: dropping the inner Account joins bwk's
+        // scanner thread before the sqlite handle closes.
         self.scan_cancel.store(true, Ordering::Relaxed);
         self.shutdown.store(true, Ordering::Release);
         if let Some(h) = self.notif_handle.get_mut().ok().and_then(|s| s.take()) {
