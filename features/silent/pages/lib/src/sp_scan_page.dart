@@ -174,7 +174,6 @@ class SpScanStatusSection extends StatelessWidget {
   final String? errorMessage;
   final bool isTipUnavailable;
   final bool isAutoScanEnabled;
-  final bool isInterrupted;
   final int? blocksBehind;
   final int blocksPerDay;
   final int? lastDurationSecs;
@@ -193,7 +192,6 @@ class SpScanStatusSection extends StatelessWidget {
        errorMessage = message,
        isTipUnavailable = false,
        isAutoScanEnabled = false,
-       isInterrupted = false,
        blocksBehind = null,
        blocksPerDay = 144,
        lastDurationSecs = null,
@@ -208,7 +206,6 @@ class SpScanStatusSection extends StatelessWidget {
        errorMessage = null,
        isTipUnavailable = true,
        isAutoScanEnabled = false,
-       isInterrupted = false,
        blocksBehind = null,
        blocksPerDay = 144,
        lastDurationSecs = null,
@@ -226,14 +223,12 @@ class SpScanStatusSection extends StatelessWidget {
   }) : kind = SpScanStatusKind.caughtUp,
        errorMessage = null,
        isTipUnavailable = false,
-       isInterrupted = false,
        blocksBehind = null,
        blocksPerDay = 144,
        onAction = onScan;
 
   const SpScanStatusSection.resume({
     super.key,
-    required this.isInterrupted,
     required this.blocksBehind,
     this.blocksPerDay = 144,
     this.lastDurationSecs,
@@ -266,14 +261,12 @@ class SpScanStatusSection extends StatelessWidget {
             ? loc.silentScanSyncedAutoOn
             : loc.silentScanSyncedManual,
       SpScanStatusKind.resume =>
-        isInterrupted
-            ? loc.silentScanResumeInterrupted
-            : blocksBehind != null
+        blocksBehind != null
             ? loc.silentScanBlocksBehind(blocksBehind ?? 0)
             : loc.silentWalletScanUnknown,
     };
     final detail = switch (kind) {
-      SpScanStatusKind.resume when !isInterrupted && blocksBehind != null =>
+      SpScanStatusKind.resume when blocksBehind != null =>
         loc.silentScanApproxDuration(
           spBlocksToApproxDuration(
             loc,
@@ -291,9 +284,8 @@ class SpScanStatusSection extends StatelessWidget {
     final actionLabel = switch (kind) {
       _ when stops => onStop == null ? null : loc.silentScanStopButton,
       SpScanStatusKind.error => loc.retry,
-      SpScanStatusKind.caughtUp => loc.silentScanStartButton,
-      SpScanStatusKind.resume =>
-        isInterrupted ? loc.silentScanResumeButton : loc.silentScanStartButton,
+      SpScanStatusKind.caughtUp ||
+      SpScanStatusKind.resume => loc.silentScanStartButton,
     };
     final muted = type.body.copyWith(color: colors.textMuted);
     final summary = SingleChildScrollView(

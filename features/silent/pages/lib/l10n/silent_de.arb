@@ -131,8 +131,6 @@
   "silentScanPhaseCheckingSpends": "Ausgaben werden geprüft",
   "silentScanPhaseReceiving": "Empfang wird geprüft",
   "silentScanRemainingLabel": "Verbleibend",
-  "silentScanResumeButton": "Scan fortsetzen",
-  "silentScanResumeInterrupted": "Scan nicht abgeschlossen",
   "silentScanScannedIn": "In {duration} gescannt",
   "silentScanScanning": "Scan läuft",
   "silentScanStartButton": "Scan starten",

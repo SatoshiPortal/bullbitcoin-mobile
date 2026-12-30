@@ -132,8 +132,6 @@
   "silentScanPhaseCheckingSpends": "Comprobando gastos",
   "silentScanPhaseReceiving": "Buscando recepciones",
   "silentScanRemainingLabel": "Restante",
-  "silentScanResumeButton": "Reanudar escaneo",
-  "silentScanResumeInterrupted": "Escaneo sin terminar",
   "silentScanScannedIn": "Escaneado en {duration}",
   "silentScanScanning": "Escaneando",
   "silentScanStartButton": "Iniciar escaneo",

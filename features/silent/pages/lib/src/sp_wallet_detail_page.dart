@@ -21,7 +21,6 @@ import 'sp_header_validation_page.dart';
 import 'sp_transaction_page.dart';
 
 enum SpWalletScanStatusDisplay {
-  resumeInterrupted,
   scanRequired,
   scanning,
   upToDate,
@@ -30,7 +29,6 @@ enum SpWalletScanStatusDisplay {
   off;
 
   String label(SilentLocalizations loc) => switch (this) {
-    resumeInterrupted => loc.silentScanResumeInterrupted,
     scanRequired => loc.silentWalletScanRequired,
     scanning => loc.silentScanScanning,
     upToDate => loc.silentWalletScanUpToDate,
@@ -40,7 +38,7 @@ enum SpWalletScanStatusDisplay {
   };
 
   BullStatusTone get tone => switch (this) {
-    resumeInterrupted || scanRequired || behind => BullStatusTone.warning,
+    scanRequired || behind => BullStatusTone.warning,
     upToDate => BullStatusTone.success,
     scanning || unknown || off => BullStatusTone.neutral,
   };

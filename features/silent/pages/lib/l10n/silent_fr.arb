@@ -132,8 +132,6 @@
   "silentScanPhaseCheckingSpends": "Vérification des dépenses",
   "silentScanPhaseReceiving": "Réception",
   "silentScanRemainingLabel": "Restant",
-  "silentScanResumeButton": "Reprendre l’analyse",
-  "silentScanResumeInterrupted": "Analyse inachevée",
   "silentScanScannedIn": "Analyse effectuée en {duration}",
   "silentScanScanning": "Analyse en cours",
   "silentScanStartButton": "Lancer l’analyse",

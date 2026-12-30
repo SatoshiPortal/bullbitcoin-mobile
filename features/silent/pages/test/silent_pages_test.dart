@@ -249,7 +249,6 @@ void main() {
       Widget page({required bool isOn}) => SpScanPage(
         autoScanEnabled: isOn,
         content: SpScanStatusSection.resume(
-          isInterrupted: false,
           blocksBehind: 12,
           isAutoScanEnabled: isOn,
           onScan: () => tapped.add('start'),

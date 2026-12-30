@@ -92,7 +92,6 @@ class SpScanView extends StatelessWidget {
       // scanning is on or not.
       content: state.hasScannedBefore
           ? SpScanStatusSection.resume(
-              isInterrupted: false,
               blocksBehind: state.isChainTipReliable ? gap : null,
               blocksPerDay: SpConfig.blocksPerDay,
               lastDurationSecs: state.scanLastDurationSecs,

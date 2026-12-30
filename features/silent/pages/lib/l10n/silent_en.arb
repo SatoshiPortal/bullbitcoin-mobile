@@ -596,8 +596,6 @@
   "@silentScanRemainingLabel": {
     "description": "Silent Payments scan: label of the estimated remaining time row"
   },
-  "silentScanResumeButton": "Resume scan",
-  "silentScanResumeInterrupted": "Scan unfinished",
   "silentScanScannedIn": "Scanned in {duration}",
   "@silentScanScannedIn": {
     "description": "Silent Payments: scan duration message",
