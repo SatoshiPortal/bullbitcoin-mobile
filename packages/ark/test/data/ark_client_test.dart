@@ -34,19 +34,22 @@ void main() {
     primaryEsploraUrl: Uri.parse('http://localhost:3000'),
   );
   final clock = DateTime.utc(2026, 11, 16);
-  BarkArkClient build({ArkExecutionMode mode = ArkExecutionMode.foreground}) =>
-      BarkArkClient(
-        storagePath: temp.path,
-        childProvider: child,
-        transactionVerifier: verifier,
-        executionPolicy: policy,
-        executionMode: mode,
-        stageBudget: budget,
-        opener: native,
-        claimDelivery: FakeClaimDelivery(native),
-        preflight: preflight,
-        clock: () => clock,
-      );
+  BarkArkClient build({
+    ArkExecutionMode mode = ArkExecutionMode.foreground,
+    String nativeVersion = 'installed',
+  }) => BarkArkClient(
+    nativeVersion: nativeVersion,
+    storagePath: temp.path,
+    childProvider: child,
+    transactionVerifier: verifier,
+    executionPolicy: policy,
+    executionMode: mode,
+    stageBudget: budget,
+    opener: native,
+    claimDelivery: FakeClaimDelivery(native),
+    preflight: preflight,
+    clock: () => clock,
+  );
   setUp(() {
     temp = Directory.systemTemp.createTempSync('ark-client-');
     native = FakeOpener();
@@ -109,6 +112,50 @@ void main() {
 
     expect(await client.synchronize(account, renew: false), isA<Err>());
     expect(child.calls, children);
+  });
+  test('background work resumes once the app opened the wallet after an '
+      'update', () async {
+    expect(await client.create(config), isA<Ok>());
+    Future<Result<ArkPassOutcome, ArkWalletFailure>> pass(
+      ArkExecutionMode mode, {
+      required bool renew,
+    }) async {
+      await client.close();
+      client = build(mode: mode, nativeVersion: 'updated');
+      return client.synchronize(account, renew: renew);
+    }
+
+    final opens = native.opens;
+    expect(
+      await pass(ArkExecutionMode.backgroundExisting, renew: true),
+      isA<Err>(),
+    );
+    expect(
+      native.opens,
+      opens,
+      reason: 'the app opens an updated wallet first',
+    );
+
+    expect(await pass(ArkExecutionMode.foreground, renew: false), isA<Ok>());
+    expect(
+      await pass(ArkExecutionMode.backgroundExisting, renew: true),
+      isA<Ok>(),
+    );
+  });
+  test('a wallet that fails to open after an update stays closed to '
+      'background work', () async {
+    expect(await client.create(config), isA<Ok>());
+    await client.close();
+    client = build(nativeVersion: 'updated');
+    native.failBeforeRecoveryCallback = true;
+    expect(await client.synchronize(account, renew: false), isA<Err>());
+
+    await client.close();
+    client = build(
+      mode: ArkExecutionMode.backgroundExisting,
+      nativeVersion: 'updated',
+    );
+    expect(await client.synchronize(account, renew: true), isA<Err>());
   });
   test(
     'ambiguous payment is never replayed; read/sync reconcile after restart',

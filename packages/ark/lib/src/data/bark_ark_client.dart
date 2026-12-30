@@ -700,6 +700,12 @@ final class BarkArkClient implements ArkClient {
           },
           stages: stages,
         );
+        // The wallet opened with this version, so background work may too.
+        final opened = store.get('lifecycle');
+        if (opened?['state'] == 'ready' &&
+            opened?['nativeVersion'] != nativeVersion) {
+          store.put('lifecycle', {...?opened, 'nativeVersion': nativeVersion});
+        }
         return await action(session, source, stages);
       } finally {
         await session?.close();
