@@ -119,7 +119,18 @@ final class BbxApiOrderRepository implements ExchangeOrders {
           // Do not lock the RPC. Recheck under the mutation lock before any
           // write-through so a racing confirm cannot be undone by this reply.
           return coordinator.runMutation(scope, () async {
-            if (!await _sessionStillMatches(session) || superseded()) {
+            if (!await _sessionStillMatches(session)) {
+              return const Err(ExchangeOperationStaleFailure());
+            }
+            // A refresh answered with the order open renews it, so an expiry
+            // this session saw no longer contradicts the reply.
+            if (refresh && !isOrderSummaryTerminal(capturedSummary)) {
+              coordinator.liftExpiredMirrorOnRefresh(
+                key,
+                value.confirmationDeadline?.toUtc().millisecondsSinceEpoch,
+              );
+            }
+            if (superseded()) {
               return const Err(ExchangeOperationStaleFailure());
             }
             final storage = _cacheStorage;
