@@ -2389,7 +2389,7 @@ void main() {
         'Change',
         'Fee rate',
         'Fees',
-        'Total sent',
+        'Total to send',
       ]);
       expect(items.every((item) => item.mutedLabel), isTrue);
       await tester.tap(
@@ -5683,8 +5683,8 @@ void main() {
       'Server network fees',
       'Swap fee (0.25%)',
       'Total fees',
-      'Amount sent',
-      'Total sent',
+      'Amount to send',
+      'Total to send',
     ];
     for (var i = 1; i < feeLabels.length; i++) {
       expect(

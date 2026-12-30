@@ -67,14 +67,14 @@ SwapConfirmInternalReview transferReview(
             transferFeePercent: quote?.serviceFeePercent,
             afterTotal: [
               if (principal != null)
-                fee(SwapFeeLineKind.originalFunding, principal),
+                fee(SwapFeeLineKind.amountToSend, principal),
               if (sourceDebit != null)
-                fee(SwapFeeLineKind.totalDebit, sourceDebit),
+                fee(SwapFeeLineKind.totalToSend, sourceDebit),
               if (credit != null)
                 fee(
                   state.sendToExternal
                       ? SwapFeeLineKind.receiveAmount
-                      : SwapFeeLineKind.expectedCredit,
+                      : SwapFeeLineKind.amountToReceive,
                   credit,
                 ),
             ],

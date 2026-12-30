@@ -882,13 +882,13 @@
   "@txDetailsFeeExplanation": {
     "description": "Transaction details: Fee amounts shown are for this payment."
   },
-  "txDetailsExpectedCredit": "Expected payment",
-  "@txDetailsExpectedCredit": {
-    "description": "Transaction details: Expected payment"
+  "swapReviewAmountToReceive": "Amount to receive",
+  "@swapReviewAmountToReceive": {
+    "description": "Swap review: what the destination wallet will receive"
   },
-  "txDetailsOriginalFunding": "Amount sent",
-  "@txDetailsOriginalFunding": {
-    "description": "Transaction details: Amount sent"
+  "swapReviewAmountToSend": "Amount to send",
+  "@swapReviewAmountToSend": {
+    "description": "Swap review: the amount sent into the swap, before the network fee"
   },
   "txDetailsLoading": "Loading",
   "@txDetailsLoading": {
@@ -914,9 +914,9 @@
   "@swapReviewQuoteAdjustment": {
     "description": "Difference between the quoted transfer cost and the itemized fees"
   },
-  "swapReviewTotalDebit": "Total sent",
-  "@swapReviewTotalDebit": {
-    "description": "Total sent from the source wallet"
+  "swapReviewTotalToSend": "Total to send",
+  "@swapReviewTotalToSend": {
+    "description": "Swap review: what will leave the source wallet, fees included"
   },
   "swapReviewShare": "Share",
   "@swapReviewShare": {

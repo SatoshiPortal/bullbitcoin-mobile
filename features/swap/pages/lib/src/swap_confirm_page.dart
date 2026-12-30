@@ -21,10 +21,10 @@ enum SwapFeeLineKind {
   serverNetworkFees,
   transferFee,
   quoteAdjustment,
-  originalFunding,
-  totalDebit,
+  amountToSend,
+  totalToSend,
   receiveAmount,
-  expectedCredit,
+  amountToReceive,
 }
 
 /// One fee line in sats; the page formats it and chooses the sign.
@@ -109,10 +109,10 @@ class SwapConfirmPage extends StatelessWidget {
       null => copy.transactionDetailLabelTransferFee,
     },
     SwapFeeLineKind.quoteAdjustment => copy.swapReviewQuoteAdjustment,
-    SwapFeeLineKind.originalFunding => copy.txDetailsOriginalFunding,
-    SwapFeeLineKind.totalDebit => copy.swapReviewTotalDebit,
+    SwapFeeLineKind.amountToSend => copy.swapReviewAmountToSend,
+    SwapFeeLineKind.totalToSend => copy.swapReviewTotalToSend,
     SwapFeeLineKind.receiveAmount => copy.coreScreensReceiveAmountLabel,
-    SwapFeeLineKind.expectedCredit => copy.txDetailsExpectedCredit,
+    SwapFeeLineKind.amountToReceive => copy.swapReviewAmountToReceive,
   };
 
   @override
@@ -163,8 +163,8 @@ class SwapConfirmPage extends StatelessWidget {
     String? totalText(int? value) => value == null ? null : signed(value);
     String afterTotal(SwapFeeItem row) => switch (row.kind) {
       SwapFeeLineKind.receiveAmount => sats(row.sats, BullAmountSign.none),
-      SwapFeeLineKind.expectedCredit => sats(row.sats, BullAmountSign.credit),
-      SwapFeeLineKind.originalFunding => signed(row.sats),
+      SwapFeeLineKind.amountToReceive => sats(row.sats, BullAmountSign.credit),
+      SwapFeeLineKind.amountToSend => signed(row.sats),
       _ => sats(row.sats, BullAmountSign.debit),
     };
     final totalFees = totalText(fees?.totalSats);
@@ -197,7 +197,7 @@ class SwapConfirmPage extends StatelessWidget {
     final feesLabel = copy.swapConfirmFees;
     final qualifier = external
         ? copy.coreScreensExternalTransfer
-        : copy.txDetailsExpectedCredit;
+        : copy.swapReviewAmountToReceive;
     final reviewSign = external ? BullAmountSign.debit : BullAmountSign.credit;
 
     return BullPageShell(
