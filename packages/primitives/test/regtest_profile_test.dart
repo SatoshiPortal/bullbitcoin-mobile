@@ -57,9 +57,31 @@ void main() {
         'https://liquid.regtest.bull-wallet.com',
         'https://boltz.regtest.bull-wallet.com/v2',
         'wss://boltz.regtest.bull-wallet.com/v2',
-        null,
+        'http://ait7jqiiv2gobns4t7cjg2mlalnsguxhahoeqiezux4ktajbev2uslyd.onion',
         'https://blindbit.regtest.bull-wallet.com',
       ]);
+    }
+  });
+
+  test('only the built-in key server takes the regtest login', () {
+    final server = Uri.parse(
+      'http://ait7jqiiv2gobns4t7cjg2mlalnsguxhahoeqiezux4ktajbev2uslyd.onion',
+    );
+    expect(_profile().asksForLogin, isTrue);
+    expect(_profile(defines: _explicit).asksForLogin, isFalse);
+    expect(_profile(host: 'localhost').asksForLogin, isFalse);
+    expect(RegtestProfile.isBehindLogin(server), isTrue);
+    expect(RegtestProfile.isBehindLogin(server.resolve('/info')), isTrue);
+    for (final other in [
+      server.replace(scheme: 'https'),
+      server.replace(port: 8080),
+      server.replace(host: 'www.${server.host}'),
+      server.replace(userInfo: 'someone'),
+      Uri.parse('https://api.bullbitcoin.com'),
+      Uri.parse('https://btc.regtest.bull-wallet.com'),
+      Uri(),
+    ]) {
+      expect(RegtestProfile.isBehindLogin(other), isFalse, reason: '$other');
     }
   });
 

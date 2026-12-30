@@ -72,8 +72,13 @@ final class RegtestProfile {
     _explorerLiquid: 'https://liquid-mempool.regtest.bull-wallet.com',
     _boltzApi: 'https://boltz.regtest.bull-wallet.com/v2',
     _boltzWs: 'wss://boltz.regtest.bull-wallet.com/v2/ws',
+    _recoverBull:
+        'http://ait7jqiiv2gobns4t7cjg2mlalnsguxhahoeqiezux4ktajbev2uslyd.onion',
     _blindbit: 'https://blindbit.regtest.bull-wallet.com',
   };
+
+  /// The services of [_bullBitcoin] behind its shared login.
+  static const _behindLogin = [_recoverBull];
 
   static const _buildDefines = {
     _electrumBitcoin: String.fromEnvironment(_electrumBitcoin),
@@ -94,6 +99,25 @@ final class RegtestProfile {
   static final _canonicalPort = RegExp(r'^[1-9][0-9]*$');
 
   bool get usesLocalFixture => host != null;
+
+  /// Whether this regtest asks for Bull Bitcoin's regtest login.
+  bool get asksForLogin => switch (recoverBull) {
+    final server? => isBehindLogin(server),
+    null => false,
+  };
+
+  /// Whether [url] is on a Bull Bitcoin server that takes the regtest login.
+  /// The login goes to no other server.
+  static bool isBehindLogin(Uri url) => _behindLogin
+      .map((name) => Uri.tryParse(_bullBitcoin[name] ?? ''))
+      .nonNulls
+      .any(
+        (server) =>
+            url.scheme == server.scheme &&
+            url.host == server.host &&
+            url.port == server.port &&
+            url.userInfo.isEmpty,
+      );
 
   /// Whether this build can offer the regtest runtime: its defines are valid.
   static bool get isConfigured => fromBuildEnvironment() != null;

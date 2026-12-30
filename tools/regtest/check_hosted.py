@@ -4,7 +4,9 @@ Usage: python3 tools/regtest/check_hosted.py tools/regtest/hosted.json
 
 Every check only reads: Esplora, explorer and Electrum tips, the Boltz version and its
 websocket handshake, the Blindbit index, the Ark server and, when the file names
-one and TOR_SOCKS=host:port a Tor SOCKS proxy, the RecoverBull key server info. Exits non-zero on any failure.
+one and TOR_SOCKS=host:port a Tor SOCKS proxy, the RecoverBull key server info.
+The key server may ask for the regtest login, which this check never sends. Exits
+non-zero on any failure.
 """
 
 import base64
@@ -106,8 +108,10 @@ def recoverbull(url, proxy):
         sock.sendall(
             f"GET /info HTTP/1.1\r\nHost: {target.hostname}\r\nConnection: close\r\n\r\n".encode()
         )
-        status = sock.makefile("rb").readline().decode().strip()
-    assert " 200 " in status + " ", status
+        head = sock.makefile("rb").read(4096).decode(errors="replace").lower()
+    status = head.splitlines()[0].strip() if head else "no answer"
+    login = " 401 " in status + " " and "\r\nwww-authenticate: basic" in head
+    assert " 200 " in status + " " or login, status
     return status
 
 

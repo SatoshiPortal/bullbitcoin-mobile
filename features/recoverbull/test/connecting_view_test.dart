@@ -921,6 +921,52 @@ void main() {
       await leave(tester);
     });
 
+    for (final (name, page) in const [
+      ('setup', VaultSetupIntroView()),
+      ('confirmation', ServerConfirmationView()),
+    ]) {
+      for (final (server, network, custom) in [
+        (
+          'http://ait7jqiiv2gobns4t7cjg2mlalnsguxhahoeqiezux4ktajbev2uslyd.onion',
+          BitcoinNetwork.regtest,
+          false,
+        ),
+        (
+          'http://ait7jqiiv2gobns4t7cjg2mlalnsguxhahoeqiezux4ktajbev2uslyd.onion',
+          BitcoinNetwork.mainnet,
+          true,
+        ),
+        ('http://regtest.recoverbull.onion:3000', BitcoinNetwork.regtest, true),
+      ]) {
+        testWidgets(
+          'the $name page calls $server on $network custom: $custom',
+          (tester) async {
+            await pumpPage(
+              tester,
+              consent: false,
+              page: page,
+              size: const Size(1080, 2340),
+              pixelRatio: 1,
+            );
+            metadata
+              ..server = Uri.parse(server)
+              ..network = network
+              ..serverEditable = false;
+            await presentation.cubit.settings();
+            await tester.pumpAndSettle();
+
+            expect(
+              find.text(
+                'You are using a custom RecoverBull server. Make sure you trust this server.',
+              ),
+              custom ? findsOneWidget : findsNothing,
+            );
+            await leave(tester);
+          },
+        );
+      }
+    }
+
     testWidgets(
       'Change opens the key server URL bottom sheet, saves, and resets to default',
       (tester) async {
@@ -1598,6 +1644,8 @@ final class _HangingServer extends Fake implements KeyServerRepository {
 
 final class _Metadata extends Fake implements BackupMetadataRepository {
   bool consent;
+  bool serverEditable = true;
+  BitcoinNetwork? network;
   Uri server = Uri.parse(recoverBullDefaultServerUrl);
   int generation = 1;
   RecoverBullFailure? changeFailure;
@@ -1629,6 +1677,8 @@ final class _Metadata extends Fake implements BackupMetadataRepository {
       permissionGranted: consent,
       monitoringEnabled: false,
       generation: generation,
+      serverEditable: serverEditable,
+      network: network,
     ),
   );
 }

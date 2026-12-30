@@ -120,7 +120,7 @@ The old keys are silently ignored on rebuild. To migrate, replace each old key (
 
 Service URLs must include a host and must not contain credentials, whitespace, a query or a fragment.
 
-`make regtest-hosted-check` checks that the built-in regtest is reachable. That regtest has no RecoverBull address yet, and its Payjoin directory is not public.
+`make regtest-hosted-check` checks that the built-in regtest is reachable. Its RecoverBull key server asks for the regtest login, entered in the app under Settings > Danger Zone > Regtest credentials. The app sends that login only to Bull Bitcoin's regtest servers. Its Payjoin directory is not built in yet.
 
 Payjoin on Regtest requires a local host for its logical HTTPS endpoints `localhost:8040` and `127.0.0.1:8041`. Pass `BULL_PAYJOIN_CERT_DER_BASE64` and `BULL_PAYJOIN_CERT_SHA256` as build defines for the approved fixture certificate. Missing or mismatched trust disables Regtest Payjoin without weakening TLS.
 

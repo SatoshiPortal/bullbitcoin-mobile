@@ -25,6 +25,13 @@ final class BackupSettings {
     this.serverEditable = true,
   }) : server = validateRecoverBullServerUrl(server, network: network);
 
+  /// Whether [server] is Bull Bitcoin's own: the default one, or on regtest
+  /// the key server of Bull Bitcoin's regtest.
+  bool get isDefaultServer =>
+      server.toString() == recoverBullDefaultServerUrl ||
+      (network == BitcoinNetwork.regtest &&
+          RegtestProfile.isBehindLogin(server));
+
   bool sameGeneration(BackupSettings other) =>
       generation == other.generation &&
       permissionRevision == other.permissionRevision;
