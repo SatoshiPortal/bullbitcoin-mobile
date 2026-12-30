@@ -149,7 +149,7 @@ class _DcaSetupViewState extends State<DcaSetupView> {
           editing.context.balanceOf(currency),
         ),
         frequencies: frequencies,
-        selected: setup.frequency?.name,
+        selected: setup.frequency.name,
         frequencyLabel: (name) =>
             dcaFrequencyLabel(context, DcaBuyFrequency.values.byName(name)),
         onFrequency: (name) {
@@ -160,8 +160,6 @@ class _DcaSetupViewState extends State<DcaSetupView> {
         },
       ),
       notices: [
-        if (setup.frequencyMissing)
-          ExchangeAmountProblem(context.loc.dcaSetupFrequencyError),
         if (editing.quote case RateFailed(:final problem))
           ExchangeAmountProblem(problem.toTranslated(context)),
       ],

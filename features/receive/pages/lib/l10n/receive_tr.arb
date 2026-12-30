@@ -3,7 +3,7 @@
   "@transactionNetworkLightning": {
     "description": "Label for Lightning network transactions"
   },
-  "globalDefaultBitcoinWalletLabel": "Güvenli Bitcoin Bitcoin",
+  "globalDefaultBitcoinWalletLabel": "Güvenli Bitcoin",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },

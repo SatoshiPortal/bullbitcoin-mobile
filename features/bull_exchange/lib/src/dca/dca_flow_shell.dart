@@ -1,5 +1,3 @@
-import 'package:bull_exchange/src/btc_network_l10n.dart';
-
 import 'dart:async';
 
 import 'package:bull_exchange/src/dca/presentation/dca_flow.dart';
@@ -293,7 +291,7 @@ class _DoneView extends StatelessWidget {
         context.loc.dcaSuccessSummary(
           amount,
           dcaEveryLabel(context, plan.frequency),
-          exchangeNetworkName(context, plan.payout.network),
+          dcaPayoutLabel(context, plan.payout),
         ),
       ),
       actions: [

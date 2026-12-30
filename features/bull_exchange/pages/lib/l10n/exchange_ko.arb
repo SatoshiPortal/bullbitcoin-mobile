@@ -230,8 +230,8 @@
   "exchangeBitcoinWalletsBitcoinAddressLabel": "Bitcoin 주소",
   "exchangeDcaAddressLabelBitcoin": "Bitcoin 주소",
   "exchangeBitcoinWalletsSaveSuccess": "지갑 주소 성공적으로 저장",
-  "exchangeBitcoinWalletsLiquidAddressLabel": "액체 주소",
-  "exchangeBitcoinWalletsLightningAddressLabel": "번개 (LN 주소)",
+  "exchangeBitcoinWalletsLiquidAddressLabel": "Liquid 주소",
+  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning 주소",
   "continueButton": "계속하기",
   "autoBuyTitle": "자동 매수",
   "autoBuyDescription": "입금할 때마다 비트코인 매수",
@@ -496,10 +496,6 @@
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
-  "dcaWalletLiquidSubtitle": "호환 지갑 필요",
-  "@dcaWalletLiquidSubtitle": {
-    "description": "Subtitle/description for Liquid wallet option"
-  },
   "buyPayoutMethodLiquid": "Liquid의 L-BTC",
   "buyPayoutMethodBitcoin": "Bitcoin 체인의 BTC",
   "dcaWalletBitcoinSubtitle": "최소 0.001 BTC",
@@ -518,13 +514,9 @@
   "@buyEnterAmount": {
     "description": "Label for amount input field in buy flow"
   },
-  "dcaNetworkValidationError": "네트워크 선택",
-  "@dcaNetworkValidationError": {
+  "dcaPayoutChoiceMissing": "비트코인을 받을 곳을 선택하세요",
+  "@dcaPayoutChoiceMissing": {
     "description": "Form validation error when no network is selected"
-  },
-  "dcaWalletTypeBitcoin": "비트 코인",
-  "@dcaWalletTypeBitcoin": {
-    "description": "Radio button option for Bitcoin wallet"
   },
   "buyConfirmationTime": "확인 시간",
   "@buyConfirmationTime": {
@@ -587,10 +579,6 @@
   "@dcaSuccessTitle": {
     "description": "Success screen title after DCA is activated"
   },
-  "dcaSetupFrequencyError": "주파수 선택",
-  "@dcaSetupFrequencyError": {
-    "description": "Frequency validation error"
-  },
   "buyConfirmTitle": "Bitcoin 구매",
   "@buyConfirmTitle": {
     "description": "AppBar title for buy confirmation screen"
@@ -650,10 +638,6 @@
   "@buyNetworkFeeExplanation": {
     "description": "Explanation of network fees for express withdrawal"
   },
-  "dcaConfirmNetworkBitcoin": "비트 코인",
-  "@dcaConfirmNetworkBitcoin": {
-    "description": "Bitcoin network label"
-  },
   "dcaConfirmFrequencyHourly": "매시간",
   "@dcaConfirmFrequencyHourly": {
     "description": "Hourly frequency label"
@@ -674,10 +658,6 @@
   "@dcaSetupTitle": {
     "description": "AppBar title for DCA setup screen"
   },
-  "payInstantPayments": "즉시 결제",
-  "@payInstantPayments": {
-    "description": "Display text for instant payment wallet"
-  },
   "sellReplaceByFeeActivated": "Replace-by-fee 활성화",
   "@sellReplaceByFeeActivated": {
     "description": "Label for RBF toggle"
@@ -689,10 +669,6 @@
   "sellCompleteKYC": "완료 KYC",
   "@sellCompleteKYC": {
     "description": "Button to start verification process"
-  },
-  "payPayFromWallet": "지갑에서 지불",
-  "@payPayFromWallet": {
-    "description": "Label for wallet used for payment"
   },
   "sellEurBalance": "EUR 유로 (주)",
   "@sellEurBalance": {
@@ -823,10 +799,6 @@
   "paySinpeNumeroComprobante": "참고 번호",
   "@paySinpeNumeroComprobante": {
     "description": "Label for reference number in SINPE details"
-  },
-  "paySecureBitcoinWallet": "Bitcoin 지갑 보안",
-  "@paySecureBitcoinWallet": {
-    "description": "Display text for secure Bitcoin wallet"
   },
   "payRecipientName": "이름 *",
   "@payRecipientName": {
@@ -978,13 +950,8 @@
   "withdrawConfirmOutcomeUnknownError": "출금이 처리되었는지 확인할 수 없습니다. 새 출금을 시작하기 전에 다시 확인하세요.",
   "withdrawConfirmCheckAgainButton": "다시 확인",
   "limitOrderStatusUnknown": "상태 알 수 없음",
-  "dcaUseDefaultBitcoinWallet": "기본 Bitcoin 지갑 사용",
-  "dcaUseDefaultLiquidWallet": "기본 Liquid 지갑 사용",
-  "dcaNoDefaultBitcoinWallet": "Bull Bitcoin 계정에 기본 Bitcoin 지갑이 없습니다. 지갑을 설정하거나 아래에 Bitcoin 주소를 입력하세요.",
-  "dcaNoDefaultLiquidWallet": "Bull Bitcoin 계정에 기본 Liquid 지갑이 없습니다. 지갑을 설정하거나 아래에 Liquid 주소를 입력하세요.",
   "dcaManageDefaultWallets": "기본 지갑 변경",
   "dcaEnterBitcoinAddressLabel": "Bitcoin 주소 입력",
-  "dcaEnterLiquidAddressLabel": "Liquid 주소 입력",
   "dcaConfirmPayoutAddress": "받는 주소",
   "exchangePaymentOutcomeUnknownChecking": "결제가 전송되었는지 확인하는 중…",
   "walletSpendAwaitingObservation": "이 지갑이 동기화되어 네트워크에서 이전 결제를 확인할 때까지 송금할 수 없습니다. 지갑을 새로고침하거나 '누락된 거래 스캔'을 사용한 후 다시 시도하세요.",
@@ -1029,7 +996,6 @@
   "exchangePayinLeaveTitle": "이 결제를 나갈까요?",
   "exchangePayinLeaveMessage": "이미 결제했다면 거래소는 그대로 받게 됩니다. 결제하지 않았다면 주문은 기한에 만료됩니다.",
   "exchangePayinStay": "머무르기",
-  "exchangePayinExternalWaiting": "결제를 기다리는 중…",
   "exchangePayinRefusedByExchange": "거래소가 이 결제를 받지 않았습니다. 주문 번호와 함께 고객 지원에 문의하세요.",
   "exchangePayinOrderEnded": "결제를 보내기 전에 이 주문이 종료되었습니다. 아무것도 전송되지 않았습니다.",
   "exchangePayinDepositRefused": "이 주문은 이 지갑으로 결제할 수 없습니다. 아무것도 전송되지 않았습니다.",
@@ -1149,5 +1115,9 @@
   "sellNotEnoughFunds": "수수료를 포함하면 이 지갑의 잔액이 부족합니다. 최대 {amount}까지 판매할 수 있습니다.",
   "withdrawInteracSecurityIntro": "e-Transfer를 받으려면 이 답변이 필요합니다.",
   "exchangePayinExternalForRecipient": "{recipient}에게 {amount}",
-  "exchangeCopyAmount": "금액 복사"
+  "exchangeCopyAmount": "금액 복사",
+  "payPaymentMethod": "결제 수단",
+  "payRecipientLabel": "수취인 라벨",
+  "exchangeSeeTradeDetails": "거래 세부정보 보기",
+  "dcaConfirmNetworkBitcoin": "비트 코인"
 }

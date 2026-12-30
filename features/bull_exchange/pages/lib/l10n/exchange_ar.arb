@@ -255,13 +255,13 @@
   "exchangeBitcoinWalletsDescription": "وضع عناوين المحفظة الافتراضية لسحبات (بيتكوين) التلقائية.",
   "exchangeBitcoinWalletsEnterAddressHint": "عنوان الدخول",
   "exchangeDcaAddressLabelLiquid": "العنوان السائل",
-  "exchangeBitcoinWalletsBitcoinAddressLabel": "Bitcoin Address",
+  "exchangeBitcoinWalletsBitcoinAddressLabel": "عنوان Bitcoin",
   "delete": "تحذف",
   "exchangeDcaAddressLabelBitcoin": "عنوان بيتكوين",
   "cancel": "إلغاء",
   "exchangeBitcoinWalletsSaveSuccess": "تم إنقاذ عنوان الجدار بنجاح",
-  "exchangeBitcoinWalletsLiquidAddressLabel": "العنوان السائل",
-  "exchangeBitcoinWalletsLightningAddressLabel": "البرق (عنوان LN)",
+  "exchangeBitcoinWalletsLiquidAddressLabel": "عنوان Liquid",
+  "exchangeBitcoinWalletsLightningAddressLabel": "عنوان Lightning",
   "exchangeDcaAddressLabelLightning": "عنوان البرق",
   "continueButton": "استمر",
   "autoBuyTitle": "الشراء التلقائي",
@@ -539,16 +539,8 @@
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
-  "dcaWalletLiquidSubtitle": "محفظة متوافقة",
-  "@dcaWalletLiquidSubtitle": {
-    "description": "Subtitle/description for Liquid wallet option"
-  },
   "buyPayoutMethodLiquid": "L-BTC على Liquid",
   "buyPayoutMethodBitcoin": "BTC على سلسلة بيتكوين",
-  "dcaConfirmNetworkLiquid": "سائل",
-  "@dcaConfirmNetworkLiquid": {
-    "description": "Liquid network label"
-  },
   "dcaWalletBitcoinSubtitle": "الحد الأدنى 0.001 BTC",
   "@dcaWalletBitcoinSubtitle": {
     "description": "Subtitle/description for Bitcoin wallet option"
@@ -569,13 +561,9 @@
   "@buyEnterAmount": {
     "description": "Label for amount input field in buy flow"
   },
-  "dcaNetworkValidationError": "يرجى اختيار شبكة",
-  "@dcaNetworkValidationError": {
+  "dcaPayoutChoiceMissing": "اختر أين تريد استلام البيتكوين",
+  "@dcaPayoutChoiceMissing": {
     "description": "Form validation error when no network is selected"
-  },
-  "dcaWalletTypeBitcoin": "Bitcoin",
-  "@dcaWalletTypeBitcoin": {
-    "description": "Radio button option for Bitcoin wallet"
   },
   "buyConfirmationTime": "وقت التصديق",
   "@buyConfirmationTime": {
@@ -653,10 +641,6 @@
   "@dcaSuccessTitle": {
     "description": "Success screen title after DCA is activated"
   },
-  "dcaSetupFrequencyError": "يرجى اختيار التردد",
-  "@dcaSetupFrequencyError": {
-    "description": "Frequency validation error"
-  },
   "buyConfirmTitle": "شراء بيتكوين",
   "@buyConfirmTitle": {
     "description": "AppBar title for buy confirmation screen"
@@ -680,10 +664,6 @@
   "globalDefaultLiquidWalletLabel": "المدفوعات الثابتة",
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
-  },
-  "dcaConfirmNetwork": "الشبكة",
-  "@dcaConfirmNetwork": {
-    "description": "Field label for network"
   },
   "dcaSetupContinue": "التالي",
   "@dcaSetupContinue": {
@@ -731,10 +711,6 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "dcaConfirmNetworkBitcoin": "Bitcoin",
-  "@dcaConfirmNetworkBitcoin": {
-    "description": "Bitcoin network label"
-  },
   "dcaConfirmFrequencyHourly": "كل ساعة",
   "@dcaConfirmFrequencyHourly": {
     "description": "Hourly frequency label"
@@ -755,10 +731,6 @@
   "@buyGetConfirmedFaster": {
     "description": "Subtitle for acceleration option"
   },
-  "dcaWalletTypeLiquid": "سائل",
-  "@dcaWalletTypeLiquid": {
-    "description": "Radio button option for Liquid wallet"
-  },
   "dcaSetupTitle": "شراء متكررة",
   "@dcaSetupTitle": {
     "description": "AppBar title for DCA setup screen"
@@ -766,10 +738,6 @@
   "paySinpeBeneficiario": "المستفيد",
   "@paySinpeBeneficiario": {
     "description": "Label for beneficiary in SINPE details"
-  },
-  "payInstantPayments": "المدفوعات الثابتة",
-  "@payInstantPayments": {
-    "description": "Display text for instant payment wallet"
   },
   "sellReplaceByFeeActivated": "الاستبدال بالتفريغ",
   "@sellReplaceByFeeActivated": {
@@ -782,10 +750,6 @@
   "sellCompleteKYC": "Complete KYC",
   "@sellCompleteKYC": {
     "description": "Button to start verification process"
-  },
-  "payPayFromWallet": "الدفع من المحفظة",
-  "@payPayFromWallet": {
-    "description": "Label for wallet used for payment"
   },
   "sellEurBalance": "EUR الرصيد",
   "@sellEurBalance": {
@@ -802,10 +766,6 @@
   "paySinpeOrigen": "Origin",
   "@paySinpeOrigen": {
     "description": "Label for origin in SINPE details"
-  },
-  "payRecipientType": "النوع المتلقي",
-  "@payRecipientType": {
-    "description": "Label for recipient type"
   },
   "sellCadBalance": "CAD الرصيد",
   "@sellCadBalance": {
@@ -940,10 +900,6 @@
   "paySinpeNumeroComprobante": "رقم المرجع",
   "@paySinpeNumeroComprobante": {
     "description": "Label for reference number in SINPE details"
-  },
-  "paySecureBitcoinWallet": "محفظة بيتكين آمنة",
-  "@paySecureBitcoinWallet": {
-    "description": "Display text for secure Bitcoin wallet"
   },
   "payRecipientName": "الاسم المستقبِل",
   "@payRecipientName": {
@@ -1104,13 +1060,8 @@
   "withdrawConfirmOutcomeUnknownError": "لم نتمكن من التأكد مما إذا كانت عملية السحب قد تمت. تحقّق مرة أخرى قبل بدء عملية سحب جديدة.",
   "withdrawConfirmCheckAgainButton": "تحقّق مرة أخرى",
   "limitOrderStatusUnknown": "الحالة غير معروفة",
-  "dcaUseDefaultBitcoinWallet": "استخدام محفظة Bitcoin الافتراضية",
-  "dcaUseDefaultLiquidWallet": "استخدام محفظة Liquid الافتراضية",
-  "dcaNoDefaultBitcoinWallet": "ليس لديك محفظة Bitcoin افتراضية في حسابك على Bull Bitcoin. عيّن واحدة، أو أدخل عنوان Bitcoin أدناه.",
-  "dcaNoDefaultLiquidWallet": "ليس لديك محفظة Liquid افتراضية في حسابك على Bull Bitcoin. عيّن واحدة، أو أدخل عنوان Liquid أدناه.",
   "dcaManageDefaultWallets": "تغيير المحافظ الافتراضية",
   "dcaEnterBitcoinAddressLabel": "أدخل عنوان Bitcoin",
-  "dcaEnterLiquidAddressLabel": "أدخل عنوان Liquid",
   "dcaConfirmPayoutAddress": "عنوان الاستلام",
   "exchangePaymentOutcomeUnknownChecking": "جارٍ التحقق مما إذا كانت دفعتك قد أُرسلت…",
   "walletSpendAwaitingObservation": "الإنفاق غير متاح حتى تتم مزامنة هذه المحفظة وترى دفعاتها السابقة على الشبكة. حدّث المحفظة أو استخدم «البحث عن المعاملات المفقودة»، ثم حاول مرة أخرى.",
@@ -1155,7 +1106,6 @@
   "exchangePayinLeaveTitle": "مغادرة هذه الدفعة؟",
   "exchangePayinLeaveMessage": "إذا كنت قد دفعت بالفعل، فستستلمها المنصة. وإن لم تدفع، تنتهي صلاحية الطلب عند موعده النهائي.",
   "exchangePayinStay": "البقاء",
-  "exchangePayinExternalWaiting": "في انتظار دفعتك…",
   "exchangePayinRefusedByExchange": "لم تقبل المنصة هذه الدفعة. تواصل مع الدعم وأرسل رقم الطلب.",
   "exchangePayinOrderEnded": "انتهى هذا الطلب قبل إرسال دفعتك. لم يُرسَل أي شيء.",
   "exchangePayinDepositRefused": "لا يمكن دفع هذا الطلب من هذه المحفظة. لم يُرسَل أي شيء.",
@@ -1276,5 +1226,10 @@
   "sellNotEnoughFunds": "لا توجد أموال كافية في هذه المحفظة، بما في ذلك الرسوم. يمكنك بيع ما يصل إلى {amount}.",
   "withdrawInteracSecurityIntro": "الإجابة مطلوبة لقبول التحويل الإلكتروني.",
   "exchangePayinExternalForRecipient": "مقابل {amount} إلى {recipient}",
-  "exchangeCopyAmount": "نسخ المبلغ"
+  "exchangeCopyAmount": "نسخ المبلغ",
+  "payPaymentMethod": "طريقة الدفع",
+  "payRecipientLabel": "تسمية المستلم",
+  "exchangeSeeTradeDetails": "عرض تفاصيل الصفقة",
+  "dcaConfirmNetworkBitcoin": "Bitcoin",
+  "dcaConfirmNetworkLiquid": "سائل"
 }

@@ -12,6 +12,7 @@ final class _Calls {
   final log = <String>[];
   Completer<GatedWrite<ExchangeWrite<DcaPlan>>> answer = Completer();
   ExchangeRead<UserSummary> reread = ReadGot(buySummaryWith());
+  bool addressThrows = false;
 
   DcaFlowCalls of(ExchangeSession session) => (
     loadContext: () async {
@@ -22,9 +23,10 @@ final class _Calls {
       log.add('rate ${market.currency.code}');
       return const ReadGot(50000.0);
     },
-    defaultWallets: () async {
-      log.add('wallets');
-      return const ReadGot(DefaultWallets());
+    receiveAddress: (wallet) async {
+      log.add('address ${wallet.walletId}');
+      if (addressThrows) throw Exception('wallet closed');
+      return 'bc1qdefault';
     },
     create: (effect) async {
       log.add('create ${effect.attempt}');
@@ -77,13 +79,13 @@ void main() {
       DcaAmountChanged(AmountTyped('10')),
       DcaFrequencyPicked(DcaBuyFrequency.weekly),
       DcaContinuePressed(),
-      DcaPayoutChosen(dcaPayout),
+      DcaWalletChosen(dcaBitcoinWallet),
     ]);
   }
 
   test('loads, then creates once and turns the preference on', () async {
     await toReview();
-    expect(calls.log, ['load', 'rate CAD']);
+    expect(calls.log, ['load', 'rate CAD', 'address w-btc']);
     expect(bloc.state, isA<DcaReview>());
     await send(const [DcaConfirmPressed(), DcaConfirmPressed()]);
     expect(calls.log.where((l) => l.startsWith('create')), ['create 1']);
@@ -110,15 +112,25 @@ void main() {
     expect(calls.log.where((l) => l.startsWith('create')), ['create 1']);
   });
 
-  test('back from the editor re-reads the default wallets', () async {
-    await _settle();
-    await send(const [
-      DcaAmountChanged(AmountTyped('10')),
-      DcaFrequencyPicked(DcaBuyFrequency.weekly),
-      DcaContinuePressed(),
-      DcaDefaultWalletsReturned(),
-    ]);
-    expect(calls.log.last, 'wallets');
+  test('an address read that throws leaves the wallet step usable', () async {
+    calls.addressThrows = true;
+    await toReview();
+    final pick = bloc.state as DcaPayoutPick;
+    expect(pick.resolving, isNull);
+    expect(pick.addressUnavailable, isTrue);
+  });
+
+  test('the account read decides the context, whatever wallets are listed', () {
+    final summary = buySummaryWith();
+    final loaded = dcaContextOf(ReadGot(summary), const []);
+    expect((loaded as ReadGot<DcaContext>).value.wallets, isEmpty);
+    expect(
+      dcaContextOf(
+        const ReadSessionRejected(ExchangeSessionRejection.server),
+        const [dcaBitcoinWallet],
+      ),
+      isA<ReadSessionRejected<DcaContext>>(),
+    );
   });
 
   test('a session change ends the flow', () async {

@@ -250,8 +250,8 @@
   "delete": "ลบ",
   "cancel": "ยกเลิก",
   "exchangeBitcoinWalletsSaveSuccess": "ที่อยู่อีเมลที่บันทึกไว้",
-  "exchangeBitcoinWalletsLiquidAddressLabel": "กล่องไม้",
-  "exchangeBitcoinWalletsLightningAddressLabel": "ฟ้าผ่า (LN)",
+  "exchangeBitcoinWalletsLiquidAddressLabel": "ที่อยู่ Liquid",
+  "exchangeBitcoinWalletsLightningAddressLabel": "ที่อยู่ Lightning",
   "exchangeDcaAddressLabelLightning": "ที่อยู่",
   "continueButton": "อ่านต่อ",
   "autoBuyTitle": "ซื้ออัตโนมัติ",
@@ -528,16 +528,8 @@
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
-  "dcaWalletLiquidSubtitle": "ต้องการกระเป๋าสตางค์",
-  "@dcaWalletLiquidSubtitle": {
-    "description": "Subtitle/description for Liquid wallet option"
-  },
   "buyPayoutMethodLiquid": "L-BTC บน Liquid",
   "buyPayoutMethodBitcoin": "BTC บนเชน Bitcoin",
-  "dcaConfirmNetworkLiquid": "ของเหลว",
-  "@dcaConfirmNetworkLiquid": {
-    "description": "Liquid network label"
-  },
   "dcaWalletBitcoinSubtitle": "0.001 BTC",
   "@dcaWalletBitcoinSubtitle": {
     "description": "Subtitle/description for Bitcoin wallet option"
@@ -554,13 +546,9 @@
   "@buyEnterAmount": {
     "description": "Label for amount input field in buy flow"
   },
-  "dcaNetworkValidationError": "เลือกเครือข่าย",
-  "@dcaNetworkValidationError": {
+  "dcaPayoutChoiceMissing": "เลือกปลายทางที่จะรับบิตคอยน์ของคุณ",
+  "@dcaPayoutChoiceMissing": {
     "description": "Form validation error when no network is selected"
-  },
-  "dcaWalletTypeBitcoin": "Bitcoin",
-  "@dcaWalletTypeBitcoin": {
-    "description": "Radio button option for Bitcoin wallet"
   },
   "buyConfirmationTime": "การยืนยัน",
   "@buyConfirmationTime": {
@@ -631,10 +619,6 @@
   "@dcaSuccessTitle": {
     "description": "Success screen title after DCA is activated"
   },
-  "dcaSetupFrequencyError": "เลือกความถี่",
-  "@dcaSetupFrequencyError": {
-    "description": "Frequency validation error"
-  },
   "buyConfirmTitle": "ซื้อ Bitcoin",
   "@buyConfirmTitle": {
     "description": "AppBar title for buy confirmation screen"
@@ -658,10 +642,6 @@
   "globalDefaultLiquidWalletLabel": "การชําระเงินทันที",
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
-  },
-  "dcaConfirmNetwork": "เครือข่ายเครือข่าย",
-  "@dcaConfirmNetwork": {
-    "description": "Field label for network"
   },
   "dcaSetupContinue": "ถัดไป",
   "@dcaSetupContinue": {
@@ -705,10 +685,6 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "dcaConfirmNetworkBitcoin": "Bitcoin",
-  "@dcaConfirmNetworkBitcoin": {
-    "description": "Bitcoin network label"
-  },
   "dcaConfirmFrequencyHourly": "รายชั่วโมง",
   "@dcaConfirmFrequencyHourly": {
     "description": "Hourly frequency label"
@@ -729,10 +705,6 @@
   "@buyGetConfirmedFaster": {
     "description": "Subtitle for acceleration option"
   },
-  "dcaWalletTypeLiquid": "ของเหลว",
-  "@dcaWalletTypeLiquid": {
-    "description": "Radio button option for Liquid wallet"
-  },
   "dcaSetupTitle": "ตั้งค่ารายการซื้อ",
   "@dcaSetupTitle": {
     "description": "AppBar title for DCA setup screen"
@@ -740,10 +712,6 @@
   "paySinpeBeneficiario": "ครีม",
   "@paySinpeBeneficiario": {
     "description": "Label for beneficiary in SINPE details"
-  },
-  "payInstantPayments": "การชําระเงินทันที",
-  "@payInstantPayments": {
-    "description": "Display text for instant payment wallet"
   },
   "sellReplaceByFeeActivated": "แทนที่การเปิดใช้งาน",
   "@sellReplaceByFeeActivated": {
@@ -756,10 +724,6 @@
   "sellCompleteKYC": "สมบูรณ์แบบ",
   "@sellCompleteKYC": {
     "description": "Button to start verification process"
-  },
-  "payPayFromWallet": "ชําระเงินจากกระเป๋าเงิน",
-  "@payPayFromWallet": {
-    "description": "Label for wallet used for payment"
   },
   "sellEurBalance": "EUR สมดุล",
   "@sellEurBalance": {
@@ -776,10 +740,6 @@
   "paySinpeOrigen": "สถานที่กําเนิด",
   "@paySinpeOrigen": {
     "description": "Label for origin in SINPE details"
-  },
-  "payRecipientType": "ประเภทประเภท",
-  "@payRecipientType": {
-    "description": "Label for recipient type"
   },
   "sellCadBalance": "CAD สมดุล",
   "@sellCadBalance": {
@@ -906,10 +866,6 @@
   "paySinpeNumeroComprobante": "รายการ",
   "@paySinpeNumeroComprobante": {
     "description": "Label for reference number in SINPE details"
-  },
-  "paySecureBitcoinWallet": "ลายนิ้วมือ Bitcoin",
-  "@paySecureBitcoinWallet": {
-    "description": "Display text for secure Bitcoin wallet"
   },
   "payRecipientName": "ชื่อ",
   "@payRecipientName": {
@@ -1064,13 +1020,8 @@
   "withdrawConfirmOutcomeUnknownError": "เราไม่สามารถยืนยันได้ว่าการถอนเงินของคุณสำเร็จหรือไม่ โปรดตรวจสอบอีกครั้งก่อนเริ่มการถอนเงินใหม่",
   "withdrawConfirmCheckAgainButton": "ตรวจสอบอีกครั้ง",
   "limitOrderStatusUnknown": "ไม่ทราบสถานะ",
-  "dcaUseDefaultBitcoinWallet": "ใช้กระเป๋าเงิน Bitcoin เริ่มต้นของฉัน",
-  "dcaUseDefaultLiquidWallet": "ใช้กระเป๋าเงิน Liquid เริ่มต้นของฉัน",
-  "dcaNoDefaultBitcoinWallet": "บัญชี Bull Bitcoin ของคุณไม่มีกระเป๋าเงิน Bitcoin เริ่มต้น โปรดตั้งค่า หรือป้อนที่อยู่ Bitcoin ด้านล่าง",
-  "dcaNoDefaultLiquidWallet": "บัญชี Bull Bitcoin ของคุณไม่มีกระเป๋าเงิน Liquid เริ่มต้น โปรดตั้งค่า หรือป้อนที่อยู่ Liquid ด้านล่าง",
   "dcaManageDefaultWallets": "เปลี่ยนกระเป๋าเริ่มต้น",
   "dcaEnterBitcoinAddressLabel": "ป้อนที่อยู่ Bitcoin",
-  "dcaEnterLiquidAddressLabel": "ป้อนที่อยู่ Liquid",
   "dcaConfirmPayoutAddress": "ที่อยู่รับเงิน",
   "exchangePaymentOutcomeUnknownChecking": "กำลังตรวจสอบว่าการชำระเงินของคุณถูกส่งแล้วหรือไม่…",
   "walletSpendAwaitingObservation": "ไม่สามารถใช้จ่ายได้จนกว่ากระเป๋าเงินนี้จะซิงค์และเห็นการชำระเงินก่อนหน้าบนเครือข่าย โปรดรีเฟรชกระเป๋าเงินหรือใช้ สแกนหาธุรกรรมที่หายไป แล้วลองอีกครั้ง",
@@ -1115,7 +1066,6 @@
   "exchangePayinLeaveTitle": "ออกจากการชำระเงินนี้หรือไม่?",
   "exchangePayinLeaveMessage": "หากคุณชำระเงินแล้ว แพลตฟอร์มซื้อขายจะยังคงได้รับเงิน หากยังไม่ได้ชำระ คำสั่งจะหมดอายุเมื่อถึงกำหนดเวลา",
   "exchangePayinStay": "อยู่ต่อ",
-  "exchangePayinExternalWaiting": "กำลังรอการชำระเงินของคุณ…",
   "exchangePayinRefusedByExchange": "แพลตฟอร์มซื้อขายไม่รับการชำระเงินนี้ โปรดติดต่อฝ่ายสนับสนุนพร้อมหมายเลขคำสั่ง",
   "exchangePayinOrderEnded": "คำสั่งนี้สิ้นสุดก่อนที่จะส่งการชำระเงินของคุณ ไม่มีสิ่งใดถูกส่ง",
   "exchangePayinDepositRefused": "ไม่สามารถชำระคำสั่งนี้จากกระเป๋าเงินนี้ได้ ไม่มีสิ่งใดถูกส่ง",
@@ -1236,5 +1186,11 @@
   "sellNotEnoughFunds": "เงินในกระเป๋านี้ไม่พอเมื่อรวมค่าธรรมเนียม คุณขายได้สูงสุด {amount}",
   "withdrawInteracSecurityIntro": "ต้องใช้คำตอบนี้เพื่อรับ e-Transfer",
   "exchangePayinExternalForRecipient": "สำหรับ {amount} ถึง {recipient}",
-  "exchangeCopyAmount": "คัดลอกจำนวน"
+  "exchangeCopyAmount": "คัดลอกจำนวน",
+  "payPaymentMethod": "วิธีชำระเงิน",
+  "payRecipientLabel": "ป้ายกำกับผู้รับ",
+  "exchangeSeeTradeDetails": "ดูรายละเอียดการซื้อขาย",
+  "dcaConfirmNetworkBitcoin": "Bitcoin",
+  "dcaConfirmNetworkLiquid": "ของเหลว",
+  "exchangeBitcoinWalletsBitcoinAddressLabel": "ที่อยู่ Bitcoin"
 }

@@ -76,6 +76,7 @@ class _AnnouncementMessagesState extends State<AnnouncementMessages> {
       context,
       title: message.title,
       titleEndInset: AnnouncementCard.titleEndInset,
+      tile: true,
       description: message.description,
       width: width - 2 * AnnouncementSection.sideInset,
     );

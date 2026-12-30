@@ -44,6 +44,7 @@ class WalletCard extends StatefulWidget {
     this.onTap,
     this.isSyncing = false,
     this.fiat,
+    this.problem,
   });
 
   final BullWalletBadgeKind kind;
@@ -54,6 +55,10 @@ class WalletCard extends StatefulWidget {
   final bool isSyncing;
   final WalletCardFiatBuilder? fiat;
   final void Function()? onTap;
+
+  /// Why this wallet cannot be used here, shown as red error text in place
+  /// of its subtitle.
+  final String? problem;
 
   @override
   State<WalletCard> createState() => _WalletCardState();
@@ -180,6 +185,7 @@ class _WalletCardState extends State<WalletCard> {
   ) {
     final description = widget.description;
     final unavailable = widget.unavailableLabel;
+    final problem = widget.problem;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.center,
@@ -191,7 +197,15 @@ class _WalletCardState extends State<WalletCard> {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        if (balance == null && widget.isSyncing) ...[
+        if (problem != null) ...[
+          const Gap(2),
+          Text(
+            problem,
+            style: secondaryStyle.copyWith(color: context.bull.error),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ] else if (balance == null && widget.isSyncing) ...[
           const Gap(6),
           const BullShimmerLine(width: 120),
         ] else if (balance == null && unavailable != null) ...[

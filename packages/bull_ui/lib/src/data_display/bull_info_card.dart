@@ -3,13 +3,16 @@ import 'dart:math' as math;
 import 'package:bull_ui/src/theme/bull_typography.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:bull_ui/src/theme/bull_shapes.dart';
+import 'package:bull_ui/src/theme/bull_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/src/layout/gap.dart';
 
 /// A coloured info panel with a leading accent bar and info icon.
 ///
 /// [tagColor] tints the accent bar, icon and title; [bgColor] is the fill.
-/// Both are caller-supplied so the card can express any semantic colour.
+/// Both are caller-supplied so the card can express any semantic colour. A
+/// [tile] is drawn as the home's wallet cards instead: outlined, no accent
+/// bar or icon, and only the title in [tagColor].
 class BullInfoCard extends StatelessWidget {
   const BullInfoCard({
     super.key,
@@ -21,6 +24,7 @@ class BullInfoCard extends StatelessWidget {
     this.boldDescription = false,
     this.expanded,
     this.titleEndInset = 0,
+    this.tile = false,
   });
 
   /// Lines of title and of description a collapsed card shows.
@@ -28,6 +32,7 @@ class BullInfoCard extends StatelessWidget {
 
   static const double _accentWidth = 4;
   static const double _padding = 8;
+  static const double _tilePadding = 14;
 
   /// Whether [title] or [description] needs more than [collapsedLines] in a
   /// card of [width], so that expanding it would reveal more.
@@ -37,12 +42,14 @@ class BullInfoCard extends StatelessWidget {
     required String description,
     required double width,
     double titleEndInset = 0,
+    bool tile = false,
   }) {
-    const chrome =
-        _accentWidth +
-        2 * _padding +
-        _IconAndText._iconSize +
-        _IconAndText._iconGap;
+    final chrome = tile
+        ? 2 * (_tilePadding + BullSizes.borderHairline)
+        : _accentWidth +
+              2 * _padding +
+              _IconAndText._iconSize +
+              _IconAndText._iconGap;
     final base = DefaultTextStyle.of(context).style
         .merge(context.bullType.body);
     bool overflows(String text, TextStyle style, double maxWidth) {
@@ -58,12 +65,26 @@ class BullInfoCard extends StatelessWidget {
     }
 
     final descriptionInset = title.isEmpty ? titleEndInset : 0;
-    return overflows(description, base, width - chrome - descriptionInset) ||
+    return overflows(
+          description,
+          base.merge(_descriptionStyle(context, tile)),
+          width - chrome - descriptionInset,
+        ) ||
         overflows(
           title,
-          base.copyWith(fontWeight: FontWeight.w500),
+          base.copyWith(fontWeight: _titleWeight(tile)),
           width - chrome - titleEndInset,
         );
+  }
+
+  static FontWeight _titleWeight(bool tile) =>
+      tile ? FontWeight.w600 : FontWeight.w500;
+
+  static TextStyle _descriptionStyle(BuildContext context, bool tile) {
+    final type = context.bullType;
+    return (tile ? type.label : type.body).copyWith(
+      fontWeight: FontWeight.normal,
+    );
   }
 
   /// Optional bold title shown above the description.
@@ -92,6 +113,9 @@ class BullInfoCard extends StatelessWidget {
   /// title, for a control laid over the corner.
   final double titleEndInset;
 
+  /// Draws the card as a tile of the home screen.
+  final bool tile;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
@@ -104,29 +128,30 @@ class BullInfoCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(context.bullShapes.card),
+        border: tile ? Border.all(color: colors.cardBorder) : null,
       ),
       child: IntrinsicHeight(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(width: _accentWidth, color: tagColor),
+            if (!tile) Container(width: _accentWidth, color: tagColor),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.all(_padding),
+                padding: EdgeInsets.all(tile ? _tilePadding : _padding),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: _IconAndText(
-                    iconColor: tagColor,
+                    iconColor: tile ? null : tagColor,
                     title: title != null && title.isNotEmpty ? title : null,
                     titleStyle: context.bullType.body.copyWith(
                       color: tagColor,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: _titleWeight(tile),
                     ),
                     titleEndInset: titleEndInset,
                     description: description,
                     maxLines: expanded == false ? collapsedLines : null,
-                    descriptionStyle: context.bullType.body.copyWith(
+                    descriptionStyle: _descriptionStyle(context, tile).copyWith(
                       color: colors.onSurfaceVariant,
                       fontWeight: boldDescription
                           ? FontWeight.bold
@@ -171,7 +196,8 @@ class _IconAndText extends StatelessWidget {
   static const double _iconSize = 24;
   static const double _iconGap = 12;
 
-  final Color iconColor;
+  /// Null draws no icon and gives its space to the text.
+  final Color? iconColor;
   final String? title;
   final TextStyle titleStyle;
   final double titleEndInset;
@@ -188,23 +214,27 @@ class _IconAndText extends StatelessWidget {
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
     )..layout()).height;
-    final rowHeight = math.max(lineHeight, _iconSize);
+    final rowHeight = iconColor == null
+        ? lineHeight
+        : math.max(lineHeight, _iconSize);
     final overflow = maxLines == null ? null : TextOverflow.ellipsis;
     final textInset = (rowHeight - lineHeight) / 2;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
-          height: rowHeight,
-          child: Center(
-            child: Icon(
-              Icons.info_outline_rounded,
-              size: _iconSize,
-              color: iconColor,
+        if (iconColor case final color?) ...[
+          SizedBox(
+            height: rowHeight,
+            child: Center(
+              child: Icon(
+                Icons.info_outline_rounded,
+                size: _iconSize,
+                color: color,
+              ),
             ),
           ),
-        ),
-        const Gap(_iconGap),
+          const Gap(_iconGap),
+        ],
         Expanded(
           child: Padding(
             padding: EdgeInsets.only(top: textInset),

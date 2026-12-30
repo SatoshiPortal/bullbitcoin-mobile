@@ -721,5 +721,6 @@
   "walletDetailLiquidNote": "Для витрат. Зберігайте заощадження в біткоїні.",
   "walletDetailLiquidWhy": "Чому?",
   "walletDetailConsolidationHint": "Забагато виходів можуть зробити гаманець нестабільним.",
+  "globalDefaultBitcoinWalletLabel": "Безпечний біткоїн",
   "sendTotalDebited": "Усього надіслано"
 }

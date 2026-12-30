@@ -201,6 +201,8 @@
   "swapSettingsZeroConfWarningMessage": "Ваш своп завершується до того, як платіж провайдера свопу підтверджено. Доки його не підтверджено, цей платіж ще можна замінити, і ви можете втратити кошти свопу.",
   "swapSettingsZeroConfWarningConfirm": "Прийняти ризик",
   "swapSettingsZeroConfWarningCancel": "Залишити вимкненим",
+  "globalDefaultBitcoinWalletLabel": "Безпечний біткоїн",
+  "swapReviewTotalDebit": "Усього надіслано",
   "swapReviewTotalToSend": "Усього до надсилання",
   "swapRescueOwnLockupLabel": "Ви надіслали",
   "swapRescueProviderLockupLabel": "Зарезервовано для вас",

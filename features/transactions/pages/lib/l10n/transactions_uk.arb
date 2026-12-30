@@ -214,6 +214,7 @@
   "@transactionDetailsRetry": {
     "description": "Generic retry button label"
   },
+  "globalDefaultBitcoinWalletLabel": "Безпечний біткоїн",
   "paymentStatusLockupSent": "Надіслано в обмін",
   "paymentStatusSendingLockup": "Надсилання в обмін",
   "paymentStatusBoltzLockup": "Обмін профінансовано Boltz",

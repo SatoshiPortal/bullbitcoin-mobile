@@ -253,10 +253,10 @@
   "exchangeAmountOverBalance": "Повече от наличността ти от {amount}",
   "exchangeBitcoinWalletsDescription": "Задайте адресите на портфейла по подразбиране за автоматично теглене на биткойни",
   "exchangeBitcoinWalletsEnterAddressHint": "Въведете адрес",
-  "exchangeBitcoinWalletsBitcoinAddressLabel": "Адрес на Bitcoin",
+  "exchangeBitcoinWalletsBitcoinAddressLabel": "Bitcoin адрес",
   "exchangeBitcoinWalletsSaveSuccess": "Адресът на портфейла е успешно запазен",
   "exchangeBitcoinWalletsLiquidAddressLabel": "Liquid адрес",
-  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning (LN адрес)",
+  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning адрес",
   "exchangeDcaAddressLabelBitcoin": "Bitcoin адрес",
   "exchangeDcaAddressLabelLightning": "Lightning адрес",
   "exchangeDcaAddressLabelLiquid": "Liquid адрес",
@@ -537,10 +537,6 @@
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
-  "dcaWalletLiquidSubtitle": "Изисква се съвместим портфейл.",
-  "@dcaWalletLiquidSubtitle": {
-    "description": "Subtitle/description for Liquid wallet option"
-  },
   "dcaWalletBitcoinSubtitle": "Минимум 0.001 BTC",
   "@dcaWalletBitcoinSubtitle": {
     "description": "Subtitle/description for Bitcoin wallet option"
@@ -553,13 +549,9 @@
   "@buyEnterAmount": {
     "description": "Label for amount input field in buy flow"
   },
-  "dcaNetworkValidationError": "Моля, изберете мрежа",
-  "@dcaNetworkValidationError": {
+  "dcaPayoutChoiceMissing": "Изберете къде да получите биткойните си",
+  "@dcaPayoutChoiceMissing": {
     "description": "Form validation error when no network is selected"
-  },
-  "dcaWalletTypeBitcoin": "Bitcoin",
-  "@dcaWalletTypeBitcoin": {
-    "description": "Radio button option for Bitcoin wallet"
   },
   "buyConfirmationTime": "Време за потвърждаване",
   "@buyConfirmationTime": {
@@ -648,24 +640,16 @@
   "@buyGetConfirmedFaster": {
     "description": "Subtitle for acceleration option"
   },
-  "dcaWalletTypeLiquid": "Liquid",
-  "@dcaWalletTypeLiquid": {
-    "description": "Radio button option for Liquid wallet"
-  },
   "dcaSetupTitle": "Настрой периодична покупка",
   "dcaSetupInsufficientBalance": "Недостатъчен баланс",
   "dcaSetupInsufficientBalanceMessage": "Нямате достатъчен баланс, за да създадете тази поръчка.",
   "dcaSetupFundAccount": "Захрани сметката си",
-  "dcaSetupFrequencyError": "Моля, изберете честота",
   "dcaSetupContinue": "Напред",
   "dcaConfirmFrequencyHourly": "Всеки час",
   "dcaConfirmFrequencyDaily": "Ежедневно",
   "dcaConfirmFrequencyWeekly": "Седмично",
   "dcaConfirmFrequencyMonthly": "Месечно",
-  "dcaConfirmNetwork": "Мрежа",
-  "dcaConfirmNetworkBitcoin": "Bitcoin",
   "dcaConfirmNetworkLightning": "Lightning",
-  "dcaConfirmNetworkLiquid": "Liquid",
   "dcaConfirmLightningAddress": "Lightning адрес",
   "buyInputTitle": "Купи Bitcoin",
   "buyInputKycPending": "Изчаква се проверка на самоличността (KYC)",
@@ -687,10 +671,6 @@
   "@paySinpeBeneficiario": {
     "description": "Label for beneficiary in SINPE details"
   },
-  "payInstantPayments": "Моментални плащания",
-  "@payInstantPayments": {
-    "description": "Display text for instant payment wallet"
-  },
   "sellReplaceByFeeActivated": "Replace-by-fee е активирана",
   "@sellReplaceByFeeActivated": {
     "description": "Label for RBF toggle"
@@ -702,10 +682,6 @@
   "sellCompleteKYC": "Завършете KYC верификацията",
   "@sellCompleteKYC": {
     "description": "Button to start verification process"
-  },
-  "payPayFromWallet": "Плати от портфейла",
-  "@payPayFromWallet": {
-    "description": "Label for wallet used for payment"
   },
   "sellEurBalance": "Баланс EUR",
   "@sellEurBalance": {
@@ -722,10 +698,6 @@
   "paySinpeOrigen": "Произход",
   "@paySinpeOrigen": {
     "description": "Label for origin in SINPE details"
-  },
-  "payRecipientType": "Тип получател",
-  "@payRecipientType": {
-    "description": "Label for recipient type"
   },
   "sellCadBalance": "Баланс CAD",
   "@sellCadBalance": {
@@ -848,10 +820,6 @@
   "paySinpeNumeroComprobante": "==WEBLATE_PART==\nРеференционен номер",
   "@paySinpeNumeroComprobante": {
     "description": "Label for reference number in SINPE details"
-  },
-  "paySecureBitcoinWallet": "Сигурен портфейл за Биткойн",
-  "@paySecureBitcoinWallet": {
-    "description": "Display text for secure Bitcoin wallet"
   },
   "payRecipientName": "Име на получателя",
   "@payRecipientName": {
@@ -1002,13 +970,8 @@
   "withdrawConfirmOutcomeUnknownError": "Не можахме да потвърдим дали тегленето ви е извършено. Проверете отново, преди да започнете ново теглене.",
   "withdrawConfirmCheckAgainButton": "Провери отново",
   "limitOrderStatusUnknown": "Неизвестен статус",
-  "dcaUseDefaultBitcoinWallet": "Използвай моя Bitcoin портфейл по подразбиране",
-  "dcaUseDefaultLiquidWallet": "Използвай моя Liquid портфейл по подразбиране",
-  "dcaNoDefaultBitcoinWallet": "Нямате Bitcoin портфейл по подразбиране в акаунта си в Bull Bitcoin. Задайте такъв или въведете Bitcoin адрес по-долу.",
-  "dcaNoDefaultLiquidWallet": "Нямате Liquid портфейл по подразбиране в акаунта си в Bull Bitcoin. Задайте такъв или въведете Liquid адрес по-долу.",
   "dcaManageDefaultWallets": "Промени портфейлите по подразбиране",
   "dcaEnterBitcoinAddressLabel": "Въведете Bitcoin адрес",
-  "dcaEnterLiquidAddressLabel": "Въведете Liquid адрес",
   "dcaConfirmPayoutAddress": "Адрес за получаване",
   "exchangePaymentOutcomeUnknownChecking": "Проверяваме дали плащането ви е изпратено…",
   "walletSpendAwaitingObservation": "Харченето не е възможно, докато този портфейл не се синхронизира и не види предишните си плащания в мрежата. Обновете портфейла или използвайте „Търсене на липсващи транзакции“, след което опитайте отново.",
@@ -1053,7 +1016,6 @@
   "exchangePayinLeaveTitle": "Напускане на това плащане?",
   "exchangePayinLeaveMessage": "Ако вече сте платили, борсата пак ще го получи. Ако не, поръчката изтича в крайния си срок.",
   "exchangePayinStay": "Остани",
-  "exchangePayinExternalWaiting": "Изчакваме плащането ви…",
   "exchangePayinRefusedByExchange": "Борсата не прие това плащане. Свържете се с поддръжката, като посочите номера на поръчката.",
   "exchangePayinOrderEnded": "Тази поръчка приключи, преди плащането ви да бъде изпратено. Нищо не е изпратено.",
   "exchangePayinDepositRefused": "Тази поръчка не може да бъде платена от този портфейл. Нищо не е изпратено.",
@@ -1174,5 +1136,10 @@
   "sellNotEnoughFunds": "Няма достатъчно средства в този портфейл, включително таксите. Можеш да продадеш до {amount}.",
   "withdrawInteracSecurityIntro": "Отговорът е нужен, за да се приеме e-Transfer преводът.",
   "exchangePayinExternalForRecipient": "за {amount} към {recipient}",
-  "exchangeCopyAmount": "Копирай сумата"
+  "exchangeCopyAmount": "Копирай сумата",
+  "payPaymentMethod": "Начин на плащане",
+  "payRecipientLabel": "Етикет на получателя",
+  "exchangeSeeTradeDetails": "Виж подробностите за сделката",
+  "dcaConfirmNetworkBitcoin": "Bitcoin",
+  "dcaConfirmNetworkLiquid": "Liquid"
 }

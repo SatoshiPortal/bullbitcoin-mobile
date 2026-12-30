@@ -109,6 +109,9 @@ class BullMoreOptionsLink extends StatelessWidget {
     this.summary,
   });
 
+  static const double _chevronGap = 8;
+  static const double _chevronSize = 18;
+
   final String label;
   final VoidCallback? onPressed;
 
@@ -144,6 +147,9 @@ class BullMoreOptionsLink extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
+                    // Balances the chevron, so the label itself is centred
+                    // and lines up with other centred links under it.
+                    const SizedBox(width: _chevronGap + _chevronSize),
                     Flexible(
                       child: Text(
                         label.toUpperCase(),
@@ -154,13 +160,13 @@ class BullMoreOptionsLink extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: _chevronGap),
                     AnimatedRotation(
                       turns: expanded ? 0.5 : 0,
                       duration: const Duration(milliseconds: 150),
                       child: BullIcon(
                         BullIcons.expandMore,
-                        size: 18,
+                        size: _chevronSize,
                         color: colors.text,
                       ),
                     ),

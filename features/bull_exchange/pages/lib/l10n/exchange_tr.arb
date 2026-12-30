@@ -255,13 +255,13 @@
   "exchangeBitcoinWalletsDescription": "Otomatik Bitcoin geri çekilmeleri için varsayılan cüzdan adreslerini ayarlayın.",
   "exchangeBitcoinWalletsEnterAddressHint": "Enter address address address",
   "exchangeDcaAddressLabelLiquid": "Sıvı Adres",
-  "exchangeBitcoinWalletsBitcoinAddressLabel": "Bitcoin Adres",
+  "exchangeBitcoinWalletsBitcoinAddressLabel": "Bitcoin adresi",
   "delete": "Delete",
   "exchangeDcaAddressLabelBitcoin": "Bitcoin adresi",
   "cancel": "İptal",
   "exchangeBitcoinWalletsSaveSuccess": "Cüzdan adresi başarıyla kurtardı",
-  "exchangeBitcoinWalletsLiquidAddressLabel": "Sıvı Adres",
-  "exchangeBitcoinWalletsLightningAddressLabel": "Yıldırım (LN adresi)",
+  "exchangeBitcoinWalletsLiquidAddressLabel": "Liquid adresi",
+  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning adresi",
   "exchangeDcaAddressLabelLightning": "Lightning address",
   "continueButton": "Devam etmeye devam et",
   "autoBuyTitle": "Otomatik Alım",
@@ -535,20 +535,12 @@
   "@buyConfirmExpressWithdrawal": {
     "description": "Title for express withdrawal confirmation screen"
   },
-  "globalDefaultBitcoinWalletLabel": "Güvenli Bitcoin Bitcoin",
+  "globalDefaultBitcoinWalletLabel": "Güvenli Bitcoin",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
-  "dcaWalletLiquidSubtitle": "Uyumlu cüzdanlar",
-  "@dcaWalletLiquidSubtitle": {
-    "description": "Subtitle/description for Liquid wallet option"
-  },
   "buyPayoutMethodLiquid": "Liquid üzerinde L-BTC",
   "buyPayoutMethodBitcoin": "Bitcoin zincirinde BTC",
-  "dcaConfirmNetworkLiquid": "Sıvı",
-  "@dcaConfirmNetworkLiquid": {
-    "description": "Liquid network label"
-  },
   "dcaWalletBitcoinSubtitle": "Minimum 0.001 BTC",
   "@dcaWalletBitcoinSubtitle": {
     "description": "Subtitle/description for Bitcoin wallet option"
@@ -569,13 +561,9 @@
   "@buyEnterAmount": {
     "description": "Label for amount input field in buy flow"
   },
-  "dcaNetworkValidationError": "Lütfen bir ağ seçin",
-  "@dcaNetworkValidationError": {
+  "dcaPayoutChoiceMissing": "Bitcoin'inizi nereye alacağınızı seçin",
+  "@dcaPayoutChoiceMissing": {
     "description": "Form validation error when no network is selected"
-  },
-  "dcaWalletTypeBitcoin": "Bitcoin",
-  "@dcaWalletTypeBitcoin": {
-    "description": "Radio button option for Bitcoin wallet"
   },
   "buyConfirmationTime": "Onay zamanı",
   "@buyConfirmationTime": {
@@ -653,10 +641,6 @@
   "@dcaSuccessTitle": {
     "description": "Success screen title after DCA is activated"
   },
-  "dcaSetupFrequencyError": "Lütfen bir frekansı seçin",
-  "@dcaSetupFrequencyError": {
-    "description": "Frequency validation error"
-  },
   "buyConfirmTitle": "Bitcoin satın alın",
   "@buyConfirmTitle": {
     "description": "AppBar title for buy confirmation screen"
@@ -680,10 +664,6 @@
   "globalDefaultLiquidWalletLabel": "Anında ödeme",
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
-  },
-  "dcaConfirmNetwork": "Ağ Ağı Ağı",
-  "@dcaConfirmNetwork": {
-    "description": "Field label for network"
   },
   "dcaSetupContinue": "İleri",
   "@dcaSetupContinue": {
@@ -731,10 +711,6 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "dcaConfirmNetworkBitcoin": "Bitcoin",
-  "@dcaConfirmNetworkBitcoin": {
-    "description": "Bitcoin network label"
-  },
   "dcaConfirmFrequencyHourly": "Saatlik",
   "@dcaConfirmFrequencyHourly": {
     "description": "Hourly frequency label"
@@ -755,10 +731,6 @@
   "@buyGetConfirmedFaster": {
     "description": "Subtitle for acceleration option"
   },
-  "dcaWalletTypeLiquid": "Sıvı",
-  "@dcaWalletTypeLiquid": {
-    "description": "Radio button option for Liquid wallet"
-  },
   "dcaSetupTitle": "Set Recurring Buy",
   "@dcaSetupTitle": {
     "description": "AppBar title for DCA setup screen"
@@ -766,10 +738,6 @@
   "paySinpeBeneficiario": "Beneficiary",
   "@paySinpeBeneficiario": {
     "description": "Label for beneficiary in SINPE details"
-  },
-  "payInstantPayments": "Anında ödeme",
-  "@payInstantPayments": {
-    "description": "Display text for instant payment wallet"
   },
   "sellReplaceByFeeActivated": "Değiştir-by-fee etkinleştirildi",
   "@sellReplaceByFeeActivated": {
@@ -782,10 +750,6 @@
   "sellCompleteKYC": "Tamamlanan KC",
   "@sellCompleteKYC": {
     "description": "Button to start verification process"
-  },
-  "payPayFromWallet": "Cüzdandan ödeme",
-  "@payPayFromWallet": {
-    "description": "Label for wallet used for payment"
   },
   "sellEurBalance": "EUR EUR EUR EUR EUR EUR Denge dengesi",
   "@sellEurBalance": {
@@ -802,10 +766,6 @@
   "paySinpeOrigen": "Kökeni",
   "@paySinpeOrigen": {
     "description": "Label for origin in SINPE details"
-  },
-  "payRecipientType": "Recipient type",
-  "@payRecipientType": {
-    "description": "Label for recipient type"
   },
   "sellCadBalance": "CAD CAD CAD Denge dengesi",
   "@sellCadBalance": {
@@ -940,10 +900,6 @@
   "paySinpeNumeroComprobante": "Referans numarası",
   "@paySinpeNumeroComprobante": {
     "description": "Label for reference number in SINPE details"
-  },
-  "paySecureBitcoinWallet": "Güvenli Bitcoin cüzdanı",
-  "@paySecureBitcoinWallet": {
-    "description": "Display text for secure Bitcoin wallet"
   },
   "payRecipientName": "Recipient name",
   "@payRecipientName": {
@@ -1103,13 +1059,8 @@
   "withdrawConfirmOutcomeUnknownError": "Para çekme işleminizin gerçekleşip gerçekleşmediğini doğrulayamadık. Yeni bir para çekme başlatmadan önce tekrar kontrol edin.",
   "withdrawConfirmCheckAgainButton": "Tekrar kontrol et",
   "limitOrderStatusUnknown": "Durum bilinmiyor",
-  "dcaUseDefaultBitcoinWallet": "Varsayılan Bitcoin cüzdanımı kullan",
-  "dcaUseDefaultLiquidWallet": "Varsayılan Liquid cüzdanımı kullan",
-  "dcaNoDefaultBitcoinWallet": "Bull Bitcoin hesabınızda varsayılan Bitcoin cüzdanı yok. Bir tane ayarlayın veya aşağıya bir Bitcoin adresi girin.",
-  "dcaNoDefaultLiquidWallet": "Bull Bitcoin hesabınızda varsayılan Liquid cüzdanı yok. Bir tane ayarlayın veya aşağıya bir Liquid adresi girin.",
   "dcaManageDefaultWallets": "Varsayılan cüzdanları değiştir",
   "dcaEnterBitcoinAddressLabel": "Bitcoin adresi girin",
-  "dcaEnterLiquidAddressLabel": "Liquid adresi girin",
   "dcaConfirmPayoutAddress": "Alıcı adres",
   "exchangePaymentOutcomeUnknownChecking": "Ödemenizin gönderilip gönderilmediği kontrol ediliyor…",
   "walletSpendAwaitingObservation": "Bu cüzdan senkronize olup önceki ödemelerini ağda görene kadar harcama yapılamaz. Cüzdanı yenileyin veya \"Eksik işlemleri tara\" özelliğini kullanın, ardından tekrar deneyin.",
@@ -1154,7 +1105,6 @@
   "exchangePayinLeaveTitle": "Bu ödemeden çıkılsın mı?",
   "exchangePayinLeaveMessage": "Zaten ödediyseniz borsa ödemeyi yine de alır. Ödemediyseniz emrin süresi son tarihinde dolar.",
   "exchangePayinStay": "Kal",
-  "exchangePayinExternalWaiting": "Ödemeniz bekleniyor…",
   "exchangePayinRefusedByExchange": "Borsa bu ödemeyi kabul etmedi. Emir numarasıyla destekle iletişime geçin.",
   "exchangePayinOrderEnded": "Bu emir, ödemeniz gönderilmeden önce sona erdi. Hiçbir şey gönderilmedi.",
   "exchangePayinDepositRefused": "Bu emir bu cüzdandan ödenemez. Hiçbir şey gönderilmedi.",
@@ -1276,5 +1226,10 @@
   "sellNotEnoughFunds": "Bu cüzdanda ücretler dahil yeterli bakiye yok. En fazla {amount} satabilirsin.",
   "withdrawInteracSecurityIntro": "e-Transfer'i kabul etmek için bu yanıt gerekir.",
   "exchangePayinExternalForRecipient": "{recipient} için {amount} karşılığında",
-  "exchangeCopyAmount": "Tutarı kopyala"
+  "exchangeCopyAmount": "Tutarı kopyala",
+  "payPaymentMethod": "Ödeme yöntemi",
+  "payRecipientLabel": "Alıcı etiketi",
+  "exchangeSeeTradeDetails": "İşlem ayrıntılarını gör",
+  "dcaConfirmNetworkBitcoin": "Bitcoin",
+  "dcaConfirmNetworkLiquid": "Sıvı"
 }
