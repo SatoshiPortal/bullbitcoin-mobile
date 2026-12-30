@@ -1,5 +1,9 @@
-import 'package:bull_ui/app_theme.dart';
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:bull_ui/bull_ui.dart' show BullSizes;
+import 'package:bull_ui/testing.dart';
+import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:overview_pages/overview_pages.dart' show HomeWarningCard;
@@ -32,47 +36,96 @@ const _warnings = [
   ),
 ];
 
-void main() {
-  for (final scale in [1.0, 1.3, 2.0]) {
-    testWidgets('every Home warning is exactly one Home card tall at $scale×', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(402 * 3, 874 * 3);
-      tester.view.devicePixelRatio = 3;
-      addTearDown(tester.view.reset);
-      for (final (title, description) in _warnings) {
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: AppTheme.themeData(AppThemeType.light),
-            home: MediaQuery(
-              data: MediaQueryData(
-                size: const Size(402, 874),
-                textScaler: TextScaler.linear(scale),
-              ),
-              child: Scaffold(
-                body: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 13),
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    child: HomeWarningCard(
-                      title: title,
-                      description: description,
-                      onTap: () {},
-                    ),
-                  ),
-                ),
+Future<double> _pump(
+  WidgetTester tester, {
+  required String title,
+  required String description,
+  required double width,
+  required double scale,
+}) async {
+  tester.view.physicalSize = Size(width * 3, 874 * 3);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: testBullThemeData(Brightness.light),
+      home: MediaQuery(
+        data: MediaQueryData(
+          size: Size(width, 874),
+          textScaler: TextScaler.linear(scale),
+        ),
+        child: Scaffold(
+          body: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 13),
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: HomeWarningCard(
+                title: title,
+                description: description,
+                onTap: () {},
               ),
             ),
           ),
+        ),
+      ),
+    ),
+  );
+  expect(tester.takeException(), isNull, reason: title);
+  expect(find.text(title), findsOneWidget);
+  expect(find.text(description), findsOneWidget);
+  expect(
+    find.descendant(
+      of: find.byType(HomeWarningCard),
+      matching: find.byType(FittedBox),
+    ),
+    findsNothing,
+  );
+  return tester.getSize(find.byType(HomeWarningCard)).height;
+}
+
+void main() {
+  setUpAll(() async {
+    final font = await File('../../../assets/fonts/GolosText.ttf')
+        .readAsBytes();
+    await (FontLoader(
+      'Golos Text',
+    )..addFont(Future.value(ByteData.sublistView(font)))).load();
+  });
+
+  testWidgets('every English Home warning is one Home card tall at 1.0×', (
+    tester,
+  ) async {
+    for (final (title, description) in _warnings) {
+      final height = await _pump(
+        tester,
+        title: title,
+        description: description,
+        width: 402,
+        scale: 1,
+      );
+      expect(height, BullSizes.homeCard, reason: title);
+    }
+  });
+
+  for (final (width, scale) in [(402.0, 1.3), (402.0, 2.0), (360.0, 1.0)]) {
+    testWidgets('warnings grow instead of shrinking text at ${width}pt, '
+        '$scale×', (tester) async {
+      for (final (title, description) in _warnings) {
+        final height = await _pump(
+          tester,
+          title: title,
+          description: description,
+          width: width,
+          scale: scale,
         );
+        expect(height, greaterThanOrEqualTo(BullSizes.homeCard));
+        final titleSize = tester.getSize(find.text(title));
+        final style = tester.widget<Text>(find.text(title)).style!;
         expect(
-          tester.getSize(find.byType(HomeWarningCard)).height,
-          BullSizes.homeCard,
+          titleSize.height,
+          greaterThanOrEqualTo(style.fontSize! * scale),
           reason: title,
         );
-        expect(find.text(title), findsOneWidget);
-        expect(find.text(description), findsOneWidget);
-        expect(tester.takeException(), isNull, reason: title);
       }
     });
   }

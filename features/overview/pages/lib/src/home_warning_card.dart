@@ -2,10 +2,11 @@ import 'package:bull_ui/bull_ui.dart'
     show BullShapesX, BullSizes, BullThemeX, BullTypographyX, Gap;
 import 'package:material_ui/material_ui.dart';
 
-/// A Home warning, always exactly [BullSizes.homeCard] tall.
+/// A Home warning, [BullSizes.homeCard] tall like the other Home cards.
 ///
-/// The text wraps at the card's width and is never cut; if it needs more
-/// height than the card has, it is scaled down to fit.
+/// The text wraps and is never cut or shrunk: it grows the card only when the
+/// user's text size or a long translation needs more than [BullSizes.homeCard].
+/// The Home carousel stretches every page to its tallest card.
 class HomeWarningCard extends StatelessWidget {
   const HomeWarningCard({
     super.key,
@@ -22,8 +23,8 @@ class HomeWarningCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.bull;
     final radius = BorderRadius.circular(context.bullShapes.card);
-    final card = SizedBox(
-      height: BullSizes.homeCard,
+    final card = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: BullSizes.homeCard),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: colors.errorContainer,
@@ -69,34 +70,25 @@ class HomeWarningCard extends StatelessWidget {
 
   Widget _text(BuildContext context) {
     final colors = context.bull;
-    return LayoutBuilder(
-      builder: (context, constraints) => FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: AlignmentDirectional.centerStart,
-        child: SizedBox(
-          width: constraints.maxWidth,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: context.bullType.body.copyWith(
-                  color: colors.error,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const Gap(2),
-              Text(
-                description,
-                style: context.bullType.caption.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-            ],
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: context.bullType.body.copyWith(
+            color: colors.error,
+            fontWeight: FontWeight.w600,
           ),
         ),
-      ),
+        const Gap(2),
+        Text(
+          description,
+          style: context.bullType.caption.copyWith(
+            color: colors.onSurfaceVariant,
+          ),
+        ),
+      ],
     );
   }
 }
