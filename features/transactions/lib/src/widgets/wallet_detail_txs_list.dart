@@ -7,7 +7,6 @@ import 'package:transactions/src/presentation/blocs/transactions_cubit.dart';
 import 'package:transactions/src/presentation/transaction_failure_l10n.dart';
 import 'package:transactions/src/domain/entities/transaction_history.dart';
 import 'package:transactions/src/widgets/exchange_orders_notice.dart';
-import 'package:transactions/src/widgets/ongoing_swaps.dart';
 import 'package:transactions/src/widgets/transaction_history_entry.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -22,21 +21,17 @@ class WalletDetailTxsList extends StatelessWidget {
       TransactionsState,
       ({
         Map<int, List<Transaction>>? txsByDay,
-        List<Transaction>? ongoingSwaps,
         TransactionFailure? failure,
         ExchangeOrdersInHistory? exchangeOrders,
       })
     >(
       selector: (state) => (
-        txsByDay: state.filteredTransactionsByDay,
-        ongoingSwaps: state.ongoingSwaps,
+        txsByDay: state.walletHistoryByDay,
         failure: state.failure,
         exchangeOrders: state.exchangeOrders,
       ),
       builder: (context, selected) {
         final refreshLabels = context.read<TransactionsCubit>().refreshLabels;
-        final ongoingSwaps = selected.ongoingSwaps;
-        final hasOngoingSwaps = ongoingSwaps != null && ongoingSwaps.isNotEmpty;
         final showsNotice = ExchangeOrdersNotice.shows(selected.exchangeOrders);
 
         return WalletDetailHistory<Transaction>(
@@ -51,20 +46,7 @@ class WalletDetailTxsList extends StatelessWidget {
           todayLabel: context.loc.transactionListToday,
           yesterdayLabel: context.loc.transactionListYesterday,
           emptyMessage: context.loc.transactionListNoTransactions,
-          header: hasOngoingSwaps || showsNotice
-              ? Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (showsNotice) const ExchangeOrdersNotice(),
-                    if (hasOngoingSwaps)
-                      OngoingSwapsWidget(
-                        ongoingSwaps: ongoingSwaps,
-                        onDetailsClosed: refreshLabels,
-                        walletScoped: true,
-                      ),
-                  ],
-                )
-              : null,
+          header: showsNotice ? const ExchangeOrdersNotice() : null,
           errorMessage: selected.failure?.toTranslated(context),
         );
       },
