@@ -1,5 +1,4 @@
-import 'package:primitives/primitives.dart'
-    show BitcoinNetwork, LiquidNetwork, Network;
+import 'package:primitives/primitives.dart' show BitcoinNetwork, LiquidNetwork;
 import 'package:swaps/order_swaps.dart';
 import 'package:spend/fee_preview.dart';
 import 'package:spend/spend.dart';
@@ -4652,7 +4651,7 @@ class SendCubit extends Cubit<SendState>
     // The network decides how the shared screens render the request, so read it
     // first and stop on a failure. Guessing mainnet here would show a testnet
     // wallet a mainnet request.
-    final Network network;
+    final BitcoinNetwork network;
     final networkResult = await _getSpNetworkForSendUsecase.execute();
     if (isStale()) return;
     switch (networkResult) {
@@ -4676,7 +4675,7 @@ class SendCubit extends Cubit<SendState>
           state.copyWith(
             paymentRequest: PaymentRequest.bitcoin(
               address: rawPaymentRequest,
-              isTestnet: network == BitcoinNetwork.testnet,
+              isTestnet: !network.isMainnet,
             ),
             sendType: SendType.bitcoin,
             step: advance ? SendStep.amount : state.step,

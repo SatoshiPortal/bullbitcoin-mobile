@@ -72,8 +72,7 @@ void main() {
                   return true;
                 },
               );
-              final visible =
-                  network != Environment.regtest && superuser && experimental;
+              final visible = superuser && experimental;
               expect(owner.showSwitch, visible);
               expect(owner.effective.value, visible && enabled);
               expect(probedWallet, false);

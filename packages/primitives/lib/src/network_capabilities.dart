@@ -47,11 +47,11 @@ abstract final class NetworkCapabilities {
           NetworkCapability.softwareWallet ||
           NetworkCapability.ark ||
           NetworkCapability.swaps ||
-          NetworkCapability.payjoin => true,
+          NetworkCapability.payjoin ||
+          NetworkCapability.silentPayments => true,
           NetworkCapability.exchange ||
           NetworkCapability.automaticSwaps ||
           NetworkCapability.hardwareWallet ||
-          NetworkCapability.silentPayments ||
           NetworkCapability.publicExplorer ||
           NetworkCapability.publicFeeEstimates => false,
         },
