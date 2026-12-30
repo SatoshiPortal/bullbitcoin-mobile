@@ -73,11 +73,16 @@ class BwkSpAccountRepository
   // The feature gate, checked on every start, the user's included.
   final bool Function()? _allowScan;
 
+  // Whether the app is in front, whatever the scanning switch says. Read
+  // live, never cached.
+  final bool Function() _isForeground;
+
   BwkSpAccountRepository({
     required this._ffi,
     required this._files,
     required this._isScannerWanted,
     required this._turnScanningOff,
+    required this._isForeground,
     this._allowScan,
   });
 
@@ -103,10 +108,6 @@ class BwkSpAccountRepository
   bool _following = false;
   // Set while a stop that was asked for is ending that scanner.
   Completer<void>? _followingEnded;
-  // The app left the foreground during a pass or a launch: the scanner stops
-  // once it has caught up, unless the app is back in front by then. Only
-  // cleared when it is acted on, so a launch that was in flight is covered.
-  bool _stopWhenCaughtUp = false;
   // The most blocks the running scanner may scan without the user having
   // asked. Set by a start the app decided on its own, judged against the first
   // pass bwk reports, then dropped. Null when the user asked.
@@ -540,6 +541,11 @@ class BwkSpAccountRepository
         if (changedMarker) await _savePendingScan(previous);
         return const Ok(null);
       }
+      // Asked for as the app left the front: not launched. The scanner would
+      // catch up and then ask the server every two seconds in the background.
+      // The marker keeps what the user chose, and the next sync starts from
+      // it once the app is back.
+      if (!_isForeground()) return const Ok(null);
       _following = true;
       // A catch-up the user started, now or before a restart, has no limit.
       // One the app starts unasked is judged when bwk reports its first pass.
@@ -868,11 +874,9 @@ class BwkSpAccountRepository
     if (_scanStatus.activity == SpScanActivity.retrying) {
       _setScanStatus(SpScanStatus.idle);
     }
-    // A pass in flight is left to finish; the scanner stops when it has.
-    if (_scanning || _scanLaunch != null) {
-      _stopWhenCaughtUp = true;
-      return;
-    }
+    // A pass in flight is left to finish: the scanner stops when it has
+    // caught up, unless the app is back in front by then.
+    if (_scanning || _scanLaunch != null) return;
     await _stopFollowing();
   }
 
@@ -1091,11 +1095,12 @@ class BwkSpAccountRepository
     }
     if (n is dom.SpScanCompleted || n is dom.SpScanWaiting) {
       _unaskedLimit = null;
-      // The scanner caught up after the app left the foreground: it stops
-      // here instead of asking the server for blocks every two seconds.
-      final stopNow = _stopWhenCaughtUp && !_scannerWanted;
-      _stopWhenCaughtUp = false;
-      if (_following && stopNow) unawaited(_stopFollowing());
+      // The scanner caught up while the app is not in front: it stops here
+      // instead of asking the server for blocks every two seconds. Asked
+      // every time, not remembered from the moment the app left.
+      if (_following && _followingEnded == null && !_isForeground()) {
+        unawaited(_stopFollowing());
+      }
       // A catch-up the user started has reached its target, so the marker
       // that let a restart resume it has served.
       if (_pendingScan != null) {

@@ -167,6 +167,7 @@ abstract final class SilentGraph {
             locator<SpAutoScanRepository>().isEnabledNow,
         turnScanningOff: () =>
             locator<SpAutoScanRepository>().save(isEnabled: false),
+        isForeground: _isForegroundNow,
       ),
     );
     locator.registerLazySingleton<SpAccountRepository>(

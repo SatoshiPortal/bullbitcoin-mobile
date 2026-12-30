@@ -81,6 +81,7 @@ void main() {
       ffi: bwk,
       files: SpAccountFilesDatasource(),
       isScannerWanted: () => isForeground && switchRepo.isEnabledNow,
+      isForeground: () => isForeground,
       turnScanningOff: () async {
         await switchRepo.save(isEnabled: false);
         await holdTurnOff?.future;
@@ -114,6 +115,62 @@ void main() {
   tearDown(() async {
     await listening.cancel();
     await bwk.events.close();
+  });
+
+  group('a start asked for as the app leaves the front', () {
+    Future<void> turnOnWhileLeaving({int? startHeight}) async {
+      await switchRepo.save(isEnabled: false);
+      // The start is held at the feature gate while the app leaves.
+      gate.hold = Completer<void>();
+      final starting = setScanning.execute(
+        isEnabled: true,
+        startHeight: startHeight,
+      );
+      await pumpEventQueue();
+      isForeground = false;
+      await sync.stopFollowing();
+      gate.hold!.complete();
+      expect(await starting, isA<Ok<void, SilentFailure>>());
+    }
+
+    test('does not start a scanner in the background', () async {
+      await turnOnWhileLeaving();
+
+      expect(bwk.scanStarts, isEmpty);
+      expect(repo.isScannerRunning, isFalse);
+      // The user's choice stands: scanning is on.
+      expect(switchRepo.isEnabledNow, isTrue);
+    });
+
+    test('starts on return, from the height the user chose', () async {
+      bwk.cursor = null;
+      await turnOnWhileLeaving(startHeight: tip - 50000);
+      expect(bwk.scanStarts, isEmpty);
+
+      isForeground = true;
+      expect(await sync.execute(), isA<Ok<void, SilentFailure>>());
+
+      // Far more than a month of blocks, and not judged: the user asked.
+      expect(bwk.scanStarts, [tip - 50000]);
+      await report(
+        const SpNotification.scanStarted(from: tip - 50000, to: tip),
+      );
+      expect(switchRepo.isEnabledNow, isTrue);
+      expect(bwk.stopCalls, 0);
+    });
+
+    test('a scanner that catches up in the background stops', () async {
+      await sync.execute();
+      await report(const SpNotification.scanStarted(from: tip - 9, to: tip));
+      // The app leaves mid-pass: the pass is left to finish.
+      isForeground = false;
+      await sync.stopFollowing();
+      expect(bwk.stopCalls, 0);
+
+      await report(const SpNotification.scanCompleted());
+
+      expect(bwk.stopCalls, 1);
+    });
   });
 
   group('the month rule', () {

@@ -282,6 +282,7 @@ void main() {
     ffi: ffi ?? BwkSpAccountDatasource(),
     files: files ?? SpAccountFilesDatasource(),
     isScannerWanted: () => true,
+    isForeground: () => true,
     turnScanningOff: () async {},
   );
 
@@ -515,7 +516,10 @@ void main() {
   // With automatic scanning on, the scanner does not end at the tip: it keeps
   // watching for the next block (bwk's continuous mode).
   group('the scanner', () {
-    late bool wanted;
+    // Two things decide whether the scanner may run: the app is in front,
+    // and scanning is on.
+    late bool inFront;
+    late bool isOn;
     late int turnedOff;
     Completer<void>? holdTurnOff;
     late _PendingScanFiles files;
@@ -526,7 +530,8 @@ void main() {
     late List<dom.SpNotification> seen;
 
     Future<void> open() async {
-      wanted = true;
+      inFront = true;
+      isOn = true;
       turnedOff = 0;
       holdTurnOff = null;
       files = _PendingScanFiles();
@@ -539,10 +544,11 @@ void main() {
       repo = BwkSpAccountRepository(
         ffi: ffi,
         files: files,
-        isScannerWanted: () => wanted,
+        isScannerWanted: () => inFront && isOn,
+        isForeground: () => inFront,
         turnScanningOff: () async {
           turnedOff++;
-          wanted = false;
+          isOn = false;
           await holdTurnOff?.future;
         },
       );
@@ -827,7 +833,7 @@ void main() {
         await report(const SpNotification.scanStarted(from: 1, to: 9));
 
         // The app left the foreground; nothing will start it again there.
-        wanted = false;
+        inFront = false;
         await report(
           const SpNotification.scanFailed(
             message: 'HTTP GET failed: frozen',
@@ -994,7 +1000,7 @@ void main() {
         await startByTick();
         await report(const SpNotification.scanWaiting(tipHeight: 9));
 
-        wanted = false;
+        inFront = false;
         final stopping = repo.stopFollowingWhenIdle();
         await pumpEventQueue();
         expect(ffi.stopCalls, 1);
@@ -1010,7 +1016,7 @@ void main() {
         await startByTick();
         await report(const SpNotification.scanStarted(from: 1, to: 9));
 
-        wanted = false;
+        inFront = false;
         await repo.stopFollowingWhenIdle();
         expect(ffi.stopCalls, 0);
         expect(status().activity, SpScanActivity.scanning);
@@ -1027,12 +1033,12 @@ void main() {
         await open();
         await startByTick();
         await report(const SpNotification.scanWaiting(tipHeight: 9));
-        wanted = false;
+        inFront = false;
         unawaited(repo.stopFollowingWhenIdle());
         await pumpEventQueue();
         expect(status().activity, SpScanActivity.stopping);
 
-        wanted = true;
+        inFront = true;
         final restart = repo.startScan(
           automatic: (revision: repo.scanRevision, maxBlocks: _maxBlocks),
         );
@@ -1049,16 +1055,16 @@ void main() {
         await open();
         await startByTick();
         await report(const SpNotification.scanWaiting(tipHeight: 9));
-        wanted = false;
+        inFront = false;
         unawaited(repo.stopFollowingWhenIdle());
         await pumpEventQueue();
 
-        wanted = true;
+        inFront = true;
         final restart = repo.startScan(
           automatic: (revision: repo.scanRevision, maxBlocks: _maxBlocks),
         );
         await pumpEventQueue();
-        wanted = false;
+        inFront = false;
         await report(const SpNotification.scanStopped());
 
         expect(await restart, isA<Ok<void, SilentFailure>>());
@@ -1070,7 +1076,7 @@ void main() {
         await open();
         await startByTick();
 
-        wanted = false;
+        inFront = false;
         unawaited(repo.stopFollowingWhenIdle());
         await pumpEventQueue();
 
@@ -1082,10 +1088,10 @@ void main() {
         await open();
         await startByTick();
         await report(const SpNotification.scanStarted(from: 1, to: 9));
-        wanted = false;
+        inFront = false;
         await repo.stopFollowingWhenIdle();
 
-        wanted = true;
+        inFront = true;
         await report(const SpNotification.scanCompleted());
 
         expect(ffi.stopCalls, 0);
@@ -1102,7 +1108,7 @@ void main() {
           ),
         );
 
-        wanted = false;
+        inFront = false;
         await repo.stopFollowingWhenIdle();
 
         expect(status(), SpScanStatus.idle);
@@ -1208,21 +1214,45 @@ void main() {
       });
 
       // Turned on as the app is being left: the launch was still in flight
-      // when the app said to stop anything idle, so it had nothing to stop.
-      test('as the app leaves is stopped once it has caught up', () async {
+      // when the app said to stop anything idle. Nothing is launched in the
+      // background, where the scanner would ask the server every two seconds
+      // once it had caught up. The marker keeps the height the user chose, and
+      // the next sync tick starts from it once the app is back.
+      test('as the app leaves starts once the app is back', () async {
         await open();
+        ffi.lastScannedHeightValue = null;
         final hold = Completer<void>();
         files.beforeWrite = (_) => hold.future;
 
         final starting = repo.startScan(startHeight: 800000);
         await pumpEventQueue();
-        wanted = false;
+        inFront = false;
         await repo.stopFollowingWhenIdle();
-        expect(ffi.stopCalls, 0);
         hold.complete();
         expect(await starting, isA<Ok<void, SilentFailure>>());
-        expect(ffi.scanStarts, [800000]);
+        expect(ffi.scanStarts, isEmpty);
+        expect(repo.isScannerRunning, isFalse);
+        expect(await files.readPendingScan(tempDir.path), (
+          startHeight: 800000,
+        ));
 
+        inFront = true;
+        await startByTick();
+
+        expect(ffi.scanStarts, [800000]);
+        expect(turnedOff, 0);
+      });
+
+      test('in the background stops as soon as it has caught up', () async {
+        await open();
+        await repo.startScan(startHeight: 800000);
+        await report(
+          const SpNotification.scanStarted(from: 800000, to: 900000),
+        );
+        // The app left without telling the repository.
+        inFront = false;
+
+        await report(const SpNotification.scanCompleted());
         await report(const SpNotification.scanWaiting(tipHeight: 900000));
 
         expect(ffi.stopCalls, 1);
@@ -1522,6 +1552,7 @@ void main() {
         ffi: ffi,
         files: files,
         isScannerWanted: isScannerWanted ?? () => true,
+        isForeground: () => true,
         turnScanningOff: () async {},
       );
       expect(await createOn(repo), isA<Ok<void, SilentFailure>>());
@@ -1881,6 +1912,7 @@ void main() {
         ffi: ffi,
         files: files,
         isScannerWanted: isScannerWanted ?? () => true,
+        isForeground: () => true,
         turnScanningOff: () async {},
       );
       expect(await createOn(repo), isA<Ok<void, SilentFailure>>());
