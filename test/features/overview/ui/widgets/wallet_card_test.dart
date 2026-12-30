@@ -124,7 +124,7 @@ void main() {
     );
 
     final row = tester.getRect(find.byType(WalletCard));
-    final amount = tester.getRect(find.text('0'));
+    final amount = tester.getRect(find.text('0 sats'));
     expect(amount.center.dy, moreOrLessEquals(row.center.dy, epsilon: 1.0));
   });
 
