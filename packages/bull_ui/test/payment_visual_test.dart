@@ -126,15 +126,15 @@ void main() {
       );
       // Sample inside the faces in the painter's 336 × 696 coordinate system.
       int light(ByteData d, int x, int y) => pixel(d, x, y) & 0xff;
-      final crown = await frame(.60);
+      final crown = await frame(.465);
       for (final x in [141, 168, 198]) {
         expect(light(crown, x, 217), greaterThan(210));
       }
       for (final x in [117, 226]) {
         expect(light(crown, x, 230), lessThan(45));
       }
-      final pillars = await frame(1.295);
-      final settled = await frame(1.72);
+      final pillars = await frame(1.005);
+      final settled = await frame(1.335);
       for (final x in [59, 277]) {
         expect(light(pillars, x, 308), greaterThan(220));
         expect(light(pillars, x, 350), greaterThan(220));
@@ -146,8 +146,8 @@ void main() {
       expect(light(pillars, 168, 300), lessThan(80));
       expect(light(settled, 168, 300), greaterThan(100));
       expect(light(settled, 168, 322), lessThan(40));
-      final peak = await frame(1.855);
-      final held = await frame(2.50);
+      final peak = await frame(1.44);
+      final held = await frame(1.95);
       expect(light(peak, 179, 322), greaterThan(light(held, 179, 322) + 25));
       expect(light(held, 168, 322), greaterThan(220));
       expect(debugSetupGeometry, isNotNull);

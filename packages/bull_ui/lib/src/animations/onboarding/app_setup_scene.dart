@@ -38,17 +38,17 @@ List<Offset> _rib(double r, double from, double to, [int samples = 32]) => [
 }
 
 // Times are in seconds from the start of Ready.
-// The last 350 ms hold the finished pose before startup resumes.
-const _firstPair = .475;
-const _lastPair = .995;
-const _stoneRise = .14;
+// The last 270 ms hold the finished pose before startup resumes.
+const _firstPair = .37;
+const _lastPair = .77;
+const _stoneRise = .11;
 const _pillarStart = _lastPair + _stoneRise;
-const _archFlash = _pillarStart + .32;
-const _pendulumFlash = _archFlash + .28;
+const _archFlash = _pillarStart + .25;
+const _pendulumFlash = _archFlash + .22;
 const _pendulumStop = _pendulumFlash - .025;
-const _pendulumPeak = _pendulumFlash + .12;
-const _pendulumEnd = _pendulumPeak + .38;
-const _appSetupSuccessDuration = _pendulumEnd + .35;
+const _pendulumPeak = _pendulumFlash + .09;
+const _pendulumEnd = _pendulumPeak + .29;
+const _appSetupSuccessDuration = _pendulumEnd + .27;
 const _swingSpeed = 2.6;
 
 // Owners alternate from the feet toward the crown.

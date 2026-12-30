@@ -673,7 +673,7 @@ void main() {
     await completeProbe(tester);
     expect(scene(tester).pose, BullConnectionPose.connected);
     expect(scene(tester).route, BullConnectionRoute.neutral);
-    await tester.pump(const Duration(milliseconds: 2450));
+    await tester.pump(const Duration(milliseconds: 1850));
     expect(find.byType(PasswordInputView), findsNothing);
     final boundary = tester.renderObject<RenderRepaintBoundary>(
       find.descendant(
@@ -717,7 +717,7 @@ void main() {
     await completeProbe(tester);
     await tester.pump();
     expect(scene(tester).pose, BullConnectionPose.connected);
-    await tester.pump(const Duration(milliseconds: 2499));
+    await tester.pump(const Duration(milliseconds: 1899));
     expect(find.byType(PasswordInputView), findsNothing);
     await tester.pump(const Duration(milliseconds: 1));
     await tester.pump();
