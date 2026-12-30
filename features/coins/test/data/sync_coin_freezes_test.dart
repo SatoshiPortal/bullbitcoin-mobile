@@ -139,7 +139,11 @@ void main() {
     expect(wallet.snapshot?.coins, isNull);
     expect(
       await repository(wallet).getWalletUtxos(walletId: walletId),
-      isA<Err<List<WalletUtxo>, CoinsFailure>>(),
+      isA<Err<List<WalletUtxo>, CoinsFailure>>().having(
+        (err) => err.failure,
+        'failure',
+        isA<CoinsBusyFailure>(),
+      ),
     );
     verifyNever(() => labels.fetch(reference: any(named: 'reference')));
   });
@@ -200,7 +204,7 @@ void main() {
           isA<Err<List<WalletUtxo>, CoinsFailure>>().having(
             (err) => err.failure,
             'failure',
-            isA<CoinsLoadFailure>(),
+            isA<CoinsBusyFailure>(),
           ),
         );
       }
@@ -285,5 +289,55 @@ void main() {
         isA<CoinsLoadFailure>(),
       ),
     );
+  });
+
+  group('a wallet read that finds the wallet mid-update', () {
+    WalletUtxoRepositoryImpl failingLoad(sync.SyncFailure failure) {
+      final inventory = _Inventory();
+      when(() => inventory.readWallet(walletId)).thenAnswer(
+        (_) async => Ok(
+          walletRegistrationForTesting(
+            id: walletId,
+            network: BitcoinNetwork.testnet,
+          ),
+        ),
+      );
+      return WalletUtxoRepositoryImpl(
+        inventory: inventory,
+        labelsFacade: labels,
+        loadWallet: (_) async => Err(failure),
+        labelFrozenOutpoints: () async => fail('unexpected freeze read'),
+        freezeWalletOutpoints: (_, _) async => fail('unexpected freeze'),
+        unfreezeOutpoints: (_) async => fail('unexpected unfreeze'),
+      );
+    }
+
+    test('is reported as busy', () async {
+      final result = await failingLoad(const sync.SyncBusyFailure())
+          .getWalletUtxos(walletId: walletId);
+
+      expect(
+        result,
+        isA<Err<List<WalletUtxo>, CoinsFailure>>().having(
+          (err) => err.failure,
+          'failure',
+          isA<CoinsBusyFailure>(),
+        ),
+      );
+    });
+
+    test('any other read failure stays a load failure', () async {
+      final result = await failingLoad(const sync.SyncStorageFailure())
+          .getWalletUtxos(walletId: walletId);
+
+      expect(
+        result,
+        isA<Err<List<WalletUtxo>, CoinsFailure>>().having(
+          (err) => err.failure,
+          'failure',
+          isA<CoinsLoadFailure>(),
+        ),
+      );
+    });
   });
 }

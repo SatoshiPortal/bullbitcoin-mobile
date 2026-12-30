@@ -165,6 +165,153 @@ void main() {
     });
   });
 
+  group('a wallet busy with an update', () {
+    test('keeps the list, shows no failure and reads again', () {
+      fakeAsync((async) {
+        final coins = [walletUtxoFixture(sats: 100)];
+        final answers = <Result<List<WalletUtxo>, CoinsFailure>>[
+          Ok(coins),
+          const Err(CoinsBusyFailure()),
+          Ok(coins),
+        ];
+        var loadCalls = 0;
+        when(() => getUtxos.execute(walletId: any(named: 'walletId')))
+            .thenAnswer((_) async => answers[loadCalls++]);
+        final failures = <CoinsFailure?>[];
+        final cubit = buildCubit();
+        final sub = cubit.stream.listen((s) => failures.add(s.failure));
+
+        cubit.load();
+        async.flushMicrotasks();
+        cubit.load();
+        async.flushMicrotasks();
+
+        expect(cubit.state.status, CoinsStatus.ready);
+        expect(cubit.state.utxos, coins);
+        expect(loadCalls, 2);
+
+        async.elapse(const Duration(seconds: 3));
+        async.flushMicrotasks();
+
+        expect(loadCalls, 3);
+        expect(cubit.state.status, CoinsStatus.ready);
+        expect(failures.whereType<CoinsFailure>(), isEmpty);
+        sub.cancel();
+        cubit.close();
+        async.flushMicrotasks();
+      });
+    });
+
+    test('reports a load failure when the wallet stays busy', () {
+      fakeAsync((async) {
+        var loadCalls = 0;
+        when(() => getUtxos.execute(walletId: any(named: 'walletId')))
+            .thenAnswer((_) async {
+              loadCalls++;
+              return const Err(CoinsBusyFailure());
+            });
+        final cubit = buildCubit();
+
+        cubit.load();
+        for (var i = 0; i < 5; i++) {
+          async.flushMicrotasks();
+          expect(cubit.state.failure, isNull);
+          async.elapse(const Duration(seconds: 3));
+        }
+        async.flushMicrotasks();
+
+        expect(loadCalls, 6);
+        expect(cubit.state.status, CoinsStatus.error);
+        expect(cubit.state.failure, isA<CoinsBusyFailure>());
+        async.elapse(const Duration(seconds: 30));
+        async.flushMicrotasks();
+        expect(loadCalls, 6);
+        cubit.close();
+        async.flushMicrotasks();
+      });
+    });
+
+    test('counts only busy reads in a row', () {
+      fakeAsync((async) {
+        final answers = <Result<List<WalletUtxo>, CoinsFailure>>[
+          for (var round = 0; round < 2; round++) ...[
+            for (var i = 0; i < 4; i++) const Err(CoinsBusyFailure()),
+            Ok([walletUtxoFixture()]),
+          ],
+        ];
+        var loadCalls = 0;
+        when(() => getUtxos.execute(walletId: any(named: 'walletId')))
+            .thenAnswer((_) async => answers[loadCalls++]);
+        final cubit = buildCubit();
+
+        cubit.load();
+        async.flushMicrotasks();
+        async.elapse(const Duration(seconds: 12));
+        async.flushMicrotasks();
+        expect(cubit.state.status, CoinsStatus.ready);
+
+        cubit.load();
+        async.flushMicrotasks();
+        async.elapse(const Duration(seconds: 12));
+        async.flushMicrotasks();
+
+        expect(loadCalls, 10);
+        expect(cubit.state.status, CoinsStatus.ready);
+        expect(cubit.state.failure, isNull);
+        cubit.close();
+        async.flushMicrotasks();
+      });
+    });
+
+    test('a read started by hand cancels a pending retry', () {
+      fakeAsync((async) {
+        final answers = <Result<List<WalletUtxo>, CoinsFailure>>[
+          const Err(CoinsBusyFailure()),
+          Ok([walletUtxoFixture()]),
+        ];
+        var loadCalls = 0;
+        when(() => getUtxos.execute(walletId: any(named: 'walletId')))
+            .thenAnswer((_) async => answers[loadCalls++]);
+        final cubit = buildCubit();
+
+        cubit.load();
+        async.flushMicrotasks();
+        cubit.load();
+        async.flushMicrotasks();
+        async.elapse(const Duration(seconds: 10));
+        async.flushMicrotasks();
+
+        expect(loadCalls, 2);
+        expect(cubit.state.status, CoinsStatus.ready);
+        cubit.close();
+        async.flushMicrotasks();
+      });
+    });
+
+    test('a busy read that ends after close schedules nothing', () {
+      fakeAsync((async) {
+        final pending = Completer<Result<List<WalletUtxo>, CoinsFailure>>();
+        var loadCalls = 0;
+        when(() => getUtxos.execute(walletId: any(named: 'walletId')))
+            .thenAnswer((_) {
+              loadCalls++;
+              return pending.future;
+            });
+        final cubit = buildCubit();
+
+        cubit.load();
+        async.flushMicrotasks();
+        cubit.close();
+        pending.complete(const Err(CoinsBusyFailure()));
+        async.flushMicrotasks();
+        async.elapse(const Duration(seconds: 10));
+        async.flushMicrotasks();
+
+        expect(loadCalls, 1);
+      });
+    });
+  });
+
   test('refresh syncs before reloading coins', () async {
     when(() => getUtxos.execute(walletId: any(named: 'walletId')))
         .thenAnswer((_) async => const Ok([]));

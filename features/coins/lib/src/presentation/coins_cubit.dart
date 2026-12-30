@@ -21,6 +21,10 @@ import 'package:coins/src/domain/usecases/load_coin_label_filters_usecase.dart';
 /// wait that keeps multiple finish events from each triggering a reload.
 const _syncReloadDebounce = Duration(seconds: 3);
 
+/// Reads in a row that may find the wallet mid-update before the list
+/// reports a load failure.
+const _busyRetryLimit = 5;
+
 /// Thin presentation layer for the Coins view: calls the feature usecases,
 /// holds UI state, derives the visible list via the pure sort/filter function,
 /// and reacts to wallet syncs. No business decisions live here.
@@ -67,9 +71,12 @@ class CoinsCubit extends Cubit<CoinsState> {
   StreamSubscription? _finishedSub;
   StreamSubscription? _revisionsSubscription;
   Timer? _debounceTimer;
+  int _busyRetries = 0;
+  bool _closing = false;
 
   @override
   Future<void> close() async {
+    _closing = true;
     _debounceTimer?.cancel();
     await _amountDisplaySubscription?.cancel();
     await _revisionsSubscription?.cancel();
@@ -81,12 +88,18 @@ class CoinsCubit extends Cubit<CoinsState> {
   // ── Loading ───────────────────────────────────────────────────────────────
 
   Future<void> load() async {
+    _debounceTimer?.cancel();
+    if (_closing) return;
     if (state.status == CoinsStatus.error) {
       emit(state.copyWith(status: CoinsStatus.loading, failure: null));
     }
     final result = await _getUtxosUsecase.execute(walletId: state.walletId);
     switch (result) {
+      case Err(failure: CoinsBusyFailure()) when _busyRetries < _busyRetryLimit:
+        _busyRetries++;
+        await _scheduleReload();
       case Err(:final failure):
+        _busyRetries = 0;
         if (!isClosed) {
           emit(
             state.copyWith(
@@ -97,6 +110,7 @@ class CoinsCubit extends Cubit<CoinsState> {
           );
         }
       case Ok(:final value):
+        _busyRetries = 0;
         final labels = await _loadCoinLabelFilters.execute();
         if (isClosed) return;
 
@@ -125,6 +139,7 @@ class CoinsCubit extends Cubit<CoinsState> {
 
   Future<void> _scheduleReload() async {
     _debounceTimer?.cancel();
+    if (_closing) return;
     _debounceTimer = Timer(_syncReloadDebounce, load);
   }
 

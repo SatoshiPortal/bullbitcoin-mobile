@@ -49,12 +49,18 @@ class WalletUtxoRepositoryImpl implements WalletUtxoRepository {
   Future<Result<T, CoinsFailure>> _read<T>(
     Future<T> Function() operation,
     CoinsFailure Function(String) failure,
-    String message,
-  ) async {
+    String message, {
+    bool reportBusy = false,
+  }) async {
     try {
       return Ok(await operation());
     } on Exception catch (error, trace) {
       log.warning(message, error: error.runtimeType, trace: trace);
+      if (reportBusy &&
+          error is _CoinsSyncException &&
+          error.failure is SyncBusyFailure) {
+        return Err(CoinsBusyFailure(error.runtimeType.toString()));
+      }
       return Err(failure(error.runtimeType.toString()));
     }
   }
@@ -70,6 +76,7 @@ class WalletUtxoRepositoryImpl implements WalletUtxoRepository {
     () => _getWalletUtxos(walletId),
     CoinsLoadFailure.new,
     'Failed to load wallet coins',
+    reportBusy: true,
   );
 
   Future<List<WalletUtxo>> _getWalletUtxos(String walletId) async {
