@@ -151,7 +151,7 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   BullText(
-                    loc.transactionOrderDetailsLoading,
+                    context.loc.transactionOrderDetailsLoading,
                     style: context.bullType.caption,
                     color: context.bull.textMuted,
                   ),
@@ -165,8 +165,8 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
               ),
             ),
             OrderDetailsStatus.failedOffline => ExchangeOrderWarning(
-              message: loc.transactionOrderDetailsOffline,
-              retryLabel: loc.retry,
+              message: context.loc.transactionOrderDetailsOffline,
+              retryLabel: context.loc.retry,
               onRetry: cubit.retryOrderDetails,
             ),
             OrderDetailsStatus.notRequested ||
