@@ -466,9 +466,8 @@ final class _PayjoinRoles implements _PayjoinRuntimeContract {
     var feeTimedOut = false;
     Duration remaining() =>
         feeTimedOut ? Duration.zero : _remainingPreparationBudget(launched);
-    // The estimate already falls back to the floor when the fee source fails;
-    // a timeout joins that fallback, so a stalled fee source costs at most a
-    // declined payjoin, never the receive.
+    // A fee-source failure falls back to the conservative floor. A timeout
+    // also supplies the floor, but exhausts preparation for non-trade receivers.
     final maxFeeRateSatPerVb =
         receiverMaxFeeRateSatPerVb(_fees, request.network).timeout(
           _remainingPreparationBudget(launched),

@@ -727,6 +727,9 @@ class PdkPayjoinDatasource {
           case ReadyPqKeyFetchStep(:final inner):
             return (builder) => withKeys(builder, inner);
           case UnsupportedSuitePqKeyFetchStep():
+            // The pinned PDK checks the key record against the URI's RK
+            // commitment before reporting an unknown suite. The directory
+            // alone cannot select this fallback.
             return _classicSenderBuilder;
           case RetryPqKeyFetchStep():
             continue;
