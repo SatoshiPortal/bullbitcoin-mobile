@@ -33,6 +33,10 @@ final class RegtestProfile {
   final Uri? recoverBull;
   final bool recoverBullUsesLocalFixture;
 
+  /// The exchange's API, sign-in site and web app, set together. Null when
+  /// this regtest has no exchange.
+  final ({Uri api, Uri accounts, Uri app})? exchange;
+
   /// The Silent Payments index, or null when this regtest has none.
   final Uri? blindbit;
 
@@ -49,6 +53,7 @@ final class RegtestProfile {
     required this.recoverBull,
     required this.recoverBullUsesLocalFixture,
     required this.blindbit,
+    required this.exchange,
   });
 
   static const _electrumBitcoin = 'BULL_REGTEST_ELECTRUM_BITCOIN';
@@ -61,6 +66,9 @@ final class RegtestProfile {
   static const _boltzWs = 'BULL_REGTEST_BOLTZ_WS';
   static const _recoverBull = 'BULL_REGTEST_RECOVERBULL';
   static const _blindbit = 'BULL_REGTEST_BLINDBIT';
+  static const _exchangeApi = 'BULL_REGTEST_EXCHANGE_API';
+  static const _exchangeAccounts = 'BULL_REGTEST_EXCHANGE_ACCOUNTS';
+  static const _exchangeApp = 'BULL_REGTEST_EXCHANGE_APP';
 
   /// Bull Bitcoin's regtest, checked by `make regtest-hosted-check`.
   static const _bullBitcoin = {
@@ -75,10 +83,18 @@ final class RegtestProfile {
     _recoverBull:
         'http://ait7jqiiv2gobns4t7cjg2mlalnsguxhahoeqiezux4ktajbev2uslyd.onion',
     _blindbit: 'https://blindbit.regtest.bull-wallet.com',
+    _exchangeApi: 'https://api.regtest.bull-wallet.com',
+    _exchangeAccounts: 'https://accounts.regtest.bull-wallet.com',
+    _exchangeApp: 'https://app.regtest.bull-wallet.com',
   };
 
   /// The services of [_bullBitcoin] behind its shared login.
-  static const _behindLogin = [_recoverBull];
+  static const _behindLogin = [
+    _recoverBull,
+    _exchangeApi,
+    _exchangeAccounts,
+    _exchangeApp,
+  ];
 
   static const _buildDefines = {
     _electrumBitcoin: String.fromEnvironment(_electrumBitcoin),
@@ -91,6 +107,9 @@ final class RegtestProfile {
     _boltzWs: String.fromEnvironment(_boltzWs),
     _recoverBull: String.fromEnvironment(_recoverBull),
     _blindbit: String.fromEnvironment(_blindbit),
+    _exchangeApi: String.fromEnvironment(_exchangeApi),
+    _exchangeAccounts: String.fromEnvironment(_exchangeAccounts),
+    _exchangeApp: String.fromEnvironment(_exchangeApp),
   };
   static final _whitespace = RegExp(r'\s');
   static final _authority = RegExp(
@@ -101,10 +120,8 @@ final class RegtestProfile {
   bool get usesLocalFixture => host != null;
 
   /// Whether this regtest asks for Bull Bitcoin's regtest login.
-  bool get asksForLogin => switch (recoverBull) {
-    final server? => isBehindLogin(server),
-    null => false,
-  };
+  bool get asksForLogin =>
+      [recoverBull, exchange?.api].nonNulls.any(isBehindLogin);
 
   /// Whether [url] is on a Bull Bitcoin server that takes the regtest login.
   /// The login goes to no other server.
@@ -233,6 +250,7 @@ final class RegtestProfile {
       recoverBullUsesLocalFixture:
           local != null && defines[_recoverBull]?.isNotEmpty != true,
       blindbit: find(_blindbit, http, 'http', 8000),
+      exchange: _exchangeOf(selected),
     );
   }
 
@@ -243,6 +261,26 @@ final class RegtestProfile {
         }),
         _ => null,
       };
+
+  static ({Uri api, Uri accounts, Uri app})? _exchangeOf(
+    Map<String, String> defines,
+  ) {
+    return switch ((
+      _siteOf(defines, _exchangeApi),
+      _siteOf(defines, _exchangeAccounts),
+      _siteOf(defines, _exchangeApp),
+    )) {
+      (final api?, final accounts?, final app?) => (
+        api: api,
+        accounts: accounts,
+        app: app,
+      ),
+      (null, null, null) => null,
+      _ => throw ArgumentError(
+        'Set $_exchangeApi, $_exchangeAccounts and $_exchangeApp together',
+      ),
+    };
+  }
 
   static String _parseHost(String host) {
     final address = Uri.tryParse('regtest://$host');

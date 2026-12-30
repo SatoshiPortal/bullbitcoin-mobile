@@ -3,10 +3,11 @@
 Usage: python3 tools/regtest/check_hosted.py tools/regtest/hosted.json
 
 Every check only reads: Esplora, explorer and Electrum tips, the Boltz version and its
-websocket handshake, the Blindbit index, the Ark server and, when the file names
-one and TOR_SOCKS=host:port a Tor SOCKS proxy, the RecoverBull key server info.
-The key server may ask for the regtest login, which this check never sends. Exits
-non-zero on any failure.
+websocket handshake, the Blindbit index, the Ark server, the exchange's sites
+when the file names them and, when it names one and TOR_SOCKS=host:port a Tor
+SOCKS proxy, the RecoverBull key server info. The exchange and the key server may
+ask for the regtest login, which this check never sends. Exits non-zero on any
+failure.
 """
 
 import base64
@@ -15,6 +16,7 @@ import os
 import socket
 import ssl
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -90,6 +92,16 @@ def ark(url):
     return status
 
 
+def exchange(url):
+    try:
+        status, _ = get(url)
+    except urllib.error.HTTPError as error:
+        status = error.code
+        login = error.headers.get("www-authenticate", "").lower()
+        assert status == 401 and login.startswith("basic"), status
+    return status
+
+
 def recoverbull(url, proxy):
     host, port = proxy.rsplit(":", 1)
     target = urllib.parse.urlsplit(url)
@@ -129,6 +141,15 @@ def main():
         ("Boltz websocket", websocket, defines["BULL_REGTEST_BOLTZ_WS"]),
         ("Blindbit", blindbit, defines["BULL_REGTEST_BLINDBIT"]),
         ("Ark server", ark, defines["BULL_ARK_REGTEST_URL"]),
+    ]
+    checks += [
+        (name, exchange, defines[key])
+        for name, key in [
+            ("Exchange API", "BULL_REGTEST_EXCHANGE_API"),
+            ("Exchange sign-in", "BULL_REGTEST_EXCHANGE_ACCOUNTS"),
+            ("Exchange web app", "BULL_REGTEST_EXCHANGE_APP"),
+        ]
+        if defines.get(key)
     ]
     failed = False
     for name, check, url in checks:

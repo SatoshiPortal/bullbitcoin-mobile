@@ -9,6 +9,9 @@
   "BULL_REGTEST_BOLTZ_WS": "wss://boltz.regtest.bull-wallet.com/v2/ws",
   "BULL_REGTEST_RECOVERBULL": "http://ait7jqiiv2gobns4t7cjg2mlalnsguxhahoeqiezux4ktajbev2uslyd.onion",
   "BULL_REGTEST_BLINDBIT": "https://blindbit.regtest.bull-wallet.com",
+  "BULL_REGTEST_EXCHANGE_API": "https://api.regtest.bull-wallet.com",
+  "BULL_REGTEST_EXCHANGE_ACCOUNTS": "https://accounts.regtest.bull-wallet.com",
+  "BULL_REGTEST_EXCHANGE_APP": "https://app.regtest.bull-wallet.com",
   "BULL_ARK_REGTEST_URL": "https://ark.regtest.bull-wallet.com",
   "BULL_ARK_REGTEST_ESPLORA_URL": "https://btc.regtest.bull-wallet.com",
   "BULL_ARK_REGTEST_INITIALIZE_NEW": "true"

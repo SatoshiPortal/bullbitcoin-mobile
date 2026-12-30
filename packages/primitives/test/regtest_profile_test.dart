@@ -63,11 +63,19 @@ void main() {
     }
   });
 
-  test('only the built-in key server takes the regtest login', () {
+  test('only the built-in key server and exchange take the login', () {
     final server = Uri.parse(
       'http://ait7jqiiv2gobns4t7cjg2mlalnsguxhahoeqiezux4ktajbev2uslyd.onion',
     );
     expect(_profile().asksForLogin, isTrue);
+    for (final site in ['api', 'accounts', 'app']) {
+      expect(
+        RegtestProfile.isBehindLogin(
+          Uri.parse('https://$site.regtest.bull-wallet.com'),
+        ),
+        isTrue,
+      );
+    }
     expect(_profile(defines: _explicit).asksForLogin, isFalse);
     expect(_profile(host: 'localhost').asksForLogin, isFalse);
     expect(RegtestProfile.isBehindLogin(server), isTrue);
@@ -79,9 +87,38 @@ void main() {
       server.replace(userInfo: 'someone'),
       Uri.parse('https://api.bullbitcoin.com'),
       Uri.parse('https://btc.regtest.bull-wallet.com'),
+      Uri.parse('http://api.regtest.bull-wallet.com'),
+      Uri.parse('https://api.regtest.bull-wallet.com.example.invalid'),
       Uri(),
     ]) {
       expect(RegtestProfile.isBehindLogin(other), isFalse, reason: '$other');
+    }
+  });
+
+  test('an exchange needs all three addresses, over HTTPS', () {
+    const exchange = {
+      'BULL_REGTEST_EXCHANGE_API': 'https://api.example.invalid',
+      'BULL_REGTEST_EXCHANGE_ACCOUNTS': 'https://accounts.example.invalid',
+      'BULL_REGTEST_EXCHANGE_APP': 'https://app.example.invalid',
+    };
+    expect(_profile().exchange?.api.host, 'api.regtest.bull-wallet.com');
+    expect(_profile(defines: _explicit).exchange, isNull);
+    expect(_profile(host: 'localhost').exchange, isNull);
+    expect(
+      _profile(defines: {..._explicit, ...exchange}).exchange?.app.host,
+      'app.example.invalid',
+    );
+    for (final name in exchange.keys) {
+      expect(
+        () => _profile(defines: {..._explicit, ...exchange, name: ''}),
+        throwsArgumentError,
+      );
+      expect(
+        () => _profile(
+          defines: {..._explicit, ...exchange, name: 'http://example.invalid'},
+        ),
+        throwsArgumentError,
+      );
     }
   });
 
