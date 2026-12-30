@@ -1,5 +1,4 @@
-import 'package:exchange_pages/exchange_pages.dart'
-    show ExchangeAcceleratePage, ExchangeSuccessIcon;
+import 'package:exchange_pages/exchange_pages.dart' show ExchangeAcceleratePage;
 
 import 'dart:async';
 
@@ -10,7 +9,8 @@ import 'package:bull_exchange/src/exchange_landing_navigation.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/widgets/flow_status_view.dart';
 import 'package:exchange/steps.dart';
-import 'package:bull_ui/bull_ui.dart' show BullButton, BullSuccessScreen;
+import 'package:bull_ui/bull_ui.dart'
+    show BullButton, BullSuccessIcon, BullSuccessScreen;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -160,7 +160,7 @@ Widget accelerateViewFor(
     },
     AccelerateDone() => BullSuccessScreen(
       title: title,
-      icon: const ExchangeSuccessIcon(Icons.bolt),
+      icon: const BullSuccessIcon(Icons.bolt),
       headline: context.loc.buyThatWasFast,
       message: Text(context.loc.buyAcceleratedMessage),
       onClose: () => onEvent(const AccelerateDonePressed()),

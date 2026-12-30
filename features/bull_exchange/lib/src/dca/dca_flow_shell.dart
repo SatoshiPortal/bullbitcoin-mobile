@@ -14,8 +14,8 @@ import 'package:bull_exchange/src/funding/fund_exchange_router.dart';
 import 'package:bull_exchange/src/session/exchange_session_scope.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/widgets/flow_status_view.dart';
-import 'package:bull_ui/bull_ui.dart' show BullButton, BullSuccessScreen;
-import 'package:exchange_pages/exchange_pages.dart' show ExchangeSuccessIcon;
+import 'package:bull_ui/bull_ui.dart'
+    show BullButton, BullSuccessIcon, BullSuccessScreen;
 import 'package:exchange/steps.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -286,7 +286,7 @@ class _DoneView extends StatelessWidget {
     // Prototype `ex-dca-done`.
     return BullSuccessScreen(
       title: context.loc.dcaSetupTitle,
-      icon: const ExchangeSuccessIcon(Icons.repeat),
+      icon: const BullSuccessIcon(Icons.repeat),
       headline: context.loc.dcaSuccessTitle,
       onClose: close,
       message: Text(
