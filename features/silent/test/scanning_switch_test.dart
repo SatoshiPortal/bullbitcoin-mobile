@@ -174,6 +174,43 @@ void main() {
   });
 
   group('the month rule', () {
+    test(
+      'a month of blocks, counted with both ends, is scanned unasked',
+      () async {
+        bwk.cursor = tip - spAutoScanMaxBlocksBehind;
+        await sync.execute();
+        await report(
+          SpNotification.scanStarted(from: bwk.cursor! + 1, to: tip),
+        );
+
+        expect(switchRepo.isEnabledNow, isTrue);
+        expect(bwk.stopCalls, 0);
+      },
+    );
+
+    test('one block more is not', () async {
+      bwk.cursor = tip - spAutoScanMaxBlocksBehind - 1;
+      await sync.execute();
+      await report(SpNotification.scanStarted(from: bwk.cursor! + 1, to: tip));
+
+      expect(switchRepo.isEnabledNow, isFalse);
+      expect(bwk.stopCalls, 1);
+    });
+
+    test('the scanner is stopped before the opt-out is stored', () async {
+      bwk.cursor = tip - 2 * spAutoScanMaxBlocksBehind;
+      holdTurnOff = Completer<void>();
+      await sync.execute();
+      await report(SpNotification.scanStarted(from: bwk.cursor! + 1, to: tip));
+
+      // The write is still pending: scanning already reads off, and bwk
+      // already has the stop.
+      expect(switchRepo.isEnabledNow, isFalse);
+      expect(bwk.stopCalls, 1);
+      holdTurnOff!.complete();
+      await pumpEventQueue();
+    });
+
     test('a wallet a few blocks behind is scanned unasked', () async {
       await sync.execute();
       await report(SpNotification.scanStarted(from: tip - 9, to: tip));

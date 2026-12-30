@@ -1120,13 +1120,27 @@ void main() {
         await open();
         await startByTick();
 
+        // Scanned up to 900000, and 4320 blocks to scan: both ends count.
         await report(
-          const SpNotification.scanStarted(from: 900001, to: 900001 + 4320),
+          const SpNotification.scanStarted(from: 900001, to: 900000 + 4320),
         );
 
         expect(ffi.stopCalls, 0);
         expect(turnedOff, 0);
         expect(status().activity, SpScanActivity.scanning);
+      });
+
+      test('one block past the limit is not scanned unasked', () async {
+        await open();
+        await startByTick();
+
+        await report(
+          const SpNotification.scanStarted(from: 900001, to: 900001 + 4320),
+        );
+        await pumpEventQueue();
+
+        expect(turnedOff, 1);
+        expect(ffi.stopCalls, 1);
       });
 
       // The range is bwk's own, against the server it follows: no header tip,

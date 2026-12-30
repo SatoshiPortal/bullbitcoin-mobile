@@ -884,8 +884,9 @@ class BwkSpAccountRepository
   /// the user: scanning is turned off, for the user to turn back on.
   Future<void> _refuseUnaskedCatchUp() async {
     try {
-      await _turnScanningOff();
-      await _requestStop();
+      // Both at once: scanning reads off from here on, and the stop goes out
+      // without waiting for that choice to reach storage.
+      await (_turnScanningOff(), _requestStop()).wait;
     } catch (e) {
       log.warning(
         'SpAccountRepository: refusing a catch-up failed: ${e.runtimeType}',
@@ -1089,7 +1090,8 @@ class BwkSpAccountRepository
       // server the scanner follows.
       final limit = _unaskedLimit;
       _unaskedLimit = null;
-      if (limit != null && to - from > limit) {
+      // Both ends are scanned: from..to is to - from + 1 blocks.
+      if (limit != null && to - from + 1 > limit) {
         unawaited(_refuseUnaskedCatchUp());
       }
     }
