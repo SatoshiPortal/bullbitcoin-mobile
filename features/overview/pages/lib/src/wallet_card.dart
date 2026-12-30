@@ -10,6 +10,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullSizes,
         BullThemeX,
         BullTypographyX,
+        BullWalletBadge,
         BullWalletBadgeKind,
         Gap,
         bullDateLocale,
@@ -265,22 +266,5 @@ class _WalletCardState extends State<WalletCard> {
     );
   }
 
-  Widget _dot(BuildContext context) {
-    final colors = context.bull;
-    final color = switch (widget.kind) {
-      BullWalletBadgeKind.bitcoin ||
-      BullWalletBadgeKind.silent => colors.bitcoinOrange,
-      BullWalletBadgeKind.liquid => colors.liquidTeal,
-      BullWalletBadgeKind.ark => colors.arkBlue,
-      BullWalletBadgeKind.device => colors.textMuted,
-    };
-    return Container(
-      width: 14,
-      height: 14,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(context.bullShapes.badge),
-      ),
-    );
-  }
+  Widget _dot(BuildContext context) => BullWalletBadge(kind: widget.kind);
 }

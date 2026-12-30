@@ -6,7 +6,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullAmountScope,
         BullAmountSnapshot,
         BullAmountInput,
-        BullBrandAssets,
         BullDetailsSkeleton,
         BullFeeSheet,
         BullSwapAmountShimmer,
@@ -592,12 +591,12 @@ void main() {
           (
             value: 'savings',
             name: 'Bitcoin savings',
-            logo: BullBrandAssets.mark,
+            kind: BullWalletBadgeKind.bitcoin,
           ),
           (
             value: 'reserve',
             name: 'Bitcoin reserve',
-            logo: BullBrandAssets.mark,
+            kind: BullWalletBadgeKind.bitcoin,
           ),
         ],
         onChanged: (value) => walletChanged = value,

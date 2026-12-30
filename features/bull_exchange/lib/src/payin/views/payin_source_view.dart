@@ -2,7 +2,7 @@ import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/payin/exchange_payin_ui.dart';
 import 'package:bull_exchange/src/widgets/flow_option.dart';
 import 'package:bull_exchange/src/widgets/exchange_amount_field.dart'
-    show ExchangeRailIcon;
+    show ExchangeRailMarker;
 import 'package:bull_ui/bull_ui.dart'
     show
         BullListGroup,
@@ -95,7 +95,7 @@ class PayinSourceView extends StatelessWidget {
                 flowOption(
                   context,
                   title: _railName(context, network),
-                  leading: ExchangeRailIcon(network),
+                  leading: ExchangeRailMarker(network),
                   onTap: () => onPicked(PayinFromExternal(network)),
                 ),
             ],

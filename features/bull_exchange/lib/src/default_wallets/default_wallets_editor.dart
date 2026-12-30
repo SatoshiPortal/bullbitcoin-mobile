@@ -9,8 +9,7 @@ import 'package:exchange/exchange.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../widgets/exchange_amount_field.dart'
-    show ExchangeRailColor, exchangeRailIconData;
+import '../widgets/exchange_amount_field.dart' show ExchangeRailColor;
 import 'default_wallets_payout_fields.dart';
 import 'domain/validate_default_wallet_destination_usecase.dart';
 import 'presentation/default_wallets_bloc.dart';
@@ -156,8 +155,7 @@ class _EditorContent extends StatelessWidget {
           BtcNetwork.liquid,
         ])
           (
-            icon: exchangeRailIconData(type),
-            iconColor: type.color(context),
+            markerColor: type.color(context),
             title: exchangeNetworkName(context, type),
             address: switch (ready.saved.getWallet(type)?.address) {
               final address? when address.isNotEmpty => address,

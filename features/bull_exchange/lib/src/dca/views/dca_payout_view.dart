@@ -137,7 +137,7 @@ class _DcaPayoutViewState extends State<DcaPayoutView> {
                       BtcNetwork.liquid => context.loc.dcaWalletTypeLiquid,
                     },
                     description: subtitle(rail),
-                    leading: ExchangeRailIcon(rail),
+                    leading: ExchangeRailMarker(rail),
                     selected: network == rail,
                     onTap: () => _selectNetwork(rail),
                   ),

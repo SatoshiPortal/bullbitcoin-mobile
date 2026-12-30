@@ -346,7 +346,7 @@ class SwapWalletPairField<T> extends StatelessWidget {
               final sats? => _swapBalanceText(context, unit, sats),
               null => null,
             },
-            leading: BullWalletBadge(kind: wallet.badge, size: 28),
+            leading: BullWalletBadge(kind: wallet.badge),
           ),
       ],
     );

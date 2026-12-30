@@ -254,7 +254,7 @@ class LimitDestinationView extends StatelessWidget {
                   description: context.loc.exchangeYourDefault(
                     bullShortIdentifier(option.address),
                   ),
-                  leading: ExchangeRailIcon(option.rail),
+                  leading: ExchangeRailMarker(option.rail),
                   selected: _selected(option),
                   onTap: () => _choose(option),
                 ),
@@ -275,7 +275,7 @@ class LimitDestinationView extends StatelessWidget {
                       _ => limitRailName(context, option.rail),
                     },
                     description: limitRailName(context, option.rail),
-                    leading: ExchangeRailIcon(option.rail),
+                    leading: ExchangeRailMarker(option.rail),
                     selected: _selected(option),
                     enabled: !resolving,
                     onTap: () => _choose(option),

@@ -303,7 +303,7 @@ class _LoadingRows extends StatelessWidget {
               height: BullAttachedCard.walletBadgeSize,
               decoration: BoxDecoration(
                 color: colors.surface,
-                shape: BoxShape.circle,
+                borderRadius: BorderRadius.circular(context.bullShapes.badge),
               ),
             ),
             const Gap(BullSpacing.sm),
