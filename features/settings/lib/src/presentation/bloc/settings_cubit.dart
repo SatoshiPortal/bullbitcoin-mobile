@@ -455,31 +455,28 @@ class SettingsCubit extends Cubit<SettingsState> {
     return true;
   }
 
-  Future<void> toggleScreenCaptureProtection(bool enabled) async {
+  Future<bool> toggleScreenCaptureProtection(bool enabled) async {
     final settings = state.storedSettings;
     log.config(
       'Screen capture protection toggled: $enabled was '
       '${settings?.screenCaptureProtectionEnabled}',
     );
     final result = await _setScreenCaptureProtectionUsecase.execute(enabled);
-    if (result case Err(:final failure)) {
-      // `init` mirrors the persisted value into this flag, so it must never
-      // get ahead of storage: a write that failed leaves the old value in
-      // place, and the switch snaps back to match.
-      emit(state.copyWith(failure: failure));
-      return;
-    }
-
-    // Apply immediately: this flips FLAG_SECURE on any protected screen that
-    // is currently mounted, and clears it if the user just opted out.
-    ScreenCaptureProtection.instance.enabledByUser = enabled;
-    emit(
-      state.copyWith(
-        storedSettings: state.storedSettings?.copyWith(
-          screenCaptureProtectionEnabled: enabled,
-        ),
-      ),
+    final storedSettings = state.storedSettings?.copyWith(
+      screenCaptureProtectionEnabled: enabled,
     );
+    switch (result) {
+      case Err(failure: final SettingsScreenCaptureFailure failure):
+        // The preference persisted even though the OS did not confirm it.
+        emit(state.copyWith(storedSettings: storedSettings, failure: failure));
+        return false;
+      case Err(:final failure):
+        emit(state.copyWith(failure: failure));
+        return false;
+      case Ok():
+        emit(state.copyWith(storedSettings: storedSettings));
+        return true;
+    }
   }
 
   Future<void> toggleShowPaymentAnimations(bool enabled) async {

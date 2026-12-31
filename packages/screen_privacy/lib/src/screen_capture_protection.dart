@@ -69,6 +69,13 @@ class ScreenCaptureProtection {
     _request();
   }
 
+  /// Applies the preference even if unchanged and returns whether the platform
+  /// confirmed the settled state. This is distinct from [permitsSecret].
+  Future<bool> setEnabledByUser(bool value) async {
+    _enabledByUser = value;
+    return (await _reconcile()).confirmed;
+  }
+
   /// Registers one more mounted protected screen.
   ///
   /// Returns whether the screen may show its secret: capture blocking is in
@@ -78,15 +85,15 @@ class ScreenCaptureProtection {
   /// The answer covers the state after this pass has settled, never the state
   /// it started from. It is not final either: a later pass can revoke it, which
   /// is what [permitsSecret] and [permissionChanges] report.
-  Future<bool> acquire() {
+  Future<bool> acquire() async {
     _activeCount++;
-    return _reconcile();
+    return (await _reconcile()).permits;
   }
 
   /// Applies the current state again — the retry for an [acquire] that
   /// returned `false`. Same verdict as [acquire], and the only way to give a
   /// revoked permission back.
-  Future<bool> resync() => _reconcile();
+  Future<bool> resync() async => (await _reconcile()).permits;
 
   /// Unregisters one previously [acquire]d protected screen.
   ///
@@ -113,12 +120,12 @@ class ScreenCaptureProtection {
   /// The verdict is also published, because it is the last word on a screen
   /// that was already told it may show its secret: a refused repair revokes
   /// that permission instead of leaving it to a future that cannot be retracted.
-  Future<bool> _reconcile() async {
+  Future<({bool permits, bool confirmed})> _reconcile() async {
     while (true) {
       final wanted = _shouldProtect;
       final verdict = await _apply(wanted);
       if (wanted == _shouldProtect) {
-        _publishPermission(verdict);
+        _publishPermission(verdict.permits);
         return verdict;
       }
     }
@@ -159,9 +166,10 @@ class ScreenCaptureProtection {
     );
   }
 
-  /// One platform call. It never throws: a screen that cannot be protected is
-  /// reported as a refusal, which is the caller's signal to hide its secret.
-  Future<bool> _apply(bool shouldProtect) async {
+  /// One platform call. Failure to block revokes permission to show a secret;
+  /// failure to unblock leaves permission intact because capture may still be
+  /// blocked, but the requested OS state was not confirmed.
+  Future<({bool permits, bool confirmed})> _apply(bool shouldProtect) async {
     try {
       if (shouldProtect) {
         // `false` is the plugin saying the flag is not set (no window yet on
@@ -172,10 +180,15 @@ class ScreenCaptureProtection {
             'screen_privacy: capture blocking was refused by the platform',
           );
         }
-        return protected;
+        return (permits: protected, confirmed: protected);
       }
-      await _noScreenshot.screenshotOn();
-      return true;
+      final allowed = await _noScreenshot.screenshotOn();
+      if (!allowed) {
+        log.warning(
+          'screen_privacy: capture unblocking was refused by the platform',
+        );
+      }
+      return (permits: true, confirmed: allowed);
     } catch (e, st) {
       // Callers fire-and-forget this, so a platform-channel failure would
       // otherwise vanish as an unhandled async error. On a secret screen a
@@ -188,7 +201,7 @@ class ScreenCaptureProtection {
         error: e,
         trace: st,
       );
-      return !shouldProtect;
+      return (permits: !shouldProtect, confirmed: false);
     }
   }
 }

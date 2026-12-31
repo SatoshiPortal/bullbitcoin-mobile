@@ -412,8 +412,14 @@ class Bull {
       final privacySettings = await locator<Preferences>().fetch();
       if (privacySettings case Err(:final failure)) return Err(failure);
       if (privacySettings case Ok(:final value)) {
-        ScreenCaptureProtection.instance.enabledByUser =
-            value.screenCaptureProtectionEnabled;
+        final synced = await ScreenCaptureProtection.instance.setEnabledByUser(
+          value.screenCaptureProtectionEnabled,
+        );
+        if (!synced) {
+          log.warning(
+            'screen_privacy: failed to sync initial screen capture protection',
+          );
+        }
       }
       await locator<ShortcutsFeature>().preload();
       AppLocator.setupDataBackup(
