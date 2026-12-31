@@ -4,6 +4,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:bull_logger/bull_logger.dart' show log;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:workmanager/workmanager.dart';
 
 import '../domain/background_sync_interval.dart';
@@ -38,10 +40,12 @@ void runWorkmanagerTaskDispatcher(BackgroundTaskBootstrap bootstrap) {
 }
 
 /// What WorkManager receives: false asks it to retry the task later.
+/// Tests can supply [invocationClock] to advance the run budget deterministically.
 Future<bool> mapBackgroundTaskResult(
   String taskName,
-  BackgroundTaskBootstrap bootstrap,
-) async {
+  BackgroundTaskBootstrap bootstrap, {
+  Stopwatch? invocationClock,
+}) async {
   final task = BackgroundTask.resolve(taskName);
   // Acknowledge unknown and obsolete work without opening wallet resources.
   if (task == null || task == BackgroundTask.swapsSync) return true;
@@ -49,8 +53,28 @@ Future<bool> mapBackgroundTaskResult(
     // Startup counts against the OS window too. Consumers check admission at
     // stage boundaries; expiration never abandons an admitted native Future.
     final result = await runZoned(
-      () async => (await bootstrap(task)).run(task),
-      zoneValues: {_invocationClockKey: Stopwatch()..start()},
+      () async {
+        Type? cancellationFailure;
+        if (task == BackgroundTask.logsPrune &&
+            defaultTargetPlatform == TargetPlatform.iOS) {
+          // Workmanager re-arms a delivered refresh before calling Dart.
+          try {
+            await Workmanager().cancelByUniqueName(task.id);
+          } on Exception catch (error) {
+            cancellationFailure = error.runtimeType;
+          }
+        }
+        final runner = await bootstrap(task);
+        if (cancellationFailure != null) {
+          runner._warning(
+            'Legacy log prune cancellation failed type=$cancellationFailure',
+          );
+        }
+        return runner.run(task);
+      },
+      zoneValues: {
+        _invocationClockKey: invocationClock ?? (Stopwatch()..start()),
+      },
     );
     return !result.shouldRetry;
   } catch (error) {
@@ -128,11 +152,19 @@ final class BackgroundTaskRunner {
   final BackgroundTaskLoggerPort logger;
   final Map<BackgroundTask, BackgroundTaskHandler> handlers;
   final Future<void> Function()? onFinished;
+  final Future<void> Function()? _afterCleanup;
 
   const BackgroundTaskRunner({
+    required BackgroundTaskLoggerPort logger,
+    required Map<BackgroundTask, BackgroundTaskHandler> handlers,
+    Future<void> Function()? onFinished,
+  }) : this._(logger: logger, handlers: handlers, onFinished: onFinished);
+
+  const BackgroundTaskRunner._({
     required this.logger,
     required this.handlers,
-    this.onFinished,
+    required this.onFinished,
+    this._afterCleanup,
   });
 
   /// Builds only the selected task, before anything else is opened. A setup
@@ -145,6 +177,7 @@ final class BackgroundTaskRunner {
     required BackgroundSyncIntervalRepository intervals,
     required Map<BackgroundTask, BackgroundTaskSetup> tasks,
     RuntimeAdmission? admission,
+    BackgroundTaskHandler? pruneLogsAfterWalletSync,
   }) async {
     final resources = BackgroundTaskResources(admission: admission);
     try {
@@ -162,10 +195,22 @@ final class BackgroundTaskRunner {
       if (setup != null && task != BackgroundTask.swapsSync && !optedOut) {
         handlers[task] = await setup(resources);
       }
-      return BackgroundTaskRunner(
+      return BackgroundTaskRunner._(
         logger: logger,
         handlers: handlers,
         onFinished: resources.close,
+        afterCleanup:
+            task == BackgroundTask.walletsSync &&
+                handlers.containsKey(task) &&
+                defaultTargetPlatform == TargetPlatform.iOS &&
+                pruneLogsAfterWalletSync != null
+            ? () async {
+                // Closing revokes native-stage admission; log maintenance only needs time left on the clock.
+                if (resources.remainingBudget > Duration.zero) {
+                  await pruneLogsAfterWalletSync();
+                }
+              }
+            : null,
       );
     } catch (error, stack) {
       try {
@@ -198,20 +243,28 @@ final class BackgroundTaskRunner {
       'elapsed_ms=${stopwatch.elapsedMilliseconds}',
     );
 
-    // Logging failure does not change completed work. Resource cleanup failure
-    // requires retry: a quarantined admission may still own live handles.
     try {
-      await logger.flush();
-    } catch (error) {
-      _warning('Background task log flush failed type=${error.runtimeType}');
+      // Cleanup failure requires retry: a quarantined admission may still own live handles.
+      try {
+        await onFinished?.call();
+      } catch (error) {
+        _warning('Background task cleanup failed type=${error.runtimeType}');
+        return const BackgroundTaskExecutionResult.retry();
+      }
+      try {
+        await _afterCleanup?.call();
+      } on Exception catch (error) {
+        _warning('Opportunistic log pruning failed type=${error.runtimeType}');
+      }
+      return result;
+    } finally {
+      // Flush diagnostics from the whole run without changing its outcome.
+      try {
+        await logger.flush();
+      } catch (error) {
+        _warning('Background task log flush failed type=${error.runtimeType}');
+      }
     }
-    try {
-      await onFinished?.call();
-    } catch (error) {
-      _warning('Background task cleanup failed type=${error.runtimeType}');
-      return const BackgroundTaskExecutionResult.retry();
-    }
-    return result;
   }
 
   void _fine(String message) {
