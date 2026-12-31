@@ -42,7 +42,8 @@ export 'src/send_address_page.dart'
         SendAddressInput,
         SendAddressPage,
         SendDestinationError,
-        SendDestinationKind;
+        SendDestinationKind,
+        sendDestinationLabel;
 export 'src/send_payment_issue.dart'
     show SendFrozenBalance, SendIssueMessage, SendPaymentIssue;
 export 'src/send_payment_page.dart'

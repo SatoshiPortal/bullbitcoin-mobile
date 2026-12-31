@@ -773,18 +773,6 @@
   "@walletTypeWatchSigner": {
     "description": "Subtitle of a wallet card on the home screen: a wallet signed by an external signer"
   },
-  "destinationAmountFromQr": "{type} · {amount} sats from the QR",
-  "@destinationAmountFromQr": {
-    "placeholders": {
-      "type": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "sendRecipients": "Recipients",
   "@sendRecipients": {},
   "sendMultipleRecipients": "Multiple recipients",
@@ -856,8 +844,6 @@
       }
     }
   },
-  "sendSilentPaymentAddress": "Silent payment address",
-  "@sendSilentPaymentAddress": {},
   "sendPsbtRequest": "PSBT",
   "@sendPsbtRequest": {
     "description": "Interpreted type of a partially signed Bitcoin transaction in Send"
@@ -1239,6 +1225,32 @@
     "description": "Swap provider fee label with the provider's percentage rate, already formatted for the locale (for example 0.25%)",
     "placeholders": {
       "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "transactionNetworkArk": "Ark",
+  "@transactionNetworkArk": {
+    "description": "Label for Ark network"
+  },
+  "sendViaNetworkTo": "Via {network} to",
+  "@sendViaNetworkTo": {
+    "description": "Box label on the send destination step once a destination without an amount is recognised",
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "sendAmountViaNetworkTo": "{amount} sats via {network} to",
+  "@sendAmountViaNetworkTo": {
+    "description": "Box label on the send destination step once a destination with an amount is recognised",
+    "placeholders": {
+      "amount": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "network": {
         "type": "String"
       }
     }

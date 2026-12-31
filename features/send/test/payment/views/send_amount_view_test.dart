@@ -94,7 +94,7 @@ void main() {
 
   for (final entry in <String, PaymentRequest>{
     'PSBT': const PaymentRequest.psbt(psbt: 'cHNidP8='),
-    'Bitcoin address · 2,500 sats from the QR': const PaymentRequest.bip21(
+    '2,500 SATS VIA BITCOIN TO': const PaymentRequest.bip21(
       network: BitcoinNetwork.mainnet,
       uri: 'bitcoin:bc1qfirst?amount=0.000025',
       address: 'bc1qfirst',
@@ -106,7 +106,7 @@ void main() {
       address: 'bc1qfirst',
       label: 'Coffee shop',
     ),
-    'Lightning invoice · 2,500 sats': const PaymentRequest.bolt11(
+    '2,500 SATS VIA LIGHTNING TO': const PaymentRequest.bolt11(
       invoice: 'lnbc25u1fixture',
       amountSat: 2500,
       paymentHash: 'hash',

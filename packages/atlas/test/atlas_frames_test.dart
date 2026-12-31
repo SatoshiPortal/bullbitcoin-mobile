@@ -2844,7 +2844,8 @@ void main() {
         if (invoice) {
           expect(recipient.kind, SendDestinationKind.lightningInvoice);
           expect(recipient.amountSat, sendDemoInvoiceSats);
-          expect(find.text('Lightning invoice · 1,000 sats'), findsOneWidget);
+          expect(find.text('1,000 SATS VIA LIGHTNING TO'), findsOneWidget);
+          expect(find.text('Lightning invoice · 1,000 sats'), findsNothing);
         }
         await tester.tap(
           find.byWidgetPredicate(
@@ -2935,7 +2936,9 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(SendAddressInput),
-          matching: find.text("TO RECIPIENT'S ADDRESS"),
+          matching: find.text(
+            recognized ? 'VIA BITCOIN TO' : "TO RECIPIENT'S ADDRESS",
+          ),
         ),
         findsOneWidget,
       );

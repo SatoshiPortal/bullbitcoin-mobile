@@ -95,7 +95,34 @@ enum SendDestinationKind {
   lightningAddress,
   lightningInvoice,
   silentPayment,
+  ark,
   psbt,
+}
+
+/// Box label for a recognised destination on the Send (or Ark pay) destination
+/// step, e.g. "Via Lightning to" or "1,000 sats via Lightning to". A PSBT is a
+/// signing request rather than a network, so [SendDestinationKind.psbt] always
+/// returns the plain localized PSBT label with or without an amount.
+String sendDestinationLabel(
+  BuildContext context, {
+  required SendDestinationKind kind,
+  int? amountSat,
+}) {
+  final copy = SendLocalizations.of(context);
+  final network = switch (kind) {
+    .psbt => null,
+    .bitcoin => copy.transactionNetworkBitcoin,
+    .liquid => copy.transactionNetworkLiquid,
+    .lightningAddress || .lightningInvoice => copy.transactionNetworkLightning,
+    .silentPayment => copy.walletSpTitle,
+    .ark => copy.transactionNetworkArk,
+  };
+  if (network == null) return copy.sendPsbtRequest;
+  final amount = amountSat;
+  if (amount != null && amount > 0) {
+    return copy.sendAmountViaNetworkTo(amount, network);
+  }
+  return copy.sendViaNetworkTo(network);
 }
 
 enum SendDestinationError { invalid, unsupportedQr }
@@ -131,24 +158,15 @@ class SendAddressInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final copy = SendLocalizations.of(context);
-    final kindLabel = switch (kind) {
-      .bitcoin => copy.exchangeDcaAddressLabelBitcoin,
-      .liquid => copy.exchangeDcaAddressLabelLiquid,
-      .lightningAddress => copy.exchangeDcaAddressLabelLightning,
-      .lightningInvoice => copy.sendLightningInvoice,
-      .silentPayment => copy.sendSilentPaymentAddress,
-      .psbt => copy.sendPsbtRequest,
+    final label = recognised
+        ? sendDestinationLabel(context, kind: kind, amountSat: amountSat)
+        : copy.sendRecipientAddress;
+    final caption = switch (uriLabel?.trim()) {
+      final text? when text.isNotEmpty => text,
+      _ => null,
     };
-    final amount = amountSat;
-    final details = [
-      if (amount != null && amount > 0)
-        kind == .lightningInvoice
-            ? copy.sendLightningInvoiceAmount(amount)
-            : copy.destinationAmountFromQr(kindLabel, amount),
-      if (uriLabel?.trim() case final label? when label.isNotEmpty) label,
-    ];
     return BullPaymentDestinationInput(
-      label: copy.sendRecipientAddress,
+      label: label,
       value: value,
       enabled: enabled,
       hint: copy.sendPasteAddressOrInvoice,
@@ -165,7 +183,7 @@ class SendAddressInput extends StatelessWidget {
         .unsupportedQr => copy.sendErrorUnsupportedQrCodeFormat,
         null => null,
       },
-      kind: details.isEmpty ? null : details.join(' · '),
+      kind: caption,
     );
   }
 }

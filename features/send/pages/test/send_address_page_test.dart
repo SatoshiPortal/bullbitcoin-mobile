@@ -47,6 +47,7 @@ void main() {
         tester.view.physicalSize = const Size(390, 844);
         addTearDown(tester.view.reset);
         final copy = await BullUiLocalizations.delegate.load(locale);
+        final sendCopy = await SendLocalizations.delegate.load(locale);
         const address = 'fixture';
         const amount = 1000;
         await tester.pumpWidget(
@@ -81,7 +82,14 @@ void main() {
         );
         expect(find.text(copy.coinsSweepTitle.toUpperCase()), findsOneWidget);
         expect(
-          find.text(copy.sendLightningInvoiceAmount(amount)),
+          find.text(
+            sendCopy
+                .sendAmountViaNetworkTo(
+                  amount,
+                  sendCopy.transactionNetworkLightning,
+                )
+                .toUpperCase(),
+          ),
           findsOneWidget,
         );
         final rtl = {'ar', 'fa'}.contains(locale.languageCode);
@@ -440,6 +448,135 @@ void main() {
         tester.getSemantics(find.byType(BullDropdown<String>)).label,
         contains('Liquid'),
       );
+      semantics.dispose();
+    },
+  );
+
+  testWidgets(
+    'recognised destination puts network and amount in the box label and hides duplicate caption',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+
+      Future<void> pumpInput({
+        required bool recognised,
+        required SendDestinationKind kind,
+        int? amountSat,
+        String? uriLabel,
+        SendDestinationError? error,
+        String value = 'lnbc10u1p0testinvoice',
+        double width = 390,
+        double textScale = 1.0,
+      }) async {
+        tester.view
+          ..physicalSize = Size(width, 844)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('en'),
+            supportedLocales: BullUiLocalizations.supportedLocales,
+            localizationsDelegates: const [
+              SendLocalizations.delegate,
+              ...bullUiLocalizationsDelegates,
+            ],
+            theme: testBullThemeData(Brightness.dark),
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(textScale)),
+              child: child ?? const SizedBox.shrink(),
+            ),
+            home: Scaffold(
+              body: Padding(
+                padding: const EdgeInsets.all(BullSpacing.page),
+                child: SendAddressInput(
+                  value: value,
+                  enabled: true,
+                  onInput: (_) {},
+                  onScan: _noop,
+                  recognised: recognised,
+                  error: error,
+                  kind: kind,
+                  amountSat: amountSat,
+                  uriLabel: uriLabel,
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+
+      // Empty / typing / invalid keep the default label.
+      await pumpInput(recognised: false, kind: .bitcoin, value: '');
+      expect(find.text("TO RECIPIENT'S ADDRESS"), findsOneWidget);
+      await pumpInput(
+        recognised: false,
+        kind: .bitcoin,
+        value: 'not-valid',
+        error: .invalid,
+      );
+      expect(find.text("TO RECIPIENT'S ADDRESS"), findsOneWidget);
+
+      // Every recognised kind without amount -> "Via <Network> to", no caption.
+      final withoutAmount = <SendDestinationKind, String>{
+        .bitcoin: 'Via Bitcoin to',
+        .liquid: 'Via Liquid to',
+        .lightningAddress: 'Via Lightning to',
+        .lightningInvoice: 'Via Lightning to',
+        .silentPayment: 'Via Silent Payments to',
+        .ark: 'Via Ark to',
+        .psbt: 'PSBT',
+      };
+      for (final entry in withoutAmount.entries) {
+        await pumpInput(recognised: true, kind: entry.key);
+        expect(find.text(entry.value.toUpperCase()), findsOneWidget);
+        expect(find.text("TO RECIPIENT'S ADDRESS"), findsNothing);
+        expect(
+          tester.getSemantics(find.byType(BullValueLink)).label,
+          contains(entry.value),
+        );
+      }
+
+      // Recognised with amount -> "<amount> sats via <Network> to", no duplicate caption.
+      final withAmount = <SendDestinationKind, String>{
+        .lightningInvoice: '1,000 sats via Lightning to',
+        .bitcoin: '1,000 sats via Bitcoin to',
+        .liquid: '1,000 sats via Liquid to',
+        .ark: '1,000 sats via Ark to',
+        .psbt: 'PSBT',
+      };
+      for (final entry in withAmount.entries) {
+        await pumpInput(recognised: true, kind: entry.key, amountSat: 1000);
+        expect(find.text(entry.value.toUpperCase()), findsOneWidget);
+        expect(find.text('Lightning invoice · 1,000 sats'), findsNothing);
+        expect(
+          tester.getSemantics(find.byType(BullValueLink)).label,
+          contains(entry.value),
+        );
+      }
+
+      // Extra URI label is still shown as caption without duplicating amount/kind.
+      await pumpInput(
+        recognised: true,
+        kind: .bitcoin,
+        amountSat: 50000,
+        uriLabel: 'Coffee shop',
+      );
+      expect(find.text('50,000 SATS VIA BITCOIN TO'), findsOneWidget);
+      expect(find.text('Coffee shop'), findsOneWidget);
+
+      // Longest label at 320 dp width and text scale 1.3: no overflow, no ellipsis.
+      await pumpInput(
+        recognised: true,
+        kind: .silentPayment,
+        amountSat: 21000000,
+        width: 320,
+        textScale: 1.3,
+      );
+      expect(
+        find.text('21,000,000 SATS VIA SILENT PAYMENTS TO'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
       semantics.dispose();
     },
   );

@@ -207,7 +207,6 @@
   "walletTypeLiquidAndLightning": "Liquid y Lightning",
   "walletTypeWatchOnly": "Solo lectura",
   "walletTypeWatchSigner": "Firmante externo",
-  "destinationAmountFromQr": "{type} · {amount} sats del QR",
   "sendRecipients": "Destinatarios",
   "sendMultipleRecipients": "Varios destinatarios",
   "sendAdd": "Agregar",
@@ -229,7 +228,6 @@
   "sendEstimatedNetworkFee": "Comisión de red estimada",
   "sendTotal": "Total",
   "sendLightningInvoiceAmount": "Factura Lightning · {amount} sats",
-  "sendSilentPaymentAddress": "Dirección de pago silencioso",
   "sendPsbtRequest": "PSBT",
   "amountEnteredAtRate": "Ingresaste {amount} {currency} · tipo de cambio de las {time}",
   "sendWholeBalanceTitle": "¿Enviar todo tu saldo?",
@@ -318,5 +316,8 @@
   "silentClearButton": "Borrar",
   "silentScan": "Escanear",
   "sendErrorAmountBelowDust": "El importe es inferior al mínimo permitido para esta transacción.",
-  "transactionDetailLabelTransferFeeWithRate": "Comisión de intercambio ({rate})"
+  "transactionDetailLabelTransferFeeWithRate": "Comisión de intercambio ({rate})",
+  "transactionNetworkArk": "Ark",
+  "sendViaNetworkTo": "Vía {network} a",
+  "sendAmountViaNetworkTo": "{amount} sats vía {network} a"
 }
