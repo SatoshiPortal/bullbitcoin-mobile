@@ -1,7 +1,8 @@
 import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullAmountInput, BullCopyField, BullSpacing;
-import 'package:flutter/widgets.dart' show EditableText, Locale, ValueChanged;
+import 'package:flutter/widgets.dart'
+    show EditableText, Locale, RichText, ValueChanged, Wrap;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/services.dart';
 
@@ -131,6 +132,24 @@ void main() {
     expect(find.textContaining('••••'), findsOneWidget);
     expect(find.textContaining('200,000'), findsNothing);
   });
+
+  testWidgets(
+    'the Ark Pay balance has a space while keeping separate text nodes',
+    (tester) async {
+      await mountArk(tester, amountPage(balance: 150000));
+      final balance = find.text('150,000 sats');
+      expect(balance, findsOneWidget);
+      final row = find.ancestor(of: balance, matching: find.byType(Wrap)).first;
+      final parts = tester
+          .widgetList<RichText>(
+            find.descendant(of: row, matching: find.byType(RichText)),
+          )
+          .map((text) => text.text.toPlainText())
+          .toList();
+      expect(parts, ['Balance: ', '150,000 sats', ' · ', 'MAX']);
+      expect(parts.join(), 'Balance: 150,000 sats · MAX');
+    },
+  );
 
   testWidgets('pay keeps the focused amount above Continue through rejection', (
     tester,

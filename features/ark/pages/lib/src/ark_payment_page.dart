@@ -215,11 +215,10 @@ class ArkPaymentPage extends StatelessWidget {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           BullText(
-                            loc.arkBalanceLabel,
+                            '${loc.arkBalanceLabel} ',
                             role: BullTextRole.caption,
                             color: context.bull.textMuted,
                           ),
-                          const Gap(BullSpacing.xxs),
                           BullText(
                             arkObservedSatsText(
                               context,
