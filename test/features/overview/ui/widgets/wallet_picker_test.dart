@@ -1,5 +1,5 @@
 import 'package:overview_pages/overview_pages.dart'
-    show OverviewLocalizations, WalletCard, WalletCardKind, WalletCardList;
+    show OverviewLocalizations, WalletCard, WalletCardList;
 import 'package:bb_mobile/localization/app_localizations_context.dart';
 import 'package:bb_mobile/localizations.dart';
 import 'package:bitcoin_price/testing.dart';
@@ -251,14 +251,6 @@ void main() {
       l10n.walletTypeWatchOnly,
       l10n.walletTypeLiquidAndLightning,
     ]);
-    expect(cards.map((row) => row.kind), [
-      WalletCardKind.bitcoin,
-      WalletCardKind.liquid,
-      WalletCardKind.device,
-      WalletCardKind.bitcoin,
-      WalletCardKind.device,
-      WalletCardKind.liquid,
-    ]);
     expect(cards.first.balanceSat, 0);
     expect(cards.first.isSyncing, isTrue);
     expect(cards[3].balanceSat, isNull);
@@ -404,7 +396,6 @@ void main() {
       ),
     );
     final card = tester.widget<WalletCard>(find.byType(WalletCard));
-    expect(card.kind, WalletCardKind.silent);
     expect(card.balanceSat, 45000);
     expect(card.isSyncing, isTrue);
     expect(find.text('**'), findsOneWidget);

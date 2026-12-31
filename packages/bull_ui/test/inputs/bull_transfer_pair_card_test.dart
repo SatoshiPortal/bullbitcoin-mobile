@@ -54,7 +54,6 @@ void main() {
         expect(find.text('Secure Bitcoin'), findsOneWidget);
         expect(find.text('Instant payments'), findsOneWidget);
         expect(find.byType(BullFlipButton), findsOneWidget);
-        expect(find.byType(BullWalletBadge), findsNothing);
         for (final (caption, wallet, amount) in [
           ('FROM', 'Secure Bitcoin', 'Bitcoin · 49,999,984 sats'),
           ('TO', 'Instant payments', 'Liquid · 949,262 sats'),
@@ -221,7 +220,6 @@ void main() {
             ? find.text('Enter external wallet address')
             : find.byType(EditableText);
         expect(tester.getTopLeft(body).dx, fromLabel.left);
-        expect(find.byType(BullWalletBadge), findsNothing);
         expect(
           tester.getTopLeft(find.text('Secure Bitcoin')).dx,
           closeTo(fromLabel.left, 0.5),

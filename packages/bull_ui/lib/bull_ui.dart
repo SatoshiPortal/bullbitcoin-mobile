@@ -255,7 +255,6 @@ export 'src/data_display/bull_backup_option_card.dart';
 export 'src/data_display/bull_brand_assets.dart';
 export 'src/data_display/bull_badge.dart';
 export 'src/data_display/bull_network_badge.dart';
-export 'src/data_display/bull_wallet_badge.dart';
 export 'src/data_display/bull_bordered_tile.dart';
 export 'src/data_display/bull_date_locale.dart';
 export 'src/data_display/bull_details_table.dart';

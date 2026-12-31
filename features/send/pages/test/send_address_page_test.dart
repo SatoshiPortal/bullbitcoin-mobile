@@ -421,7 +421,6 @@ void main() {
       );
 
       await tester.pumpWidget(buildPage('btc'));
-      expect(find.byType(BullWalletBadge), findsNothing);
       expect(find.text('From · Bitcoin'), findsOneWidget);
       expect(
         tester.getSemantics(find.byType(BullDropdown<String>)).label,
@@ -436,7 +435,6 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.pumpWidget(buildPage('lbtc'));
-      expect(find.byType(BullWalletBadge), findsNothing);
       expect(find.text('From · Liquid'), findsOneWidget);
       expect(
         tester.getSemantics(find.byType(BullDropdown<String>)).label,

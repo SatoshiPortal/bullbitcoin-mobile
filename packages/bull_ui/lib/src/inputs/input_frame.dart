@@ -193,7 +193,7 @@ final class InputFrame extends StatelessWidget {
 
     final body = line(type.body);
     final wallet =
-        math.max(body, BullAttachedCard.walletBadgeSize) +
+        body +
         line(type.sectionLabel) +
         _labelGap +
         line(type.caption) +

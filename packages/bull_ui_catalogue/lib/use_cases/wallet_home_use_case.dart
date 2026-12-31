@@ -1,5 +1,5 @@
 import 'package:overview_pages/overview_pages.dart'
-    show WalletCardKind, WalletCardList, WalletHomePage, WalletHomeTopSection;
+    show WalletCardList, WalletHomePage, WalletHomeTopSection;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit;
@@ -45,9 +45,8 @@ CataloguePreview walletHomeUseCase() {
               unavailableLabel: 'Balance unavailable',
               rows: [
                 (
-                  kind: WalletCardKind.bitcoin,
                   title: 'Bitcoin wallet',
-                  description: null,
+                  description: 'Bitcoin network',
                   balanceSat: loading ? null : 2950000,
                   isSyncing: loading,
                 ),

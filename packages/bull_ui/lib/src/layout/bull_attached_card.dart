@@ -1,4 +1,3 @@
-import 'package:bull_ui/src/data_display/bull_wallet_badge.dart';
 import 'package:bull_ui/src/theme/bull_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,7 +16,6 @@ class BullAttachedCard extends StatelessWidget {
   }) : assert(!(attachTop && attachBottom));
 
   /// Shared wallet badge size inside transfer cards and pickers.
-  static const double walletBadgeSize = BullWalletMarker.defaultSize;
 
   final Color backgroundColor;
   final Color borderColor;
