@@ -128,7 +128,13 @@ void main() {
         ),
       ]),
     );
-    expect(find.text(loc.exchangePayinNoFunds), findsOneWidget);
+    final error = find.text(loc.exchangePayinNoFunds);
+    expect(error, findsOneWidget);
+    // With the amount, not with the choices under it.
+    expect(
+      tester.getBottomLeft(error).dy,
+      lessThan(tester.getTopLeft(find.text(loc.sellBitcoinOnChain)).dy),
+    );
   });
 
   testWidgets('each step shows its page on top', (tester) async {

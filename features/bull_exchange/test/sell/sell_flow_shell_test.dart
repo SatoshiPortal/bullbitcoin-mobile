@@ -279,7 +279,13 @@ void main() {
       ),
       showAmounts: true,
     );
-    expect(find.text(labels.sellNotEnoughFunds('12,345 sats')), findsOneWidget);
+    final error = find.text(labels.sellNotEnoughFunds('12,345 sats'));
+    expect(error, findsOneWidget);
+    // With the amount, not with the choices under it.
+    expect(
+      tester.getBottomLeft(error).dy,
+      lessThan(tester.getTopLeft(find.text(labels.sellBitcoinOnChain)).dy),
+    );
   });
 
   testWidgets('with no max to name it never says "up to 0"', (tester) async {

@@ -105,6 +105,17 @@ class _SellAmountViewState extends State<SellAmountView> {
     final editing = widget.editing;
     final problem = editing.problem;
     final fromAppWallet = widget.source is PayinFromAppWallet;
+    // As in Buy: why the amount is refused goes under it, and it turns red.
+    final error = switch (widget.funds) {
+      PayinFundsShort(availableSats: final max?) =>
+        context.loc.sellNotEnoughFunds(_bitcoinAmount(max, widget.unit)),
+      // Never "up to 0": no max can be named.
+      PayinFundsShort() => context.loc.sellNotEnoughFundsForFee,
+      PayinFundsNotChecked() || PayinFundsChecking() => problem?.toTranslated(
+        context,
+        editing.draft.market.currency.code,
+      ),
+    };
     return ExchangeAmountPage(
       title: context.loc.exchangeSellTitle,
       onBack: () => widget.onEvent(const SellBackPressed()),
@@ -115,10 +126,12 @@ class _SellAmountViewState extends State<SellAmountView> {
         focusNode: _focus,
         onFlip: () =>
             widget.onEvent(const SellAmountChanged(AmountUnitToggled())),
+        error: error != null,
       ),
       // Max reads the picked app wallet when pressed; an outside wallet's
       // balance is unknown to the app.
       caption: ExchangeAmountCaption(
+        error: error,
         maxLabel: context.loc.buyMax,
         onMax: fromAppWallet
             ? () => widget.onEvent(const SellMaxPressed())
@@ -136,18 +149,6 @@ class _SellAmountViewState extends State<SellAmountView> {
       notices: [
         if (widget.maxUnavailable)
           ExchangeAmountProblem(context.loc.sellMaxUnavailable),
-        if (widget.funds case PayinFundsShort(:final availableSats))
-          ExchangeAmountProblem(switch (availableSats) {
-            final max? => context.loc.sellNotEnoughFunds(
-              _bitcoinAmount(max, widget.unit),
-            ),
-            // Never "up to 0": no max can be named.
-            null => context.loc.sellNotEnoughFundsForFee,
-          }),
-        if (problem != null)
-          ExchangeAmountProblem(
-            problem.toTranslated(context, editing.draft.market.currency.code),
-          ),
         if (editing.quote case RateFailed(:final problem))
           ExchangeAmountProblem(problem.toTranslated(context)),
       ],

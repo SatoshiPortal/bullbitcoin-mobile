@@ -8,7 +8,7 @@ import 'package:bull_exchange/src/widgets/exchange_amount_field.dart';
 import 'package:bull_exchange/src/recipients/presentation/payout_rail_l10n.dart';
 import 'package:bull_ui/bull_ui.dart' show BullButton, BullInputText;
 import 'package:exchange_pages/exchange_pages.dart'
-    show ExchangeAmountPage, ExchangeOrderAccountCaption;
+    show ExchangeAmountCaption, ExchangeAmountPage, ExchangeOrderAccountCaption;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:material_ui/material_ui.dart';
@@ -108,6 +108,10 @@ class _PayAmountViewState extends State<PayAmountView> {
       if (onRail.accountRows case [final row, ...] when row.value.isNotEmpty)
         row.value,
     ].join(' · ');
+    // As in Buy: why the amount is refused goes under it, and it turns red.
+    final error = widget.funds is PayinFundsShort
+        ? context.loc.exchangePayinNoFunds
+        : problem?.toTranslated(context, market.currency.code);
     return ExchangeAmountPage(
       title: payTitle(context, widget.recipient),
       header: ExchangeOrderAccountCaption(account: account),
@@ -119,7 +123,9 @@ class _PayAmountViewState extends State<PayAmountView> {
         controller: _amount,
         focusNode: _focus,
         onFlip: null,
+        error: error != null,
       ),
+      caption: error == null ? null : ExchangeAmountCaption(error: error),
       rows: [
         PayinSourceRow(
           wallets: widget.open.context.wallets,
@@ -139,12 +145,6 @@ class _PayAmountViewState extends State<PayAmountView> {
         ),
       ],
       notices: [
-        if (widget.funds is PayinFundsShort)
-          ExchangeAmountProblem(context.loc.exchangePayinNoFunds),
-        if (problem != null)
-          ExchangeAmountProblem(
-            problem.toTranslated(context, market.currency.code),
-          ),
         if (quote case RateFailed(:final problem))
           ExchangeAmountProblem(problem.toTranslated(context)),
       ],
