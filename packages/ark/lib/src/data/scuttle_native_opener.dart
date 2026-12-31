@@ -32,6 +32,11 @@ final class ScuttleNativeOpener implements ArkNativeOpener {
       Directory(datadir).listSync().isNotEmpty;
 
   @override
+  void setAside(String datadir) => Directory(
+    datadir,
+  ).renameSync('$datadir-unfinished-${DateTime.now().millisecondsSinceEpoch}');
+
+  @override
   Future<ArkNativeSession> open({
     required ArkAccountConfig config,
     required String datadir,
@@ -89,7 +94,7 @@ final class ScuttleNativeOpener implements ArkNativeOpener {
         wallet.recoveryStatus,
       );
       onOpened(_recovery(recovery), fingerprint);
-      return _ScuttleSession(wallet, stages, config, isNew: !exists);
+      return _ScuttleSession(wallet, stages, config, creating: create);
     } catch (_) {
       await wallet.close();
       rethrow;
@@ -117,13 +122,13 @@ final class _ScuttleSession
   final scuttle.ScuttleWallet _wallet;
   final ArkStageRunner _stages;
   final ArkAccountConfig _config;
-  final bool _isNew;
+  final bool _creating;
 
   const _ScuttleSession(
     this._wallet,
     this._stages,
     this._config, {
-    required this._isNew,
+    required this._creating,
   });
 
   @override
@@ -134,8 +139,8 @@ final class _ScuttleSession
     switch (name) {
       case 'initial-scan':
         // The native scan can rebroadcast stored transactions: only a wallet
-        // created by this open has none.
-        if (!_isNew) _unsupported();
+        // whose creation is not finished has none.
+        if (!_creating) _unsupported();
         await _stages.run(name, _wallet.initialScan);
       case 'server':
         await _stages.run(name, _wallet.refreshServer);

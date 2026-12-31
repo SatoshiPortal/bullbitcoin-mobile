@@ -1088,7 +1088,7 @@ void main() {
   });
   for (final recovery in [
     ArkRecoveryStatus.complete,
-    ArkRecoveryStatus.failed,
+    ArkRecoveryStatus.incomplete,
   ]) {
     test(
       'open outcome $recovery persists before scan and snapshot failure',
@@ -1108,13 +1108,14 @@ void main() {
         final retried = await client.create(config);
         expect(
           (retried as Ok<ArkSnapshot, ArkWalletFailure>).value.recovery,
-          recovery,
+          ArkRecoveryStatus.complete,
         );
         expect(native.creates, 1);
+        expect(native.setAsides, 0);
       },
     );
   }
-  test('native return interrupted before callback stays unknown without recreating', () async {
+  test('a creation stopped before the search for coins starts over', () async {
     native.failBeforeRecoveryCallback = true;
     expect(await client.create(config), isA<Err>());
     await client.close();
@@ -1122,22 +1123,36 @@ void main() {
     final retried = await client.create(config);
     expect(
       (retried as Ok<ArkSnapshot, ArkWalletFailure>).value.recovery,
-      ArkRecoveryStatus.unknown,
+      ArkRecoveryStatus.complete,
     );
-    expect(native.creates, 1);
+    expect(native.setAsides, 1, reason: 'the unfinished files are kept');
+    expect(native.creates, 2);
+    expect(await client.create(config), isA<Ok>());
+    expect(native.creates, 2);
+  });
+  test('a creation stopped before it made any file starts over', () async {
+    native.failBeforeRecoveryCallback = true;
+    expect(await client.create(config), isA<Err>());
+    native.exists = false;
+    expect(await client.create(config), isA<Ok>());
+    expect(native.setAsides, 0);
+    expect(native.creates, 2);
+  });
+  test('a search for coins that failed is run again', () async {
+    native.recovery = ArkRecoveryStatus.failed;
+    final failed = await client.create(config);
     expect(
-      await client.quote(
-        account,
-        ArkQuoteRequest.payment(
-          destination: ArkPaymentDestination(
-            kind: ArkDestinationKind.ark,
-            value: 'address',
-          ),
-          amount: Sats.fromInt(1000),
-        ),
-      ),
-      isA<Err>(),
+      (failed as Ok<ArkSnapshot, ArkWalletFailure>).value.recovery,
+      ArkRecoveryStatus.failed,
     );
+    native.recovery = ArkRecoveryStatus.complete;
+    final retried = await client.create(config);
+    expect(
+      (retried as Ok<ArkSnapshot, ArkWalletFailure>).value.recovery,
+      ArkRecoveryStatus.complete,
+    );
+    expect(native.setAsides, 1);
+    expect(native.creates, 2);
   });
   for (final spent in [false, true]) {
     test(

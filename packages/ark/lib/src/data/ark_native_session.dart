@@ -22,6 +22,9 @@ abstract interface class ArkNativeOpener {
     onOpened,
   });
   bool datadirExists(String datadir);
+
+  /// Moves the native files of a wallet whose creation never finished out of the way. Deletes nothing.
+  void setAside(String datadir);
 }
 
 abstract interface class ArkStageRunner {

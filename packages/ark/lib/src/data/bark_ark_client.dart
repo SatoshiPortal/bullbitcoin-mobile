@@ -184,6 +184,7 @@ final class BarkArkClient implements ArkClient {
       }
       await _connectServer(session);
       final snapshot = await _observe(store, session, config.id, source);
+      if (!_searchedForCoins(store)) return Ok(snapshot);
       store.put('lifecycle', {
         'state': 'ready',
         'nativeVersion': nativeVersion,
@@ -628,6 +629,8 @@ final class BarkArkClient implements ArkClient {
       return const Err(ArkValidationFailure(ArkFailureReason.identityMismatch));
     }
     final datadir = '$path/native';
+    final startOver = allowCreate && !_searchedForCoins(store);
+    if (startOver && opener.datadirExists(datadir)) opener.setAside(datadir);
     final exists = opener.datadirExists(datadir);
     if (!exists && !allowCreate) return const Err(ArkRecoveryRequiredFailure());
     final stages = _Stages(() => _mayRun(account));
@@ -643,9 +646,10 @@ final class BarkArkClient implements ArkClient {
         final priorLifecycle = store.get('lifecycle');
         final priorPhase = priorLifecycle?['phase'];
         final expectedNative =
-            store.get('native-identity') != null ||
-            priorLifecycle?['state'] == 'ready' ||
-            priorPhase != 'not-opened';
+            !startOver &&
+            (store.get('native-identity') != null ||
+                priorLifecycle?['state'] == 'ready' ||
+                priorPhase != 'not-opened');
         session = await opener.open(
           config: config,
           datadir: datadir,
@@ -712,6 +716,12 @@ final class BarkArkClient implements ArkClient {
       }
     });
   }
+
+  /// Whether the library's search for the VTXOs of an existing seed has an outcome. It only starts one while it creates a wallet: a creation that stopped before it starts over, or those VTXOs would stay missing.
+  bool _searchedForCoins(ArkStore store) => {
+    ArkRecoveryStatus.complete.name,
+    ArkRecoveryStatus.incomplete.name,
+  }.contains(store.get('recovery')?['status']);
 
   ArkRecoveryStatus _storedRecovery(ArkStore store, ArkSnapshot? previous) {
     final name = store.get('recovery')?['status'];

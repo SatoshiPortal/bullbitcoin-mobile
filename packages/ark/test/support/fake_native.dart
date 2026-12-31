@@ -157,6 +157,15 @@ final class FakeOpener implements ArkNativeOpener {
   List<String> claimSkipped = [];
   @override
   bool datadirExists(String path) => exists;
+  int setAsides = 0;
+  @override
+  void setAside(String path) {
+    setAsides++;
+    exists = false;
+  }
+
+  /// The VTXOs of payments the library saved and has not finished.
+  Set<String> pendingPaymentInputs = {};
   @override
   Future<ArkNativeSession> open({
     required ArkAccountConfig config,
@@ -179,14 +188,15 @@ final class FakeOpener implements ArkNativeOpener {
       }
       onNativeAdmission();
       opens++;
-      if (create && !exists) creates++;
+      final created = create && !exists;
+      if (created) creates++;
       exists = true;
       onOnchainOpened();
       if (failBeforeRecoveryCallback) {
         failBeforeRecoveryCallback = false;
         throw Exception('open interrupted');
       }
-      onOpened(opens == 1 ? recovery : ArkRecoveryStatus.notRun, 'cafefeed');
+      onOpened(created ? recovery : ArkRecoveryStatus.notRun, 'cafefeed');
       if (offboardSession) {
         return FakeOffboardSession(this, config, stages);
       }
