@@ -35,6 +35,67 @@ typedef AutoSwapWalletFieldData = ({
   ValueChanged<String> onChanged,
 });
 
+/// A balance setting retains the exact edit while the caller owns denomination.
+final class AutoSwapBalanceInput extends StatefulWidget {
+  final String label;
+  final String value;
+  final BitcoinUnit unit;
+  final ValueChanged<String> onChanged;
+  final VoidCallback? onToggleUnit;
+  final FocusNode? focusNode;
+
+  const AutoSwapBalanceInput({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.unit,
+    required this.onChanged,
+    required this.onToggleUnit,
+    this.focusNode,
+  });
+
+  @override
+  State<AutoSwapBalanceInput> createState() => _AutoSwapBalanceInputState();
+}
+
+final class _AutoSwapBalanceInputState extends State<AutoSwapBalanceInput> {
+  late final _controller = TextEditingController(text: widget.value);
+
+  @override
+  void didUpdateWidget(AutoSwapBalanceInput oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.value != oldWidget.value && widget.value != _controller.text) {
+      _controller.text = widget.value;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final copy = BullUiLocalizations.of(context);
+    final onToggle = widget.onToggleUnit;
+    return BullAmountInput.quoted(
+      amountController: _controller,
+      focusNode: widget.focusNode,
+      label: widget.label,
+      code: widget.unit.code,
+      decimals: widget.unit.decimals,
+      onRawChanged: widget.onChanged,
+      onCodeTap: onToggle,
+      codeTooltip: onToggle == null
+          ? null
+          : widget.unit == BitcoinUnit.btc
+          ? copy.amountSwitchToSats
+          : copy.amountSwitchToBtc,
+    );
+  }
+}
+
 class AutoSwapSettingsPage extends StatelessWidget {
   final bool loading;
   final bool ready;
@@ -71,53 +132,26 @@ class AutoSwapSettingsPage extends StatelessWidget {
     required String description,
     required ValueChanged<String> onChanged,
   }) {
-    final unitBadge = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: context.bull.surface,
-        borderRadius: BorderRadius.circular(context.bullShapes.badge),
-        border: Border.all(color: context.bull.border),
-      ),
-      child: BullText(unitLabel, style: context.bullType.body),
-    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        BullText(
-          label,
-          style: context.bullType.body
-              .copyWith(fontWeight: FontWeight.w500)
-              .copyWith(color: context.bull.text),
-        ),
-        const Gap(8),
-        Row(
-          children: [
-            Expanded(
-              child: BullInputText(
-                value: value,
-                semanticLabel: label,
-                onlyNumbers: true,
-                rightIcon: onToggleUnit == null ? null : unitBadge,
-                rightDecoration: onToggleUnit == null
-                    ? ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          minWidth: BullSizes.touchTarget,
-                          minHeight: BullSizes.touchTarget,
-                        ),
-                        child: Center(widthFactor: 1, child: unitBadge),
-                      )
-                    : null,
-                onRightTap: onToggleUnit,
-                decorateRightAction: false,
-                rightActionLabel: onToggleUnit == null
-                    ? null
-                    : unitLabel == 'BTC'
-                    ? BullUiLocalizations.of(context).amountSwitchToSats
-                    : BullUiLocalizations.of(context).amountSwitchToBtc,
-                onChanged: onChanged,
-              ),
-            ),
-          ],
+        SizedBox(
+          width: double.infinity,
+          child: unitLabel == '%'
+              ? BullInputText(
+                  value: value,
+                  label: label,
+                  onlyNumbers: true,
+                  suffixText: unitLabel,
+                  onChanged: onChanged,
+                )
+              : AutoSwapBalanceInput(
+                  value: value,
+                  label: label,
+                  unit: unit,
+                  onChanged: onChanged,
+                  onToggleUnit: onToggleUnit,
+                ),
         ),
         if (errorText case final message?) ...[
           const Gap(8),
@@ -146,21 +180,11 @@ class AutoSwapSettingsPage extends StatelessWidget {
   ) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Row(
-        children: [
-          BullText(
-            copy.autoswapRecipientWalletLabel,
-            style: context.bullType.body
-                .copyWith(fontWeight: FontWeight.w500)
-                .copyWith(color: context.bull.text),
-          ),
-        ],
-      ),
-      const Gap(8),
       MergeSemantics(
         child: Semantics(
           label: copy.autoswapRecipientWalletLabel,
           child: BullDropdown<String>(
+            label: copy.autoswapRecipientWalletLabel,
             items: [
               for (final item in data.items)
                 BullPickerItem(

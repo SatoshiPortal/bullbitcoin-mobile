@@ -414,15 +414,14 @@ final class _EditOnionSheetState extends State<_EditOnionSheet> {
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        BullLabeledTextInput(
+        BullInputText(
           label: context.loc.networkServerUrl,
           value: _address,
-          onChanged: _saving
-              ? null
-              : (value) => setState(() {
-                  _address = value;
-                  _failed = false;
-                }),
+          disabled: _saving,
+          onChanged: (value) => setState(() {
+            _address = value;
+            _failed = false;
+          }),
           autocorrect: false,
           enableSuggestions: false,
         ),

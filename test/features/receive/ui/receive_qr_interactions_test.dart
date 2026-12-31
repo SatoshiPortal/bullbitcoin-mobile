@@ -185,7 +185,7 @@ void main() {
         request,
       );
       // Copy takes the request, so the amount is locked, and closes.
-      await tester.tap(find.text('COPY ADDRESS'));
+      await tester.tap(find.text('Copy address'));
       await tester.pumpAndSettle();
       expect(copied, request);
       expect(sheet, findsNothing);

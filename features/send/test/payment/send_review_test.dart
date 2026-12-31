@@ -184,9 +184,9 @@ void main() {
       );
       await pumpFacts(tester, state);
       expect(find.text(label), findsOneWidget);
-      await tester.tap(find.text(bullShortIdentifier(reference)));
+      await tester.longPress(find.bySemanticsLabel('$label, $reference'));
       expect(copied, reference);
-      expect(find.byType(BullIdentifierSheet), findsNothing);
+      expect(find.byType(BullValueSheet), findsNothing);
       await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();
     });

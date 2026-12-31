@@ -59,9 +59,10 @@ class ExportTransactionsPage extends StatelessWidget {
                       ),
                     ),
                     const Gap(BullSpacing.lg),
-                    BullListGroup(
+                    Column(
                       children: [
                         _DateField(data: start, anyDateLabel: anyDateLabel),
+                        const Gap(BullSpacing.sm),
                         _DateField(data: end, anyDateLabel: anyDateLabel),
                       ],
                     ),
@@ -162,7 +163,7 @@ class ExportTransactionsSheet extends StatelessWidget {
               ),
             ),
             const Gap(BullSpacing.sm),
-            BullListGroup(
+            Column(
               children: [
                 _DateField(
                   data: (
@@ -173,6 +174,7 @@ class ExportTransactionsSheet extends StatelessWidget {
                   ),
                   anyDateLabel: loc.exportTransactionsAnyDate,
                 ),
+                const Gap(BullSpacing.sm),
                 _DateField(
                   data: (
                     label: loc.exportTransactionsEndDate,
@@ -257,21 +259,13 @@ class _DateField extends StatelessWidget {
   final String anyDateLabel;
 
   @override
-  Widget build(BuildContext context) {
-    final clear = data.onClear;
-    return BullListRow(
-      icon: BullIcons.calendarToday,
-      title: data.label,
-      value: data.value ?? anyDateLabel,
-      onTap: data.onTap,
-      showChevron: clear == null,
-      trailing: clear == null
-          ? null
-          : BullInlineIconButton(
-              icon: const BullIcon(BullIcons.close, size: 18),
-              tooltip: MaterialLocalizations.of(context).clearButtonTooltip,
-              onPressed: clear,
-            ),
-    );
-  }
+  Widget build(BuildContext context) => BullSelectorField(
+    indicator: BullIcons.calendarToday,
+    label: data.label,
+    value: data.value,
+    hint: anyDateLabel,
+    onTap: data.onTap,
+    onClear: data.onClear,
+    clearTooltip: MaterialLocalizations.of(context).clearButtonTooltip,
+  );
 }

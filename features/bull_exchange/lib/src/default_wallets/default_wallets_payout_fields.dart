@@ -7,6 +7,7 @@ typedef DefaultWalletsPayoutFields = ({
   Widget Function({
     required BtcNetwork type,
     required String value,
+    required String label,
     required String hint,
     required bool enabled,
     required ValueChanged<String> onChanged,

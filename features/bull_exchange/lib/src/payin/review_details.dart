@@ -7,10 +7,9 @@ import 'package:bull_ui/bull_ui.dart'
         BullAsyncStatusState,
         BullCopyValue,
         BullDetailsTableItem,
-        BullIdentifierSheet,
-        BullTextLink,
         BullTypographyX,
-        bullShortIdentifier;
+        BullValueAction,
+        BullValueLink;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:material_ui/material_ui.dart';
@@ -51,29 +50,37 @@ BullDetailsTableItem reviewAddressRow(
   Network network,
 ) {
   final loc = context.loc;
-  final shortened = bullShortIdentifier(address);
+  final onExplorer = AddressIdentifierSheet.explorerAction(
+    context,
+    address: address,
+    network: network,
+    failureMessage: loc.oopsSomethingWentWrong,
+  );
   return BullDetailsTableItem(
     label: label,
     mutedLabel: true,
     singleLineLabel: true,
-    displayWidget: BullTextLink(
-      text: shortened,
-      semanticsLabel: '$label: $shortened',
+    displayWidget: BullValueLink(
+      value: address,
+      semanticsLabel: label,
       textAlign: TextAlign.end,
-      copyValue: address,
+      copyLabel: loc.copyDialogButton,
       copiedMessage: loc.copiedToClipboard,
-      onLongPressHint: loc.copyDialogButton,
-      onTap: () => AddressIdentifierSheet.show(
-        context,
-        title: label,
-        address: address,
-        network: network,
-        copyLabel: loc.copyDialogButton,
-        copiedMessage: loc.copiedToClipboard,
-        shareLabel: loc.detailsShare,
-        explorerLabel: loc.detailsViewInExplorer,
-        failureMessage: loc.oopsSomethingWentWrong,
-      ),
+      actions: [
+        BullValueAction(
+          label: loc.detailsShare,
+          onPressed: AddressIdentifierSheet.shareAction(
+            context,
+            address: address,
+            failureMessage: loc.oopsSomethingWentWrong,
+          ),
+        ),
+        if (onExplorer != null)
+          BullValueAction(
+            label: loc.detailsViewInExplorer,
+            onPressed: onExplorer,
+          ),
+      ],
     ),
   );
 }
@@ -88,15 +95,15 @@ BullDetailsTableItem _copyable(
   singleLineLabel: true,
   displayWidget: BullCopyValue(
     value: value,
-    text: bullShortIdentifier(value),
+    copyLabel: context.loc.copyDialogButton,
     textAlign: TextAlign.end,
-    semanticsLabel: '$label: ${bullShortIdentifier(value)}',
+    semanticsLabel: label,
     copiedMessage: context.loc.copiedToClipboard,
   ),
 );
 
 /// Where the payout goes, as the user checks it before Confirm. Read as
-/// words (email, phone, payee): shown whole, wrapping, a tap copies. Codes
+/// words (email, phone, payee): inspect in a sheet, or long press to copy. Codes
 /// (IBAN, account, CLABE, card…): shortened like an address, a tap opens the
 /// whole value with Copy, a long press copies.
 BullDetailsTableItem _accountRow(BuildContext context, AccountRow account) {
@@ -112,8 +119,9 @@ BullDetailsTableItem _accountRow(BuildContext context, AccountRow account) {
       singleLineLabel: true,
       displayWidget: BullCopyValue(
         value: value,
+        copyLabel: loc.copyDialogButton,
         textAlign: TextAlign.end,
-        semanticsLabel: '$label: $value',
+        semanticsLabel: label,
         copiedMessage: loc.copiedToClipboard,
       ),
     ),
@@ -126,20 +134,12 @@ BullDetailsTableItem _accountRow(BuildContext context, AccountRow account) {
       label: label,
       mutedLabel: true,
       singleLineLabel: true,
-      displayWidget: BullTextLink(
-        text: bullShortIdentifier(value),
-        semanticsLabel: '$label: ${bullShortIdentifier(value)}',
-        textAlign: TextAlign.end,
-        copyValue: value,
+      displayWidget: BullCopyValue(
+        value: value,
+        copyLabel: loc.copyDialogButton,
         copiedMessage: loc.copiedToClipboard,
-        onLongPressHint: loc.copyDialogButton,
-        onTap: () => BullIdentifierSheet.show(
-          context,
-          title: label,
-          value: value,
-          copyLabel: loc.copyDialogButton,
-          copiedMessage: loc.copiedToClipboard,
-        ),
+        semanticsLabel: label,
+        textAlign: TextAlign.end,
       ),
     ),
   };

@@ -4,9 +4,6 @@ import 'package:atlas/frames/atlas_payjoin_demo.dart';
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:atlas/viewer/atlas_amount_preview.dart';
 import 'package:atlas/viewer/atlas_message_preview.dart';
-import 'package:bull_ui/bull_ui.dart' show BullTypographyX;
-import 'package:address_view_pages/address_view_pages.dart'
-    show ReceiveAddressText;
 import 'package:receive_pages/receive_pages.dart'
     show
         ReceiveAddressNumberRow,
@@ -409,11 +406,11 @@ class ReceiveOnchainFixture extends StatelessWidget {
     void openAddress() => ReceiveAddressSheet.show(
       context,
       // Simulated: the atlas never launches an external app.
-      builder: (sheetContext) => ReceiveAddressSheet(
+      builder: (_) => ReceiveAddressSheet(
         address: address,
         request: payload,
-        onShare: () => Navigator.of(sheetContext).pop(),
-        onExplorer: () => Navigator.of(sheetContext).pop(),
+        onShare: () {},
+        onExplorer: () {},
       ),
     );
     // The page announces it, as in the app. The atlas has two fixed
@@ -437,12 +434,6 @@ class ReceiveOnchainFixture extends StatelessWidget {
         isLightning: false,
         qrPayload: pending ? '' : payload,
         addressText: address,
-        address: ReceiveAddressText(
-          address,
-          style: context.bullType.body.copyWith(decorationThickness: 1.5),
-          onOpen: openAddress,
-          onCopy: copyAddress,
-        ),
         onOpenAddress: openAddress,
         onCopyAddress: copyAddress,
         amountInput: ReceiveAmountRequestRow(

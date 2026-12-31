@@ -110,5 +110,6 @@
   "sendErrorAmountBelowDust": "مبلغ کمتر از حداقل مجاز برای این تراکنش است.",
   "filters": "فیلترها",
   "filtersReset": "بازنشانی",
-  "filtersAll": "همه چیز"
+  "filtersAll": "همه چیز",
+  "editValueAction": "ویرایش"
 }

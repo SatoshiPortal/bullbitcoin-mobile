@@ -92,7 +92,7 @@ void main() {
     await reveal(tester);
     expect(controller.permitsSecret, isTrue);
 
-    await tester.tap(find.byIcon(Icons.copy_sharp));
+    await tester.tap(find.widgetWithText(BullInlineTextButton, 'Copy'));
     await settle(tester);
 
     expect(writes, [key.hex]);
@@ -115,7 +115,7 @@ void main() {
     // The finger goes down while the screen is still protected. The tap is
     // recognised on release, so the copy starts after the touch.
     final down = await tester.startGesture(
-      tester.getCenter(find.byIcon(Icons.copy_sharp)),
+      tester.getCenter(find.widgetWithText(BullInlineTextButton, 'Copy')),
     );
 
     // A later pass reports that capture is no longer blocked. The gate is told
@@ -153,7 +153,7 @@ void main() {
 
     // The finger goes down while the copy action is still on screen.
     final down = await tester.startGesture(
-      tester.getCenter(find.byIcon(Icons.copy_sharp)),
+      tester.getCenter(find.widgetWithText(BullInlineTextButton, 'Copy')),
     );
 
     // The app goes inactive. The page stops revealing at once and asks the
@@ -168,7 +168,7 @@ void main() {
       reason: 'leaving the foreground asks the platform for nothing',
     );
     expect(
-      find.byIcon(Icons.copy_sharp),
+      find.widgetWithText(BullInlineTextButton, 'Copy'),
       findsOneWidget,
       reason: 'no frame has hidden the copy action the finger is on',
     );

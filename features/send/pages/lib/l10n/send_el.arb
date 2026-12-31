@@ -488,7 +488,6 @@
   "sendCoinsInsteadCaption": "Διάλεξε τα νομίσματα που θα ξοδέψεις",
   "sendUseThisFee": "Χρήση αυτής της χρέωσης",
   "sendAvailableAmount": "{amount} διαθέσιμα",
-  "sendToRecipient": "Προς {recipient}",
   "sendNext": "Επόμενο",
   "broadcastSignedTxLede": "Επικολλήστε ή σαρώστε μια υπογεγραμμένη PSBT ή ακατέργαστη συναλλαγή από άλλη συσκευή.",
   "coreScreensFromLabel": "Από",

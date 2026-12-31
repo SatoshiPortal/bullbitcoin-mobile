@@ -44,7 +44,7 @@ void main() {
       expect(qr.data, 'public-layout-fixture-$kind');
       // The published kind names the value under the QR for a screen reader.
       final name = kind == ArkDestinationKind.ark ? 'Address' : 'Invoice';
-      final value = find.bySemanticsLabel('$name: public-layout-fixture-$kind');
+      final value = find.bySemanticsLabel('$name, public-layout-fixture-$kind');
       expect(value, findsOneWidget);
       expect(
         tester.getTopLeft(value).dy,

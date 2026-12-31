@@ -34,16 +34,16 @@ final class ReceiveAddressSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = ReceiveLocalizations.of(context);
-    return BullIdentifierSheet(
+    return BullValueSheet(
       title: loc.receiveAddress,
       value: request.isEmpty ? address : request,
       copyLabel: loc.receiveCopyAddress,
       copiedMessage: loc.copiedToClipboard,
-      shareLabel: loc.detailsShare,
-      onShare: onShare,
-      explorerLabel: onExplorer == null ? null : loc.detailsViewInExplorer,
-      onExplorer: onExplorer,
-      closeOnCopy: true,
+      actions: [
+        if (onExplorer case final action?)
+          BullValueAction(label: loc.detailsViewInExplorer, onPressed: action),
+        BullValueAction(label: loc.detailsShare, onPressed: onShare),
+      ],
     );
   }
 }

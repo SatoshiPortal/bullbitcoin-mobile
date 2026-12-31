@@ -266,7 +266,7 @@ class SwapPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (feeMode case final mode?) ...[
-            _SwapToggle(
+            BullSwitchField(
               label: mode.value
                   ? copy.swapReceiveExactAmountLabel
                   : copy.swapSubtractFeesLabel,
@@ -386,9 +386,9 @@ class SwapWalletPairField<T> extends StatelessWidget {
         return null;
       },
       builder: (field) {
-        final card = BullTransferPairCard(
+        return BullTransferPairCard(
           loading: loading,
-          attachBottom: attached != null,
+          attachedDestination: attached,
           errorText: field.errorText,
           from: BullTransferParty(
             directionLabel: sourceLabel,
@@ -432,32 +432,6 @@ class SwapWalletPairField<T> extends StatelessWidget {
                 ),
           switchTooltip: switchTooltip,
           onSwitch: onSwitch,
-        );
-        if (attached == null) return card;
-        final error = field.errorText;
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            card,
-            attached,
-            if (error != null) ...[
-              const Gap(BullSpacing.xxs),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: BullSpacing.sm),
-                child: Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    error,
-                    style: context.bullType.label.copyWith(
-                      fontWeight: FontWeight.w400,
-                      color: context.bull.error,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ],
         );
       },
     );
@@ -584,7 +558,6 @@ class SwapAvailableBalance extends StatelessWidget {
   final int? sats;
   final bool loading;
   final VoidCallback? onMax;
-
   const SwapAvailableBalance({
     super.key,
     required this.unit,
@@ -630,37 +603,6 @@ class SwapAvailableBalance extends StatelessWidget {
             ),
           ),
         ),
-      ],
-    );
-  }
-}
-
-class _SwapToggle extends StatelessWidget {
-  final String label;
-  final bool value;
-  final ValueChanged<bool>? onChanged;
-
-  const _SwapToggle({required this.label, required this.value, this.onChanged});
-
-  @override
-  Widget build(BuildContext context) {
-    final disabled = onChanged == null;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Expanded(
-          child: ExcludeSemantics(
-            child: Text(
-              label,
-              style: context.bullType.body.copyWith(
-                fontWeight: FontWeight.w500,
-                color: disabled ? context.bull.textMuted : context.bull.text,
-              ),
-            ),
-          ),
-        ),
-        const Gap(BullSpacing.sm),
-        BullSwitch(value: value, semanticLabel: label, onChanged: onChanged),
       ],
     );
   }

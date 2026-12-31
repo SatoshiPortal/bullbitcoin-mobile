@@ -4,6 +4,7 @@ import 'package:network/src/electrum_settings/widgets/add_custom_server_bottom_s
 import 'package:network/src/electrum_settings/presentation/electrum_settings_bloc.dart';
 import 'package:network/src/tor_settings/presentation/tor_settings_cubit.dart';
 import 'package:network_pages/network_pages.dart';
+import 'package:bull_ui/bull_ui.dart' show BullSpacing;
 import 'package:primitives/primitives.dart' show ElectrumUrlParser;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -71,7 +72,10 @@ void main() {
     await tester.pumpAndSettle();
     final url = find.byType(NetworkServerUrlField);
     final ssl = find.byType(NetworkServerEncryptionOption);
-    expect(tester.getTopLeft(ssl).dy, tester.getBottomLeft(url).dy);
+    expect(
+      tester.getTopLeft(ssl).dy,
+      tester.getBottomLeft(url).dy + BullSpacing.md,
+    );
     expect(find.byType(NetworkServerHelp), findsNothing);
     expect(find.text('host:port, e.g. example.com:50001'), findsOneWidget);
     await tester.enterText(find.byType(TextFormField), 'abc');

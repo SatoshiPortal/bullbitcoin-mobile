@@ -64,25 +64,14 @@ class LogsFilterContent<T extends Object> extends StatelessWidget {
             onChanged: onSeverities,
           ),
         const Gap(BullSpacing.md),
-        Row(
-          children: [
-            Expanded(
-              child: BullButton.secondary(
-                size: BullButtonSize.small,
-                width: double.infinity,
-                label: dateLabel ?? loc.logsViewerFilterByDate,
-                onPressed: onDate,
-              ),
-            ),
-            if (onClearDate case final clear?) ...[
-              const Gap(BullSpacing.xxs),
-              IconButton(
-                tooltip: loc.logsViewerClearFilter,
-                onPressed: clear,
-                icon: Icon(Icons.clear, color: context.bull.primary),
-              ),
-            ],
-          ],
+        BullSelectorField(
+          label: loc.logsViewerFilterByDate,
+          value: dateLabel,
+          hint: loc.logsViewerFilterByDate,
+          indicator: BullIcons.calendarToday,
+          onTap: onDate,
+          onClear: onClearDate,
+          clearTooltip: loc.logsViewerClearFilter,
         ),
       ],
     );

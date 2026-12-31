@@ -5,16 +5,15 @@ import 'package:bull_ui/bull_ui.dart'
         BullDetailsTableItem,
         BullFadingLinearProgress,
         BullIcons,
-        BullIdentifierSheet,
         BullScaffold,
         BullSpacing,
         BullText,
         BullTextLink,
+        BullValueLink,
         BullThemeX,
         BullTypographyX,
         Gap,
-        SettingsPageBar,
-        bullShortIdentifier;
+        SettingsPageBar;
 import 'package:material_ui/material_ui.dart';
 
 typedef WalletDetailsFieldData = ({String label, String value, bool copyable});
@@ -161,20 +160,12 @@ class WalletDetailsPage extends StatelessWidget {
       return BullDetailsTableItem(
         label: field.label,
         mutedLabel: true,
-        displayWidget: BullTextLink(
-          text: bullShortIdentifier(field.value),
-          semanticsLabel: '${field.label}: ${field.value}',
+        displayWidget: BullValueLink(
+          value: field.value,
+          semanticsLabel: field.label,
           textAlign: TextAlign.end,
-          copyValue: field.value,
           copiedMessage: copiedMessage,
-          onLongPressHint: copyLabel,
-          onTap: () => BullIdentifierSheet.show(
-            context,
-            title: field.label,
-            value: field.value,
-            copyLabel: copyLabel,
-            copiedMessage: copiedMessage,
-          ),
+          copyLabel: copyLabel,
         ),
       );
     }

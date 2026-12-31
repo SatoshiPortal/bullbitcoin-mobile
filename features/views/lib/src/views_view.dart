@@ -121,7 +121,7 @@ final class _NameSheetState extends State<_NameSheet> {
             ),
           ),
           const SizedBox(height: 16),
-          BullLabeledTextInput(
+          BullInputText(
             label: l10n.viewsNameLabel,
             value: _controller.text,
             controller: _controller,

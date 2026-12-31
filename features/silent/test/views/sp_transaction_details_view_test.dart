@@ -7,14 +7,13 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullAmountScope,
         BullAmountSnapshot,
-        BullButton,
         BullGlyph,
         BullGlyphShape,
-        BullIdentifierSheet,
+        BullValueLink,
+        BullValueSheet,
         BullIdentifierShareUnavailable,
         BullShareIdentifier,
         BullThemeX,
-        bullShortIdentifier,
         bullUiLocalizationsDelegate;
 import 'package:silent/src/views/sp_transaction_details_view.dart';
 import 'package:silent/src/domain/entities/sp_payment.dart';
@@ -217,10 +216,11 @@ void main() {
     );
     expect(find.byTooltip('Back'), findsOneWidget);
     expect(find.byTooltip('Share'), findsNothing);
-    await tester.tap(find.text(bullShortIdentifier(payment.txid)));
+    await tester.tap(_txIdLink(payment.txid));
     await tester.pumpAndSettle();
-    expect(find.byType(BullIdentifierSheet), findsOneWidget);
-    await tester.tap(find.text('SHARE'));
+    expect(find.byType(BullValueSheet), findsOneWidget);
+    await tester.tap(find.text('Share'));
+    await tester.pumpAndSettle();
     expect(shared, [payment.txid]);
   });
 
@@ -233,10 +233,10 @@ void main() {
             const Err(BullIdentifierShareUnavailable()),
       ),
     );
-    await tester.tap(find.text(bullShortIdentifier(incomingPayment.txid)));
+    await tester.tap(_txIdLink(incomingPayment.txid));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('SHARE'));
-    await tester.pump();
+    await tester.tap(find.text('Share'));
+    await tester.pumpAndSettle();
     expect(find.text('Oops! Something went wrong'), findsOneWidget);
     await tester.pump(const Duration(seconds: 4));
   });
@@ -260,9 +260,9 @@ void main() {
         child: _buildPage(cubit, incomingPayment),
       ),
     );
-    await tester.tap(find.text(bullShortIdentifier(txid)));
+    await tester.tap(_txIdLink(txid));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(BullButton, 'VIEW IN EXPLORER'));
+    await tester.tap(find.text('View in explorer'));
     await tester.pumpAndSettle();
     expect(find.text('Oops! Something went wrong'), findsOneWidget);
     await tester.pump(const Duration(seconds: 4));
@@ -271,13 +271,10 @@ void main() {
   testWidgets('opens the full txid in an identifier sheet', (tester) async {
     await tester.pumpWidget(_buildPage(cubit, incomingPayment));
 
-    await tester.tap(find.text(bullShortIdentifier(incomingPayment.txid)));
+    await tester.tap(_txIdLink(incomingPayment.txid));
     await tester.pumpAndSettle();
-    final sheet = tester.widget<BullIdentifierSheet>(
-      find.byType(BullIdentifierSheet),
-    );
+    final sheet = tester.widget<BullValueSheet>(find.byType(BullValueSheet));
     expect(sheet.value, incomingPayment.txid);
-    expect(sheet.splitTransactionId, isTrue);
   });
   for (final network in [null, BitcoinNetwork.regtest, BitcoinNetwork.signet]) {
     testWidgets('unknown or unsupported $network has no explorer', (
@@ -291,15 +288,10 @@ void main() {
         amountSat: Sats.fromInt(5),
       );
       await tester.pumpWidget(_buildPage(cubit, payment));
-      await tester.tap(find.text(bullShortIdentifier(payment.txid)));
+      await tester.tap(_txIdLink(payment.txid));
       await tester.pumpAndSettle();
       expect(find.byType(SelectableText), findsOneWidget);
-      expect(
-        tester
-            .widget<BullIdentifierSheet>(find.byType(BullIdentifierSheet))
-            .onExplorer,
-        isNull,
-      );
+      expect(find.text('View in explorer'), findsNothing);
     });
   }
   for (final network in [BitcoinNetwork.mainnet, BitcoinNetwork.testnet]) {
@@ -356,23 +348,25 @@ void main() {
           child: _buildPage(cubit, payment),
         ),
       );
-      await tester.tap(find.text(bullShortIdentifier(txid)));
+      await tester.tap(_txIdLink(txid));
       await tester.pumpAndSettle();
-      final sheetFinder = find.byType(BullIdentifierSheet);
-      final sheet = tester.widget<BullIdentifierSheet>(sheetFinder);
-      await tester.tap(
-        find.widgetWithText(BullButton, sheet.copyLabel.toUpperCase()),
-      );
+      final sheetFinder = find.byType(BullValueSheet);
+      final sheet = tester.widget<BullValueSheet>(sheetFinder);
+      await tester.tap(find.text(sheet.copyLabel));
       await tester.pumpAndSettle();
       // Let the copy-confirmation snack bar's auto-dismiss timer expire.
       await tester.pump(const Duration(seconds: 4));
       expect(copied, txid);
-      final explorer = sheet.explorerLabel;
-      expect(explorer, isNotNull);
-      if (explorer == null) return;
-      await tester.tap(find.widgetWithText(BullButton, explorer.toUpperCase()));
+      expect(sheetFinder, findsNothing);
+      await tester.tap(_txIdLink(txid));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('View in explorer'));
       await tester.pumpAndSettle();
       verify(() => links.transaction(txid, network: network)).called(1);
     });
   }
 }
+
+Finder _txIdLink(String value) => find.byWidgetPredicate(
+  (widget) => widget is BullValueLink && widget.value == value,
+);

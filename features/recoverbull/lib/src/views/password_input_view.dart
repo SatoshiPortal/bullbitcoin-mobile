@@ -204,10 +204,6 @@ class _PasswordInputViewState extends State<PasswordInputView>
       RecoverBullFlow.viewVaultKey || RecoverBullFlow.settings =>
         context.loc.recoverbullEnterToView(inputTypeString),
     };
-    final borderDecoration = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(context.bullShapes.input),
-      borderSide: BorderSide(color: context.bull.border),
-    );
 
     return Scaffold(
       appBar: RecoverBullAppBar(title: title),
@@ -241,10 +237,10 @@ class _PasswordInputViewState extends State<PasswordInputView>
                                           context
                                               .read<VaultFlowCubit>()
                                               .offersFolderRestore)))
-                                BullListRow(
-                                  title:
+                                BullSwitchField(
+                                  label:
                                       context.loc.recoverbullDriveRestoreSwitch,
-                                  subtitle:
+                                  helper:
                                       context
                                           .read<VaultFlowCubit>()
                                           .hasReadFolder
@@ -252,17 +248,12 @@ class _PasswordInputViewState extends State<PasswordInputView>
                                       : context
                                             .loc
                                             .recoverbullDriveRestoreSwitchDetail,
-                                  trailing: BullSwitch(
-                                    value: state.restoreDriveData,
-                                    semanticLabel: context
-                                        .loc
-                                        .recoverbullDriveRestoreSwitch,
-                                    onChanged: state.busy
-                                        ? null
-                                        : context
-                                              .read<VaultFlowCubit>()
-                                              .setRestoreDriveData,
-                                  ),
+                                  value: state.restoreDriveData,
+                                  onChanged: state.busy
+                                      ? null
+                                      : context
+                                            .read<VaultFlowCubit>()
+                                            .setRestoreDriveData,
                                 ),
                               SizedBox(
                                 height: 50,
@@ -278,92 +269,72 @@ class _PasswordInputViewState extends State<PasswordInputView>
                                 ),
                               ),
                               const Gap(12),
-                              BullText(
-                                confirming
-                                    ? context.loc.recoverbullConfirmInput(
-                                        inputTypeString,
-                                      )
-                                    : inputTypeString,
-                                textAlign: .start,
-                                style: context.bullType.caption.copyWith(
-                                  color: context.bull.textMuted,
-                                ),
-                              ),
-                              const Gap(2),
                               _gated(
                                 context,
-                                (_) => ExcludeSemantics(
-                                  child: TextFormField(
-                                    controller: _inputController,
-                                    obscureText: _isObscured,
-                                    readOnly: _inputType == InputType.pin,
-                                    enableSuggestions: false,
-                                    autocorrect: false,
-                                    smartQuotesType: SmartQuotesType.disabled,
-                                    smartDashesType: SmartDashesType.disabled,
-                                    textAlignVertical: TextAlignVertical.center,
-                                    autovalidateMode:
-                                        AutovalidateMode.onUserInteraction,
-                                    style: context.bullType.subtitle
-                                        .copyWith(fontWeight: FontWeight.w400)
-                                        .copyWith(
-                                          color: context.bull.onSurface,
-                                        ),
-                                    validator: (value) {
-                                      if (_inputType == InputType.vaultKey) {
-                                        return value == null || value.isEmpty
-                                            ? context
-                                                  .loc
-                                                  .recoverbullPasswordRequired
-                                            : null;
+                                (_) => BullTextFormField(
+                                  labelText: confirming
+                                      ? context.loc.recoverbullConfirmInput(
+                                          inputTypeString,
+                                        )
+                                      : inputTypeString,
+                                  controller: _inputController,
+                                  obscureText: _isObscured,
+                                  protectValue: true,
+                                  readOnly: _inputType == InputType.pin,
+                                  enableSuggestions: false,
+                                  autocorrect: false,
+                                  smartQuotesType: SmartQuotesType.disabled,
+                                  smartDashesType: SmartDashesType.disabled,
+                                  textAlignVertical: TextAlignVertical.center,
+                                  autovalidateMode:
+                                      AutovalidateMode.onUserInteraction,
+                                  style: context.bullType.subtitle
+                                      .copyWith(fontWeight: FontWeight.w400)
+                                      .copyWith(color: context.bull.onSurface),
+                                  validator: (value) {
+                                    if (_inputType == InputType.vaultKey) {
+                                      return value == null || value.isEmpty
+                                          ? context
+                                                .loc
+                                                .recoverbullPasswordRequired
+                                          : null;
+                                    }
+                                    if (flow != RecoverBullFlow.secureVault) {
+                                      return value == null || value.isEmpty
+                                          ? context
+                                                .loc
+                                                .recoverbullPasswordRequired
+                                          : null;
+                                    }
+                                    if (confirming) {
+                                      if (value == null || value.isEmpty) {
+                                        return context.loc
+                                            .recoverbullReenterRequired(
+                                              inputTypeString,
+                                            );
                                       }
-                                      if (flow != RecoverBullFlow.secureVault) {
-                                        return value == null || value.isEmpty
-                                            ? context
-                                                  .loc
-                                                  .recoverbullPasswordRequired
-                                            : null;
-                                      }
-                                      if (confirming) {
-                                        if (value == null || value.isEmpty) {
-                                          return context.loc
-                                              .recoverbullReenterRequired(
-                                                inputTypeString,
-                                              );
-                                        }
-                                        final error = _validatePassword(
-                                          context,
-                                          value,
-                                        );
-                                        if (error != null) return error;
-                                        return value == _validatedPassword
-                                            ? null
-                                            : context
-                                                  .loc
-                                                  .recoverbullPasswordMismatch;
-                                      }
-                                      return _validatePassword(context, value);
-                                    },
-                                    decoration: InputDecoration(
-                                      suffixIcon: IconButton(
-                                        padding: const EdgeInsets.all(5),
-                                        icon: _isObscured
-                                            ? const Icon(
-                                                Icons.visibility_outlined,
-                                              )
-                                            : const Icon(
-                                                Icons.visibility_off_outlined,
-                                              ),
-                                        onPressed: () => setState(
-                                          () => _isObscured = !_isObscured,
-                                        ),
-                                      ),
-                                      border: borderDecoration,
-                                      enabledBorder: borderDecoration,
-                                      focusedBorder: borderDecoration,
-                                      disabledBorder: borderDecoration,
-                                      contentPadding: const EdgeInsets.all(16),
-                                      errorMaxLines: 4,
+                                      final error = _validatePassword(
+                                        context,
+                                        value,
+                                      );
+                                      if (error != null) return error;
+                                      return value == _validatedPassword
+                                          ? null
+                                          : context
+                                                .loc
+                                                .recoverbullPasswordMismatch;
+                                    }
+                                    return _validatePassword(context, value);
+                                  },
+                                  action: BullInputAction(
+                                    icon: _isObscured
+                                        ? BullIcons.visibility
+                                        : BullIcons.visibilityOff,
+                                    tooltip: _isObscured
+                                        ? context.loc.recoverbullPassphraseShow
+                                        : context.loc.recoverbullPassphraseHide,
+                                    onPressed: () => setState(
+                                      () => _isObscured = !_isObscured,
                                     ),
                                   ),
                                 ),

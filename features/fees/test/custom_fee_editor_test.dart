@@ -35,6 +35,12 @@ void main() {
     focusNode: focus,
   );
 
+  testWidgets('fee unit uses the same size as its number', (tester) async {
+    await tester.pumpWidget(shell(editor()));
+    final field = tester.widget<BullInputText>(find.byType(BullInputText));
+    expect(field.suffixStyle?.fontSize, field.style?.fontSize);
+  });
+
   testWidgets('invalid keyboard completion retains focus and raw input', (
     tester,
   ) async {

@@ -21,6 +21,7 @@ import 'package:bull_pricer/bull_pricer.dart'
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAmount,
+        BullAmountInput,
         BullAmountHero,
         BullAmountSnapshot,
         BullAmountSign,
@@ -31,7 +32,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullFeeSheet,
         BullIcons,
         BullInfoBar,
-        BullInputText,
         BullPaymentTransition,
         BullSuccessScreen,
         BullTopBar,
@@ -131,14 +131,23 @@ void main() {
       rig.funding
         ..prepared = Ok(prepared(amount: minimum))
         ..observed = Ok(prepared(amount: minimum));
-      final field = tester.widget<BullInputText>(find.byType(BullInputText));
+      final field = tester.widget<BullAmountInput>(
+        find.byType(BullAmountInput),
+      );
       // The refused minimum is now checked while typing.
-      field.onChanged('1000');
+      final edit =
+          field.onRawChanged ??
+          (throw StateError('Expected the amount editor'));
+      edit('1000');
       await tester.pump();
       expect(button(tester, 'Continue').disabled, true);
-      tester
-          .widget<BullInputText>(find.byType(BullInputText))
-          .onChanged('$minimum');
+      final updated = tester.widget<BullAmountInput>(
+        find.byType(BullAmountInput),
+      );
+      final editUpdated =
+          updated.onRawChanged ??
+          (throw StateError('Expected the amount editor'));
+      editUpdated('$minimum');
       await tester.pump();
       button(tester, 'Continue').onPressed();
       await tester.pumpAndSettle();
@@ -532,7 +541,10 @@ void main() {
     final gate = rig.funding.gate = Completer<void>();
     await tester.pumpWidget(app(rig.screen));
     await tester.pumpAndSettle();
-    tester.widget<BullInputText>(find.byType(BullInputText)).onChanged('1000');
+    final field = tester.widget<BullAmountInput>(find.byType(BullAmountInput));
+    final edit =
+        field.onRawChanged ?? (throw StateError('Expected the amount editor'));
+    edit('1000');
     await tester.pump();
     button(tester, 'Continue').onPressed();
     await tester.pump();
@@ -540,7 +552,10 @@ void main() {
     // Still the amount screen with its amount, not a loading page.
     expect(find.byType(ArkBoardAmountView), findsOneWidget);
     expect(
-      tester.widget<BullInputText>(find.byType(BullInputText)).value,
+      tester
+          .widget<BullAmountInput>(find.byType(BullAmountInput))
+          .amountController
+          .text,
       '1000',
     );
     expect(button(tester, 'Continue').disabled, true);

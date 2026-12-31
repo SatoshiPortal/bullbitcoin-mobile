@@ -6,6 +6,10 @@ import 'package:exchange_pages/exchange_pages.dart'
         ExchangeDashboardPage,
         ExchangeDashboardToggleTile,
         ExchangeDashboardTop,
+        ExchangeAmountPage,
+        ExchangeOrderBalanceChoice,
+        ExchangeOrderBalanceRole,
+        ExchangeRecurringBuyReviewPage,
         ExchangeDefaultWalletEditPage,
         ExchangeDefaultWalletsEditor,
         ExchangeDefaultWalletsPage,
@@ -71,6 +75,93 @@ void _testPage(String description, WidgetTesterCallback body) {
 }
 
 void main() {
+  for (final scale in [1.0, 1.3]) {
+    _testPage('order summary scrolls above the pinned review at $scale', (
+      tester,
+    ) async {
+      const lastLine = Key('last summary line');
+      await _mount(
+        tester,
+        ExchangeAmountPage(
+          title: 'Buy',
+          onBack: _noop,
+          amount: const SizedBox(height: 200),
+          rows: const [
+            SizedBox(height: 64, child: Text('Pay with CAD balance')),
+            SizedBox(height: 64, child: Text('Send to Secure Bitcoin')),
+          ],
+          notices: const [
+            BullNotice(
+              key: lastLine,
+              title: 'Order summary',
+              body: 'You will buy bitcoin with your CAD balance. Your bitcoin will be sent to your Secure Bitcoin wallet. This final summary line must remain readable.',
+            ),
+          ],
+          actionLabel: 'Review',
+          onAction: _noop,
+        ),
+      );
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -1000),
+      );
+      await tester.pumpAndSettle();
+      final summary = tester.getRect(find.byKey(lastLine));
+      final review = tester.getRect(find.byType(BullButton));
+      expect(review.top, lessThan(844));
+      expect(review.bottom, lessThanOrEqualTo(844));
+      expect(
+        summary.bottom,
+        lessThanOrEqualTo(review.top),
+        reason: 'The whole summary must clear the pinned Review button',
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  _testPage('review values and a single balance stay detail rows', (
+    tester,
+  ) async {
+    await _mount(
+      tester,
+      Scaffold(
+        body: ExchangeOrderBalanceChoice<String>(
+          role: ExchangeOrderBalanceRole.payWith,
+          value: 'CAD',
+          choices: const [
+            (
+              value: 'CAD',
+              label: 'CAD balance',
+              subtitle: null,
+              leading: null,
+              dividerBefore: false,
+            ),
+          ],
+          onChanged: null,
+        ),
+      ),
+    );
+    expect(find.byType(BullDropdown<String>), findsNothing);
+    expect(find.byType(BullSegmented), findsNothing);
+    expect(find.text('CAD balance'), findsOneWidget);
+
+    await _mount(
+      tester,
+      ExchangeRecurringBuyReviewPage(
+        amount: '120.00 CAD',
+        frequency: 'every week',
+        currency: 'CAD',
+        destination: 'Secure Bitcoin',
+        address: 'tb1qa7jw5vxv0gak4tjwf6m4l9kmc34mr89usc2v2p',
+        onBack: _noop,
+      ),
+    );
+    expect(find.byType(BullDropdown<String>), findsNothing);
+    expect(find.text('CAD balance'), findsOneWidget);
+    expect(find.text('Secure Bitcoin'), findsOneWidget);
+    expect(find.byType(BullCopyValue), findsOneWidget);
+  });
+
   _testPage('limit orders row opens on a full-width tap', (tester) async {
     var opens = 0;
     await _mount(

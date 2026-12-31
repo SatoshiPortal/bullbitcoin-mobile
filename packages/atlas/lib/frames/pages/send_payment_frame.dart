@@ -7,9 +7,6 @@ import 'package:atlas/frames/send_fixtures.dart';
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:atlas/viewer/atlas_amount_preview.dart';
 import 'package:atlas/viewer/atlas_identifier_sheet.dart';
-import 'package:bull_ui/bull_ui.dart' show BullTypographyX, copyWithFeedback;
-import 'package:address_view_pages/address_view_pages.dart'
-    show AddressViewLocalizations, ReceiveAddressText;
 import 'package:overview_pages/overview_pages.dart' show WalletEmptySlot;
 import 'package:send_pages/send_pages.dart'
     show
@@ -97,14 +94,15 @@ class SendPaymentFrame extends StatelessWidget {
     final next = fixture.nextVariant;
     final onContinue = next == null ? null : () => _select(context, next);
     final address = SendAddressInput(
-      showLabel: fixture.standalone,
       value: fixture.value,
       enabled: true,
       onInput: (_) {},
-      onPaste: () {},
       onScan: () =>
           AtlasLink.follow(context, AtlasNavigationAction.scanRecipientQr),
-      validAddress: next == null ? null : _addressText(context, fixture.value),
+      recognised: next != null,
+      valueActions: fixture.kind == .bitcoin || fixture.kind == .liquid
+          ? atlasIdentifierActions(context)
+          : const [],
       error: fixture.error,
       kind: fixture.kind,
       amountSat: fixture.amountSat,
@@ -216,22 +214,6 @@ class SendPaymentFrame extends StatelessWidget {
     );
   }
 
-  ReceiveAddressText _addressText(BuildContext context, String value) =>
-      ReceiveAddressText(
-        value,
-        style: context.bullType.body,
-        onCopy: () => copyWithFeedback(
-          context,
-          value,
-          AddressViewLocalizations.of(context).copiedToClipboard,
-        ),
-        onOpen: () => showAtlasIdentifier(
-          context,
-          title: AddressViewLocalizations.of(context).addressViewerTitle,
-          value: value,
-        ),
-      );
-
   PaymentReviewPage _confirm(BuildContext context, SendAmountFixture fixture) {
     final demo = AtlasWalletScope.of(context);
     return PaymentReviewPage(
@@ -256,13 +238,9 @@ class SendPaymentFrame extends StatelessWidget {
             value: fixture.address,
             amountSat: null,
             conversion: null,
-            onOpen: fixture.invoice
-                ? null
-                : (title) => showAtlasIdentifier(
-                    context,
-                    title: title,
-                    value: fixture.address,
-                  ),
+            actions: fixture.invoice
+                ? const []
+                : atlasIdentifierActions(context),
           ),
         ],
         walletLabel: demoWallet(fixture.walletId)?.title,
@@ -275,7 +253,6 @@ class SendPaymentFrame extends StatelessWidget {
         swapFeeSheet: fixture.invoice,
         lightningSwapExplanation: fixture.invoice,
       ),
-      onNote: _inert,
       onBack: () => _select(context, fixture.amountVariant),
       footer: const PaymentReviewAction(kind: .confirm, onPressed: null),
     );

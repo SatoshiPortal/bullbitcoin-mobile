@@ -101,29 +101,31 @@ enum SendDestinationKind {
 enum SendDestinationError { invalid, unsupportedQr }
 
 class SendAddressInput extends StatelessWidget {
-  final bool showLabel;
   final String value;
   final bool enabled;
   final ValueChanged<String> onInput;
-  final VoidCallback onPaste;
   final VoidCallback onScan;
-  final Widget? validAddress;
+  final bool recognised;
+  final String? recognisedDisplayValue;
+  final List<BullValueAction> valueActions;
   final SendDestinationError? error;
   final SendDestinationKind kind;
   final int? amountSat;
+  final String? uriLabel;
 
   const SendAddressInput({
     super.key,
-    required this.showLabel,
     required this.value,
     required this.enabled,
     required this.onInput,
-    required this.onPaste,
     required this.onScan,
-    required this.validAddress,
+    required this.recognised,
+    this.recognisedDisplayValue,
+    this.valueActions = const [],
     required this.error,
     required this.kind,
     required this.amountSat,
+    this.uriLabel,
   });
 
   @override
@@ -138,30 +140,32 @@ class SendAddressInput extends StatelessWidget {
       .psbt => copy.sendPsbtRequest,
     };
     final amount = amountSat;
+    final details = [
+      if (amount != null && amount > 0)
+        kind == .lightningInvoice
+            ? copy.sendLightningInvoiceAmount(amount)
+            : copy.destinationAmountFromQr(kindLabel, amount),
+      if (uriLabel?.trim() case final label? when label.isNotEmpty) label,
+    ];
     return BullPaymentDestinationInput(
-      label: showLabel ? copy.sendRecipientAddress : null,
+      label: copy.sendRecipientAddress,
       value: value,
       enabled: enabled,
       hint: copy.sendPasteAddressOrInvoice,
       onChanged: onInput,
       onCommitted: onInput,
-      pasteLabel: MaterialLocalizations.of(context).pasteButtonLabel,
       scanLabel: copy.silentScan,
       clearLabel: copy.silentClearButton,
-      onClear: () => onInput(''),
-      onPaste: onPaste,
       onScan: onScan,
-      validAddress: validAddress,
+      recognised: recognised,
+      recognisedDisplayValue: recognisedDisplayValue,
+      valueActions: valueActions,
       error: switch (error) {
         .invalid => copy.sendErrorInvalidAddressOrInvoice,
         .unsupportedQr => copy.sendErrorUnsupportedQrCodeFormat,
         null => null,
       },
-      kind: amount == null || amount <= 0
-          ? kindLabel
-          : kind == .lightningInvoice
-          ? copy.sendLightningInvoiceAmount(amount)
-          : copy.destinationAmountFromQr(kindLabel, amount),
+      kind: details.isEmpty ? null : details.join(' · '),
     );
   }
 }

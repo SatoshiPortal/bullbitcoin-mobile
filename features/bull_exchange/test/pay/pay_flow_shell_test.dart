@@ -17,10 +17,11 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullActionStack,
+        BullBottomSheet,
         BullButton,
+        BullCopyValue,
         BullDetailsTableItem,
-        BullIdentifierSheet,
-        bullShortIdentifier,
+        BullValueSheet,
         bullUiLocalizationsDelegate;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
@@ -184,6 +185,7 @@ void main() {
     var loc = await _pump(tester, payAmountState);
     expect(find.text(loc.payToRecipient(name).toUpperCase()), findsOneWidget);
     expect(find.text(loc.payMessageOptional), findsOneWidget);
+    expect(find.text(loc.payMessageOptional.toUpperCase()), findsOneWidget);
     expect(buttonLabeled(loc.payNext), findsOneWidget);
 
     loc = await _pump(tester, paySourceState);
@@ -313,11 +315,15 @@ void main() {
     ]);
     expect(review, isA<PayOrdering>());
     await _pump(tester, review);
-    // Read as words, checked before Confirm: never cut in the middle.
-    expect(find.text('satoshi@example.com'), findsOneWidget);
-    await tester.tap(find.text('satoshi@example.com'));
+    // The full email remains the copy payload, regardless of row width.
+    final email = find.byWidgetPredicate(
+      (widget) =>
+          widget is BullCopyValue && widget.value == 'satoshi@example.com',
+    );
+    expect(email, findsOneWidget);
+    await tester.longPress(email);
     await tester.pump();
-    expect(find.byType(BullIdentifierSheet), findsNothing);
+    expect(find.byType(BullBottomSheet), findsNothing);
     await tester.pump(const Duration(seconds: 5));
   });
 
@@ -326,13 +332,14 @@ void main() {
   ) async {
     await _pump(tester, payReviewState);
     const account = '001-12345-1234567';
-    expect(find.text(bullShortIdentifier(account)), findsOneWidget);
-    await tester.tap(find.text(bullShortIdentifier(account)));
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) => widget is BullCopyValue && widget.value == account,
+      ),
+    );
     await tester.pumpAndSettle();
     expect(
-      tester
-          .widget<BullIdentifierSheet>(find.byType(BullIdentifierSheet))
-          .value,
+      tester.widget<BullValueSheet>(find.byType(BullValueSheet)).value,
       account,
     );
   });

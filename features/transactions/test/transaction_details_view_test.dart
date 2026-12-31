@@ -726,14 +726,16 @@ void main() {
         );
         await tester.tap(find.text(record.destination));
         await tester.pumpAndSettle();
-        final sheet = tester.widget<BullIdentifierSheet>(
-          find.byType(BullIdentifierSheet),
+        expect(find.byType(BullSheetContent), findsOneWidget);
+        expect(
+          find.widgetWithText(SelectableText, record.destination),
+          findsOneWidget,
         );
-        expect(sheet.value, record.destination);
+        final explorerAction = find.text('View in explorer');
         if (explorer == null) {
-          expect(sheet.onExplorer, isNull);
+          expect(explorerAction, findsNothing);
         } else {
-          await tester.tap(button('View in explorer'));
+          await tester.tap(explorerAction);
           await tester.pumpAndSettle();
           verify(() => links.address(record.destination, network: explorer))
               .called(1);
@@ -806,10 +808,15 @@ void main() {
         ),
         findsOneWidget,
       );
-      await tester.tap(find.text(bullShortIdentifier(txid)));
+      await tester.tap(
+        find.byWidgetPredicate(
+          (widget) => widget is BullTextLink && widget.text == txid,
+        ),
+      );
       await tester.pumpAndSettle();
-      expect(find.byType(BullIdentifierSheet), findsOneWidget);
-      await tester.tap(find.text('SHARE'));
+      expect(find.byType(BullSheetContent), findsOneWidget);
+      await tester.tap(find.text('Share'));
+      await tester.pumpAndSettle();
       expect(shared, [txid]);
     });
   }
@@ -834,10 +841,15 @@ void main() {
       },
     );
     expect(find.byTooltip('Share'), findsNothing);
-    await tester.tap(find.text(bullShortIdentifier(address)));
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) => widget is BullTextLink && widget.text == address,
+      ),
+    );
     await tester.pumpAndSettle();
-    expect(find.byType(BullIdentifierSheet), findsOneWidget);
-    await tester.tap(find.text('SHARE'));
+    expect(find.byType(BullSheetContent), findsOneWidget);
+    await tester.tap(find.text('Share'));
+    await tester.pumpAndSettle();
     expect(shared, [address]);
   });
 
@@ -899,15 +911,24 @@ void main() {
           extra: extra,
           shareIdentifier: (_, _) async => const Ok(null),
         );
-        expect(find.text(bullShortIdentifier(change)), findsNothing);
-        await tester.tap(find.text(bullShortIdentifier(address)));
-        await tester.pumpAndSettle();
-        final sheet = tester.widget<BullIdentifierSheet>(
-          find.byType(BullIdentifierSheet),
+        expect(
+          find.byWidgetPredicate(
+            (widget) => widget is BullTextLink && widget.text == change,
+          ),
+          findsNothing,
         );
-        expect(sheet.value, address);
+        await tester.tap(
+          find.byWidgetPredicate(
+            (widget) => widget is BullTextLink && widget.text == address,
+          ),
+        );
+        await tester.pumpAndSettle();
+        final sheet = tester.widget<BullSheetContent>(
+          find.byType(BullSheetContent),
+        );
+        expect(find.widgetWithText(SelectableText, address), findsOneWidget);
         expect(sheet.title, extra == null ? 'Non-private address' : 'Address');
-        await tester.tap(find.text('COPY'));
+        await tester.tap(find.text('Copy'));
         // The copy confirmation schedules its own dismissal.
         await tester.pump();
         await tester.pump(const Duration(seconds: 3));
@@ -944,11 +965,11 @@ void main() {
       },
     );
     expect(find.byTooltip('Share'), findsNothing);
-    await tester.tap(find.text(order.orderNumber.toString()));
+    await tester.longPress(find.text(order.orderNumber.toString()));
     await tester.pump();
     expect(copied, [order.orderNumber.toString()]);
     expect(shared, isEmpty);
-    expect(find.byType(BullIdentifierSheet), findsNothing);
+    expect(find.byType(BullSheetContent), findsNothing);
     await tester.pump(const Duration(seconds: 4));
   });
 

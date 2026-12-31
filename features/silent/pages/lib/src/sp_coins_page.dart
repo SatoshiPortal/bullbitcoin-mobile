@@ -131,8 +131,13 @@ class SpCoinsPage extends StatelessWidget {
       title: subtitle,
       value: amount,
       showChevron: false,
-      tapLabel: loc.silentCoinInspectLabel(truncatedOutpoint, amount),
-      onTap: () => BullIdentifierSheet.show(
+      tapLabel: loc.silentCoinInspectLabel(outpoint, amount),
+      longPressAction: (
+        label: loc.copyDialogButton,
+        onPressed: () =>
+            copyWithFeedback(context, outpoint, loc.copiedToClipboard),
+      ),
+      onTap: () => BullValueSheet.show(
         context,
         title: loc.coinsTitle,
         value: outpoint,

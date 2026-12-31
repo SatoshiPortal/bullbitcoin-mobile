@@ -165,8 +165,8 @@ void main() {
     await _openServers(tester);
 
     expect(find.text('Network'), findsOneWidget);
-    expect(find.text('Blindbit URL'), findsOneWidget);
-    expect(find.text('Electrum URL'), findsOneWidget);
+    expect(find.text('BLINDBIT URL'), findsOneWidget);
+    expect(find.text('ELECTRUM URL'), findsOneWidget);
   });
 
   testWidgets('network is read-only after wallet creation', (tester) async {

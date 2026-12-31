@@ -1,11 +1,54 @@
 import 'package:ark_pages/ark_pages.dart';
-import 'package:bull_ui/bull_ui.dart' show BullIdentifierSheet;
+import 'package:bull_ui/bull_ui.dart' show BullAmountInput, BullValueSheet;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show EditableText;
 
 import 'ark_test_app.dart';
 
 void main() {
+  testWidgets(
+    'Lightning amount has one boxed label and one approximation sign',
+    (tester) async {
+      await mountArk(
+        tester,
+        ArkReceivePage(
+          data: const ArkReceiveData(
+            lightning: true,
+            loading: false,
+            destination: null,
+            destinationKind: null,
+            failure: null,
+            hidden: false,
+          ),
+          amountInput: ArkReceiveAmountField(
+            input: '25000',
+            readOnly: false,
+            equivalent: const ArkFiat(value: 25, currencyCode: 'USD'),
+            onAmountChanged: (_) {},
+          ),
+          onBack: () {},
+          onSelect: (_) {},
+          onGenerate: null,
+        ),
+      );
+      final box = find.byType(BullAmountInput);
+      final caption = tester.getRect(find.text('AMOUNT'));
+      expect(tester.getRect(box).contains(caption.center), isTrue);
+      expect(
+        caption.bottom,
+        lessThan(tester.getTopLeft(find.byType(EditableText)).dy),
+      );
+      expect(find.text('Amount'), findsNothing);
+      expect(find.text('≈ 25.00 USD'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('≈ 25.00 USD')).dx,
+        tester.getTopLeft(box).dx,
+      );
+      expect(find.textContaining('≈ ~'), findsNothing);
+    },
+  );
+
   testWidgets(
     'receive displays a labelled QR, opens its address and copies it',
     (tester) async {
@@ -38,7 +81,7 @@ void main() {
         ),
       );
       expect(find.bySemanticsLabel('Ark address'), findsOneWidget);
-      final address = find.bySemanticsLabel('Address: atlas-demo-address');
+      final address = find.bySemanticsLabel('Address, atlas-demo-address');
       expect(address, findsOneWidget);
       await tester.longPress(address);
       expect(copied, ['atlas-demo-address']);
@@ -46,9 +89,7 @@ void main() {
       await tester.tap(address);
       await tester.pumpAndSettle();
       expect(
-        tester
-            .widget<BullIdentifierSheet>(find.byType(BullIdentifierSheet))
-            .value,
+        tester.widget<BullValueSheet>(find.byType(BullValueSheet)).value,
         'atlas-demo-address',
       );
     },
@@ -80,7 +121,7 @@ void main() {
       ),
     );
     expect(
-      find.bySemanticsLabel('Invoice: lnbcrt-demo-invoice'),
+      find.bySemanticsLabel('Invoice, lnbcrt-demo-invoice'),
       findsOneWidget,
     );
     expect(find.text('40'), findsOneWidget);
@@ -113,7 +154,7 @@ void main() {
       ),
     );
     expect(
-      find.bySemanticsLabel('Invoice: lnbcrt-demo-invoice'),
+      find.bySemanticsLabel('Invoice, lnbcrt-demo-invoice'),
       findsOneWidget,
     );
     expect(find.text('40'), findsNothing);

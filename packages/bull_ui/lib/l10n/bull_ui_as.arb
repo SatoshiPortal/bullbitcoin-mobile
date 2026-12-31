@@ -104,5 +104,6 @@
   "sendErrorAmountBelowDust": "পৰিমাণটো এই লেনদেনৰ বাবে অনুমোদিত ন্যূনতম পৰিমাণতকৈ কম।",
   "filters": "ফিল্টাৰ",
   "filtersReset": "ৰিছেট",
-  "filtersAll": "সকলো"
+  "filtersAll": "সকলো",
+  "editValueAction": "সম্পাদনা"
 }

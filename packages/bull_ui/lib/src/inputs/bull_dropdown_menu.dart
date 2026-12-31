@@ -39,16 +39,13 @@ Future<int?> showBullDropdownMenu<T>({
   return showMenu<int>(
     context: anchor,
     position: position,
-    color: colors.surface,
+    color: colors.cardBackground,
     surfaceTintColor: colors.transparent,
     elevation: 0,
     menuPadding: const EdgeInsets.symmetric(vertical: BullSpacing.xs),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(shapes.input),
-      side: BorderSide(
-        color: colors.primary.withValues(alpha: 0.15),
-        width: 0.5,
-      ),
+      side: BorderSide(color: colors.border, width: BullSizes.borderHairline),
     ),
     constraints: BoxConstraints(
       minWidth: matchAnchorWidth ? box.size.width : 0,

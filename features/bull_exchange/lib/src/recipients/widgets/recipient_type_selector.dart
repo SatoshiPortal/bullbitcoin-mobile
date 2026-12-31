@@ -33,7 +33,7 @@ class RecipientTypeSelector extends StatelessWidget {
     // Prototype `ex-recipient`: a Method row under Country, listing only
     // that country's methods; the form below follows the pick.
     return BullDropdown<RecipientType>(
-      caption: context.loc.recipientsMethod,
+      label: context.loc.recipientsMethod,
       sheetTitle: context.loc.recipientsChooseMethod,
       hint: context.loc.recipientsChooseMethod,
       items: [

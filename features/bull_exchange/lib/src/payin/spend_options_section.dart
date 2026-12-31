@@ -16,7 +16,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullFadingLinearProgress,
         BullNotice,
         BullNoticeTone,
-        BullSwitch,
+        BullSwitchField,
         BullThemeX,
         BullTextLink,
         BullTypographyX,
@@ -218,30 +218,11 @@ class _PayjoinSwitch extends StatelessWidget {
     if (!section.payjoinOffered || spend is! SpendOptionsReady) {
       return const SizedBox.shrink();
     }
-    return Row(
-      children: [
-        Expanded(
-          child: ExcludeSemantics(
-            child: Text(
-              context.loc.payjoinUseToggle,
-              // Muted, as the labels of the rows around it.
-              style: context.bullType.body.copyWith(
-                color: context.bull.textMuted,
-              ),
-            ),
-          ),
-        ),
-        MergeSemantics(
-          child: Semantics(
-            label: context.loc.payjoinUseToggle,
-            child: BullSwitch(
-              value: spend.payjoin,
-              onChanged: (enabled) =>
-                  section.onEvent(SpendPayjoinChanged(enabled: enabled)),
-            ),
-          ),
-        ),
-      ],
+    return BullSwitchField(
+      label: context.loc.payjoinUseToggle,
+      value: spend.payjoin,
+      onChanged: (enabled) =>
+          section.onEvent(SpendPayjoinChanged(enabled: enabled)),
     );
   }
 }

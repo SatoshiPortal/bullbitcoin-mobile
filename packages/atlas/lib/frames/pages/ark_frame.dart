@@ -7,7 +7,6 @@ import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:flutter/services.dart' show Clipboard;
 
 /// What each variant of the payment route shows and where it leads: the step,
 /// the destination and amount, what the review debits, whether Ark refused the
@@ -396,13 +395,7 @@ class ArkFrame extends StatelessWidget {
         inputDisabled: false,
         unavailable: false,
       ),
-      fiat: amount.sats == 0
-          ? null
-          : ArkFiatEquivalent(
-              value: demoArkFiatValue(amount.sats),
-              color: null,
-              chip: false,
-            ),
+      fiat: amount.sats == 0 ? null : demoArkFiatValue(amount.sats),
       onBack: () => AtlasLink.back(context),
       onContinue: switch (amount.review) {
         final next? => () => AtlasFixtureVariants.select(
@@ -574,14 +567,7 @@ class ArkFrame extends StatelessWidget {
           balanceSats: demoArkVtxoSats,
           hidden: AtlasWalletScope.of(context).hideAmounts,
         ),
-        fiat: pay.sats == 0
-            ? null
-            : ArkFiatEquivalent(
-                value: demoArkFiatValue(pay.sats),
-                approximate: true,
-                color: null,
-                chip: false,
-              ),
+        fiat: pay.sats == 0 ? null : demoArkFiatValue(pay.sats),
         review: pay.step == ArkPaymentPageStep.review
             ? _paymentReview(context, pay)
             : const [],
@@ -590,19 +576,14 @@ class ArkFrame extends StatelessWidget {
           null => AtlasLink.back(context),
         },
         onRetry: () => select(pay.back ?? 'address'),
-        onPaste: () async {
-          // The fixture reads the real clipboard: only the fixture
-          // destinations are recognized, anything else is refused.
-          final text = (await Clipboard.getData('text/plain'))?.text;
-          if (context.mounted && text != null) {
-            select(_typedAddresses[text] ?? 'address-invalid');
-          }
-        },
         onScan: () {},
         onAddress: (value) {
-          if (_typedAddresses[value] case final next?
-              when value != pay.destination) {
-            select(next);
+          if (value != pay.destination) {
+            select(
+              value.isEmpty
+                  ? 'address'
+                  : _typedAddresses[value] ?? 'address-invalid',
+            );
           }
         },
         onAmount: (value) {

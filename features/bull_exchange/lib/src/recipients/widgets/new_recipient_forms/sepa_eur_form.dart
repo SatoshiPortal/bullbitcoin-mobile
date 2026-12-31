@@ -6,13 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:bull_exchange/src/recipients/widgets/recipient_owner_choice.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show
-        BullListRow,
-        BullListRowDensity,
-        BullSwitch,
-        BullTypographyX,
-        Gap,
-        BullTextFormField;
+    show BullSwitchField, BullTypographyX, Gap, BullTextFormField;
 
 class SepaEurForm extends StatefulWidget {
   const SepaEurForm({super.key, this.hookError, this.isConfidential = false});
@@ -138,20 +132,14 @@ class SepaEurFormState extends State<SepaEurForm> {
               });
             },
           ),
-          const Gap(4.0),
+          const Gap(12.0),
           if (!widget.isConfidential)
-            // Prototype `ex-recipient`: a switch row, as the app's other toggles.
-            BullListRow(
-              title: context.loc.recipientsFieldCorporateAccount,
-              density: BullListRowDensity.compact,
-              onTap: () => toggleCorporate(!_isCorporate),
-              trailing: BullSwitch(
-                value: _isCorporate,
-                semanticLabel: context.loc.recipientsFieldCorporateAccount,
-                onChanged: toggleCorporate,
-              ),
+            BullSwitchField(
+              label: context.loc.recipientsFieldCorporateAccount,
+              value: _isCorporate,
+              onChanged: toggleCorporate,
             ),
-          const Gap(4.0),
+          const Gap(12.0),
           if (widget.isConfidential) ...[
             const _AccountOwnerNameField(),
             const Gap(12.0),

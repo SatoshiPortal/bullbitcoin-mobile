@@ -6,10 +6,202 @@ import 'package:material_ui/material_ui.dart';
 Widget _host(Widget child, {AppThemeType theme = AppThemeType.dark}) =>
     MaterialApp(
       theme: AppTheme.themeData(theme),
+      localizationsDelegates: bullUiLocalizationsDelegates,
+      supportedLocales: BullUiLocalizations.supportedLocales,
       home: Scaffold(body: child),
     );
 
 void main() {
+  for (final theme in [AppThemeType.light, AppThemeType.dark]) {
+    testWidgets(
+      'disabled destination and amount hints have 4.5:1 contrast in $theme',
+      (tester) async {
+        await tester.pumpWidget(
+          _host(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                BullPaymentDestinationInput(
+                  value: '',
+                  enabled: false,
+                  label: 'Destination',
+                  hint: 'Address',
+                  scanLabel: 'Scan',
+                  onScan: () {},
+                  onChanged: (_) {},
+                ),
+                const BullAmountRequestField(
+                  sats: null,
+                  addLabel: 'Amount',
+                  optionalLabel: 'Optional',
+                  editLabel: 'Edit amount',
+                  onTap: null,
+                ),
+              ],
+            ),
+            theme: theme,
+          ),
+        );
+        final rect = tester.getRect(find.byType(BullAmountRequestField));
+        final amountSurface = tester
+            .widgetList<DecoratedBox>(
+              find.descendant(
+                of: find.byType(BullAmountRequestField),
+                matching: find.byType(DecoratedBox),
+              ),
+            )
+            .map((box) => box.decoration)
+            .whereType<BoxDecoration>()
+            .single;
+        expect(rect.height, greaterThanOrEqualTo(64));
+        final destinationSurface = tester
+            .widget<TextField>(find.byType(TextField))
+            .decoration
+            ?.fillColor;
+        for (final (text, background) in [
+          ('Address', destinationSurface),
+          ('Optional', amountSurface.color),
+        ]) {
+          final foreground = tester.widget<Text>(find.text(text)).style?.color;
+          if (foreground == null || background == null) {
+            throw StateError('Missing hint colors for $text');
+          }
+          final a = foreground.computeLuminance() + 0.05;
+          final b = background.computeLuminance() + 0.05;
+          expect(
+            a > b ? a / b : b / a,
+            greaterThanOrEqualTo(4.5),
+            reason: text,
+          );
+        }
+      },
+    );
+
+    testWidgets(
+      'disabled and read-only captions have 4.5:1 contrast in $theme',
+      (tester) async {
+        for (final disabled in [true, false]) {
+          await tester.pumpWidget(
+            _host(
+              BullTextFormField(
+                labelText: 'Account',
+                disabled: disabled,
+                readOnly: !disabled,
+              ),
+              theme: theme,
+            ),
+          );
+          final foreground = tester
+              .widget<Text>(find.text('ACCOUNT'))
+              .style
+              ?.color;
+          final background = tester
+              .widget<TextField>(find.byType(TextField))
+              .decoration
+              ?.fillColor;
+          if (foreground == null || background == null) {
+            throw StateError('Missing caption colors');
+          }
+          final a = foreground.computeLuminance() + 0.05;
+          final b = background.computeLuminance() + 0.05;
+          expect(a > b ? a / b : b / a, greaterThanOrEqualTo(4.5));
+        }
+      },
+    );
+  }
+
+  testWidgets('explicit named action shows and hides a password', (
+    tester,
+  ) async {
+    var obscured = true;
+    final semantics = tester.ensureSemantics();
+    try {
+      await tester.pumpWidget(
+        _host(
+          StatefulBuilder(
+            builder: (context, setState) => BullTextFormField(
+              labelText: 'Password',
+              initialValue: 'synthetic',
+              obscureText: obscured,
+              protectValue: true,
+              action: BullInputAction(
+                icon: obscured ? BullIcons.visibility : BullIcons.visibilityOff,
+                tooltip: obscured ? 'Show passphrase' : 'Hide passphrase',
+                onPressed: () => setState(() => obscured = !obscured),
+              ),
+            ),
+          ),
+        ),
+      );
+      final editor = find.byType(EditableText);
+      expect(tester.widget<EditableText>(editor).obscureText, isTrue);
+      expect(tester.getSemantics(editor).getSemanticsData().value, isEmpty);
+      expect(find.bySemanticsLabel('Show passphrase'), findsOneWidget);
+      await tester.tap(find.byTooltip('Show passphrase'));
+      await tester.pump();
+      expect(tester.widget<EditableText>(editor).obscureText, isFalse);
+      expect(tester.getSemantics(editor).getSemanticsData().value, isEmpty);
+      expect(find.bySemanticsLabel('Hide passphrase'), findsOneWidget);
+      await tester.tap(find.byTooltip('Hide passphrase'));
+      await tester.pump();
+      expect(tester.widget<EditableText>(editor).obscureText, isTrue);
+    } finally {
+      semantics.dispose();
+    }
+  });
+
+  testWidgets('the outlined surface grows for a long label at text scale 1.3', (
+    tester,
+  ) async {
+    Future<Rect> pump(String label, {String? error}) async {
+      await tester.pumpWidget(
+        _host(
+          MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
+            child: Center(
+              child: SizedBox(
+                width: 210,
+                child: BullTextFormField(labelText: label, errorText: error),
+              ),
+            ),
+          ),
+        ),
+      );
+      final container = InputDecorator.containerOf(
+        tester.element(find.byType(EditableText)),
+      );
+      if (container == null) throw StateError('Input surface was not rendered');
+      return container.localToGlobal(Offset.zero) & container.size;
+    }
+
+    final short = await pump('Account');
+    expect(short.height, greaterThanOrEqualTo(64));
+    final long = await pump(
+      'An account label long enough to wrap at least twice',
+      error: 'Required',
+    );
+    expect(long.height, greaterThan(short.height));
+    expect(
+      tester.getCenter(find.text('Required')).dy,
+      greaterThanOrEqualTo(long.bottom),
+    );
+    final decoration = tester
+        .widget<TextField>(find.byType(TextField))
+        .decoration;
+    expect(
+      decoration?.focusedBorder?.borderSide,
+      BorderSide(color: AppColors.dark.text, width: 2),
+    );
+    expect(
+      decoration?.errorBorder?.borderSide,
+      BorderSide(color: AppColors.dark.error, width: 2),
+    );
+    expect(
+      decoration?.focusedErrorBorder?.borderSide,
+      decoration?.errorBorder?.borderSide,
+    );
+  });
+
   testWidgets('uses theme colors and validates input', (tester) async {
     final formKey = GlobalKey<FormState>();
     await tester.pumpWidget(
@@ -26,7 +218,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Account'), findsOneWidget);
+    expect(find.text('ACCOUNT'), findsOneWidget);
     expect(formKey.currentState?.validate(), isFalse);
     await tester.pump();
     expect(find.text('Required'), findsOneWidget);

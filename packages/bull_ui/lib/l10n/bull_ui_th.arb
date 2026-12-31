@@ -101,5 +101,6 @@
   "sendErrorAmountBelowDust": "จำนวนเงินต่ำกว่าขั้นต่ำที่อนุญาตสำหรับธุรกรรมนี้",
   "filters": "ตัวกรอง",
   "filtersReset": "รีเซ็ต",
-  "filtersAll": "ทั้งหมด"
+  "filtersAll": "ทั้งหมด",
+  "editValueAction": "แก้ไข"
 }

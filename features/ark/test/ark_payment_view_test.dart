@@ -19,8 +19,9 @@ import 'package:bull_ui/bull_ui.dart'
         BullButton,
         BullDetailsTableItem,
         BullFeeSheet,
-        BullIdentifierSheet,
-        BullInputText,
+        BullValueSheet,
+        BullValueLink,
+        BullAmountInput,
         BullPaymentTransition,
         BullPaymentDestinationInput,
         BullTopBar,
@@ -46,6 +47,8 @@ Map<String, String> details(WidgetTester tester) => {
     find.byType(BullDetailsTableItem),
   ))
     if (row.displayValue case final value?)
+      row.label: value
+    else if (row.displayWidget case BullValueLink(:final value))
       row.label: value
     else if (row.displayWidget case BullTextLink(:final text))
       row.label: text,
@@ -79,10 +82,14 @@ BullButton action(WidgetTester tester, String label) {
     );
     return (value: field.value, onChanged: field.onChanged);
   }
-  final field = tester.widget<BullInputText>(
+  final field = tester.widget<BullAmountInput>(
     find.byKey(const ValueKey('ark-payment-amount')),
   );
-  return (value: field.value, onChanged: field.onChanged);
+  return (
+    value: field.amountController.text,
+    onChanged:
+        field.onRawChanged ?? (throw StateError('Expected the amount editor')),
+  );
 }
 
 /// The destination field's scan action.
@@ -477,12 +484,9 @@ void main() {
       expect(tester.getSize(addressLink).height, greaterThanOrEqualTo(48));
       await tester.tap(addressLink);
       await tester.pumpAndSettle();
-      final sheet = tester.widget<BullIdentifierSheet>(
-        find.byType(BullIdentifierSheet),
-      );
+      final sheet = tester.widget<BullValueSheet>(find.byType(BullValueSheet));
       expect(sheet.value, destination);
-      expect(sheet.onShare, isNotNull);
-      expect(sheet.onExplorer, isNull);
+      expect(sheet.actions.map((action) => action.label), ['Share']);
       expect(r.client.calls, ['quote']);
     },
   );

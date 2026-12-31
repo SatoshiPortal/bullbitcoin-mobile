@@ -208,22 +208,14 @@ class _SpReceivePageState extends State<SpReceivePage> {
         ),
         const Gap(BullSpacing.md),
         // One line under the QR; a tap opens the whole address, a long press copies it.
-        BullTextLink(
-          oneLine: true,
+        BullValueLink(
           textAlign: TextAlign.center,
-          text: address,
-          copyValue: address,
+          value: address,
+          semanticsLabel: _taproot
+              ? loc.silentReceiveTabTaproot
+              : loc.silentAddressTypeSilentPayment,
           copiedMessage: loc.copiedToClipboard,
-          onLongPressHint: loc.copyDialogButton,
-          onTap: () => BullIdentifierSheet.show(
-            context,
-            title: _taproot
-                ? loc.silentReceiveTabTaproot
-                : loc.silentAddressTypeSilentPayment,
-            value: address,
-            copyLabel: loc.copyDialogButton,
-            copiedMessage: loc.copiedToClipboard,
-          ),
+          copyLabel: loc.copyDialogButton,
         ),
       ],
     );

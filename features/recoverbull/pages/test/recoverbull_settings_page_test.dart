@@ -1,4 +1,5 @@
-import 'package:bull_ui/bull_ui.dart' show BullSwitch;
+import 'package:bull_ui/bull_ui.dart'
+    show BullCopyField, BullSwitch, BullSwitchField, BullUiLocalizations;
 import 'package:recoverbull_pages/recoverbull_pages.dart'
     show
         RecoverBullLocalizations,
@@ -9,6 +10,29 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  testWidgets('a non-editable server remains copyable', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: testBullExtensions),
+        localizationsDelegates: [
+          RecoverBullLocalizations.delegate,
+          BullUiLocalizations.delegate,
+        ],
+        home: RecoverBullSettingsPage(
+          data: const RecoverBullSettingsData(
+            url: 'http://example.onion',
+            canEdit: false,
+          ),
+          onBack: () {},
+          onLearnMore: () {},
+          onSave: (_) async => true,
+        ),
+      ),
+    );
+    expect(find.byType(BullCopyField), findsOneWidget);
+    expect(find.byType(TextFormField), findsNothing);
+  });
+
   testWidgets('settings names its controls and submits the edited URL', (
     tester,
   ) async {
@@ -20,7 +44,10 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: ThemeData(extensions: testBullExtensions),
-          localizationsDelegates: [RecoverBullLocalizations.delegate],
+          localizationsDelegates: [
+            RecoverBullLocalizations.delegate,
+            BullUiLocalizations.delegate,
+          ],
           home: RecoverBullSettingsPage(
             data: const RecoverBullSettingsData(
               url: 'http://example.onion',
@@ -38,6 +65,9 @@ void main() {
         ),
       );
 
+      expect(find.text('KEY SERVER URL'), findsOneWidget);
+      expect(find.byType(BullSwitchField), findsOneWidget);
+      expect(find.byIcon(Icons.visibility_outlined), findsNothing);
       final toggle = find.bySemanticsLabel('Backup monitoring');
       expect(
         tester.getSemantics(toggle),
@@ -58,20 +88,33 @@ void main() {
       expect(openedHelp, isTrue);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      await tester.tap(find.text('EDIT'));
-      await tester.pump();
+      expect(find.text('EDIT'), findsNothing);
       final input = find.byType(TextFormField);
+      expect(find.text('KEY SERVER URL'), findsOneWidget);
       expect(find.bySemanticsLabel('Key Server URL'), findsWidgets);
+      final labelRect = tester.getRect(find.text('KEY SERVER URL'));
+      final inputRect = tester.getRect(input);
+      expect(labelRect.top, greaterThanOrEqualTo(inputRect.top));
+      expect(labelRect.bottom, lessThan(inputRect.bottom));
       await tester.enterText(input, '');
-      await tester.tap(find.text('SAVE'));
       await tester.pump();
       expect(find.text('URL is required'), findsOneWidget);
+      final save = find.text('SAVE');
+      expect(save, findsOneWidget);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Save')),
+        isSemantics(isButton: true, isEnabled: false),
+      );
       expect(saved, isNull);
       await tester.enterText(input, ' http://preview.onion ');
+      await tester.pump();
       await tester.tap(find.text('SAVE'));
       await tester.pump();
       expect(saved, 'http://preview.onion');
-      expect(input, findsNothing);
+      expect(
+        tester.widget<TextFormField>(input).controller?.text,
+        'http://preview.onion',
+      );
     } finally {
       semantics.dispose();
     }

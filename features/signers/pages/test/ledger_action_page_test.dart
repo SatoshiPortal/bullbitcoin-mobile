@@ -148,7 +148,7 @@ void main() {
     });
   }
 
-  testWidgets('Ledger shows the address to verify in groups of four', (
+  testWidgets('Ledger shows the address to verify in a read-only value link', (
     tester,
   ) async {
     await mountSigner(
@@ -160,8 +160,8 @@ void main() {
         address: 'abcde',
       ),
     );
-    expect(find.text('Address to verify:'), findsOneWidget);
-    expect(find.text('abcd e'), findsOneWidget);
+    expect(find.text('ADDRESS TO VERIFY:'), findsOneWidget);
+    expect(find.text('abcde'), findsOneWidget);
   });
 
   testWidgets('a failed operation offers Try Again and the reason', (

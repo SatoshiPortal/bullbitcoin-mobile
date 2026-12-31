@@ -12,7 +12,14 @@ import 'package:bull_exchange/src/recipients/presentation/models/recipient_form_
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullDropdown, BullPickerItem, Gap, BullTextFormField;
+    show
+        BullDropdown,
+        BullPickerItem,
+        BullSectionHeader,
+        BullSegmented,
+        BullSpacing,
+        Gap,
+        BullTextFormField;
 
 class BankAccountCopForm extends StatefulWidget {
   const BankAccountCopForm({super.key, this.hookError});
@@ -81,7 +88,7 @@ class BankAccountCopFormState extends State<BankAccountCopForm> {
         children: [
           // Institution Number Dropdown
           BullDropdown<CopBankInstitution?>(
-            caption: context.loc.recipientsFieldBankInstitution,
+            label: context.loc.recipientsFieldBankInstitution,
             sheetTitle: context.loc.recipientsFieldBankInstitution,
             value: _institutionNumber,
             onChanged: (value) {
@@ -108,28 +115,23 @@ class BankAccountCopFormState extends State<BankAccountCopForm> {
             ],
           ),
           const Gap(12.0),
-          // Account Type Dropdown
-          BullDropdown<CopBankAccountType>(
-            caption: context.loc.recipientsFieldAccountType,
-            sheetTitle: context.loc.recipientsFieldAccountType,
-            value: _accountType,
-            onChanged: (value) {
-              setState(() {
-                _accountType = value;
-              });
-            },
-            items: [
-              for (final type in CopBankAccountType.values)
-                BullPickerItem(
-                  value: type,
-                  label: switch (type) {
-                    CopBankAccountType.savings =>
-                      context.loc.recipientsAccountTypeSavings,
-                    CopBankAccountType.checking =>
-                      context.loc.recipientsAccountTypeChecking,
-                  },
-                ),
-            ],
+          BullSectionHeader(title: context.loc.recipientsFieldAccountType),
+          const Gap(BullSpacing.sm),
+          BullSegmented(
+            items: CopBankAccountType.values.map((type) => type.name).toSet(),
+            initialValue: _accountType.name,
+            outlined: true,
+            fitLabels: true,
+            labelBuilder: (name) =>
+                switch (CopBankAccountType.values.byName(name)) {
+                  CopBankAccountType.savings =>
+                    context.loc.recipientsAccountTypeSavings,
+                  CopBankAccountType.checking =>
+                    context.loc.recipientsAccountTypeChecking,
+                },
+            onSelected: (name) => setState(() {
+              _accountType = CopBankAccountType.values.byName(name);
+            }),
           ),
           const Gap(12.0),
           BullTextFormField(
@@ -153,7 +155,7 @@ class BankAccountCopFormState extends State<BankAccountCopForm> {
           ),
           const Gap(12.0), // Account Type Dropdown
           BullDropdown<CopDocumentType>(
-            caption: context.loc.recipientsFieldDocumentType,
+            label: context.loc.recipientsFieldDocumentType,
             sheetTitle: context.loc.recipientsFieldDocumentType,
             value: _documentType,
             onChanged: (value) {

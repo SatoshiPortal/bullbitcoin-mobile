@@ -45,5 +45,6 @@
   "sendErrorAmountBelowDust": "თანხა ამ ტრანზაქციისთვის დაშვებულ მინიმუმზე ნაკლებია.",
   "filters": "ფილტრები",
   "filtersReset": "გადატვირთვა",
-  "filtersAll": "ყველა"
+  "filtersAll": "ყველა",
+  "editValueAction": "რედაქტირება"
 }

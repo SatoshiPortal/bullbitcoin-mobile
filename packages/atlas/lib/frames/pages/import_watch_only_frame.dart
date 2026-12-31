@@ -23,8 +23,6 @@ class ImportWatchOnlyFrame extends StatelessWidget {
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'import-home'),
       onChanged: (_) {},
       onScan: () => AtlasLink.open(context, 'import-watch-only-scan'),
-      onPaste: () {},
-      onClear: () {},
       onSubmit: null,
     ),
   );

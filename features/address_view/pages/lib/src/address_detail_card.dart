@@ -1,7 +1,14 @@
 import '../generated/l10n/address_view_localizations.dart';
 
 import 'package:bull_ui/bull_ui.dart'
-    show BullAmount, BullSpacing, BullThemeX, BullTypographyX, Gap;
+    show
+        BullAmount,
+        BullSpacing,
+        BullThemeX,
+        BullTypographyX,
+        BullValueAction,
+        BullValueLink,
+        Gap;
 import 'package:material_ui/material_ui.dart';
 
 class AddressDetailCard extends StatelessWidget {
@@ -15,18 +22,21 @@ class AddressDetailCard extends StatelessWidget {
     required this.balanceLabel,
     required this.address,
     required this.balance,
+    this.loadAddressActions,
     this.labels,
   });
 
   final String usageLabel;
   final String indexLabel;
   final String balanceLabel;
-  final Widget address;
+  final String address;
   final Widget balance;
+  final Future<List<BullValueAction>> Function()? loadAddressActions;
   final Widget? labels;
 
   @override
   Widget build(BuildContext context) {
+    final copy = AddressViewLocalizations.of(context);
     final colors = context.bull;
     final metaStyle = context.bullType.caption.copyWith(
       color: colors.textMuted,
@@ -73,7 +83,16 @@ class AddressDetailCard extends StatelessWidget {
             ],
           ),
           const Gap(BullSpacing.xs),
-          address,
+          BullValueLink(
+            value: address,
+            semanticsLabel: copy.addressViewerTitle,
+            copyLabel: copy.copyDialogButton,
+            copiedMessage: copy.copiedToClipboard,
+            textStyle: context.bullType.body.copyWith(
+              fontWeight: FontWeight.w500,
+            ),
+            loadActions: loadAddressActions,
+          ),
           if (labels case final tags?) ...[const Gap(BullSpacing.xs), tags],
         ],
       ),

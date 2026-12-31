@@ -1,8 +1,9 @@
 import '../buttons/bull_field_action.dart';
+import '../theme/bull_tokens.dart';
+import 'input_frame.dart';
 
 import 'package:bull_ui/src/theme/bull_typography.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
-import 'package:bull_ui/src/theme/bull_shapes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -19,13 +20,13 @@ class BullInputText extends StatefulWidget {
     required this.onChanged,
     required this.value,
     this.semanticLabel,
+    this.label,
     this.hint,
     this.hintStyle,
-    this.rightIcon,
+    this.error,
     this.rightDecoration,
-    this.onRightTap,
-    this.rightActionLabel,
-    this.decorateRightAction = true,
+    this.trailingAction,
+    this.unitAction,
     this.disabled = false,
     this.focusNode,
     this.onEnter,
@@ -50,8 +51,8 @@ class BullInputText extends StatefulWidget {
     this.maxLines,
     this.minLines,
     this.fixedPrefix,
-  }) : assert(onRightTap == null || rightActionLabel != null),
-       assert(rightDecoration == null || rightIcon == null);
+  }) : assert(rightDecoration == null || trailingAction == null),
+       assert(unitAction == null || suffixText != null && !hideBorder);
 
   /// Key applied to the inner [TextField] (for widget tests).
   final Key? uiKey;
@@ -68,26 +69,25 @@ class BullInputText extends StatefulWidget {
   /// Accessible name when the caller displays a separate field label.
   final String? semanticLabel;
 
+  /// A visible caption inside a boxed field, independent of its spoken name.
+  final String? label;
+
   /// Placeholder text.
   final String? hint;
 
   /// Placeholder style override.
   final TextStyle? hintStyle;
 
-  /// Trailing icon widget.
-  final Widget? rightIcon;
+  final String? error;
 
   /// Non-interactive suffix content, such as a fixed unit badge.
   final Widget? rightDecoration;
 
-  /// Tap callback for [rightIcon].
-  final Function? onRightTap;
+  /// A named text action, such as MAX or ADD, in the trailing slot.
+  final BullFieldAction? trailingAction;
 
-  /// Required accessible name when [onRightTap] owns the trailing action.
-  final String? rightActionLabel;
-
-  /// False when the trailing action paints its own badge.
-  final bool decorateRightAction;
+  /// The action on the adjacent [suffixText] unit, if it can be switched.
+  final ({String label, VoidCallback onPressed})? unitAction;
 
   /// Disables input when true.
   final bool disabled;
@@ -168,7 +168,7 @@ class BullInputText extends StatefulWidget {
 }
 
 class _BullInputTextState extends State<BullInputText> {
-  late final TextEditingController _controller;
+  late TextEditingController _controller;
 
   @override
   void initState() {
@@ -180,6 +180,14 @@ class _BullInputTextState extends State<BullInputText> {
   @override
   void didUpdateWidget(BullInputText oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      final previous = _controller;
+      _controller =
+          widget.controller ?? TextEditingController.fromValue(previous.value);
+      if (oldWidget.controller == null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => previous.dispose());
+      }
+    }
     if (widget.value != _controller.text) {
       _controller.value = TextEditingValue(
         text: widget.value,
@@ -196,19 +204,10 @@ class _BullInputTextState extends State<BullInputText> {
     super.dispose();
   }
 
-  InputBorder _getBorder(BuildContext context) {
-    if (widget.hideBorder) return InputBorder.none;
-
-    return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(context.bullShapes.input),
-      borderSide: BorderSide(color: context.bull.border),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
-    final semanticLabel = widget.semanticLabel;
+    final semanticLabel = widget.semanticLabel ?? widget.label;
     final placeholder = widget.hint;
     final fieldStyle =
         widget.style ?? context.bullType.body.copyWith(color: colors.onSurface);
@@ -220,7 +219,25 @@ class _BullInputTextState extends State<BullInputText> {
     final shouldPreventNewlines =
         effectiveMaxLines != null && effectiveMaxLines <= 2;
 
-    final field = TextField(
+    final unit = widget.suffixText;
+    final unitAction = widget.unitAction;
+    final unitStyle = fieldStyle
+        .copyWith(color: colors.textMuted)
+        .merge(widget.suffixStyle);
+    final indicator = widget.rightDecoration;
+    final trailing =
+        widget.trailingAction ??
+        (indicator == null
+            ? null
+            : GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
+                // The field's selection gesture must not start on its indicator.
+                onLongPress: () {},
+                child: indicator,
+              ));
+
+    Widget field(InputDecoration decoration) => TextField(
       key: widget.uiKey,
       controller: _controller,
       onChanged: widget.onChanged,
@@ -257,9 +274,13 @@ class _BullInputTextState extends State<BullInputText> {
       onTap: () => widget.onEnter?.call(),
       onSubmitted: widget.onDone,
       onEditingComplete: widget.onEditingComplete,
-      textAlign: widget.textAlign,
-      textAlignVertical: TextAlignVertical.center,
-      decoration: InputDecoration(
+      textAlign: widget.hideBorder || unit == null
+          ? widget.textAlign
+          : TextAlign.start,
+      textAlignVertical: widget.hideBorder
+          ? TextAlignVertical.center
+          : TextAlignVertical.top,
+      decoration: decoration.copyWith(
         hintText: semanticLabel == null ? placeholder : null,
         hint: semanticLabel != null && placeholder != null
             ? ExcludeSemantics(
@@ -273,68 +294,65 @@ class _BullInputTextState extends State<BullInputText> {
               )
             : null,
         counterText: widget.showCounter ? null : '',
-        suffixText: widget.suffixText,
-        suffixStyle: widget.suffixStyle,
+        suffixText: widget.hideBorder ? unit : null,
+        suffixStyle: unitStyle,
+        // The unit is an input affordance, not a floating label. It must
+        // remain visible and tappable in an empty, unfocused field.
+        floatingLabelBehavior: unit == null
+            ? null
+            : FloatingLabelBehavior.always,
         hintStyle: hintStyle,
-        prefixIcon: widget.fixedPrefix != null
-            ? Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 16,
-                ),
-                child: Text(
-                  widget.fixedPrefix!,
-                  style: context.bullType.body.copyWith(
-                    color: colors.onSurface,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              )
-            : null,
-        suffixIcon: switch ((
-          widget.rightIcon,
-          widget.onRightTap,
-          widget.rightActionLabel,
-        )) {
-          (final content?, final callback?, final label?) => Padding(
-            padding: widget.decorateRightAction
-                ? const EdgeInsets.only(right: 8)
-                : const EdgeInsets.all(4),
-            child: BullFieldAction(
-              label: label,
-              onPressed: () => callback(),
-              decorateChild: widget.decorateRightAction,
-              child: content,
-            ),
-          ),
-          (final content?, _, _) => Padding(
-            padding: const EdgeInsets.all(4),
-            child: GestureDetector(onLongPress: () {}, child: content),
-          ),
-          _ =>
-            widget.rightDecoration == null
-                ? null
-                : Padding(
-                    padding: const EdgeInsets.all(4),
-                    child: widget.rightDecoration,
-                  ),
-        },
-        border: _getBorder(context),
-        enabledBorder: _getBorder(context),
-        focusedBorder: _getBorder(context),
-        disabledBorder: _getBorder(context),
-        contentPadding: const EdgeInsets.all(16),
-        filled: widget.filled,
-        // Fields share the card white (prototype `.field`).
-        fillColor: colors.cardBackground,
+        prefixText: widget.fixedPrefix,
+        prefixStyle: context.bullType.body.copyWith(
+          color: colors.onSurface,
+          fontWeight: FontWeight.w500,
+        ),
       ),
     );
-    return Semantics(
+    Widget named(Widget child) => Semantics(
       label: semanticLabel,
       hint: semanticLabel == null || semanticLabel == placeholder
           ? null
           : placeholder,
-      child: field,
+      child: child,
+    );
+    if (widget.hideBorder) {
+      return named(
+        field(
+          InputDecoration(
+            suffixIcon: trailing,
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            disabledBorder: InputBorder.none,
+            contentPadding: const EdgeInsets.all(BullSpacing.md),
+            filled: widget.filled,
+            fillColor: colors.cardBackground,
+            errorText: widget.error,
+          ),
+        ),
+      );
+    }
+    Widget frame([InputFrameUnit? inlineUnit]) => InputFrame.editable(
+      label: widget.label,
+      valueStyle: fieldStyle,
+      error: widget.error,
+      shaded: widget.disabled,
+      filled: widget.filled,
+      trailing: trailing,
+      unit: inlineUnit,
+      editor: (context, decoration) => named(field(decoration)),
+    );
+    if (unit == null) return frame();
+    return ListenableBuilder(
+      listenable: _controller,
+      builder: (context, _) => frame((
+        value: _controller.text.isEmpty ? placeholder ?? '' : _controller.text,
+        text: unit,
+        style: unitStyle,
+        actionLabel: unitAction?.label,
+        onTap: widget.disabled ? null : unitAction?.onPressed,
+      )),
     );
   }
 }

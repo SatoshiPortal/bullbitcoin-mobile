@@ -32,8 +32,8 @@ abstract final class BullSizes {
   /// Standard top app bar height.
   static const double topBar = 52;
 
-  /// Standard single-line text input height.
-  static const double input = 52;
+  /// Minimum height of a standard input.
+  static const double input = 64;
 
   /// Width of a short value field set beside its row label, wide enough for
   /// eight digits and a unit.
@@ -54,6 +54,7 @@ abstract final class BullSizes {
 
   /// Standard hairline divider / outline stroke width.
   static const double borderHairline = 1;
+  static const double inputActiveOutline = 2;
 
   /// Left accent bar thickness on [BullNotice].
   static const double noticeAccent = 3;

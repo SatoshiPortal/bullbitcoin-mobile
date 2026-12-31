@@ -488,7 +488,6 @@
   "sendCoinsInsteadCaption": "Escolha as moedas para gastar",
   "sendUseThisFee": "Usar esta taxa",
   "sendAvailableAmount": "{amount} disponíveis",
-  "sendToRecipient": "Para {recipient}",
   "sendNext": "Próximo",
   "broadcastSignedTxLede": "Cole ou escaneie uma PSBT assinada ou uma transação bruta de outro dispositivo.",
   "coreScreensFromLabel": "A partir de",

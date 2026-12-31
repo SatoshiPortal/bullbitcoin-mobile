@@ -33,11 +33,7 @@ import 'package:atlas/viewer/atlas_phone_frame.dart';
 import 'package:access_pages/access_pages.dart'
     show PinSettingsPage, PinUnlockPage;
 import 'package:address_view_pages/address_view_pages.dart'
-    show
-        AddressDetailBalance,
-        AddressesPage,
-        PaymentDestinationContent,
-        ReceiveAddressText;
+    show AddressDetailBalance, AddressesPage, PaymentDestinationContent;
 import 'package:all_seed_view_pages/all_seed_view_pages.dart'
     show SeedViewerPage;
 import 'package:ark_pages/ark_pages.dart'
@@ -74,28 +70,33 @@ import 'package:bull_ui/bull_ui.dart'
         BullAmountScope,
         BullButton,
         BullConfirmDialog,
+        BullCopyField,
         BullDetailsTableItem,
         BullDropdown,
         BullFadingLinearProgress,
-        BullIdentifierSheet,
+        BullValueSheet,
         BullListRow,
         BullMultiSegmented,
         BullNotice,
         BullPickerRow,
+        BullSheetContent,
+        BullValueLink,
         BullQrCode,
         BullQrViewfinder,
         BullRefreshIndicator,
         BullRefreshIndicatorState,
+        BullSearchBar,
         BullShortcut,
         BullShortcutBar,
+        BullSpacing,
         BullSwitch,
-        BullTextLink,
+        BullSwitchField,
         BullThemeX,
+        BullTransferPairCard,
         QrScannerSurface,
         SettingsListPage,
         SettingsListRow,
-        bullDateAndTime,
-        bullShortIdentifier;
+        bullDateAndTime;
 import 'package:coins_pages/coins_pages.dart'
     show
         CoinSelectionContent,
@@ -201,7 +202,6 @@ import 'package:send_pages/send_pages.dart'
         BroadcastTransactionReview,
         ConsolidationPage,
         PaymentReviewPage,
-        ReplaceByFeeIssue,
         ReplaceByFeePage,
         SendAddressInput,
         SendAddressPage,
@@ -947,7 +947,7 @@ void main() {
 
     for (final (variant, text) in [
       ('pairing', 'DEMO 0000'),
-      ('address-verification', 'Address to verify:'),
+      ('address-verification', 'ADDRESS TO VERIFY:'),
       ('success', 'Address Verified Successfully'),
     ]) {
       await pumpVariant(tester, id, variant);
@@ -1033,7 +1033,7 @@ void main() {
 
     await pumpVariant(tester, id, 'processing');
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Address to verify:'), findsOneWidget);
+    expect(find.text('ADDRESS TO VERIFY:'), findsOneWidget);
 
     await pumpVariant(tester, id, 'error-bluetooth-off');
     await tester.pump(const Duration(milliseconds: 500));
@@ -1165,6 +1165,21 @@ void main() {
     expect(find.byType(MerchantMapPage), findsOneWidget);
     expect(find.byType(AtlasMapPreview), findsOneWidget);
     expect(find.byType(AtlasMerchantSheetPreview), findsOneWidget);
+    final search = find.descendant(
+      of: find.byType(AtlasMerchantSheetPreview),
+      matching: find.byType(BullSearchBar),
+    );
+    final input = find.descendant(of: search, matching: find.byType(TextField));
+    final field = tester.widget<TextField>(input);
+    expect(field.enabled, isNot(false));
+    expect(field.readOnly, isFalse);
+    expect(
+      field.decoration?.fillColor,
+      tester.element(input).bull.cardBackground,
+    );
+    await tester.enterText(input, 'Coffee');
+    await tester.pump();
+    expect(tester.widget<TextField>(input).controller?.text, 'Coffee');
   });
 
   const backupSettingsLinks = {
@@ -1191,7 +1206,7 @@ void main() {
         expect(_location(tester), path);
         if (target == 'activity-export') {
           expect(find.byType(ExportTransactionsSheet), findsOneWidget);
-          await tester.tap(find.text('Start date'));
+          await tester.tap(find.bySemanticsLabel('Start date'));
           await tester.pumpAndSettle();
           expect(find.byType(CalendarDatePicker), findsOneWidget);
           await tester.tap(find.text('OK'));
@@ -1641,20 +1656,28 @@ void main() {
     final entry = entryOf('tools-sp-transaction');
     await pumpFrame(tester, frameOf(entry.id)(entry));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(bullShortIdentifier(spDemoTxId)));
+    final link = find.byWidgetPredicate(
+      (widget) => widget is BullValueLink && widget.value == spDemoTxId,
+    );
+    await tester.tap(link);
     await tester.pumpAndSettle();
-    final sheet = find.byType(BullIdentifierSheet);
+    final sheet = find.byType(BullValueSheet);
     Finder action(String label) => find.descendant(
       of: sheet,
       matching: find.textContaining(RegExp('^$label\$', caseSensitive: false)),
     );
     await tester.tap(action('Share'));
     await tester.pumpAndSettle();
+    expect(sheet, findsNothing);
+    await tester.tap(link);
+    await tester.pumpAndSettle();
     await tester.tap(action('View in explorer'));
     await tester.pumpAndSettle();
     expect(_location(tester), entry.path);
-    expect(sheet, findsOneWidget);
+    expect(sheet, findsNothing);
     expect(copied, isEmpty);
+    await tester.tap(link);
+    await tester.pumpAndSettle();
     await tester.tap(action('Copy'));
     await tester.pumpAndSettle();
     expect(copied, [
@@ -1743,7 +1766,7 @@ void main() {
     await pumpFrame(tester, frameOf('import-home')(entryOf('import-home')));
     await tester.tap(find.text('Watch-only'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('SCAN'));
+    await tester.tap(find.byTooltip('Scan'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(_location(tester), '/import-watch-only-scanner');
@@ -2307,7 +2330,7 @@ void main() {
     final entry = entryOf('send-broadcast');
     await pumpFrame(tester, frameOf(entry.id)(entry));
     expect(_location(tester), entry.path);
-    expect(find.text('PSBT or transaction hex'), findsOneWidget);
+    expect(find.text('PSBT OR TRANSACTION HEX'), findsOneWidget);
 
     await tester.tap(find.text('CAMERA'));
     await pumpScannerTransition(tester);
@@ -2397,14 +2420,14 @@ void main() {
             (widget) =>
                 widget is BullDetailsTableItem && widget.label == 'Input 1',
           ),
-          matching: find.text(bullShortIdentifier(sendDemoInputAddress)),
+          matching: find.byType(BullValueLink),
         ),
       );
       await tester.pumpAndSettle();
-      final identifierSheet = find.byType(BullIdentifierSheet);
+      final identifierSheet = find.byType(BullValueSheet);
       expect(identifierSheet, findsOneWidget);
-      expect(find.text('VIEW IN EXPLORER'), findsOneWidget);
-      expect(find.text('SHARE'), findsOneWidget);
+      expect(find.text('View in explorer'), findsOneWidget);
+      expect(find.text('Share'), findsOneWidget);
       Navigator.of(tester.element(identifierSheet)).pop();
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Show this amount in BTC'));
@@ -2445,7 +2468,7 @@ void main() {
         child: frameOf(entry.id)(entry),
       ),
     );
-    expect(find.bySemanticsLabel('To $sendDemoLiquidAddress'), findsOneWidget);
+    expect(find.bySemanticsLabel('To, $sendDemoLiquidAddress'), findsOneWidget);
     final consolidate = find.text('Consolidate the wallet');
     await tester.ensureVisible(consolidate);
     await tester.tap(consolidate);
@@ -2479,7 +2502,7 @@ void main() {
     );
     final page = find.byType(BroadcastSignedTxPage);
     final review = find.byType(BroadcastTransactionReview);
-    final input = find.text('PSBT or transaction hex');
+    final input = find.text('PSBT OR TRANSACTION HEX');
     Future<void> choose(String value) async {
       variant.value = value;
       await tester.pumpAndSettle();
@@ -2613,24 +2636,30 @@ void main() {
     final page = find.byType(ReplaceByFeePage);
     final field = find.byType(TextField);
     final broadcast = find.widgetWithText(BullButton, 'BROADCAST');
-    for (final (variant, rate, issue) in [
-      ('custom', '3', null),
-      ('fastest', '3', null),
-      ('below-floor', '0.05', ReplaceByFeeIssue.rateTooLow),
+    for (final (variant, rate) in [
+      ('custom', '5'),
+      ('fastest', null),
+      ('below-floor', '2.5'),
     ]) {
       await pumpVariant(tester, entry.id, variant);
       expect(_location(tester), entry.path);
-      expect(tester.widget<TextField>(field).controller?.text, rate);
-      expect(tester.widget<TextField>(field).readOnly, isFalse);
-      expect(tester.widget<ReplaceByFeePage>(page).error, issue);
+      if (rate == null) {
+        expect(field, findsNothing);
+        expect(find.text('Fee Rate: 8.5 sat/vbyte'), findsOneWidget);
+      } else {
+        expect(tester.widget<TextField>(field).controller?.text, rate);
+        expect(tester.widget<TextField>(field).readOnly, isFalse);
+      }
       expect(
         tester.widget<ReplaceByFeePage>(page).options?.fastestSelected,
         variant == 'fastest',
       );
-      expect(tester.widget<BullButton>(broadcast).disabled, isTrue);
+      expect(
+        tester.widget<BullButton>(broadcast).disabled,
+        variant == 'below-floor',
+      );
     }
-    expect(find.text('0.052 sat/vB'), findsOneWidget);
-    expect(find.text('Fee rate must be at least 0.1 sat/vB.'), findsOneWidget);
+    expect(find.text('Minimum 3.02 sat/vB.'), findsOneWidget);
   });
 
   testWidgets('fee replacement returns to its activity caller', (tester) async {
@@ -2747,10 +2776,41 @@ void main() {
         final page = tester.widget<SendPaymentPage>(
           find.byType(SendPaymentPage),
         );
-        expect(find.bySemanticsLabel('To $address'), findsOneWidget);
-        final amount = tester.widget<BullAmountInput>(
-          find.byType(BullAmountInput),
+        final destination = find.byType(BullCopyField);
+        final label = find.descendant(
+          of: destination,
+          matching: find.text('TO'),
         );
+        final link = find.descendant(
+          of: destination,
+          matching: find.byType(BullValueLink),
+        );
+        final valueLink = tester.widget<BullValueLink>(link);
+        expect(valueLink.displayValue, address);
+        expect(
+          valueLink.actions.map((action) => action.label),
+          contains('Edit'),
+        );
+        final box = tester.getRect(destination);
+        final valueText = find.descendant(
+          of: link,
+          matching: find.byType(Text),
+        );
+        expect(box.contains(tester.getCenter(label)), isTrue);
+        expect(
+          tester.getBottomLeft(label).dy,
+          lessThan(tester.getTopLeft(valueText).dy),
+        );
+        expect(find.bySemanticsLabel('To, $address'), findsOneWidget);
+        final amountField = find.byType(BullAmountInput);
+        final amount = tester.widget<BullAmountInput>(amountField);
+        expect(amount.hero, isTrue);
+        expect(amount.framed, isFalse);
+        expect(
+          find.descendant(of: amountField, matching: find.text('MAX')),
+          findsNothing,
+        );
+        if (!invoice) expect(find.text('MAX'), findsOneWidget);
         expect(amount.amountController.text, '$sats');
         expect(amount.readOnly, invoice);
         expect(page.showSettings, variant == 'amount');
@@ -2768,7 +2828,12 @@ void main() {
         await tester.pumpAndSettle();
         expect(selection, reviewVariant);
         expect(find.byType(PaymentReviewPage), findsOneWidget);
-        expect(find.text(bullShortIdentifier(address)), findsOneWidget);
+        expect(
+          find.byWidgetPredicate(
+            (widget) => widget is BullValueLink && widget.value == address,
+          ),
+          findsOneWidget,
+        );
         expect(
           find.text('−${fee == 1240 ? '1,240' : '$fee'} sats'),
           findsOneWidget,
@@ -2790,7 +2855,7 @@ void main() {
           find.byType(SendAddressInput),
         );
         expect(recipient.value, address);
-        expect(recipient.validAddress, isNotNull);
+        expect(recipient.recognised, isTrue);
         if (invoice) {
           expect(recipient.kind, SendDestinationKind.lightningInvoice);
           expect(recipient.amountSat, sendDemoInvoiceSats);
@@ -2815,7 +2880,10 @@ void main() {
     expect(find.text('Fast'), findsNothing);
     expect(find.text('Swap ID'), findsOneWidget);
     expect(
-      find.text(bullShortIdentifier('atlas-invoice-swap')),
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is BullValueLink && widget.value == 'atlas-invoice-swap',
+      ),
       findsOneWidget,
     );
     final fee = find.text('−240 sats');
@@ -2877,9 +2945,17 @@ void main() {
       final input = tester.widget<SendAddressInput>(
         find.byType(SendAddressInput),
       );
-      expect(input.validAddress != null, recognized);
+      expect(input.recognised, recognized);
       expect(input.error != null, hasError);
+      expect(
+        find.descendant(
+          of: find.byType(SendAddressInput),
+          matching: find.text("RECIPIENT'S ADDRESS"),
+        ),
+        findsOneWidget,
+      );
       if (!recognized) {
+        expect(find.text('Paste a payment address or invoice'), findsOneWidget);
         expect(
           tester.widget<TextField>(find.byType(TextField)).readOnly,
           isFalse,
@@ -2901,18 +2977,28 @@ void main() {
       () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
     );
     await pumpVariant(tester, 'send-payment', 'address-recognized');
-    await tester.tap(find.byType(ReceiveAddressText));
+    final link = find.byWidgetPredicate(
+      (widget) =>
+          widget is BullValueLink && widget.value == sendDemoBitcoinAddress,
+    );
+    await tester.tap(link);
     await tester.pumpAndSettle();
-    final sheet = find.byType(BullIdentifierSheet);
+    final sheet = find.byType(BullSheetContent);
     expect(sheet, findsOneWidget);
-    await tester.tap(find.byIcon(Icons.open_in_new));
+    expect(
+      find.widgetWithText(SelectableText, sendDemoBitcoinAddress),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('View in explorer'));
     await tester.pumpAndSettle();
     expect(copied, isEmpty);
-    final value = tester.widget<BullIdentifierSheet>(sheet).value;
-    await tester.tap(find.byIcon(Icons.copy_outlined));
+    expect(sheet, findsNothing);
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Copy'));
     await tester.pumpAndSettle();
     expect(copied, [
-      {'text': value},
+      {'text': sendDemoBitcoinAddress},
     ]);
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
@@ -2996,15 +3082,16 @@ void main() {
         final page = find.byType(PaymentReviewPage);
         expect(page, findsOneWidget);
         expect(find.text('−251,240 sats'), findsOneWidget);
-        final recipient = find.text(
-          bullShortIdentifier(sendDemoBitcoinAddress),
+        final recipient = find.byWidgetPredicate(
+          (widget) =>
+              widget is BullValueLink && widget.value == sendDemoBitcoinAddress,
         );
         await tester.ensureVisible(recipient);
         await tester.tap(recipient);
         await tester.pumpAndSettle();
-        final sheet = find.byType(BullIdentifierSheet);
+        final sheet = find.byType(BullValueSheet);
         expect(
-          tester.widget<BullIdentifierSheet>(sheet).value,
+          tester.widget<BullValueSheet>(sheet).value,
           sendDemoBitcoinAddress,
         );
         Finder action(String label) => find.descendant(
@@ -3014,18 +3101,22 @@ void main() {
           ),
         );
         await tester.tap(action('Share'));
+        await tester.pumpAndSettle();
+        expect(sheet, findsNothing);
+        await tester.tap(recipient);
+        await tester.pumpAndSettle();
         await tester.tap(action('View in explorer'));
         await tester.pumpAndSettle();
-        expect(sheet, findsOneWidget);
+        expect(sheet, findsNothing);
         expect(copied, isEmpty);
+        await tester.tap(recipient);
+        await tester.pumpAndSettle();
         await tester.tap(action('Copy'));
         await tester.pumpAndSettle();
         expect(copied, [
           {'text': sendDemoBitcoinAddress},
         ]);
         await tester.pump(const Duration(seconds: 3));
-        await tester.pumpAndSettle();
-        Navigator.of(tester.element(sheet)).pop();
         await tester.pumpAndSettle();
         final confirm = find.byWidgetPredicate(
           (widget) => widget is BullButton && widget.label == 'Confirm',
@@ -3411,7 +3502,7 @@ void main() {
     );
 
     Finder address(String value) => find.byWidgetPredicate(
-      (widget) => widget is ReceiveAddressText && widget.data == value,
+      (widget) => widget is BullValueLink && widget.value == value,
     );
     final receiveAddress = address(
       'bc1qpqyqszqgpqyqszqgpqyqszqgpqyqszqg23t9qq',
@@ -3419,7 +3510,7 @@ void main() {
     expect(receiveAddress, findsOneWidget);
     await tester.tap(receiveAddress);
     await tester.pumpAndSettle();
-    final sheet = find.byType(BullIdentifierSheet);
+    final sheet = find.byType(BullValueSheet);
     expect(sheet, findsOneWidget);
     final messenger = tester.binding.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(
@@ -3429,10 +3520,9 @@ void main() {
     addTearDown(
       () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
     );
-    await tester.tap(find.byIcon(Icons.copy_outlined));
+    await tester.tap(find.text('Copy'));
     await tester.pumpAndSettle();
     expect(find.text('Copied to clipboard'), findsOneWidget);
-    Navigator.of(tester.element(sheet)).pop();
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Change'));
@@ -3464,17 +3554,17 @@ void main() {
         await tester.pumpAndSettle();
         final accountCoins = demoCoins[id] ?? [];
         final firstReceive = accountCoins.firstWhere((coin) => coin.isReceive);
-        final firstAddress = tester.widget<ReceiveAddressText>(
-          find.byType(ReceiveAddressText).first,
+        final firstAddress = tester.widget<BullValueLink>(
+          find.byType(BullValueLink).first,
         );
         final firstBalance = tester.widget<AddressDetailBalance>(
           find.byType(AddressDetailBalance).first,
         );
-        expect(firstAddress.data, firstReceive.address);
+        expect(firstAddress.value, firstReceive.address);
         expect(firstBalance.balanceSat, firstReceive.sats);
         if (id == demoColdWalletId) {
           expect(
-            firstAddress.data,
+            firstAddress.value,
             isNot(demoCoins[demoBitcoinWalletId]?.first.address),
           );
           await tester.tap(find.text('Change'));
@@ -3843,20 +3933,20 @@ void main() {
         );
         await tester.pumpAndSettle();
       }
-      final address = find.widgetWithText(
-        BullTextLink,
-        bullShortIdentifier(activitySampleAddress),
+      final address = find.byWidgetPredicate(
+        (widget) =>
+            widget is BullValueLink && widget.value == activitySampleAddress,
       );
       await tester.ensureVisible(address);
       await tester.tap(address);
       await tester.pumpAndSettle();
-      final sheet = find.byType(BullIdentifierSheet);
+      final sheet = find.byType(BullSheetContent);
       expect(
-        tester.widget<BullIdentifierSheet>(sheet).value,
-        activitySampleAddress,
+        find.widgetWithText(SelectableText, activitySampleAddress),
+        findsOneWidget,
       );
       expect(
-        find.descendant(of: sheet, matching: find.text('VIEW IN EXPLORER')),
+        find.descendant(of: sheet, matching: find.text('View in explorer')),
         orderId == null ? findsOneWidget : findsNothing,
         reason: orderId ?? 'Wallet transaction',
       );
@@ -4448,7 +4538,14 @@ void main() {
     expect(find.byType(NetworkServerIntroduction), findsOneWidget);
     final url = find.byType(NetworkServerUrlField);
     final ssl = find.byType(NetworkServerEncryptionOption);
-    expect(tester.getTopLeft(ssl).dy, tester.getBottomLeft(url).dy);
+    expect(
+      tester.getTopLeft(ssl).dy,
+      tester.getBottomLeft(url).dy + BullSpacing.md,
+    );
+    expect(
+      find.descendant(of: ssl, matching: find.byType(BullSwitchField)),
+      findsOneWidget,
+    );
     expect(find.byType(NetworkServerHelp), findsNothing);
     await tester.tap(find.text('SAVE'));
     await tester.pumpAndSettle();
@@ -4467,7 +4564,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.widget<NetworkServerEncryptionOption>(ssl).value, isFalse);
-    expect(find.text('(Auto-detected)'), findsOneWidget);
+    expect(find.textContaining('(Auto-detected)'), findsOneWidget);
     await tester.tap(find.text('SAVE'));
     await tester.pumpAndSettle();
     expect(find.text('Not Used'), findsOneWidget);
@@ -4919,7 +5016,7 @@ void main() {
   for (final (id, findControl, targetId, targetPage) in [
     (
       'receive-lightning-qr',
-      () => find.bySemanticsLabel('Edit amount'),
+      () => find.bySemanticsLabel(RegExp(r'^Edit amount')),
       'receive-lightning',
       ReceiveAmountPage,
     ),
@@ -5322,7 +5419,10 @@ void main() {
       tester.widget<SpReceivePage>(find.byType(SpReceivePage)).reusableAddress,
       spDemoReusableAddress,
     );
-    final address = find.bySemanticsLabel(spDemoReusableAddress);
+    final address = find.byWidgetPredicate(
+      (widget) =>
+          widget is BullValueLink && widget.value == spDemoReusableAddress,
+    );
     await tester.ensureVisible(address);
     await tester.longPress(address);
     await tester.pumpAndSettle();
@@ -5377,7 +5477,7 @@ void main() {
       expect(find.byType(ReceiveQrPage), findsOneWidget);
       expect(create, findsNothing);
 
-      await tester.tap(find.bySemanticsLabel('Edit amount'));
+      await tester.tap(find.bySemanticsLabel(RegExp(r'^Edit amount')));
       await tester.pumpAndSettle();
       expect(_location(tester), '/receive/lightning');
       expect(find.byType(ReceiveAmountPage), findsOneWidget);
@@ -5530,8 +5630,8 @@ void main() {
 
       await openAddressSheet();
       expect(find.byType(ReceiveAddressSheet), findsOneWidget);
-      expect(find.text('COPY ADDRESS'), findsOneWidget);
-      expect(find.text('COPY LINK'), findsNothing);
+      expect(find.text('Copy address'), findsOneWidget);
+      expect(find.text('Copy link'), findsNothing);
       // The Payjoin request is visible, not only the bare address.
       final shown = tester.widget<SelectableText>(
         find.descendant(
@@ -5540,13 +5640,13 @@ void main() {
         ),
       );
       expect(shown.data, page.qrPayload);
-      await tester.tap(find.text('VIEW IN EXPLORER'));
+      await tester.tap(find.text('View in explorer'));
       await tester.pumpAndSettle();
       expect(find.byType(ReceiveAddressSheet), findsNothing);
       expect(copied, isEmpty);
       await openAddressSheet();
       // Copy takes the whole request: the note and Payjoin travel with it.
-      await tester.tap(find.text('COPY ADDRESS'));
+      await tester.tap(find.text('Copy address'));
       await tester.pumpAndSettle();
       expect(copied, [page.qrPayload]);
       // Copying closes the sheet and confirms it.
@@ -5780,16 +5880,15 @@ void main() {
     await enterAddress('not-an-address');
     expect(find.text('Enter or scan a valid Liquid address.'), findsOneWidget);
     expect(
-      tester.widget<PaymentDestinationContent>(address).validAddress,
-      isNull,
+      tester.widget<PaymentDestinationContent>(address).recognised,
+      isFalse,
     );
     await enterAddress(swapDemoLiquidAddress);
     expect(find.text('Enter or scan a valid Liquid address.'), findsNothing);
-    expect(find.text('Liquid address'), findsOneWidget);
-    expect(
-      tester.widget<PaymentDestinationContent>(address).validAddress,
-      isA<ReceiveAddressText>(),
-    );
+    expect(find.text('Liquid address'), findsNothing);
+    final recognized = tester.widget<PaymentDestinationContent>(address);
+    expect(recognized.recognised, isTrue);
+    expect(recognized.value, swapDemoLiquidAddress);
     await tester.tap(find.widgetWithText(BullButton, 'CONTINUE'));
     await tester.pumpAndSettle();
     final review = tester.widget<SwapConfirmPage>(find.byType(SwapConfirmPage));
@@ -5801,7 +5900,10 @@ void main() {
     expect(review.internalReview?.amountSats, 125521);
     expect(find.text('−125,521'), findsOneWidget);
     expect(
-      find.text(bullShortIdentifier(swapDemoLiquidAddress)),
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is BullValueLink && widget.value == swapDemoLiquidAddress,
+      ),
       findsOneWidget,
     );
     expect(review.internalReview?.fees?.afterTotal.last, (
@@ -5830,14 +5932,37 @@ void main() {
       final editor = tester.widget<PaymentDestinationContent>(
         find.byType(PaymentDestinationContent),
       );
-      expect(editor.kind, recognized ? 'Liquid address' : null);
+      expect(editor.kind, isNull);
+      expect(
+        editor.value,
+        recognized ? swapDemoLiquidAddress : swapDemoInvalidAddress,
+      );
       expect(
         editor.error,
         recognized ? null : 'Enter or scan a valid Liquid address.',
       );
+      expect(editor.recognised, recognized);
+      final pair = find.byType(BullTransferPairCard);
       expect(
-        editor.validAddress,
-        recognized ? isA<ReceiveAddressText>() : isNull,
+        find.descendant(
+          of: pair,
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is BullValueLink &&
+                widget.value == swapDemoLiquidAddress,
+          ),
+        ),
+        recognized ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.descendant(of: pair, matching: find.text('TO')),
+        findsOneWidget,
+      );
+      expect(find.text('To address'), findsNothing);
+      expect(find.text('TO ADDRESS'), findsNothing);
+      expect(
+        find.descendant(of: pair, matching: find.byTooltip('Scan')),
+        findsOneWidget,
       );
     });
   }
@@ -5882,10 +6007,8 @@ void main() {
     await tester.pumpAndSettle();
 
     final semantics = tester.ensureSemantics();
+    final link = find.bySemanticsLabel('To, $swapDemoLiquidAddress');
     try {
-      final link = find.bySemanticsLabel(
-        'To: ${bullShortIdentifier(swapDemoLiquidAddress)}',
-      );
       expect(link, findsOneWidget);
       expect(
         tester.getSemantics(link),
@@ -5896,9 +6019,9 @@ void main() {
     } finally {
       semantics.dispose();
     }
-    final sheet = find.byType(BullIdentifierSheet);
+    final sheet = find.byType(BullValueSheet);
     expect(sheet, findsOneWidget);
-    expect(tester.widget<BullIdentifierSheet>(sheet).title, 'To');
+    expect(tester.widget<BullValueSheet>(sheet).title, 'To');
     expect(find.text(swapDemoLiquidAddress), findsOneWidget);
     Finder action(String label) => find.descendant(
       of: sheet,
@@ -5906,10 +6029,19 @@ void main() {
     );
     await tester.tap(action('Share'));
     await tester.pumpAndSettle();
+    expect(sheet, findsNothing);
+    final destination = find.byWidgetPredicate(
+      (widget) =>
+          widget is BullValueLink && widget.value == swapDemoLiquidAddress,
+    );
+    await tester.tap(destination);
+    await tester.pumpAndSettle();
     await tester.tap(action('View in explorer'));
     await tester.pumpAndSettle();
     expect(externalCalls, isEmpty);
-    expect(sheet, findsOneWidget);
+    expect(sheet, findsNothing);
+    await tester.tap(destination);
+    await tester.pumpAndSettle();
     await tester.tap(action('Copy'));
     await tester.pumpAndSettle();
     expect(copied, [
@@ -5950,13 +6082,14 @@ void main() {
       '${swapDemoBitcoinAddress.substring(0, swapDemoBitcoinAddress.length - 1)}p',
     );
     final unlisted = tester.widget<PaymentDestinationContent>(address);
-    expect(unlisted.validAddress, isNull);
+    expect(unlisted.recognised, isFalse);
     expect(unlisted.error, 'Enter or scan a valid Bitcoin address.');
 
     await enter(swapDemoBitcoinAddress);
     final listed = tester.widget<PaymentDestinationContent>(address);
-    expect(listed.validAddress, isA<ReceiveAddressText>());
-    expect(listed.kind, 'Bitcoin address');
+    expect(listed.recognised, isTrue);
+    expect(listed.kind, isNull);
+    expect(listed.value, swapDemoBitcoinAddress);
     expect(listed.error, isNull);
     await tester.tap(find.widgetWithText(BullButton, 'CONTINUE'));
     await tester.pumpAndSettle();
@@ -5976,7 +6109,7 @@ void main() {
     await tester.tap(find.text('Auto swap settings'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/settings/autoswap-settings');
-    expect(find.text('Target Instant Wallet Balance'), findsOneWidget);
+    expect(find.text('TARGET INSTANT WALLET BALANCE'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Show this amount in BTC').first);
     await tester.pumpAndSettle();
     final autoswap = tester.widget<AutoSwapSettingsPage>(
@@ -6036,21 +6169,27 @@ void main() {
     await pumpFrame(tester, frameOf('activity-swap')(entryOf('activity-swap')));
     await tester.tap(find.widgetWithText(BullButton, 'DETAILS'));
     await tester.pumpAndSettle();
-    final txId = find.text(bullShortIdentifier(activitySampleTxId));
+    final txId = find.byWidgetPredicate(
+      (widget) => widget is BullValueLink && widget.value == activitySampleTxId,
+    );
     await tester.tap(txId);
     await tester.pumpAndSettle();
-    expect(find.byType(BullIdentifierSheet), findsOneWidget);
+    final sheet = find.byType(BullSheetContent);
+    expect(sheet, findsOneWidget);
 
     await tester.tap(
       find.textContaining(RegExp(r'^Share$', caseSensitive: false)),
     );
+    await tester.pumpAndSettle();
+    expect(sheet, findsNothing);
+    await tester.tap(txId);
     await tester.pumpAndSettle();
     await tester.tap(
       find.textContaining(RegExp(r'^View in explorer$', caseSensitive: false)),
     );
     await tester.pumpAndSettle();
     expect(shares, isEmpty);
-    expect(find.byType(BullIdentifierSheet), findsOneWidget);
+    expect(sheet, findsNothing);
     expect(_location(tester), '/transaction/swap/atlas-completed-swap');
   });
 

@@ -2080,14 +2080,6 @@
   "@arkPaymentAddressHint": {
     "description": "Ark payment journey label"
   },
-  "arkPaymentClear": "Clear",
-  "@arkPaymentClear": {
-    "description": "Clears the Ark payment destination field"
-  },
-  "arkPaymentPaste": "Paste",
-  "@arkPaymentPaste": {
-    "description": "Pastes the clipboard into the Ark payment destination"
-  },
   "arkPaymentScan": "Scan",
   "@arkPaymentScan": {
     "description": "Opens the camera to scan an Ark payment destination"

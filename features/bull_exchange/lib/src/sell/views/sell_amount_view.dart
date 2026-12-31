@@ -166,6 +166,7 @@ class _SellAmountViewState extends State<SellAmountView> {
     final markets = amountMarkets(sellAmountPolicy, editing.context);
     return ExchangeOrderBalanceChoice<String>(
       role: ExchangeOrderBalanceRole.receiveIn,
+      segmentWhenFew: true,
       value: editing.draft.market.currency.code,
       choices: [
         for (final market in markets)
@@ -211,8 +212,6 @@ class _SellAmountViewState extends State<SellAmountView> {
     ];
     return ExchangeOrderBalanceChoice<String>(
       role: ExchangeOrderBalanceRole.from,
-      // The first row: no hairline above (prototype `.list`).
-      topDivider: false,
       value: sources.containsKey(selected) ? selected : null,
       hint: context.loc.sellWhichWalletQuestion,
       choices: [

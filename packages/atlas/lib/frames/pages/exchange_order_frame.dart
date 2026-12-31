@@ -87,9 +87,8 @@ Widget exchangeOrderFixture(
   ExchangeOrderBalanceChoice<String> choice(
     ExchangeOrderBalanceRole role,
     String value,
-    String label, {
-    bool topDivider = true,
-  }) => ExchangeOrderBalanceChoice(
+    String label,
+  ) => ExchangeOrderBalanceChoice(
     role: role,
     value: value,
     choices: [
@@ -101,7 +100,6 @@ Widget exchangeOrderFixture(
         dividerBefore: false,
       ),
     ],
-    topDivider: topDivider,
   );
   return ExchangeAmountPage(
     title: title,
@@ -120,7 +118,6 @@ Widget exchangeOrderFixture(
     ),
     caption: recurring
         ? ExchangeRecurringBuyCaption(
-            balance: balance,
             error: error,
             frequencies: const {'hourly', 'daily', 'weekly', 'monthly'},
             selected: 'weekly',
@@ -134,31 +131,38 @@ Widget exchangeOrderFixture(
           )
         : ExchangeAmountCaption(error: error),
     rows: [
-      if (buy) ...[
-        choice(
-          ExchangeOrderBalanceRole.payWith,
-          'CAD',
-          balance,
-          topDivider: false,
+      if (recurring)
+        ExchangeOrderBalanceChoice<String>(
+          role: ExchangeOrderBalanceRole.payWith,
+          segmentWhenFew: true,
+          value: 'CAD',
+          choices: [
+            (
+              value: 'CAD',
+              label: balance,
+              subtitle: null,
+              leading: null,
+              dividerBefore: false,
+            ),
+            (
+              value: 'USD',
+              label: loc.exchangeBalanceOf('USD'),
+              subtitle: null,
+              leading: null,
+              dividerBefore: false,
+            ),
+          ],
+          onChanged: (_) {},
         ),
+      if (buy) ...[
+        choice(ExchangeOrderBalanceRole.payWith, 'CAD', balance),
         choice(ExchangeOrderBalanceRole.sendTo, 'wallet', wallet),
       ],
       if (sell) ...[
-        choice(
-          ExchangeOrderBalanceRole.from,
-          'wallet',
-          wallet,
-          topDivider: false,
-        ),
+        choice(ExchangeOrderBalanceRole.from, 'wallet', wallet),
         choice(ExchangeOrderBalanceRole.receiveIn, 'CAD', balance),
       ],
-      if (withdraw)
-        choice(
-          ExchangeOrderBalanceRole.from,
-          'CAD',
-          balance,
-          topDivider: false,
-        ),
+      if (withdraw) choice(ExchangeOrderBalanceRole.from, 'CAD', balance),
     ],
     actionLabel: switch (order) {
       AtlasExchangeOrder.recurring => loc.dcaSetupContinue,

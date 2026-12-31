@@ -57,7 +57,6 @@ class ReceiveAmountField extends StatelessWidget {
     ],
     onEntryChanged: onEntryChanged,
     error: error,
-    // As Send draws its amount.
     hero: true,
   );
 }

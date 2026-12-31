@@ -101,9 +101,8 @@ class NewRecipientTabState extends State<NewRecipientTab> {
       children: [
         if (widget.fixedRecipientType == null) ...[
           JurisdictionsDropdown(
-            caption: context.loc.recipientsCountry,
+            label: context.loc.recipientsCountry,
             sheetTitle: context.loc.recipientsCountry,
-            topDivider: false,
             selectedJurisdiction: _selectedJurisdiction,
             onChanged: (newJurisdiction) {
               if (newJurisdiction == null) return;
@@ -120,6 +119,7 @@ class NewRecipientTabState extends State<NewRecipientTab> {
               });
             },
           ),
+          const Gap(12.0),
           RecipientTypeSelector(
             selectedJurisdiction: _selectedJurisdiction,
             selectedType: _selectedRecipientType,

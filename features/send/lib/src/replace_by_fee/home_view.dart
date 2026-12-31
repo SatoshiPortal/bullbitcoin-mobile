@@ -47,18 +47,28 @@ class _ReplaceByFeeHomeViewState extends State<ReplaceByFeeHomeView> {
         final failure = state.failure;
         final selected = state.newFeeRate;
         final fastest = state.fastestFeeRate;
+        final floor = widget.tx.feeFloorSatPerKwu(state.minRelay);
+        final prefill = widget.tx.prefilledFeeRate(state.minRelay);
+        final customSelected =
+            state.customFeeBelowFloor || selected?.type == FeeType.custom;
 
         RelativeFee? parseRate(String input) {
-          final rate = double.tryParse(input.trim());
+          final text = input.trim();
+          if (!RegExp(r'^\d*(\.\d{0,2})?$').hasMatch(text)) return null;
+          final rate = double.tryParse(text);
           return rate == null || !(rate * 250).isFinite
               ? null
               : NetworkFee.relativeFromSatPerVbyte(rate);
         }
 
-        bool clearsFloor(RelativeFee rate) =>
-            rate.aboveMinRelay(floorSatPerKwu: state.minRelay?.satPerKwu);
+        bool clearsFloor(RelativeFee rate) => rate.satPerKwu >= floor;
+        final validRate =
+            selected != null &&
+            !state.customFeeBelowFloor &&
+            clearsFloor(selected.feeRate);
 
         return ReplaceByFeePage(
+          key: ValueKey(widget.tx.txId),
           originalSatPerVbyte: widget.tx.feeSat / widget.tx.vsize,
           onBack: () => context.pop(),
           loading: selected == null && failure == null,
@@ -66,13 +76,15 @@ class _ReplaceByFeeHomeViewState extends State<ReplaceByFeeHomeView> {
               ? null
               : (
                   fastestSatPerVbyte: fastest.feeRate.satPerVbyte,
-                  fastestSelected: selected.type == FeeType.fastest,
+                  fastestSelected: !customSelected,
                   onSelectFastest: () => cubit.onChangeFee(fastest),
                   customFee: (
-                    initialValue: selected.feeRate.satPerVbyte
+                    initialValue: (customSelected ? selected.feeRate : prefill)
+                        .satPerVbyte
                         .toStringAsFixed(2)
                         .replaceFirst(RegExp(r'\.?0+$'), ''),
-                    selected: selected.type == FeeType.custom,
+                    minimumRate: prefill.satPerVbyte.toStringAsFixed(2),
+                    selected: customSelected,
                     focusNode: _feeNode,
                     previewFor: (input) {
                       final rate = parseRate(input);
@@ -98,7 +110,7 @@ class _ReplaceByFeeHomeViewState extends State<ReplaceByFeeHomeView> {
                     },
                   ),
                 ),
-          onBroadcast: cubit.broadcast,
+          onBroadcast: validRate ? cubit.broadcast : null,
           error: switch (failure) {
             ReplaceByFeeSpendBlockedFailure(busy: true) =>
               ReplaceByFeeIssue.busy,
@@ -115,6 +127,8 @@ class _ReplaceByFeeHomeViewState extends State<ReplaceByFeeHomeView> {
             ReplaceByFeeUnexpectedFailure() => ReplaceByFeeIssue.unexpected,
             null when selected != null && fastest == null =>
               ReplaceByFeeIssue.unexpected,
+            null when selected != null && !customSelected && !validRate =>
+              ReplaceByFeeIssue.rateTooLow,
             null => null,
           },
           support: failure is ReplaceByFeeManipulatedTransactionFailure

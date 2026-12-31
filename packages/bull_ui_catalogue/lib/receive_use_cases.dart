@@ -46,13 +46,6 @@ class _BitcoinReceiveStoryState extends State<_BitcoinReceiveStory> {
           isLightning: false,
           qrPayload: _address,
           addressText: _address,
-          address: BullInvoiceViewer(
-            _address,
-            title: 'Address',
-            copyLabel: 'Tap to copy',
-            copiedMessage: 'Copied to clipboard',
-            style: context.bullType.body.copyWith(decorationThickness: 1.5),
-          ),
           onOpenAddress: () => BullInvoiceViewer.showDetail(
             context,
             data: _address,

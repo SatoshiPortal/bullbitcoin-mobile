@@ -46,5 +46,6 @@
   "sendErrorAmountBelowDust": "Գումարը ցածր է այս գործարքի համար թույլատրելի նվազագույնից։",
   "filters": "Զտիչներ",
   "filtersReset": "Վերակայել",
-  "filtersAll": "Բոլորը"
+  "filtersAll": "Բոլորը",
+  "editValueAction": "Խմբագրել"
 }

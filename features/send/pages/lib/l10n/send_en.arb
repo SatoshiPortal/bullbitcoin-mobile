@@ -1161,15 +1161,6 @@
       }
     }
   },
-  "sendToRecipient": "To {recipient}",
-  "@sendToRecipient": {
-    "description": "Line at the top of the send amount step naming the shortened recipient",
-    "placeholders": {
-      "recipient": {
-        "type": "String"
-      }
-    }
-  },
   "sendNext": "Next",
   "@sendNext": {
     "description": "Button that leaves the send amount step for the review"

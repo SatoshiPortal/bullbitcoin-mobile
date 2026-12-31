@@ -294,6 +294,7 @@ class _WalletEditViewState extends State<_WalletEditView> {
             field: widget.payoutFields.buildField(
               type: type,
               value: value,
+              label: _addressTitle(context, type),
               hint: context.loc.exchangeBitcoinWalletsEnterAddressHint,
               enabled: !mutating && ready != null,
               onChanged: (text) {

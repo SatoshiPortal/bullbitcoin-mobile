@@ -21,6 +21,52 @@ Widget _wrapSendPage(Widget child) => wrapWithTheme(
 );
 
 void main() {
+  testWidgets(
+    'broadcast retains the editor contents when an error rebuilds the page',
+    (tester) async {
+      final reported = <String>[];
+      await tester.pumpWidget(
+        _wrapSendPage(
+          StatefulBuilder(
+            builder: (context, setState) => BroadcastSignedTxPage(
+              forSend: false,
+              onBack: () {},
+              onPaste: (value) => setState(() => reported.add(value)),
+              onCamera: null,
+              onNfc: null,
+              onScanPushTx: null,
+              onDone: () {},
+              error: reported.isEmpty
+                  ? null
+                  : BroadcastSignedTxIssue.invalidTransaction,
+            ),
+          ),
+        ),
+      );
+      final editor = find.byType(EditableText);
+      final box = tester.getRect(find.byType(BullInputText));
+      final label = tester.getRect(find.text('PSBT OR TRANSACTION HEX'));
+      expect(box.contains(label.center), isTrue);
+      expect(label.bottom, lessThan(tester.getRect(editor).top));
+      await tester.enterText(editor, '70736274ff');
+      await tester.pump();
+      expect(
+        tester
+            .widget<BroadcastSignedTxPage>(find.byType(BroadcastSignedTxPage))
+            .error,
+        BroadcastSignedTxIssue.invalidTransaction,
+      );
+      expect(tester.widget<EditableText>(editor).controller.text, '70736274ff');
+      await tester.enterText(editor, '70736274ffaa');
+      await tester.pump();
+      expect(
+        tester.widget<EditableText>(editor).controller.text,
+        '70736274ffaa',
+      );
+      expect(reported, ['70736274ff', '70736274ffaa']);
+    },
+  );
+
   for (final theme in Brightness.values) {
     testWidgets('broadcast input actions work in $theme', (tester) async {
       var cameras = 0;
@@ -45,7 +91,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('PSBT or transaction hex'), findsOneWidget);
+      expect(find.text('PSBT OR TRANSACTION HEX'), findsOneWidget);
       // One row of sources, in reading order, above the Broadcast action.
       final camera = tester.getCenter(find.text('CAMERA'));
       final nfc = tester.getCenter(find.text('NFC'));
@@ -169,8 +215,9 @@ void main() {
     );
     // Off until a signed transaction has been pasted or scanned.
     _expectEnabled(tester, 'Broadcast', false);
-    expect(find.bySemanticsLabel('Paste'), findsOneWidget);
-    expect(find.text('PSBT or transaction hex'), findsOneWidget);
+    expect(find.bySemanticsLabel('Paste'), findsNothing);
+    expect(find.byType(EditableText), findsOneWidget);
+    expect(find.text('PSBT OR TRANSACTION HEX'), findsOneWidget);
     expect(find.bySemanticsLabel('PushTx'), findsOneWidget);
     expect(find.bySemanticsLabel('NFC'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Camera'));
@@ -349,6 +396,7 @@ void main() {
             onSelectFastest: () => fastest++,
             customFee: (
               initialValue: '3',
+              minimumRate: '3.00',
               selected: !selected,
               focusNode: null,
               previewFor: (input) =>
@@ -362,35 +410,30 @@ void main() {
     await tester.pumpWidget(_wrapSendPage(page(selected: false)));
     expect(find.text('Replace-by-fee'), findsOneWidget);
     expect(find.text('Fee Rate: 2.0 sat/vbyte'), findsOneWidget);
-    expect(find.text('Custom fee'), findsOneWidget);
-    final title = find.text('Custom fee');
-    final rate = find.text('3.0 sat/vB');
-    final field = find.byType(TextField);
-    expect(rate, findsOneWidget);
-    expect(tester.getTopLeft(rate).dy - tester.getBottomLeft(title).dy, 2);
-    expect(tester.getTopLeft(field).dy - tester.getBottomLeft(rate).dy, 8);
+    expect(find.byType(BullSegmented), findsOneWidget);
+    expect(find.text('CUSTOM FEE'), findsOneWidget);
+    final rate = tester.getRect(find.text('FEE RATE'));
+    final field = tester.getRect(find.byType(BullInputText));
+    expect(field.contains(rate.center), isTrue);
+    expect(
+      rate.bottom,
+      lessThan(tester.getTopLeft(find.byType(EditableText)).dy),
+    );
     _expectEnabled(tester, 'Broadcast', false);
-    await tester.tap(find.text('Fastest'));
+    await tester.tap(find.text('FASTEST'));
     expect(fastest, 1);
     await tester.pumpWidget(
       _wrapSendPage(page(selected: true, broadcast: () {})),
     );
     _expectEnabled(tester, 'Broadcast', true);
-    final tile = find.bySemanticsLabel(RegExp('Fastest'));
-    expect(
-      tester.getSemantics(tile),
-      matchesSemantics(
-        label:
-            'Fastest\nEstimated delivery ~ 10 minutes\nFee Rate: 8.5 sat/vbyte',
-        isButton: true,
-        hasCheckedState: true,
-        isChecked: true,
-        isInMutuallyExclusiveGroup: true,
-        isFocusable: true,
-        hasTapAction: true,
-        hasFocusAction: true,
-      ),
+    final segment = find.bySemanticsLabel(
+      RegExp(r'^Fastest$', caseSensitive: false),
     );
+    final semanticsData = tester.getSemantics(segment).getSemanticsData();
+    expect(semanticsData.flagsCollection.isSelected.toBoolOrNull(), isTrue);
+    expect(semanticsData.flagsCollection.isInMutuallyExclusiveGroup, isTrue);
+    expect(find.byType(EditableText), findsNothing);
+    expect(find.text('Fee Rate: 8.5 sat/vbyte'), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     expect(backs, 1);
     await _expectAccessible(tester);

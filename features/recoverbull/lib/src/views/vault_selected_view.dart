@@ -67,26 +67,14 @@ class VaultSelectedView extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: .start,
                       children: [
-                        BullTextLink(
-                          text: vault.id,
-                          copyValue: vault.id,
+                        BullValueLink(
+                          value: vault.id,
+                          semanticsLabel: context.loc.recoverbullVaultSelected,
+                          copyLabel: MaterialLocalizations.of(context)
+                              .copyButtonLabel,
                           copiedMessage: BullUiLocalizations.of(context)
                               .copiedToClipboard,
-                          onLongPressHint: MaterialLocalizations.of(context)
-                              .copyButtonLabel,
-                          onTap: () => unawaited(
-                            BullBottomSheet.show<void>(
-                              context: context,
-                              child: BullIdentifierSheet(
-                                title: context.loc.recoverbullVaultSelected,
-                                value: vault.id,
-                                copyLabel: MaterialLocalizations.of(context)
-                                    .copyButtonLabel,
-                                copiedMessage: BullUiLocalizations.of(context)
-                                    .copiedToClipboard,
-                              ),
-                            ),
-                          ),
+                          sheetTitle: context.loc.recoverbullVaultSelected,
                         ),
                         const Gap(16),
                         BullText(

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:bull_ui/testing.dart';
+import 'package:bull_ui/bull_ui.dart' show BullSwitchField;
 
 void main() {
   testWidgets('the SSL row toggles from its label and is named once', (
@@ -24,6 +25,10 @@ void main() {
       ),
     );
 
+    final field = find.byType(BullSwitchField);
+    expect(field, findsOneWidget);
+    expect(tester.getSize(field).height, greaterThanOrEqualTo(64));
+    expect(find.text('Use SSL for secure connections'), findsOneWidget);
     await tester.tap(find.text('Enable SSL'));
     await tester.pump();
     expect(enabled, isTrue);

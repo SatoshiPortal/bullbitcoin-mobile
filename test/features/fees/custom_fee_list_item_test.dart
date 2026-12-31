@@ -350,9 +350,9 @@ void main() {
         reason: 'no sat-count rendered',
       );
       expect(
-        find.textContaining('sats/vB'),
-        findsAtLeastNWidgets(1),
-        reason: 'rate suffix is shown',
+        find.text('0.5 sat/vB'),
+        findsOneWidget,
+        reason: 'the actual rate is shown without an estimated total',
       );
     });
 

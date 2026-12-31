@@ -1,14 +1,13 @@
-import '../buttons/bull_field_action.dart';
-
 import 'package:bull_ui/src/theme/bull_typography.dart';
 import 'package:bull_ui/src/inputs/bull_dropdown_menu.dart';
 import 'package:bull_ui/src/inputs/bull_picker_item.dart';
 import 'package:bull_ui/src/layout/gap.dart';
 import 'package:bull_ui/src/overlays/bull_picker_sheet.dart';
-import 'package:bull_ui/src/theme/bull_shapes.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:bull_ui/src/theme/bull_tokens.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'input_frame.dart';
 
 /// A dropdown field: a filled [BullTheme.surface] box showing the selected
 /// item's label (or [hint]) with a chevron, which opens the Bull menu
@@ -26,6 +25,7 @@ class BullDropdown<T> extends StatelessWidget {
     required this.onChanged,
     this.validator,
     this.hint,
+    this.label,
     this.trailing,
     this.caption,
     this.topDivider = true,
@@ -46,6 +46,9 @@ class BullDropdown<T> extends StatelessWidget {
 
   /// Placeholder shown while no item matches [value].
   final String? hint;
+
+  /// Optional label inside the boxed selector.
+  final String? label;
 
   /// Optional detail drawn after the label, before the chevron, in the closed
   /// field only, such as the selected wallet's balance.
@@ -68,13 +71,12 @@ class BullDropdown<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
-    final shapes = context.bullShapes;
     final text = context.bullType;
     final enabled = onChanged != null;
     final selected = items.where((item) => item.value == value).firstOrNull;
-    final labelColor = !enabled || selected == null
-        ? colors.textMuted
-        : colors.text;
+    final labelColor = !enabled || selected != null
+        ? colors.text
+        : colors.textMuted;
     final validate = validator;
     if (caption case final rowCaption?) {
       return FormField<T>(
@@ -164,87 +166,15 @@ class BullDropdown<T> extends StatelessWidget {
     return FormField<T>(
       initialValue: value,
       validator: validate == null ? null : (_) => validate(value),
-      builder: (field) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Builder(
-            builder: (anchor) => Material(
-              // Fields share the card white (prototype `.field`).
-              color: colors.cardBackground,
-              clipBehavior: Clip.antiAlias,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(shapes.input),
-                side: BorderSide(
-                  color: field.hasError ? colors.error : colors.border,
-                ),
-              ),
-              child: InkWell(
-                onTap: enabled ? () => _open(anchor, field) : null,
-                child: SizedBox(
-                  height: 56,
-                  child: Padding(
-                    padding: const EdgeInsets.only(
-                      left: BullSpacing.md,
-                      right: BullSpacing.xs,
-                    ),
-                    child: Row(
-                      children: [
-                        if (selected?.leading case final leading?) ...[
-                          leading,
-                          const Gap(BullSpacing.xs),
-                        ],
-                        Expanded(
-                          child: Text(
-                            selected?.label ?? hint ?? '',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: text.body
-                                .copyWith(fontWeight: FontWeight.w500)
-                                .copyWith(color: labelColor),
-                          ),
-                        ),
-                        if (trailing case final detail?) ...[
-                          const Gap(BullSpacing.xs),
-                          detail,
-                          const Gap(BullSpacing.xs),
-                        ],
-                        ExcludeSemantics(
-                          child: ExcludeFocus(
-                            child: BullFieldAction(
-                              label:
-                                  selected?.label ??
-                                  hint ??
-                                  MaterialLocalizations.of(context)
-                                      .moreButtonTooltip,
-                              icon: Icons.expand_more,
-                              onPressed: enabled
-                                  ? () => _open(anchor, field)
-                                  : null,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          if (field.errorText case final error?)
-            Padding(
-              padding: const EdgeInsets.only(
-                top: BullSpacing.xxs,
-                left: BullSpacing.md,
-              ),
-              child: Text(
-                error,
-                style: text.label
-                    .copyWith(fontWeight: FontWeight.w400)
-                    .copyWith(color: colors.error),
-              ),
-            ),
-        ],
+      builder: (field) => _BoxedDropdown(
+        label: label,
+        selectedText: selected?.label ?? hint ?? '',
+        enabled: enabled,
+        error: field.errorText,
+        leading: selected?.leading,
+        detail: trailing,
+        textColor: labelColor,
+        onTap: (anchor) => _open(anchor, field),
       ),
     );
   }
@@ -268,5 +198,93 @@ class BullDropdown<T> extends StatelessWidget {
     final picked = items[index].value;
     if (field.mounted) field.didChange(picked);
     onChanged?.call(picked);
+  }
+}
+
+final class _BoxedDropdown extends StatefulWidget {
+  final String? label;
+  final String selectedText;
+  final bool enabled;
+  final String? error;
+  final Widget? leading, detail;
+  final Color textColor;
+  final void Function(BuildContext) onTap;
+
+  const _BoxedDropdown({
+    required this.label,
+    required this.selectedText,
+    required this.enabled,
+    required this.error,
+    required this.leading,
+    required this.detail,
+    required this.textColor,
+    required this.onTap,
+  });
+
+  @override
+  State<_BoxedDropdown> createState() => _BoxedDropdownState();
+}
+
+final class _BoxedDropdownState extends State<_BoxedDropdown> {
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.bull;
+    final value = widget.selectedText;
+    final label = widget.label;
+    void open() => widget.onTap(context);
+    return Semantics(
+      container: true,
+      button: true,
+      enabled: widget.enabled,
+      onTap: widget.enabled ? open : null,
+      label:
+          label ??
+          (value.isEmpty
+              ? MaterialLocalizations.of(context).moreButtonTooltip
+              : value),
+      value: label == null ? null : value,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: widget.enabled ? open : null,
+          excludeFromSemantics: true,
+          onFocusChange: (focused) => setState(() => _focused = focused),
+          child: InputFrame(
+            label: label,
+            leading: widget.leading,
+            shaded: !widget.enabled,
+            focused: _focused && widget.enabled,
+            error: widget.error,
+            trailing: widget.enabled
+                ? Icon(
+                    Icons.expand_more,
+                    size: BullSizes.buttonIcon,
+                    color: colors.textMuted,
+                  )
+                : null,
+            child: ExcludeSemantics(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      value,
+                      style: context.bullType.body.copyWith(
+                        color: widget.textColor,
+                      ),
+                    ),
+                  ),
+                  if (widget.detail case final detail?) ...[
+                    const Gap(BullSpacing.xs),
+                    detail,
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

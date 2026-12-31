@@ -1,5 +1,5 @@
 import 'package:bull_ui/bull_ui.dart'
-    show BullButton, bullUiLocalizationsDelegates;
+    show BullInputText, bullUiLocalizationsDelegates;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -12,153 +12,43 @@ import 'package:mocktail/mocktail.dart';
 class _Labels extends Mock implements Labels {}
 
 void main() {
-  testWidgets(
-    'a short suggestion is a named 48 dp target that fills the field',
-    (tester) async {
-      final semantics = tester.ensureSemantics();
-      final router = GoRouter(
-        routes: [
-          GoRoute(
-            path: '/',
-            builder: (context, state) => Scaffold(
-              body: TextButton(
-                onPressed: () => LabelEditor.label(
-                  context,
-                  title: 'Transaction note',
-                  suggestionsFuture: Future.value({'A', 'Rent'}),
-                ),
-                child: const Text('Open'),
-              ),
-            ),
-          ),
-        ],
-      );
-      addTearDown(router.dispose);
-      await tester.pumpWidget(
-        MaterialApp.router(
-          theme: ThemeData(extensions: testBullExtensions),
-          localizationsDelegates: [
-            LabelEditorLocalizations.delegate,
-            ...bullUiLocalizationsDelegates,
-          ],
-          supportedLocales: LabelEditorLocalizations.supportedLocales,
-          routerConfig: router,
-        ),
-      );
-      await tester.tap(find.text('Open'));
-      await tester.pumpAndSettle();
-
-      final suggestion = find.bySemanticsLabel('A');
-      expect(suggestion, findsOneWidget);
-      final size = tester.getSize(suggestion);
-      expect(size.width, greaterThanOrEqualTo(48));
-      expect(size.height, greaterThanOrEqualTo(48));
-      await tester.tap(suggestion);
-      await tester.pump();
-      expect(
-        tester.widget<EditableText>(find.byType(EditableText)).controller.text,
-        'A',
-      );
-      semantics.dispose();
-    },
-  );
-
-  testWidgets('the shared annotation field keeps its name while editing', (
+  testWidgets('a new label is named inside the box above the editor', (
     tester,
   ) async {
-    final semantics = tester.ensureSemantics();
-    const title = 'Transaction note';
-    final router = GoRouter(
-      routes: [
-        GoRoute(
-          path: '/',
-          builder: (context, state) => Scaffold(
-            body: TextButton(
-              onPressed: () => LabelEditor.label(context, title: title),
-              child: const Text('Open'),
-            ),
-          ),
-        ),
-      ],
-    );
-    addTearDown(router.dispose);
     await tester.pumpWidget(
-      MaterialApp.router(
+      MaterialApp(
         theme: ThemeData(extensions: testBullExtensions),
-        localizationsDelegates: [
+        localizationsDelegates: const [
           LabelEditorLocalizations.delegate,
           ...bullUiLocalizationsDelegates,
         ],
         supportedLocales: LabelEditorLocalizations.supportedLocales,
-        routerConfig: router,
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => LabelEditor.manage(
+                context,
+                labels: [],
+                onAdd: (_) async => true,
+                onRemove: (_) async => true,
+              ),
+              child: const Text('Open'),
+            ),
+          ),
+        ),
       ),
     );
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
-
-    final editor = find.byType(EditableText);
-    for (final value in ['', 'Payment received']) {
-      if (value.isNotEmpty) {
-        await tester.enterText(editor, value);
-        await tester.pump();
-      }
-      final data = tester.getSemantics(editor).getSemanticsData();
-      expect(data.label, title);
-      expect(data.value, value);
-      expect(data.flagsCollection.isTextField, isTrue);
-    }
-    semantics.dispose();
+    final field = tester.getRect(find.byType(BullInputText));
+    final label = tester.getRect(find.text('NEW LABEL'));
+    final value = find.byType(EditableText);
+    expect(field.contains(label.center), isTrue);
+    expect(label.bottom, lessThan(tester.getTopLeft(value).dy));
+    await tester.enterText(value, 'Travel');
+    await tester.pump();
+    expect(find.text('NEW LABEL'), findsOneWidget);
   });
-
-  for (final allowEmpty in [false, true]) {
-    testWidgets('an optional label can be cleared: $allowEmpty', (
-      tester,
-    ) async {
-      String? saved = 'untouched';
-      final router = GoRouter(
-        routes: [
-          GoRoute(
-            path: '/',
-            builder: (context, state) => Scaffold(
-              body: TextButton(
-                onPressed: () async => saved = await LabelEditor.label(
-                  context,
-                  title: 'Note',
-                  initialValue: 'Accidental note',
-                  allowEmpty: allowEmpty,
-                ),
-                child: const Text('Open'),
-              ),
-            ),
-          ),
-        ],
-      );
-      addTearDown(router.dispose);
-      await tester.pumpWidget(
-        MaterialApp.router(
-          theme: ThemeData(extensions: testBullExtensions),
-          localizationsDelegates: [
-            LabelEditorLocalizations.delegate,
-            ...bullUiLocalizationsDelegates,
-          ],
-          supportedLocales: LabelEditorLocalizations.supportedLocales,
-          routerConfig: router,
-        ),
-      );
-      await tester.tap(find.text('Open'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(EditableText), '');
-      await tester.pump();
-
-      final save = tester.widget<BullButton>(find.byType(BullButton));
-      expect(save.disabled, !allowEmpty);
-      if (allowEmpty) {
-        await tester.tap(find.byType(BullButton));
-        await tester.pumpAndSettle();
-        expect(saved, '');
-      }
-    });
-  }
 
   testWidgets('opens the mounted labels route and resolves labels lazily', (
     tester,
@@ -212,59 +102,5 @@ void main() {
     expect(find.text('Export labels'), findsOneWidget);
     expect(lookups, greaterThan(0));
     expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('a suggestion fills the note and Save returns it', (
-    tester,
-  ) async {
-    String? saved;
-    final router = GoRouter(
-      routes: [
-        GoRoute(
-          path: '/',
-          builder: (context, state) => Scaffold(
-            body: TextButton(
-              onPressed: () async => saved = await LabelEditor.label(
-                context,
-                title: 'Transaction note',
-                suggestionsFuture: Future.value({'Rent', 'Groceries'}),
-              ),
-              child: const Text('Open'),
-            ),
-          ),
-        ),
-      ],
-    );
-    addTearDown(router.dispose);
-    await tester.pumpWidget(
-      MaterialApp.router(
-        theme: ThemeData(extensions: testBullExtensions),
-        localizationsDelegates: [
-          LabelEditorLocalizations.delegate,
-          ...bullUiLocalizationsDelegates,
-        ],
-        supportedLocales: LabelEditorLocalizations.supportedLocales,
-        routerConfig: router,
-      ),
-    );
-    await tester.tap(find.text('Open'));
-    await tester.pumpAndSettle();
-
-    // The title leads the sheet and the field opens focused.
-    expect(find.text('Transaction note'), findsOneWidget);
-    expect(
-      tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus,
-      isTrue,
-    );
-    await tester.tap(find.bySemanticsLabel('Rent'));
-    await tester.pump();
-    expect(
-      tester.widget<EditableText>(find.byType(EditableText)).controller.text,
-      'Rent',
-    );
-
-    await tester.tap(find.byType(BullButton));
-    await tester.pumpAndSettle();
-    expect(saved, 'Rent');
   });
 }

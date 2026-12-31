@@ -150,7 +150,7 @@ class SinpeMovilCrcFormState extends State<SinpeMovilCrcForm> {
               );
             },
           ),
-          const Gap(8.0),
+          const Gap(12.0),
           BlocSelector<RecipientsBloc, RecipientsState, bool>(
             selector: (state) => state.isCheckingSinpe,
             builder: (context, isChecking) {
@@ -162,15 +162,6 @@ class SinpeMovilCrcFormState extends State<SinpeMovilCrcForm> {
                     hintText: context.loc.recipientsFieldOwnerNameSinpeHint,
                     controller: _ownerNameController,
                     disabled: true,
-                    suffix: _ownerNameController.text.isNotEmpty
-                        ? Icon(
-                            Icons.check_circle,
-                            color: context.appColors.primary,
-                          )
-                        : Icon(
-                            Icons.check_circle_outline,
-                            color: context.appColors.outline,
-                          ),
                     validator: (v) {
                       if (v == null || v.trim().isEmpty) {
                         return context.loc.recipientsValidationSinpeOwner;

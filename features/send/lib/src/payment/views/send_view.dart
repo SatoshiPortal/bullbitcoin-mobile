@@ -59,22 +59,22 @@ import 'package:send/src/send_localizations.dart';
 import 'package:satoshifier/payment_request.dart'
     show
         Bip21PaymentRequest,
+        BitcoinPaymentRequest,
         Bolt11PaymentRequest,
         LiquidPaymentRequest,
         PaymentRequest;
 import 'package:bull_logger/bull_logger.dart';
 
-import 'package:label_editor/label_editor.dart';
 import 'package:send/src/payment/presentation/bloc/send_cubit.dart';
 import 'package:send/src/payment/presentation/bloc/send_state.dart';
 import 'package:send/src/payment/presentation/send_failure_l10n.dart';
 import 'package:send/src/payment/presentation/send_wallet_view.dart';
 import 'package:send/src/payment/widgets/recipient_fields.dart';
+import 'package:send/src/payment/widgets/send_note_field.dart';
 import 'package:transactions/routes.dart';
 import 'package:send/send.dart';
 import 'package:bitcoin_base/bitcoin_base.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:bull_ui/bull_ui.dart'
@@ -104,7 +104,9 @@ import 'package:bull_ui/bull_ui.dart'
         BullBottomSheet,
         BullButton,
         BullConfirmDialog,
+        BullCopyField,
         BullTypographyX,
+        BullValueAction,
         BullDropdown,
         BullFadingLinearProgress,
         BullNotice,
@@ -859,22 +861,18 @@ class SendContinueWithAddressButton extends StatelessWidget {
 }
 
 class AddressField extends StatelessWidget {
-  const AddressField({
-    super.key,
-    this.onInput,
-    this.onScanned,
-    this.showLabel = true,
-  });
+  const AddressField({super.key, this.onInput, this.onScanned});
 
   final Future<void> Function(String)? onInput;
   final Future<void> Function(String)? onScanned;
-  final bool showLabel;
 
   @override
   Widget build(BuildContext context) {
     final state = context.watch<SendCubit>().state;
     final cubit = context.read<SendCubit>();
     final request = state.paymentRequest;
+    final value = state.paymentRequestValue;
+    final address = state.paymentRequestAddress;
     final isBitcoinRequest = switch (request) {
       Bip21PaymentRequest(:final network) => network is chains.BitcoinNetwork,
       _ => request?.isBitcoinAddress == true,
@@ -891,17 +889,9 @@ class AddressField extends StatelessWidget {
         ? SendDestinationKind.bitcoin
         : SendDestinationKind.liquid;
     return SendAddressInput(
-      showLabel: showLabel,
-      value: state.copiedRawPaymentRequest,
+      value: value,
       enabled: !state.selectedInputsUnavailable,
       onInput: onInput ?? cubit.onChangedText,
-      onPaste: () async {
-        final clipboard = await Clipboard.getData(Clipboard.kTextPlain);
-        final text = clipboard?.text;
-        if (context.mounted && text != null) {
-          await (onInput ?? cubit.onChangedText)(text);
-        }
-      },
       onScan: () => Navigator.of(context).push<void>(
         MaterialPageRoute(
           builder: (_) => FullScreenScannerView(
@@ -909,12 +899,18 @@ class AddressField extends StatelessWidget {
           ),
         ),
       ),
-      validAddress: request == null
-          ? null
-          : AddressViewer(
-              state.paymentRequestAddress,
-              clipboardText: state.copiedRawPaymentRequest,
-              style: context.bullType.body,
+      recognised: request != null,
+      recognisedDisplayValue: address.isEmpty ? null : address,
+      valueActions: request == null
+          ? const []
+          : AddressViewer.valueActions(
+              context,
+              address: address,
+              value: value,
+              onChain:
+                  request is BitcoinPaymentRequest ||
+                  request is LiquidPaymentRequest ||
+                  request is Bip21PaymentRequest,
             ),
       error: switch (state.failure) {
         SendInvalidPaymentRequestFailure(isUnsupportedQr: true) =>
@@ -924,6 +920,10 @@ class AddressField extends StatelessWidget {
       },
       kind: kind,
       amountSat: request?.amountSat,
+      uriLabel: switch (request) {
+        Bip21PaymentRequest(:final label) => label,
+        _ => null,
+      },
     );
   }
 }
@@ -1090,14 +1090,42 @@ class _SendAmountViewState extends State<SendAmountView> {
     );
   }
 
-  /// Leaves room for a trailing [BullFieldAction] while keeping the text
-  /// inset of the other tiles.
-  static const _fieldTilePadding = EdgeInsetsDirectional.only(
-    start: 15,
-    top: BullSpacing.xs,
-    end: BullSpacing.xs,
-    bottom: BullSpacing.xs,
-  );
+  Widget _recipientTile(BuildContext context, SendState state) {
+    final copy = context.loc;
+    final address = state.paymentRequestAddress;
+    final raw = state.paymentRequestValue;
+    final value = raw.isEmpty ? address : raw;
+    final request = state.paymentRequest;
+    final display = switch (request) {
+      Bolt11PaymentRequest(:final amountSat) when amountSat > 0 =>
+        copy.sendLightningInvoiceAmount(amountSat),
+      Bolt11PaymentRequest() => copy.sendLightningInvoice,
+      _ => address,
+    };
+    return BullCopyField(
+      text: display.isEmpty ? value : display,
+      clipboardText: value,
+      label: copy.sendTo,
+      copyLabel: BullUiLocalizations.of(context).copyDialogButton,
+      copiedMessage: copy.copiedToClipboard,
+      actions: [
+        BullValueAction(
+          label: copy.sendEdit,
+          onPressed: context.read<SendCubit>().backClicked,
+        ),
+        if (request is! Bolt11PaymentRequest)
+          ...AddressViewer.valueActions(
+            context,
+            address: address,
+            value: value,
+            onChain:
+                request is BitcoinPaymentRequest ||
+                request is LiquidPaymentRequest ||
+                request is Bip21PaymentRequest,
+          ),
+      ],
+    );
+  }
 
   /// Prototype `s-amount` for one recipient: "To …" on top, the amount in
   /// the middle with what is available and Max, the paying wallet at the
@@ -1226,7 +1254,6 @@ class _SendAmountViewState extends State<SendAmountView> {
                 ),
               ],
               const Gap(BullSpacing.xs),
-              // "49,999,984 available · Max".
               Wrap(
                 alignment: WrapAlignment.center,
                 crossAxisAlignment: WrapCrossAlignment.center,
@@ -1277,25 +1304,11 @@ class _SendAmountViewState extends State<SendAmountView> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Semantics(
-                button: true,
-                onTap: cubit.backClicked,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: cubit.backClicked,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minHeight: BullSpacing.xxl,
-                    ),
-                    child: Center(
-                      child: sendRecipientCaption(
-                        context,
-                        state.paymentRequestAddress,
-                        invoice: state.paymentRequest?.isBolt11 == true,
-                      ),
-                    ),
-                  ),
-                ),
+              sendRecipientCaption(
+                context,
+                state.paymentRequestAddress,
+                value: state.paymentRequestValue,
+                onEdit: cubit.backClicked,
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: BullSpacing.lg),
@@ -1315,6 +1328,8 @@ class _SendAmountViewState extends State<SendAmountView> {
                         textAlign: TextAlign.center,
                       ),
                     ],
+                    const Gap(BullSpacing.md),
+                    SendNoteField(enabled: !state.amountConfirmedClicked),
                   ],
                 ),
               ),
@@ -1337,15 +1352,6 @@ class _SendAmountViewState extends State<SendAmountView> {
                     const _SendError(),
                     const Gap(BullSpacing.sm),
                   ],
-                  // A plain Liquid payment takes its note on the review.
-                  if (!_isPlainLiquidPayment(state, spMode: cubit.isSpMode))
-                    BullListRow(
-                      title: context.loc.receiveNote,
-                      subtitle: state.label.isEmpty ? null : state.label,
-                      icon: BullIcons.edit,
-                      density: BullListRowDensity.compact,
-                      onTap: () => _editNote(context, state),
-                    ),
                   if (selected != null) _sendFromRow(context, state),
                 ],
               ),
@@ -1354,23 +1360,6 @@ class _SendAmountViewState extends State<SendAmountView> {
         ),
       ),
     );
-  }
-
-  Future<void> _editNote(BuildContext context, SendState state) async {
-    final cubit = context.read<SendCubit>();
-    final saved = await LabelEditor.label(
-      context,
-      title: context.loc.transactionNoteAddTitle,
-      initialValue: state.label.isEmpty ? null : state.label,
-      hint: context.loc.transactionNoteHint,
-      suggestionsFuture: cubit.fetchDistinctLabels(),
-      // The note is optional: saving it empty removes it.
-      allowEmpty: true,
-    );
-    if (saved == null || !context.mounted) {
-      return;
-    }
-    cubit.noteChanged(saved);
   }
 
   @override
@@ -1479,7 +1468,6 @@ class _SendAmountViewState extends State<SendAmountView> {
                     final pickableWallet = context.select(
                       (SendCubit cubit) => cubit.state.selectedBitcoinWallet,
                     );
-                    final request = state.paymentRequest;
                     final fixedAmount = state.hasFixedRequestAmount;
                     final balanceRow = Padding(
                       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -1513,7 +1501,6 @@ class _SendAmountViewState extends State<SendAmountView> {
                               !isChainSwap &&
                               !state.hasMultipleRecipients)
                             Padding(
-                              // Aligns with the tiles' actions.
                               padding: const EdgeInsetsDirectional.only(
                                 end: BullSpacing.xs,
                               ),
@@ -1529,9 +1516,7 @@ class _SendAmountViewState extends State<SendAmountView> {
                                           : _amountController.text,
                                       isMax: isMax,
                                     );
-                                    if (!isMax) {
-                                      _amountFocusNode.requestFocus();
-                                    }
+                                    if (!isMax) _amountFocusNode.requestFocus();
                                   },
                                 ),
                               ),
@@ -1562,56 +1547,7 @@ class _SendAmountViewState extends State<SendAmountView> {
                                         style: context.bullType.body,
                                       ),
                                       const Gap(8),
-                                      BullBorderedTile(
-                                        onTap: () => context
-                                            .read<SendCubit>()
-                                            .backClicked(),
-                                        padding: _fieldTilePadding,
-                                        child: Row(
-                                          children: [
-                                            Expanded(
-                                              child: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  if (request?.isBolt11 == true)
-                                                    Text(
-                                                      (request?.amountSat ??
-                                                                  0) >
-                                                              0
-                                                          ? context.loc
-                                                                .sendLightningInvoiceAmount(
-                                                                  request?.amountSat ??
-                                                                      0,
-                                                                )
-                                                          : context
-                                                                .loc
-                                                                .sendLightningInvoice,
-                                                      style:
-                                                          context.bullType.body,
-                                                    )
-                                                  else
-                                                    AddressViewer(
-                                                      state
-                                                          .paymentRequestAddress,
-                                                      style:
-                                                          context.bullType.body,
-                                                      clipboardText: state
-                                                          .copiedRawPaymentRequest,
-                                                    ),
-                                                ],
-                                              ),
-                                            ),
-                                            BullFieldAction(
-                                              icon: BullIcons.edit,
-                                              label: context.loc.sendEdit,
-                                              onPressed: () => context
-                                                  .read<SendCubit>()
-                                                  .backClicked(),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
+                                      _recipientTile(context, state),
                                       const Gap(24),
                                     ],
                                     // The same From row as one recipient
@@ -1939,24 +1875,10 @@ class _SendAmountViewState extends State<SendAmountView> {
                                           textAlign: TextAlign.center,
                                         ),
                                       ),
-                                    // A plain Liquid payment takes its note on the review, as Bitcoin does.
-                                    if (!_isPlainLiquidPayment(
-                                      state,
-                                      spMode: context
-                                          .read<SendCubit>()
-                                          .isSpMode,
-                                    )) ...[
-                                      Gap(Device.screen.height * 0.02),
-                                      BullListRow(
-                                        title: context.loc.receiveNote,
-                                        subtitle: state.label.isEmpty
-                                            ? null
-                                            : state.label,
-                                        icon: BullIcons.edit,
-                                        density: BullListRowDensity.compact,
-                                        onTap: () => _editNote(context, state),
-                                      ),
-                                    ],
+                                    const Gap(BullSpacing.md),
+                                    SendNoteField(
+                                      enabled: !amountConfirmedClicked,
+                                    ),
                                     if (state.consolidationRequired) ...[
                                       const Gap(16),
                                       BullNotice(
@@ -2070,12 +1992,15 @@ class SendAmountConfirmButton extends StatelessWidget {
               loadingBestWallet ||
               amountBelowDust ||
               !context.select(
-                (SendCubit cubit) => cubit.state.hasValidAmountEntry,
+                (SendCubit cubit) =>
+                    cubit.state.hasValidAmountEntry &&
+                    cubit.state.hasValidNoteDraft,
               ) ||
               !recipientAmountsValid ||
               (!usesRecipientList && inputAmountSat <= 0))
           ? null
           : () {
+              FocusScope.of(context).unfocus();
               final cubit = context.read<SendCubit>();
               final currentAmount = amountController.text;
               final fixedAmount = cubit.state.hasFixedRequestAmount;

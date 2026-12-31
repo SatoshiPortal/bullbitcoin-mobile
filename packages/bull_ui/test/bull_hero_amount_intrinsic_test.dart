@@ -15,8 +15,8 @@ void main() {
         wrapWithTheme(
           BullScrollableColumn(
             children: [
-              BullHeroAmountField(
-                controller: controller,
+              BullAmountInput.quoted(
+                amountController: controller,
                 code: 'CAD',
                 decimals: 2,
                 onCodeTap: tappable ? () {} : null,

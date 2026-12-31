@@ -5,7 +5,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullButton,
         BullDropdown,
         BullFadingLinearProgress,
-        BullLabeledTextInput,
+        BullInputText,
         BullUiLocalizations;
 import 'package:bull_ui/testing.dart';
 import 'package:primitives/primitives.dart';
@@ -216,7 +216,7 @@ void main() {
       await tester.pumpWidget(_buildPage(cubit));
       await _openServers(tester);
 
-      expect(find.byType(BullLabeledTextInput), findsNWidgets(2));
+      expect(find.byType(BullInputText), findsNWidgets(2));
     });
 
     testWidgets('the URL inputs stay on one line', (tester) async {
@@ -226,8 +226,8 @@ void main() {
       await _openServers(tester);
 
       // Left unbounded the fields wrap and grow as the URL gets longer.
-      final inputs = tester.widgetList<BullLabeledTextInput>(
-        find.byType(BullLabeledTextInput),
+      final inputs = tester.widgetList<BullInputText>(
+        find.byType(BullInputText),
       );
       expect(inputs.map((input) => input.maxLines), everyElement(1));
     });
@@ -242,7 +242,7 @@ void main() {
       await tester.pumpWidget(_buildPage(cubit));
       await _openServers(tester);
       expect(
-        find.widgetWithText(BullLabeledTextInput, 'http://b.default'),
+        find.widgetWithText(BullInputText, 'http://b.default'),
         findsNothing,
       );
 
@@ -259,11 +259,11 @@ void main() {
       await tester.pump();
 
       expect(
-        find.widgetWithText(BullLabeledTextInput, 'http://b.default'),
+        find.widgetWithText(BullInputText, 'http://b.default'),
         findsOneWidget,
       );
       expect(
-        find.widgetWithText(BullLabeledTextInput, 'tcp://e.default:1'),
+        find.widgetWithText(BullInputText, 'tcp://e.default:1'),
         findsOneWidget,
       );
     });
@@ -282,7 +282,7 @@ void main() {
       await tester.pumpWidget(_buildPage(cubit));
       await _openServers(tester);
       expect(
-        find.widgetWithText(BullLabeledTextInput, 'http://regtest.blindbit'),
+        find.widgetWithText(BullInputText, 'http://regtest.blindbit'),
         findsOneWidget,
       );
 
@@ -299,11 +299,11 @@ void main() {
       await tester.pump();
 
       expect(
-        find.widgetWithText(BullLabeledTextInput, 'http://regtest.blindbit'),
+        find.widgetWithText(BullInputText, 'http://regtest.blindbit'),
         findsNothing,
       );
       expect(
-        find.widgetWithText(BullLabeledTextInput, 'http://bitcoin.blindbit'),
+        find.widgetWithText(BullInputText, 'http://bitcoin.blindbit'),
         findsOneWidget,
       );
     });
@@ -392,7 +392,7 @@ void main() {
       await tester.pumpWidget(buildMockPage(cubit));
       await _openServers(tester);
 
-      final field = find.widgetWithText(BullLabeledTextInput, 'Blindbit URL');
+      final field = find.widgetWithText(BullInputText, 'BLINDBIT URL');
       expect(field, findsOneWidget);
       await tester.enterText(field, 'http://typed.blindbit');
 
@@ -407,7 +407,7 @@ void main() {
       await tester.pumpWidget(buildMockPage(cubit));
       await _openServers(tester);
 
-      final field = find.widgetWithText(BullLabeledTextInput, 'Electrum URL');
+      final field = find.widgetWithText(BullInputText, 'ELECTRUM URL');
       expect(field, findsOneWidget);
       await tester.enterText(field, 'tcp://typed.electrum:50001');
 

@@ -109,25 +109,14 @@ class VaultSetupIntroView extends StatelessWidget {
               ),
               TransactionDetailsViewRow(
                 label: loc.recoverbullServerUrlRow,
-                value: BullTextLink(
-                  text: _shortHost(server),
+                value: BullValueLink(
+                  value: server,
+                  displayValue: _shortHost(server),
                   textAlign: TextAlign.end,
-                  semanticsLabel:
-                      '${loc.recoverbullServerUrlRow}: ${_shortHost(server)}',
-                  copyValue: server,
+                  semanticsLabel: loc.recoverbullServerUrlRow,
+                  sheetTitle: loc.recoverbullServerUrl,
                   copiedMessage: scope.copiedMessage,
-                  onLongPressHint: MaterialLocalizations.of(context)
-                      .copyButtonLabel,
-                  onTap: () => unawaited(
-                    BullIdentifierSheet.show(
-                      context,
-                      title: loc.recoverbullServerUrl,
-                      value: server,
-                      copyLabel: MaterialLocalizations.of(context)
-                          .copyButtonLabel,
-                      copiedMessage: scope.copiedMessage,
-                    ),
-                  ),
+                  copyLabel: MaterialLocalizations.of(context).copyButtonLabel,
                 ),
               ),
               const Gap(BullSpacing.sm),

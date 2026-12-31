@@ -137,5 +137,6 @@
   "paymentTagPayjoin": "Payjoin",
   "filters": "Filtros",
   "filtersReset": "Restablecer",
-  "filtersAll": "Todas"
+  "filtersAll": "Todas",
+  "editValueAction": "Editar"
 }

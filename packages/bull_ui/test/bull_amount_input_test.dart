@@ -9,7 +9,9 @@ import 'package:primitives/primitives.dart';
 void main() {
   final quotedAt = DateTime.utc(2026, 11, 19, 14, 32);
 
-  testWidgets('the hero currency link is a 48 dp tap target', (tester) async {
+  testWidgets('the hero amount currency link is a 48 dp tap target', (
+    tester,
+  ) async {
     final canonical = TextEditingController(text: '25000');
     addTearDown(canonical.dispose);
     await tester.pumpWidget(
@@ -76,7 +78,6 @@ void main() {
           amountController: canonical,
           focusNode: focus,
           inCard: true,
-          framed: true,
         ),
       ),
     );
@@ -95,7 +96,7 @@ void main() {
     final before = numberRow();
     final trailingBefore = edgeWidth(before.children.last);
     tester.testTextInput.log.clear();
-    tester.testTextInput.enterText('12');
+    tester.testTextInput.enterText('123456');
     await tester.pump();
     final after = numberRow();
     final leadingAfter = edgeWidth(after.children.first);
@@ -103,7 +104,7 @@ void main() {
 
     expect(trailingBefore, greaterThan(0));
     expect(leadingAfter, greaterThan(0));
-    expect(canonical.text, '12');
+    expect(canonical.text, '123456');
     expect(tester.state<EditableTextState>(editor), same(initialState));
     expect(focus.hasFocus, isTrue);
     expect(tester.testTextInput.hasAnyClients, isTrue);
@@ -611,6 +612,7 @@ void main() {
               canonicalUnit: BitcoinUnit.sats,
               amountController: canonical,
               compact: true,
+              compactBorder: false,
               showControls: false,
               showUnit: false,
             ),

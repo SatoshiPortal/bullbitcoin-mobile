@@ -1,16 +1,15 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../layout/gap.dart';
-import '../theme/bull_shapes.dart';
 import '../theme/bull_theme.dart';
-import '../theme/bull_tokens.dart';
 import '../theme/bull_typography.dart';
+import 'bull_input_action.dart';
+import 'input_frame.dart';
 
 /// Theme-driven [TextFormField] with an optional caption label, prefix/suffix
 /// adornments, validation, and explicit error override.
 ///
-/// The caption is the field's accessible name: it is drawn above the field and
+/// The caption is the field's accessible name: it is drawn inside the frame and
 /// merged into the editable's semantics node rather than read as a separate
 /// text.
 ///
@@ -18,168 +17,283 @@ import '../theme/bull_typography.dart';
 /// shown while the validator reports none.
 ///
 /// Use this inside a `Form` when the field validates; use `BullInputText` for a
-/// standalone themed field and `BullLabeledTextInput` for a bold label in a
-/// bordered card.
+/// standalone themed field.
 class BullTextFormField extends StatelessWidget {
   const BullTextFormField({
     super.key,
     this.labelText,
-    this.labelStyle,
     this.controller,
     this.initialValue,
     this.focusNode,
     this.autofocus = false,
     this.readOnly = false,
     this.obscureText = false,
+    this.protectValue = false,
     this.autocorrect = true,
     this.enableSuggestions = true,
+    this.smartQuotesType,
+    this.smartDashesType,
+    this.autovalidateMode,
+    this.maxLines = 1,
     this.keyboardType,
     this.inputFormatters,
     this.style,
     this.textInputAction,
+    this.textAlignVertical,
     this.hintText,
     this.onChanged,
+    this.onTap,
     this.onFieldSubmitted,
     this.validator,
     this.prefix,
     this.prefixText,
-    this.suffix,
+    this.indicator,
+    this.action,
     this.suffixText,
     this.disabled = false,
     this.errorText,
-  });
+    this.forceErrorText,
+    this.errorMaxLines = 3,
+    this.helperText,
+  }) : assert(indicator == null || action == null),
+       assert(errorText == null || forceErrorText == null),
+       assert(!obscureText || protectValue);
 
   final String? labelText;
-  final TextStyle? labelStyle;
   final TextEditingController? controller;
   final String? initialValue;
   final FocusNode? focusNode;
   final bool autofocus;
   final bool readOnly;
   final bool obscureText;
+
+  /// Excludes the value from accessibility even while it is visible.
+  final bool protectValue;
   final bool autocorrect;
   final bool enableSuggestions;
+  final SmartQuotesType? smartQuotesType;
+  final SmartDashesType? smartDashesType;
+  final AutovalidateMode? autovalidateMode;
+  final int? maxLines;
   final TextInputType? keyboardType;
   final List<TextInputFormatter>? inputFormatters;
   final TextStyle? style;
   final TextInputAction? textInputAction;
+  final TextAlignVertical? textAlignVertical;
   final String? hintText;
   final void Function(String)? onChanged;
+  final VoidCallback? onTap;
   final void Function(String)? onFieldSubmitted;
   final String? Function(String?)? validator;
   final String? prefixText;
   final Widget? prefix;
   final String? suffixText;
-  final Widget? suffix;
+  final Widget? indicator;
+  final BullInputAction? action;
   final bool disabled;
 
   /// An error to show under the field when its validator has none, such as
   /// the exchange refusing the value on the last save.
   final String? errorText;
 
+  /// A server error that makes the enclosing form invalid.
+  final String? forceErrorText;
+  final int? errorMaxLines;
+  final String? helperText;
+
   @override
   Widget build(BuildContext context) {
-    final isDisabled = disabled;
     final colors = context.bull;
-    final borderRadius = BorderRadius.circular(context.bullShapes.input);
-    final enabledBorder = OutlineInputBorder(
-      borderRadius: borderRadius,
-      borderSide: BorderSide(color: colors.border),
+    final valueStyle = (style ?? context.bullType.body).copyWith(
+      color: disabled || readOnly ? colors.text : null,
     );
-    final focusedBorder = OutlineInputBorder(
-      borderRadius: borderRadius,
-      borderSide: BorderSide(color: colors.text, width: 2),
+    final suppliedAction = action;
+    final fieldAction = disabled && suppliedAction != null
+        ? BullInputAction(
+            icon: suppliedAction.icon,
+            tooltip: suppliedAction.tooltip,
+            onPressed: null,
+          )
+        : suppliedAction;
+    TextFormField field(
+      InputDecoration decoration,
+      FocusNode? focus, {
+      bool inlineUnit = false,
+      ValueChanged<String>? handleChange,
+    }) => TextFormField(
+      controller: controller,
+      initialValue: initialValue,
+      focusNode: focus,
+      autofocus: autofocus,
+      readOnly: readOnly,
+      obscureText: obscureText,
+      autocorrect: !protectValue && autocorrect,
+      enableSuggestions: !protectValue && enableSuggestions,
+      enableIMEPersonalizedLearning: !protectValue,
+      smartQuotesType: protectValue
+          ? SmartQuotesType.disabled
+          : smartQuotesType,
+      smartDashesType: protectValue
+          ? SmartDashesType.disabled
+          : smartDashesType,
+      autovalidateMode: autovalidateMode,
+      maxLines: maxLines,
+      keyboardType: keyboardType,
+      textInputAction: textInputAction,
+      textAlignVertical: textAlignVertical ?? TextAlignVertical.top,
+      inputFormatters: inputFormatters,
+      style: valueStyle,
+      enabled: !disabled,
+      decoration: decoration.copyWith(
+        hintText: hintText,
+        hintStyle: context.bullType.body.copyWith(
+          color: disabled || readOnly ? colors.text : colors.textMuted,
+        ),
+        prefixText: prefixText,
+        prefixStyle: valueStyle,
+        suffixText: inlineUnit ? null : suffixText,
+        suffixStyle: valueStyle.copyWith(color: colors.textMuted),
+        errorMaxLines: errorMaxLines,
+      ),
+      onFieldSubmitted: onFieldSubmitted,
+      validator: validator,
+      forceErrorText: forceErrorText,
+      onChanged: handleChange ?? onChanged,
+      onTap: onTap,
     );
-    final errorBorder = OutlineInputBorder(
-      borderRadius: borderRadius,
-      borderSide: BorderSide(color: colors.error),
-    );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (labelText case final label?) ...[
-          ExcludeSemantics(
-            child: Text(
-              label,
-              style:
-                  labelStyle ??
-                  context.bullType.caption.copyWith(color: colors.textMuted),
-            ),
-          ),
-          const Gap(BullSpacing.xs),
-        ],
-        Semantics(
+    if (protectValue) {
+      return _ProtectedFormEditor(
+        focusNode: focusNode,
+        builder: (context, focus) => InputFrame(
           label: labelText,
-          child: TextFormField(
-            controller: controller,
-            initialValue: initialValue,
-            focusNode: focusNode,
-            autofocus: autofocus,
+          shaded: disabled || readOnly,
+          focused: focus.hasFocus,
+          error: errorText,
+          helper: helperText,
+          action: fieldAction,
+          leading: prefixText == null ? prefix : null,
+          trailing: indicator,
+          child: Semantics(
+            label: labelText,
+            hint: hintText,
+            textField: true,
+            obscured: true,
+            enabled: !disabled,
             readOnly: readOnly,
-            obscureText: obscureText,
-            autocorrect: autocorrect,
-            enableSuggestions: enableSuggestions,
-            keyboardType: keyboardType,
-            textInputAction: textInputAction,
-            inputFormatters: inputFormatters,
-            style: (style ?? context.bullType.body).copyWith(
-              color: isDisabled ? colors.textMuted : null,
-            ),
-            enabled: !isDisabled,
-            decoration: InputDecoration(
-              filled: true,
-              fillColor: colors.cardBackground,
-              border: enabledBorder,
-              enabledBorder: enabledBorder,
-              disabledBorder: enabledBorder,
-              focusedBorder: focusedBorder,
-              errorBorder: errorBorder,
-              focusedErrorBorder: errorBorder,
-              hintText: hintText,
-              errorText: errorText,
-              errorMaxLines: 3,
-              hintStyle: context.bullType.body.copyWith(
-                color: colors.textMuted,
+            focusable: !disabled,
+            focused: focus.hasFocus,
+            onTap: disabled ? null : focus.requestFocus,
+            excludeSemantics: true,
+            child: field(
+              const InputDecoration(
+                isCollapsed: true,
+                filled: false,
+                border: InputBorder.none,
               ),
-              prefixIcon: switch (prefixText) {
-                final text? => Padding(
-                  padding: const EdgeInsets.only(left: BullSpacing.md),
-                  child: Text(
-                    text,
-                    style: (style ?? context.bullType.body).copyWith(
-                      color: isDisabled ? colors.textMuted : null,
-                    ),
-                  ),
-                ),
-                null => prefix,
-              },
-              prefixIconConstraints: prefixText != null
-                  ? const BoxConstraints(minWidth: 0, minHeight: 0)
-                  : null,
-              suffixIcon: switch (suffixText) {
-                final text? => Padding(
-                  padding: const EdgeInsets.only(right: BullSpacing.md),
-                  child: Text(
-                    text,
-                    style: (style ?? context.bullType.body).copyWith(
-                      color: isDisabled ? colors.textMuted : null,
-                    ),
-                  ),
-                ),
-                null => suffix,
-              },
-              suffixIconConstraints: suffixText != null
-                  ? const BoxConstraints(minWidth: 0, minHeight: 0)
-                  : null,
+              focus,
             ),
-            onFieldSubmitted: onFieldSubmitted,
-            validator: validator,
-            onChanged: onChanged,
           ),
         ),
-      ],
+      );
+    }
+    Widget frame({InputFrameUnit? unit, ValueChanged<String>? handleChange}) =>
+        InputFrame.editable(
+          label: labelText,
+          valueStyle: valueStyle,
+          shaded: disabled || readOnly,
+          error: errorText,
+          helper: helperText,
+          errorMaxLines: errorMaxLines,
+          leading: prefixText == null ? prefix : null,
+          trailing: indicator,
+          action: fieldAction,
+          unit: unit,
+          editor: (context, decoration) => Semantics(
+            label: labelText,
+            child: field(
+              decoration,
+              focusNode,
+              inlineUnit: unit != null,
+              handleChange: handleChange,
+            ),
+          ),
+        );
+    final unit = suffixText;
+    if (unit == null) return frame();
+    InputFrameUnit describeUnit(String value) => (
+      value: value.isEmpty ? hintText ?? '' : value,
+      text: unit,
+      style: valueStyle.copyWith(color: colors.textMuted),
+      actionLabel: null,
+      onTap: null,
+    );
+    final ownerController = controller;
+    if (ownerController != null) {
+      return ListenableBuilder(
+        listenable: ownerController,
+        builder: (context, _) =>
+            frame(unit: describeUnit(ownerController.text)),
+      );
+    }
+    return _UncontrolledFormUnit(
+      initialValue: initialValue ?? '',
+      onChanged: onChanged,
+      builder: (value, handleChange) =>
+          frame(unit: describeUnit(value), handleChange: handleChange),
+    );
+  }
+}
+
+final class _UncontrolledFormUnit extends StatefulWidget {
+  final String initialValue;
+  final ValueChanged<String>? onChanged;
+  final Widget Function(String, ValueChanged<String>) builder;
+
+  const _UncontrolledFormUnit({
+    required this.initialValue,
+    required this.onChanged,
+    required this.builder,
+  });
+
+  @override
+  State<_UncontrolledFormUnit> createState() => _UncontrolledFormUnitState();
+}
+
+final class _UncontrolledFormUnitState extends State<_UncontrolledFormUnit> {
+  late String _value = widget.initialValue;
+
+  @override
+  Widget build(BuildContext context) => widget.builder(_value, (value) {
+    setState(() => _value = value);
+    widget.onChanged?.call(value);
+  });
+}
+
+final class _ProtectedFormEditor extends StatefulWidget {
+  final FocusNode? focusNode;
+  final Widget Function(BuildContext, FocusNode) builder;
+
+  const _ProtectedFormEditor({required this.focusNode, required this.builder});
+
+  @override
+  State<_ProtectedFormEditor> createState() => _ProtectedFormEditorState();
+}
+
+final class _ProtectedFormEditorState extends State<_ProtectedFormEditor> {
+  final _ownedFocus = FocusNode();
+
+  @override
+  void dispose() {
+    _ownedFocus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final focus = widget.focusNode ?? _ownedFocus;
+    return ListenableBuilder(
+      listenable: focus,
+      builder: (context, _) => widget.builder(context, focus),
     );
   }
 }

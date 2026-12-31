@@ -182,21 +182,12 @@ class ArkExitsPage extends StatelessWidget {
           items: [
             BullDetailsTableItem(
               label: loc.arkClaimTxid,
-              displayWidget: BullTextLink(
-                text: txid.short,
-                semanticsLabel: '${loc.arkClaimTxid}: ${txid.short}',
+              displayWidget: BullValueLink(
+                value: txid.full,
+                semanticsLabel: loc.arkClaimTxid,
                 textAlign: TextAlign.end,
-                copyValue: txid.full,
                 copiedMessage: loc.arkCopied,
-                onLongPressHint: loc.arkCopy,
-                onTap: () => BullIdentifierSheet.show(
-                  context,
-                  title: loc.arkClaimTxid,
-                  value: txid.full,
-                  copyLabel: loc.arkCopy,
-                  copiedMessage: loc.arkCopied,
-                  splitTransactionId: true,
-                ),
+                copyLabel: loc.arkCopy,
               ),
             ),
           ],

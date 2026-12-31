@@ -333,7 +333,7 @@ void main() {
         if (scene == 'amount') {
           // Prototype `s-amount`: the recipient is a "To …" line on top, not
           // a field.
-          expect(find.bySemanticsLabel(RegExp('^To ')), findsWidgets);
+          expect(find.bySemanticsLabel(RegExp('^To, ')), findsWidgets);
           expect(find.byType(BullBorderedTile), findsNothing);
         }
 
@@ -372,7 +372,13 @@ void main() {
           await tester.pumpAndSettle();
         }
         if (scene == 'amount-keyboard' || scene == 'recipient-keyboard') {
-          await tester.tap(find.byType(TextField));
+          final field = scene == 'amount-keyboard'
+              ? find.descendant(
+                  of: find.byType(BullAmountInput),
+                  matching: find.byType(TextField),
+                )
+              : find.byType(TextField);
+          await tester.tap(field);
           tester.view.viewInsets = const FakeViewPadding(bottom: 300);
           await tester.pumpAndSettle();
         }

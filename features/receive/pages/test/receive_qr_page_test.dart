@@ -100,7 +100,6 @@ void main() {
           isLightning: false,
           qrPayload: _uri,
           addressText: _address,
-          address: const Text('bc1qar0s…mdq'),
           onOpenAddress: () => opened++,
           onCopyAddress: () => copied++,
           optionsInitiallyExpanded: true,
@@ -181,7 +180,6 @@ void main() {
           isLightning: false,
           qrPayload: '',
           addressText: '',
-          address: const SizedBox.shrink(),
           onOpenAddress: () {},
           onCopyAddress: () {},
         ),
@@ -210,7 +208,6 @@ void main() {
           isLightning: true,
           qrPayload: 'lnbc-demo-invoice-not-payable',
           addressText: 'lnbc-demo-invoice-not-payable',
-          address: const Text('lnbc-demo…not-payable'),
           onOpenAddress: () {},
           onCopyAddress: () {},
           invoice: const ReceiveInvoiceData(
@@ -231,9 +228,12 @@ void main() {
     expect(find.text('~24.78 USD'), findsOneWidget);
     expect(find.text('~0.22 USD'), findsOneWidget);
     expect(find.text('Lunch'), findsOneWidget);
+    final rightEdge = tester.getTopRight(find.text('Lunch')).dx;
+    expect(tester.getTopRight(find.text('~0.22 USD')).dx, rightEdge);
+    expect(tester.getTopRight(find.text('~24.78 USD')).dx, rightEdge);
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await tester.tap(find.bySemanticsLabel('Edit amount'));
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^Edit amount\b')));
     await tester.tap(find.bySemanticsLabel('Fee details'));
     expect((edited, feeDetails), (1, 1));
   });
@@ -261,7 +261,6 @@ void main() {
           isLightning: false,
           qrPayload: address,
           addressText: address,
-          address: const Text(address),
           onOpenAddress: () {},
           onCopyAddress: () {},
           optionsInitiallyExpanded: true,
@@ -293,7 +292,7 @@ void main() {
     expect(find.bySemanticsLabel('Address: $address'), findsOneWidget);
     expect(find.text('Optional'), findsOneWidget);
     expect(find.bySemanticsLabel('Advanced settings'), findsOneWidget);
-    expect(find.bySemanticsLabel('Edit amount'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp(r'^Edit amount\b')), findsNothing);
     expect(find.bySemanticsLabel('Fee details'), findsNothing);
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
@@ -313,7 +312,6 @@ void main() {
             isLightning: true,
             qrPayload: 'lightning fixture',
             addressText: 'lightning fixture',
-            address: const Text('lightning fixture'),
             onOpenAddress: () {},
             onCopyAddress: () {},
             warningId: id,
@@ -348,7 +346,6 @@ void main() {
           isLightning: false,
           qrPayload: _uri,
           addressText: _address,
-          address: const SizedBox.shrink(),
           onOpenAddress: () {},
           onCopyAddress: () {},
           amountInput: BullAmountInput(
@@ -516,7 +513,6 @@ void main() {
             isLightning: true,
             qrPayload: 'lnbc-demo-invoice-not-payable',
             addressText: 'lnbc-demo-invoice-not-payable',
-            address: const Text('lnbc-demo…not-payable'),
             onOpenAddress: () {},
             onCopyAddress: () {},
             invoice: const ReceiveInvoiceData(

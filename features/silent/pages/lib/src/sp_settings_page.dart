@@ -183,7 +183,6 @@ class SpSettingsPage extends StatelessWidget {
           : BullTextLink(
               text: loc.silentDeleteWalletEntry,
               onTap: delete,
-              tone: BullStatusTone.error,
               textAlign: TextAlign.center,
               bold: true,
             ),
@@ -248,25 +247,13 @@ class _SpMinScanAmountSheetState extends State<SpMinScanAmountSheet> {
             ),
           ),
           const Gap(BullSpacing.md),
-          Row(
-            children: [
-              Expanded(
-                child: Semantics(
-                  label: widget.title,
-                  child: BullInputText(
-                    value: _text,
-                    digitsOnly: true,
-                    maxLines: 1,
-                    onChanged: (value) => setState(() => _text = value),
-                  ),
-                ),
-              ),
-              const Gap(BullSpacing.sm),
-              Text(
-                widget.unitLabel,
-                style: type.caption.copyWith(color: colors.textMuted),
-              ),
-            ],
+          BullInputText(
+            label: widget.title,
+            value: _text,
+            digitsOnly: true,
+            maxLines: 1,
+            suffixText: widget.unitLabel,
+            onChanged: (value) => setState(() => _text = value),
           ),
           for (final note in widget.notes) ...[
             const Gap(BullSpacing.xs),

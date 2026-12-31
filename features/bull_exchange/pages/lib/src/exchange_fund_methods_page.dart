@@ -53,9 +53,8 @@ final class ExchangeFundMethodsPage<T> extends StatelessWidget {
             ),
           if (picking) ...[
             BullDropdown<T>(
-              caption: loc.exchangeSellFrom,
+              label: loc.exchangeSellFrom,
               sheetTitle: loc.exchangeSellFrom,
-              topDivider: false,
               value: jurisdiction,
               hint: loc.fundExchangeJurisdictionHint,
               items: [

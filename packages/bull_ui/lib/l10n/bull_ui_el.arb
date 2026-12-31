@@ -109,5 +109,6 @@
   "sendErrorAmountBelowDust": "Το ποσό είναι μικρότερο από το ελάχιστο επιτρεπόμενο για αυτή τη συναλλαγή.",
   "filters": "Φίλτρα",
   "filtersReset": "Επαναφορά",
-  "filtersAll": "Όλα όλα"
+  "filtersAll": "Όλα όλα",
+  "editValueAction": "Επεξεργασία"
 }

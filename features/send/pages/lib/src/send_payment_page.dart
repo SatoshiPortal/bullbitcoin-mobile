@@ -29,39 +29,22 @@ typedef SendPaymentAmountData = ({
 Widget sendRecipientCaption(
   BuildContext context,
   String address, {
-  bool invoice = false,
+  String? value,
+  VoidCallback? onEdit,
 }) {
+  final fullValue = value == null || value.isEmpty ? address : value;
+  if (fullValue.isEmpty) return const SizedBox.shrink();
   final copy = SendLocalizations.of(context);
-  final suffix = invoice ? copy.sendLightningInvoice : null;
-  final short = address.length > 16
-      ? '${address.substring(0, 8)}…${address.substring(address.length - 4)}'
-      : address;
-  const marker = '\u0000';
-  final parts = copy.sendToRecipient(marker).split(marker);
-  final muted = context.bullType.caption.copyWith(
-    color: context.bull.textMuted,
-  );
-  return Semantics(
-    label: [copy.sendToRecipient(address), ?suffix].join(' · '),
-    excludeSemantics: true,
-    child: Text.rich(
-      TextSpan(
-        style: muted,
-        children: [
-          TextSpan(text: parts.first),
-          TextSpan(
-            text: short,
-            style: context.bullType.mono.copyWith(
-              fontSize: muted.fontSize,
-              color: context.bull.text,
-            ),
-          ),
-          if (parts.length > 1) TextSpan(text: parts.sublist(1).join()),
-          if (suffix != null) TextSpan(text: ' · $suffix'),
-        ],
-      ),
-      textAlign: TextAlign.center,
-    ),
+  return BullCopyField(
+    text: address.isEmpty ? fullValue : address,
+    clipboardText: fullValue,
+    label: copy.sendTo,
+    copyLabel: BullUiLocalizations.of(context).copyDialogButton,
+    copiedMessage: copy.copiedToClipboard,
+    actions: [
+      if (onEdit != null)
+        BullValueAction(label: copy.sendEdit, onPressed: onEdit),
+    ],
   );
 }
 
@@ -81,7 +64,6 @@ Widget sendAmountField({
   bool maxLoading = false,
   BigInt? maxAmountSat,
 }) => BullAmountInput(
-  // Prototype `s-amount`: the amount is the page's hero.
   hero: true,
   canonicalUnit: canonicalUnit,
   amountController: amountController,
@@ -141,20 +123,31 @@ Widget sendBalanceLine(BuildContext context, String label, Widget balance) =>
       ],
     );
 
-Widget sendBalanceValue(String text, TextStyle style, VoidCallback onTap) =>
-    Semantics(
-      button: true,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Text(
-          text,
-          textAlign: TextAlign.end,
-          style: style.copyWith(
-            fontFeatures: const [FontFeature.tabularFigures()],
+Widget sendBalanceValue(
+  BuildContext context, {
+  required String number,
+  required String unit,
+  required TextStyle style,
+  required VoidCallback onTap,
+}) => Semantics(
+  button: true,
+  child: GestureDetector(
+    onTap: onTap,
+    child: Text.rich(
+      TextSpan(
+        text: number,
+        children: [
+          TextSpan(
+            text: ' $unit',
+            style: TextStyle(color: context.bull.textMuted),
           ),
-        ),
+        ],
       ),
-    );
+      textAlign: TextAlign.end,
+      style: style.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+    ),
+  ),
+);
 
 /// The From row (prototype `s-amount`): a caption above the wallet, each
 /// wallet marked with its coin.
@@ -206,6 +199,8 @@ class SendPaymentPage extends StatelessWidget {
     this.onConsolidate,
     this.onMyWallet,
     this.recipientAddress,
+    this.recipientValue,
+    this.note,
   });
 
   final Widget recipient;
@@ -225,6 +220,7 @@ class SendPaymentPage extends StatelessWidget {
   final bool showMax;
   final bool showSettings;
   final VoidCallback? onConsolidate;
+  final Widget? note;
 
   /// "Send to one of my wallets", on the recipient step only.
   final VoidCallback? onMyWallet;
@@ -232,19 +228,7 @@ class SendPaymentPage extends StatelessWidget {
   /// "To bcrt1qaq…ccyl" at the top of the amount step (prototype `s-amount`),
   /// in place of the recipient field.
   final String? recipientAddress;
-
-  Widget _section(BuildContext context, String label) => Padding(
-    padding: const EdgeInsets.only(bottom: BullSpacing.xs),
-    child: Semantics(
-      header: true,
-      child: Text(
-        label.toUpperCase(),
-        style: context.bullType.sectionLabel.copyWith(
-          color: context.bull.textMuted,
-        ),
-      ),
-    ),
-  );
+  final String? recipientValue;
 
   @override
   Widget build(BuildContext context) {
@@ -275,7 +259,6 @@ class SendPaymentPage extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            _section(context, copy.sendTo),
                             recipient,
                             if (onMyWallet case final open?) ...[
                               const Gap(BullSpacing.sm),
@@ -374,12 +357,11 @@ extension on SendPaymentPage {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (summary != null)
-                DefaultTextStyle.merge(
-                  textAlign: TextAlign.center,
-                  style: context.bullType.caption.copyWith(
-                    color: context.bull.textMuted,
-                  ),
-                  child: sendRecipientCaption(context, summary),
+                sendRecipientCaption(
+                  context,
+                  summary,
+                  value: recipientValue,
+                  onEdit: isBusy ? null : onBack,
                 )
               else
                 recipient,
@@ -440,12 +422,19 @@ extension on SendPaymentPage {
                         ],
                       ],
                     ),
+                    if (note case final field?) ...[
+                      const Gap(BullSpacing.md),
+                      field,
+                    ],
                   ],
                 ),
               ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // Balance the recipient box's extra height without moving the hero or its footer.
+                  if (summary != null)
+                    const Gap(BullSizes.input - BullSizes.touchTarget),
                   if (onConsolidate case final consolidate?) ...[
                     BullNotice(
                       body: copy.consolidationRequiredTitle,

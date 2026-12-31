@@ -19,7 +19,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Add an amount'), findsOneWidget);
+    expect(find.text('ADD AN AMOUNT'), findsOneWidget);
     expect(find.text('Optional'), findsOneWidget);
     expect(find.text('EDIT'), findsNothing);
     await tester.tap(find.bySemanticsLabel('Add an amount'));
@@ -28,6 +28,7 @@ void main() {
   });
 
   testWidgets('a set request shows its amount with Edit', (tester) async {
+    final semantics = tester.ensureSemantics();
     await tester.pumpWidget(
       wrapWithTheme(
         BullAmountRequestField(
@@ -40,8 +41,9 @@ void main() {
       ),
     );
     expect(find.text('Add an amount'), findsNothing);
-    expect(find.text('EDIT'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'^Edit')), findsOneWidget);
     expect(find.byType(BullAmount), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('the large amount flips between bitcoin and its currency', (

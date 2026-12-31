@@ -1,3 +1,4 @@
+import 'package:bull_ui/bull_ui.dart' show BullSwitchField, BullTextFormField;
 import 'package:bull_ui/testing.dart';
 import 'package:bull_exchange/src/recipients/domain/entities/account_owner_name.dart';
 import 'package:exchange/exchange.dart';
@@ -67,8 +68,8 @@ void main() {
     final (bloc, loc) = await pumpForm(tester, isConfidential: true);
 
     expect(find.text('Mary Ann Smith'), findsOneWidget);
-    expect(find.text(loc.recipientsFieldFirstName), findsNothing);
-    expect(find.text(loc.recipientsFieldLastName), findsNothing);
+    expect(find.text(loc.recipientsFieldFirstName.toUpperCase()), findsNothing);
+    expect(find.text(loc.recipientsFieldLastName.toUpperCase()), findsNothing);
     expect(
       find.text(loc.recipientsConfidentialSepaNameMustMatchHint),
       findsOneWidget,
@@ -96,8 +97,30 @@ void main() {
   ) async {
     final (_, loc) = await pumpForm(tester, isConfidential: false);
 
-    expect(find.text(loc.recipientsFieldFirstName), findsOneWidget);
-    expect(find.text(loc.recipientsFieldLastName), findsOneWidget);
+    expect(
+      find.text(loc.recipientsFieldFirstName.toUpperCase()),
+      findsOneWidget,
+    );
+    expect(
+      find.text(loc.recipientsFieldLastName.toUpperCase()),
+      findsOneWidget,
+    );
     expect(find.text('Mary Ann Smith'), findsNothing);
+    expect(find.byType(BullSwitchField), findsOneWidget);
+    expect(tester.getSize(find.byType(BullSwitchField)).height, 64);
+    final iban = tester.getRect(find.byType(BullTextFormField).at(0));
+    final corporate = tester.getRect(find.byType(BullSwitchField));
+    final firstName = tester.getRect(find.byType(BullTextFormField).at(1));
+    final lastName = tester.getRect(find.byType(BullTextFormField).at(2));
+    expect(corporate.top - iban.bottom, 12);
+    expect(firstName.top - corporate.bottom, 12);
+    expect(lastName.top - firstName.bottom, 12);
+
+    await tester.tap(find.text(loc.recipientsFieldCorporateAccount));
+    await tester.pump();
+    expect(
+      find.text(loc.recipientsFieldCorporateName.toUpperCase()),
+      findsOneWidget,
+    );
   });
 }

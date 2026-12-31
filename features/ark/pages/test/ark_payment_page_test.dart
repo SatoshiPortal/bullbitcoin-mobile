@@ -1,4 +1,6 @@
 import 'package:ark_pages/ark_pages.dart';
+import 'package:bull_ui/bull_ui.dart'
+    show BullAmountInput, BullCopyField, BullValueLink;
 import 'package:flutter/widgets.dart' show EditableText, Locale;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -29,7 +31,6 @@ void main() {
           review: const [],
           onBack: () {},
           onRetry: () {},
-          onPaste: () {},
           onScan: () => scans++,
           onContinue: () => actions++,
           onAddress: edits.add,
@@ -48,29 +49,59 @@ void main() {
     },
   );
 
-  ArkPaymentPage amountPage({bool hidden = false, int balance = 200000}) =>
-      ArkPaymentPage(
-        data: ArkPaymentData(
-          step: ArkPaymentPageStep.amount,
-          editable: true,
-          unavailable: false,
-          scanFailed: false,
-          failure: null,
-          input: '',
-          destination: 'ark-demo',
-          balanceSats: BigInt.from(balance),
-          hidden: hidden,
-        ),
-        fiat: null,
-        review: const [],
-        onBack: () {},
-        onRetry: () {},
-        onPaste: () {},
-        onScan: () {},
-        onContinue: () {},
-        onAddress: (_) {},
-        onAmount: (_) {},
-      );
+  ArkPaymentPage amountPage({
+    bool hidden = false,
+    int balance = 200000,
+    ArkFiat? fiat,
+  }) => ArkPaymentPage(
+    data: ArkPaymentData(
+      step: ArkPaymentPageStep.amount,
+      editable: true,
+      unavailable: false,
+      scanFailed: false,
+      failure: null,
+      input: '',
+      destination: 'ark-demo',
+      balanceSats: BigInt.from(balance),
+      hidden: hidden,
+    ),
+    fiat: fiat,
+    review: const [],
+    onBack: () {},
+    onRetry: () {},
+    onScan: () {},
+    onContinue: () {},
+    onAddress: (_) {},
+    onAmount: (_) {},
+  );
+
+  testWidgets('the amount step labels the source and aligns its fiat caption', (
+    tester,
+  ) async {
+    await mountArk(
+      tester,
+      amountPage(fiat: const ArkFiat(value: 25, currencyCode: 'USD')),
+    );
+    final source = find.byType(BullCopyField);
+    expect(
+      find.descendant(of: source, matching: find.text('FROM')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: source, matching: find.text('Ark')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: source, matching: find.byType(BullValueLink)),
+      findsNothing,
+    );
+    final equivalent = find.text('≈ 25.00 USD');
+    expect(equivalent, findsOneWidget);
+    expect(
+      tester.getTopLeft(equivalent).dx,
+      tester.getTopLeft(find.byType(BullAmountInput)).dx,
+    );
+  });
 
   testWidgets('the balance follows the privacy setting', (tester) async {
     await mountArk(tester, amountPage(hidden: true));
@@ -113,7 +144,6 @@ void main() {
           review: const [],
           onBack: () {},
           onRetry: () {},
-          onPaste: () {},
           onScan: () {},
           onContinue: () {},
           onAddress: (_) {},

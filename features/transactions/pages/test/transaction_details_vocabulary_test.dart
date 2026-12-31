@@ -405,7 +405,6 @@ void main() {
               TransactionDetailsIdentifierRow(
                 label: const TransactionDetailsLabel.kind(.transactionId),
                 value: txid,
-                transactionId: true,
                 onShare: actions ? () {} : null,
                 onExplorer: actions ? () {} : null,
               ),

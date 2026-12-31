@@ -85,7 +85,7 @@ void main() {
     );
 
     expect(find.byType(BroadcastSignedTxPage), findsOneWidget);
-    expect(find.text('PSBT or transaction hex'), findsOneWidget);
+    expect(find.text('PSBT OR TRANSACTION HEX'), findsOneWidget);
     final messenger = tester.binding.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(
       SystemChannels.platform,
@@ -95,7 +95,13 @@ void main() {
     addTearDown(
       () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
     );
-    await tester.tap(find.byTooltip('Paste'));
+    expect(find.byTooltip('Paste'), findsNothing);
+    final editor = find.byType(EditableText);
+    await tester.tap(editor);
+    await tester.pump();
+    await tester
+        .state<EditableTextState>(editor)
+        .pasteText(SelectionChangedCause.toolbar);
     await tester.pump();
     verify(() => cubit.tryParseTransaction('sample')).called(1);
   });

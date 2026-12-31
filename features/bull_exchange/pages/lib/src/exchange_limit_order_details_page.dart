@@ -108,12 +108,7 @@ final class ExchangeLimitOrderDetailsPage extends StatelessWidget {
             row(loc.limitOrdersFiatAmount, order.amount),
             row(loc.exchangePayWith, loc.exchangeBalanceOf(order.currency)),
             if (order.address.trim().isNotEmpty)
-              exchangeFullValueRow(
-                context,
-                loc.exchangeSendTo,
-                order.address,
-                showLongPressHint: false,
-              ),
+              exchangeFullValueRow(context, loc.exchangeSendTo, order.address),
             row(loc.limitOrderDetailsCreated, order.created),
           ],
         ),

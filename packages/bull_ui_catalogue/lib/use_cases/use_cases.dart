@@ -518,6 +518,7 @@ m.Widget bullDropdownClosedUseCase(m.BuildContext context) {
     m.SizedBox(
       width: 320,
       child: BullDropdown<String>(
+        label: 'Network',
         value: 'Mainnet',
         items: const [
           BullPickerItem(value: 'Mainnet', label: 'Mainnet'),
@@ -536,6 +537,7 @@ m.Widget bullDropdownOpenUseCase(m.BuildContext context) {
     m.SizedBox(
       width: 320,
       child: BullDropdown<int>(
+        label: 'Fee priority',
         hint: 'Choose fee priority',
         value: null,
         items: const [
@@ -596,6 +598,7 @@ CataloguePreview bullInputTextUseCase() {
         m.SizedBox(
           width: 320,
           child: BullInputText(
+            label: 'Label',
             value: valueArg.value,
             hint: hintArg.value,
             disabled: disabledArg.value,
@@ -604,16 +607,6 @@ CataloguePreview bullInputTextUseCase() {
         ),
       );
     },
-  );
-}
-
-m.Widget bullPasteInputUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    m.SizedBox(
-      width: 360,
-      child: BullPasteInput(text: '', onChanged: (_) {}),
-    ),
   );
 }
 
@@ -831,13 +824,101 @@ CataloguePreview bullCopyFieldUseCase() {
           width: 360,
           child: BullCopyField(
             text: textArg.value,
+            label: 'Reference',
             copiedMessage: 'Copied to clipboard',
-            maxLines: 1,
-            overflow: m.TextOverflow.ellipsis,
           ),
         ),
       );
     },
+  );
+}
+
+m.Widget bullSwitchFieldUseCase(m.BuildContext context) =>
+    _frame(context, const _SwitchFieldStory());
+
+class _SwitchFieldStory extends m.StatefulWidget {
+  const _SwitchFieldStory();
+
+  @override
+  m.State<_SwitchFieldStory> createState() => _SwitchFieldStoryState();
+}
+
+class _SwitchFieldStoryState extends m.State<_SwitchFieldStory> {
+  bool _enabled = false;
+
+  @override
+  m.Widget build(m.BuildContext context) => BullSwitchField(
+    label: 'Corporate account',
+    value: _enabled,
+    onChanged: (value) => setState(() => _enabled = value),
+  );
+}
+
+m.Widget bullValueLinkUseCase(m.BuildContext context) => _frame(
+  context,
+  const m.SizedBox(
+    width: 280,
+    child: BullValueLink(
+      value: 'transfer-reference-D7P4K8M2X6C9Y3W5J1N0Q3F7',
+      semanticsLabel: 'Transfer reference',
+      copyLabel: 'Copy',
+      copiedMessage: 'Copied to clipboard',
+    ),
+  ),
+);
+
+m.Widget bullInputActionUseCase(m.BuildContext context) {
+  var hidden = true;
+  return _frame(
+    context,
+    m.SizedBox(
+      width: 360,
+      child: m.StatefulBuilder(
+        builder: (context, setState) => BullTextFormField(
+          labelText: 'Passphrase',
+          initialValue: 'Demo passphrase',
+          protectValue: true,
+          obscureText: hidden,
+          action: BullInputAction(
+            icon: hidden ? BullIcons.visibility : BullIcons.visibilityOff,
+            tooltip: hidden ? 'Show passphrase' : 'Hide passphrase',
+            onPressed: () => setState(() => hidden = !hidden),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+m.Widget bullSelectorFieldUseCase(m.BuildContext context) {
+  const options = [
+    BullPickerItem(value: 'USD', label: 'US Dollar'),
+    BullPickerItem(value: 'CAD', label: 'Canadian Dollar'),
+  ];
+  String? selected;
+  return _frame(
+    context,
+    m.SizedBox(
+      width: 360,
+      child: m.StatefulBuilder(
+        builder: (context, setState) => BullSelectorField(
+          label: 'Currency',
+          value: selected,
+          hint: 'Choose a currency',
+          onTap: () async {
+            final index = await showBullPickerItemsSheet(
+              context: context,
+              title: 'Choose a currency',
+              items: options,
+              value: selected,
+            );
+            if (index != null && context.mounted) {
+              setState(() => selected = options[index].value);
+            }
+          },
+        ),
+      ),
+    ),
   );
 }
 
@@ -1180,9 +1261,7 @@ m.Widget bullSheetContentUseCase(m.BuildContext context) => _frame(
           body: m.Column(
             crossAxisAlignment: m.CrossAxisAlignment.stretch,
             children: [
-              const m.TextField(
-                decoration: m.InputDecoration(labelText: 'Server address'),
-              ),
+              const BullTextFormField(labelText: 'Server address'),
               for (var i = 1; i <= 12; i++)
                 m.Padding(
                   padding: const m.EdgeInsets.all(BullSpacing.sm),

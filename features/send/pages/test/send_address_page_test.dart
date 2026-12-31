@@ -58,13 +58,11 @@ void main() {
               isSweep: true,
               loading: false,
               recipient: SendAddressInput(
-                showLabel: true,
                 value: address,
                 enabled: true,
                 onInput: (_) {},
-                onPaste: () {},
                 onScan: () {},
-                validAddress: const Text(address),
+                recognised: true,
                 error: null,
                 kind: .lightningInvoice,
                 amountSat: amount,
@@ -111,24 +109,59 @@ void main() {
           SendLocalizations.delegate,
           ...bullUiLocalizationsDelegates,
         ],
-        home: Scaffold(
-          body: SendAddressInput(
-            showLabel: true,
+        home: SendAddressPage(
+          isSweep: false,
+          loading: false,
+          recipient: SendAddressInput(
             value: '',
             enabled: true,
             onInput: values.add,
-            onPaste: _noop,
             onScan: _noop,
-            validAddress: null,
+            recognised: false,
             error: .invalid,
             kind: .bitcoin,
             amountSat: null,
           ),
+          additionalRecipients: const SizedBox.shrink(),
+          errors: const SizedBox.shrink(),
+          onSettings: null,
+          footer: const SendAddressContinue(onContinue: null),
+          onBack: _noop,
         ),
       ),
     );
     final field = find.byType(TextField);
     expect(tester.widget<TextField>(field).readOnly, isFalse);
+    expect(find.bySemanticsLabel("Recipient's address"), findsWidgets);
+    final destination = find.byType(BullPaymentDestinationInput);
+    final label = find.descendant(
+      of: destination,
+      matching: find.text("RECIPIENT'S ADDRESS"),
+    );
+    final hint = find.descendant(
+      of: destination,
+      matching: find.text('Paste a payment address or invoice'),
+    );
+    expect(label, findsOneWidget);
+    expect(hint, findsOneWidget);
+    final section = tester.element(label).bullType.sectionLabel;
+    final style = tester.widget<Text>(label).style;
+    expect(style?.fontSize, section.fontSize);
+    expect(style?.letterSpacing, section.letterSpacing);
+    final surface = InputDecorator.containerOf(
+      tester.element(find.byType(EditableText)),
+    );
+    if (surface == null) throw StateError('Expected the destination box');
+    final bounds = surface.localToGlobal(Offset.zero) & surface.size;
+    expect(bounds.contains(tester.getTopLeft(label)), isTrue);
+    expect(bounds.contains(tester.getBottomRight(label)), isTrue);
+    expect(bounds.contains(tester.getCenter(hint)), isTrue);
+    expect(tester.getCenter(label).dy, lessThan(tester.getCenter(hint).dy));
+    expect(find.byTooltip('Paste'), findsNothing);
+    final scan = find.byTooltip('Scan');
+    expect(scan, findsOneWidget);
+    expect(tester.getSize(scan).width, greaterThanOrEqualTo(48));
+    expect(tester.getSize(scan).height, greaterThanOrEqualTo(48));
     final copy = BullUiLocalizations.of(
       tester.element(find.byType(SendAddressInput)),
     );

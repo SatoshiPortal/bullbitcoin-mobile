@@ -258,7 +258,6 @@ class ActivityTransactionDetailsFrame extends StatelessWidget {
                   context,
                   const .kind(.transactionId),
                   txId,
-                  transactionId: true,
                   hasExplorer: true,
                 ),
               if (orderSwap) ...[
@@ -282,7 +281,6 @@ class ActivityTransactionDetailsFrame extends StatelessWidget {
                   context,
                   const .kind(.address),
                   tx?.address ?? activitySampleAddress,
-                  transactionId: false,
                   hasExplorer: !order,
                 ),
               if (!funding)

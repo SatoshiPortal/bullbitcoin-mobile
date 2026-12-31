@@ -571,8 +571,6 @@
   "arkCameraUnavailable": "La caméra est indisponible. Saisissez l’adresse du destinataire.",
   "arkMaxPaymentUnavailable": "Max nécessite un devis actuel des frais du paiement.",
   "arkPaymentAddressHint": "Collez une adresse de paiement ou une facture",
-  "arkPaymentClear": "Effacer",
-  "arkPaymentPaste": "Coller",
   "arkPaymentScan": "Scanner",
   "arkRecipientAddress": "Adresse du destinataire",
   "arkReview": "Vérifier",

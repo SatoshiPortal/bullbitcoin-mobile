@@ -110,5 +110,6 @@
   "sendErrorAmountBelowDust": "राशि इस लेन-देन के लिए अनुमत न्यूनतम राशि से कम है।",
   "filters": "फ़िल्टर",
   "filtersReset": "रीसेट करें",
-  "filtersAll": "सभी"
+  "filtersAll": "सभी",
+  "editValueAction": "बदलें"
 }

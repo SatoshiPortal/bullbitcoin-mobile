@@ -7,6 +7,62 @@ import 'package:flutter_test/flutter_test.dart';
 import 'test_app.dart';
 
 void main() {
+  testWidgets(
+    'moving between owned and external controllers preserves the active editor',
+    (tester) async {
+      final a = TextEditingController(text: 'a');
+      final b = TextEditingController(text: 'b');
+      addTearDown(a.dispose);
+      addTearDown(b.dispose);
+      Future<TextEditingController> pump(
+        String value, [
+        TextEditingController? owner,
+      ]) async {
+        await tester.pumpWidget(
+          wrapWithTheme(
+            BullInputText(value: value, controller: owner, onChanged: (_) {}),
+          ),
+        );
+        return tester
+            .widget<EditableText>(find.byType(EditableText))
+            .controller;
+      }
+
+      final first = await pump('first');
+      expect(await pump('a', a), same(a));
+      expect(await pump('b', b), same(b));
+      a.text = 'still alive';
+      final last = await pump('internal');
+      expect(last, isNot(same(first)));
+      expect(last, isNot(same(b)));
+      expect(last.text, 'internal');
+      b.text = 'still alive';
+      expect(last.text, 'internal');
+    },
+  );
+
+  testWidgets('boxed inputs honour fill and unit style overrides', (
+    tester,
+  ) async {
+    const style = TextStyle(fontSize: 18);
+    await tester.pumpWidget(
+      wrapWithTheme(
+        BullInputText(
+          value: '2',
+          filled: false,
+          suffixText: 'sats',
+          suffixStyle: style,
+          onChanged: (_) {},
+        ),
+      ),
+    );
+    final decoration = tester
+        .widget<TextField>(find.byType(TextField))
+        .decoration;
+    expect(decoration?.filled, isFalse);
+    expect(decoration?.suffixStyle?.fontSize, style.fontSize);
+  });
+
   Future<TextEditingController> pumpInput(
     WidgetTester tester, {
     bool onlyNumbers = false,
@@ -150,15 +206,20 @@ void main() {
     Future<void> pumpWithIcon(
       WidgetTester tester, {
       VoidCallback? onRightTap,
+      String value = '500000',
     }) async {
       await tester.pumpWidget(
         wrapWithTheme(
           BullInputText(
-            value: '500000',
+            value: value,
             onlyNumbers: true,
-            rightIcon: const Text('sats', key: iconKey),
-            onRightTap: onRightTap,
-            rightActionLabel: onRightTap == null ? null : 'Change unit',
+            rightDecoration: onRightTap == null
+                ? const Text('sats', key: iconKey)
+                : null,
+            suffixText: onRightTap == null ? null : 'sats',
+            unitAction: onRightTap == null
+                ? null
+                : (label: 'Change unit', onPressed: onRightTap),
             onChanged: (_) {},
           ),
         ),
@@ -199,14 +260,43 @@ void main() {
       await tester.pumpAndSettle();
     }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
-    testWidgets('a tap on the icon still calls onRightTap', (tester) async {
+    testWidgets('the unit toggle sits beside the number inside the field', (
+      tester,
+    ) async {
       var taps = 0;
       await pumpWithIcon(tester, onRightTap: () => taps++);
 
-      await tester.tap(find.byKey(iconKey));
+      final toggle = find.byTooltip('Change unit');
+      final unit = find.text('sats');
+      final input = find.byType(EditableText);
+      final surface = InputDecorator.containerOf(tester.element(input));
+      if (surface == null) throw StateError('Expected the input surface');
+      final frame = surface.localToGlobal(Offset.zero) & surface.size;
+      expect(tester.getSize(toggle).shortestSide, greaterThanOrEqualTo(48));
+      expect(frame.contains(tester.getCenter(toggle)), isTrue);
+      final render = tester.state<EditableTextState>(input).renderEditable;
+      final digits = render
+          .getBoxesForSelection(
+            const TextSelection(baseOffset: 0, extentOffset: 6),
+          )
+          .single;
+      final numberEnd = render.localToGlobal(Offset(digits.right, 0)).dx;
+      expect(
+        tester.getTopLeft(unit).dx - numberEnd,
+        closeTo(BullSpacing.xxs, 1),
+      );
+      expect(
+        tester.widget<Text>(unit).style?.fontSize,
+        tester.widget<EditableText>(input).style.fontSize,
+      );
+      await tester.tap(toggle);
       await tester.pump();
 
       expect(taps, 1);
+      await pumpWithIcon(tester, value: '', onRightTap: () => taps++);
+      await tester.pumpAndSettle();
+      await tester.tap(toggle);
+      expect(taps, 2);
     });
   });
 }

@@ -260,8 +260,9 @@ class SwapConfirmPage extends StatelessWidget {
                   mutedLabel: true,
                   displayWidget: BullCopyValue(
                     value: id,
-                    text: bullShortIdentifier(id),
-                    semanticsLabel: '$idLabel: ${bullShortIdentifier(id)}',
+                    copyLabel: MaterialLocalizations.of(context)
+                        .copyButtonLabel,
+                    semanticsLabel: idLabel,
                     textAlign: .end,
                     copiedMessage: copy.copiedToClipboard,
                   ),
@@ -358,27 +359,23 @@ class SwapConfirmPage extends StatelessWidget {
     String toLabel,
     SwapConfirmDestination destination,
   ) {
-    final short = bullShortIdentifier(destination.address);
-    return BullTextLink(
-      text: short,
+    return BullValueLink(
+      value: destination.address,
       textAlign: .end,
-      semanticsLabel: '$toLabel: $short',
-      copyValue: destination.address,
+      semanticsLabel: toLabel,
       copiedMessage: copy.copiedToClipboard,
-      onLongPressHint: MaterialLocalizations.of(context).copyButtonLabel,
-      onTap: () => BullIdentifierSheet.show(
-        context,
-        title: toLabel,
-        value: destination.address,
-        copyLabel: MaterialLocalizations.of(context).copyButtonLabel,
-        copiedMessage: copy.copiedToClipboard,
-        shareLabel: copy.swapReviewShare,
-        onShare: destination.onShare,
-        explorerLabel: destination.onExplorer == null
-            ? null
-            : copy.swapReviewViewInExplorer,
-        onExplorer: destination.onExplorer,
-      ),
+      copyLabel: MaterialLocalizations.of(context).copyButtonLabel,
+      actions: [
+        if (destination.onExplorer case final action?)
+          BullValueAction(
+            label: copy.swapReviewViewInExplorer,
+            onPressed: action,
+          ),
+        BullValueAction(
+          label: copy.swapReviewShare,
+          onPressed: destination.onShare,
+        ),
+      ],
     );
   }
 

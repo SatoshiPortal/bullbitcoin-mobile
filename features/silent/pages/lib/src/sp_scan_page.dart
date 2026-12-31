@@ -456,13 +456,8 @@ class _SpScanStartSectionState extends State<SpScanStartSection> {
                   ],
                 ),
                 const Gap(BullSpacing.lg),
-                BullSectionHeader(
-                  title: loc.silentScanBlockHeightLabel,
-                  padding: const EdgeInsetsDirectional.only(
-                    bottom: BullSpacing.xs,
-                  ),
-                ),
                 BullInputText(
+                  label: loc.silentScanBlockHeightLabel,
                   controller: _controller,
                   value: _controller.text,
                   digitsOnly: true,

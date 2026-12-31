@@ -122,12 +122,11 @@ class _ViewVaultKeyViewState extends State<ViewVaultKeyView>
               ),
             )
           else ...[
-            Padding(
-              padding: const EdgeInsets.all(BullSpacing.lg),
-              child: ExcludeSemantics(
-                child: BullCopyField(
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(BullSpacing.lg),
+                child: BullCopyField.protected(
                   text: _revealed ? widget.vaultKey.hex : '*' * 64,
-                  copiedMessage: widget.copiedMessage,
                   onCopy: _copy,
                 ),
               ),

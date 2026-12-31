@@ -45,11 +45,12 @@ class _ArkReceiveAmountFieldState extends State<ArkReceiveAmountField> {
 
   @override
   Widget build(BuildContext context) => BullAmountInput(
+    label: arkLocalizationsOf(context).arkAmountLabel,
     canonicalUnit: BitcoinUnit.sats,
     amountController: _controller,
     framed: true,
     readOnly: widget.readOnly,
-    amountEquivalent: widget.equivalent?.text(context, approximate: true) ?? '',
+    amountEquivalent: widget.equivalent?.text(context) ?? '',
     onEntryChanged: (entry) =>
         widget.onAmountChanged(entry.sats?.toString() ?? ''),
   );
@@ -159,10 +160,6 @@ class ArkReceivePage extends StatelessWidget {
                   children: [
                     // An invoice needs its amount first.
                     if (data.lightning && data.destination == null) ...[
-                      // The app's Lightning amount: its label, then the
-                      // framed amount input with its fiat equivalent.
-                      Text(loc.arkAmountLabel, style: context.bullType.body),
-                      const Gap(6),
                       ?amountInput,
                       const Gap(BullSpacing.md),
                     ],
@@ -208,21 +205,12 @@ class ArkReceivePage extends StatelessWidget {
                     if (data.destination case final destination?) ...[
                       const Gap(BullSpacing.md),
                       // As Receive: one line under the QR, a tap opens the whole value, a long press copies it.
-                      BullTextLink(
-                        oneLine: true,
+                      BullValueLink(
                         textAlign: TextAlign.center,
-                        text: destination,
-                        semanticsLabel: '$destinationLabel: $destination',
-                        copyValue: destination,
+                        value: destination,
+                        semanticsLabel: destinationLabel,
                         copiedMessage: loc.arkCopied,
-                        onLongPressHint: loc.arkCopy,
-                        onTap: () => BullIdentifierSheet.show(
-                          context,
-                          title: destinationLabel,
-                          value: destination,
-                          copyLabel: loc.arkCopy,
-                          copiedMessage: loc.arkCopied,
-                        ),
+                        copyLabel: loc.arkCopy,
                       ),
                       if (hasFacts) ...[
                         const Gap(BullSpacing.md),

@@ -5,7 +5,7 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BuildContext,
         BullButton,
-        BullInputText,
+        BullAmountInput,
         BullText,
         BullThemeX,
         SizedBox,
@@ -23,11 +23,13 @@ BullButton review(WidgetTester tester) => tester.widget<BullButton>(
     (widget) => widget is BullButton && widget.label == 'Continue',
   ),
 );
-BullInputText input(WidgetTester tester) =>
-    tester.widget<BullInputText>(find.byType(BullInputText));
+BullAmountInput input(WidgetTester tester) =>
+    tester.widget<BullAmountInput>(find.byType(BullAmountInput));
+void Function(String) editor(WidgetTester tester) =>
+    input(tester).onRawChanged ??
+    (throw StateError('Expected the amount editor'));
 Future<void> edit(WidgetTester tester, String raw) async {
-  input(tester)
-      .onChanged(raw); // Bypass formatters to exercise full validation.
+  editor(tester)(raw); // Bypass formatters to exercise full validation.
   await tester.pump();
 }
 
@@ -42,7 +44,7 @@ void main() {
       find.text('This Ark action is unavailable in this build.'),
       findsOneWidget,
     );
-    expect(input(tester).hint, '0');
+    expect(find.text('0'), findsOneWidget);
     expect(find.textContaining('00112233/regtest/'), findsNothing);
     expect(find.text('Available on-chain'), findsOneWidget);
     expect(find.textContaining('fee policy'), findsNothing);
@@ -86,7 +88,7 @@ void main() {
       expect(review(tester).disabled, true);
       review(tester).onPressed();
       expect(calls, 0);
-      expect(input(tester).value, raw);
+      expect(input(tester).amountController.text, raw);
     });
   }
 
@@ -112,7 +114,7 @@ void main() {
       expect(identical(events.single.$1, supplied), true);
       expect(events.single.$2.value, BigInt.parse(raw));
       await tester.pump();
-      expect(input(tester).disabled, true);
+      expect(input(tester).readOnly, true);
       expect(review(tester).disabled, true);
     });
   }
@@ -131,13 +133,13 @@ void main() {
     );
     await edit(tester, '42');
     final stale = review(tester);
-    final staleInput = input(tester);
+    final staleInput = editor(tester);
     await edit(tester, '43');
     await edit(tester, '42');
     stale.onPressed();
-    staleInput.onChanged('99');
+    staleInput('99');
     await tester.pump();
-    expect(input(tester).value, '42');
+    expect(input(tester).amountController.text, '42');
     expect(calls, 0);
     review(tester).onPressed();
     expect(calls, 1);
@@ -208,7 +210,7 @@ void main() {
         await edit(tester, '42');
         final old = review(tester);
         await tester.pumpWidget(screen(entry.value));
-        expect(input(tester).value, '');
+        expect(input(tester).amountController.text, '');
         await tester.pumpWidget(screen(original));
         await edit(tester, '42');
         old.onPressed();
@@ -259,7 +261,7 @@ void main() {
         ) => app(ArkBoardAmountView(config: c, onReviewRequest: callback));
         await tester.pumpWidget(screen(original, handler));
         await edit(tester, '42');
-        final staleInput = input(tester);
+        final staleInput = editor(tester);
         final old = review(tester);
         if (throws) {
           expect(old.onPressed, throwsStateError);
@@ -267,16 +269,16 @@ void main() {
           old.onPressed();
         }
         expect(old.onPressed, returnsNormally);
-        staleInput.onChanged('99');
+        staleInput('99');
         await tester.pumpWidget(screen(config(fallback: false), null));
         await tester.pumpWidget(screen(original, other));
         await tester.pumpWidget(screen(original, handler));
-        input(tester).onChanged('43');
+        editor(tester)('43');
         review(tester).onPressed();
         await tester.pump();
         expect(calls, 1);
         expect(review(tester).disabled, true);
-        expect(input(tester).disabled, true);
+        expect(input(tester).readOnly, true);
         // A genuinely NEW State is a new form, not an automatic retry.
         await tester.pumpWidget(app(const SizedBox.shrink()));
         await tester.pumpWidget(screen(original, other));
@@ -300,10 +302,10 @@ void main() {
     );
     await edit(tester, '42');
     final old = review(tester);
-    final oldInput = input(tester);
+    final oldInput = editor(tester);
     await tester.pumpWidget(app(const SizedBox.shrink()));
     expect(old.onPressed, returnsNormally);
-    expect(() => oldInput.onChanged('43'), returnsNormally);
+    expect(() => oldInput('43'), returnsNormally);
     expect(calls, 0);
   });
   // Coalesced input regression: one current handler receives both edits.
@@ -321,12 +323,12 @@ void main() {
         ),
       ),
     );
-    final current = input(tester).onChanged;
+    final current = editor(tester);
     current('4');
     current('42'); // Deliberately no await/pump between current input events.
     expect(events, isEmpty);
     await tester.pump();
-    expect(input(tester).value, '42');
+    expect(input(tester).amountController.text, '42');
     expect(review(tester).disabled, false);
     review(tester).onPressed();
     expect(events, hasLength(1));

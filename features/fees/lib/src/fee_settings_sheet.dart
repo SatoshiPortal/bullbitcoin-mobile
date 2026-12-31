@@ -1,5 +1,6 @@
 import 'package:fees/fees.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:fees_pages/fees_pages.dart' show FeeChoiceControl;
 
 /// Shared mono/multi settings content. The owner applies each change and owns
 /// navigation into the custom fee and change subviews.
@@ -59,11 +60,6 @@ class FeeSettingsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The control's items and both lookups derive from the same entries, so
-    // every name it emits resolves to a choice: the lookup stays total without
-    // an assertion, and an unknown name is impossible rather than mapped to a
-    // user-visible enum name.
-    final choices = feeChoices.entries.toList(growable: false);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: BullSpacing.page),
       child: Column(
@@ -111,20 +107,10 @@ class FeeSettingsSheet extends StatelessWidget {
                     ],
                   ),
                   const Gap(BullSpacing.xs),
-                  BullSegmented(
-                    outlined: true,
-                    items: {for (final choice in choices) choice.key.name},
-                    initialValue: selectedFee.name,
-                    labelBuilder: (value) => choices
-                        .firstWhere((choice) => choice.key.name == value)
-                        .value,
-                    onSelected: (value) => onFeeSelected(
-                      choices
-                          .firstWhere((choice) => choice.key.name == value)
-                          .key,
-                    ),
-                    height: BullSpacing.xxl,
-                    fitLabels: true,
+                  FeeChoiceControl(
+                    choices: feeChoices,
+                    selected: selectedFee,
+                    onSelected: onFeeSelected,
                   ),
                   const Gap(BullSpacing.xs),
                   feeDetail,

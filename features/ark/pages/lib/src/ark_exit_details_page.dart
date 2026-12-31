@@ -102,22 +102,12 @@ class _ArkExitDetailsPageState extends State<ArkExitDetailsPage> {
         BullDetailsTableItem(
           label: loc.arkClaimTxid,
           mutedLabel: true,
-          displayWidget: BullTextLink(
-            text: bullShortIdentifier(txid),
+          displayWidget: BullValueLink(
+            value: txid,
+            semanticsLabel: loc.arkClaimTxid,
             textAlign: TextAlign.end,
-            copyValue: txid,
             copiedMessage: loc.arkCopied,
-            onLongPressHint: loc.arkCopy,
-            onTap: () => BullBottomSheet.show<void>(
-              context: context,
-              child: BullIdentifierSheet(
-                title: loc.arkClaimTxid,
-                value: txid,
-                copyLabel: loc.arkCopy,
-                copiedMessage: loc.arkCopied,
-                splitTransactionId: true,
-              ),
-            ),
+            copyLabel: loc.arkCopy,
           ),
         ),
       if (widget.status != ArkExitDisplayStatus.unknown)

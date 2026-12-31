@@ -89,7 +89,6 @@ class SpTransactionPage extends StatelessWidget {
         : BullTextLink(
             text: statusText,
             onTap: validation,
-            tone: tone,
             textAlign: TextAlign.end,
           );
     final amountText = hideAmounts
@@ -168,26 +167,18 @@ class SpTransactionPage extends StatelessWidget {
   }
 
   Widget _identifier(BuildContext context, SilentLocalizations loc) =>
-      BullTextLink(
-        text: bullShortIdentifier(txId),
+      BullValueLink(
+        value: txId,
+        semanticsLabel: loc.silentTransactionIdLabel,
         textAlign: TextAlign.end,
-        copyValue: txId,
         copiedMessage: loc.copiedToClipboard,
-        onLongPressHint: loc.copyDialogButton,
-        onTap: () => BullBottomSheet.show<void>(
-          context: context,
-          child: BullIdentifierSheet(
-            title: loc.silentTransactionIdLabel,
-            value: txId,
-            copyLabel: loc.copyDialogButton,
-            copiedMessage: loc.copiedToClipboard,
-            splitTransactionId: true,
-            explorerLabel: onExplorer == null ? null : loc.viewerViewInExplorer,
-            onExplorer: onExplorer,
-            shareLabel: onShare == null ? null : loc.silentShare,
-            onShare: onShare,
-          ),
-        ),
+        copyLabel: loc.copyDialogButton,
+        actions: [
+          if (onExplorer case final action?)
+            BullValueAction(label: loc.viewerViewInExplorer, onPressed: action),
+          if (onShare case final action?)
+            BullValueAction(label: loc.silentShare, onPressed: action),
+        ],
       );
 
   Widget _fee(BuildContext context, SilentLocalizations loc, int fee) {

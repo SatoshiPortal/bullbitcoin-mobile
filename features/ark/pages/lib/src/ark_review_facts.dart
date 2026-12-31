@@ -162,15 +162,14 @@ class ArkReviewCopyRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = bullShortIdentifier(value);
     return BullDetailsTableItem(
       label: label,
       mutedLabel: true,
       displayWidget: BullCopyValue(
         value: value,
-        text: text,
+        copyLabel: arkLocalizationsOf(context).arkCopy,
         textAlign: TextAlign.end,
-        semanticsLabel: '$label: $text',
+        semanticsLabel: label,
         copiedMessage: copiedMessage,
       ),
     );
@@ -201,28 +200,20 @@ class ArkReviewAddressRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = bullShortIdentifier(address);
     return BullDetailsTableItem(
       label: label,
       mutedLabel: true,
-      displayWidget: BullTextLink(
-        text: text,
+      displayWidget: BullValueLink(
+        value: address,
         textAlign: TextAlign.end,
-        semanticsLabel: '$label: $text',
-        copyValue: address,
+        semanticsLabel: label,
         copiedMessage: copiedMessage,
-        onLongPressHint: copyLabel,
-        onTap: () => BullIdentifierSheet.show(
-          context,
-          title: label,
-          value: address,
-          copyLabel: copyLabel,
-          copiedMessage: copiedMessage,
-          shareLabel: shareLabel,
-          onShare: onShare,
-          explorerLabel: explorerLabel,
-          onExplorer: onExplorer,
-        ),
+        copyLabel: copyLabel,
+        actions: [
+          if ((explorerLabel, onExplorer) case (final title?, final action?))
+            BullValueAction(label: title, onPressed: action),
+          BullValueAction(label: shareLabel, onPressed: onShare),
+        ],
       ),
     );
   }

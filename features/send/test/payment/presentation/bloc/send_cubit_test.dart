@@ -7670,6 +7670,33 @@ void main() {
       },
     );
 
+    test(
+      'retains valid notes and never replaces them with an invalid draft',
+      () {
+        final cubit = buildCubit();
+        addTearDown(cubit.close);
+
+        cubit.noteChanged('  For tomorrow  ');
+        expect(cubit.state.noteDraft, '  For tomorrow  ');
+        expect(cubit.state.hasValidNoteDraft, isTrue);
+        expect(cubit.state.label, isEmpty);
+        cubit.noteEditingFinished();
+        expect(cubit.state.noteDraft, 'For tomorrow');
+        expect(cubit.state.label, 'For tomorrow');
+
+        cubit.noteChanged('Invalid: note');
+        cubit.noteEditingFinished();
+        expect(cubit.state.hasValidNoteDraft, isFalse);
+        expect(cubit.state.noteDraft, 'Invalid: note');
+        expect(cubit.state.label, 'For tomorrow');
+
+        cubit.noteChanged('');
+        cubit.noteEditingFinished();
+        expect(cubit.state.noteDraft, isEmpty);
+        expect(cubit.state.label, isEmpty);
+      },
+    );
+
     for (final (typed, expected) in [
       ('', 'Wallet of Satoshi: ishi'),
       ('Rent', 'Rent'),
@@ -7695,7 +7722,10 @@ void main() {
           );
 
           await cubit.onChangedText(recipient);
-          if (typed.isNotEmpty) cubit.noteChanged(typed);
+          if (typed.isNotEmpty) {
+            cubit.noteChanged(typed);
+            cubit.noteEditingFinished();
+          }
           await cubit.continueOnAddressConfirmed();
 
           expect(cubit.state.label, expected);

@@ -185,9 +185,7 @@ class _ArkBoardAmountViewState extends State<ArkBoardAmountView> {
         inputDisabled: _consumed || rendered.busy,
         unavailable: rendered.onReviewRequest == null,
       ),
-      fiat: amount == null
-          ? null
-          : ArkFiatAmount(amount: amount, price: source?.price),
+      fiat: amount == null ? null : arkFiat(context, amount, source?.price),
       onBack: () => Navigator.pop(context),
       onEdit: (value) => _edit(rendered, token, value),
       onContinue: enabled ? () => _review(rendered, epoch, raw) : null,

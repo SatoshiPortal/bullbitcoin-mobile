@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:ark/ark.dart';
 import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:flutter/services.dart' show Clipboard;
 import 'package:primitives/primitives.dart' show Sats;
 
 import '../ark_amount.dart';
@@ -461,7 +460,8 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
           mutedLabel: true,
           displayWidget: BullCopyValue(
             value: value,
-            text: bullShortIdentifier(value),
+            copyLabel: l10n.copy,
+            semanticsLabel: l10n.toLabel,
             textAlign: TextAlign.end,
             copiedMessage: l10n.copied,
           ),
@@ -599,9 +599,7 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
           balanceSats: widget.observedSpendable?.value,
           hidden: !arkAmountsVisible(context),
         ),
-        fiat: preview == null
-            ? null
-            : ArkFiatAmount(amount: preview, price: price, approximate: true),
+        fiat: preview == null ? null : arkFiat(context, preview, price),
         review: review == null
             ? const []
             : arkPaymentReview(context, review.quote, price),
@@ -610,10 +608,6 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
         onAddress: setAddress,
         onAmount: (value) =>
             _edit(owner, account, phase, value, destination: false),
-        onPaste: () async {
-          final text = (await Clipboard.getData('text/plain'))?.text;
-          if (mounted && text != null) setAddress(text);
-        },
         onScan: () {
           // A callback kept from an earlier frame never acts for a
           // replaced owner or scanner, or after dispose.

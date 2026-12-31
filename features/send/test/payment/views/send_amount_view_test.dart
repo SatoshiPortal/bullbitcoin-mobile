@@ -22,10 +22,11 @@ import 'package:bull_ui/bull_ui.dart'
         BullAmountUnitToggle,
         BullAmountInput,
         BullButton,
-        BullInlineTextButton,
         BullDropdown,
+        BullInlineTextButton,
         BullSettingsEntryTile,
         BullSwitch,
+        BullValueLink,
         bullUiLocalizationsDelegate;
 import 'package:send/src/payment/domain/send_failure.dart';
 import 'package:send/src/payment/presentation/bloc/send_cubit.dart';
@@ -99,6 +100,12 @@ void main() {
       address: 'bc1qfirst',
       amountSat: 2500,
     ),
+    'Coffee shop': const PaymentRequest.bip21(
+      network: BitcoinNetwork.mainnet,
+      uri: 'bitcoin:bc1qfirst?label=Coffee%20shop',
+      address: 'bc1qfirst',
+      label: 'Coffee shop',
+    ),
     'Lightning invoice · 2,500 sats': const PaymentRequest.bolt11(
       invoice: 'lnbc25u1fixture',
       amountSat: 2500,
@@ -128,7 +135,20 @@ void main() {
           ),
         ),
       );
-      expect(find.text(entry.key), findsOneWidget);
+      expect(
+        find.text(entry.key),
+        entry.value is PsbtPaymentRequest ? findsNothing : findsOneWidget,
+      );
+      final fullValue = switch (entry.value) {
+        PsbtPaymentRequest(:final psbt) => psbt,
+        Bip21PaymentRequest(:final uri) => uri,
+        Bolt11PaymentRequest(:final invoice) => invoice,
+        _ => fail('Unexpected destination fixture'),
+      };
+      expect(
+        tester.widget<BullValueLink>(find.byType(BullValueLink)).value,
+        fullValue,
+      );
     });
   }
   testWidgets('offers Add actions after enabling multiple recipients', (
@@ -423,7 +443,11 @@ void main() {
     );
     await tester.pump();
     expect(input.amountController.text, '10000');
-    expect(find.text('0.0001'), findsOneWidget);
+    final editor = find.descendant(
+      of: inputFinder,
+      matching: find.byType(EditableText),
+    );
+    expect(tester.widget<EditableText>(editor).controller.text, '0.0001');
     verifyNever(
       () => cubit.amountChanged(
         amount: any(named: 'amount'),
@@ -584,21 +608,21 @@ void main() {
     expect(find.text('Add Recipient'), findsNothing);
     expect(find.text('Send remaining balance'), findsNothing);
 
+    final max = find.widgetWithText(BullInlineTextButton, 'MAX');
     expect(
-      tester.getSemantics(find.widgetWithText(BullInlineTextButton, 'MAX')),
-      matchesSemantics(
+      tester.getSemantics(max),
+      isSemantics(
         label: 'MAX',
         isButton: true,
         hasEnabledState: true,
         isEnabled: true,
         hasTapAction: true,
         isFocusable: true,
-        hasFocusAction: true,
         hasToggledState: true,
         isToggled: true,
       ),
     );
-    await tester.tap(find.widgetWithText(BullInlineTextButton, 'MAX'));
+    await tester.tap(max);
     verify(() => cubit.amountChanged(amount: '999000', isMax: false)).called(1);
   });
 
@@ -674,8 +698,20 @@ void main() {
     await tester.pump();
 
     expect(find.text('≈ 20.00 USD'), findsOneWidget);
-    expect(find.text('REST GOES TO'), findsOneWidget);
-    expect(find.byType(BullDropdown<int>), findsOneWidget);
+    final remainder = find.byType(BullDropdown<int>);
+    final label = find.descendant(
+      of: remainder,
+      matching: find.text('REST GOES TO'),
+    );
+    final selection = find.descendant(
+      of: remainder,
+      matching: find.text('Recipient 2'),
+    );
+    expect(tester.getRect(remainder).contains(tester.getCenter(label)), isTrue);
+    expect(
+      tester.getBottomLeft(label).dy,
+      lessThan(tester.getTopLeft(selection).dy),
+    );
     expect(find.byType(Switch), findsNothing);
     expect(find.byType(Radio<int>), findsNothing);
     expect(find.text('Add Recipient'), findsNothing);

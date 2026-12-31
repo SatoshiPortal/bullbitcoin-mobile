@@ -354,6 +354,7 @@ flowchart TD
   pkg_backup_metadata_pages --> pkg_transactions_pages
   pkg_coins_pages --> pkg_overview_pages
   pkg_exchange_pages --> pkg_overview_pages
+  pkg_send_pages --> pkg_fees_pages
   pkg_silent_pages --> pkg_coins_pages
   pkg_silent_pages --> pkg_overview_pages
   pkg_silent_pages --> pkg_transactions_pages

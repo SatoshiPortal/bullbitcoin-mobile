@@ -77,12 +77,12 @@ void main() {
     );
 
     expect(find.byType(ReplaceByFeePage), findsOneWidget);
-    expect(find.text('12.0 sat/vB'), findsOneWidget);
+    expect(find.text('Fee Rate: 12.0 sat/vbyte'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets(
-    're-tapping custom fee card after invalid input keeps Broadcast refused',
+    'custom fee below the replacement floor keeps Broadcast disabled',
     (tester) async {
       final bump = _MockBumpFeeUsecase();
       when(
@@ -133,13 +133,15 @@ void main() {
         ),
       );
 
+      await tester.tap(find.text('CUSTOM FEE'));
+      await tester.pumpAndSettle();
       // Valid custom input.
       await tester.enterText(find.byType(TextField), '15');
       await tester.pump();
       expect(cubit.state.customFeeBelowFloor, isFalse);
 
-      // Invalid custom input (below minRelay 1 sat/vB).
-      await tester.enterText(find.byType(TextField), '0.05');
+      // This clears minRelay (1 sat/vB), but cannot replace a 5 sat/vB fee.
+      await tester.enterText(find.byType(TextField), '5.5');
       await tester.pump();
       expect(cubit.state.customFeeBelowFloor, isTrue);
 
@@ -148,8 +150,11 @@ void main() {
       await tester.pump();
       expect(cubit.state.customFeeBelowFloor, isTrue);
 
-      await tester.tap(find.text('BROADCAST'));
-      await tester.pump();
+      final broadcast = find.byWidgetPredicate(
+        (widget) => widget is BullButton && widget.label == 'Broadcast',
+      );
+      expect(tester.widget<BullButton>(broadcast).disabled, isTrue);
+      await cubit.broadcast();
 
       expect(cubit.state.failure, isA<ReplaceByFeeFeeRateTooLowFailure>());
       verifyNever(

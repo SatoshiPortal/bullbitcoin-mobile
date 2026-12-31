@@ -29,7 +29,7 @@ enum BroadcastSignedTxIssue {
 }
 
 /// Paste a signed transaction, review it, or show the broadcast confirmation.
-class BroadcastSignedTxPage extends StatelessWidget {
+class BroadcastSignedTxPage extends StatefulWidget {
   const BroadcastSignedTxPage({
     super.key,
     required this.forSend,
@@ -64,16 +64,24 @@ class BroadcastSignedTxPage extends StatelessWidget {
   final bool broadcasting;
 
   @override
+  State<BroadcastSignedTxPage> createState() => _BroadcastSignedTxPageState();
+}
+
+class _BroadcastSignedTxPageState extends State<BroadcastSignedTxPage> {
+  String _draft = '';
+
+  @override
   Widget build(BuildContext context) {
     final copy = SendLocalizations.of(context);
+    final review = widget.review;
     final reviewing = review != null;
-    final success = successImage;
+    final success = widget.successImage;
     final entering = !reviewing && success == null;
     final colors = context.bull;
 
     return BullPageShell(
       title: copy.broadcastSignedTxBroadcast,
-      onBack: onBack,
+      onBack: widget.onBack,
       // The review section brings its own page gutter.
       applyHorizontalPadding: entering,
       // Pin actions so an error does not move them.
@@ -83,7 +91,7 @@ class BroadcastSignedTxPage extends StatelessWidget {
           ? _broadcastActions(copy)
           : BullButton.primary(
               label: copy.broadcastSignedTxDoneButton,
-              onPressed: onDone,
+              onPressed: widget.onDone,
               uppercase: true,
             ),
       body: Column(
@@ -104,15 +112,24 @@ class BroadcastSignedTxPage extends StatelessWidget {
               color: colors.textMuted,
             ),
             const Gap(BullSpacing.lg),
-            BullPasteInput(
-              text: '',
-              hint: copy.broadcastSignedTxPasteHint,
-              multiline: true,
-              onChanged: onPaste,
+            BullInputText(
+              value: _draft,
+              label: copy.broadcastSignedTxPasteHint,
+              minLines: 4,
+              maxLines: 4,
+              style: context.bullType.identifier,
+              autocorrect: false,
+              enableSuggestions: false,
+              smartQuotesType: SmartQuotesType.disabled,
+              smartDashesType: SmartDashesType.disabled,
+              onChanged: (value) {
+                _draft = value;
+                widget.onPaste(value);
+              },
             ),
           ],
           ?review,
-          if (error case final issue? when success == null) ...[
+          if (widget.error case final issue? when success == null) ...[
             const Gap(BullSpacing.md),
             if (reviewing)
               Padding(
@@ -161,7 +178,7 @@ class BroadcastSignedTxPage extends StatelessWidget {
         children: [
           BullButton.ghost(
             label: copy.broadcastSignedTxCameraButton,
-            onPressed: onCamera,
+            onPressed: widget.onCamera,
             iconData: Icons.qr_code_scanner,
             iconFirst: true,
             compact: true,
@@ -169,13 +186,13 @@ class BroadcastSignedTxPage extends StatelessWidget {
           ),
           BullButton.ghost(
             label: copy.broadcastSignedTxNfcButton,
-            onPressed: onNfc,
+            onPressed: widget.onNfc,
             compact: true,
             uppercase: true,
           ),
           BullButton.ghost(
             label: copy.broadcastSignedTxPushTxButton,
-            onPressed: onScanPushTx,
+            onPressed: widget.onScanPushTx,
             compact: true,
             uppercase: true,
           ),
@@ -183,14 +200,16 @@ class BroadcastSignedTxPage extends StatelessWidget {
       ),
       const Gap(BullSpacing.xs),
       BullButton.primary(
-        label: forSend ? copy.continueButton : copy.broadcastSignedTxBroadcast,
+        label: widget.forSend
+            ? copy.continueButton
+            : copy.broadcastSignedTxBroadcast,
         onPressed: null,
         uppercase: true,
       ),
     ],
   );
 
-  Widget _broadcastActions(SendLocalizations copy) => broadcasting
+  Widget _broadcastActions(SendLocalizations copy) => widget.broadcasting
       ? Semantics(
           label: copy.sendSending,
           liveRegion: true,
@@ -198,16 +217,16 @@ class BroadcastSignedTxPage extends StatelessWidget {
         )
       : BullActionStack(
           primary: BullStackAction(
-            label: forSend
+            label: widget.forSend
                 ? copy.continueButton
                 : copy.broadcastSignedTxBroadcast,
-            onPressed: onBroadcast,
+            onPressed: widget.onBroadcast,
           ),
           secondary: [
-            if (showPushTx)
+            if (widget.showPushTx)
               BullStackAction(
                 label: copy.broadcastSignedTxPushTxButton,
-                onPressed: onSharePushTx,
+                onPressed: widget.onSharePushTx,
               ),
           ],
         );
@@ -450,41 +469,33 @@ class BroadcastTransactionReview extends StatelessWidget {
     BroadcastReviewIdentifier row,
     String Function(int) sats,
   ) {
-    final shortened = bullShortIdentifier(row.value);
-    final name = '$label: $shortened';
     final share = row.onShare;
     final explore = row.onExplore;
-    final open = share == null && explore == null
-        ? null
-        : () => BullIdentifierSheet.show(
-            context,
-            title: label,
-            value: row.value,
-            copyLabel: MaterialLocalizations.of(context).copyButtonLabel,
-            copiedMessage: copy.copiedToClipboard,
-            splitTransactionId: row.isTransactionId,
-            shareLabel: share == null ? null : copy.txDetailsShare,
-            onShare: share,
-            explorerLabel: explore == null ? null : copy.viewerViewInExplorer,
-            onExplorer: explore,
-          );
     final value = row.value.isEmpty
         ? Text(copy.coreScreensUnknown, textAlign: TextAlign.end)
-        : open == null
+        : share == null && explore == null
         ? BullCopyValue(
             value: row.value,
-            text: shortened,
+            copyLabel: MaterialLocalizations.of(context).copyButtonLabel,
             textAlign: TextAlign.end,
-            semanticsLabel: name,
+            semanticsLabel: label,
             copiedMessage: copy.copiedToClipboard,
           )
-        : BullTextLink(
-            text: shortened,
+        : BullValueLink(
+            value: row.value,
             textAlign: TextAlign.end,
-            semanticsLabel: name,
-            copyValue: row.value,
+            semanticsLabel: label,
+            copyLabel: MaterialLocalizations.of(context).copyButtonLabel,
             copiedMessage: copy.copiedToClipboard,
-            onTap: open,
+            actions: [
+              if (explore != null)
+                BullValueAction(
+                  label: copy.viewerViewInExplorer,
+                  onPressed: explore,
+                ),
+              if (share != null)
+                BullValueAction(label: copy.txDetailsShare, onPressed: share),
+            ],
           );
     return BullDetailsTableItem(
       label: label,

@@ -47,6 +47,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
     show
         Builder,
+        EditableText,
         Icons,
         MaterialApp,
         MaterialLocalizations,
@@ -265,16 +266,25 @@ void main() {
     expect(find.bySemanticsLabel('Minimum amount'), findsOneWidget);
     expect(find.bySemanticsLabel('Session expiry'), findsOneWidget);
     expect(find.text('https://relay.example'), findsOneWidget);
-    // Field Manual chrome: the shared top bar, and each threshold as one row
-    // with its field beside the title.
+    // Each threshold has an in-field label and an explanation below the box.
     expect(find.byType(BullTopBar), findsOneWidget);
-    final field = tester.getRect(find.byType(TextField).first);
+    final fields = find.byType(TextField);
+    expect(fields, findsNWidgets(2));
+    final minimum = fields.first;
+    final expiry = fields.last;
+    final field = tester.getRect(minimum);
+    final label = tester.getRect(find.text('MINIMUM AMOUNT'));
+    final input = tester.getRect(
+      find.descendant(of: minimum, matching: find.byType(EditableText)),
+    );
     final caption = tester.getRect(
       find.text('Below this, payments are received normally'),
     );
-    expect(field.left, greaterThan(caption.right));
-    expect(field.center.dy, inInclusiveRange(caption.top - 40, caption.bottom));
-    final expiry = find.byType(TextField).last;
+    expect(field.contains(label.center), isTrue);
+    expect(label.center.dy, lessThan(input.center.dy));
+    expect(caption.left, field.left);
+    expect(caption.top, greaterThan(field.bottom));
+    expect(tester.getSize(expiry).width, field.width);
     await tester.enterText(expiry, '61');
     await tester.pump();
     expect(find.text('Must be between 1 and 60 minutes'), findsOneWidget);

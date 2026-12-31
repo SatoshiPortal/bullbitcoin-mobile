@@ -1,7 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart'
-    show Form, FormState, Icons, InputDecoration, TextFormField;
+import 'package:material_ui/material_ui.dart' show Form, FormState, Icons;
 
 import '../generated/l10n/network_localizations.dart';
 
@@ -89,17 +88,15 @@ final class _TorPortInputSheetState extends State<TorPortInputSheet> {
           key: _formKey,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: BullSpacing.md),
-            child: TextFormField(
+            child: BullTextFormField(
+              labelText: copy.torSettingsPortNumber,
               controller: _controller,
               autofocus: true,
               keyboardType: TextInputType.number,
               textInputAction: TextInputAction.done,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: InputDecoration(
-                labelText: copy.torSettingsPortNumber,
-                hintText: copy.torSettingsPortHint,
-                helperText: copy.torSettingsLocalProxyPortHelper,
-              ),
+              hintText: copy.torSettingsPortHint,
+              helperText: copy.torSettingsLocalProxyPortHelper,
               validator: _validate,
               onFieldSubmitted: (_) => _submit(),
             ),

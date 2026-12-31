@@ -184,14 +184,14 @@ void main() {
     final second = find.semantics.byLabel(secondLabel);
     expect(first, findsOne);
     expect(second, findsOne);
-    expect(find.semantics.byLabel('first address'), findsOne);
-    expect(find.semantics.byLabel('second address'), findsOne);
+    expect(find.semantics.byLabel('Address, first address'), findsOne);
+    expect(find.semantics.byLabel('Address, second address'), findsOne);
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
 
-    // The address copies itself: no icon, and the coin is not ticked.
+    // A long press copies the address without selecting the coin.
     expect(find.byIcon(BullIcons.contentCopy), findsNothing);
-    tester.semantics.tap(find.semantics.byLabel('first address'));
+    await tester.longPress(find.bySemanticsLabel('Address, first address'));
     await tester.pump();
     await tester.pump();
     expect(copied, ['first address']);

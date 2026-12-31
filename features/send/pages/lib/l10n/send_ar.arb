@@ -491,7 +491,6 @@
   "sendCoinsInsteadCaption": "اختر العملات التي ستُنفق",
   "sendUseThisFee": "استخدم هذه الرسوم",
   "sendAvailableAmount": "{amount} متاح",
-  "sendToRecipient": "إلى {recipient}",
   "sendNext": "التالي",
   "broadcastSignedTxLede": "الصق أو امسح PSBT موقّعة أو معاملة خام من جهاز آخر.",
   "coreScreensFromLabel": "من",

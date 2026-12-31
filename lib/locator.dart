@@ -663,7 +663,7 @@ class AppLocator {
                 vsize: transaction.vsize,
               ),
           addressViewer: (address, {required style, required color}) =>
-              AddressViewer(address, style: style, color: color),
+              AddressViewer(address, style: style),
           orderSwapUnderReview: (orderSwap) =>
               OrderSwapUnderReviewCard(orderSwap: orderSwap),
         ),

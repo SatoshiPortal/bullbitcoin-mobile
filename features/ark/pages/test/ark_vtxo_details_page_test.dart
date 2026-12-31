@@ -124,15 +124,11 @@ void main() {
       ),
     );
 
-    await tester.tap(find.bySemanticsLabel('VTXO ID: 9f52dc08…4ef1:0'));
+    await tester.tap(find.bySemanticsLabel('VTXO ID, $id'));
     await tester.pumpAndSettle();
-    expect(find.byType(BullIdentifierSheet), findsOneWidget);
-    expect(find.text(id), findsOneWidget);
-    await tester.tap(
-      find.byWidgetPredicate(
-        (widget) => widget is BullButton && widget.label == 'Copy',
-      ),
-    );
+    final sheet = find.byType(BullValueSheet);
+    expect(tester.widget<BullValueSheet>(sheet).value, id);
+    await tester.tap(find.descendant(of: sheet, matching: find.text('Copy')));
     expect(clipboard, [id]);
     await tester.pump();
     expect(find.text('VTXO ID copied'), findsOneWidget);

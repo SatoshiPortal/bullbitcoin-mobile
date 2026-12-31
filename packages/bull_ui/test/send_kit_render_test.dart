@@ -193,8 +193,17 @@ void main() {
         );
         await tester.pumpAndSettle();
         if (state == 'currency') {
-          await tester.tap(find.byTooltip('Currency: Bitcoin'));
-          await tester.pumpAndSettle();
+          final semantics = tester.ensureSemantics();
+          try {
+            await tester.tap(find.bySemanticsLabel('Currency: Bitcoin'));
+            await tester.pumpAndSettle();
+            expect(
+              find.byType(BullPickerSheet<BullPickerItem<String>>),
+              findsOneWidget,
+            );
+          } finally {
+            semantics.dispose();
+          }
         }
         if (state == 'chip-menu') {
           await tester.tap(find.text('Bitcoin units'));

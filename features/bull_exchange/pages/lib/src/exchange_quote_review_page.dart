@@ -143,10 +143,9 @@ final class ExchangeQuoteReviewPage extends StatelessWidget {
       singleLineLabel: true,
       displayWidget: BullCopyValue(
         value: number,
-        text: bullShortIdentifier(number),
+        copyLabel: loc.copyDialogButton,
         textAlign: TextAlign.end,
-        semanticsLabel:
-            '${loc.sellOrderNumber}: ${bullShortIdentifier(number)}',
+        semanticsLabel: loc.sellOrderNumber,
         copiedMessage: loc.copiedToClipboard,
       ),
     );

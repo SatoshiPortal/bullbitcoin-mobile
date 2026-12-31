@@ -90,7 +90,7 @@ class NequiCopFormState extends State<NequiCopForm> {
           ),
           const Gap(12.0), // Account Type Dropdown
           BullDropdown<CopDocumentType>(
-            caption: context.loc.recipientsFieldDocumentType,
+            label: context.loc.recipientsFieldDocumentType,
             sheetTitle: context.loc.recipientsFieldDocumentType,
             value: _documentType,
             onChanged: (value) {

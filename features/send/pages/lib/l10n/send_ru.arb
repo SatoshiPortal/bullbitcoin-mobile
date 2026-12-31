@@ -220,7 +220,6 @@
   "sendCoinsInsteadCaption": "Выберите монеты для оплаты",
   "sendUseThisFee": "Использовать эту комиссию",
   "sendAvailableAmount": "{amount} доступно",
-  "sendToRecipient": "Кому: {recipient}",
   "sendNext": "Далее",
   "broadcastSignedTxLede": "Вставьте или отсканируйте подписанную PSBT или необработанную транзакцию с другого устройства.",
   "coreScreensFromLabel": "Из",

@@ -52,7 +52,7 @@ void main() {
       expect(copied, isEmpty);
       expect(find.text('IDENTITY VERIFIED'), findsOneWidget);
       expect(find.byIcon(BullIcons.contentCopy), findsNothing);
-      await tester.tap(find.text('•••• 0042'));
+      await tester.longPress(find.text('•••• 0042'));
       await tester.pump();
       expect(copied, ['•••• 0042']);
       await tester.pump(const Duration(seconds: 5));

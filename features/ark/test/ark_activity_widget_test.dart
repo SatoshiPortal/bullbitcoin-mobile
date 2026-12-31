@@ -10,15 +10,16 @@ import 'package:bull_ui/bull_ui.dart'
         BullAmountHero,
         BullAmountSign,
         BullAmount,
+        BullBottomSheet,
         BullButton,
         BullDetailsTable,
         BullDetailsTableItem,
         BullFeeSheet,
-        BullIdentifierSheet,
+        BullValueLink,
+        BullValueSheet,
         Column,
         Navigator,
-        BullScaffold,
-        bullShortIdentifier;
+        BullScaffold;
 import 'package:bull_ark/src/ark_activity_list.dart';
 import 'package:ark_pages/ark_pages.dart'
     show ArkActivityTile, ArkMovementDetailsPage;
@@ -179,7 +180,12 @@ void main() {
         final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
         expect(hero.amount, '7,000');
         expect(hero.sign, BullAmountSign.debit);
-        expect(find.text(bullShortIdentifier(address)), findsOneWidget);
+        expect(
+          find.byWidgetPredicate(
+            (widget) => widget is BullValueLink && widget.value == address,
+          ),
+          findsOneWidget,
+        );
         expect(find.text('Fees'), findsOneWidget);
         await tester.tap(find.text('−521 sats'));
         await tester.pumpAndSettle();
@@ -210,70 +216,93 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text(bullShortIdentifier(txid)));
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) => widget is BullValueLink && widget.value == txid,
+      ),
+    );
     await tester.pumpAndSettle();
-    expect(find.byType(BullIdentifierSheet), findsOneWidget);
-    await tester.tap(find.widgetWithText(BullButton, 'SHARE'));
+    expect(find.byType(BullValueSheet), findsOneWidget);
+    await tester.tap(find.text('Share'));
+    await tester.pumpAndSettle();
     expect(shared, [txid]);
   });
 
-  testWidgets('Ark destinations open sheets only for on-chain addresses', (
-    tester,
-  ) async {
-    const mainnet = '1BoatSLRHtKNngkdXEeobR76b53LETtpyT';
-    const local = 'bcrt1qLocalAddressFixture';
-    const invoice = 'lnbc1234567890exampleInvoice';
-    const reference = 'tark1q000exampleReference';
-    final copied = <String>[];
-    final messenger = tester.binding.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-      if (call.arguments case {'text': final String text}
-          when call.method == 'Clipboard.setData') {
-        copied.add(text);
-      }
-      return null;
-    });
-    addTearDown(
-      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
-    );
-    final resolve = ResolveArkMovementAddressUsecase(
-      (value, network) async => switch ((value, network)) {
-        (mainnet, BitcoinNetwork.mainnet) ||
-        (local, BitcoinNetwork.regtest) => const Ok(null),
-        _ => const Err(SyncInvalidAddressFailure()),
-      },
-    );
-    for (final value in [mainnet, local, invoice, reference]) {
-      await tester.pumpWidget(
-        app(
-          ArkMovementDetailsView(
-            movement: ArkMovement(
-              id: 'movement',
-              kind: ArkMovementKind.exit,
-              status: ArkMovementStatus.successful,
-              sentTo: [value],
-            ),
-            resolveAddress: resolve,
-          ),
-        ),
+  testWidgets(
+    'on-chain addresses expose their existing actions; other destinations copy on long press',
+    (tester) async {
+      const mainnet = '1BoatSLRHtKNngkdXEeobR76b53LETtpyT';
+      const local = 'bcrt1qLocalAddressFixture';
+      const invoice = 'lnbc1234567890exampleInvoice';
+      const reference = 'tark1q000exampleReference';
+      final copied = <String>[];
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.arguments case {'text': final String text}
+            when call.method == 'Clipboard.setData') {
+          copied.add(text);
+        }
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
       );
-      await tester.tap(find.text(bullShortIdentifier(value)));
-      await tester.pumpAndSettle();
-      final sheet = find.byType(BullIdentifierSheet);
-      if (value == mainnet || value == local) {
-        final opened = tester.widget<BullIdentifierSheet>(sheet);
-        expect(opened.value, value);
-        expect(opened.onShare, isNotNull);
-        expect(opened.onExplorer != null, value == mainnet);
-        Navigator.of(tester.element(sheet)).pop();
+      final resolve = ResolveArkMovementAddressUsecase(
+        (value, network) async => switch ((value, network)) {
+          (mainnet, BitcoinNetwork.mainnet) ||
+          (local, BitcoinNetwork.regtest) => const Ok(null),
+          _ => const Err(SyncInvalidAddressFailure()),
+        },
+      );
+      for (final value in [mainnet, local, invoice, reference]) {
+        await tester.pumpWidget(
+          app(
+            ArkMovementDetailsView(
+              movement: ArkMovement(
+                id: 'movement',
+                kind: ArkMovementKind.exit,
+                status: ArkMovementStatus.successful,
+                sentTo: [value],
+              ),
+              resolveAddress: resolve,
+            ),
+          ),
+        );
+        final link = find.byWidgetPredicate(
+          (widget) => widget is BullValueLink && widget.value == value,
+        );
+        if (value == mainnet || value == local) {
+          await tester.tap(link);
+        } else {
+          await tester.longPress(link);
+        }
         await tester.pumpAndSettle();
-      } else {
-        expect(sheet, findsNothing);
-        await tester.pump(const Duration(seconds: 4));
+        final sheet = find.byType(BullValueSheet);
+        if (value == mainnet || value == local) {
+          final opened = tester.widget<BullValueSheet>(sheet);
+          expect(opened.value, value);
+          expect(
+            opened.actions.map((action) => action.label),
+            unorderedEquals([
+              'Share',
+              if (value == mainnet) 'View in explorer',
+            ]),
+          );
+          Navigator.of(tester.element(sheet)).pop();
+          await tester.pumpAndSettle();
+        } else {
+          expect(find.byType(BullBottomSheet), findsNothing);
+          await tester.pump(const Duration(seconds: 4));
+          await tester.tap(link);
+          await tester.pumpAndSettle();
+          expect(tester.widget<BullValueSheet>(sheet).actions, isEmpty);
+          Navigator.of(tester.element(sheet)).pop();
+          await tester.pumpAndSettle();
+        }
       }
-    }
-    expect(copied, [invoice, reference]);
-  });
+      expect(copied, [invoice, reference]);
+    },
+  );
 
   testWidgets('rows group by local day and expose kind, status and amount', (
     tester,
@@ -350,13 +379,15 @@ void main() {
           expect(hero.amount, '1,00$i');
           if (i == 0) {
             await tester.tap(
-              find.text(bullShortIdentifier('supplied-public-txid')),
+              find.byWidgetPredicate(
+                (widget) =>
+                    widget is BullValueLink &&
+                    widget.value == 'supplied-public-txid',
+              ),
             );
             await tester.pumpAndSettle();
             expect(
-              tester
-                  .widget<BullIdentifierSheet>(find.byType(BullIdentifierSheet))
-                  .value,
+              tester.widget<BullValueSheet>(find.byType(BullValueSheet)).value,
               'supplied-public-txid',
             );
             tester.state<NavigatorState>(find.byType(Navigator).first).pop();
@@ -595,8 +626,10 @@ void main() {
       'Fees',
     ]);
     expect(
-      row.singleWhere((item) => item.label == 'Address').displayValue,
-      bullShortIdentifier('tark1qpendingdestinationaddress00'),
+      (row.singleWhere((item) => item.label == 'Address').displayWidget
+              as BullValueLink)
+          .value,
+      'tark1qpendingdestinationaddress00',
     );
   });
 

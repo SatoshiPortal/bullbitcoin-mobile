@@ -11,6 +11,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullShapesX,
         BullShimmerLine,
         BullText,
+        BullTextFormField,
         Gap,
         BullTypographyX;
 
@@ -504,13 +505,13 @@ class _CustomFeeListItemState extends State<CustomFeeListItem> {
                 ),
               ],
               const Gap(8),
-              TextFormField(
+              BullTextFormField(
                 controller: _controller,
                 focusNode: _focusNode,
                 keyboardType: TextInputType.numberWithOptions(
                   decimal: !_isAbsolute,
                 ),
-                textInputAction: .done,
+                textInputAction: TextInputAction.done,
                 inputFormatters: [
                   if (_isAbsolute)
                     BullAmountInputFormatter(
@@ -526,41 +527,10 @@ class _CustomFeeListItemState extends State<CustomFeeListItem> {
                 ],
                 onChanged: _onValueChanged,
                 style: TextStyle(color: context.bull.onSurface),
-                decoration: InputDecoration(
-                  fillColor: context.bull.surfaceContainer,
-                  filled: true,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(
-                      context.bullShapes.input,
-                    ),
-                    borderSide: BorderSide(color: context.bull.border),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(
-                      context.bullShapes.input,
-                    ),
-                    borderSide: BorderSide(color: context.bull.border),
-                  ),
-                  disabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(
-                      context.bullShapes.input,
-                    ),
-                    borderSide: BorderSide(
-                      color: context.bull.border.withValues(alpha: 0.5),
-                    ),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  hintText: _isAbsolute
-                      ? copy.sendEnterAbsoluteFee
-                      : copy.sendEnterRelativeFee,
-                  hintStyle: context.bullType.body.copyWith(
-                    color: context.bull.onSurface,
-                  ),
-                  suffixText: _isAbsolute ? copy.sendSats : copy.sendSatsPerVB,
-                  suffixStyle: context.bullType.body.copyWith(
-                    color: context.bull.onSurface,
-                  ),
-                ),
+                labelText: _isAbsolute
+                    ? copy.sendEnterAbsoluteFee
+                    : copy.sendEnterRelativeFee,
+                suffixText: _isAbsolute ? copy.sendSats : copy.sendSatsPerVB,
                 // Modal mode: Enter / soft-keyboard "Done" dismisses the
                 // sheet — the parent then runs finalizeArmedCustomFee
                 // (same path as tap-outside / swipe / back / Escape).

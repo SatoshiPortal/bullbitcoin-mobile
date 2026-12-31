@@ -134,10 +134,17 @@ void main() {
 
         publish(state.copyWith(step: SendStep.address));
         await tester.pumpAndSettle();
-        final clearLabel = tester
-            .widget<BullPaymentDestinationInput>(recipient)
-            .clearLabel;
-        await tester.tap(find.bySemanticsLabel(clearLabel));
+        expect(find.text(loc.silentClearButton), findsNothing);
+        await tester.tap(
+          find.descendant(of: recipient, matching: find.byType(BullValueLink)),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.descendant(
+            of: find.byType(BullValueSheet),
+            matching: find.text(loc.silentClearButton),
+          ),
+        );
         await tester.pumpAndSettle();
         expect(error, findsNothing);
         expect(find.text(loc.sendLightningInvoiceAmount(100)), findsNothing);

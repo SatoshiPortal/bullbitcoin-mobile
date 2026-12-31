@@ -1,7 +1,9 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 import '../generated/l10n/ark_localizations.dart';
 import 'ark_amount_text.dart';
+import 'ark_fiat.dart';
 import 'ark_l10n.dart' show arkLocalizationsOf;
 import 'ark_request_failure.dart';
 
@@ -31,11 +33,10 @@ final class ArkPaymentData {
 
 class ArkPaymentPage extends StatelessWidget {
   final ArkPaymentData data;
-  final Widget? fiat;
+  final ArkFiat? fiat;
   final List<Widget> review;
   final VoidCallback onBack;
   final VoidCallback onRetry;
-  final VoidCallback onPaste;
   final VoidCallback onScan;
   final VoidCallback? onContinue;
   final ValueChanged<String> onAddress;
@@ -48,7 +49,6 @@ class ArkPaymentPage extends StatelessWidget {
     required this.review,
     required this.onBack,
     required this.onRetry,
-    required this.onPaste,
     required this.onScan,
     required this.onContinue,
     required this.onAddress,
@@ -123,8 +123,7 @@ class ArkPaymentPage extends StatelessWidget {
   }
 
   Widget _addressForm(BuildContext context, ArkLocalizations loc) {
-    // The app's send address step: one destination field with paste, scan
-    // and clear, and Continue pinned below.
+    // The destination editor supports native paste and a named scan action.
     return Column(
       children: [
         Expanded(
@@ -142,11 +141,7 @@ class ArkPaymentPage extends StatelessWidget {
               hint: loc.arkPaymentAddressHint,
               enabled: data.editable,
               onChanged: onAddress,
-              pasteLabel: loc.arkPaymentPaste,
               scanLabel: loc.arkPaymentScan,
-              clearLabel: loc.arkPaymentClear,
-              onClear: () => onAddress(''),
-              onPaste: onPaste,
               onScan: onScan,
               error: data.failure?.text(context),
               helper: data.scanFailed ? loc.arkCameraUnavailable : null,
@@ -164,34 +159,26 @@ class ArkPaymentPage extends StatelessWidget {
   }
 
   Widget _amountForm(BuildContext context, ArkLocalizations loc) {
+    final equivalent = fiat?.text(context);
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: BullSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Ark pays only from its own balance: the source is stated, not picked.
-          Container(
-            height: 56,
-            padding: const EdgeInsets.symmetric(horizontal: BullSpacing.md),
-            color: context.bull.surface,
-            alignment: Alignment.centerLeft,
-            child: BullText(loc.arkTitle, role: BullTextRole.body),
+          BullCopyField(
+            label: loc.arkFromLabel,
+            text: loc.arkTitle,
+            clipboardText: '',
+            copiedMessage: '',
           ),
           const Gap(BullSpacing.xl),
-          BullInputText(
-            key: const ValueKey('ark-payment-amount'),
-            semanticLabel: loc.arkAmountLabel,
-            value: data.input,
-            hint: '0',
-            suffixText: loc.arkSatsUnit,
-            digitsOnly: true,
-            onlyNumbers: true,
-            hideBorder: true,
-            style: context.bullType.display,
-            disabled: !data.editable,
+          _ArkPaymentDraftField(
+            input: data.input,
+            equivalent: equivalent == null ? null : '≈ $equivalent',
+            readOnly: !data.editable,
             onChanged: onAmount,
           ),
-          if (fiat case final value?) ...[const Gap(BullSpacing.xs), value],
           if (data.failure case final failure?) ...[
             const Gap(BullSpacing.xs),
             // Refused: why, in red, as the app shows it.
@@ -206,38 +193,10 @@ class ArkPaymentPage extends StatelessWidget {
           const Gap(BullSpacing.xl),
           Container(height: 1, color: context.bull.outline),
           const Gap(BullSpacing.md),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _labelled(context, loc.arkWalletLabel, loc.arkTitle),
-                    const Gap(BullSpacing.xs),
-                    _labelled(
-                      context,
-                      loc.arkBalanceLabel,
-                      arkObservedSatsText(
-                        context,
-                        data.balanceSats,
-                        hidden: data.hidden,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              BullText(
-                loc.arkMaxAmount.toUpperCase(),
-                role: BullTextRole.label,
-                color: context.bull.textMuted,
-              ),
-              const Gap(BullSpacing.sm),
-              // Max stays off until a current fee quote can bound it.
-              Semantics(
-                label: loc.arkMaxAmount,
-                child: const BullSwitch(value: false, onChanged: null),
-              ),
-            ],
+          _labelled(
+            context,
+            loc.arkBalanceLabel,
+            arkObservedSatsText(context, data.balanceSats, hidden: data.hidden),
           ),
           const Gap(BullSpacing.xs),
           BullText(
@@ -273,6 +232,61 @@ class ArkPaymentPage extends StatelessWidget {
       child: child,
     ),
   );
+}
+
+final class _ArkPaymentDraftField extends StatefulWidget {
+  final String input;
+  final String? equivalent;
+  final bool readOnly;
+  final ValueChanged<String> onChanged;
+
+  const _ArkPaymentDraftField({
+    required this.input,
+    required this.equivalent,
+    required this.readOnly,
+    required this.onChanged,
+  });
+
+  @override
+  State<_ArkPaymentDraftField> createState() => _ArkPaymentDraftFieldState();
+}
+
+final class _ArkPaymentDraftFieldState extends State<_ArkPaymentDraftField> {
+  late final _controller = TextEditingController(text: widget.input);
+
+  @override
+  void didUpdateWidget(_ArkPaymentDraftField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.input != widget.input && _controller.text != widget.input) {
+      _controller.text = widget.input;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final copy = arkLocalizationsOf(context);
+    return BullAmountInput.quoted(
+      key: const ValueKey('ark-payment-amount'),
+      amountController: _controller,
+      label: copy.arkAmountLabel,
+      code: BitcoinUnit.sats.code,
+      decimals: 0,
+      equivalent: widget.equivalent,
+      readOnly: widget.readOnly,
+      onRawChanged: widget.onChanged,
+      // The observed balance cannot bound MAX before a current fee quote.
+      trailingAction: BullFieldAction(
+        label: copy.arkMaxAmount,
+        onPressed: null,
+      ),
+    );
+  }
 }
 
 enum ArkPaymentPageStep { address, amount, review, submitting }

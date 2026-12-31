@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:primitives/primitives.dart' show FormatAmount;
 
 import '../generated/l10n/swap_localizations.dart';
@@ -80,7 +81,10 @@ class SwapRescuePage extends StatelessWidget {
                 singleLineLabel: true,
                 displayWidget: BullCopyValue(
                   value: details.id,
-                  text: bullShortIdentifier(details.id),
+                  copyLabel: MaterialLocalizations.of(context).copyButtonLabel,
+                  semanticsLabel: isCrossChain
+                      ? copy.swapRescueTransferId
+                      : copy.swapRescueIdLabel,
                   textAlign: TextAlign.end,
                   copiedMessage: copy.copiedToClipboard,
                 ),
@@ -124,9 +128,8 @@ class SwapRescuePage extends StatelessWidget {
             ),
           ],
           const Gap(BullSpacing.lg),
-          Text(copy.swapRescueWalletLabel, style: context.bullType.body),
-          const Gap(BullSpacing.xs),
           BullDropdown<String>(
+            label: copy.swapRescueWalletLabel,
             value: wallet,
             hint: copy.swapRescueWalletHint,
             items: [

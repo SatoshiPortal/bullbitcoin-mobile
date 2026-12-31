@@ -452,7 +452,6 @@
   "sendCoinsInsteadCaption": "เลือกเหรียญที่จะใช้",
   "sendUseThisFee": "ใช้ค่าธรรมเนียมนี้",
   "sendAvailableAmount": "{amount} ที่ใช้ได้",
-  "sendToRecipient": "ถึง {recipient}",
   "sendNext": "ถัดไป",
   "broadcastSignedTxLede": "วางหรือสแกน PSBT ที่ลงนามแล้วหรือธุรกรรมดิบจากอุปกรณ์อื่น",
   "coreScreensFromLabel": "จาก",

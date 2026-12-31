@@ -6,9 +6,8 @@ import 'package:bull_ui/bull_ui.dart'
         BullDetailsSkeleton,
         BullFadingLinearProgress,
         BullIcon,
-        BullIdentifierSheet,
-        BullTextLink,
-        bullShortIdentifier,
+        BullValueSheet,
+        BullValueLink,
         bullUiLocalizationsDelegate;
 import 'package:bull_ui/testing.dart';
 import 'package:settings_pages/settings_pages.dart'
@@ -74,7 +73,7 @@ void main() {
     expect(_linkText(tester, loc.walletDetailsPubkeyLabel), 'xpub-marker');
     expect(
       _linkText(tester, loc.walletDetailsDescriptorLabel),
-      bullShortIdentifier('wpkh([0a1b2c3d/84h/0h/0h]xpub-marker/0/*)'),
+      'wpkh([0a1b2c3d/84h/0h/0h]xpub-marker/0/*)',
     );
     // Both stay at the foot of the screen, without scrolling.
     expect(_discoveryButton(loc), findsOneWidget);
@@ -152,7 +151,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(ListView),
-          matching: find.byType(BullTextLink),
+          matching: find.byType(BullValueLink),
         ),
         findsNWidgets(values.length),
       );
@@ -160,7 +159,7 @@ void main() {
         expect(
           tester.getSemantics(_link(label)),
           isSemantics(
-            label: '$label: $value',
+            label: '$label, $value',
             isButton: true,
             isEnabled: true,
             hasTapAction: true,
@@ -193,15 +192,10 @@ void main() {
 
     await tester.tap(_link(loc.walletDetailsPubkeyLabel));
     await tester.pumpAndSettle();
-    expect(find.byType(BullIdentifierSheet), findsOneWidget);
+    expect(find.byType(BullValueSheet), findsOneWidget);
     expect(copied, isEmpty, reason: 'opening the sheet does not copy');
 
-    await tester.tap(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is BullButton && widget.label == loc.copyDialogButton,
-      ),
-    );
+    await tester.tap(find.text(loc.copyDialogButton));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -374,13 +368,11 @@ Finder _title(String title) => find.text(title.toUpperCase());
 
 /// The tappable value of a copyable row, named by its row label.
 Finder _link(String label) => find.byWidgetPredicate(
-  (widget) =>
-      widget is BullTextLink &&
-      (widget.semanticsLabel?.startsWith('$label: ') ?? false),
+  (widget) => widget is BullValueLink && widget.semanticsLabel == label,
 );
 
 String _linkText(WidgetTester tester, String label) =>
-    tester.widget<BullTextLink>(_link(label)).text;
+    tester.widget<BullValueLink>(_link(label)).value;
 
 Finder _discoveryButton(SettingsLocalizations loc) => find.byWidgetPredicate(
   (widget) => widget is BullButton && widget.label == loc.walletDiscoveryButton,

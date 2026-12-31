@@ -45,5 +45,6 @@
   "sendErrorAmountBelowDust": "Kiasi kiko chini ya kiwango cha chini kinachoruhusiwa kwa muamala huu.",
   "filters": "Vichujio",
   "filtersReset": "Weka upya",
-  "filtersAll": "Zote"
+  "filtersAll": "Zote",
+  "editValueAction": "Hariri"
 }

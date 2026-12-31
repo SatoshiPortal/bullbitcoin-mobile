@@ -195,9 +195,12 @@ final class _SendPaymentSession {
   }) => ValueListenableBuilder<BitcoinUnit>(
     valueListenable: unit,
     builder: (_, value, _) => sendBalanceValue(
-      '${negative ? '− ' : ''}${value == BitcoinUnit.sats ? FormatAmount.sats(sats) : '${Sats.fromInt(sats).toBitcoinText(value)} ${value.code}'}',
-      style ?? context.bullType.body,
-      () => unit.value = value == BitcoinUnit.btc
+      context,
+      number:
+          '${negative ? '− ' : ''}${value == BitcoinUnit.sats ? FormatAmount.decimal(sats) : Sats.fromInt(sats).toBitcoinText(value)}',
+      unit: value.code,
+      style: style ?? context.bullType.body,
+      onTap: () => unit.value = value == BitcoinUnit.btc
           ? BitcoinUnit.sats
           : BitcoinUnit.btc,
     ),
@@ -258,11 +261,7 @@ final class _SendPaymentSession {
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  AddressField(
-                    onInput: input,
-                    onScanned: scan,
-                    showLabel: false,
-                  ),
+                  AddressField(onInput: input, onScanned: scan),
                   if (fixedInvoice &&
                       state.failure != null &&
                       state.failure is! SendInvalidPaymentRequestFailure)
@@ -306,6 +305,8 @@ final class _SendPaymentSession {
         onUnitChanged: (value) => unit.value = value,
         balanceSat: state.maxAvailableBalanceSat,
         recipientAddress: ready ? state.paymentRequestAddress : null,
+        recipientValue: ready ? state.paymentRequestValue : null,
+        note: ready ? SendNoteField(enabled: !busy) : null,
         walletId: wallet?.id,
         wallets: [
           for (final source in walletChoices(state))
@@ -363,6 +364,7 @@ final class _SendPaymentSession {
                   : null)
             : state.effectiveAmountSat > 0 &&
                   state.hasValidAmountEntry &&
+                  state.hasValidNoteDraft &&
                   (fixedInvoice || state.failure == null) &&
                   (!fixedInvoice ||
                       eligible.any((source) => source.id == wallet?.id)) &&
@@ -370,7 +372,7 @@ final class _SendPaymentSession {
                   !state.creatingSwap &&
                   !state.buildingTransaction
             ? () {
-                amountFocus.unfocus();
+                FocusScope.of(context).unfocus();
                 cubit.onAmountConfirmed();
               }
             : null,
@@ -894,22 +896,8 @@ final class _SendPaymentSession {
                 ? BitcoinUnit.sats
                 : BitcoinUnit.btc;
           },
-          data: review.data(feePriority: priority, showNote: true),
-          onNote: state.step == SendStep.sending || awaitingSwapFallback
-              ? null
-              : () async {
-                  // The note belongs to the payment this send is broadcasting.
-                  if (cubit.state.step == SendStep.sending) return;
-                  final note = await LabelEditor.label(
-                    context,
-                    title: context.loc.transactionNoteAddTitle,
-                    initialValue: state.label.isEmpty ? null : state.label,
-                    hint: context.loc.transactionNoteHint,
-                    suggestionsFuture: cubit.fetchDistinctLabels(),
-                    allowEmpty: true,
-                  );
-                  if (!_disposed && note != null) cubit.noteChanged(note);
-                },
+          data: review.data(feePriority: priority),
+          note: sending ? null : const SendNoteField(),
           error: state.failure != null || state.hasUnknownPayjoinPublication
               ? review.error
               : null,
@@ -923,9 +911,17 @@ final class _SendPaymentSession {
           },
           footer: PaymentReviewAction(
             kind: sending ? .sending : .confirm,
-            onPressed: fee == null || sending || state.disableConfirmSend
+            onPressed:
+                fee == null ||
+                    sending ||
+                    state.disableConfirmSend ||
+                    !state.hasValidNoteDraft
                 ? null
-                : confirm,
+                : () {
+                    FocusScope.of(context).unfocus();
+                    cubit.noteEditingFinished();
+                    if (cubit.state.hasValidNoteDraft) unawaited(confirm());
+                  },
           ),
         );
       },

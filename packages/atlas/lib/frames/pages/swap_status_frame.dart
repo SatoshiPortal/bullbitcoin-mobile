@@ -202,7 +202,6 @@ class SwapStatusFrame extends StatelessWidget {
               TransactionDetailsIdentifierRow(
                 label: const .kind(.transactionId),
                 value: activitySampleTxId,
-                transactionId: true,
                 onShare: () {},
                 onExplorer: () {},
               )
@@ -229,7 +228,6 @@ class SwapStatusFrame extends StatelessWidget {
               TransactionDetailsIdentifierRow(
                 label: const .kind(.address),
                 value: address,
-                transactionId: false,
                 onShare: () {},
                 onExplorer: () {},
               ),

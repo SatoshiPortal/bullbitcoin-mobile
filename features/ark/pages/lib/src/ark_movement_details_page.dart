@@ -103,24 +103,19 @@ class ArkMovementDetailsPage extends StatelessWidget {
     ArkLocalizations loc,
     ArkMovementDetailRowData row,
   ) {
-    BullDetailsTableItem link(
-      String label,
-      String text,
-      VoidCallback onTap, {
-      String? copyValue,
-    }) => BullDetailsTableItem(
-      label: label,
-      displayValue: text,
-      mutedLabel: true,
-      singleLineLabel: true,
-      displayWidget: BullTextLink(
-        text: text,
-        onTap: onTap,
-        copyValue: copyValue,
-        copiedMessage: loc.arkCopied,
-        textAlign: TextAlign.end,
-      ),
-    );
+    BullDetailsTableItem link(String label, String text, VoidCallback onTap) =>
+        BullDetailsTableItem(
+          label: label,
+          displayValue: text,
+          mutedLabel: true,
+          singleLineLabel: true,
+          displayWidget: BullTextLink(
+            text: text,
+            onTap: onTap,
+            copiedMessage: loc.arkCopied,
+            textAlign: TextAlign.end,
+          ),
+        );
     BullDetailsTableItem plain(String label, String text) =>
         BullDetailsTableItem(
           label: label,
@@ -133,21 +128,21 @@ class ArkMovementDetailsPage extends StatelessWidget {
         loc.arkDetailsDate,
         bullDateAndTime(context, at.toLocal()),
       ),
-      ArkMovementTransactionRow(:final transactionId, :final onTap) => link(
-        loc.arkTransactionId,
-        bullShortIdentifier(transactionId),
-        onTap,
-        copyValue: transactionId,
+      ArkMovementTransactionRow(:final valueLink) => BullDetailsTableItem(
+        label: loc.arkTransactionId,
+        mutedLabel: true,
+        singleLineLabel: true,
+        displayWidget: valueLink,
       ),
       ArkMovementWalletRow(:final incoming) => plain(
         incoming ? loc.arkMovementToWallet : loc.arkMovementFromWallet,
         loc.arkTitle,
       ),
-      ArkMovementAddressRow(:final address, :final onTap) => link(
-        loc.arkMovementAddress,
-        bullShortIdentifier(address),
-        onTap,
-        copyValue: address,
+      ArkMovementAddressRow(:final valueLink) => BullDetailsTableItem(
+        label: loc.arkMovementAddress,
+        mutedLabel: true,
+        singleLineLabel: true,
+        displayWidget: valueLink,
       ),
       ArkMovementStatusRow(:final status) => plain(
         loc.arkMovementStatus,
@@ -182,13 +177,9 @@ final class ArkMovementDateRow extends ArkMovementDetailRowData {
 }
 
 final class ArkMovementTransactionRow extends ArkMovementDetailRowData {
-  final String transactionId;
-  final VoidCallback onTap;
+  final BullValueLink valueLink;
 
-  const ArkMovementTransactionRow({
-    required this.transactionId,
-    required this.onTap,
-  });
+  const ArkMovementTransactionRow({required this.valueLink});
 }
 
 final class ArkMovementWalletRow extends ArkMovementDetailRowData {
@@ -198,10 +189,9 @@ final class ArkMovementWalletRow extends ArkMovementDetailRowData {
 }
 
 final class ArkMovementAddressRow extends ArkMovementDetailRowData {
-  final String address;
-  final VoidCallback onTap;
+  final BullValueLink valueLink;
 
-  const ArkMovementAddressRow({required this.address, required this.onTap});
+  const ArkMovementAddressRow({required this.valueLink});
 }
 
 final class ArkMovementStatusRow extends ArkMovementDetailRowData {

@@ -82,26 +82,21 @@ class ArkVtxoDetailsPage extends StatelessWidget {
     final loc = arkLocalizationsOf(context);
     return BullDetailsTableItem(
       label: label,
-      displayWidget: BullTextLink(
-        text: value,
+      displayWidget: BullValueLink(
+        value: copyValue,
         textAlign: TextAlign.end,
-        semanticsLabel: '$label: $value',
-        copyValue: copyValue,
+        semanticsLabel: label,
         copiedMessage: copiedMessage,
-        onLongPressHint: loc.arkCopy,
-        onTap: () => BullIdentifierSheet.show(
-          context,
-          title: label,
-          value: copyValue,
-          copyLabel: loc.arkCopy,
-          copiedMessage: copiedMessage,
-          shareLabel: onShare == null ? null : loc.arkDetailsShare,
-          onShare: onShare,
-          explorerLabel: onExplorer == null
-              ? null
-              : loc.arkDetailsViewInExplorer,
-          onExplorer: onExplorer,
-        ),
+        copyLabel: loc.arkCopy,
+        actions: [
+          if (onExplorer case final action?)
+            BullValueAction(
+              label: loc.arkDetailsViewInExplorer,
+              onPressed: action,
+            ),
+          if (onShare case final action?)
+            BullValueAction(label: loc.arkDetailsShare, onPressed: action),
+        ],
       ),
     );
   }

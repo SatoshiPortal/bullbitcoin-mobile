@@ -16,7 +16,7 @@ typedef PaymentReviewRecipient = ({
   String value,
   int? amountSat,
   PaymentReviewConversion? conversion,
-  void Function(String title)? onOpen,
+  List<BullValueAction> actions,
 });
 
 enum PaymentReviewReferenceKind { swap, order, transfer }
@@ -247,7 +247,7 @@ class PaymentReviewPage extends StatelessWidget {
   final PaymentReviewData data;
   final BitcoinUnit unit;
   final VoidCallback? onUnitTap;
-  final VoidCallback? onNote;
+  final Widget? note;
   final ValueChanged<bool>? onPayjoin;
   final PaymentReviewError? error;
   final PaymentReviewWarnings warnings;
@@ -262,7 +262,7 @@ class PaymentReviewPage extends StatelessWidget {
     required this.data,
     required this.unit,
     this.onUnitTap,
-    this.onNote,
+    this.note,
     this.onPayjoin,
     required this.onBack,
     required this.footer,
@@ -328,10 +328,14 @@ class PaymentReviewPage extends StatelessWidget {
               ),
             ),
           ],
+          if (note case final field?) ...[const Gap(BullSpacing.md), field],
           const Gap(BullSpacing.lg),
           BullDetailsTable(
             framed: false,
-            items: review.facts(onNote: onNote, onPayjoin: onPayjoin),
+            items: review.facts(
+              showSavedNote: note == null,
+              onPayjoin: onPayjoin,
+            ),
           ),
           // Attached to the total it is about, including the spacing of an empty notice group.
           const Gap(BullSpacing.xs),
@@ -447,26 +451,26 @@ final class _PaymentReviewDisplay {
     String value, {
     PaymentReviewRecipient? recipient,
   }) {
-    final shortened = bullShortIdentifier(value);
-    final name = '$label: $shortened';
+    final actions = recipient?.actions ?? const <BullValueAction>[];
+    final copyLabel = MaterialLocalizations.of(context).copyButtonLabel;
     final link = value.isEmpty
         ? Text(copy.coreScreensUnknown, textAlign: .end)
-        : switch (recipient?.onOpen) {
-            final open? => sendReviewLink(
-              shortened,
-              name,
-              () => open(label),
-              copyValue: value,
-              copiedMessage: copy.copiedToClipboard,
-            ),
-            null => BullCopyValue(
-              value: value,
-              text: shortened,
-              textAlign: .end,
-              semanticsLabel: name,
-              copiedMessage: copy.copiedToClipboard,
-            ),
-          };
+        : actions.isEmpty
+        ? BullCopyValue(
+            value: value,
+            copyLabel: copyLabel,
+            textAlign: .end,
+            semanticsLabel: label,
+            copiedMessage: copy.copiedToClipboard,
+          )
+        : BullValueLink(
+            value: value,
+            copyLabel: copyLabel,
+            textAlign: .end,
+            semanticsLabel: label,
+            copiedMessage: BullUiLocalizations.of(context).copiedToClipboard,
+            actions: actions,
+          );
     return sendReviewRow(label, switch (recipient?.amountSat) {
       final sats? => Column(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -479,7 +483,10 @@ final class _PaymentReviewDisplay {
     }, detail: entered(recipient?.conversion));
   }
 
-  List<Widget> facts({VoidCallback? onNote, ValueChanged<bool>? onPayjoin}) {
+  List<Widget> facts({
+    bool showSavedNote = true,
+    ValueChanged<bool>? onPayjoin,
+  }) {
     final unavailable = data.awaitingAmounts ? null : copy.coreScreensUnknown;
     final approximate = data.estimated && visible;
     final note = data.note ?? '';
@@ -525,18 +532,7 @@ final class _PaymentReviewDisplay {
             ),
           ),
         ),
-      if (onNote != null)
-        sendReviewRow(
-          copy.transactionNoteHint,
-          sendReviewLink(
-            note.isEmpty ? copy.sendEdit : note,
-            note.isEmpty
-                ? '${copy.sendEdit}: ${copy.transactionNoteHint}'
-                : '${copy.sendEdit}: ${copy.transactionNoteHint}, $note',
-            onNote,
-          ),
-        )
-      else if (data.note != null)
+      if (showSavedNote && data.note != null)
         sendReviewText(copy.transactionNoteHint, note),
       if (data.selection case (:final count, :final spendableSat))
         sendReviewText(

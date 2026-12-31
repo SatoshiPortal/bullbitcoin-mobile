@@ -68,6 +68,7 @@ abstract final class AtlasFixtureVariants {
     },
     'send-consolidation': {'review': 'Review', 'success': 'Success'},
     'send-replace-by-fee': {
+      'prefill': 'Default fee',
       'custom': 'Custom fee',
       'fastest': 'Fastest',
       'below-floor': 'Below the relay floor',

@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'transactions_test_app.dart';
 
 import 'package:bull_ui/bull_ui.dart'
-    show BullIdentifierSheet, BullTextLink, BullTypography, bullShortIdentifier;
+    show BullSheetContent, BullTextLink, BullTypography;
 import 'package:transactions_pages/transactions_pages.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
@@ -75,7 +75,6 @@ void main() {
               TransactionDetailsIdentifierRow(
                 label: TransactionDetailsLabel.kind(.transactionId),
                 value: fullTxid,
-                transactionId: true,
               ),
             ],
           ),
@@ -83,23 +82,21 @@ void main() {
       );
 
       final link = find.byType(BullTextLink);
-      expect(
-        tester.widget<BullTextLink>(link).text,
-        bullShortIdentifier(fullTxid),
-      );
+      expect(tester.widget<BullTextLink>(link).text, fullTxid);
+      expect(tester.widget<BullTextLink>(link).oneLine, isTrue);
 
       await tester.longPress(link);
       await tester.pump();
       expect(writes, [fullTxid]);
       expect(find.text('Copied to clipboard'), findsOneWidget);
-      expect(find.byType(BullIdentifierSheet), findsNothing);
+      expect(find.byType(BullSheetContent), findsNothing);
       await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();
 
       await tester.tap(link);
       await tester.pumpAndSettle();
-      expect(find.byType(BullIdentifierSheet), findsOneWidget);
-      expect(find.text(fullTxid), findsOneWidget);
+      expect(find.byType(BullSheetContent), findsOneWidget);
+      expect(find.widgetWithText(SelectableText, fullTxid), findsOneWidget);
     },
   );
 }

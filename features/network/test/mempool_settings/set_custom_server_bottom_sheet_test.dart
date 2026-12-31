@@ -72,6 +72,6 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('(Auto-detected)'), findsOneWidget);
+    expect(find.textContaining('(Auto-detected)'), findsOneWidget);
   });
 }

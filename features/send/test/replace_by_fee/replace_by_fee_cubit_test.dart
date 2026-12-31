@@ -135,6 +135,23 @@ void main() {
   });
 
   group('ReplaceByFeeCubit — below-floor selection gate', () {
+    test('broadcast rejects a preset below the replacement floor', () async {
+      final cubit = await buildCubit();
+      cubit.onChangeFee(
+        const FeeEntity(type: FeeType.fastest, feeRate: RelativeFee(25)),
+      );
+      await cubit.broadcast();
+      expect(cubit.state.failure, isA<ReplaceByFeeFeeRateTooLowFailure>());
+      verifyNever(
+        () => bumpFee.execute(
+          walletId: any(named: 'walletId'),
+          txid: any(named: 'txid'),
+          newFeeRate: any(named: 'newFeeRate'),
+          network: BitcoinNetwork.mainnet,
+        ),
+      );
+    });
+
     test('broadcast refuses while the custom field is below floor', () async {
       final cubit = await buildCubit();
       // newFeeRate is seeded above floor by init(); the user then types a
@@ -159,7 +176,7 @@ void main() {
       cubit.markCustomFeeBelowFloor();
       // Re-typing a valid above-floor rate (or tapping Fastest) re-commits.
       cubit.onChangeFee(
-        const FeeEntity(type: FeeType.custom, feeRate: RelativeFee(500)),
+        const FeeEntity(type: FeeType.custom, feeRate: RelativeFee(1000)),
       );
       expect(cubit.state.customFeeBelowFloor, isFalse);
 

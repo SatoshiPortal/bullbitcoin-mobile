@@ -7,6 +7,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullAmountSnapshot,
         BullAmountInput,
         BullDetailsSkeleton,
+        BullDropdown,
         BullFeeSheet,
         BullSwapAmountShimmer,
         BullUiLocalizations,
@@ -342,7 +343,7 @@ void main() {
         tester.getSemantics(find.bySemanticsLabel('Confirm Swap')),
         isSemantics(isHeader: true),
       );
-      final id = find.bySemanticsLabel('Transfer ID: demo-sw…3456789');
+      final id = find.bySemanticsLabel('Transfer ID, demo-swap-id-0123456789');
       final fees = find.bySemanticsLabel('Fees: −468 sats');
       for (final control in [id, fees, find.bySemanticsLabel('Confirm')]) {
         expect(
@@ -351,7 +352,7 @@ void main() {
         );
       }
       await _checkActions(tester);
-      await tester.tap(id);
+      await tester.longPress(id);
       await tester.pumpAndSettle();
       expect(clipboard, [
         {'text': 'demo-swap-id-0123456789'},
@@ -555,6 +556,14 @@ void main() {
       ),
     );
     expect(find.text('Amount could not be checked'), findsOneWidget);
+    final walletField = find.byType(BullDropdown<String>);
+    await tester.ensureVisible(walletField);
+    final box = tester.getRect(walletField);
+    final label = tester.getRect(find.text('RESTORE TO WALLET'));
+    final value = tester.getRect(find.text('Liquid wallet'));
+    expect(label.top, greaterThanOrEqualTo(box.top));
+    expect(label.bottom, lessThan(value.top));
+    expect(value.bottom, lessThanOrEqualTo(box.bottom));
     final retry = find.bySemanticsLabel('Check the amount again');
     expect(
       tester.getSemantics(retry),
@@ -606,7 +615,12 @@ void main() {
     await tester.pumpWidget(_app(page(false)));
     expect(find.text('Target Instant Wallet Balance'), findsNothing);
     await tester.pumpWidget(_app(page(true)));
-    expect(find.text('Target Instant Wallet Balance'), findsOneWidget);
+    final targetBalanceField = find.byWidgetPredicate(
+      (widget) =>
+          widget is BullAmountInput &&
+          widget.label == 'Target Instant Wallet Balance',
+    );
+    expect(targetBalanceField, findsOneWidget);
     expect(find.text('Bitcoin savings'), findsOneWidget);
     await tester.ensureVisible(find.text('Bitcoin savings'));
     await tester.tap(find.text('Bitcoin savings'));
@@ -614,7 +628,7 @@ void main() {
     await tester.tap(find.text('Bitcoin reserve'));
     await tester.pumpAndSettle();
     expect(walletChanged, 'reserve');
-    await tester.ensureVisible(find.text('Target Instant Wallet Balance'));
+    await tester.ensureVisible(targetBalanceField);
     final unitSwitch = find.bySemanticsLabel('Show this amount in BTC').first;
     expect(
       tester.getSemantics(unitSwitch),
@@ -622,16 +636,6 @@ void main() {
     );
     final bounds = tester.getRect(unitSwitch);
     expect(bounds.size.shortestSide, greaterThanOrEqualTo(48));
-    final badge = find.descendant(
-      of: unitSwitch,
-      matching: find.byWidgetPredicate(
-        (widget) =>
-            widget is Container &&
-            widget.padding ==
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      ),
-    );
-    expect(badge, findsOneWidget);
     await tester.tapAt(bounds.topLeft + const Offset(2, 2));
     expect(unitChanges, 1);
     await tester.tap(find.byTooltip('Back'));

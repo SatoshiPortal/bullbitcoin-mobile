@@ -4,10 +4,9 @@ import 'package:address_view/address_view.dart' show AddressViewer;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:address_view_pages/address_view_pages.dart'
     show PaymentDestinationContent;
-import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:material_ui/material_ui.dart'
-    show MaterialLocalizations, MaterialPageRoute;
+    show MaterialPageRoute, TextInputType;
 
 import '../domain/payment_destination.dart';
 import '../domain/validate_payment_destination_usecase.dart';
@@ -18,7 +17,6 @@ import 'full_screen_scanner_view.dart';
 class PaymentDestinationField extends StatefulWidget {
   final String value;
   final String? label;
-  final String? inlineLabel;
   final bool attachTop;
   final String hint;
   final Set<PaymentDestinationType> acceptedTypes;
@@ -30,15 +28,10 @@ class PaymentDestinationField extends StatefulWidget {
   final String? error;
   final TextInputType? keyboardType;
 
-  /// Shows a recognised address whole, on as many lines as it needs, where
-  /// the user has to verify every character before funds go to it.
-  final bool fullAddress;
-
   const PaymentDestinationField({
     super.key,
     required this.value,
     this.label,
-    this.inlineLabel,
     this.attachTop = false,
     required this.hint,
     required this.acceptedTypes,
@@ -49,7 +42,6 @@ class PaymentDestinationField extends StatefulWidget {
     this.enabled = true,
     this.error,
     this.keyboardType,
-    this.fullAddress = false,
   });
 
   @override
@@ -130,7 +122,6 @@ class _PaymentDestinationFieldState extends State<PaymentDestinationField> {
     return PaymentDestinationContent(
       value: _value,
       label: widget.label,
-      inlineLabel: widget.inlineLabel,
       attachTop: widget.attachTop,
       hint: widget.hint,
       enabled: widget.enabled,
@@ -143,15 +134,8 @@ class _PaymentDestinationFieldState extends State<PaymentDestinationField> {
               ? TextInputType.emailAddress
               : TextInputType.text),
       onChanged: _change,
-      pasteLabel: MaterialLocalizations.of(context).pasteButtonLabel,
       scanLabel: context.silentLoc.silentScan,
       clearLabel: context.silentLoc.silentClearButton,
-      onClear: () => _change(''),
-      onPaste: () async {
-        final data = await Clipboard.getData(Clipboard.kTextPlain);
-        final value = data?.text;
-        if (mounted && widget.enabled && value != null) _change(value);
-      },
       onScan: () => Navigator.of(context).push<void>(
         MaterialPageRoute(
           builder: (_) => FullScreenScannerView(
@@ -161,20 +145,23 @@ class _PaymentDestinationFieldState extends State<PaymentDestinationField> {
           ),
         ),
       ),
-      validAddress: destination == null
-          ? null
-          : AddressViewer(
-              destination.address,
-              clipboardText: destination.raw,
-              style: context.bullType.body,
-              wrap: widget.fullAddress,
+      recognised: destination != null,
+      recognisedDisplayValue: destination?.address,
+      valueActions: destination == null
+          ? const []
+          : AddressViewer.valueActions(
+              context,
+              address: destination.address,
+              value: destination.raw,
+              onChain:
+                  destination.type != PaymentDestinationType.lightningAddress,
             ),
       kind: destination?.amountSat != null
           ? context.loc.destinationAmountFromQr(
               kind ?? '',
               destination?.amountSat ?? 0,
             )
-          : kind,
+          : null,
       error:
           widget.error ??
           (invalid
@@ -184,7 +171,6 @@ class _PaymentDestinationFieldState extends State<PaymentDestinationField> {
                       )
                     : context.loc.sendErrorInvalidAddressOrInvoice
               : null),
-      wrapValidAddress: widget.fullAddress,
     );
   }
 }

@@ -40,8 +40,8 @@ void main() {
     debitSat: 50200,
     feeSat: 200,
     recipients: [
-      (value: 'External', amountSat: null, conversion: null, onOpen: null),
-      (value: 'My wallet', amountSat: null, conversion: null, onOpen: null),
+      (value: 'External', amountSat: null, conversion: null, actions: []),
+      (value: 'My wallet', amountSat: null, conversion: null, actions: []),
     ],
     estimated: false,
     feeComponents: [(kind: PaymentReviewFeeKind.network, sats: 200)],
@@ -89,7 +89,6 @@ void main() {
   ) async {
     final handle = tester.ensureSemantics();
     try {
-      var notes = 0;
       var confirms = 0;
       await tester.pumpWidget(
         app(
@@ -105,7 +104,6 @@ void main() {
             loading: false,
             working: false,
             onBack: () {},
-            onNote: () => notes++,
             footer: PaymentReviewAction(
               kind: .confirm,
               onPressed: () => confirms++,
@@ -127,9 +125,10 @@ void main() {
         isSemantics(label: 'Send', isHeader: true),
       );
       expect(find.byTooltip('Back'), findsOneWidget);
-      await tester.tap(find.bySemanticsLabel('Edit: Note, Coffee'));
+      expect(find.text('Coffee'), findsOneWidget);
+      expect(find.bySemanticsLabel('Edit: Note, Coffee'), findsNothing);
       await tester.tap(find.bySemanticsLabel('Confirm'));
-      expect((notes, confirms), (1, 1));
+      expect(confirms, 1);
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     } finally {
@@ -145,7 +144,7 @@ void main() {
     debitSat: 100350,
     feeSat: 350,
     recipients: const [
-      (value: 'lnbc1invoice', amountSat: null, conversion: null, onOpen: null),
+      (value: 'lnbc1invoice', amountSat: null, conversion: null, actions: []),
     ],
     estimated: false,
     feeComponents: const [

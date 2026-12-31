@@ -1,9 +1,10 @@
 import 'package:ark/ark.dart';
 import 'package:bull_ark/src/domain/ark_display_data_port.dart';
 import 'package:bull_ark/src/views/ark_board_amount_view.dart';
-import 'package:bull_ui/bull_ui.dart' show BullButton, BullInputText;
+import 'package:bull_ui/bull_ui.dart'
+    show BullAmountInput, BullButton, BullFieldAction;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show Size;
+import 'package:material_ui/material_ui.dart' show EditableText, Size;
 import 'package:primitives/primitives.dart';
 
 import 'ark_information_widget_test.dart' show app, config;
@@ -29,9 +30,13 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        tester
-            .widget<BullInputText>(find.byType(BullInputText))
-            .onChanged('${available + 1}');
+        await tester.enterText(
+          find.descendant(
+            of: find.byType(BullAmountInput),
+            matching: find.byType(EditableText),
+          ),
+          '${available + 1}',
+        );
         await tester.pump();
         final action = tester.widget<BullButton>(
           find.byWidgetPredicate(
@@ -68,18 +73,42 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('184,250 sats'), findsOneWidget);
-    final maximum = tester.widget<BullButton>(
-      find.widgetWithText(BullButton, 'MAX'),
+    final amount = find.byType(BullAmountInput);
+    final maximum = find.descendant(
+      of: amount,
+      matching: find.byType(BullFieldAction),
     );
-    expect(maximum.disabled, true);
-    maximum.onPressed();
+    expect(
+      find.descendant(of: maximum, matching: find.text('MAX')),
+      findsOneWidget,
+    );
+    expect(tester.widget<BullFieldAction>(maximum).onPressed, isNull);
+    final semantics = tester.ensureSemantics();
+    try {
+      await tester.pump();
+      expect(
+        tester.getSemantics(maximum),
+        isSemantics(isButton: true, hasEnabledState: true, isEnabled: false),
+      );
+      await tester.tap(maximum, warnIfMissed: false);
+      await tester.pump();
+      expect(
+        tester.widget<BullAmountInput>(amount).amountController.text,
+        isEmpty,
+      );
+    } finally {
+      semantics.dispose();
+    }
     expect(requested, isEmpty);
     final action = find.byWidgetPredicate(
       (widget) => widget is BullButton && widget.label == 'Continue',
     );
     expect(tester.getBottomRight(action).dy, greaterThan(780));
     expect(tester.widget<BullButton>(action).disabled, true);
-    tester.widget<BullInputText>(find.byType(BullInputText)).onChanged('60000');
+    await tester.enterText(
+      find.descendant(of: amount, matching: find.byType(EditableText)),
+      '60000',
+    );
     await tester.pump();
     expect(tester.widget<BullButton>(action).disabled, false);
     await tester.tap(action);

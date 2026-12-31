@@ -10,23 +10,15 @@ BullDetailsTableItem limitOrderFullValueRow(
   String value,
 ) {
   final loc = context.loc;
-  final short = bullShortIdentifier(value);
   return BullDetailsTableItem(
     label: label,
     mutedLabel: true,
-    displayWidget: BullTextLink(
-      text: short,
-      textAlign: TextAlign.end,
-      semanticsLabel: '$label: $short',
-      copyValue: value,
+    displayWidget: BullCopyValue(
+      value: value,
+      copyLabel: loc.copyDialogButton,
       copiedMessage: loc.copiedToClipboard,
-      onTap: () => BullIdentifierSheet.show(
-        context,
-        title: label,
-        value: value,
-        copyLabel: loc.copyDialogButton,
-        copiedMessage: loc.copiedToClipboard,
-      ),
+      semanticsLabel: label,
+      textAlign: TextAlign.end,
     ),
   );
 }

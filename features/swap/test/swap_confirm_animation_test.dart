@@ -209,16 +209,18 @@ void main() {
       );
       expect(identifier.value, 'swap');
       await tester.tap(
-        find.text(bullShortIdentifier('liquid-external-destination')),
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is BullValueLink &&
+              widget.value == 'liquid-external-destination',
+        ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(BullIdentifierSheet), findsOneWidget);
-      final sheet = tester.widget<BullIdentifierSheet>(
-        find.byType(BullIdentifierSheet),
-      );
+      expect(find.byType(BullValueSheet), findsOneWidget);
+      final sheet = tester.widget<BullValueSheet>(find.byType(BullValueSheet));
       expect(sheet.title, 'To');
       expect(sheet.value, 'liquid-external-destination');
-      expect(sheet.onShare, isNotNull);
+      expect(sheet.actions.map((action) => action.label), contains('Share'));
     },
   );
 

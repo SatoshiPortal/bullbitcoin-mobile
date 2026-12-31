@@ -383,9 +383,9 @@ class _ExternalPayin extends StatelessWidget {
   /// a tap or a long press copies the whole address.
   Widget _depositAddress(BuildContext context, String address) => BullCopyValue(
     value: address,
+    copyLabel: context.loc.copyDialogButton,
     textAlign: TextAlign.center,
-    oneLine: true,
-    semanticsLabel: '${labels.depositAddress}: $address',
+    semanticsLabel: labels.depositAddress,
     copiedMessage: context.loc.copiedToClipboard,
   );
 }

@@ -49,7 +49,6 @@ class _AtlasViewerState extends State<AtlasViewer> {
     return Map<String, List<AtlasEntry>>.unmodifiable(flows);
   }();
 
-  final _search = TextEditingController();
   final _searchFocusNode = FocusNode();
   final _narrowBackFocusNode = FocusNode();
   final _detailPaneKey = GlobalKey();
@@ -88,7 +87,6 @@ class _AtlasViewerState extends State<AtlasViewer> {
 
   @override
   void dispose() {
-    _search.dispose();
     _searchFocusNode.dispose();
     _narrowBackFocusNode.dispose();
     _payjoinDemo.dispose();
@@ -132,7 +130,6 @@ class _AtlasViewerState extends State<AtlasViewer> {
   void _selectFlow(String flow) {
     setState(() {
       _flow = flow;
-      _search.clear();
       _query = '';
       final entries = _flows[flow];
       _selectedId = entries == null || entries.isEmpty
@@ -187,14 +184,12 @@ class _AtlasViewerState extends State<AtlasViewer> {
       if (_query.isNotEmpty) {
         // The list follows the page: a filter left from another flow would hide
         // the entry the reviewer just reached.
-        _search.clear();
         _query = '';
       }
     });
   }
 
   void _clearSearch() {
-    _search.clear();
     setState(() => _query = '');
   }
 
@@ -224,30 +219,13 @@ class _AtlasViewerState extends State<AtlasViewer> {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-                child: TextField(
-                  controller: _search,
+                child: BullSearchBar(
+                  hint: 'Filter by id, title or path',
+                  value: _query,
                   focusNode: _searchFocusNode,
                   onChanged: (value) => setState(() => _query = value),
-                  decoration: InputDecoration(
-                    isDense: true,
-                    hintText: 'Filter by id, title or path',
-                    prefixIcon: const Icon(Icons.search, size: 18),
-                    suffixIcon: searching
-                        ? IconButton(
-                            tooltip: 'Clear filter',
-                            icon: const Icon(Icons.close, size: 18),
-                            onPressed: _clearSearch,
-                          )
-                        : null,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(
-                        context.bullShapes.input,
-                      ),
-                    ),
-                  ),
-                  style: context.bullType.label.copyWith(
-                    fontWeight: FontWeight.w400,
-                  ),
+                  onCleared: _clearSearch,
+                  clearTooltip: 'Clear filter',
                 ),
               ),
               Padding(

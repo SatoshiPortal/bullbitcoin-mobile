@@ -493,7 +493,6 @@
   "sendCoinsInsteadCaption": "खर्च करने के लिए कॉइन चुनें",
   "sendUseThisFee": "यह शुल्क इस्तेमाल करें",
   "sendAvailableAmount": "{amount} उपलब्ध",
-  "sendToRecipient": "{recipient} को",
   "sendNext": "आगे",
   "broadcastSignedTxLede": "किसी दूसरे डिवाइस से हस्ताक्षरित PSBT या रॉ लेनदेन पेस्ट या स्कैन करें।",
   "coreScreensFromLabel": "से",

@@ -156,7 +156,7 @@ void main() {
 
         expect(find.byType(BullDetailsTable), findsOneWidget);
         expect(find.text('Derivation details'), findsOneWidget);
-        expect(find.text('None'), findsOneWidget);
+        expect(find.byType(BullInputText), findsOneWidget);
         expect(find.text('BIP39'), findsOneWidget);
         expect(find.text('#2'), findsOneWidget);
         expect(find.text('••••••••••••'), findsOneWidget);
@@ -185,7 +185,7 @@ void main() {
         expect(find.text(fakeEntropy), findsNothing);
 
         // Edit alias via BullInputText and save.
-        await tester.tap(find.byTooltip('Edit alias'));
+        await tester.tap(find.byType(TextField));
         await tester.pump();
         expect(find.byType(BullInputText), findsOneWidget);
         await tester.enterText(find.byType(TextField), '  Vault key  ');

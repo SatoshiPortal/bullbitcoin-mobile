@@ -14,13 +14,11 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
         BullIcon,
-        BullListRow,
-        BullListRowDensity,
         BullNotice,
         BullNoticeTone,
         BullShimmerLine,
         BullSpacing,
-        BullSwitch,
+        BullSwitchField,
         Gap;
 import 'package:exchange_pages/exchange_pages.dart'
     show
@@ -186,15 +184,10 @@ class _BuyEntryViewState extends State<BuyEntryView> {
         _paymentMethod(context, editing),
         ..._destination(context, entry),
         if (entry.offersPayjoin)
-          BullListRow(
-            title: context.loc.payjoinUseToggle,
-            density: BullListRowDensity.compact,
-            trailing: BullSwitch(
-              value: entry.payjoin,
-              semanticLabel: context.loc.payjoinUseToggle,
-              onChanged: (enabled) =>
-                  widget.onEvent(BuyPayjoinToggled(enabled)),
-            ),
+          BullSwitchField(
+            label: context.loc.payjoinUseToggle,
+            value: entry.payjoin,
+            onChanged: (enabled) => widget.onEvent(BuyPayjoinToggled(enabled)),
           ),
       ],
       notices: [
@@ -241,8 +234,7 @@ class _BuyEntryViewState extends State<BuyEntryView> {
     final markets = amountMarkets(buyAmountPolicy, editing.context);
     return ExchangeOrderBalanceChoice<String>(
       role: ExchangeOrderBalanceRole.payWith,
-      // The first row: no hairline above (prototype `.list`).
-      topDivider: false,
+      segmentWhenFew: true,
       value: editing.draft.market.currency.code,
       choices: [
         for (final market in markets)

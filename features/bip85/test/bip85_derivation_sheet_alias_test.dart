@@ -69,31 +69,41 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Original'), findsWidgets);
+    expect(
+      tester.getSize(find.byType(TextField)).height,
+      greaterThanOrEqualTo(48),
+    );
 
-    await tester.tap(find.byTooltip('Edit alias'));
+    expect(find.byTooltip('Edit alias'), findsNothing);
+    await tester.tap(find.byType(TextField));
     await tester.pump();
 
-    await tester.enterText(find.byType(TextField), 'Updated');
+    await tester.enterText(find.byType(TextField), '  Updated  ');
     await tester.tap(find.bySemanticsLabel('Save alias'));
     await tester.pumpAndSettle();
 
     // Failed save shows error and does not replace the stored alias.
     expect(find.text('Oops! Something went wrong'), findsOneWidget);
+    expect(find.text('  Updated  '), findsOneWidget);
 
     // Cancel editing and verify the displayed alias is still Original.
     await tester.tap(find.bySemanticsLabel('Cancel'));
     await tester.pumpAndSettle();
     expect(find.text('Original'), findsWidgets);
-    expect(find.text('Updated'), findsNothing);
+    expect(find.text('  Updated  '), findsNothing);
 
     // Now succeed and verify the alias updates.
     nextResult = const Ok(null);
-    await tester.tap(find.byTooltip('Edit alias'));
+    await tester.tap(find.byType(TextField));
     await tester.pump();
-    await tester.enterText(find.byType(TextField), 'Updated');
+    await tester.enterText(find.byType(TextField), '  Updated  ');
     await tester.tap(find.bySemanticsLabel('Save alias'));
     await tester.pumpAndSettle();
 
     expect(find.text('Updated'), findsWidgets);
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller?.text,
+      'Updated',
+    );
   });
 }

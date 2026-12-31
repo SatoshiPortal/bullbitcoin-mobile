@@ -30,6 +30,7 @@ import 'package:send/src/payment/domain/send_failure.dart';
 import 'package:send/src/payment/presentation/bloc/send_cubit.dart';
 import 'package:send/src/payment/presentation/bloc/send_state.dart';
 import 'package:send/src/payment/presentation/send_wallet_view.dart';
+import 'package:send/src/payment/widgets/send_note_field.dart';
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/app_theme.dart' show Device;
@@ -293,6 +294,29 @@ void main() {
       expect(tester.widget<BullButton>(next).disabled, isFalse);
     },
   );
+
+  testWidgets('the note follows the amount and invalid drafts block Next', (
+    tester,
+  ) async {
+    final updates = StreamController<SendState>.broadcast();
+    addTearDown(updates.close);
+    final initial = state();
+    await pump(tester, initial, updates: updates.stream);
+    final note = find.byType(SendNoteField);
+    expect(note, findsOneWidget);
+    expect(
+      tester.getTopLeft(note).dy,
+      greaterThan(tester.getBottomLeft(find.byType(BullAmountInput)).dy),
+    );
+    final next = find.widgetWithText(BullButton, 'NEXT');
+    expect(tester.widget<BullButton>(next).disabled, isFalse);
+
+    updates.add(initial.copyWith(noteDraft: 'Invalid: note'));
+    await tester.pumpAndSettle();
+    expect(find.text('Note cannot contain the character :'), findsOneWidget);
+    expect(tester.widget<BullButton>(next).disabled, isTrue);
+    expect(find.byType(BottomSheet), findsNothing);
+  });
 
   testWidgets(
     'direct Liquid uses the new amount page and existing MAX action',
@@ -651,7 +675,20 @@ void main() {
     );
 
     expect(find.byType(PaymentReviewPage), findsOneWidget);
-    expect(find.text('Note'), findsOneWidget);
+    final note = find.descendant(
+      of: find.byType(PaymentReviewPage),
+      matching: find.byType(SendNoteField),
+    );
+    expect(note, findsOneWidget);
+    final label = find.descendant(of: note, matching: find.text('ADD NOTE'));
+    final editor = find.descendant(
+      of: note,
+      matching: find.byType(EditableText),
+    );
+    expect(
+      tester.getBottomLeft(label).dy,
+      lessThan(tester.getTopLeft(editor).dy),
+    );
     expect(find.byType(SendConfirmView), findsNothing);
   });
 
@@ -1387,7 +1424,7 @@ void main() {
           .widgetList<Text>(
             find.descendant(of: line, matching: find.byType(Text)),
           )
-          .map((text) => text.data ?? '')
+          .map((text) => text.data ?? text.textSpan?.toPlainText() ?? '')
           .join();
       expect(text, '~10 min · 2 sat/vB · 200 sats');
     },
@@ -1824,10 +1861,7 @@ void main() {
                   isFalse,
                 );
                 await tester.tap(sendingButton, warnIfMissed: false);
-                await tester.tap(
-                  find.text(loc.transactionNoteHint),
-                  warnIfMissed: false,
-                );
+                expect(find.text(loc.transactionNoteHint), findsNothing);
                 await tester.pump();
                 verify(cubit.onConfirmTransactionClicked).called(1);
                 verifyNever(cubit.fetchDistinctLabels);

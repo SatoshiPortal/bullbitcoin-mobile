@@ -109,5 +109,6 @@
   "sendErrorAmountBelowDust": "المبلغ أقل من الحد الأدنى المسموح به لهذه المعاملة.",
   "filters": "عوامل التصفية",
   "filtersReset": "إعادة تعيين",
-  "filtersAll": "كل شيء"
+  "filtersAll": "كل شيء",
+  "editValueAction": "تعديل"
 }

@@ -9,15 +9,15 @@ import 'package:bull_ui/bull_ui.dart'
         BullButton,
         BullDetailsTable,
         BullDetailsTableItem,
-        BullIdentifierSheet,
+        BullValueLink,
+        BullValueSheet,
         BullPaymentPhase,
         BullPaymentTransition,
         BullPullableBody,
         BullRefreshIndicator,
         SizedBox,
         ValueKey,
-        VoidCallback,
-        bullShortIdentifier;
+        VoidCallback;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show CustomScrollView, Offset;
@@ -307,9 +307,7 @@ void main() {
     await tester.tap(find.text('observed-txid'));
     await tester.pumpAndSettle();
     expect(
-      tester
-          .widget<BullIdentifierSheet>(find.byType(BullIdentifierSheet))
-          .value,
+      tester.widget<BullValueSheet>(find.byType(BullValueSheet)).value,
       'observed-txid',
     );
     expect(h.untouched, true);
@@ -553,21 +551,16 @@ void main() {
       ),
     );
     await openDetail(tester);
-    final short = find.text(bullShortIdentifier(txid));
+    final short = find.byWidgetPredicate(
+      (widget) => widget is BullValueLink && widget.value == txid,
+    );
     expect(short, findsOneWidget);
-    expect(find.text(txid), findsNothing);
     await tester.tap(short);
     await tester.pumpAndSettle();
-    final sheet = tester.widget<BullIdentifierSheet>(
-      find.byType(BullIdentifierSheet),
-    );
+    final sheet = tester.widget<BullValueSheet>(find.byType(BullValueSheet));
     expect(sheet.value, txid);
-    expect(sheet.splitTransactionId, isTrue);
-    await tester.tap(
-      find.byWidgetPredicate(
-        (widget) => widget is BullButton && widget.label == 'Copy',
-      ),
-    );
+    expect(sheet.actions, isEmpty);
+    await tester.tap(find.text('Copy'));
     await tester.pump();
     expect(clipboard, [txid]);
     await tester.pump(const Duration(seconds: 4));

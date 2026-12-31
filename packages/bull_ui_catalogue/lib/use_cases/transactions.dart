@@ -89,42 +89,15 @@ final class _AmountPreviewState extends State<_AmountPreview> {
   );
 }
 
-Widget transactionLinks(BuildContext context) => _frame(
-  context,
-  const Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      BullTextLink(text: 'Transaction ID', onTap: _noop),
-      BullTextLink(
-        text: 'Unverified',
-        tone: BullStatusTone.neutral,
-        onTap: _noop,
-      ),
-      BullTextLink(
-        text: 'Verifying',
-        tone: BullStatusTone.warning,
-        onTap: _noop,
-      ),
-      BullTextLink(
-        text: 'Verified',
-        tone: BullStatusTone.success,
-        onTap: _noop,
-      ),
-      BullTextLink(
-        text: 'Verification failed',
-        tone: BullStatusTone.error,
-        onTap: _noop,
-      ),
-    ],
-  ),
-);
+Widget transactionLinks(BuildContext context) =>
+    _frame(context, const BullTextLink(text: 'Transaction ID', onTap: _noop));
 
 Widget transactionCopyValue(BuildContext context) => _frame(
   context,
   BullCopyValue(
     value: _txid,
-    text: bullShortIdentifier(_txid),
-    semanticsLabel: 'Copy transfer ID',
+    copyLabel: 'Copy',
+    semanticsLabel: 'Transfer ID',
     copiedMessage: 'Copied to clipboard',
   ),
 );
@@ -132,16 +105,15 @@ Widget transactionCopyValue(BuildContext context) => _frame(
 Widget transactionIdentifier(BuildContext context) => _sheet(
   context,
   'Show transaction ID',
-  (_) => const BullIdentifierSheet(
+  (_) => const BullValueSheet(
     title: 'Transaction ID',
     value: _txid,
     copyLabel: 'Copy',
     copiedMessage: 'Copied to clipboard',
-    explorerLabel: 'View in explorer',
-    onExplorer: _noop,
-    shareLabel: 'Share',
-    onShare: _noop,
-    splitTransactionId: true,
+    actions: [
+      BullValueAction(label: 'View in explorer', onPressed: _noop),
+      BullValueAction(label: 'Share', onPressed: _noop),
+    ],
   ),
 );
 
@@ -187,18 +159,6 @@ final class _NotePreviewState extends State<_NotePreview> {
           copiedMessage: 'Copied to clipboard',
         );
 }
-
-Widget transactionAddNote(BuildContext context) => _sheet(
-  context,
-  'Add note',
-  (context) => BullNoteSheet(
-    title: 'Note',
-    inputLabel: 'Note',
-    hintText: 'Add a note',
-    saveLabel: 'Save',
-    onSave: (_) => Navigator.pop(context),
-  ),
-);
 
 Widget transactionActionStack(BuildContext context) => _frame(
   context,

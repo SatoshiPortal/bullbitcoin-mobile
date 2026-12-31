@@ -1,12 +1,17 @@
+import 'dart:ui' show Tristate;
+
 import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:bull_exchange/src/dca/dca_flow_shell.dart';
 import 'package:bull_exchange/src/dca/presentation/dca_flow.dart';
+import 'package:bull_exchange/src/exchange_payout_field.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAmountScope,
         BullAmountSnapshot,
-        BullPickerSheet,
+        BullCopyValue,
         BullSegmented,
+        BullSwitch,
+        BullSwitchField,
         bullUiLocalizationsDelegate;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
@@ -33,6 +38,7 @@ Future<ExchangeLocalizations> _pump(
   DcaFlowState state,
   List<DcaFlowEvent> events, {
   bool hideAmounts = false,
+  ExchangePayoutField payoutField = _field,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -50,7 +56,11 @@ Future<ExchangeLocalizations> _pump(
         ),
         writeUnit: (_) async => true,
         child: Navigator(
-          pages: dcaPagesFor(state, payoutField: _field, onEvent: events.add),
+          pages: dcaPagesFor(
+            state,
+            payoutField: payoutField,
+            onEvent: events.add,
+          ),
           onDidRemovePage: (_) {},
         ),
       ),
@@ -61,29 +71,24 @@ Future<ExchangeLocalizations> _pump(
 }
 
 void main() {
-  testWidgets(
-    'the amount says which balance pays, how often sits under it, and the '
-    'currency opens the balances',
-    (tester) async {
-      final events = <DcaFlowEvent>[];
-      final labels = await _pump(tester, dcaSetupState, events);
+  testWidgets('the amount names its balance and segment of frequency', (
+    tester,
+  ) async {
+    final events = <DcaFlowEvent>[];
+    final labels = await _pump(tester, dcaSetupState, events);
 
-      expect(
-        find.textContaining(
-          labels.dcaFromBalance(labels.exchangeBalanceOf('CAD')),
-        ),
-        findsOneWidget,
-      );
-      final often = tester.widget<BullSegmented>(find.byType(BullSegmented));
-      expect(often.outlined, isTrue);
-      expect(often.initialValue, DcaBuyFrequency.daily.name);
-      expect(buttonLabeled(labels.payNext), findsOneWidget);
-
-      await tester.tap(find.byTooltip(labels.dcaChooseCurrency));
-      await tester.pumpAndSettle();
-      expect(find.byType(BullPickerSheet<Market>), findsOneWidget);
-    },
-  );
+    expect(find.text(labels.exchangePayWith), findsOneWidget);
+    expect(
+      find.textContaining(labels.exchangeBalanceOf('CAD')),
+      findsOneWidget,
+    );
+    expect(find.byType(BullSegmented), findsOneWidget);
+    final often = tester.widget<BullSegmented>(find.byType(BullSegmented));
+    expect(often.outlined, isTrue);
+    expect(often.initialValue, DcaBuyFrequency.daily.name);
+    expect(buttonLabeled(labels.payNext), findsOneWidget);
+    expect(find.byTooltip(labels.dcaChooseCurrency), findsNothing);
+  });
 
   testWidgets('the payout offers the app wallets, Lightning and an external '
       'wallet, and Next sends the one picked', (tester) async {
@@ -122,6 +127,70 @@ void main() {
     expect(events, isEmpty);
   });
 
+  testWidgets('the saved Lightning address is selected by its form switch', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    const address = 'recurring@example.com';
+    final saved = applyDca(dcaLoadingState, [
+      DcaContextLoaded(
+        1,
+        ReadGot(
+          dcaContextWith(
+            summary: buySummaryWith().copyWith(
+              autoBuy: const UserAutoBuy(
+                isActive: false,
+                addresses: UserAutoBuyAddresses(lightning: address),
+              ),
+            ),
+          ),
+        ),
+      ),
+      const DcaAmountChanged(
+        AmountRateArrived(ExchangeCatalog.cad, ReadGot(50000.0)),
+      ),
+      const DcaAmountChanged(AmountTyped('10')),
+      const DcaFrequencyPicked(DcaBuyFrequency.weekly),
+      const DcaContinuePressed(),
+    ]).state;
+    final fieldValues = <String>[];
+    final labels = await _pump(
+      tester,
+      saved,
+      [],
+      payoutField:
+          ({
+            required type,
+            required value,
+            required label,
+            required hint,
+            required enabled,
+            required onChanged,
+            required onValidated,
+          }) {
+            fieldValues.add(value);
+            return const SizedBox.shrink();
+          },
+    );
+    await tester.tap(find.text(labels.dcaWalletTypeLightning));
+    await tester.pump();
+
+    expect(find.byType(BullSwitchField), findsOneWidget);
+    expect(tester.getSize(find.byType(BullSwitchField)).height, 64);
+    expect(
+      tester.getSemantics(find.byType(BullSwitch)).label,
+      labels.dcaUseDefaultLightningAddress,
+    );
+    await tester.tap(find.byType(BullSwitchField));
+    await tester.pump();
+    expect(fieldValues.last, address);
+    expect(
+      tester.getSemantics(find.byType(BullSwitch)).flagsCollection.isToggled,
+      Tristate.isTrue,
+    );
+    handle.dispose();
+  });
+
   group('a payout address can be verified in full', () {
     const address = 'bc1qa7jw5vxv0gak4tjwf6m4l9kmc34mr89usc2v2p';
     final payoutState = applyDca(dcaLoadingState, [
@@ -140,7 +209,7 @@ void main() {
       ]).state;
       await _pump(tester, review, []);
       expect(find.text(address), findsNothing);
-      await tester.tap(find.text('bc1qa7j…usc2v2p'));
+      await tester.tap(find.byType(BullCopyValue));
       await tester.pumpAndSettle();
       expect(find.text(address), findsOneWidget);
     });

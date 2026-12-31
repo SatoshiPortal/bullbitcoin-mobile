@@ -19,7 +19,12 @@ import 'package:bull_ui/testing.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullFadingLinearProgress,
+        BullInputText,
+        BullPaymentDestinationInput,
+        BullTypographyX,
         BullUiLocalizations,
+        BullValueLink,
+        BullValueSheet,
         bullUiLocalizationsDelegates;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -249,9 +254,7 @@ void main() {
     await expectTargets(tester);
   });
 
-  testPage('watch-only shows paste, scan, clear, facts, warning and label', (
-    tester,
-  ) async {
+  testPage('watch-only shows scan, facts, warning and label', (tester) async {
     final taps = <String>[];
     String? typed;
     String? label;
@@ -266,14 +269,43 @@ void main() {
       onBack: () {},
       onChanged: (value) => typed = value,
       onScan: () => taps.add('scan'),
-      onPaste: () => taps.add('paste'),
-      onClear: clearable ? () => taps.add('clear') : null,
+      readOnly: !clearable,
       onSubmit: details == null ? null : () => taps.add('submit'),
     );
     await pumpPage(tester, page(issue: ImportWatchOnlyIssue.invalidFormat));
-    expect(find.text('Paste xpub, ypub, zpub or descriptor'), findsOneWidget);
+    final destination = find.byType(BullPaymentDestinationInput);
+    final destinationLabel = find.text('PUBLIC KEY OR DESCRIPTOR');
+    final hint = find.descendant(
+      of: destination,
+      matching: find.text('Paste xpub, ypub, zpub or descriptor'),
+    );
+    expect(destinationLabel, findsOneWidget);
+    expect(
+      find.descendant(of: destination, matching: destinationLabel),
+      findsOneWidget,
+    );
+    expect(hint, findsOneWidget);
+    final section = tester.element(destinationLabel).bullType.sectionLabel;
+    final style = tester.widget<Text>(destinationLabel).style;
+    expect(style?.fontSize, section.fontSize);
+    expect(style?.letterSpacing, section.letterSpacing);
+    final surface = InputDecorator.containerOf(
+      tester.element(find.byType(EditableText)),
+    );
+    if (surface == null) throw StateError('Expected the destination box');
+    final bounds = surface.localToGlobal(Offset.zero) & surface.size;
+    expect(bounds.contains(tester.getTopLeft(destinationLabel)), isTrue);
+    expect(bounds.contains(tester.getBottomRight(destinationLabel)), isTrue);
+    expect(bounds.contains(tester.getCenter(hint)), isTrue);
+    final scan = find.descendant(
+      of: destination,
+      matching: find.byTooltip('Scan'),
+    );
+    expect(scan, findsOneWidget);
+    expect(tester.getSize(scan).shortestSide, greaterThanOrEqualTo(48));
+    expect(bounds.contains(tester.getCenter(scan)), isTrue);
     expect(find.byTooltip('Scan QR'), findsNothing);
-    expect(find.bySemanticsLabel('Paste'), findsOneWidget);
+    expect(find.bySemanticsLabel('Paste'), findsNothing);
     expect(find.bySemanticsLabel('Scan'), findsOneWidget);
     expect(find.bySemanticsLabel('Clear'), findsNothing);
     expect(
@@ -283,9 +315,8 @@ void main() {
       ),
       findsOneWidget,
     );
-    await tester.tap(find.bySemanticsLabel('Paste'));
-    await tester.tap(find.bySemanticsLabel('Scan'));
-    expect(taps, ['paste', 'scan']);
+    await tester.tap(scan);
+    expect(taps, ['scan']);
     await tester.enterText(find.byType(EditableText).first, 'xpub123');
     expect(typed, 'xpub123');
     expect(
@@ -309,7 +340,14 @@ void main() {
               value: 'zpub',
               badge: 'Valid',
               trailing: (caption: 'Network', value: 'Mainnet'),
-              link: (label: 'Show as xpub', onTap: () => taps.add('xpub')),
+              link: const BullValueLink(
+                value: 'public-xpub-fixture',
+                displayValue: 'Show as xpub',
+                semanticsLabel: 'Show as xpub',
+                sheetTitle: 'xpub',
+                copyLabel: 'Copy',
+                copiedMessage: 'Copied',
+              ),
             ),
             ImportWatchOnlyFact(
               caption: 'Signing device',
@@ -327,14 +365,16 @@ void main() {
       ),
     );
     expect(find.text('zpub6sample'), findsOneWidget);
-    expect(find.bySemanticsLabel('Paste'), findsOneWidget);
+    expect(find.bySemanticsLabel('Paste'), findsNothing);
     expect(find.bySemanticsLabel('Scan'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('Clear'));
-    expect(taps, ['clear']);
-    taps.clear();
+    expect(find.bySemanticsLabel('Clear'), findsNothing);
     expect(find.text('VALID'), findsOneWidget);
     expect(find.text('Mainnet'), findsOneWidget);
     expect(find.text('Check the first address.'), findsOneWidget);
+    expect(
+      tester.widget<BullInputText>(find.byType(BullInputText)).label,
+      'Label',
+    );
     expect(
       tester.getSemantics(find.bySemanticsLabel('Signing device')),
       matchesSemantics(
@@ -346,11 +386,18 @@ void main() {
         hasTapAction: true,
       ),
     );
-    await tester.tap(find.bySemanticsLabel('Show as xpub'));
+    await tester.tap(
+      find.bySemanticsLabel('Show as xpub, public-xpub-fixture'),
+    );
+    await tester.pumpAndSettle();
+    final sheet = find.byType(BullValueSheet);
+    expect(tester.widget<BullValueSheet>(sheet).value, 'public-xpub-fixture');
+    Navigator.of(tester.element(sheet)).pop();
+    await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Signing device'));
     await tester.enterText(find.byType(EditableText).last, 'Cold storage');
     await tester.tap(find.bySemanticsLabel('Add wallet'));
-    expect(taps, ['xpub', 'device', 'submit']);
+    expect(taps, ['device', 'submit']);
     expect(label, 'Cold storage');
     await expectTargets(tester);
 
@@ -375,7 +422,9 @@ void main() {
       tester.widget<TextField>(find.byType(TextField).first).enabled,
       isFalse,
     );
-    for (final action in ['Clear', 'Paste', 'Scan']) {
+    expect(find.bySemanticsLabel('Clear'), findsNothing);
+    expect(find.bySemanticsLabel('Paste'), findsNothing);
+    for (final action in ['Scan']) {
       expect(
         tester.getSemantics(find.bySemanticsLabel(action)),
         isSemantics(

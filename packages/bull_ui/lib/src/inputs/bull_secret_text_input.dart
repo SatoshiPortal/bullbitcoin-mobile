@@ -1,9 +1,10 @@
-import '../buttons/bull_field_action.dart';
-
-import 'package:bull_ui/src/inputs/labeled_input_frame.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../theme/bull_typography.dart';
+import 'bull_input_action.dart';
+import 'input_frame.dart';
 
 /// A labelled field for a secret the user has to type on the system keyboard,
 /// such as a BIP39 passphrase.
@@ -25,7 +26,7 @@ class BullSecretTextInput extends StatefulWidget {
     this.hint = '',
   });
 
-  /// Label shown above the field, and the field's only accessible name.
+  /// Label shown inside the field, and the field's only accessible name.
   final String label;
 
   /// Fired on every change.
@@ -66,66 +67,57 @@ class _BullSecretTextInputState extends State<BullSecretTextInput> {
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
-    return LabeledInputFrame(
-      label: widget.label,
-      child: Row(
-        children: [
-          Expanded(
-            // A TextField publishes its text (or one dot per character) as
-            // its semantics value. The replacement node keeps the field
-            // findable and focusable by name, and carries nothing else.
-            child: ListenableBuilder(
-              listenable: _focusNode,
-              builder: (context, child) => Semantics(
-                label: widget.label,
-                hint: widget.hint,
-                textField: true,
-                // Keep the native node marked as a password even when revealed.
-                obscured: true,
-                focusable: true,
-                focused: _focusNode.hasFocus,
-                onTap: _focusNode.requestFocus,
-                excludeSemantics: true,
-                child: child,
+    return ListenableBuilder(
+      listenable: _focusNode,
+      builder: (context, _) => InputFrame(
+        label: widget.label,
+        focused: _focusNode.hasFocus,
+        action: BullInputAction(
+          tooltip: _obscured ? widget.showLabel : widget.hideLabel,
+          onPressed: () => setState(() => _obscured = !_obscured),
+          icon: _obscured ? Icons.visibility_outlined : Icons.visibility_off,
+        ),
+        // A TextField publishes its text (or one dot per character) as
+        // its semantics value. The replacement node keeps the field
+        // findable and focusable by name, and carries nothing else.
+        child: Semantics(
+          label: widget.label,
+          hint: widget.hint,
+          textField: true,
+          // Keep the native node marked as a password even when revealed.
+          obscured: true,
+          focusable: true,
+          focused: _focusNode.hasFocus,
+          onTap: _focusNode.requestFocus,
+          excludeSemantics: true,
+          child: TextField(
+            controller: _controller,
+            focusNode: _focusNode,
+            onChanged: widget.onChanged,
+            obscureText: _obscured,
+            keyboardType: _keyboardType,
+            textInputAction: TextInputAction.done,
+            maxLines: 1,
+            enableSuggestions: false,
+            autocorrect: false,
+            enableIMEPersonalizedLearning: false,
+            autofillHints: null,
+            smartQuotesType: SmartQuotesType.disabled,
+            smartDashesType: SmartDashesType.disabled,
+            enableInteractiveSelection: false,
+            contextMenuBuilder: (_, _) => const SizedBox.shrink(),
+            style: context.bullType.body.copyWith(color: colors.text),
+            decoration: InputDecoration(
+              hintText: widget.hint,
+              hintStyle: context.bullType.body.copyWith(
+                color: colors.textMuted,
               ),
-              child: TextField(
-                controller: _controller,
-                focusNode: _focusNode,
-                onChanged: widget.onChanged,
-                obscureText: _obscured,
-                keyboardType: _keyboardType,
-                textInputAction: TextInputAction.done,
-                maxLines: 1,
-                enableSuggestions: false,
-                autocorrect: false,
-                enableIMEPersonalizedLearning: false,
-                autofillHints: null,
-                smartQuotesType: SmartQuotesType.disabled,
-                smartDashesType: SmartDashesType.disabled,
-                enableInteractiveSelection: false,
-                contextMenuBuilder: (_, _) => const SizedBox.shrink(),
-                style: LabeledInputFrame.fieldStyle(context, colors.text),
-                decoration: InputDecoration(
-                  hintText: widget.hint,
-                  hintStyle: LabeledInputFrame.fieldStyle(
-                    context,
-                    colors.textMuted,
-                  ),
-                  border: InputBorder.none,
-                  contentPadding: const EdgeInsets.all(16),
-                  filled: true,
-                  fillColor: colors.surface,
-                ),
-              ),
+              isCollapsed: true,
+              filled: false,
+              border: InputBorder.none,
             ),
           ),
-          BullFieldAction(
-            label: _obscured ? widget.showLabel : widget.hideLabel,
-            onPressed: () => setState(() => _obscured = !_obscured),
-            icon: _obscured ? Icons.visibility_outlined : Icons.visibility_off,
-          ),
-          const SizedBox(width: 8),
-        ],
+        ),
       ),
     );
   }

@@ -26,7 +26,11 @@ final class ExchangeLimitCreateFrame extends StatelessWidget {
           price: 90_000,
           indexPrice: 100_000,
           discount: 10,
-          choices: [(value: 'CAD', label: loc.exchangeBalanceOf('CAD'))],
+          choices: [
+            (value: 'CAD', label: loc.exchangeBalanceOf('CAD')),
+            (value: 'USD', label: loc.exchangeBalanceOf('USD')),
+          ],
+          onCurrencyChanged: (_) {},
           onBack: () => select('intro'),
         );
       }

@@ -66,5 +66,6 @@
   "sendErrorAmountBelowDust": "Сумма ниже минимально допустимой для этой транзакции.",
   "filters": "Фильтры",
   "filtersReset": "Сбросить",
-  "filtersAll": "Все"
+  "filtersAll": "Все",
+  "editValueAction": "Изменить"
 }

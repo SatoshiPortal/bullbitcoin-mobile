@@ -1,6 +1,8 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 import 'ark_amount_text.dart';
+import 'ark_fiat.dart';
 import 'ark_l10n.dart' show arkLocalizationsOf;
 
 enum ArkBoardAmountIssue { invalid, insufficient }
@@ -33,9 +35,9 @@ final class ArkBoardAmountData {
   });
 }
 
-class ArkBoardAmountPage extends StatelessWidget {
+class ArkBoardAmountPage extends StatefulWidget {
   final ArkBoardAmountData data;
-  final Widget? fiat;
+  final ArkFiat? fiat;
   final VoidCallback onBack;
   final VoidCallback? onContinue;
   final ValueChanged<String> onEdit;
@@ -50,7 +52,31 @@ class ArkBoardAmountPage extends StatelessWidget {
   });
 
   @override
+  State<ArkBoardAmountPage> createState() => _ArkBoardAmountPageState();
+}
+
+final class _ArkBoardAmountPageState extends State<ArkBoardAmountPage> {
+  late final _amount = TextEditingController(text: widget.data.input);
+
+  @override
+  void didUpdateWidget(ArkBoardAmountPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final input = widget.data.input;
+    if (input != oldWidget.data.input && input != _amount.text) {
+      _amount.text = input;
+    }
+  }
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final ArkBoardAmountPage(:data, :fiat, :onBack, :onContinue, :onEdit) =
+        widget;
     final loc = arkLocalizationsOf(context);
     final minimumText = switch (data.minimumSats) {
       final minimum? => loc.arkBoardMinimum(minimum),
@@ -151,37 +177,22 @@ class ArkBoardAmountPage extends StatelessWidget {
                       ),
                     ),
                     const Gap(BullSpacing.md),
-                    BullText(
-                      loc.arkAmountToMove,
-                      role: BullTextRole.label,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    const Gap(BullSpacing.xs),
-                    BullInputText(
-                      semanticLabel: loc.arkAmountToMove,
-                      value: data.input,
-                      hint: '0',
-                      suffixText: loc.arkSatsUnit,
-                      style: context.bullType.headline,
-                      digitsOnly: true,
-                      onlyNumbers: true,
-                      disabled: data.inputDisabled,
-                      rightIcon: Padding(
-                        padding: const EdgeInsets.all(BullSpacing.xxs),
-                        child: BullButton.primary(
-                          label: loc.arkMaxAmount,
-                          size: BullButtonSize.small,
-                          uppercase: true,
-                          compact: true,
-                          height: 40,
-                          width: 64,
-                          onPressed: null,
-                        ),
+                    BullAmountInput.quoted(
+                      label: loc.arkAmountToMove,
+                      code: BitcoinUnit.sats.code,
+                      decimals: 0,
+                      amountController: _amount,
+                      readOnly: data.inputDisabled,
+                      equivalent: fiat == null
+                          ? null
+                          : '≈ ${fiat.text(context)}',
+                      trailingAction: BullFieldAction(
+                        label: loc.arkMaxAmount,
+                        onPressed: null,
                       ),
-                      onChanged: onEdit,
+                      onRawChanged: onEdit,
                     ),
                     const Gap(BullSpacing.xs),
-                    ?fiat,
                     for (final (text, isError) in [
                       if (switch (data.issue) {
                             ArkBoardAmountIssue.invalid =>
@@ -195,19 +206,14 @@ class ArkBoardAmountPage extends StatelessWidget {
                       if (minimumText != null)
                         (minimumText, data.minimumMissed),
                     ])
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: BullSpacing.xxs,
-                        ),
-                        child: Semantics(
-                          liveRegion: isError,
-                          child: BullText(
-                            text,
-                            role: BullTextRole.caption,
-                            color: isError
-                                ? context.bull.error
-                                : context.bull.textMuted,
-                          ),
+                      Semantics(
+                        liveRegion: isError,
+                        child: BullText(
+                          text,
+                          role: BullTextRole.caption,
+                          color: isError
+                              ? context.bull.error
+                              : context.bull.textMuted,
                         ),
                       ),
                     // Like the app's forms: why it was refused, in red, no

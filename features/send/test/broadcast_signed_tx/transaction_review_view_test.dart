@@ -115,20 +115,19 @@ void main() {
         ),
       );
       final l10n = await pumpReview(tester, inputSat: 25000, outputSat: 24800);
-      await tester.tap(find.text(bullShortIdentifier(id)));
-      await tester.pumpAndSettle();
-      final sheet = tester.widget<BullIdentifierSheet>(
-        find.byType(BullIdentifierSheet),
-      );
-      expect(sheet.value, id);
-      expect(sheet.splitTransactionId, isTrue);
-      expect(sheet.onShare, isNotNull);
-      expect(find.text(l10n.viewerViewInExplorer), findsNothing);
       await tester.tap(
         find.byWidgetPredicate(
-          (widget) => widget is BullButton && widget.label == sheet.copyLabel,
+          (widget) => widget is BullValueLink && widget.value == id,
         ),
       );
+      await tester.pumpAndSettle();
+      final sheet = tester.widget<BullValueSheet>(find.byType(BullValueSheet));
+      expect(sheet.value, id);
+      expect(sheet.actions.map((action) => action.label), [
+        l10n.txDetailsShare,
+      ]);
+      expect(find.text(l10n.viewerViewInExplorer), findsNothing);
+      await tester.tap(find.text(sheet.copyLabel));
       expect(copied, id);
       await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();

@@ -1,6 +1,7 @@
 import 'package:swaps/order_swaps.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:bull_pricer/bull_pricer.dart';
+import 'package:labels/labels.dart' show NoteValidator;
 
 import '../../domain/send_amount_conversion.dart';
 
@@ -157,6 +158,9 @@ abstract class SendState with _$SendState {
     @Default('') String inputAmountCurrencyCode,
     double? exchangeRate,
     @Default('') String label,
+    // A null draft means the user has not edited the private note. An empty
+    // draft after editing is a deliberate removal, not a request default.
+    String? noteDraft,
     @Default([]) List<WalletUtxo> utxos,
     @Default([]) List<WalletUtxo> selectedUtxos,
     @Default({}) Set<Outpoint> selectedInputOutpoints,
@@ -322,6 +326,11 @@ abstract class SendState with _$SendState {
   bool get isMaxSend =>
       recipientDrafts.isNotEmpty ? hasRemainderRecipient : sendMax;
 
+  bool get hasValidNoteDraft {
+    final draft = noteDraft;
+    return draft == null || NoteValidator.validate(draft) == null;
+  }
+
   bool get hasValidAmountEntry =>
       hasFixedRequestAmount ||
       (showsRecipientAmountList
@@ -386,6 +395,20 @@ abstract class SendState with _$SendState {
   /// gate `signTransaction`'s payjoin branch and as the confirm screen's
   /// toggle value, so the two can never disagree.
   bool get willAttemptPayjoin => isPayjoinAvailable && !payjoinOptedOut;
+
+  /// Preserves what was entered, including URI parameters. A destination
+  /// provided as an already parsed request still has a copyable value.
+  String get paymentRequestValue {
+    if (copiedRawPaymentRequest.isNotEmpty) {
+      return copiedRawPaymentRequest;
+    }
+    return switch (paymentRequest) {
+      Bip21PaymentRequest(:final uri) => uri,
+      PsbtPaymentRequest(:final psbt) => psbt,
+      null => '',
+      _ => paymentRequestAddress,
+    };
+  }
 
   String get paymentRequestAddress {
     if (paymentRequest == null) {

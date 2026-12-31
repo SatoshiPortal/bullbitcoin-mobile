@@ -3,6 +3,7 @@ import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:bull_ui/src/theme/bull_tokens.dart';
 import 'package:bull_ui/src/theme/bull_typography.dart';
 import 'package:bull_ui/src/theme/bull_glyph.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:material_ui/material_ui.dart';
 
 /// Minimum height density for [BullListRow]. Rows always grow when text scales.
@@ -81,6 +82,7 @@ class BullListRow extends StatelessWidget {
     this.showChevron,
     this.onTap,
     this.tapLabel,
+    this.longPressAction,
     this.enabled = true,
     this.density = BullListRowDensity.standard,
     this.padding = const EdgeInsetsDirectional.symmetric(
@@ -89,7 +91,8 @@ class BullListRow extends StatelessWidget {
   }) : assert(
          leading == null || icon == null,
          'Pass either leading or icon, not both',
-       );
+       ),
+       assert(longPressAction == null || (tapLabel != null && onTap != null));
 
   /// Primary row label.
   final String title;
@@ -131,6 +134,9 @@ class BullListRow extends StatelessWidget {
   /// Names a body action separate from the trailing control. The body and
   /// trailing control then have independent hit targets and semantics.
   final String? tapLabel;
+
+  /// Optional named alternate action for the tappable body.
+  final ({String label, VoidCallback onPressed})? longPressAction;
 
   /// Visual and interactive enabled state.
   final bool enabled;
@@ -218,17 +224,27 @@ class BullListRow extends StatelessWidget {
     );
     final label = tapLabel;
     if (effectiveTap != null && label != null) {
+      final longPress = longPressAction;
       body = Semantics(
         label: label,
         button: true,
         enabled: true,
         onTap: effectiveTap,
+        onLongPress: longPress?.onPressed,
+        onLongPressHint: longPress?.label,
+        customSemanticsActions: longPress == null
+            ? null
+            : {
+                CustomSemanticsAction(label: longPress.label):
+                    longPress.onPressed,
+              },
         excludeSemantics: true,
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
             excludeFromSemantics: true,
             onTap: effectiveTap,
+            onLongPress: longPress?.onPressed,
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
               child: body,

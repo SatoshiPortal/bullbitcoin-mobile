@@ -186,7 +186,6 @@
   "sendCoinsInsteadCaption": "Chọn coin để chi",
   "sendUseThisFee": "Dùng mức phí này",
   "sendAvailableAmount": "{amount} khả dụng",
-  "sendToRecipient": "Đến {recipient}",
   "sendNext": "Tiếp",
   "broadcastSignedTxLede": "Dán hoặc quét một PSBT đã ký hoặc giao dịch thô từ thiết bị khác.",
   "coreScreensFromLabel": "Từ",

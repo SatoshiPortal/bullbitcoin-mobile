@@ -1,8 +1,11 @@
 import 'package:bull_ui/app_theme.dart';
-import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegate;
+import 'package:bull_ui/bull_ui.dart'
+    show
+        BullPaymentDestinationInput,
+        BullValueLink,
+        bullUiLocalizationsDelegate;
 import 'package:send/src/payment/presentation/bloc/send_state.dart';
 import 'package:send/src/payment/widgets/recipient_fields.dart';
-import 'package:address_view/address_view.dart';
 import 'package:address_view/routes.dart' show AddressViewLocalizations;
 import 'package:send/setup.dart' show SendLocalizations;
 import 'package:silent/localizations.dart' show SilentLocalizations;
@@ -54,11 +57,17 @@ void main() {
     (tester) async {
       await tester.pumpWidget(app([first, invalid], multi: true));
       expect(find.text('Primary editor'), findsNothing);
-      expect(find.byType(AddressViewer), findsOneWidget);
+      expect(find.byType(BullValueLink), findsOneWidget);
       // Prototype `s-multi`: each recipient under its own section label.
       expect(find.text('RECIPIENT 1'), findsOneWidget);
       expect(find.text('RECIPIENT 2'), findsOneWidget);
-      expect(find.bySemanticsLabel('Paste'), findsOneWidget);
+      final editor = find.byType(BullPaymentDestinationInput);
+      expect(
+        tester.widget<BullPaymentDestinationInput>(editor).label,
+        "Recipient's address",
+      );
+      expect(find.text("RECIPIENT'S ADDRESS"), findsNWidgets(2));
+      expect(find.bySemanticsLabel('Paste'), findsNothing);
       expect(find.bySemanticsLabel('Scan'), findsOneWidget);
       expect(find.byTooltip('Remove Recipient'), findsOneWidget);
     },
@@ -87,6 +96,6 @@ void main() {
   testWidgets('single mode keeps the primary editor', (tester) async {
     await tester.pumpWidget(app([first]));
     expect(find.text('Primary editor'), findsOneWidget);
-    expect(find.byType(AddressViewer), findsNothing);
+    expect(find.byType(BullValueLink), findsNothing);
   });
 }
