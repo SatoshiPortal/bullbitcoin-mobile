@@ -747,13 +747,6 @@ abstract final class AtlasFixtureVariants {
       'import-existing': 'Import existing wallet',
     },
     'ark-board': {
-      'amount': 'Amount',
-      'minimum': 'Below the minimum',
-      'large': 'Large amount',
-      'available': 'All the available funds',
-      'refused': 'Refused for the fees',
-      'insufficient': 'Insufficient funds',
-      'empty': 'Amount empty',
       'review': 'Review',
       'review-large': 'Review of the large amount',
     },

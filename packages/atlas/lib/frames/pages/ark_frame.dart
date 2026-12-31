@@ -160,75 +160,11 @@ const _typedPayAmounts = {
   '$demoArkPaymentRejectedAmount': 'amount-rejected',
 };
 
-/// What each amount variant of the board route shows and where it leads.
-typedef _BoardAmount = ({
-  int sats,
-  ArkBoardAmountIssue? issue,
-  bool minimumMissed,
-  String? review,
-});
-
-const _boardAmounts = <String, _BoardAmount>{
-  'empty': (sats: 0, issue: null, minimumMissed: false, review: null),
-  'amount': (
-    sats: demoArkBoardAmount,
-    issue: null,
-    minimumMissed: false,
-    review: 'review',
-  ),
-  'large': (
-    sats: demoArkBoardLargeAmount,
-    issue: null,
-    minimumMissed: false,
-    review: 'review-large',
-  ),
-  'minimum': (
-    sats: demoArkBoardBelowMinimum,
-    issue: null,
-    minimumMissed: true,
-    review: null,
-  ),
-  'available': (
-    sats: demoArkBoardAvailable,
-    issue: null,
-    minimumMissed: false,
-    review: 'refused',
-  ),
-  'refused': (
-    sats: 0,
-    issue: ArkBoardAmountIssue.insufficient,
-    minimumMissed: false,
-    review: null,
-  ),
-  'insufficient': (
-    sats: demoArkBoardAboveAvailable,
-    issue: ArkBoardAmountIssue.insufficient,
-    minimumMissed: false,
-    review: null,
-  ),
-};
-
-/// The review each amount leads to: what the wallet keeps, what it is debited,
-/// and the amount variant a back gesture returns to.
-const _boardReviews = <String, ({int net, int debit, String back})>{
-  'review': (net: demoArkBoardNet, debit: demoArkBoardDebit, back: 'amount'),
-  'review-large': (
-    net: demoArkBoardLargeNet,
-    debit: demoArkBoardLargeDebit,
-    back: 'large',
-  ),
-};
-
-/// The variant an amount typed in the field selects.
-/// Only complete fixture amounts select another variant. Intermediate input
-/// stays in the real amount field.
-const _boardTyped = {
-  '': 'empty',
-  '$demoArkBoardAmount': 'amount',
-  '$demoArkBoardLargeAmount': 'large',
-  '$demoArkBoardBelowMinimum': 'minimum',
-  '$demoArkBoardAvailable': 'available',
-  '$demoArkBoardAboveAvailable': 'insufficient',
+/// Each board review: what the wallet keeps and what it is debited. The amount
+/// is typed in the transfer form.
+const _boardReviews = <String, ({int net, int debit})>{
+  'review': (net: demoArkBoardNet, debit: demoArkBoardDebit),
+  'review-large': (net: demoArkBoardLargeNet, debit: demoArkBoardLargeDebit),
 };
 
 /// The Ark routes render from deterministic observations, never a native Ark
@@ -297,7 +233,7 @@ class ArkFrame extends StatelessWidget {
     onAccount: () => AtlasLink.open(context, 'ark-account'),
     onInfo: () => AtlasLink.open(context, 'ark-info'),
     onVtxos: () => AtlasLink.open(context, 'ark-vtxos'),
-    onBoard: () => AtlasLink.open(context, 'ark-board'),
+    onBoard: () => AtlasLink.open(context, 'swap'),
     onExits: () => AtlasLink.open(context, 'ark-exits'),
   );
 
@@ -371,78 +307,27 @@ class ArkFrame extends StatelessWidget {
 
   Widget _board(BuildContext context) {
     final variant = AtlasFixtureVariants.of(context, 'ark-board');
-    final review = _boardReviews[variant];
-    if (review != null) {
-      return PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) {
-            AtlasFixtureVariants.select(context, 'ark-board', review.back);
-          }
-        },
-        child: ArkBoardPage(
-          data: ArkBoardData(
-            busy: false,
-            hidden: AtlasWalletScope.of(context).hideAmounts,
-            review: ArkBoardReviewData(
-              netSats: BigInt.from(review.net),
-              fiat: demoArkFiatValue(review.net),
-              retryConfirm: false,
-              failure: null,
-              defaultSourceWallet: true,
-              totalFeeSats: BigInt.from(demoArkBoardFee),
-              minerFeeSats: BigInt.from(demoArkBoardMinerFee),
-              arkFeeSats: BigInt.from(demoArkBoardArkFee),
-              totalDebitSats: BigInt.from(review.debit),
-            ),
-          ),
-          onBack: () =>
-              AtlasFixtureVariants.select(context, 'ark-board', review.back),
-          onConfirm: () {},
-        ),
-      );
-    }
-    final amount =
-        _boardAmounts[variant] ??
-        (throw StateError('no ark-board amount variant $variant'));
-    final shown = amount.sats == 0 ? '' : amount.sats.toString();
-    return ArkBoardAmountPage(
-      key: ValueKey(variant),
-      data: ArkBoardAmountData(
-        availableSats: BigInt.from(demoArkBoardAvailable),
-        hidden: AtlasWalletScope.of(context).hideAmounts,
-        input: shown,
-        issue: amount.issue,
-        amountError: null,
-        minimumSats: demoArkBoardMinimum,
-        minimumMissed: amount.minimumMissed,
-        failure: null,
+    final review =
+        _boardReviews[variant] ??
+        (throw StateError('no ark-board variant $variant'));
+    return ArkBoardPage(
+      data: ArkBoardData(
         busy: false,
-        inputDisabled: false,
-        unavailable: false,
-      ),
-      fiat: amount.sats == 0
-          ? null
-          : ArkFiatEquivalent(
-              value: demoArkFiatValue(amount.sats),
-              color: null,
-              chip: false,
-            ),
-      onBack: () => AtlasLink.back(context),
-      onContinue: switch (amount.review) {
-        final next? => () => AtlasFixtureVariants.select(
-          context,
-          'ark-board',
-          next,
+        hidden: AtlasWalletScope.of(context).hideAmounts,
+        review: ArkBoardReviewData(
+          netSats: BigInt.from(review.net),
+          fiat: demoArkFiatValue(review.net),
+          retryConfirm: false,
+          failure: null,
+          defaultSourceWallet: true,
+          totalFeeSats: BigInt.from(demoArkBoardFee),
+          minerFeeSats: BigInt.from(demoArkBoardMinerFee),
+          arkFeeSats: BigInt.from(demoArkBoardArkFee),
+          totalDebitSats: BigInt.from(review.debit),
         ),
-        null => null,
-      },
-      // The field reports its initial text too; only an edit moves on.
-      onEdit: (value) {
-        if (_boardTyped[value] case final next? when value != shown) {
-          AtlasFixtureVariants.select(context, 'ark-board', next);
-        }
-      },
+      ),
+      onBack: () => AtlasLink.back(context),
+      onConfirm: () {},
     );
   }
 
@@ -791,7 +676,7 @@ class ArkFrame extends StatelessWidget {
               )
             : null,
         onBack: () => AtlasLink.back(context),
-        onBoard: () => AtlasLink.open(context, 'ark-board'),
+        onBoard: () => AtlasLink.open(context, 'swap'),
         onOpenFilters: () => ArkVtxosFilterSheet.show(
           context,
           filters: filters,

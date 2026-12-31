@@ -1,6 +1,5 @@
 import 'package:ark/ark.dart';
 import 'package:bull_ark/src/presentation/ark_payment_cubit.dart';
-import 'package:bull_ark/src/views/ark_board_amount_view.dart';
 import 'package:bull_ark/src/views/ark_information_view.dart';
 import 'package:bull_ark/src/views/ark_payment_view.dart';
 import 'package:bull_ark/src/views/ark_receive_view.dart';
@@ -91,13 +90,6 @@ Future<void> captureArkVisualFixtures(ArkVisualCapture capture) async {
   final boarding = board.Rig();
   await boarding.cubit.prepare(Sats.fromInt(1000));
   await capture('BoardConfirm', boarding.screen);
-  await capture(
-    'BoardAmount',
-    ArkBoardAmountView(
-      config: information.config(),
-      onReviewRequest: (_, _) {},
-    ),
-  );
   await capture(
     'ArkInfo',
     ArkInformationView(snapshot: vtxos.view(), config: information.config()),

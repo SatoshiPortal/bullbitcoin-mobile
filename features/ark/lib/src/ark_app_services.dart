@@ -49,6 +49,9 @@ final class ArkAppServices {
   /// Returns to the app's home after a finished flow.
   final void Function(BuildContext context)? onHome;
 
+  /// Opens the app's transfer form, where a Board starts.
+  final void Function(BuildContext context)? onBoard;
+
   const ArkAppServices({
     this.nextReceiveAddress,
     this.exitFees,
@@ -58,5 +61,6 @@ final class ArkAppServices {
     this.walletName,
     this.confirmIcon,
     this.onHome,
+    this.onBoard,
   });
 }

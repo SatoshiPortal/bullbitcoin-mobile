@@ -14,7 +14,6 @@ import 'package:bull_ark/src/domain/usecases/confirm_ark_board_usecase.dart';
 import 'package:bull_ark/src/domain/usecases/prepare_ark_board_usecase.dart';
 import 'package:bull_ark/src/domain/usecases/read_ark_board_usecase.dart';
 import 'package:bull_ark/src/presentation/ark_board_cubit.dart';
-import 'package:bull_ark/src/views/ark_board_amount_view.dart';
 import 'package:bull_ark/src/views/ark_board_view.dart';
 import 'package:bull_pricer/bull_pricer.dart'
     show BitcoinPrice, SupportedCurrency;
@@ -31,18 +30,17 @@ import 'package:bull_ui/bull_ui.dart'
         BullFeeSheet,
         BullIcons,
         BullInfoBar,
-        BullInputText,
         BullPaymentTransition,
         BullSuccessScreen,
         BullTopBar,
-        BullText,
         Navigator,
         Row,
         SizedBox;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show MaterialPageRoute, Text;
 import 'package:primitives/primitives.dart';
 
-import 'ark_board_journey_test.dart' show minimumReader, prepared;
+import 'ark_board_journey_test.dart' show prepared;
 import 'ark_information_widget_test.dart' show app, config;
 import 'ark_operations_test.dart' show Preferences;
 import 'fake_ark_board_funding.dart';
@@ -61,7 +59,6 @@ class Rig {
       PrepareArkBoardUsecase(funding, preferences),
       ReadArkBoardUsecase(funding),
       ConfirmArkBoardUsecase(funding, preferences),
-      minimumReader(),
       config: config(),
     );
     addTearDown(cubit.close);
@@ -98,65 +95,43 @@ Future<void> review(
       ),
     ),
   );
-  await tester.pumpAndSettle();
-  tester
-      .widget<ArkBoardAmountView>(find.byType(ArkBoardAmountView))
-      .onReviewRequest
-      ?.call(rig.cubit.config, Sats.fromInt(1000));
+  await tester.pump();
+  unawaited(rig.cubit.prepare(Sats.fromInt(1000)));
   await tester.pumpAndSettle();
 }
 
 void main() {
-  for (final (minimum, shown) in [(20000, '20,000'), (54321, '54,321')]) {
-    testWidgets('Board shows the server minimum $minimum after refusal', (
-      tester,
-    ) async {
-      final rig = Rig();
-      rig.funding.prepared = Err(
-        ArkBoardBelowMinimumFailure(Sats.fromInt(minimum)),
-      );
-      await tester.pumpWidget(app(rig.screen));
-      await tester.pumpAndSettle();
-      final input = tester.widget<ArkBoardAmountView>(
-        find.byType(ArkBoardAmountView),
-      );
-      input.onReviewRequest?.call(rig.cubit.config, Sats.fromInt(1000));
-      await tester.pumpAndSettle();
-      expect(find.text('Minimum: $shown sats'), findsOneWidget);
-      expect(rig.cubit.state, isA<ArkBoardEditing>());
-      expect(rig.funding.calls, ['prepare']);
-      expect(find.widgetWithText(BullButton, 'Confirm'), findsNothing);
-      // A synchronous refusal can coalesce Busy and Editing into one frame.
-      // The replacement input must not retain the consumed form's latch.
-      rig.funding
-        ..prepared = Ok(prepared(amount: minimum))
-        ..observed = Ok(prepared(amount: minimum));
-      final field = tester.widget<BullInputText>(find.byType(BullInputText));
-      // The refused minimum is now checked while typing.
-      field.onChanged('1000');
-      await tester.pump();
-      expect(button(tester, 'Continue').disabled, true);
-      tester
-          .widget<BullInputText>(find.byType(BullInputText))
-          .onChanged('$minimum');
-      await tester.pump();
-      button(tester, 'Continue').onPressed();
-      await tester.pumpAndSettle();
-      expect(rig.cubit.state, isA<ArkBoardReviewed>());
-      expect(rig.funding.calls, ['prepare', 'prepare', 'read']);
-    });
-  }
+  testWidgets('a refused Board goes back and says why', (tester) async {
+    final rig = Rig();
+    rig.funding.prepared = Err(
+      ArkBoardBelowMinimumFailure(Sats.fromInt(20000)),
+    );
+    await tester.pumpWidget(app(const Text('Transfer form')));
+    final form = tester.element(find.text('Transfer form'));
+    unawaited(
+      Navigator.of(form)
+          .push(MaterialPageRoute<void>(builder: (_) => rig.screen)),
+    );
+    await tester.pump();
+    unawaited(rig.cubit.prepare(Sats.fromInt(1000)));
+    await tester.pumpAndSettle();
+    expect(find.text('Transfer form'), findsOneWidget);
+    expect(find.byType(ArkBoardPage), findsNothing);
+    expect(find.text('Minimum: 20,000 sats'), findsOneWidget);
+    expect(rig.funding.calls, ['prepare']);
+    // Nothing is held, so nothing needs checking.
+    expect(rig.refreshes, 0);
+    await tester.pump(const Duration(seconds: 4)); // Snackbar timer.
+  });
+
   testWidgets(
     'mount is passive; explicit review shows actual source debit and fee units',
     (tester) async {
       final rig = Rig();
       await tester.pumpWidget(app(rig.screen));
-      await tester.pumpAndSettle();
+      await tester.pump();
       expect(rig.funding.calls, isEmpty);
-      final input = tester.widget<ArkBoardAmountView>(
-        find.byType(ArkBoardAmountView),
-      );
-      input.onReviewRequest?.call(rig.cubit.config, Sats.fromInt(1000));
+      unawaited(rig.cubit.prepare(Sats.fromInt(1000)));
       await tester.pumpAndSettle();
       expect(rig.funding.calls, ['prepare', 'read']);
       expect(find.byType(ArkBoardPage), findsOneWidget);
@@ -509,54 +484,6 @@ void main() {
     await tester.pump(const Duration(seconds: 4)); // Snackbar timer.
   });
 
-  testWidgets('an amount refusal is field help in the error colour', (
-    tester,
-  ) async {
-    final rig = Rig();
-    rig.cubit.emit(
-      ArkBoardEditing(ArkBoardBelowMinimumFailure(Sats.fromInt(50000))),
-    );
-    await tester.pumpWidget(app(rig.screen));
-    await tester.pumpAndSettle();
-    final help = tester.widget<BullText>(
-      find.widgetWithText(BullText, 'Minimum: 50,000 sats'),
-    );
-    expect(help.color, isNotNull);
-    expect(find.byType(BullInfoBar), findsNothing);
-  });
-
-  testWidgets('Continue keeps the amount on screen until the review is ready', (
-    tester,
-  ) async {
-    final rig = Rig();
-    final gate = rig.funding.gate = Completer<void>();
-    await tester.pumpWidget(app(rig.screen));
-    await tester.pumpAndSettle();
-    tester.widget<BullInputText>(find.byType(BullInputText)).onChanged('1000');
-    await tester.pump();
-    button(tester, 'Continue').onPressed();
-    await tester.pump();
-    expect(rig.cubit.state, isA<ArkBoardBusy>());
-    // Still the amount screen with its amount, not a loading page.
-    expect(find.byType(ArkBoardAmountView), findsOneWidget);
-    expect(
-      tester.widget<BullInputText>(find.byType(BullInputText)).value,
-      '1000',
-    );
-    expect(button(tester, 'Continue').disabled, true);
-    expect(
-      tester
-          .widget<BullFadingLinearProgress>(
-            find.byType(BullFadingLinearProgress),
-          )
-          .trigger,
-      isTrue,
-    );
-    gate.complete();
-    await tester.pumpAndSettle();
-    expect(find.byType(ArkBoardPage), findsOneWidget);
-  });
-
   testWidgets('a refused confirm stays on the review with the reason in red', (
     tester,
   ) async {
@@ -607,11 +534,8 @@ void main() {
   ) async {
     final rig = Rig();
     await tester.pumpWidget(app(rig.screen));
-    await tester.pumpAndSettle();
-    tester
-        .widget<ArkBoardAmountView>(find.byType(ArkBoardAmountView))
-        .onReviewRequest
-        ?.call(rig.cubit.config, Sats.fromInt(1000));
+    await tester.pump();
+    unawaited(rig.cubit.prepare(Sats.fromInt(1000)));
     await tester.pumpAndSettle();
     final gate = rig.funding.gate = Completer<void>();
     button(tester, 'Confirm').onPressed();
@@ -655,11 +579,8 @@ void main() {
   ) async {
     final rig = Rig()..readAnimations = () async => false;
     await tester.pumpWidget(app(rig.screen));
-    await tester.pumpAndSettle();
-    tester
-        .widget<ArkBoardAmountView>(find.byType(ArkBoardAmountView))
-        .onReviewRequest
-        ?.call(rig.cubit.config, Sats.fromInt(1000));
+    await tester.pump();
+    unawaited(rig.cubit.prepare(Sats.fromInt(1000)));
     await tester.pumpAndSettle();
     final gate = rig.funding.gate = Completer<void>();
     button(tester, 'Confirm').onPressed();
@@ -677,11 +598,8 @@ void main() {
   ) async {
     final rig = Rig()..readAnimations = () async => true;
     await tester.pumpWidget(app(rig.screen));
-    await tester.pumpAndSettle();
-    tester
-        .widget<ArkBoardAmountView>(find.byType(ArkBoardAmountView))
-        .onReviewRequest
-        ?.call(rig.cubit.config, Sats.fromInt(1000));
+    await tester.pump();
+    unawaited(rig.cubit.prepare(Sats.fromInt(1000)));
     await tester.pumpAndSettle();
     final gate = rig.funding.gate = Completer<void>();
     button(tester, 'Confirm').onPressed();
@@ -717,11 +635,8 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
-      tester
-          .widget<ArkBoardAmountView>(find.byType(ArkBoardAmountView))
-          .onReviewRequest
-          ?.call(rig.cubit.config, Sats.fromInt(1000));
+      await tester.pump();
+      unawaited(rig.cubit.prepare(Sats.fromInt(1000)));
       await tester.pumpAndSettle();
       expect(
         find.ancestor(

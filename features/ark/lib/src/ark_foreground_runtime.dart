@@ -472,6 +472,7 @@ Future<Result<ArkForegroundRuntime, ArkFailure>> openArkForeground(
         scanner: scanner,
         confirmIcon: services.confirmIcon,
         onHome: services.onHome,
+        onBoard: services.onBoard,
       );
       final runtime = ArkForegroundRuntime._(
         feature,

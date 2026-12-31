@@ -1727,39 +1727,9 @@
   "@arkDetailsViewInExplorer": {
     "description": "Address identifier sheet action: view in a block explorer."
   },
-  "arkContinueAction": "Continue",
-  "@arkContinueAction": {
-    "description": "Ark payment journey label"
-  },
-  "arkBoardIntro": "Move bitcoin from your on-chain wallet into Ark.",
-  "@arkBoardIntro": {
-    "description": "Board form introduction"
-  },
-  "arkAvailableOnchain": "Available on-chain",
-  "@arkAvailableOnchain": {
-    "description": "Current observed spendable source wallet balance"
-  },
-  "arkAmountToMove": "Amount to move",
-  "@arkAmountToMove": {
-    "description": "Label for the on-chain amount moved into Ark"
-  },
   "arkSatsUnit": "sats",
   "@arkSatsUnit": {
     "description": "Satoshi unit displayed in an Ark amount field"
-  },
-  "arkMaxAmount": "Max",
-  "@arkMaxAmount": {
-    "description": "Maximum spend action"
-  },
-  "arkBoardMinimum": "Minimum: {amount} sats",
-  "@arkBoardMinimum": {
-    "description": "Board amount screen: the Ark server's minimum Board amount, also shown when an amount is below it",
-    "placeholders": {
-      "amount": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
   },
   "arkFromLabel": "From",
   "@arkFromLabel": {
@@ -1799,10 +1769,6 @@
   },
   "arkConfirm": "Confirm",
   "@arkConfirm": {},
-  "arkInsufficient": "Insufficient funds, including fees.",
-  "@arkInsufficient": {},
-  "arkBoardAmountInvalid": "Enter a positive whole amount in sats within the Bitcoin supply limit.",
-  "@arkBoardAmountInvalid": {},
   "arkExitClaimTitle": "Claim emergency exit",
   "@arkExitClaimTitle": {
     "description": "Ark emergency exit flow"

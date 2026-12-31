@@ -14,7 +14,6 @@ import '../domain/ark_fee_breakdown.dart';
 import '../presentation/ark_board_cubit.dart';
 import '../presentation/ark_failure_l10n.dart';
 import '../presentation/ark_operation_status_l10n.dart';
-import 'ark_board_amount_view.dart';
 
 class ArkBoardView extends StatefulWidget {
   final ArkBoardCubit cubit;
@@ -70,6 +69,9 @@ class _ArkBoardViewState extends State<ArkBoardView> {
   /// own: the flow closes, Ark is refreshed, and a snackbar says so. The
   /// app's own check then completes or releases that Board.
   void _leaveIfUnsettled(ArkBoardState state) {
+    if (state case ArkBoardEditing(:final failure?)) {
+      return _leaveRefused(failure);
+    }
     final unsettled = switch (state) {
       ArkBoardPending() => true,
       ArkBoardSubmitted(:final operation) => !_started(operation.status),
@@ -92,6 +94,19 @@ class _ArkBoardViewState extends State<ArkBoardView> {
         },
       );
       widget.onReconcile();
+      unawaited(Navigator.maybePop(context));
+    });
+  }
+
+  /// Refused with nothing held: back to where the amount was typed, saying
+  /// why.
+  void _leaveRefused(ArkFailure failure) {
+    if (_left) return;
+    _left = true;
+    final owner = widget.cubit;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !identical(owner, widget.cubit)) return;
+      BullSnackBar.show(context, message: failure.toTranslated(context));
       unawaited(Navigator.maybePop(context));
     });
   }
@@ -172,26 +187,6 @@ class _ArkBoardViewState extends State<ArkBoardView> {
     unawaited(_subscription.cancel());
     super.dispose();
   }
-
-  Widget _amount(
-    ArkBoardCubit owner,
-    ArkBoardEditing editing, {
-    bool busy = false,
-  }) => ArkBoardAmountView(
-    // One form per editing state: a refusal starts a fresh form, while the
-    // busy state that follows keeps the typed amount on screen.
-    key: ValueKey(editing),
-    config: owner.config,
-    failure: editing.failure,
-    displayData: widget.displayData,
-    minimumBoard: owner.minimum,
-    busy: busy,
-    onReviewRequest: (config, amount) {
-      if (_current(owner, editing) && identical(config, owner.config)) {
-        unawaited(owner.prepare(amount));
-      }
-    },
-  );
 
   Widget _review(
     ArkBoardCubit owner,
@@ -462,18 +457,12 @@ class _ArkBoardViewState extends State<ArkBoardView> {
       );
     }
     switch ((state, _settled)) {
-      case (final ArkBoardEditing editing, _):
-        return _amount(owner, editing);
-      case (ArkBoardBusy(), final ArkBoardEditing editing):
-        return _amount(owner, editing, busy: true);
       case (
         ArkBoardBusy() || ArkBoardPending(),
         final ArkBoardReviewed reviewed,
       ):
         return _review(owner, reviewed, busy: true);
-      case (ArkBoardPending(), final ArkBoardEditing editing):
-        return _amount(owner, editing, busy: true);
-      case (ArkBoardBusy() || ArkBoardPending(), _):
+      case (ArkBoardEditing() || ArkBoardBusy() || ArkBoardPending(), _):
         return ArkBoardPage(
           data: ArkBoardData(
             busy: false,

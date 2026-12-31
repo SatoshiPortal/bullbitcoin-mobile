@@ -27,7 +27,6 @@ import '../domain/ark_provisioning_port.dart';
 import '../domain/repositories/ark_account_registry_repository.dart';
 import '../domain/ark_autoswap_settings.dart' show ArkAutoswapWallet;
 import '../domain/repositories/ark_autoswap_repository.dart';
-import '../domain/repositories/ark_repository.dart';
 import '../domain/usecases/confirm_ark_board_usecase.dart';
 import '../domain/usecases/confirm_ark_operation_usecase.dart';
 import '../domain/usecases/create_ark_receive_usecase.dart';
@@ -36,7 +35,6 @@ import '../domain/usecases/load_ark_settings_usecase.dart';
 import '../domain/usecases/parse_ark_destination_usecase.dart';
 import '../domain/usecases/prepare_ark_board_usecase.dart';
 import '../domain/usecases/quote_ark_operation_usecase.dart';
-import '../domain/usecases/read_ark_board_minimum_usecase.dart';
 import '../domain/usecases/read_ark_board_usecase.dart';
 import '../domain/usecases/read_ark_display_data_usecase.dart';
 import '../domain/usecases/read_ark_exit_destination_usecase.dart';
@@ -139,6 +137,9 @@ final class ArkFeature {
   /// Returns to the app's home; without it, a finished flow just closes.
   final void Function(BuildContext context)? _onHome;
 
+  /// Opens the app's transfer form, where a Board starts.
+  final void Function(BuildContext context)? _onBoard;
+
   /// The app's confirmation arrow, so Ark's confirm screens match Send's.
   final Widget? _confirmIcon;
   final ReadArkPaymentAnimationsUsecase? _readPaymentAnimations;
@@ -172,6 +173,7 @@ final class ArkFeature {
     this._displayData,
     this._scanner,
     this._onHome,
+    this._onBoard,
     this._confirmIcon,
     this._exitDestination,
     this._exitFunding,
@@ -479,18 +481,21 @@ class _ArkViewState extends State<_ArkView> {
       _loading = false;
       if (result case Ok(:final value)) {
         _enabled = value.enabled;
-        final board = widget.kind == _Kind.board && value.enabled
-            ? await _board(feature, repository)
-            : null;
-        if (board != null &&
-            (!mounted || generation != _generation || !_validEntry())) {
-          await board.close();
-          return;
-        }
         if ((widget.kind != _Kind.payment && widget.kind != _Kind.board) ||
             value.enabled) {
           _owner = switch (widget.kind) {
-            _Kind.board when board != null => board,
+            _Kind.board => ArkBoardCubit(
+              PrepareArkBoardUsecase(
+                feature._boardFunding,
+                feature._preferences,
+              ),
+              ReadArkBoardUsecase(feature._boardFunding),
+              ConfirmArkBoardUsecase(
+                feature._boardFunding,
+                feature._preferences,
+              ),
+              config: feature._config,
+            ),
             _Kind.payment => ArkPaymentCubit(
               ReviewArkPaymentUsecase(
                 const ParseArkDestinationUsecase(),
@@ -641,7 +646,7 @@ class _ArkViewState extends State<_ArkView> {
         snapshot: snapshot,
         renewalThresholdBlocks: arkRefreshBlocksBeforeExpiry,
         // Boarding is new money: offer it only while Ark is enabled.
-        onBoard: _enabled ? () => _open(owner, _Kind.board) : null,
+        onBoard: _enabled ? _board(owner) : null,
         onRenew: (ids) => _renew(owner, ids),
       ),
       _Kind.exitRequest => ArkExitRequestView(
@@ -826,20 +831,14 @@ class _ArkViewState extends State<_ArkView> {
         null => null,
       };
 
-  Future<ArkBoardCubit> _board(
-    ArkFeature feature,
-    ArkRepository repository,
-  ) async {
-    final cubit = ArkBoardCubit(
-      PrepareArkBoardUsecase(feature._boardFunding, feature._preferences),
-      ReadArkBoardUsecase(feature._boardFunding),
-      ConfirmArkBoardUsecase(feature._boardFunding, feature._preferences),
-      ReadArkBoardMinimumUsecase(repository),
-      config: feature._config,
-    );
-    await cubit.loadMinimum();
-    return cubit;
-  }
+  /// A Board starts in the app's transfer form.
+  VoidCallback? _board(BlocBase<Object?> owner) =>
+      switch (widget.feature._onBoard) {
+        final open? => () {
+          if (_live(owner)) open(context);
+        },
+        null => null,
+      };
 
   /// Keeps [child] up to date while [owner] shows something unsettled.
   Widget _polled(
@@ -873,12 +872,11 @@ class _ArkViewState extends State<_ArkView> {
         cubit: owner,
         onInfo: () => _open(owner, _Kind.info, publication: publication),
         onVtxos: () => _open(owner, _Kind.vtxos, publication: publication),
-        onBoard: () {
-          if (publication is ArkSettingsReady &&
-              publication.settings?.enabled == true) {
-            _open(owner, _Kind.board, publication: publication);
-          }
-        },
+        onBoard:
+            publication is ArkSettingsReady &&
+                publication.settings?.enabled == true
+            ? _board(owner)
+            : null,
         onExits: () => _open(owner, _Kind.exits, publication: publication),
         onOpenAccount: (_) =>
             _open(owner, _Kind.account, publication: publication),

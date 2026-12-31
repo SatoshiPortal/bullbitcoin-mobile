@@ -14,7 +14,6 @@ import 'package:bull_ark/src/presentation/ark_next_round_cubit.dart';
 import 'package:bull_ark/src/presentation/ark_payment_cubit.dart';
 import 'package:bull_ark/src/presentation/ark_receive_cubit.dart';
 import 'package:bull_ark/src/views/ark_account_view.dart';
-import 'package:bull_ark/src/views/ark_board_amount_view.dart';
 import 'package:bull_ark/src/views/ark_exit_request_view.dart';
 import 'package:bull_ark/src/views/ark_operation_review_view.dart';
 import 'package:bull_ark/src/views/ark_payment_view.dart';
@@ -159,6 +158,7 @@ class Rig {
       routing.dispose();
     });
   }
+  int boards = 0;
   ArkFeature make(ArkAccountConfig captured, Client native) => ArkFeature(
     selection,
     boardFunding: boardFunding,
@@ -167,6 +167,7 @@ class Rig {
     preferences: preferences,
     provisioning: Provisioner(),
     registry: Registry(),
+    onBoard: (_) => boards++,
   );
   List<RouteBase> routes(ArkFeature feature) => [
     for (final route in [
@@ -828,10 +829,8 @@ void main() {
       await frame(tester);
       page<ArkSettingsView>(tester).onBoard?.call();
       await frame(tester);
-      expect(find.byType(ArkBoardAmountView), findsOneWidget);
+      expect(r.boards, 1);
       expect(r.boardFunding.calls, isEmpty);
-      r.router.pop();
-      await frame(tester);
       openAccount(tester);
       await frame(tester);
       button(tester, 'Receive').onPressed();
@@ -854,9 +853,9 @@ void main() {
       r.router.go('/ark/claim-recovery', extra: Object());
       await frame(tester);
       expect(find.byType(ArkUnavailableView), findsOneWidget);
-      // Board's minimum and the account each read the stored snapshot;
-      // opening Receive asks for its Ark address once.
-      expect(r.client.calls, ['read', 'read', 'receive']);
+      // The account reads the stored snapshot; opening Receive asks for its
+      // Ark address once.
+      expect(r.client.calls, ['read', 'receive']);
     },
   );
   testWidgets(

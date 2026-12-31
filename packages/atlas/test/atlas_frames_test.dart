@@ -43,7 +43,7 @@ import 'package:all_seed_view_pages/all_seed_view_pages.dart'
 import 'package:ark_pages/ark_pages.dart'
     show
         ArkAccountPage,
-        ArkBoardAmountPage,
+        ArkBoardPage,
         ArkClaimRecoveryPage,
         ArkAutoswapPage,
         ArkExitRequestPage,
@@ -729,7 +729,7 @@ void main() {
   final framedPage = <String, Type>{
     'ark-root': ArkSettingsPage,
     'ark-account': ArkAccountPage,
-    'ark-board': ArkBoardAmountPage,
+    'ark-board': ArkBoardPage,
     'ark-claim-recovery': ArkUnavailablePage,
     'ark-autoswap': ArkAutoswapPage,
     'ark-exit-request': ArkExitRequestPage,

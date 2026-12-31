@@ -1,9 +1,7 @@
 import 'package:ark/ark.dart';
-import 'package:bull_ark/src/domain/ark_display_data_port.dart';
 import 'package:bull_ark/src/domain/ark_failure.dart';
 import 'package:bull_ark/src/presentation/ark_board_cubit.dart';
 import 'package:bull_ark/src/presentation/ark_operation_cubit.dart';
-import 'package:bull_ark/src/views/ark_board_amount_view.dart';
 import 'package:bull_ark/src/views/ark_vtxos_view.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,7 +11,6 @@ import 'ark_account_view_test.dart' as wallet;
 import 'ark_board_view_test.dart' as board;
 import 'ark_exit_request_view_test.dart' as request;
 import 'ark_exits_view_test.dart' as exits;
-import 'ark_information_widget_test.dart' as info;
 import 'ark_operation_review_view_test.dart' as review;
 import 'ark_operations_test.dart' show account;
 import 'ark_vtxos_view_test.dart' as vtxos;
@@ -58,38 +55,6 @@ Future<List<ArkFlowFrame>> arkFlowFrames() async {
   final refused = board.Rig();
   refused.cubit.emit(
     ArkBoardEditing(ArkBoardBelowMinimumFailure(Sats.fromInt(50000))),
-  );
-  frames.add(
-    ArkFlowFrame(
-      'BoardAmountError',
-      refused.screen,
-      arrange: (tester) async {
-        tester
-            .widget<BullInputText>(find.byType(BullInputText))
-            .onChanged('30000');
-        await tester.pump();
-      },
-    ),
-  );
-  frames.add(
-    ArkFlowFrame(
-      'BoardNoFunds',
-      ArkBoardAmountView(
-        config: info.config(),
-        onReviewRequest: (_, _) {},
-        displayData: ArkDisplayData(
-          account: account(),
-          walletId: 'public-source',
-          available: Sats.zero,
-        ),
-      ),
-      arrange: (tester) async {
-        tester
-            .widget<BullInputText>(find.byType(BullInputText))
-            .onChanged('1000');
-        await tester.pump();
-      },
-    ),
   );
   final pending = board.Rig();
   pending.cubit.emit(

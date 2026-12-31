@@ -190,12 +190,7 @@ void main() {
   testWidgets(
     'Ark Board uses the shared review and fee sheet without submitting',
     (tester) async {
-      final selected = await mountArkVariant(tester, 'ark-board');
-      expect(find.byType(ArkBoardAmountPage), findsOneWidget);
-      expect(tester.widget<BullButton>(_button('Continue')).disabled, isFalse);
-      await tester.tap(_button('Continue'));
-      await tester.pumpAndSettle();
-      expect(selected['ark-board'], 'review');
+      await mountArkVariant(tester, 'ark-board', variant: 'review');
       expect(find.byType(ArkBoardPage), findsOneWidget);
       expect(find.text('+24,960'), findsOneWidget);
       expect(find.text('−25,500 sats'), findsOneWidget);
@@ -213,110 +208,10 @@ void main() {
     },
   );
 
-  testWidgets('Ark Board below the minimum cannot continue', (tester) async {
-    final selected = await mountArkVariant(tester, 'ark-board');
-    await tester.enterText(find.byType(EditableText), '999');
-    await tester.pumpAndSettle();
-    expect(selected['ark-board'], 'minimum');
-    expect(tester.widget<BullButton>(_button('Continue')).disabled, isTrue);
-    expect(find.text('Minimum: 1,000 sats'), findsOneWidget);
-    expect(
-      tester.widget<EditableText>(find.byType(EditableText)).controller.text,
-      '999',
-    );
-  });
-
-  testWidgets('Ark Board refuses an amount above the available funds', (
-    tester,
-  ) async {
-    final selected = await mountArkVariant(tester, 'ark-board');
-    await tester.enterText(find.byType(EditableText), '300000');
-    await tester.pumpAndSettle();
-    expect(selected['ark-board'], 'insufficient');
-    expect(find.text('Insufficient funds, including fees.'), findsOneWidget);
-    expect(
-      tester.widget<EditableText>(find.byType(EditableText)).controller.text,
-      '300000',
-    );
-    expect(tester.widget<BullButton>(_button('Continue')).disabled, isTrue);
-    await tester.enterText(find.byType(EditableText), '25000');
-    await tester.pumpAndSettle();
-    expect(selected['ark-board'], 'amount');
-    expect(tester.widget<BullButton>(_button('Continue')).disabled, isFalse);
-  });
-
-  testWidgets('Ark Board reviews the amount that was typed', (tester) async {
-    final selected = await mountArkVariant(tester, 'ark-board');
-    await tester.enterText(find.byType(EditableText), '100000');
-    await tester.pumpAndSettle();
-    expect(selected['ark-board'], 'large');
-    await tester.tap(_button('Continue'));
-    await tester.pumpAndSettle();
-    expect(selected['ark-board'], 'review-large');
+  testWidgets('Ark Board reviews the large amount', (tester) async {
+    await mountArkVariant(tester, 'ark-board', variant: 'review-large');
     expect(find.text('+99,960'), findsOneWidget);
     expect(find.text('−100,500 sats'), findsOneWidget);
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    expect(selected['ark-board'], 'large');
-    expect(
-      tester.widget<EditableText>(find.byType(EditableText)).controller.text,
-      '100000',
-    );
-  });
-
-  testWidgets('Ark Board refuses all the available funds once the fees show', (
-    tester,
-  ) async {
-    final selected = await mountArkVariant(tester, 'ark-board');
-    await tester.enterText(find.byType(EditableText), '250000');
-    await tester.pumpAndSettle();
-    expect(selected['ark-board'], 'available');
-    expect(tester.widget<BullButton>(_button('Continue')).disabled, isFalse);
-    expect(find.text('Insufficient funds, including fees.'), findsNothing);
-    await tester.tap(_button('Continue'));
-    await tester.pumpAndSettle();
-    expect(selected['ark-board'], 'refused');
-    expect(find.byType(ArkBoardAmountPage), findsOneWidget);
-    expect(find.text('Insufficient funds, including fees.'), findsOneWidget);
-    expect(
-      tester.widget<EditableText>(find.byType(EditableText)).controller.text,
-      isEmpty,
-    );
-    expect(tester.widget<BullButton>(_button('Continue')).disabled, isTrue);
-    await tester.enterText(find.byType(EditableText), '25000');
-    await tester.pumpAndSettle();
-    expect(selected['ark-board'], 'amount');
-    await tester.tap(_button('Continue'));
-    await tester.pumpAndSettle();
-    expect(selected['ark-board'], 'review');
-    expect(find.text('−25,500 sats'), findsOneWidget);
-  });
-
-  testWidgets('Ark Board keeps its variant for unregistered input', (
-    tester,
-  ) async {
-    final selected = await mountArkVariant(tester, 'ark-board');
-    await tester.enterText(find.byType(EditableText), '1234');
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-    expect(selected['ark-board'], isNull);
-    await tester.enterText(find.byType(EditableText), '');
-    await tester.pumpAndSettle();
-    expect(selected['ark-board'], 'empty');
-    expect(tester.widget<BullButton>(_button('Continue')).disabled, isTrue);
-  });
-
-  testWidgets('Ark Board review closes through the system back', (
-    tester,
-  ) async {
-    final selected = await mountArkVariant(tester, 'ark-board');
-    await tester.tap(_button('Continue'));
-    await tester.pumpAndSettle();
-    expect(selected['ark-board'], 'review');
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    expect(selected['ark-board'], 'amount');
-    expect(find.byType(ArkBoardAmountPage), findsOneWidget);
   });
 
   testWidgets('Ark payment pastes, types the amount and reviews it', (

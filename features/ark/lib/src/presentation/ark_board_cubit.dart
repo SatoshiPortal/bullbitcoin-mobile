@@ -5,7 +5,6 @@ import 'package:primitives/primitives.dart';
 import '../domain/ark_board_preparation.dart';
 import '../domain/ark_failure.dart';
 import '../domain/usecases/prepare_ark_board_usecase.dart';
-import '../domain/usecases/read_ark_board_minimum_usecase.dart';
 import '../domain/usecases/read_ark_board_usecase.dart';
 import '../domain/usecases/confirm_ark_board_usecase.dart';
 
@@ -47,29 +46,16 @@ final class ArkBoardCubit extends Cubit<ArkBoardState> {
   final PrepareArkBoardUsecase _prepare;
   final ReadArkBoardUsecase _read;
   final ConfirmArkBoardUsecase _confirm;
-  final ReadArkBoardMinimumUsecase _readMinimum;
   String? _operationId;
-  Sats? _minimum;
 
   /// The source the user asked to board from, kept for a re-quote.
   String? _expectedSource;
   ArkBoardCubit(
     this._prepare,
     this._read,
-    this._confirm,
-    this._readMinimum, {
+    this._confirm, {
     required this.config,
   }) : super(const ArkBoardEditing());
-
-  /// The server's minimum Board amount, once known.
-  Sats? get minimum => _minimum;
-
-  /// Await before showing the amount screen, so the minimum is known while
-  /// the amount is typed rather than only after a refused Board.
-  Future<void> loadMinimum() async {
-    final minimum = await _readMinimum.execute(config.id);
-    if (!isClosed && minimum != null) _minimum = minimum;
-  }
 
   Future<void> prepare(Sats amount, {String? expectedSourceWalletId}) async {
     if (isClosed || state is! ArkBoardEditing) return;
@@ -86,14 +72,9 @@ final class ArkBoardCubit extends Cubit<ArkBoardState> {
         _operationId = value.operationId;
         await _readOriginal(value.operationId);
       case Err(:final failure):
-        // The server's refusal carries its current minimum.
-        if (failure case ArkBoardBelowMinimumFailure(:final minimum)
-            when minimum.value > BigInt.zero) {
-          _minimum = minimum;
-        }
         // The host answers an unknown outcome once a reservation may exist;
-        // any other answer is a refusal with nothing held: the amount
-        // screen shows why and the user may try again.
+        // any other answer is a refusal with nothing held: the flow
+        // says why and the user may try again.
         if (_operationId == null && failure is! ArkSubmissionUncertainFailure) {
           emit(ArkBoardEditing(failure));
           return;

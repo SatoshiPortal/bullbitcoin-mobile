@@ -31,8 +31,6 @@ export 'src/ark_autoswap_page.dart'
         ArkAutoswapPage,
         ArkAutoswapPageData,
         ArkAutoswapWalletOption;
-export 'src/ark_board_amount_page.dart'
-    show ArkBoardAmountData, ArkBoardAmountIssue, ArkBoardAmountPage;
 export 'src/ark_board_page.dart'
     show ArkBoardData, ArkBoardReviewData, ArkBoardPage;
 export 'src/ark_claim_recovery_page.dart'

@@ -1,6 +1,4 @@
-import 'package:bull_ark/src/domain/ark_display_data_port.dart';
 import 'package:bull_ark/src/ark_review.dart';
-import 'package:bull_ark/src/views/ark_board_amount_view.dart';
 import 'package:bull_ark/src/views/ark_exit_request_view.dart';
 import 'package:bull_ark/src/views/ark_payment_view.dart';
 import 'package:bull_ark/src/views/ark_vtxos_view.dart';
@@ -12,8 +10,7 @@ import 'package:primitives/primitives.dart';
 import 'ark_account_view_test.dart' as wallet;
 import 'ark_exit_request_view_test.dart' as request;
 import 'ark_exits_view_test.dart' as exits;
-import 'ark_information_widget_test.dart' show app, config;
-import 'ark_operations_test.dart' show account;
+import 'ark_information_widget_test.dart' show app;
 import 'ark_payment_cubit_test.dart' as payment;
 import 'ark_vtxos_view_test.dart' as vtxos;
 
@@ -44,15 +41,6 @@ void main() {
           final accountView = wallet.screen(controller, []);
           final screens = <Widget>[
             accountView,
-            ArkBoardAmountView(
-              config: config(),
-              onReviewRequest: (_, _) {},
-              displayData: ArkDisplayData(
-                account: account(),
-                walletId: 'source',
-                available: Sats.fromInt(1234),
-              ),
-            ),
             ArkPaymentView(
               cubit: sender.cubit,
               initialDestination: payment.destination,

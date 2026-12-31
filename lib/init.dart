@@ -12,6 +12,7 @@ import 'package:announcements/setup.dart' show AnnouncementDismissals;
 import 'package:bb_mobile/storage_owner_manifest.dart';
 import 'package:bull_payjoin/migration.dart';
 import 'package:bull_recoverbull/migration.dart';
+import 'package:swap_feature/swap_feature.dart' show SwapNavigation;
 import 'package:swaps/migration.dart';
 import 'package:legacy_storage/coordination.dart';
 import 'package:secrets/migration.dart' show SecretsImport;
@@ -604,6 +605,7 @@ Future<void> _setupArkRegtestProfile() async {
         width: 24,
       ),
       onHome: (context) => context.goNamed(WalletRoute.walletHome.name),
+      onBoard: (context) => unawaited(SwapNavigation.open(context)),
     ),
   );
 }

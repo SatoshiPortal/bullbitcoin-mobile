@@ -38,6 +38,7 @@ ArkAppServices arkWalletAppServices(
   labelExitFee,
   Widget? confirmIcon,
   void Function(BuildContext context)? onHome,
+  void Function(BuildContext context)? onBoard,
 }) => ArkAppServices(
   nextReceiveAddress: (walletId) async => switch (await locator<AddressView>()
       .receiveAddress(walletId: walletId, advance: true)) {
@@ -92,6 +93,7 @@ ArkAppServices arkWalletAppServices(
       },
   confirmIcon: confirmIcon,
   onHome: onHome,
+  onBoard: onBoard,
 );
 
 /// Null for the Secure Bitcoin wallet.
