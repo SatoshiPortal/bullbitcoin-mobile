@@ -977,7 +977,8 @@ void _badge(
 /// The step column shared by the scenes whose geometry cannot host labels:
 /// a spine, one node per row and its label to the right. [leaders] are
 /// dotted lines from a label to the drawing element it names. The step [ownEnd]
-/// ends the user's own part of an order: it reads green once done.
+/// ends the user's own part of an order: it reads green once done. A payment
+/// that [resumes] can still go on from the status it failed at.
 void _drawColumn(
   Canvas c,
   PaymentNodeLayout layout,
@@ -990,9 +991,12 @@ void _drawColumn(
   _NodeState Function(int)? stateOf,
   List<Offset>? leaders,
   int? ownEnd,
+  bool resumes = false,
 }) {
   // A payment that stopped has no later statuses, but its refund's.
-  final stopped = stateOf == null && s.refund == null ? s.failed : null;
+  final stopped = stateOf == null && s.refund == null && !resumes
+      ? s.failed
+      : null;
   final last = stopped ?? layout.nodes.length - 1;
   if (last > 0) {
     _line(

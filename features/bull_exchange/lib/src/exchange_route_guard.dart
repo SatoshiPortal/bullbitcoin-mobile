@@ -13,6 +13,7 @@ import 'exchange_landing_navigation.dart';
 import 'funding/fund_exchange_router.dart';
 import 'limit_orders/limit_orders_navigation.dart';
 import 'pay/pay_router.dart';
+import 'reopen/reopen_router.dart';
 import 'sell/sell_router.dart';
 import 'settings/exchange_settings_route.dart';
 import 'support_chat/exchange_support_chat_navigation.dart';
@@ -44,6 +45,7 @@ final class ExchangeGuardedPaths {
       BuyRoute.buy.path,
       SellRoute.sell.path,
       PayRoute.pay.path,
+      ReopenOrderNavigation.root,
       WithdrawRoute.withdraw.path,
       for (final route in FundExchangeRoute.values)
         if (route.path.startsWith('/')) route.path,

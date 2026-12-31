@@ -367,7 +367,19 @@ enum TransactionDetailsActionKind {
   instantWithdrawal,
   viewStatus,
   viewReceipt,
+  refreshRate,
+  refreshingRate,
+  reviewOrder,
+  viewInvoice,
+  cancelOrder,
   askAboutOrder;
+
+  /// Whether this is the main action of the status page, filled above an
+  /// outlined Details: reviewing an unpaid order or asking for its new price.
+  bool get leadsStatus => switch (this) {
+    reviewOrder || refreshRate || refreshingRate => true,
+    _ => false,
+  };
 
   String resolve(BuildContext context) {
     final loc = TransactionsLocalizations.of(context);
@@ -383,6 +395,11 @@ enum TransactionDetailsActionKind {
       instantWithdrawal => loc.transactionDetailInstantWithdrawal,
       viewStatus => loc.paymentStatusViewStatus,
       viewReceipt => loc.payViewReceipt,
+      refreshRate => loc.paymentOrderRefreshRate,
+      refreshingRate => loc.paymentOrderRefreshing,
+      reviewOrder => loc.paymentOrderReview,
+      viewInvoice => loc.paymentOrderViewInvoice,
+      cancelOrder => loc.paymentOrderCancel,
       askAboutOrder => loc.txDetailsAskAboutOrder,
     };
   }

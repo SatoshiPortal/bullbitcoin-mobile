@@ -332,6 +332,24 @@ final class ExchangeOrderCacheCoordinator {
     }
   }
 
+  /// Lifts an expired guard in the in-memory mirror after the exchange answered
+  /// a refresh with the order open again: either expired status, since the
+  /// refresh itself renews the order. A cancelled or completed order stays
+  /// guarded, and a [OrderStatus.expired] guard still needs a later
+  /// [newDeadlineMs] than its reference.
+  void liftExpiredMirrorOnRefresh(CacheEntryKey key, int? newDeadlineMs) {
+    final existing = _guardMirror[key];
+    if (existing == null || existing.kind != OrderGuardKind.terminal) return;
+    switch (orderStatusFromWire(existing.statusValue)) {
+      case OrderStatus.orderExpired:
+        _guardMirror.remove(key);
+      case OrderStatus.expired when newDeadlineMs != null:
+        liftExpiredMirror(key, newDeadlineMs);
+      case _:
+        return;
+    }
+  }
+
   /// Whether a confirmed mutation for [key] was recorded strictly after
   /// [startSeq].
   bool isNewerWrite(CacheEntryKey key, int startSeq) =>

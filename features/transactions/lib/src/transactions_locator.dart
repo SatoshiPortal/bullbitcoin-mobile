@@ -35,7 +35,9 @@ import 'package:transactions/src/domain/usecases/get_transaction_order_swap_usec
 import 'package:transactions/src/domain/usecases/watch_transaction_order_swap_usecase.dart';
 import 'package:transactions/src/domain/usecases/delete_transaction_note_usecase.dart';
 import 'package:transactions/src/domain/usecases/get_transaction_note_suggestions_usecase.dart';
+import 'package:transactions/src/domain/usecases/cancel_transaction_order_usecase.dart';
 import 'package:transactions/src/domain/usecases/get_transaction_order_usecase.dart';
+import 'package:transactions/src/domain/usecases/refresh_transaction_order_usecase.dart';
 import 'package:transactions/src/domain/usecases/get_transaction_swap_usecase.dart';
 import 'package:transactions/src/domain/usecases/get_transaction_wallet_usecase.dart';
 import 'package:transactions/src/domain/usecases/save_transaction_note_usecase.dart';
@@ -134,6 +136,12 @@ class TransactionsLocator {
         locator<Exchange>(),
         locator<Preferences>(),
       ),
+    );
+    locator.registerFactory<RefreshTransactionOrderUsecase>(
+      () => RefreshTransactionOrderUsecase(locator<Exchange>()),
+    );
+    locator.registerFactory<CancelTransactionOrderUsecase>(
+      () => CancelTransactionOrderUsecase(locator<Exchange>()),
     );
     locator.registerFactory<SaveTransactionNoteUsecase>(
       () => SaveTransactionNoteUsecase(locator<Labels>()),
@@ -258,6 +266,9 @@ class TransactionsLocator {
           () => locator<PayjoinLifecycle>().untilReopened(),
         ),
         getTransactionOrderUsecase: locator<GetTransactionOrderUsecase>(),
+        refreshTransactionOrderUsecase:
+            locator<RefreshTransactionOrderUsecase>(),
+        cancelTransactionOrderUsecase: locator<CancelTransactionOrderUsecase>(),
         watchTransactionSwapUsecase: locator<WatchTransactionSwapUsecase>(),
         watchPayjoinUsecase: locator<WatchPayjoinUsecase>(),
         watchTransactionOrderSwapUsecase:

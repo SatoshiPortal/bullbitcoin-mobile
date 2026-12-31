@@ -62,6 +62,11 @@ class _MockWatchTransactionOrderSwapUsecase extends Mock
 
 class _MockRetrySwapUsecase extends Mock implements RetrySwapUsecase {}
 
+class _MockRefreshOrder extends Mock
+    implements RefreshTransactionOrderUsecase {}
+
+class _MockCancelOrder extends Mock implements CancelTransactionOrderUsecase {}
+
 class _MockRetryPayjoinProposalUsecase extends Mock
     implements RetryPayjoinProposalUsecase {}
 
@@ -163,6 +168,8 @@ void main() {
     getPayjoinByTxIdUsecase: getPayjoinByTxId,
     waitForPayjoinStorageUsecase: WaitForPayjoinStorageUsecase(() async {}),
     getTransactionOrderUsecase: getOrder,
+    refreshTransactionOrderUsecase: _MockRefreshOrder(),
+    cancelTransactionOrderUsecase: _MockCancelOrder(),
     watchTransactionSwapUsecase:
         watchTransactionSwapUsecase ?? _MockWatchTransactionSwapUsecase(),
     watchPayjoinUsecase: watchPayjoin,

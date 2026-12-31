@@ -20,6 +20,10 @@ class _PayjoinByTx extends Mock implements GetPayjoinByTxIdUsecase {}
 
 class _Order extends Mock implements GetTransactionOrderUsecase {}
 
+class _RefreshOrder extends Mock implements RefreshTransactionOrderUsecase {}
+
+class _CancelOrder extends Mock implements CancelTransactionOrderUsecase {}
+
 class _WatchSwap extends Mock implements WatchTransactionSwapUsecase {}
 
 class _WatchPayjoin extends Mock implements WatchPayjoinUsecase {}
@@ -50,6 +54,8 @@ TransactionDetailsCubit detailsCubitFixture({
   GetTransactionSwapUsecase? swaps,
   WatchTransactionSwapUsecase? swapEvents,
   GetTransactionOrderUsecase? orders,
+  RefreshTransactionOrderUsecase? refreshOrder,
+  CancelTransactionOrderUsecase? cancelOrder,
   ExchangeSession? Function()? exchangeSession,
 }) => TransactionDetailsCubit(
   getTransactionWalletUsecase: wallets,
@@ -68,6 +74,8 @@ TransactionDetailsCubit detailsCubitFixture({
     untilReopened ?? () async {},
   ),
   getTransactionOrderUsecase: orders ?? _Order(),
+  refreshTransactionOrderUsecase: refreshOrder ?? _RefreshOrder(),
+  cancelTransactionOrderUsecase: cancelOrder ?? _CancelOrder(),
   watchTransactionSwapUsecase: swapEvents ?? _WatchSwap(),
   watchPayjoinUsecase: sessions == null
       ? _WatchPayjoin()

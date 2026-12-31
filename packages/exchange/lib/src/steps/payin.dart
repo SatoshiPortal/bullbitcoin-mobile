@@ -1061,13 +1061,18 @@ Order _latest(Order order, OutcomeWatchState<Order> watch) => switch (watch) {
 
 /// The payin state after the order watch moved to [next]: its outcomes end
 /// the payin, its other states stay inside [keep].
+///
+/// While another wallet pays ([external]), an order that expires before the
+/// exchange saw any payin lapses to its review for a new price: the exchange
+/// refused nothing.
 PayinNext<P> _afterWatch<P>(
   Order order,
   String? txid,
   OutcomeWatchNext<Order> next,
-  PayinState<P> Function(Order order, OutcomeWatchState<Order> watch) keep, [
+  PayinState<P> Function(Order order, OutcomeWatchState<Order> watch) keep, {
   List<PayinEffect<P>> before = const [],
-]) {
+  bool external = false,
+}) {
   final effects = [
     ...before,
     for (final effect in next.effects) PayinWatchEffect<P>(effect),
@@ -1076,6 +1081,8 @@ PayinNext<P> _afterWatch<P>(
   return switch (next.state) {
     WatchDone() ||
     WatchReceipt() => StepNext(PayinCompleted<P>(latest, txid), effects),
+    WatchFailed() when external && latest.isExpired() && _awaitsPayin(latest) =>
+      StepNext(PayinQuoteLapsed<P>(latest), effects),
     WatchFailed() => StepNext(PayinRefusedByExchange<P>(latest, txid), effects),
     WatchSessionEnded() => StepNext(PayinSessionEnded<P>(), effects),
     WatchLeft() => StepNext(PayinLeftPending<P>(latest, txid), effects),
@@ -1097,7 +1104,7 @@ PayinNext<P> _watching<P>(
   txid,
   outcomeWatchStart(policy.watchFor(target), order),
   (latest, watch) => PayinWatching<P>(latest, target, txid, watch),
-  before,
+  before: before,
 );
 
 PayinNext<P> _external<P>(
@@ -1109,6 +1116,7 @@ PayinNext<P> _external<P>(
   null,
   outcomeWatchStart(policy.watchFor(target), order),
   (latest, watch) => PayinExternal<P>(latest, target, watch),
+  external: true,
 );
 
 /// The order watch's answer to [event] inside a payin state, or null for a
@@ -1120,11 +1128,12 @@ PayinNext<P>? _watchStep<P>(
   String? txid,
   OutcomeWatchState<Order> watch,
   OutcomeWatchEvent<Order> event,
-  PayinState<P> Function(Order order, OutcomeWatchState<Order> watch) keep,
-) {
+  PayinState<P> Function(Order order, OutcomeWatchState<Order> watch) keep, {
+  bool external = false,
+}) {
   final next = transitionOutcomeWatch(policy.watchFor(target), watch, event);
   if (identical(next.state, watch) && next.effects.isEmpty) return null;
-  return _afterWatch(order, txid, next, keep);
+  return _afterWatch(order, txid, next, keep, external: external);
 }
 
 PayinNext<P> _built<P>(
@@ -1643,6 +1652,7 @@ PayinNext<P> transitionPayin<P>(
           watch,
           watchEvent,
           (latest, next) => PayinExternal<P>(latest, target, next),
+          external: true,
         ) ??
         StepNext.stay(state),
   (
@@ -1677,6 +1687,7 @@ PayinNext<P> transitionPayin<P>(
           watch,
           watchEvent,
           (latest, next) => PayinExternalLeaving<P>(latest, target, next),
+          external: true,
         ) ??
         StepNext.stay(state),
   (
@@ -1691,6 +1702,7 @@ PayinNext<P> transitionPayin<P>(
           watch,
           const WatchLeavePressed<Order>(),
           (latest, next) => PayinExternalLeaving<P>(latest, target, next),
+          external: true,
         ) ??
         StepNext(PayinLeftPending<P>(order, null)),
   (

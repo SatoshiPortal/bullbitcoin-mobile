@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:exchange/exchange.dart';
 import 'package:swaps/swaps.dart';
 import 'package:primitives/primitives.dart';
@@ -12,6 +13,8 @@ import 'package:transactions/src/domain/usecases/watch_wallet_transaction_by_tx_
 import 'package:labels/labels.dart' show Label, LabelSystem;
 import 'package:swaps/order_swaps.dart';
 import 'package:transactions/src/domain/usecases/broadcast_original_transaction_usecase.dart';
+import 'package:transactions/src/domain/usecases/cancel_transaction_order_usecase.dart';
+import 'package:transactions/src/domain/usecases/refresh_transaction_order_usecase.dart';
 import 'package:transactions/src/domain/usecases/delete_transaction_note_usecase.dart';
 import 'package:transactions/src/domain/usecases/get_payjoin_by_id_usecase.dart';
 import 'package:transactions/src/domain/usecases/get_payjoin_by_tx_id_usecase.dart';
@@ -48,6 +51,8 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
     required this._getPayjoinByTxIdUsecase,
     required this._waitForPayjoinStorageUsecase,
     required this._getTransactionOrderUsecase,
+    required this._refreshTransactionOrderUsecase,
+    required this._cancelTransactionOrderUsecase,
     required this._watchTransactionSwapUsecase,
     required this._watchPayjoinUsecase,
     required this._watchTransactionOrderSwapUsecase,
@@ -74,6 +79,8 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
   final GetPayjoinByTxIdUsecase _getPayjoinByTxIdUsecase;
   final WaitForPayjoinStorageUsecase _waitForPayjoinStorageUsecase;
   final GetTransactionOrderUsecase _getTransactionOrderUsecase;
+  final RefreshTransactionOrderUsecase _refreshTransactionOrderUsecase;
+  final CancelTransactionOrderUsecase _cancelTransactionOrderUsecase;
   final WatchTransactionSwapUsecase _watchTransactionSwapUsecase;
   final WatchPayjoinUsecase _watchPayjoinUsecase;
   final WatchTransactionOrderSwapUsecase _watchTransactionOrderSwapUsecase;
@@ -118,9 +125,55 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
   // needlessly cancel and re-create the same subscription.
   String? _watchedPayjoinId;
 
+  /// The order on screen is read once just after its deadline, which the
+  /// status page would otherwise only learn of on its next load.
+  Timer? _deadlineTimer;
+
+  /// The deadline [_deadlineTimer] was set for, so each is read only once.
+  ({String orderId, DateTime deadline})? _deadlineRead;
+
+  /// How long after a deadline the exchange is given to mark the order
+  /// expired.
+  static const deadlineGrace = Duration(seconds: 5);
+
+  @override
+  void onChange(Change<TransactionDetailsState> change) {
+    super.onChange(change);
+    final order = change.nextState.transaction?.order;
+    if (order != change.currentState.transaction?.order) _readAtDeadline(order);
+  }
+
+  /// An order waiting for its payment offers to review it until its deadline,
+  /// and a new price after. Nothing is polled: the order is read once, just
+  /// after the deadline, so its page moves on by itself.
+  void _readAtDeadline(Order? order) {
+    final deadline = order?.confirmationDeadline;
+    if (order == null ||
+        deadline == null ||
+        order.orderStatus.isTerminal ||
+        !switch (order.payinStatus) {
+          OrderPayinStatus.notStarted ||
+          OrderPayinStatus.awaitingPayment => true,
+          _ => false,
+        }) {
+      _deadlineTimer?.cancel();
+      _deadlineTimer = null;
+      return;
+    }
+    final key = (orderId: order.orderId, deadline: deadline);
+    if (_deadlineRead == key) return;
+    _deadlineRead = key;
+    _deadlineTimer?.cancel();
+    final wait = deadline.difference(clock.now()) + deadlineGrace;
+    _deadlineTimer = Timer(wait.isNegative ? Duration.zero : wait, () {
+      if (!isClosed) unawaited(refresh());
+    });
+  }
+
   @override
   Future<void> close() async {
     _initGeneration++;
+    _deadlineTimer?.cancel();
     await Future.wait([
       _walletTransactionSubscription?.cancel() ?? Future.value(),
       _swapSubscription?.cancel() ?? Future.value(),
@@ -1028,6 +1081,40 @@ class TransactionDetailsCubit extends Cubit<TransactionDetailsState> {
             current?.copyWith(order: order) ?? Transaction(order: order),
       ),
     );
+  }
+
+  /// Asks for a new price of the expired order on screen: the order with it,
+  /// or why not. Null when nothing was asked: no order, or an action running.
+  Future<Result<Order, TransactionFailure>?> refreshOrderPrice() =>
+      _runOrderAction(_refreshTransactionOrderUsecase.execute);
+
+  /// Cancels the order on screen: the cancelled order, or why not. Null when
+  /// nothing was asked.
+  Future<Result<Order, TransactionFailure>?> cancelOrder() => _runOrderAction(
+    (order) => _cancelTransactionOrderUsecase.execute(order.orderId),
+  );
+
+  /// Only an order that can no longer be refreshed stays in the state: the
+  /// page explains it for as long as it shows. Any other failure is the
+  /// caller's to show once.
+  Future<Result<Order, TransactionFailure>?> _runOrderAction(
+    Future<Result<Order, TransactionFailure>> Function(Order order) run,
+  ) async {
+    final order = state.transaction?.order;
+    if (order == null || state.isOrderActionRunning) return null;
+    emit(state.copyWith(isOrderActionRunning: true, failure: null));
+    final result = await run(order);
+    if (isClosed) return null;
+    switch (result) {
+      case Ok(:final value):
+        emit(state.copyWith(isOrderActionRunning: false));
+        showOrder(value);
+      case Err(failure: final TransactionOrderNotRefreshableFailure failure):
+        emit(state.copyWith(isOrderActionRunning: false, failure: failure));
+      case Err():
+        emit(state.copyWith(isOrderActionRunning: false));
+    }
+    return result;
   }
 
   /// Shows [transaction] as the caller already holds it, a history row for

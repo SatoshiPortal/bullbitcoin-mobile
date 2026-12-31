@@ -112,7 +112,10 @@ class _BullPaymentStepRailState extends State<BullPaymentStepRail>
     final success = widget.phase == BullPaymentPhase.success;
     final visualCurrent = _visualCurrent;
     final segments =
-        failed == null || progress.refund != null || progress.setup != null
+        failed == null ||
+            progress.refund != null ||
+            progress.setup != null ||
+            progress.exchange?.expired == true
         ? progress.total
         : failed + 1;
     final refundAt = switch (progress.refund) {

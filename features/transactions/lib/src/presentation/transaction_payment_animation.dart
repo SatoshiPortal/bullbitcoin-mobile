@@ -16,6 +16,7 @@ import 'package:swaps/swaps.dart';
 import 'package:transactions/payment_status.dart';
 import 'package:transactions/src/domain/entities/transaction.dart';
 import 'package:transactions/src/domain/entities/wallet_transaction.dart';
+import 'package:transactions/src/domain/transaction_failure.dart';
 import 'package:transactions/src/domain/transaction_payment_projection.dart';
 import 'package:transactions/src/domain/transaction_settlement.dart';
 import 'package:transactions/src/presentation/blocs/transaction_details/transaction_details_cubit.dart';
@@ -199,6 +200,7 @@ TransactionPaymentAnimation? transactionPaymentAnimation(
     paying: paying,
     payinSent: payinSent,
     payjoinRequested: payjoinRequested,
+    notRefreshable: state.failure is TransactionOrderNotRefreshableFailure,
   );
   if (exchange != null) return exchange;
   final payjoin = transaction.payjoin;

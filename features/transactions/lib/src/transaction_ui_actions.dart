@@ -15,6 +15,10 @@ final class TransactionUiActions {
   final Widget Function(BuildContext, String orderId) accelerateOrder;
   final void Function(BuildContext, String orderId) withdrawInstantly;
   final void Function(BuildContext, FiatPaymentOrder) showReceipt;
+
+  /// Opens the page an order that is not paid for is confirmed or paid from,
+  /// and completes once the user is back.
+  final Future<void> Function(BuildContext, Order) reviewOrder;
   final void Function(BuildContext, String draft)? askAboutOrder;
   final BullShareIdentifier? shareIdentifier;
   final String? Function(BuildContext, int)? watchFiatAmount;
@@ -39,6 +43,7 @@ final class TransactionUiActions {
     required this.accelerateOrder,
     required this.withdrawInstantly,
     required this.showReceipt,
+    required this.reviewOrder,
     this.askAboutOrder,
     this.shareIdentifier,
     this.watchFiatAmount,

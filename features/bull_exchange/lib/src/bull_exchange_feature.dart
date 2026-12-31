@@ -36,6 +36,7 @@ import 'limit_orders/limit_order_creation_route.dart';
 import 'limit_orders/limit_orders_management.dart';
 import 'pay/mount_pay.dart';
 import 'payin/exchange_payin_host.dart';
+import 'reopen/mount_reopen.dart';
 import 'sell/mount_sell.dart';
 import 'settings/exchange_settings_route.dart';
 import 'settings/exchange_settings_router.dart';
@@ -88,6 +89,7 @@ final class BullExchangeFeature {
   final GoRoute? dcaRoute;
   final GoRoute? sellRoute;
   final GoRoute? payRoute;
+  final GoRoute? reopenRoute;
 
   const BullExchangeFeature._(
     this.routes,
@@ -105,6 +107,7 @@ final class BullExchangeFeature {
     this.dcaRoute,
     this.sellRoute,
     this.payRoute,
+    this.reopenRoute,
   );
 
   /// Mounts every Exchange journey over the opened [exchange] capability.
@@ -330,5 +333,6 @@ BullExchangeFeature mountBullExchange({
     purchases == null ? null : mountDca(purchases),
     payins == null ? null : mountSell(payins),
     payins == null ? null : mountPay(payins),
+    payins == null ? null : mountReopen(payins),
   );
 }

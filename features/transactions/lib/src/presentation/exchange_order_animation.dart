@@ -33,13 +33,15 @@ _Caption _caption(String headline, {String? line, String? details}) => (
 ///
 /// [paying] is set while this app confirms or pays the order, [payinSent] once
 /// it broadcast the payin and [payjoinRequested] once a Payjoin session holds
-/// it, all before the exchange reports them.
+/// it, all before the exchange reports them. [notRefreshable] is set once the
+/// exchange had no new price for it.
 TransactionPaymentAnimation? exchangeOrderAnimation(
   TransactionPaymentProjection payment,
   TransactionsLocalizations labels, {
   required bool paying,
   required bool payinSent,
   required bool payjoinRequested,
+  required bool notRefreshable,
 }) {
   final transaction = payment.transaction;
   final order = transaction?.order;
@@ -84,13 +86,20 @@ TransactionPaymentAnimation? exchangeOrderAnimation(
     progress: status.progress([
       for (final (i, step) in status.steps.indexed)
         i == status.completed && status.phase == BullPaymentPhase.failed
-            ? labels.paymentStatusFailed
+            ? switch (status.stage) {
+                ExchangeOrderStage.expired => labels.paymentOrderStepExpired,
+                ExchangeOrderStage.cancelled =>
+                  labels.paymentOrderStepCancelled,
+                _ => labels.paymentStatusFailed,
+              }
             : _step(step, labels),
     ]),
     orderStage: status.stage,
     status: TransactionPaymentText.text(caption.headline),
     statusLine: caption.line,
-    explanation: caption.details,
+    explanation: notRefreshable && status.stage == ExchangeOrderStage.expired
+        ? TransactionPaymentText.text(labels.paymentOrderNotRefreshable)
+        : caption.details,
     title: TransactionPaymentText.word(
       buy
           ? TransactionPaymentWord.titleBuy

@@ -1561,7 +1561,7 @@
   "@paymentOrderBuyPayoutFailedDetails": {
     "description": "Under Payout failed, for any other buy"
   },
-  "paymentOrderBuyExpiredDetails": "It wasn’t confirmed in time. You haven’t been charged.",
+  "paymentOrderBuyExpiredDetails": "It wasn’t confirmed in time. You haven’t been charged. Refresh the exchange rate to get a new price.",
   "@paymentOrderBuyExpiredDetails": {
     "description": "Under Order expired"
   },
@@ -1607,7 +1607,7 @@
   "@paymentOrderAwaitingPaymentDetails": {
     "description": "Under Awaiting payment"
   },
-  "paymentOrderDeadlineExpiredDetails": "Your order has timed out. If you’ve already sent your bitcoin, ask us about this order.",
+  "paymentOrderDeadlineExpiredDetails": "Your order has timed out. Refresh the exchange rate to get a new price. If you’ve already sent your bitcoin, ask us about this order.",
   "@paymentOrderDeadlineExpiredDetails": {
     "description": "Under Deadline expired"
   },
@@ -1737,5 +1737,53 @@
         "example": "Bitcoin"
       }
     }
+  },
+  "paymentOrderStepExpired": "Expired",
+  "@paymentOrderStepExpired": {
+    "description": "Payment animation: the step an order expired at"
+  },
+  "paymentOrderStepCancelled": "Cancelled",
+  "@paymentOrderStepCancelled": {
+    "description": "Payment animation: the step an order was cancelled at"
+  },
+  "paymentOrderNotRefreshable": "This order can no longer be refreshed. Cancel it and place a new order, or contact support.",
+  "@paymentOrderNotRefreshable": {
+    "description": "Payment status: an expired order the exchange has no new price for"
+  },
+  "paymentOrderRefreshRate": "Refresh exchange rate",
+  "@paymentOrderRefreshRate": {
+    "description": "Button: get a new price for an expired order"
+  },
+  "paymentOrderRefreshing": "Refreshing…",
+  "@paymentOrderRefreshing": {
+    "description": "Button, disabled: the new price of an order is being read"
+  },
+  "paymentOrderReview": "Review order",
+  "@paymentOrderReview": {
+    "description": "Button: open the confirmation page of an order that is not paid for"
+  },
+  "paymentOrderViewInvoice": "View invoice",
+  "@paymentOrderViewInvoice": {
+    "description": "Button: open the invoice of an order paid from another wallet"
+  },
+  "paymentOrderCancel": "Cancel order",
+  "@paymentOrderCancel": {
+    "description": "Button: cancel an order that is not paid for"
+  },
+  "paymentOrderKeep": "Keep order",
+  "@paymentOrderKeep": {
+    "description": "Button: leave the cancel question without cancelling"
+  },
+  "paymentOrderCancelTitle": "Cancel your order?",
+  "@paymentOrderCancelTitle": {
+    "description": "Title of the question asked before an order is cancelled"
+  },
+  "paymentOrderCancelBuyMessage": "You haven’t been charged. This can’t be undone.",
+  "@paymentOrderCancelBuyMessage": {
+    "description": "Asked before a buy order is cancelled"
+  },
+  "paymentOrderCancelPayinMessage": "Don’t cancel if you’ve already sent the bitcoin. This can’t be undone.",
+  "@paymentOrderCancelPayinMessage": {
+    "description": "Asked before a sell or pay order is cancelled"
   }
 }
