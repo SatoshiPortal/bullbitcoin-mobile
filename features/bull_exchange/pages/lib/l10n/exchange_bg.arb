@@ -1141,5 +1141,6 @@
   "payRecipientLabel": "Етикет на получателя",
   "exchangeSeeTradeDetails": "Виж подробностите за сделката",
   "dcaConfirmNetworkBitcoin": "Bitcoin",
-  "dcaConfirmNetworkLiquid": "Liquid"
+  "dcaConfirmNetworkLiquid": "Liquid",
+  "exchangeShowAllBalances": "Покажи всички баланси, още {count}"
 }

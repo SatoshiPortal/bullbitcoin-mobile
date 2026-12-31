@@ -3910,5 +3910,15 @@
   "recipientsChooseCountry": "Choose a country",
   "@recipientsChooseCountry": {
     "description": "Placeholder shown in the country selector when no country is selected"
+  },
+  "exchangeShowAllBalances": "Show all balances, {count} more",
+  "@exchangeShowAllBalances": {
+    "description": "Exchange home: screen reader name of the +N label under the balance, which opens the list of every balance",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
   }
 }

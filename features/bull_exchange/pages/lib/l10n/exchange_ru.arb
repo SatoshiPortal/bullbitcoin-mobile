@@ -900,5 +900,6 @@
   "payRecipientLabel": "Метка получателя",
   "exchangeSeeTradeDetails": "Детали сделки",
   "dcaConfirmNetworkBitcoin": "Bitcoin",
-  "dcaConfirmNetworkLiquid": "Жидкость"
+  "dcaConfirmNetworkLiquid": "Жидкость",
+  "exchangeShowAllBalances": "Показать все балансы, ещё {count}"
 }

@@ -1231,5 +1231,6 @@
   "payRecipientLabel": "تسمية المستلم",
   "exchangeSeeTradeDetails": "عرض تفاصيل الصفقة",
   "dcaConfirmNetworkBitcoin": "Bitcoin",
-  "dcaConfirmNetworkLiquid": "سائل"
+  "dcaConfirmNetworkLiquid": "سائل",
+  "exchangeShowAllBalances": "عرض كل الأرصدة، {count} أخرى"
 }

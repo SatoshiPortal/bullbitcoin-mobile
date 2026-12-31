@@ -1144,5 +1144,6 @@
   "exchangeCopyAmount": "Kopírovat částku",
   "payPaymentMethod": "Platební metoda",
   "payRecipientLabel": "Štítek příjemce",
-  "exchangeSeeTradeDetails": "Zobrazit podrobnosti obchodu"
+  "exchangeSeeTradeDetails": "Zobrazit podrobnosti obchodu",
+  "exchangeShowAllBalances": "Zobrazit všechny zůstatky, {count} dalších"
 }

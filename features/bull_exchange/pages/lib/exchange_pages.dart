@@ -26,7 +26,7 @@ export 'src/exchange_auto_buy_page.dart'
 export 'src/exchange_dashboard_cards.dart'
     show ExchangeDashboardToggleTile, ExchangeLimitOrdersRow;
 export 'src/exchange_dashboard_page.dart'
-    show ExchangeDashboardPage, ExchangeDashboardTop;
+    show ExchangeDashboardBalance, ExchangeDashboardPage, ExchangeDashboardTop;
 export 'src/exchange_default_wallets_page.dart'
     show
         ExchangeDefaultWalletEditPage,

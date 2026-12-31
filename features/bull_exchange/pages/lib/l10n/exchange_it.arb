@@ -923,5 +923,6 @@
   "payRecipientLabel": "Etichetta del destinatario",
   "exchangeSeeTradeDetails": "Vedi i dettagli dell’operazione",
   "dcaConfirmNetworkBitcoin": "Bitcoin",
-  "dcaConfirmNetworkLiquid": "Liquid"
+  "dcaConfirmNetworkLiquid": "Liquid",
+  "exchangeShowAllBalances": "Mostra tutti i saldi, altri {count}"
 }
