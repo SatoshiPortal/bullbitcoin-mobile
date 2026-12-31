@@ -8,10 +8,8 @@ import 'package:meta/meta.dart';
 class SelectBestWalletUsecase {
   SelectBestWalletUsecase();
 
-  /// Logs once, for the outcome the caller actually gets. The individual
-  /// attempts stay silent: `_selectLiquidThenBitcoin` runs two of them, so
-  /// logging per attempt reported a warning for a selection that then
-  /// succeeded, and two warnings for one that failed.
+  /// Logs once, for the outcome the caller actually gets: a first attempt
+  /// that failed before another one succeeded is not a warning.
   ///
   /// [recipientWalletId] names the user's own wallet the payment goes to
   /// ("Send to one of my wallets"). Moving funds into a wallet means paying
@@ -73,23 +71,17 @@ class SelectBestWalletUsecase {
   }) {
     switch (request) {
       case BitcoinPaymentRequest(:final isTestnet):
-        return _selectBestWallet(
-          amountSat ?? 0,
+        return _selectBestWallet(amountSat ?? 0, [
           (wallet) => wallet.isBitcoin && _isOnEnvironment(wallet, isTestnet),
-          wallets,
-        );
+        ], wallets);
       case LiquidPaymentRequest(:final isTestnet):
-        return _selectBestWallet(
-          amountSat ?? 0,
+        return _selectBestWallet(amountSat ?? 0, [
           (wallet) => wallet.isLiquid && _isOnEnvironment(wallet, isTestnet),
-          wallets,
-        );
+        ], wallets);
       case Bip21PaymentRequest(:final network):
-        return _selectBestWallet(
-          amountSat ?? request.amountSat ?? 0,
+        return _selectBestWallet(amountSat ?? request.amountSat ?? 0, [
           (wallet) => wallet.network == network,
-          wallets,
-        );
+        ], wallets);
       case Bolt11PaymentRequest(:final amountSat, :final isTestnet):
         // Liquid first for the cheaper swap; fall back to Bitcoin when Liquid
         // cannot cover it.
@@ -120,44 +112,40 @@ class SelectBestWalletUsecase {
     int amountSat,
     bool Function(SendSource wallet) isOnEnvironment,
     List<SendSource> wallets,
-  ) {
-    final liquid = _selectBestWallet(
-      amountSat,
-      (wallet) => wallet.isLiquid && isOnEnvironment(wallet),
-      wallets,
-    );
-    if (liquid case Ok()) return liquid;
-    return _selectBestWallet(
-      amountSat,
-      (wallet) => wallet.isBitcoin && isOnEnvironment(wallet),
-      wallets,
-    );
-  }
+  ) => _selectBestWallet(amountSat, [
+    (wallet) => wallet.isLiquid && isOnEnvironment(wallet),
+    (wallet) => wallet.isBitcoin && isOnEnvironment(wallet),
+  ], wallets);
 
+  /// The first wallet that covers [satoshis], trying each of [preferences]
+  /// in turn, its default wallet first. Only when none of them can does any
+  /// other wallet do.
   Result<SendSource, SendFailure> _selectBestWallet(
     int satoshis,
-    bool Function(SendSource wallet) isCandidate,
+    List<bool Function(SendSource wallet)> preferences,
     List<SendSource> wallets,
   ) {
-    // Default first
-    for (final w in wallets) {
-      final balance = w.balanceSat;
-      if (balance == null) continue;
-      if (w.isDefault &&
-          isCandidate(w) &&
-          w.signsLocally &&
-          balance.toInt() > satoshis &&
-          balance.toInt() != 0) {
-        return Ok(w);
+    for (final isCandidate in preferences) {
+      // Default first
+      for (final w in wallets) {
+        final balance = w.balanceSat;
+        if (balance == null) continue;
+        if (w.isDefault &&
+            isCandidate(w) &&
+            w.signsLocally &&
+            balance.toInt() > satoshis &&
+            balance.toInt() != 0) {
+          return Ok(w);
+        }
       }
-    }
 
-    // Any wallet with enough funds from the same network
-    for (final w in wallets) {
-      final balance = w.balanceSat;
-      if (balance == null) continue;
-      if (isCandidate(w) && balance.toInt() > satoshis && w.signsLocally) {
-        return Ok(w);
+      // Any wallet with enough funds from the same network
+      for (final w in wallets) {
+        final balance = w.balanceSat;
+        if (balance == null) continue;
+        if (isCandidate(w) && balance.toInt() > satoshis && w.signsLocally) {
+          return Ok(w);
+        }
       }
     }
 
