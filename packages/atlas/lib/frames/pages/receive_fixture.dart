@@ -251,6 +251,7 @@ class ReceiveSettingsSheetFixture extends StatelessWidget {
     this.note = '',
     this.noteError,
     this.inline = false,
+    this.amount,
   });
 
   /// Drawn inside the QR page's "More options", as the app does.
@@ -262,6 +263,7 @@ class ReceiveSettingsSheetFixture extends StatelessWidget {
   final VoidCallback onOpenPayjoinSettings;
   final String note;
   final ReceiveNoteError? noteError;
+  final Widget? amount;
 
   @override
   Widget build(BuildContext context) {
@@ -279,6 +281,7 @@ class ReceiveSettingsSheetFixture extends StatelessWidget {
         messageError: noteError,
         onMessageChanged: _inertEntry,
         suggestions: const [],
+        amount: amount,
         payjoin: payjoin == null
             ? null
             : ReceivePayjoinTile(
@@ -289,11 +292,12 @@ class ReceiveSettingsSheetFixture extends StatelessWidget {
                 onLongPress: onOpenPayjoinSettings,
               ),
         newAddress: switch ((address, rotate)) {
-          (final _?, final onTap?) when inline => ReceiveAddressNumberRow(
-            addressIndex: addressIndex,
-            path: "m/84'/0'/0'/0/$addressIndex",
-            onNewAddress: onTap,
-          ),
+          (final _?, final onTap?) when inline || addressIndex > 0 =>
+            ReceiveAddressNumberRow(
+              addressIndex: addressIndex,
+              path: "m/84'/0'/0'/0/$addressIndex",
+              onNewAddress: onTap,
+            ),
           (final value?, final onTap?) => ReceiveNewAddressTile(
             address: value,
             onTap: onTap,
@@ -436,31 +440,6 @@ class ReceiveOnchainFixture extends StatelessWidget {
         addressText: address,
         onOpenAddress: openAddress,
         onCopyAddress: copyAddress,
-        amountInput: ReceiveAmountRequestRow(
-          sats: requested ? _requestedSats : null,
-          onTap: () => ReceiveAmountRequestSheet.show(
-            context,
-            child: Builder(
-              builder: (sheetContext) => ReceiveAmountRequestSheet(
-                amountInput: AtlasAmountPreview(
-                  initialSat: requested ? _requestedSats : null,
-                  editable: true,
-                  builder: (controller) => ReceiveAmountField(
-                    controller:
-                        controller ??
-                        (throw StateError('Missing preview controller')),
-                    readOnly: false,
-                    isLiquid: liquid,
-                    defaultCurrencyCode: 'USD',
-                    currencies: receiveQuotes,
-                    onEntryChanged: _inertEntry,
-                  ),
-                ),
-                onDone: () => Navigator.of(sheetContext).pop(),
-              ),
-            ),
-          ),
-        ),
         advancedSettings: ReceiveSettingsSheetFixture(
           inline: true,
           address: address,
@@ -472,6 +451,31 @@ class ReceiveOnchainFixture extends StatelessWidget {
           onOpenPayjoinSettings: () => AtlasLink.follow(
             context,
             AtlasNavigationAction.openReceivePayjoinSettings,
+          ),
+          amount: ReceiveAmountRequestRow(
+            sats: requested ? _requestedSats : null,
+            onTap: () => ReceiveAmountRequestSheet.show(
+              context,
+              child: Builder(
+                builder: (sheetContext) => ReceiveAmountRequestSheet(
+                  amountInput: AtlasAmountPreview(
+                    initialSat: requested ? _requestedSats : null,
+                    editable: true,
+                    builder: (controller) => ReceiveAmountField(
+                      controller:
+                          controller ??
+                          (throw StateError('Missing preview controller')),
+                      readOnly: false,
+                      isLiquid: liquid,
+                      defaultCurrencyCode: 'USD',
+                      currencies: receiveQuotes,
+                      onEntryChanged: _inertEntry,
+                    ),
+                  ),
+                  onDone: () => Navigator.of(sheetContext).pop(),
+                ),
+              ),
+            ),
           ),
         ),
       ),

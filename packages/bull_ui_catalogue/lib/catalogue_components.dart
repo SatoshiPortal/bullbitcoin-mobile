@@ -696,6 +696,9 @@ List<Component<Widget, StoryArgs<Widget>>> catalogueComponents() => [
   Component(
     name: 'Receive',
     path: 'Pages',
-    stories: [CatalogueStory(name: 'Bitcoin receive', builder: bitcoinReceive)],
+    stories: [
+      CatalogueStory(name: 'Bitcoin receive', builder: bitcoinReceive),
+      CatalogueStory(name: 'Grouped options', builder: receiveFieldGroup),
+    ],
   ),
 ];

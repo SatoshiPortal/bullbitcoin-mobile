@@ -74,6 +74,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullDetailsTableItem,
         BullDropdown,
         BullFadingLinearProgress,
+        BullFieldGroup,
         BullValueSheet,
         BullListRow,
         BullMultiSegmented,
@@ -5617,6 +5618,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ReceiveAdvancedSettingsSheet), findsOneWidget);
       expect(find.text('PRIVATE LABEL'), findsOneWidget);
+      final group = find.byType(BullFieldGroup);
+      expect(group, findsOneWidget);
+      expect(
+        find.descendant(
+          of: group,
+          matching: find.byType(ReceiveAmountRequestRow),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Applies to all your receives'), findsOneWidget);
       expect(
         tester.getTopLeft(find.text('Payjoin')).dy,

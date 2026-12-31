@@ -1,3 +1,4 @@
+import 'package:bull_ui/src/layout/bull_field_group.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:bull_ui/src/theme/bull_shapes.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,7 +41,9 @@ class BullBorderedTile extends StatelessWidget {
     final decoration = BoxDecoration(
       color: backgroundColor ?? colors.surface,
       borderRadius: BorderRadius.circular(context.bullShapes.card),
-      border: Border.all(color: colors.border),
+      border: BullFieldGroup.suppliesOutline(context)
+          ? null
+          : Border.all(color: colors.border),
     );
     final body = Padding(padding: padding, child: child);
 

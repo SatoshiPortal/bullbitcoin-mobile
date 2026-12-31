@@ -98,6 +98,8 @@ In a boxed text editor, the in-box label matches the active outline while editin
 
 **Controls** — `BullSegmented`, `BullSwitch`.
 
+`BullFieldGroup` places related fields and tiles on one attached surface with 64 dp minimum rows and hairline dividers, without combining their semantics or hiding field focus and errors.
+
 **Filters** — `BullFilterButton`, `BullFilterSheet`, `BullFilterGroup`: every list filter opens the same sheet, which applies live.
 
 **Feedback** — `BullRefreshIndicator`, `BullShimmerBox`/`BullShimmerLine`,

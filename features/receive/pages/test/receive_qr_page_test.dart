@@ -8,10 +8,14 @@ import 'package:receive_pages/receive_pages.dart'
         ReceiveFeeWarningKind,
         ReceiveFeesSection,
         ReceiveInvoiceData,
+        ReceiveLabelsField,
         ReceiveLocalizations,
         ReceiveNetworkMethod,
         ReceiveNetworkPage,
         ReceiveNewAddressTile,
+        ReceiveNoteTooLong,
+        ReceivePayjoinSubtitle,
+        ReceivePayjoinTile,
         ReceiveQrPage,
         ReceiveScaffoldPage;
 import 'package:bull_ui/bull_ui.dart';
@@ -28,8 +32,10 @@ Future<void> _pump(
   WidgetTester tester,
   Widget child, {
   bool showAmounts = false,
+  double width = 390,
+  double scale = 1,
 }) async {
-  tester.view.physicalSize = const Size(390, 844);
+  tester.view.physicalSize = Size(width, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
@@ -42,6 +48,11 @@ Future<void> _pump(
         ReceiveLocalizations.delegate,
         ...bullUiLocalizationsDelegates,
       ],
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(scale)),
+        child: child ?? const SizedBox.shrink(),
+      ),
       home: showAmounts
           ? BullAmountScope(
               snapshot: const BullAmountSnapshot(
@@ -75,6 +86,158 @@ void _testSemantics(
 void _noop() {}
 
 void main() {
+  for (final (inline, amount, payjoin, address, replaceLabel) in [
+    (true, true, true, true, false),
+    (false, true, true, true, false),
+    (true, true, false, true, false),
+    (true, true, true, false, false),
+    (true, false, false, false, false),
+    (true, true, false, false, true),
+  ]) {
+    testWidgets(
+      'options share one card ($inline, $amount, $payjoin, $address, $replaceLabel)',
+      (tester) async {
+        final controller = TextEditingController();
+        final focus = FocusNode();
+        addTearDown(controller.dispose);
+        addTearDown(focus.dispose);
+        await _pump(
+          tester,
+          Scaffold(
+            body: ReceiveAdvancedSettingsSheet(
+              inline: inline,
+              onClose: _noop,
+              message: controller,
+              messageFocus: focus,
+              messageReadOnly: false,
+              onMessageChanged: (_) {},
+              suggestions: const [],
+              amount: amount
+                  ? const ReceiveAmountRequestRow(sats: null, onTap: _noop)
+                  : null,
+              labels: replaceLabel
+                  ? const ReceiveLabelsField(labels: ['Lunch'], onTap: _noop)
+                  : null,
+              payjoin: payjoin
+                  ? ReceivePayjoinTile(
+                      topGap: 0,
+                      subtitle: ReceivePayjoinSubtitle.global,
+                      enabled: false,
+                      onChanged: (_) {},
+                    )
+                  : null,
+              newAddress: address
+                  ? const ReceiveAddressNumberRow(
+                      addressIndex: 1,
+                      path: "m/84'/0'/0'/0/1",
+                      onNewAddress: _noop,
+                    )
+                  : null,
+            ),
+          ),
+        );
+        final card = find.byType(BullFieldGroup);
+        expect(card, findsOneWidget);
+        final group = tester.widget<BullFieldGroup>(card);
+        final rows = [
+          for (final row in group.rows) tester.getRect(find.byWidget(row)),
+        ];
+        expect(
+          rows.length,
+          1 + (amount ? 1 : 0) + (payjoin ? 1 : 0) + (address ? 1 : 0),
+        );
+        expect(
+          tester.getRect(card).left,
+          rows.first.left - BullSizes.borderHairline,
+        );
+        final dividers = find.descendant(
+          of: card,
+          matching: find.byType(Divider),
+        );
+        expect(dividers, findsNWidgets(rows.length - 1));
+        for (var i = 0; i < rows.length; i++) {
+          expect(rows[i].left, rows.first.left);
+          expect(rows[i].right, rows.first.right);
+          expect(rows[i].height, greaterThanOrEqualTo(BullSizes.input));
+          if (i == 0) continue;
+          final divider = tester.getRect(dividers.at(i - 1));
+          expect(divider.top, rows[i - 1].bottom);
+          expect(divider.height, BullSizes.borderHairline);
+          expect(divider.bottom, rows[i].top);
+        }
+        expect(find.text('PRIVATE LABEL'), findsOneWidget);
+        expect(
+          find.byType(EditableText),
+          replaceLabel ? findsNothing : findsOneWidget,
+        );
+        expect(
+          find.text('Lunch'),
+          replaceLabel ? findsOneWidget : findsNothing,
+        );
+      },
+    );
+  }
+
+  _testSemantics(
+    'grouped note error remains accessible at 320 dp and 1.3 scale',
+    (tester) async {
+      final controller = TextEditingController(text: 'Lunch');
+      final focus = FocusNode();
+      addTearDown(controller.dispose);
+      addTearDown(focus.dispose);
+      await _pump(
+        tester,
+        Scaffold(
+          body: ReceiveAdvancedSettingsSheet(
+            inline: true,
+            onClose: _noop,
+            message: controller,
+            messageFocus: focus,
+            messageReadOnly: false,
+            messageError: const ReceiveNoteTooLong(maxLength: 50),
+            onMessageChanged: (_) {},
+            suggestions: const [],
+            amount: const ReceiveAmountRequestRow(sats: null, onTap: _noop),
+            payjoin: ReceivePayjoinTile(
+              topGap: 0,
+              subtitle: ReceivePayjoinSubtitle.global,
+              enabled: false,
+              onChanged: (_) {},
+            ),
+            newAddress: const ReceiveAddressNumberRow(
+              addressIndex: 1,
+              path: "m/84'/0'/0'/0/1",
+              onNewAddress: _noop,
+            ),
+          ),
+        ),
+        width: 320,
+        scale: 1.3,
+      );
+      final caption = find.text('PRIVATE LABEL');
+      final error = find.text('Note must be 50 characters or fewer');
+      final card = find.byType(BullFieldGroup);
+      expect(
+        tester.getRect(card).contains(tester.getRect(error).center),
+        isTrue,
+      );
+      expect(
+        find.bySemanticsLabel(RegExp('Note must be 50 characters or fewer')),
+        findsWidgets,
+      );
+      expect(
+        tester.widget<Text>(caption).style?.color,
+        testBullTheme.textMuted,
+      );
+      await tester.tap(find.byType(EditableText));
+      await tester.pumpAndSettle();
+      expect(tester.widget<Text>(caption).style?.color, testBullTheme.error);
+      expect(tester.takeException(), isNull);
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    },
+  );
+
   testWidgets('the receive amount request uses a neutral caption when set', (
     tester,
   ) async {

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../buttons/bull_button_case.dart';
 import '../layout/bull_attached_card.dart';
+import '../layout/bull_field_group.dart';
 import '../layout/gap.dart';
 import '../theme/bull_icon.dart';
 import '../theme/bull_shapes.dart';
@@ -230,6 +231,9 @@ final class InputFrame extends StatelessWidget {
 
   Widget _build(BuildContext context, bool hasEditorFocus) {
     final colors = context.bull;
+    final idleOutline = BullFieldGroup.suppliesOutline(context)
+        ? colors.transparent
+        : colors.border;
     final label = this.label;
     final caption = label == null || label.trim().isEmpty
         ? null
@@ -343,7 +347,7 @@ final class InputFrame extends StatelessWidget {
           );
           final border = _InputOutline(
             borderRadius: corners,
-            side: BorderSide(color: colors.border),
+            side: BorderSide(color: idleOutline),
             divider: action == null ? null : colors.outlineVariant,
             rtl: Directionality.of(context) == TextDirection.rtl,
           );
@@ -476,7 +480,7 @@ final class InputFrame extends StatelessWidget {
         ? colors.error
         : showFocusBorder
         ? colors.text
-        : colors.border;
+        : idleOutline;
     final hasCaptionedLink =
         valueLink && stackedCaption != null && value != null;
     final verticalInset = hasCaptionedLink

@@ -234,6 +234,7 @@ export 'src/feedback/bull_transaction_skeleton.dart';
 
 // Layout.
 export 'src/layout/bull_carousel.dart';
+export 'src/layout/bull_field_group.dart' show BullFieldGroup;
 export 'src/layout/bull_after_route_transition.dart';
 export 'src/layout/bull_stream_value_builder.dart';
 export 'src/layout/bull_header_background.dart';

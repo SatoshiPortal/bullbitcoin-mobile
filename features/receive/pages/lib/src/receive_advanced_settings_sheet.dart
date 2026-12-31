@@ -159,7 +159,7 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
             icon: BullIcons.chatBubbleOutline,
             title: messageLabel,
           ),
-        labels ?? input,
+        BullFieldGroup(rows: [?amount, labels ?? input, ?payjoin, ?newAddress]),
         // Earlier notes, as chips that fill the field.
         if (labels == null && !messageReadOnly && suggestions.isNotEmpty)
           Padding(
@@ -178,11 +178,7 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
               ],
             ),
           ),
-        if (amount case final amount?) ...[const Gap(gap), amount],
-        if (payjoin case final payjoin?) ...[const Gap(gap), payjoin],
-        const Gap(gap),
-        ?newAddress,
-        ?verification,
+        if (verification case final notice?) ...[const Gap(gap), notice],
       ],
     );
     return inline
@@ -371,7 +367,11 @@ class ReceivePayjoinTile extends StatelessWidget {
                   ),
                 ),
                 const Gap(BullSpacing.xs),
-                BullSwitch(value: enabled && !needsFunds, onChanged: onChanged),
+                BullSwitch(
+                  value: enabled && !needsFunds,
+                  onChanged: onChanged,
+                  semanticLabel: loc.receivePayjoinQrBadge,
+                ),
               ],
             ),
           ),
