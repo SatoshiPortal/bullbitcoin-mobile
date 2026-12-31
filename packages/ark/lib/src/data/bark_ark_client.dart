@@ -1365,10 +1365,12 @@ final class BarkArkClient implements ArkClient {
                       !v.pendingRound,
                 ),
               ) &&
-              // A failed movement gave back every VTXO that is spendable.
+              // A failed movement gave back every VTXO that is spendable, and
+              // an exit says nothing about a payment.
               !snapshot.movements.any(
                 (m) =>
                     m.status != ArkMovementStatus.failed &&
+                    m.kind != ArkMovementKind.exit &&
                     m.inputVtxoIds.any(operation.actualIds.contains),
               )) {
             settled.add(

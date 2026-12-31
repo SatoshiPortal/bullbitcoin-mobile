@@ -146,9 +146,12 @@ void main() {
   }
   ArkOperationStatus statusOf(ArkSnapshot snapshot) =>
       snapshot.operations.singleWhere((o) => o.id == 'unknown').status;
-  ArkMovement movement(ArkMovementStatus status) => ArkMovement(
+  ArkMovement movement(
+    ArkMovementStatus status, {
+    ArkMovementKind kind = ArkMovementKind.payment,
+  }) => ArkMovement(
     id: 'attempt',
-    kind: ArkMovementKind.payment,
+    kind: kind,
     status: status,
     amount: Sats.zero,
     fee: Sats.zero,
@@ -160,6 +163,14 @@ void main() {
     final pass = ok(await client.synchronize(account, renew: false));
     expect(statusOf(pass.snapshot), ArkOperationStatus.failed);
     expect(native.executes, 1);
+  });
+  test('an exit of its coins does not keep a refused payment open', () async {
+    await unknown('payment');
+    native.movementEvidence = [
+      movement(ArkMovementStatus.pending, kind: ArkMovementKind.exit),
+    ];
+    final pass = ok(await client.synchronize(account, renew: false));
+    expect(statusOf(pass.snapshot), ArkOperationStatus.failed);
   });
   for (final status in [
     ArkMovementStatus.pending,
