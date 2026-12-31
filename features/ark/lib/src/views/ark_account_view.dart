@@ -91,6 +91,24 @@ class _ArkAccountViewState extends State<ArkAccountView> {
     await owner.refresh(renew: false);
   }
 
+  /// Refreshes the account and reads the movement again; null when it could
+  /// not be read.
+  Future<ArkMovement?> _refreshMovement(
+    ArkCubit owner,
+    ArkAccountId account,
+    String id,
+  ) async {
+    await _refresh(owner, account);
+    if (!_bound(owner, account)) return null;
+    return switch (owner.state) {
+      ArkObserved(:final snapshot) when snapshot.account == account =>
+        snapshot.shownMovements
+            .where((movement) => movement.id == id)
+            .firstOrNull,
+      _ => null,
+    };
+  }
+
   @override
   void dispose() {
     unawaited(_subscription.cancel());
@@ -138,7 +156,10 @@ class _ArkAccountViewState extends State<ArkAccountView> {
       fiat: spendable == null ? null : arkFiat(context, spendable, price),
       activity: snapshot == null
           ? null
-          : ArkActivityList(movements: snapshot.shownMovements),
+          : ArkActivityList(
+              movements: snapshot.shownMovements,
+              onRefresh: (id) => _refreshMovement(owner, account, id),
+            ),
       onBack: () => Navigator.pop(context),
       onSend: () => _open(owner, account, _AccountAction.send),
       onReceive: () => _open(owner, account, _AccountAction.receive),

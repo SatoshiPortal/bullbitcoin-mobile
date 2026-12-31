@@ -70,7 +70,6 @@ export 'src/ark_movement_details_page.dart'
         ArkMovementDetailsPage,
         ArkMovementDetailsTitle,
         ArkMovementFeeRow,
-        ArkMovementStatusRow,
         ArkMovementTransactionRow,
         ArkMovementWalletRow;
 export 'src/ark_operation_review_page.dart'

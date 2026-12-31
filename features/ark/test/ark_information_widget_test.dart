@@ -17,6 +17,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
 import 'package:receive_pages/receive_pages.dart' show ReceiveLocalizations;
 import 'package:send_pages/send_pages.dart' show SendLocalizations;
+import 'package:transactions_pages/transactions_pages.dart'
+    show TransactionsLocalizations;
 
 import 'ark_operations_test.dart' show account;
 
@@ -45,6 +47,7 @@ Widget app(
     ArkLocalizations.delegate,
     ReceiveLocalizations.delegate,
     SendLocalizations.delegate,
+    TransactionsLocalizations.delegate,
     bullUiLocalizationsDelegate,
     ...GlobalMaterialLocalizations.delegates,
   ],

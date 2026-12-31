@@ -15,7 +15,14 @@ import 'views/ark_movement_details_view.dart';
 class ArkActivityList extends StatelessWidget {
   final List<ArkMovement> movements;
 
-  ArkActivityList({super.key, required List<ArkMovement> movements})
+  /// Refreshes Ark and returns the movement with this id as it is now.
+  final Future<ArkMovement?> Function(String id)? onRefresh;
+
+  ArkActivityList({
+    super.key,
+    required List<ArkMovement> movements,
+    this.onRefresh,
+  })
     // A Board left before funding moved nothing, so it is not activity.
     : movements = movements.where((m) => !m.isUnfundedBoard).toList();
 
@@ -58,7 +65,13 @@ class ArkActivityList extends StatelessWidget {
       ),
       onOpen: (index) => Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => ArkMovementDetailsView(movement: movements[index]),
+          builder: (_) => ArkMovementDetailsView(
+            movement: movements[index],
+            onRefresh: switch (onRefresh) {
+              final refresh? => () => refresh(movements[index].id),
+              null => null,
+            },
+          ),
         ),
       ),
     );

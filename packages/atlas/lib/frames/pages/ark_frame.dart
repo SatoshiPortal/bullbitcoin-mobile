@@ -255,13 +255,11 @@ class ArkFrame extends StatelessWidget {
                 sats: BigInt.from(150000),
                 hidden: AtlasWalletScope.of(context).hideAmounts,
                 unfundedBoard: false,
-                outcomeUnknown: false,
-                rows: const [
-                  ArkMovementWalletRow(incoming: true),
-                  ArkMovementStatusRow(ArkMovementDisplayStatus.successful),
-                ],
+                status: ArkMovementDisplayStatus.successful,
+                rows: const [ArkMovementWalletRow(incoming: true)],
               ),
               onClose: close,
+              onRefresh: simulateAtlasRefresh,
             )
           : ArkAccountPage(
               data: ArkAccountData(

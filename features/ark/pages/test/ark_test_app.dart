@@ -5,8 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart'
     show Locale, MaterialApp, Semantics, Size, ThemeData;
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 import 'package:receive_pages/receive_pages.dart' show ReceiveLocalizations;
 import 'package:send_pages/send_pages.dart' show SendLocalizations;
+import 'package:transactions_pages/transactions_pages.dart'
+    show TransactionsLocalizations;
 
 void expectOneRefreshAction(WidgetTester tester) {
   final actions = tester
@@ -22,6 +25,7 @@ Future<void> mountArk(
   WidgetTester tester,
   Widget page, {
   Locale? locale,
+  bool hideAmounts = false,
 }) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
@@ -34,10 +38,19 @@ Future<void> mountArk(
         ArkLocalizations.delegate,
         ReceiveLocalizations.delegate,
         SendLocalizations.delegate,
+        TransactionsLocalizations.delegate,
         ...bullUiLocalizationsDelegates,
       ],
       supportedLocales: BullUiLocalizations.supportedLocales,
-      home: page,
+      home: BullAmountScope(
+        snapshot: BullAmountSnapshot(
+          unit: BitcoinUnit.sats,
+          hideAmounts: hideAmounts,
+          isReady: true,
+        ),
+        writeUnit: (_) async => false,
+        child: page,
+      ),
     ),
   );
 }

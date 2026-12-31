@@ -1393,21 +1393,6 @@
   "@arkDetailsPayment": {
     "description": "Transaction details: Ark payment"
   },
-  "arkDetailsDate": "Date",
-  "@arkDetailsDate": {
-    "description": "Transaction details: Date"
-  },
-  "arkTransactionId": "Transaction ID",
-  "@arkTransactionId": {},
-  "arkMovementToWallet": "To wallet",
-  "@arkMovementToWallet": {
-    "description": "Ark movement details: the wallet receiving"
-  },
-  "arkMovementFromWallet": "From wallet",
-  "@arkMovementFromWallet": {
-    "description": "Ark movement details: the wallet sending"
-  },
-  "arkMovementAddress": "Address",
   "arkMovementStatus": "Status",
   "@arkMovementStatus": {
     "description": "Ark movement details: status row"

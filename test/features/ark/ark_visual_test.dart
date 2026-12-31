@@ -5,6 +5,8 @@ import 'package:bull_ui/app_theme.dart';
 import 'package:ark_pages/ark_pages.dart' show ArkLocalizations;
 import 'package:receive_pages/receive_pages.dart' show ReceiveLocalizations;
 import 'package:send_pages/send_pages.dart' show SendLocalizations;
+import 'package:transactions_pages/transactions_pages.dart'
+    show TransactionsLocalizations;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -57,6 +59,7 @@ void main() {
               ArkLocalizations.delegate,
               ReceiveLocalizations.delegate,
               SendLocalizations.delegate,
+              TransactionsLocalizations.delegate,
               BullUiLocalizations.delegate,
               ...GlobalMaterialLocalizations.delegates,
             ],

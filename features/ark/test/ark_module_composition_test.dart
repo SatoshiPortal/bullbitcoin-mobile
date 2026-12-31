@@ -36,6 +36,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
 import 'package:receive_pages/receive_pages.dart' show ReceiveLocalizations;
 import 'package:send_pages/send_pages.dart' show SendLocalizations;
+import 'package:transactions_pages/transactions_pages.dart'
+    show TransactionsLocalizations;
 
 import 'ark_account_view_test.dart' as account_test;
 import 'ark_exit_request_view_test.dart' as exit_input;
@@ -245,6 +247,7 @@ class Rig {
     localizationsDelegates: [
       ReceiveLocalizations.delegate,
       SendLocalizations.delegate,
+      TransactionsLocalizations.delegate,
       ...BullUiLocalizations.localizationsDelegates,
     ],
     supportedLocales: BullUiLocalizations.supportedLocales,

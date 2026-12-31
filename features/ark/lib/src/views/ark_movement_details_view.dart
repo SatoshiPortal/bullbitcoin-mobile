@@ -3,6 +3,8 @@ import 'package:ark/ark.dart';
 import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:primitives/primitives.dart';
+import 'package:transactions_pages/transactions_pages.dart'
+    show shareTransactionIdentifier;
 
 import '../ark_amount.dart';
 import '../domain/ark_fee_breakdown.dart';
@@ -10,7 +12,7 @@ import '../domain/ark_movement_direction.dart';
 import '../domain/resolve_ark_movement_address_usecase.dart';
 
 /// One observed Ark movement, without inventing a settlement or a date.
-class ArkMovementDetailsView extends StatelessWidget {
+class ArkMovementDetailsView extends StatefulWidget {
   final ArkMovement movement;
   final ResolveArkMovementAddressUsecase resolveAddress;
   final BullShareIdentifier shareIdentifier;
@@ -19,16 +21,41 @@ class ArkMovementDetailsView extends StatelessWidget {
   /// it, closing returns to the previous page.
   final VoidCallback? onClose;
 
+  /// Refreshes Ark and returns this movement as it is now, or null when it
+  /// could not be read; without it, pulling down changes nothing.
+  final Future<ArkMovement?> Function()? onRefresh;
+
   const ArkMovementDetailsView({
     super.key,
     required this.movement,
     this.onClose,
+    this.onRefresh,
     this.resolveAddress = const ResolveArkMovementAddressUsecase(),
     this.shareIdentifier = BullIdentifierShare.share,
   });
 
+  @override
+  State<ArkMovementDetailsView> createState() => _ArkMovementDetailsViewState();
+}
+
+class _ArkMovementDetailsViewState extends State<ArkMovementDetailsView> {
+  late ArkMovement _movement = widget.movement;
+
+  @override
+  void didUpdateWidget(ArkMovementDetailsView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.movement, widget.movement)) {
+      _movement = widget.movement;
+    }
+  }
+
+  Future<void> _refresh() async {
+    final fresh = await widget.onRefresh?.call();
+    if (mounted && fresh != null) setState(() => _movement = fresh);
+  }
+
   Future<void> _openDestination(BuildContext context, String address) async {
-    final destination = await resolveAddress.execute(address);
+    final destination = await widget.resolveAddress.execute(address);
     if (!context.mounted) return;
     final loc = context.loc;
     if (destination == null) {
@@ -51,6 +78,7 @@ class ArkMovementDetailsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.loc;
+    final movement = _movement;
     final incoming = switch (movement.displayDirection) {
       ArkMovementDirection.incoming => true,
       ArkMovementDirection.outgoing => false,
@@ -74,7 +102,7 @@ class ArkMovementDetailsView extends StatelessWidget {
     String formatFee(Sats fee) => incoming == false
         ? arkDetailsDebit(context, fee)
         : formatArkObservedSats(context, fee);
-    final close = onClose;
+    final close = widget.onClose;
     return PopScope<Object?>(
       // Opened from a finished flow: back goes home directly, never through
       // the flow's own screen.
@@ -103,7 +131,12 @@ class ArkMovementDetailsView extends StatelessWidget {
           sats: amount?.value,
           hidden: !arkAmountsVisible(context),
           unfundedBoard: movement.isUnfundedBoard,
-          outcomeUnknown: movement.status == ArkMovementStatus.unknown,
+          status: switch (movement.status) {
+            ArkMovementStatus.pending => ArkMovementDisplayStatus.pending,
+            ArkMovementStatus.successful => ArkMovementDisplayStatus.successful,
+            ArkMovementStatus.failed => ArkMovementDisplayStatus.failed,
+            ArkMovementStatus.unknown => ArkMovementDisplayStatus.unknown,
+          },
           notice: switch ((movement.kind, movement.status)) {
             (ArkMovementKind.expiryPayout, ArkMovementStatus.pending) =>
               ArkMovementDetailsNotice.payoutPending,
@@ -118,25 +151,10 @@ class ArkMovementDetailsView extends StatelessWidget {
             if (txid != null && txid.trim().isNotEmpty)
               ArkMovementTransactionRow(
                 transactionId: txid,
-                onTap: () => BullBottomSheet.show<void>(
-                  context: context,
-                  child: BullIdentifierSheet(
-                    title: l10n.transactionId,
-                    value: txid,
-                    copyLabel: l10n.copy,
-                    copiedMessage: l10n.copied,
-                    splitTransactionId: true,
-                    shareLabel: l10n.detailsShare,
-                    onShare: () async {
-                      final result = await shareIdentifier(context, txid);
-                      if (result is Err && context.mounted) {
-                        BullSnackBar.show(
-                          context,
-                          message: l10n.operationFailed,
-                        );
-                      }
-                    },
-                  ),
+                onShare: () => shareTransactionIdentifier(
+                  context,
+                  txid,
+                  share: widget.shareIdentifier,
                 ),
               ),
             // As the app's transaction details: money coming in
@@ -148,14 +166,6 @@ class ArkMovementDetailsView extends StatelessWidget {
                 address: address,
                 onTap: () => _openDestination(context, address),
               ),
-            if (movement.status != ArkMovementStatus.unknown)
-              ArkMovementStatusRow(switch (movement.status) {
-                ArkMovementStatus.pending => ArkMovementDisplayStatus.pending,
-                ArkMovementStatus.successful =>
-                  ArkMovementDisplayStatus.successful,
-                ArkMovementStatus.failed => ArkMovementDisplayStatus.failed,
-                ArkMovementStatus.unknown => ArkMovementDisplayStatus.unknown,
-              }),
             if (fees != null)
               ArkMovementFeeRow(
                 sats: fees.total.value,
@@ -176,6 +186,7 @@ class ArkMovementDetailsView extends StatelessWidget {
           ],
         ),
         onClose: close ?? () => Navigator.pop(context),
+        onRefresh: _refresh,
       ),
     );
   }

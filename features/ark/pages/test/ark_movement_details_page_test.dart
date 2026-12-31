@@ -9,10 +9,11 @@ ArkMovementDetailsPage _page({
   int sats = 125000,
   bool hidden = false,
   bool unfundedBoard = false,
-  bool outcomeUnknown = false,
+  ArkMovementDisplayStatus status = ArkMovementDisplayStatus.successful,
   bool? incoming = true,
   List<ArkMovementDetailRowData> rows = const [],
   VoidCallback? onClose,
+  Future<void> Function()? onRefresh,
 }) => ArkMovementDetailsPage(
   data: ArkMovementDetailsData(
     title: ArkMovementDetailsTitle.board,
@@ -20,37 +21,32 @@ ArkMovementDetailsPage _page({
     sats: BigInt.from(sats),
     hidden: hidden,
     unfundedBoard: unfundedBoard,
-    outcomeUnknown: outcomeUnknown,
+    status: status,
     rows: rows,
   ),
   onClose: onClose ?? () {},
+  onRefresh: onRefresh ?? () async {},
 );
 
 void main() {
-  testWidgets('movement details displays a resolved status and names Back', (
+  testWidgets('movement details displays a resolved status and names Close', (
     tester,
   ) async {
     var actions = 0;
-    await mountArk(
-      tester,
-      _page(
-        rows: const [ArkMovementStatusRow(ArkMovementDisplayStatus.successful)],
-        onClose: () => actions++,
-      ),
-    );
+    await mountArk(tester, _page(onClose: () => actions++));
     expect(find.text('+125,000'), findsOneWidget);
     expect(find.text('SATS'), findsOneWidget);
     expect(find.text('Completed'), findsOneWidget);
-    expect(find.byTooltip('Back'), findsOneWidget);
-    await tester.tap(find.byTooltip('Back'));
+    expect(find.byTooltip('Close'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
     expect(actions, 1);
   });
 
   testWidgets('hidden amounts and unfunded boards carry no sign', (
     tester,
   ) async {
-    await mountArk(tester, _page(hidden: true));
-    expect(find.text('••••'), findsOneWidget);
+    await mountArk(tester, _page(hidden: true), hideAmounts: true);
+    expect(find.text('**'), findsOneWidget);
     await mountArk(tester, _page(unfundedBoard: true));
     expect(find.text('125,000'), findsOneWidget);
   });
@@ -60,12 +56,12 @@ void main() {
     await mountArk(
       tester,
       _page(
-        outcomeUnknown: true,
+        status: ArkMovementDisplayStatus.unknown,
         rows: [
           ArkMovementDateRow(DateTime(2026, 12, 20, 19, 8)),
           ArkMovementTransactionRow(
             transactionId: '9f52dc08b371f4336f78a772bcf470ace23ae13404617ddcc0ade751a4074ef1',
-            onTap: () => taps.add('txid'),
+            onShare: () => taps.add('txid'),
           ),
           const ArkMovementWalletRow(incoming: true),
           ArkMovementFeeRow(
@@ -78,7 +74,8 @@ void main() {
     );
     expect(
       find.text(
-        DateFormat.yMMMd('en').add_jm().format(DateTime(2026, 12, 20, 19, 8)),
+        '${DateFormat.yMMMd('en').format(DateTime(2026, 12, 20))}, '
+        '${DateFormat.jm('en').format(DateTime(2026, 12, 20, 19, 8))}',
       ),
       findsOneWidget,
     );
@@ -86,9 +83,12 @@ void main() {
     expect(find.text('Ark'), findsOneWidget);
     expect(find.text('−1,500 sats'), findsOneWidget);
     expect(find.text('Outcome unknown'), findsOneWidget);
-    await tester.tap(find.text('9f52dc0…4074ef1'));
     await tester.tap(find.text('−1,500 sats'));
-    expect(taps, ['txid', 'fees']);
+    // The identifier opens the app's own sheet, which shares it.
+    await tester.tap(find.text('9f52dc0…4074ef1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('SHARE'));
+    expect(taps, ['fees', 'txid']);
   });
 
   testWidgets('an expiry payout says what became of the expired funds', (
@@ -114,16 +114,36 @@ void main() {
             sats: BigInt.from(29940),
             hidden: false,
             unfundedBoard: false,
-            outcomeUnknown: false,
+            status: ArkMovementDisplayStatus.pending,
             notice: notice,
             rows: const [],
           ),
           onClose: () {},
+          onRefresh: () async {},
         ),
       );
       expect(find.text('EXPIRY PAYOUT'), findsOneWidget);
       expect(find.text(text), findsOneWidget);
     }
+  });
+
+  testWidgets('each status shows under the amount', (tester) async {
+    for (final (status, text) in [
+      (ArkMovementDisplayStatus.pending, 'Pending'),
+      (ArkMovementDisplayStatus.successful, 'Completed'),
+      (ArkMovementDisplayStatus.failed, 'Failed'),
+    ]) {
+      await mountArk(tester, _page(status: status));
+      expect(find.text(text), findsOneWidget);
+    }
+  });
+
+  testWidgets('pulling down refreshes', (tester) async {
+    var refreshes = 0;
+    await mountArk(tester, _page(onRefresh: () async => refreshes++));
+    await tester.fling(find.text('+125,000'), const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+    expect(refreshes, 1);
   });
 
   testWidgets('a hidden fee reads as the placeholder', (tester) async {
@@ -135,7 +155,8 @@ void main() {
           ArkMovementFeeRow(sats: BigInt.from(1500), debit: true, onTap: () {}),
         ],
       ),
+      hideAmounts: true,
     );
-    expect(find.text('••••'), findsNWidgets(2));
+    expect(find.text('**'), findsNWidgets(2));
   });
 }

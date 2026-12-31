@@ -1,7 +1,7 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit;
+import 'package:transactions_pages/transactions_pages.dart';
 
-import '../generated/l10n/ark_localizations.dart';
 import 'ark_activity_page.dart';
 import 'ark_amount_text.dart';
 import 'ark_l10n.dart' show arkLocalizationsOf;
@@ -26,7 +26,7 @@ final class ArkMovementDetailsData {
   final BigInt? sats;
   final bool hidden;
   final bool unfundedBoard;
-  final bool outcomeUnknown;
+  final ArkMovementDisplayStatus status;
   final ArkMovementDetailsNotice? notice;
   final List<ArkMovementDetailRowData> rows;
 
@@ -36,7 +36,7 @@ final class ArkMovementDetailsData {
     required this.sats,
     required this.hidden,
     required this.unfundedBoard,
-    required this.outcomeUnknown,
+    required this.status,
     this.notice,
     required this.rows,
   });
@@ -45,11 +45,13 @@ final class ArkMovementDetailsData {
 class ArkMovementDetailsPage extends StatelessWidget {
   final ArkMovementDetailsData data;
   final VoidCallback onClose;
+  final Future<void> Function() onRefresh;
 
   const ArkMovementDetailsPage({
     super.key,
     required this.data,
     required this.onClose,
+    required this.onRefresh,
   });
 
   @override
@@ -66,126 +68,116 @@ class ArkMovementDetailsPage extends StatelessWidget {
       ArkMovementDetailsTitle.expiryPayout => loc.arkMovementExpiryPayout,
       ArkMovementDetailsTitle.unknown => loc.arkUnknownState,
     };
-    return BullPageShell(
-      title: title,
-      onBack: onClose,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (data.sats case final sats?) ...[
-            BullAmountHero(
-              amount: data.hidden
-                  ? loc.arkHiddenAmount
-                  : bullSatsMagnitude(
-                      sats.toInt(),
-                      BitcoinUnit.sats,
-                      bullDateLocale(context),
-                    ),
-              unit: BitcoinUnit.sats.code.toUpperCase(),
-              sign: data.hidden || data.unfundedBoard
-                  ? BullAmountSign.none
-                  : switch (data.incoming) {
-                      true => BullAmountSign.credit,
-                      false => BullAmountSign.debit,
-                      null => BullAmountSign.none,
-                    },
-            ),
-            const Gap(BullSpacing.lg),
-          ],
-          BullDetailsTable(
-            framed: false,
-            items: [for (final row in data.rows) _item(context, loc, row)],
-          ),
-          if (data.outcomeUnknown) ...[
-            const Gap(BullSpacing.md),
-            BullNotice(body: loc.arkOperationUnknown, tinted: true),
-          ],
-          if (data.notice case final notice?) ...[
-            const Gap(BullSpacing.md),
-            BullNotice(
-              body: switch (notice) {
-                ArkMovementDetailsNotice.payoutPending =>
-                  loc.arkExpiryPayoutPending,
-                ArkMovementDetailsNotice.payoutPaid => loc.arkExpiryPayoutPaid,
-                ArkMovementDetailsNotice.payoutNone => loc.arkExpiryPayoutNone,
-              },
-              tinted: true,
-            ),
-          ],
-        ],
+    final (status, tone) = switch (data.status) {
+      ArkMovementDisplayStatus.pending => (
+        loc.arkOperationPending,
+        BullStatusTone.warning,
       ),
+      ArkMovementDisplayStatus.successful => (
+        loc.arkOperationCompleted,
+        BullStatusTone.success,
+      ),
+      ArkMovementDisplayStatus.failed => (
+        loc.arkOperationFailed,
+        BullStatusTone.error,
+      ),
+      ArkMovementDisplayStatus.unknown => (
+        loc.arkUnknownState,
+        BullStatusTone.neutral,
+      ),
+    };
+    return TransactionDetailsViewPage(
+      title: TransactionDetailsTitle.text(title),
+      onClose: onClose,
+      fromHistory: true,
+      onRefresh: onRefresh,
+      hero: switch (data.sats) {
+        final sats? => transactionDetailsBitcoinHero(
+          context,
+          sats: sats.toInt(),
+          unit: BitcoinUnit.sats,
+          sign: data.unfundedBoard
+              ? BullAmountSign.none
+              : switch (data.incoming) {
+                  true => BullAmountSign.credit,
+                  false => BullAmountSign.debit,
+                  null => BullAmountSign.none,
+                },
+          muted: false,
+          fiat: null,
+          status: status,
+          statusTone: tone,
+          onToggleUnit: null,
+        ),
+        null => null,
+      },
+      rows: [
+        if (data.sats == null)
+          TransactionDetailsTextRow(
+            label: const TransactionDetailsLabel.kind(.status),
+            value: status,
+            tone: tone,
+          ),
+        for (final row in data.rows) _row(context, row),
+      ],
+      extras: [
+        if (data.status == ArkMovementDisplayStatus.unknown) ...[
+          const Gap(BullSpacing.md),
+          BullNotice(body: loc.arkOperationUnknown, tinted: true),
+        ],
+        if (data.notice case final notice?) ...[
+          const Gap(BullSpacing.md),
+          BullNotice(
+            body: switch (notice) {
+              ArkMovementDetailsNotice.payoutPending =>
+                loc.arkExpiryPayoutPending,
+              ArkMovementDetailsNotice.payoutPaid => loc.arkExpiryPayoutPaid,
+              ArkMovementDetailsNotice.payoutNone => loc.arkExpiryPayoutNone,
+            },
+            tinted: true,
+          ),
+        ],
+      ],
     );
   }
 
-  BullDetailsTableItem _item(
+  TransactionDetailsRowItem _row(
     BuildContext context,
-    ArkLocalizations loc,
     ArkMovementDetailRowData row,
   ) {
-    BullDetailsTableItem link(
-      String label,
-      String text,
-      VoidCallback onTap, {
-      String? copyValue,
-    }) => BullDetailsTableItem(
-      label: label,
-      displayValue: text,
-      mutedLabel: true,
-      singleLineLabel: true,
-      displayWidget: BullTextLink(
-        text: text,
-        onTap: onTap,
-        copyValue: copyValue,
-        copiedMessage: loc.arkCopied,
-        textAlign: TextAlign.end,
-      ),
-    );
-    BullDetailsTableItem plain(String label, String text) =>
-        BullDetailsTableItem(
-          label: label,
-          displayValue: text,
-          mutedLabel: true,
-          singleLineLabel: true,
-        );
+    final loc = arkLocalizationsOf(context);
     return switch (row) {
-      ArkMovementDateRow(:final at) => plain(
-        loc.arkDetailsDate,
-        bullDateAndTime(context, at.toLocal()),
+      ArkMovementDateRow(:final at) => TransactionDetailsDateRow(time: at),
+      ArkMovementTransactionRow(:final transactionId, :final onShare) =>
+        TransactionDetailsIdentifierRow(
+          label: const TransactionDetailsLabel.kind(.transactionId),
+          value: transactionId,
+          transactionId: true,
+          onShare: onShare,
+        ),
+      ArkMovementWalletRow(:final incoming) => TransactionDetailsTextRow(
+        label: TransactionDetailsLabel.kind(incoming ? .toWallet : .fromWallet),
+        value: loc.arkTitle,
       ),
-      ArkMovementTransactionRow(:final transactionId, :final onTap) => link(
-        loc.arkTransactionId,
-        bullShortIdentifier(transactionId),
-        onTap,
-        copyValue: transactionId,
-      ),
-      ArkMovementWalletRow(:final incoming) => plain(
-        incoming ? loc.arkMovementToWallet : loc.arkMovementFromWallet,
-        loc.arkTitle,
-      ),
-      ArkMovementAddressRow(:final address, :final onTap) => link(
-        loc.arkMovementAddress,
-        bullShortIdentifier(address),
-        onTap,
-        copyValue: address,
-      ),
-      ArkMovementStatusRow(:final status) => plain(
-        loc.arkMovementStatus,
-        switch (status) {
-          ArkMovementDisplayStatus.pending => loc.arkOperationPending,
-          ArkMovementDisplayStatus.successful => loc.arkOperationCompleted,
-          ArkMovementDisplayStatus.failed => loc.arkOperationFailed,
-          ArkMovementDisplayStatus.unknown => loc.arkUnknownState,
-        },
-      ),
-      ArkMovementFeeRow(:final sats, :final debit, :final onTap) => link(
-        loc.arkTxDetailsFees,
-        data.hidden
-            ? loc.arkHiddenAmount
-            : debit
-            ? bullSignedAmount(arkSatsText(context, sats), BullAmountSign.debit)
-            : arkSatsText(context, sats),
-        onTap,
-      ),
+      ArkMovementAddressRow(:final address, :final onTap) =>
+        TransactionDetailsLinkRow(
+          label: const TransactionDetailsLabel.kind(.address),
+          value: bullShortIdentifier(address),
+          onTap: onTap,
+        ),
+      ArkMovementFeeRow(:final sats, :final debit, :final onTap) =>
+        TransactionDetailsLinkRow(
+          label: const TransactionDetailsLabel.kind(.fees),
+          value: data.hidden
+              ? TransactionsLocalizations.of(context).amountHidden
+              : debit
+              ? bullSignedAmount(
+                  arkSatsText(context, sats),
+                  BullAmountSign.debit,
+                )
+              : arkSatsText(context, sats),
+          onTap: onTap,
+        ),
     };
   }
 }
@@ -202,11 +194,11 @@ final class ArkMovementDateRow extends ArkMovementDetailRowData {
 
 final class ArkMovementTransactionRow extends ArkMovementDetailRowData {
   final String transactionId;
-  final VoidCallback onTap;
+  final VoidCallback onShare;
 
   const ArkMovementTransactionRow({
     required this.transactionId,
-    required this.onTap,
+    required this.onShare,
   });
 }
 
@@ -221,12 +213,6 @@ final class ArkMovementAddressRow extends ArkMovementDetailRowData {
   final VoidCallback onTap;
 
   const ArkMovementAddressRow({required this.address, required this.onTap});
-}
-
-final class ArkMovementStatusRow extends ArkMovementDetailRowData {
-  final ArkMovementDisplayStatus status;
-
-  const ArkMovementStatusRow(this.status);
 }
 
 final class ArkMovementFeeRow extends ArkMovementDetailRowData {

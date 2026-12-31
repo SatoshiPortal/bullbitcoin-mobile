@@ -7,12 +7,11 @@ import 'package:bull_ark/src/presentation/ark_cubit.dart';
 import 'package:bull_ark/src/views/ark_movement_details_view.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
+        BullTextLink,
         BullAmountHero,
         BullAmountSign,
         BullAmount,
         BullButton,
-        BullDetailsTable,
-        BullDetailsTableItem,
         BullFeeSheet,
         BullIdentifierSheet,
         Column,
@@ -24,9 +23,11 @@ import 'package:ark_pages/ark_pages.dart'
     show ArkActivityTile, ArkMovementDetailsPage;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show NavigatorState;
+import 'package:material_ui/material_ui.dart' show NavigatorState, Text;
 import 'package:primitives/primitives.dart';
 import 'package:sync/sync.dart';
+import 'package:transactions_pages/transactions_pages.dart'
+    show TransactionDetailsRowsList, TransactionDetailsViewRow;
 
 import 'ark_account_view_test.dart'
     show Client, controller, screen, historical, button;
@@ -70,21 +71,37 @@ Future<void> frame(WidgetTester tester) async {
   await tester.pump();
 }
 
-List<List<BullDetailsTableItem>> rows(WidgetTester tester) => [
-  for (final table in tester.widgetList<BullDetailsTable>(
-    find.byType(BullDetailsTable),
-  ))
-    if (!table.framed) table.items.whereType<BullDetailsTableItem>().toList(),
+typedef Fact = ({String label, String? displayValue});
+
+/// The facts of the open details page; none while no page is open.
+List<List<Fact>> rows(WidgetTester tester) => [
+  for (final list in find.byType(TransactionDetailsRowsList).evaluate())
+    [
+      for (final row in tester.widgetList<TransactionDetailsViewRow>(
+        find.descendant(
+          of: find.byWidget(list.widget),
+          matching: find.byType(TransactionDetailsViewRow),
+        ),
+      ))
+        (
+          label: row.label,
+          displayValue: switch (row.value) {
+            Text(:final data) => data,
+            BullTextLink(:final text) => text,
+            _ => null,
+          },
+        ),
+    ],
 ];
-String? value(List<BullDetailsTableItem> row, String label) =>
+String? value(List<Fact> row, String label) =>
     row.singleWhere((i) => i.label == label).displayValue;
 
 /// Opens each observed row's detail sheet in turn and returns its facts.
-Future<List<List<BullDetailsTableItem>>> details(
+Future<List<List<Fact>>> details(
   WidgetTester tester, {
   Future<void> Function(int index)? inspect,
 }) async {
-  final result = <List<BullDetailsTableItem>>[];
+  final result = <List<Fact>>[];
   final count = find.byType(ArkActivityTile).evaluate().length;
   for (var i = 0; i < count; i++) {
     final tile = find.byType(ArkActivityTile).at(i);
@@ -349,6 +366,10 @@ void main() {
             find.byType(BullAmountHero),
           );
           expect(hero.amount, '1,00$i');
+          expect(
+            hero.status,
+            ['Pending', 'Completed', 'Failed', 'Unknown'][i % 4],
+          );
           if (i == 0) {
             await tester.tap(
               find.text(bullShortIdentifier('supplied-public-txid')),
@@ -377,14 +398,6 @@ void main() {
         final feeShown = !incoming && data[i].kind != ArkMovementKind.exit;
         expect(row.any((item) => item.label == 'Fees'), feeShown);
         if (feeShown) expect(value(row, 'Fees'), '1$i sats');
-        if (data[i].status == ArkMovementStatus.unknown) {
-          expect(row.any((item) => item.label == 'Status'), isFalse);
-        } else {
-          expect(
-            value(row, 'Status'),
-            ['Pending', 'Completed', 'Failed'][i % 4],
-          );
-        }
         expect(value(row, incoming ? 'To wallet' : 'From wallet'), 'Ark');
         final txid = row.where((item) => item.label == 'Transaction ID');
         expect(txid, i == 0 ? hasLength(1) : isEmpty);
@@ -556,6 +569,34 @@ void main() {
     },
   );
 
+  testWidgets('pulling down on open details shows the settled payment', (
+    tester,
+  ) async {
+    ArkMovement payment(ArkMovementStatus status) => ArkMovement(
+      id: 'payment',
+      kind: ArkMovementKind.payment,
+      direction: ArkMovementDirection.outgoing,
+      status: status,
+      amount: Sats.fromInt(700),
+    );
+    final client = Client()
+      ..snapshot = Ok(observed([payment(ArkMovementStatus.pending)]))
+      ..pass = Ok(
+        ArkPassOutcome(
+          snapshot: observed([payment(ArkMovementStatus.successful)]),
+        ),
+      );
+    await tester.pumpWidget(app(screen(controller(client), [])));
+    await frame(tester);
+    await tester.tap(find.byType(ArkActivityTile));
+    await tester.pumpAndSettle();
+    BullAmountHero hero() => tester.widget(find.byType(BullAmountHero));
+    expect(hero().status, 'Pending');
+    await tester.fling(find.byType(BullAmountHero), const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+    expect(hero().status, 'Completed');
+  });
+
   testWidgets('a pending renewal reads like a pending app transaction', (
     tester,
   ) async {
@@ -589,12 +630,7 @@ void main() {
         await tester.pumpAndSettle();
       },
     )).single;
-    expect(row.map((item) => item.label), [
-      'From wallet',
-      'Address',
-      'Status',
-      'Fees',
-    ]);
+    expect(row.map((item) => item.label), ['From wallet', 'Address', 'Fees']);
     expect(
       row.singleWhere((item) => item.label == 'Address').displayValue,
       bullShortIdentifier('tark1qpendingdestinationaddress00'),
@@ -635,7 +671,6 @@ void main() {
       'Transaction ID',
       'To wallet',
       'Address',
-      'Status',
     ]);
   });
 
@@ -709,13 +744,16 @@ void main() {
           '29,940',
         );
         expect(
+          tester.widget<BullAmountHero>(find.byType(BullAmountHero)).status,
+          'Pending',
+        );
+        expect(
           find.text('Expired, being paid out to your Bitcoin wallet'),
           findsOneWidget,
         );
       },
     )).single;
-    expect(row.map((item) => item.label), ['From wallet', 'Status']);
-    expect(value(row, 'Status'), 'Pending');
+    expect(row.map((item) => item.label), ['From wallet']);
   });
 
   testWidgets('a Board left before funding is not listed', (tester) async {
