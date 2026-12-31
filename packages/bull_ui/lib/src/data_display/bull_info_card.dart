@@ -7,12 +7,12 @@ import 'package:bull_ui/src/theme/bull_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/src/layout/gap.dart';
 
-/// A coloured info panel with a leading accent bar and info icon.
+/// A coloured info panel whose text starts at the content edge.
 ///
-/// [tagColor] tints the accent bar, icon and title; [bgColor] is the fill.
+/// [tagColor] tints the accent bar and title; [bgColor] is the fill.
 /// Both are caller-supplied so the card can express any semantic colour. A
 /// [tile] is drawn as the home's wallet cards instead: outlined, no accent
-/// bar or icon, and only the title in [tagColor].
+/// bar, and only the title in [tagColor].
 class BullInfoCard extends StatelessWidget {
   const BullInfoCard({
     super.key,
@@ -46,10 +46,7 @@ class BullInfoCard extends StatelessWidget {
   }) {
     final chrome = tile
         ? 2 * (_tilePadding + BullSizes.borderHairline)
-        : _accentWidth +
-              2 * _padding +
-              _IconAndText._iconSize +
-              _IconAndText._iconGap;
+        : _accentWidth + 2 * _padding;
     final base = DefaultTextStyle.of(context).style
         .merge(context.bullType.body);
     bool overflows(String text, TextStyle style, double maxWidth) {
@@ -93,7 +90,7 @@ class BullInfoCard extends StatelessWidget {
   /// The body text.
   final String description;
 
-  /// Accent colour for the bar, icon and title.
+  /// Accent colour for the bar and title.
   final Color tagColor;
 
   /// Card background fill.
@@ -141,8 +138,7 @@ class BullInfoCard extends StatelessWidget {
                 padding: EdgeInsets.all(tile ? _tilePadding : _padding),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: _IconAndText(
-                    iconColor: tile ? null : tagColor,
+                  child: _CardText(
                     title: title != null && title.isNotEmpty ? title : null,
                     titleStyle: context.bullType.body.copyWith(
                       color: tagColor,
@@ -180,11 +176,8 @@ class BullInfoCard extends StatelessWidget {
   }
 }
 
-/// The icon sits on the first line of text, the title when there is one,
-/// whatever the card's height or the text scale.
-class _IconAndText extends StatelessWidget {
-  const _IconAndText({
-    required this.iconColor,
+class _CardText extends StatelessWidget {
+  const _CardText({
     required this.title,
     required this.titleStyle,
     required this.titleEndInset,
@@ -193,11 +186,6 @@ class _IconAndText extends StatelessWidget {
     required this.descriptionStyle,
   });
 
-  static const double _iconSize = 24;
-  static const double _iconGap = 12;
-
-  /// Null draws no icon and gives its space to the text.
-  final Color? iconColor;
   final String? title;
   final TextStyle titleStyle;
   final double titleEndInset;
@@ -208,65 +196,32 @@ class _IconAndText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final title = this.title;
-    final firstStyle = title == null ? descriptionStyle : titleStyle;
-    final lineHeight = (TextPainter(
-      text: TextSpan(text: 'A', style: firstStyle),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-    )..layout()).height;
-    final rowHeight = iconColor == null
-        ? lineHeight
-        : math.max(lineHeight, _iconSize);
     final overflow = maxLines == null ? null : TextOverflow.ellipsis;
-    final textInset = (rowHeight - lineHeight) / 2;
-    return Row(
+    return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (iconColor case final color?) ...[
-          SizedBox(
-            height: rowHeight,
-            child: Center(
-              child: Icon(
-                Icons.info_outline_rounded,
-                size: _iconSize,
-                color: color,
-              ),
+        if (title != null) ...[
+          Padding(
+            padding: EdgeInsetsDirectional.only(end: titleEndInset),
+            child: Text(
+              title,
+              style: titleStyle,
+              maxLines: maxLines,
+              overflow: overflow,
             ),
           ),
-          const Gap(_iconGap),
+          const Gap(4),
         ],
-        Expanded(
-          child: Padding(
-            padding: EdgeInsets.only(top: textInset),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (title != null) ...[
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(end: titleEndInset),
-                    child: Text(
-                      title,
-                      style: titleStyle,
-                      maxLines: maxLines,
-                      overflow: overflow,
-                    ),
-                  ),
-                  const Gap(4),
-                ],
-                Padding(
-                  padding: EdgeInsetsDirectional.only(
-                    end: title == null ? titleEndInset : 0,
-                  ),
-                  child: Text(
-                    description,
-                    style: descriptionStyle,
-                    maxLines: maxLines,
-                    overflow: overflow,
-                  ),
-                ),
-              ],
-            ),
+        Padding(
+          padding: EdgeInsetsDirectional.only(
+            end: title == null ? titleEndInset : 0,
+          ),
+          child: Text(
+            description,
+            style: descriptionStyle,
+            maxLines: maxLines,
+            overflow: overflow,
           ),
         ),
       ],

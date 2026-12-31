@@ -102,6 +102,8 @@ Placeholders use italic muted ink, even when the field is disabled; hero amounts
 `BullSnackBar`, `BullCountdown`, `BullFadingLinearProgress`,
 `BullErrorState`, `BullGuidanceBlock` (decorative icon, heading and explanation).
 
+Informational notes (`BullInfoCard` and `BullNotice`) start their text at the content edge without a decorative info icon. Keep glyphs that convey severity or belong to a named action.
+
 **Layout** — `BullScrollableColumn`, `BullStackedPage`, `BullPullableBody`.
 
 **Data display** — `BullValueLink`, `BullCopyValue`, `BullCopyField`, `BullBadge`, `BullInfoBar`,

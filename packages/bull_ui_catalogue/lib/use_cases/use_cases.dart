@@ -797,12 +797,26 @@ CataloguePreview bullInfoCardUseCase() {
         context,
         m.SizedBox(
           width: 360,
-          child: BullInfoCard(
-            title: titleArg.value,
-            description: 'Your change output stays on the same keychain.',
-            tagColor: context.bull.warning,
-            bgColor: context.bull.warning.withValues(alpha: 0.12),
-            boldDescription: boldDescriptionArg.value,
+          child: m.Column(
+            mainAxisSize: m.MainAxisSize.min,
+            crossAxisAlignment: m.CrossAxisAlignment.stretch,
+            children: [
+              BullInfoCard(
+                title: titleArg.value,
+                description: 'Your change output stays on the same keychain.',
+                tagColor: context.bull.info,
+                bgColor: context.bull.surfaceContainer,
+                boldDescription: boldDescriptionArg.value,
+              ),
+              const Gap(BullSpacing.md),
+              BullInfoCard(
+                description: 'Keep the payment reference for your records.',
+                tagColor: context.bull.info,
+                bgColor: context.bull.surfaceContainer,
+              ),
+              const Gap(BullSpacing.md),
+              const BullNotice(body: 'You can come back to this step later.'),
+            ],
           ),
         ),
       );

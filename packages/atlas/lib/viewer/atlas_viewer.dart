@@ -464,8 +464,6 @@ class _UnknownEntryBanner extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 6),
         child: Row(
           children: [
-            Icon(Icons.info_outline, size: 16, color: colors.textMuted),
-            const SizedBox(width: 8),
             Expanded(
               child: Text(
                 'Unknown entry "$entryId" — showing the default entry.',

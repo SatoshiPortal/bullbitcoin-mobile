@@ -9,6 +9,7 @@ import 'package:silent_pages/silent_pages.dart'
         SpNotificationsSheet,
         SpReceivePage,
         SpScanPage,
+        SpScanNudgeCard,
         SpScanStartDisplay,
         SpScanStartSection,
         SpSettingsPage,
@@ -58,6 +59,30 @@ void _testSemantics(
 }
 
 void main() {
+  testWidgets('the scan note starts at its content edge without an info icon', (
+    tester,
+  ) async {
+    final now = DateTime(2026, 1, 2);
+    var scans = 0;
+    await _pump(
+      tester,
+      Scaffold(
+        body: SpScanNudgeCard(
+          lastScannedAt: now.subtract(const Duration(minutes: 8)),
+          clock: now,
+          onScan: () => scans++,
+        ),
+      ),
+    );
+    final notice = find.byType(BullNotice);
+    final body = tester.widget<BullNotice>(notice).body;
+    final row = find.descendant(of: notice, matching: find.byType(Row)).first;
+    expect(find.byIcon(BullIcons.infoOutline), findsNothing);
+    expect(tester.getTopLeft(find.text(body)).dx, tester.getTopLeft(row).dx);
+    await tester.tap(find.text('Scan'));
+    expect(scans, 1);
+  });
+
   _testSemantics('coin rows show their resolved confirmation status', (
     tester,
   ) async {
