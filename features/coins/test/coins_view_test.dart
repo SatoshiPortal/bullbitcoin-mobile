@@ -4,7 +4,7 @@ import 'dart:ui' show ImageByteFormat;
 import 'package:bitcoin_price/testing.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullButton, BullTopBar, bullUiLocalizationsDelegates;
+    show BullShortcut, BullTopBar, bullUiLocalizationsDelegates;
 import 'package:coins/src/coins_route_view.dart';
 import 'package:coins/src/presentation/coins_cubit.dart';
 import 'package:coins/src/presentation/coins_state.dart';
@@ -227,7 +227,7 @@ void main() {
       );
       await tester.pump();
 
-      await tester.tap(find.text(action.toUpperCase()));
+      await tester.tap(find.text(action));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
 
@@ -306,10 +306,10 @@ void main() {
 
       await pumpSelectionScreen(tester, coinsState);
 
-      expect(button(tester, 'SEND').disabled, isTrue);
-      expect(button(tester, 'SWEEP').disabled, isTrue);
-      expect(button(tester, 'FREEZE').disabled, isFalse);
-      expect(find.text('UNFREEZE'), findsNothing);
+      expect(shortcut(tester, 'Send').disabled, isTrue);
+      expect(shortcut(tester, 'Sweep').disabled, isTrue);
+      expect(shortcut(tester, 'Freeze').disabled, isFalse);
+      expect(find.text('Unfreeze'), findsNothing);
     },
   );
 
@@ -336,13 +336,13 @@ void main() {
 
       await pumpSelectionScreen(tester, coinsState);
 
-      expect(button(tester, 'SEND').disabled, isTrue);
-      expect(button(tester, 'SWEEP').disabled, isTrue);
-      expect(find.text('FREEZE'), findsNothing);
-      expect(button(tester, 'UNFREEZE').disabled, isFalse);
+      expect(shortcut(tester, 'Send').disabled, isTrue);
+      expect(shortcut(tester, 'Sweep').disabled, isTrue);
+      expect(find.text('Freeze'), findsNothing);
+      expect(shortcut(tester, 'Unfreeze').disabled, isFalse);
     },
   );
 }
 
-BullButton button(WidgetTester tester, String label) =>
-    tester.widget<BullButton>(find.widgetWithText(BullButton, label));
+BullShortcut shortcut(WidgetTester tester, String label) =>
+    tester.widget<BullShortcut>(find.widgetWithText(BullShortcut, label));

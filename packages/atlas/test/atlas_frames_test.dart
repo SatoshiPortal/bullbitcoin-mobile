@@ -3398,9 +3398,9 @@ void main() {
       await tester.pumpAndSettle();
       // Prototype `wa-coins`: Freeze, Sweep and Send under the list.
       expect(find.text('1 SELECTED'), findsOneWidget);
-      expect(find.text('SWEEP'), findsOneWidget);
-      expect(find.text('SEND'), findsOneWidget);
-      await tester.tap(find.text('FREEZE'));
+      expect(find.text('Sweep'), findsOneWidget);
+      expect(find.text('Send'), findsOneWidget);
+      await tester.tap(find.text('Freeze'));
       await tester.pumpAndSettle();
       expect(find.byType(FreezeConfirmDialog), findsOneWidget);
       expect(find.text('Freeze 1 coin?'), findsOneWidget);
