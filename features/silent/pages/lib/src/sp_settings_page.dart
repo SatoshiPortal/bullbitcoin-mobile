@@ -74,8 +74,10 @@ class SpSettingsPage extends StatelessWidget {
     final colors = context.bull;
     final loc = SilentLocalizations.of(context);
     final delete = onDelete;
-    final minScanValue = loc.silentMinScanAmountValue(
-      bullSatsMagnitude(minScanAmountSat, BitcoinUnit.sats, loc.localeName),
+    final minScanMagnitude = bullSatsMagnitude(
+      minScanAmountSat,
+      BitcoinUnit.sats,
+      loc.localeName,
     );
     return BullPageShell(
       title: loc.silentNetworkName,
@@ -103,8 +105,12 @@ class SpSettingsPage extends StatelessWidget {
                     // A short value as trailing text keeps the title on one line
                     // and the chevron in line with the other rows; `value` would
                     // take half the row.
-                    trailing: Text(
-                      minScanValue,
+                    trailing: BullAmountText(
+                      amount: minScanMagnitude,
+                      unit: BitcoinUnit.sats.code,
+                      semanticsLabel: loc.silentMinScanAmountValue(
+                        minScanMagnitude,
+                      ),
                       style: context.bullType.label.copyWith(
                         color: colors.text,
                         fontWeight: FontWeight.w500,

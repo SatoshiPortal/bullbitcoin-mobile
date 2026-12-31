@@ -186,15 +186,31 @@ class SpTransactionPage extends StatelessWidget {
     final value = hideAmounts
         ? loc.amountHidden
         : bullSignedAmount(FormatAmount.sats(fee), BullAmountSign.debit);
+    final valueWidget = hideAmounts
+        ? null
+        : BullAmountText(
+            amount: bullSignedAmount(
+              FormatAmount.satsMagnitude(fee),
+              BullAmountSign.debit,
+            ),
+            unit: BitcoinUnit.sats.code,
+            semanticsLabel: value,
+            textAlign: TextAlign.end,
+          );
     return BullTextLink(
       text: value,
+      textWidget: valueWidget,
       textAlign: TextAlign.end,
       onTap: () => BullBottomSheet.show<void>(
         context: context,
         child: BullFeeSheet(
           title: label,
           rows: const [],
-          total: BullFeeLine(label: label, value: value),
+          total: BullFeeLine(
+            label: label,
+            value: value,
+            valueWidget: valueWidget,
+          ),
           explanation: '',
         ),
       ),

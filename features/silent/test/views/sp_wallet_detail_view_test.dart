@@ -322,7 +322,7 @@ void main() {
     expect(status, findsOneWidget);
     expect(tester.getSize(status).height, greaterThanOrEqualTo(48));
     expect(find.byType(TransactionHistoryRow), findsOneWidget);
-    expect(find.text('-2,000 sats'), findsOneWidget);
+    expect(find.text('-2,000 SATS', findRichText: true), findsOneWidget);
   });
 
   testWidgets('a confirmed payment with no time sits under Verifying', (

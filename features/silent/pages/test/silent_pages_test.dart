@@ -117,7 +117,8 @@ void main() {
         onBack: () => backs++,
       ),
     );
-    expect(find.text('42,000 sats'), findsOneWidget);
+    expect(find.text('42,000 SATS', findRichText: true), findsOneWidget);
+    expect(find.bySemanticsLabel('42,000 sats'), findsNothing);
     expect(find.byTooltip('Unspent'), findsOneWidget);
     expect(find.text('No coins yet'), findsNothing);
     final rowAction = find.bySemanticsLabel(
@@ -262,7 +263,13 @@ void main() {
         onDelete: null,
       ),
     );
-    expect(find.text('500 sats'), findsOneWidget);
+    expect(find.text('500 SATS', findRichText: true), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => bullAmountHasLabel(widget, '500 sats'),
+      ),
+      findsOneWidget,
+    );
     for (final label in [
       'Server settings',
       'Minimum scan amount',
@@ -391,6 +398,50 @@ void main() {
       expect(closed, 1);
     },
   );
+
+  for (final hidden in [false, true]) {
+    _testSemantics('transaction fee keeps its sign and mask ($hidden)', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        SpTransactionPage(
+          direction: SpTransactionDirectionDisplay.send,
+          status: SpTransactionStatusDisplay.unconfirmed,
+          amountSat: 42000,
+          hideAmounts: hidden,
+          txId: '000000000000000000000000000000000000000000000000000000000000dead',
+          feeSat: 150,
+          onClose: () {},
+        ),
+      );
+      final label = hidden ? '**' : '−150 sats';
+      final fee = find.descendant(
+        of: find.byType(BullTextLink),
+        matching: find.bySemanticsLabel(label),
+      );
+      if (!hidden) {
+        expect(find.text('−150 SATS', findRichText: true), findsOneWidget);
+      }
+      await tester.tap(fee);
+      await tester.pumpAndSettle();
+      final sheet = find.byType(BullFeeSheet);
+      expect(sheet, findsOneWidget);
+      final value = find.descendant(
+        of: sheet,
+        matching: find.text(hidden ? '**' : '−150 SATS', findRichText: true),
+      );
+      expect(value, findsOneWidget);
+      expect(
+        find.descendant(of: sheet, matching: find.bySemanticsLabel(label)),
+        findsOneWidget,
+      );
+      if (hidden) {
+        expect(find.textContaining('150', findRichText: true), findsNothing);
+        expect(find.bySemanticsLabel(RegExp('150')), findsNothing);
+      }
+    });
+  }
 
   testWidgets('transaction formats Hinglish amounts with English grouping', (
     tester,

@@ -78,8 +78,8 @@ void main() {
       ),
     ]);
 
-    expect(find.text('50,000 sats'), findsOneWidget);
-    expect(find.text('1,000 sats'), findsOneWidget);
+    expect(find.text('50,000 SATS', findRichText: true), findsOneWidget);
+    expect(find.text('1,000 SATS', findRichText: true), findsOneWidget);
     expect(find.text('TR'), findsOneWidget);
     expect(find.text('SP'), findsNWidgets(2));
     expect(find.textContaining('Block 850000'), findsOneWidget);

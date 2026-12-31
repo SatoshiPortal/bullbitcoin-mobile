@@ -1325,8 +1325,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(_location(tester), entryOf(id).path);
       if (id == 'tools-sp-coins') {
-        expect(find.text('16,000 sats'), findsOneWidget);
-        expect(find.text('42,000 sats'), findsOneWidget);
+        expect(find.text('16,000 SATS', findRichText: true), findsOneWidget);
+        expect(find.text('42,000 SATS', findRichText: true), findsOneWidget);
         for (final payment in spDemoPayments) {
           expect(
             find.text(

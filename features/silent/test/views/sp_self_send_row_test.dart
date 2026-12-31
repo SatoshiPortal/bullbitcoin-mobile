@@ -71,12 +71,16 @@ void main() {
     );
 
     await pump(hidden: false);
-    expect(find.text('2,000 sats'), findsOneWidget);
+    expect(find.text('2,000 SATS', findRichText: true), findsOneWidget);
     expect(find.text('-2,000 sats'), findsNothing);
+    expect(
+      find.textContaining(RegExp('[-−]2,000 SATS'), findRichText: true),
+      findsNothing,
+    );
 
     await pump(hidden: true);
     expect(find.text('** sats'), findsOneWidget);
-    expect(find.textContaining('2,000'), findsNothing);
+    expect(find.textContaining('2,000', findRichText: true), findsNothing);
     expect(find.bySemanticsLabel(RegExp('2,000')), findsNothing);
   });
 
@@ -136,7 +140,10 @@ void main() {
     final row = find.byType(TransactionHistoryRow);
     expect(row, findsOneWidget);
     expect(
-      find.descendant(of: row, matching: find.text('2,000 sats')),
+      find.descendant(
+        of: row,
+        matching: find.text('2,000 SATS', findRichText: true),
+      ),
       findsOneWidget,
     );
     expect(
