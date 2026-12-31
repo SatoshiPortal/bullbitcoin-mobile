@@ -574,6 +574,49 @@ void main() {
     await _checkActions(tester);
   });
 
+  testPage('autoswap target accepts pasted grouped sats as raw digits', (
+    tester,
+  ) async {
+    final changes = <String>[];
+    await tester.pumpWidget(
+      _app(
+        Scaffold(
+          body: AutoSwapBalanceInput(
+            label: 'Target Instant Wallet Balance',
+            value: '',
+            unit: BitcoinUnit.sats,
+            onChanged: changes.add,
+            onToggleUnit: null,
+          ),
+        ),
+      ),
+    );
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.getData') return {'text': '12,345'};
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    final editor = find.byType(EditableText);
+    await tester.tap(editor);
+    await tester.pump();
+    await tester
+        .state<EditableTextState>(editor)
+        .pasteText(SelectionChangedCause.toolbar);
+    await tester.pump();
+    expect(
+      tester
+          .widget<BullAmountInput>(find.byType(BullAmountInput))
+          .amountController
+          .text,
+      '12345',
+    );
+    expect(changes, ['12345']);
+  });
+
   testPage('autoswap thresholds and wallet represent supplied state', (
     tester,
   ) async {

@@ -9,6 +9,22 @@ import 'package:primitives/primitives.dart';
 void main() {
   final quotedAt = DateTime.utc(2026, 11, 19, 14, 32);
 
+  testWidgets('hero sats still reject a grouped edit', (tester) async {
+    final controller = TextEditingController(text: '42');
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      wrapWithTheme(
+        BullAmountInput(
+          canonicalUnit: BitcoinUnit.sats,
+          amountController: controller,
+          hero: true,
+        ),
+      ),
+    );
+    await tester.enterText(find.byType(EditableText), '12,345');
+    expect(controller.text, '42');
+  });
+
   testWidgets('the hero amount currency link is a 48 dp tap target', (
     tester,
   ) async {

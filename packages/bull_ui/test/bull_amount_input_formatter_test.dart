@@ -30,6 +30,37 @@ void main() {
       expect(format(formatter, '10.5'), '');
     });
 
+    test('boxed sats accept only valid whole-number grouping', () {
+      final formatter = BullAmountInputFormatter(
+        'sats',
+        integerGroupingSeparator: '\u202f',
+      );
+      for (final value in ['12345', '12,345', '12\u202f345']) {
+        expect(format(formatter, value), '12345', reason: value);
+      }
+      for (final value in [
+        '12,34',
+        '1,234\u202f567',
+        '12,34x',
+        '1.2.3',
+        '2,100,000,000,000,001',
+      ]) {
+        expect(format(formatter, value), '', reason: value);
+      }
+      final value = formatter.formatEditUpdate(
+        TextEditingValue.empty,
+        const TextEditingValue(
+          text: '12,345',
+          selection: TextSelection(baseOffset: 5, extentOffset: 2),
+        ),
+      );
+      expect(value.text, '12345');
+      expect(
+        value.selection,
+        const TextSelection(baseOffset: 4, extentOffset: 2),
+      );
+    });
+
     test('uses the given precision for fiat and normalises commas', () {
       final cad = BullAmountInputFormatter('CAD');
       expect(format(cad, '12,34'), '12.34');

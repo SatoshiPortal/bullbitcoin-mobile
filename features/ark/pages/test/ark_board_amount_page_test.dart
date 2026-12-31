@@ -1,8 +1,10 @@
 import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullAmountInput, BullFieldAction, BullTypographyX;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show EditableText;
+import 'package:material_ui/material_ui.dart'
+    show EditableText, EditableTextState, SelectionChangedCause;
 
 import 'ark_test_app.dart';
 
@@ -60,5 +62,57 @@ void main() {
     expect(find.bySemanticsLabel('Continue'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Continue'));
     expect(actions, 1);
+  });
+
+  testWidgets('board accepts a pasted grouped sats amount as raw digits', (
+    tester,
+  ) async {
+    final changes = <String>[];
+    await mountArk(
+      tester,
+      ArkBoardAmountPage(
+        data: ArkBoardAmountData(
+          availableSats: BigInt.from(200000),
+          hidden: false,
+          issue: null,
+          input: '',
+          amountError: null,
+          minimumSats: 1000,
+          failure: null,
+          minimumMissed: false,
+          busy: false,
+          inputDisabled: false,
+          unavailable: false,
+        ),
+        fiat: null,
+        onBack: () {},
+        onContinue: () {},
+        onEdit: changes.add,
+      ),
+    );
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.getData') return {'text': '12,345'};
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    final editor = find.byType(EditableText);
+    await tester.tap(editor);
+    await tester.pump();
+    await tester
+        .state<EditableTextState>(editor)
+        .pasteText(SelectionChangedCause.toolbar);
+    await tester.pump();
+    expect(
+      tester
+          .widget<BullAmountInput>(find.byType(BullAmountInput))
+          .amountController
+          .text,
+      '12345',
+    );
+    expect(changes, ['12345']);
   });
 }

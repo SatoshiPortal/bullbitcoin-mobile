@@ -11,6 +11,7 @@ class BullAmountInputFormatter extends TextInputFormatter {
     this.inputCurrencyCode, {
     this.maxDecimals,
     this.enforceBitcoinSupply = true,
+    this.integerGroupingSeparator,
   });
 
   /// The currency code that determines the allowed decimal precision.
@@ -25,6 +26,10 @@ class BullAmountInputFormatter extends TextInputFormatter {
 
   /// False for rates (for example sat/vByte), which are not bitcoin amounts.
   final bool enforceBitcoinSupply;
+
+  /// Opts a boxed sats editor into accepting grouped integers. Both the
+  /// editor's comma grouping and the locale's grouping separator are accepted.
+  final String? integerGroupingSeparator;
 
   bool get _isSats =>
       inputCurrencyCode == 'sats' || inputCurrencyCode == 'L-sats';
@@ -57,7 +62,14 @@ class BullAmountInputFormatter extends TextInputFormatter {
       );
     }
 
-    final text = decimalPlaces > 0 ? original.replaceAll(',', '.') : original;
+    final grouping = _isSats && decimalPlaces == 0
+        ? _groupingIn(original)
+        : null;
+    final text = grouping != null
+        ? original.replaceAll(grouping, '')
+        : decimalPlaces > 0
+        ? original.replaceAll(',', '.')
+        : original;
     final match = RegExp(r'^(\d*)(?:\.(\d*))?$').firstMatch(text);
     if (match == null || match.end != text.length) return oldValue;
 
@@ -76,8 +88,22 @@ class BullAmountInputFormatter extends TextInputFormatter {
     if (_exceedsSupply(normalizedWhole, fraction)) return oldValue;
 
     final removed = whole.length - normalizedWhole.length;
-    int mapOffset(int offset) =>
-        offset < 0 ? offset : (offset - removed).clamp(0, normalized.length);
+    int mapOffset(int offset) {
+      if (offset < 0) return offset;
+      final groupedBeforeOffset = grouping == null
+          ? 0
+          : grouping
+                    .allMatches(
+                      original.substring(0, offset.clamp(0, original.length)),
+                    )
+                    .length *
+                grouping.length;
+      return (offset - groupedBeforeOffset - removed).clamp(
+        0,
+        normalized.length,
+      );
+    }
+
     return newValue.copyWith(
       text: normalized,
       selection: newValue.selection.copyWith(
@@ -86,6 +112,23 @@ class BullAmountInputFormatter extends TextInputFormatter {
       ),
       composing: TextRange.empty,
     );
+  }
+
+  String? _groupingIn(String text) {
+    final localeGrouping = integerGroupingSeparator;
+    if (localeGrouping == null) return null;
+    final nonDigit = RegExp(r'\D');
+    for (final separator in {',', localeGrouping}) {
+      if (separator.isEmpty || !text.contains(separator)) continue;
+      final groups = text.split(separator);
+      if (groups.first.isNotEmpty &&
+          groups.first.length <= 3 &&
+          groups.skip(1).every((group) => group.length == 3) &&
+          groups.every((group) => !nonDigit.hasMatch(group))) {
+        return separator;
+      }
+    }
+    return null;
   }
 
   bool _exceedsSupply(String whole, String? fraction) {

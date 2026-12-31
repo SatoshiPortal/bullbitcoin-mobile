@@ -46,6 +46,11 @@ String _groupAmount(String text) {
   return parts.join('.');
 }
 
+String _localeGroupingSeparator(BuildContext context) =>
+    NumberFormat.decimalPattern(Localizations.localeOf(context).toString())
+        .symbols
+        .GROUP_SEP;
+
 /// One amount editor. The controller is canonical; changing its representation never writes rounded fiat digits back into it. The caller owns prices, validation, Max calculation and the conversion record.
 class BullAmountInput extends StatefulWidget {
   const BullAmountInput({
@@ -316,6 +321,9 @@ final class _QuotedAmountInputState extends State<BullAmountInput> {
                     BullAmountInputFormatter(
                       quote.code,
                       maxDecimals: quote.decimals,
+                      integerGroupingSeparator: _localeGroupingSeparator(
+                        context,
+                      ),
                     ),
                   ],
                   textAlignVertical: TextAlignVertical.top,
@@ -1028,6 +1036,7 @@ class _BullAmountInputState extends State<BullAmountInput> {
             BullAmountInputFormatter(
               _unitCode,
               maxDecimals: bitcoin ? _unit.decimals : _price?.decimals,
+              integerGroupingSeparator: _localeGroupingSeparator(context),
             ),
           ],
           textAlignVertical: TextAlignVertical.top,
@@ -1161,6 +1170,9 @@ class _BullAmountInputState extends State<BullAmountInput> {
                           maxDecimals: _fiatCurrency == null
                               ? _unit.decimals
                               : _price?.decimals,
+                          integerGroupingSeparator: boxed
+                              ? _localeGroupingSeparator(context)
+                              : null,
                         ),
                       ],
                       readOnly: widget.readOnly,
