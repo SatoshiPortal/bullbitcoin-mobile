@@ -21,10 +21,11 @@ extension ReplacementFeeFloor on ReplacementTarget {
     return replacement >= relay ? replacement : relay;
   }
 
-  RelativeFee prefilledFeeRate(RelativeFee? minRelay) {
-    final floor = feeFloorSatPerKwu(minRelay);
-    // Round up to a rate that survives display and parsing at two decimals.
-    final cents = (floor * 2 + 4) ~/ 5;
-    return RelativeFee((cents * 5 + 1) ~/ 2);
-  }
+  RelativeFee prefilledFeeRate(RelativeFee? minRelay) => RelativeFee(
+    NetworkFeeRelayPolicy.replacementPrefillSatPerKwu(
+      feeSat: feeSat,
+      vsize: vsize,
+      relayFloorSatPerKwu: minRelay?.satPerKwu,
+    ),
+  );
 }

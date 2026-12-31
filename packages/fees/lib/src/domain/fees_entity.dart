@@ -139,7 +139,8 @@ extension NetworkFeeRelayPolicy on NetworkFee {
     return originalSatPerKwu + incrementalRelaySatPerKwu;
   }
 
-  /// A safe replacement rate after the custom input displays and reparses it.
+  /// A safe replacement rate after the custom input displays and reparses it,
+  /// also meeting [relayFloorSatPerKwu] when provided.
   ///
   /// The input is expressed to two decimal places in sat/vByte. One displayed
   /// cent therefore represents 2.5 sat/kwu, so formatting the exact minimum
@@ -148,8 +149,14 @@ extension NetworkFeeRelayPolicy on NetworkFee {
   static int replacementPrefillSatPerKwu({
     required int feeSat,
     required int vsize,
+    int? relayFloorSatPerKwu,
   }) {
-    final minimum = minimumReplacementSatPerKwu(feeSat: feeSat, vsize: vsize);
+    final replacement = minimumReplacementSatPerKwu(
+      feeSat: feeSat,
+      vsize: vsize,
+    );
+    final relay = relayFloorSatPerKwu ?? minRelaySatPerKwu;
+    final minimum = replacement >= relay ? replacement : relay;
     final centiSatPerVbyte = (minimum * 2 + 4) ~/ 5;
     return (centiSatPerVbyte * 5 + 1) ~/ 2;
   }

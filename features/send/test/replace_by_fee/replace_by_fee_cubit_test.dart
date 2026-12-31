@@ -32,7 +32,7 @@ void main() {
 
   late _MockBumpFeeUsecase bumpFee;
 
-  Future<ReplaceByFeeCubit> buildCubit() async {
+  Future<ReplaceByFeeCubit> buildCubit({FeeOptions? fees}) async {
     when(
       () => bumpFee.verifyOriginalTransaction(
         walletId: any(named: 'walletId'),
@@ -41,7 +41,7 @@ void main() {
       ),
     ).thenAnswer((_) async => const Ok(null));
     when(() => bumpFee.getNetworkFees(_tx().network))
-        .thenAnswer((_) async => Ok(_fees()));
+        .thenAnswer((_) async => Ok(fees ?? _fees()));
     final cubit = ReplaceByFeeCubit(
       originalTransaction: _tx(),
       bumpFeeUsecase: bumpFee,
@@ -131,6 +131,19 @@ void main() {
       expect(minimum, 611);
       expect(displayed, '2.45');
       expect(reparsed, greaterThanOrEqualTo(minimum));
+    });
+
+    test('rounds up above the live relay floor when it is higher', () async {
+      const relayFloor = RelativeFee(1001);
+      final cubit = await buildCubit(
+        fees: _fees().copyWith(minRelay: relayFloor),
+      );
+      final rate = cubit.state.newFeeRate?.feeRate;
+      expect(rate, const RelativeFee(1003));
+      final displayed = rate?.satPerVbyte.toStringAsFixed(2);
+      expect(displayed, '4.01');
+      expect(_tx().feeFloorSatPerKwu(relayFloor), relayFloor.satPerKwu);
+      await cubit.close();
     });
   });
 
