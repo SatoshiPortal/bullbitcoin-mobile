@@ -151,6 +151,41 @@ void main() {
       );
     });
   }
+  for (final (address, label) in [
+    ('sp1qexample', 'VIA SILENT PAYMENTS TO'),
+    ('bc1qexample', 'VIA BITCOIN TO'),
+  ]) {
+    testWidgets('a silent payments send labels $address $label', (
+      tester,
+    ) async {
+      Device.screen = const Size(800, 1600);
+      final cubit = _MockSendCubit();
+      when(() => cubit.isSpMode).thenReturn(true);
+      when(cubit.readShowPaymentAnimations).thenAnswer((_) async => true);
+      when(() => cubit.stream).thenAnswer((_) => const Stream.empty());
+      when(() => cubit.state).thenReturn(
+        SendState(
+          copiedRawPaymentRequest: address,
+          paymentRequest: PaymentRequest.bitcoin(
+            address: address,
+            isTestnet: false,
+          ),
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.themeData(AppThemeType.light),
+          localizationsDelegates: sendTestLocalizationsDelegates,
+          supportedLocales: SendLocalizations.supportedLocales,
+          home: BlocProvider<SendCubit>.value(
+            value: cubit,
+            child: const Scaffold(body: AddressField()),
+          ),
+        ),
+      );
+      expect(find.text(label), findsOneWidget);
+    });
+  }
   testWidgets('offers Add actions after enabling multiple recipients', (
     tester,
   ) async {
