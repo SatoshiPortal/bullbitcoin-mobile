@@ -44,9 +44,9 @@ The `onPressed` getter remains non-null for existing consumers; use `disabled` t
 
 Use `BullAmountHero` with an unsigned display magnitude and a `BullAmountSign`; the feature provides the unit, localized caption, and optional unit toggle. Use `BullTextLink` to open a value’s details and `BullCopyValue` for values whose only action is copy. `bullShortIdentifier` shortens the visible label without altering the copy or share payload.
 
-Place `BullActionStack` in the page or sheet footer for one filled primary action followed by outlined alternatives. A payment status sets `primaryLast`, so its Details action stays at the very bottom while other actions come and go above it. Open `BullIdentifierSheet`, `BullFeeSheet`, and `BullNoteSheet` through `BullBottomSheet.show`. Use `BullNoteRow` for a note that can be copied or deleted, but not edited.
+Place `BullActionStack` in the page or sheet footer for one filled primary action followed by outlined alternatives. A payment status sets `primaryLast`, so its Details action stays at the very bottom while other actions come and go above it. Open `BullFeeSheet` through `BullBottomSheet.show`. For public identifiers, use `BullValueLink`, or `BullValueSheet.show` from a separate control such as a QR card. Use `BullNoteRow` for a note that can be copied or deleted, but not edited.
 
-`BullIdentifierShare` anchors the native SharePlus sheet to the initiating view and returns a recoverable failure without logging or retaining the identifier. `BullIdentifierSheet` itself still takes callbacks so atlas scenes can render without invoking platform actions.
+`BullIdentifierShare` anchors the native SharePlus sheet to the initiating view and returns a recoverable failure without logging or retaining the identifier. The value sheet takes callbacks so atlas scenes can render without invoking platform actions.
 
 `BullDetailsSkeleton` and `BullStatusSkeleton` own their scrolling content and pin inert button placeholders. Give them a bounded body, such as `BullPageShell(scrollable: false)`, with the same horizontal padding and safe area as the resolved page.
 
@@ -88,11 +88,7 @@ The public barrel groups components by role.
 
 **Buttons** — `BullButton`, `BullViewerActionButton`.
 
-**Inputs** — `BullCheckbox`, `BullFilterChip`, `BullInputText`,
-`BullTextFormField` (inside a `Form`, with a validator and a caption that names
-the field), `BullLabeledTextInput`, `BullSecretTextInput`, `BullPasteInput`, `BullDropdown`,
-`BullSelectableList` + `BullSelectableListItem`, `BullMnemonicKeyboard`, `BullPinPad`,
-`BullAmountInputFormatter`, `BullLowerCaseTextFormatter`, `BullKeyboardActions`.
+**Inputs** — `BullCheckbox`, `BullFilterChip`, `BullInputText`, `BullTextFormField` (inside a `Form`, with a validator), `BullInputAction`, `BullSecretTextInput`, `BullDropdown`, `BullSelectorField`, `BullSelectableList` + `BullSelectableListItem`, `BullMnemonicKeyboard`, `BullPinPad`, `BullAmountInputFormatter`, `BullLowerCaseTextFormatter`, `BullKeyboardActions`.
 
 **Controls** — `BullSegmented`, `BullSwitch`.
 
@@ -104,7 +100,7 @@ the field), `BullLabeledTextInput`, `BullSecretTextInput`, `BullPasteInput`, `Bu
 
 **Layout** — `BullScrollableColumn`, `BullStackedPage`, `BullPullableBody`.
 
-**Data display** — `BullCopyValue`, `BullBadge`, `BullInfoBar`,
+**Data display** — `BullValueLink`, `BullCopyValue`, `BullCopyField`, `BullBadge`, `BullInfoBar`,
 `BullLabelChip`, `BullStatTile`, `BullText`, `BullOptionsTag`,
 `BullInfoCard`, `BullAlertCard`, `BullBackupOptionCard`, `BullBorderedTile`,
 `BullSettingsEntryItem`, `BullDetailsTable` + `BullDetailsTableItem`, `BullQrCode`, `BullInvoiceViewer`, `BullTransactionViewer`, and `BullConfirmationRow`.
@@ -115,6 +111,16 @@ the field), `BullLabeledTextInput`, `BullSecretTextInput`, `BullPasteInput`, `Bu
 **Chrome** — `BullScaffold`, `BullTopBar`, `BullSelectionActionBar`, `BullPageShell`. For a shell-owned scroll body, `collapsingTitle` starts as a page heading and moves into the bar when fully scrolled out; do not combine it with a separate title or bar.
 
 **Support** — `BullSupportButton` (`.big`, `.icon`, `.text`, `.tile`) and `BullSupportScope`, which the app places above its screens to supply the contact-support action. Without a scope the button renders disabled.
+
+### Input fields
+
+- Boxed fields share one geometry: a small, tracked uppercase label inside the box above the value when one is needed, at least 64 dp high, growing for multiline content, long labels and larger text. Focus uses a 2 dp text-coloured outline; errors use a 2 dp error outline and a message below. Disabled and read-only fields use a grey fill with at least 4.5:1 text contrast.
+- Use `BullInputAction` for named icon actions such as Scan, visibility and search clear: a 24 dp glyph in a separate 48 × 48 dp target with a hairline divider. Use `BullFieldAction` for secondary text actions such as MAX and ADD, with a 48 dp target. A muted 20 dp chevron is an indicator, not a second button: the whole box opens the choices. Use `BullSelectorField` to open a caller-owned picker.
+- Do not add Paste, Copy, pencil or clear controls to a text editor; Search’s clear action is the exception. Tap editable text to edit and use the system selection menu to paste. Place units just after the number at the same size and in muted ink; keep the number’s grouping separators.
+- Use `BullValueLink` for public recognised or read-only values: one line, middle-truncated, with the full value in accessibility. Tap opens a sheet with the full value and Copy; add Edit or Clear only when the value is editable. Long press copies the full value with localized feedback. Use `BullCopyField` for a read-only box, and never put a secret in a value link.
+- Use a body-sized `BullAmountInput` for amount entry, or `BullAmountInput.quoted` when the caller owns the pricing and exact typed text. PIN, mnemonic grids and row-integrated selectors retain their own layouts.
+- Dedicated amount steps keep the unboxed `BullAmountInput(hero: true)` layout.
+- Use `BullSwitchField` for a named toggle among boxed form fields; retain switch rows in settings lists.
 
 ### Setup scenes
 
