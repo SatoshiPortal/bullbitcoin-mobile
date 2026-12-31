@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:primitives/primitives.dart';
 
@@ -41,17 +42,24 @@ final class FlutterLocalNotificationGateway implements LocalNotificationPort {
   @override
   Future<Result<void, NotificationsFailure>> initialize() async {
     try {
+      const darwinSettings = DarwinInitializationSettings(
+        requestAlertPermission: false,
+        requestBadgePermission: false,
+        requestSoundPermission: false,
+      );
       final initialized = await _plugin.initialize(
         settings: InitializationSettings(
           android: AndroidInitializationSettings(androidIconResource),
-          iOS: DarwinInitializationSettings(
-            requestAlertPermission: false,
-            requestBadgePermission: false,
-            requestSoundPermission: false,
-          ),
+          iOS: darwinSettings,
+          macOS: darwinSettings,
         ),
       );
-      return initialized == true
+      // flutter_local_notifications' Darwin initialize returns false after successful initialization if no permissions are requested.
+      final succeeded = switch (defaultTargetPlatform) {
+        TargetPlatform.iOS || TargetPlatform.macOS => initialized != null,
+        _ => initialized == true,
+      };
+      return succeeded
           ? const Ok(null)
           : const Err(NotificationsGatewayFailure());
     } on Exception catch (_) {
