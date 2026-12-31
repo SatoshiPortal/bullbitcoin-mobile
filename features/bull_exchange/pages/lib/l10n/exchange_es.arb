@@ -927,5 +927,6 @@
   "buyClaimTitle": "Reclama tu bitcoin",
   "buyClaimScan": "Escanea este código con tu billetera Lightning o cópialo",
   "buyClaimExpires": "Vence: {date}",
-  "buyClaimCopy": "Copiar código"
+  "buyClaimCopy": "Copiar código",
+  "recipientsChooseCountry": "Elige un país"
 }

@@ -38,6 +38,7 @@ class JurisdictionsDropdown extends StatelessWidget {
     return BullDropdown<Jurisdiction?>(
       label: label,
       sheetTitle: sheetTitle,
+      hint: includeAllOption ? null : context.loc.recipientsChooseCountry,
       value: selectedJurisdiction,
       onChanged: onChanged,
       items: [

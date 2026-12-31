@@ -3906,5 +3906,9 @@
   "buyClaimCopy": "Copy code",
   "@buyClaimCopy": {
     "description": "Button: copy the code of a Lightning voucher"
+  },
+  "recipientsChooseCountry": "Choose a country",
+  "@recipientsChooseCountry": {
+    "description": "Placeholder shown in the country selector when no country is selected"
   }
 }
