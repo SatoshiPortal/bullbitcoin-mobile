@@ -133,12 +133,6 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
       filled: !dashed,
       label: inline ? null : messageLabel,
       hint: inline ? messageLabel : messageHint,
-      hintStyle: inline
-          ? context.bullType.body.copyWith(
-              fontWeight: FontWeight.w600,
-              color: context.bull.onSurface,
-            )
-          : null,
       rightDecoration: inline && message.text.isEmpty
           ? Padding(
               padding: const EdgeInsets.only(right: BullSpacing.sm),

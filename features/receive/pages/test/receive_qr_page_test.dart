@@ -1,6 +1,8 @@
 import 'package:receive_pages/receive_pages.dart'
     show
         ReceiveAddressNumberRow,
+        ReceiveAdvancedSettingsSheet,
+        ReceiveAmountRequestRow,
         ReceiveFeeKind,
         ReceiveFeeReferenceKind,
         ReceiveFeeWarningKind,
@@ -73,6 +75,70 @@ void _testSemantics(
 void _noop() {}
 
 void main() {
+  testWidgets('the receive amount request uses a neutral caption when set', (
+    tester,
+  ) async {
+    for (final sats in [null, 1000]) {
+      await _pump(
+        tester,
+        Scaffold(
+          body: ReceiveAmountRequestRow(sats: sats, onTap: () {}),
+        ),
+        showAmounts: true,
+      );
+      expect(
+        find.text('ADD AN AMOUNT'),
+        sats == null ? findsOneWidget : findsNothing,
+      );
+      expect(find.text('AMOUNT'), sats == null ? findsNothing : findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(BullAmountRequestField),
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is Semantics &&
+                widget.properties.button == true &&
+                widget.properties.label ==
+                    (sats == null ? 'Add an amount' : 'Edit'),
+          ),
+        ),
+        findsOneWidget,
+      );
+    }
+  });
+
+  testWidgets(
+    'the empty inline private label uses the regular body hint style',
+    (tester) async {
+      final controller = TextEditingController();
+      final focus = FocusNode();
+      addTearDown(controller.dispose);
+      addTearDown(focus.dispose);
+      await _pump(
+        tester,
+        Scaffold(
+          body: ReceiveAdvancedSettingsSheet(
+            onClose: () {},
+            message: controller,
+            messageFocus: focus,
+            messageReadOnly: false,
+            onMessageChanged: (_) {},
+            suggestions: const [],
+            inline: true,
+          ),
+        ),
+      );
+      final field = tester.widget<TextField>(find.byType(TextField));
+      final context = tester.element(find.byType(TextField));
+      final hint = field.decoration?.hintStyle;
+      expect(hint?.fontWeight, context.bullType.body.fontWeight);
+      expect(hint?.fontSize, context.bullType.body.fontSize);
+      expect(hint?.color, context.bull.textMuted);
+      expect(hint?.fontStyle, FontStyle.italic);
+      expect(find.text('Optional'), findsOneWidget);
+    },
+  );
+
   _testSemantics('receive actions announce their names, values and state', (
     tester,
   ) async {
