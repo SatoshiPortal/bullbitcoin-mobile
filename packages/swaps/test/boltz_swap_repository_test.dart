@@ -631,6 +631,18 @@ void main() {
       );
     });
 
+    test('co-signing a send already completed keeps its record', () async {
+      when(coopSigning).thenAnswer((_) async {});
+      final send = completedSend();
+      when(() => storage.fetchUnique(any(), any()))
+          .thenAnswer((_) async => send);
+
+      await repo().coopSign(send.toEntity());
+
+      verify(coopSigning).called(1);
+      verifyNever(() => storage.store(any()));
+    });
+
     test('a refunded send is never co-signed', () async {
       when(() => storage.fetchUnique(any(), any()))
           .thenAnswer((_) async => completedSend(refundTxid: 'refund'));

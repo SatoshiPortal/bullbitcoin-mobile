@@ -847,6 +847,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         }
 
         final swap = swapModel.toEntity();
+        if (swap.status == SwapStatus.completed) return;
         if (!(swap.status == SwapStatus.paid ||
             swap.status == SwapStatus.canCoop)) {
           throw "Can only update status of a paid or canCoop swap";
