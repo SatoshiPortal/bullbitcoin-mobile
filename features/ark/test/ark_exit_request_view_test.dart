@@ -17,6 +17,15 @@ import 'package:bull_ui/bull_ui.dart'
         SizedBox;
 import 'package:flutter/semantics.dart' show SemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart'
+    show
+        EditableText,
+        InputDecorator,
+        MediaQuery,
+        MediaQueryData,
+        Offset,
+        Size,
+        TextScaler;
 import 'package:primitives/primitives.dart';
 
 import 'ark_information_widget_test.dart' show app;
@@ -192,17 +201,41 @@ Future<void> hold(WidgetTester tester, {Duration? release}) async {
 }
 
 const _step = Duration(milliseconds: 100);
-Future<void> edit(WidgetTester tester, String hint, String value) async {
+Future<void> edit(WidgetTester tester, String label, String value) async {
   tester
       .widgetList<BullInputText>(find.byType(BullInputText))
-      .singleWhere((input) => input.hint == hint)
+      .singleWhere((input) => input.label == label)
       .onChanged(value);
   await tester.pump();
 }
 
 Future<void> fill(WidgetTester tester) async {
-  await edit(tester, 'On-chain return address', 'bcrt1-return');
+  await edit(tester, 'Bitcoin address', 'bcrt1-return');
   await edit(tester, 'Maximum claim fee (sats)', '500');
+}
+
+void _expectBoxedLabel(WidgetTester tester, String label, {String hint = ''}) {
+  final field = find.byWidgetPredicate(
+    (widget) => widget is BullInputText && widget.label == label,
+  );
+  final editor = find.descendant(
+    of: field,
+    matching: find.byType(EditableText),
+  );
+  final caption = find.text(label.toUpperCase());
+  expect(caption, findsOneWidget);
+  expect(find.text(label), findsNothing);
+  final surface = InputDecorator.containerOf(tester.element(editor));
+  if (surface == null) fail('Expected a painted box for $label');
+  final bounds = surface.localToGlobal(Offset.zero) & surface.size;
+  final captionBounds = tester.getRect(caption);
+  expect(bounds.contains(captionBounds.topLeft), isTrue);
+  expect(bounds.contains(captionBounds.bottomRight), isTrue);
+  expect(captionBounds.bottom, lessThanOrEqualTo(tester.getRect(editor).top));
+  final node = tester.getSemantics(editor).getSemanticsData();
+  expect(node.label, label);
+  expect(node.hint, hint);
+  expect(node.flagsCollection.isTextField, isTrue);
 }
 
 void main() {
@@ -454,6 +487,12 @@ void main() {
         .onPressed
         ?.call();
     await tester.pumpAndSettle();
+    final semantics = tester.ensureSemantics();
+    try {
+      _expectBoxedLabel(tester, 'Bitcoin address');
+    } finally {
+      semantics.dispose();
+    }
     // Nothing typed yet: nothing to start.
     expect(holdButton(tester).onConfirmed, isNull);
     final quoted = client.requests.length;
@@ -550,15 +589,39 @@ void main() {
     'claim uses only supplied currently claimable ids with no automatic submission',
     (tester) async {
       final requests = <ArkQuoteRequest>[];
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(
         app(
-          ArkExitRequestView(
-            snapshot: inventory(),
-            claimIds: const ['claimable'],
-            onReview: requests.add,
+          MediaQuery(
+            data: const MediaQueryData(
+              size: Size(390, 844),
+              textScaler: TextScaler.linear(2),
+            ),
+            child: ArkExitRequestView(
+              snapshot: inventory(),
+              claimIds: const ['claimable'],
+              onReview: requests.add,
+            ),
           ),
         ),
       );
+      final semantics = tester.ensureSemantics();
+      try {
+        _expectBoxedLabel(
+          tester,
+          'Bitcoin address',
+          hint: 'On-chain return address',
+        );
+        final fee = find.text('MAXIMUM CLAIM FEE (SATS)');
+        await tester.ensureVisible(fee);
+        await tester.pumpAndSettle();
+        _expectBoxedLabel(tester, 'Maximum claim fee (sats)');
+        expect(tester.takeException(), isNull);
+      } finally {
+        semantics.dispose();
+      }
       await fill(tester);
       expect(find.byType(ArkHoldButton), findsNothing);
       reviewClaim(tester).onPressed();

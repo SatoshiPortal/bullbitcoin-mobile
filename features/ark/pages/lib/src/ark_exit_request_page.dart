@@ -173,14 +173,8 @@ class ArkExitRequestPage extends StatelessWidget {
               if (data.claim) ...[
                 const Gap(BullSpacing.md),
                 _section(context, loc.arkExitSendFundsTo, [
-                  BullText(
-                    loc.arkExitBitcoinAddress,
-                    role: BullTextRole.label,
-                    color: context.bull.textMuted,
-                  ),
-                  const Gap(BullSpacing.xxs),
                   BullInputText(
-                    semanticLabel: loc.arkExitBitcoinAddress,
+                    label: loc.arkExitBitcoinAddress,
                     value: data.destination,
                     hint: loc.arkClaimDestination,
                     disabled: data.consumed,
@@ -197,16 +191,10 @@ class ArkExitRequestPage extends StatelessWidget {
                     color: context.bull.textMuted,
                   ),
                   const Gap(BullSpacing.sm),
-                  BullText(
-                    loc.arkExitMaximumClaimFee,
-                    role: BullTextRole.label,
-                    color: context.bull.textMuted,
-                  ),
-                  const Gap(BullSpacing.xxs),
+                  // The claim view validates this exact digit string against its own limit.
                   BullInputText(
-                    semanticLabel: loc.arkExitMaximumClaimFee,
+                    label: loc.arkExitMaximumClaimFee,
                     value: data.maximum,
-                    hint: loc.arkExitMaximumClaimFee,
                     digitsOnly: true,
                     onlyNumbers: true,
                     disabled: data.consumed,

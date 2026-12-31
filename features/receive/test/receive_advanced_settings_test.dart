@@ -84,6 +84,36 @@ void main() {
     await tester.pump();
   }
 
+  testWidgets('the private label caption is inside the message field', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    try {
+      await pump(tester);
+      final editor = find.descendant(
+        of: find.byType(BullInputText),
+        matching: find.byType(EditableText),
+      );
+      final label = find.text('PRIVATE LABEL');
+      expect(label, findsOneWidget);
+      expect(find.text('Private label'), findsNothing);
+      expect(find.text('Optional, only you can see it'), findsOneWidget);
+      final surface = InputDecorator.containerOf(tester.element(editor));
+      if (surface == null) fail('Expected a painted message field');
+      final bounds = surface.localToGlobal(Offset.zero) & surface.size;
+      final caption = tester.getRect(label);
+      expect(bounds.contains(caption.topLeft), isTrue);
+      expect(bounds.contains(caption.bottomRight), isTrue);
+      expect(caption.bottom, lessThanOrEqualTo(tester.getRect(editor).top));
+      final node = tester.getSemantics(editor).getSemanticsData();
+      expect(node.label, 'Private label');
+      expect(node.hint, 'Optional, only you can see it');
+      expect(node.flagsCollection.isTextField, isTrue);
+    } finally {
+      semantics.dispose();
+    }
+  });
+
   testWidgets('a long press on Payjoin opens the Payjoin settings', (
     tester,
   ) async {

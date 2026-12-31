@@ -958,6 +958,35 @@ void main() {
       expect(field.smartDashesType, SmartDashesType.enabled);
       expect(field.enableSuggestions, isTrue);
       expect(field.autocorrect, isTrue);
+      final semantics = tester.ensureSemantics();
+      try {
+        final editor = find.descendant(
+          of: find.byType(BullInputText),
+          matching: find.byType(EditableText),
+        );
+        final caption = find.text('LABEL');
+        expect(caption, findsOneWidget);
+        expect(find.text('Label'), findsNothing);
+        expect(find.text('Required'), findsOneWidget);
+        await tester.ensureVisible(caption);
+        await tester.pumpAndSettle();
+        final surface = InputDecorator.containerOf(tester.element(editor));
+        if (surface == null) fail('Expected a painted wallet label field');
+        final bounds = surface.localToGlobal(Offset.zero) & surface.size;
+        final captionBounds = tester.getRect(caption);
+        expect(bounds.contains(captionBounds.topLeft), isTrue);
+        expect(bounds.contains(captionBounds.bottomRight), isTrue);
+        expect(
+          captionBounds.bottom,
+          lessThanOrEqualTo(tester.getRect(editor).top),
+        );
+        final node = tester.getSemantics(editor).getSemanticsData();
+        expect(node.label, 'Label');
+        expect(node.hint, 'Required');
+        expect(node.flagsCollection.isTextField, isTrue);
+      } finally {
+        semantics.dispose();
+      }
     });
   });
 

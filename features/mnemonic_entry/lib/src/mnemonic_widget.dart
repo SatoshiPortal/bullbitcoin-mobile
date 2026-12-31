@@ -6,7 +6,6 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
         BullButtonSize,
-        BullSectionHeader,
         BullSizes,
         BullSpacing,
         BullKeyScramble,
@@ -619,14 +618,11 @@ class _MnemonicWidgetState extends State<MnemonicWidget>
                 ],
 
                 if (widget.allowLabel) ...[
-                  BullSectionHeader(
-                    title: widget.labelTitle ?? labels.recipientsInfoLabel,
-                  ),
+                  const Gap(BullSpacing.sm),
                   BullInputText(
                     value: label,
                     hint: labels.requiredHint,
-                    semanticLabel:
-                        widget.labelTitle ?? labels.recipientsInfoLabel,
+                    label: widget.labelTitle ?? labels.recipientsInfoLabel,
                     onChanged: updateLabel,
                     maxLines: 1,
                   ),

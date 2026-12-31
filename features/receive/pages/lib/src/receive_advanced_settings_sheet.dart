@@ -131,6 +131,7 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
       disabled: messageReadOnly,
       hideBorder: dashed,
       filled: !dashed,
+      label: inline ? null : messageLabel,
       hint: inline ? messageLabel : messageHint,
       hintStyle: inline
           ? context.bullType.body.copyWith(
@@ -163,7 +164,7 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
           BullTopBar(title: loc.receiveAdvancedSettings, onAction: onClose),
         if (!inline)
           if (wallet case final slot?) ...[slot, const Gap(16)],
-        if (!inline)
+        if (!inline && labels != null)
           _ReceiveSettingsHeading(
             icon: BullIcons.chatBubbleOutline,
             title: messageLabel,

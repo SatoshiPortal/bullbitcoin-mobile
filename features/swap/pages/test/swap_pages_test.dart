@@ -138,6 +138,60 @@ void main() {
     });
   }
 
+  testPage('the swap server password exposes neither value nor length', (
+    tester,
+  ) async {
+    const input = 'synthetic-password';
+    final edits = <String>[];
+    String address = '';
+    String password = '';
+    await tester.pumpWidget(
+      _app(
+        Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => SwapServerEditorContent(
+              defaultHost: 'swap.example',
+              address: (
+                value: address,
+                onChanged: (value) => setState(() {
+                  address = value;
+                  password = '';
+                }),
+              ),
+              invalidAddress: false,
+              username: (value: '', onChanged: (_) {}),
+              password: (
+                value: password,
+                onChanged: (value) => setState(() {
+                  password = value;
+                  edits.add(value);
+                }),
+              ),
+              onSave: null,
+              onReset: null,
+            ),
+          ),
+        ),
+      ),
+    );
+    final editors = find.byType(EditableText);
+    expect(editors, findsNWidgets(3));
+    final editor = editors.last;
+    await tester.enterText(editor, input);
+    await tester.pump();
+    expect(edits, [input]);
+    expect(find.bySemanticsLabel('Password'), findsOneWidget);
+    final data = tester.getSemantics(editor).getSemanticsData();
+    expect(data.label, 'Password');
+    expect(data.flagsCollection.isTextField, isTrue);
+    expect(data.flagsCollection.isObscured, isTrue);
+    expect(data.value, isEmpty);
+    await tester.enterText(editors.first, 'another.example');
+    await tester.pump();
+    expect(tester.widget<EditableText>(editor).controller.text, isEmpty);
+    expect(edits, [input]);
+  });
+
   testPage('swap renders resolved wallets and exposes disabled Continue', (
     tester,
   ) async {

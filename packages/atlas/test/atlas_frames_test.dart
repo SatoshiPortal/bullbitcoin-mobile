@@ -6240,9 +6240,11 @@ void main() {
       matching: find.byType(TextField),
     );
     expect(fields, findsNWidgets(3));
+    Finder caption(String text) =>
+        find.descendant(of: editor, matching: find.text(text));
     expect(
-      tester.getTopLeft(find.text('Username')).dy,
-      lessThan(tester.getTopLeft(find.text('Password')).dy),
+      tester.getTopLeft(caption('USERNAME')).dy,
+      lessThan(tester.getTopLeft(caption('PASSWORD')).dy),
     );
     await tester.ensureVisible(fields.first);
     await tester.enterText(fields.first, 'other.example');
