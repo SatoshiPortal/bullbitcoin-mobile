@@ -426,7 +426,11 @@ impl ScuttleWallet {
         let guard = self.wallet.lock().await;
         let wallet = guard.as_ref().ok_or("Wallet closed")?;
         let unreadable = |_| "Cannot read Lightning send state";
-        match wallet.lightning_send_state(hash).await.map_err(unreadable)? {
+        match wallet
+            .lightning_send_state(hash)
+            .await
+            .map_err(unreadable)?
+        {
             LightningSendState::InProgress(_) => Ok(ScuttleLightningSendStatus::InProgress),
             LightningSendState::Paid(_) => Ok(ScuttleLightningSendStatus::Paid),
             // The library drops a send that ended without paying and keeps only its movement.
