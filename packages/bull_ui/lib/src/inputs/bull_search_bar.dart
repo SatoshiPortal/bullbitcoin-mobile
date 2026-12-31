@@ -180,7 +180,8 @@ class _BullSearchBarState extends State<BullSearchBar> {
     );
   }
 
-  static TextStyle? _hintStyle(BuildContext context) => context.bullType.body
-      .copyWith(fontWeight: FontWeight.w500)
-      .copyWith(color: context.bull.textMuted);
+  static TextStyle _hintStyle(BuildContext context) => inputHintStyle(
+    context,
+    valueStyle: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
+  );
 }

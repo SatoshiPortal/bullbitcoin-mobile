@@ -1,13 +1,51 @@
-import 'dart:ui' show SemanticsAction;
-
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
 
 void main() {
   final quotedAt = DateTime.utc(2026, 11, 19, 14, 32);
+
+  testWidgets(
+    'a read-only hero cannot change its unit or write the shared unit',
+    (tester) async {
+      final controller = TextEditingController(text: '42');
+      addTearDown(controller.dispose);
+      final written = <BitcoinUnit>[];
+      await tester.pumpWidget(
+        wrapWithTheme(
+          BullAmountScope(
+            snapshot: const BullAmountSnapshot(
+              unit: BitcoinUnit.sats,
+              hideAmounts: false,
+              isReady: true,
+            ),
+            writeUnit: (unit) async {
+              written.add(unit);
+              return true;
+            },
+            child: BullAmountInput(
+              amountController: controller,
+              canonicalUnit: BitcoinUnit.sats,
+              hero: true,
+              readOnly: true,
+            ),
+          ),
+        ),
+      );
+      final unit = find.text('sats');
+      expect(unit, findsOneWidget);
+      await tester.longPress(unit, warnIfMissed: false);
+      await tester.tap(unit, warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(written, isEmpty);
+      expect(unit, findsOneWidget);
+      expect(find.byType(BullAmountUnitToggle), findsNothing);
+      expect(controller.text, '42');
+    },
+  );
 
   testWidgets('hero sats still reject a grouped edit', (tester) async {
     final controller = TextEditingController(text: '42');
@@ -581,9 +619,18 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final number = tester.getCenter(find.byType(EditableText));
-    final unit = tester.getCenter(find.text('sats'));
-    expect((number.dy - unit.dy).abs(), lessThan(4));
+    double baseline(RenderBox box) {
+      final offset = box.getDryBaseline(
+        BoxConstraints.tight(box.size),
+        TextBaseline.alphabetic,
+      );
+      if (offset == null) throw StateError('Expected an alphabetic baseline');
+      return box.localToGlobal(Offset(0, offset)).dy;
+    }
+
+    final number = tester.state<EditableTextState>(find.byType(EditableText));
+    final unit = tester.renderObject<RenderBox>(find.text('SATS'));
+    expect(baseline(number.renderEditable), closeTo(baseline(unit), 1));
   });
 
   testWidgets('in a card the error line takes room only with an error', (

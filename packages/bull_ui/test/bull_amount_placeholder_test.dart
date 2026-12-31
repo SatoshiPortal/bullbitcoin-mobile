@@ -141,7 +141,7 @@ void main() {
         expect(tester, meetsGuideline(androidTapTargetGuideline));
         await tester.enterText(find.byType(TextField), '1');
         await tester.pump();
-        await tester.tap(find.text('sats'));
+        await tester.tap(find.text('SATS'));
         await tester.pump();
         expect(canonical.text, '1');
         expect(find.text('BTC'), findsOneWidget);

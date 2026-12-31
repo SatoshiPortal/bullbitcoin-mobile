@@ -48,6 +48,8 @@ Place `BullActionStack` in the page or sheet footer for one filled primary actio
 
 `BullIdentifierShare` anchors the native SharePlus sheet to the initiating view and returns a recoverable failure without logging or retaining the identifier. The value sheet takes callbacks so atlas scenes can render without invoking platform actions.
 
+Use `BullPageShell.footer` or `footerActions` for a page and `BullSheetContent.footer` for a sheet. In a bounded embedded body, use `BullPinnedActions(child: scrollable, actions: …)`; use `BullPinnedActions.bar(actions: …)` in `BullScaffold.bottomNavigationBar` when the host already owns the body. Both share the page gutters and bottom spacing and keep actions above the keyboard and the system inset. Set `applyHorizontalPadding: false` when the host already provides the gutter.
+
 `BullDetailsSkeleton` and `BullStatusSkeleton` own their scrolling content and pin inert button placeholders. Give them a bounded body, such as `BullPageShell(scrollable: false)`, with the same horizontal padding and safe area as the resolved page.
 
 ## Import surface
@@ -89,6 +91,8 @@ The public barrel groups components by role.
 **Buttons** — `BullButton`, `BullViewerActionButton`.
 
 **Inputs** — `BullCheckbox`, `BullSwitchField`, `BullFilterChip`, `BullInputText`, `BullTextFormField` (inside a `Form`, with a validator), `BullInputAction`, `BullSecretTextInput`, `BullDropdown`, `BullSelectorField`, `BullSelectableList` + `BullSelectableListItem`, `BullMnemonicKeyboard`, `BullPinPad`, `BullAmountInputFormatter`, `BullLowerCaseTextFormatter`, `BullKeyboardActions`.
+
+Placeholders use italic muted ink, even when the field is disabled; hero amounts keep an upright muted placeholder aligned like entered digits. Entered and selected values keep their normal type. An explicitly supplied `hintStyle.fontStyle` can override italic, but not the muted ink. Choice fields show a down chevron in empty, filled and disabled states (muted when disabled). Amount-request and private-label fields open editors, not choices, and show no chevron. Boxed numeric suffixes use the uppercase muted hero unit face with capitals around 84% of the digits' height, never smaller than the caption role. The percent sign keeps the number's face. Units share the number's baseline and text scaling without changing the spoken value.
 
 **Controls** — `BullSegmented`, `BullSwitch`.
 

@@ -98,22 +98,40 @@ void main() {
         if (surface == null) throw StateError('Expected a painted input');
         expect(surface.size.height, closeTo(64, 0.1));
         _expectGeometry(tester, label: label, value: editor);
+        final unitFinder = find.text(unit.toUpperCase());
+        double baseline(RenderBox box) {
+          final metric = box.getDryBaseline(
+            BoxConstraints.tight(box.size),
+            TextBaseline.alphabetic,
+          );
+          if (metric == null) throw StateError('Missing alphabetic baseline');
+          return box.localToGlobal(Offset(0, metric)).dy;
+        }
+
+        final render = tester.state<EditableTextState>(editor).renderEditable;
         expect(
-          tester.getTopLeft(find.text(unit)).dy,
-          closeTo(tester.getTopLeft(editor).dy, 1),
+          baseline(tester.renderObject<RenderBox>(unitFinder)),
+          closeTo(baseline(render), 1),
         );
         if (value == number) {
-          final render = tester.state<EditableTextState>(editor).renderEditable;
           final selected = render
               .getBoxesForSelection(
                 TextSelection(baseOffset: 0, extentOffset: value.length),
               )
               .single;
+          final space = TextPainter(
+            text: TextSpan(
+              text: ' ',
+              style: tester.widget<EditableText>(editor).style,
+            ),
+            textDirection: TextDirection.ltr,
+          )..layout();
           expect(
-            tester.getTopLeft(find.text(unit)).dx -
+            tester.getTopLeft(unitFinder).dx -
                 render.localToGlobal(Offset(selected.right, 0)).dx,
-            closeTo(BullSpacing.xxs, 1),
+            closeTo(space.width, 1),
           );
+          space.dispose();
         }
       }
     }
@@ -395,11 +413,8 @@ void main() {
         label: 'Labels',
         value: find.byType(BullLabelChip),
       );
-      _expectIndicatorInset(
-        tester,
-        find.byType(BullLabelsField),
-        find.byType(BullLabelChip),
-      );
+      expect(find.byIcon(BullIcons.chevronRight), findsNothing);
+      expect(find.byIcon(BullIcons.expandMore), findsNothing);
 
       await tester.pumpWidget(
         _preview(
@@ -413,11 +428,8 @@ void main() {
         ),
       );
       _expectGeometry(tester, label: 'Amount', value: find.byType(BullAmount));
-      _expectIndicatorInset(
-        tester,
-        find.byType(BullAmountRequestField),
-        find.byType(BullAmount),
-      );
+      expect(find.byIcon(BullIcons.chevronRight), findsNothing);
+      expect(find.byIcon(BullIcons.expandMore), findsNothing);
 
       final controller = TextEditingController(text: '123456789');
       addTearDown(controller.dispose);

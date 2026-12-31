@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:primitives/primitives.dart';
 
 import '../../generated/l10n/bull_ui_localizations.dart';
+import '../inputs/input_frame.dart';
 import '../theme/bull_theme.dart';
 import '../theme/bull_tokens.dart';
 import 'bull_amount_hero.dart';
@@ -27,7 +28,8 @@ class BullAmount extends StatefulWidget {
     this.style,
     this.color,
     this.textAlign,
-  }) : showPositiveSign = false,
+  }) : boxedUnit = false,
+       showPositiveSign = false,
        contentBuilder = null,
        _heroSign = null,
        fiatEquivalent = null,
@@ -45,6 +47,7 @@ class BullAmount extends StatefulWidget {
     this.textAlign,
     this.contentBuilder,
     this.showPositiveSign = false,
+    this.boxedUnit = false,
   }) : magnitude = Sats(BigInt.from(sats).abs()),
        isNegative = sats.isNegative,
        _heroSign = null,
@@ -58,7 +61,8 @@ class BullAmount extends StatefulWidget {
     required BullAmountSign sign,
     this.fiatEquivalent,
     this.qualifier,
-  }) : showPositiveSign = false,
+  }) : boxedUnit = false,
+       showPositiveSign = false,
        contentBuilder = null,
        _heroSign = sign,
        isNegative = false,
@@ -78,6 +82,9 @@ class BullAmount extends StatefulWidget {
   final TextStyle? style;
   final Color? color;
   final TextAlign? textAlign;
+
+  /// Draws a fixed amount's unit with the boxed input typography.
+  final bool boxedUnit;
   final BullAmountSign? _heroSign;
   final String? fiatEquivalent;
   final String? qualifier;
@@ -192,12 +199,30 @@ class _BullAmountState extends State<BullAmount> {
       locale: locale,
     );
     if (!widget.interactive) {
-      return widget.contentBuilder?.call(context, unit, hidden) ??
-          Text(
-            text,
-            style: widget.style?.copyWith(color: widget.color),
-            textAlign: widget.textAlign,
-          );
+      final content = widget.contentBuilder?.call(context, unit, hidden);
+      if (content != null) return content;
+      if (widget.boxedUnit && !hidden) {
+        final style = widget.style ?? context.bullType.body;
+        return Text.rich(
+          TextSpan(
+            text: '${bullSignedAmount(magnitude, sign, locale: locale)} ',
+            children: [
+              TextSpan(
+                text: inputUnitText(context, unit.code),
+                style: inputUnitStyle(context, style, unit.code),
+              ),
+            ],
+          ),
+          style: style.copyWith(color: widget.color),
+          textAlign: widget.textAlign,
+          semanticsLabel: text,
+        );
+      }
+      return Text(
+        text,
+        style: widget.style?.copyWith(color: widget.color),
+        textAlign: widget.textAlign,
+      );
     }
     return BullAmountUnitToggle(
       text: text,

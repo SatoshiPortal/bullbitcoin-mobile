@@ -109,9 +109,7 @@ class _BullSecretTextInputState extends State<BullSecretTextInput> {
             style: context.bullType.body.copyWith(color: colors.text),
             decoration: InputDecoration(
               hintText: widget.hint,
-              hintStyle: context.bullType.body.copyWith(
-                color: colors.textMuted,
-              ),
+              hintStyle: inputHintStyle(context),
               isCollapsed: true,
               filled: false,
               border: InputBorder.none,

@@ -127,7 +127,8 @@ class BullInputText extends StatefulWidget {
   /// Trailing unit shown inside the field, e.g. `sats`.
   final String? suffixText;
 
-  /// Style of [suffixText]; defaults to the field's own style. A large
+  /// Style of an unboxed [suffixText]. Boxed units use the kit's display face
+  /// and scale with the input value. A large
   /// amount can show its unit smaller and muted.
   final TextStyle? suffixStyle;
 
@@ -215,7 +216,11 @@ class _BullInputTextState extends State<BullInputText> {
     final placeholder = widget.hint;
     final fieldStyle =
         widget.style ?? context.bullType.body.copyWith(color: colors.onSurface);
-    final hintStyle = widget.hintStyle ?? TextStyle(color: colors.textMuted);
+    final hintStyle = inputHintStyle(
+      context,
+      valueStyle: fieldStyle,
+      override: widget.hintStyle,
+    );
     // Numeric and obscured fields are never legitimately multiline, so they
     // default to a single line instead of Flutter's unlimited `null`.
     final effectiveMaxLines =
@@ -225,9 +230,9 @@ class _BullInputTextState extends State<BullInputText> {
 
     final unit = widget.suffixText;
     final unitAction = widget.unitAction;
-    final unitStyle = fieldStyle
-        .copyWith(color: colors.textMuted)
-        .merge(widget.suffixStyle);
+    final unitStyle = widget.hideBorder
+        ? fieldStyle.copyWith(color: colors.textMuted).merge(widget.suffixStyle)
+        : inputUnitStyle(context, fieldStyle, unit ?? '');
     final indicator = widget.rightDecoration;
     final trailing =
         widget.trailingAction ??
@@ -291,7 +296,7 @@ class _BullInputTextState extends State<BullInputText> {
             ? ExcludeSemantics(
                 child: Text(
                   placeholder,
-                  style: fieldStyle.merge(hintStyle),
+                  style: hintStyle,
                   textAlign: TextAlign.left,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

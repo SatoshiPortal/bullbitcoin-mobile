@@ -260,9 +260,12 @@ class _NumberState extends State<_Number> {
               .heroUnit(base)
               .copyWith(color: context.bull.textMuted);
           // The cursor and its margin, then the gap before the unit.
-          const extra = BullSpacing.xs + 3;
+          const caretMargin = 3.0;
           final needed =
-              width(shown, base) + width(widget.code, unitStyle) + extra;
+              width(shown, base) +
+              width(widget.code, unitStyle) +
+              BullSpacing.xs +
+              caretMargin;
           final scale = constraints.maxWidth.isFinite && needed > 0
               ? math.min(1.0, constraints.maxWidth / needed)
               : 1.0;
@@ -315,6 +318,7 @@ class _NumberState extends State<_Number> {
                         hintText: widget.controller.text.isEmpty ? hint : null,
                         hintStyle: style.copyWith(
                           color: context.bull.textMuted,
+                          fontStyle: FontStyle.normal,
                         ),
                         errorStyle: context.bullType.body.copyWith(
                           color: context.bull.error,
@@ -324,7 +328,13 @@ class _NumberState extends State<_Number> {
                   ),
                 ),
               ),
-              const SizedBox(width: BullSpacing.xs),
+              // RenderEditable reserves the caret inset for digits, but not
+              // for the decorator's hint.
+              SizedBox(
+                width:
+                    BullSpacing.xs +
+                    (widget.controller.text.isEmpty ? caretMargin : 0),
+              ),
               switch (widget.onCodeTap) {
                 null => Text(widget.code, style: unit),
                 final tap => Semantics(

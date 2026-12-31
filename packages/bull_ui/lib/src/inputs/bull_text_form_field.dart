@@ -146,13 +146,17 @@ class BullTextFormField extends StatelessWidget {
       enabled: !disabled,
       decoration: decoration.copyWith(
         hintText: hintText,
-        hintStyle: context.bullType.body.copyWith(
-          color: disabled || readOnly ? colors.text : colors.textMuted,
-        ),
+        hintStyle: inputHintStyle(context, valueStyle: valueStyle),
         prefixText: prefixText,
         prefixStyle: valueStyle,
-        suffixText: inlineUnit ? null : suffixText,
-        suffixStyle: valueStyle.copyWith(color: colors.textMuted),
+        suffix: switch (suffixText) {
+          final unit? when !inlineUnit => Text(
+            inputUnitText(context, unit),
+            style: inputUnitStyle(context, valueStyle, unit),
+            semanticsLabel: unit,
+          ),
+          _ => null,
+        },
         errorMaxLines: errorMaxLines,
       ),
       onFieldSubmitted: onFieldSubmitted,
@@ -167,6 +171,7 @@ class BullTextFormField extends StatelessWidget {
         builder: (context, focus) => InputFrame(
           label: labelText,
           shaded: disabled || readOnly,
+          hasMutedValue: true,
           focused: focus.hasFocus,
           error: errorText,
           helper: helperText,
@@ -223,7 +228,7 @@ class BullTextFormField extends StatelessWidget {
     InputFrameUnit describeUnit(String value) => (
       value: value.isEmpty ? hintText ?? '' : value,
       text: unit,
-      style: valueStyle.copyWith(color: colors.textMuted),
+      style: inputUnitStyle(context, valueStyle, unit),
       actionLabel: null,
       onTap: null,
     );

@@ -2,13 +2,63 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../buttons/bull_button_case.dart';
 import '../layout/bull_attached_card.dart';
 import '../layout/gap.dart';
+import '../theme/bull_icon.dart';
 import '../theme/bull_shapes.dart';
 import '../theme/bull_theme.dart';
 import '../theme/bull_tokens.dart';
 import '../theme/bull_typography.dart';
 import 'bull_input_action.dart';
+
+TextStyle inputHintStyle(
+  BuildContext context, {
+  TextStyle? valueStyle,
+  TextStyle? override,
+}) => (valueStyle ?? context.bullType.body)
+    .merge(override)
+    .copyWith(
+      color: context.bull.textMuted,
+      fontStyle: override?.fontStyle ?? FontStyle.italic,
+    );
+
+// Bundled Bebas Neue and Golos Text both have a 0.70 em cap height.
+// This keeps the unit's capitals near 84% of the number's digit height.
+const _boxedUnitRatio = 0.84;
+
+TextStyle inputUnitStyle(
+  BuildContext context,
+  TextStyle valueStyle,
+  String unit,
+) {
+  final type = context.bullType;
+  final size = valueStyle.fontSize ?? type.body.fontSize;
+  final isPercent = unit == '%';
+  final style = isPercent ? valueStyle : type.display;
+  return style.copyWith(
+    fontSize: size == null
+        ? null
+        : math.max(
+            type.caption.fontSize ?? size,
+            isPercent ? size : size * _boxedUnitRatio,
+          ),
+    color: context.bull.textMuted,
+  );
+}
+
+String inputUnitText(BuildContext context, String unit) =>
+    bullUpperCase(unit, Localizations.maybeLocaleOf(context));
+
+Widget inputChoiceIndicator(
+  BuildContext context, {
+  required bool enabled,
+  IconData icon = BullIcons.expandMore,
+}) => BullIcon(
+  icon,
+  size: BullSizes.buttonIcon,
+  color: enabled ? context.bull.text : context.bull.textMuted,
+);
 
 typedef InputFrameUnit = ({
   String value,
@@ -34,6 +84,7 @@ final class InputFrame extends StatelessWidget {
   final bool focused;
   final bool attachTop;
   final bool valueLink;
+  final bool hasMutedValue;
   final bool filled;
   final Color? background;
   final TextStyle? valueStyle;
@@ -55,14 +106,14 @@ final class InputFrame extends StatelessWidget {
     this.focused = false,
     this.attachTop = false,
     this.valueLink = false,
+    this.hasMutedValue = false,
     this.background,
     this.contentVerticalInset,
   }) : editor = null,
        unit = null,
        errorMaxLines = null,
        filled = true,
-       valueStyle = null,
-       assert(action == null || trailing == null);
+       valueStyle = null;
 
   const InputFrame.editable({
     super.key,
@@ -84,6 +135,7 @@ final class InputFrame extends StatelessWidget {
        contentVerticalInset = null,
        focused = false,
        valueLink = false,
+       hasMutedValue = true,
        assert(action == null || trailing == null);
 
   static const _verticalInset = BullSpacing.sm - BullSizes.borderHairline;
@@ -169,17 +221,25 @@ final class InputFrame extends StatelessWidget {
     final caption = label == null || label.trim().isEmpty
         ? null
         : label.toUpperCase();
-    final fill =
-        background ??
-        (shaded ? colors.surfaceContainer : colors.cardBackground);
     final muted = colors.textMuted;
     final mutedLuminance = muted.computeLuminance() + 0.05;
-    final fillLuminance = fill.computeLuminance() + 0.05;
-    final contrast =
-        math.max(mutedLuminance, fillLuminance) /
-        math.min(mutedLuminance, fillLuminance);
+    double contrastAgainst(Color surface) {
+      final luminance = surface.computeLuminance() + 0.05;
+      return math.max(mutedLuminance, luminance) /
+          math.min(mutedLuminance, luminance);
+    }
+
+    // Preserve readable muted placeholders in the light theme's disabled
+    // fields without using real-value ink or changing the theme palette.
+    final fill =
+        background ??
+        (shaded
+            ? (hasMutedValue && contrastAgainst(colors.surfaceContainer) < 4.5
+                  ? colors.background
+                  : colors.surfaceContainer)
+            : colors.cardBackground);
     final captionStyle = context.bullType.sectionLabel.copyWith(
-      color: shaded && contrast < 4.5
+      color: shaded && contrastAgainst(fill) < 4.5
           ? Color.lerp(muted, colors.text, 0.12) ?? colors.textSecondary
           : muted,
     );
@@ -224,24 +284,50 @@ final class InputFrame extends StatelessWidget {
           );
           final valueTop = verticalInset + labelHeight;
           final unit = this.unit;
-          double measure(String text, TextStyle style) {
+          ({double width, double baseline}) measure(
+            String text,
+            TextStyle style,
+          ) {
             final painter = TextPainter(
               text: TextSpan(text: text, style: style),
               textScaler: MediaQuery.textScalerOf(context),
               textDirection: Directionality.of(context),
               maxLines: 1,
             )..layout();
-            final width = painter.width;
+            final metrics = (
+              width: painter.width,
+              baseline: painter.computeDistanceToActualBaseline(
+                TextBaseline.alphabetic,
+              ),
+            );
             painter.dispose();
-            return width;
+            return metrics;
           }
 
+          final actualValueStyle = valueStyle ?? context.bullType.body;
+          final unitGap = unit == null
+              ? 0.0
+              : measure(' ', actualValueStyle).width;
+          final unitMetrics = unit == null
+              ? null
+              : measure(inputUnitText(context, unit.text), unit.style);
           final unitWidth = unit == null
               ? 0.0
               : math.max(
-                  measure(unit.text, unit.style),
+                  unitMetrics?.width ?? 0,
                   unit.actionLabel == null ? 0.0 : BullSizes.touchTarget,
                 );
+          final unitTop =
+              valueTop +
+              (unitMetrics == null
+                  ? 0.0
+                  : measure('0', actualValueStyle).baseline -
+                        unitMetrics.baseline);
+          final unitActionTop = math.min(
+            unitTop,
+            math.max(minHeight, valueTop + lineHeight + verticalInset) -
+                BullSizes.touchTarget,
+          );
           final border = _InputOutline(
             borderRadius: corners,
             side: BorderSide(color: colors.border),
@@ -272,9 +358,7 @@ final class InputFrame extends StatelessWidget {
                   contentPadding: EdgeInsetsDirectional.fromSTEB(
                     _horizontalInset,
                     verticalInset + labelHeight,
-                    _horizontalInset +
-                        unitWidth +
-                        (unit == null ? 0 : BullSpacing.xxs),
+                    _horizontalInset + unitWidth + unitGap,
                     verticalInset,
                   ),
                   border: border,
@@ -332,38 +416,18 @@ final class InputFrame extends StatelessWidget {
                     textStart,
                     math.min(
                       textStart +
-                          measure(
-                            unit.value,
-                            valueStyle ?? context.bullType.body,
-                          ) +
-                          BullSpacing.xxs,
+                          measure(unit.value, actualValueStyle).width +
+                          unitGap,
                       constraints.maxWidth - endInset - unitWidth,
                     ),
                   ),
-                  top: unit.actionLabel == null
-                      ? valueTop
-                      : math.min(
-                          valueTop,
-                          math.max(
-                                minHeight,
-                                valueTop + lineHeight + verticalInset,
-                              ) -
-                              BullSizes.touchTarget,
-                        ),
+                  top: unit.actionLabel == null ? unitTop : unitActionTop,
                   child: _InputFrameUnit(
                     unit: unit,
                     width: unitWidth,
                     valueInset: unit.actionLabel == null
                         ? 0
-                        : math.max(
-                            0,
-                            valueTop -
-                                (math.max(
-                                      minHeight,
-                                      valueTop + lineHeight + verticalInset,
-                                    ) -
-                                    BullSizes.touchTarget),
-                          ),
+                        : unitTop - unitActionTop,
                   ),
                 ),
               if (stackedCaption != null)
@@ -418,7 +482,11 @@ final class InputFrame extends StatelessWidget {
                   padding: EdgeInsetsDirectional.fromSTEB(
                     _horizontalInset,
                     verticalInset,
-                    _horizontalInset + accessoryInset,
+                    _horizontalInset +
+                        accessoryInset +
+                        (action != null && trailing != null
+                            ? BullSizes.touchTarget
+                            : 0),
                     verticalInset,
                   ),
                   child: hasCaptionedLink
@@ -471,6 +539,14 @@ final class InputFrame extends StatelessWidget {
                     child: SizedBox.square(
                       dimension: BullSizes.touchTarget,
                       child: Center(child: accessory),
+                    ),
+                  ),
+                if (action != null && trailing != null)
+                  PositionedDirectional(
+                    end: BullSizes.touchTarget,
+                    child: SizedBox.square(
+                      dimension: BullSizes.touchTarget,
+                      child: Center(child: trailing),
                     ),
                   ),
               ],
@@ -585,7 +661,11 @@ final class _InputFrameUnit extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = unit.actionLabel;
-    final text = Text(unit.text, style: unit.style);
+    final text = Text(
+      inputUnitText(context, unit.text),
+      style: unit.style,
+      semanticsLabel: unit.text,
+    );
     if (label == null) return text;
     return TextFieldTapRegion(
       child: Semantics(

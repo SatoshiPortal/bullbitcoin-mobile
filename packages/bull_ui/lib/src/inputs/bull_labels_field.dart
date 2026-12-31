@@ -1,8 +1,5 @@
 import 'package:bull_ui/src/data_display/bull_label_chip.dart';
-import 'package:bull_ui/src/theme/bull_icon.dart';
-import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:bull_ui/src/theme/bull_tokens.dart';
-import 'package:bull_ui/src/theme/bull_typography.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'input_frame.dart';
@@ -25,7 +22,6 @@ class BullLabelsField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.bull;
     final empty = labels.isEmpty;
     return Semantics(
       container: true,
@@ -43,25 +39,9 @@ class BullLabelsField extends StatelessWidget {
           child: InputFrame(
             label: title,
             shaded: onTap == null,
-            trailing: !empty && onTap != null
-                ? BullIcon(
-                    BullIcons.chevronRight,
-                    size: BullSizes.buttonIcon,
-                    color: colors.textMuted,
-                  )
-                : null,
+            hasMutedValue: empty,
             child: empty
-                ? Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: Text(
-                      actionLabel.toUpperCase(),
-                      style: context.bullType.sectionLabel.copyWith(
-                        color: colors.primaryText,
-                        decoration: TextDecoration.underline,
-                        decorationColor: colors.primaryText,
-                      ),
-                    ),
-                  )
+                ? Text(actionLabel, style: inputHintStyle(context))
                 : Wrap(
                     spacing: BullSpacing.xs,
                     runSpacing: BullSpacing.xs,

@@ -2,7 +2,6 @@ import 'package:bull_ui/src/buttons/bull_flip_button.dart';
 import 'package:bull_ui/src/data_display/bull_wallet_badge.dart';
 import 'package:bull_ui/src/layout/bull_attached_card.dart';
 import 'package:bull_ui/src/layout/gap.dart';
-import 'package:bull_ui/src/theme/bull_icon.dart';
 import 'package:bull_ui/src/theme/bull_shapes.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:bull_ui/src/theme/bull_tokens.dart';
@@ -213,8 +212,8 @@ class _PartyRow extends StatelessWidget {
     final displayTitle = name ?? party.placeholder ?? '';
 
     return Semantics(
-      button: tap != null,
-      enabled: tap != null ? true : null,
+      button: true,
+      enabled: tap != null,
       label: party.directionLabel,
       value: balance == null ? displayTitle : '$displayTitle, $balance',
       excludeSemantics: true,
@@ -265,12 +264,12 @@ class _PartyRow extends StatelessWidget {
                                 displayTitle,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: type.body.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  color: name == null
-                                      ? colors.textMuted
-                                      : colors.text,
-                                ),
+                                style: name == null
+                                    ? inputHintStyle(context)
+                                    : type.body.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                        color: colors.text,
+                                      ),
                               ),
                             ),
                           ],
@@ -301,19 +300,8 @@ class _PartyRow extends StatelessWidget {
                     ),
                   ),
                   if (reserveFlipSpace) const Gap(BullSpacing.xxl),
-                  if (tap != null) ...[
-                    const Gap(BullSpacing.xs),
-                    SizedBox.square(
-                      dimension: BullSizes.buttonIcon,
-                      child: Center(
-                        child: BullIcon(
-                          BullIcons.expandMore,
-                          size: BullSizes.buttonIcon,
-                          color: colors.textMuted,
-                        ),
-                      ),
-                    ),
-                  ],
+                  const Gap(BullSpacing.xs),
+                  inputChoiceIndicator(context, enabled: tap != null),
                 ],
               ),
             ),

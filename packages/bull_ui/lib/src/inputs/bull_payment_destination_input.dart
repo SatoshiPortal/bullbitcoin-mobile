@@ -263,9 +263,7 @@ class _BullPaymentDestinationInputState
                       widget.hint,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: context.bullType.body.copyWith(
-                        color: widget.enabled ? colors.textMuted : colors.text,
-                      ),
+                      style: inputHintStyle(context),
                     ),
                   ),
                 ),

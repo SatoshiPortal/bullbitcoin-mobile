@@ -74,9 +74,6 @@ class BullDropdown<T> extends StatelessWidget {
     final text = context.bullType;
     final enabled = onChanged != null;
     final selected = items.where((item) => item.value == value).firstOrNull;
-    final labelColor = !enabled || selected != null
-        ? colors.text
-        : colors.textMuted;
     final validate = validator;
     if (caption case final rowCaption?) {
       return FormField<T>(
@@ -130,10 +127,12 @@ class BullDropdown<T> extends StatelessWidget {
                                   selected?.label ?? hint ?? '',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: text.body.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    color: labelColor,
-                                  ),
+                                  style: selected == null
+                                      ? inputHintStyle(context)
+                                      : text.body.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                          color: colors.text,
+                                        ),
                                 ),
                               ],
                             ),
@@ -142,16 +141,8 @@ class BullDropdown<T> extends StatelessWidget {
                             const Gap(BullSpacing.xs),
                             detail,
                           ],
-                          if (enabled) ...[
-                            const Gap(BullSpacing.xs),
-                            Icon(
-                              sheetTitle == null
-                                  ? Icons.expand_more
-                                  : Icons.chevron_right,
-                              size: 20,
-                              color: colors.textMuted,
-                            ),
-                          ],
+                          const Gap(BullSpacing.xs),
+                          inputChoiceIndicator(context, enabled: enabled),
                         ],
                       ),
                     ),
@@ -173,7 +164,7 @@ class BullDropdown<T> extends StatelessWidget {
         error: field.errorText,
         leading: selected?.leading,
         detail: trailing,
-        textColor: labelColor,
+        hasSelection: selected != null,
         onTap: (anchor) => _open(anchor, field),
       ),
     );
@@ -207,7 +198,7 @@ final class _BoxedDropdown extends StatefulWidget {
   final bool enabled;
   final String? error;
   final Widget? leading, detail;
-  final Color textColor;
+  final bool hasSelection;
   final void Function(BuildContext) onTap;
 
   const _BoxedDropdown({
@@ -217,7 +208,7 @@ final class _BoxedDropdown extends StatefulWidget {
     required this.error,
     required this.leading,
     required this.detail,
-    required this.textColor,
+    required this.hasSelection,
     required this.onTap,
   });
 
@@ -255,24 +246,19 @@ final class _BoxedDropdownState extends State<_BoxedDropdown> {
             label: label,
             leading: widget.leading,
             shaded: !widget.enabled,
+            hasMutedValue: true,
             focused: _focused && widget.enabled,
             error: widget.error,
-            trailing: widget.enabled
-                ? Icon(
-                    Icons.expand_more,
-                    size: BullSizes.buttonIcon,
-                    color: colors.textMuted,
-                  )
-                : null,
+            trailing: inputChoiceIndicator(context, enabled: widget.enabled),
             child: ExcludeSemantics(
               child: Row(
                 children: [
                   Expanded(
                     child: Text(
                       value,
-                      style: context.bullType.body.copyWith(
-                        color: widget.textColor,
-                      ),
+                      style: widget.hasSelection
+                          ? context.bullType.body.copyWith(color: colors.text)
+                          : inputHintStyle(context),
                     ),
                   ),
                   if (widget.detail case final detail?) ...[

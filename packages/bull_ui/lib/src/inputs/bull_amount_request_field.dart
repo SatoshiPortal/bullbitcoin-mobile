@@ -1,7 +1,4 @@
 import 'package:bull_ui/src/data_display/bull_amount.dart';
-import 'package:bull_ui/src/theme/bull_icon.dart';
-import 'package:bull_ui/src/theme/bull_theme.dart';
-import 'package:bull_ui/src/theme/bull_tokens.dart';
 import 'package:bull_ui/src/theme/bull_typography.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,7 +24,6 @@ class BullAmountRequestField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.bull;
     final sats = this.sats;
     final set = sats != null && sats > 0;
     return Semantics(
@@ -45,26 +41,16 @@ class BullAmountRequestField extends StatelessWidget {
           child: InputFrame(
             label: addLabel,
             shaded: onTap == null,
-            trailing: onTap == null
-                ? null
-                : BullIcon(
-                    BullIcons.chevronRight,
-                    size: BullSizes.buttonIcon,
-                    color: colors.textMuted,
-                  ),
+            hasMutedValue: true,
             child: set
                 ? BullAmount.signedSats(
                     sats,
                     interactive: false,
                     style: context.bullType.body,
+                    boxedUnit: true,
                   )
                 : ExcludeSemantics(
-                    child: Text(
-                      optionalLabel,
-                      style: context.bullType.body.copyWith(
-                        color: onTap == null ? colors.text : colors.textMuted,
-                      ),
-                    ),
+                    child: Text(optionalLabel, style: inputHintStyle(context)),
                   ),
           ),
         ),

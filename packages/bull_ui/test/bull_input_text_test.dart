@@ -41,7 +41,7 @@ void main() {
     },
   );
 
-  testWidgets('boxed inputs honour fill and unit style overrides', (
+  testWidgets('boxed inputs honour fill and retain the shared unit style', (
     tester,
   ) async {
     const style = TextStyle(fontSize: 18);
@@ -60,7 +60,11 @@ void main() {
         .widget<TextField>(find.byType(TextField))
         .decoration;
     expect(decoration?.filled, isFalse);
-    expect(decoration?.suffixStyle?.fontSize, style.fontSize);
+    final unit = tester.widget<Text>(find.text('SATS'));
+    final captionSize = testBullTypography.caption.fontSize;
+    if (captionSize == null) fail('Expected a caption size');
+    expect(unit.style?.fontSize, greaterThanOrEqualTo(captionSize));
+    expect(unit.style?.fontFamily, testBullTypography.heroAmount.fontFamily);
   });
 
   Future<TextEditingController> pumpInput(
@@ -267,7 +271,7 @@ void main() {
       await pumpWithIcon(tester, onRightTap: () => taps++);
 
       final toggle = find.byTooltip('Change unit');
-      final unit = find.text('sats');
+      final unit = find.text('SATS');
       final input = find.byType(EditableText);
       final surface = InputDecorator.containerOf(tester.element(input));
       if (surface == null) throw StateError('Expected the input surface');
@@ -281,13 +285,19 @@ void main() {
           )
           .single;
       final numberEnd = render.localToGlobal(Offset(digits.right, 0)).dx;
-      expect(
-        tester.getTopLeft(unit).dx - numberEnd,
-        closeTo(BullSpacing.xxs, 1),
-      );
+      final numberStyle = tester.widget<EditableText>(input).style;
+      final space = TextPainter(
+        text: TextSpan(text: ' ', style: numberStyle),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      expect(tester.getTopLeft(unit).dx - numberEnd, closeTo(space.width, 1));
+      space.dispose();
       expect(
         tester.widget<Text>(unit).style?.fontSize,
-        tester.widget<EditableText>(input).style.fontSize,
+        inInclusiveRange(
+          (numberStyle.fontSize ?? 0) * 0.80,
+          (numberStyle.fontSize ?? 0) * 0.85,
+        ),
       );
       await tester.tap(toggle);
       await tester.pump();

@@ -86,8 +86,8 @@ void main() {
 
     expect(find.text('1440'), findsOneWidget);
     expect(find.text('10000'), findsOneWidget);
-    expect(find.text('min'), findsOneWidget);
-    expect(find.text('sats'), findsOneWidget);
+    expect(find.text('MIN'), findsOneWidget);
+    expect(find.text('SATS'), findsOneWidget);
     expect(
       find.byType(BullValueLink),
       findsNWidgets(PayjoinConstants.serverUrls.length),

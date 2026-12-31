@@ -9,10 +9,13 @@ import 'package:material_ui/material_ui.dart'
         Center,
         EditableText,
         EditableTextState,
+        FontStyle,
         FocusNode,
         SizedBox,
         TextEditingController,
-        TextSelection;
+        TextSelection,
+        Text;
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 void main() {
   // The real faces: the placeholder test font draws every glyph alike, which
@@ -31,6 +34,58 @@ void main() {
       )..addFont(font.readAsBytes().then(ByteData.sublistView))).load();
     }
   });
+
+  for (final exchange in [false, true]) {
+    testWidgets(
+      '${exchange ? 'Exchange' : 'Bitcoin'} hero gives the hint the same unit gap as typed zero',
+      (tester) async {
+        final controller = TextEditingController();
+        addTearDown(controller.dispose);
+        await tester.pumpWidget(
+          wrapWithTheme(
+            Center(
+              child: SizedBox(
+                width: 320,
+                child: exchange
+                    ? BullHeroAmountField(
+                        controller: controller,
+                        code: 'CAD',
+                        decimals: 0,
+                      )
+                    : BullAmountInput(
+                        amountController: controller,
+                        canonicalUnit: BitcoinUnit.sats,
+                        hero: true,
+                      ),
+              ),
+            ),
+          ),
+        );
+        final unit = find.text(exchange ? 'CAD' : 'sats');
+        final placeholder = find.text('0');
+        final hintGap =
+            tester.getTopLeft(unit).dx - tester.getTopRight(placeholder).dx;
+        if (!exchange) {
+          final hint = tester.widget<Text>(placeholder);
+          expect(hint.style?.fontStyle, FontStyle.normal);
+        }
+        controller.text = '0';
+        await tester.pump();
+        final render = tester
+            .state<EditableTextState>(find.byType(EditableText))
+            .renderEditable;
+        final digit = render
+            .getBoxesForSelection(
+              const TextSelection(baseOffset: 0, extentOffset: 1),
+            )
+            .single;
+        final digitEnd = render.localToGlobal(Offset(digit.right, 0)).dx;
+        final typedGap = tester.getTopLeft(unit).dx - digitEnd;
+        expect(hintGap, greaterThan(0));
+        expect(hintGap, closeTo(typedGap, 1));
+      },
+    );
+  }
 
   testWidgets('the code sits right after a typed amount, not after the hint', (
     tester,

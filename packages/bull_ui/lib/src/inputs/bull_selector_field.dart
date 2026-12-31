@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/bull_icon.dart';
 import '../theme/bull_theme.dart';
-import '../theme/bull_tokens.dart';
 import '../theme/bull_typography.dart';
 import 'bull_input_action.dart';
 import 'input_frame.dart';
@@ -27,7 +26,7 @@ class BullSelectorField extends StatefulWidget {
     required this.onTap,
     this.enabled = true,
     this.errorText,
-    this.indicator = Icons.expand_more,
+    this.indicator = BullIcons.expandMore,
     this.onClear,
     this.clearTooltip,
   }) : assert(onClear == null || clearTooltip != null);
@@ -62,6 +61,7 @@ class _BullSelectorFieldState extends State<BullSelectorField> {
           child: InputFrame(
             label: widget.label,
             shaded: !widget.enabled,
+            hasMutedValue: true,
             focused: _focused && widget.enabled,
             error: widget.errorText,
             action: showClear
@@ -71,21 +71,17 @@ class _BullSelectorFieldState extends State<BullSelectorField> {
                     onPressed: widget.enabled ? clear : null,
                   )
                 : null,
-            trailing: showClear
-                ? null
-                : Icon(
-                    widget.indicator,
-                    size: BullSizes.buttonIcon,
-                    color: colors.textMuted,
-                  ),
+            trailing: inputChoiceIndicator(
+              context,
+              enabled: widget.enabled,
+              icon: widget.indicator,
+            ),
             child: ExcludeSemantics(
               child: Text(
                 value,
-                style: context.bullType.body.copyWith(
-                  color: widget.value == null && widget.enabled
-                      ? colors.textMuted
-                      : colors.text,
-                ),
+                style: widget.value == null
+                    ? inputHintStyle(context)
+                    : context.bullType.body.copyWith(color: colors.text),
               ),
             ),
           ),
