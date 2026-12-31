@@ -41,30 +41,31 @@ final class ViewsPage extends StatelessWidget {
         flexibleSpace: BullTopBar(title: loc.viewsPageTitle, onBack: onBack),
       ),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.symmetric(
-            horizontal: BullSpacing.page,
-            vertical: BullSpacing.md,
+        child: BullPinnedActions(
+          actions: BullButton.primary(
+            label: loc.viewsPageAdd,
+            uppercase: true,
+            onPressed: onAdd,
           ),
-          children: [
-            if (failureMessage case final message?) ...[
-              BullNotice(body: message, tone: BullNoticeTone.error),
-              const Gap(BullSpacing.md),
-            ],
-            BullListGroup(
-              children: [for (final view in views) _ViewTile(view: view)],
+          child: ListView(
+            padding: const EdgeInsets.symmetric(
+              horizontal: BullSpacing.page,
+              vertical: BullSpacing.md,
             ),
-            const Gap(BullSpacing.lg),
-            BullButton.primary(
-              label: loc.viewsPageAdd,
-              uppercase: true,
-              onPressed: onAdd,
-            ),
-            if (background case final data?) ...[
-              const Gap(BullSpacing.xl),
-              _BackgroundBlock(data: data),
+            children: [
+              if (failureMessage case final message?) ...[
+                BullNotice(body: message, tone: BullNoticeTone.error),
+                const Gap(BullSpacing.md),
+              ],
+              BullListGroup(
+                children: [for (final view in views) _ViewTile(view: view)],
+              ),
+              if (background case final data?) ...[
+                const Gap(BullSpacing.xl),
+                _BackgroundBlock(data: data),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

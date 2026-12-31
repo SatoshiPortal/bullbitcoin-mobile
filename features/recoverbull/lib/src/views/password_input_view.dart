@@ -512,17 +512,11 @@ class _PendingBackup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
+    return BullPinnedActions(
+      actions: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: .stretch,
         children: [
-          BullText(
-            context.loc.recoverbullPendingProviderSave,
-            style: context.bullType.body,
-            maxLines: 6,
-          ),
-          const Gap(24),
           BullButton.primary(
             label: context.loc.recoverbullRetryProviderSave,
             onPressed: (busy)
@@ -543,6 +537,14 @@ class _PendingBackup extends StatelessWidget {
                       .abandonPendingProviderSave(),
           ),
         ],
+      ),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: BullText(
+          context.loc.recoverbullPendingProviderSave,
+          style: context.bullType.body,
+          maxLines: 6,
+        ),
       ),
     );
   }

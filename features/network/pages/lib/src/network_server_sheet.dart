@@ -84,38 +84,26 @@ class NetworkServerForm extends StatelessWidget {
     excludeFromSemantics: true,
     behavior: HitTestBehavior.opaque,
     onTap: () => FocusScope.of(context).unfocus(),
-    child: SafeArea(
-      child: Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: Padding(
-          padding: const EdgeInsetsDirectional.only(
-            start: BullSpacing.page,
-            end: BullSpacing.page,
-            bottom: BullSpacing.md,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              header,
-              ?introduction,
-              url,
-              if (encryption case final option?) ...[
-                const Gap(BullSpacing.md),
-                option,
-              ],
-              for (final child in children) ...[
-                const Gap(BullSpacing.xs),
-                child,
-              ],
-              const Gap(BullSpacing.md),
-              submit,
-            ],
-          ),
-        ),
+    child: BullSheetContent(
+      title: header.title,
+      close: BullSheetCloseAction(
+        tooltip: header.closeLabel,
+        onPressed: header.onClose ?? () => Navigator.of(context).pop(),
       ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ?introduction,
+          url,
+          if (encryption case final option?) ...[
+            const Gap(BullSpacing.md),
+            option,
+          ],
+          for (final child in children) ...[const Gap(BullSpacing.xs), child],
+        ],
+      ),
+      footer: submit,
     ),
   );
 }

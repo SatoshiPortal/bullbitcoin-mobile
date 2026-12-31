@@ -49,36 +49,17 @@ class ExchangeAuthPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = ExchangeLocalizations.of(context);
     if (_unavailable) {
-      return BullScaffold(
-        body: SafeArea(
-          child: Column(
-            children: [
-              BullTopBar(
-                title: loc.exchangeAccessSettingsTitle,
-                onBack: onExit,
-              ),
-              Padding(
-                padding: const EdgeInsets.all(BullSpacing.page),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      loc.exchangeTradingUnavailable,
-                      style: context.bullType.body.copyWith(
-                        color: context.bull.textMuted,
-                      ),
-                    ),
-                    const Gap(BullSpacing.md),
-                    BullButton.primary(
-                      label: loc.exchangeTradingRetry,
-                      uppercase: true,
-                      onPressed: onRetry,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+      return BullPageShell(
+        title: loc.exchangeAccessSettingsTitle,
+        onBack: onExit,
+        body: Text(
+          loc.exchangeTradingUnavailable,
+          style: context.bullType.body.copyWith(color: context.bull.textMuted),
+        ),
+        footer: BullButton.primary(
+          label: loc.exchangeTradingRetry,
+          uppercase: true,
+          onPressed: onRetry,
         ),
       );
     }

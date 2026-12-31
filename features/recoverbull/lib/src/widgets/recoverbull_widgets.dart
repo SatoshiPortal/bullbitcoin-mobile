@@ -462,34 +462,34 @@ class ViewVaultKeyWarningSheet extends StatelessWidget {
                     maxLines: 3,
                     style: context.bullType.body,
                   ),
-                  const Gap(32),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: BullButton.secondary(
-                          label: context.loc.recoverbullSettingsCancel,
-                          onPressed: () => Navigator.of(context).pop(false),
-                          textStyle: context.bullType.subtitle.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      const Gap(16),
-                      Expanded(
-                        child: BullButton.primary(
-                          label: context.loc.recoverbullContinue,
-                          onPressed: () => Navigator.of(context).pop(true),
-                          textStyle: context.bullType.subtitle.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const Gap(30),
                 ],
               ),
             ),
+          ),
+        ),
+        BullPinnedActions.bar(
+          actions: Row(
+            children: [
+              Expanded(
+                child: BullButton.secondary(
+                  label: context.loc.recoverbullSettingsCancel,
+                  onPressed: () => Navigator.of(context).pop(false),
+                  textStyle: context.bullType.subtitle.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const Gap(16),
+              Expanded(
+                child: BullButton.primary(
+                  label: context.loc.recoverbullContinue,
+                  onPressed: () => Navigator.of(context).pop(true),
+                  textStyle: context.bullType.subtitle.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ],

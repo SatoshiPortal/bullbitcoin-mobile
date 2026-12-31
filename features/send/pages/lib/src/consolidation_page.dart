@@ -74,89 +74,90 @@ class ConsolidationPage extends StatelessWidget {
     final before = data.outputs;
     final after = data.transactions;
     const dash = '—';
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (status == ConsolidationPageStatus.failed) ...[
+    return BullPinnedActions(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (status == ConsolidationPageStatus.failed) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: BullAlertCard(
+                  title: copy.consolidationFailedTitle,
+                  body: copy.consolidationFailedBody,
+                ),
+              ),
+              const Gap(24),
+            ],
+            _header(context, amount, copy),
+            const Gap(16),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: BullAlertCard(
-                title: copy.consolidationFailedTitle,
-                body: copy.consolidationFailedBody,
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: BullText(
+                copy.consolidationScreenDescription,
+                style: context.bullType.body,
+                color: context.bull.onSurfaceVariant,
+                textAlign: TextAlign.center,
+                maxLines: 5,
               ),
             ),
-            const Gap(24),
-          ],
-          _header(context, amount, copy),
-          const Gap(16),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: BullText(
-              copy.consolidationScreenDescription,
-              style: context.bullType.body,
-              color: context.bull.onSurfaceVariant,
-              textAlign: TextAlign.center,
-              maxLines: 5,
-            ),
-          ),
-          const Gap(40),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _InfoRow(
-                  title: copy.consolidationRowOutputs,
-                  details: before == null || after == null
-                      ? _valueText(context, dash)
-                      : Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _valueText(context, '$before'),
-                            const Gap(8),
-                            Icon(
-                              Icons.arrow_forward,
-                              size: 16,
-                              color: context.bull.onSurfaceVariant,
-                            ),
-                            const Gap(8),
-                            _valueText(context, '$after'),
-                          ],
-                        ),
-                ),
-                _divider(context),
-                _InfoRow(
-                  title: copy.consolidationRowAmount,
-                  details: _valueText(context, amount),
-                ),
-                _divider(context),
-                _InfoRow(
-                  title: copy.consolidationRowNetworkFees,
-                  details: _valueText(
-                    context,
-                    fee == null ? dash : FormatAmount.sats(fee),
+            const Gap(40),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _InfoRow(
+                    title: copy.consolidationRowOutputs,
+                    details: before == null || after == null
+                        ? _valueText(context, dash)
+                        : Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _valueText(context, '$before'),
+                              const Gap(8),
+                              Icon(
+                                Icons.arrow_forward,
+                                size: 16,
+                                color: context.bull.onSurfaceVariant,
+                              ),
+                              const Gap(8),
+                              _valueText(context, '$after'),
+                            ],
+                          ),
                   ),
-                ),
-                _divider(context),
-                _InfoRow(
-                  title: copy.consolidationRowTransactions,
-                  details: _valueText(context, after == null ? dash : '$after'),
-                ),
-              ],
+                  _divider(context),
+                  _InfoRow(
+                    title: copy.consolidationRowAmount,
+                    details: _valueText(context, amount),
+                  ),
+                  _divider(context),
+                  _InfoRow(
+                    title: copy.consolidationRowNetworkFees,
+                    details: _valueText(
+                      context,
+                      fee == null ? dash : FormatAmount.sats(fee),
+                    ),
+                  ),
+                  _divider(context),
+                  _InfoRow(
+                    title: copy.consolidationRowTransactions,
+                    details: _valueText(
+                      context,
+                      after == null ? dash : '$after',
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const Gap(40),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: BullButton.primary(
-              label: copy.consolidationScreenTitle,
-              onPressed: onSubmit,
-            ),
-          ),
-        ],
+          ],
+        ),
+      ),
+      actions: BullButton.primary(
+        label: copy.consolidationScreenTitle,
+        onPressed: onSubmit,
       ),
     );
   }

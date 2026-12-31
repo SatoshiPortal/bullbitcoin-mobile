@@ -47,11 +47,9 @@ void main() {
         localizationsDelegates: ExchangeLocalizations.localizationsDelegates,
         supportedLocales: ExchangeLocalizations.supportedLocales,
         home: Scaffold(
-          body: SingleChildScrollView(
-            child: BlocProvider<RecipientsBloc>.value(
-              value: bloc,
-              child: SepaEurForm(isConfidential: isConfidential),
-            ),
+          body: BlocProvider<RecipientsBloc>.value(
+            value: bloc,
+            child: SepaEurForm(isConfidential: isConfidential),
           ),
         ),
       ),

@@ -34,60 +34,11 @@ class VaultSelectedView extends StatelessWidget {
         builder: (context, state) {
           final vault = state.vault;
           final folder = context.read<VaultFlowCubit>().hasReadFolder;
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
+          return BullPinnedActions(
+            actions: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (folder)
-                  const Flexible(
-                    child: SingleChildScrollView(child: FolderVaultSummary()),
-                  )
-                else
-                  BullText(
-                    context.loc.recoverbullVaultImportedSuccess,
-                    textAlign: .left,
-                    style: context.bullType.label.copyWith(
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
-                const Gap(16),
-                if (vault != null && !folder)
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: context.bull.onSurface),
-                      borderRadius: BorderRadius.circular(
-                        context.bullShapes.card,
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: .start,
-                      children: [
-                        BullValueLink(
-                          value: vault.id,
-                          semanticsLabel: context.loc.recoverbullVaultSelected,
-                          copyLabel: MaterialLocalizations.of(context)
-                              .copyButtonLabel,
-                          copiedMessage: BullUiLocalizations.of(context)
-                              .copiedToClipboard,
-                          sheetTitle: context.loc.recoverbullVaultSelected,
-                        ),
-                        const Gap(16),
-                        BullText(
-                          DateFormat('yyyy-MMM-dd, HH:mm:ss')
-                              .format(vault.createdAt.toLocal()),
-                          style: context.bullType.subtitle.copyWith(
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                const Spacer(),
                 if (provider == VaultProvider.googleDrive) ...[
                   BullButton.secondary(
                     label: context.loc.recoverbullSeeMoreVaults,
@@ -99,24 +50,75 @@ class VaultSelectedView extends StatelessWidget {
                   ),
                   const Gap(16),
                 ],
-                Padding(
-                  padding: EdgeInsets.only(
-                    bottom: MediaQuery.of(context).size.height * 0.05,
-                  ),
-                  child: BullButton.primary(
-                    label: context.loc.recoverbullDecryptVault,
-                    uppercase: true,
-                    onPressed: (vault == null || state.busy)
-                        ? null
-                        : () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) =>
-                                  PasswordInputView(vaultKeyOnly: vaultKeyOnly),
-                            ),
+                BullButton.primary(
+                  label: context.loc.recoverbullDecryptVault,
+                  uppercase: true,
+                  onPressed: (vault == null || state.busy)
+                      ? null
+                      : () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                PasswordInputView(vaultKeyOnly: vaultKeyOnly),
                           ),
-                  ),
+                        ),
                 ),
               ],
+            ),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (folder)
+                    const FolderVaultSummary()
+                  else
+                    BullText(
+                      context.loc.recoverbullVaultImportedSuccess,
+                      textAlign: .left,
+                      style: context.bullType.label.copyWith(
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  const Gap(16),
+                  if (vault != null && !folder)
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: context.bull.onSurface),
+                        borderRadius: BorderRadius.circular(
+                          context.bullShapes.card,
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: .start,
+                        children: [
+                          BullValueLink(
+                            value: vault.id,
+                            semanticsLabel:
+                                context.loc.recoverbullVaultSelected,
+                            copyLabel: MaterialLocalizations.of(context)
+                                .copyButtonLabel,
+                            copiedMessage: BullUiLocalizations.of(context)
+                                .copiedToClipboard,
+                            sheetTitle: context.loc.recoverbullVaultSelected,
+                          ),
+                          const Gap(16),
+                          BullText(
+                            DateFormat('yyyy-MMM-dd, HH:mm:ss')
+                                .format(vault.createdAt.toLocal()),
+                            style: context.bullType.subtitle.copyWith(
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
             ),
           );
         },
@@ -177,7 +179,8 @@ class _DriveVaultsListViewState extends State<DriveVaultsListView> {
         child: Builder(
           builder: (sheet) => BullSheetContent(
             title: file.name,
-            body: Row(
+            body: const SizedBox.shrink(),
+            footer: Row(
               mainAxisAlignment: .spaceEvenly,
               children: [
                 BullButton.secondary(

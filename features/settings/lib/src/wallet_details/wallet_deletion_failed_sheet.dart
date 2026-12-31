@@ -30,35 +30,24 @@ class WalletDeletionFailedSheet extends StatelessWidget {
     final text = context.bullType;
     final message = failure.toTranslated(context);
 
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Gap(24),
-            BullIcon(BullIcons.errorOutline, size: 36, color: colors.error),
-            const Gap(16),
-            Text(
-              loc.walletDeletionFailedTitle,
-              style: text.subtitle
-                  .copyWith(fontWeight: FontWeight.w400)
-                  .copyWith(fontWeight: FontWeight.bold, color: colors.text),
-              textAlign: TextAlign.center,
-            ),
-            const Gap(8),
-            Text(
-              message,
-              style: text.body.copyWith(color: colors.text),
-              textAlign: TextAlign.center,
-            ),
-            const Gap(24),
-            BullButton.primary(
-              label: loc.walletDeletionFailedOkButton,
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-          ],
-        ),
+    return BullSheetContent(
+      title: loc.walletDeletionFailedTitle,
+      body: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Gap(BullSpacing.sm),
+          BullIcon(BullIcons.errorOutline, size: 36, color: colors.error),
+          const Gap(BullSpacing.md),
+          Text(
+            message,
+            style: text.body.copyWith(color: colors.text),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+      footer: BullButton.primary(
+        label: loc.walletDeletionFailedOkButton,
+        onPressed: () => Navigator.of(context).pop(),
       ),
     );
   }

@@ -469,6 +469,82 @@ void main() {
     await _expectAccessible(tester);
     semantics.dispose();
   });
+
+  testWidgets(
+    'consolidation pins primary action at viewport bottom when content overflows',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(390, 420));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        _wrapSendPage(
+          ConsolidationPage(
+            status: ConsolidationPageStatus.failed,
+            review: (
+              amountSat: 500000,
+              feeSat: 960,
+              outputs: 48,
+              transactions: 1,
+            ),
+            onBack: () {},
+            onSubmit: () {},
+          ),
+        ),
+      );
+      final submit = find.ancestor(
+        of: find.text('CONSOLIDATE'),
+        matching: find.byType(BullButton),
+      );
+      final beforeScroll = tester.getBottomLeft(submit).dy;
+      expect(beforeScroll, closeTo(420 - BullSpacing.md, 2));
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -150),
+      );
+      await tester.pump();
+      expect(tester.getBottomLeft(submit).dy, closeTo(beforeScroll, 1));
+    },
+  );
+
+  testWidgets(
+    'replace-by-fee pins primary action at viewport bottom when content overflows',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(390, 420));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        _wrapSendPage(
+          ReplaceByFeePage(
+            originalSatPerVbyte: 2.0,
+            onBack: () {},
+            loading: false,
+            options: (
+              fastestSatPerVbyte: 8.5,
+              fastestSelected: false,
+              onSelectFastest: () {},
+              customFee: (
+                initialValue: '3',
+                minimumRate: '3.00',
+                selected: true,
+                focusNode: null,
+                previewFor: (input) =>
+                    (satPerVbyte: double.parse(input), warning: null),
+                onChanged: (_) {},
+              ),
+            ),
+            onBroadcast: () {},
+          ),
+        ),
+      );
+      final broadcast = find.byType(BullButton);
+      final beforeScroll = tester.getBottomLeft(broadcast).dy;
+      expect(beforeScroll, closeTo(420 - BullSpacing.md, 2));
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -150),
+      );
+      await tester.pump();
+      expect(tester.getBottomLeft(broadcast).dy, closeTo(beforeScroll, 1));
+    },
+  );
 }
 
 void _expectEnabled(WidgetTester tester, String label, bool enabled) {

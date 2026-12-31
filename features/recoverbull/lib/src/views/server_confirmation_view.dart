@@ -60,85 +60,11 @@ class ServerConfirmationView extends StatelessWidget {
               color: context.bull.onSurface,
             ),
           ),
-          body: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
+          body: BullPinnedActions(
+            actions: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: .stretch,
               children: [
-                const Gap(24),
-                Icon(
-                  isDefault ? Icons.verified_user : Icons.warning_amber,
-                  size: 64,
-                  color: isDefault
-                      ? context.bull.primary
-                      : context.bull.tertiary,
-                ),
-                const Gap(32),
-                BullText(
-                  isDefault
-                      ? context.loc.recoverbullServerUsingDefault
-                      : context.loc.recoverbullServerUsingCustom,
-                  style: context.bullType.subtitle.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  textAlign: .center,
-                ),
-                const Gap(16),
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: context.bull.cardBackground,
-                    borderRadius: BorderRadius.circular(
-                      context.bullShapes.card,
-                    ),
-                    border: Border.all(color: context.bull.border),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: .start,
-                    children: [
-                      BullText(
-                        context.loc.recoverbullServerUrlLabel,
-                        style: context.bullType.caption.copyWith(
-                          color: context.bull.textMuted,
-                        ),
-                      ),
-                      const Gap(8),
-                      BullText(
-                        server,
-                        style: context.bullType.body.copyWith(
-                          fontFamily: 'monospace',
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Gap(24),
-                if (!isDefault) ...[
-                  BullNotice(
-                    tone: BullNoticeTone.error,
-                    tinted: true,
-                    body: context.loc.recoverbullServerCustomWarning,
-                  ),
-                  const Gap(24),
-                ],
-                BullText(
-                  context.loc.recoverbullServerTorNotice,
-                  style: context.bullType.body.copyWith(
-                    color: context.bull.textMuted,
-                  ),
-                  textAlign: .center,
-                ),
-                if (state.failure case final failure?) ...[
-                  const Gap(16),
-                  BullText(
-                    failure.toTranslated(context),
-                    style: context.bullType.body.copyWith(
-                      color: context.bull.error,
-                    ),
-                    textAlign: .center,
-                  ),
-                ],
-                const Spacer(),
                 BullButton.primary(
                   label: context.loc.recoverbullContinue,
                   uppercase: true,
@@ -149,27 +75,121 @@ class ServerConfirmationView extends StatelessWidget {
                 const Gap(8),
                 const VaultKeyInsteadButton(),
                 const Gap(8),
-                GestureDetector(
+                Semantics(
+                  button: true,
+                  label: context.loc.recoverbullLearnMore,
                   onTap: openRecoverBullWebsite,
-                  child: Row(
-                    mainAxisAlignment: .center,
-                    children: [
-                      Icon(
-                        Icons.info_outline,
-                        size: 20,
-                        color: context.bull.primary,
+                  child: GestureDetector(
+                    excludeFromSemantics: true,
+                    behavior: HitTestBehavior.opaque,
+                    onTap: openRecoverBullWebsite,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minHeight: BullSizes.touchTarget,
                       ),
-                      const Gap(8),
-                      BullText(
-                        context.loc.recoverbullLearnMore,
-                        style: context.bullType.body,
-                        color: context.bull.primary,
+                      child: ExcludeSemantics(
+                        child: Row(
+                          mainAxisAlignment: .center,
+                          children: [
+                            Icon(
+                              Icons.info_outline,
+                              size: 20,
+                              color: context.bull.primary,
+                            ),
+                            const Gap(8),
+                            BullText(
+                              context.loc.recoverbullLearnMore,
+                              style: context.bullType.body,
+                              color: context.bull.primary,
+                            ),
+                          ],
+                        ),
                       ),
-                    ],
+                    ),
                   ),
                 ),
-                const Gap(24),
               ],
+            ),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                crossAxisAlignment: .stretch,
+                children: [
+                  const Gap(24),
+                  Icon(
+                    isDefault ? Icons.verified_user : Icons.warning_amber,
+                    size: 64,
+                    color: isDefault
+                        ? context.bull.primary
+                        : context.bull.tertiary,
+                  ),
+                  const Gap(32),
+                  BullText(
+                    isDefault
+                        ? context.loc.recoverbullServerUsingDefault
+                        : context.loc.recoverbullServerUsingCustom,
+                    style: context.bullType.subtitle.copyWith(
+                      fontWeight: FontWeight.w500,
+                    ),
+                    textAlign: .center,
+                  ),
+                  const Gap(16),
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: context.bull.cardBackground,
+                      borderRadius: BorderRadius.circular(
+                        context.bullShapes.card,
+                      ),
+                      border: Border.all(color: context.bull.border),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: .start,
+                      children: [
+                        BullText(
+                          context.loc.recoverbullServerUrlLabel,
+                          style: context.bullType.caption.copyWith(
+                            color: context.bull.textMuted,
+                          ),
+                        ),
+                        const Gap(8),
+                        BullText(
+                          server,
+                          style: context.bullType.body.copyWith(
+                            fontFamily: 'monospace',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Gap(24),
+                  if (!isDefault) ...[
+                    BullNotice(
+                      tone: BullNoticeTone.error,
+                      tinted: true,
+                      body: context.loc.recoverbullServerCustomWarning,
+                    ),
+                    const Gap(24),
+                  ],
+                  BullText(
+                    context.loc.recoverbullServerTorNotice,
+                    style: context.bullType.body.copyWith(
+                      color: context.bull.textMuted,
+                    ),
+                    textAlign: .center,
+                  ),
+                  if (state.failure case final failure?) ...[
+                    const Gap(16),
+                    BullText(
+                      failure.toTranslated(context),
+                      style: context.bullType.body.copyWith(
+                        color: context.bull.error,
+                      ),
+                      textAlign: .center,
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
         );

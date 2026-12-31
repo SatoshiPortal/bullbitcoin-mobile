@@ -112,7 +112,7 @@ class ReplaceByFeePage extends StatelessWidget {
     BuildContext context,
     SendLocalizations copy,
     ReplaceByFeeOptionsData data,
-  ) => SafeArea(
+  ) => BullPinnedActions(
     child: SingleChildScrollView(
       padding: const EdgeInsets.all(BullSpacing.page),
       child: Column(
@@ -125,13 +125,12 @@ class ReplaceByFeePage extends StatelessWidget {
             const Gap(BullSpacing.md),
             _errorText(context, copy, issue),
           ],
-          const Gap(BullSpacing.lg),
-          BullButton.primary(
-            label: copy.replaceByFeeBroadcastButton,
-            onPressed: onBroadcast,
-          ),
         ],
       ),
+    ),
+    actions: BullButton.primary(
+      label: copy.replaceByFeeBroadcastButton,
+      onPressed: onBroadcast,
     ),
   );
 

@@ -87,17 +87,17 @@ final class ExchangeFundMethodsPage<T> extends StatelessWidget {
               message,
               const Gap(BullSpacing.xs),
               BullButton.secondary(label: loc.retry, onPressed: onRetry),
-            ] else ...[
+            ] else
               message,
-              const Gap(BullSpacing.md),
-              BullButton.primary(
-                label: loc.retry,
-                uppercase: true,
-                onPressed: onRetry,
-              ),
-            ],
         ],
       ),
+      footer: problem != null && !picking
+          ? BullButton.primary(
+              label: loc.retry,
+              uppercase: true,
+              onPressed: onRetry,
+            )
+          : null,
     );
   }
 }

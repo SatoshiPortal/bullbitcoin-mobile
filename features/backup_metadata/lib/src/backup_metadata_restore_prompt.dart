@@ -21,62 +21,58 @@ class BackupMetadataRestorePromptSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = BackupMetadataLocalizations.of(context);
     return BullBottomSheet(
-      child: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(BullSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Semantics(
-                namesRoute: true,
-                child: BullTopBar(
-                  title: l10n.restorePrompt,
-                  onAction: onNotNow,
-                ),
-              ),
-              const Gap(BullSpacing.md),
-              Text(l10n.restorePromptMessage, style: context.bullType.body),
-              const Gap(BullSpacing.md),
-              if (onLookInDrive case final lookInDrive?) ...[
-                BullButton.primary(
-                  label: l10n.lookInDrive,
-                  onPressed: lookInDrive,
-                ),
-                const Gap(BullSpacing.sm),
-              ],
-              if (onLookInICloud case final lookInICloud?) ...[
-                BullButton.secondary(
-                  label: l10n.lookInICloud,
-                  onPressed: lookInICloud,
-                ),
-                const Gap(BullSpacing.sm),
-              ],
-              if (onLookInDrive == null)
-                BullButton.primary(
-                  label: l10n.chooseFile,
-                  onPressed: onChooseFile,
-                )
-              else
-                BullButton.secondary(
-                  label: l10n.chooseFile,
-                  onPressed: onChooseFile,
-                ),
-              const Gap(BullSpacing.sm),
-              Center(
-                child: BackupInlineAction(label: l10n.notNow, onTap: onNotNow),
-              ),
-              Text(
-                l10n.restoreLater,
-                textAlign: TextAlign.center,
-                style: context.bullType.label.copyWith(
-                  color: context.bull.textMuted,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ],
+      child: BullSheetContent(
+        title: l10n.restorePrompt,
+        namesRoute: true,
+        close: BullSheetCloseAction(tooltip: l10n.close, onPressed: onNotNow),
+        body: Padding(
+          padding: const EdgeInsets.only(
+            top: BullSpacing.sm,
+            bottom: BullSpacing.md,
           ),
+          child: Text(l10n.restorePromptMessage, style: context.bullType.body),
+        ),
+        footer: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (onLookInDrive case final lookInDrive?) ...[
+              BullButton.primary(
+                label: l10n.lookInDrive,
+                onPressed: lookInDrive,
+              ),
+              const Gap(BullSpacing.sm),
+            ],
+            if (onLookInICloud case final lookInICloud?) ...[
+              BullButton.secondary(
+                label: l10n.lookInICloud,
+                onPressed: lookInICloud,
+              ),
+              const Gap(BullSpacing.sm),
+            ],
+            if (onLookInDrive == null)
+              BullButton.primary(
+                label: l10n.chooseFile,
+                onPressed: onChooseFile,
+              )
+            else
+              BullButton.secondary(
+                label: l10n.chooseFile,
+                onPressed: onChooseFile,
+              ),
+            const Gap(BullSpacing.sm),
+            Center(
+              child: BackupInlineAction(label: l10n.notNow, onTap: onNotNow),
+            ),
+            Text(
+              l10n.restoreLater,
+              textAlign: TextAlign.center,
+              style: context.bullType.label.copyWith(
+                color: context.bull.textMuted,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+          ],
         ),
       ),
     );

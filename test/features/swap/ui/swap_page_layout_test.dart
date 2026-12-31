@@ -78,26 +78,31 @@ void main() {
     expect(internal.bottom, greaterThan(screenHeight - 100));
   });
 
-  testWidgets('a very short viewport scrolls the actions with the form', (
-    tester,
-  ) async {
-    // Only the height is short: the test font is wider than real glyphs.
-    tester.view.physicalSize = const Size(800, 200);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
+  testWidgets(
+    '320x480 with keyboard open keeps Continue pinned and amount reachable',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 480);
+      tester.view.devicePixelRatio = 1;
+      tester.view.viewInsets = const FakeViewPadding(bottom: 180);
+      addTearDown(tester.view.reset);
 
-    await continueRect(tester, TransferState(fromWallet: _wallet));
-    expect(tester.takeException(), isNull);
+      final beforeScroll = await continueRect(
+        tester,
+        TransferState(fromWallet: _wallet),
+      );
+      expect(tester.takeException(), isNull);
+      expect(beforeScroll.bottom, lessThanOrEqualTo(300));
 
-    final continueButton = find.text('CONTINUE');
-    await tester.scrollUntilVisible(
-      continueButton,
-      100,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(tester.takeException(), isNull);
-    expect(tester.getRect(continueButton).bottom, lessThanOrEqualTo(200));
-  });
+      final amount = find.byType(BullAmountInput);
+      await tester.ensureVisible(amount);
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getRect(find.text('CONTINUE')).bottom,
+        closeTo(beforeScroll.bottom, 1),
+      );
+    },
+  );
 
   testWidgets('a swap creation error scrolls into view above the actions', (
     tester,

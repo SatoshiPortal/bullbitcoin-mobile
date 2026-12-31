@@ -1,7 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'network_server_sheet.dart';
 import '../generated/l10n/network_localizations.dart';
 
 typedef ElectrumAdvancedDraft = ({
@@ -208,107 +207,83 @@ class _ElectrumAdvancedSheetState extends State<ElectrumAdvancedSheet> {
     final recommended = stopGap == null || stopGap <= 20
         ? 5
         : (4 + (2 * stopGap) / 10 * 2).clamp(5.0, 300.0).round();
-    return SafeArea(
-      child: BullKeyboardActions(
-        doneText: copy.doneButton,
-        child: SingleChildScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          child: Padding(
-            padding: const EdgeInsetsDirectional.only(
-              start: BullSpacing.page,
-              end: BullSpacing.page,
-              bottom: BullSpacing.md,
+    return BullKeyboardActions(
+      doneText: copy.doneButton,
+      child: BullSheetContent(
+        title: copy.electrumAdvancedOptions,
+        close: BullSheetCloseAction(
+          tooltip: copy.electrumCloseTooltip,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        body: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Gap(BullSpacing.xxs),
+            _field(
+              _stopGapSpec,
+              _stopGap,
+              _stopGapNode,
+              next: _timeoutNode,
+              warning: stopGap != null && stopGap > 1000
+                  ? copy.electrumStopGapHighWarning
+                  : null,
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                NetworkServerSheetHeader(
-                  title: copy.electrumAdvancedOptions,
-                  closeLabel: copy.electrumCloseTooltip,
-                  onClose: () => Navigator.of(context).pop(),
-                ),
-                const Gap(BullSpacing.xxs),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _field(
-                      _stopGapSpec,
-                      _stopGap,
-                      _stopGapNode,
-                      next: _timeoutNode,
-                      warning: stopGap != null && stopGap > 1000
-                          ? copy.electrumStopGapHighWarning
-                          : null,
-                    ),
-                    const Gap(BullSpacing.md),
-                    _field(
-                      _timeoutSpec,
-                      _timeout,
-                      _timeoutNode,
-                      next: _retryNode,
-                      warning:
-                          stopGap != null &&
-                              timeout != null &&
-                              timeout < recommended
-                          ? copy.electrumTimeoutWarning(
-                              '$timeout',
-                              '$recommended',
-                            )
-                          : null,
-                    ),
-                    const Gap(BullSpacing.md),
-                    _field(_retrySpec, _retry, _retryNode),
-                    const Gap(BullSpacing.md),
-                    // One control: the row toggles on a tap anywhere and is
-                    // announced once, as the switch with the row's title.
-                    BullSwitchField(
-                      label: copy.electrumValidateDomain,
-                      value: _validateDomain,
-                      onChanged: (value) =>
-                          setState(() => _validateDomain = value),
-                    ),
-                    if (widget.onTor case final openTor?) ...[
-                      const Gap(BullSpacing.md),
-                      BullListRow(
-                        icon: Icons.vpn_lock,
-                        title: copy.torTitle,
-                        density: BullListRowDensity.compact,
-                        onTap: openTor,
-                      ),
-                    ],
-                  ],
-                ),
-                if (widget.error case final error?) ...[
-                  const Gap(BullSpacing.xs),
-                  Text(
-                    error,
-                    style: context.bullType.caption.copyWith(
-                      color: colors.error,
-                    ),
-                  ),
-                ],
-                const Gap(BullSpacing.md),
-                Row(
-                  children: [
-                    Expanded(
-                      child: BullButton.secondary(
-                        label: copy.electrumReset,
-                        onPressed: widget.saving ? null : _reset,
-                      ),
-                    ),
-                    const Gap(BullSpacing.xs + 2),
-                    Expanded(
-                      child: BullButton.primary(
-                        label: copy.networkServerSave,
-                        onPressed: widget.saving ? null : _confirm,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+            const Gap(BullSpacing.md),
+            _field(
+              _timeoutSpec,
+              _timeout,
+              _timeoutNode,
+              next: _retryNode,
+              warning:
+                  stopGap != null && timeout != null && timeout < recommended
+                  ? copy.electrumTimeoutWarning('$timeout', '$recommended')
+                  : null,
             ),
-          ),
+            const Gap(BullSpacing.md),
+            _field(_retrySpec, _retry, _retryNode),
+            const Gap(BullSpacing.md),
+            // One control: the row toggles on a tap anywhere and is
+            // announced once, as the switch with the row's title.
+            BullSwitchField(
+              label: copy.electrumValidateDomain,
+              value: _validateDomain,
+              onChanged: (value) => setState(() => _validateDomain = value),
+            ),
+            if (widget.onTor case final openTor?) ...[
+              const Gap(BullSpacing.md),
+              BullListRow(
+                icon: Icons.vpn_lock,
+                title: copy.torTitle,
+                density: BullListRowDensity.compact,
+                onTap: openTor,
+              ),
+            ],
+            if (widget.error case final error?) ...[
+              const Gap(BullSpacing.xs),
+              Text(
+                error,
+                style: context.bullType.caption.copyWith(color: colors.error),
+              ),
+            ],
+          ],
+        ),
+        footer: Row(
+          children: [
+            Expanded(
+              child: BullButton.secondary(
+                label: copy.electrumReset,
+                onPressed: widget.saving ? null : _reset,
+              ),
+            ),
+            const Gap(BullSpacing.xs + 2),
+            Expanded(
+              child: BullButton.primary(
+                label: copy.networkServerSave,
+                onPressed: widget.saving ? null : _confirm,
+              ),
+            ),
+          ],
         ),
       ),
     );

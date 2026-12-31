@@ -228,25 +228,12 @@ class _SpMinScanAmountSheetState extends State<SpMinScanAmountSheet> {
         parsed != null &&
         parsed != widget.initialAmount &&
         widget.isValid(parsed);
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-        BullSpacing.page,
-        BullSpacing.xs,
-        BullSpacing.page,
-        BullSpacing.lg,
-      ),
-      child: Column(
+    return BullSheetContent(
+      title: widget.title,
+      body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Semantics(
-            header: true,
-            child: Text(
-              widget.title,
-              style: type.sheetTitle.copyWith(color: colors.text),
-            ),
-          ),
-          const Gap(BullSpacing.md),
           BullInputText(
             label: widget.title,
             value: _text,
@@ -259,13 +246,12 @@ class _SpMinScanAmountSheetState extends State<SpMinScanAmountSheet> {
             const Gap(BullSpacing.xs),
             Text(note, style: type.caption.copyWith(color: colors.textMuted)),
           ],
-          const Gap(BullSpacing.md),
-          BullButton.primary(
-            label: widget.saveLabel,
-            uppercase: true,
-            onPressed: canSave ? () => widget.onSave(parsed) : null,
-          ),
         ],
+      ),
+      footer: BullButton.primary(
+        label: widget.saveLabel,
+        uppercase: true,
+        onPressed: canSave ? () => widget.onSave(parsed) : null,
       ),
     );
   }

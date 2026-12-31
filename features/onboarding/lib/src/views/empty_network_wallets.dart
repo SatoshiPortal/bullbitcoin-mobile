@@ -52,6 +52,114 @@ class EmptyNetworkWallets extends StatelessWidget {
         }
         final cubit = context.read<NetworkWalletSetupCubit>();
         final enabled = !state.working;
+        final retryAction = state.failure != null && options == null
+            ? BullButton.primary(
+                label: context.loc.retry,
+                onPressed: cubit.load,
+              )
+            : null;
+        final scrollable = SingleChildScrollView(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            BullSpacing.page,
+            BullSpacing.md,
+            BullSpacing.page,
+            BullSpacing.lg,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (options != null) ...[
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: _NetworkBadge(switch (options.network) {
+                    NetworkEnv.mainnet => context.loc.electrumMainnet,
+                    NetworkEnv.testnet => context.loc.electrumTestnet,
+                    NetworkEnv.regtest => context.loc.electrumRegtest,
+                    NetworkEnv.signet => context.loc.networkFeatureUnavailable,
+                  }),
+                ),
+                const Gap(BullSpacing.sm),
+              ],
+              // Shown uppercase, announced in its original casing.
+              Semantics(
+                header: true,
+                label: context.loc.networkWalletSetupTitle,
+                child: ExcludeSemantics(
+                  child: BullText(
+                    context.loc.networkWalletSetupTitle.toUpperCase(),
+                    style: context.bullType.pageTitle,
+                  ),
+                ),
+              ),
+              if (options != null) ...[
+                const Gap(BullSpacing.xs),
+                BullText(
+                  context.loc.networkWalletSetupDescription,
+                  style: context.bullType.body,
+                  color: context.bull.textMuted,
+                ),
+                if (!NetworkCapabilities.supports(switch (options.network) {
+                  NetworkEnv.mainnet => LiquidNetwork.mainnet,
+                  NetworkEnv.testnet => LiquidNetwork.testnet,
+                  NetworkEnv.regtest => LiquidNetwork.regtest,
+                  NetworkEnv.signet => BitcoinNetwork.signet,
+                }, NetworkCapability.softwareWallet)) ...[
+                  const Gap(BullSpacing.md),
+                  BullNotice(
+                    title: context.loc.receiveLiquid,
+                    body: context.loc.networkFeatureUnavailable,
+                  ),
+                ],
+                const Gap(BullSpacing.md),
+                BullListGroup(
+                  children: [
+                    BullListRow(
+                      density: BullListRowDensity.tall,
+                      leading: const BullIconBox(icon: Icons.add),
+                      title: context.loc.networkWalletCreateAction,
+                      enabled: enabled,
+                      onTap: () => cubit.create(),
+                    ),
+                    BullListRow(
+                      density: BullListRowDensity.tall,
+                      leading: const BullIconBox(icon: Icons.download_outlined),
+                      title: context.loc.networkWalletImportAction,
+                      enabled: enabled,
+                      onTap: onImport,
+                    ),
+                    // Kept on regtest, where vault recovery works today.
+                    if (options.network == NetworkEnv.regtest)
+                      BullListRow(
+                        density: BullListRowDensity.tall,
+                        leading: const BullIconBox(icon: Icons.lock_outline),
+                        title: context.loc.onboardingEncryptedVault,
+                        enabled: enabled,
+                        onTap: onRecoverEncryptedVault,
+                      ),
+                    // One row per secret that can be reused here.
+                    for (final fingerprint in options.reusable)
+                      BullListRow(
+                        density: BullListRowDensity.tall,
+                        leading: const BullIconBox(icon: Icons.key_outlined),
+                        title: context.loc.networkWalletReuseSecret,
+                        subtitle:
+                            '${context.loc.walletDetailsWalletFingerprintLabel}: ${fingerprint.hex}',
+                        enabled: enabled,
+                        onTap: () => cubit.create(reuse: fingerprint),
+                      ),
+                  ],
+                ),
+              ],
+              if (state.failure case final failure?) ...[
+                const Gap(BullSpacing.md),
+                BullText(
+                  failure.toTranslated(context),
+                  style: context.bullType.body,
+                ),
+              ],
+            ],
+          ),
+        );
         return SafeArea(
           bottom: false,
           child: Column(
@@ -59,125 +167,12 @@ class EmptyNetworkWallets extends StatelessWidget {
             children: [
               BullFadingLinearProgress(trigger: state.working),
               Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsetsDirectional.fromSTEB(
-                    BullSpacing.page,
-                    BullSpacing.md,
-                    BullSpacing.page,
-                    BullSpacing.lg,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (options != null) ...[
-                        Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: _NetworkBadge(switch (options.network) {
-                            NetworkEnv.mainnet => context.loc.electrumMainnet,
-                            NetworkEnv.testnet => context.loc.electrumTestnet,
-                            NetworkEnv.regtest => context.loc.electrumRegtest,
-                            NetworkEnv.signet =>
-                              context.loc.networkFeatureUnavailable,
-                          }),
-                        ),
-                        const Gap(BullSpacing.sm),
-                      ],
-                      // Shown uppercase, announced in its original casing.
-                      Semantics(
-                        header: true,
-                        label: context.loc.networkWalletSetupTitle,
-                        child: ExcludeSemantics(
-                          child: BullText(
-                            context.loc.networkWalletSetupTitle.toUpperCase(),
-                            style: context.bullType.pageTitle,
-                          ),
-                        ),
+                child: retryAction == null
+                    ? scrollable
+                    : BullPinnedActions(
+                        child: scrollable,
+                        actions: retryAction,
                       ),
-                      if (options != null) ...[
-                        const Gap(BullSpacing.xs),
-                        BullText(
-                          context.loc.networkWalletSetupDescription,
-                          style: context.bullType.body,
-                          color: context.bull.textMuted,
-                        ),
-                        if (!NetworkCapabilities.supports(
-                          switch (options.network) {
-                            NetworkEnv.mainnet => LiquidNetwork.mainnet,
-                            NetworkEnv.testnet => LiquidNetwork.testnet,
-                            NetworkEnv.regtest => LiquidNetwork.regtest,
-                            NetworkEnv.signet => BitcoinNetwork.signet,
-                          },
-                          NetworkCapability.softwareWallet,
-                        )) ...[
-                          const Gap(BullSpacing.md),
-                          BullNotice(
-                            title: context.loc.receiveLiquid,
-                            body: context.loc.networkFeatureUnavailable,
-                          ),
-                        ],
-                        const Gap(BullSpacing.md),
-                        BullListGroup(
-                          children: [
-                            BullListRow(
-                              density: BullListRowDensity.tall,
-                              leading: const BullIconBox(icon: Icons.add),
-                              title: context.loc.networkWalletCreateAction,
-                              enabled: enabled,
-                              onTap: () => cubit.create(),
-                            ),
-                            BullListRow(
-                              density: BullListRowDensity.tall,
-                              leading: const BullIconBox(
-                                icon: Icons.download_outlined,
-                              ),
-                              title: context.loc.networkWalletImportAction,
-                              enabled: enabled,
-                              onTap: onImport,
-                            ),
-                            // Kept on regtest, where vault recovery works today.
-                            if (options.network == NetworkEnv.regtest)
-                              BullListRow(
-                                density: BullListRowDensity.tall,
-                                leading: const BullIconBox(
-                                  icon: Icons.lock_outline,
-                                ),
-                                title: context.loc.onboardingEncryptedVault,
-                                enabled: enabled,
-                                onTap: onRecoverEncryptedVault,
-                              ),
-                            // One row per secret that can be reused here.
-                            for (final fingerprint in options.reusable)
-                              BullListRow(
-                                density: BullListRowDensity.tall,
-                                leading: const BullIconBox(
-                                  icon: Icons.key_outlined,
-                                ),
-                                title: context.loc.networkWalletReuseSecret,
-                                subtitle:
-                                    '${context.loc.walletDetailsWalletFingerprintLabel}: ${fingerprint.hex}',
-                                enabled: enabled,
-                                onTap: () => cubit.create(reuse: fingerprint),
-                              ),
-                          ],
-                        ),
-                      ],
-                      if (state.failure case final failure?) ...[
-                        const Gap(BullSpacing.md),
-                        BullText(
-                          failure.toTranslated(context),
-                          style: context.bullType.body,
-                        ),
-                        if (options == null) ...[
-                          const Gap(BullSpacing.md),
-                          BullButton.primary(
-                            label: context.loc.retry,
-                            onPressed: cubit.load,
-                          ),
-                        ],
-                      ],
-                    ],
-                  ),
-                ),
               ),
             ],
           ),

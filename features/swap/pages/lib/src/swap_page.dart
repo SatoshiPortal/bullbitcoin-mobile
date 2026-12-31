@@ -57,10 +57,6 @@ class SwapPage extends StatelessWidget {
     BullSpacing.page,
     BullSpacing.md,
   );
-  static const _inlineFooterPadding = EdgeInsets.only(
-    top: BullSpacing.xs,
-    bottom: BullSpacing.md,
-  );
 
   final VoidCallback? onBack;
   final bool initializing;
@@ -124,106 +120,86 @@ class SwapPage extends StatelessWidget {
                   disableScroll: true,
                   child: Form(
                     key: formKey,
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final hasFeeMode = feeMode != null;
-                        final footerHeight =
-                            _pinnedFooterPadding.vertical +
-                            BullSizes.button +
-                            (hasFeeMode
-                                ? BullSizes.touchTarget + BullSpacing.sm
-                                : 0);
-                        final pinActions =
-                            constraints.maxHeight >= footerHeight * 2;
-                        final footer = _footer(context, pinned: pinActions);
-
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Expanded(
-                              child: LayoutBuilder(
-                                builder: (context, bodyConstraints) {
-                                  const padding = EdgeInsets.fromLTRB(
-                                    BullSpacing.page,
-                                    BullSpacing.xs,
-                                    BullSpacing.page,
-                                    BullSpacing.sm,
-                                  );
-                                  final minHeight =
-                                      bodyConstraints.maxHeight.isFinite
-                                      ? bodyConstraints.maxHeight -
-                                            padding.vertical
-                                      : 0.0;
-                                  return SingleChildScrollView(
-                                    padding: padding,
-                                    child: ConstrainedBox(
-                                      constraints: BoxConstraints(
-                                        minHeight: minHeight > 0
-                                            ? minHeight
-                                            : 0,
-                                      ),
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: LayoutBuilder(
+                            builder: (context, bodyConstraints) {
+                              const padding = EdgeInsets.fromLTRB(
+                                BullSpacing.page,
+                                BullSpacing.xs,
+                                BullSpacing.page,
+                                BullSpacing.sm,
+                              );
+                              final minHeight =
+                                  bodyConstraints.maxHeight.isFinite
+                                  ? bodyConstraints.maxHeight - padding.vertical
+                                  : 0.0;
+                              return SingleChildScrollView(
+                                padding: padding,
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    minHeight: minHeight > 0 ? minHeight : 0,
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.stretch,
                                         children: [
-                                          Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.stretch,
-                                            children: [
-                                              _modeSelector(context),
-                                              const Gap(BullSpacing.sm),
-                                              wallets,
-                                            ],
-                                          ),
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: BullSpacing.md,
-                                            ),
-                                            child: initializing
-                                                ? const BullSwapAmountShimmer()
-                                                : Column(
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .stretch,
-                                                    children: [
-                                                      amount,
-                                                      const Gap(BullSpacing.xs),
-                                                      balance,
-                                                    ],
-                                                  ),
-                                          ),
-                                          Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.stretch,
-                                            children: [
-                                              if (!initializing) ...[
-                                                if (consolidation
-                                                    case final notice?) ...[
-                                                  notice,
-                                                  const Gap(BullSpacing.sm),
-                                                ],
-                                                if (error case final err?) ...[
-                                                  err,
-                                                  const Gap(BullSpacing.xs),
-                                                ],
-                                              ],
-                                              if (!pinActions) footer,
-                                            ],
-                                          ),
+                                          _modeSelector(context),
+                                          const Gap(BullSpacing.sm),
+                                          wallets,
                                         ],
                                       ),
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
-                            if (pinActions) footer,
-                          ],
-                        );
-                      },
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: BullSpacing.md,
+                                        ),
+                                        child: initializing
+                                            ? const BullSwapAmountShimmer()
+                                            : Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.stretch,
+                                                children: [
+                                                  amount,
+                                                  const Gap(BullSpacing.xs),
+                                                  balance,
+                                                ],
+                                              ),
+                                      ),
+                                      Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          if (!initializing) ...[
+                                            if (consolidation
+                                                case final notice?) ...[
+                                              notice,
+                                              const Gap(BullSpacing.sm),
+                                            ],
+                                            if (error case final err?) ...[
+                                              err,
+                                              const Gap(BullSpacing.xs),
+                                            ],
+                                          ],
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        _footer(context),
+                      ],
                     ),
                   ),
                 ),
@@ -257,10 +233,10 @@ class SwapPage extends StatelessWidget {
     );
   }
 
-  Widget _footer(BuildContext context, {required bool pinned}) {
+  Widget _footer(BuildContext context) {
     final copy = SwapLocalizations.of(context);
     return Padding(
-      padding: pinned ? _pinnedFooterPadding : _inlineFooterPadding,
+      padding: _pinnedFooterPadding,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

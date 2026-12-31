@@ -1,4 +1,5 @@
 import 'package:bull_exchange/src/exchange_l10n.dart';
+import 'package:bull_exchange/src/recipients/widgets/new_recipient_forms/recipient_form_layout.dart';
 import 'package:bull_exchange/src/recipients/widgets/recipient_form_continue_button.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_bloc.dart';
 import 'package:bull_exchange/src/recipients/presentation/models/recipient_form_data_model.dart';
@@ -9,8 +10,14 @@ import 'package:bull_ui/bull_ui.dart'
     show BullSwitchField, BullTypographyX, Gap, BullTextFormField;
 
 class SepaEurForm extends StatefulWidget {
-  const SepaEurForm({super.key, this.hookError, this.isConfidential = false});
+  const SepaEurForm({
+    super.key,
+    this.header = const [],
+    this.hookError,
+    this.isConfidential = false,
+  });
 
+  final List<Widget> header;
   final String? hookError;
 
   /// Confidential SEPA only pays the user's own individual account, so the
@@ -101,127 +108,122 @@ class SepaEurFormState extends State<SepaEurForm> {
       });
     }
 
-    return Form(
-      key: _formKey,
-      autovalidateMode: AutovalidateMode.disabled,
-      child: Column(
-        crossAxisAlignment: .start,
-        mainAxisSize: .min,
-        children: [
+    return RecipientFormLayout(
+      formKey: _formKey,
+      header: widget.header,
+      fields: [
+        BullTextFormField(
+          labelText: context.loc.recipientsFieldBankAccountIban,
+          hintText: context.loc.recipientsFieldIbanHint,
+          focusNode: _ibanFocusNode,
+          autofocus: true,
+          textInputAction: .next,
+          onFieldSubmitted: (_) {
+            if (widget.isConfidential) {
+              _labelFocusNode.requestFocus();
+            } else if (_isCorporate) {
+              _corporateNameFocusNode.requestFocus();
+            } else {
+              _firstnameFocusNode.requestFocus();
+            }
+          },
+          validator: (v) => (v == null || v.trim().isEmpty)
+              ? context.loc.recipientsValidationFieldRequired
+              : null,
+          onChanged: (value) {
+            setState(() {
+              _iban = value;
+            });
+          },
+        ),
+        const Gap(12.0),
+        if (!widget.isConfidential)
+          BullSwitchField(
+            label: context.loc.recipientsFieldCorporateAccount,
+            value: _isCorporate,
+            onChanged: toggleCorporate,
+          ),
+        const Gap(12.0),
+        if (widget.isConfidential) ...[
+          const _AccountOwnerNameField(),
+          const Gap(12.0),
+        ] else if (!_isCorporate) ...[
           BullTextFormField(
-            labelText: context.loc.recipientsFieldBankAccountIban,
-            hintText: context.loc.recipientsFieldIbanHint,
-            focusNode: _ibanFocusNode,
-            autofocus: true,
+            labelText: context.loc.recipientsFieldFirstName,
+            hintText: context.loc.recipientsFieldFirstNameHint,
+            focusNode: _firstnameFocusNode,
             textInputAction: .next,
-            onFieldSubmitted: (_) {
-              if (widget.isConfidential) {
-                _labelFocusNode.requestFocus();
-              } else if (_isCorporate) {
-                _corporateNameFocusNode.requestFocus();
-              } else {
-                _firstnameFocusNode.requestFocus();
-              }
-            },
+            onFieldSubmitted: (_) => _lastnameFocusNode.requestFocus(),
             validator: (v) => (v == null || v.trim().isEmpty)
                 ? context.loc.recipientsValidationFieldRequired
                 : null,
             onChanged: (value) {
               setState(() {
-                _iban = value;
+                _firstname = value;
               });
             },
           ),
           const Gap(12.0),
-          if (!widget.isConfidential)
-            BullSwitchField(
-              label: context.loc.recipientsFieldCorporateAccount,
-              value: _isCorporate,
-              onChanged: toggleCorporate,
-            ),
-          const Gap(12.0),
-          if (widget.isConfidential) ...[
-            const _AccountOwnerNameField(),
-            const Gap(12.0),
-          ] else if (!_isCorporate) ...[
-            BullTextFormField(
-              labelText: context.loc.recipientsFieldFirstName,
-              hintText: context.loc.recipientsFieldFirstNameHint,
-              focusNode: _firstnameFocusNode,
-              textInputAction: .next,
-              onFieldSubmitted: (_) => _lastnameFocusNode.requestFocus(),
-              validator: (v) => (v == null || v.trim().isEmpty)
-                  ? context.loc.recipientsValidationFieldRequired
-                  : null,
-              onChanged: (value) {
-                setState(() {
-                  _firstname = value;
-                });
-              },
-            ),
-            const Gap(12.0),
-            BullTextFormField(
-              labelText: context.loc.recipientsFieldLastName,
-              hintText: context.loc.recipientsFieldLastNameHint,
-              focusNode: _lastnameFocusNode,
-              textInputAction: .next,
-              onFieldSubmitted: (_) => _labelFocusNode.requestFocus(),
-              validator: (v) => (v == null || v.trim().isEmpty)
-                  ? context.loc.recipientsValidationFieldRequired
-                  : null,
-              onChanged: (value) {
-                setState(() {
-                  _lastname = value;
-                });
-              },
-            ),
-            const Gap(12.0),
-          ],
-          if (_isCorporate) ...[
-            BullTextFormField(
-              labelText: context.loc.recipientsFieldCorporateName,
-              hintText: context.loc.recipientsFieldCorporateNameHint,
-              focusNode: _corporateNameFocusNode,
-              textInputAction: .next,
-              onFieldSubmitted: (_) => _labelFocusNode.requestFocus(),
-              validator: (v) => (v == null || v.trim().isEmpty)
-                  ? context.loc.recipientsValidationFieldRequired
-                  : null,
-              onChanged: (value) {
-                setState(() {
-                  _corporateName = value;
-                });
-              },
-            ),
-            const Gap(12.0),
-          ],
           BullTextFormField(
-            labelText: context.loc.recipientsLabelOptional,
-            hintText: context.loc.recipientsLabelHint,
-            focusNode: _labelFocusNode,
-            textInputAction: .done,
-            onFieldSubmitted: (_) => _submitForm(),
-            validator: null,
+            labelText: context.loc.recipientsFieldLastName,
+            hintText: context.loc.recipientsFieldLastNameHint,
+            focusNode: _lastnameFocusNode,
+            textInputAction: .next,
+            onFieldSubmitted: (_) => _labelFocusNode.requestFocus(),
+            validator: (v) => (v == null || v.trim().isEmpty)
+                ? context.loc.recipientsValidationFieldRequired
+                : null,
             onChanged: (value) {
               setState(() {
-                _label = value;
+                _lastname = value;
               });
             },
           ),
-          if (!widget.isConfidential) ...[
-            const Gap(16.0),
-            RecipientOwnerChoice(
-              isMine: _isMyAccount,
-              onlyMine: _onlyOwnerPermitted,
-              onChanged: (mine) => setState(() => _isMyAccount = mine),
-            ),
-          ],
-          const Gap(24.0),
-          RecipientFormContinueButton(
-            onPressed: _submitForm,
-            hookError: widget.hookError,
+          const Gap(12.0),
+        ],
+        if (_isCorporate) ...[
+          BullTextFormField(
+            labelText: context.loc.recipientsFieldCorporateName,
+            hintText: context.loc.recipientsFieldCorporateNameHint,
+            focusNode: _corporateNameFocusNode,
+            textInputAction: .next,
+            onFieldSubmitted: (_) => _labelFocusNode.requestFocus(),
+            validator: (v) => (v == null || v.trim().isEmpty)
+                ? context.loc.recipientsValidationFieldRequired
+                : null,
+            onChanged: (value) {
+              setState(() {
+                _corporateName = value;
+              });
+            },
+          ),
+          const Gap(12.0),
+        ],
+        BullTextFormField(
+          labelText: context.loc.recipientsLabelOptional,
+          hintText: context.loc.recipientsLabelHint,
+          focusNode: _labelFocusNode,
+          textInputAction: .done,
+          onFieldSubmitted: (_) => _submitForm(),
+          validator: null,
+          onChanged: (value) {
+            setState(() {
+              _label = value;
+            });
+          },
+        ),
+        if (!widget.isConfidential) ...[
+          const Gap(16.0),
+          RecipientOwnerChoice(
+            isMine: _isMyAccount,
+            onlyMine: _onlyOwnerPermitted,
+            onChanged: (mine) => setState(() => _isMyAccount = mine),
           ),
         ],
+      ],
+      footer: RecipientFormContinueButton(
+        onPressed: _submitForm,
+        hookError: widget.hookError,
       ),
     );
   }

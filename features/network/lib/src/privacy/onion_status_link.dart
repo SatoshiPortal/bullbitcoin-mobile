@@ -223,14 +223,6 @@ final class _OnionStatusSheet extends StatelessWidget {
                     onUseDefault: () =>
                         unawaited(_useDefault(context, server.service)),
                   ),
-            if (torFailed || serverFailed) ...[
-              const Gap(BullSpacing.md),
-              BullButton.primary(
-                label: loc.torSettingsRetry,
-                uppercase: true,
-                onPressed: () => unawaited(setup.retry()),
-              ),
-            ],
             if (torFailed) ...[
               const Gap(BullSpacing.sm),
               BullListRow(
@@ -242,6 +234,13 @@ final class _OnionStatusSheet extends StatelessWidget {
             ],
           ],
         ),
+        footer: (torFailed || serverFailed)
+            ? BullButton.primary(
+                label: loc.torSettingsRetry,
+                uppercase: true,
+                onPressed: () => unawaited(setup.retry()),
+              )
+            : null,
       );
     },
   );
@@ -436,12 +435,11 @@ final class _EditOnionSheetState extends State<_EditOnionSheet> {
             ),
           ),
         ],
-        const Gap(BullSpacing.md),
-        BullButton.primary(
-          label: context.loc.save,
-          onPressed: _saving ? null : _save,
-        ),
       ],
+    ),
+    footer: BullButton.primary(
+      label: context.loc.save,
+      onPressed: _saving ? null : _save,
     ),
   );
 }

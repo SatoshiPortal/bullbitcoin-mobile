@@ -136,54 +136,35 @@ class LogsDeleteContent extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Container(
-    constraints: BoxConstraints(
-      maxHeight: MediaQuery.of(context).size.height * 0.3,
-    ),
-    color: context.bull.background,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
+  Widget build(BuildContext context) {
+    final l10n = LogsLocalizations.of(context);
+    return BullSheetContent(
+      title: title ?? l10n.logsViewerDeleteTitle,
+      body: Text(
+        message ?? l10n.logsViewerDeleteConfirmation,
+        style: context.bullType.body.copyWith(color: context.bull.onSurface),
+      ),
+      footer: Row(
         children: [
-          const Gap(16),
-          Text(
-            title ?? LogsLocalizations.of(context).logsViewerDeleteTitle,
-            style: context.bullType.subtitle
-                .copyWith(fontWeight: FontWeight.w500)
-                .copyWith(color: context.bull.onSurface),
-          ),
-          const Gap(16),
-          Text(
-            message ??
-                LogsLocalizations.of(context).logsViewerDeleteConfirmation,
-            style: context.bullType.body.copyWith(
-              color: context.bull.onSurface,
+          Expanded(
+            child: BullButton.secondary(
+              size: BullButtonSize.small,
+              onPressed: onCancel,
+              label: cancelLabel ?? l10n.logsViewerCancelButton,
             ),
           ),
-          const Gap(16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              BullButton.primary(
-                size: BullButtonSize.small,
-                onPressed: onDelete,
-                label:
-                    deleteLabel ??
-                    LogsLocalizations.of(context).logsViewerDeleteButton,
-              ),
-              BullButton.secondary(
-                size: BullButtonSize.small,
-                onPressed: onCancel,
-                label:
-                    cancelLabel ??
-                    LogsLocalizations.of(context).logsViewerCancelButton,
-              ),
-            ],
+          const Gap(BullSpacing.sm),
+          Expanded(
+            child: BullButton.primary(
+              size: BullButtonSize.small,
+              onPressed: onDelete,
+              label: deleteLabel ?? l10n.logsViewerDeleteButton,
+            ),
           ),
         ],
       ),
-    ),
-  );
+    );
+  }
 }
 
 const logsSearchDebounceDuration = Duration(milliseconds: 120);

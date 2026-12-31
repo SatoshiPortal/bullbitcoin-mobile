@@ -56,9 +56,7 @@ void main() {
         localizationsDelegates: ExchangeLocalizations.localizationsDelegates,
         supportedLocales: ExchangeLocalizations.supportedLocales,
         home: Scaffold(
-          body: SingleChildScrollView(
-            child: BlocProvider<RecipientsBloc>.value(value: bloc, child: form),
-          ),
+          body: BlocProvider<RecipientsBloc>.value(value: bloc, child: form),
         ),
       ),
     );

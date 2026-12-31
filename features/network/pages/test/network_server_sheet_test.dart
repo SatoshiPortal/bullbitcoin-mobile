@@ -1,10 +1,14 @@
 import 'package:network_pages/network_pages.dart'
-    show NetworkServerEncryptionOption;
+    show
+        ElectrumAdvancedSheet,
+        NetworkLocalizations,
+        NetworkServerEncryptionOption;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:bull_ui/testing.dart';
-import 'package:bull_ui/bull_ui.dart' show BullSwitchField;
+import 'package:bull_ui/bull_ui.dart'
+    show BullButton, BullSpacing, BullSwitchField, bullUiLocalizationsDelegates;
 
 void main() {
   testWidgets('the SSL row toggles from its label and is named once', (
@@ -35,5 +39,45 @@ void main() {
     expect(find.bySemanticsLabel('Enable SSL'), findsOneWidget);
 
     semantics.dispose();
+  });
+
+  testWidgets('ElectrumAdvancedSheet pins primary action at viewport bottom', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 320);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: [
+          NetworkLocalizations.delegate,
+          ...bullUiLocalizationsDelegates,
+        ],
+        theme: testBullThemeData(Brightness.light),
+        home: Material(
+          child: ElectrumAdvancedSheet(
+            saved: (
+              stopGap: '20',
+              timeout: '5',
+              retry: '5',
+              validateDomain: true,
+            ),
+            stopGapMax: 10000,
+            timeoutMax: 300,
+            saving: false,
+            error: null,
+            onTor: null,
+            onSave: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final saveButton = find.byType(BullButton).last;
+    final bottom = tester.getBottomLeft(saveButton).dy;
+    expect(bottom, greaterThanOrEqualTo(320 - BullSpacing.lg - 8));
+    expect(bottom, lessThanOrEqualTo(320));
   });
 }
