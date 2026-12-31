@@ -888,7 +888,7 @@ class _BullAmountInputState extends State<BullAmountInput> {
     final target = _fiatCurrency != null ? l10n.amountBitcoin : _flipTarget;
     return BullFieldAction(
       label: l10n.amountFlipTo(target ?? _equivalentCode ?? ''),
-      onPressed: !widget.readOnly && _canFlip ? _flip : null,
+      onPressed: _canFlip ? _flip : null,
       icon: Icons.swap_vert,
     );
   }
@@ -1252,19 +1252,7 @@ class _BullAmountInputState extends State<BullAmountInput> {
                         color: context.bull.textMuted,
                       ),
               ),
-            if (widget.showControls && widget.hero && widget.readOnly)
-              ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minWidth: BullSizes.touchTarget,
-                  minHeight: BullSizes.touchTarget,
-                ),
-                child: Align(
-                  widthFactor: 1,
-                  heightFactor: 1,
-                  child: Text(visibleUnit, style: unitStyle),
-                ),
-              )
-            else if (widget.showControls && _fiatCurrency == null) ...[
+            if (widget.showControls && _fiatCurrency == null) ...[
               BullAmountUnitToggle(
                 text: visibleUnit,
                 unit: _unit,

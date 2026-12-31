@@ -9,11 +9,14 @@ void main() {
   final quotedAt = DateTime.utc(2026, 11, 19, 14, 32);
 
   testWidgets(
-    'a read-only hero cannot change its unit or write the shared unit',
+    'a read-only hero changes the displayed unit without editing its amount',
     (tester) async {
       final controller = TextEditingController(text: '42');
       addTearDown(controller.dispose);
       final written = <BitcoinUnit>[];
+      final entries = <BullAmountInputValue>[];
+      final amountChanges = <String>[];
+      controller.addListener(() => amountChanges.add(controller.text));
       await tester.pumpWidget(
         wrapWithTheme(
           BullAmountScope(
@@ -31,19 +34,35 @@ void main() {
               canonicalUnit: BitcoinUnit.sats,
               hero: true,
               readOnly: true,
+              onEntryChanged: entries.add,
             ),
           ),
         ),
       );
-      final unit = find.text('sats');
-      expect(unit, findsOneWidget);
-      await tester.longPress(unit, warnIfMissed: false);
-      await tester.tap(unit, warnIfMissed: false);
+      final unit = find.byType(BullAmountUnitToggle);
+      final editor = find.byType(EditableText);
+      expect(tester.widget<EditableText>(editor).readOnly, isTrue);
+      expect(tester.widget<EditableText>(editor).controller.text, '42');
+      entries.clear(); // Ignore initial synchronization with the controller.
+      await tester.tap(unit);
       await tester.pumpAndSettle();
       expect(written, isEmpty);
-      expect(unit, findsOneWidget);
-      expect(find.byType(BullAmountUnitToggle), findsNothing);
+      expect(tester.widget<EditableText>(editor).controller.text, '0.00000042');
+      expect(entries.single.sats, BigInt.from(42));
+      expect(entries.single.isEdit, isFalse);
+      await tester.longPress(unit);
+      await tester.pumpAndSettle();
+      // Long press switches the shared preference to the opposite of the
+      // currently displayed unit.
+      expect(written, [BitcoinUnit.sats]);
       expect(controller.text, '42');
+      expect(amountChanges, isEmpty);
+      expect(
+        entries.every(
+          (entry) => !entry.isEdit && entry.sats == BigInt.from(42),
+        ),
+        isTrue,
+      );
     },
   );
 

@@ -91,6 +91,30 @@ void main() {
   );
 
   testWidgets(
+    'generating a Lightning invoice allows a display-only unit switch',
+    (tester) async {
+      final changes = <String>[];
+      await mountArk(tester, lightning(loading: true, onAmount: changes.add));
+      final editor = find.byType(EditableText);
+      final unit = find.byType(BullAmountUnitToggle);
+      expect(tester.widget<EditableText>(editor).readOnly, isTrue);
+      expect(tester.widget<BullAmountUnitToggle>(unit).unit, BitcoinUnit.sats);
+      await tester.tap(unit);
+      await tester.pump();
+      expect(tester.widget<BullAmountUnitToggle>(unit).unit, BitcoinUnit.btc);
+      expect(tester.widget<EditableText>(editor).controller.text, '0.00025');
+      expect(
+        tester
+            .widget<BullAmountInput>(find.byType(BullAmountInput))
+            .amountController
+            .text,
+        '25000',
+      );
+      expect(changes, isEmpty);
+    },
+  );
+
+  testWidgets(
     'receive keeps the focused amount above Generate through rejection',
     (tester) async {
       await mountArk(tester, lightning(), size: arkKeyboardViewport);
