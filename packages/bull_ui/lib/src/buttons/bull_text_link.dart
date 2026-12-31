@@ -14,6 +14,7 @@ import '../theme/bull_typography.dart';
 /// A value action whose underline is painted independently of the glyphs.
 final class BullTextLink extends StatelessWidget {
   final String text;
+  final Widget? textWidget;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
   final String? onLongPressHint;
@@ -49,6 +50,7 @@ final class BullTextLink extends StatelessWidget {
   const BullTextLink({
     super.key,
     required this.text,
+    this.textWidget,
     required this.onTap,
     this.onLongPress,
     this.onLongPressHint,
@@ -61,7 +63,7 @@ final class BullTextLink extends StatelessWidget {
     this.uppercase = false,
     this.oneLine = false,
     this.small = false,
-  });
+  }) : assert(textWidget == null || (!uppercase && !oneLine));
 
   String _copiedMessage(BuildContext context) {
     final custom = copiedMessage;
@@ -239,7 +241,16 @@ final class BullTextLink extends StatelessWidget {
               heightFactor: 1,
               alignment: alignment,
               child: ExcludeSemantics(
-                child: oneLine
+                child: textWidget != null
+                    ? DefaultTextStyle.merge(
+                        style: style.copyWith(
+                          decoration: TextDecoration.underline,
+                          decorationColor: color,
+                        ),
+                        textAlign: textAlign,
+                        child: textWidget ?? const SizedBox.shrink(),
+                      )
+                    : oneLine
                     ? _oneLineText(context, shown, style, underlined)
                     : underlined(shown),
               ),

@@ -166,8 +166,8 @@ void main() {
         ),
         amounts: _snapshot(hide: false),
       );
-      expect(find.text('−250,000 sats'), findsOneWidget);
-      expect(find.text('125.00 CAD'), findsOneWidget);
+      expect(find.text('−250,000 SATS', findRichText: true), findsOneWidget);
+      expect(find.text('125.00 CAD', findRichText: true), findsOneWidget);
     });
 
     testWidgets('hidden sats and currency amounts show no digits', (
@@ -287,11 +287,11 @@ void main() {
     testWidgets('names the rate and shows each fiat value', (tester) async {
       await _pump(tester, rows(percent: 0.25), amounts: _snapshot(hide: false));
       expect(find.text('0.35 CAD'), findsNothing);
-      await tester.tap(find.text('−350 sats'));
+      await tester.tap(find.text('−350 SATS', findRichText: true));
       await tester.pumpAndSettle();
       expect(find.text('Swap fee (0.25%)'), findsOneWidget);
       expect(find.text('Swap fee'), findsNothing);
-      expect(find.text('−250 sats'), findsOneWidget);
+      expect(find.text('−250 SATS', findRichText: true), findsOneWidget);
       expect(find.text('0.25 CAD'), findsOneWidget);
       expect(find.text('0.10 CAD'), findsOneWidget);
       expect(find.text('0.35 CAD'), findsOneWidget);
@@ -320,11 +320,11 @@ void main() {
     testWidgets('stays in sats without a rate or a price', (tester) async {
       await _pump(tester, rows(fiat: false), amounts: _snapshot(hide: false));
       expect(find.textContaining('CAD'), findsNothing);
-      await tester.tap(find.text('−350 sats'));
+      await tester.tap(find.text('−350 SATS', findRichText: true));
       await tester.pumpAndSettle();
       expect(find.text('Swap fee'), findsOneWidget);
       expect(find.textContaining('%'), findsNothing);
-      expect(find.text('−250 sats'), findsOneWidget);
+      expect(find.text('−250 SATS', findRichText: true), findsOneWidget);
       expect(find.textContaining('CAD'), findsNothing);
     });
 
@@ -377,13 +377,13 @@ void main() {
         amounts: _snapshot(hide: false),
       );
       expect(find.text('Fees'), findsOneWidget);
-      await tester.tap(find.text('−482 sats'));
+      await tester.tap(find.text('−482 SATS', findRichText: true));
       await tester.pumpAndSettle();
       expect(find.text('Fee details'), findsOneWidget);
       expect(find.text('Network fee'), findsOneWidget);
       expect(find.text('Estimated total fees'), findsOneWidget);
       expect(find.text('Amount sent to swap'), findsOneWidget);
-      expect(find.text('−250,000 sats'), findsOneWidget);
+      expect(find.text('−250,000 SATS', findRichText: true), findsOneWidget);
       final context = tester.element(find.text('Fee details'));
       expect(
         find.text(TransactionDetailsFeeExplanation.refund.resolve(context)),

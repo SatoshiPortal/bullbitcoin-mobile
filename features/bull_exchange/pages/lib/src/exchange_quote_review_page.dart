@@ -4,10 +4,12 @@ import 'package:material_ui/material_ui.dart' show Divider;
 import '../generated/l10n/exchange_localizations.dart';
 import 'exchange_review_page.dart';
 
+typedef ExchangeQuoteReviewValue = ({String label, String value, String? unit});
+
 /// Confirmation is enabled only for a live quote with chosen spend options.
 final class ExchangeQuoteReviewPage extends StatelessWidget {
   final String? title;
-  final List<(String, String)> rows;
+  final List<ExchangeQuoteReviewValue> rows;
   final DateTime? deadline;
   final String? refreshLabel;
   final List<Widget> details;
@@ -32,7 +34,7 @@ final class ExchangeQuoteReviewPage extends StatelessWidget {
 
   /// The last row, in bold: what the order costs in all (prototype
   /// `ex-buy-review` "You pay").
-  final (String, String)? total;
+  final ExchangeQuoteReviewValue? total;
 
   /// The confirm button; Confirm payment by default.
   final String? confirmLabel;
@@ -78,22 +80,11 @@ final class ExchangeQuoteReviewPage extends StatelessWidget {
       busy: busy,
       hero: hero,
       rows: [
-        for (final (label, value) in rows)
-          BullDetailsTableItem(
-            label: label,
-            displayValue: value,
-            mutedLabel: true,
-            singleLineLabel: true,
-          ),
+        for (final row in rows) _valueRow(context, row),
         ...details,
         if (tradeDetails == null) ?_orderNumberRow(context),
-        if (total case (final label, final value))
-          BullDetailsTableItem(
-            label: label,
-            displayValue: value,
-            emphasized: true,
-            singleLineLabel: true,
-          ),
+        if (total case final value?)
+          _valueRow(context, value, emphasized: true),
         ?afterTotal,
       ],
       // Prototype `ex-buy-review`: how long the price holds, under the rows.
@@ -132,6 +123,30 @@ final class ExchangeQuoteReviewPage extends StatelessWidget {
       aboveAction: links,
     );
   }
+
+  Widget _valueRow(
+    BuildContext context,
+    ExchangeQuoteReviewValue row, {
+    bool emphasized = false,
+  }) => BullDetailsTableItem(
+    label: row.label,
+    displayValue: row.unit == null ? row.value : null,
+    displayWidget: switch (row.unit) {
+      final unit? => BullAmountText(
+        amount: row.value,
+        unit: unit,
+        style: context.bullType.body.copyWith(
+          fontWeight: emphasized ? FontWeight.w700 : FontWeight.w500,
+          color: context.bull.onSurface,
+        ),
+        textAlign: TextAlign.end,
+      ),
+      null => null,
+    },
+    mutedLabel: !emphasized,
+    emphasized: emphasized,
+    singleLineLabel: true,
+  );
 
   Widget? _orderNumberRow(BuildContext context) {
     final number = orderReference;

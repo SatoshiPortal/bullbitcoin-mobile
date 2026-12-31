@@ -357,7 +357,12 @@ class _ExitRow extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      BullText(amount, role: BullTextRole.subtitle),
+                      arkObservedSatsWidget(
+                        context,
+                        row.sats,
+                        hidden: hidden,
+                        style: context.bullType.subtitle,
+                      ),
                       BullText(
                         countLabel,
                         role: BullTextRole.caption,

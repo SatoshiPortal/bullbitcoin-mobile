@@ -16,7 +16,7 @@ TransactionHistoryEntryRow _row({
   title: title,
   network: network,
   signedSats: 75000,
-  amountLabel: null,
+  currencyAmount: null,
   labels: const [],
   status: status,
   time: time,

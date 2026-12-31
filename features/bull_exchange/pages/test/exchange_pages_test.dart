@@ -259,7 +259,7 @@ void main() {
     await _mount(
       tester,
       ExchangeRecurringBuyReviewPage(
-        amount: '120.00 CAD',
+        amount: '120.00',
         frequency: 'every week',
         currency: 'CAD',
         destination: 'Secure Bitcoin',
@@ -369,15 +369,16 @@ void main() {
             confirm: 'Confirm express withdrawal',
             wait: 'Wait for free withdrawal',
           ),
-          feeRate: '5 sat/vB',
-          networkFee: '1,250 sats',
+          feeRate: '5',
+          networkFee: '1,250',
+          networkFeeUnit: 'sats',
           networkFeeFiat: '≈ 1.75 CAD',
           confirmationTime: 'Next block',
           onBack: () => backs++,
           onConfirm: () => confirmations++,
         ),
       );
-      expect(find.text('1,250 sats'), findsOneWidget);
+      expect(find.text('1,250 SATS', findRichText: true), findsOneWidget);
       expect(find.text('≈ 1.75 CAD'), findsOneWidget);
       expect(find.text('Get it faster'), findsOneWidget);
       await _guidelines(tester);

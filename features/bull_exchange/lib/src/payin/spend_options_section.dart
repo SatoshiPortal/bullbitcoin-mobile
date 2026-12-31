@@ -7,6 +7,7 @@ import 'package:bull_exchange/src/payin/views/exchange_order_result.dart'
     show exchangeDetailsFiat;
 import 'package:bull_ui/bull_ui.dart'
     show
+        BullAmountText,
         BullAmountScope,
         BullBottomSheet,
         BullButton,
@@ -175,11 +176,25 @@ class SpendOptionsSection extends StatelessWidget {
           );
     final display = estimated && !hidden ? '≈ $value' : value;
     final label = context.loc.sendReviewFees;
+    final unit = BitcoinUnit.sats.code;
+    final magnitude = bullSignedAmount(
+      FormatAmount.satsMagnitude(feeSat),
+      feeSat == 0 ? BullAmountSign.none : BullAmountSign.debit,
+    );
+    final amountWidget = hidden || estimated
+        ? null
+        : BullAmountText(
+            amount: magnitude,
+            unit: unit,
+            textAlign: TextAlign.end,
+            semanticsLabel: value,
+          );
     return BullDetailsTableItem(
       label: label,
       mutedLabel: true,
       displayWidget: BullTextLink(
         text: display,
+        textWidget: amountWidget,
         textAlign: TextAlign.end,
         semanticsLabel: '$label: $display',
         onTap: () => BullBottomSheet.show<void>(
@@ -190,7 +205,11 @@ class SpendOptionsSection extends StatelessWidget {
             afterTotal: [
               if (rate != null) BullFeeLine(label: rate.$1, value: rate.$2),
             ],
-            total: BullFeeLine(label: labels.networkFees, value: display),
+            total: BullFeeLine(
+              label: labels.networkFees,
+              value: display,
+              valueWidget: amountWidget,
+            ),
             explanation: '',
           ),
         ),
@@ -250,7 +269,7 @@ class _SpendOptionsLinks extends StatelessWidget {
         bold: true,
         uppercase: true,
         semanticsLabel:
-            '${labels.advancedSettings}, ${labels.feePriority}: $priority',
+            '${labels.advancedSettings}, ${labels.feePriority}: ${priority.label}',
         onTap: () => unawaited(section._openFees(context)),
       ),
     );

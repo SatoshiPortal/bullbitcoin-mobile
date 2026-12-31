@@ -1,5 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 import 'ark_l10n.dart' show arkLocalizationsOf;
 
@@ -29,6 +30,31 @@ String arkObservedSatsText(
   if (hidden) return loc.arkHiddenAmount;
   if (sats == null) return loc.arkUnknown;
   return arkSatsText(context, sats);
+}
+
+/// A standalone observed sats value rendered with [BullAmountText] when known
+/// and visible, or plain [Text] when hidden or unknown.
+Widget arkObservedSatsWidget(
+  BuildContext context,
+  BigInt? sats, {
+  required bool hidden,
+  required TextStyle style,
+  TextAlign? textAlign,
+}) {
+  if (hidden || sats == null) {
+    return Text(
+      arkObservedSatsText(context, sats, hidden: hidden),
+      style: style,
+      textAlign: textAlign,
+    );
+  }
+  return BullAmountText(
+    amount: arkSatsMagnitude(context, sats),
+    unit: BitcoinUnit.sats.code,
+    style: style,
+    textAlign: textAlign,
+    semanticsLabel: arkSatsText(context, sats),
+  );
 }
 
 /// A reviewed amount with its sign: hidden by the privacy setting, and never

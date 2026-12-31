@@ -221,10 +221,12 @@ final class TransactionDetailsFeeRow extends TransactionDetailsRowItem {
     BullFeeLine line(TransactionDetailsFeeLine row) => BullFeeLine(
       label: row.label.resolve(context),
       value: row.amount.resolve(context),
+      valueWidget: row.amount.valueWidget(context),
       detail: row.amount.resolveFiat(context),
     );
     return BullTextLink(
       text: totalValue,
+      textWidget: total.valueWidget(context),
       semanticsLabel: '$label: $totalValue',
       textAlign: TextAlign.end,
       onTap: () => BullBottomSheet.show<void>(
@@ -239,6 +241,7 @@ final class TransactionDetailsFeeRow extends TransactionDetailsRowItem {
                         : TransactionDetailsLabelKind.totalFees)
                     .resolve(context),
             value: totalValue,
+            valueWidget: total.valueWidget(context),
             detail: totalFiat,
           ),
           afterTotal: [for (final row in afterTotal) line(row)],
@@ -336,9 +339,8 @@ class TransactionDetailsRowsList extends StatelessWidget {
             TransactionDetailsViewRow(
               label: label.resolve(context),
               wideLabel: label.wide,
-              value: Text(
-                amount.resolve(context),
-                textAlign: TextAlign.end,
+              value: amount.valueWidget(
+                context,
                 style: context.bullType.body.copyWith(
                   fontWeight: FontWeight.w600,
                 ),

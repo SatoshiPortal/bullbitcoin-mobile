@@ -174,7 +174,7 @@ class TransactionHistoryEntryRow extends StatelessWidget {
   final TransactionHistoryTitle title;
   final TransactionHistoryNetwork network;
   final int? signedSats;
-  final String? amountLabel;
+  final ({String magnitude, String code})? currencyAmount;
   final TransactionHistoryFiatBuilder? fiat;
   final List<Widget> labels;
   final TransactionHistoryEntryStatus status;
@@ -199,7 +199,7 @@ class TransactionHistoryEntryRow extends StatelessWidget {
     required this.title,
     required this.network,
     required this.signedSats,
-    required this.amountLabel,
+    required this.currencyAmount,
     this.fiat,
     required this.labels,
     required this.status,
@@ -220,7 +220,7 @@ class TransactionHistoryEntryRow extends StatelessWidget {
       direction: direction,
       networkLabel: '',
       signedSats: signedSats,
-      amountLabel: amountLabel,
+      currencyAmount: currencyAmount,
       fiat: fiat,
       labels: labels,
       status: resolved,

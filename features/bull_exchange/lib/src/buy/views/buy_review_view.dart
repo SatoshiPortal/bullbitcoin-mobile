@@ -6,6 +6,8 @@ import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/widgets/exchange_bitcoin_hero.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
+import 'package:exchange_pages/exchange_pages.dart'
+    show ExchangeQuoteReviewValue;
 import 'package:flutter/widgets.dart';
 import 'package:primitives/primitives.dart';
 
@@ -53,8 +55,9 @@ class BuyReviewView extends StatelessWidget {
       ),
     ),
     total: (
-      context.loc.buyConfirmYouPay,
-      FormatAmount.fiat(order.payinAmount, order.payinCurrency),
+      label: context.loc.buyConfirmYouPay,
+      value: FormatAmount.fiatMagnitude(order.payinAmount),
+      unit: order.payinCurrency,
     ),
     confirmLabel: context.loc.exchangeBuyTitle,
     deadline: order.confirmationDeadline,
@@ -91,7 +94,7 @@ class BuyReviewView extends StatelessWidget {
 
   /// The price, the balance that pays and where the bitcoin goes (prototype
   /// `ex-buy-review`); the total follows them.
-  List<(String, String)> _rows(BuildContext context) {
+  List<ExchangeQuoteReviewValue> _rows(BuildContext context) {
     final rate =
         order.exchangeRateAmount ??
         (order.payoutAmount > 0 ? order.payinAmount / order.payoutAmount : 0.0);
@@ -100,15 +103,17 @@ class BuyReviewView extends StatelessWidget {
         .firstOrNull;
     return [
       (
-        context.loc.buyConfirmBitcoinPrice,
-        FormatAmount.fiat(
-          rate,
-          order.exchangeRateCurrency ?? order.payinCurrency,
-        ),
+        label: context.loc.buyConfirmBitcoinPrice,
+        value: FormatAmount.fiatMagnitude(rate),
+        unit: order.exchangeRateCurrency ?? order.payinCurrency,
       ),
       if (order.payinMethod.isBalance && currency != null)
-        (context.loc.exchangePayWith, reviewBalanceLabel(context, currency)),
-      (context.loc.exchangeSendTo, sendTo),
+        (
+          label: context.loc.exchangePayWith,
+          value: reviewBalanceLabel(context, currency),
+          unit: null,
+        ),
+      (label: context.loc.exchangeSendTo, value: sendTo, unit: null),
     ];
   }
 }

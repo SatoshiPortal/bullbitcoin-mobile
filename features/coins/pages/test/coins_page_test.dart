@@ -372,16 +372,16 @@ void main() {
       await tester.pumpAndSettle();
       for (final label in [
         '2 COINS',
-        '2,000 sats',
+        '2,000 SATS',
         '2.50 CAD',
         'FROZEN',
         '1,000 sats spendable',
         '2 of 2 shown',
       ]) {
-        expect(find.text(label), findsOneWidget);
+        expect(find.text(label, findRichText: true), findsOneWidget);
       }
       // The frozen stat and the two rows each write 1,000 sats.
-      expect(find.text('1,000 sats'), findsNWidgets(3));
+      expect(find.text('1,000 SATS', findRichText: true), findsNWidgets(3));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
 

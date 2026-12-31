@@ -3396,7 +3396,7 @@ void main() {
       expect(find.text('Savings'), findsNothing);
       await tester.tap(find.text('Clear all'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('1,178,000 sats'));
+      await tester.tap(find.text('1,178,000 SATS', findRichText: true));
       await tester.pumpAndSettle();
       // Prototype `wa-coins`: Freeze, Sweep and Send under the list.
       expect(find.text('1 SELECTED'), findsOneWidget);
@@ -3885,8 +3885,16 @@ void main() {
       expect(page.coins, isEmpty, reason: state);
       expect(page.selection, isNull, reason: state);
       expect(find.text('SEND'), findsNothing, reason: state);
-      expect(find.text('1,178,000 sats'), findsNothing, reason: state);
-      expect(find.text('1,248,000 sats'), findsNothing, reason: state);
+      expect(
+        find.text('1,178,000 SATS', findRichText: true),
+        findsNothing,
+        reason: state,
+      );
+      expect(
+        find.text('1,248,000 SATS', findRichText: true),
+        findsNothing,
+        reason: state,
+      );
       expect(page.summary?.totalSat ?? BigInt.zero, BigInt.zero);
     }
   });
@@ -5173,7 +5181,7 @@ void main() {
     await tester.tap(find.text('SHOW INVOICE ANYWAY'));
     await tester.pumpAndSettle();
     expect(qr, findsOneWidget);
-    expect(find.text('847 sats'), findsOneWidget);
+    expect(find.text('847 SATS', findRichText: true), findsOneWidget);
     expect(find.text('High fee warning'), findsOneWidget);
   });
 
@@ -5412,7 +5420,7 @@ void main() {
     await tester.tap(find.text('SHOW INVOICE ANYWAY'));
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('QR code'), findsOneWidget);
-    expect(find.text('23,350 sats'), findsOneWidget);
+    expect(find.text('23,350 SATS', findRichText: true), findsOneWidget);
   });
 
   testWidgets('direct Silent Payments receive has its wallet behind it', (
@@ -5786,7 +5794,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_location(tester), '/swap/confirm');
     expect(find.text('+124,481'), findsOneWidget);
-    expect(find.text('−125,400 sats'), findsOneWidget);
+    expect(find.text('−125,400 SATS', findRichText: true), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(_location(tester), '/swap');
@@ -6411,7 +6419,7 @@ void main() {
     expect(maxReview.internalReview?.destinationWalletName, 'Secure Bitcoin');
     expect(find.text('+273,301'), findsOneWidget);
     expect(find.text('From Instant payments'), findsOneWidget);
-    expect(find.text('−275,000 sats'), findsOneWidget);
+    expect(find.text('−275,000 SATS', findRichText: true), findsOneWidget);
     expect(find.text('Secure Bitcoin'), findsWidgets);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
@@ -6456,7 +6464,7 @@ void main() {
     expect(exactReview.internalReview?.amountSats, 125000);
     expect(exactReview.internalReview?.debitSats, 125921);
     expect(find.text('+125,000'), findsOneWidget);
-    expect(find.text('−125,921 sats'), findsOneWidget);
+    expect(find.text('−125,921 SATS', findRichText: true), findsOneWidget);
     final extra = GoRouterState.of(tester.element(reviewPage)).extra;
     expect(
       extra,
@@ -7258,7 +7266,7 @@ void main() {
   ) async {
     final entry = entryOf('exchange-buy-accelerate');
     await pumpFrame(tester, frameOf(entry.id)(entry));
-    expect(find.text('1,692 sats'), findsOneWidget);
+    expect(find.text('1,692 SATS', findRichText: true), findsOneWidget);
     final wait = _button('Wait for free withdrawal');
     await tester.tap(wait);
     await tester.pumpAndSettle();

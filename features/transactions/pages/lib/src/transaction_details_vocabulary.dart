@@ -429,6 +429,26 @@ sealed class TransactionDetailsAmount {
 
   String resolve(BuildContext context);
 
+  Widget valueWidget(
+    BuildContext context, {
+    TextStyle? style,
+    TextAlign textAlign = TextAlign.end,
+  }) {
+    if (_amountsHidden(context)) {
+      return Text(resolve(context), style: style, textAlign: textAlign);
+    }
+    return BullAmountText(
+      amount: magnitude(context),
+      unit: unit,
+      style: style,
+      textAlign: textAlign,
+      semanticsLabel: resolve(context),
+    );
+  }
+
+  String magnitude(BuildContext context);
+  String get unit;
+
   /// The fiat equivalent shown under the amount, or null when there is none
   /// or amounts are hidden.
   String? resolveFiat(BuildContext context) => null;
@@ -451,12 +471,20 @@ final class _SatsAmount extends TransactionDetailsAmount {
       _amountsHidden(context) ? null : fiat;
 
   @override
+  String get unit => BitcoinUnit.sats.code;
+
+  @override
+  String magnitude(BuildContext context) => bullSignedAmount(
+    bullSatsMagnitude(sats.abs(), BitcoinUnit.sats, bullDateLocale(context)),
+    sign,
+  );
+
+  @override
   String resolve(BuildContext context) {
-    final unit = BitcoinUnit.sats.code;
     if (_amountsHidden(context)) {
       return '${TransactionsLocalizations.of(context).amountHidden} $unit';
     }
-    return '${bullSignedAmount(bullSatsMagnitude(sats.abs(), BitcoinUnit.sats, bullDateLocale(context)), sign)} $unit';
+    return '${magnitude(context)} $unit';
   }
 }
 
@@ -467,7 +495,14 @@ final class _CurrencyAmount extends TransactionDetailsAmount {
   const _CurrencyAmount(this.amount, this.currency);
 
   @override
+  String get unit => currency;
+
+  @override
+  String magnitude(BuildContext context) =>
+      bullFiatMagnitude(context, amount, currency);
+
+  @override
   String resolve(BuildContext context) => _amountsHidden(context)
       ? '${TransactionsLocalizations.of(context).amountHidden} $currency'
-      : '${bullFiatMagnitude(context, amount, currency)} $currency';
+      : '${magnitude(context)} $currency';
 }

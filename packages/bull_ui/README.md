@@ -42,7 +42,7 @@ The `onPressed` getter remains non-null for existing consumers; use `disabled` t
 
 ### Transaction details and status
 
-Use `BullAmountHero` with an unsigned display magnitude and a `BullAmountSign`; the feature provides the unit, localized caption, and optional unit toggle. Use `BullTextLink` to open a value’s details and `BullCopyValue` for values whose only action is copy. `bullShortIdentifier` shortens the visible label without altering the copy or share payload.
+Use `BullAmountHero` with an unsigned display magnitude and a `BullAmountSign`; the feature provides the unit, localized caption, and optional unit toggle. Use `BullAmountText` for read-only standalone amount values paired with the shared display-styled unit (`SATS`, `BTC`, `USD`). Use `BullTextLink` to open a value’s details and `BullCopyValue` for values whose only action is copy. `bullShortIdentifier` shortens the visible label without altering the copy or share payload.
 
 Place `BullActionStack` in the page or sheet footer for one filled primary action followed by outlined alternatives. A payment status sets `primaryLast`, so its Details action stays at the very bottom while other actions come and go above it. Open `BullFeeSheet` through `BullBottomSheet.show`. For public identifiers, use `BullValueLink`, or `BullValueSheet.show` from a separate control such as a QR card. Use `BullNoteRow` for a note that can be copied or deleted, but not edited.
 

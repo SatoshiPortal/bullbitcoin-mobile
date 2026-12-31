@@ -74,7 +74,7 @@ void main() {
     tester,
   ) async {
     await mountArk(tester, page(waiting: 1500));
-    expect(find.text('25,000 sats'), findsOneWidget);
+    expect(find.text('25,000 SATS', findRichText: true), findsOneWidget);
     expect(find.textContaining('Last observed data'), findsOneWidget);
     expect(find.textContaining('Recovery must finish'), findsOneWidget);
     expect(find.textContaining('Add at least 1,500 sats'), findsOneWidget);

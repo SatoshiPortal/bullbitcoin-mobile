@@ -204,13 +204,32 @@ final class _ArkBoardAmountPageState extends State<ArkBoardAmountPage> {
                                       ),
                                     ),
                                     const Gap(BullSpacing.sm),
-                                    BullText(
-                                      arkObservedSatsText(
-                                        context,
-                                        data.availableSats,
-                                        hidden: data.hidden,
-                                      ),
-                                      role: BullTextRole.subtitle,
+                                    Flexible(
+                                      child: switch (data.availableSats) {
+                                        final sats? when !data.hidden =>
+                                          BullAmountText(
+                                            amount: arkSatsMagnitude(
+                                              context,
+                                              sats,
+                                            ),
+                                            unit: BitcoinUnit.sats.code,
+                                            style: context.bullType.subtitle,
+                                            textAlign: TextAlign.end,
+                                            semanticsLabel: arkSatsText(
+                                              context,
+                                              sats,
+                                            ),
+                                          ),
+                                        _ => BullText(
+                                          arkObservedSatsText(
+                                            context,
+                                            data.availableSats,
+                                            hidden: data.hidden,
+                                          ),
+                                          role: BullTextRole.subtitle,
+                                          textAlign: TextAlign.end,
+                                        ),
+                                      },
                                     ),
                                   ],
                                 ),

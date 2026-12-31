@@ -1,6 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
-import 'package:primitives/primitives.dart' show FormatAmount;
 
 import '../generated/l10n/swap_localizations.dart';
 import 'swap_date_format.dart';
@@ -99,12 +98,9 @@ class SwapRescuePage extends StatelessWidget {
                     : copy.coreSwapsStatusCompleted,
               ),
               if (details.providerLockupSats case final sats?)
-                _row(
-                  copy.swapRescueProviderLockupLabel,
-                  _lockup(context, sats),
-                ),
+                _amountRow(context, copy.swapRescueProviderLockupLabel, sats),
               if (details.ownLockupSats case final sats?)
-                _row(copy.swapRescueOwnLockupLabel, _lockup(context, sats)),
+                _amountRow(context, copy.swapRescueOwnLockupLabel, sats),
               _row(copy.swapRescueRouteLabel, details.route),
             ],
           ),
@@ -152,13 +148,25 @@ class SwapRescuePage extends StatelessWidget {
     );
   }
 
-  String _lockup(BuildContext context, int sats) {
+  Widget _amountRow(BuildContext context, String label, int sats) {
     final preferences = BullAmountScope.maybeOf(context)?.snapshot;
-    return preferences == null ||
-            !preferences.isReady ||
-            preferences.hideAmounts
-        ? BullUiLocalizations.of(context).amountHidden
-        : FormatAmount.sats(sats);
+    if (preferences == null ||
+        !preferences.isReady ||
+        preferences.hideAmounts) {
+      return _row(label, BullUiLocalizations.of(context).amountHidden);
+    }
+    return BullDetailsTableItem(
+      label: label,
+      mutedLabel: true,
+      displayWidget: BullAmountText.sats(
+        sats,
+        textAlign: TextAlign.end,
+        style: context.bullType.body.copyWith(
+          fontWeight: FontWeight.w500,
+          color: context.bull.onSurface,
+        ),
+      ),
+    );
   }
 
   BullDetailsTableItem _row(

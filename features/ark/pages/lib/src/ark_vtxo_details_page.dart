@@ -163,9 +163,11 @@ class ArkVtxoDetailsPage extends StatelessWidget {
                   const Gap(BullSpacing.sm),
                 ],
                 const Gap(BullSpacing.sm),
-                BullText(
-                  arkObservedSatsText(context, data.sats, hidden: data.hidden),
-                  role: BullTextRole.display,
+                arkObservedSatsWidget(
+                  context,
+                  data.sats,
+                  hidden: data.hidden,
+                  style: context.bullType.display,
                 ),
                 const Gap(BullSpacing.xxs),
                 BullText(headline, role: BullTextRole.body, color: statusColor),

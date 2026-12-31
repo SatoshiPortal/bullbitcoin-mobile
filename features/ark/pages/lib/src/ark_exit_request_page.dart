@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 import '../generated/l10n/ark_localizations.dart';
 import 'ark_amount_text.dart';
@@ -144,10 +145,12 @@ class ArkExitRequestPage extends StatelessWidget {
                   ),
                   BullDetailsTableItem(
                     label: valueLabel,
-                    displayValue: arkObservedSatsText(
+                    displayWidget: _observedAmount(
                       context,
                       data.valueSats,
                       hidden: data.hidden,
+                      style: context.bullType.label,
+                      textAlign: TextAlign.end,
                     ),
                   ),
                 ],
@@ -267,14 +270,13 @@ class ArkExitRequestPage extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        BullText(
-                          arkObservedSatsText(
-                            context,
-                            vtxo.sats,
-                            hidden: data.hidden,
+                        _observedAmount(
+                          context,
+                          vtxo.sats,
+                          hidden: data.hidden,
+                          style: context.bullType.body.copyWith(
+                            fontWeight: FontWeight.w600,
                           ),
-                          role: BullTextRole.body,
-                          fontWeight: FontWeight.w600,
                         ),
                         if (vtxo.blocksLeft case final blocks?)
                           BullText(
@@ -349,10 +351,13 @@ class ArkExitRequestPage extends StatelessWidget {
           ),
           const Gap(BullSpacing.xxs),
           if (fees.totalSats case final total?)
-            BullText(
-              arkObservedSatsText(context, total, hidden: data.hidden),
-              role: BullTextRole.title,
-              fontWeight: FontWeight.w700,
+            _observedAmount(
+              context,
+              total,
+              hidden: data.hidden,
+              style: context.bullType.title.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
             ),
           if (fees.loading) ...[
             const Gap(BullSpacing.xs),
@@ -379,20 +384,28 @@ class ArkExitRequestPage extends StatelessWidget {
             _FeeLine(
               label: loc.arkExitBroadcastFees,
               note: loc.arkExitBroadcastFeesNote,
-              value: arkObservedSatsText(
+              value: _observedAmount(
                 context,
                 breakdown.broadcast,
                 hidden: data.hidden,
+                style: context.bullType.body.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+                textAlign: TextAlign.end,
               ),
             ),
             const Gap(BullSpacing.sm),
             _FeeLine(
               label: loc.arkExitClaimFee,
               note: loc.arkExitClaimFeeNote,
-              value: arkObservedSatsText(
+              value: _observedAmount(
                 context,
                 breakdown.claim,
                 hidden: data.hidden,
+                style: context.bullType.body.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+                textAlign: TextAlign.end,
               ),
             ),
             const Gap(BullSpacing.sm),
@@ -400,10 +413,14 @@ class ArkExitRequestPage extends StatelessWidget {
             const Gap(BullSpacing.sm),
             _FeeLine(
               label: loc.arkExitEstimatedToReceive,
-              value: arkObservedSatsText(
+              value: _observedAmount(
                 context,
                 breakdown.net,
                 hidden: data.hidden,
+                style: context.bullType.body.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+                textAlign: TextAlign.end,
               ),
             ),
           ],
@@ -447,10 +464,33 @@ final class ArkExitEstimateData {
   });
 }
 
+Widget _observedAmount(
+  BuildContext context,
+  BigInt? sats, {
+  required bool hidden,
+  required TextStyle style,
+  TextAlign? textAlign,
+}) {
+  if (hidden || sats == null) {
+    return Text(
+      arkObservedSatsText(context, sats, hidden: hidden),
+      style: style,
+      textAlign: textAlign,
+    );
+  }
+  return BullAmountText(
+    amount: arkSatsMagnitude(context, sats),
+    unit: BitcoinUnit.sats.code,
+    style: style,
+    textAlign: textAlign,
+    semanticsLabel: arkSatsText(context, sats),
+  );
+}
+
 class _FeeLine extends StatelessWidget {
   final String label;
   final String? note;
-  final String value;
+  final Widget value;
 
   const _FeeLine({required this.label, required this.value, this.note});
 
@@ -470,11 +510,7 @@ class _FeeLine extends StatelessWidget {
               ),
             ),
             const Gap(BullSpacing.sm),
-            BullText(
-              value,
-              role: BullTextRole.body,
-              fontWeight: FontWeight.w600,
-            ),
+            Flexible(child: value),
           ],
         ),
         if (note != null)

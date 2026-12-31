@@ -1,4 +1,5 @@
-import 'package:bull_ui/testing.dart' show testBullThemeData;
+import 'package:bull_ui/testing.dart'
+    show bullAmountHasLabel, testBullThemeData;
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAmountCurrency,
@@ -20,6 +21,9 @@ import 'package:intl/intl.dart' show NumberFormat;
 import 'package:primitives/primitives.dart'
     show BitcoinUnit, ConvertAmount, FormatAmount, Sats;
 import 'package:swap_pages/swap_pages.dart';
+
+Finder _amount(String label) =>
+    find.byWidgetPredicate((widget) => bullAmountHasLabel(widget, label));
 
 final _delegates = [
   SwapLocalizations.delegate,
@@ -386,7 +390,7 @@ void main() {
         _app(_internalReview(onConfirm: () => confirmed = true)),
       );
       expect(find.text('+99,549'), findsOneWidget);
-      expect(find.text('−100,017 sats'), findsOneWidget);
+      expect(_amount('−100,017 sats'), findsOneWidget);
       expect(find.text('Instant Payment Wallet'), findsOneWidget);
       expect(find.text('Send Amount'), findsNothing);
       expect(find.text('Receive Amount'), findsNothing);
@@ -418,15 +422,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(BullFeeSheet), findsOneWidget);
       final total = find.text('Total fees');
-      final settlement = find.text('+99,549 sats');
+      final settlement = _amount('+99,549 sats');
       expect(
         tester.getTopLeft(settlement).dy,
         greaterThan(tester.getTopLeft(total).dy),
       );
-      expect(find.text('−17 sats'), findsOneWidget);
-      expect(find.text('−23 sats'), findsOneWidget);
-      expect(find.text('−178 sats'), findsOneWidget);
-      expect(find.text('−250 sats'), findsOneWidget);
+      expect(_amount('−17 sats'), findsOneWidget);
+      expect(_amount('−23 sats'), findsOneWidget);
+      expect(_amount('−178 sats'), findsOneWidget);
+      expect(_amount('−250 sats'), findsOneWidget);
       Navigator.of(tester.element(settlement)).pop();
       await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('Confirm'));
@@ -830,8 +834,8 @@ void main() {
         locale,
       );
       // The former view called these directly, whatever the language.
-      expect(find.text(FormatAmount.sats(1234567)), findsOneWidget);
-      expect(find.text(FormatAmount.sats(100000)), findsOneWidget);
+      expect(_amount(FormatAmount.sats(1234567)), findsOneWidget);
+      expect(_amount(FormatAmount.sats(100000)), findsOneWidget);
       expect(find.text('2026-12-01 04:05'), findsOneWidget);
     });
 
@@ -968,7 +972,7 @@ void main() {
     expect(find.text('Swap fee (0.25%)'), findsOneWidget);
     expect(find.text('Swap fee'), findsNothing);
     for (final sats in [17, 23, 178, 250]) {
-      expect(find.text('−$sats sats'), findsOneWidget);
+      expect(_amount('−$sats sats'), findsOneWidget);
       expect(find.text(fiat(sats)), findsOneWidget);
     }
     expect(find.text(fiat(468)), findsOneWidget);
@@ -982,7 +986,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Swap fee'), findsOneWidget);
     expect(find.textContaining('%'), findsNothing);
-    expect(find.text('−250 sats'), findsOneWidget);
+    expect(_amount('−250 sats'), findsOneWidget);
     expect(find.textContaining('CAD'), findsNothing);
     await tester.tapAt(const Offset(5, 5));
     await tester.pumpAndSettle();
@@ -1000,7 +1004,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Swap fee (0.25%)'), findsOneWidget);
     expect(find.textContaining('0.25 CAD'), findsNothing);
-    expect(find.textContaining('250 sats'), findsNothing);
+    expect(_amount('−250 sats'), findsNothing);
+    expect(find.textContaining('250 sats', findRichText: true), findsNothing);
   });
 
   testWidgets('confirmation fiat follows the raw rate and the hide setting', (
@@ -1132,15 +1137,15 @@ void main() {
       final format = NumberFormat.decimalPattern(intlLocale);
       // The app's own formatting, before the page owned it.
       expect(find.textContaining(format.format(1234567)), findsWidgets);
-      expect(find.text('−${format.format(1235500)} sats'), findsOneWidget);
+      expect(_amount('−${format.format(1235500)} sats'), findsOneWidget);
       final fees = find.bySemanticsLabel(
         RegExp('−${RegExp.escape(format.format(100933))} sats'),
       );
       expect(fees, findsWidgets);
-      await tester.tap(find.textContaining('−${format.format(100933)} sats'));
+      await tester.tap(_amount('−${format.format(100933)} sats'));
       await tester.pumpAndSettle();
-      expect(find.text('−${format.format(100400)} sats'), findsOneWidget);
-      expect(find.text('+${format.format(1234567)} sats'), findsOneWidget);
+      expect(_amount('−${format.format(100400)} sats'), findsOneWidget);
+      expect(_amount('+${format.format(1234567)} sats'), findsOneWidget);
     });
   }
 

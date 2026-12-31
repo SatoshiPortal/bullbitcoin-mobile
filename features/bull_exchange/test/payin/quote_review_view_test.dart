@@ -23,7 +23,7 @@ void main() {
         home: Builder(
           builder: (context) => QuoteReviewView(
             title: 'Sell',
-            rows: const [('You pay', '10 EUR')],
+            rows: const [(label: 'You pay', value: '10', unit: 'EUR')],
             deadline: DateTime.now().add(const Duration(minutes: 5)),
             refreshLabel: 'Price refreshes in ',
             details: const [AddressViewer('tb1qdeposit')],

@@ -172,13 +172,29 @@ class ArkActivityTile extends StatelessWidget {
           key: ValueKey(data.index),
           direction: TransactionHistoryDirection.transfer,
           networkLabel: '',
-          amount: BullText(
-            amount,
-            role: BullTextRole.body,
-            fontWeight: FontWeight.w700,
-            color: sign == BullAmountSign.credit ? context.bull.success : null,
-            textAlign: TextAlign.end,
-          ),
+          amount: sats == null || hidden
+              ? BullText(
+                  amount,
+                  role: BullTextRole.body,
+                  fontWeight: FontWeight.w700,
+                  textAlign: TextAlign.end,
+                )
+              : BullAmountText(
+                  amount: bullSignedAmount(
+                    arkSatsMagnitude(context, sats),
+                    sign,
+                    locale: Localizations.localeOf(context).toString(),
+                  ),
+                  unit: 'sats',
+                  style: context.bullType.body.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: sign == BullAmountSign.credit
+                        ? context.bull.success
+                        : null,
+                  ),
+                  textAlign: TextAlign.end,
+                  semanticsLabel: amount,
+                ),
           status: TransactionHistoryStatusData(
             displayStatus,
             isFailed: data.status == ArkMovementDisplayStatus.failed,

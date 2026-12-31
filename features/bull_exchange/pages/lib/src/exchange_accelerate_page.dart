@@ -23,6 +23,7 @@ class ExchangeAcceleratePage extends StatelessWidget {
     required this.copy,
     required this.feeRate,
     required this.networkFee,
+    required this.networkFeeUnit,
     required this.confirmationTime,
     required this.onBack,
     required this.onConfirm,
@@ -33,11 +34,11 @@ class ExchangeAcceleratePage extends StatelessWidget {
 
   final ExchangeAccelerateCopy copy;
 
-  /// Such as `12 sat/vB`.
+  /// Rate magnitude in sat/vB.
   final String feeRate;
 
-  /// Such as `1,692 sats`.
   final String networkFee;
+  final String networkFeeUnit;
 
   /// The fee in fiat, under it, such as `≈ $1.03`.
   final String? networkFeeFiat;
@@ -58,6 +59,16 @@ class ExchangeAcceleratePage extends StatelessWidget {
     final type = context.bullType;
     final loc = ExchangeLocalizations.of(context);
     final fiat = networkFeeFiat;
+    final valueStyle = type.body.copyWith(
+      fontWeight: FontWeight.w500,
+      color: colors.onSurface,
+    );
+    Widget value(String amount, String unit) => BullAmountText(
+      amount: amount,
+      unit: unit,
+      style: valueStyle,
+      textAlign: TextAlign.end,
+    );
     return BullPageShell(
       title: loc.buyAccelerateTitle,
       onBack: onBack,
@@ -81,23 +92,18 @@ class ExchangeAcceleratePage extends StatelessWidget {
           BullDetailsTable(
             framed: false,
             items: [
-              BullDetailsTableItem(label: copy.feeRate, displayValue: feeRate),
+              BullDetailsTableItem(
+                label: copy.feeRate,
+                displayWidget: value(feeRate, 'sat/vB'),
+              ),
               BullDetailsTableItem(
                 label: copy.networkFees,
-                displayValue: fiat == null ? networkFee : null,
                 displayWidget: fiat == null
-                    ? null
+                    ? value(networkFee, networkFeeUnit)
                     : Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text(
-                            networkFee,
-                            textAlign: TextAlign.end,
-                            style: type.body.copyWith(
-                              fontWeight: FontWeight.w500,
-                              color: colors.onSurface,
-                            ),
-                          ),
+                          value(networkFee, networkFeeUnit),
                           Text(
                             fiat,
                             textAlign: TextAlign.end,

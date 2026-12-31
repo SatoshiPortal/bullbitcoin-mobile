@@ -517,10 +517,10 @@ void main() {
         claim: BigInt.from(400),
         net: BigInt.from(149600),
       ));
-      expect(find.text('1,200 sats'), findsOneWidget);
-      expect(find.text('800 sats'), findsOneWidget);
-      expect(find.text('400 sats'), findsOneWidget);
-      expect(find.text('149,600 sats'), findsOneWidget);
+      expect(find.text('1,200 SATS', findRichText: true), findsOneWidget);
+      expect(find.text('800 SATS', findRichText: true), findsOneWidget);
+      expect(find.text('400 SATS', findRichText: true), findsOneWidget);
+      expect(find.text('149,600 SATS', findRichText: true), findsOneWidget);
     },
   );
 
@@ -550,7 +550,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(list().rows, hasLength(1));
-    await tester.tap(find.text('150,000 sats').last);
+    await tester.tap(find.text('150,000 SATS', findRichText: true).last);
     await tester.pumpAndSettle();
     expect(selected['ark-vtxos'], 'details');
     final detail = tester
@@ -583,7 +583,10 @@ void main() {
     final summary = tester.widget<ArkVtxosPage>(find.byType(ArkVtxosPage)).data;
     expect(summary.summary?.totalSats, isNull);
     expect(find.textContaining('162,345'), findsNothing);
-    expect(find.textContaining('150,000 sats').first, findsOneWidget);
+    expect(
+      find.textContaining('150,000 SATS', findRichText: true).first,
+      findsOneWidget,
+    );
     // Touching it opens its own details, not those of the first VTXO.
     await tester.tap(label);
     await tester.pumpAndSettle();

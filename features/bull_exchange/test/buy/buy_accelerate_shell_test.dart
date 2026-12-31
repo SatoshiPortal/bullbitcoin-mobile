@@ -65,14 +65,14 @@ void main() {
   ) async {
     final events = <AccelerateFlowEvent>[];
     await _pump(tester, ready, events);
-    final context = tester.element(find.text('350 sats'));
+    final context = tester.element(find.text('350 SATS', findRichText: true));
     final labels = ExchangeLocalizations.of(context);
     expect(find.text(labels.buyAccelerateHeadline), findsOneWidget);
     expect(
       find.text(BullUiLocalizations.of(context).buyAccelerateMessage),
       findsOneWidget,
     );
-    expect(find.text('2.5 sat/vB'), findsOneWidget);
+    expect(find.text('2.5 SAT/VB', findRichText: true), findsOneWidget);
     expect(find.textContaining('≈'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel(labels.buyConfirmExpressWithdrawal));
     expect(events.single, isA<AccelerateConfirmPressed>());

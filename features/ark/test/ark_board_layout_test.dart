@@ -71,7 +71,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('184,250 sats'), findsOneWidget);
+    expect(find.bySemanticsLabel('184,250 sats'), findsOneWidget);
     final amount = find.byType(BullAmountInput);
     final maximum = find.bySemanticsLabel('Max');
     expect(maximum, findsOneWidget);

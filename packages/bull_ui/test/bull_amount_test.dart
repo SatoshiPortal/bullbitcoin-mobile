@@ -10,6 +10,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'test_app.dart';
 
+Finder findAmount(String label) =>
+    find.byWidgetPredicate((widget) => bullAmountHasLabel(widget, label));
+
 BullAmountSnapshot snapshot({
   BitcoinUnit unit = BitcoinUnit.sats,
   bool hide = false,
@@ -83,10 +86,10 @@ void main() {
       ),
     );
     expect(find.byType(Icon), findsNothing);
-    await tester.tap(find.text('12,345 sats').first);
+    await tester.tap(findAmount('12,345 sats').first);
     await tester.pump();
-    expect(find.text('0.00012345 BTC'), findsOneWidget);
-    expect(find.text('12,345 sats'), findsOneWidget);
+    expect(findAmount('0.00012345 BTC'), findsOneWidget);
+    expect(findAmount('12,345 sats'), findsOneWidget);
     expect(source.value.unit, BitcoinUnit.sats);
     expect(navigation, 0);
     await tester.tap(find.text('Details'));
@@ -101,7 +104,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       final source = ValueNotifier(snapshot());
       await tester.pumpWidget(host(amount('a'), preferences: source));
-      await tester.tap(find.text('12,345 sats'));
+      await tester.tap(findAmount('12,345 sats'));
       await tester.pump();
       source.value = snapshot(hide: true);
       await tester.pump();
@@ -112,7 +115,7 @@ void main() {
       expect(node.getSemanticsData().flagsCollection.isLiveRegion, isFalse);
       source.value = snapshot();
       await tester.pump();
-      expect(find.text('0.00012345 BTC'), findsOneWidget);
+      expect(findAmount('0.00012345 BTC'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
       source.dispose();
       semantics.dispose();
@@ -145,21 +148,21 @@ void main() {
           },
         ),
       );
-      await tester.tap(find.text('12,345 sats').first);
+      await tester.tap(findAmount('12,345 sats').first);
       await tester.pump();
-      await tester.tap(find.text('12,345 sats'));
+      await tester.tap(findAmount('12,345 sats'));
       await tester.pump();
-      await tester.longPress(find.text('0.00012345 BTC').first);
+      await tester.longPress(findAmount('0.00012345 BTC').first);
       await tester.pumpAndSettle();
       expect(writes, [BitcoinUnit.sats]);
-      expect(find.text('12,345 sats'), findsNWidgets(2));
+      expect(findAmount('12,345 sats'), findsNWidgets(2));
       expect(find.text('Amounts displayed in sats everywhere'), findsOneWidget);
-      await tester.tap(find.text('12,345 sats').first);
+      await tester.tap(findAmount('12,345 sats').first);
       await tester.pump();
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
       expect(writes, [BitcoinUnit.sats, BitcoinUnit.sats]);
-      expect(find.text('12,345 sats'), findsNWidgets(2));
+      expect(findAmount('12,345 sats'), findsNWidgets(2));
     },
   );
 
@@ -199,7 +202,7 @@ void main() {
           ),
         ),
       );
-      await tester.longPress(find.text('12,345 sats'));
+      await tester.longPress(findAmount('12,345 sats'));
       visible.value = false;
       await tester.pump();
       pending.complete(true);
@@ -238,11 +241,11 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(host(amount('a'), writer: (_) async => false));
-    await tester.tap(find.text('12,345 sats'));
+    await tester.tap(findAmount('12,345 sats'));
     await tester.pump();
-    await tester.longPress(find.text('0.00012345 BTC'));
+    await tester.longPress(findAmount('0.00012345 BTC'));
     await tester.pumpAndSettle();
-    expect(find.text('0.00012345 BTC'), findsOneWidget);
+    expect(findAmount('0.00012345 BTC'), findsOneWidget);
     expect(
       find.text('Could not change the amount unit. Please try again.'),
       findsOneWidget,
@@ -306,14 +309,14 @@ void main() {
     await tester.pump();
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pump();
-    expect(find.text('0.00012345 BTC'), findsOneWidget);
+    expect(findAmount('0.00012345 BTC'), findsOneWidget);
   });
 
   testWidgets('signed magnitudes and unsupported app locales remain safe', (
     tester,
   ) async {
     await tester.pumpWidget(host(amount('negative', negative: true)));
-    expect(find.text('-12,345 sats'), findsOneWidget);
+    expect(findAmount('-12,345 sats'), findsOneWidget);
     expect(() => Sats(BigInt.from(-1)), throwsArgumentError);
     await tester.pumpWidget(
       MaterialApp(
@@ -330,7 +333,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('12,345 sats'), findsOneWidget);
+    expect(findAmount('12,345 sats'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
   testWidgets(
@@ -349,10 +352,10 @@ void main() {
           },
         ),
       );
-      await tester.longPress(find.text('12,345 sats').first);
-      await tester.tap(find.text('12,345 sats').last);
+      await tester.longPress(findAmount('12,345 sats').first);
+      await tester.tap(findAmount('12,345 sats').last);
       await tester.pump();
-      await tester.longPress(find.text('0.00012345 BTC'));
+      await tester.longPress(findAmount('0.00012345 BTC'));
       await tester.pump();
       expect(writes, [BitcoinUnit.btc]);
       first.complete(true);
@@ -381,7 +384,7 @@ void main() {
         },
       ),
     );
-    await tester.longPress(find.text('12,345 sats'));
+    await tester.longPress(findAmount('12,345 sats'));
     await tester.pumpAndSettle();
     final action = tester
         .widget<GestureDetector>(
@@ -393,7 +396,7 @@ void main() {
               .first,
         )
         .onTap;
-    await tester.longPress(find.text('0.00012345 BTC'));
+    await tester.longPress(findAmount('0.00012345 BTC'));
     await tester.pumpAndSettle();
     action?.call();
     await tester.pumpAndSettle();
@@ -416,15 +419,15 @@ void main() {
         },
       ),
     );
-    await tester.longPress(find.text('12,345 sats').first);
+    await tester.longPress(findAmount('12,345 sats').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('0.00012345 BTC').first);
+    await tester.tap(findAmount('0.00012345 BTC').first);
     await tester.pump();
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
     expect(source.value.unit, BitcoinUnit.btc);
-    expect(find.text('12,345 sats'), findsOneWidget);
-    expect(find.text('0.00012345 BTC'), findsOneWidget);
+    expect(findAmount('12,345 sats'), findsOneWidget);
+    expect(findAmount('0.00012345 BTC'), findsOneWidget);
     expect(
       find.text('Could not change the amount unit. Please try again.'),
       findsOneWidget,
@@ -458,7 +461,7 @@ void main() {
         host(BullAmount(key: const ValueKey('a'), magnitude: Sats.fromInt(2))),
       );
       expect(events.where((event) => event['type'] == 'announce'), isEmpty);
-      await tester.tap(find.text('2 sats'));
+      await tester.tap(findAmount('2 sats'));
       await tester.pump();
       final announcements = events
           .where((event) => event['type'] == 'announce')
@@ -489,7 +492,7 @@ void main() {
           ),
     );
     await tester.pumpWidget(host(amount('a')));
-    await tester.longPress(find.text('12,345 sats'));
+    await tester.longPress(findAmount('12,345 sats'));
     await tester.pumpAndSettle();
     expect(messages, ['Amounts displayed in BTC everywhere']);
     await tester.tap(find.text('Undo'));

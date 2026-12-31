@@ -340,10 +340,10 @@ void main() {
     expect(request.destination, isNull);
     expect(request.feeRate, isNull);
     expect(request.maxClaimFee, isNull);
-    expect(find.text('340 sats'), findsOneWidget);
-    expect(find.text('300 sats'), findsOneWidget);
-    expect(find.text('40 sats'), findsOneWidget);
-    expect(find.text('960 sats'), findsOneWidget);
+    expect(find.bySemanticsLabel('340 sats'), findsOneWidget);
+    expect(find.bySemanticsLabel('300 sats'), findsOneWidget);
+    expect(find.bySemanticsLabel('40 sats'), findsOneWidget);
+    expect(find.bySemanticsLabel('960 sats'), findsOneWidget);
     expect(review(tester).disabled, false);
   });
 

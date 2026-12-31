@@ -100,7 +100,11 @@ final class ExchangeLimitOrderDetailsPage extends StatelessWidget {
             ),
           ),
         const Gap(BullSpacing.sm),
-        Text(order.targetPrice, style: type.bigAmount),
+        BullAmountText(
+          amount: order.targetPrice,
+          unit: order.currency,
+          style: type.bigAmount,
+        ),
         const Gap(BullSpacing.lg),
         BullDetailsTable(
           framed: false,

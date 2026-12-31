@@ -6,6 +6,10 @@ class FormatAmount {
   static String decimal(int value, {String? locale}) =>
       NumberFormat.decimalPattern(locale).format(value);
 
+  /// Satoshis with the same grouping as [sats], without the unit.
+  static String satsMagnitude(int value, {String? locale}) =>
+      NumberFormat('#,##0', locale).format(value);
+
   static String sats(int satsAmount, {String? locale}) {
     final currencyFormatter = NumberFormat.currency(
       locale: locale,
@@ -62,6 +66,11 @@ class FormatAmount {
     String currencyCode, {
     required double? rate,
   }) {
+    final amount = listedFiatMagnitude(sats, rate: rate);
+    return amount == null ? null : '$amount $currencyCode';
+  }
+
+  static String? listedFiatMagnitude(int sats, {required double? rate}) {
     if (rate == null || !(rate > 0)) return null;
     final fiat = rate * ConvertAmount.satsToBtc(sats);
     if (!fiat.isFinite) return null;
@@ -69,10 +78,7 @@ class FormatAmount {
       '#,##0.00',
       'en_US',
     ).format(double.parse(fiat.toStringAsFixed(2)));
-    final trimmed = grouped.endsWith('.00')
-        ? grouped.replaceAll('.00', '')
-        : grouped;
-    return '$trimmed $currencyCode';
+    return grouped.endsWith('.00') ? grouped.replaceAll('.00', '') : grouped;
   }
 
   /// Format a fractional satoshi count for preview display (rate × vsize
@@ -84,25 +90,21 @@ class FormatAmount {
   }
 
   static String btc(double btcAmount) {
+    return '${btcMagnitude(btcAmount)} ${BitcoinUnit.btc.code}';
+  }
+
+  /// Bitcoin with the same precision as [btc], without the unit.
+  static String btcMagnitude(double btcAmount) {
     const maxDecimals = 8;
     if (btcAmount >= 0.1 || btcAmount == 0.0) {
       // Format without trailing zero's with a maximum of 8 if the amount is
       // bigger or equal to 0.1 BTC. Also 0 should be formatted without trailing
       // zero's.
       final amountFormatter = NumberFormat('0.${'#' * maxDecimals}');
-      final formattedAmount = amountFormatter.format(btcAmount);
-      final amountWithCurrencyCode = '$formattedAmount ${BitcoinUnit.btc.code}';
-
-      return amountWithCurrencyCode;
+      return amountFormatter.format(btcAmount);
     } else {
       // Keep all decimal digits for lower amounts
-      final currencyFormatter = NumberFormat.currency(
-        name: 'BTC',
-        decimalDigits: maxDecimals,
-        customPattern: '#,##0.00000000 ¤',
-      );
-      final formatted = currencyFormatter.format(btcAmount);
-      return formatted;
+      return NumberFormat('#,##0.00000000').format(btcAmount);
     }
   }
 
@@ -119,8 +121,8 @@ class FormatAmount {
     return format.format(double.parse(percent.toStringAsFixed(2)) / 100);
   }
 
-  static String fiatMagnitude(double amount) =>
-      NumberFormat('#,##0.00').format(amount);
+  static String fiatMagnitude(double amount, {String? locale}) =>
+      NumberFormat('#,##0.00', locale).format(amount);
 
   static String fiat(
     double fiat,

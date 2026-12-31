@@ -31,6 +31,7 @@ Widget exchangeOrderFixture(
     AtlasExchangeOrder.pay => loc.payTitle,
   };
   final amount = FormatAmount.fiat(120, 'CAD');
+  final magnitude = FormatAmount.fiatMagnitude(120);
   final balance = loc.exchangeBalanceOf('CAD');
   void select(String state) =>
       AtlasFixtureVariants.select(context, entry.id, state);
@@ -46,7 +47,7 @@ Widget exchangeOrderFixture(
   if (variant == 'review') {
     if (recurring) {
       return ExchangeRecurringBuyReviewPage(
-        amount: amount,
+        amount: magnitude,
         frequency: loc.exchangeEveryWeek,
         currency: 'CAD',
         destination: loc.globalDefaultBitcoinWalletLabel,
@@ -56,7 +57,7 @@ Widget exchangeOrderFixture(
     }
     if (withdraw) {
       return ExchangeWithdrawalReviewPage(
-        amount: amount,
+        amount: magnitude,
         currency: 'CAD',
         accountLabel: loc.withdrawConfirmBankAccount,
         account: '•••• 0042',
@@ -67,11 +68,17 @@ Widget exchangeOrderFixture(
     return ExchangeQuoteReviewPage(
       title: title,
       rows: [
-        if (buy) (loc.exchangePayWith, balance),
-        if (sell) (loc.exchangeGetPaidIn, balance),
-        if (pay) (loc.payRecipientName, atlasExchangeRecipient),
+        for (final (label, value) in [
+          if (buy) (loc.exchangePayWith, balance),
+          if (sell) (loc.exchangeGetPaidIn, balance),
+          if (pay) (loc.payRecipientName, atlasExchangeRecipient),
+        ])
+          (label: label, value: value, unit: null),
       ],
-      hero: ExchangePaymentReviewAmount(amount: amount),
+      total: buy
+          ? (label: loc.buyConfirmYouPay, value: magnitude, unit: 'CAD')
+          : null,
+      hero: ExchangePaymentReviewAmount(amount: magnitude, unit: 'CAD'),
       orderReference: '0042',
       confirmLabel: pay ? loc.exchangePayAmount(amount) : null,
       canConfirm: false,

@@ -230,12 +230,12 @@ class SwapFrame extends StatelessWidget {
             'CAD',
           );
           return CoinSelectionContent(
-            total: hidden ? null : FormatAmount.sats(total),
+            total: hidden ? null : (sats: total, unit: BitcoinUnit.sats),
             totalFiat: hidden ? null : fiat(total),
             coins: [
               (
                 id: (txId: 'swap-demo-coin', vout: 0),
-                amount: hidden ? null : FormatAmount.sats(balance),
+                amount: hidden ? null : (sats: balance, unit: BitcoinUnit.sats),
                 fiat: hidden ? null : fiat(balance),
                 address: swapDemoBitcoinAddress,
                 addressType: loc.coinsKeychainReceive,

@@ -165,7 +165,7 @@ void main() {
     await pumpConfirm(tester, animations: true, hideAmounts: true);
     await tester.pumpAndSettle();
     expect(find.text('+975'), findsNothing);
-    expect(find.text('−1,017 sats'), findsNothing);
+    expect(find.text('−1,017 SATS', findRichText: true), findsNothing);
     final fees = tester.widget<BullTextLink>(
       find.byWidgetPredicate(
         (widget) => widget is BullTextLink && widget.text.endsWith(' sats'),
@@ -189,7 +189,7 @@ void main() {
     await pumpConfirm(tester, animations: true, sameChain: true);
     await tester.pumpAndSettle();
     expect(find.text('+975'), findsOneWidget);
-    expect(find.text('−992 sats'), findsOneWidget);
+    expect(find.text('−992 SATS', findRichText: true), findsOneWidget);
     expect(
       find.text(swapCopy('en').coreScreensFeePriorityLabel),
       findsOneWidget,

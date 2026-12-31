@@ -590,9 +590,9 @@ void main() {
       animationsEnabled: false,
       showAmounts: true,
     );
-    expect(find.text('−50,344 sats'), findsOneWidget);
+    expect(find.text('−50,344 SATS', findRichText: true), findsOneWidget);
     expect(find.text('Fees'), findsOneWidget);
-    await tester.tap(find.text('−20 sats'));
+    await tester.tap(find.text('−20 SATS', findRichText: true));
     await tester.pumpAndSettle();
     final sheet = tester.widget<BullFeeSheet>(find.byType(BullFeeSheet));
     expect(sheet.rows.map((line) => line.value), ['−17 sats', '−3 sats']);
@@ -620,7 +620,7 @@ void main() {
       watchFiatAmount: (_, sats) => '$sats.00 CAD',
     );
     expect(find.text('290.00 CAD'), findsNothing);
-    await tester.tap(find.textContaining('290 sats'));
+    await tester.tap(find.textContaining('290 SATS', findRichText: true));
     await tester.pumpAndSettle();
     final sheet = tester.widget<BullFeeSheet>(find.byType(BullFeeSheet));
     expect(sheet.rows.map((line) => (line.value, line.detail)), [
@@ -668,7 +668,7 @@ void main() {
         '1,000',
       );
       expect(find.text('Fees'), findsOneWidget);
-      await tester.tap(find.text('−61 sats'));
+      await tester.tap(find.text('−61 SATS', findRichText: true));
       await tester.pumpAndSettle();
       final sheet = tester.widget<BullFeeSheet>(find.byType(BullFeeSheet));
       expect(sheet.rows.map((line) => line.value), ['−27 sats', '−34 sats']);
@@ -698,7 +698,7 @@ void main() {
     final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
     expect(hero.sign, BullAmountSign.debit);
     expect(hero.amount, '50,000');
-    expect(find.text('−100 sats'), findsOneWidget);
+    expect(find.text('−100 SATS', findRichText: true), findsOneWidget);
   });
 
   for (final (source, payout, historical, explorer)

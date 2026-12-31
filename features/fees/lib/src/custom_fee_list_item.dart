@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAmountInputFormatter,
+        BullAmountText,
         BullThemeX,
         BullShapesX,
         BullShimmerLine,
@@ -586,11 +587,16 @@ class _PreviewLine extends StatelessWidget {
     final copy = context.feeCopy;
     final unit = isAbsolute ? copy.sendSats : copy.sendSatsPerVB;
     final rateLabel = '${customFee.value} $unit';
+    final standalone = BullAmountText(
+      amount: '${customFee.value}',
+      unit: unit,
+      style: context.bullType.caption,
+    );
 
     if (previewLoading) {
       return Row(
         children: [
-          BullText(rateLabel, style: context.bullType.caption),
+          Flexible(child: standalone),
           const Gap(8),
           // Shimmer fills the rest of the line where "~ X sats" would
           // appear once the real fee lands.
@@ -605,7 +611,7 @@ class _PreviewLine extends StatelessWidget {
     if (feeSat == null) {
       // No preview built yet (e.g. user just typed but debounce hasn't
       // fired). Show only the rate — never compute a fee ourselves.
-      return BullText(rateLabel, style: context.bullType.caption);
+      return standalone;
     }
 
     final rate = exchangeRate;

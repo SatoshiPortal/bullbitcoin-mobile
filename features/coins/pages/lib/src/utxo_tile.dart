@@ -194,8 +194,10 @@ class UtxoTile extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Text(
-            _amountText,
+          child: coinsAmountValue(
+            data.amountSat,
+            display,
+            mask: '••••••',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             // Prototype `.li.tall .l`: semibold, tabular.

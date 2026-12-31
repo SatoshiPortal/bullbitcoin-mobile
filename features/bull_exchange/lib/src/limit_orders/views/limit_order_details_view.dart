@@ -178,7 +178,7 @@ final class _Details extends StatelessWidget {
             ? null
             : limitOrderStatusText(context, order.status),
         statusTone: limitOrderStatusTone(order.status),
-        targetPrice: FormatAmount.fiat(order.limitPrice, order.currencyCode),
+        targetPrice: FormatAmount.fiatMagnitude(order.limitPrice),
         amount: amount,
         currency: order.currencyCode,
         address: order.address,

@@ -92,6 +92,25 @@ final class _AmountPreviewState extends State<_AmountPreview> {
 Widget transactionLinks(BuildContext context) =>
     _frame(context, const BullTextLink(text: 'Transaction ID', onTap: _noop));
 
+Widget amountTextPreview(BuildContext context) => _frame(
+  context,
+  Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      BullAmountText(
+        amount: '250,000',
+        unit: 'sats',
+        style: context.bullType.subtitle,
+      ),
+      const Gap(BullSpacing.xs),
+      const BullAmountText(amount: '0.00250000', unit: 'BTC'),
+      const Gap(BullSpacing.xs),
+      const BullAmountText(amount: '25.00', unit: 'USD'),
+    ],
+  ),
+);
+
 Widget transactionCopyValue(BuildContext context) => _frame(
   context,
   BullCopyValue(

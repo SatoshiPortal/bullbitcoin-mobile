@@ -103,19 +103,24 @@ class ArkMovementDetailsPage extends StatelessWidget {
     ArkLocalizations loc,
     ArkMovementDetailRowData row,
   ) {
-    BullDetailsTableItem link(String label, String text, VoidCallback onTap) =>
-        BullDetailsTableItem(
-          label: label,
-          displayValue: text,
-          mutedLabel: true,
-          singleLineLabel: true,
-          displayWidget: BullTextLink(
-            text: text,
-            onTap: onTap,
-            copiedMessage: loc.arkCopied,
-            textAlign: TextAlign.end,
-          ),
-        );
+    BullDetailsTableItem link(
+      String label,
+      String text,
+      VoidCallback onTap, {
+      Widget? amount,
+    }) => BullDetailsTableItem(
+      label: label,
+      displayValue: text,
+      mutedLabel: true,
+      singleLineLabel: true,
+      displayWidget: BullTextLink(
+        text: text,
+        textWidget: amount,
+        onTap: onTap,
+        copiedMessage: loc.arkCopied,
+        textAlign: TextAlign.end,
+      ),
+    );
     BullDetailsTableItem plain(String label, String text) =>
         BullDetailsTableItem(
           label: label,
@@ -161,6 +166,16 @@ class ArkMovementDetailsPage extends StatelessWidget {
             ? bullSignedAmount(arkSatsText(context, sats), BullAmountSign.debit)
             : arkSatsText(context, sats),
         onTap,
+        amount: data.hidden
+            ? null
+            : BullAmountText(
+                amount: bullSignedAmount(
+                  arkSatsMagnitude(context, sats),
+                  debit ? BullAmountSign.debit : BullAmountSign.none,
+                ),
+                unit: 'sats',
+                textAlign: TextAlign.end,
+              ),
       ),
     };
   }

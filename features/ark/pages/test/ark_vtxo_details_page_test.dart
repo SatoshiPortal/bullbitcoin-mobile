@@ -69,7 +69,7 @@ void main() {
       BullScaffold(body: _page(onRenew: () => requests++)),
     );
 
-    expect(find.text('125,000 sats'), findsOneWidget);
+    expect(find.bySemanticsLabel('125,000 sats'), findsOneWidget);
     expect(
       find.text(
         'Less than 1008 blocks left. Renew now so this VTXO does not expire.',

@@ -12,12 +12,18 @@ import 'bull_sheet_content.dart';
 final class BullFeeLine {
   final String label;
   final String value;
+  final Widget? valueWidget;
 
   /// The already formatted fiat equivalent, shown under [value]. Null when
   /// there is no price or amounts are hidden.
   final String? detail;
 
-  const BullFeeLine({required this.label, required this.value, this.detail});
+  const BullFeeLine({
+    required this.label,
+    required this.value,
+    this.valueWidget,
+    this.detail,
+  });
 }
 
 /// Fee breakdown, total and explanation. Open with [BullBottomSheet.show].
@@ -47,16 +53,24 @@ final class BullFeeSheet extends StatelessWidget {
     bool emphasized = false,
   }) {
     final detail = line.detail;
+    final colors = context.bull;
+    final valueStyle = context.bullType.body.copyWith(
+      fontWeight: emphasized ? FontWeight.w700 : FontWeight.w500,
+      color: colors.onSurface,
+    );
+    final custom = line.valueWidget;
     if (detail == null || detail.isEmpty) {
       return BullDetailsTableItem(
         label: line.label,
         displayValue: line.value,
+        displayWidget: custom == null
+            ? null
+            : DefaultTextStyle.merge(style: valueStyle, child: custom),
         emphasized: emphasized,
         mutedLabel: true,
         wideLabel: true,
       );
     }
-    final colors = context.bull;
     return BullDetailsTableItem(
       label: line.label,
       emphasized: emphasized,
@@ -68,14 +82,14 @@ final class BullFeeSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Text(
-              line.value,
-              textAlign: TextAlign.end,
-              style: context.bullType.body.copyWith(
-                fontWeight: emphasized ? FontWeight.w700 : FontWeight.w500,
-                color: colors.onSurface,
+            if (custom == null)
+              Text(line.value, style: valueStyle, textAlign: TextAlign.end)
+            else
+              DefaultTextStyle.merge(
+                style: valueStyle,
+                textAlign: TextAlign.end,
+                child: custom,
               ),
-            ),
             Text(
               detail,
               textAlign: TextAlign.end,

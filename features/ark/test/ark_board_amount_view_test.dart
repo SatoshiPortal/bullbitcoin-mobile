@@ -393,11 +393,11 @@ void main() {
     );
     await tester.pumpWidget(screen(busy: false, available: Sats.fromInt(5000)));
     await tester.pump();
-    expect(find.text('5,000 sats'), findsOneWidget);
+    expect(find.bySemanticsLabel('5,000 sats'), findsOneWidget);
     // Preparing reserves the coin: the live balance becomes unknown.
     await tester.pumpWidget(screen(busy: true));
     await tester.pump();
-    expect(find.text('5,000 sats'), findsOneWidget);
+    expect(find.bySemanticsLabel('5,000 sats'), findsOneWidget);
     expect(find.text('Unavailable'), findsNothing);
     // Back to editing, the live value is shown again, unknown included.
     await tester.pumpWidget(screen(busy: false));

@@ -95,7 +95,7 @@ void main() {
     );
     expect(find.text('To wallet'), findsOneWidget);
     expect(find.text('Ark'), findsOneWidget);
-    expect(find.text('−1,500 sats'), findsOneWidget);
+    expect(find.text('−1,500 SATS', findRichText: true), findsOneWidget);
     expect(find.text('Outcome unknown'), findsOneWidget);
     final transaction = find.byWidgetPredicate(
       (widget) => widget is BullValueLink && widget.value == '9f52dc08b371f4336f78a772bcf470ace23ae13404617ddcc0ade751a4074ef1',
@@ -105,7 +105,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Share'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('−1,500 sats'));
+    await tester.tap(find.text('−1,500 SATS', findRichText: true));
     expect(taps, ['txid', 'fees']);
   });
 

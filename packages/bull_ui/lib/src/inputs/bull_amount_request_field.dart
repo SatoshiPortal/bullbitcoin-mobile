@@ -47,7 +47,6 @@ class BullAmountRequestField extends StatelessWidget {
                     sats,
                     interactive: false,
                     style: context.bullType.body,
-                    boxedUnit: true,
                   )
                 : ExcludeSemantics(
                     child: Text(optionalLabel, style: inputHintStyle(context)),

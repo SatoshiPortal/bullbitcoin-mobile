@@ -1,6 +1,8 @@
 import 'package:ark_pages/ark_pages.dart';
-import 'package:bull_ui/bull_ui.dart' show BullAmountInput;
+import 'package:bull_ui/bull_ui.dart' show BullAmountInput, BullAmountText;
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart'
+    show MediaQuery, MediaQueryData, Size, TextScaler;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
     show EditableText, EditableTextState, SelectionChangedCause, ValueChanged;
@@ -73,12 +75,24 @@ void main() {
         onEdit: (_) {},
       ),
     );
-    expect(find.text('200,000 sats'), findsOneWidget);
+    final available = tester.widget<BullAmountText>(
+      find.byType(BullAmountText),
+    );
+    expect(available.amount, '200,000');
+    expect(available.unit, 'sats');
+    expect(find.bySemanticsLabel('200,000 sats'), findsOneWidget);
     final field = find.byType(BullAmountInput);
     expect(tester.widget<BullAmountInput>(field).hero, isTrue);
     expect(find.text('AMOUNT TO MOVE'), findsNothing);
     expect(find.text('AMOUNT'), findsNothing);
     expect(find.text('Minimum: 1,000 sats'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(BullAmountText),
+        matching: find.text('Minimum: 1,000 sats'),
+      ),
+      findsNothing,
+    );
     expect(find.text('≈ 1.00 USD'), findsOneWidget);
     expect(find.bySemanticsLabel('Continue'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Continue'));
@@ -173,4 +187,39 @@ void main() {
       expectArkAmountAboveAction(tester, 'Continue');
     },
   );
+
+  testWidgets('board amount does not overflow at 320dp x 1.3 with max supply', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await mountArk(
+      tester,
+      MediaQuery(
+        data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
+        child: ArkBoardAmountPage(
+          data: ArkBoardAmountData(
+            availableSats: BigInt.from(2100000000000000),
+            hidden: false,
+            issue: null,
+            input: '1000',
+            amountError: null,
+            minimumSats: 1000,
+            failure: null,
+            minimumMissed: false,
+            busy: false,
+            inputDisabled: false,
+            unavailable: false,
+          ),
+          fiat: const ArkFiat(value: 1, currencyCode: 'USD'),
+          onBack: () {},
+          onContinue: () {},
+          onEdit: (_) {},
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byType(BullAmountText), findsOneWidget);
+  });
 }
