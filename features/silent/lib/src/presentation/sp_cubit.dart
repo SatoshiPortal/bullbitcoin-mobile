@@ -177,7 +177,8 @@ class SpCubit extends Cubit<SpState> {
     _scanStatusSub ??= _watchSpScanStatusUsecase.execute().listen(
       _onScanStatus,
     );
-    // The month rule turns scanning off by itself for a wallet too far behind.
+    // Scanning is also turned off without the user, for a wallet that was
+    // never scanned.
     _autoScanSub ??= _getSpAutoScanUsecase.watch().listen((isEnabled) {
       if (!isClosed) emit(state.copyWith(isAutoScanEnabled: isEnabled));
     });

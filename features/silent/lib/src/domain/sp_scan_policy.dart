@@ -1,9 +1,5 @@
 import 'package:silent/src/domain/sp_config.dart';
 
-/// Blocks the app may scan without the user having asked. Roughly a month at
-/// mainnet pace: a longer catch-up is the user's to start.
-const int spAutoScanMaxBlocksBehind = 30 * SpConfig.blocksPerDay;
-
 /// Where the scan cursor sits against the chain tip.
 ///
 /// A null [lastScannedHeight] means the wallet was never scanned, and a null

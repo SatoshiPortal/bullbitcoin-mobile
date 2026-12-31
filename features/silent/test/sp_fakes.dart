@@ -352,9 +352,6 @@ class FakeSpAccountRepository
   /// off.
   int stopScanCount = 0;
 
-  /// The limit the most recent start carried: null for the user's own.
-  int? lastScanMaxBlocks;
-
   /// Starts the app asked for that only the user may ask for.
   int unaskedRefusals = 0;
 
@@ -385,7 +382,6 @@ class FakeSpAccountRepository
     startScanCount++;
     lastScanStartHeight = startHeight;
     lastScanWasAutomatic = automatic != null;
-    lastScanMaxBlocks = automatic?.maxBlocks;
     // A scanner that was started shows as starting, as with the live one.
     scanStatusValue = const SpScanStatus(activity: SpScanActivity.starting);
     return const Ok<void, SilentFailure>(null);

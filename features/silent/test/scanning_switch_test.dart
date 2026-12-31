@@ -10,7 +10,6 @@ import 'package:silent/src/data/datasources/sp_account_files_datasource.dart';
 import 'package:silent/src/domain/entities/sp_backend_config.dart';
 import 'package:silent/src/domain/entities/sp_scan_status.dart';
 import 'package:silent/src/domain/silent_failure.dart';
-import 'package:silent/src/domain/sp_scan_policy.dart';
 import 'package:silent/src/domain/usecases/get_sp_auto_scan_usecase.dart';
 import 'package:silent/src/domain/usecases/get_sp_wallet_usecase.dart';
 import 'package:silent/src/domain/usecases/scan_sp_wallet_usecase.dart';
@@ -27,8 +26,8 @@ import 'sp_fakes.dart';
 // The switch, the sync tick and the live repository together, wired as the
 // feature graph wires them. Only bwk is faked. The pieces are covered one by
 // one elsewhere; what is checked here is what happens between them: who wins
-// when a tick and the user act at the same moment, and what the month rule
-// does with the numbers bwk reports.
+// when a tick and the user act at the same moment, and what a start the app
+// decides on its own does with a wallet far behind.
 
 class _MockGetSpWalletUsecase extends Mock implements GetSpWalletUsecase {}
 
@@ -58,7 +57,7 @@ void main() {
   late SyncSpWalletUsecase sync;
   late bool isForeground;
   late StreamSubscription<Object?> listening;
-  // Holds the month rule's turn-off halfway, when set.
+  // Holds a turn-off by the scan port halfway, when set.
   Completer<void>? holdTurnOff;
 
   /// Send what bwk reports and let it reach the repository.
@@ -150,7 +149,7 @@ void main() {
       isForeground = true;
       expect(await sync.execute(), isA<Ok<void, SilentFailure>>());
 
-      // Far more than a month of blocks, and not judged: the user asked.
+      // From the height the user chose, however far back.
       expect(bwk.scanStarts, [tip - 50000]);
       await report(
         const SpNotification.scanStarted(from: tip - 50000, to: tip),
@@ -173,44 +172,7 @@ void main() {
     });
   });
 
-  group('the month rule', () {
-    test(
-      'a month of blocks, counted with both ends, is scanned unasked',
-      () async {
-        bwk.cursor = tip - spAutoScanMaxBlocksBehind;
-        await sync.execute();
-        await report(
-          SpNotification.scanStarted(from: bwk.cursor! + 1, to: tip),
-        );
-
-        expect(switchRepo.isEnabledNow, isTrue);
-        expect(bwk.stopCalls, 0);
-      },
-    );
-
-    test('one block more is not', () async {
-      bwk.cursor = tip - spAutoScanMaxBlocksBehind - 1;
-      await sync.execute();
-      await report(SpNotification.scanStarted(from: bwk.cursor! + 1, to: tip));
-
-      expect(switchRepo.isEnabledNow, isFalse);
-      expect(bwk.stopCalls, 1);
-    });
-
-    test('the scanner is stopped before the opt-out is stored', () async {
-      bwk.cursor = tip - 2 * spAutoScanMaxBlocksBehind;
-      holdTurnOff = Completer<void>();
-      await sync.execute();
-      await report(SpNotification.scanStarted(from: bwk.cursor! + 1, to: tip));
-
-      // The write is still pending: scanning already reads off, and bwk
-      // already has the stop.
-      expect(switchRepo.isEnabledNow, isFalse);
-      expect(bwk.stopCalls, 1);
-      holdTurnOff!.complete();
-      await pumpEventQueue();
-    });
-
+  group('a start the app decides on its own', () {
     test('a wallet a few blocks behind is scanned unasked', () async {
       await sync.execute();
       await report(SpNotification.scanStarted(from: tip - 9, to: tip));
@@ -220,50 +182,24 @@ void main() {
       expect(activity(), SpScanActivity.scanning);
     });
 
-    // No header tip takes part: the app cannot tell how far behind the wallet
-    // is until bwk has asked the server, so it starts the scanner and judges
-    // the first pass it reports.
-    test('a wallet two months behind turns scanning off instead', () async {
-      bwk.cursor = tip - 2 * spAutoScanMaxBlocksBehind;
+    // However long the app was away: the catch-up shows its progress and can
+    // be stopped, and scanning stays on.
+    test('a wallet far behind is caught up unasked too', () async {
+      bwk.cursor = tip - 200000;
 
       await sync.execute();
       expect(bwk.scanStarts, [null]);
-      await report(SpNotification.scanStarted(from: bwk.cursor! + 1, to: tip));
-
-      expect(switchRepo.isEnabledNow, isFalse);
-      expect(switchRepo.stored, isFalse);
-      expect(bwk.stopCalls, 1);
-
-      await report(const SpNotification.scanStopped());
-      expect(activity(), SpScanActivity.idle);
-      // Off is off: the next tick starts nothing.
-      await sync.execute();
-      expect(bwk.scanStarts, [null]);
-    });
-
-    test('the user turning it back on scans the same wallet', () async {
-      bwk.cursor = tip - 2 * spAutoScanMaxBlocksBehind;
-      await sync.execute();
-      await report(SpNotification.scanStarted(from: bwk.cursor! + 1, to: tip));
-      await report(const SpNotification.scanStopped());
-
-      expect(
-        await setScanning.execute(isEnabled: true),
-        isA<Ok<void, SilentFailure>>(),
-      );
       await report(SpNotification.scanStarted(from: bwk.cursor! + 1, to: tip));
 
       expect(switchRepo.isEnabledNow, isTrue);
-      expect(bwk.stopCalls, 1, reason: 'not stopped a second time');
+      expect(bwk.stopCalls, 0);
       expect(activity(), SpScanActivity.scanning);
     });
 
-    // A catch-up the user started is theirs until it reaches the tip: the
-    // retries in between are the app's, and they are not judged.
     test(
       'a catch-up the user started survives a failure and a retry',
       () async {
-        bwk.cursor = tip - 2 * spAutoScanMaxBlocksBehind;
+        bwk.cursor = tip - 200000;
         await switchRepo.save(isEnabled: false);
         await setScanning.execute(isEnabled: true);
         await report(
@@ -289,8 +225,8 @@ void main() {
       },
     );
 
-    // The server is a month behind the chain, the wallet is level with the
-    // server: there is nothing to scan, so nothing to turn off.
+    // The server is far behind the chain, the wallet is level with the
+    // server: there is nothing to scan.
     test('a wallet level with a server that is far behind stays on', () async {
       await sync.execute();
       await report(SpNotification.scanWaiting(tipHeight: bwk.cursor!));
@@ -300,9 +236,8 @@ void main() {
       expect(activity(), SpScanActivity.watching);
     });
 
-    // Judged again on its restart, against a range that can only have shrunk.
     test('a catch-up the app started survives a failure and a retry', () async {
-      bwk.cursor = tip - spAutoScanMaxBlocksBehind;
+      bwk.cursor = tip - 200000;
       await sync.execute();
       await report(SpNotification.scanStarted(from: bwk.cursor! + 1, to: tip));
       bwk.cursor = tip - 1000;

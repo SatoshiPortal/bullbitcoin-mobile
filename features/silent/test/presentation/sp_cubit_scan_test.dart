@@ -384,8 +384,7 @@ void main() {
 
       expect(cubit.state.isAutoScanEnabled, isTrue);
       expect(harness.autoScanRepo.stored, isTrue);
-      // No `automatic` admission: the start is the user's, so the month rule
-      // does not apply to it.
+      // No `automatic` admission: the start is the user's.
       verify(() => scanUsecase.execute()).called(1);
       verifyNever(() => stopUsecase.execute());
     });
@@ -451,8 +450,8 @@ void main() {
       verify(() => scanUsecase.execute()).called(1);
     });
 
-    // The month rule turns scanning off for a wallet too far behind to catch up
-    // unasked: no screen did it, and every screen has to show it.
+    // The scan port turns scanning off for a wallet that was never scanned: no
+    // screen did it, and every screen has to show it.
     test('scanning turned off elsewhere reaches the state', () async {
       await cubit.load();
       expect(cubit.state.isAutoScanEnabled, isTrue);

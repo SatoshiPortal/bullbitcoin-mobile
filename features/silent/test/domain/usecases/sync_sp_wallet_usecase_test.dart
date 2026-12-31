@@ -4,7 +4,6 @@ import 'package:primitives/primitives.dart';
 import 'package:silent/src/domain/entities/sp_scan_status.dart';
 import 'package:silent/src/domain/silent_failure.dart';
 import 'package:silent/src/domain/usecases/get_sp_auto_scan_usecase.dart';
-import 'package:silent/src/domain/sp_scan_policy.dart';
 import 'package:silent/src/domain/usecases/get_sp_wallet_usecase.dart';
 import 'package:silent/src/domain/usecases/scan_sp_wallet_usecase.dart';
 import 'package:silent/src/domain/usecases/sync_sp_wallet_usecase.dart';
@@ -15,9 +14,8 @@ import '../../sp_fakes.dart';
 
 class _MockGetSpWalletUsecase extends Mock implements GetSpWalletUsecase {}
 
-// The month rule itself is the scan port's to apply, on what bwk reports: see
-// the repository tests and scanning_switch_test.dart. These cover when the
-// tick asks for the scanner at all.
+// These cover when the tick asks for the scanner at all. What the scan port
+// does with the start is in the repository tests and scanning_switch_test.dart.
 void main() {
   const tip = 900000;
 
@@ -58,13 +56,23 @@ void main() {
   });
 
   group('SyncSpWalletUsecase asks for the scanner', () {
-    test('as a start of its own, limited to a month of blocks', () async {
+    test('however far behind the wallet is', () async {
+      walletAt(tip - 500000);
+
       final result = await usecase.execute();
 
       expect(result, isA<Ok<void, SilentFailure>>());
       expect(repo.startScanCount, 1);
       expect(repo.lastScanWasAutomatic, isTrue);
-      expect(repo.lastScanMaxBlocks, spAutoScanMaxBlocksBehind);
+      expect(autoScanRepo.isEnabledNow, isTrue);
+    });
+
+    test('as a start of its own', () async {
+      final result = await usecase.execute();
+
+      expect(result, isA<Ok<void, SilentFailure>>());
+      expect(repo.startScanCount, 1);
+      expect(repo.lastScanWasAutomatic, isTrue);
       expect(
         repo.lastScanStartHeight,
         isNull,

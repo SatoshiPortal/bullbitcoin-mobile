@@ -4,12 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   const tip = 900000;
 
-  group('spAutoScanMaxBlocksBehind', () {
-    test('is a month of blocks at mainnet pace', () {
-      expect(spAutoScanMaxBlocksBehind, 4320);
-    });
-  });
-
   group('SpScanPolicy validation', () {
     test('rejects a negative cursor', () {
       expect(

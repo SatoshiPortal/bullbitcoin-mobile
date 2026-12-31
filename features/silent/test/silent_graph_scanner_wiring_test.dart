@@ -16,8 +16,8 @@ import 'sp_fake_bwk.dart';
 import 'sp_fakes.dart';
 
 // The live repository as the feature graph builds it, over a fake bwk. What
-// the graph hands it is what the month rule and the foreground rule run on:
-// whether the scanner is wanted, and how to turn scanning off. The repository
+// the graph hands it is what the never-scanned rule and the foreground rule
+// run on: whether the scanner is wanted, and how to turn scanning off. The repository
 // tests pass their own; this checks the graph's.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -31,10 +31,8 @@ void main() {
   void lifecycle(AppLifecycleState state) =>
       TestWidgetsFlutterBinding.instance.handleAppLifecycleStateChanged(state);
 
-  Future<Result<void, SilentFailure>> startByApp({int maxBlocks = 4320}) =>
-      repo.startScan(
-        automatic: (revision: repo.scanRevision, maxBlocks: maxBlocks),
-      );
+  Future<Result<void, SilentFailure>> startByApp() =>
+      repo.startScan(automatic: (revision: repo.scanRevision));
 
   setUp(() {
     lifecycle(AppLifecycleState.resumed);
@@ -60,17 +58,17 @@ void main() {
     lifecycle(AppLifecycleState.resumed);
   });
 
-  test('a catch-up over the limit turns the switch off', () async {
-    expect(await startByApp(maxBlocks: 10), isA<Ok<void, SilentFailure>>());
+  test('a long catch-up runs with the switch left on', () async {
+    bwk.cursor = 700000;
+    expect(await startByApp(), isA<Ok<void, SilentFailure>>());
     expect(bwk.scanStarts, [null]);
 
-    bwk.events.add(const SpNotification.scanStarted(from: 900001, to: 900100));
+    bwk.events.add(const SpNotification.scanStarted(from: 700001, to: 900100));
     await pumpEventQueue();
 
-    expect(switchRepo.isEnabledNow, isFalse);
-    expect(switchRepo.stored, isFalse);
-    expect(bwk.stopCalls, 1);
-    expect(repo.scanStatusNow.activity, SpScanActivity.stopping);
+    expect(switchRepo.isEnabledNow, isTrue);
+    expect(bwk.stopCalls, 0);
+    expect(repo.scanStatusNow.activity, SpScanActivity.scanning);
   });
 
   test('a wallet that was never scanned turns the switch off', () async {

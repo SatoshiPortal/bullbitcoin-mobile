@@ -76,15 +76,14 @@ void main() {
       expect(repo.stored, isTrue);
     });
 
-    // The user asking is the go-ahead the month rule waits for, so this start
-    // carries no admission for the repository to refuse.
+    // The user asked, so this start carries no admission for the repository
+    // to refuse.
     test('starts the scanner now, as the user asking', () async {
       final result = await setUsecase.execute(isEnabled: true);
 
       expect(result, isA<Ok<void, SilentFailure>>());
       expect(account.startScanCount, 1);
       expect(account.lastScanWasAutomatic, isFalse);
-      expect(account.lastScanMaxBlocks, isNull);
       expect(account.lastScanStartHeight, isNull);
     });
 

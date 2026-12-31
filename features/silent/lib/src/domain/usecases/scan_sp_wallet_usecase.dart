@@ -7,7 +7,7 @@ import 'package:meta/meta.dart';
 /// The single Dart entry point to the Rust scanner. Callers are limited to
 /// `SetSpAutoScanUsecase` (the user turning scanning on, from the Scan screen,
 /// the settings switch or wallet setup) and `SyncSpWalletUsecase` (the sync
-/// tick, whose starts carry the month limit). Do NOT call it from a lifecycle
+/// tick). Do NOT call it from a lifecycle
 /// hook, timer, route observer or background service directly: the graph test
 /// depends on `SyncSpWalletUsecase` staying the only automatic route.
 class ScanSpWalletUsecase {

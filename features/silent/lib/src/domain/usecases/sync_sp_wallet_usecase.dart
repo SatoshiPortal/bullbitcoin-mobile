@@ -2,18 +2,16 @@ import 'package:primitives/primitives.dart';
 import 'package:silent/src/domain/repositories/sp_account_repository.dart';
 import 'package:silent/src/domain/silent_failure.dart';
 import 'package:silent/src/domain/usecases/get_sp_auto_scan_usecase.dart';
-import 'package:silent/src/domain/sp_scan_policy.dart';
 import 'package:silent/src/domain/usecases/get_sp_wallet_usecase.dart';
 import 'package:silent/src/domain/usecases/scan_sp_wallet_usecase.dart';
 
 /// The SP side of a sync tick: with scanning on and the app in front, make
 /// sure the scanner runs.
 ///
-/// It asks for the scanner as a start the app decided on its own, which the
-/// scan port admits only up to [spAutoScanMaxBlocksBehind]: a wallet that was
-/// never scanned, or one further behind than that, is not scanned unasked.
-/// Scanning is turned off instead, and the user turns it back on. A catch-up
-/// the user had already started is resumed however far behind it still is.
+/// It asks for the scanner as a start the app decided on its own. The wallet
+/// is caught up however far behind it is; only one that was never scanned is
+/// not started unasked, because it needs a start height from the user.
+/// Scanning is turned off for it instead, and the user turns it back on.
 ///
 /// Never runs outside the foreground: a backgrounded process can be frozen or
 /// killed mid-scan, and a scanner waiting for blocks asks the server every two
@@ -108,10 +106,7 @@ class SyncSpWalletUsecase {
     // The revision is read after the last await. The scan port rechecks it,
     // so a Clear, a Stop or a session replacement in between is not undone.
     final started = await _scanSpWalletUsecase.execute(
-      automatic: (
-        revision: _repository.scanRevision,
-        maxBlocks: spAutoScanMaxBlocksBehind,
-      ),
+      automatic: (revision: _repository.scanRevision),
     );
     return switch (started) {
       Err(:final failure) => Err(failure),

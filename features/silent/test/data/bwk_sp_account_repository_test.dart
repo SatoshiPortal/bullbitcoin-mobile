@@ -229,9 +229,6 @@ class _PendingScanFiles extends SpAccountFilesDatasource {
   }
 }
 
-// What the sync tick carries: the app may scan this many blocks unasked.
-const _maxBlocks = 4320;
-
 /// Fails the marker read while [isUnreadable] says so, as a flaky disk would.
 class _UnreadableOnce extends _PendingScanFiles {
   _UnreadableOnce(this.isUnreadable);
@@ -566,9 +563,7 @@ void main() {
 
     Future<void> startByTick() async {
       expect(
-        await repo.startScan(
-          automatic: (revision: repo.scanRevision, maxBlocks: _maxBlocks),
-        ),
+        await repo.startScan(automatic: (revision: repo.scanRevision)),
         isA<Ok<void, SilentFailure>>(),
       );
     }
@@ -1040,7 +1035,7 @@ void main() {
 
         inFront = true;
         final restart = repo.startScan(
-          automatic: (revision: repo.scanRevision, maxBlocks: _maxBlocks),
+          automatic: (revision: repo.scanRevision),
         );
         await pumpEventQueue();
         expect(ffi.scanStarts, [null]);
@@ -1061,7 +1056,7 @@ void main() {
 
         inFront = true;
         final restart = repo.startScan(
-          automatic: (revision: repo.scanRevision, maxBlocks: _maxBlocks),
+          automatic: (revision: repo.scanRevision),
         );
         await pumpEventQueue();
         inFront = false;
@@ -1116,54 +1111,20 @@ void main() {
     });
 
     group('started by the app, unasked', () {
-      test('scans a wallet up to the limit behind', () async {
+      // However long the app was away: the catch-up shows its progress and
+      // can be stopped, and scanning stays on.
+      test('scans a wallet however far behind it is', () async {
         await open();
         await startByTick();
 
-        // Scanned up to 900000, and 4320 blocks to scan: both ends count.
         await report(
-          const SpNotification.scanStarted(from: 900001, to: 900000 + 4320),
+          const SpNotification.scanStarted(from: 900001, to: 1400000),
         );
 
         expect(ffi.stopCalls, 0);
         expect(turnedOff, 0);
         expect(status().activity, SpScanActivity.scanning);
       });
-
-      test('one block past the limit is not scanned unasked', () async {
-        await open();
-        await startByTick();
-
-        await report(
-          const SpNotification.scanStarted(from: 900001, to: 900001 + 4320),
-        );
-        await pumpEventQueue();
-
-        expect(turnedOff, 1);
-        expect(ffi.stopCalls, 1);
-      });
-
-      // The range is bwk's own, against the server it follows: no header tip,
-      // stale or fresh, takes part in the decision.
-      test(
-        'does not scan a wallet further behind: scanning turns off',
-        () async {
-          await open();
-          await startByTick();
-
-          await report(
-            const SpNotification.scanStarted(from: 900001, to: 900002 + 4320),
-          );
-
-          expect(turnedOff, 1);
-          expect(ffi.stopCalls, 1);
-          expect(status().activity, SpScanActivity.stopping);
-
-          await report(const SpNotification.scanStopped());
-          expect(status(), SpScanStatus.idle);
-          expect(repo.isFollowingChain, isFalse);
-        },
-      );
 
       test('does not start a wallet that was never scanned', () async {
         await open();
@@ -1174,32 +1135,6 @@ void main() {
         expect(ffi.scanStarts, isEmpty);
         expect(turnedOff, 1);
         expect(status(), SpScanStatus.idle);
-      });
-
-      // Judged once, on the first pass. What follows is one block at a time,
-      // and a catch-up already let through is not judged again halfway.
-      test('is judged on its first pass only', () async {
-        await open();
-        await startByTick();
-        await report(
-          const SpNotification.scanStarted(from: 900001, to: 900100),
-        );
-        await report(const SpNotification.scanCompleted());
-
-        await report(const SpNotification.scanStarted(from: 1, to: 999999));
-
-        expect(turnedOff, 0);
-        expect(ffi.stopCalls, 0);
-      });
-
-      test('a scanner with nothing to scan is not judged later', () async {
-        await open();
-        await startByTick();
-        await report(const SpNotification.scanWaiting(tipHeight: 900000));
-
-        await report(const SpNotification.scanStarted(from: 1, to: 999999));
-
-        expect(turnedOff, 0);
       });
     });
 
@@ -1212,9 +1147,7 @@ void main() {
         ffi.lastScannedHeightValue = null;
         holdTurnOff = Completer<void>();
 
-        final byApp = repo.startScan(
-          automatic: (revision: repo.scanRevision, maxBlocks: _maxBlocks),
-        );
+        final byApp = repo.startScan(automatic: (revision: repo.scanRevision));
         await pumpEventQueue();
         final byUser = repo.startScan(startHeight: 800000);
         await pumpEventQueue();
@@ -1604,7 +1537,7 @@ void main() {
       ffi.lastScannedHeightValue = 900000;
 
       final result = await repo.startScan(
-        automatic: (revision: repo.scanRevision, maxBlocks: _maxBlocks),
+        automatic: (revision: repo.scanRevision),
       );
 
       expect(result, isA<Ok<void, SilentFailure>>());
@@ -1655,9 +1588,7 @@ void main() {
       markerFile().writeAsStringSync('{"startHeight":975000,"isPaused":false}');
       final (repo, ffi) = await open(files);
 
-      await repo.startScan(
-        automatic: (revision: repo.scanRevision, maxBlocks: _maxBlocks),
-      );
+      await repo.startScan(automatic: (revision: repo.scanRevision));
 
       expect(hasPendingScan(repo), isTrue);
       expect(ffi.scanStarts, [975000]);
@@ -1673,9 +1604,7 @@ void main() {
       ffi.lastScannedHeightValue = 900000;
 
       expect(hasPendingScan(repo), isFalse);
-      await repo.startScan(
-        automatic: (revision: repo.scanRevision, maxBlocks: _maxBlocks),
-      );
+      await repo.startScan(automatic: (revision: repo.scanRevision));
       expect(ffi.scanStarts, [null]);
     });
 
@@ -1688,9 +1617,7 @@ void main() {
         final (repo, ffi) = await open(files);
 
         expect(
-          await repo.startScan(
-            automatic: (revision: repo.scanRevision, maxBlocks: _maxBlocks),
-          ),
+          await repo.startScan(automatic: (revision: repo.scanRevision)),
           isA<Ok<void, SilentFailure>>(),
         );
 
@@ -1709,9 +1636,7 @@ void main() {
       final (repo, ffi) = await open(files);
       ffi.lastScannedHeightValue = 980000;
 
-      await repo.startScan(
-        automatic: (revision: repo.scanRevision, maxBlocks: _maxBlocks),
-      );
+      await repo.startScan(automatic: (revision: repo.scanRevision));
 
       expect(ffi.scanStarts, [null]);
     });
@@ -1804,9 +1729,7 @@ void main() {
       await pumpEventQueue();
 
       expect(await files.readPendingScan(tempDir.path), (startHeight: 975000));
-      await repo.startScan(
-        automatic: (revision: repo.scanRevision, maxBlocks: _maxBlocks),
-      );
+      await repo.startScan(automatic: (revision: repo.scanRevision));
       expect(ffi.scanStarts, [975000, 975000]);
     });
 
@@ -1942,9 +1865,7 @@ void main() {
         _PendingScanFiles(),
         isScannerWanted: () => wanted,
       );
-      final launch = repo.startScan(
-        automatic: (revision: repo.scanRevision, maxBlocks: _maxBlocks),
-      );
+      final launch = repo.startScan(automatic: (revision: repo.scanRevision));
       wanted = false;
       await launch;
       expect(ffi.scanStarts, isEmpty);
@@ -1969,9 +1890,7 @@ void main() {
       final revision = repo.scanRevision;
       expect(await repo.stopScan(), isA<Ok<void, SilentFailure>>());
 
-      final result = await repo.startScan(
-        automatic: (revision: revision, maxBlocks: _maxBlocks),
-      );
+      final result = await repo.startScan(automatic: (revision: revision));
 
       expect(result, isA<Ok<void, SilentFailure>>());
       expect(ffi.scanStarts, isEmpty);
@@ -1988,9 +1907,7 @@ void main() {
       final revision = repo.scanRevision;
       expect(await repo.clearScanState(), isA<Ok<void, SilentFailure>>());
 
-      final result = await repo.startScan(
-        automatic: (revision: revision, maxBlocks: _maxBlocks),
-      );
+      final result = await repo.startScan(automatic: (revision: revision));
 
       expect(result, isA<Ok<void, SilentFailure>>());
       expect(ffi.scanStarts, isEmpty);
@@ -2014,9 +1931,7 @@ void main() {
       final revision = repo.scanRevision;
       release.complete();
       expect(await clear, isA<Ok<void, SilentFailure>>());
-      await repo.startScan(
-        automatic: (revision: revision, maxBlocks: _maxBlocks),
-      );
+      await repo.startScan(automatic: (revision: revision));
       expect(ffi.scanStarts, isEmpty);
     });
 
@@ -2036,9 +1951,7 @@ void main() {
         );
         await Future<void>.delayed(Duration.zero);
 
-        final result = await repo.startScan(
-          automatic: (revision: revision, maxBlocks: _maxBlocks),
-        );
+        final result = await repo.startScan(automatic: (revision: revision));
 
         expect(result, isA<Ok<void, SilentFailure>>());
         expect(ffi.scanStarts, isEmpty);

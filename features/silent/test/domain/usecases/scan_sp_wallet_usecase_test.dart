@@ -142,15 +142,12 @@ void main() {
       ).thenAnswer((_) async => const Ok<void, SilentFailure>(null));
 
       expect(
-        await usecase.execute(automatic: (revision: 7, maxBlocks: 4320)),
+        await usecase.execute(automatic: (revision: 7)),
         isA<Ok<void, SilentFailure>>(),
       );
 
       verify(
-        () => repository.startScan(
-          startHeight: null,
-          automatic: (revision: 7, maxBlocks: 4320),
-        ),
+        () => repository.startScan(startHeight: null, automatic: (revision: 7)),
       ).called(1);
     });
   });

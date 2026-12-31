@@ -12,7 +12,6 @@ import 'package:silent/src/domain/ports/sp_scan_port.dart';
 import 'package:silent/src/domain/repositories/sp_account_repository.dart';
 import 'package:silent/src/domain/repositories/sp_auto_scan_repository.dart';
 import 'package:silent/src/domain/repositories/sp_backend_config_repository.dart';
-import 'package:silent/src/domain/sp_scan_policy.dart';
 import 'package:silent/src/presentation/sp_cubit.dart';
 import 'package:silent/src/silent.dart';
 import 'package:silent/src/silent_graph.dart';
@@ -211,10 +210,8 @@ void main() {
       async.elapse(settleWindow);
     }
 
-    // The month rule is the scan port's to apply, on the range bwk reports
-    // (see the repository tests). What the graph must do is carry the limit
-    // to it with every start it decides on its own.
-    test('asks for the scanner with the month limit', () {
+    // Far behind or not, the tick asks for the scanner as a start of its own.
+    test('asks for the scanner as a start of its own', () {
       fakeAsync((async) {
         fakeRepo.setWalletForTest(spWallet(lastScannedHeight: 800000));
 
@@ -222,7 +219,6 @@ void main() {
 
         expect(fakeRepo.startScanCount, 1);
         expect(fakeRepo.lastScanWasAutomatic, isTrue);
-        expect(fakeRepo.lastScanMaxBlocks, spAutoScanMaxBlocksBehind);
       });
     });
 

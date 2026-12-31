@@ -22,9 +22,8 @@ class SetSpAutoScanUsecase {
   /// [startHeight] is where a wallet that was never scanned begins (null
   /// resumes from the last scanned position); only read when turning on.
   ///
-  /// Turning on starts the scanner now, however far behind the wallet is: the
-  /// user asking is the go-ahead the month rule waits for. Turning off stops
-  /// it, whatever it is doing.
+  /// Turning on starts the scanner now, however far behind the wallet is.
+  /// Turning off stops it, whatever it is doing.
   Future<Result<void, SilentFailure>> execute({
     required bool isEnabled,
     int? startHeight,

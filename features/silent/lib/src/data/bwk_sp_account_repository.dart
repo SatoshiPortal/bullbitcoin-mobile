@@ -108,10 +108,6 @@ class BwkSpAccountRepository
   bool _following = false;
   // Set while a stop that was asked for is ending that scanner.
   Completer<void>? _followingEnded;
-  // The most blocks the running scanner may scan without the user having
-  // asked. Set by a start the app decided on its own, judged against the first
-  // pass bwk reports, then dropped. Null when the user asked.
-  int? _unaskedLimit;
   bool _notifTornDown = false;
   bool _closing = false;
   Future<Result<void, SilentFailure>>? _pendingOpen;
@@ -504,7 +500,7 @@ class BwkSpAccountRepository
         // can have: a clear, a stop and a dispose all wait for the launch.
         if (automatic != null) {
           if (!_scannerWanted) return const Ok(null);
-          automatic = (revision: _scanRevision, maxBlocks: automatic.maxBlocks);
+          automatic = (revision: _scanRevision);
         }
       }
       // Already running, which is all a start asks for.
@@ -547,9 +543,6 @@ class BwkSpAccountRepository
       // it once the app is back.
       if (!_isForeground()) return const Ok(null);
       _following = true;
-      // A catch-up the user started, now or before a restart, has no limit.
-      // One the app starts unasked is judged when bwk reports its first pass.
-      _unaskedLimit = byUser || previous != null ? null : automatic?.maxBlocks;
       // Shown as starting from here on; bwk confirms it a moment later. A
       // retry keeps showing as one until the scanner has reached the server.
       if (_scanStatus.activity != SpScanActivity.retrying) {
@@ -560,7 +553,6 @@ class BwkSpAccountRepository
       return const Ok(null);
     } catch (e) {
       _following = false;
-      _unaskedLimit = null;
       if (showedStarting) _setScanStatus(SpScanStatus.idle);
       // The scanner did not start, so the marker must not claim it did:
       // restore the one this launch replaced (or drop the one it wrote).
@@ -880,20 +872,6 @@ class BwkSpAccountRepository
     await _stopFollowing();
   }
 
-  /// A start the app decided on its own has more to scan than it may without
-  /// the user: scanning is turned off, for the user to turn back on.
-  Future<void> _refuseUnaskedCatchUp() async {
-    try {
-      // Both at once: scanning reads off from here on, and the stop goes out
-      // without waiting for that choice to reach storage.
-      await (_turnScanningOff(), _requestStop()).wait;
-    } catch (e) {
-      log.warning(
-        'SpAccountRepository: refusing a catch-up failed: ${e.runtimeType}',
-      );
-    }
-  }
-
   /// Asks the scanner to stop, without waiting for it to end. Throws what
   /// bwk throws.
   Future<void> _requestStop() async {
@@ -934,7 +912,6 @@ class BwkSpAccountRepository
 
   void _forgetFollowing() {
     _following = false;
-    _unaskedLimit = null;
     _followingEnded?.complete();
     _followingEnded = null;
   }
@@ -1085,18 +1062,7 @@ class BwkSpAccountRepository
     _setScanStatus(
       _scanStatus.after(n, now: DateTime.now(), stillWanted: _scannerWanted),
     );
-    if (n case dom.SpScanStarted(:final from, :final to)) {
-      // The first pass says how far behind the wallet really is, against the
-      // server the scanner follows.
-      final limit = _unaskedLimit;
-      _unaskedLimit = null;
-      // Both ends are scanned: from..to is to - from + 1 blocks.
-      if (limit != null && to - from + 1 > limit) {
-        unawaited(_refuseUnaskedCatchUp());
-      }
-    }
     if (n is dom.SpScanCompleted || n is dom.SpScanWaiting) {
-      _unaskedLimit = null;
       // The scanner caught up while the app is not in front: it stops here
       // instead of asking the server for blocks every two seconds. Asked
       // every time, not remembered from the moment the app left.

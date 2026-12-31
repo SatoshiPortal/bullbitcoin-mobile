@@ -2,8 +2,7 @@ import 'package:primitives/primitives.dart';
 import 'package:silent/src/domain/silent_failure.dart';
 import 'package:meta/meta.dart';
 
-/// A start the app decided on its own: the state it was decided on, and how
-/// much it may scan without the user having asked.
+/// A start the app decided on its own: the state it was decided on.
 ///
 /// The sync path reads whether a scanner runs, then asks for one; between
 /// those steps the session can be recycled or the user can turn scanning off
@@ -12,12 +11,10 @@ import 'package:meta/meta.dart';
 /// foreground and opt-in at the native boundary, without passing a callback in
 /// the request.
 ///
-/// [maxBlocks] is the month rule. Only the repository can apply it: it is the
-/// one that sees the cursor, a catch-up the user already started, and the
-/// range bwk reports against the server it follows. A wallet that was never
-/// scanned, or whose first pass is longer than [maxBlocks], is not scanned
-/// unasked: scanning is turned off instead.
-typedef SpAutomaticScanAdmission = ({int revision, int maxBlocks});
+/// A wallet that was never scanned is not scanned unasked: it needs a start
+/// height, which only the user can give, so scanning is turned off instead.
+/// Any other wallet is caught up however far behind it is.
+typedef SpAutomaticScanAdmission = ({int revision});
 
 /// The single Dart entry point to the Rust chain scan.
 ///
@@ -37,7 +34,8 @@ abstract interface class SpScanPort {
   /// is already running; what it does arrives as the scan status.
   ///
   /// Without [automatic] the user asked for it: the start is recorded on disk,
-  /// so a restart resumes the catch-up however long it is. [automatic] marks a
+  /// so a restart resumes the catch-up from the height they chose. [automatic]
+  /// marks a
   /// start the app decided on its own: the repository checks its revision
   /// before spawning anything, reports `Ok(null)` for a decision that no
   /// longer applies or that only the user may make, and records nothing.
