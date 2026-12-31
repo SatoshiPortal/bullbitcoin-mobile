@@ -2,6 +2,7 @@ import 'package:bull_logger/bull_logger.dart';
 import 'package:bull_exchange/src/payin/app_wallet_max.dart';
 import 'package:bull_exchange/src/payin/app_wallet_funds.dart';
 import 'package:bull_exchange/src/payin/app_wallet.dart';
+import 'package:bull_exchange/src/payin/payin_funds.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart' show PayinFromAppWallet;
 import 'package:fees/fees.dart';
@@ -10,12 +11,14 @@ import 'package:secrets/secrets.dart';
 import 'package:sync/sync.dart' show Coin;
 
 /// The wallets an order of [environment] can be paid from: the Bitcoin and
-/// Liquid wallets this device signs for. Null when they can't be listed.
+/// Liquid wallets this device signs for, each with its unfrozen balance.
+/// Null when they can't be listed.
 Future<List<AppWallet>?> Function() appWalletsOf({
   required WalletInventory inventory,
   required ExchangeEnvironment environment,
+  required Future<List<Coin>?> Function(String walletId) coins,
 }) => () async {
-  final listed = <AppWallet>[];
+  final listed = <Future<AppWallet>>[];
   for (final network in <Network>[
     BitcoinNetwork.fromName(environment.name),
     LiquidNetwork.fromName(environment.name),
@@ -26,13 +29,16 @@ Future<List<AppWallet>?> Function() appWalletsOf({
           if (wallet.network != network) continue;
           if (wallet.signer != WalletSigner.local) continue;
           listed.add(
-            AppWallet(
-              walletId: wallet.id,
-              rail: network is LiquidNetwork
-                  ? BtcNetwork.liquid
-                  : BtcNetwork.bitcoin,
-              label: wallet.label,
-              isDefault: wallet.isDefault,
+            _balanceOf(coins, wallet.id).then(
+              (balanceSats) => AppWallet(
+                walletId: wallet.id,
+                rail: network is LiquidNetwork
+                    ? BtcNetwork.liquid
+                    : BtcNetwork.bitcoin,
+                label: wallet.label,
+                isDefault: wallet.isDefault,
+                balanceSats: balanceSats,
+              ),
             ),
           );
         }
@@ -40,8 +46,23 @@ Future<List<AppWallet>?> Function() appWalletsOf({
         return null;
     }
   }
-  return listed;
+  return Future.wait(listed);
 };
+
+/// A wallet's unfrozen balance, in sats. Null when its coins can't be read
+/// in time: the wallets are listed without it.
+Future<int?> _balanceOf(
+  Future<List<Coin>?> Function(String walletId) coins,
+  String walletId,
+) async {
+  final unspent = await coins(walletId)
+      .timeout(payinFundsTimeout, onTimeout: () => null);
+  if (unspent == null) {
+    log.warning('Payin wallet balance unreadable');
+    return null;
+  }
+  return _sum(_unfrozen(unspent));
+}
 
 /// What [PayinFromAppWallet] holds for an order, read when Continue is
 /// pressed: its unfrozen coins, and those less a fee reserve at the
@@ -66,13 +87,8 @@ Future<AppWalletFunds> Function(PayinFromAppWallet source) appWalletFundsOf({
     log.warning('Payin funds unavailable: coins unreadable');
     return const AppWalletUnreadable();
   }
-  final spendable = [
-    for (final coin in unspent)
-      if (!coin.frozen) coin.amountSat,
-  ];
-  final balanceSats = spendable
-      .fold(BigInt.zero, (sum, sats) => sum + sats)
-      .toInt();
+  final spendable = _unfrozen(unspent);
+  final balanceSats = _sum(spendable);
   final satPerVbyte = switch (await fees.estimate(wallet.network)) {
     Ok(value: FeeOptions(fastest: RelativeFee(:final satPerKwu))) =>
       satPerKwu / 250.0,
@@ -93,6 +109,14 @@ Future<AppWalletFunds> Function(PayinFromAppWallet source) appWalletFundsOf({
     ),
   );
 };
+
+List<BigInt> _unfrozen(List<Coin> coins) => [
+  for (final coin in coins)
+    if (!coin.frozen) coin.amountSat,
+];
+
+int _sum(List<BigInt> sats) =>
+    sats.fold(BigInt.zero, (sum, coin) => sum + coin).toInt();
 
 /// What [PayinFromAppWallet] can sell now, in sats, from [funds]: read when
 /// Max is pressed, so it follows the wallet's latest sync. Null when the

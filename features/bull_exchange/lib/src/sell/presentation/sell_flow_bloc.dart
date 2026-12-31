@@ -5,6 +5,7 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:bull_exchange/src/exchange_answers.dart';
 import 'package:bull_exchange/src/payin/payin_runner.dart';
 import 'package:bull_exchange/src/payin/payin_spend_calls.dart';
+import 'package:bull_exchange/src/payin/payin_funds.dart';
 import 'package:bull_exchange/src/payout/payout_requirements_runner.dart';
 import 'package:bull_exchange/src/payin/app_wallet_funds.dart';
 import 'package:bull_exchange/src/payin/app_wallet.dart';
@@ -15,10 +16,6 @@ import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:primitives/primitives.dart';
-
-/// How long Continue waits for the wallet's funds before going on without
-/// them.
-const payinFundsTimeout = Duration(seconds: 10);
 
 /// The exchange and wallet calls of the sell flow, bound to one session.
 typedef SellFlowCalls = ({

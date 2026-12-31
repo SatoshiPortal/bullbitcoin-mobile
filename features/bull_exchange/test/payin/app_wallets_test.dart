@@ -77,6 +77,7 @@ void main() {
       final wallets = await appWalletsOf(
         inventory: inventory,
         environment: ExchangeEnvironment.mainnet,
+        coins: (_) async => null,
       )();
 
       expect(wallets, isNotNull);
@@ -89,6 +90,24 @@ void main() {
       expect(listed.last.isDefault, isTrue);
     });
 
+    test('each wallet comes with its unfrozen balance, when read', () async {
+      list(BitcoinNetwork.mainnet, [
+        _wallet('b-1', BitcoinNetwork.mainnet),
+        _wallet('unread', BitcoinNetwork.mainnet),
+      ]);
+      list(LiquidNetwork.mainnet, const []);
+
+      final wallets = await appWalletsOf(
+        inventory: inventory,
+        environment: ExchangeEnvironment.mainnet,
+        coins: (id) async => id == 'b-1'
+            ? [_coin(100000), _coin(50000), _coin(900000, frozen: true)]
+            : null,
+      )();
+
+      expect(wallets?.map((w) => w.balanceSats), [150000, null]);
+    });
+
     test('the testnet exchange reads the testnet wallets', () async {
       list(BitcoinNetwork.testnet, [_wallet('t-1', BitcoinNetwork.testnet)]);
       list(LiquidNetwork.testnet, const []);
@@ -96,6 +115,7 @@ void main() {
       final wallets = await appWalletsOf(
         inventory: inventory,
         environment: ExchangeEnvironment.testnet,
+        coins: (_) async => null,
       )();
 
       expect(wallets?.single.walletId, 't-1');
@@ -110,6 +130,7 @@ void main() {
       final wallets = await appWalletsOf(
         inventory: inventory,
         environment: ExchangeEnvironment.mainnet,
+        coins: (_) async => null,
       )();
 
       expect(wallets, isNull);

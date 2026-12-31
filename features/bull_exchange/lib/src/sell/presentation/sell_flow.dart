@@ -104,14 +104,20 @@ final class SellOpen {
   final ExchangeSession session;
   final SellContext context;
 
-  const SellOpen(this.session, this.context);
+  /// The user picked the source: the amount no longer changes it.
+  final bool sourcePicked;
+
+  const SellOpen(this.session, this.context, {this.sourcePicked = false});
 
   @override
   bool operator ==(Object other) =>
-      other is SellOpen && other.session == session && other.context == context;
+      other is SellOpen &&
+      other.session == session &&
+      other.context == context &&
+      other.sourcePicked == sourcePicked;
 
   @override
-  int get hashCode => Object.hash(session, context);
+  int get hashCode => Object.hash(session, context, sourcePicked);
 }
 
 /// Where the sale's fiat goes.
@@ -816,7 +822,15 @@ SellFlowNext _amount(SellAmount state, SellFlowEvent event) => switch (event) {
             AmountFundingDetour() ||
             AmountSessionRejected(),
         PayinFromAppWallet() || PayinFromExternal() || null,
-      ) => _amountNext(state.open, next, state.source),
+      ) => _amountNext(
+        state.open,
+        next,
+        state.open.context.wallets.sourceFor(
+          next.state,
+          current: state.source,
+          picked: state.open.sourcePicked,
+        ),
+      ),
     },
   ),
   // Only the answer for the Continue being checked lands: an edit, another
@@ -846,7 +860,8 @@ SellFlowNext _amount(SellAmount state, SellFlowEvent event) => switch (event) {
       ),
     },
   SellSourcePicked(:final source) =>
-    payinSourceAllowed(source) && source != state.source
+    payinSourceAllowed(source) &&
+            (source != state.source || !state.open.sourcePicked)
         ? _sourceChanged(state, source)
         : SellFlowNext.stay(state),
   SellMaxPressed() => switch ((state.source, state.amount)) {
@@ -915,7 +930,13 @@ SellFlowNext _amount(SellAmount state, SellFlowEvent event) => switch (event) {
 /// Another source: the amount typed stays, as the user meant it; whether
 /// the new wallet can pay it is checked on Continue.
 SellFlowNext _sourceChanged(SellAmount state, PayinSource source) =>
-    SellFlowNext(SellAmount(state.open, state.amount, source));
+    SellFlowNext(
+      SellAmount(
+        SellOpen(state.open.session, state.open.context, sourcePicked: true),
+        state.amount,
+        source,
+      ),
+    );
 
 /// The draft being edited, if [amount] is editing one.
 AmountDraft? _editing(AmountEntryState amount) =>
@@ -932,7 +953,11 @@ SellFlowNext _detourReturned(SellAmount state, SellContext context) {
       ? reopened.wallets.initialSource
       : source;
   return _amountNext(
-    SellOpen(state.open.session, reopened),
+    SellOpen(
+      state.open.session,
+      reopened,
+      sourcePicked: state.open.sourcePicked,
+    ),
     transitionAmountEntry(
       sellAmountPolicy,
       state.amount,
@@ -947,10 +972,10 @@ SellFlowNext _detourReturned(SellAmount state, SellContext context) {
 /// down, so it never asks for more than the wallet holds at that rate; with
 /// no rate yet it falls back to bitcoin.
 SellFlowNext _enterMax(SellAmount state, int sats) {
-  var next = SellFlowNext(SellAmount(state.open, state.amount, state.source));
-  final effects = <SellFlowEffect>[];
+  var next = AmountEntryNext(state.amount);
+  final effects = <AmountEntryEffect>[];
   void apply(AmountEntryEvent event) {
-    final stepped = transitionSellFlow(next.state, SellAmountChanged(event));
+    final stepped = transitionAmountEntry(sellAmountPolicy, next.state, event);
     effects.addAll(stepped.effects);
     next = stepped;
   }
@@ -970,7 +995,13 @@ SellFlowNext _enterMax(SellAmount state, int sats) {
   } else {
     apply(AmountTyped(_bitcoinText(sats)));
   }
-  return SellFlowNext(next.state, effects);
+  // Max is this wallet's: its amount goes to the step itself, so it never
+  // picks another one.
+  return _amountNext(
+    state.open,
+    AmountEntryNext(next.state, effects),
+    state.source,
+  );
 }
 
 /// [sats] at [fiatPerBitcoin], rounded down to [market]'s decimals.
@@ -997,7 +1028,11 @@ SellFlowNext _amountRefused(
   SellRequest request,
   ExchangeOrderLimit limit,
 ) {
-  final learned = SellOpen(open.session, open.context.withExchangeLimit(limit));
+  final learned = SellOpen(
+    open.session,
+    open.context.withExchangeLimit(limit),
+    sourcePicked: open.sourcePicked,
+  );
   return _amountNext(
     learned,
     transitionAmountEntry(

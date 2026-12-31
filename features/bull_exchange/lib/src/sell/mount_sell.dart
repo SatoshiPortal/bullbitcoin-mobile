@@ -43,6 +43,7 @@ GoRoute mountSell(ExchangePayinHost host) => GoRoute(
           sellWallets: appWalletsOf(
             inventory: host.inventory(),
             environment: session.environment,
+            coins: wallets.coins,
           ),
           sellMax: appWalletMaxOf(funds),
           sellFunds: funds,

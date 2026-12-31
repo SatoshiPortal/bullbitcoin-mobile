@@ -1,6 +1,10 @@
 import 'package:exchange/steps.dart';
 import 'package:meta/meta.dart';
 
+/// How long an app wallet's coins are waited for before going on without
+/// them.
+const payinFundsTimeout = Duration(seconds: 10);
+
 /// What the amount step knows of the picked app wallet's funds: Continue
 /// reads them before the order, so an order the wallet cannot pay is caught
 /// on the amount and not after the order is placed.

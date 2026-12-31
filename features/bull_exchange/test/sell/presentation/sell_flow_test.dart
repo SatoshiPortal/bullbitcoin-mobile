@@ -72,6 +72,8 @@ const _moves = <(String, String), Type>{
   ('amount', 'amount'): SellAmount,
   ('amount', 'back'): SellClosed,
   ('amount', 'session'): SellSessionEnded,
+  // Picking the preselected wallet keeps it whatever the amount.
+  ('amount', 'source'): SellAmount,
   ('amount', 'external'): SellAmount,
   ('amount', 'max'): SellAmount,
   ('amount', 'maxRead'): SellAmount,
@@ -524,6 +526,81 @@ void main() {
         (picked as SellPayoutPick).source,
         const PayinFromExternal(BtcNetwork.bitcoin),
       );
+    });
+
+    group('follows the amount', () {
+      const liquid = AppWallet(
+        walletId: 'l-1',
+        rail: BtcNetwork.liquid,
+        isDefault: true,
+        balanceSats: 30000,
+      );
+      const bitcoin = AppWallet(
+        walletId: 'b-1',
+        rail: BtcNetwork.bitcoin,
+        isDefault: true,
+        balanceSats: 500000,
+      );
+      // 10 CAD is 20 000 sats at 50 000 CAD/BTC.
+      final start = applySell(opened(const [bitcoin, liquid]), const [
+        SellAmountChanged(
+          AmountRateArrived(ExchangeCatalog.cad, ReadGot(50000.0)),
+        ),
+      ]);
+      PayinSource? sourceOf(SellFlowState state) =>
+          (state as SellAmount).source;
+      SellFlowState typed(SellFlowState state, String text) =>
+          applySell(state, [SellAmountChanged(AmountTyped(text))]);
+
+      test('Liquid while it covers, else Bitcoin, and back', () {
+        expect(sourceOf(start), liquid.source);
+        expect(sourceOf(typed(start, '10')), liquid.source);
+        final over = typed(start, '100');
+        expect(sourceOf(over), bitcoin.source);
+        expect(sourceOf(typed(over, '10')), liquid.source);
+      });
+
+      test('an amount no wallet covers keeps the source', () {
+        expect(sourceOf(typed(start, '1000')), liquid.source);
+        expect(sourceOf(typed(typed(start, '100'), '1000')), bitcoin.source);
+      });
+
+      test('a wallet the user picked stays, the preselected one too', () {
+        for (final wallet in const [bitcoin, liquid]) {
+          final picked = applySell(start, [SellSourcePicked(wallet.source)]);
+          expect(sourceOf(typed(picked, '10')), wallet.source);
+          expect(sourceOf(typed(picked, '100')), wallet.source);
+        }
+        const external = PayinFromExternal(BtcNetwork.bitcoin);
+        final outside = applySell(start, const [SellSourcePicked(external)]);
+        expect(sourceOf(typed(outside, '10')), external);
+      });
+
+      test('it stays after going on and Back', () {
+        final checking = applySell(typed(start, '10'), [
+          SellSourcePicked(bitcoin.source),
+          const SellAmountChanged(AmountContinuePressed()),
+        ]) as SellAmount;
+        final back = applySell(checking, [
+          SellFundsRead(
+            bitcoin.source,
+            (checking.funds as PayinFundsChecking).amount,
+            const AppWalletBalance(balanceSats: 500000, maxSats: 490000),
+          ),
+          const SellBackPressed(),
+        ]);
+        expect(sourceOf(typed(back, '5')), bitcoin.source);
+      });
+
+      test('Max keeps the wallet it was read for', () {
+        final onBitcoin = typed(start, '100') as SellAmount;
+        final draft = (onBitcoin.amount as AmountEditing).draft;
+        final maxed = applySell(onBitcoin, [
+          const SellMaxPressed(),
+          SellMaxRead(bitcoin.source, draft, 20000),
+        ]);
+        expect(sourceOf(maxed), bitcoin.source);
+      });
     });
 
     AmountDraft draftOf(SellFlowState state) =>

@@ -288,6 +288,42 @@ AmountPolicy _policy({
 );
 
 void main() {
+  group('amountDraftSats', () {
+    int? sats(
+      String text, {
+      AmountUnit unit = AmountUnit.fiat,
+      RateQuote quote = const RateReady(_rate),
+    }) => amountDraftSats(
+      AmountDraft(market: _cad, text: text, unit: unit),
+      quote,
+    );
+
+    test('fiat goes through the rate on screen', () {
+      expect(sats('100'), 200000);
+      expect(sats('100', quote: const RateLoading(_cad)), isNull);
+      expect(sats('100', quote: const RateFailed(_cad, _unreachable)), isNull);
+      // Another market's rate, still held after a currency change.
+      expect(
+        sats('100', quote: const RateReady(MarketRate(_eur, 50000))),
+        isNull,
+      );
+    });
+
+    test('bitcoin needs no rate', () {
+      expect(
+        sats('0.001', unit: AmountUnit.bitcoin, quote: const RateLoading(_cad)),
+        100000,
+      );
+    });
+
+    test('no positive number asks for nothing', () {
+      for (final unit in AmountUnit.values) {
+        expect(sats('', unit: unit), isNull);
+        expect(sats('0', unit: unit), isNull);
+      }
+    });
+  });
+
   group('table', () {
     test('covers every state and event', () {
       expect(_table.keys, _states);
