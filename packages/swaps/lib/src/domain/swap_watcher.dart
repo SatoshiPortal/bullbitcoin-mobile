@@ -47,6 +47,13 @@ class SwapWatcher {
     this._requestBudget = const Duration(milliseconds: 100),
     this._retryDelay = const Duration(seconds: 9),
     this._lockupRetryDelays = const [
+      Duration(seconds: 1),
+      Duration(seconds: 1),
+      Duration(seconds: 1),
+      Duration(seconds: 1),
+      Duration(seconds: 1),
+      Duration(seconds: 1),
+      Duration(seconds: 2),
       Duration(seconds: 2),
       Duration(seconds: 4),
       Duration(seconds: 8),

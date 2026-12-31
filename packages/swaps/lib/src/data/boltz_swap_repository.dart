@@ -2519,6 +2519,17 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
                           : null,
                       electrum: connection,
                     );
+                final quoted = swap.fees?.claimFee;
+                final usesQuote =
+                    !scriptPathOnly &&
+                    !replaceRefused &&
+                    quoted != null &&
+                    quoted > 0;
+                final cooperativeSizeOrError = usesQuote
+                    ? size(
+                        cooperative: true,
+                      ).then<Object>((value) => value, onError: (Object e) => e)
+                    : null;
                 final scriptPathSize = await size(cooperative: false);
                 final amountSat = _amountSatOrNull(swap);
                 final capBase = amountSat != null && amountSat > 0
@@ -2531,18 +2542,15 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
                   relayMinimumFloor: true,
                 );
                 final liveRate = fees / scriptPathSize;
-                final quoted = swap.fees?.claimFee;
-                if (scriptPathOnly ||
-                    replaceRefused ||
-                    quoted == null ||
-                    quoted <= 0) {
+                if (quoted == null || cooperativeSizeOrError == null) {
                   return boltz.TxFee.relative(liveRate);
                 }
-                final int cooperativeSize;
-                try {
-                  cooperativeSize = await size(cooperative: true);
-                } catch (e) {
-                  if (e is SwapsFailure) rethrow;
+                final cooperativeSize = switch (await cooperativeSizeOrError) {
+                  final int measured => measured,
+                  final SwapsFailure failure => throw failure,
+                  _ => null,
+                };
+                if (cooperativeSize == null) {
                   return boltz.TxFee.relative(liveRate);
                 }
                 if (cooperativeSize <= 0) {
