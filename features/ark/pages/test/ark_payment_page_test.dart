@@ -1,8 +1,9 @@
 import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullAmountInput, BullCopyField, BullValueLink;
-import 'package:flutter/widgets.dart' show EditableText, Locale;
+    show BullAmountInput, BullCopyField, BullSpacing;
+import 'package:flutter/widgets.dart' show EditableText, Locale, ValueChanged;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/services.dart';
 
 import 'ark_test_app.dart';
 
@@ -54,14 +55,17 @@ void main() {
     bool hidden = false,
     int balance = 200000,
     ArkFiat? fiat,
+    String input = '',
+    ArkRequestFailure? failure,
+    ValueChanged<String>? onAmount,
   }) => ArkPaymentPage(
     data: ArkPaymentData(
       step: ArkPaymentPageStep.amount,
       editable: true,
       unavailable: false,
       scanFailed: false,
-      failure: null,
-      input: '',
+      failure: failure,
+      input: input,
       destination: 'ark-demo',
       balanceSats: BigInt.from(balance),
       hidden: hidden,
@@ -73,42 +77,104 @@ void main() {
     onScan: () {},
     onContinue: () {},
     onAddress: (_) {},
-    onAmount: (_) {},
+    onAmount: onAmount ?? (_) {},
   );
 
-  testWidgets('the amount step labels the source and aligns its fiat caption', (
+  testWidgets('pay forwards consecutive edits before the host rebuilds', (
+    tester,
+  ) async {
+    final changes = <String>[];
+    await mountArk(tester, amountPage(input: '100', onAmount: changes.add));
+    await tester.showKeyboard(find.byType(EditableText));
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(text: '1000'),
+    );
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(text: '100'),
+    );
+    expect(changes, ['1000', '100']);
+  });
+
+  testWidgets(
+    'the amount step uses hero amount, plain-text source, and pins Continue',
+    (tester) async {
+      await mountArk(
+        tester,
+        amountPage(fiat: const ArkFiat(value: 25, currencyCode: 'USD')),
+      );
+      expect(find.byType(BullCopyField), findsNothing);
+      expect(find.text('Wallet:'), findsOneWidget);
+      expect(find.text('Ark'), findsOneWidget);
+      final amount = tester.widget<BullAmountInput>(
+        find.byType(BullAmountInput),
+      );
+      expect(amount.hero, isTrue);
+      expect(find.text('AMOUNT'), findsNothing);
+      expect(find.text('≈ 25.00 USD'), findsOneWidget);
+      expect(find.bySemanticsLabel('Max'), findsOneWidget);
+      expect(
+        find.text('Max requires a current payment fee quote.'),
+        findsOneWidget,
+      );
+      final continueRect = tester.getRect(find.bySemanticsLabel('Continue'));
+      final viewportHeight =
+          tester.view.physicalSize.height / tester.view.devicePixelRatio;
+      expect(
+        continueRect.bottom,
+        moreOrLessEquals(viewportHeight - BullSpacing.md, epsilon: 1),
+      );
+    },
+  );
+
+  testWidgets('the balance follows the privacy setting', (tester) async {
+    await mountArk(tester, amountPage(hidden: true));
+    expect(find.textContaining('••••'), findsOneWidget);
+    expect(find.textContaining('200,000'), findsNothing);
+  });
+
+  testWidgets('pay keeps the focused amount above Continue through rejection', (
     tester,
   ) async {
     await mountArk(
       tester,
       amountPage(fiat: const ArkFiat(value: 25, currencyCode: 'USD')),
+      size: arkKeyboardViewport,
     );
-    final source = find.byType(BullCopyField);
-    expect(
-      find.descendant(of: source, matching: find.text('FROM')),
-      findsOneWidget,
+    await tester.showKeyboard(find.byType(EditableText));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 200);
+    await tester.pumpAndSettle();
+    expectArkAmountAboveAction(tester, 'Continue');
+    await mountArk(
+      tester,
+      amountPage(failure: const ArkRequestFailed('Payment rejected')),
+      size: arkKeyboardViewport,
     );
-    expect(
-      find.descendant(of: source, matching: find.text('Ark')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: source, matching: find.byType(BullValueLink)),
-      findsNothing,
-    );
-    final equivalent = find.text('≈ 25.00 USD');
-    expect(equivalent, findsOneWidget);
-    expect(
-      tester.getTopLeft(equivalent).dx,
-      tester.getTopLeft(find.byType(BullAmountInput)).dx,
-    );
+    await tester.pumpAndSettle();
+    expect(find.text('Payment rejected'), findsOneWidget);
+    expectArkAmountAboveAction(tester, 'Continue');
   });
 
-  testWidgets('the balance follows the privacy setting', (tester) async {
-    await mountArk(tester, amountPage(hidden: true));
-    expect(find.text('••••'), findsOneWidget);
-    expect(find.textContaining('200,000'), findsNothing);
-  });
+  for (final grouped in [false, true]) {
+    testWidgets(
+      grouped
+          ? 'pay: a grouped paste is refused and keeps the previous amount'
+          : 'pay accepts a pasted sats amount as raw digits',
+      (tester) async {
+        final changes = <String>[];
+        await mountArk(tester, amountPage(onAmount: changes.add));
+        await tester.enterText(find.byType(EditableText), '42');
+        await pasteArkAmount(tester, grouped ? '12,345' : '12345');
+        expect(changes, grouped ? ['42'] : ['42', '12345']);
+        expect(
+          tester
+              .widget<BullAmountInput>(find.byType(BullAmountInput))
+              .amountController
+              .text,
+          grouped ? '42' : '12345',
+        );
+      },
+    );
+  }
 
   for (final locale in arkAmountLocales) {
     testWidgets('the balance keeps ASCII digits in $locale', (tester) async {

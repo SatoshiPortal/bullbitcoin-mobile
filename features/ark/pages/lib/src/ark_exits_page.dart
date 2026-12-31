@@ -55,27 +55,18 @@ class ArkExitsPage extends StatelessWidget {
     final exit = detail;
     return BullScaffold(
       backgroundColor: context.bull.background,
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            BullSpacing.page,
-            BullSpacing.xs,
-            BullSpacing.page,
-            BullSpacing.lg,
-          ),
-          child: detail == null
-              ? BullButton.primary(
-                  label: loc.arkStartEmergencyExit,
-                  uppercase: true,
-                  onPressed: data.available ? onNewExit : null,
-                )
-              : BullButton.primary(
-                  label: loc.arkExitDone,
-                  uppercase: true,
-                  onPressed: onBack,
-                ),
-        ),
+      bottomNavigationBar: BullPinnedActions.bar(
+        actions: detail == null
+            ? BullButton.primary(
+                label: loc.arkStartEmergencyExit,
+                uppercase: true,
+                onPressed: data.available ? onNewExit : null,
+              )
+            : BullButton.primary(
+                label: loc.arkExitDone,
+                uppercase: true,
+                onPressed: onBack,
+              ),
       ),
       body: SafeArea(
         child: Column(

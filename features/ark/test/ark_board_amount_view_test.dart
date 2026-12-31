@@ -1,4 +1,5 @@
 import 'package:ark/ark.dart';
+import 'package:ark_pages/ark_pages.dart' show ArkBoardAmountPage;
 import 'package:bull_ark/src/domain/ark_display_data_port.dart';
 import 'package:bull_ark/src/views/ark_board_amount_view.dart';
 import 'package:bull_ui/bull_ui.dart'
@@ -26,8 +27,7 @@ BullButton review(WidgetTester tester) => tester.widget<BullButton>(
 BullAmountInput input(WidgetTester tester) =>
     tester.widget<BullAmountInput>(find.byType(BullAmountInput));
 void Function(String) editor(WidgetTester tester) =>
-    input(tester).onRawChanged ??
-    (throw StateError('Expected the amount editor'));
+    tester.widget<ArkBoardAmountPage>(find.byType(ArkBoardAmountPage)).onEdit;
 Future<void> edit(WidgetTester tester, String raw) async {
   editor(tester)(raw); // Bypass formatters to exercise full validation.
   await tester.pump();

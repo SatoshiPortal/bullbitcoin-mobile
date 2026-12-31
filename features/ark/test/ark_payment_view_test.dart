@@ -85,11 +85,8 @@ BullButton action(WidgetTester tester, String label) {
   final field = tester.widget<BullAmountInput>(
     find.byKey(const ValueKey('ark-payment-amount')),
   );
-  return (
-    value: field.amountController.text,
-    onChanged:
-        field.onRawChanged ?? (throw StateError('Expected the amount editor')),
-  );
+  final page = tester.widget<ArkPaymentPage>(find.byType(ArkPaymentPage));
+  return (value: field.amountController.text, onChanged: page.onAmount);
 }
 
 /// The destination field's scan action.

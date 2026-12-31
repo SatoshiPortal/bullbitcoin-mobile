@@ -70,35 +70,26 @@ class ArkExitRequestPage extends StatelessWidget {
         : loc.arkExitAvailableValue;
     return BullScaffold(
       backgroundColor: context.bull.background,
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            BullSpacing.md,
-            BullSpacing.xs,
-            BullSpacing.md,
-            BullSpacing.lg,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              BullButton.primary(
-                label: confirm,
-                uppercase: true,
-                onPressed: data.ready ? onContinue : null,
+      bottomNavigationBar: BullPinnedActions.bar(
+        actions: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BullButton.primary(
+              label: confirm,
+              uppercase: true,
+              onPressed: data.ready ? onContinue : null,
+            ),
+            if (!data.claim && data.ids.isEmpty) ...[
+              const Gap(BullSpacing.xs),
+              BullText(
+                loc.arkExitChooseAtLeastOne,
+                role: BullTextRole.caption,
+                color: context.bull.textMuted,
+                textAlign: TextAlign.center,
               ),
-              if (!data.claim && data.ids.isEmpty) ...[
-                const Gap(BullSpacing.xs),
-                BullText(
-                  loc.arkExitChooseAtLeastOne,
-                  role: BullTextRole.caption,
-                  color: context.bull.textMuted,
-                  textAlign: TextAlign.center,
-                ),
-              ],
             ],
-          ),
+          ],
         ),
       ),
       body: SafeArea(

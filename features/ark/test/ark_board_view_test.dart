@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:ark/ark.dart'
     show ArkOperation, ArkOperationKind, ArkOperationStatus;
-import 'package:ark_pages/ark_pages.dart' show ArkBoardPage, ArkReviewFact;
+import 'package:ark_pages/ark_pages.dart'
+    show ArkBoardAmountPage, ArkBoardPage, ArkReviewFact;
 import 'package:bull_ark/ark_setup.dart'
     show
         ArkBoardBelowMinimumFailure,
@@ -131,22 +132,16 @@ void main() {
       rig.funding
         ..prepared = Ok(prepared(amount: minimum))
         ..observed = Ok(prepared(amount: minimum));
-      final field = tester.widget<BullAmountInput>(
-        find.byType(BullAmountInput),
-      );
       // The refused minimum is now checked while typing.
-      final edit =
-          field.onRawChanged ??
-          (throw StateError('Expected the amount editor'));
+      final edit = tester
+          .widget<ArkBoardAmountPage>(find.byType(ArkBoardAmountPage))
+          .onEdit;
       edit('1000');
       await tester.pump();
       expect(button(tester, 'Continue').disabled, true);
-      final updated = tester.widget<BullAmountInput>(
-        find.byType(BullAmountInput),
-      );
-      final editUpdated =
-          updated.onRawChanged ??
-          (throw StateError('Expected the amount editor'));
+      final editUpdated = tester
+          .widget<ArkBoardAmountPage>(find.byType(ArkBoardAmountPage))
+          .onEdit;
       editUpdated('$minimum');
       await tester.pump();
       button(tester, 'Continue').onPressed();
@@ -541,9 +536,9 @@ void main() {
     final gate = rig.funding.gate = Completer<void>();
     await tester.pumpWidget(app(rig.screen));
     await tester.pumpAndSettle();
-    final field = tester.widget<BullAmountInput>(find.byType(BullAmountInput));
-    final edit =
-        field.onRawChanged ?? (throw StateError('Expected the amount editor'));
+    final edit = tester
+        .widget<ArkBoardAmountPage>(find.byType(ArkBoardAmountPage))
+        .onEdit;
     edit('1000');
     await tester.pump();
     button(tester, 'Continue').onPressed();

@@ -1,8 +1,7 @@
 import 'package:ark/ark.dart';
 import 'package:bull_ark/src/domain/ark_display_data_port.dart';
 import 'package:bull_ark/src/views/ark_board_amount_view.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullAmountInput, BullButton, BullFieldAction;
+import 'package:bull_ui/bull_ui.dart' show BullAmountInput, BullButton;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show EditableText, Size;
 import 'package:primitives/primitives.dart';
@@ -74,21 +73,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('184,250 sats'), findsOneWidget);
     final amount = find.byType(BullAmountInput);
-    final maximum = find.descendant(
-      of: amount,
-      matching: find.byType(BullFieldAction),
-    );
-    expect(
-      find.descendant(of: maximum, matching: find.text('MAX')),
-      findsOneWidget,
-    );
-    expect(tester.widget<BullFieldAction>(maximum).onPressed, isNull);
+    final maximum = find.bySemanticsLabel('Max');
+    expect(maximum, findsOneWidget);
     final semantics = tester.ensureSemantics();
     try {
       await tester.pump();
       expect(
         tester.getSemantics(maximum),
-        isSemantics(isButton: true, hasEnabledState: true, isEnabled: false),
+        isSemantics(
+          label: 'Max',
+          isButton: true,
+          hasEnabledState: true,
+          isEnabled: false,
+        ),
       );
       await tester.tap(maximum, warnIfMissed: false);
       await tester.pump();

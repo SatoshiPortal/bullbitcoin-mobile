@@ -1,5 +1,5 @@
 import 'package:ark_pages/ark_pages.dart';
-import 'package:bull_ui/bull_ui.dart' show BullCheckbox;
+import 'package:bull_ui/bull_ui.dart' show BullCheckbox, BullSpacing;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'ark_test_app.dart';
@@ -111,5 +111,57 @@ void main() {
     expect(find.textContaining('198,800'), findsNothing);
     // The value, the total, the broadcast fee, the claim fee and the net.
     expect(find.text('••••'), findsNWidgets(5));
+  });
+
+  testWidgets('primary action stays pinned at viewport bottom with long list', (
+    tester,
+  ) async {
+    final eligible = [
+      for (var i = 0; i < 20; i++)
+        ArkExitChoiceData(
+          id: 'vtxo-$i',
+          sats: BigInt.from(10000 + i),
+          blocksLeft: 100 + i,
+          selected: i == 0,
+        ),
+    ];
+    await mountArk(
+      tester,
+      ArkExitRequestPage(
+        data: ArkExitRequestData(
+          claim: false,
+          ready: true,
+          selectedOnly: true,
+          consumed: false,
+          ids: const ['vtxo-0'],
+          valueSats: BigInt.from(10000),
+          hidden: false,
+          destination: '',
+          maximum: '',
+          eligible: eligible,
+          fees: ArkExitEstimateData(
+            loading: false,
+            totalSats: BigInt.from(400),
+            failure: null,
+            breakdown: null,
+          ),
+        ),
+        onBack: () {},
+        onContinue: () {},
+        onSelectMode: (_) {},
+        onSelectAll: (_) {},
+        onSelectVtxo: (_, _) {},
+        onDestination: (_) {},
+        onMaximum: (_) {},
+      ),
+    );
+    final action = find.bySemanticsLabel('Review exit');
+    expect(action, findsOneWidget);
+    final viewportHeight =
+        tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    expect(
+      tester.getRect(action).bottom,
+      moreOrLessEquals(viewportHeight - BullSpacing.md, epsilon: 1),
+    );
   });
 }

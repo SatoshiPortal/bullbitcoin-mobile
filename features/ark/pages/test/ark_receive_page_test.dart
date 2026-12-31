@@ -1,14 +1,60 @@
 import 'package:ark_pages/ark_pages.dart';
-import 'package:bull_ui/bull_ui.dart' show BullAmountInput, BullValueSheet;
+import 'package:bull_ui/bull_ui.dart'
+    show BullAmountInput, BullAmountUnitToggle, BullValueSheet;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show EditableText;
+import 'package:material_ui/material_ui.dart' show EditableText, ValueChanged;
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 import 'ark_test_app.dart';
 
 void main() {
+  ArkReceivePage lightning({
+    bool loading = false,
+    ArkRequestFailure? failure,
+    ValueChanged<String>? onAmount,
+  }) => ArkReceivePage(
+    data: ArkReceiveData(
+      lightning: true,
+      loading: loading,
+      destination: null,
+      destinationKind: null,
+      failure: failure,
+      hidden: false,
+    ),
+    amountInput: ArkReceiveAmountField(
+      input: '25000',
+      readOnly: loading,
+      equivalent: const ArkFiat(value: 25, currencyCode: 'USD'),
+      onAmountChanged: onAmount ?? (_) {},
+    ),
+    onBack: () {},
+    onSelect: (_) {},
+    onGenerate: () {},
+  );
+
   testWidgets(
-    'Lightning amount has one boxed label and one approximation sign',
+    'a failed invoice preserves the selected denomination and editor',
+    (tester) async {
+      final unit = find.byType(BullAmountUnitToggle);
+      final editor = find.byType(EditableText);
+      await mountArk(tester, lightning());
+      await tester.tap(unit);
+      await tester.pump();
+      expect(tester.widget<BullAmountUnitToggle>(unit).unit, BitcoinUnit.btc);
+      await tester.showKeyboard(editor);
+      final focus = tester.widget<EditableText>(editor).focusNode;
+      expect(focus.hasFocus, isTrue);
+      await mountArk(tester, lightning(loading: true));
+      await mountArk(tester, lightning(failure: const ArkRequestRejected()));
+      expect(tester.widget<BullAmountUnitToggle>(unit).unit, BitcoinUnit.btc);
+      expect(tester.widget<EditableText>(editor).focusNode, same(focus));
+      expect(focus.hasFocus, isTrue);
+    },
+  );
+
+  testWidgets(
+    'Lightning amount uses hero input without boxed label and one approximation sign',
     (tester) async {
       await mountArk(
         tester,
@@ -32,22 +78,58 @@ void main() {
           onGenerate: null,
         ),
       );
-      final box = find.byType(BullAmountInput);
-      final caption = tester.getRect(find.text('AMOUNT'));
-      expect(tester.getRect(box).contains(caption.center), isTrue);
-      expect(
-        caption.bottom,
-        lessThan(tester.getTopLeft(find.byType(EditableText)).dy),
+      final input = tester.widget<BullAmountInput>(
+        find.byType(BullAmountInput),
       );
+      expect(input.hero, isTrue);
+      expect(find.text('AMOUNT'), findsNothing);
       expect(find.text('Amount'), findsNothing);
+      expect(find.byType(EditableText), findsOneWidget);
       expect(find.text('≈ 25.00 USD'), findsOneWidget);
-      expect(
-        tester.getTopLeft(find.text('≈ 25.00 USD')).dx,
-        tester.getTopLeft(box).dx,
-      );
       expect(find.textContaining('≈ ~'), findsNothing);
     },
   );
+
+  testWidgets(
+    'receive keeps the focused amount above Generate through rejection',
+    (tester) async {
+      await mountArk(tester, lightning(), size: arkKeyboardViewport);
+      await tester.showKeyboard(find.byType(EditableText));
+      tester.view.viewInsets = const FakeViewPadding(bottom: 200);
+      await tester.pumpAndSettle();
+      expectArkAmountAboveAction(tester, 'Create request');
+      await mountArk(
+        tester,
+        lightning(failure: const ArkRequestFailed('Invoice rejected')),
+        size: arkKeyboardViewport,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Invoice rejected'), findsOneWidget);
+      expectArkAmountAboveAction(tester, 'Create request');
+    },
+  );
+
+  for (final grouped in [false, true]) {
+    testWidgets(
+      grouped
+          ? 'receive: a grouped paste is refused and keeps the previous amount'
+          : 'receive accepts a pasted sats amount as raw digits',
+      (tester) async {
+        final changes = <String>[];
+        await mountArk(tester, lightning(onAmount: changes.add));
+        await tester.enterText(find.byType(EditableText), '42');
+        await pasteArkAmount(tester, grouped ? '12,345' : '12345');
+        expect(changes, grouped ? ['42'] : ['42', '12345']);
+        expect(
+          tester
+              .widget<BullAmountInput>(find.byType(BullAmountInput))
+              .amountController
+              .text,
+          grouped ? '42' : '12345',
+        );
+      },
+    );
+  }
 
   testWidgets(
     'receive displays a labelled QR, opens its address and copies it',

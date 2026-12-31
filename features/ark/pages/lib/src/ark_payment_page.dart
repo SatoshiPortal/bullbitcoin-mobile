@@ -1,4 +1,14 @@
+import 'dart:math' as math;
+
 import 'package:bull_ui/bull_ui.dart';
+import 'package:flutter/widgets.dart'
+    show
+        BoxConstraints,
+        ConstrainedBox,
+        LayoutBuilder,
+        MediaQuery,
+        WrapAlignment,
+        WrapCrossAlignment;
 import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 import '../generated/l10n/ark_localizations.dart';
@@ -98,14 +108,7 @@ class ArkPaymentPage extends StatelessWidget {
     }
     return BullScaffold(
       backgroundColor: context.bull.background,
-      bottomNavigationBar: data.step == ArkPaymentPageStep.amount
-          ? _footer(
-              BullButton.primary(
-                label: loc.arkContinueAction,
-                onPressed: onContinue,
-              ),
-            )
-          : null,
+      resizeToAvoidBottomInset: true,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -116,6 +119,12 @@ class ArkPaymentPage extends StatelessWidget {
                   ? _addressForm(context, loc)
                   : _amountForm(context, loc),
             ),
+            BullPinnedActions.bar(
+              actions: BullButton.primary(
+                label: loc.arkContinueAction,
+                onPressed: onContinue,
+              ),
+            ),
           ],
         ),
       ),
@@ -124,88 +133,139 @@ class ArkPaymentPage extends StatelessWidget {
 
   Widget _addressForm(BuildContext context, ArkLocalizations loc) {
     // The destination editor supports native paste and a named scan action.
-    return Column(
-      children: [
-        Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-              BullSpacing.md,
-              BullSpacing.xl,
-              BullSpacing.md,
-              BullSpacing.md,
-            ),
-            child: BullPaymentDestinationInput(
-              key: const ValueKey('ark-payment-address'),
-              label: loc.arkRecipientAddress,
-              value: data.destination,
-              hint: loc.arkPaymentAddressHint,
-              enabled: data.editable,
-              onChanged: onAddress,
-              scanLabel: loc.arkPaymentScan,
-              onScan: onScan,
-              error: data.failure?.text(context),
-              helper: data.scanFailed ? loc.arkCameraUnavailable : null,
-            ),
-          ),
-        ),
-        _footer(
-          BullButton.primary(
-            label: loc.arkContinueAction,
-            onPressed: onContinue,
-          ),
-        ),
-      ],
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+        BullSpacing.md,
+        BullSpacing.xl,
+        BullSpacing.md,
+        BullSpacing.md,
+      ),
+      child: BullPaymentDestinationInput(
+        key: const ValueKey('ark-payment-address'),
+        label: loc.arkRecipientAddress,
+        value: data.destination,
+        hint: loc.arkPaymentAddressHint,
+        enabled: data.editable,
+        onChanged: onAddress,
+        scanLabel: loc.arkPaymentScan,
+        onScan: onScan,
+        error: data.failure?.text(context),
+        helper: data.scanFailed ? loc.arkCameraUnavailable : null,
+      ),
     );
   }
 
   Widget _amountForm(BuildContext context, ArkLocalizations loc) {
     final equivalent = fiat?.text(context);
-    return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: BullSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Ark pays only from its own balance: the source is stated, not picked.
-          BullCopyField(
-            label: loc.arkFromLabel,
-            text: loc.arkTitle,
-            clipboardText: '',
-            copiedMessage: '',
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final field = _ArkPaymentDraftField(
+      key: const ValueKey('ark-payment-draft'),
+      input: data.input,
+      equivalent: equivalent,
+      readOnly: !data.editable,
+      onChanged: onAmount,
+    );
+    const padding = EdgeInsets.symmetric(
+      horizontal: BullSpacing.md,
+      vertical: BullSpacing.xs,
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        reverse: keyboard,
+        padding: padding,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: constraints.maxHeight.isFinite
+                ? math.max(0, constraints.maxHeight - padding.vertical)
+                : 0,
           ),
-          const Gap(BullSpacing.xl),
-          _ArkPaymentDraftField(
-            input: data.input,
-            equivalent: equivalent == null ? null : '≈ $equivalent',
-            readOnly: !data.editable,
-            onChanged: onAmount,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Ark pays only from its own balance: displayed as plain text, not an input box.
+              Center(
+                child: _labelled(context, loc.arkWalletLabel, loc.arkTitle),
+              ),
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  vertical: keyboard ? BullSpacing.xs : BullSpacing.lg,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (!keyboard) field,
+                    if (data.failure case final failure?) ...[
+                      const Gap(BullSpacing.xs),
+                      // Refused: why, in red, as the app shows it.
+                      BullText(
+                        failure.text(context),
+                        role: BullTextRole.body,
+                        fontWeight: FontWeight.w500,
+                        color: context.bull.error,
+                        textAlign: TextAlign.center,
+                        maxLines: 5,
+                      ),
+                    ],
+                    const Gap(BullSpacing.xs),
+                    Center(
+                      child: Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          BullText(
+                            loc.arkBalanceLabel,
+                            role: BullTextRole.caption,
+                            color: context.bull.textMuted,
+                          ),
+                          const Gap(BullSpacing.xxs),
+                          BullText(
+                            arkObservedSatsText(
+                              context,
+                              data.balanceSats,
+                              hidden: data.hidden,
+                            ),
+                            role: BullTextRole.caption,
+                            color: context.bull.textMuted,
+                          ),
+                          BullText(
+                            ' · ',
+                            role: BullTextRole.caption,
+                            color: context.bull.textMuted,
+                          ),
+                          // The observed balance cannot bound MAX before a current fee quote.
+                          Semantics(
+                            label: loc.arkMaxAmount,
+                            enabled: false,
+                            excludeSemantics: true,
+                            child: BullText(
+                              loc.arkMaxAmount.toUpperCase(),
+                              role: BullTextRole.caption,
+                              fontWeight: FontWeight.w700,
+                              color: context.bull.textMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Gap(BullSpacing.xs),
+                    BullText(
+                      loc.arkMaxPaymentUnavailable,
+                      role: BullTextRole.caption,
+                      color: context.bull.textMuted,
+                      textAlign: TextAlign.center,
+                    ),
+                    // The reverse keyboard viewport opens on the editor,
+                    // not the messages that follow it at full height.
+                    if (keyboard) field,
+                  ],
+                ),
+              ),
+              const SizedBox.shrink(),
+            ],
           ),
-          if (data.failure case final failure?) ...[
-            const Gap(BullSpacing.xs),
-            // Refused: why, in red, as the app shows it.
-            BullText(
-              failure.text(context),
-              role: BullTextRole.body,
-              fontWeight: FontWeight.w500,
-              color: context.bull.error,
-              maxLines: 5,
-            ),
-          ],
-          const Gap(BullSpacing.xl),
-          Container(height: 1, color: context.bull.outline),
-          const Gap(BullSpacing.md),
-          _labelled(
-            context,
-            loc.arkBalanceLabel,
-            arkObservedSatsText(context, data.balanceSats, hidden: data.hidden),
-          ),
-          const Gap(BullSpacing.xs),
-          BullText(
-            loc.arkMaxPaymentUnavailable,
-            role: BullTextRole.caption,
-            color: context.bull.textMuted,
-            textAlign: TextAlign.end,
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -218,20 +278,6 @@ class ArkPaymentPage extends StatelessWidget {
       Flexible(child: BullText(value, role: BullTextRole.label)),
     ],
   );
-
-  // Same insets as the app's send flow.
-  Widget _footer(Widget child) => SafeArea(
-    top: false,
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(
-        BullSpacing.md,
-        BullSpacing.xs,
-        BullSpacing.md,
-        BullSpacing.md,
-      ),
-      child: child,
-    ),
-  );
 }
 
 final class _ArkPaymentDraftField extends StatefulWidget {
@@ -241,6 +287,7 @@ final class _ArkPaymentDraftField extends StatefulWidget {
   final ValueChanged<String> onChanged;
 
   const _ArkPaymentDraftField({
+    super.key,
     required this.input,
     required this.equivalent,
     required this.readOnly,
@@ -270,21 +317,16 @@ final class _ArkPaymentDraftFieldState extends State<_ArkPaymentDraftField> {
 
   @override
   Widget build(BuildContext context) {
-    final copy = arkLocalizationsOf(context);
-    return BullAmountInput.quoted(
+    return BullAmountInput(
       key: const ValueKey('ark-payment-amount'),
+      hero: true,
+      canonicalUnit: BitcoinUnit.sats,
       amountController: _controller,
-      label: copy.arkAmountLabel,
-      code: BitcoinUnit.sats.code,
-      decimals: 0,
-      equivalent: widget.equivalent,
+      amountEquivalent: widget.equivalent ?? '',
       readOnly: widget.readOnly,
-      onRawChanged: widget.onChanged,
-      // The observed balance cannot bound MAX before a current fee quote.
-      trailingAction: BullFieldAction(
-        label: copy.arkMaxAmount,
-        onPressed: null,
-      ),
+      onEntryChanged: (entry) {
+        if (entry.isEdit) widget.onChanged(entry.sats?.toString() ?? '');
+      },
     );
   }
 }

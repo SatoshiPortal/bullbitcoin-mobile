@@ -252,14 +252,8 @@ class ArkVtxoDetailsPage extends StatelessWidget {
           ),
         ),
         if (data.canRenew)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              BullSpacing.page,
-              BullSpacing.sm,
-              BullSpacing.page,
-              BullSpacing.md,
-            ),
-            child: BullButton.primary(
+          BullPinnedActions.bar(
+            actions: BullButton.primary(
               label: loc.arkVtxosRenew,
               uppercase: true,
               onPressed: onRenew,
