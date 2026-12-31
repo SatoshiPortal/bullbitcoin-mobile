@@ -388,6 +388,228 @@ impl Lnurl {
 }
 
 #[cfg(test)]
+mod invoice_tests {
+    use super::*;
+    use boltz_client::{
+        bitcoin::{
+            hashes::sha256,
+            secp256k1::{Secp256k1, SecretKey},
+        },
+        lightning_invoice::{Currency, InvoiceBuilder, PaymentSecret},
+    };
+
+    const METADATA: &str = r#"[["text/plain","test payment"]]"#;
+    const CREATED: Duration = Duration::from_secs(1_726_000_000);
+    const EXPIRY: Duration = Duration::from_secs(600);
+    const AMOUNT_MSAT: u64 = 10_000;
+
+    fn pay_json() -> serde_json::Value {
+        serde_json::json!({
+            "tag": "payRequest",
+            "callback": "https://pay.example.test/cb?token=example",
+            "minSendable": 1_000,
+            "maxSendable": 1_000_000,
+            "metadata": METADATA,
+        })
+    }
+
+    fn pay_response() -> PayResponse {
+        serde_json::from_value(pay_json()).unwrap()
+    }
+
+    fn invoice(
+        currency: Currency,
+        description_hash: Option<sha256::Hash>,
+        amount: Option<u64>,
+    ) -> String {
+        let secret = SecretKey::from_slice(&[41; 32]).unwrap();
+        let builder = InvoiceBuilder::new(currency);
+        let builder = match description_hash {
+            Some(hash) => builder.description_hash(hash),
+            None => builder.description("test payment".to_owned()),
+        };
+        let builder = match amount {
+            Some(amount) => builder.amount_milli_satoshis(amount),
+            None => builder,
+        };
+        builder
+            .payment_hash(sha256::Hash::hash(&[1; 32]))
+            .payment_secret(PaymentSecret([7; 32]))
+            .duration_since_epoch(CREATED)
+            .expiry_time(EXPIRY)
+            .min_final_cltv_expiry_delta(144)
+            .build_signed(|hash| Secp256k1::new().sign_ecdsa_recoverable(hash, &secret))
+            .unwrap()
+            .to_string()
+    }
+
+    #[test]
+    fn invoice_with_direct_description_is_accepted() {
+        check_invoice(
+            &pay_response(),
+            &invoice(Currency::Bitcoin, None, Some(AMOUNT_MSAT)),
+            AMOUNT_MSAT,
+            Network::Bitcoin,
+            CREATED,
+        )
+        .unwrap();
+    }
+
+    fn assert_error(error: BoltzError, cause: &str, status: Option<u16>) {
+        assert_eq!(error.kind, "Lnurl");
+        assert_eq!(error.cause_kind.as_deref(), Some(cause));
+        assert_eq!(error.status, status);
+        assert_eq!(error.message, "Unable to fetch LNURL-pay invoice");
+    }
+
+    #[test]
+    fn invoice_hash_must_match_the_original_pay_metadata() {
+        let hash = |text: &str| Some(sha256::Hash::hash(text.as_bytes()));
+        let check = |description| {
+            check_invoice(
+                &pay_response(),
+                &invoice(Currency::Bitcoin, description, Some(AMOUNT_MSAT)),
+                AMOUNT_MSAT,
+                Network::Bitcoin,
+                CREATED,
+            )
+        };
+        check(hash(METADATA)).unwrap();
+        assert_error(
+            check(hash("test payment")).unwrap_err(),
+            "DescriptionHashMismatch",
+            None,
+        );
+    }
+
+    #[test]
+    fn direct_description_does_not_bypass_amount_network_or_expiry() {
+        for (currency, amount, now, cause) in [
+            (Currency::Bitcoin, None, CREATED, "AmountMismatch"),
+            (
+                Currency::Bitcoin,
+                Some(AMOUNT_MSAT - 1),
+                CREATED,
+                "AmountMismatch",
+            ),
+            (
+                Currency::BitcoinTestnet,
+                Some(AMOUNT_MSAT),
+                CREATED,
+                "WrongNetwork",
+            ),
+            (
+                Currency::Bitcoin,
+                Some(AMOUNT_MSAT),
+                CREATED + EXPIRY + Duration::from_secs(1),
+                "InvoiceExpired",
+            ),
+        ] {
+            let result = check_invoice(
+                &pay_response(),
+                &invoice(currency, None, amount),
+                AMOUNT_MSAT,
+                Network::Bitcoin,
+                now,
+            );
+            assert_error(result.unwrap_err(), cause, None);
+        }
+    }
+
+    #[test]
+    fn malformed_invoice_is_rejected() {
+        let result = check_invoice(
+            &pay_response(),
+            "not an invoice",
+            AMOUNT_MSAT,
+            Network::Bitcoin,
+            CREATED,
+        );
+        assert_error(result.unwrap_err(), "InvalidInvoice", None);
+    }
+
+    #[test]
+    fn only_public_https_urls_without_credentials_are_allowed() {
+        for url in ["https://pay.example.test/cb", "https://1.1.1.1/"] {
+            checked_url(url).unwrap();
+        }
+        for url in [
+            "http://pay.example.test/",
+            "https://onion/",
+            "https://pay.onion/",
+            "https://pay.onion./",
+            "https://alice@pay.example.test/",
+            "https://alice:example@pay.example.test/",
+        ] {
+            assert_error(checked_url(url).unwrap_err(), "InsecureUrl", None);
+        }
+        for url in [
+            "https://localhost/",
+            "https://wallet.localhost/",
+            "https://localhost./",
+            "https://pay.example.test./",
+            "https://127.0.0.1/",
+            "https://10.0.0.1/",
+            "https://169.254.1.1/",
+            "https://100.64.0.1/",
+            "https://0.0.0.0/",
+            "https://0.1.2.3/",
+            "https://255.255.255.255/",
+            "https://[::1]/",
+            "https://[::]/",
+            "https://[fd00::1]/",
+            "https://[fe80::1]/",
+            "https://[::ffff:127.0.0.1]/",
+        ] {
+            assert_error(checked_url(url).unwrap_err(), "LocalAddress", None);
+        }
+    }
+
+    #[test]
+    fn initial_reply_requires_pay_tag_and_cannot_be_an_error() {
+        let pay = parse_pay_response(pay_json(), 200).unwrap();
+        assert_eq!(pay.callback, "https://pay.example.test/cb?token=example");
+        let mut rejected = pay_json();
+        rejected["status"] = serde_json::json!("ERROR");
+        rejected["reason"] = serde_json::json!("Provider detail for alice@example.com");
+        assert_error(
+            parse_pay_response(rejected, 200).unwrap_err(),
+            "ProviderRejected",
+            Some(200),
+        );
+        let mut wrong_tag = pay_json();
+        wrong_tag["tag"] = serde_json::json!("unknown");
+        assert_error(
+            parse_pay_response(wrong_tag, 200).unwrap_err(),
+            "ProviderRejected",
+            None,
+        );
+    }
+
+    #[test]
+    fn maps_provider_and_transport_errors_without_preserving_raw_text() {
+        for (error, cause, status) in [
+            (
+                LnurlError::Other("Provider detail for alice@example.com".to_owned()),
+                "ProviderRejected",
+                None,
+            ),
+            (LnurlError::HttpResponse(400), "ProviderRejected", Some(400)),
+            (
+                LnurlError::Io(std::io::Error::new(
+                    std::io::ErrorKind::TimedOut,
+                    "Timed out at https://pay.example.test",
+                )),
+                "Unreachable",
+                None,
+            ),
+        ] {
+            assert_error(map_lnurl_error(error), cause, status);
+        }
+    }
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
