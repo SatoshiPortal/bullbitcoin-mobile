@@ -17,8 +17,8 @@ void main() {
   for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
     test('wallet sync on ${platform.name} preserves its result', () async {
       debugDefaultTargetPlatformOverride = platform;
-      final logger = _Logger();
       final events = <String>[];
+      final logger = _Logger(events);
       final runner = await BackgroundTaskRunner.forTask(
         task: BackgroundTask.walletsSync,
         logger: logger,
@@ -47,8 +47,10 @@ void main() {
       );
       expect(events, [
         'wallet',
+        'flush',
         'close',
         if (platform == TargetPlatform.iOS) 'prune',
+        'flush',
       ]);
       expect(
         logger.messages.where((message) => message.contains('pruning failed')),
@@ -61,7 +63,7 @@ void main() {
     test(
       closeFails
           ? 'iOS skips log pruning when wallet cleanup fails'
-          : 'iOS skips log pruning when cleanup exhausts the run budget',
+          : 'iOS prunes logs after sync exhausts the budget',
       () async {
         debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
         final clock = _InvocationClock();
@@ -78,13 +80,14 @@ void main() {
                 resources.onClose(() {
                   events.add('close');
                   if (closeFails) throw Exception('cleanup failed');
-                  clock.elapsed = backgroundRunBudget;
                   expect(resources.remainingBudget, Duration.zero);
                   expect(resources.mayAdmitNextStage, isFalse);
                 });
                 return () async {
                   expect(resources.mayAdmitNextStage, isTrue);
                   events.add('wallet');
+                  clock.elapsed = backgroundRunBudget;
+                  expect(resources.remainingBudget, Duration.zero);
                   return const BackgroundTaskExecutionResult.success();
                 };
               },
@@ -97,7 +100,7 @@ void main() {
           invocationClock: clock,
         );
         expect(completed, !closeFails);
-        expect(events, ['wallet', 'close']);
+        expect(events, ['wallet', 'close', if (!closeFails) 'prune']);
       },
     );
   }
@@ -308,10 +311,16 @@ void main() {
 
 final class _Logger implements BackgroundTaskLoggerPort {
   final messages = <String>[];
+  final List<String>? events;
+
+  _Logger([this.events]);
+
   @override
   void write(BackgroundLogLevel level, String message) => messages.add(message);
   @override
-  Future<void> flush() async {}
+  Future<void> flush() async {
+    events?.add('flush');
+  }
 }
 
 final class _InvocationClock extends Stopwatch {
