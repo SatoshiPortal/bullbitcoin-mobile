@@ -140,6 +140,19 @@ void main() {
       store.close();
     },
   );
+  test('spending ends an exit only while it is under way', () {
+    ArkSnapshot exiting(ArkExitStatus status) => ArkSnapshot(
+      account: account,
+      revision: 1,
+      observedAt: DateTime.utc(2026),
+      exitDetails: [
+        ArkExit(id: 'exit', amount: Sats.fromInt(1000), status: status),
+      ],
+    );
+    expect(exiting(ArkExitStatus.pending).isExiting(['other', 'exit']), isTrue);
+    expect(exiting(ArkExitStatus.pending).isExiting(['other']), isFalse);
+    expect(exiting(ArkExitStatus.failed).isExiting(['exit']), isFalse);
+  });
   test(
     'snapshot round trip preserves nullable values and detailed sections',
     () {

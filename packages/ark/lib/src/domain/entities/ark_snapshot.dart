@@ -326,6 +326,11 @@ final class ArkSnapshot {
   bool get vtxoInventoryComplete =>
       vtxoCompleteness == ArkSectionCompleteness.complete;
 
+  /// Whether one of [ids] has an exit under way that spending it would end.
+  bool isExiting(List<String> ids) => exitDetails.any(
+    (exit) => exit.status == ArkExitStatus.pending && ids.contains(exit.id),
+  );
+
   /// Safe for disabling/new-route policy; never safe for deleting custody.
   bool get hasFundsOrObligations =>
       stale ||

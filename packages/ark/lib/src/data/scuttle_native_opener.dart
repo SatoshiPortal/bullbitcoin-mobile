@@ -662,6 +662,8 @@ final class _ScuttleSession
       fee: Sats(estimate.feeSats),
       net: Sats(estimate.netSats),
       selectedIds: selected,
+      cancelsExit:
+          kind == ArkOperationKind.payment && snapshot.isExiting(selected),
       destination: destination?.value,
       destinationKind: destination?.kind,
       observedTip: tip,

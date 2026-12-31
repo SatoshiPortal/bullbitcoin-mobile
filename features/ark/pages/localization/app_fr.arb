@@ -340,6 +340,7 @@
   "arkExitStuck": "Votre sortie d’urgence n’a pas pu continuer. Vérifiez votre connexion Internet et gardez BULL ouvert : une nouvelle tentative se fait d’elle-même.",
   "exitAttentionTitle": "Votre sortie d’urgence a besoin de vous",
   "exitAttentionBody": "Touchez pour voir quoi faire pour qu’elle continue.",
+  "paymentCancelsExit": "Ce paiement utilise des coins en cours de sortie d’urgence. L’envoyer annule leur sortie.",
   "uncertainChecking": "Impossible de confirmer le résultat. Ark le vérifie et se mettra à jour de lui-même.",
   "receiveTabArk": "Ark",
   "receiveTabLightning": "Lightning",
