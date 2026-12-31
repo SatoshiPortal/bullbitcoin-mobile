@@ -205,10 +205,8 @@ final class BackgroundTaskRunner {
                 defaultTargetPlatform == TargetPlatform.iOS &&
                 pruneLogsAfterWalletSync != null
             ? () async {
-                // Closing revokes native-stage admission; log maintenance only needs time left on the clock.
-                if (resources.remainingBudget > Duration.zero) {
-                  await pruneLogsAfterWalletSync();
-                }
+                // Local log maintenance does not use the wallet sync budget.
+                await pruneLogsAfterWalletSync();
               }
             : null,
       );
@@ -244,6 +242,12 @@ final class BackgroundTaskRunner {
     );
 
     try {
+      // Persist the task outcome before closing native resources.
+      try {
+        await logger.flush();
+      } catch (error) {
+        _warning('Background task log flush failed type=${error.runtimeType}');
+      }
       // Cleanup failure requires retry: a quarantined admission may still own live handles.
       try {
         await onFinished?.call();
