@@ -182,6 +182,9 @@ final class ArkQuote {
   /// then the exit broadcast fee, paid from the confirmed on-chain reserve.
   final Sats? claimFee;
 
+  /// Whether this payment spends a VTXO that is being exited, which ends its exit.
+  final bool cancelsExit;
+
   ArkQuote({
     required this.id,
     required this.account,
@@ -202,6 +205,7 @@ final class ArkQuote {
     this.confirmedReserveExposure,
     this.maxClaimFee,
     this.claimFee,
+    this.cancelsExit = false,
     this.boardEvidence,
   }) : selectedIds = List.unmodifiable(selectedIds),
        reserveOutpoints = List.unmodifiable(reserveOutpoints) {

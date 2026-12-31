@@ -263,6 +263,7 @@ Map<String, Object?> quoteToJson(ArkQuote q) => {
   'exposure': q.confirmedReserveExposure?.toString(),
   'maxClaim': q.maxClaimFee?.toString(),
   'claimFee': q.claimFee?.toString(),
+  if (q.cancelsExit) 'cancelsExit': true,
   if (q.boardEvidence case final evidence?)
     'boardEvidence': {
       'serverKey': evidence.serverKey,
@@ -293,6 +294,7 @@ ArkQuote quoteFromJson(Map<String, Object?> m) => _decode(
     confirmedReserveExposure: nullableSats(m['exposure']),
     maxClaimFee: nullableSats(m['maxClaim']),
     claimFee: nullableSats(m['claimFee']),
+    cancelsExit: m['cancelsExit'] as bool? ?? false,
     boardEvidence: switch (m['boardEvidence']) {
       final raw? => _boardQuoteEvidence(mapValue(raw)),
       null => null,

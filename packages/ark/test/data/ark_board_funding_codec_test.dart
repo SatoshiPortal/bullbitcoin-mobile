@@ -63,6 +63,31 @@ void main() {
     }
   });
 
+  test('a payment quote keeps that it cancels an exit', () {
+    final quote = ArkQuote(
+      id: 'payment-quote',
+      account: ArkAccountId(
+        parent: Fingerprint('12345678'),
+        network: BitcoinNetwork.regtest,
+        serverIdentity: 'server',
+      ),
+      generation: 1,
+      chainSource: Uri.parse('https://esplora.example'),
+      configGeneration: 1,
+      kind: ArkOperationKind.payment,
+      amount: Sats.fromInt(1000),
+      fee: Sats.zero,
+      net: Sats.fromInt(1000),
+      cancelsExit: true,
+      observedTip: 42,
+      validUntil: DateTime.utc(2026, 11, 24),
+    );
+    final encoded = quoteToJson(quote);
+    expect(quoteFromJson(encoded).cancelsExit, isTrue);
+    encoded.remove('cancelsExit');
+    expect(quoteFromJson(encoded).cancelsExit, isFalse);
+  });
+
   test('persists board-only evidence with the quoted fees and tip', () {
     final evidence = ArkBoardQuoteEvidence(
       serverKey: '02${'a' * 64}',

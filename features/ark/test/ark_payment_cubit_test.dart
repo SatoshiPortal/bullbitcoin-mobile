@@ -16,7 +16,11 @@ import 'ark_operations_test.dart' show account, Preferences;
 import 'fake_ark_client.dart';
 
 const destination = 'lnbcrt1publicfixture'; // Syntax only; no real invoice.
-ArkQuote paymentQuote(ArkAccountId owner, {int amount = 1000}) => ArkQuote(
+ArkQuote paymentQuote(
+  ArkAccountId owner, {
+  int amount = 1000,
+  bool cancelsExit = false,
+}) => ArkQuote(
   id: 'same-payment-quote',
   account: owner,
   generation: 2,
@@ -27,6 +31,7 @@ ArkQuote paymentQuote(ArkAccountId owner, {int amount = 1000}) => ArkQuote(
   fee: Sats.fromInt(100),
   net: Sats.fromInt(amount - 100),
   destination: destination,
+  cancelsExit: cancelsExit,
   observedTip: 100,
   validUntil: DateTime.utc(2030),
 );

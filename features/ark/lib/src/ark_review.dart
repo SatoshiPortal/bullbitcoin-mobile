@@ -122,6 +122,14 @@ List<Widget> arkPaymentReview(
         )
       : null;
   return [
+    if (quote.cancelsExit) ...[
+      BullNotice(
+        body: '${loc.paymentCancelsExit} ${loc.emergencyOnlyBody}',
+        tone: BullNoticeTone.warning,
+        tinted: true,
+      ),
+      const Gap(BullSpacing.md),
+    ],
     ArkPaymentReviewSummary(
       netSats: quote.net.value,
       fiat: arkFiat(context, quote.net, price),
