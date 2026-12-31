@@ -257,4 +257,76 @@ void main() {
     final field = tester.widget<TextField>(find.byType(TextField));
     expect(field.style?.color, isNot(colors.error));
   });
+
+  testWidgets(
+    'unit-suffixed BullTextFormField turns digits red on validator failure and resets when valid',
+    (tester) async {
+      final theme = AppTheme.themeData(AppThemeType.dark);
+      final colors = colorsOf(theme);
+      final formKey = GlobalKey<FormState>();
+      final controller = TextEditingController(text: '1');
+      addTearDown(controller.dispose);
+
+      await tester.pumpWidget(
+        wrap(
+          theme: theme,
+          child: Form(
+            key: formKey,
+            child: BullTextFormField(
+              controller: controller,
+              labelText: 'Fee rate',
+              suffixText: 'sat/vB',
+              validator: (v) => (int.tryParse(v ?? '') ?? 0) < 2
+                  ? 'Minimum is 2 sat/vB'
+                  : null,
+            ),
+          ),
+        ),
+      );
+
+      expect(formKey.currentState?.validate(), isFalse);
+      await tester.pump();
+      await tester.pump();
+      var field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.style?.color, colors.error);
+      final unit = tester.widget<Text>(find.text('SAT/VB'));
+      expect(unit.style?.color, colors.textMuted);
+
+      controller.text = '5';
+      expect(formKey.currentState?.validate(), isTrue);
+      await tester.pump();
+      await tester.pump();
+      field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.style?.color, isNot(colors.error));
+    },
+  );
+
+  testWidgets(
+    'plain BullTextFormField keeps normal text colour on validator failure',
+    (tester) async {
+      final theme = AppTheme.themeData(AppThemeType.dark);
+      final colors = colorsOf(theme);
+      final formKey = GlobalKey<FormState>();
+
+      await tester.pumpWidget(
+        wrap(
+          theme: theme,
+          child: Form(
+            key: formKey,
+            child: BullTextFormField(
+              initialValue: 'bad',
+              labelText: 'Label',
+              validator: (_) => 'Invalid label',
+            ),
+          ),
+        ),
+      );
+
+      expect(formKey.currentState?.validate(), isFalse);
+      await tester.pump();
+      await tester.pump();
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.style?.color, isNot(colors.error));
+    },
+  );
 }

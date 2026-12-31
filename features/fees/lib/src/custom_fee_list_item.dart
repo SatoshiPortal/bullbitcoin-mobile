@@ -531,6 +531,7 @@ class _CustomFeeListItemState extends State<CustomFeeListItem> {
                     ? copy.sendEnterAbsoluteFee
                     : copy.sendEnterRelativeFee,
                 suffixText: _isAbsolute ? copy.sendSats : copy.sendSatsPerVB,
+                errorText: belowFloor ? copy.sendBelowMinFeeRateError : null,
                 // Modal mode: Enter / soft-keyboard "Done" dismisses the
                 // sheet — the parent then runs finalizeArmedCustomFee
                 // (same path as tap-outside / swipe / back / Escape).
@@ -546,15 +547,6 @@ class _CustomFeeListItemState extends State<CustomFeeListItem> {
                   copy.sendSubSatVbyteWarning,
                   style: context.bullType.caption.copyWith(
                     color: context.bull.warning,
-                  ),
-                ),
-              ],
-              if (belowFloor) ...[
-                const Gap(8),
-                BullText(
-                  copy.sendBelowMinFeeRateError,
-                  style: context.bullType.caption.copyWith(
-                    color: context.bull.error,
                   ),
                 ),
               ],

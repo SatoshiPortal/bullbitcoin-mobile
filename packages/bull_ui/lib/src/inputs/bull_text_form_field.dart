@@ -1,3 +1,4 @@
+import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -204,37 +205,42 @@ class BullTextFormField extends StatelessWidget {
         ),
       );
     }
-    final hasUnitError =
-        suffixText != null && (errorText != null || forceErrorText != null);
-    final editorStyle = hasUnitError
-        ? valueStyle.copyWith(color: colors.error)
-        : valueStyle;
     Widget frame({InputFrameUnit? unit, ValueChanged<String>? handleChange}) =>
         _FormEditorStates(
-          builder: (states) => InputFrame.editable(
-            label: labelText,
-            valueStyle: editorStyle,
-            shaded: disabled || readOnly,
-            error: errorText,
-            helper: helperText,
-            errorMaxLines: errorMaxLines,
-            leading: prefixText == null ? prefix : null,
-            trailing: indicator,
-            action: fieldAction,
-            unit: unit,
-            editorStates: states,
-            editor: (context, decoration) => Semantics(
+          builder: (states, validatorHasError) {
+            final hasUnitError =
+                suffixText != null &&
+                (errorText != null ||
+                    forceErrorText != null ||
+                    validatorHasError);
+            final editorStyle = hasUnitError
+                ? valueStyle.copyWith(color: colors.error)
+                : valueStyle;
+            return InputFrame.editable(
               label: labelText,
-              child: field(
-                decoration,
-                focusNode,
-                inlineUnit: unit != null,
-                handleChange: handleChange,
-                states: states,
-                textStyle: editorStyle,
+              valueStyle: editorStyle,
+              shaded: disabled || readOnly,
+              error: errorText,
+              helper: helperText,
+              errorMaxLines: errorMaxLines,
+              leading: prefixText == null ? prefix : null,
+              trailing: indicator,
+              action: fieldAction,
+              unit: unit,
+              editorStates: states,
+              editor: (context, decoration) => Semantics(
+                label: labelText,
+                child: field(
+                  decoration,
+                  focusNode,
+                  inlineUnit: unit != null,
+                  handleChange: handleChange,
+                  states: states,
+                  textStyle: editorStyle,
+                ),
               ),
-            ),
-          ),
+            );
+          },
         );
     final unit = suffixText;
     if (unit == null) return frame();
@@ -290,7 +296,7 @@ final class _UncontrolledFormUnitState extends State<_UncontrolledFormUnit> {
 final class _FormEditorStates extends StatefulWidget {
   const _FormEditorStates({required this.builder});
 
-  final Widget Function(WidgetStatesController) builder;
+  final Widget Function(WidgetStatesController, bool hasError) builder;
 
   @override
   State<_FormEditorStates> createState() => _FormEditorStatesState();
@@ -298,15 +304,37 @@ final class _FormEditorStates extends StatefulWidget {
 
 final class _FormEditorStatesState extends State<_FormEditorStates> {
   final _states = WidgetStatesController();
+  bool _hasError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _states.addListener(_onStatesChanged);
+  }
+
+  void _onStatesChanged() {
+    final next = _states.value.contains(WidgetState.error);
+    if (next == _hasError) return;
+    _hasError = next;
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() {});
+      });
+    } else if (mounted) {
+      setState(() {});
+    }
+  }
 
   @override
   void dispose() {
+    _states.removeListener(_onStatesChanged);
     _states.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => widget.builder(_states);
+  Widget build(BuildContext context) => widget.builder(_states, _hasError);
 }
 
 final class _ProtectedFormEditor extends StatefulWidget {

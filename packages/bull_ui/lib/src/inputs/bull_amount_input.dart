@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:bull_ui/generated/l10n/bull_ui_localizations.dart';
+import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
@@ -208,15 +209,32 @@ class BullAmountInput extends StatefulWidget {
 final class _QuotedAmountInputState extends State<BullAmountInput> {
   final _display = TextEditingController();
   final _localFocus = FocusNode();
+  final _states = WidgetStatesController();
   FocusNode get _focus => widget.focusNode ?? _localFocus;
   bool _writing = false;
+  bool _validatorError = false;
 
   @override
   void initState() {
     super.initState();
     _focus.addListener(_refreshDisplay);
+    _states.addListener(_onStatesChanged);
     widget.amountController.addListener(_refreshDisplay);
     _refreshDisplay();
+  }
+
+  void _onStatesChanged() {
+    final next = _states.value.contains(WidgetState.error);
+    if (next == _validatorError) return;
+    _validatorError = next;
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() {});
+      });
+    } else if (mounted) {
+      setState(() {});
+    }
   }
 
   @override
@@ -236,6 +254,8 @@ final class _QuotedAmountInputState extends State<BullAmountInput> {
   @override
   void dispose() {
     widget.amountController.removeListener(_refreshDisplay);
+    _states.removeListener(_onStatesChanged);
+    _states.dispose();
     _focus.removeListener(_refreshDisplay);
     _localFocus.dispose();
     _display.dispose();
@@ -272,7 +292,7 @@ final class _QuotedAmountInputState extends State<BullAmountInput> {
     final label = widget.label ?? copy.amountField;
     final colors = context.bull;
     final style = context.bullType.body.copyWith(
-      color: quote.error ? colors.error : colors.text,
+      color: quote.error || _validatorError ? colors.error : colors.text,
     );
     final hint = NumberFormat.decimalPatternDigits(
       decimalDigits: quote.decimals,
@@ -314,6 +334,7 @@ final class _QuotedAmountInputState extends State<BullAmountInput> {
                 child: TextFormField(
                   controller: _display,
                   focusNode: _focus,
+                  statesController: _states,
                   readOnly: widget.readOnly,
                   validator: quote.validator == null
                       ? null
