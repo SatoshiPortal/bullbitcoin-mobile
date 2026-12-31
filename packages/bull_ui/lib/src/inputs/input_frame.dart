@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
 import 'package:material_ui/material_ui.dart';
 
 import '../buttons/bull_button_case.dart';
@@ -91,6 +92,7 @@ final class InputFrame extends StatelessWidget {
   final int? errorMaxLines;
   final double? contentVerticalInset;
   final InputFrameUnit? unit;
+  final WidgetStatesController? editorStates;
   final Widget Function(BuildContext, InputDecoration)? editor;
 
   const InputFrame({
@@ -110,6 +112,7 @@ final class InputFrame extends StatelessWidget {
     this.background,
     this.contentVerticalInset,
   }) : editor = null,
+       editorStates = null,
        unit = null,
        errorMaxLines = null,
        filled = true,
@@ -130,6 +133,7 @@ final class InputFrame extends StatelessWidget {
     this.errorMaxLines = 3,
     this.unit,
     this.filled = true,
+    this.editorStates,
     required Widget Function(BuildContext, InputDecoration) this.editor,
   }) : child = null,
        contentVerticalInset = null,
@@ -215,7 +219,16 @@ final class InputFrame extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    includeSemantics: false,
+    child: Builder(
+      builder: (context) => _build(context, Focus.of(context).hasFocus),
+    ),
+  );
+
+  Widget _build(BuildContext context, bool hasEditorFocus) {
     final colors = context.bull;
     final label = this.label;
     final caption = label == null || label.trim().isEmpty
@@ -364,7 +377,7 @@ final class InputFrame extends StatelessWidget {
                   border: border,
                   enabledBorder: border,
                   disabledBorder: border,
-                  focusedBorder: focusedBorder,
+                  focusedBorder: shaded ? border : focusedBorder,
                   errorBorder: errorBorder,
                   focusedErrorBorder: errorBorder,
                   errorText: error,
@@ -437,7 +450,15 @@ final class InputFrame extends StatelessWidget {
                   top: verticalInset,
                   child: IgnorePointer(
                     child: ExcludeSemantics(
-                      child: Text(stackedCaption, style: captionStyle),
+                      child: _EditorCaption(
+                        caption: stackedCaption,
+                        style: captionStyle,
+                        focused: !shaded && hasEditorFocus,
+                        focusedColor: focusedBorder.borderSide.color,
+                        errorColor: errorBorder.borderSide.color,
+                        hasError: error != null,
+                        editorStates: editorStates,
+                      ),
                     ),
                   ),
                 ),
@@ -447,6 +468,15 @@ final class InputFrame extends StatelessWidget {
       );
     }
     final status = error ?? helper;
+    // Selector and dropdown focus lives on their surrounding tap target,
+    // outside this frame, rather than on a text editor inside the frame.
+    final textFocused = focused && hasEditorFocus && !shaded;
+    final showFocusBorder = focused && !shaded;
+    final outlineColor = error != null
+        ? colors.error
+        : showFocusBorder
+        ? colors.text
+        : colors.border;
     final hasCaptionedLink =
         valueLink && stackedCaption != null && value != null;
     final verticalInset = hasCaptionedLink
@@ -463,12 +493,8 @@ final class InputFrame extends StatelessWidget {
             color: fill,
             borderRadius: corners,
             border: Border.all(
-              color: error != null
-                  ? colors.error
-                  : focused
-                  ? colors.text
-                  : colors.border,
-              width: error != null || focused
+              color: outlineColor,
+              width: error != null || showFocusBorder
                   ? BullSizes.inputActiveOutline
                   : BullSizes.borderHairline,
             ),
@@ -504,7 +530,11 @@ final class InputFrame extends StatelessWidget {
                               ExcludeSemantics(
                                 child: Text(
                                   stackedCaption,
-                                  style: captionStyle,
+                                  style: textFocused
+                                      ? captionStyle.copyWith(
+                                          color: outlineColor,
+                                        )
+                                      : captionStyle,
                                 ),
                               ),
                               const Gap(_labelGap),
@@ -584,6 +614,87 @@ final class InputFrameLinkAlignment extends InheritedWidget {
   @override
   bool updateShouldNotify(InputFrameLinkAlignment oldWidget) =>
       oldWidget.vertical != vertical;
+}
+
+final class _EditorCaption extends StatefulWidget {
+  const _EditorCaption({
+    required this.caption,
+    required this.style,
+    required this.focused,
+    required this.focusedColor,
+    required this.errorColor,
+    required this.hasError,
+    required this.editorStates,
+  });
+
+  final String caption;
+  final TextStyle style;
+  final bool focused;
+  final Color focusedColor;
+  final Color errorColor;
+  final bool hasError;
+  final WidgetStatesController? editorStates;
+
+  @override
+  State<_EditorCaption> createState() => _EditorCaptionState();
+}
+
+final class _EditorCaptionState extends State<_EditorCaption> {
+  @override
+  void initState() {
+    super.initState();
+    widget.editorStates?.addListener(_update);
+  }
+
+  @override
+  void didUpdateWidget(_EditorCaption oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.editorStates != widget.editorStates) {
+      oldWidget.editorStates?.removeListener(_update);
+      widget.editorStates?.addListener(_update);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.editorStates?.removeListener(_update);
+    super.dispose();
+  }
+
+  void _update() {
+    // TextFormField can publish a validator result during its own build.
+    final scheduler = SchedulerBinding.instance;
+    if (scheduler.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      scheduler.addPostFrameCallback((_) {
+        if (mounted) setState(() {});
+      });
+    } else {
+      setState(() {});
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final states = widget.editorStates?.value;
+    final focused =
+        widget.focused && (states?.contains(WidgetState.focused) ?? true);
+    final error =
+        widget.hasError || (states?.contains(WidgetState.error) ?? false);
+    return TweenAnimationBuilder<Color?>(
+      // Keep in step with the native InputDecorator border transition.
+      duration: const Duration(milliseconds: 167),
+      curve: Curves.fastOutSlowIn,
+      tween: ColorTween(
+        end: !focused
+            ? widget.style.color
+            : error
+            ? widget.errorColor
+            : widget.focusedColor,
+      ),
+      builder: (context, color, _) =>
+          Text(widget.caption, style: widget.style.copyWith(color: color)),
+    );
+  }
 }
 
 final class _LinkValue extends StatelessWidget {

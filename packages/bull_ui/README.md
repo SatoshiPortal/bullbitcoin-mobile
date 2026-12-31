@@ -94,6 +94,8 @@ The public barrel groups components by role.
 
 Placeholders use italic muted ink, even when the field is disabled; hero amounts keep an upright muted placeholder aligned like entered digits. Entered and selected values keep their normal type. An explicitly supplied `hintStyle.fontStyle` can override italic, but not the muted ink. Choice fields show a down chevron in empty, filled and disabled states (muted when disabled). Amount-request and private-label fields open editors, not choices, and show no chevron. Boxed numeric suffixes use the uppercase muted hero unit face with capitals around 84% of the digits' height, never smaller than the caption role. The percent sign keeps the number's face. Units share the number's baseline and text scaling without changing the spoken value.
 
+In a boxed text editor, the in-box label matches the active outline while editing, including errors, and returns to muted ink on blur. Disabled and read-only editors do not highlight their label; selectors and dropdowns retain their existing presentation.
+
 **Controls** — `BullSegmented`, `BullSwitch`.
 
 **Filters** — `BullFilterButton`, `BullFilterSheet`, `BullFilterGroup`: every list filter opens the same sheet, which applies live.

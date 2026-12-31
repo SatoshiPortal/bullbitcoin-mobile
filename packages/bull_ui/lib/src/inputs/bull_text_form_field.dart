@@ -120,10 +120,12 @@ class BullTextFormField extends StatelessWidget {
       FocusNode? focus, {
       bool inlineUnit = false,
       ValueChanged<String>? handleChange,
+      WidgetStatesController? states,
     }) => TextFormField(
       controller: controller,
       initialValue: initialValue,
       focusNode: focus,
+      statesController: states,
       autofocus: autofocus,
       readOnly: readOnly,
       obscureText: obscureText,
@@ -202,24 +204,28 @@ class BullTextFormField extends StatelessWidget {
       );
     }
     Widget frame({InputFrameUnit? unit, ValueChanged<String>? handleChange}) =>
-        InputFrame.editable(
-          label: labelText,
-          valueStyle: valueStyle,
-          shaded: disabled || readOnly,
-          error: errorText,
-          helper: helperText,
-          errorMaxLines: errorMaxLines,
-          leading: prefixText == null ? prefix : null,
-          trailing: indicator,
-          action: fieldAction,
-          unit: unit,
-          editor: (context, decoration) => Semantics(
+        _FormEditorStates(
+          builder: (states) => InputFrame.editable(
             label: labelText,
-            child: field(
-              decoration,
-              focusNode,
-              inlineUnit: unit != null,
-              handleChange: handleChange,
+            valueStyle: valueStyle,
+            shaded: disabled || readOnly,
+            error: errorText,
+            helper: helperText,
+            errorMaxLines: errorMaxLines,
+            leading: prefixText == null ? prefix : null,
+            trailing: indicator,
+            action: fieldAction,
+            unit: unit,
+            editorStates: states,
+            editor: (context, decoration) => Semantics(
+              label: labelText,
+              child: field(
+                decoration,
+                focusNode,
+                inlineUnit: unit != null,
+                handleChange: handleChange,
+                states: states,
+              ),
             ),
           ),
         );
@@ -272,6 +278,28 @@ final class _UncontrolledFormUnitState extends State<_UncontrolledFormUnit> {
     setState(() => _value = value);
     widget.onChanged?.call(value);
   });
+}
+
+final class _FormEditorStates extends StatefulWidget {
+  const _FormEditorStates({required this.builder});
+
+  final Widget Function(WidgetStatesController) builder;
+
+  @override
+  State<_FormEditorStates> createState() => _FormEditorStatesState();
+}
+
+final class _FormEditorStatesState extends State<_FormEditorStates> {
+  final _states = WidgetStatesController();
+
+  @override
+  void dispose() {
+    _states.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(_states);
 }
 
 final class _ProtectedFormEditor extends StatefulWidget {

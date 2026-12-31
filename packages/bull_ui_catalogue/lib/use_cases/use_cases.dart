@@ -590,8 +590,9 @@ CataloguePreview bullInputTextUseCase() {
   final valueArg = StringArg('', name: 'value');
   final hintArg = StringArg('Enter label', name: 'hint');
   final disabledArg = BoolArg(false, name: 'disabled');
+  final errorArg = BoolArg(false, name: 'error');
   return (
-    args: [valueArg, hintArg, disabledArg],
+    args: [valueArg, hintArg, disabledArg, errorArg],
     builder: (context) {
       return _frame(
         context,
@@ -602,6 +603,7 @@ CataloguePreview bullInputTextUseCase() {
             value: valueArg.value,
             hint: hintArg.value,
             disabled: disabledArg.value,
+            error: errorArg.value ? 'Enter a valid label.' : null,
             onChanged: (_) {},
           ),
         ),
