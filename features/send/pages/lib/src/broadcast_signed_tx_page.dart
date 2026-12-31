@@ -149,7 +149,7 @@ class _BroadcastSignedTxPageState extends State<BroadcastSignedTxPage> {
             BullInputText(
               value: _draft,
               label: copy.broadcastSignedTxPasteHint,
-              minLines: 4,
+              minLines: 1,
               maxLines: 4,
               style: context.bullType.identifier,
               autocorrect: false,

@@ -273,6 +273,78 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('broadcast input matches standard height and grows downwards', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    // Measure a plain BullInputText with a label in the same harness.
+    await tester.pumpWidget(
+      _wrapSendPage(
+        Scaffold(
+          body: Padding(
+            padding: const EdgeInsets.all(BullSpacing.page),
+            child: BullInputText(
+              value: '',
+              label: 'PSBT or transaction hex',
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    final standardHeight = tester.getSize(find.byType(BullInputText)).height;
+    expect(standardHeight, moreOrLessEquals(BullSizes.input, epsilon: 0.5));
+
+    // Empty BroadcastSignedTxPage input matches standardHeight (BullSizes.input).
+    await tester.pumpWidget(
+      _wrapSendPage(
+        BroadcastSignedTxPage(
+          forSend: false,
+          onBack: () {},
+          onPaste: (_) {},
+          onCamera: () {},
+          onNfc: () {},
+          onScanPushTx: () {},
+          onDone: () {},
+        ),
+      ),
+    );
+    final headingTopBefore = tester
+        .getTopLeft(find.text('Broadcast a signed transaction'))
+        .dy;
+    final emptyHeight = tester.getSize(find.byType(BullInputText)).height;
+    expect(emptyHeight, moreOrLessEquals(BullSizes.input, epsilon: 0.5));
+    expect(emptyHeight, moreOrLessEquals(standardHeight, epsilon: 0.5));
+
+    // Long pasted hex grows downwards up to 4 lines without moving the heading.
+    final longHex = '02000000' * 40;
+    await tester.enterText(find.byType(EditableText), longHex);
+    await tester.pump();
+    final headingTopAfter = tester
+        .getTopLeft(find.text('Broadcast a signed transaction'))
+        .dy;
+    final grownHeight = tester.getSize(find.byType(BullInputText)).height;
+    expect(headingTopAfter, moreOrLessEquals(headingTopBefore, epsilon: 0.5));
+    expect(grownHeight, greaterThan(emptyHeight));
+
+    // Even longer text is capped at the 4-line maximum height.
+    await tester.enterText(find.byType(EditableText), '02000000' * 120);
+    await tester.pump();
+    final cappedHeight = tester.getSize(find.byType(BullInputText)).height;
+    expect(cappedHeight, moreOrLessEquals(grownHeight, epsilon: 0.5));
+
+    // 320x480 with a keyboard inset: no overflow.
+    tester.view
+      ..physicalSize = const Size(320, 480)
+      ..viewInsets = const FakeViewPadding(bottom: 200);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('NFC scanner exposes its heading, scanner and back control', (
     tester,
   ) async {
