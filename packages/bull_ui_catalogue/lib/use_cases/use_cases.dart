@@ -285,40 +285,6 @@ CataloguePreview bullTopBarUseCase() {
   );
 }
 
-CataloguePreview bullSelectionActionBarUseCase() {
-  final summaryArg = StringArg('2 selected', name: 'summary');
-  return (
-    args: [summaryArg],
-    builder: (context) {
-      return _frame(
-        context,
-        m.SizedBox(
-          width: 360,
-          child: BullSelectionActionBar(
-            summary: summaryArg.value,
-            actions: [
-              BullButton.secondary(
-                label: 'Freeze',
-                size: BullButtonSize.small,
-                iconData: BullIcons.acUnit,
-                iconFirst: true,
-                onPressed: () {},
-              ),
-              BullButton.secondary(
-                label: 'Tag',
-                size: BullButtonSize.small,
-                iconData: BullIcons.sell,
-                iconFirst: true,
-                onPressed: () {},
-              ),
-            ],
-          ),
-        ),
-      );
-    },
-  );
-}
-
 // ---------------------------------------------------------------------------
 // Controls
 // ---------------------------------------------------------------------------

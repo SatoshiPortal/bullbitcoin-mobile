@@ -264,16 +264,6 @@ List<Component<Widget, StoryArgs<Widget>>> catalogueComponents() => [
     stories: [CatalogueStory(name: 'Default', builder: bullScaffoldUseCase)],
   ),
   Component(
-    name: 'BullSelectionActionBar',
-    path: 'chrome',
-    stories: [
-      CatalogueStory.withArgs(
-        name: 'Default',
-        preview: bullSelectionActionBarUseCase(),
-      ),
-    ],
-  ),
-  Component(
     name: 'BullSuccessScreen',
     path: 'chrome',
     stories: [

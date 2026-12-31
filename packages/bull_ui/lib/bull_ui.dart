@@ -161,7 +161,6 @@ export 'src/theme/bull_ui_extensions.dart';
 export 'src/chrome/bull_launch_shell.dart';
 export 'src/chrome/bull_page_shell.dart';
 export 'src/chrome/bull_scaffold.dart';
-export 'src/chrome/bull_selection_action_bar.dart';
 export 'src/chrome/bull_success_screen.dart';
 export 'src/chrome/bull_top_bar.dart';
 
