@@ -136,6 +136,15 @@ void main() {
       expect(hint?.color, context.bull.textMuted);
       expect(hint?.fontStyle, FontStyle.italic);
       expect(find.text('Optional'), findsOneWidget);
+      expect(find.text('PRIVATE LABEL'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Lunch');
+      await tester.pumpAndSettle();
+      expect(find.text('Lunch'), findsOneWidget);
+      expect(find.text('PRIVATE LABEL'), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.text('PRIVATE LABEL')).style?.color,
+        context.bull.text,
+      );
     },
   );
 

@@ -117,9 +117,22 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = ReceiveLocalizations.of(context);
     final messageLabel = loc.receiveRecipientMessage;
-    final messageHint = loc.receiveRecipientMessageHint;
     const gap = BullSpacing.xs;
-    final dashed = inline && message.text.isEmpty;
+    final messageError = switch (this.messageError) {
+      ReceiveNoteTooLong(:final maxLength) => loc.receiveNoteErrorTooLong(
+        maxLength,
+      ),
+      // Tabs, line breaks and the like draw nothing, so they are named.
+      ReceiveNoteForbiddenCharacter(:final character)
+          when character.trim().isEmpty ||
+              character.codeUnits.every(
+                (unit) => unit < 0x20 || unit == 0x7F,
+              ) =>
+        loc.receiveNoteErrorForbiddenWhitespace,
+      ReceiveNoteForbiddenCharacter(:final character) =>
+        loc.receiveNoteErrorForbiddenCharacter(character),
+      null => null,
+    };
     final input = BullInputText(
       controller: message,
       focusNode: messageFocus,
@@ -129,26 +142,9 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
       // Notes reject line breaks, so the keyboard must not offer one.
       maxLines: 1,
       disabled: messageReadOnly,
-      hideBorder: dashed,
-      filled: !dashed,
-      label: inline ? null : messageLabel,
-      hint: inline ? messageLabel : messageHint,
-      rightDecoration: inline && message.text.isEmpty
-          ? Padding(
-              padding: const EdgeInsets.only(right: BullSpacing.sm),
-              child: Center(
-                widthFactor: 1,
-                child: ExcludeSemantics(
-                  child: Text(
-                    loc.receiveOptional,
-                    style: context.bullType.caption.copyWith(
-                      color: context.bull.textMuted,
-                    ),
-                  ),
-                ),
-              ),
-            )
-          : null,
+      label: messageLabel,
+      hint: loc.receiveOptional,
+      error: messageError,
     );
     final fields = Column(
       mainAxisSize: MainAxisSize.min,
@@ -163,27 +159,7 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
             icon: BullIcons.chatBubbleOutline,
             title: messageLabel,
           ),
-        if (labels case final labels?)
-          labels
-        else if (dashed)
-          BullDashedOutline(child: input)
-        else
-          input,
-        if (messageError case final error? when labels == null)
-          Text(switch (error) {
-            ReceiveNoteTooLong(:final maxLength) => loc.receiveNoteErrorTooLong(
-              maxLength,
-            ),
-            // Tabs, line breaks and the like draw nothing, so they are named.
-            ReceiveNoteForbiddenCharacter(:final character)
-                when character.trim().isEmpty ||
-                    character.codeUnits.every(
-                      (unit) => unit < 0x20 || unit == 0x7F,
-                    ) =>
-              loc.receiveNoteErrorForbiddenWhitespace,
-            ReceiveNoteForbiddenCharacter(:final character) =>
-              loc.receiveNoteErrorForbiddenCharacter(character),
-          }, style: context.bullType.label.copyWith(color: context.bull.error)),
+        labels ?? input,
         // Earlier notes, as chips that fill the field.
         if (labels == null && !messageReadOnly && suggestions.isNotEmpty)
           Padding(

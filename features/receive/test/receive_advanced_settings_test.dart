@@ -97,7 +97,7 @@ void main() {
       final label = find.text('PRIVATE LABEL');
       expect(label, findsOneWidget);
       expect(find.text('Private label'), findsNothing);
-      expect(find.text('Optional, only you can see it'), findsOneWidget);
+      expect(find.text('Optional'), findsOneWidget);
       final surface = InputDecorator.containerOf(tester.element(editor));
       if (surface == null) fail('Expected a painted message field');
       final bounds = surface.localToGlobal(Offset.zero) & surface.size;
@@ -107,7 +107,7 @@ void main() {
       expect(caption.bottom, lessThanOrEqualTo(tester.getRect(editor).top));
       final node = tester.getSemantics(editor).getSemanticsData();
       expect(node.label, 'Private label');
-      expect(node.hint, 'Optional, only you can see it');
+      expect(node.hint, 'Optional');
       expect(node.flagsCollection.isTextField, isTrue);
     } finally {
       semantics.dispose();
