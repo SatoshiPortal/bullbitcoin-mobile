@@ -276,15 +276,25 @@ class _PartyRow extends StatelessWidget {
                           ],
                         ),
                         if (balance != null)
-                          Text(
-                            balance,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: type.caption.copyWith(
-                              color: colors.textMuted,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
+                          Padding(
+                            // The balance starts under the name, not under
+                            // the wallet badge that precedes it.
+                            padding: EdgeInsetsDirectional.only(
+                              start: badge == null
+                                  ? 0
+                                  : BullAttachedCard.walletBadgeSize +
+                                        BullSpacing.xs,
+                            ),
+                            child: Text(
+                              balance,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: type.caption.copyWith(
+                                color: colors.textMuted,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
                             ),
                           ),
                       ],

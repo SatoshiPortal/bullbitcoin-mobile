@@ -57,18 +57,25 @@ void main() {
         expect(find.text('Instant payments'), findsOneWidget);
         expect(find.byType(BullFlipButton), findsOneWidget);
         expect(find.byType(BullWalletBadge), findsNWidgets(2));
-        for (final (caption, wallet, badgeIndex) in [
-          ('FROM', 'Secure Bitcoin', 0),
-          ('TO', 'Instant payments', 1),
+        for (final (caption, wallet, amount, badgeIndex) in [
+          ('FROM', 'Secure Bitcoin', '49,999,984 sats', 0),
+          ('TO', 'Instant payments', '949,262 sats', 1),
         ]) {
           final label = tester.getRect(find.text(caption));
           final value = tester.getRect(find.text(wallet));
+          final balance = tester.getRect(find.text(amount));
           final badge = tester.getRect(
             find.byType(BullWalletBadge).at(badgeIndex),
           );
           expect(label.bottom, lessThan(value.top));
           expect(label.left, badge.left);
           expect(badge.right, lessThan(value.left));
+          expect(value.bottom, lessThanOrEqualTo(balance.top));
+          expect(
+            balance.left,
+            value.left,
+            reason: 'the balance lines up with the name, not with the badge',
+          );
         }
 
         await tester.tap(find.byTooltip('Reverse direction'));
@@ -120,6 +127,26 @@ void main() {
       expect(find.text('Secure Bitcoin'), findsNothing);
     },
   );
+
+  testWidgets('a balance without a badge starts at the label edge', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        const BullTransferPairCard(
+          from: BullTransferParty(
+            directionLabel: 'From',
+            name: 'Secure Bitcoin',
+            balance: '340,000 sats',
+          ),
+        ),
+      ),
+    );
+
+    final label = tester.getRect(find.text('FROM'));
+    expect(tester.getRect(find.text('Secure Bitcoin')).left, label.left);
+    expect(tester.getRect(find.text('340,000 sats')).left, label.left);
+  });
 
   for (final (value, recognised, error) in [
     ('', false, null),
