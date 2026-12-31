@@ -67,7 +67,16 @@ fn liquid_pool() -> MutexGuard<'static, Option<HashMap<String, PooledLiquid>>> {
 /// any call on it failed.
 pub(crate) struct SharedLiquidClient {
     key: String,
+    server: String,
     inner: Arc<ElectrumLiquidClient>,
+}
+
+static LIQUID_GENESIS: Mutex<Option<HashMap<String, elements::BlockHash>>> = Mutex::new(None);
+
+fn liquid_genesis() -> MutexGuard<'static, Option<HashMap<String, elements::BlockHash>>> {
+    LIQUID_GENESIS
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
 impl SharedLiquidClient {
@@ -109,7 +118,17 @@ impl LiquidClient for SharedLiquidClient {
     }
 
     async fn get_genesis_hash(&self) -> Result<elements::BlockHash, Error> {
-        self.checked(self.inner.get_genesis_hash().await)
+        let known = liquid_genesis()
+            .as_ref()
+            .and_then(|map| map.get(&self.server).copied());
+        if let Some(hash) = known {
+            return Ok(hash);
+        }
+        let hash = self.checked(self.inner.get_genesis_hash().await)?;
+        liquid_genesis()
+            .get_or_insert_with(HashMap::new)
+            .insert(self.server.clone(), hash);
+        Ok(hash)
     }
 
     async fn get_tip_height(&self) -> Result<u32, Error> {
@@ -151,7 +170,8 @@ pub(crate) fn liquid_client(
 ) -> Result<SharedLiquidClient, BoltzError> {
     let (url, tls, validate_domain, timeout) =
         get_electrum_configs(electrum_settings, default_electrum_url);
-    let key = format!("{chain:?}|{url}|{tls}|{validate_domain}|{timeout}");
+    let server = format!("{chain:?}|{url}");
+    let key = format!("{server}|{tls}|{validate_domain}|{timeout}");
     let now = Instant::now();
     {
         let mut pool = liquid_pool();
@@ -162,12 +182,14 @@ pub(crate) fn liquid_client(
                 pooled.used = now;
                 return Ok(SharedLiquidClient {
                     key,
+                    server,
                     inner: Arc::clone(&pooled.client),
                 });
             }
             Some(_) => {
                 return Ok(SharedLiquidClient {
                     key,
+                    server,
                     inner: Arc::new(ElectrumLiquidClient::new(
                         chain,
                         &url,
@@ -195,7 +217,11 @@ pub(crate) fn liquid_client(
             used: now,
         },
     );
-    Ok(SharedLiquidClient { key, inner: client })
+    Ok(SharedLiquidClient {
+        key,
+        server,
+        inner: client,
+    })
 }
 
 pub(crate) fn bitcoin_chain_client(
