@@ -57,6 +57,5 @@
   "sendErrorAmountBelowDust": "Сума менша за мінімально дозволену для цієї транзакції.",
   "filters": "Фільтри",
   "filtersReset": "Скинути",
-  "filtersAll": "Всі",
-  "editValueAction": "Змінити"
+  "filtersAll": "Всі"
 }

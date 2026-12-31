@@ -110,6 +110,5 @@
   "sendErrorAmountBelowDust": "Is len-den ke liye jitni kam se kam rashi ki anumati hai, usse yeh rashi kam hai.",
   "filters": "Filter",
   "filtersReset": "Reset karo",
-  "filtersAll": "Sab",
-  "editValueAction": "Edit karein"
+  "filtersAll": "Sab"
 }

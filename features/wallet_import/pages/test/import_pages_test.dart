@@ -319,6 +319,11 @@ void main() {
     expect(taps, ['scan']);
     await tester.enterText(find.byType(EditableText).first, 'xpub123');
     expect(typed, 'xpub123');
+    await tester.enterText(find.byType(EditableText).first, 'xpub12');
+    expect(typed, 'xpub12');
+    final input = tester.widget<BullPaymentDestinationInput>(destination);
+    expect(input.recognised, isFalse);
+    expect(input.onCommitted, isNull);
     expect(
       tester.getSemantics(find.bySemanticsLabel('Add wallet')),
       matchesSemantics(

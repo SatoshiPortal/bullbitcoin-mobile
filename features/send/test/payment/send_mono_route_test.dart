@@ -45,8 +45,21 @@ import 'package:transactions/transactions.dart'
 import 'package:swaps/order_swaps.dart';
 import 'package:swaps/swaps.dart' show LnSendSwap, Swap, SwapStatus, SwapType;
 import 'package:bull_payjoin/bull_payjoin.dart';
+import 'package:address_view/payment_destination.dart'
+    show FullScreenScannerView;
 
 class _Cubit extends Mock implements SendCubit {}
+
+class _ScannerObserver extends NavigatorObserver {
+  MaterialPageRoute<void>? scanner;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (previousRoute != null && route is MaterialPageRoute<void>) {
+      scanner = route;
+    }
+  }
+}
 
 class _OrderRecord extends Mock implements OrderSwapRecord {}
 
@@ -157,6 +170,7 @@ void main() {
     SendState value, {
     Stream<SendState>? updates,
     GoRouter? router,
+    NavigatorObserver? observer,
     bool animations = true,
     bool silent = false,
     Locale? locale,
@@ -205,6 +219,7 @@ void main() {
           routerConfig:
               router ??
               GoRouter(
+                observers: [?observer],
                 routes: [
                   GoRoute(
                     path: '/',
@@ -467,7 +482,7 @@ void main() {
     expect(find.byType(SendPaymentPage), findsOneWidget);
   });
 
-  testWidgets('Continue confirms a recipient kept after Edit', (tester) async {
+  testWidgets('Continue confirms a recognised recipient', (tester) async {
     final cubit = await pump(tester, state(step: SendStep.address));
     when(cubit.continueOnAddressConfirmed).thenAnswer((_) async {});
 
@@ -479,6 +494,103 @@ void main() {
     await tester.tap(button);
     verify(cubit.continueOnAddressConfirmed).called(1);
   });
+
+  for (final classic in [false, true]) {
+    testWidgets(
+      '${classic ? 'Classic' : 'Mono'} replaces a recognised recipient through Clear or Scan, not Edit',
+      (tester) async {
+        const address = '1BoatSLRHtKNngkdXEeobR76b53LETtpyT';
+        const replacement = '1BitcoinEaterAddressDontSendf59kuE';
+        final initial = state(step: SendStep.address).copyWith(
+          copiedRawPaymentRequest: address,
+          paymentRequest: const PaymentRequest.bitcoin(
+            address: address,
+            isTestnet: false,
+          ),
+          selectedWallet: SendWalletBitcoin(
+            classic
+                ? sendSourceFixture(
+                    signerDevice: SignerDevice.ledgerNanoX,
+                    signer: WalletSigner.remote,
+                  )
+                : wallet,
+          ),
+        );
+        final updates = StreamController<SendState>.broadcast(sync: true);
+        addTearDown(updates.close);
+        final observer = _ScannerObserver();
+        final cubit = await pump(
+          tester,
+          initial,
+          updates: updates.stream,
+          observer: observer,
+        );
+        final submitted = <String>[];
+        void submit(String raw) {
+          submitted.add(raw);
+          updates.add(
+            initial.copyWith(
+              copiedRawPaymentRequest: raw,
+              paymentRequest: raw.isEmpty
+                  ? null
+                  : PaymentRequest.bitcoin(address: raw, isTestnet: false),
+            ),
+          );
+        }
+
+        when(() => cubit.onChangedText(any())).thenAnswer(
+          (call) async => submit(call.positionalArguments.single as String),
+        );
+        when(() => cubit.onScannedPaymentRequest(any())).thenAnswer(
+          (call) async => submit(call.positionalArguments.single as String),
+        );
+        final next = find.byWidgetPredicate(
+          (widget) => widget is BullButton && widget.label == 'Continue',
+        );
+        expect(
+          find.byType(classic ? SendAddressView : SendPaymentPage),
+          findsOneWidget,
+        );
+        expect(tester.widget<BullButton>(next).disabled, isFalse);
+        await tester.tap(find.byType(BullValueLink));
+        await tester.pumpAndSettle();
+        expect(find.byType(BullValueSheet), findsOneWidget);
+        expect(find.text('Edit'), findsNothing);
+        expect(
+          find.descendant(
+            of: find.byType(SendAddressInput),
+            matching: find.byType(EditableText),
+          ),
+          findsNothing,
+        );
+        await tester.tap(find.text('Clear'));
+        await tester.pumpAndSettle();
+        expect(submitted, ['']);
+        expect(tester.widget<BullButton>(next).disabled, isTrue);
+        await tester.tap(next, warnIfMissed: false);
+        verifyNever(cubit.continueOnAddressConfirmed);
+
+        // Restore the recognised fixture to check Scan as an independent route.
+        updates.add(initial);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Scan'));
+        final route = observer.scanner;
+        expect(route, isNotNull);
+        if (route == null) return;
+        final scanner = route.builder(
+          tester.element(find.byType(SendAddressInput)),
+        ) as FullScreenScannerView;
+        scanner.onScannedPaymentRequest(replacement);
+        route.navigator?.pop();
+        await tester.pumpAndSettle();
+        expect(submitted, ['', replacement]);
+        expect(
+          tester.widget<BullValueLink>(find.byType(BullValueLink)).value,
+          replacement,
+        );
+      },
+    );
+  }
 
   testWidgets('picking one of my wallets waits for Continue', (tester) async {
     final cubit = await pump(

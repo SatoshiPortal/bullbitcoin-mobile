@@ -56,6 +56,5 @@
   "sendErrorAmountBelowDust": "金额低于此交易允许的最低金额。",
   "filters": "筛选条件",
   "filtersReset": "重置",
-  "filtersAll": "所有人",
-  "editValueAction": "编辑"
+  "filtersAll": "所有人"
 }

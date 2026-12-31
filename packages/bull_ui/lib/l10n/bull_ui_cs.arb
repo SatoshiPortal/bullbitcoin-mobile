@@ -90,6 +90,5 @@
   "sendErrorAmountBelowDust": "Částka je nižší než povolené minimum pro tuto transakci.",
   "filters": "Filtry",
   "filtersReset": "Obnovit",
-  "filtersAll": "Vše",
-  "editValueAction": "Upravit"
+  "filtersAll": "Vše"
 }

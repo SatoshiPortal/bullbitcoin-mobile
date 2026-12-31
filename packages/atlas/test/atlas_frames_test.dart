@@ -2969,7 +2969,9 @@ void main() {
     }
   });
 
-  testWidgets('Send opens its whole address and copies it', (tester) async {
+  testWidgets('Send opens its whole address to copy or clear it', (
+    tester,
+  ) async {
     final copied = <Object?>[];
     final messenger = tester.binding.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
@@ -2979,7 +2981,18 @@ void main() {
     addTearDown(
       () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
     );
-    await pumpVariant(tester, 'send-payment', 'address-recognized');
+    const id = 'send-payment';
+    var variant = 'address-recognized';
+    await pumpFrame(
+      tester,
+      StatefulBuilder(
+        builder: (_, setState) => AtlasFixtureSelection(
+          values: {id: variant},
+          onSelected: (_, next) => setState(() => variant = next),
+          child: frameOf(id)(entryOf(id)),
+        ),
+      ),
+    );
     final link = find.byWidgetPredicate(
       (widget) =>
           widget is BullValueLink && widget.value == sendDemoBitcoinAddress,
@@ -2991,6 +3004,14 @@ void main() {
     expect(
       find.widgetWithText(SelectableText, sendDemoBitcoinAddress),
       findsOneWidget,
+    );
+    expect(
+      find.descendant(of: sheet, matching: find.text('Clear')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: sheet, matching: find.text('Edit')),
+      findsNothing,
     );
     await tester.tap(find.text('View in explorer'));
     await tester.pumpAndSettle();
@@ -3005,6 +3026,16 @@ void main() {
     ]);
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(of: sheet, matching: find.text('Clear')));
+    await tester.pumpAndSettle();
+    expect(variant, 'address');
+    expect(link, findsNothing);
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).controller.text,
+      isEmpty,
+    );
   });
 
   for (final (id, variant, type, sats, btc, fee, debit) in [

@@ -96,7 +96,9 @@ class SendPaymentFrame extends StatelessWidget {
     final address = SendAddressInput(
       value: fixture.value,
       enabled: true,
-      onInput: (_) {},
+      onInput: (value) {
+        if (next != null && value.isEmpty) _select(context, 'address');
+      },
       onScan: () =>
           AtlasLink.follow(context, AtlasNavigationAction.scanRecipientQr),
       recognised: next != null,

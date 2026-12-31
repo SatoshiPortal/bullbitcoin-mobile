@@ -65,6 +65,5 @@
   "sendErrorAmountBelowDust": "Dein Betrag liegt unter dem Mindestbetrag für diese Transaktion.",
   "filters": "Filter",
   "filtersReset": "Zurücksetzen",
-  "filtersAll": "Alle",
-  "editValueAction": "Bearbeiten"
+  "filtersAll": "Alle"
 }

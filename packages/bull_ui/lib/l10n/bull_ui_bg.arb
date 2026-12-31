@@ -106,6 +106,5 @@
   "sendErrorAmountBelowDust": "Сумата е под минимално разрешената за тази трансакция.",
   "filters": "Филтри",
   "filtersReset": "Нулиране",
-  "filtersAll": "Всички",
-  "editValueAction": "Редактирай"
+  "filtersAll": "Всички"
 }

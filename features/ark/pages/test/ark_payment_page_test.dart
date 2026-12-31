@@ -10,9 +10,9 @@ void main() {
   testWidgets(
     'payment editing reports destination actions without any scanner service',
     (tester) async {
-      var actions = 0;
       var scans = 0;
       final edits = <String>[];
+      final continuedWith = <String>[];
       await mountArk(
         tester,
         ArkPaymentPage(
@@ -32,7 +32,7 @@ void main() {
           onBack: () {},
           onRetry: () {},
           onScan: () => scans++,
-          onContinue: () => actions++,
+          onContinue: () => continuedWith.add(edits.last),
           onAddress: edits.add,
           onAmount: (_) {},
         ),
@@ -42,10 +42,11 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Scan'));
       expect(scans, 1);
       await tester.enterText(find.byType(EditableText), 'another-address');
-      expect(edits, ['another-address']);
+      await tester.enterText(find.byType(EditableText), 'another-addres');
+      expect(edits, ['another-address', 'another-addres']);
       expect(find.bySemanticsLabel('Continue'), findsOneWidget);
       await tester.tap(find.text('CONTINUE'));
-      expect(actions, 1);
+      expect(continuedWith, ['another-addres']);
     },
   );
 

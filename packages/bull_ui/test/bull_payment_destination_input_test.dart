@@ -3,6 +3,7 @@ import 'dart:ui' show SemanticsAction, Tristate;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/services.dart';
 
 import 'test_app.dart';
 
@@ -287,18 +288,75 @@ void main() {
     },
   );
 
-  testWidgets('a recognised address can be edited from its sheet', (
+  testWidgets('recognised destinations have Clear and Copy, never Edit', (
     tester,
   ) async {
-    await tester.pumpWidget(field(value: 'bc1qexample', recognised: true));
-    await tester.tap(find.byType(BullValueLink));
+    const address = 'bc1qexample';
+    var value = address;
+    final committed = <String>[];
+    final copied = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          final text = (call.arguments as Map<Object?, Object?>)['text'];
+          if (text is String) copied.add(text);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await tester.pumpWidget(
+      StatefulBuilder(
+        builder: (_, setState) => field(
+          value: value,
+          recognised: value.isNotEmpty,
+          onCommitted: (text) {
+            committed.add(text);
+            setState(() => value = text);
+          },
+        ),
+      ),
+    );
+    final link = find.byType(BullValueLink);
+    await tester.longPress(link);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Edit'));
+    expect(copied, [address]);
+    expect(find.byType(BullValueSheet), findsNothing);
+    expect(find.byType(EditableText), findsNothing);
+    await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+    final sheet = find.byType(BullValueSheet);
+    expect(sheet, findsOneWidget);
     expect(
-      tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus,
+      find.descendant(of: sheet, matching: find.text('Copy')),
+      findsOneWidget,
+    );
+    expect(find.text('Edit'), findsNothing);
+    expect(
+      tester
+          .widget<EditableText>(
+            find.descendant(of: sheet, matching: find.byType(EditableText)),
+          )
+          .readOnly,
       isTrue,
     );
+    await tester.tap(find.text('Clear'));
+    await tester.pumpAndSettle();
+    expect(committed, ['']);
+    expect(link, findsNothing);
+    final editor = find.byType(EditableText);
+    expect(tester.widget<EditableText>(editor).controller.text, isEmpty);
+    await tester.enterText(editor, 'b');
+    expect(tester.widget<EditableText>(editor).controller.text, 'b');
+    expect(committed, ['']);
   });
   testWidgets(
     'disabled recognised values announce their value without actions',

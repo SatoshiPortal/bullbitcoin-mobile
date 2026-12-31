@@ -3,6 +3,7 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullPaymentDestinationInput,
         BullValueLink,
+        BullValueSheet,
         bullUiLocalizationsDelegate;
 import 'package:send/src/payment/presentation/bloc/send_state.dart';
 import 'package:send/src/payment/widgets/recipient_fields.dart';
@@ -28,29 +29,32 @@ void main() {
     isValid: false,
   );
 
-  Widget app(List<SendRecipientDraft> recipients, {bool multi = false}) =>
-      MaterialApp(
-        theme: AppTheme.themeData(AppThemeType.light),
-        localizationsDelegates: const [
-          bullUiLocalizationsDelegate,
-          AddressViewLocalizations.delegate,
-          SendLocalizations.delegate,
-          SilentLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
-        supportedLocales: SendLocalizations.supportedLocales,
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: RecipientAddressFields(
-              recipients: recipients,
-              multipleRecipients: multi,
-              primaryField: const Text('Primary editor'),
-              onRemoveRecipient: (_) {},
-              onAddressChanged: (_, _) async {},
-            ),
-          ),
+  Widget app(
+    List<SendRecipientDraft> recipients, {
+    bool multi = false,
+    Future<void> Function(int, String)? onAddressChanged,
+  }) => MaterialApp(
+    theme: AppTheme.themeData(AppThemeType.light),
+    localizationsDelegates: const [
+      bullUiLocalizationsDelegate,
+      AddressViewLocalizations.delegate,
+      SendLocalizations.delegate,
+      SilentLocalizations.delegate,
+      ...GlobalMaterialLocalizations.delegates,
+    ],
+    supportedLocales: SendLocalizations.supportedLocales,
+    home: Scaffold(
+      body: SingleChildScrollView(
+        child: RecipientAddressFields(
+          recipients: recipients,
+          multipleRecipients: multi,
+          primaryField: const Text('Primary editor'),
+          onRemoveRecipient: (_) {},
+          onAddressChanged: onAddressChanged ?? (_, _) async {},
         ),
-      );
+      ),
+    ),
+  );
 
   testWidgets(
     'multiple mode collapses a valid primary and displays an empty second editor',
@@ -98,4 +102,27 @@ void main() {
     expect(find.text('Primary editor'), findsOneWidget);
     expect(find.byType(BullValueLink), findsNothing);
   });
+
+  testWidgets(
+    'multi-recipient links cannot edit and the new row reports typing',
+    (tester) async {
+      final edits = <(int, String)>[];
+      await tester.pumpWidget(
+        app(
+          [first, invalid],
+          multi: true,
+          onAddressChanged: (id, raw) async => edits.add((id, raw)),
+        ),
+      );
+      await tester.tap(find.byType(BullValueLink));
+      await tester.pumpAndSettle();
+      expect(find.text('Edit'), findsNothing);
+      Navigator.of(tester.element(find.byType(BullValueSheet))).pop();
+      await tester.pumpAndSettle();
+      final input = find.byType(EditableText);
+      await tester.enterText(input, 'x');
+      expect(tester.widget<EditableText>(input).focusNode.hasFocus, isTrue);
+      expect(edits, [(2, 'x')]);
+    },
+  );
 }

@@ -65,6 +65,5 @@
   "sendErrorAmountBelowDust": "Summa alittaa tämän tapahtuman sallitun vähimmäismäärän.",
   "filters": "Suodattimet",
   "filtersReset": "Nollaa",
-  "filtersAll": "Kaikki",
-  "editValueAction": "Muokkaa"
+  "filtersAll": "Kaikki"
 }

@@ -110,6 +110,5 @@
   "sendErrorAmountBelowDust": "O valor é menor que o mínimo permitido para esta transação.",
   "filters": "Filtros",
   "filtersReset": "Redefinir",
-  "filtersAll": "Todos",
-  "editValueAction": "Editar"
+  "filtersAll": "Todos"
 }

@@ -83,6 +83,5 @@
   "sendErrorAmountBelowDust": "금액이 이 거래에 허용되는 최소 금액보다 적습니다.",
   "filters": "필터",
   "filtersReset": "초기화",
-  "filtersAll": "모든 것",
-  "editValueAction": "수정"
+  "filtersAll": "모든 것"
 }

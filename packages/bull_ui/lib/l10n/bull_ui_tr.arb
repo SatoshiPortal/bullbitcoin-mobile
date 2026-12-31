@@ -109,6 +109,5 @@
   "sendErrorAmountBelowDust": "Tutar, bu işlem için izin verilen asgari tutarın altında.",
   "filters": "Filtreler",
   "filtersReset": "Sıfırla",
-  "filtersAll": "Bütün Bütün Hepsi",
-  "editValueAction": "Düzenle"
+  "filtersAll": "Bütün Bütün Hepsi"
 }

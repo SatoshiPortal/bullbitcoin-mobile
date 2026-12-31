@@ -10,7 +10,8 @@ import 'bull_input_action.dart';
 import 'input_frame.dart';
 
 /// A controlled payment destination field. Parsing and address verification are
-/// owned by the caller; [recognised] marks a verified destination.
+/// owned by the caller; [recognised] marks a verified destination. Its value
+/// sheet offers Clear rather than in-place editing.
 class BullPaymentDestinationInput extends StatefulWidget {
   const BullPaymentDestinationInput({
     super.key,
@@ -70,7 +71,6 @@ class _BullPaymentDestinationInputState
   late final TextEditingController _controller;
   final _focus = FocusNode();
   String? _committed;
-  bool _editing = false;
 
   @override
   void initState() {
@@ -122,20 +122,10 @@ class _BullPaymentDestinationInputState
     _replacing(() => (widget.onCommitted ?? widget.onChanged)(''))();
   }
 
-  void _edit() {
-    setState(() => _editing = true);
-    _controller.selection = TextSelection.collapsed(
-      offset: _controller.text.length,
-    );
-    _focus.requestFocus();
-  }
-
   void _onFocusChanged() {
     if (!mounted) return;
     if (!_focus.hasFocus) _commit();
-    setState(() {
-      if (!_focus.hasFocus) _editing = false;
-    });
+    setState(() {});
   }
 
   void _commit() {
@@ -187,8 +177,7 @@ class _BullPaymentDestinationInputState
         widget.recognised &&
         value.trim().isNotEmpty &&
         widget.error == null &&
-        !_focus.hasFocus &&
-        !_editing;
+        !_focus.hasFocus;
     final error = widget.onCommitted != null && _focus.hasFocus
         ? null
         : widget.error;
@@ -216,10 +205,6 @@ class _BullPaymentDestinationInputState
                     copyLabel: copy.copyDialogButton,
                     copiedMessage: copy.copiedToClipboard,
                     actions: [
-                      BullValueAction(
-                        label: copy.editValueAction,
-                        onPressed: _edit,
-                      ),
                       if (clearLabel != null)
                         BullValueAction(
                           label: clearLabel,
