@@ -6,7 +6,7 @@
   "copiedToClipboard": "Скопійовано в буфер обміну",
   "txDetailsShare": "Поділитися",
   "viewerViewInExplorer": "Переглянути в оглядачі",
-  "txDetailsLockupNetworkFee": "Мережева комісія за блокування",
+  "txDetailsLockupNetworkFee": "Мережева комісія за обмін",
   "importWalletBitBox": "BitBox02",
   "importWalletBitBoxNova": "BitBox02 Nova",
   "importWalletTitle": "Додати новий гаманець",
@@ -54,5 +54,8 @@
   "bip329LabelsExportButton": "Експорт етикеток",
   "merchantMapTitle": "Карта",
   "merchantMapSearchHint": "Пошук місць",
-  "sendErrorAmountBelowDust": "Сума менша за мінімально дозволену для цієї транзакції."
+  "sendErrorAmountBelowDust": "Сума менша за мінімально дозволену для цієї транзакції.",
+  "filters": "Фільтри",
+  "filtersReset": "Скинути",
+  "filtersAll": "Всі"
 }

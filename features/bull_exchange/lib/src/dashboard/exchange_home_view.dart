@@ -3,7 +3,6 @@ import 'package:exchange_pages/exchange_pages.dart' show ExchangeDashboardPage;
 import '../exchange_l10n.dart';
 import '../autobuy/autobuy_mount.dart';
 import '../funding/fund_exchange_router.dart';
-import 'announcement_banner.dart';
 import 'dca_list_tile.dart';
 import 'exchange_home_kyc_card.dart';
 import 'exchange_home_top_section.dart';
@@ -32,9 +31,13 @@ class ExchangeHomeView extends StatelessWidget {
   final List<Widget> homeCards;
   final VoidCallback onHomeRefresh;
   final VoidCallback onOpenSettings;
+  final int unreadSupportMessages;
 
   /// The shortcuts row the host provides, as on Wallet Home.
   final Widget Function(BuildContext) shortcuts;
+
+  /// The host's announcements section, the one Wallet Home uses.
+  final Widget Function(List<Announcement>) announcements;
   final VoidCallback onExit;
 
   const ExchangeHomeView({
@@ -49,7 +52,9 @@ class ExchangeHomeView extends StatelessWidget {
     required this.homeCards,
     required this.onHomeRefresh,
     required this.onOpenSettings,
+    this.unreadSupportMessages = 0,
     required this.shortcuts,
+    required this.announcements,
     required this.onExit,
     super.key,
   });
@@ -92,7 +97,7 @@ class ExchangeHomeView extends StatelessWidget {
       DcaStopFailed(:final failure) => failure,
       DcaStopIdle() || DcaStopping() => null,
     };
-    final announcements = switch (state.announcements) {
+    final announced = switch (state.announcements) {
       AnnouncementsShown(:final items) => items,
       AnnouncementsLoading() ||
       AnnouncementsUnavailable() => const <Announcement>[],
@@ -111,6 +116,7 @@ class ExchangeHomeView extends StatelessWidget {
       onWithdraw: onWithdraw,
       onExit: onExit,
       onOpenSettings: onOpenSettings,
+      unreadSupportMessages: unreadSupportMessages,
       top: ExchangeHomeTopSection(
         actions: shortcuts(context),
         balances: state.displayBalances,
@@ -154,7 +160,7 @@ class ExchangeHomeView extends StatelessWidget {
         ),
         ...homeCards,
       ],
-      announcements: AnnouncementBanner(announcements: announcements),
+      announcements: announcements(announced),
     );
   }
 }

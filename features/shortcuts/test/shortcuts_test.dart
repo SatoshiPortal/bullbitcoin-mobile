@@ -4,24 +4,18 @@ import 'package:shortcuts/shortcuts.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  // Wallet Home's actions; the Exchange home has its own surface.
-  final all = ShortcutsSurface.wallet.actions.toList();
+  const all = Shortcut.values;
   const defaults = [
     Shortcut.history,
     Shortcut.transfer,
-    Shortcut.support,
+    Shortcut.exchange,
     Shortcut.toggleAmounts,
   ];
 
   test('automatic layout uses defaults and canonical complement', () {
     final layout = ShortcutsLayout.resolve(available: all.toSet());
     expect(layout.primary, defaults.take(3));
-    expect(layout.more, [
-      Shortcut.pay,
-      Shortcut.exchange,
-      Shortcut.toggleAmounts,
-      Shortcut.map,
-    ]);
+    expect(layout.more, [Shortcut.pay, Shortcut.toggleAmounts, Shortcut.map]);
     final disabled = ShortcutsLayout.resolve(available: defaults.toSet());
     expect(disabled.primary, defaults.take(3));
     expect(disabled.more, [Shortcut.toggleAmounts]);
@@ -34,21 +28,22 @@ void main() {
       defaults: injected,
     );
     expect(layout.primary, injected);
-    expect(layout.more, contains(Shortcut.support));
+    expect(layout.more, contains(Shortcut.exchange));
     expect(layout.more, isNot(contains(Shortcut.toggleAmounts)));
     expect(layout.more, isNot(contains(Shortcut.map)));
     expect(layout.more, isNot(contains(Shortcut.transfer)));
   });
 
-  test('the catalogue has seven actions and iOS shares the default row', () {
-    expect(all, hasLength(7));
+  test('the catalogue has six actions and iOS shares the default row', () {
+    expect(all, hasLength(6));
     expect(all.map((action) => action.id), isNot(contains('buy')));
     expect(all.map((action) => action.id), isNot(contains('sell')));
+    expect(all.map((action) => action.id), isNot(contains('support')));
     expect(all.map((action) => action.id), isNot(contains('settings')));
     expect(ShortcutsLayout.defaults, [
       Shortcut.history,
       Shortcut.transfer,
-      Shortcut.support,
+      Shortcut.exchange,
     ]);
     expect(ShortcutsLayout.iosDefaults, ShortcutsLayout.defaults);
     expect(ShortcutsLayout.moreOrder.toSet(), all.toSet());
@@ -58,14 +53,14 @@ void main() {
     final selection = ShortcutSelection([
       Shortcut.pay,
       Shortcut.transfer,
-      Shortcut.support,
+      Shortcut.exchange,
     ]);
     final unavailable = ShortcutsLayout.resolve(
       available: defaults.toSet(),
 
       selection: selection,
     );
-    expect(unavailable.primary, [Shortcut.transfer, Shortcut.support]);
+    expect(unavailable.primary, [Shortcut.transfer, Shortcut.exchange]);
     expect(unavailable.more, [Shortcut.toggleAmounts, Shortcut.history]);
     final restored = ShortcutsLayout.resolve(
       available: all.toSet(),
@@ -75,7 +70,7 @@ void main() {
     expect(restored.primary, [
       Shortcut.pay,
       Shortcut.transfer,
-      Shortcut.support,
+      Shortcut.exchange,
     ]);
   });
 
@@ -85,19 +80,22 @@ void main() {
       final reordered = ShortcutSelection([
         Shortcut.transfer,
         Shortcut.exchange,
-        Shortcut.support,
+        Shortcut.toggleAmounts,
         Shortcut.pay,
       ]);
       final hidden = ShortcutsLayout.resolve(
-        available: defaults.toSet(),
-
+        available: {
+          Shortcut.history,
+          Shortcut.transfer,
+          Shortcut.toggleAmounts,
+        },
         selection: reordered,
       );
-      expect(hidden.primary, [Shortcut.transfer, Shortcut.support]);
+      expect(hidden.primary, [Shortcut.transfer, Shortcut.toggleAmounts]);
       expect(reordered.actions, [
         Shortcut.transfer,
         Shortcut.exchange,
-        Shortcut.support,
+        Shortcut.toggleAmounts,
         Shortcut.pay,
       ]);
       final restored = ShortcutsLayout.resolve(
@@ -118,8 +116,8 @@ void main() {
     );
     expect(layout.primary, isEmpty);
     expect(layout.more, [
+      Shortcut.exchange,
       Shortcut.toggleAmounts,
-      Shortcut.support,
       Shortcut.transfer,
       Shortcut.history,
     ]);
@@ -192,22 +190,19 @@ void main() {
     expect(storage.value, raw);
   });
 
-  test('a stored support-only selection keeps Support alone on Home', () async {
-    final storage = MemoryStorage()..value = '{"home":["support"],"more":[]}';
+  test('a stored Support is ignored without rewriting', () async {
+    const raw = '{"home":["history","support"],"more":["map"]}';
+    final storage = MemoryStorage()..value = raw;
     final cubit = createShortcutsCubit(
       storage: storage,
-      warning: (_) {},
+      warning: (_) => fail('A retired action is not a failure'),
       exchangeVisible: Stream.value(false),
     );
     addTearDown(cubit.close);
     final selection = await cubit.load();
-    final layout = ShortcutsLayout.resolve(
-      available: cubit.state.available,
-      selection: selection,
-    );
-    expect(layout.primary, [Shortcut.support]);
-    expect(layout.more, contains(Shortcut.history));
-    expect(storage.value, '{"home":["support"],"more":[]}');
+    expect(selection?.actions, [Shortcut.history]);
+    expect(selection?.more, [Shortcut.map]);
+    expect(storage.value, raw);
   });
 
   test('invalid preference falls back without rewriting and warns', () async {

@@ -3,7 +3,6 @@ import 'package:exchange/exchange.dart';
 import 'package:exchange_pages/exchange_pages.dart'
     show ExchangeRecipientResults, ExchangeRecipientsListLayout;
 import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
-import 'package:bull_exchange/src/recipients/presentation/jurisdiction_l10n.dart';
 import 'package:bull_exchange/src/recipients/widgets/recipients_list_tile.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_bloc.dart';
 import 'package:bull_exchange/src/recipients/public/recipient_view_model.dart';
@@ -19,7 +18,6 @@ class RecipientsListTab extends StatefulWidget {
     required this.onNewRecipient,
     this.hookError,
     this.showFilters = true,
-    this.showSearch = false,
     this.enforceRecipientFilter = false,
     this.isHookRunning = false,
     super.key,
@@ -29,9 +27,6 @@ class RecipientsListTab extends StatefulWidget {
   final VoidCallback onNewRecipient;
   final String? hookError;
   final bool showFilters;
-
-  /// The search field, opened from the top bar's search action.
-  final bool showSearch;
   final bool enforceRecipientFilter;
   final bool isHookRunning;
 
@@ -43,7 +38,8 @@ class RecipientsListTabState extends State<RecipientsListTab> {
   Key _sepaTypeSelectorKey = const ValueKey(0);
   int _sepaTypeSelectorGeneration = 0;
   late ScrollController _scrollController;
-  String _searchQuery = '';
+  // The list is still searched when the user returns to it.
+  late String _searchQuery = context.read<RecipientsBloc>().state.searchQuery;
 
   @override
   void initState() {
@@ -131,27 +127,14 @@ class RecipientsListTabState extends State<RecipientsListTab> {
     return ExchangeRecipientsListLayout(
       onNew: widget.onNewRecipient,
       above: [
-        if (widget.showSearch || _searchQuery.isNotEmpty) ...[
-          BullSearchBar(
-            hint: context.loc.recipientsSearchHint,
-            value: _searchQuery,
-            clearTooltip: MaterialLocalizations.of(context).clearButtonTooltip,
-            onChanged: _updateSearch,
-            onCleared: () => _updateSearch(''),
-          ),
-          const Gap(BullSpacing.sm),
-        ],
-        if (widget.showFilters) ...[
-          _JurisdictionChips(
-            selected: state.jurisdictionFilter,
-            jurisdictions: {
-              for (final type in state.allowedRecipientFilters.types)
-                type.jurisdiction,
-            }.toList(),
-            onSelected: (jurisdiction) => context.read<RecipientsBloc>().add(
-              RecipientsEvent.jurisdictionChanged(jurisdiction),
-            ),
-          ),
+        BullSearchBar(
+          hint: context.loc.recipientsSearchHint,
+          value: _searchQuery,
+          clearTooltip: MaterialLocalizations.of(context).clearButtonTooltip,
+          onChanged: _updateSearch,
+          onCleared: () => _updateSearch(''),
+        ),
+        if (widget.showFilters)
           BlocBuilder<RecipientsBloc, RecipientsState>(
             buildWhen: (previous, current) =>
                 previous.canChooseSepaType != current.canChooseSepaType ||
@@ -195,7 +178,6 @@ class RecipientsListTabState extends State<RecipientsListTab> {
               );
             },
           ),
-        ],
         const Gap(16.0),
         if (recipients.isNotEmpty)
           ConfidentialSepaAvailabilityStatus(
@@ -245,7 +227,12 @@ class RecipientsListTabState extends State<RecipientsListTab> {
   ) {
     return ExchangeRecipientResults(
       controller: _scrollController,
-      firstPageLoading: state.recipients == null && state.isLoadingRecipients,
+      // No page answers the current search and filters yet. Nothing loaded and
+      // nothing failed counts too: the first fetch starts after the first
+      // frame, so the loading flag alone would flash the empty message.
+      firstPageLoading:
+          state.failedToLoadRecipients == null &&
+          (state.recipients == null || state.isListOutdated),
       failure: state.failedToLoadRecipients?.toTranslated(context),
       itemBuilder: (context, index) {
         final recipient = recipients[index];
@@ -260,43 +247,6 @@ class RecipientsListTabState extends State<RecipientsListTab> {
         );
       },
       count: recipients.length,
-    );
-  }
-}
-
-/// Prototype `ex-recipients` country chips: All, then each country the user
-/// can pay, one row that scrolls sideways.
-class _JurisdictionChips extends StatelessWidget {
-  const _JurisdictionChips({
-    required this.selected,
-    required this.jurisdictions,
-    required this.onSelected,
-  });
-
-  final Jurisdiction? selected;
-  final List<Jurisdiction> jurisdictions;
-  final ValueChanged<Jurisdiction?> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    if (jurisdictions.length < 2) return const SizedBox.shrink();
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          for (final jurisdiction in [null, ...jurisdictions])
-            Padding(
-              padding: const EdgeInsets.only(right: BullSpacing.sm),
-              child: BullChoiceChip(
-                label:
-                    jurisdiction?.filterLabel(context) ??
-                    context.loc.recipientsFilterAll,
-                selected: selected == jurisdiction,
-                onSelected: () => onSelected(jurisdiction),
-              ),
-            ),
-        ],
-      ),
     );
   }
 }

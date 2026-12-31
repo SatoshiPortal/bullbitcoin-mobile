@@ -28,13 +28,16 @@ import 'package:transactions/src/domain/usecases/retry_payjoin_proposal_usecase.
 import 'package:transactions/src/domain/usecases/get_payjoin_by_id_usecase.dart';
 import 'package:transactions/src/domain/usecases/get_payjoin_by_tx_id_usecase.dart';
 import 'package:transactions/src/domain/usecases/watch_payjoin_usecase.dart';
+import 'package:transactions/src/domain/usecases/wait_for_payjoin_storage_usecase.dart';
 import 'package:transactions/src/domain/usecases/label_exchange_orders_usecase.dart';
 import 'package:transactions/src/domain/usecases/get_transaction_order_swaps_usecase.dart';
 import 'package:transactions/src/domain/usecases/get_transaction_order_swap_usecase.dart';
 import 'package:transactions/src/domain/usecases/watch_transaction_order_swap_usecase.dart';
 import 'package:transactions/src/domain/usecases/delete_transaction_note_usecase.dart';
 import 'package:transactions/src/domain/usecases/get_transaction_note_suggestions_usecase.dart';
+import 'package:transactions/src/domain/usecases/cancel_transaction_order_usecase.dart';
 import 'package:transactions/src/domain/usecases/get_transaction_order_usecase.dart';
+import 'package:transactions/src/domain/usecases/refresh_transaction_order_usecase.dart';
 import 'package:transactions/src/domain/usecases/get_transaction_swap_usecase.dart';
 import 'package:transactions/src/domain/usecases/get_transaction_wallet_usecase.dart';
 import 'package:transactions/src/domain/usecases/save_transaction_note_usecase.dart';
@@ -133,6 +136,12 @@ class TransactionsLocator {
         locator<Exchange>(),
         locator<Preferences>(),
       ),
+    );
+    locator.registerFactory<RefreshTransactionOrderUsecase>(
+      () => RefreshTransactionOrderUsecase(locator<Exchange>()),
+    );
+    locator.registerFactory<CancelTransactionOrderUsecase>(
+      () => CancelTransactionOrderUsecase(locator<Exchange>()),
     );
     locator.registerFactory<SaveTransactionNoteUsecase>(
       () => SaveTransactionNoteUsecase(locator<Labels>()),
@@ -253,7 +262,13 @@ class TransactionsLocator {
         getTransactionSwapUsecase: locator<GetTransactionSwapUsecase>(),
         getPayjoinByIdUsecase: locator<GetPayjoinByIdUsecase>(),
         getPayjoinByTxIdUsecase: locator<GetPayjoinByTxIdUsecase>(),
+        waitForPayjoinStorageUsecase: WaitForPayjoinStorageUsecase(
+          () => locator<PayjoinLifecycle>().untilReopened(),
+        ),
         getTransactionOrderUsecase: locator<GetTransactionOrderUsecase>(),
+        refreshTransactionOrderUsecase:
+            locator<RefreshTransactionOrderUsecase>(),
+        cancelTransactionOrderUsecase: locator<CancelTransactionOrderUsecase>(),
         watchTransactionSwapUsecase: locator<WatchTransactionSwapUsecase>(),
         watchPayjoinUsecase: locator<WatchPayjoinUsecase>(),
         watchTransactionOrderSwapUsecase:
@@ -266,6 +281,7 @@ class TransactionsLocator {
             locator<BroadcastOriginalTransactionUsecase>(),
         retryPayjoinProposalUsecase: locator<RetryPayjoinProposalUsecase>(),
         retrySwapUsecase: locator<RetrySwapUsecase>(),
+        currentExchangeSession: () => locator<Exchange>().currentSession,
       ),
     );
   }

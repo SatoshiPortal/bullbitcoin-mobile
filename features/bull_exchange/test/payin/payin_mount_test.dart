@@ -13,6 +13,7 @@ void main() {
           homePath: '/wallet',
           onExit: (_) => _unexpected(),
           shortcuts: (_) => _unexpected(),
+          announcements: (_) => _unexpected(),
           payins: payins,
         );
 
@@ -32,7 +33,7 @@ void main() {
       payjoinSessions: _unexpected,
       labels: _unexpected,
       ui: (
-        walletCards: (_, _) => _unexpected(),
+        walletCards: (_, _, _, {rail}) => _unexpected(),
         openWalletHome: (_) => _unexpected(),
       ),
     ));

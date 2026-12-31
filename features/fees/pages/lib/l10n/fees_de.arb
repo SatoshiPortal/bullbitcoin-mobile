@@ -23,5 +23,17 @@
   "feeSourceElectrumDescription": "Gebührenschätzung von deinem Electrum-Server.",
   "feeSourceMempoolDescription": "Aktuelle Gebührensätze von deinem Mempool-Server (Wallet › Server).",
   "feeSourceRetry": "Erneut versuchen",
-  "feeSourceTitle": "Quelle der Gebührenschätzung"
+  "feeSourceTitle": "Quelle der Gebührenschätzung",
+  "sendCustomTotalMode": "Gesamt (sats)",
+  "sendCustomRateMode": "Rate (sat/vB)",
+  "sendUseThisFee": "Diese Gebühr verwenden",
+  "sendCustomMinimumRate": "Mindestens {rate} sat/vB.",
+  "sendCustomMinimumTotal": "Mindestens {amount} sats ({rate} sat/vB).",
+  "sendCustomSizeUnavailable": "Gib zuerst einen Betrag ein, um die Transaktionsgröße zu berechnen.",
+  "sendCustomInvalid": "Gib eine gültige Gebühr ein.",
+  "sendCustomSubOne": "Transaktionen unter 1 sat/vB können länger zur Bestätigung brauchen.",
+  "sendEdit": "Bearbeiten",
+  "sendFeeTimeFast": "~10 Min.",
+  "sendFeeCustom": "Eigene",
+  "sendNetworkFees": "Netzwerkgebühren"
 }

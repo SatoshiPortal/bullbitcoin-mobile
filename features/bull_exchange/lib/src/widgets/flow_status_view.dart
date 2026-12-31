@@ -1,6 +1,7 @@
 import 'package:bull_ui/bull_ui.dart'
     show
         BullActionStack,
+        BullButton,
         BullFadingLinearProgress,
         BullPageShell,
         BullSpacing,
@@ -30,16 +31,17 @@ final class FlowAction {
 class FlowStatusView extends StatelessWidget {
   const FlowStatusView({
     super.key,
-    required this.title,
+    this.title,
     required this.onBack,
     this.headline,
     this.message,
     this.busy = false,
     this.isError = false,
     this.actions = const [],
+    this.inkPrimary = false,
   });
 
-  final String title;
+  final String? title;
 
   /// Sends the flow's back event; null shows no back.
   final VoidCallback? onBack;
@@ -49,6 +51,10 @@ class FlowStatusView extends StatelessWidget {
   final bool isError;
   final List<FlowAction> actions;
 
+  /// The first action in ink rather than red (prototype `.btn.ink`), for an
+  /// exit that commits nothing, such as Stay.
+  final bool inkPrimary;
+
   @override
   Widget build(BuildContext context) {
     final headline = this.headline;
@@ -57,11 +63,7 @@ class FlowStatusView extends StatelessWidget {
     final secondary = actions.where((action) => !action.primary).toList();
     BullStackAction stack(FlowAction action) =>
         BullStackAction(label: action.label, onPressed: action.onPressed);
-    final first = switch ((primary, secondary)) {
-      ([final action, ...], _) => action,
-      ([], [final action, ...]) => action,
-      _ => null,
-    };
+    final first = primary.firstOrNull;
     return BullPageShell(
       title: title,
       onBack: onBack,
@@ -97,15 +99,32 @@ class FlowStatusView extends StatelessWidget {
           ],
         ),
       ),
-      footer: first == null
-          ? null
-          : BullActionStack(
-              primary: stack(first),
-              secondary: [
-                for (final action in [...primary, ...secondary])
-                  if (!identical(action, first)) stack(action),
-              ],
-            ),
+      // Only quiet exits, as on a dead end whose one way out is Leave
+      // (prototype `.btn.line`): outlined, never red.
+      footer: switch (first) {
+        final first? => BullActionStack(
+          ink: inkPrimary,
+          primary: stack(first),
+          secondary: [
+            for (final action in [...primary, ...secondary])
+              if (!identical(action, first)) stack(action),
+          ],
+        ),
+        null when secondary.isEmpty => null,
+        null => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: BullSpacing.xs,
+          children: [
+            for (final action in secondary)
+              BullButton.secondary(
+                label: action.label,
+                onPressed: action.onPressed,
+                uppercase: true,
+              ),
+          ],
+        ),
+      },
     );
   }
 }

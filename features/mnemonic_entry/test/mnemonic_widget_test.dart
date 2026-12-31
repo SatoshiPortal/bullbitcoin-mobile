@@ -193,8 +193,8 @@ Future<void> fillAll(WidgetTester tester, List<String> words) async {
 Future<void> submit(WidgetTester tester) async {
   FocusManager.instance.primaryFocus?.unfocus();
   await tester.pumpAndSettle();
-  await tester.ensureVisible(find.text('Submit'));
-  await tester.tap(find.text('Submit'));
+  await tester.ensureVisible(find.text('SUBMIT'));
+  await tester.tap(find.text('SUBMIT'));
   await tester.pump();
 }
 

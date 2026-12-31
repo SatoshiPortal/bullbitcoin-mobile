@@ -108,14 +108,6 @@
   "@coinsLabels": {
     "description": "Label for the labels filter section"
   },
-  "coinsReset": "Վերակայել",
-  "@coinsReset": {
-    "description": "Reset filters button in the sort & filter sheet"
-  },
-  "coinsApply": "Կիրառել",
-  "@coinsApply": {
-    "description": "Apply filters button in the sort & filter sheet"
-  },
   "coinsSelectedCount": "{count, plural, =1{{count} ընտրված} other{{count} ընտրված}}",
   "@coinsSelectedCount": {
     "description": "Selection count in the selection app bar / action bar",
@@ -253,5 +245,6 @@
   "coinsClose": "Փակել",
   "coinsCancel": "Չեղարկել",
   "coinsAddressCopied": "Հասցեն պատճենվեց սեղմատախտակին",
-  "coinsStatusConfirmed": "Հաստատված"
+  "coinsStatusConfirmed": "Հաստատված",
+  "coinsLabel": "Պիտակ"
 }

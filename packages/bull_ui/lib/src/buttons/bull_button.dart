@@ -1,3 +1,4 @@
+import 'package:bull_ui/src/buttons/bull_button_case.dart';
 import 'package:bull_ui/src/data_display/bull_text.dart';
 import 'package:bull_ui/src/layout/gap.dart';
 import 'package:bull_ui/src/theme/bull_shapes.dart';
@@ -33,7 +34,7 @@ class BullButton extends StatelessWidget {
     this.textStyle,
     this.loading = false,
     this.wrapLabel = false,
-    this.uppercase = false,
+    this.uppercase = true,
   }) : _role = _BullButtonRole.primary,
        onPressed = onPressed ?? _ignorePress,
        disabled = onPressed == null || loading,
@@ -54,7 +55,7 @@ class BullButton extends StatelessWidget {
     this.textStyle,
     this.loading = false,
     this.wrapLabel = false,
-    this.uppercase = false,
+    this.uppercase = true,
   }) : _role = _BullButtonRole.secondary,
        onPressed = onPressed ?? _ignorePress,
        disabled = onPressed == null || loading,
@@ -75,7 +76,7 @@ class BullButton extends StatelessWidget {
     this.textStyle,
     this.loading = false,
     this.wrapLabel = false,
-    this.uppercase = false,
+    this.uppercase = true,
   }) : _role = _BullButtonRole.ink,
        onPressed = onPressed ?? _ignorePress,
        disabled = onPressed == null || loading,
@@ -95,7 +96,7 @@ class BullButton extends StatelessWidget {
     this.textStyle,
     this.loading = false,
     this.wrapLabel = false,
-    this.uppercase = false,
+    this.uppercase = true,
   }) : _role = _BullButtonRole.ghost,
        onPressed = onPressed ?? _ignorePress,
        disabled = onPressed == null || loading,
@@ -115,7 +116,7 @@ class BullButton extends StatelessWidget {
     this.textStyle,
     this.loading = false,
     this.wrapLabel = false,
-    this.uppercase = false,
+    this.uppercase = true,
   }) : _role = _BullButtonRole.onDark,
        onPressed = onPressed ?? _ignorePress,
        disabled = onPressed == null || loading,
@@ -205,7 +206,9 @@ class BullButton extends StatelessWidget {
         ? Icon(iconData, size: BullSizes.buttonIcon, color: foreground)
         : const SizedBox.shrink();
 
-    final displayLabel = uppercase ? label.toUpperCase() : label;
+    final displayLabel = uppercase
+        ? bullUpperCase(label, Localizations.maybeLocaleOf(context))
+        : label;
     final labelStyle =
         textStyle ??
         context.bullType.label.copyWith(

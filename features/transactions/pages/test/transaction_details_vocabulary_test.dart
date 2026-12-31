@@ -131,12 +131,12 @@ void main() {
     expect(TransactionDetailsActionKind.retry.resolve(it), 'Riprova');
   });
 
-  testWidgets('wide labels are the long transaction id and funding labels', (
+  testWidgets('wide labels are the long transaction id and wallet labels', (
     tester,
   ) async {
     expect(const TransactionDetailsLabel.kind(.liquidTxId).wide, isTrue);
     expect(const TransactionDetailsLabel.kind(.bitcoinTxId).wide, isTrue);
-    expect(const TransactionDetailsLabel.kind(.originalFunding).wide, isTrue);
+    expect(const TransactionDetailsLabel.kind(.amountSent).wide, isFalse);
     expect(
       const TransactionDetailsLabel.fromNamedWallet('Savings').wide,
       isTrue,
@@ -249,6 +249,96 @@ void main() {
     expect(find.textContaining('dic'), findsOneWidget);
   });
 
+  group('the fee row with a provider rate and fiat values', () {
+    TransactionDetailsRowsList rows({double? percent, bool fiat = true}) =>
+        TransactionDetailsRowsList(
+          items: [
+            TransactionDetailsFeeRow(
+              fees: [
+                (
+                  label: const TransactionDetailsLabel.kind(.lockupNetworkFee),
+                  amount: TransactionDetailsAmount.sats(
+                    100,
+                    sign: BullAmountSign.debit,
+                    fiat: fiat ? '0.10 CAD' : null,
+                  ),
+                ),
+                (
+                  label: TransactionDetailsLabel.transferFee(percent: percent),
+                  amount: TransactionDetailsAmount.sats(
+                    250,
+                    sign: BullAmountSign.debit,
+                    fiat: fiat ? '0.25 CAD' : null,
+                  ),
+                ),
+              ],
+              estimate: false,
+              total: TransactionDetailsAmount.sats(
+                350,
+                sign: BullAmountSign.debit,
+                fiat: fiat ? '0.35 CAD' : null,
+              ),
+              afterTotal: const [],
+              explanation: TransactionDetailsFeeExplanation.payment,
+            ),
+          ],
+        );
+
+    testWidgets('names the rate and shows each fiat value', (tester) async {
+      await _pump(tester, rows(percent: 0.25), amounts: _snapshot(hide: false));
+      expect(find.text('0.35 CAD'), findsNothing);
+      await tester.tap(find.text('−350 sats'));
+      await tester.pumpAndSettle();
+      expect(find.text('Swap fee (0.25%)'), findsOneWidget);
+      expect(find.text('Swap fee'), findsNothing);
+      expect(find.text('−250 sats'), findsOneWidget);
+      expect(find.text('0.25 CAD'), findsOneWidget);
+      expect(find.text('0.10 CAD'), findsOneWidget);
+      expect(find.text('0.35 CAD'), findsOneWidget);
+    });
+
+    testWidgets('formats the rate for the locale', (tester) async {
+      await _pump(
+        tester,
+        rows(percent: 0.4),
+        locale: const Locale('fr'),
+        amounts: _snapshot(hide: false),
+      );
+      await tester.tap(find.textContaining('350'));
+      await tester.pumpAndSettle();
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Text &&
+              RegExp(r"^Frais d'échange \(0,4\s?%\)$")
+                  .hasMatch(widget.data ?? ''),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('stays in sats without a rate or a price', (tester) async {
+      await _pump(tester, rows(fiat: false), amounts: _snapshot(hide: false));
+      expect(find.textContaining('CAD'), findsNothing);
+      await tester.tap(find.text('−350 sats'));
+      await tester.pumpAndSettle();
+      expect(find.text('Swap fee'), findsOneWidget);
+      expect(find.textContaining('%'), findsNothing);
+      expect(find.text('−250 sats'), findsOneWidget);
+      expect(find.textContaining('CAD'), findsNothing);
+    });
+
+    testWidgets('hides the fiat values with the amounts', (tester) async {
+      await _pump(tester, rows(percent: 0.25), amounts: _snapshot(hide: true));
+      expect(find.textContaining('CAD'), findsNothing);
+      await tester.tap(find.byType(BullTextLink));
+      await tester.pumpAndSettle();
+      expect(find.text('Swap fee (0.25%)'), findsOneWidget);
+      expect(find.textContaining('CAD'), findsNothing);
+      expect(find.textContaining('250'), findsNothing);
+    });
+  });
+
   testWidgets(
     'the fee row opens its sheet with worded lines and the estimate label',
     (tester) async {
@@ -292,7 +382,7 @@ void main() {
       expect(find.text('Fee details'), findsOneWidget);
       expect(find.text('Network fee'), findsOneWidget);
       expect(find.text('Estimated total fees'), findsOneWidget);
-      expect(find.text('Lockup amount'), findsOneWidget);
+      expect(find.text('Amount sent to swap'), findsOneWidget);
       expect(find.text('−250,000 sats'), findsOneWidget);
       final context = tester.element(find.text('Fee details'));
       expect(

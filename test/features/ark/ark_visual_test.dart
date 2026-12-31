@@ -11,7 +11,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
-import 'package:bull_ui/bull_ui.dart' show BullAmountScope, BullAmountSnapshot;
+import 'package:bull_ui/bull_ui.dart'
+    show BullAmountScope, BullAmountSnapshot, BullUiLocalizations;
 
 import '../../../features/ark/test/ark_visual_fixtures.dart';
 import 'ark_shell_visual_fixtures.dart';
@@ -54,6 +55,7 @@ void main() {
             localizationsDelegates: const [
               ArkLocalizations.delegate,
               ReceiveLocalizations.delegate,
+              BullUiLocalizations.delegate,
               ...GlobalMaterialLocalizations.delegates,
             ],
             // Around the navigator, so a sheet over the screen is captured

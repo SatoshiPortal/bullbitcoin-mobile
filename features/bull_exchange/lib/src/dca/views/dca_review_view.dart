@@ -1,4 +1,4 @@
-import 'package:bull_exchange/src/btc_network_l10n.dart';
+import 'package:bull_exchange/src/buy/buy_payout_method_label.dart';
 import 'package:bull_exchange/src/dca/presentation/dca_flow.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/widgets/exchange_amount_field.dart';
@@ -36,7 +36,7 @@ class DcaReviewView extends StatelessWidget {
       amount: amount,
       frequency: dcaEveryLabel(context, plan.frequency),
       currency: plan.currency.code.toUpperCase(),
-      network: exchangeNetworkName(context, plan.payout.network),
+      destination: dcaPayoutLabel(context, plan.payout),
       address: plan.payout.address,
       lightning: plan.payout.network == BtcNetwork.lightning,
       problem: problem == null ? null : ExchangeAmountProblem(problem),
@@ -44,6 +44,15 @@ class DcaReviewView extends StatelessWidget {
     );
   }
 }
+
+/// Where the runs go: the app wallet by its name in Buy, else what the user's own address is.
+String dcaPayoutLabel(BuildContext context, DcaPayout payout) =>
+    payout.wallet?.displayLabel(context) ??
+    switch (payout.network) {
+      BtcNetwork.lightning => context.loc.dcaWalletTypeLightning,
+      BtcNetwork.bitcoin ||
+      BtcNetwork.liquid => context.loc.buyConfirmExternalWallet,
+    };
 
 /// How often a recurring buy runs, after its amount: "every week".
 String dcaEveryLabel(BuildContext context, DcaBuyFrequency frequency) =>

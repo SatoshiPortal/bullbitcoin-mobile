@@ -3,7 +3,7 @@ library;
 
 export 'src/exchange_accept_terms.dart' show ExchangeAcceptTerms;
 export 'src/exchange_accelerate_page.dart'
-    show ExchangeAccelerateCopy, ExchangeAcceleratePage, ExchangeSuccessIcon;
+    show ExchangeAccelerateCopy, ExchangeAcceleratePage;
 export 'src/exchange_account_info_page.dart'
     show
         ExchangeAccountInfo,

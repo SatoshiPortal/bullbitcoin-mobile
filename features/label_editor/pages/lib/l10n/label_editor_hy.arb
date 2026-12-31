@@ -26,5 +26,12 @@
   "bip329LabelsDescription": "Ներմուծեք կամ արտահանեք դրամապանակի պիտակները՝ օգտագործելով BIP329 ստանդարտ ձևաչափը։",
   "bip329LabelsExportButton": "Արտահանել պիտակներ",
   "bip329LabelsImportButton": "Ներմուծել պիտակներ",
-  "bip329LabelsTitle": "BIP329 պիտակներ"
+  "bip329LabelsTitle": "BIP329 պիտակներ",
+  "labelsManageTitle": "Պիտակներ",
+  "labelsNewLabelHint": "Նոր պիտակ",
+  "labelsAdd": "Ավելացնել",
+  "labelsDone": "Պատրաստ է",
+  "labelsYourLabels": "Ձեր պիտակները",
+  "labelsChangeFailed": "Պիտակը չհաջողվեց պահպանել։ Կրկին փորձեք։",
+  "labelsRemoveLabel": "Հեռացնել {label}"
 }

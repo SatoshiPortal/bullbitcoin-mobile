@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../generated/l10n/bull_ui_localizations.dart';
 import '../data_display/bull_status_block.dart';
+import '../data_display/bull_value_viewer.dart';
 import '../data_display/copy_with_feedback.dart';
 import '../data_display/offset_underline.dart';
 import '../theme/bull_theme.dart';
@@ -35,6 +36,13 @@ final class BullTextLink extends StatelessWidget {
   /// its case.
   final bool uppercase;
 
+  /// Keeps an identifier on one line: when [text] does not fit, its middle
+  /// gives way to "…" so both ends stay readable. It is spoken whole.
+  final bool oneLine;
+
+  /// Draws the text at caption size, for a dense row such as a coin's.
+  final bool small;
+
   const BullTextLink({
     super.key,
     required this.text,
@@ -48,6 +56,8 @@ final class BullTextLink extends StatelessWidget {
     this.textAlign = TextAlign.start,
     this.bold = false,
     this.uppercase = false,
+    this.oneLine = false,
+    this.small = false,
   });
 
   String _copiedMessage(BuildContext context) {
@@ -92,6 +102,22 @@ final class BullTextLink extends StatelessWidget {
       effectiveOnLongPress = null;
       effectiveOnLongPressHint = null;
     }
+    final shown = uppercase ? text.toUpperCase() : text;
+    // Uppercase is the prototype's `.link`: the small tracked section label,
+    // not body text.
+    final style =
+        (uppercase
+                ? context.bullType.sectionLabel
+                : small
+                ? context.bullType.caption
+                : context.bullType.body)
+            .copyWith(color: color, fontWeight: bold ? FontWeight.w700 : null);
+    Widget underlined(String value) => OffsetUnderline(
+      text: value,
+      style: style,
+      color: color,
+      textAlign: textAlign,
+    );
     return Semantics(
       // Its own node: without a boundary the link merges into a surrounding
       // row or table, which then announces as a single button.
@@ -125,21 +151,23 @@ final class BullTextLink extends StatelessWidget {
               heightFactor: 1,
               alignment: alignment,
               child: ExcludeSemantics(
-                child: OffsetUnderline(
-                  text: uppercase ? text.toUpperCase() : text,
-                  // Uppercase is the prototype's `.link`: the small tracked
-                  // section label, not body text.
-                  style:
-                      (uppercase
-                              ? context.bullType.sectionLabel
-                              : context.bullType.body)
-                          .copyWith(
-                            color: color,
-                            fontWeight: bold ? FontWeight.w700 : null,
-                          ),
-                  color: color,
-                  textAlign: textAlign,
-                ),
+                child: oneLine
+                    ? LayoutBuilder(
+                        builder: (context, constraints) {
+                          // Measured unscaled, so the width shrinks by the
+                          // text scale.
+                          final scale = MediaQuery.textScalerOf(context)
+                              .scale(1);
+                          return underlined(
+                            BullValueViewer.fitToWidth(
+                              shown,
+                              style,
+                              constraints.maxWidth / scale,
+                            ),
+                          );
+                        },
+                      )
+                    : underlined(shown),
               ),
             ),
           ),

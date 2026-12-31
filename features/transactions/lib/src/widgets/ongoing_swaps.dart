@@ -11,14 +11,10 @@ class OngoingSwapsWidget extends StatelessWidget {
     super.key,
     required this.ongoingSwaps,
     required this.onDetailsClosed,
-    this.walletScoped = false,
   });
 
   final List<Transaction> ongoingSwaps;
   final VoidCallback onDetailsClosed;
-
-  /// The list shows one wallet's transactions.
-  final bool walletScoped;
 
   @override
   Widget build(BuildContext context) {
@@ -77,11 +73,7 @@ class OngoingSwapsWidget extends StatelessWidget {
             key: ValueKey((tx.swap?.id, tx.orderSwap?.localId, tx.txId)),
             crossAxisAlignment: .start,
             children: [
-              TransactionHistoryEntry(
-                tx,
-                onDetailsClosed: onDetailsClosed,
-                walletScoped: walletScoped,
-              ),
+              TransactionHistoryEntry(tx, onDetailsClosed: onDetailsClosed),
               const Gap(8),
             ],
           );

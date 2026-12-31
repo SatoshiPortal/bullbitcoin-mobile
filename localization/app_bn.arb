@@ -8,10 +8,6 @@
   "@swapMax": {
     "description": "MAX button label"
   },
-  "transactionSwapDescLnSendPending": "আপনার সোয়াপ শুরু হয়েছে। আপনার তহবিল লক করতে আমরা ব্লকচেইন ট্রান্স্যাকশন প্রচার করছি।",
-  "@transactionSwapDescLnSendPending": {
-    "description": "Description for pending Lightning send swap"
-  },
   "receiveInvoice": "লাইটনিং চালান",
   "@receiveInvoice": {
     "description": "Label for Lightning invoice"
@@ -32,10 +28,6 @@
   "@replaceByFeeErrorNoFeeRateSelected": {
     "description": "Error message when no fee rate is selected"
   },
-  "transactionSwapDescChainPending": "আপনার সোয়াপ তৈরি হয়েছে কিন্তু এখনও শুরু করা হয়নি।",
-  "@transactionSwapDescChainPending": {
-    "description": "Description for pending chain swap"
-  },
   "coreScreensTransferFeeLabel": "সোয়াপ ফি",
   "@coreScreensTransferFeeLabel": {
     "description": "Label for transfer fee field"
@@ -43,10 +35,6 @@
   "autoswapUpdateSettingsError": "অটো সোয়াপ সেটিং আপডেট করতে ব্যর্থ হয়েছে",
   "@autoswapUpdateSettingsError": {
     "description": "Error message when updating settings fails"
-  },
-  "transactionStatusTransferFailed": "সোয়াপ ব্যর্থ",
-  "@transactionStatusTransferFailed": {
-    "description": "Status label for failed transfers"
   },
   "receiveServerNetworkFees": "সার্ভার নেটওয়ার্ক ফি",
   "@receiveServerNetworkFees": {
@@ -80,10 +68,6 @@
   "save": "সংরক্ষণ করুন",
   "@save": {
     "description": "Generic save button label"
-  },
-  "transactionStatusSwapExpired": "সোয়াপ মেয়াদ শেষ হয়েছে।",
-  "@transactionStatusSwapExpired": {
-    "description": "Status label for expired swaps"
   },
   "swapAmountPlaceholder": "0",
   "@swapAmountPlaceholder": {
@@ -133,10 +117,6 @@
   "@coreSwapsChainFailedRefunding": {
     "description": "Status message for failed chain swap that will be refunded"
   },
-  "transactionSwapDescChainFailed": "আপনার সোয়াপে সমস্যা হয়েছে। ২৪ ঘণ্টার মধ্যে তহবিল আপনার ওয়ালেটে ফিরে না এলে সাপোর্টে যোগাযোগ করুন।",
-  "@transactionSwapDescChainFailed": {
-    "description": "Description for failed chain swap"
-  },
   "autoswapWarningTitle": "নিম্নলিখিত সেটিংসসহ অটো সোয়াপ সক্রিয় রয়েছে:",
   "@autoswapWarningTitle": {
     "description": "Title text in the autoswap warning bottom sheet"
@@ -144,10 +124,6 @@
   "backupWalletHowToDecideBackupLosePhysical": "লোকেরা তাদের বিটকয়েন হারানোর সবচেয়ে সাধারণ উপায়গুলোর একটি হলো শারীরিক ব্যাকআপটি হারিয়ে ফেলা। আপনার শারীরিক ব্যাকআপটি যদি কারো হাতে পড়ে, তবে সে আপনার সব বিটকয়েন চুরি করতে পারবে। আপনি যদি খুব বেশি আত্মবিশ্বাসী হন যে আপনি এটি ভালোভাবে গোপন রাখতে পারবেন এবং কখনোই হারাবেন না, তবে এটি একটি ভালো বিকল্প।",
   "@backupWalletHowToDecideBackupLosePhysical": {
     "description": "Explanation of physical backup risks in decision help modal"
-  },
-  "transactionSwapDescLnSendDefault": "আপনার সোয়াপ প্রক্রিয়াধীন। এই প্রক্রিয়াটি স্বয়ংক্রিয় এবং সম্পূর্ণ হতে কিছু সময় লাগতে পারে।",
-  "@transactionSwapDescLnSendDefault": {
-    "description": "Default description for Lightning send swap"
   },
   "coreScreensReceiveNetworkFeeLabel": "প্রাপ্ত নেটওয়ার্ক ফি",
   "@coreScreensReceiveNetworkFeeLabel": {
@@ -165,10 +141,6 @@
   "@fromLabel": {
     "description": "Label for source wallet in transaction details"
   },
-  "transactionSwapDescLnSendFailed": "আপনার সোয়াপে সমস্যা হয়েছে। আপনার তহবিল স্বয়ংক্রিয়ভাবে আপনার ওয়ালেটে ফিরে আসবে।",
-  "@transactionSwapDescLnSendFailed": {
-    "description": "Description for failed Lightning send swap"
-  },
   "sendErrorSwapFeesNotLoaded": "সুইপ ফি লোড করা হয়নি",
   "@sendErrorSwapFeesNotLoaded": {
     "description": "Error when swap fee information is unavailable"
@@ -180,10 +152,6 @@
   "testBackupTapWordsInOrder": "উদ্ধার শব্দগুলো সঠিক ক্রমে স্পর্শ করুন",
   "@testBackupTapWordsInOrder": {
     "description": "Instruction header for word selection quiz"
-  },
-  "transactionSwapDescLnSendExpired": "এই সোয়াপটির মেয়াদ শেষ হয়েছে। আপনার তহবিল স্বয়ংক্রিয়ভাবে আপনার ওয়ালেটে ফিরে যাবে।",
-  "@transactionSwapDescLnSendExpired": {
-    "description": "Description for expired Lightning send swap"
   },
   "coreScreensInternalTransfer": "অভ্যন্তরীণ সোয়াপ",
   "@coreScreensInternalTransfer": {
@@ -244,10 +212,6 @@
   "swapTransferRefundedMessage": "সোয়াপ সফলভাবে ফেরত দেওয়া হয়েছে।",
   "@swapTransferRefundedMessage": {
     "description": "Refund completion message"
-  },
-  "transactionSwapDescLnReceiveExpired": "এই সোয়াপটির মেয়াদ শেষ হয়েছে। প্রেরকের কাছে স্বয়ংক্রিয়ভাবে তহবিল ফিরে যাবে।",
-  "@transactionSwapDescLnReceiveExpired": {
-    "description": "Description for expired Lightning receive swap"
   },
   "physicalBackupTitle": "শারীরিক ব্যাকআপ",
   "@physicalBackupTitle": {
@@ -330,10 +294,6 @@
   "@sendErrorBitcoinWalletRequired": {
     "description": "Error when wrong wallet type used for Bitcoin to Lightning swap"
   },
-  "transactionSwapDescLnSendCompleted": "লাইটনিং পেমেন্ট সফলভাবে পাঠানো হয়েছে! আপনার সোয়াপ এখন সম্পূর্ণ হয়েছে।",
-  "@transactionSwapDescLnSendCompleted": {
-    "description": "Description for completed Lightning send swap"
-  },
   "allSeedViewOldWallets": "পুরোনো ওয়ালেটসমূহ ({count})",
   "@allSeedViewOldWallets": {
     "description": "Section header for old wallets with count",
@@ -353,10 +313,6 @@
     "description": "Error when payment request is invalid"
   },
   "sendErrorUnsupportedQrCodeFormat": "অসমর্থিত QR কোড ফরম্যাট",
-  "transactionStatusTransferInProgress": "সোয়াপ প্রক্রিয়াধীন",
-  "@transactionStatusTransferInProgress": {
-    "description": "Status label for transfers in progress"
-  },
   "appStartupErrorMessage": "অ্যাপটি শুরু করতে ব্যর্থ হয়েছে। অ্যাপটিকে সম্পূর্ণভাবে বন্ধ করে পুনরায় শুরু করার চেষ্টা করুন। যদি ত্রুটি থেকে যায়, সমর্থনকে সমস্যা জানান এবং আপনার লগ শেয়ার করুন।",
   "@appStartupErrorMessage": {
     "description": "Error message shown when app startup fails"
@@ -377,10 +333,6 @@
         "type": "String"
       }
     }
-  },
-  "transactionDetailTransferProgress": "সোয়াপের অগ্রগতি",
-  "@transactionDetailTransferProgress": {
-    "description": "Title for ongoing transfer details"
   },
   "swapTransferFrom": "থেকে সোয়াপ",
   "@swapTransferFrom": {
@@ -426,10 +378,6 @@
   "confirmButton": "নিশ্চিত করুন",
   "@confirmButton": {
     "description": "Button label to confirm action"
-  },
-  "transactionSwapInfoClaimableTransfer": "সোয়াপটি কয়েক সেকেন্ডের মধ্যে স্বয়ংক্রিয়ভাবে সম্পন্ন হবে। যদি না হয়, 'সোয়াপ দাবি পুনরায় চেষ্টা করুন' বোতামে ক্লিক করে ম্যানুয়ালি দাবি করার চেষ্টা করতে পারেন।",
-  "@transactionSwapInfoClaimableTransfer": {
-    "description": "Additional info for claimable transfers"
   },
   "swapValidationSelectFromWallet": "অনুগ্রহ করে যে ওয়ালেট থেকে সোয়াপ করবেন তা নির্বাচন করুন",
   "@swapValidationSelectFromWallet": {
@@ -519,10 +467,6 @@
   "@backupSettingsLabelsButton": {
     "description": "Button text to manage transaction labels"
   },
-  "transactionSwapDescChainExpired": "এই সোয়াপের মেয়াদ শেষ হয়েছে। আপনার তহবিল স্বয়ংক্রিয়ভাবে আপনার ওয়ালেটে ফিরে যাবে।",
-  "@transactionSwapDescChainExpired": {
-    "description": "Description for expired chain swap"
-  },
   "sendDone": "সম্পন্ন",
   "@sendDone": {
     "description": "Button label for completing the send flow"
@@ -595,10 +539,6 @@
   "swapTransferTo": "গন্তব্যে সোয়াপ",
   "@swapTransferTo": {
     "description": "Label for destination wallet dropdown"
-  },
-  "transactionSwapDescLnReceiveDefault": "আপনার সোয়াপ প্রক্রিয়াধীন। এই প্রক্রিয়াটি স্বয়ংক্রিয় এবং সম্পূর্ণ হতে কিছু সময় লাগতে পারে।",
-  "@transactionSwapDescLnReceiveDefault": {
-    "description": "Default description for Lightning receive swap"
   },
   "sendRefundProcessed": "আপনার রিফান্ড প্রক্রিয়াকৃত হয়েছে।",
   "@sendRefundProcessed": {
@@ -725,10 +665,6 @@
   "@settingsCurrencyTitle": {
     "description": "Title for the currency settings section in the settings menu"
   },
-  "transactionSwapDescChainClaimable": "লকআপ ট্রানজেকশন নিশ্চিত হয়েছে। আপনার সোয়াপ সম্পূর্ণ করতে আপনি এখন তহবিল দাবি করছেন।",
-  "@transactionSwapDescChainClaimable": {
-    "description": "Description for claimable chain swap"
-  },
   "sendSwapDetails": "বদল বিবরণ",
   "@sendSwapDetails": {
     "description": "Section header for swap information"
@@ -736,10 +672,6 @@
   "sendSats": "sats",
   "@sendSats": {
     "description": "Unit label for satoshis"
-  },
-  "transactionSwapDescChainRefundable": "সোয়াপটি ফেরত দেওয়া হবে। আপনার তহবিল স্বয়ংক্রিয়ভাবে আপনার ওয়ালেটে ফিরে যাবে।",
-  "@transactionSwapDescChainRefundable": {
-    "description": "Description for refundable chain swap"
   },
   "sendPaymentWillTakeTime": "পেমেন্টে সময় লাগবে",
   "@sendPaymentWillTakeTime": {
@@ -813,10 +745,6 @@
   "ledgerDefaultWalletLabel": "লেজার ওয়ালেট",
   "@ledgerDefaultWalletLabel": {
     "description": "Default label for imported Ledger wallet"
-  },
-  "transactionSwapDescChainCompleted": "আপনার সোয়াপ সফলভাবে সম্পন্ন হয়েছে! তহবিল এখন আপনার ওয়ালেটে পাওয়া যাওয়ার কথা।",
-  "@transactionSwapDescChainCompleted": {
-    "description": "Description for completed chain swap"
   },
   "coreSwapsLnSendRefundable": "Swap ফেরত দেওয়ার জন্য প্রস্তুত।",
   "@coreSwapsLnSendRefundable": {
@@ -942,10 +870,6 @@
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "transactionSwapInfoRefundableTransfer": "এই সোয়াপটি কয়েক সেকেন্ডের মধ্যে স্বয়ংক্রিয়ভাবে ফেরত দেওয়া হবে। যদি না হয়, 'সোয়াপ ফেরত পুনরায় চেষ্টা করুন' বোতামে ক্লিক করে ম্যানুয়ালি ফেরতের চেষ্টা করতে পারেন।",
-  "@transactionSwapInfoRefundableTransfer": {
-    "description": "Additional info for refundable transfers"
-  },
   "confirmLogoutMessage": "আপনি কি আপনার Bull Bitcoin অ্যাকাউন্ট থেকে লগআউট করতে চান? এক্সচেঞ্জ বৈশিষ্ট্যগুলি ব্যবহার করতে আপনাকে আবার লগইন করতে হবে।",
   "@confirmLogoutMessage": {
     "description": "Confirmation message explaining logout consequences"
@@ -989,10 +913,6 @@
   "coreSwapsLnSendCompletedRefunded": "Swap ফেরত দেওয়া হয়েছে।",
   "@coreSwapsLnSendCompletedRefunded": {
     "description": "Status message for Lightning send swap completed via refund"
-  },
-  "transactionSwapInfoClaimableSwap": "বদলটি কয়েক সেকেন্ডের মধ্যে স্বয়ংক্রিয়ভাবে সম্পন্ন হবে। যদি না হয়, তবে 'বদল দাবি পুনরায় চেষ্টা করুন' বোতামে ক্লিক করে ম্যানুয়ালা দাবি করার চেষ্টা করতে পারেন।",
-  "@transactionSwapInfoClaimableSwap": {
-    "description": "Additional info for claimable swaps"
   },
   "allSeedViewShowSeedsButton": "সিড দেখুন",
   "@allSeedViewShowSeedsButton": {
@@ -1066,10 +986,6 @@
   "@autoswapEnable": {
     "description": "Toggle label to enable auto transfer"
   },
-  "transactionStatusTransferCompleted": "সোয়াপ সম্পন্ন",
-  "@transactionStatusTransferCompleted": {
-    "description": "Status label for completed transfers"
-  },
   "coreScreensFromLabel": "থেকে",
   "@coreScreensFromLabel": {
     "description": "Label for source/sender field"
@@ -1093,10 +1009,6 @@
   "autoswapAlwaysBlockLabel": "উচ্চ ফি সবসময় ব্লক করুন",
   "@autoswapAlwaysBlockLabel": {
     "description": "Label for toggle to always block high fee transfers"
-  },
-  "transactionSwapDescChainDefault": "আপনার সোয়াপ প্রক্রিয়াধীন। এটি স্বয়ংক্রিয় এবং সম্পূর্ণ হতে কিছু সময় লাগতে পারে।",
-  "@transactionSwapDescChainDefault": {
-    "description": "Default description for chain swap"
   },
   "onboardingBullBitcoin": "Bull Bitcoin",
   "@onboardingBullBitcoin": {
@@ -1183,10 +1095,6 @@
   "receiveTitle": "গ্রহণ করুন",
   "@receiveTitle": {
     "description": "Main screen title for receive feature"
-  },
-  "transactionSwapInfoRefundableSwap": "এই বদলটি কয়েক সেকেন্ডের মধ্যে স্বয়ংক্রিয়ভাবে ফেরত দেওয়া হবে। যদি না হয়, তবে 'বদল ফেরত দাবি পুনরায় চেষ্টা করুন' বোতামে ক্লিক করে ম্যানুয়াল ফেরতের চেষ্টা করতে পারেন।",
-  "@transactionSwapInfoRefundableSwap": {
-    "description": "Additional info for refundable swaps"
   },
   "allSeedViewTitle": "বীজ দর্শক",
   "@allSeedViewTitle": {
@@ -1292,10 +1200,6 @@
   "replaceByFeeFastestDescription": "আনুমানিক পৌঁছানোর সময় ~ ১০ মিনিট",
   "@replaceByFeeFastestDescription": {
     "description": "Description for fastest fee option"
-  },
-  "transactionSwapInfoChainDelay": "ব্লকচেইন নিশ্চিতকরণের সময়ের কারণে অন-চেইন সোয়াপ সম্পূর্ণ হতে কিছু সময় লাগতে পারে।",
-  "@transactionSwapInfoChainDelay": {
-    "description": "Additional info about chain transfer delays"
   },
   "sellExchangeRate": "বিনিময় হার",
   "@sellExchangeRate": {
@@ -1603,10 +1507,6 @@
   "@autoswapMaxFeeLabel": {
     "description": "Label for fee threshold percentage input field"
   },
-  "transactionStatusTransferExpired": "সোয়াপের মেয়াদ শেষ",
-  "@transactionStatusTransferExpired": {
-    "description": "Status label for expired transfers"
-  },
   "coreSwapsLnReceiveCompleted": "Swap সম্পন্ন হয়েছে।",
   "@coreSwapsLnReceiveCompleted": {
     "description": "Status message for completed Lightning receive swap"
@@ -1651,25 +1551,13 @@
   "@autoswapMaxFeeInfoText": {
     "description": "Help text explaining how the max fee threshold works"
   },
-  "transactionStatusSwapFailed": "আদল-বদল ব্যর্থ",
-  "@transactionStatusSwapFailed": {
-    "description": "Status label for failed swaps"
-  },
   "continueButton": "চালিয়ে যান",
   "@continueButton": {
     "description": "Default button text for success state"
   },
-  "transactionSwapDescLnReceiveFailed": "আপনার সোয়াপ নিয়ে সমস্যা হয়েছে। ২৪ ঘণ্টার মধ্যে তহবিল যদি ফিরেফেরা না আসে, তবে দয়া করে সাপোর্টে যোগাযোগ করুন।",
-  "@transactionSwapDescLnReceiveFailed": {
-    "description": "Description for failed Lightning receive swap"
-  },
   "sendErrorBuildFailed": "এই পেমেন্ট প্রস্তুত করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
   "@sendErrorBuildFailed": {
     "description": "Error title when transaction build fails"
-  },
-  "transactionDetailSwapProgress": "বদলের অগ্রগতি",
-  "@transactionDetailSwapProgress": {
-    "description": "Title for ongoing swap details"
   },
   "swapTransferPendingTitle": "সোয়াপ প্রক্রিয়াধীন",
   "@swapTransferPendingTitle": {
@@ -1919,26 +1807,6 @@
   "@transactionNoteHint": {
     "description": "Hint text for note input field"
   },
-  "transactionSwapStatusTransferStatus": "সোয়াপের অবস্থা",
-  "@transactionSwapStatusTransferStatus": {
-    "description": "Header for transfer status section"
-  },
-  "transactionSwapStatusSwapStatus": "সোয়াপ স্ট্যাটাস",
-  "@transactionSwapStatusSwapStatus": {
-    "description": "Header for swap status section"
-  },
-  "transactionSwapDescLnReceivePending": "আপনার সোয়াপ শুরু হয়েছে। আমরা লাইটনিং নেটওয়ার্কে পেমেন্ট পাওয়ার অপেক্ষায় আছি।",
-  "@transactionSwapDescLnReceivePending": {
-    "description": "Description for pending Lightning receive swap"
-  },
-  "transactionSwapDescLnReceiveClaimable": "অন-চেইন ট্রানজেকশন নিশ্চিত হয়েছে। আমরা এখন আপনার সোয়াপ সম্পন্ন করতে তহবিল দাবি করছি।",
-  "@transactionSwapDescLnReceiveClaimable": {
-    "description": "Description for claimable Lightning receive swap"
-  },
-  "transactionSwapDescLnReceiveCompleted": "আপনার সোয়াপ সফলভাবে সম্পন্ন হয়েছে! তহবিল এখন আপনার ওয়ালেটে পাওয়া উচিত।",
-  "@transactionSwapDescLnReceiveCompleted": {
-    "description": "Description for completed Lightning receive swap"
-  },
   "autoswapActiveCardTitle": "অটোসোয়াপ সক্রিয় আছে",
   "@autoswapActiveCardTitle": {
     "description": "Title text shown when autoswap is enabled and active"
@@ -1988,7 +1856,6 @@
     "description": "Label for hex type entropy"
   },
   "transactionHistoryTitle": "লেনদেনের ইতিহাস",
-  "exportTransactionsDescription": "আপনার সমস্ত ওয়ালেট লেনদেন (Bitcoin, Liquid, Lightning এবং সোয়াপ) CSV ফাইল হিসাবে এক্সপোর্ট করুন। ঐচ্ছিকভাবে তারিখের পরিসর দ্বারা ফিল্টার করুন।",
   "coreScreensResolvingInputs": "লেনদেনের ইনপুট সমাধান করা হচ্ছে...",
   "coreScreensFeeRateLabel": "ফি রেট",
   "coreScreensFeeRateValue": "{rate} sat/vB",
@@ -2120,5 +1987,6 @@
   "walletTypeWatchSigner": "পর্যবেক্ষণ-স্বাক্ষরকারী",
   "walletDetailLiquidNote": "খরচের জন্য। আপনার সঞ্চয় বিটকয়েনে রাখুন।",
   "walletDetailLiquidWhy": "কেন?",
-  "walletDetailConsolidationHint": "অতিরিক্ত আউটপুট ওয়ালেটকে অস্থিতিশীল করতে পারে।"
+  "walletDetailConsolidationHint": "অতিরিক্ত আউটপুট ওয়ালেটকে অস্থিতিশীল করতে পারে।",
+  "sendTotalDebited": "মোট পাঠানো"
 }

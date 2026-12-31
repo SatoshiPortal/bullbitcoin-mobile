@@ -233,7 +233,6 @@ const Map<String, Type> _expectedPages = {
   'settings-mempool': NetworkSettingsPage,
   'settings-service-status': ServiceStatusPage,
   'settings-shortcuts': ShortcutsSettingsPage,
-  'settings-exchange-shortcuts': ShortcutsSettingsPage,
   'settings-logs': LogSettingsPage,
   'settings-payjoin': PayjoinSettingsPage,
   'settings-payjoin-advanced': PayjoinAdvancedPage,

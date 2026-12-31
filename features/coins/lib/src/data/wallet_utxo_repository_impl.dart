@@ -49,12 +49,18 @@ class WalletUtxoRepositoryImpl implements WalletUtxoRepository {
   Future<Result<T, CoinsFailure>> _read<T>(
     Future<T> Function() operation,
     CoinsFailure Function(String) failure,
-    String message,
-  ) async {
+    String message, {
+    bool reportBusy = false,
+  }) async {
     try {
       return Ok(await operation());
     } on Exception catch (error, trace) {
       log.warning(message, error: error.runtimeType, trace: trace);
+      if (reportBusy &&
+          error is _CoinsSyncException &&
+          error.failure is SyncBusyFailure) {
+        return Err(CoinsBusyFailure(error.runtimeType.toString()));
+      }
       return Err(failure(error.runtimeType.toString()));
     }
   }
@@ -70,6 +76,7 @@ class WalletUtxoRepositoryImpl implements WalletUtxoRepository {
     () => _getWalletUtxos(walletId),
     CoinsLoadFailure.new,
     'Failed to load wallet coins',
+    reportBusy: true,
   );
 
   Future<List<WalletUtxo>> _getWalletUtxos(String walletId) async {
@@ -82,6 +89,12 @@ class WalletUtxoRepositoryImpl implements WalletUtxoRepository {
     final snapshot = wallet.snapshot;
     final partition = snapshot?.coins;
     if (partition == null) {
+      // An unreadable freeze store withholds the partition too; only an
+      // update in progress is worth reading again.
+      if (await _labelFrozenOutpoints() case Err(:final failure)
+          when failure is! SyncBusyFailure) {
+        throw _CoinsSyncException(failure);
+      }
       throw const _CoinsSyncException(SyncBusyFailure());
     }
 
@@ -149,12 +162,73 @@ class WalletUtxoRepositoryImpl implements WalletUtxoRepository {
     'Failed to unfreeze wallet coins',
   );
 
+  static String _reference(Outpoint outpoint) =>
+      '${outpoint.txId}:${outpoint.vout}';
+
+  Future<List<Label>> _outputLabels(Outpoint outpoint, String label) async {
+    final fetched = await _labelsFacade.fetch(reference: _reference(outpoint));
+    return switch (fetched) {
+      Ok(:final value) => [
+        for (final stored in value)
+          if (stored.type == LabelType.output && stored.label == label) stored,
+      ],
+      Err() => throw const _CoinsLabelException(),
+    };
+  }
+
+  @override
+  Future<Result<void, CoinsFailure>> addOutputLabel({
+    required String walletId,
+    required List<Outpoint> outpoints,
+    required String label,
+  }) => _read(
+    () async {
+      if (LabelSystem.isSystemLabel(label)) throw const _CoinsLabelException();
+      for (final outpoint in outpoints) {
+        if ((await _outputLabels(outpoint, label)).isNotEmpty) continue;
+        final stored = await _labelsFacade.store(
+          NewLabel(
+            type: LabelType.output,
+            label: label,
+            reference: _reference(outpoint),
+            origin: walletId,
+          ),
+        );
+        if (stored case Err()) throw const _CoinsLabelException();
+      }
+    },
+    CoinsLabelFailure.new,
+    'Failed to label wallet coins',
+  );
+
+  @override
+  Future<Result<void, CoinsFailure>> removeOutputLabel({
+    required List<Outpoint> outpoints,
+    required String label,
+  }) => _read(
+    () async {
+      if (LabelSystem.isSystemLabel(label)) throw const _CoinsLabelException();
+      for (final outpoint in outpoints) {
+        for (final stored in await _outputLabels(outpoint, label)) {
+          final trashed = await _labelsFacade.trash(stored.id);
+          if (trashed case Err()) throw const _CoinsLabelException();
+        }
+      }
+    },
+    CoinsLabelFailure.new,
+    'Failed to remove a label from wallet coins',
+  );
+
   @override
   Future<Result<List<Outpoint>, CoinsFailure>> getAllFrozenOutpoints() => _read(
     () async => _value(await _labelFrozenOutpoints()).toList(),
     CoinsLoadFailure.new,
     'Failed to load frozen outpoints',
   );
+}
+
+final class _CoinsLabelException implements Exception {
+  const _CoinsLabelException();
 }
 
 final class _CoinsSyncException implements Exception {

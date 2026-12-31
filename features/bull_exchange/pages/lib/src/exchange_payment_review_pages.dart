@@ -23,7 +23,7 @@ final class ExchangeRecurringBuyReviewPage extends StatelessWidget {
   final String amount;
   final String frequency;
   final String currency;
-  final String network;
+  final String destination;
   final String address;
   final bool lightning;
   final bool busy;
@@ -35,7 +35,7 @@ final class ExchangeRecurringBuyReviewPage extends StatelessWidget {
     required this.amount,
     required this.frequency,
     required this.currency,
-    required this.network,
+    required this.destination,
     required this.address,
     this.lightning = false,
     this.busy = false,
@@ -55,7 +55,7 @@ final class ExchangeRecurringBuyReviewPage extends StatelessWidget {
       hero: ExchangePaymentReviewAmount(amount: amount, caption: frequency),
       rows: [
         _row(loc.exchangePayWith, loc.exchangeBalanceOf(currency)),
-        _row(loc.dcaConfirmNetwork, network),
+        _row(loc.exchangeSendTo, destination),
         exchangeFullValueRow(
           context,
           lightning

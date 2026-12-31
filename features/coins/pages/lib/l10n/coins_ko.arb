@@ -140,14 +140,6 @@
   "@coinsLabels": {
     "description": "Label for the labels filter section"
   },
-  "coinsReset": "초기화",
-  "@coinsReset": {
-    "description": "Reset filters button in the sort & filter sheet"
-  },
-  "coinsApply": "적용",
-  "@coinsApply": {
-    "description": "Apply filters button in the sort & filter sheet"
-  },
   "coinsSelectedCount": "{count, plural, other{{count}개 선택됨}}",
   "@coinsSelectedCount": {
     "description": "Selection count in the selection app bar / action bar",
@@ -271,5 +263,6 @@
     }
   },
   "coinsSelectCoins": "동전 선택",
-  "coinsAddressCopied": "클립보드에 복사된 주소"
+  "coinsAddressCopied": "클립보드에 복사된 주소",
+  "coinsLabel": "라벨"
 }

@@ -47,11 +47,12 @@ abstract class PayjoinRepository {
   /// policy does not permit that receiver.
   ///
   /// Kept apart from [createPayjoinReceiver] so the caller can run discovery
-  /// alongside its own fee estimate: creation then takes the prepared
-  /// [ReceiverDirectory] and makes no network request of its own.
+  /// alongside its own fee estimate. Creation then uses that directory for
+  /// the key post of a non-trade receiver.
   Future<ReceiverDirectory?> discoverReceiverDirectory({
     required BitcoinNetwork network,
     required bool isTrade,
+    Duration Function()? preparationRemaining,
   });
 
   /// [amountSat] pins the amount inside the generated BIP21 URI, for callers
@@ -68,6 +69,7 @@ abstract class PayjoinRepository {
     required ReceiverDirectory directory,
     int? amountSat,
     bool isTrade = false,
+    Duration Function()? preparationRemaining,
   });
   Future<PayjoinSender> createPayjoinSender({
     required String walletId,

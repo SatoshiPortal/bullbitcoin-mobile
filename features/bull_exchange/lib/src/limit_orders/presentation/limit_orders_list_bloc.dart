@@ -8,7 +8,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:primitives/primitives.dart';
 
 typedef LimitOrdersListCalls = ({
-  Future<ExchangeRead<List<LimitOrder>>> Function() list,
+  Future<Result<List<LimitOrder>, ExchangeFailure>> Function() listCached,
+  Future<ExchangeRead<LimitOrderActiveSnapshot>> Function() listAuthorized,
   Future<LimitCancelAllAnswer> Function() cancelAll,
 });
 
@@ -18,7 +19,9 @@ LimitOrdersListCalls limitOrdersListCallsOf(
   Exchange exchange,
   ExchangeSession? session,
 ) => (
-  list: () async => readOfResult(await exchange.limitOrders.listActive()),
+  listCached: exchange.limitOrders.listActiveCached,
+  listAuthorized: () async =>
+      readOfResult(await exchange.limitOrders.listActiveAuthorized()),
   cancelAll: () async {
     if (session == null) return const CancelAllSessionRejected();
     final gated = await exchange.writeGate.run(
@@ -75,15 +78,20 @@ class LimitOrdersListBloc
     Emitter<LimitOrdersListState> emit,
   ) {
     final next = transitionLimitOrdersList(state, event);
-    if (identical(next.state, state)) return;
-    emit(next.state);
+    if (!identical(next.state, state)) emit(next.state);
     _run(next.effects);
   }
 
   void _run(List<LimitOrdersListEffect> effects) {
     for (final effect in effects) {
       final Future<LimitOrdersListEvent> answer = switch (effect) {
-        ListFetch(:final attempt) => _calls.list().then(
+        ListFetchCache(:final attempt) => _calls.listCached().then(
+          (result) => ListCacheLoaded(attempt, switch (result) {
+            Ok(:final value) => value,
+            Err() => const [],
+          }),
+        ),
+        ListFetch(:final attempt) => _calls.listAuthorized().then(
           (read) => ListLoaded(attempt, read),
         ),
         ListCancelAll(:final attempt) => _calls.cancelAll().then(

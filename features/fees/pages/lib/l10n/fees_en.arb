@@ -107,5 +107,66 @@
   "feeSourceTitle": "Fee estimates source",
   "@feeSourceTitle": {
     "description": "AppBar title of the Bitcoin fee estimates source page"
+  },
+  "sendCustomTotalMode": "Total (sats)",
+  "@sendCustomTotalMode": {
+    "description": "Custom network fee editor: switch to entering the total fee in sats."
+  },
+  "sendCustomRateMode": "Rate (sat/vB)",
+  "@sendCustomRateMode": {
+    "description": "Custom network fee editor: switch to entering the fee rate in sat/vB."
+  },
+  "sendUseThisFee": "Use this fee",
+  "@sendUseThisFee": {
+    "description": "Button on the custom network fee screen that applies the entered fee"
+  },
+  "sendCustomMinimumRate": "Minimum {rate} sat/vB.",
+  "@sendCustomMinimumRate": {
+    "description": "Custom network fee editor error: the lowest fee rate allowed.",
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "sendCustomMinimumTotal": "Minimum {amount} sats ({rate} sat/vB).",
+  "@sendCustomMinimumTotal": {
+    "description": "Custom network fee editor error: the lowest total fee allowed, with its rate.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "sendCustomSizeUnavailable": "Enter an amount first to calculate the transaction size.",
+  "@sendCustomSizeUnavailable": {
+    "description": "Custom network fee editor: the size of the transaction is unknown yet."
+  },
+  "sendCustomInvalid": "Enter a valid fee.",
+  "@sendCustomInvalid": {
+    "description": "Custom network fee editor error: the entered fee is not valid."
+  },
+  "sendCustomSubOne": "Sub-1 sat/vB transactions may take longer to confirm.",
+  "@sendCustomSubOne": {
+    "description": "Custom network fee editor warning for a rate below 1 sat/vB."
+  },
+  "sendEdit": "Edit",
+  "@sendEdit": {
+    "description": "Fee settings sheet: edit the custom network fee."
+  },
+  "sendFeeTimeFast": "~10 min",
+  "@sendFeeTimeFast": {
+    "description": "Mono Send payment interface"
+  },
+  "sendFeeCustom": "Custom",
+  "@sendFeeCustom": {
+    "description": "Mono Send payment interface"
+  },
+  "sendNetworkFees": "Network fee",
+  "@sendNetworkFees": {
+    "description": "Label for network transaction fees"
   }
 }

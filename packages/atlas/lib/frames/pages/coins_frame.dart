@@ -7,6 +7,8 @@ import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:coins_pages/coins_pages.dart';
 import 'package:go_router/go_router.dart';
+import 'package:label_editor_pages/label_editor_pages.dart'
+    show LabelsManageSheet;
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show SendRouteArgs;
 
@@ -136,6 +138,7 @@ class CoinsFrame extends StatelessWidget {
       selection: visible.isEmpty
           ? null
           : (
+              canLabel: selected.isNotEmpty,
               canSpend: canSpend,
               canFreeze: selectedUnfrozen.isNotEmpty,
               canUnfreeze:
@@ -165,21 +168,12 @@ class CoinsFrame extends StatelessWidget {
       activeFilters: filters,
       selecting: picked.isNotEmpty,
       onBack: () => AtlasLink.back(context, fallbackEntryId: 'home-wallet'),
-      onSortFilter: () => CoinsSortFilterPanel.show(
+      onSortFilter: () => CoinsSortFilterSheet.show(
         context,
-        child: CoinsSortFilterPanel(
-          selection: choice,
-          allLabels: {for (final coin in coins) coin.label},
-          showKeychain: walletId != demoLiquidWalletId,
-          onApply: (next) {
-            go(picked, next);
-            context.pop();
-          },
-          onReset: () {
-            go(picked, without(keychain: true, frozen: true, labels: true));
-            context.pop();
-          },
-        ),
+        selection: choice,
+        allLabels: {for (final coin in coins) coin.label},
+        showKeychain: walletId != demoLiquidWalletId,
+        onChanged: (next) => go(picked, next),
       ),
       onClearFilters: () =>
           go(picked, without(keychain: true, frozen: true, labels: true)),
@@ -223,6 +217,14 @@ class CoinsFrame extends StatelessWidget {
           ),
         );
       },
+      onLabel: () => LabelsManageSheet.show(
+        context,
+        labels: {for (final coin in selected) coin.label}.length == 1
+            ? [selected.first.label]
+            : const [],
+        onAdd: (_) async => true,
+        onRemove: (_) async => true,
+      ),
       onSelect: toggle,
       onToggle: toggle,
       onUnfreeze: () {
@@ -236,7 +238,6 @@ class CoinsFrame extends StatelessWidget {
           onUndo: () => session.setFrozen(walletId, ids, frozen: true),
         );
       },
-      onAddressCopied: CoinsPage.showAddressCopied,
       onRefresh: simulateAtlasRefresh,
     );
   }

@@ -2,6 +2,9 @@ library;
 
 export 'src/domain/overview_amount_display.dart' show OverviewAmountDisplay;
 export 'src/domain/home_network_warnings.dart';
+export 'src/domain/check_electrum_server_usecase.dart';
+export 'src/domain/home_swap_server_warning.dart' show HomeSwapServerWarning;
+export 'src/domain/home_warning_threshold.dart';
 export 'src/domain/wallet_card_subtitle.dart' show WalletCardSubtitle;
 
 export 'src/widgets/overview_home_slots.dart'

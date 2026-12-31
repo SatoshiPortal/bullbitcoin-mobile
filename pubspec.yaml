@@ -1,7 +1,7 @@
 name: bb_mobile
 description: Bull Bitcoin Mobile Wallet
 publish_to: "none"
-version: 27.01.0+240
+version: 27.01.0+241
 
 
 environment:
@@ -215,7 +215,6 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
-  flutter_zxing: ^3.1.1
   webview_flutter: ^4.14.1
   webview_flutter_android: ^4.10.10
   webview_flutter_wkwebview: ^3.23.4
@@ -223,7 +222,7 @@ dependencies:
   sqlite3: ^3.5.2
   package_info_plus: ^10.2.2
   satoshifier:
-  flutter_nfc_kit: ^3.6.1
+  flutter_nfc_kit: ^3.7.1
   permission_handler: ^13.0.2
   workmanager: ^0.10.10
   path: ^1.9.1
@@ -245,7 +244,10 @@ dev_dependencies:
   dio: ^5.9.0
   convert: ^3.1.2
   unorm_dart: ^0.3.2
-  bip85_entropy: ^1.0.2
+  bip85_entropy:
+    git:
+      url: https://github.com/ethicnology/dart-bip85-entropy.git
+      ref: 24a4577c470c9b8227721291a8d9b17d90e46a57
   bip32_keys: ^3.1.1
   bip39_mnemonic: ^4.1.0
   gif: ^2.3.0
@@ -256,12 +258,14 @@ dev_dependencies:
       ref: 5738f70d0ec3d50977ac3dd01fed62939600238b
   file_picker: ^13.3.3
   # Parse import, conditional export and part directives in the shell boundary test.
-  analyzer: ^13.0.0
-  build_runner: ^2.10.4
+  analyzer: ^14.8.0
+  build_runner: ^2.17.2
   fake_async: ^1.3.3
-  freezed: ^4.0.0
+  freezed: ^4.0.3
   flutter_test:
     sdk: flutter
+  # Root scanner tests drive the BarcodeScanner capture callback.
+  flutter_zxing: ^4.2.0
   integration_test:
     sdk: flutter
   json_serializable: ^6.11.2
@@ -280,15 +284,10 @@ dev_dependencies:
   toml: ^0.18.0
   bloc_test: ^10.0.0
 
-# Payjoin 0.26.0's archive predates upstream's hooks-2 metadata-only fix:
-# https://github.com/payjoin/rust-payjoin/commit/6c39a08
-# Keep the official archive; remove these once its released constraints allow 2.
 dependency_overrides:
   # UPower 0.7 metadata still requires dbus 0.7. Its unchanged runtime passes
   # all 14 upstream tests with 0.8; remove after battery_plus/UPower update.
   dbus: ^0.8.0
-  hooks: ^2.0.2
-  code_assets: ^2.0.0
 
 hooks:
   user_defines:

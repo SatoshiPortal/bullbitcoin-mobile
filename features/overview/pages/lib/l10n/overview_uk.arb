@@ -43,5 +43,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "globalDefaultBitcoinWalletLabel": "Безпечний біткоїн"
 }

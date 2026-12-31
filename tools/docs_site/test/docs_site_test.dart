@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ffi';
 import 'dart:io';
 
 import 'package:bull_docs_site/src/book_source.dart';
@@ -361,6 +362,73 @@ void main() {
     );
     expect(File(p.join(out, 'third')).readAsStringSync(), 'next site');
   });
+
+  test(
+    'releases the publication lock while a child retains its descriptor',
+    () async {
+      final out = p.join(temp.path, 'out');
+      final repo = p.join(temp.path, 'repo');
+      final libc = DynamicLibrary.open('libc.so.6');
+      final dup = libc.lookupFunction<Int Function(Int), int Function(int)>(
+        'dup',
+      );
+      final close = libc.lookupFunction<Int Function(Int), int Function(int)>(
+        'close',
+      );
+      Process? child;
+      try {
+        await publishSite(
+          out: out,
+          repo: repo,
+          build: (_, site) async {
+            final lock = temp.listSync().singleWhere(
+              (entry) => entry.path.endsWith('.lock'),
+            );
+            final fd = Directory('/proc/self/fd')
+                .listSync(followLinks: false)
+                .whereType<Link>()
+                .singleWhere((link) {
+                  try {
+                    return link.targetSync() == lock.path;
+                  } on PathNotFoundException {
+                    // The descriptor used to list /proc/self/fd has closed.
+                    return false;
+                  }
+                });
+            // dup clears CLOEXEC on the copy, so a stopped child can retain the
+            // same open file description across exec, with no fork timing race.
+            final inherited = dup(int.parse(p.basename(fd.path)));
+            expect(inherited, isNonNegative);
+            try {
+              final process = await Process.start('sh', [
+                '-c',
+                r'kill -STOP "$$"',
+              ]);
+              child = process;
+              expect(
+                Link('/proc/${process.pid}/fd/$inherited').targetSync(),
+                lock.path,
+              );
+            } finally {
+              close(inherited);
+            }
+            write(site, 'first', 'published');
+          },
+        );
+        await publishSite(
+          out: out,
+          repo: repo,
+          build: (_, site) async => write(site, 'second', 'published'),
+        );
+        expect(File(p.join(out, 'second')).readAsStringSync(), 'published');
+      } finally {
+        if (child case final process?) {
+          process.kill(ProcessSignal.sigkill);
+          await process.exitCode;
+        }
+      }
+    },
+  );
 
   test('reports native rename failures without replacing the old site', () {
     final out = Directory(p.join(temp.path, 'out'))..createSync();

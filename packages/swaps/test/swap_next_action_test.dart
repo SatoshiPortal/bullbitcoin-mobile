@@ -211,21 +211,21 @@ void main() {
       );
     });
 
-    test('a claim or co-sign that never resolves falls back to it', () {
+    test('a swap with a provider lockup to claim or co-sign never falls '
+        'back to it', () {
       expect(
         submarine(
           SwapStatus.canCoop,
           sendTxid: 'lockup',
         ).awaitsTimeoutRefund(later),
-        isTrue,
+        isFalse,
       );
-      expect(
-        chain(
-          SwapStatus.claimable,
-          sendTxid: 'lockup',
-        ).awaitsTimeoutRefund(later),
-        isTrue,
-      );
+      for (final status in [SwapStatus.claimable, SwapStatus.canCoop]) {
+        expect(
+          chain(status, sendTxid: 'lockup').awaitsTimeoutRefund(later),
+          isFalse,
+        );
+      }
     });
 
     test('nothing is attempted in the first day', () {
@@ -277,6 +277,32 @@ void main() {
     });
   });
 
+  test('any lockup of ours still to be refunded can be pushed by hand', () {
+    for (final status in [
+      SwapStatus.failed,
+      SwapStatus.expired,
+      SwapStatus.refunded,
+      SwapStatus.refundable,
+    ]) {
+      for (final swap in [
+        submarine(status, sendTxid: 'lockup'),
+        chain(status, sendTxid: 'lockup'),
+      ]) {
+        expect(swap.requiresAction, isTrue, reason: '$status');
+      }
+      for (final swap in [
+        submarine(status, sendTxid: 'lockup', refundTxid: 'refund'),
+        chain(status, sendTxid: 'lockup', refundTxid: 'refund'),
+      ]) {
+        expect(swap.requiresAction, isFalse, reason: '$status refunded');
+      }
+    }
+    for (final status in [SwapStatus.failed, SwapStatus.expired]) {
+      expect(submarine(status).requiresAction, isFalse);
+      expect(chain(status).requiresAction, isFalse);
+    }
+  });
+
   test('a swap pins the provider for its first day only', () {
     final swap = submarine(SwapStatus.pending);
     final created = DateTime.utc(2026);
@@ -289,5 +315,50 @@ void main() {
       swap.mayStillNeedProvider(created.add(const Duration(hours: 25))),
       isFalse,
     );
+  });
+
+  test('a claim waits on our own chain source, not the provider\'s word', () {
+    expect(reverse(SwapStatus.paid).awaitsServerLockupConfirmation, isTrue);
+    expect(
+      reverse(SwapStatus.paid, direct: true).awaitsServerLockupConfirmation,
+      isFalse,
+    );
+    expect(
+      reverse(SwapStatus.paid, receiveTxid: 'c').awaitsServerLockupConfirmation,
+      isFalse,
+    );
+    expect(reverse(SwapStatus.pending).awaitsServerLockupConfirmation, isFalse);
+    expect(
+      chain(SwapStatus.paid, sendTxid: 'l').awaitsServerLockupConfirmation,
+      isTrue,
+    );
+    expect(chain(SwapStatus.paid).awaitsServerLockupConfirmation, isFalse);
+    expect(
+      chain(
+        SwapStatus.paid,
+        sendTxid: 'l',
+        refundTxid: 'r',
+      ).awaitsServerLockupConfirmation,
+      isFalse,
+    );
+    expect(
+      submarine(SwapStatus.paid, sendTxid: 'l').awaitsServerLockupConfirmation,
+      isFalse,
+    );
+  });
+
+  test('a refund on the provider side alone is not shown as our refund', () {
+    for (final swap in [
+      submarine(SwapStatus.refunded, sendTxid: 'l'),
+      chain(SwapStatus.refunded, sendTxid: 'l'),
+    ]) {
+      expect(swap.shownStatus, SwapStatus.refundable);
+    }
+    expect(reverse(SwapStatus.refunded).shownStatus, SwapStatus.failed);
+    expect(
+      chain(SwapStatus.refunded, sendTxid: 'l', refundTxid: 'r').shownStatus,
+      SwapStatus.refunded,
+    );
+    expect(chain(SwapStatus.paid).shownStatus, SwapStatus.paid);
   });
 }

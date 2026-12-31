@@ -11,9 +11,6 @@ import 'package:bb_mobile/localizations.dart';
 import 'package:bb_mobile/router.dart';
 import 'package:bitcoin_price/testing.dart';
 import 'package:bull_exchange/bull_exchange.dart';
-import 'package:exchange/exchange.dart';
-import 'package:exchange/setup.dart' show ExchangeAccessLifecycle;
-import 'package:exchange/testing.dart' show exchangeForTesting;
 import 'package:shortcuts/shortcuts.dart';
 import 'package:shortcuts/setup.dart';
 import 'package:bull_ui/app_theme.dart';
@@ -66,91 +63,12 @@ final class _Storage implements ShortcutsStorage {
 
 class _Consolidation extends Mock implements Consolidation {}
 
-class _ShortcutAccess extends Mock implements ExchangeAccessLifecycle {}
-
 class _LockedSettings extends Fake implements Settings {
   @override
   bool get isSuperuser => false;
 }
 
 void main() {
-  testWidgets('a disabled Exchange cannot open its own shortcuts editor', (
-    tester,
-  ) async {
-    final access = _ShortcutAccess();
-    when(() => access.current).thenReturn(const ExchangeAccessDisabled());
-    locator.pushNewScope();
-    locator.registerSingleton<Exchange>(exchangeForTesting(access: access));
-    addTearDown(locator.popScope);
-    final shortcuts = createShortcutsCubit(
-      storage: _Storage(),
-      warning: (_) {},
-      exchangeVisible: Stream.value(false),
-    );
-    final exchangeShortcuts = createShortcutsCubit(
-      storage: _Storage(),
-      warning: (_) {},
-      exchangeVisible: Stream.value(true),
-      surface: ShortcutsSurface.exchange,
-    );
-    addTearDown(shortcuts.close);
-    addTearDown(exchangeShortcuts.close);
-    final router = GoRouter(
-      initialLocation: '/settings/exchange-quick-actions',
-      routes: [
-        GoRoute(
-          path: '/settings',
-          builder: (_, _) => const Scaffold(),
-          routes: AppRouter.settingsChildren(
-            shortcuts: () => shortcuts,
-            exchangeShortcuts: () => exchangeShortcuts,
-            exchangeSettingsRoutes: [],
-            swapRecoveryRoutes: [],
-            accessRoutes: [],
-            backupRoutes: [],
-            walletRoutes: [],
-          ),
-        ),
-      ],
-    );
-    addTearDown(router.dispose);
-    await tester.pumpWidget(
-      MaterialApp.router(
-        routerConfig: router,
-        theme: AppTheme.themeData(AppThemeType.light),
-        locale: const Locale('en'),
-        localizationsDelegates: const [
-          ShortcutsLocalizations.delegate,
-          bullUiLocalizationsDelegate,
-        ],
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(
-      tester
-          .widget<ShortcutsCustomizationView>(
-            find.byType(ShortcutsCustomizationView),
-          )
-          .cubit,
-      same(shortcuts),
-    );
-    expect(find.text('On Exchange'), findsNothing);
-    expect(find.byKey(const ValueKey('exchange')), findsNothing);
-
-    when(() => access.current)
-        .thenReturn(const ExchangeAccessSignedOut(ExchangeEnvironment.mainnet));
-    router.go('/settings/exchange-quick-actions');
-    await tester.pumpAndSettle();
-    expect(
-      tester
-          .widget<ShortcutsCustomizationView>(
-            find.byType(ShortcutsCustomizationView),
-          )
-          .cubit,
-      same(exchangeShortcuts),
-    );
-  });
-
   testWidgets('direct Danger Zone navigation redirects a locked user', (
     tester,
   ) async {
@@ -193,6 +111,7 @@ void main() {
           homePath: '/',
           onExit: AppRouter.exitExchange,
           shortcuts: (_) => const SizedBox.shrink(),
+          announcements: (_) => const SizedBox.shrink(),
           settings: optional
               ? AppRouter.exchangeSettingsHost
               : ExchangeSettingsHost(
@@ -203,8 +122,6 @@ void main() {
                 ),
         );
         final children = AppRouter.settingsChildren(
-          exchangeShortcuts: () =>
-              fail('Unexpected Exchange Quick Actions resolution'),
           shortcuts: () =>
               throw StateError('Quick Actions resolved during mount'),
           exchangeSettingsRoutes: exchange.settingsRoutes,
@@ -256,7 +173,6 @@ void main() {
             ('about', 'about'),
             ('experimental', 'experimental-settings'),
             ('quickActions', 'quick-actions'),
-            ('exchangeQuickActions', 'exchange-quick-actions'),
             if (optional) ('defaultWallets', 'exchange-bitcoin-wallets'),
             ('exchangeAccess', 'exchange-access'),
             ('home', 'exchange-settings'),
@@ -296,8 +212,6 @@ void main() {
     addTearDown(owner.close);
     var resolutions = 0;
     final children = AppRouter.settingsChildren(
-      exchangeShortcuts: () =>
-          fail('Unexpected Exchange Quick Actions resolution'),
       shortcuts: () {
         resolutions++;
         return owner.shortcuts;
@@ -320,7 +234,6 @@ void main() {
               shortcuts: () => owner.shortcuts,
               onShortcut: (_, _) {},
               onCustomizeShortcuts: AppRouter.customizeShortcuts,
-              watchUnreadSupportMessages: (_) => 0,
               announcements: () => const SizedBox.shrink(),
               networkWalletProvisioning: () =>
                   throw StateError('Wallet setup not expected'),

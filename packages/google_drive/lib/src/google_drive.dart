@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:bull_logger/bull_logger.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:googleapis/drive/v3.dart' as drive;
 import 'package:googleapis_auth/googleapis_auth.dart' as auth;
@@ -22,7 +24,7 @@ class GoogleDrive {
     defaultValue: '97584343569-rtf2iuamd08squfedcgie1h016lj0fop.apps.googleusercontent.com',
   );
   static final _initializations = Expando<Future<void>>();
-  static final _knownAccounts = Expando<GoogleSignInAccount>();
+  static final _authentications = Expando<_DriveAuthentication>();
   static final _pendingLightweightSignIns =
       Expando<Future<GoogleSignInAccount?>>();
   static final _pendingSignIns = Expando<int>();
@@ -32,15 +34,16 @@ class GoogleDrive {
   final String? _serverClientId;
   final Future<http.Client?> Function()? _authenticatedClient;
   final http.Client Function() _httpClient;
+  final bool _useProbeIdentity;
+  final _DriveAuthentication _authentication;
 
   drive.DriveApi? _driveApi;
   http.Client? _client;
+  http.Client? _probeClient;
   String? _authenticatedAccount;
   String? _accessToken;
-  GoogleSignInAccount? _currentAccount;
-  int _authenticationEpoch = 0;
-  late final StreamSubscription<GoogleSignInAuthenticationEvent>
-  _authentication;
+  int? _clientEpoch;
+  int _requestGeneration = 0;
   bool _disposed = false;
 
   /// Opens a Drive transport bound to the shared [GoogleSignIn] singleton.
@@ -58,17 +61,15 @@ class GoogleDrive {
     this._serverClientId,
     this._authenticatedClient,
     http.Client Function()? httpClient,
-  }) : _httpClient = httpClient ?? http.Client.new {
-    _currentAccount = _knownAccounts[_google];
-    _authentication = _google.authenticationEvents.listen(
-      _onAuthenticationEvent,
-      onError: (Object error, StackTrace stack) {
-        // Authentication attempt errors are also mirrored on this stream in
-        // google_sign_in v7; do not invalidate an active foreground client on a
-        // transient discovery failure.
-        log.warning('google_drive.authentication.unavailable');
-      },
-    );
+    bool? useProbeIdentity,
+  }) : _httpClient = httpClient ?? http.Client.new,
+       _useProbeIdentity =
+           useProbeIdentity ??
+           (!kIsWeb && defaultTargetPlatform == TargetPlatform.android),
+       _authentication = _authentications[_google] ??= _DriveAuthentication(
+         _google,
+       ) {
+    _authentication.invalidations.add(_invalidateClients);
   }
 
   /// Prompts for sign-in if necessary and opens the account's app folder.
@@ -76,11 +77,12 @@ class GoogleDrive {
   Future<Result<void, GoogleDriveFailure>> connect() => _run(_connect);
 
   /// The currently bound account, without probing or refreshing its grant.
-  String? get account =>
-      _currentAccount?.email == _authenticatedAccount &&
-          _knownAccounts[_google]?.email == _authenticatedAccount
-      ? _authenticatedAccount
-      : null;
+  String? get account {
+    final email = _authenticatedAccount;
+    return email != null && _matchesIdentity(email, _clientEpoch)
+        ? email
+        : null;
+  }
 
   /// Returns the authenticated account, or null when silent sign-in is
   /// unavailable. Silent sign-in avoids interactive authorization prompts.
@@ -89,6 +91,10 @@ class GoogleDrive {
       _run(_connectSilently);
 
   /// Revokes the user's grant. Use [dispose] to only release local resources.
+  ///
+  /// On Android, a probe-only silent session with no SDK account cached in
+  /// this process fails closed with [GoogleDriveAuthorizationRequiredFailure]
+  /// until an interactive [connect] establishes the same account.
   @useResult
   Future<Result<void, GoogleDriveFailure>> revokeAccess() =>
       _run(_revokeAccess);
@@ -103,7 +109,9 @@ class GoogleDrive {
     String? pageToken,
     String? mimeType,
     int pageSize = _metadataPageSize,
-  }) => _run(() => _listPageFromApi(pageToken, mimeType, pageSize));
+  }) => _run(
+    () => _listPageFromApi(_connection(), pageToken, mimeType, pageSize),
+  );
 
   @useResult
   Future<Result<List<int>, GoogleDriveFailure>> readFile({
@@ -135,23 +143,6 @@ class GoogleDrive {
   Future<Result<void, GoogleDriveFailure>> deleteFile(String fileId) =>
       _run(() => _delete(fileId));
 
-  void _onAuthenticationEvent(GoogleSignInAuthenticationEvent event) {
-    final account = switch (event) {
-      GoogleSignInAuthenticationEventSignIn(:final user) => user,
-      GoogleSignInAuthenticationEventSignOut() => null,
-    };
-    _knownAccounts[_google] = account;
-    if (_currentAccount?.email != account?.email) {
-      _authenticationEpoch++;
-    }
-    _currentAccount = account;
-    if (account == null ||
-        (_authenticatedAccount != null &&
-            _authenticatedAccount != account.email)) {
-      _clearClient();
-    }
-  }
-
   Future<void> _ensureInitialized() {
     final existing = _initializations[_google];
     if (existing != null) return existing;
@@ -171,6 +162,9 @@ class GoogleDrive {
     if (_disposed) {
       return const Err(GoogleDriveDisposedFailure());
     }
+    final api = _driveApi;
+    final token = _accessToken;
+    final sdkAccount = _authentication.knownAccount;
     try {
       return Ok(await action());
     } on _DriveAuthenticationCancelledException {
@@ -195,7 +189,13 @@ class GoogleDrive {
     } on drive.DetailedApiRequestError catch (error) {
       final reasons = error.errors.map((item) => item.reason).toSet();
       if (error.status == 401) {
-        await _clearInvalidAccessToken();
+        if (api != null && identical(_driveApi, api)) _clearClient();
+        if (token != null) {
+          await _clearInvalidAccessToken(
+            sdkAccount?.authorizationClient ?? _google.authorizationClient,
+            token,
+          );
+        }
         return const Err(GoogleDriveAuthorizationRequiredFailure());
       }
       return Err(switch (error.status) {
@@ -227,14 +227,13 @@ class GoogleDrive {
     }
   }
 
-  Future<void> _clearInvalidAccessToken() async {
-    final token = _accessToken;
-    final authClient =
-        _currentAccount?.authorizationClient ?? _google.authorizationClient;
-    _clearClient();
-    if (token == null) return;
+  Future<void> _clearInvalidAccessToken(
+    GoogleSignInAuthorizationClient authorization,
+    String token,
+  ) async {
+    _authentication.verifiedEmails.remove(token);
     try {
-      await authClient.clearAuthorizationToken(accessToken: token);
+      await authorization.clearAuthorizationToken(accessToken: token);
     } on Exception {
       log.warning('google_drive.token.clear_failed');
     }
@@ -247,6 +246,7 @@ class GoogleDrive {
     GoogleSignInAccount account, {
     required bool interactive,
     required int epoch,
+    required int generation,
   }) async {
     final authenticate = _authenticatedClient;
     if (authenticate != null) {
@@ -270,14 +270,18 @@ class GoogleDrive {
 
     final authClient = account.authorizationClient;
     var authorization = await authClient.authorizationForScopes(_scopes);
-    _checkAccount(account.email, epoch);
+    _checkRequest(generation, epoch);
     if (authorization == null && interactive) {
       authorization = await authClient.authorizeScopes(_scopes);
-      _checkAccount(account.email, epoch);
+      _checkRequest(generation, epoch);
     }
     if (authorization == null) return null;
 
     final accessToken = authorization.accessToken;
+    return (client: _tokenClient(accessToken), accessToken: accessToken);
+  }
+
+  http.Client _tokenClient(String accessToken) {
     // Platform client authorizations expose no expiry or refresh token. Each
     // connection requests its token from the platform and clears it on 401.
     final credentials = auth.AccessCredentials(
@@ -289,65 +293,86 @@ class GoogleDrive {
       null,
       _scopes,
     );
-    return (
-      client: auth.authenticatedClient(
-        _httpClient(),
-        credentials,
-        closeUnderlyingClient: true,
-      ),
-      accessToken: accessToken,
+    return auth.authenticatedClient(
+      _httpClient(),
+      credentials,
+      closeUnderlyingClient: true,
     );
   }
 
-  void _acceptAccount(GoogleSignInAccount account, int beforeAuthentication) {
-    if (_disposed) throw const _DriveAuthenticationCancelledException();
-    if (_authenticationEpoch == beforeAuthentication) {
-      if (_currentAccount?.email != account.email) {
-        _authenticationEpoch++;
-        _clearClient();
-      }
-      _currentAccount = account;
-      _knownAccounts[_google] = account;
-    } else if (_authenticationEpoch != beforeAuthentication + 1 ||
-        _currentAccount?.email != account.email) {
+  void _acceptAccount(
+    GoogleSignInAccount account,
+    int beforeAuthentication,
+    int generation,
+  ) {
+    _checkRequest(generation);
+    if (_authentication.epoch == beforeAuthentication) {
+      _authentication.acceptAccount(account);
+    } else if (_authentication.epoch != beforeAuthentication + 1 ||
+        _authentication.knownAccount?.email != account.email) {
       throw const _DriveAuthenticationCancelledException();
     }
   }
 
-  void _checkAccount(String account, int epoch) {
-    if (_disposed ||
-        _authenticationEpoch != epoch ||
-        _currentAccount?.email != account ||
-        _knownAccounts[_google]?.email != account) {
+  bool _matchesIdentity(String email, int? sessionEpoch) {
+    final knownEmail = _authentication.knownAccount?.email;
+    return !_disposed &&
+        _authentication.sessionEpoch == sessionEpoch &&
+        (knownEmail == null || knownEmail == email);
+  }
+
+  void _checkAccount(String account, int sessionEpoch) {
+    if (_authenticatedAccount != account ||
+        !_matchesIdentity(account, sessionEpoch)) {
       throw const _DriveAuthenticationCancelledException();
     }
   }
 
-  ({drive.DriveApi api, String account, int epoch}) _connection() {
+  int _beginRequest() {
+    _closeProbeClient();
+    return ++_requestGeneration;
+  }
+
+  bool _isCurrentRequest(int generation, [int? epoch]) =>
+      !_disposed &&
+      !_authentication.revoking &&
+      _requestGeneration == generation &&
+      (epoch == null || _authentication.epoch == epoch);
+
+  void _checkRequest(int generation, [int? epoch]) {
+    if (!_isCurrentRequest(generation, epoch)) {
+      throw const _DriveAuthenticationCancelledException();
+    }
+  }
+
+  _DriveConnection _connection() {
     final api = _driveApi;
     final account = _authenticatedAccount;
-    if (_disposed || api == null || account == null) {
+    final sessionEpoch = _clientEpoch;
+    if (api == null || account == null || sessionEpoch == null) {
       throw const _DriveAuthenticationCancelledException();
     }
-    _checkAccount(account, _authenticationEpoch);
-    return (api: api, account: account, epoch: _authenticationEpoch);
+    _checkAccount(account, sessionEpoch);
+    return (api: api, account: account, sessionEpoch: sessionEpoch);
   }
 
   Future<void> _connect() async {
-    if (_disposed) throw const _DriveAuthenticationCancelledException();
+    final generation = _beginRequest();
+    var epoch = _authentication.epoch;
     try {
       await _ensureInitialized();
-      if (_disposed) throw const _DriveAuthenticationCancelledException();
-      final beforeAuthentication = _authenticationEpoch;
+      _checkRequest(generation, epoch);
       final account = await _signIn(interactive: true);
+      _checkRequest(generation);
       if (account == null) throw const _DriveSignInCancelledException();
-      _acceptAccount(account, beforeAuthentication);
-      final epoch = _authenticationEpoch;
+      _acceptAccount(account, epoch, generation);
+      epoch = _authentication.epoch;
 
       final transport = await _clientFor(
         account,
         interactive: true,
         epoch: epoch,
+        generation: generation,
       );
       if (transport == null) {
         throw Exception('Drive authenticated client unavailable');
@@ -357,6 +382,7 @@ class GoogleDrive {
         transport.client,
         account.email,
         epoch,
+        generation,
         accessToken: transport.accessToken,
       );
     } on Exception {
@@ -364,35 +390,28 @@ class GoogleDrive {
       // Only forget the cached client: disconnecting would revoke the user's
       // Drive grant over what may be a transient network or Play Services
       // failure.
-      _clearClient();
+      if (_isCurrentRequest(generation, epoch)) _clearClient();
       rethrow;
     }
   }
 
   Future<String?> _connectSilently() async {
-    if (_disposed) throw const _DriveAuthenticationCancelledException();
+    final generation = _beginRequest();
+    final beforeAuthentication = _authentication.epoch;
     try {
       await _ensureInitialized();
-      if (_disposed) throw const _DriveAuthenticationCancelledException();
-      final beforeAuthentication = _authenticationEpoch;
-      final knownAccount = _knownAccounts[_google];
-      final GoogleSignInAccount? account;
-      if (knownAccount != null) {
-        // Reuse the process-wide signed-in account without invoking Credential
-        // Manager again; authorizationForScopes below validates the Drive grant
-        // silently without launching an activity.
-        account = knownAccount;
-      } else {
+      _checkRequest(generation, beforeAuthentication);
+      var account = _authentication.knownAccount;
+      if (account == null) {
+        // Android's lightweight authentication can launch Credential Manager.
+        // A Drive grant identifies its user without starting the sign-in flow.
+        if (_useProbeIdentity) {
+          return await _connectWithProbe(generation, beforeAuthentication);
+        }
         if (_authenticatedClient == null) {
-          // Probe Drive authorization silently before calling
-          // attemptLightweightAuthentication: on Android, Credential Manager's
-          // lightweight flow launches an activity when no account is
-          // auto-selected, which can also trigger an onResume retry loop.
           final probe = await _google.authorizationClient
               .authorizationForScopes(_scopes);
-          if (_disposed || _authenticationEpoch != beforeAuthentication) {
-            throw const _DriveAuthenticationCancelledException();
-          }
+          _checkRequest(generation, beforeAuthentication);
           if (probe == null) {
             _clearClient();
             return null;
@@ -404,66 +423,110 @@ class GoogleDrive {
         // A null lightweight probe does not prove a global sign-out: fence
         // against concurrent account changes and clear only this instance's
         // transport without invalidating other live sessions.
-        if (_disposed || _authenticationEpoch != beforeAuthentication) {
-          throw const _DriveAuthenticationCancelledException();
-        }
+        _checkRequest(generation, beforeAuthentication);
         _clearClient();
         return null;
       }
-      _acceptAccount(account, beforeAuthentication);
-      final epoch = _authenticationEpoch;
-      if (_authenticatedAccount != null &&
-          _authenticatedAccount != account.email) {
-        // Never let an authenticated operation reuse the previous account.
-        _clearClient();
-      }
+      _acceptAccount(account, beforeAuthentication, generation);
+      final epoch = _authentication.epoch;
       final transport = await _clientFor(
         account,
         interactive: false,
         epoch: epoch,
+        generation: generation,
       );
       if (transport == null) return null;
       _replaceClient(
         transport.client,
         account.email,
         epoch,
+        generation,
         accessToken: transport.accessToken,
       );
       return account.email;
     } on Exception {
       log.warning('google_drive.discovery.unavailable');
-      final currentAccount = _currentAccount;
-      if (currentAccount == null ||
-          currentAccount.email != _authenticatedAccount) {
-        _clearClient();
-      }
-      // Discovery failed to authenticate. Preserve any foreground client for
-      // the same account; the discovery session still receives no capability.
       rethrow;
+    }
+  }
+
+  Future<String?> _connectWithProbe(int generation, int epoch) async {
+    final authorization = _google.authorizationClient;
+    final probe = await authorization.authorizationForScopes(_scopes);
+    _checkRequest(generation, epoch);
+    if (probe == null) {
+      _clearClient();
+      return null;
+    }
+
+    final token = probe.accessToken;
+    final cachedEmail = _authentication.verifiedEmails[token];
+    final client = _tokenClient(token);
+    if (cachedEmail != null) {
+      _replaceClient(
+        client,
+        cachedEmail,
+        epoch,
+        generation,
+        accessToken: token,
+      );
+      return cachedEmail;
+    }
+
+    _probeClient = client;
+    try {
+      final about = await drive.DriveApi(client).about
+          .get($fields: 'user(emailAddress)');
+      _checkRequest(generation, epoch);
+      final email = about.user?.emailAddress;
+      if (email == null || email.isEmpty) {
+        _clearClient();
+        return null;
+      }
+
+      _probeClient = null; // Transfer ownership to the installed transport.
+      _replaceClient(client, email, epoch, generation, accessToken: token);
+      _authentication.verifiedEmails[token] = email;
+      return email;
+    } on drive.DetailedApiRequestError catch (error) {
+      if (error.status != 401) rethrow;
+      // This failed request never used the installed connection. Do not let
+      // _run's 401 handler drop or clear the token of that connection.
+      if (identical(_probeClient, client)) _closeProbeClient();
+      if (_authentication.epoch == epoch) {
+        await _clearInvalidAccessToken(authorization, token);
+      }
+      throw const _DriveAuthenticationCancelledException();
+    } finally {
+      if (identical(_probeClient, client)) _closeProbeClient();
     }
   }
 
   Future<void> _revokeAccess() async {
     final connection = _connection();
-    _checkAccount(connection.account, connection.epoch);
-    if (_knownAccounts[_google]?.email != connection.account) {
-      throw const _DriveAuthenticationCancelledException();
-    }
-    if ((_pendingSignIns[_google] ?? 0) > 0) {
-      throw const _DriveBusyException();
-    }
+    _checkRevocation(connection.account, connection.sessionEpoch);
     await _ensureInitialized();
-    _checkAccount(connection.account, connection.epoch);
-    if ((_pendingSignIns[_google] ?? 0) > 0) {
-      throw const _DriveBusyException();
-    }
+    _checkRevocation(connection.account, connection.sessionEpoch);
+    _authentication.revoking = true;
     try {
       await _google.disconnect();
-      _currentAccount = null;
-      _knownAccounts[_google] = null;
-      _authenticationEpoch++;
+      // Some platform implementations may complete without emitting sign-out.
+      if (_authentication.sessionEpoch == connection.sessionEpoch) {
+        _authentication.signOut();
+      }
     } finally {
-      _clearClient();
+      _authentication.revoking = false;
+      if (identical(_driveApi, connection.api)) _clearClient();
+    }
+  }
+
+  void _checkRevocation(String account, int sessionEpoch) {
+    _checkAccount(account, sessionEpoch);
+    if (_authentication.knownAccount?.email != account) {
+      throw const _DriveAuthenticationCancelledException();
+    }
+    if (_authentication.revoking || (_pendingSignIns[_google] ?? 0) > 0) {
+      throw const _DriveBusyException();
     }
   }
 
@@ -503,20 +566,20 @@ class GoogleDrive {
   void _replaceClient(
     http.Client client,
     String account,
-    int epoch, {
+    int epoch,
+    int generation, {
     required String? accessToken,
   }) {
-    if (_disposed ||
-        _authenticationEpoch != epoch ||
-        _currentAccount?.email != account ||
-        _knownAccounts[_google]?.email != account) {
+    final sessionEpoch = _authentication.sessionEpoch;
+    if (!_isCurrentRequest(generation, epoch) ||
+        !_matchesIdentity(account, sessionEpoch)) {
       if (!identical(_client, client)) _closeClient(client);
-      _clearClient();
       throw const _DriveAuthenticationCancelledException();
     }
     final previous = _client;
     _client = client;
     _authenticatedAccount = account;
+    _clientEpoch = sessionEpoch;
     _accessToken = accessToken;
     _driveApi = drive.DriveApi(client);
     if (previous != null && !identical(previous, client)) {
@@ -530,6 +593,7 @@ class GoogleDrive {
     _driveApi = null;
     _authenticatedAccount = null;
     _accessToken = null;
+    _clientEpoch = null;
     if (previous != null) _closeClient(previous);
   }
 
@@ -541,12 +605,25 @@ class GoogleDrive {
     }
   }
 
+  void _closeProbeClient() {
+    final client = _probeClient;
+    _probeClient = null;
+    if (client != null) _closeClient(client);
+  }
+
+  void _invalidateClients({String? preserveAccount}) {
+    _closeProbeClient();
+    if (preserveAccount == null || _authenticatedAccount != preserveAccount) {
+      _clearClient();
+    }
+  }
+
   /// Releases transport resources without revoking the user's Drive grant.
   void dispose() {
     if (_disposed) return;
     _disposed = true;
-    unawaited(_authentication.cancel());
-    _clearClient();
+    _authentication.invalidations.remove(_invalidateClients);
+    _invalidateClients();
   }
 
   Future<List<GoogleDriveFileMetadata>> _fetchAllMetadata(
@@ -557,8 +634,8 @@ class GoogleDrive {
     final seenTokens = <String>{};
     String? token;
     while (true) {
-      final page = await _listPageFromApi(token, mimeType);
-      _checkAccount(connection.account, connection.epoch);
+      final page = await _listPageFromApi(connection, token, mimeType);
+      _checkAccount(connection.account, connection.sessionEpoch);
       result.addAll(page.files);
       final next = page.nextPageToken;
       if (next == null || next.isEmpty) return result;
@@ -570,6 +647,7 @@ class GoogleDrive {
   }
 
   Future<GoogleDriveMetadataPage> _listPageFromApi(
+    _DriveConnection connection,
     String? pageToken,
     String? mimeType, [
     int pageSize = _metadataPageSize,
@@ -578,7 +656,6 @@ class GoogleDrive {
     final filter = mimeType == null
         ? 'trashed=false'
         : "mimeType='${_escapeQueryValue(mimeType)}' and trashed=false";
-    final connection = _connection();
     final response = await connection.api.files.list(
       spaces: 'appDataFolder',
       q: filter,
@@ -587,7 +664,7 @@ class GoogleDrive {
       pageToken: pageToken,
       pageSize: pageSize,
     );
-    _checkAccount(connection.account, connection.epoch);
+    _checkAccount(connection.account, connection.sessionEpoch);
     return GoogleDriveMetadataPage(
       files: response.files?.map(decodeDriveFile).toList() ?? const [],
       nextPageToken: response.nextPageToken,
@@ -609,20 +686,20 @@ class GoogleDrive {
       previous,
       element,
     ) {
-      _checkAccount(connection.account, connection.epoch);
+      _checkAccount(connection.account, connection.sessionEpoch);
       if (previous.length + element.length > maxBytes) {
         throw const _DriveFileTooLargeException();
       }
       return previous..addAll(element);
     });
-    _checkAccount(connection.account, connection.epoch);
+    _checkAccount(connection.account, connection.sessionEpoch);
     return bytes;
   }
 
   Future<void> _delete(String fileId) async {
     final connection = _connection();
     await connection.api.files.delete(fileId);
-    _checkAccount(connection.account, connection.epoch);
+    _checkAccount(connection.account, connection.sessionEpoch);
   }
 
   Future<drive.File> _write(
@@ -642,8 +719,72 @@ class GoogleDrive {
       uploadMedia: drive.Media(Stream.value(bytes), bytes.length),
       $fields: returnMetadata ? _fileFields : null,
     );
-    _checkAccount(connection.account, connection.epoch);
+    _checkAccount(connection.account, connection.sessionEpoch);
     return created;
+  }
+}
+
+typedef _DriveConnection = ({
+  drive.DriveApi api,
+  String account,
+  int sessionEpoch,
+});
+
+/// Tracks the SDK account and verified Drive grants once per sign-in instance.
+final class _DriveAuthentication {
+  final invalidations = <void Function({String? preserveAccount})>{};
+  final verifiedEmails = <String, String>{};
+  GoogleSignInAccount? knownAccount;
+  // Authentication attempts are fenced on every SDK account transition.
+  int epoch = 0;
+  // Established sessions also survive adoption of their exact probe identity.
+  int sessionEpoch = 0;
+  bool revoking = false;
+
+  _DriveAuthentication(GoogleSignIn google) {
+    google.authenticationEvents.listen(
+      (event) {
+        switch (event) {
+          case GoogleSignInAuthenticationEventSignIn(:final user):
+            acceptAccount(user);
+          case GoogleSignInAuthenticationEventSignOut():
+            signOut();
+        }
+      },
+      onError: (Object error, StackTrace stack) {
+        // An attempt can also fail on this stream without signing the user out.
+        log.warning('google_drive.authentication.unavailable');
+      },
+    );
+  }
+
+  void acceptAccount(GoogleSignInAccount account) {
+    // The SDK may report a sign-in both through the stream and as a return
+    // value. Treat them as one account transition.
+    final previousEmail = knownAccount?.email;
+    knownAccount = account;
+    if (previousEmail == account.email) return;
+    _advanceEpoch(
+      preserveAccount: previousEmail == null ? account.email : null,
+    );
+  }
+
+  void signOut() {
+    knownAccount = null;
+    _advanceEpoch();
+  }
+
+  void _advanceEpoch({String? preserveAccount}) {
+    epoch++;
+    if (preserveAccount == null) {
+      sessionEpoch++;
+      verifiedEmails.clear();
+    } else {
+      verifiedEmails.removeWhere((_, email) => email != preserveAccount);
+    }
+    for (final invalidate in invalidations.toList()) {
+      invalidate(preserveAccount: preserveAccount);
+    }
   }
 }
 
@@ -690,15 +831,21 @@ final class _DriveFileTooLargeException implements Exception {
 }
 
 /// Opens a Drive transport with substitutes for platform authentication and HTTP.
+///
+/// An injected [authenticatedClient] defaults to SDK identity mode because it
+/// replaces the transport only after the SDK provides an account.
 @visibleForTesting
 GoogleDrive openGoogleDriveForTesting({
   required GoogleSignIn googleSignIn,
   Future<http.Client?> Function()? authenticatedClient,
   http.Client Function()? httpClient,
   String? serverClientId,
+  bool? useProbeIdentity,
 }) => GoogleDrive._(
   googleSignIn,
   serverClientId: serverClientId,
   authenticatedClient: authenticatedClient,
   httpClient: httpClient,
+  useProbeIdentity:
+      useProbeIdentity ?? (authenticatedClient == null ? null : false),
 );

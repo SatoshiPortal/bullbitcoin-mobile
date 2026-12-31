@@ -38,7 +38,6 @@ abstract final class OverviewRouter {
     required ShortcutsCubit Function() shortcuts,
     required void Function(BuildContext, Shortcut) onShortcut,
     required void Function(BuildContext) onCustomizeShortcuts,
-    required int Function(BuildContext) watchUnreadSupportMessages,
     required Widget Function() announcements,
     required NetworkWalletProvisioning Function() networkWalletProvisioning,
   }) => GoRoute(
@@ -65,7 +64,6 @@ abstract final class OverviewRouter {
                     shortcuts: shortcuts(),
                     onAction: onShortcut,
                     onCustomize: onCustomizeShortcuts,
-                    unreadSupportMessages: watchUnreadSupportMessages(context),
                   ),
                   totalSat: totalSat,
                   isLoading: isLoading,

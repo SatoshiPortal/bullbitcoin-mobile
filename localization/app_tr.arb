@@ -3,10 +3,6 @@
   "@swapMax": {
     "description": "MAX button label"
   },
-  "transactionSwapDescLnSendPending": "Değişiminiz başlatılmıştır. Paralarınızı kilitlemek için on zincir işlemi yayınlıyoruz.",
-  "@transactionSwapDescLnSendPending": {
-    "description": "Description for pending Lightning send swap"
-  },
   "receiveInvoice": "Lightning In bill",
   "@receiveInvoice": {
     "description": "Label for Lightning invoice"
@@ -31,25 +27,13 @@
   "@replaceByFeeErrorNoFeeRateSelected": {
     "description": "Error message when no fee rate is selected"
   },
-  "transactionSwapDescChainPending": "Takasınız oluşturuldu ancak henüz başlatılmadı.",
-  "@transactionSwapDescChainPending": {
-    "description": "Description for pending chain swap"
-  },
   "coreScreensTransferFeeLabel": "Takas Ücreti",
   "@coreScreensTransferFeeLabel": {
     "description": "Label for transfer fee field"
   },
-  "transactionSwapStatusSwapStatus": "Swap Status",
-  "@transactionSwapStatusSwapStatus": {
-    "description": "Header for swap status section"
-  },
   "autoswapUpdateSettingsError": "Otomatik takas ayarlarını güncellemek için başarısız oldu",
   "@autoswapUpdateSettingsError": {
     "description": "Error message when updating settings fails"
-  },
-  "transactionStatusTransferFailed": "Takas Başarısız Oldu",
-  "@transactionStatusTransferFailed": {
-    "description": "Status label for failed transfers"
   },
   "receiveServerNetworkFees": "Server Network Fees",
   "@receiveServerNetworkFees": {
@@ -76,17 +60,13 @@
   "@transactionDetailLabelSwapFees": {
     "description": "Label for swap fees"
   },
-  "globalDefaultBitcoinWalletLabel": "Güvenli Bitcoin Bitcoin",
+  "globalDefaultBitcoinWalletLabel": "Güvenli Bitcoin",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
   "save": "Kaydet",
   "@save": {
     "description": "Generic save button label"
-  },
-  "transactionStatusSwapExpired": "Swap Expired",
-  "@transactionStatusSwapExpired": {
-    "description": "Status label for expired swaps"
   },
   "swapAmountPlaceholder": "0",
   "@swapAmountPlaceholder": {
@@ -140,10 +120,6 @@
   "@bip85Mnemonic": {
     "description": "Label for mnemonic type entropy"
   },
-  "transactionSwapDescChainFailed": "Takasınızla ilgili bir sorun oluştu. Fonlar 24 saat içinde iade edilmezse lütfen destekle iletişime geçin.",
-  "@transactionSwapDescChainFailed": {
-    "description": "Description for failed chain swap"
-  },
   "autoswapWarningTitle": "Autoswap aşağıdaki ayarlarla etkinleştirilir:",
   "@autoswapWarningTitle": {
     "description": "Title text in the autoswap warning bottom sheet"
@@ -151,10 +127,6 @@
   "backupWalletHowToDecideBackupLosePhysical": "İnsanların Bitcoin’i kaybetmesinin en yaygın yollarından biri, fiziksel yedeklemeyi kaybederler. Fiziksel yedeklemenizi bulan herhangi biri tüm Bitcoin'inizi alabilir. Onu iyi saklayabileceğinize ve asla kaybetmeme çok eminseniz, iyi bir seçenek.",
   "@backupWalletHowToDecideBackupLosePhysical": {
     "description": "Explanation of physical backup risks in decision help modal"
-  },
-  "transactionSwapDescLnSendDefault": "Değişiminiz devam ediyor. Bu süreç otomatikdir ve tamamlamak için biraz zaman alabilir.",
-  "@transactionSwapDescLnSendDefault": {
-    "description": "Default description for Lightning send swap"
   },
   "coreScreensReceiveNetworkFeeLabel": "Ağ Ücreti Al",
   "@coreScreensReceiveNetworkFeeLabel": {
@@ -172,10 +144,6 @@
   "@fromLabel": {
     "description": "Label for source wallet in transaction details"
   },
-  "transactionSwapDescLnSendFailed": "Değişiminizle ilgili bir sorun vardı. Paranız cüzdanınız otomatik olarak iade edilecektir.",
-  "@transactionSwapDescLnSendFailed": {
-    "description": "Description for failed Lightning send swap"
-  },
   "sendErrorSwapFeesNotLoaded": "Swap ücretleri yüklenmez",
   "@sendErrorSwapFeesNotLoaded": {
     "description": "Error when swap fee information is unavailable"
@@ -187,10 +155,6 @@
   "testBackupTapWordsInOrder": "Kurtarma kelimelerini içeri girin\nDoğru düzen",
   "@testBackupTapWordsInOrder": {
     "description": "Instruction header for word selection quiz"
-  },
-  "transactionSwapDescLnSendExpired": "Bu değişim sona erdi. Paralarınız otomatik olarak cüzdanınıza geri dönecek.",
-  "@transactionSwapDescLnSendExpired": {
-    "description": "Description for expired Lightning send swap"
   },
   "coreScreensInternalTransfer": "İç Takas",
   "@coreScreensInternalTransfer": {
@@ -251,10 +215,6 @@
   "swapTransferRefundedMessage": "Takas başarıyla iade edildi.",
   "@swapTransferRefundedMessage": {
     "description": "Refund completion message"
-  },
-  "transactionSwapDescLnReceiveExpired": "Bu değişim sona erdi. Gönderilen herhangi bir fon otomatik olarak göndericiye iade edilecektir.",
-  "@transactionSwapDescLnReceiveExpired": {
-    "description": "Description for expired Lightning receive swap"
   },
   "physicalBackupTitle": "Fiziksel yedekleme",
   "@physicalBackupTitle": {
@@ -341,10 +301,6 @@
   "@sendErrorBitcoinWalletRequired": {
     "description": "Error when wrong wallet type used for Bitcoin to Lightning swap"
   },
-  "transactionSwapDescLnSendCompleted": "Lightning ödeme başarıyla gönderildi! Sizin takasınız şimdi tamamlandı.",
-  "@transactionSwapDescLnSendCompleted": {
-    "description": "Description for completed Lightning send swap"
-  },
   "allSeedViewOldWallets": "Eski Cüzdanlar ({count}",
   "@allSeedViewOldWallets": {
     "description": "Section header for old wallets with count",
@@ -364,10 +320,6 @@
     "description": "Error when payment request is invalid"
   },
   "sendErrorUnsupportedQrCodeFormat": "Desteklenmeyen QR kodu formatı",
-  "transactionStatusTransferInProgress": "Takas Devam Ediyor",
-  "@transactionStatusTransferInProgress": {
-    "description": "Status label for transfers in progress"
-  },
   "appStartupErrorMessage": "Uygulama başlatılamadı. Uygulamayı tamamen kapatıp yeniden başlatmayı deneyin. Hata devam ederse destek ekibiyle iletişime geçin ve loglarınızı paylaşın.",
   "@appStartupErrorMessage": {
     "description": "Error message shown when app startup fails"
@@ -388,10 +340,6 @@
         "type": "String"
       }
     }
-  },
-  "transactionDetailTransferProgress": "Takas İlerlemesi",
-  "@transactionDetailTransferProgress": {
-    "description": "Title for ongoing transfer details"
   },
   "swapTransferFrom": "Takas kaynağı",
   "@swapTransferFrom": {
@@ -437,10 +385,6 @@
   "confirmButton": "Onay Onay Onay Onaylandı",
   "@confirmButton": {
     "description": "Button label to confirm action"
-  },
-  "transactionSwapInfoClaimableTransfer": "Takas birkaç saniye içinde otomatik olarak tamamlanacaktır. Tamamlanmazsa \"Takas Talebini Yeniden Dene\" düğmesine tıklayarak manuel talep deneyebilirsiniz.",
-  "@transactionSwapInfoClaimableTransfer": {
-    "description": "Additional info for claimable transfers"
   },
   "swapValidationSelectFromWallet": "Lütfen takas yapılacak bir cüzdan seçin",
   "@swapValidationSelectFromWallet": {
@@ -526,10 +470,6 @@
   "@backupSettingsLabelsButton": {
     "description": "Button text to manage transaction labels"
   },
-  "transactionSwapDescChainExpired": "Bu takasın süresi doldu. Fonlarınız otomatik olarak cüzdanınıza iade edilecektir.",
-  "@transactionSwapDescChainExpired": {
-    "description": "Description for expired chain swap"
-  },
   "sendDone": "Done",
   "@sendDone": {
     "description": "Button label for completing the send flow"
@@ -606,10 +546,6 @@
   "swapTransferTo": "Takas hedefi",
   "@swapTransferTo": {
     "description": "Label for destination wallet dropdown"
-  },
-  "transactionSwapDescLnReceiveDefault": "Değişiminiz devam ediyor. Bu süreç otomatikdir ve tamamlamak için biraz zaman alabilir.",
-  "@transactionSwapDescLnReceiveDefault": {
-    "description": "Default description for Lightning receive swap"
   },
   "sendRefundProcessed": "Para iadeniz işlendi.",
   "@sendRefundProcessed": {
@@ -740,10 +676,6 @@
   "@settingsCurrencyTitle": {
     "description": "Title for the currency settings section in the settings menu"
   },
-  "transactionSwapDescChainClaimable": "Kilitleme işlemi onaylandı. Şimdi takasınızı tamamlamak için fonları talep ediyorsunuz.",
-  "@transactionSwapDescChainClaimable": {
-    "description": "Description for claimable chain swap"
-  },
   "sendSwapDetails": "Swap Detayları",
   "@sendSwapDetails": {
     "description": "Section header for swap information"
@@ -751,10 +683,6 @@
   "sendSats": "satrançlar",
   "@sendSats": {
     "description": "Unit label for satoshis"
-  },
-  "transactionSwapDescChainRefundable": "Takas iade edilecek. Fonlarınız otomatik olarak cüzdanınıza iade edilecektir.",
-  "@transactionSwapDescChainRefundable": {
-    "description": "Description for refundable chain swap"
   },
   "sendPaymentWillTakeTime": "Ödeme Zaman Alacaktır",
   "@sendPaymentWillTakeTime": {
@@ -792,10 +720,6 @@
   "@autoswapInfoRemindLater": {
     "description": "Tertiary action to close sheet without dismissing"
   },
-  "transactionSwapDescLnReceivePending": "Değişiminiz başlatılmıştır. Lightning Network'te alınacak bir ödeme bekliyoruz.",
-  "@transactionSwapDescLnReceivePending": {
-    "description": "Description for pending Lightning receive swap"
-  },
   "swapConfirmTitle": "Takası Onayla",
   "@swapConfirmTitle": {
     "description": "AppBar title for swap confirmation screen"
@@ -832,10 +756,6 @@
   "ledgerDefaultWalletLabel": "Ledger Wallet",
   "@ledgerDefaultWalletLabel": {
     "description": "Default label for imported Ledger wallet"
-  },
-  "transactionSwapDescChainCompleted": "Takasınız başarıyla tamamlandı! Fonlar artık cüzdanınızda olmalıdır.",
-  "@transactionSwapDescChainCompleted": {
-    "description": "Description for completed chain swap"
   },
   "coreSwapsLnSendRefundable": "Swap geri ödeme yapmaya hazırdır.",
   "@coreSwapsLnSendRefundable": {
@@ -961,10 +881,6 @@
   "@closeDialogButton": {
     "description": "Button to close the value display modal dialog"
   },
-  "transactionSwapInfoRefundableTransfer": "Bu takas birkaç saniye içinde otomatik olarak iade edilecektir. İade edilmezse \"Takas İadesini Yeniden Dene\" düğmesine tıklayarak manuel iade deneyebilirsiniz.",
-  "@transactionSwapInfoRefundableTransfer": {
-    "description": "Additional info for refundable transfers"
-  },
   "confirmLogoutMessage": "Bull Bitcoin hesabınızdan çıkmak istediğinizden emin misiniz? Değişim özelliklerine erişmek için tekrar giriş yapmanız gerekir.",
   "@confirmLogoutMessage": {
     "description": "Confirmation message explaining logout consequences"
@@ -1005,10 +921,6 @@
   "@passphraseLabel": {
     "description": "Label for optional passphrase input field"
   },
-  "transactionSwapDescLnReceiveCompleted": "Değişiminiz başarıyla tamamlandı! Fonlar şimdi cüzdanınızda mevcut olmalıdır.",
-  "@transactionSwapDescLnReceiveCompleted": {
-    "description": "Description for completed Lightning receive swap"
-  },
   "testBackupNext": "Sonraki",
   "@testBackupNext": {
     "description": "Button to proceed to verification quiz"
@@ -1016,10 +928,6 @@
   "coreSwapsLnSendCompletedRefunded": "Swap geri alındı.",
   "@coreSwapsLnSendCompletedRefunded": {
     "description": "Status message for Lightning send swap completed via refund"
-  },
-  "transactionSwapInfoClaimableSwap": "Değişim birkaç saniye içinde otomatik olarak tamamlanacaktır. Değilse, \"Retry Swap Talep\" düğmesine tıklayarak bir manuel iddiaya deneyebilirsiniz.",
-  "@transactionSwapInfoClaimableSwap": {
-    "description": "Additional info for claimable swaps"
   },
   "allSeedViewShowSeedsButton": "Show Seeds",
   "@allSeedViewShowSeedsButton": {
@@ -1093,10 +1001,6 @@
   "@autoswapEnable": {
     "description": "Toggle label to enable auto transfer"
   },
-  "transactionStatusTransferCompleted": "Takas Tamamlandı",
-  "@transactionStatusTransferCompleted": {
-    "description": "Status label for completed transfers"
-  },
   "coreScreensFromLabel": "From",
   "@coreScreensFromLabel": {
     "description": "Label for source/sender field"
@@ -1120,10 +1024,6 @@
   "autoswapAlwaysBlockLabel": "Her zaman Block High Fees",
   "@autoswapAlwaysBlockLabel": {
     "description": "Label for toggle to always block high fee transfers"
-  },
-  "transactionSwapDescChainDefault": "Takasınız devam ediyor. Bu süreç otomatiktir ve tamamlanması biraz zaman alabilir.",
-  "@transactionSwapDescChainDefault": {
-    "description": "Default description for chain swap"
   },
   "onboardingBullBitcoin": "Bitcoin",
   "@onboardingBullBitcoin": {
@@ -1194,7 +1094,6 @@
     "description": "Warning message about deleting a seed"
   },
   "transactionHistoryTitle": "İşlem geçmişi",
-  "exportTransactionsDescription": "Cüzdanınızın tüm işlemlerini (Bitcoin, Liquid, Lightning ve takasları) CSV dosyası olarak dışa aktarın. İsteğe bağlı olarak tarih aralığına göre filtreleyin.",
   "autoswapBaseBalanceInfoText": "Anında ödeme cüzdan bakiyeniz bu hedef dengesine bir otoswap sonra geri dönecektir.",
   "@autoswapBaseBalanceInfoText": {
     "description": "Info text explaining what happens to the balance after an autoswap"
@@ -1216,10 +1115,6 @@
   "receiveTitle": "Kabul Kabul Al",
   "@receiveTitle": {
     "description": "Main screen title for receive feature"
-  },
-  "transactionSwapInfoRefundableSwap": "Bu değişim birkaç saniye içinde otomatik olarak geri ödenecektir. Değilse, \"Retry Swap Refund\" düğmesine tıklayarak manuel bir geri ödeme deneyebilirsin.",
-  "@transactionSwapInfoRefundableSwap": {
-    "description": "Additional info for refundable swaps"
   },
   "allSeedViewTitle": "Seed Viewer",
   "@allSeedViewTitle": {
@@ -1325,10 +1220,6 @@
   "replaceByFeeFastestDescription": "Tahmin edilen teslimat - 10 dakika",
   "@replaceByFeeFastestDescription": {
     "description": "Description for fastest fee option"
-  },
-  "transactionSwapInfoChainDelay": "Zincir üstü takasların tamamlanması, blokzinciri onay süreleri nedeniyle biraz zaman alabilir.",
-  "@transactionSwapInfoChainDelay": {
-    "description": "Additional info about chain transfer delays"
   },
   "sellExchangeRate": "Değişim oranı",
   "@sellExchangeRate": {
@@ -1481,10 +1372,6 @@
   "@swapMaxButton": {
     "description": "Button to use maximum available balance"
   },
-  "transactionSwapStatusTransferStatus": "Takas Durumu",
-  "@transactionSwapStatusTransferStatus": {
-    "description": "Header for transfer status section"
-  },
   "sendSlowPaymentWarning": "Yavaş Ödeme Uyarı",
   "@sendSlowPaymentWarning": {
     "description": "Warning title for slow payment confirmation"
@@ -1632,10 +1519,6 @@
   "@autoswapMaxFeeLabel": {
     "description": "Label for fee threshold percentage input field"
   },
-  "transactionStatusTransferExpired": "Takasın Süresi Doldu",
-  "@transactionStatusTransferExpired": {
-    "description": "Status label for expired transfers"
-  },
   "coreSwapsLnReceiveCompleted": "Swap tamamlandı.",
   "@coreSwapsLnReceiveCompleted": {
     "description": "Status message for completed Lightning receive swap"
@@ -1680,25 +1563,13 @@
   "@autoswapMaxFeeInfoText": {
     "description": "Help text explaining how the max fee threshold works"
   },
-  "transactionStatusSwapFailed": "Swap Başarısız",
-  "@transactionStatusSwapFailed": {
-    "description": "Status label for failed swaps"
-  },
   "continueButton": "Devam etmeye devam et",
   "@continueButton": {
     "description": "Default button text for success state"
   },
-  "transactionSwapDescLnReceiveFailed": "Değişiminizle ilgili bir sorun vardı. Lütfen fonlar 24 saat içinde iade edilmediyse iletişim desteği.",
-  "@transactionSwapDescLnReceiveFailed": {
-    "description": "Description for failed Lightning receive swap"
-  },
   "sendErrorBuildFailed": "Bu ödeme hazırlanamadı. Lütfen tekrar deneyin.",
   "@sendErrorBuildFailed": {
     "description": "Error title when transaction build fails"
-  },
-  "transactionDetailSwapProgress": "Swap Progress",
-  "@transactionDetailSwapProgress": {
-    "description": "Title for ongoing swap details"
   },
   "swapTransferPendingTitle": "Takas Beklemede",
   "@swapTransferPendingTitle": {
@@ -1829,10 +1700,6 @@
   "exchangeDcaAddressLabelLightning": "Lightning address",
   "@exchangeDcaAddressLabelLightning": {
     "description": "Label for Lightning address in DCA settings"
-  },
-  "transactionSwapDescLnReceiveClaimable": "On zincir işlemi onaylandı. Şimdi fonları takasınızı tamamlamak için iddia ediyoruz.",
-  "@transactionSwapDescLnReceiveClaimable": {
-    "description": "Description for claimable Lightning receive swap"
   },
   "swapProgressPendingMessage": "Takas devam ediyor. Bitcoin işlemlerinin onaylanması biraz zaman alabilir. Ana sayfaya dönüp bekleyebilirsiniz.",
   "@swapProgressPendingMessage": {
@@ -2082,5 +1949,6 @@
   "walletSpendBusy": "Cüzdan meşgul. Birazdan tekrar deneyin.",
   "walletDetailLiquidNote": "Harcamak için. Birikimlerini Bitcoin’de tut.",
   "walletDetailLiquidWhy": "Neden?",
-  "walletDetailConsolidationHint": "Çok fazla çıktı cüzdanı kararsız hâle getirebilir."
+  "walletDetailConsolidationHint": "Çok fazla çıktı cüzdanı kararsız hâle getirebilir.",
+  "sendTotalDebited": "Toplam gönderilen"
 }

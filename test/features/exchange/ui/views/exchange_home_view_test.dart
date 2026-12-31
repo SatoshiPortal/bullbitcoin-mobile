@@ -103,6 +103,7 @@ ExchangeHomeView _dashboard({
   onOpenSettings: onOpenSettings,
   // The host's row; Wallet Home's quick actions are tested in their feature.
   shortcuts: (_) => const SizedBox.shrink(),
+  announcements: (_) => const SizedBox.shrink(),
   onExit: onExit,
 );
 
@@ -153,7 +154,7 @@ void main() {
     );
     expect(find.byType(BullFadingLinearProgress), findsNothing);
     expect(find.text(loc.exchangeErrorNetwork), findsOneWidget);
-    await tester.tap(find.text(loc.retry));
+    await tester.tap(find.text(loc.retry.toUpperCase()));
     expect(refreshes, 1);
     await tester.pumpWidget(const SizedBox.shrink());
     await cubit.close();
@@ -223,11 +224,9 @@ void main() {
       ),
     );
     await tester.pump();
-    // History and support are shortcuts, not top bar actions.
-    for (final moved in ['Transaction History', 'Support Chat']) {
-      expect(find.byTooltip(moved), findsNothing, reason: moved);
-    }
-    for (final tooltip in ['Back', 'Exchange account']) {
+    // History is a shortcut, not a top bar action.
+    expect(find.byTooltip('Transaction History'), findsNothing);
+    for (final tooltip in ['Back', 'Support Chat', 'Exchange account']) {
       expect(find.byTooltip(tooltip), findsOneWidget, reason: tooltip);
       final button = find
           .ancestor(

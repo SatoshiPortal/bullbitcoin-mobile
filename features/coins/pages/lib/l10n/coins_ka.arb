@@ -112,14 +112,6 @@
   "@coinsLabels": {
     "description": "Label for the labels filter section"
   },
-  "coinsReset": "გადატვირთვა",
-  "@coinsReset": {
-    "description": "Reset filters button in the sort & filter sheet"
-  },
-  "coinsApply": "გამოყენება",
-  "@coinsApply": {
-    "description": "Apply filters button in the sort & filter sheet"
-  },
   "coinsSelectedCount": "{count, plural, =1{{count} არჩეული} other{{count} არჩეული}}",
   "@coinsSelectedCount": {
     "description": "Selection count in the selection app bar / action bar",
@@ -256,5 +248,6 @@
   "coinsClose": "დახურვა",
   "coinsCancel": "გაუქმება",
   "coinsAddressCopied": "მისამართი დაკოპირდა",
-  "coinsStatusConfirmed": "დადასტურებულია"
+  "coinsStatusConfirmed": "დადასტურებულია",
+  "coinsLabel": "იარლიყი"
 }

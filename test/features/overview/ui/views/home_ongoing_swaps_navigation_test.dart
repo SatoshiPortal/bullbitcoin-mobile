@@ -96,7 +96,6 @@ void main() {
               shortcuts: () => shortcuts.shortcuts,
               onShortcut: (_, _) {},
               onCustomizeShortcuts: (_) {},
-              watchUnreadSupportMessages: (_) => 0,
               announcements: () => const SizedBox.shrink(),
               networkWalletProvisioning: () =>
                   throw StateError('Unexpected wallet setup'),
@@ -170,7 +169,7 @@ void main() {
     expect(find.byKey(const ValueKey('second')).hitTestable(), findsNothing);
     await tester.fling(carousel, const Offset(-600, 0), 1200);
     await tester.pumpAndSettle();
-    final secondCard = find.text('L-BTC → BTC').hitTestable();
+    final secondCard = find.textContaining('· L-BTC → BTC').hitTestable();
     expect(secondCard, findsOneWidget);
     await tester.tap(secondCard);
     await tester.pumpAndSettle();

@@ -16,7 +16,7 @@ dependencies:
   legacy_storage:
   meta: ^1.17.0
   # Use the published archive for its release-locked native Cargo dependencies.
-  payjoin: 0.26.0
+  payjoin: 0.27.0
   primitives:
   bull_logger:
   sync:

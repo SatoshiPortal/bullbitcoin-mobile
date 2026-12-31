@@ -79,7 +79,7 @@ void main() {
       expect(_selected(tester, 'Electrum'), Tristate.isTrue);
       expect(find.textContaining('Could not save'), findsOneWidget);
 
-      await tester.tap(find.text('Retry'));
+      await tester.tap(find.text('RETRY'));
       await tester.pumpAndSettle();
 
       expect(fees.source, FeeSource.mempool);
@@ -101,7 +101,7 @@ void main() {
     expect(find.text('Could not load the fee source.'), findsOneWidget);
     expect(find.text('Electrum'), findsNothing);
 
-    await tester.tap(find.text('Retry'));
+    await tester.tap(find.text('RETRY'));
     await tester.pumpAndSettle();
 
     expect(find.text('Electrum'), findsOneWidget);
@@ -138,10 +138,10 @@ void main() {
   );
 
   for (final (locale, retryLabel) in const [
-    (Locale('de'), 'Erneut versuchen'),
+    (Locale('de'), 'ERNEUT VERSUCHEN'),
     (
       Locale.fromSubtags(languageCode: 'hi', scriptCode: 'Latn'),
-      'Dobara Try Karo',
+      'DOBARA TRY KARO',
     ),
   ]) {
     testWidgets('offers a localized retry for $locale', (tester) async {

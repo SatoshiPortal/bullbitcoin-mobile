@@ -148,6 +148,7 @@ class ExchangeAmountPage extends StatelessWidget {
     this.secondaryActions = const [],
     this.progress,
     this.form,
+    this.actionLoading = false,
   });
 
   final String title;
@@ -172,6 +173,9 @@ class ExchangeAmountPage extends StatelessWidget {
 
   /// Null disables the action.
   final VoidCallback? onAction;
+
+  /// The action is running, such as a check before the next step.
+  final bool actionLoading;
 
   /// Further actions under the main one, such as Retry.
   final List<Widget> secondaryActions;
@@ -223,6 +227,7 @@ class ExchangeAmountPage extends StatelessWidget {
                   BullButton.primary(
                     label: actionLabel,
                     uppercase: true,
+                    loading: actionLoading,
                     onPressed: onAction,
                   ),
                   for (final action in secondaryActions) ...[

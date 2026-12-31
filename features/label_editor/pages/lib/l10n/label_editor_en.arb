@@ -156,5 +156,38 @@
   "systemLabelArkExitFee": "Emergency exit fee",
   "@systemLabelArkExitFee": {
     "description": "System label for a transaction that pays the network fee of an Ark emergency exit"
+  },
+  "labelsManageTitle": "Labels",
+  "@labelsManageTitle": {
+    "description": "Title of the sheet that shows, adds and removes the private labels of one thing (an address, a coin, a transaction)"
+  },
+  "labelsNewLabelHint": "New label",
+  "@labelsNewLabelHint": {
+    "description": "Placeholder of the field where a new private label is typed"
+  },
+  "labelsAdd": "Add",
+  "@labelsAdd": {
+    "description": "Action at the end of the label field that adds the typed label"
+  },
+  "labelsDone": "Done",
+  "@labelsDone": {
+    "description": "Button that closes the labels sheet"
+  },
+  "labelsYourLabels": "Your labels",
+  "@labelsYourLabels": {
+    "description": "Heading above labels already used elsewhere, which can be tapped to add"
+  },
+  "labelsChangeFailed": "The label couldn't be saved. Try again.",
+  "@labelsChangeFailed": {
+    "description": "Shown when a label could not be added or removed"
+  },
+  "labelsRemoveLabel": "Remove {label}",
+  "@labelsRemoveLabel": {
+    "description": "Accessible name of the control that removes one label from this thing",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
   }
 }

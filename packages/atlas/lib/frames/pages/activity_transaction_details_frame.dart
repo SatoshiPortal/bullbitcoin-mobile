@@ -7,6 +7,8 @@ import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:label_editor_pages/label_editor_pages.dart'
+    show LabelsManageSheet;
 import 'package:transactions_pages/transactions_pages.dart';
 import 'package:go_router/go_router.dart';
 import 'package:primitives/primitives.dart';
@@ -129,18 +131,48 @@ class ActivityTransactionDetailsFrame extends StatelessWidget {
         final copy = TransactionsLocalizations.of(context);
         final steps = payjoin
             ? [
-                copy.paymentStatusRequested,
-                copy.paymentStatusProposed,
-                copy.paymentStatusBroadcasted,
+                copy.paymentStatusPayjoinSetup,
+                fallback
+                    ? copy.paymentStatusPayjoinFailed
+                    : copy.paymentStatusPayjoinReady,
+                copy.paymentStatusSent,
                 copy.paymentStatusConfirmed,
               ]
-            : incoming
-            ? [copy.paymentStatusPaymentDetected, copy.paymentStatusConfirmed]
             : [
-                copy.paymentStatusSigning,
-                copy.paymentStatusBroadcasted,
+                if (incoming)
+                  copy.paymentStatusIncoming
+                else ...[
+                  copy.paymentStatusSending,
+                  copy.paymentStatusSent,
+                ],
                 copy.paymentStatusConfirmed,
               ];
+        final network = liquid
+            ? BullPaymentNetwork.liquid
+            : BullPaymentNetwork.bitcoin;
+        final (
+          TransactionPaymentText status,
+          TransactionPaymentText explanation,
+        ) = switch ((incoming, pending)) {
+          (true, true) => (
+            const .word(.paymentIncoming),
+            .on(network, .paymentIncomingDetails),
+          ),
+          (true, false) => (
+            const .word(.paymentReceived),
+            .on(network, .paymentReceivedDetails),
+          ),
+          (false, true) => (
+            const .word(.paymentSent),
+            fallback
+                ? const .word(.payjoinSendFailed)
+                : .on(network, .paymentSentDetails),
+          ),
+          (false, false) => (
+            const .word(.paymentConfirmed),
+            .on(network, .directConfirmed),
+          ),
+        };
         final motion =
             !MediaQuery.disableAnimationsOf(context) &&
             !MediaQuery.reduceMotionOf(context);
@@ -158,11 +190,7 @@ class ActivityTransactionDetailsFrame extends StatelessWidget {
           onClose: close,
           statusData: canSwitch
               ? TransactionPaymentStatusData(
-                  network: payjoin
-                      ? .payjoin
-                      : liquid
-                      ? .liquid
-                      : .bitcoin,
+                  network: network,
                   direction: incoming ? .incoming : .outgoing,
                   phase: pending ? .sending : .success,
                   progress: transactionPaymentProgress(
@@ -171,18 +199,14 @@ class ActivityTransactionDetailsFrame extends StatelessWidget {
                     currentState: incoming && !pending ? .active : .broadcast,
                     skippedAt: fallback ? 1 : null,
                     sentStep: payjoin
-                        ? null
+                        ? 2
                         : incoming
                         ? 0
                         : 1,
                   ),
-                  status: pending ? .word(.pendingMempool) : .text(steps.last),
-                  fallbackChipLabel: fallback
-                      ? .word(.payjoinWithoutChip)
-                      : null,
-                  explanation: fallback
-                      ? .word(.payjoinFallbackBroadcast)
-                      : null,
+                  status: status,
+                  payjoin: payjoin && !fallback ? .ready : null,
+                  explanation: explanation,
                   amountSat: sats,
                 )
               : null,
@@ -214,7 +238,7 @@ class ActivityTransactionDetailsFrame extends StatelessWidget {
                     status: order
                         ? copy.coreSwapsStatusCompleted
                         : orderSwap
-                        ? copy.txDetailsDestinationCredit
+                        ? copy.transactionDetailLabelAmountReceived
                         : null,
                     statusTone: order
                         ? BullStatusTone.success
@@ -290,7 +314,7 @@ class ActivityTransactionDetailsFrame extends StatelessWidget {
                   ),
                   TransactionDetailsAmountRow(
                     label: sell
-                        ? const .kind(.recipientAmount)
+                        ? const .kind(.payoutAmount)
                         : const .kind(.payinAmount),
                     amount: .currency(funding ? 250 : 125, 'CAD'),
                   ),
@@ -346,12 +370,18 @@ class ActivityTransactionDetailsFrame extends StatelessWidget {
               if (!funding)
                 (
                   kind: .addNote,
-                  onPressed: () async {
-                    final note = await TransactionDetailsViewPage.editNote(
-                      context,
-                    );
-                    if (note != null && context.mounted) change(note: true);
-                  },
+                  onPressed: () => LabelsManageSheet.show(
+                    context,
+                    labels: [if (view.note) activitySampleNote],
+                    onAdd: (_) async {
+                      change(note: true);
+                      return true;
+                    },
+                    onRemove: (_) async {
+                      change(note: false);
+                      return true;
+                    },
+                  ),
                 ),
               if (linkId == 'sample-pending')
                 (

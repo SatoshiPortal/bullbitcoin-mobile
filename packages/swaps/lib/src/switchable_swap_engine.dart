@@ -5,11 +5,13 @@ import 'dart:async';
 import 'package:primitives/primitives.dart';
 
 import 'data/boltz_swap_repository.dart';
+import 'data/swap_server_connection_log.dart';
 import 'domain/boltz_swaps.dart';
 import 'domain/entities/restored_swap.dart';
 import 'domain/entities/swap.dart';
 import 'domain/entities/swap_failure.dart';
 import 'domain/entities/swap_master_key_info.dart';
+import 'domain/entities/swap_server_connection.dart';
 import 'domain/swap_resolver.dart';
 import 'domain/swap_store.dart';
 
@@ -23,6 +25,8 @@ class SwitchableSwapEngine implements SwapStore, SwapResolver, BoltzSwaps {
   SwapEngineParts _parts;
   final StreamController<Swap> _updates = StreamController<Swap>.broadcast();
   StreamSubscription<Swap>? _forwarding;
+  final SwapServerConnectionLog _connection = SwapServerConnectionLog();
+  StreamSubscription<SwapServerConnectionEvent>? _forwardingConnection;
   bool _creationSuspended = false;
   bool _effectsSuspended = false;
   final Set<Future<void>> _creations = {};
@@ -101,8 +105,12 @@ class SwitchableSwapEngine implements SwapStore, SwapResolver, BoltzSwaps {
     previous.boltz.suspendEffects();
     await previous.boltz.close();
     await _forwarding?.cancel();
+    await _forwardingConnection?.cancel();
     _parts = next;
     if (_effectsSuspended) next.boltz.suspendEffects();
+    _connection.add(
+      SwapServerConnectionEvent(SwapServerConnection.restarted, DateTime.now()),
+    );
     _forward();
   }
 
@@ -112,7 +120,9 @@ class SwitchableSwapEngine implements SwapStore, SwapResolver, BoltzSwaps {
     await _boltz.close();
     await Future.wait(_creations.toList());
     await _forwarding?.cancel();
+    await _forwardingConnection?.cancel();
     await _updates.close();
+    await _connection.close();
   }
 
   void _forward() {
@@ -120,6 +130,7 @@ class SwitchableSwapEngine implements SwapStore, SwapResolver, BoltzSwaps {
       _updates.add,
       onError: _updates.addError,
     );
+    _forwardingConnection = _boltz.serverConnection.listen(_connection.add);
   }
 
   // SwapStore
@@ -236,6 +247,9 @@ class SwitchableSwapEngine implements SwapStore, SwapResolver, BoltzSwaps {
 
   @override
   Future<Result<void, SwapsFailure>> checkServer() => _boltz.checkServer();
+
+  @override
+  Stream<SwapServerConnectionEvent> get serverConnection => _connection.stream;
 
   @override
   Future<Result<LnSendSwap, SwapsFailure>> createBitcoinToLightningSwap({

@@ -176,6 +176,7 @@ void main() {
       readBackupWarning: () async => false,
       readPhysicalBackup: (_) async => true,
       proxyNeedsAttention: () async => false,
+      checkElectrumServer: offlineElectrumCheck,
       silentHome: SilentHomeObservation(silent),
       syncStarted: started.stream,
       syncFinished: finished.stream,

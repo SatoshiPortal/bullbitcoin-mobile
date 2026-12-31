@@ -4,13 +4,19 @@ part of 'recipients_bloc.dart';
 sealed class RecipientsState with _$RecipientsState {
   const factory RecipientsState({
     Jurisdiction? preferredJurisdiction,
-    Jurisdiction? jurisdictionFilter,
+
+    /// The countries listed; none means all of them.
+    @Default(<Jurisdiction>{}) Set<Jurisdiction> jurisdictionFilter,
     ConfidentialSepaAvailability? confidentialSepaAvailability,
     @Default(false) bool isLoadingConfidentialSepaAvailability,
     RecipientsFailure? failedToLoadConfidentialSepaAvailability,
     AccountOwnerName? accountOwnerName,
     @Default(RecipientType.sepaEur) RecipientType sepaType,
     @Default('') String searchQuery,
+
+    /// Whether [recipients] answer an earlier search or filter. They are
+    /// narrowed here until the matching page arrives.
+    @Default(false) bool isListOutdated,
     @Default(false) bool isLoadingRecipients,
     RecipientsFailure? failedToLoadRecipients,
     required RecipientFilterCriteria allowedRecipientFilters,
@@ -65,7 +71,8 @@ sealed class RecipientsState with _$RecipientsState {
   /// rows in a list labelled with a SEPA route).
   bool get canChooseSepaType =>
       _offersBothSepaRoutes &&
-      jurisdictionFilter == RecipientType.sepaEur.jurisdiction;
+      jurisdictionFilter.length == 1 &&
+      jurisdictionFilter.contains(RecipientType.sepaEur.jurisdiction);
 
   /// The types the list asks for and shows: the selectable ones in the
   /// selected jurisdiction, with one SEPA route when both are offered (the
@@ -76,18 +83,20 @@ sealed class RecipientsState with _$RecipientsState {
         : canChooseSepaType && sepaType == RecipientType.confidentialSepaEur
         ? RecipientType.sepaEur
         : RecipientType.confidentialSepaEur;
-    final jurisdiction = jurisdictionFilter;
+    final jurisdictions = jurisdictionFilter;
     return selectableRecipientTypes
         .where(
           (type) =>
               type != hiddenSepaType &&
-              (jurisdiction == null || type.jurisdiction == jurisdiction),
+              (jurisdictions.isEmpty ||
+                  jurisdictions.contains(type.jurisdiction)),
         )
         .toSet();
   }
 
   /// The rows the list shows, always derived from the selected type and
-  /// jurisdiction ([listedTypes]), whatever the server returned; with
+  /// jurisdictions ([listedTypes]), whatever the server returned, and from the
+  /// search while the server has not answered it yet; with
   /// [strict], also only rows of the allowed owner. Null before the first
   /// page arrived.
   List<RecipientViewModel>? shownRecipients({required bool strict}) {
@@ -95,10 +104,12 @@ sealed class RecipientsState with _$RecipientsState {
     if (rows == null) return null;
     final types = listedTypes;
     final owner = allowedRecipientFilters.isOwner;
+    final search = isListOutdated ? searchQuery : '';
     return rows
         .where(
           (recipient) =>
               types.contains(recipient.type) &&
+              recipient.matches(search) &&
               (!strict || owner == null || recipient.isOwner == owner),
         )
         .toList();

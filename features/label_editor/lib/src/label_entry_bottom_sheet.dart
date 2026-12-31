@@ -1,4 +1,7 @@
-import 'package:bull_ui/bull_ui.dart' show BullBottomSheet, BullNoteSheet;
+import 'package:bull_ui/bull_ui.dart'
+    show BullBottomSheet, BullLabelChange, BullNoteSheet;
+import 'package:label_editor_pages/label_editor_pages.dart'
+    show LabelsManageSheet;
 import 'package:go_router/go_router.dart';
 import 'package:label_editor/src/domain/note_violation_to_label_failure.dart';
 import 'package:labels/labels.dart';
@@ -69,6 +72,37 @@ abstract final class LabelEditor {
       hint: hint,
       disclosure: null,
       allowEmpty: allowEmpty,
+    );
+  }
+
+  /// Open the sheet that shows, adds and removes the private labels of one
+  /// thing: a receive address, a coin, a transaction.
+  ///
+  /// The caller stores each change through [onAdd] and [onRemove], which
+  /// resolve to whether it was kept. System labels are never offered.
+  static Future<void> manage(
+    BuildContext context, {
+    required List<String> labels,
+    required BullLabelChange onAdd,
+    required BullLabelChange onRemove,
+    Future<Set<String>>? suggestionsFuture,
+  }) {
+    final offered = suggestionsFuture?.then(
+      (labels) => {
+        for (final label in labels)
+          if (!LabelSystem.isSystemLabel(label)) label,
+      },
+    );
+    return LabelsManageSheet.show(
+      context,
+      labels: [
+        for (final label in labels)
+          if (!LabelSystem.isSystemLabel(label)) label,
+      ],
+      suggestionsFuture: offered,
+      validator: (value) => validateNote(context, value),
+      onAdd: onAdd,
+      onRemove: onRemove,
     );
   }
 

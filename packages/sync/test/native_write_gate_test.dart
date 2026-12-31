@@ -103,24 +103,31 @@ void bypass(rb.RecoverBullWalletBackups backups,
   });
 
   test('wallet backup write and remove are not consumer methods', () async {
-    final file = File('${fixture.path}/removed_backup_methods.dart')
-      ..writeAsStringSync('''
+    const source = '''
 import 'package:bull_recoverbull/storage.dart';
 void bypass(RecoverBullWalletBackups records, WalletBackupUsage usage) {
   records.write(usage);
   records.remove('wallet');
 }
-''');
+''';
+    final file = File('${fixture.path}/removed_backup_methods.dart')
+      ..writeAsStringSync(source);
     final result = await collection
         .contextFor(file.path)
         .currentSession
         .getResolvedUnit(file.path);
     expect(result, isA<ResolvedUnitResult>());
-    final errors = (result as ResolvedUnitResult).diagnostics.where(
-      (diagnostic) =>
-          diagnostic.diagnosticCode.lowerCaseName == 'undefined_method',
+    final unavailableMembers = (result as ResolvedUnitResult).diagnostics
+        .where(
+          (diagnostic) =>
+              diagnostic.diagnosticCode.lowerCaseName ==
+              'undefined_instance_member_read',
+        )
+        .map((diagnostic) => diagnostic.offset);
+    expect(
+      unavailableMembers,
+      unorderedEquals([source.indexOf('write('), source.indexOf('remove(')]),
     );
-    expect(errors, hasLength(2));
   });
 
   test(

@@ -54,6 +54,35 @@ void main() {
   });
 
   group('ongoing', () {
+    for (final (what, damaged) in [
+      ('type', chain('bad', status: 'pending').copyWith(type: 'teleport')),
+      ('status', chain('bad', status: 'limbo')),
+      ('provider', chain('bad', status: 'pending').copyWith(provider: 'x')),
+    ]) {
+      test('a row with an unknown $what does not hide the others', () async {
+        when(() => storage.fetchAll(networks: any(named: 'networks')))
+            .thenAnswer(
+              (_) async => [
+                chain('first', status: 'pending'),
+                damaged,
+                chain('second', status: 'pending'),
+              ],
+            );
+
+        final ongoing = await store.ongoing();
+        final all = await store.all();
+
+        expect(
+          (ongoing as Ok<List<Swap>, SwapsFailure>).value.map((s) => s.id),
+          ['first', 'second'],
+        );
+        expect((all as Ok<List<Swap>, SwapsFailure>).value.map((s) => s.id), [
+          'first',
+          'second',
+        ]);
+      });
+    }
+
     test(
       'keeps swaps that still need driving and drops settled ones',
       () async {

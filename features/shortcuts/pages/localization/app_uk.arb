@@ -1,8 +1,6 @@
 {
   "title": "Ярлики",
   "payCaption": "Рахунки, банківські рахунки, SINPE, e-Transfer",
-  "sellCaption": "Біткоїн за готівку",
   "transferCaption": "Між твоїми гаманцями",
-  "exchangeCaption": "Баланс, ордери, регулярна покупка",
-  "newCount": "Нових: {count}"
+  "exchangeCaption": "Баланс, ордери, регулярна покупка"
 }

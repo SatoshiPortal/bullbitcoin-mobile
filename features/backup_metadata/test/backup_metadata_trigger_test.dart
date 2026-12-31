@@ -17,15 +17,18 @@ import 'support/fake_backup_secrets.dart';
 final class _Repository extends Fake implements BackupMetadataRepository {
   final List<Completer<void>> gates = [];
   final List<bool> intents = [];
+  final List<bool> remoteChecks = [];
   int runs = 0;
 
   @override
   Future<Result<BackupRunStatus, BackupMetadataFailure>> run({
     BackupSessionRef? session,
     bool automatic = false,
+    bool verifyRemote = false,
   }) async {
     final started = ++runs;
     intents.add(automatic);
+    remoteChecks.add(verifyRemote);
     final gate = Completer<void>();
     gates.add(gate);
     await gate.future;
@@ -221,7 +224,7 @@ void main() {
   });
 
   test(
-    'an automatic caller makes the coalesced run automatic in both orders',
+    'a mixed run keeps automatic alerts and verifies remotely in both orders',
     () async {
       final run = RunBackupUsecase(repository, secrets);
 
@@ -234,6 +237,7 @@ void main() {
       repository.gates[0].complete();
       await settle();
       expect(repository.intents, [false, true]);
+      expect(repository.remoteChecks, [true, true]);
       repository.gates[1].complete();
       await first;
       await manual;
@@ -248,6 +252,7 @@ void main() {
       repository.gates[2].complete();
       await settle();
       expect(repository.intents, [false, true, true, true]);
+      expect(repository.remoteChecks, [true, true, false, true]);
       repository.gates[3].complete();
       await autoFirst;
       await queued;

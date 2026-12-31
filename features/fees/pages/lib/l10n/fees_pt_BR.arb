@@ -23,5 +23,17 @@
   "feeSourceElectrumDescription": "Estimativa da taxa do seu servidor Electrum.",
   "feeSourceMempoolDescription": "Taxas em tempo real do seu servidor Mempool (Carteira › Servidores).",
   "feeSourceRetry": "Repito",
-  "feeSourceTitle": "Fonte da estimativa de taxas"
+  "feeSourceTitle": "Fonte da estimativa de taxas",
+  "sendCustomTotalMode": "Total (sats)",
+  "sendCustomRateMode": "Taxa (sat/vB)",
+  "sendUseThisFee": "Usar esta taxa",
+  "sendCustomMinimumRate": "Mínimo {rate} sat/vB.",
+  "sendCustomMinimumTotal": "Mínimo {amount} sats ({rate} sat/vB).",
+  "sendCustomSizeUnavailable": "Digite um valor primeiro para calcular o tamanho da transação.",
+  "sendCustomInvalid": "Digite uma taxa válida.",
+  "sendCustomSubOne": "Transações abaixo de 1 sat/vB podem demorar mais para confirmar.",
+  "sendEdit": "Editar",
+  "sendFeeTimeFast": "~10 min",
+  "sendFeeCustom": "Personalizada",
+  "sendNetworkFees": "Taxas de rede"
 }

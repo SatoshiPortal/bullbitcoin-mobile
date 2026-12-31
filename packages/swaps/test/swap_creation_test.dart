@@ -20,6 +20,7 @@ class _MockSwapWatcher extends Mock implements SwapWatcher {}
 
 BoltzApiException _status(String status) => BoltzApiException(
   kind: 'HTTPStatusNotSuccess',
+  statusCode: int.parse(status.split(' ').first),
   message: 'HTTP Status Not Success: $status, {"error":"x"}',
 );
 
@@ -56,6 +57,90 @@ void main() {
         BoltzApiException(kind: 'Generic', message: 'x').isUnreachable,
         isFalse,
       );
+    });
+
+    test('takes the status code the binding gives', () {
+      expect(
+        BoltzApiException(
+          kind: 'HTTPStatusNotSuccess',
+          message: 'refused',
+          statusCode: 503,
+        ).statusCode,
+        503,
+      );
+    });
+
+    test('a failure after the preimage went out is never an outage', () {
+      final preimageSent = BoltzApiException(
+        kind: preimageSentKind,
+        causeKind: 'HTTPStatusNotSuccess',
+        statusCode: 503,
+        message: 'x',
+      );
+      expect(preimageSent.preimageSent, isTrue);
+      expect(preimageSent.isUnreachable, isFalse);
+    });
+
+    test('matches a kind, or the kind a PreimageSent wraps', () {
+      const notVisible = {'LockupNotVisible'};
+      expect(
+        BoltzApiException(
+          kind: 'LockupNotVisible',
+          message: 'x',
+        ).failedWith(notVisible),
+        isTrue,
+      );
+      expect(
+        BoltzApiException(
+          kind: preimageSentKind,
+          causeKind: 'LockupNotVisible',
+          message: 'x',
+        ).failedWith(notVisible),
+        isTrue,
+      );
+      expect(
+        BoltzApiException(
+          kind: 'Generic',
+          causeKind: 'LockupNotVisible',
+          message: 'x',
+        ).failedWith(notVisible),
+        isFalse,
+      );
+    });
+
+    test('a reached lockup timeout is not a network failure', () {
+      expect(
+        classifySwapsFailure(
+          BoltzApiException(
+            kind: 'LockupTimeoutReached',
+            message: 'Lockup timeout has been reached',
+          ),
+        ),
+        isA<SwapsUnexpectedFailure>(),
+      );
+    });
+
+    test('an underfunded lockup is an amount mismatch', () {
+      for (final error in [
+        BoltzApiException(
+          kind: 'LockupUnderfunded',
+          message: 'Lockup is underfunded',
+        ),
+        BoltzApiException(
+          kind: 'PreimageSent',
+          causeKind: 'LockupUnderfunded',
+          message: 'Lockup is underfunded',
+        ),
+      ]) {
+        expect(
+          classifySwapsFailure(error),
+          isA<SwapsInvalidLockupFailure>().having(
+            (failure) => failure.issue,
+            'issue',
+            SwapLockupIssue.amountMismatch,
+          ),
+        );
+      }
     });
 
     test('classifies into the creation failures', () {

@@ -281,7 +281,6 @@ class _SwapConfirmPageState extends State<SwapConfirmView> {
         defaultAbsoluteCustomFee: true,
         customFeeColors: FeeModalCustomFeeColors(
           tile: context.appColors.onSecondary,
-          shadow: context.appColors.secondary,
           unselectedIcon: context.appColors.surface,
         ),
       ),

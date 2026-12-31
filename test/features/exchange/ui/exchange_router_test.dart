@@ -64,6 +64,7 @@ BullExchangeFeature _mount({
   homePath: '/home',
   onExit: onExit ?? (_) {},
   shortcuts: (_) => const SizedBox.shrink(),
+  announcements: (_) => const SizedBox.shrink(),
   settings: settings,
 );
 
@@ -222,8 +223,17 @@ void main() {
           ),
         );
         final limitOrders = _LimitOrders();
-        when(limitOrders.listActive).thenAnswer((_) async => const Ok([]));
-        when(limitOrders.listRecent).thenAnswer((_) async => const Ok([]));
+        when(limitOrders.listActiveCached)
+            .thenAnswer((_) async => const Ok([]));
+        when(limitOrders.listActiveAuthorized).thenAnswer(
+          (_) async => const Ok(
+            LimitOrderActiveSnapshot(
+              orders: [],
+              effectiveOpenCount: 0,
+              hasUnresolvedContradiction: false,
+            ),
+          ),
+        );
         final capability = exchangeForTesting(
           access: access,
           getUserSummary: (_) async => const Ok(summary),

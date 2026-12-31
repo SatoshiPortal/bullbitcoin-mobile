@@ -128,24 +128,25 @@ class _ArkReceiveViewState extends State<ArkReceiveView> {
     String? failure,
   ) {
     final address = destination?.value ?? '';
+    void open() => ReceiveAddressSheet.show(
+      context,
+      builder: (_) => ReceiveAddressSheet(
+        address: address,
+        request: address,
+        onShare: AddressIdentifierSheet.shareAction(
+          context,
+          address: address,
+          failureMessage: context.loc.unavailable,
+        ),
+      ),
+    );
     return ReceiveQrPage(
       key: const ValueKey('ark-receive-address'),
       isLightning: false,
       qrPayload: address,
       addressText: address,
       address: const SizedBox.shrink(),
-      onOpenAddress: () => ReceiveAddressSheet.show(
-        context,
-        builder: (_) => ReceiveAddressSheet(
-          address: address,
-          request: address,
-          onShare: AddressIdentifierSheet.shareAction(
-            context,
-            address: address,
-            failureMessage: context.loc.unavailable,
-          ),
-        ),
-      ),
+      onOpenAddress: open,
       onCopyAddress: () => _copy(address),
       qrLogo: _qrLogo(context),
       addressFailure: failure,
@@ -158,8 +159,6 @@ class _ArkReceiveViewState extends State<ArkReceiveView> {
       controller: _amount,
       readOnly: loading,
       isLiquid: false,
-      framed: false,
-      hero: true,
       defaultCurrencyCode: _price?.currency.code,
       currencies: [
         if (_price case final price?)
@@ -222,7 +221,6 @@ class _ArkReceiveViewState extends State<ArkReceiveView> {
                   total: _data(fee),
                   referenceKind: ReceiveFeeReferenceKind.transfer,
                   reference: null,
-                  onCopyReference: null,
                 ),
               ),
             ),

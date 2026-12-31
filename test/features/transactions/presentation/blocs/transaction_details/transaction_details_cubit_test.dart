@@ -62,6 +62,11 @@ class _MockWatchTransactionOrderSwapUsecase extends Mock
 
 class _MockRetrySwapUsecase extends Mock implements RetrySwapUsecase {}
 
+class _MockRefreshOrder extends Mock
+    implements RefreshTransactionOrderUsecase {}
+
+class _MockCancelOrder extends Mock implements CancelTransactionOrderUsecase {}
+
 class _MockRetryPayjoinProposalUsecase extends Mock
     implements RetryPayjoinProposalUsecase {}
 
@@ -161,7 +166,10 @@ void main() {
         getTransactionSwapUsecase ?? _MockGetTransactionSwapUsecase(),
     getPayjoinByIdUsecase: getPayjoinById,
     getPayjoinByTxIdUsecase: getPayjoinByTxId,
+    waitForPayjoinStorageUsecase: WaitForPayjoinStorageUsecase(() async {}),
     getTransactionOrderUsecase: getOrder,
+    refreshTransactionOrderUsecase: _MockRefreshOrder(),
+    cancelTransactionOrderUsecase: _MockCancelOrder(),
     watchTransactionSwapUsecase:
         watchTransactionSwapUsecase ?? _MockWatchTransactionSwapUsecase(),
     watchPayjoinUsecase: watchPayjoin,
@@ -1396,6 +1404,7 @@ void main() {
       creationTime: DateTime.utc(2026),
       receiveWalletId: 'w1',
       invoice: 'lnbc1',
+      refusedClaims: Swap.refusedClaimsBeforeUserRetry,
     );
 
     Future<TransactionDetailsCubit> cubitWithClaimableSwap() async {
@@ -1412,6 +1421,31 @@ void main() {
       await cubit.initBySwapId('swap-1', walletId: 'w1');
       return cubit;
     }
+
+    test(
+      'offers no retry while the engine is still claiming on its own',
+      () async {
+        final claiming = (claimable as LnReceiveSwap).copyWith(
+          refusedClaims: 0,
+        );
+        final getSwap = _MockGetTransactionSwapUsecase();
+        final watchSwap = _MockWatchTransactionSwapUsecase();
+        when(() => getSwap.execute('swap-1'))
+            .thenAnswer((_) async => Ok(claiming));
+        when(() => watchSwap.execute('swap-1'))
+            .thenAnswer((_) => const Stream.empty());
+        final cubit = buildCubit(
+          getTransactionSwapUsecase: getSwap,
+          watchTransactionSwapUsecase: watchSwap,
+        );
+        addTearDown(cubit.close);
+        await cubit.initBySwapId('swap-1', walletId: 'w1');
+
+        expect(cubit.retrySwap(), isFalse);
+        await pumpEventQueue();
+        expect(cubit.state.retryingSwap, isFalse);
+      },
+    );
 
     test('reflects the swap the engine returns after a retry', () async {
       final completed = claimable.copyWith(status: SwapStatus.completed);

@@ -146,7 +146,7 @@ List<Offset> circlePoints(Offset center, double radius, {int segments = 48}) =>
 
 /// Node centres, label boxes and everything the labels avoid.
 class PaymentNodeLayout {
-  /// Centre of each node (the padlock's centre for a lock node).
+  /// Centre of each node.
   final List<Offset> nodes;
 
   /// Distance of each node along the scene's main path, when it has one.
@@ -156,18 +156,12 @@ class PaymentNodeLayout {
   final List<Rect> labels;
   final List<PaymentLabelSide> sides;
 
-  /// Static scene shapes (padlock, transaction block, graphics) that labels
+  /// Static scene shapes (transaction block, graphics) that labels
   /// must not cover.
   final List<Rect> obstacles;
 
   /// Drawn strokes (paths, rings, return traces) that labels must not cross.
   final List<List<Offset>> strokes;
-
-  /// Index of the node drawn as the padlock, or -1.
-  final int lockIndex;
-
-  /// The padlock's bounding box, when there is one.
-  final Rect? lockRect;
 
   /// Scene-specific anchor points (ring tops, leader targets).
   final List<Offset> extra;
@@ -179,8 +173,6 @@ class PaymentNodeLayout {
     required this.sides,
     required this.obstacles,
     this.strokes = const [],
-    this.lockIndex = -1,
-    this.lockRect,
     this.extra = const [],
   });
 
@@ -235,7 +227,8 @@ bool _clear(Rect r, List<Rect> blocked) =>
 /// at several vertical shifts, taking the first spot that stays inside the
 /// frame and clear of every obstacle, bracket, node and earlier label. A label
 /// that fits nowhere at full width is shortened (the painter ends it with an
-/// ellipsis) rather than allowed to touch a stroke.
+/// ellipsis) rather than allowed to touch a stroke. With [preferredOnly] it is
+/// shortened before it leaves its preferred side.
 List<(Rect, PaymentLabelSide)> placePaymentLabels({
   required List<Offset> anchors,
   required List<String> labels,
@@ -246,6 +239,7 @@ List<(Rect, PaymentLabelSide)> placePaymentLabels({
   List<double>? measuredWidths,
   List<double>? measuredHeights,
   bool searchFrame = false,
+  bool preferredOnly = false,
 }) {
   final blocked = [
     ...paymentBrackets,
@@ -273,8 +267,9 @@ List<(Rect, PaymentLabelSide)> placePaymentLabels({
         : _labelHeight;
     final order = [
       ...preferred[i],
-      for (final s in PaymentLabelSide.values)
-        if (!preferred[i].contains(s)) s,
+      if (!preferredOnly)
+        for (final s in PaymentLabelSide.values)
+          if (!preferred[i].contains(s)) s,
     ];
     (Rect, PaymentLabelSide)? choice;
     search:
@@ -336,20 +331,17 @@ PaymentNodeLayout _solve({
   required List<List<PaymentLabelSide>> preferred,
   required List<Rect> obstacles,
   required List<List<Offset>> strokes,
-  List<Offset>? anchors,
-  Set<int> skipNodeBox = const {},
-  int lockIndex = -1,
-  Rect? lockRect,
   double maxWidth = 100,
   List<Offset> extra = const [],
+  bool preferredOnly = false,
 }) {
   final placed = placePaymentLabels(
-    anchors: anchors ?? nodes,
+    anchors: nodes,
     labels: labels,
     preferred: preferred,
     obstacles: [...obstacles, for (final s in strokes) ...strokeBoxes(s)],
-    skipNodeBox: skipNodeBox,
     maxWidth: maxWidth,
+    preferredOnly: preferredOnly,
   );
   return PaymentNodeLayout(
     nodes: nodes,
@@ -358,13 +350,9 @@ PaymentNodeLayout _solve({
     sides: [for (final (_, s) in placed) s],
     obstacles: obstacles,
     strokes: strokes,
-    lockIndex: lockIndex,
-    lockRect: lockRect,
     extra: extra,
   );
 }
-
-Offset _mirror180(Offset o) => Offset(336 - o.dx, 640 - o.dy);
 
 // ------------------------------------------------------------ step column
 
@@ -373,12 +361,17 @@ Offset _mirror180(Offset o) => Offset(336 - o.dx, 640 - o.dy);
 /// to the right of its node.
 const paymentColumnX = 30.0;
 
+/// Centre line of the Lightning circuit, the swap pump and the exchange, right
+/// of the step column.
+const paymentSceneCenterX = 226.0;
+
 PaymentNodeLayout _column({
   required List<double> rows,
   required List<String> labels,
   required List<Rect> obstacles,
   required List<List<Offset>> strokes,
   List<Offset> extra = const [],
+  double maxWidth = 88,
 }) {
   final nodes = [for (final y in rows) Offset(paymentColumnX, y)];
   final layout = _solve(
@@ -390,121 +383,37 @@ PaymentNodeLayout _column({
     ],
     obstacles: obstacles,
     strokes: strokes,
-    maxWidth: 88,
+    maxWidth: maxWidth,
     extra: extra,
+    preferredOnly: true,
   );
   return layout;
 }
 
-// ---------------------------------------------------------------- Boltz
+// ----------------------------------------------------------------- Swap
 
-/// The padlock is drawn at this scale around its centre (168, 320).
-const boltzLockScale = 1.45;
+/// Centre line of the swap pump, on the right of the frame.
+const swapPumpCenterX = paymentSceneCenterX;
 
-/// The padlock's bounding box: body, keyhole and the raised open shackle.
-const boltzLockRect = Rect.fromLTRB(
-  168 - 13 * boltzLockScale,
-  320 - 22 * boltzLockScale,
-  168 + 13 * boltzLockScale,
-  320 + 18 * boltzLockScale,
-);
+/// Fits the longest statuses, a refund or a payout in progress.
+const _wideLabelWidth = 104.0;
 
-const _boltzLeft = [
-  Offset(58, 430),
-  Offset(58, 392),
-  Offset(116, 392),
-  Offset(168, 340),
-];
+/// The step that opens the pump's valve: the swap became claimable.
+const swapValveStep = 2;
 
-/// Source rail (bottom-left), diagonal to the padlock, diagonal to the
-/// destination rail (top-right); a Z through the frame.
-List<Offset> boltzPath({required bool incoming, double gx = 0}) {
-  final right = [for (final o in _boltzLeft.reversed) _mirror180(o)];
-  return [
-    for (final o in [..._boltzLeft, ...right])
-      (incoming ? _mirror180(o) : o).translate(gx * 4, 0),
-  ];
-}
-
-/// The refund's return trace, from under the padlock back to the source.
-List<Offset> boltzRefundPath({required bool incoming, double gx = 0}) => [
-  for (final o in const [
-    Offset(176, 350),
-    Offset(116, 410),
-    Offset(74, 410),
-    Offset(74, 430),
-    Offset(66, 430),
-  ])
-    (incoming ? _mirror180(o) : o).translate(gx * 4, 0),
-];
-
-double _distanceToRect(Offset o, Rect r) {
-  final dx = math.max(math.max(r.left - o.dx, 0.0), o.dx - r.right);
-  final dy = math.max(math.max(r.top - o.dy, 0.0), o.dy - r.bottom);
-  return math.sqrt(dx * dx + dy * dy);
-}
-
-/// Lays out [count] nodes along the Boltz path. An odd count makes the
-/// middle node the padlock itself, its label right beside it; the other nodes
-/// are spread evenly over the two rails, never within 30 canvas units of the
-/// padlock. Labels point toward the empty quadrants and avoid every stroke.
-PaymentNodeLayout layoutBoltz({
+/// The step column on the left; the pump takes the right of the frame.
+/// Sending puts the first status at the bottom, as the value travels up.
+PaymentNodeLayout layoutSwap({
   required int count,
-  required bool incoming,
   required List<String> labels,
-  bool refund = false,
-  double gx = 0,
-}) {
-  final path = boltzPath(incoming: incoming, gx: gx);
-  final length = polylineLength(path);
-  final lockRect = boltzLockRect.shift(Offset(gx * 4, 0));
-  var reach = 0.0;
-  for (var d = 0.0; d <= length / 2; d += 1) {
-    if (_distanceToRect(polylinePoint(path, d), lockRect) >= 30) reach = d;
-  }
-  final lockIndex = count.isOdd ? (count - 1) ~/ 2 : -1;
-  final perSide = count ~/ 2;
-  const lo = 24.0;
-  double zone(int j) => lo + (reach - lo) * (j + .5) / perSide;
-  final distances = <double>[
-    for (var j = 0; j < perSide; j++) zone(j),
-    if (lockIndex >= 0) length / 2,
-    for (var j = perSide - 1; j >= 0; j--) length - zone(j),
-  ];
-  final nodes = [for (final d in distances) polylinePoint(path, d)];
-  final strokes = [
-    path,
-    if (refund) boltzRefundPath(incoming: incoming, gx: gx),
-  ];
-  final obstacles = [
-    lockRect.inflate(3),
-    Rect.fromCenter(center: path.first, width: 20, height: 20),
-    Rect.fromCenter(center: path.last, width: 20, height: 20),
-  ];
-  bool leftHalf(int i) => i < count / 2;
-  return _solve(
-    nodes: nodes,
-    distances: distances,
-    labels: labels,
-    anchors: [
-      for (var i = 0; i < count; i++)
-        i == lockIndex ? Offset(lockRect.right - 6, 320) : nodes[i],
-    ],
-    preferred: [
-      for (var i = 0; i < count; i++)
-        i == lockIndex
-            ? [PaymentLabelSide.right, PaymentLabelSide.left]
-            : leftHalf(i) != incoming
-            ? [PaymentLabelSide.above, PaymentLabelSide.below]
-            : [PaymentLabelSide.below, PaymentLabelSide.above],
-    ],
-    obstacles: obstacles,
-    strokes: strokes,
-    skipNodeBox: {if (lockIndex >= 0) lockIndex},
-    lockIndex: lockIndex,
-    lockRect: lockRect,
-  );
-}
+  bool incoming = false,
+}) => _column(
+  rows: _directedRows(count, incoming),
+  labels: labels,
+  maxWidth: _wideLabelWidth,
+  obstacles: const [Rect.fromLTRB(150, 176, 302, 466)],
+  strokes: const [],
+);
 
 // ------------------------------------------------------------ Lightning
 
@@ -513,14 +422,14 @@ PaymentNodeLayout layoutBoltz({
 List<Offset> lightningTrace({required bool incoming, double gx = 0}) {
   final points = [
     for (final o in const [
-      Offset(168, 452),
-      Offset(168, 414),
-      Offset(98, 366),
-      Offset(98, 304),
-      Offset(208, 238),
-      Offset(208, 196),
+      Offset(-22, 452),
+      Offset(-22, 408),
+      Offset(-52, 372),
+      Offset(-52, 312),
+      Offset(48, 252),
+      Offset(48, 190),
     ])
-      o.translate(gx * 8, 0),
+      o.translate(paymentSceneCenterX + gx * 8, 0),
   ];
   return incoming ? points.reversed.toList() : points;
 }
@@ -531,27 +440,12 @@ PaymentNodeLayout layoutLightning({
   required List<String> labels,
   double gx = 0,
 }) {
-  final path = lightningTrace(incoming: incoming, gx: gx);
-  final length = polylineLength(path);
-  final distances = [
-    for (var k = 0; k < count; k++) length * (k + 1) / (count + 1),
-  ];
-  final nodes = [for (final d in distances) polylinePoint(path, d)];
-  return _solve(
-    nodes: nodes,
-    distances: distances,
+  return _column(
+    rows: _directedRows(count, incoming),
     labels: labels,
-    preferred: [
-      for (final n in nodes)
-        n.dx < 150
-            ? [PaymentLabelSide.left, PaymentLabelSide.right]
-            : [PaymentLabelSide.right, PaymentLabelSide.left],
-    ],
-    obstacles: [
-      Rect.fromCenter(center: path.first, width: 20, height: 20),
-      Rect.fromCenter(center: path.last, width: 20, height: 20),
-    ],
-    strokes: [path],
+    maxWidth: _wideLabelWidth,
+    obstacles: const [],
+    strokes: [lightningTrace(incoming: incoming, gx: gx)],
   );
 }
 
@@ -590,95 +484,23 @@ PaymentNodeLayout layoutArk({
   );
 }
 
-// -------------------------------------------------------------- Payjoin
-
-/// Sender input, receiver input and output traces, kept inside the frame
-/// below the tag line; mirrored vertically when the payment is incoming.
-({List<Offset> sender, List<Offset> receiver, List<Offset> output})
-payjoinTraces({required bool incoming, double gx = 0}) {
-  Offset m(Offset o) =>
-      (incoming ? Offset(o.dx, 640 - o.dy) : o).translate(gx * 4, 0);
-  return (
-    sender: [
-      for (final o in const [
-        Offset(88, 436),
-        Offset(88, 408),
-        Offset(150, 346),
-      ])
-        m(o),
-    ],
-    receiver: [
-      for (final o in const [
-        Offset(248, 436),
-        Offset(248, 408),
-        Offset(186, 346),
-      ])
-        m(o),
-    ],
-    output: [
-      for (final o in const [Offset(168, 256), Offset(168, 206)]) m(o),
-    ],
-  );
-}
-
-PaymentNodeLayout layoutPayjoin({
-  required int count,
-  required bool incoming,
-  required List<String> labels,
-  bool bypassReceiver = false,
-  double gx = 0,
-}) {
-  final traces = payjoinTraces(incoming: incoming, gx: gx);
-  final list = [traces.sender, traces.receiver, traces.output];
-  final nodes = <Offset>[];
-  final kinds = <int>[];
-  for (var i = 0; i < count; i++) {
-    final u = (i + .5) / count * 3;
-    final segment = u.floor().clamp(0, 2);
-    // The skipped proposal stays on the receiver input, but the original
-    // transaction's broadcast and confirmation are both output milestones.
-    final (k, fraction) = switch ((bypassReceiver, count, i)) {
-      (true, 4, 2) => (2, .25),
-      (true, 4, 3) => (2, .75),
-      _ => (segment, u - segment),
-    };
-    nodes.add(polylinePoint(list[k], polylineLength(list[k]) * fraction));
-    kinds.add(k);
-  }
-  final block = incoming
-      ? const Rect.fromLTRB(124, 294, 212, 384)
-      : const Rect.fromLTRB(124, 256, 212, 346);
-  final obstacles = [
-    block.shift(Offset(gx * 4, 0)).inflate(2),
-    for (final t in list)
-      Rect.fromCenter(center: t.first, width: 16, height: 16),
-    Rect.fromCenter(center: traces.output.last, width: 16, height: 16),
-  ];
-  return _solve(
-    nodes: nodes,
-    distances: const [],
-    labels: labels,
-    preferred: [
-      for (final k in kinds)
-        k == 0
-            ? [PaymentLabelSide.right, PaymentLabelSide.left]
-            : k == 1
-            ? [PaymentLabelSide.left, PaymentLabelSide.right]
-            : [PaymentLabelSide.right, PaymentLabelSide.left],
-    ],
-    obstacles: obstacles,
-    strokes: list,
-  );
-}
-
 // -------------------------------------------------------------- Bitcoin
 
+/// One row per status, evenly spread; long lists close up to stay clear of the
+/// captions at both ends of the frame.
 List<double> paymentColumnRows(int count) => [
-  for (var i = 0; i < count; i++) 330 + (i - (count - 1) / 2) * 44,
+  for (var i = 0; i < count; i++)
+    330 + (i - (count - 1) / 2) * (count > 5 ? 36 : 44),
 ];
 
+/// The rows in the order of the statuses: value paid travels up, value
+/// received comes down.
+List<double> _directedRows(int count, bool incoming) => incoming
+    ? paymentColumnRows(count)
+    : paymentColumnRows(count).reversed.toList();
+
 /// Resting centre of the wireframe cube.
-const bitcoinCubeCenterX = 206.0;
+const bitcoinCubeCenterX = 216.0;
 
 /// Half the cube's projected width (52 × (cos .6 + sin .6)), rounded up.
 const bitcoinCubeHalfWidth = 73.0;
@@ -705,9 +527,7 @@ PaymentNodeLayout layoutBitcoin({
   required List<String> labels,
   bool incoming = false,
 }) => _column(
-  rows: incoming
-      ? paymentColumnRows(count)
-      : paymentColumnRows(count).reversed.toList(),
+  rows: _directedRows(count, incoming),
   labels: labels,
   obstacles: const [bitcoinCubeObstacle],
   strokes: const [],
@@ -717,16 +537,33 @@ PaymentNodeLayout layoutBitcoin({
 
 /// Centre line of the Exchange order diagram: two end tiles and the Bull seal
 /// between them, on the right of the frame.
-const exchangeCenterX = 226.0;
+const exchangeCenterX = paymentSceneCenterX;
 
-/// The step column on the left; the tiles, the seal and their captions take
-/// the right of the frame.
+/// Centre of the Bull seal, which the step column is centred on.
+const exchangeSealCenterY = 321.0;
+
+/// The step column on the left; the two ends, the seal and their captions take
+/// the right of the frame. A gap sets the [paidIn] first statuses, the user's
+/// own part, apart from the payout.
 PaymentNodeLayout layoutExchange({
   required int count,
   required List<String> labels,
+  required bool incoming,
+  int paidIn = 0,
 }) => _column(
-  rows: paymentColumnRows(count),
+  rows: [
+    for (var i = 0; i < count; i++)
+      exchangeSealCenterY +
+          (incoming ? 1 : -1) *
+              ((i - (count - 1) / 2) * (count > 4 ? 35 : 38) +
+                  (paidIn <= 0 || paidIn >= count
+                      ? 0
+                      : i < paidIn
+                      ? -10
+                      : 10)),
+  ],
   labels: labels,
+  maxWidth: _wideLabelWidth,
   obstacles: const [Rect.fromLTRB(150, 176, 302, 464)],
   strokes: const [],
 );
@@ -735,19 +572,13 @@ PaymentNodeLayout layoutExchange({
 
 const liquidGauge = Rect.fromLTRB(160, 190, 290, 450);
 
-/// Row k sits at the level of step k's boundary on the gauge, so a proven
-/// step is a level the liquid has reached.
+/// The step column beside the gauge, read in the direction of the payment.
 PaymentNodeLayout layoutLiquid({
   required int count,
   required List<String> labels,
+  bool incoming = false,
 }) => _column(
-  rows: [
-    for (var k = 0; k < count; k++)
-      math.max(
-        liquidGauge.top + 4,
-        liquidGauge.bottom - liquidGauge.height * (k + 1) / count,
-      ),
-  ],
+  rows: _directedRows(count, incoming),
   labels: labels,
   obstacles: [
     Rect.fromLTRB(

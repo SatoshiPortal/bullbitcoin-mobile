@@ -68,10 +68,8 @@ class SepaVirtualPayeeActivationBody extends StatelessWidget {
                     crossAxisAlignment: .stretch,
                     children: [
                       if (state.isActive) ...[
-                        BullIcon(
-                          BullIcons.checkCircle,
-                          size: 48,
-                          color: colors.success,
+                        const Center(
+                          child: BullSuccessIcon(BullIcons.accountBalance),
                         ),
                         const Gap(16),
                       ],

@@ -160,14 +160,6 @@
   "@coinsLabels": {
     "description": "Label for the labels filter section"
   },
-  "coinsReset": "รีเซ็ต",
-  "@coinsReset": {
-    "description": "Reset filters button in the sort & filter sheet"
-  },
-  "coinsApply": "นำไปใช้",
-  "@coinsApply": {
-    "description": "Apply filters button in the sort & filter sheet"
-  },
   "coinsSelectedCount": "{count, plural, =1{เลือกแล้ว {count}} other{เลือกแล้ว {count}}}",
   "@coinsSelectedCount": {
     "description": "Selection count in the selection app bar / action bar",
@@ -294,5 +286,6 @@
   "coinsClose": "ปิด",
   "coinsCancel": "ยกเลิก",
   "coinsAddressCopied": "ที่อยู่ไปยังคลิปบอร์ด",
-  "coinsStatusConfirmed": "ยืนยัน"
+  "coinsStatusConfirmed": "ยืนยัน",
+  "coinsLabel": "ป้ายกำกับ"
 }

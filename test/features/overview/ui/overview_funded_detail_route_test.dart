@@ -287,7 +287,6 @@ void main() {
         electrum: electrum,
         environment: _Environment(),
         goToWalletHome: (_) {},
-        broadcastSuccessImage: const AssetImage('unused'),
         missingWalletRedirect: detailPath,
         selectBalanceSat: (_, _) => null,
         payment: () => throw StateError('Send flow must not start'),

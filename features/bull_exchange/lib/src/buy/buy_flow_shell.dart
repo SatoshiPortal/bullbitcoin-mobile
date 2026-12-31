@@ -5,27 +5,24 @@ import 'package:bull_exchange/src/buy/presentation/buy_flow_bloc.dart';
 import 'package:bull_exchange/src/buy/buy_router.dart';
 import 'package:bull_exchange/src/buy/views/buy_done_view.dart';
 import 'package:bull_exchange/src/buy/views/buy_entry_view.dart';
+import 'package:bull_exchange/src/buy/views/buy_review_view.dart';
 import 'package:bull_exchange/src/buy/buy_payout_method_label.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/exchange_landing_navigation.dart';
 import 'package:bull_exchange/src/exchange_payout_field.dart';
 import 'package:bull_exchange/src/funding/fund_exchange_router.dart';
-import 'package:bull_exchange/src/payin/views/quote_review_view.dart';
-import 'package:bull_exchange/src/payin/review_details.dart';
 import 'package:bull_exchange/src/session/exchange_session_scope.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/widgets/flow_status_view.dart';
 import 'package:bull_exchange/src/widgets/flow_busy.dart';
 import 'package:clock/clock.dart';
 import 'package:bull_exchange/src/payin/order_details_handoff.dart';
-import 'package:bull_exchange/src/widgets/exchange_bitcoin_hero.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart'
-    show BitcoinNetwork, BitcoinUnit, FormatAmount, LiquidNetwork;
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 /// What the buy pages need from the host.
 typedef BuyFlowUi = ({
@@ -278,59 +275,19 @@ List<Page<void>> buyPagesFor(
   }) => page(
     _orderKey,
     Builder(
-      builder: (context) => QuoteReviewView(
-        title: context.loc.buyConfirmTitle,
-        rows: buyReviewRows(context, open, request, quote.quoted.order),
-        orderReference: quote.quoted.order.orderNumber.toString(),
-        hero: ExchangeBitcoinHero(
-          btc: quote.quoted.order.payoutAmount,
-          unit: unit,
-          fiat: context.loc.exchangeReviewFor(
-            FormatAmount.fiat(
-              quote.quoted.order.payinAmount,
-              quote.quoted.order.payinCurrency,
-            ),
-          ),
-        ),
-        total: (
-          context.loc.buyConfirmYouPay,
-          FormatAmount.fiat(
-            quote.quoted.order.payinAmount,
-            quote.quoted.order.payinCurrency,
-          ),
-        ),
-        confirmLabel: context.loc.exchangeBuyTitle,
-        deadline: quote.quoted.order.confirmationDeadline,
-        refreshLabel: context.loc.exchangePriceHeldFor,
-        notice: switch (notice) {
-          null => null,
-          BuyQuoteLapsed() => context.loc.buyQuoteExpiredError,
-          BuyConfirmNotApplied(:final problem) => problem.toTranslated(context),
-          BuyConfirmGateRefused(:final refusal) => refusal.toTranslated(
-            context,
-          ),
-        },
-        details: [
-          if (request.destination
-              case DestinationAddress(:final rail, :final address)
-              when rail != BtcNetwork.lightning)
-            reviewAddressRow(
-              context,
-              rail == BtcNetwork.liquid
-                  ? context.loc.exchangeDcaAddressLabelLiquid
-                  : context.loc.exchangeDcaAddressLabelBitcoin,
-              address,
-              rail == BtcNetwork.liquid
-                  ? (quote.quoted.order.isTestnet
-                        ? LiquidNetwork.testnet
-                        : LiquidNetwork.mainnet)
-                  : (quote.quoted.order.isTestnet
-                        ? BitcoinNetwork.testnet
-                        : BitcoinNetwork.mainnet),
-            ),
-        ],
+      builder: (context) => BuyReviewView(
+        order: quote.quoted.order,
         status: quote.status,
-        canConfirm: !confirming,
+        notice: notice,
+        unit: unit,
+        sendTo: _sendTo(context, open, request),
+        address: switch (request.destination) {
+          DestinationAddress(:final rail, :final address)
+              when rail != BtcNetwork.lightning =>
+            (rail: rail, address: address),
+          _ => null,
+        },
+        confirming: confirming,
         onConfirm: () => onEvent(BuyConfirmPressed(now())),
         onRetry: () => onEvent(const BuyRetryPressed()),
         onBack: () => onEvent(const BuyBackPressed()),
@@ -478,21 +435,12 @@ List<Page<void>> buyPagesFor(
   };
 }
 
-/// The review rows (prototype `ex-buy-review`): the price, the balance that
-/// pays and where the bitcoin goes; the total follows them.
-List<(String, String)> buyReviewRows(
-  BuildContext context,
-  BuyOpen open,
-  BuyRequest request,
-  BuyOrder order,
-) {
+/// Where the bitcoin goes, with the network it goes over.
+String _sendTo(BuildContext context, BuyOpen open, BuyRequest request) {
   final wallet = switch (request.walletId) {
     final id? => open.context.walletOf(id),
     null => null,
   };
-  final rate =
-      order.exchangeRateAmount ??
-      (order.payoutAmount > 0 ? order.payinAmount / order.payoutAmount : 0.0);
   final destination =
       wallet?.displayLabel(context) ??
       switch (request.destination) {
@@ -506,19 +454,5 @@ List<(String, String)> buyReviewRows(
     context,
     isLiquid: request.network == BtcNetwork.liquid,
   );
-  return [
-    (
-      context.loc.buyConfirmBitcoinPrice,
-      FormatAmount.fiat(
-        rate,
-        order.exchangeRateCurrency ?? order.payinCurrency,
-      ),
-    ),
-    if (order.payinMethod.isBalance)
-      (
-        context.loc.exchangePayWith,
-        reviewBalanceLabel(context, request.currency),
-      ),
-    (context.loc.exchangeSendTo, '$destination ($method)'),
-  ];
+  return '$destination ($method)';
 }

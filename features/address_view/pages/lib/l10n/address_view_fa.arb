@@ -52,11 +52,7 @@
     "description": "Address type label for external/receive addresses"
   },
   "addressViewerTitle": "آدرس",
-  "viewerTapToCopy": "برای کپی ضربه بزنید",
   "viewerViewInExplorer": "مشاهده در اکسپلورر",
-  "viewerCopyLink": "لینک را کپی کنید",
-  "viewerAddressTab": "آدرس",
-  "viewerPaymentUriTab": "نشانی پرداخت",
   "addressViewErrorWalletNotFound": "این کیف پول پیدا نشد.",
   "addressViewErrorLoadFailed": "آدرس‌های شما بارگذاری نشد. لطفاً دوباره تلاش کنید.",
   "copiedToClipboard": "در کلیپ‌بورد کپی شد",
@@ -80,5 +76,7 @@
   "sendTo": "برای",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  }
+  },
+  "copyDialogButton": "کپی رایت",
+  "detailsShare": "اشتراک‌گذاری"
 }

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:electrum/electrum.dart'
+    show ElectrumServerNetwork, ElectrumServerStatus;
 import 'package:mocktail/mocktail.dart';
 import 'package:overview/overview.dart';
 import 'package:preferences/preferences.dart';
@@ -8,8 +10,15 @@ import 'package:secrets/secrets.dart' show WalletSigner;
 import 'package:silent/silent.dart';
 import 'package:swap_feature/swap_feature.dart'
     show SwapActivity, SwapHomeServerCheck;
-import 'package:swaps/swaps.dart' show Swap;
+import 'package:swaps/swaps.dart'
+    show Swap, SwapServerConnection, SwapServerConnectionEvent;
 import 'package:sync/sync.dart' show WalletKey;
+
+/// An Electrum check that never finds the server, for controllers built
+/// outside [OverviewHomeHarness].
+final offlineElectrumCheck = CheckElectrumServerUsecase(
+  ({required network}) async => const Ok(ElectrumServerStatus.offline),
+);
 
 /// Settles the chained microtasks of a controller without a widget pump.
 Future<void> flushEvents([int turns = 12]) async {
@@ -143,6 +152,17 @@ final class FakeOngoingSwaps implements OngoingSwaps {
   bool manual = false;
   int reads = 0;
   final _pending = <Completer<Result<List<Swap>, OngoingSwapsFailure>>>[];
+  final changes = <String, StreamController<Swap>>{};
+
+  @override
+  Stream<Swap> watch(String swapId) async* {
+    final current = switch (result) {
+      Ok(:final value) => value.where((swap) => swap.id == swapId).firstOrNull,
+      Err() => null,
+    };
+    if (current != null) yield current;
+    yield* (changes[swapId] ??= StreamController<Swap>.broadcast()).stream;
+  }
 
   @override
   Future<Result<List<Swap>, OngoingSwapsFailure>> read() {
@@ -161,19 +181,15 @@ final class FakeOngoingSwaps implements OngoingSwaps {
 }
 
 final class FakeSwapServerCheck implements SwapHomeServerCheck {
-  bool isReachable = true;
-  bool manual = false;
-  int checks = 0;
-  final pending = <Completer<bool>>[];
+  final _connection = StreamController<SwapServerConnectionEvent>.broadcast();
 
   @override
-  Future<bool> reachable() {
-    checks++;
-    if (!manual) return Future.value(isReachable);
-    final result = Completer<bool>();
-    pending.add(result);
-    return result.future;
-  }
+  Stream<SwapServerConnectionEvent> connection() => _connection.stream;
+
+  void emit(SwapServerConnection kind, {DateTime? at}) =>
+      _connection.add(SwapServerConnectionEvent(kind, at ?? DateTime.now()));
+
+  Future<void> close() => _connection.close();
 }
 
 final class FakeSilent extends Fake implements Silent {
@@ -241,6 +257,8 @@ final class OverviewHomeHarness {
   final pendingPhysicalBackups = <Completer<bool?>>[];
   bool manualPhysicalBackups = false;
   bool proxyNeedsAttention = false;
+  bool serverOnline = false;
+  final serverChecks = <ElectrumServerNetwork>[];
   bool manualProxy = false;
   final proxyReads = <Completer<bool>>[];
   int backupReadsStarted = 0;
@@ -276,6 +294,14 @@ final class OverviewHomeHarness {
       proxyReads.add(completer);
       return completer.future;
     },
+    checkElectrumServer: CheckElectrumServerUsecase(({required network}) async {
+      serverChecks.add(network);
+      return Ok(
+        serverOnline
+            ? ElectrumServerStatus.online
+            : ElectrumServerStatus.offline,
+      );
+    }),
     silentHome: SilentHomeObservation(silent),
     syncStarted: started.stream,
     syncFinished: finished.stream,
@@ -299,6 +325,7 @@ final class OverviewHomeHarness {
     int runId = 1,
   }) {
     started.add((key: key, runId: runId));
+    finished.add(key);
     electrum.add((
       key: key,
       runId: runId,
@@ -323,5 +350,6 @@ final class OverviewHomeHarness {
     await electrum.close();
     await amountPreferences.close();
     await sync.close();
+    await swapServer.close();
   }
 }

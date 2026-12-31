@@ -6,6 +6,7 @@ import 'package:bull_exchange/src/exchange_answers.dart';
 import 'package:bull_exchange/src/payin/payin_runner.dart';
 import 'package:bull_exchange/src/payin/payin_spend_calls.dart';
 import 'package:bull_exchange/src/payout/payout_requirements_runner.dart';
+import 'package:bull_exchange/src/sell/domain/sell_wallet_funds.dart';
 import 'package:bull_exchange/src/sell/presentation/sell_flow.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:clock/clock.dart';
@@ -14,11 +15,16 @@ import 'package:exchange/steps.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:primitives/primitives.dart';
 
+/// How long Continue waits for the wallet's funds before going on without
+/// them.
+const sellFundsTimeout = Duration(seconds: 10);
+
 /// The exchange and wallet calls of the sell flow, bound to one session.
 typedef SellFlowCalls = ({
   Future<ExchangeRead<SellContext>> Function() loadContext,
   Future<ExchangeRead<double>> Function(Market market) rate,
   Future<int?> Function(PayinFromAppWallet source) max,
+  Future<SellWalletFunds> Function(PayinFromAppWallet source) funds,
   Future<OrderCreateAnswered<SellRequest, Order>> Function(
     OrderSendCreate<SellRequest> effect,
   )
@@ -38,6 +44,8 @@ SellFlowCalls sellFlowCallsOf(
   PayinWalletServices wallets, {
   required Future<List<SellWallet>?> Function() sellWallets,
   required Future<int?> Function(PayinFromAppWallet source) sellMax,
+  required Future<SellWalletFunds> Function(PayinFromAppWallet source)
+  sellFunds,
 }) {
   final orders = exchange.orders(session.environment);
   return (
@@ -63,6 +71,7 @@ SellFlowCalls sellFlowCallsOf(
       };
     },
     max: sellMax,
+    funds: sellFunds,
     rate: (market) async =>
         switch (await exchange.limitOrders.getSellRate(market.currency.code)) {
           Ok(:final value) => ReadGot(value.userPrice),
@@ -97,15 +106,9 @@ SellFlowCalls sellFlowCallsOf(
       },
     ),
     findCreated: (request, sentAt) async =>
-        switch (await orders.getOrders(type: request.sent.type)) {
-          Ok(:final value) => switch (findCreatedOrder(
-            request.sent,
-            sentAt,
-            value,
-          )) {
-            final order? => ReadGot(order),
-            null => const ReadMissing(),
-          },
+        switch (await orders.findCreatedOrder(request.sent, sentAt)) {
+          Ok(value: final order?) => ReadGot(order),
+          Ok() => const ReadMissing(),
           Err(:final failure) => readOfExchangeFailure(failure),
         },
     refresh: (order) async {
@@ -240,6 +243,25 @@ class SellFlowBloc extends Bloc<SellFlowEvent, SellFlowState> {
                 .onError<Exception>((_, _) {
                   log.warning('Sell max unavailable: read failed');
                   return SellMaxRead(source, draft, null);
+                }),
+          );
+        case SellCheckFunds(:final source, :final amount):
+          _answer(
+            calls
+                .funds(source)
+                // A fee estimate that never answers must not keep Continue
+                // spinning: past the timeout it is a wallet not read.
+                .timeout(sellFundsTimeout)
+                .then<SellFlowEvent>(
+                  (funds) => SellFundsRead(source, amount, funds),
+                )
+                .onError<Exception>((_, _) {
+                  log.warning('Sell funds check unavailable: read failed');
+                  return SellFundsRead(
+                    source,
+                    amount,
+                    const SellWalletUnreadable(),
+                  );
                 }),
           );
         case SellRequirementsEffect(:final effect):

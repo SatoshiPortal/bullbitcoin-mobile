@@ -6,7 +6,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullAmountScope,
         BullAmountSnapshot,
         BullAmountInput,
-        BullBrandAssets,
         BullDetailsSkeleton,
         BullFeeSheet,
         BullSwapAmountShimmer,
@@ -74,6 +73,7 @@ Iterable<String> _bitcoinMagnitudes(int sats) => [
 
 Widget _internalReview({
   ({String currency, double rate})? fiat,
+  double? transferFeePercent,
   bool hideAmounts = false,
   bool confirming = false,
   VoidCallback? onConfirm,
@@ -107,7 +107,8 @@ Widget _internalReview({
           (kind: SwapFeeLineKind.transferFee, sats: 250),
         ],
         totalSats: 468,
-        afterTotal: [(kind: SwapFeeLineKind.expectedCredit, sats: 99549)],
+        afterTotal: [(kind: SwapFeeLineKind.amountToReceive, sats: 99549)],
+        transferFeePercent: transferFeePercent,
       ),
       warnings: [],
     ),
@@ -388,26 +389,89 @@ void main() {
     expect(find.bySemanticsLabel('Confirm'), findsNothing);
   });
 
-  testPage('settings names the fallback switch and delegates changes', (
+  testPage('settings shows the zero-conf switches only when given', (
     tester,
   ) async {
-    bool? changed;
+    final changes = <String>[];
+    SwapsSettingsPage page({bool withZeroConf = true}) => SwapsSettingsPage(
+      onBack: () {},
+      zeroConf: withZeroConf
+          ? (
+              liquid: (
+                value: true,
+                onChanged: (value) => changes.add('liquid:$value'),
+              ),
+              bitcoin: (
+                value: false,
+                onChanged: (value) => changes.add('bitcoin:$value'),
+              ),
+            )
+          : null,
+      onRecover: () {},
+    );
+
+    await tester.pumpWidget(_app(page()));
+    expect(find.text('Unconfirmed swaps'), findsOneWidget);
+    final bitcoin = find.bySemanticsLabel(
+      'Accept unconfirmed Bitcoin payments',
+    );
+    await tester.ensureVisible(bitcoin);
+    await tester.tap(bitcoin);
+    final liquid = find.bySemanticsLabel('Accept unconfirmed Liquid payments');
+    await tester.ensureVisible(liquid);
+    await tester.tap(liquid);
+    expect(changes, ['bitcoin:true', 'liquid:false']);
+
+    await tester.pumpWidget(_app(page(withZeroConf: false)));
+    expect(find.text('Unconfirmed swaps'), findsNothing);
+    expect(
+      find.bySemanticsLabel('Accept unconfirmed Bitcoin payments'),
+      findsNothing,
+    );
+  });
+
+  testPage('settings offers the two swap providers and delegates the choice', (
+    tester,
+  ) async {
+    int? changed;
     await tester.pumpWidget(
       _app(
         SwapsSettingsPage(
           onBack: () {},
-          fallback: (value: false, onChanged: (value) => changed = value),
+          providerOverride: (
+            selectedIndex: 0,
+            onChanged: (value) => changed = value,
+          ),
           onRecover: () {},
         ),
       ),
     );
-    final toggle = find.bySemanticsLabel('Fallback swap provider');
-    expect(
-      tester.getSemantics(toggle),
-      isSemantics(hasToggledState: true, isToggled: false),
+    expect(find.bySemanticsLabel('Fallback swap provider'), findsNothing);
+    expect(find.text('Boltz'), findsOneWidget);
+    expect(find.text('Trusted provider'), findsNothing);
+    await _checkActions(tester);
+    await tester.tap(find.text('Swap provider'));
+    await tester.pumpAndSettle();
+    expect(find.text('Auto'), findsNothing);
+    await tester.tap(find.text('Trusted provider'));
+    await tester.pumpAndSettle();
+    expect(changed, 1);
+  });
+
+  testPage('settings shows the trusted provider when it is the choice', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        SwapsSettingsPage(
+          onBack: () {},
+          providerOverride: (selectedIndex: 1, onChanged: (_) {}),
+          onRecover: () {},
+        ),
+      ),
     );
-    await tester.tap(toggle);
-    expect(changed, isTrue);
+    expect(find.text('Trusted provider'), findsOneWidget);
+    expect(find.text('Boltz'), findsNothing);
     await _checkActions(tester);
   });
 
@@ -527,12 +591,12 @@ void main() {
           (
             value: 'savings',
             name: 'Bitcoin savings',
-            logo: BullBrandAssets.mark,
+            kind: BullWalletBadgeKind.bitcoin,
           ),
           (
             value: 'reserve',
             name: 'Bitcoin reserve',
-            logo: BullBrandAssets.mark,
+            kind: BullWalletBadgeKind.bitcoin,
           ),
         ],
         onChanged: (value) => walletChanged = value,
@@ -591,7 +655,6 @@ void main() {
           supportedLocales: SwapLocalizations.supportedLocales,
           home: SwapsSettingsPage(
             onBack: () {},
-            fallback: (value: false, onChanged: (_) {}),
             autoSwap: (value: true, onChanged: (_) {}),
             autoSwapEditor: (
               triggerBalanceSats: 1234567,
@@ -794,6 +857,60 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('the fee breakdown names the provider rate and the fiat value '
+      'of every line, and the Fees row has no fiat', (tester) async {
+    const rate = 1000000.0;
+    String fiat(int sats) =>
+        FormatAmount.fiat(ConvertAmount.satsToFiat(sats, rate), 'CAD');
+    await tester.pumpWidget(
+      _app(
+        _internalReview(
+          fiat: (currency: 'CAD', rate: rate),
+          transferFeePercent: 0.25,
+        ),
+      ),
+    );
+    expect(find.text(fiat(468)), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Fees: −468 sats'));
+    await tester.pumpAndSettle();
+    expect(find.text('Swap fee (0.25%)'), findsOneWidget);
+    expect(find.text('Swap fee'), findsNothing);
+    for (final sats in [17, 23, 178, 250]) {
+      expect(find.text('−$sats sats'), findsOneWidget);
+      expect(find.text(fiat(sats)), findsOneWidget);
+    }
+    expect(find.text(fiat(468)), findsOneWidget);
+    expect(find.text(fiat(99549)), findsOneWidget);
+  });
+
+  testWidgets('the fee breakdown stays in sats without a rate, a price or '
+      'shown amounts', (tester) async {
+    await tester.pumpWidget(_app(_internalReview()));
+    await tester.tap(find.bySemanticsLabel('Fees: −468 sats'));
+    await tester.pumpAndSettle();
+    expect(find.text('Swap fee'), findsOneWidget);
+    expect(find.textContaining('%'), findsNothing);
+    expect(find.text('−250 sats'), findsOneWidget);
+    expect(find.textContaining('CAD'), findsNothing);
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+
+    await tester.pumpWidget(
+      _app(
+        _internalReview(
+          fiat: (currency: 'CAD', rate: 100000),
+          transferFeePercent: 0.25,
+          hideAmounts: true,
+        ),
+      ),
+    );
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^Fees: ')));
+    await tester.pumpAndSettle();
+    expect(find.text('Swap fee (0.25%)'), findsOneWidget);
+    expect(find.textContaining('0.25 CAD'), findsNothing);
+    expect(find.textContaining('250 sats'), findsNothing);
+  });
+
   testWidgets('confirmation fiat follows the raw rate and the hide setting', (
     tester,
   ) async {
@@ -905,8 +1022,9 @@ void main() {
                   ],
                   totalSats: 100933,
                   afterTotal: [
-                    (kind: SwapFeeLineKind.expectedCredit, sats: 1234567),
+                    (kind: SwapFeeLineKind.amountToReceive, sats: 1234567),
                   ],
+                  transferFeePercent: null,
                 ),
                 warnings: [],
               ),

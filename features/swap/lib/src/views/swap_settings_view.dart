@@ -15,7 +15,8 @@ import 'package:swaps/swaps.dart'
         SwapRouteOverride,
         SwapServer,
         SwapServerCredentials,
-        SwapsBoltzRejectedFailure;
+        SwapsBoltzRejectedFailure,
+        ZeroConfPolicy;
 
 import '../autoswap/presentation/autoswap_failure_l10n.dart';
 import '../autoswap/presentation/autoswap_settings_cubit.dart';
@@ -112,10 +113,6 @@ class SwapSettingsView extends StatelessWidget {
                 onTap: autoSwap.loading || autoSwap.saving ? null : openEditor,
               )
             : null,
-        fallback: (
-          value: state.exchangeFallbackEnabled,
-          onChanged: canEdit ? cubit.setExchangeFallbackEnabled : null,
-        ),
         server: state.canEditSwapServer
             ? (
                 customHost: state.isDefaultSwapServer
@@ -124,7 +121,7 @@ class SwapSettingsView extends StatelessWidget {
                 onTap: canEdit ? () => _SwapServerEditor.show(context) : null,
               )
             : null,
-        providerOverride: state.loaded && state.devModeEnabled
+        providerOverride: state.loaded
             ? (
                 selectedIndex: state.routeOverride.index,
                 onChanged: canEdit
@@ -134,9 +131,51 @@ class SwapSettingsView extends StatelessWidget {
                     : null,
               )
             : null,
+        zeroConf: (
+          liquid: (
+            value: state.zeroConf.liquid,
+            onChanged: canEdit
+                ? (accept) => _setZeroConf(
+                    context,
+                    state.zeroConf.copyWith(liquid: accept),
+                    turnedOn: accept,
+                  )
+                : null,
+          ),
+          bitcoin: (
+            value: state.zeroConf.bitcoin,
+            onChanged: canEdit
+                ? (accept) => _setZeroConf(
+                    context,
+                    state.zeroConf.copyWith(bitcoin: accept),
+                    turnedOn: accept,
+                  )
+                : null,
+          ),
+        ),
         onRecover: () => SwapNavigation.openRestore(context),
       ),
     );
+  }
+
+  Future<void> _setZeroConf(
+    BuildContext context,
+    ZeroConfPolicy policy, {
+    required bool turnedOn,
+  }) async {
+    final cubit = context.read<SwapSettingsCubit>();
+    if (turnedOn) {
+      final copy = context.swapCopyForLocale;
+      final accepted = await BullConfirmSheet.show(
+        context: context,
+        title: copy.swapSettingsZeroConfWarningTitle,
+        message: copy.swapSettingsZeroConfWarningMessage,
+        cancelLabel: copy.swapSettingsZeroConfWarningCancel,
+        confirmLabel: copy.swapSettingsZeroConfWarningConfirm,
+      );
+      if (!accepted) return;
+    }
+    await cubit.setZeroConf(policy);
   }
 }
 
@@ -276,7 +315,7 @@ class _SwapServerEditorState extends State<_SwapServerEditor> {
           _input = value;
           _invalid = false;
           // Credentials stored for one server are not sent to another.
-          if (_credentialsAreStored) {
+          if (_credentialsAreStored && state.developerMode) {
             _username = '';
             _password = '';
             _credentialsAreStored = false;
@@ -284,25 +323,31 @@ class _SwapServerEditorState extends State<_SwapServerEditor> {
         }),
       ),
       invalidAddress: _invalid,
-      username: (
-        value: _username,
-        onChanged: (value) => setState(() {
-          _username = value;
-          _credentialsAreStored = false;
-          _invalid = false;
-        }),
-      ),
-      password: (
-        value: _password,
-        onChanged: (value) => setState(() {
-          _password = value;
-          _credentialsAreStored = false;
-          _invalid = false;
-        }),
-      ),
+      username: !state.developerMode
+          ? null
+          : (
+              value: _username,
+              onChanged: (value) => setState(() {
+                _username = value;
+                _credentialsAreStored = false;
+                _invalid = false;
+              }),
+            ),
+      password: !state.developerMode
+          ? null
+          : (
+              value: _password,
+              onChanged: (value) => setState(() {
+                _password = value;
+                _credentialsAreStored = false;
+                _invalid = false;
+              }),
+            ),
       onSave: saving
           ? null
-          : () => _save(_input, username: _username, password: _password),
+          : () => _credentialsAreStored && _input != _savedInput
+                ? _save(_input)
+                : _save(_input, username: _username, password: _password),
       onReset: saving ? null : () => _save(''),
       connectionTest: _SwapServerTest(server: widget.initial, canTest: canTest),
     );

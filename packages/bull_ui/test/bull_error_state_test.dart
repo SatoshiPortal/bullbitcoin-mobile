@@ -18,7 +18,7 @@ void main() {
       );
 
       expect(find.text('Could not load'), findsOneWidget);
-      await tester.tap(find.text('Retry'));
+      await tester.tap(find.text('RETRY'));
       await tester.pump();
 
       expect(retries, 1);

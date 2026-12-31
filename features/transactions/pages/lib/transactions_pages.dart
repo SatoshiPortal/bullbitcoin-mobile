@@ -9,7 +9,10 @@ export 'src/pending_transaction_page.dart'
         TransactionPaymentStatus,
         transactionPaymentProgress;
 export 'src/transaction_payment_text.dart'
-    show TransactionPaymentText, TransactionPaymentWord;
+    show
+        TransactionPaymentText,
+        TransactionPaymentChainWord,
+        TransactionPaymentWord;
 export 'src/transaction_details_table.dart'
     show
         TransactionDetailsExplanation,
@@ -37,6 +40,7 @@ export 'src/transaction_details_view_page.dart'
         TransactionDetailsFeeLine,
         TransactionDetailsFeeRow,
         TransactionDetailsIdentifierRow,
+        TransactionDetailsLinkRow,
         TransactionDetailsNote,
         TransactionDetailsNotes,
         TransactionDetailsNotice,
@@ -55,6 +59,7 @@ export 'src/transaction_history_page.dart'
     show
         TransactionHistoryDirection,
         TransactionHistoryEmptyData,
+        TransactionHistoryFiatBuilder,
         TransactionHistoryRow,
         TransactionHistoryRowData,
         TransactionHistoryStatusData,

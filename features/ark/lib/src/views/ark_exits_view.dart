@@ -387,7 +387,9 @@ class _ArkExitsViewState extends State<ArkExitsView> {
           l10n.exitProgressConfirmed,
         ],
       ),
-      status: label,
+      status: phase == BullPaymentPhase.success
+          ? l10n.exitProgressConfirmed
+          : label,
       statusTag: label,
       useStatusCaption: true,
       // Claimed VTXOs without individual observations contribute no known value.

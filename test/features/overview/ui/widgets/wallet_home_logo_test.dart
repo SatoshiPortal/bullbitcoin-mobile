@@ -1,3 +1,10 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:bull_exchange/testing.dart'
+    show
+        SupportUnreadBloc,
+        SupportUnreadEvent,
+        SupportUnreadState,
+        UnreadSignedOut;
 import 'package:bull_ui/app_theme.dart';
 import 'package:settings/testing.dart';
 import 'package:bull_ui/bull_ui.dart'
@@ -14,6 +21,19 @@ import 'package:flutter/services.dart';
 
 class _Settings extends Mock implements SettingsCubit {}
 
+class _UnreadBloc extends MockBloc<SupportUnreadEvent, SupportUnreadState>
+    implements SupportUnreadBloc {}
+
+/// The home bar under the unread bloc ExchangeSessionScope provides in the app.
+Widget _home() {
+  final unread = _UnreadBloc();
+  when(() => unread.state).thenReturn(const UnreadSignedOut());
+  return BlocProvider<SupportUnreadBloc>.value(
+    value: unread,
+    child: Scaffold(appBar: AppRouter.walletHomeAppBar()),
+  );
+}
+
 void main() {
   for (final theme in AppThemeType.values) {
     testWidgets('wallet chrome keeps the light system overlay in $theme', (
@@ -29,7 +49,7 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: BlocProvider<SettingsCubit>.value(
             value: settings,
-            child: Scaffold(appBar: AppRouter.walletHomeAppBar()),
+            child: _home(),
           ),
         ),
       );
@@ -54,7 +74,7 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: BlocProvider<SettingsCubit>.value(
           value: settings,
-          child: Scaffold(appBar: AppRouter.walletHomeAppBar()),
+          child: _home(),
         ),
       ),
     );
@@ -98,7 +118,7 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: BlocProvider<SettingsCubit>.value(
             value: settings,
-            child: Scaffold(appBar: AppRouter.walletHomeAppBar()),
+            child: _home(),
           ),
         ),
       );
@@ -126,7 +146,7 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: BlocProvider<SettingsCubit>.value(
           value: settings,
-          child: Scaffold(appBar: AppRouter.walletHomeAppBar()),
+          child: _home(),
         ),
       ),
     );

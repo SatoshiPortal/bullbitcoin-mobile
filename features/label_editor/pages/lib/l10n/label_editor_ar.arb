@@ -87,5 +87,12 @@
   "bip329LabelsTitle": "BIP329 Labels",
   "@bip329LabelsTitle": {
     "description": "Title for BIP329 labels page"
-  }
+  },
+  "labelsManageTitle": "التصنيفات",
+  "labelsNewLabelHint": "تصنيف جديد",
+  "labelsAdd": "إضافة",
+  "labelsDone": "تم",
+  "labelsYourLabels": "تصنيفاتك",
+  "labelsChangeFailed": "تعذّر حفظ التصنيف. حاول مرة أخرى.",
+  "labelsRemoveLabel": "إزالة {label}"
 }

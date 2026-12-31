@@ -6,7 +6,7 @@
   "copiedToClipboard": "Скопировано в буфер обмена",
   "txDetailsShare": "Поделиться",
   "viewerViewInExplorer": "Посмотреть в обозревателе",
-  "txDetailsLockupNetworkFee": "Сетевая комиссия за блокировку",
+  "txDetailsLockupNetworkFee": "Сетевая комиссия за своп",
   "importWalletBitBox": "BitBox02",
   "importWalletBitBoxNova": "BitBox02 Nova",
   "importWalletTitle": "Добавить новый кошелек",
@@ -63,5 +63,8 @@
   },
   "merchantMapSearchHint": "Поиск мест",
   "copyDialogButton": "Копировать",
-  "sendErrorAmountBelowDust": "Сумма ниже минимально допустимой для этой транзакции."
+  "sendErrorAmountBelowDust": "Сумма ниже минимально допустимой для этой транзакции.",
+  "filters": "Фильтры",
+  "filtersReset": "Сбросить",
+  "filtersAll": "Все"
 }

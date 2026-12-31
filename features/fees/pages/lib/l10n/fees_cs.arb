@@ -20,5 +20,17 @@
   "feeSourceCaption": "Pouze pro Bitcoin. Poplatky Liquid jsou pevné; Regtest vždy používá Electrum.",
   "feeSourceElectrumDescription": "Odhad poplatku z vašeho serveru Electrum.",
   "feeSourceMempoolDescription": "Aktuální sazby poplatků z vašeho serveru Mempool (Peněženka › Servery).",
-  "feeSourceTitle": "Zdroj odhadu poplatků"
+  "feeSourceTitle": "Zdroj odhadu poplatků",
+  "sendCustomTotalMode": "Celkem (sats)",
+  "sendCustomRateMode": "Sazba (sat/vB)",
+  "sendUseThisFee": "Použít tento poplatek",
+  "sendCustomMinimumRate": "Minimum {rate} sat/vB.",
+  "sendCustomMinimumTotal": "Minimum {amount} sats ({rate} sat/vB).",
+  "sendCustomSizeUnavailable": "Nejdřív zadej částku, aby šla spočítat velikost transakce.",
+  "sendCustomInvalid": "Zadej platný poplatek.",
+  "sendCustomSubOne": "Transakce pod 1 sat/vB se můžou potvrzovat déle.",
+  "sendEdit": "Upravit",
+  "sendFeeTimeFast": "~10 min",
+  "sendFeeCustom": "Vlastní",
+  "sendNetworkFees": "Síťové poplatky"
 }

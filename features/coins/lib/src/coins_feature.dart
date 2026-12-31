@@ -8,14 +8,17 @@ import 'package:sync/sync.dart';
 import '../coins.dart';
 import 'data/wallet_utxo_repository_impl.dart';
 import 'domain/repositories/wallet_utxo_repository.dart';
+import 'domain/usecases/add_coin_label_usecase.dart';
 import 'domain/usecases/freeze_utxos_usecase.dart';
 import 'domain/usecases/get_utxos_usecase.dart';
 import 'domain/usecases/load_coin_label_filters_usecase.dart';
 import 'domain/usecases/refresh_coins_usecase.dart';
+import 'domain/usecases/remove_coin_label_usecase.dart';
 import 'domain/usecases/unfreeze_utxos_usecase.dart';
 import 'domain/usecases/watch_coins_amount_display_usecase.dart';
 import 'domain/usecases/watch_wallet_revisions_usecase.dart';
 import 'presentation/coins_cubit.dart';
+import 'coins_route_view.dart' show CoinLabelName;
 import 'coins_router.dart';
 
 final class CoinsFeature {
@@ -44,6 +47,7 @@ final class CoinsFeature {
     required Stream<String> Function(String) watchFinishedSyncs,
     required String Function(T) walletId,
     required String missingWalletRedirect,
+    required CoinLabelName labelName,
     required OpenSelectedCoinsFlow<T> onSend,
     required OpenSelectedCoinsFlow<T> onSweep,
   }) {
@@ -61,6 +65,7 @@ final class CoinsFeature {
       coinsRoute<T>(
         walletId: walletId,
         missingWalletRedirect: missingWalletRedirect,
+        labelName: labelName,
         onSend: onSend,
         onSweep: onSweep,
         createCubit: (id) => CoinsCubit(
@@ -74,6 +79,12 @@ final class CoinsFeature {
           ),
           refreshCoinsUsecase: RefreshCoinsUsecase(poll),
           loadCoinLabelFilters: LoadCoinLabelFiltersUsecase(labels),
+          addCoinLabelUsecase: AddCoinLabelUsecase(
+            walletUtxoRepository: repository,
+          ),
+          removeCoinLabelUsecase: RemoveCoinLabelUsecase(
+            walletUtxoRepository: repository,
+          ),
           watchAmountDisplayUsecase: WatchCoinsAmountDisplayUsecase(
             preferences,
           ),

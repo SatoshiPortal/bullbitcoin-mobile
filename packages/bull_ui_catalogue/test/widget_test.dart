@@ -1,22 +1,18 @@
 import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart' show BullButton;
 import 'package:receive_pages/receive_pages.dart' show ReceiveScaffoldPage;
 import 'package:bull_ui_catalogue/main.dart';
-import 'package:bull_ui_catalogue/main.directories.g.dart';
-// Inspect the effective theme of Widgetbook's legacy Material shell.
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart'
-    as flutter
-    show Brightness, DefaultTextStyle, Theme;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' as kit;
 import 'package:url_launcher/link.dart';
+import 'package:widgetbook/widgetbook.dart' show runWidgetbook;
 
 void main() {
   testWidgets('published welcome links to Atlas under the same site prefix', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      BullUiCatalogue(
+    runWidgetbook(
+      catalogueConfig(
         pageUri: Uri.parse('https://example.com/project/docs/catalogue/?q=1'),
       ),
     );
@@ -32,8 +28,8 @@ void main() {
   testWidgets('standalone welcome does not advertise an Atlas link', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      BullUiCatalogue(pageUri: Uri.parse('http://localhost:51234/')),
+    runWidgetbook(
+      catalogueConfig(pageUri: Uri.parse('http://localhost:51234/')),
     );
     await tester.pumpAndSettle();
 
@@ -45,7 +41,7 @@ void main() {
   testWidgets('the welcome inherits Material styles inside the dark shell', (
     tester,
   ) async {
-    await tester.pumpWidget(const BullUiCatalogue());
+    runWidgetbook(catalogueConfig());
     await tester.pump();
 
     final heading = find.text('UI component catalogue');
@@ -53,11 +49,11 @@ void main() {
     final context = tester.element(heading);
     expect(context.findAncestorWidgetOfExactType<kit.Material>(), isNotNull);
     expect(
-      flutter.DefaultTextStyle.of(context).style,
-      isNot(flutter.DefaultTextStyle.fallback().style),
+      kit.DefaultTextStyle.of(context).style,
+      isNot(kit.DefaultTextStyle.fallback().style),
     );
-    final shell = flutter.Theme.of(context);
-    expect(shell.brightness, flutter.Brightness.dark);
+    final shell = kit.Theme.of(context);
+    expect(shell.brightness, kit.Brightness.dark);
     expect(shell.colorScheme.primary, AppColors.dark.primaryText);
     expect(shell.tabBarTheme.indicatorColor, AppColors.dark.primaryText);
     expect(
@@ -72,11 +68,11 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the first use-case preview defaults to Dark', (tester) async {
-    await tester.pumpWidget(
-      const BullUiCatalogue(
-        initialRoute: '/?path=pages%2Freceive%2Fbitcoin-receive',
-      ),
+  testWidgets('the published receive link previews the story in Dark', (
+    tester,
+  ) async {
+    runWidgetbook(
+      catalogueConfig(initialRoute: '/?path=pages%2Freceive%2Fbitcoin-receive'),
     );
     await tester.pumpAndSettle();
 
@@ -98,10 +94,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(
-      const BullUiCatalogue(
-        initialRoute: '/?path=pages%2Freceive%2Fbitcoin-receive',
-      ),
+    runWidgetbook(
+      catalogueConfig(initialRoute: '/?path=Pages%2FReceive%2FBitcoin+receive'),
     );
     await tester.pumpAndSettle();
 
@@ -119,23 +113,34 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  test('BullButton catalogue registers Secondary ink instead of Legacy', () {
-    final useCaseNames = <String>[];
-    void walk(List<dynamic> nodes) {
-      for (final node in nodes) {
-        if (node.name == 'BullButton') {
-          for (final useCase in node.useCases as List<dynamic>) {
-            useCaseNames.add(useCase.name as String);
-          }
-        }
-        if (node.children case final List<dynamic> children) {
-          walk(children);
-        }
-      }
-    }
+  testWidgets('story args from the route update the Button preview', (
+    tester,
+  ) async {
+    runWidgetbook(
+      catalogueConfig(
+        initialRoute: Uri(
+          path: '/',
+          queryParameters: {
+            'path': 'buttons/bullbutton/primary',
+            'preview': '',
+            'label': '{value:Preview action}',
+            'disabled': '{value:true}',
+          },
+        ).toString(),
+      ),
+    );
+    await tester.pumpAndSettle();
 
-    walk(directories);
-    expect(useCaseNames, contains('Secondary ink'));
-    expect(useCaseNames, isNot(contains('Legacy')));
+    expect(find.text('PREVIEW ACTION'), findsOneWidget);
+    expect(tester.widget<BullButton>(find.byType(BullButton)).disabled, isTrue);
+  });
+
+  test('BullButton catalogue registers Secondary ink instead of Legacy', () {
+    final component = catalogueConfig().components.singleWhere(
+      (component) => component.name == 'BullButton',
+    );
+    final names = component.stories.map((story) => story.name);
+    expect(names, contains('Secondary ink'));
+    expect(names, isNot(contains('Legacy')));
   });
 }

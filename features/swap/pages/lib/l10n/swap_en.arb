@@ -13,23 +13,11 @@
   "@swapSettingsTitle": {
     "description": "Title of the swap settings page and its row in wallet settings"
   },
-  "swapSettingsExchangeFallbackLabel": "Fallback swap provider",
-  "@swapSettingsExchangeFallbackLabel": {
-    "description": "Switch label: use a trusted provider when Boltz cannot take the swap"
-  },
-  "swapSettingsExchangeFallbackDescription": "Swaps go through Boltz. When Boltz cannot be reached or does not accept the amount, a trusted provider handles the swap instead and holds the funds until it completes.",
-  "@swapSettingsExchangeFallbackDescription": {
-    "description": "Explains the fallback provider switch on the swap settings page"
-  },
-  "swapSettingsRouteOverrideAuto": "Auto",
-  "@swapSettingsRouteOverrideAuto": {
-    "description": "Swap provider option: Boltz first, trusted provider per the fallback setting"
-  },
-  "swapSettingsRouteOverrideBoltzOnly": "Boltz only",
+  "swapSettingsRouteOverrideBoltzOnly": "Boltz",
   "@swapSettingsRouteOverrideBoltzOnly": {
     "description": "Swap provider option: always Boltz"
   },
-  "swapSettingsRouteOverrideExchangeOnly": "Trusted only",
+  "swapSettingsRouteOverrideExchangeOnly": "Trusted provider",
   "@swapSettingsRouteOverrideExchangeOnly": {
     "description": "Swap provider option: always the trusted provider"
   },
@@ -767,10 +755,6 @@
   "@walletLoadFailed": {
     "description": "Shown on the wallet home when loading the wallets fails. Previously this state rendered a 0-sat home screen with no explanation (#1895)."
   },
-  "swapHomeInProgress": "Swap in progress",
-  "@swapHomeInProgress": {
-    "description": "Subtitle of the home card for a swap that is still in progress"
-  },
   "swapHomeBitcoinToLiquid": "BTC → L-BTC",
   "@swapHomeBitcoinToLiquid": {
     "description": "Swap type on the home notice for a swap in progress, naming what is swapped into what"
@@ -821,11 +805,11 @@
       }
     }
   },
-  "swapRescueProviderLockupLabel": "Locked for you",
+  "swapRescueProviderLockupLabel": "Held for you",
   "@swapRescueProviderLockupLabel": {
     "description": "Rescue details row: the amount the swap provider locked on chain for the user"
   },
-  "swapRescueOwnLockupLabel": "You locked",
+  "swapRescueOwnLockupLabel": "You sent",
   "@swapRescueOwnLockupLabel": {
     "description": "Rescue details row: the amount the user locked on chain"
   },
@@ -882,9 +866,9 @@
   "@txDetailsTotalFees": {
     "description": "Transaction details: Total fees"
   },
-  "txDetailsLockupNetworkFee": "Lockup network fee",
+  "txDetailsLockupNetworkFee": "Network fee to swap",
   "@txDetailsLockupNetworkFee": {
-    "description": "Transaction details: Lockup network fee"
+    "description": "Transaction details: Network fee to swap"
   },
   "txDetailsRefundNetworkFee": "Refund network fee",
   "@txDetailsRefundNetworkFee": {
@@ -894,13 +878,13 @@
   "@txDetailsFeeExplanation": {
     "description": "Transaction details: Fee amounts shown are for this payment."
   },
-  "txDetailsExpectedCredit": "Expected credit",
-  "@txDetailsExpectedCredit": {
-    "description": "Transaction details: Expected credit"
+  "swapReviewAmountToReceive": "Amount to receive",
+  "@swapReviewAmountToReceive": {
+    "description": "Swap review: what the destination wallet will receive"
   },
-  "txDetailsOriginalFunding": "Original funding",
-  "@txDetailsOriginalFunding": {
-    "description": "Transaction details: Original funding"
+  "swapReviewAmountToSend": "Amount to send",
+  "@swapReviewAmountToSend": {
+    "description": "Swap review: the amount sent into the swap, before the network fee"
   },
   "txDetailsLoading": "Loading",
   "@txDetailsLoading": {
@@ -922,13 +906,13 @@
   "@swapConfirmFees": {
     "description": "Combined network and service fees on the swap confirmation screen"
   },
-  "swapReviewQuoteAdjustment": "Quote adjustment",
+  "swapReviewQuoteAdjustment": "Rate change",
   "@swapReviewQuoteAdjustment": {
     "description": "Difference between the quoted transfer cost and the itemized fees"
   },
-  "swapReviewTotalDebit": "Total debit",
-  "@swapReviewTotalDebit": {
-    "description": "Total debited from the source wallet"
+  "swapReviewTotalToSend": "Total to send",
+  "@swapReviewTotalToSend": {
+    "description": "Swap review: what will leave the source wallet, fees included"
   },
   "swapReviewShare": "Share",
   "@swapReviewShare": {
@@ -968,9 +952,9 @@
   "@swapSettingsRouting": {
     "description": "Heading for swap routing settings"
   },
-  "swapSettingsProviderOverride": "Provider override",
+  "swapSettingsProviderOverride": "Swap provider",
   "@swapSettingsProviderOverride": {
-    "description": "Developer-only picker that pins swap routing to a provider"
+    "description": "Swap settings: the row where the user picks which provider creates their swaps"
   },
   "swapSettingsRecovery": "Recovery",
   "@swapSettingsRecovery": {
@@ -979,6 +963,42 @@
   "swapSettingsRecover": "Recover a swap",
   "@swapSettingsRecover": {
     "description": "Link to the swap recovery screen"
+  },
+  "swapSettingsZeroConfHeading": "Unconfirmed swaps",
+  "@swapSettingsZeroConfHeading": {
+    "description": "Section heading above the zero-confirmation switches"
+  },
+  "swapSettingsZeroConfLiquidLabel": "Accept unconfirmed Liquid payments",
+  "@swapSettingsZeroConfLiquidLabel": {
+    "description": "Switch label: claim Liquid swaps before the provider's payment is confirmed"
+  },
+  "swapSettingsZeroConfLiquidDescription": "Complete a swap to Liquid as soon as the swap provider's payment is seen, without waiting for it to be confirmed.",
+  "@swapSettingsZeroConfLiquidDescription": {
+    "description": "Explains the Liquid zero-confirmation switch"
+  },
+  "swapSettingsZeroConfBitcoinLabel": "Accept unconfirmed Bitcoin payments",
+  "@swapSettingsZeroConfBitcoinLabel": {
+    "description": "Switch label: claim Bitcoin swaps before the provider's payment is confirmed"
+  },
+  "swapSettingsZeroConfBitcoinDescription": "Complete a swap to Bitcoin as soon as the swap provider's payment is seen, without waiting for it to be confirmed.",
+  "@swapSettingsZeroConfBitcoinDescription": {
+    "description": "Explains the Bitcoin zero-confirmation switch"
+  },
+  "swapSettingsZeroConfWarningTitle": "Accept unconfirmed payments?",
+  "@swapSettingsZeroConfWarningTitle": {
+    "description": "Title of the warning shown before a zero-confirmation switch is turned on"
+  },
+  "swapSettingsZeroConfWarningMessage": "Your swap is completed before the swap provider's payment is confirmed. Until it is confirmed that payment can still be replaced, and you could lose the funds of the swap.",
+  "@swapSettingsZeroConfWarningMessage": {
+    "description": "Warning shown before a zero-confirmation switch is turned on"
+  },
+  "swapSettingsZeroConfWarningConfirm": "Accept the risk",
+  "@swapSettingsZeroConfWarningConfirm": {
+    "description": "Button that accepts the zero-confirmation risk"
+  },
+  "swapSettingsZeroConfWarningCancel": "Keep it off",
+  "@swapSettingsZeroConfWarningCancel": {
+    "description": "Button that keeps the zero-confirmation switch off"
   },
   "amountSwitchToBtc": "Show this amount in BTC",
   "@amountSwitchToBtc": {
@@ -1003,5 +1023,14 @@
   "swapSegmentInternal": "Internal",
   "@swapSegmentInternal": {
     "description": "Short segment label for swapping between the user's own wallets"
+  },
+  "transactionDetailLabelTransferFeeWithRate": "Swap fee ({rate})",
+  "@transactionDetailLabelTransferFeeWithRate": {
+    "description": "Swap provider fee label with the provider's percentage rate, already formatted for the locale (for example 0.25%)",
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
   }
 }

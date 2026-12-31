@@ -46,7 +46,7 @@ void main() {
       );
 
   group('Boltz chain swap', () {
-    const external = ['Sending', 'Sent', 'Claimable', 'Claim broadcast'];
+    const external = ['Sending', 'Sent', 'Ready to claim', 'Claim sent'];
     const owned = [...external, 'Confirmed'];
     final toWallet = swap.copyWith(receiveWalletId: 'receiver');
 
@@ -104,6 +104,7 @@ void main() {
         final result = progress(claimed, receiveTransaction: transaction);
         expect(result.completed, 3);
         expect(result.currentState, BullPaymentStepState.broadcast);
+        expect(result.hasReachedSent, isTrue);
         expect(
           swapTransitionPhase(
             swapId: 'swap',
@@ -162,7 +163,7 @@ void main() {
 
     test('a broadcast refund fails the swap with the refund done', () {
       for (final refunded in [
-        swap.copyWith(status: SwapStatus.refunded),
+        swap.copyWith(status: SwapStatus.refunded, refundTxid: 'refund'),
         swap.copyWith(status: SwapStatus.refundable, refundTxid: 'refund'),
       ]) {
         final result = progress(refunded);
@@ -178,15 +179,20 @@ void main() {
       );
     });
 
-    test('a failure after funding is held, one before it fails', () {
+    test('Boltz taking back its own lockup is not our refund', () {
+      final result = progress(swap.copyWith(status: SwapStatus.refunded));
+      expect(result.refund, BullPaymentRefund.available);
+    });
+
+    test('a failure after funding refunds, one before it only fails', () {
       for (final status in [SwapStatus.failed, SwapStatus.expired]) {
-        final held = progress(swap.copyWith(status: status));
-        expect(held.currentState, BullPaymentStepState.held);
-        expect(held.failedAt, isNull);
-        expect(held.completed, 1);
+        final funded = progress(swap.copyWith(status: status));
+        expect(funded.refund, BullPaymentRefund.available);
+        expect(funded.failedAt, 2);
         final unfunded = progress(
           swap.copyWith(status: status, sendTxid: null),
         );
+        expect(unfunded.refund, isNull);
         expect(unfunded.failedAt, 1);
         expect(unfunded.completed, 1);
       }
@@ -235,6 +241,10 @@ void main() {
     );
     expect(
       phase(swap.copyWith(status: SwapStatus.refunded)),
+      BullPaymentPhase.sending,
+    );
+    expect(
+      phase(swap.copyWith(status: SwapStatus.refunded, refundTxid: 'refund')),
       BullPaymentPhase.failed,
     );
     expect(

@@ -9,7 +9,7 @@ from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "verify_rustc_pins.sh"
 # Distinct fixture versions exercise per-library compiler selection.
-SDK_RUST = "1.100.0"
+SDK_RUST = "1.101.0"
 PAYJOIN_RUST = "1.85.1"
 LIBRARIES = {
     "librust_lib_onion.so": SDK_RUST,
@@ -78,7 +78,7 @@ class VerifyRustcPinsTest(unittest.TestCase):
 
     def test_rejects_rust_library_in_extra_abi(self):
         result = self.check_apk(
-            changed={"lib/x86_64/librust_lib_onion.so": b"rustc version 1.100.0\n"}
+            changed={"lib/x86_64/librust_lib_onion.so": f"rustc version {SDK_RUST}\n".encode()}
         )
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("unexpected ABI", result.stderr)
@@ -99,19 +99,23 @@ class VerifyRustcPinsTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Missing tracked Rust library", result.stderr)
 
-    def test_rejects_old_bdk_compiler(self):
+    def test_preserves_official_payjoin_compiler(self):
         result = self.check_apk(
-            changed={"lib/arm64-v8a/libbdk_dart_ffi.so": b"rustc version 1.85.1\n"}
+            changed={"lib/arm64-v8a/libpayjoin_ffi_wrapper.so": f"rustc version {SDK_RUST}\n".encode()}
         )
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Unexpected rustc markers", result.stderr)
 
-    def test_preserves_official_payjoin_compiler(self):
-        result = self.check_apk(
-            changed={"lib/arm64-v8a/libpayjoin_ffi_wrapper.so": b"rustc version 1.100.0\n"}
-        )
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("Unexpected rustc markers", result.stderr)
+    def test_rejects_previous_compiler_for_sdk_and_bdk_libraries(self):
+        for name in (*LIBRARIES, "librust_lib_scuttle.so"):
+            if name == "libpayjoin_ffi_wrapper.so":
+                continue
+            with self.subTest(name=name):
+                result = self.check_apk(
+                    changed={f"lib/arm64-v8a/{name}": b"rustc version 1.100.0\n"}
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(f"Unexpected rustc markers in arm64-v8a/{name} (expected {SDK_RUST})", result.stderr)
 
     def test_rejects_missing_marker(self):
         result = self.check_apk(changed={"lib/arm64-v8a/librust_lib_onion.so": b"no version"})
@@ -120,13 +124,13 @@ class VerifyRustcPinsTest(unittest.TestCase):
 
     def test_rejects_multiple_versions(self):
         result = self.check_apk(
-            changed={"lib/arm64-v8a/librust_lib_onion.so": b"rustc version 1.100.0\nrustc version 1.97.1\n"}
+            changed={"lib/arm64-v8a/librust_lib_onion.so": f"rustc version {SDK_RUST}\nrustc version 1.97.1\n".encode()}
         )
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Unexpected rustc markers", result.stderr)
 
     def test_rejects_unknown_rust_library(self):
-        result = self.check_apk(changed={"lib/arm64-v8a/libnew.so": b"rustc version 1.100.0\n"})
+        result = self.check_apk(changed={"lib/arm64-v8a/libnew.so": f"rustc version {SDK_RUST}\n".encode()})
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Untracked Rust library", result.stderr)
 

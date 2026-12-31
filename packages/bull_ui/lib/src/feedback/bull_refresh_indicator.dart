@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show SemanticsRole;
 
-import 'package:bull_ui/src/animations/bull_refresh_mark.dart';
 import 'package:bull_ui/src/feedback/bull_fading_linear_progress.dart';
+import 'package:bull_ui/src/feedback/bull_refresh_cubes.dart';
 import 'package:bull_ui/src/feedback/bull_refresh_scope.dart';
 import 'package:bull_ui/src/theme/bull_tokens.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
@@ -108,9 +108,6 @@ class BullRefreshIndicator extends StatefulWidget {
 
   final Widget child;
 
-  /// Overrides the default contrasting ink when the gap has a custom backdrop.
-  final Color? markColor;
-
   final Widget? _slowPlane;
 
   /// Selects scroll notifications, matching the outer viewport by default.
@@ -125,7 +122,6 @@ class BullRefreshIndicator extends StatefulWidget {
     this.showProgress = true,
     this.fadeInProgress = true,
     required this.child,
-    this.markColor,
     this.notificationPredicate = defaultScrollNotificationPredicate,
     this.onStatusChange,
   }) : _slowPlane = null;
@@ -136,7 +132,6 @@ class BullRefreshIndicator extends StatefulWidget {
     required this.onRefresh,
     required this.showProgress,
     required this.child,
-    required this.markColor,
   }) : notificationPredicate = defaultScrollNotificationPredicate,
        fadeInProgress = true,
        onStatusChange = null;
@@ -152,7 +147,7 @@ class BullRefreshIndicator extends StatefulWidget {
 class BullRefreshIndicatorState extends State<BullRefreshIndicator>
     with SingleTickerProviderStateMixin {
   /// The minimum visual refresh period, separate from the callback's lifetime.
-  static const minimumVisibleDuration = BullRefreshMark.loopDuration;
+  static const minimumVisibleDuration = BullRefreshCubes.loopDuration;
 
   static const _armDistance = 80.0;
   static const _disarmDistance = 64.0;
@@ -169,7 +164,6 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
   );
 
   late final Ticker _ticker;
-  final _markFrame = ValueNotifier(0);
   late ScrollBehavior _scrollBehavior;
   RefreshIndicatorStatus? _status;
   Completer<void>? _pending;
@@ -196,7 +190,6 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
   Duration? _dragTime;
   BuildContext? _pullSource;
   AxisDirection _direction = AxisDirection.down;
-  BullRefreshInk _terminalInk = BullRefreshMark.solid;
 
   bool get _pulling =>
       _status == RefreshIndicatorStatus.drag ||
@@ -290,7 +283,6 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
       });
     }
     _ticker.dispose();
-    _markFrame.dispose();
     if (_pending case final pending? when !pending.isCompleted) {
       pending.complete();
     }
@@ -378,7 +370,6 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
     if (!_reducedMotion && _phaseAge < minimumVisibleDuration) {
       return;
     }
-    _terminalInk = _ink;
     _setStatus(RefreshIndicatorStatus.done);
     if (_reducedMotion && _status == RefreshIndicatorStatus.done) {
       _closeGap(0);
@@ -475,7 +466,6 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
 
   void _tick(Duration elapsed) {
     final previousOffset = _offset;
-    final previousInk = _ink;
     final step = elapsed - _lastTick;
     _lastTick = elapsed;
     _phaseAge += step;
@@ -509,9 +499,6 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
       _setStatus(null);
     } else if (_offset != previousOffset) {
       setState(() {});
-    } else if (_ink != previousInk) {
-      // Facet changes only affect the mark, not the viewport or semantics.
-      _markFrame.value++;
     }
     _syncTicker();
   }
@@ -731,30 +718,13 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
       ? 1
       : (_offset / _armDistance).clamp(0.0, 1.0);
 
-  BullRefreshInk get _ink {
-    if (_reducedMotion) return BullRefreshMark.solid;
-    return switch (_status) {
-      RefreshIndicatorStatus.drag ||
-      RefreshIndicatorStatus.armed ||
-      RefreshIndicatorStatus.canceled => BullRefreshMark.pullInk(_progress),
-      RefreshIndicatorStatus.refresh => BullRefreshMark.loopInk(_phaseAge),
-      RefreshIndicatorStatus.done => BullRefreshMark.recompose(
-        _terminalInk,
-        (_phaseAge.inMicroseconds / _recomposeTime.inMicroseconds).clamp(
-          0.0,
-          1.0,
-        ),
-      ),
-      _ => BullRefreshMark.solid,
-    };
-  }
-
-  Widget _feedback(Color markColor, double gap, String label) {
+  Widget _feedback(double gap, String label) {
     final reveal =
         !_reducedMotion &&
         (_pulling || _status == RefreshIndicatorStatus.canceled);
-    final width = 42 * (reveal ? .88 + .12 * _progress : 1.0);
-    final height = width / BullRefreshMark.aspectRatio;
+    final width =
+        BullRefreshCubes.defaultSize * (reveal ? .88 + .12 * _progress : 1.0);
+    final height = width;
     // Keep the existing mark fit and parallax geometry when a line is enabled.
     final lineHeight = widget.showProgress ? _refreshLineHeight : 0.0;
     final spacing = widget.showProgress ? _lineSpacing : 0.0;
@@ -803,17 +773,13 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
                     width: width * fit,
                     height: paintHeight,
                     child: RepaintBoundary(
-                      child: AnimatedBuilder(
-                        animation: _markFrame,
-                        builder: (_, _) => CustomPaint(
-                          key: const ValueKey('bull-refresh-mark'),
-                          painter: BullRefreshMark(
-                            color: markColor.withValues(
-                              alpha: markColor.a * fit,
-                            ),
-                            ink: _ink,
-                          ),
-                        ),
+                      child: BullRefreshCubes(
+                        key: const ValueKey('bull-refresh-cubes'),
+                        looping:
+                            _status == RefreshIndicatorStatus.refresh ||
+                            _status == RefreshIndicatorStatus.done,
+                        size: paintHeight,
+                        opacity: fit,
                       ),
                     ),
                   ),
@@ -865,24 +831,13 @@ class BullRefreshIndicatorState extends State<BullRefreshIndicator>
   Widget build(BuildContext context) {
     final label = MaterialLocalizations.of(context)
         .refreshIndicatorSemanticLabel;
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final background =
-        Scaffold.maybeOf(context)?.widget.backgroundColor ??
-        theme.scaffoldBackgroundColor;
-    final markColor =
-        widget.markColor ??
-        (ThemeData.estimateBrightnessForColor(background) ==
-                ThemeData.estimateBrightnessForColor(colors.surface)
-            ? colors.onSurface
-            : colors.onInverseSurface);
     final slowPlane = widget._slowPlane;
     final inset = slowPlane == null
         ? math.min(_offset, MediaQuery.paddingOf(context).top)
         : 0.0;
     final slowOffset = slowPlane == null ? 0.0 : _offset * .25;
     final gap = _offset - slowOffset - inset;
-    final feedback = _feedback(markColor, gap, label);
+    final feedback = _feedback(gap, label);
     final scrollable = BullRefreshScope(
       suppressProgress:
           _ownsProgress ||

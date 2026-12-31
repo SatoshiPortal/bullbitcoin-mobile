@@ -138,7 +138,7 @@ void main() {
       await tester.pumpWidget(_buildPage(cubit));
       await _openServers(tester);
 
-      expect(find.text('Fetch regtest defaults'), findsOneWidget);
+      expect(find.text('FETCH REGTEST DEFAULTS'), findsOneWidget);
     });
 
     testWidgets('hides Fetch defaults button for bitcoin network', (
@@ -153,7 +153,7 @@ void main() {
       await tester.pumpWidget(_buildPage(cubit));
       await _openServers(tester);
 
-      expect(find.text('Fetch regtest defaults'), findsNothing);
+      expect(find.text('FETCH REGTEST DEFAULTS'), findsNothing);
     });
 
     testWidgets('shows progress indicator when isCreating', (tester) async {
@@ -442,8 +442,8 @@ void main() {
       await tester.pumpWidget(buildMockPage(cubit));
       await _openServers(tester);
 
-      expect(find.text('Fetch regtest defaults'), findsOneWidget);
-      await tester.tap(find.text('Fetch regtest defaults'));
+      expect(find.text('FETCH REGTEST DEFAULTS'), findsOneWidget);
+      await tester.tap(find.text('FETCH REGTEST DEFAULTS'));
       await tester.pump();
 
       verify(() => cubit.fetchRegtestDefaults()).called(1);

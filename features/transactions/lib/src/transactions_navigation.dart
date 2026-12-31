@@ -65,10 +65,15 @@ final class TransactionDetailsTarget {
       Transaction(payjoin: final payjoin?) => TransactionDetailsTarget.payjoin(
         payjoin.id,
       ),
-      Transaction(order: final order?) => TransactionDetailsTarget.order(order),
+      Transaction(order: final order?) => TransactionDetailsTarget._(
+        TransactionsRoute.orderTransactionDetails,
+        'orderId',
+        order.orderId,
+        null,
+      ),
       _ => null,
     };
-    if (target == null || target._order != null) return target;
+    if (target == null) return null;
     return TransactionDetailsTarget._(
       target._route,
       target._parameter,
@@ -109,8 +114,8 @@ final class TransactionDetailsTarget {
   const TransactionDetailsTarget.orderSwap(String localId)
     : this._(TransactionsRoute.orderSwapTransactionDetails, 'localId', localId);
 
-  /// The order travels with the route, as a send's broadcast does, so the
-  /// status scene plays from the first frame while the details load.
+  /// A live flow's order travels with the route so its status renders at
+  /// once. History rows use [of] instead and are enriched as partial seeds.
   TransactionDetailsTarget.order(Order order)
     : _route = TransactionsRoute.orderTransactionDetails,
       _parameter = 'orderId',

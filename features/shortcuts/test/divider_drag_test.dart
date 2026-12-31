@@ -42,7 +42,7 @@ Future<void> dropAcrossDivider(
   TestGesture gesture, {
   required bool home,
 }) async {
-  final target = find.byKey(ValueKey(home ? 'support' : 'pay'));
+  final target = find.byKey(ValueKey(home ? 'exchange' : 'pay'));
   // These tiles lie immediately above/below the fixed separator.
   await gesture.moveTo(tester.getRect(target).center);
   await tester.pump(const Duration(milliseconds: 350));
@@ -78,6 +78,7 @@ void main() {
           storage: storage,
           warning: (_) {},
           exchangeVisible: Stream.value(true),
+          exchangeEntry: Stream.value(true),
         ),
       );
       final gesture = await holdLabel(tester, Shortcut.transfer);
@@ -88,7 +89,7 @@ void main() {
       );
       expect(storage.writes, 0);
       await dropAcrossDivider(tester, gesture, home: false);
-      expect(homeValue(storage.value), '["history","support"]');
+      expect(homeValue(storage.value), '["history","exchange"]');
       expect(
         ((jsonDecode(storage.value ?? '{}') as Map)['more'] as List).first,
         'transfer',
@@ -108,6 +109,7 @@ void main() {
         storage: storage,
         warning: (_) {},
         exchangeVisible: Stream.value(true),
+        exchangeEntry: Stream.value(true),
       ),
     );
     final gesture = await holdLabel(tester, Shortcut.pay);
@@ -115,7 +117,7 @@ void main() {
     expect(homeValue(storage.value), '["history","transfer","pay"]');
     expect(
       ((jsonDecode(storage.value ?? '{}') as Map)['more'] as List).first,
-      'support',
+      'exchange',
     );
     expect(storage.writes, 1);
   });
@@ -129,6 +131,7 @@ void main() {
         storage: storage,
         warning: (_) {},
         exchangeVisible: Stream.value(true),
+        exchangeEntry: Stream.value(true),
       );
       await openEditor(tester, facade);
       final l10n = localizations(tester);
@@ -144,7 +147,7 @@ void main() {
         expect(preview.take(4).map((w) => w.label), [
           l10n.history,
           l10n.transfer,
-          l10n.support,
+          l10n.quickActionTrade,
           l10n.more,
         ]);
       } finally {
@@ -163,6 +166,7 @@ void main() {
         storage: storage,
         warning: (_) {},
         exchangeVisible: Stream.value(true),
+        exchangeEntry: Stream.value(true),
       ),
     );
     final l10n = localizations(tester);
@@ -171,12 +175,12 @@ void main() {
     final preview = tester.widgetList<BullShortcut>(find.byType(BullShortcut));
     expect(preview.take(3).map((w) => w.label), [
       l10n.history,
-      l10n.support,
+      l10n.quickActionTrade,
       l10n.more,
     ]);
     gate.complete();
     await tester.pumpAndSettle();
-    expect(homeValue(storage.value), '["history","support"]');
+    expect(homeValue(storage.value), '["history","exchange"]');
   });
 
   testWidgets('reset Undo restores explicit Home and More ordering', (
@@ -185,7 +189,7 @@ void main() {
     largeView(tester);
     final original = jsonEncode({
       'home': ['transfer'],
-      'more': ['support', 'pay', 'map', 'toggleAmounts'],
+      'more': ['exchange', 'pay', 'map', 'toggleAmounts'],
     });
     final storage = _Storage()..value = original;
     await openEditor(
@@ -194,11 +198,12 @@ void main() {
         storage: storage,
         warning: (_) {},
         exchangeVisible: Stream.value(true),
+        exchangeEntry: Stream.value(true),
       ),
     );
     final l10n = localizations(tester);
     try {
-      await tester.tap(find.text(l10n.reset));
+      await tester.tap(find.text(l10n.reset.toUpperCase()));
       await tester.pumpAndSettle();
       expect(storage.value, isNull);
       await tester.tap(find.text(l10n.undo));
@@ -222,6 +227,7 @@ void main() {
           storage: storage,
           warning: (_) {},
           exchangeVisible: Stream.value(true),
+          exchangeEntry: Stream.value(true),
         ),
       );
       final divider = find.byKey(const ValueKey('shortcuts-divider'));
@@ -262,27 +268,31 @@ void main() {
               storage: _Storage(),
               warning: (_) {},
               exchangeVisible: Stream.value(true),
+              exchangeEntry: Stream.value(true),
             ),
             locale: Locale(locale),
           );
           final l10n = localizations(tester);
-          final support = find.byKey(const ValueKey('support'));
+          final exchange = find.byKey(const ValueKey('exchange'));
           expect(
-            find.descendant(of: support, matching: find.text(l10n.support)),
+            find.descendant(
+              of: exchange,
+              matching: find.text(l10n.quickActionTrade),
+            ),
             findsOneWidget,
           );
           final node = tester.getSemantics(
             find
                 .descendant(
-                  of: support,
+                  of: exchange,
                   matching: find.byType(Semantics),
                   matchRoot: true,
                 )
                 .first,
           );
-          expect(node.label, l10n.supportFull);
+          expect(node.label, l10n.quickActionTrade);
           expect(
-            find.descendant(of: support, matching: find.byType(BullIcon)),
+            find.descendant(of: exchange, matching: find.byType(BullIcon)),
             findsOneWidget,
           );
         } finally {
@@ -301,18 +311,19 @@ void main() {
           storage: storage,
           warning: (_) {},
           exchangeVisible: Stream.value(true),
+          exchangeEntry: Stream.value(true),
         ),
         locale: Locale(locale),
       );
       final l10n = localizations(tester);
-      await semanticMove(tester, Shortcut.support, l10n.moveDown);
+      await semanticMove(tester, Shortcut.exchange, l10n.moveDown);
       expect(homeValue(storage.value), '["history","transfer"]');
       expect(
         ((jsonDecode(storage.value ?? '{}') as Map)['more'] as List).first,
-        'support',
+        'exchange',
       );
-      await semanticMove(tester, Shortcut.support, l10n.moveUp);
-      expect(homeValue(storage.value), '["history","transfer","support"]');
+      await semanticMove(tester, Shortcut.exchange, l10n.moveUp);
+      expect(homeValue(storage.value), '["history","transfer","exchange"]');
       expect(storage.writes, 2);
     });
   }

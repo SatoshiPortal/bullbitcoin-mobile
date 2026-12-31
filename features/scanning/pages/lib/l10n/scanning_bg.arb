@@ -41,5 +41,8 @@
   "nfcFailed": "Опа! Нещо се обърка",
   "nfcInvalidData": "Не бяха намерени поддържани NFC данни",
   "broadcastSignedTxColdcardNfcSheetTitle": "Докоснете вашия Coldcard, за да получите подписаната транзакция през NFC",
-  "importColdcardScanNfcSheetTitle": "Докоснете вашия {deviceName}, за да импортирате описателя на портфейла през NFC"
+  "importColdcardScanNfcSheetTitle": "Докоснете вашия {deviceName}, за да импортирате описателя на портфейла през NFC",
+  "qrScanGallery": "Сканиране на изображение от галерията",
+  "qrScanTorch": "Фенерче",
+  "qrScanSwitchCamera": "Смяна на камерата"
 }

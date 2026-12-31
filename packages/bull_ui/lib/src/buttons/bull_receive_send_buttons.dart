@@ -66,6 +66,7 @@ class _ActionButton extends StatelessWidget {
       iconData: iconData,
       label: label,
       iconFirst: true,
+      uppercase: true,
       onPressed: onPressed,
     );
   }

@@ -75,7 +75,7 @@ void main() {
     controller.finish().then((_) => finished = true);
     await tester.pump();
     expect(find.text('READY'), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 2584));
+    await tester.pump(const Duration(milliseconds: 1999));
     expect(finished, isFalse);
     await tester.pump(const Duration(milliseconds: 1));
     expect(finished, isTrue);
@@ -162,7 +162,7 @@ void main() {
     controller.finish().then((_) => finished = true);
     await tester.pump();
     expect(find.text('READY'), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 2585));
+    await tester.pump(const Duration(milliseconds: 2000));
     expect(finished, isTrue);
     expect(controller.owners, isEmpty);
     expect(tester.hasRunningAnimations, isFalse);

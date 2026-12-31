@@ -968,7 +968,6 @@ void main() {
               openHome: (_) => fail('Unexpected navigation'),
               openCoins: (_, _) => fail('Unexpected navigation'),
               orderUnderReview: (_) => fail('Unexpected order'),
-              successImage: const AssetImage('unused-success'),
               child: const SendView(),
             ),
           ),
@@ -7729,6 +7728,7 @@ void main() {
           () => resolveLightningAddressUsecase.execute(
             lightningAddress: recipient,
             amountSat: any(named: 'amountSat'),
+            network: any(named: 'network'),
           ),
         );
       },
@@ -7781,6 +7781,7 @@ void main() {
         () => resolveLightningAddressUsecase.execute(
           lightningAddress: recipient,
           amountSat: 5000,
+          network: any(named: 'network'),
         ),
       ).thenAnswer((_) => (++attempt == 1 ? first : second).future);
 
@@ -7799,6 +7800,13 @@ void main() {
       await active;
       expect(cubit.state.failure, isA<SendInvalidPaymentRequestFailure>());
       expect(cubit.state.amountConfirmedClicked, isFalse);
+      verify(
+        () => resolveLightningAddressUsecase.execute(
+          lightningAddress: recipient,
+          amountSat: 5000,
+          network: entry.selectedWallet!.network,
+        ),
+      ).called(2);
     });
 
     test('validates scanned raw input before continuing', () async {
@@ -9132,43 +9140,27 @@ void main() {
       expect(cubit.state.boltzLockupAddress, isNull);
     });
 
-    test('Boltz unavailable without the opt-in surfaces a failure', () async {
+    test(
+      'Boltz unavailable surfaces the failure and never asks the exchange',
+      () async {
+        final cubit = buildCubit();
+        addTearDown(cubit.close);
+        stubRoute(SwapRoute.boltz);
+        stubCreate(const Err(boltz.SwapsBoltzUnavailableFailure()));
+        cubit.setStateForTest(lightningAmountState());
+
+        await cubit.onAmountConfirmed();
+
+        expect(cubit.state.failure, isA<SendSwapCreationFailure>());
+        expect(cubit.state.creatingSwap, isFalse);
+        verifyNoExchangeQuote();
+      },
+    );
+
+    test('a Boltz refusal never asks the exchange', () async {
       final cubit = buildCubit();
       addTearDown(cubit.close);
       stubRoute(SwapRoute.boltz);
-      stubCreate(const Err(boltz.SwapsBoltzUnavailableFailure()));
-      cubit.setStateForTest(lightningAmountState());
-
-      await cubit.onAmountConfirmed();
-
-      expect(cubit.state.failure, isA<SendSwapCreationFailure>());
-      expect(cubit.state.creatingSwap, isFalse);
-      verifyNoExchangeQuote();
-    });
-
-    test('falls back to the exchange when the user opted in', () async {
-      final cubit = buildCubit();
-      addTearDown(cubit.close);
-      stubRoute(SwapRoute.boltzWithExchangeFallback);
-      stubCreate(const Err(boltz.SwapsBoltzUnavailableFailure()));
-      stubExchangeQuoteFailure();
-      cubit.setStateForTest(lightningAmountState());
-
-      await cubit.onAmountConfirmed();
-
-      verify(
-        () => getSendSwapQuoteUsecase.execute(
-          wallet: any(named: 'wallet'),
-          amountSat: any(named: 'amountSat'),
-        ),
-      ).called(1);
-      expect(cubit.state.lightningSwap, isNull);
-    });
-
-    test('a Boltz refusal never falls back', () async {
-      final cubit = buildCubit();
-      addTearDown(cubit.close);
-      stubRoute(SwapRoute.boltzWithExchangeFallback);
       stubCreate(const Err(boltz.SwapsBoltzRejectedFailure()));
       cubit.setStateForTest(lightningAmountState());
 
@@ -9678,28 +9670,29 @@ void main() {
       expect(cubit.state.signedBitcoinPsbt, 'chain-signed');
     });
 
-    test('Boltz unavailable without the opt-in surfaces a failure', () async {
+    test(
+      'Boltz unavailable surfaces the failure and never asks the exchange',
+      () async {
+        final cubit = buildCubit();
+        addTearDown(cubit.close);
+        stubRoute(SwapRoute.boltz);
+        stubFees(fees);
+        stubCreateChain(const Err(boltz.SwapsBoltzUnavailableFailure()));
+        cubit.setStateForTest(crossChainState());
+
+        await cubit.handleChainSwap();
+
+        expect(cubit.state.failure, isA<SendSwapCreationFailure>());
+        expect(cubit.state.chainSwap, isNull);
+        expect(cubit.state.creatingSwap, isFalse);
+        verifyNoExchangeQuote();
+      },
+    );
+
+    test('the exchange route asks the exchange and never Boltz', () async {
       final cubit = buildCubit();
       addTearDown(cubit.close);
-      stubRoute(SwapRoute.boltz);
-      stubFees(fees);
-      stubCreateChain(const Err(boltz.SwapsBoltzUnavailableFailure()));
-      cubit.setStateForTest(crossChainState());
-
-      await cubit.handleChainSwap();
-
-      expect(cubit.state.failure, isA<SendSwapCreationFailure>());
-      expect(cubit.state.chainSwap, isNull);
-      expect(cubit.state.creatingSwap, isFalse);
-      verifyNoExchangeQuote();
-    });
-
-    test('falls back to the exchange when the user opted in', () async {
-      final cubit = buildCubit();
-      addTearDown(cubit.close);
-      stubRoute(SwapRoute.boltzWithExchangeFallback);
-      stubFees(fees);
-      stubCreateChain(const Err(boltz.SwapsBoltzUnavailableFailure()));
+      stubRoute(SwapRoute.exchange);
       stubExchangeQuoteFailure();
       cubit.setStateForTest(crossChainState());
 
@@ -9719,13 +9712,20 @@ void main() {
           destination: any(named: 'destination'),
         ),
       );
+      verifyNever(
+        () => createBitcoinToLiquidSwapUsecase.execute(
+          sendWalletId: any(named: 'sendWalletId'),
+          amountSat: any(named: 'amountSat'),
+          destination: any(named: 'destination'),
+        ),
+      );
       expect(cubit.state.chainSwap, isNull);
     });
 
-    test('a fee or limits preflight failure never falls back', () async {
+    test('a fee or limits preflight failure never asks the exchange', () async {
       final cubit = buildCubit();
       addTearDown(cubit.close);
-      stubRoute(SwapRoute.boltzWithExchangeFallback);
+      stubRoute(SwapRoute.boltz);
       stubFees(const Err(boltz.SwapsNetworkFailure()));
       cubit.setStateForTest(crossChainState());
 
@@ -9743,10 +9743,10 @@ void main() {
       );
     });
 
-    test('a Boltz refusal never falls back', () async {
+    test('a Boltz refusal never asks the exchange', () async {
       final cubit = buildCubit();
       addTearDown(cubit.close);
-      stubRoute(SwapRoute.boltzWithExchangeFallback);
+      stubRoute(SwapRoute.boltz);
       stubFees(fees);
       stubCreateChain(const Err(boltz.SwapsBoltzRejectedFailure()));
       cubit.setStateForTest(crossChainState());

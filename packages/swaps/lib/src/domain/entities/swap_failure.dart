@@ -66,6 +66,25 @@ final class SwapsRefundNotFinalFailure extends SwapsFailure {
   const SwapsRefundNotFinalFailure([super.logMessage]);
 }
 
+/// The user's own chain server does not list Boltz's lockup yet, or lists it
+/// unconfirmed when the claim waits for a confirmation: nothing was signed,
+/// and the claim is tried again.
+final class SwapsLockupNotVisibleFailure extends SwapsFailure {
+  final bool awaitingConfirmation;
+
+  const SwapsLockupNotVisibleFailure([super.logMessage])
+    : awaitingConfirmation = false;
+
+  const SwapsLockupNotVisibleFailure.awaitingConfirmation([super.logMessage])
+    : awaitingConfirmation = true;
+}
+
+/// Boltz's lockup is spent by a confirmed transaction that is not our claim:
+/// the claim can no longer be made and the swap was ended.
+final class SwapsServerLockupSpentFailure extends SwapsFailure {
+  const SwapsServerLockupSpentFailure([super.logMessage]);
+}
+
 /// No configured server (electrum or the swap backend) was reachable.
 final class SwapsNetworkFailure extends SwapsFailure {
   const SwapsNetworkFailure([super.logMessage]);
@@ -127,6 +146,12 @@ SwapsFailure classifySwapsFailure(Object error) {
     return const SwapsStorageFailure('swap id exists on both chains');
   }
   final message = error.toString();
+  if (error is BoltzApiException && error.failedWith(lockupTimeoutKinds)) {
+    return SwapsUnexpectedFailure(message);
+  }
+  if (error is BoltzApiException && error.failedWith(lockupUnderfundedKinds)) {
+    return SwapsInvalidLockupFailure(SwapLockupIssue.amountMismatch, message);
+  }
   final lower = message.toLowerCase();
   if (lower.contains('no default bitcoin wallet seed')) {
     return SwapsMasterKeyUnavailableFailure(message);

@@ -29,11 +29,11 @@ sourceSets {
 }
 
 dependencies {
-    implementation 'com.google.crypto.tink:tink-android:1.21.0'
+    implementation 'com.google.crypto.tink:tink-android:1.24.0'
     implementation 'net.sf.kxml:kxml2:2.3.0'
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'net.sf.kxml:kxml2:2.3.0'
-    testImplementation 'com.google.crypto.tink:tink-android:1.21.0'
+    testImplementation 'com.google.crypto.tink:tink-android:1.24.0'
 }
 
 java {

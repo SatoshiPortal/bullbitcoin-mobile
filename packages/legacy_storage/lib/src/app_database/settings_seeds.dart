@@ -13,7 +13,7 @@ class SettingsSeeds {
             id: 1,
             environment: 'mainnet',
             bitcoinUnit: 'sats',
-            startAmountsInFiat: false,
+            startAmountsInFiat: true,
             language: 'unitedStatesEnglish',
             currency: 'USD',
             hideAmounts: false,

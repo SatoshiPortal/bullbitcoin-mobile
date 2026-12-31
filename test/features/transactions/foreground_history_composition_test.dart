@@ -110,7 +110,10 @@ void main() {
         openBuy: (_) {},
         refreshWallets: (_) async {},
         accelerateOrder: (_, _) => const SizedBox(),
+        withdrawInstantly: (_, _) {},
         showReceipt: (_, _) {},
+        claimVoucher: (_, _) async {},
+        reviewOrder: (_, _) async {},
         accelerateWalletTransaction: (_, _) {},
         addressViewer: (_, {required style, required color}) =>
             const SizedBox(),

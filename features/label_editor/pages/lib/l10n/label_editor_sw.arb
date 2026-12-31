@@ -26,5 +26,12 @@
   "bip329LabelsDescription": "Ingiza au hamisha lebo za pochi ukitumia muundo wa kawaida wa BIP329.",
   "bip329LabelsExportButton": "Hamisha Lebo",
   "bip329LabelsImportButton": "Ingiza Lebo",
-  "bip329LabelsTitle": "Lebo za BIP329"
+  "bip329LabelsTitle": "Lebo za BIP329",
+  "labelsManageTitle": "Lebo",
+  "labelsNewLabelHint": "Lebo mpya",
+  "labelsAdd": "Ongeza",
+  "labelsDone": "Imekamilika",
+  "labelsYourLabels": "Lebo zako",
+  "labelsChangeFailed": "Lebo haikuweza kuhifadhiwa. Jaribu tena.",
+  "labelsRemoveLabel": "Ondoa {label}"
 }

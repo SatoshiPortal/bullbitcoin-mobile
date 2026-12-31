@@ -8,7 +8,8 @@ import 'package:swaps/swaps.dart'
         SwapServerCredentials,
         SwapsBoltzRejectedFailure,
         SwapsBoltzUnavailableFailure,
-        SwapsFailure;
+        SwapsFailure,
+        ZeroConfPolicy;
 import 'package:bull_ui/bull_ui.dart'
     show BullAsyncStatus, BullButton, BullSwitch, bullUiLocalizationsDelegates;
 import 'package:swap_pages/swap_pages.dart'
@@ -33,6 +34,12 @@ class _MockAutoSwapSettingsCubit extends Mock
 void main() {
   late _MockSwapSettingsCubit cubit;
 
+  setUpAll(() => registerFallbackValue(const ZeroConfPolicy()));
+
+  Finder switchNamed(String label) => find.byWidgetPredicate(
+    (widget) => widget is BullSwitch && widget.semanticLabel == label,
+  );
+
   Future<void> pump(
     WidgetTester tester,
     SwapSettingsState state, {
@@ -46,8 +53,7 @@ void main() {
       () => cubit.stream,
     ).thenAnswer((_) => StreamController<SwapSettingsState>.broadcast().stream);
     when(() => cubit.close()).thenAnswer((_) async {});
-    when(() => cubit.setExchangeFallbackEnabled(any()))
-        .thenAnswer((_) async {});
+    when(() => cubit.setZeroConf(any())).thenAnswer((_) async {});
     final autoswap = _MockAutoSwapSettingsCubit();
     when(() => autoswap.state).thenReturn(autoswapState);
     when(() => autoswap.stream)
@@ -79,13 +85,14 @@ void main() {
       tester,
       const SwapSettingsState(
         loaded: true,
+        developerMode: true,
         swapServerEnvironment: NetworkEnv.mainnet,
       ),
     );
     when(() => cubit.checkSwapServer()).thenAnswer((_) async => null);
     await tester.tap(find.text('Swap server'));
     await tester.pumpAndSettle();
-    final connectionTest = find.widgetWithText(BullButton, 'Test connection');
+    final connectionTest = find.widgetWithText(BullButton, 'TEST CONNECTION');
     expect(tester.widget<BullButton>(connectionTest).disabled, isFalse);
     final fields = find.byType(TextField);
     for (final (index, value) in [
@@ -142,6 +149,27 @@ void main() {
     );
   }
 
+  for (final developerMode in [false, true]) {
+    testWidgets('basic authentication is offered only in developer mode '
+        '(developerMode: $developerMode)', (tester) async {
+      await pump(
+        tester,
+        SwapSettingsState(
+          loaded: true,
+          developerMode: developerMode,
+          swapServerEnvironment: NetworkEnv.mainnet,
+        ),
+      );
+      await tester.tap(find.text('Swap server'));
+      await tester.pumpAndSettle();
+
+      final matcher = developerMode ? findsOneWidget : findsNothing;
+      expect(find.text('Username'), matcher);
+      expect(find.text('Password'), matcher);
+      expect(find.byType(TextField), findsNWidgets(developerMode ? 3 : 1));
+    });
+  }
+
   testWidgets('stored credentials do not follow an edited server address', (
     tester,
   ) async {
@@ -149,6 +177,7 @@ void main() {
       tester,
       SwapSettingsState(
         loaded: true,
+        developerMode: true,
         swapServerEnvironment: NetworkEnv.mainnet,
         swapServer: SwapServer.mainnetDefault.withCredentials(
           const SwapServerCredentials(username: 'bull', password: 'secret'),
@@ -170,7 +199,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('bull'), findsNothing);
-    final save = find.text('Save');
+    final save = find.text('SAVE');
     await tester.ensureVisible(save);
     await tester.tap(save);
     await tester.pumpAndSettle();
@@ -213,12 +242,12 @@ void main() {
 
       await tester.tap(find.text('Swap server'));
       await tester.pumpAndSettle();
-      final testConnection = find.text('Test connection');
+      final testConnection = find.text('TEST CONNECTION');
       await tester.ensureVisible(testConnection);
       await tester.tap(testConnection);
       await tester.pump();
 
-      expect(find.text('Testing…'), findsOneWidget);
+      expect(find.text('TESTING…'), findsOneWidget);
       expect(find.byType(SwapServerTestContent), findsOneWidget);
       expect(
         find.widgetWithText(BullAsyncStatus, SwapServer.mainnetDefault.host),
@@ -232,49 +261,107 @@ void main() {
       expect(find.text(title), findsOneWidget);
       expect(find.text(detail), findsOneWidget);
       expect(find.text(SwapServer.mainnetDefault.host), findsWidgets);
-      expect(find.text('Test connection'), findsOneWidget);
+      expect(find.text('TEST CONNECTION'), findsOneWidget);
     });
   }
 
-  testWidgets('the provider override is offered only in dev mode', (
+  testWidgets('the swap provider is offered to every user', (tester) async {
+    await pump(tester, const SwapSettingsState(loaded: true));
+    when(() => cubit.setRouteOverride(SwapRouteOverride.exchange))
+        .thenAnswer((_) async {});
+    expect(find.text('Swap provider'), findsOneWidget);
+    expect(find.text('Boltz'), findsOneWidget);
+    expect(find.text('Trusted provider'), findsNothing);
+    await tester.tap(find.text('Swap provider'));
+    await tester.pumpAndSettle();
+    expect(find.text('Trusted provider'), findsOneWidget);
+    await tester.tap(find.text('Trusted provider'));
+    await tester.pumpAndSettle();
+    verify(() => cubit.setRouteOverride(SwapRouteOverride.exchange)).called(1);
+  });
+
+  testWidgets('the stored exchange choice is shown as the trusted provider', (
     tester,
   ) async {
-    await pump(tester, const SwapSettingsState(loaded: true));
-    expect(find.text('Provider override'), findsNothing);
-
     await pump(
       tester,
-      const SwapSettingsState(loaded: true, devModeEnabled: true),
+      const SwapSettingsState(
+        loaded: true,
+        routeOverride: SwapRouteOverride.exchange,
+      ),
     );
-    when(() => cubit.setRouteOverride(SwapRouteOverride.boltzOnly))
-        .thenAnswer((_) async {});
-    expect(find.text('Provider override'), findsOneWidget);
-    expect(find.text('Boltz only'), findsNothing);
-    await tester.tap(find.text('Provider override'));
-    await tester.pumpAndSettle();
-    expect(find.text('Boltz only'), findsOneWidget);
-    await tester.tap(find.text('Boltz only'));
-    await tester.pumpAndSettle();
-    verify(() => cubit.setRouteOverride(SwapRouteOverride.boltzOnly)).called(1);
+
+    expect(find.text('Trusted provider'), findsOneWidget);
+    expect(find.text('Boltz'), findsNothing);
   });
 
-  testWidgets('the fallback switch turns the fallback on', (tester) async {
+  testWidgets('there is no fallback switch', (tester) async {
     await pump(tester, const SwapSettingsState(loaded: true));
 
-    await tester.tap(find.byType(Switch));
-    await tester.pump();
-
-    verify(() => cubit.setExchangeFallbackEnabled(true)).called(1);
+    expect(switchNamed('Fallback swap provider'), findsNothing);
+    expect(find.text('Auto'), findsNothing);
   });
 
-  testWidgets('the switch is inert until the stored value is known', (
+  testWidgets('the provider is not offered until the stored value is known', (
     tester,
   ) async {
     await pump(tester, const SwapSettingsState());
 
-    await tester.tap(find.byType(Switch));
-    await tester.pump();
+    expect(find.text('Swap provider'), findsNothing);
+    verifyNever(() => cubit.setRouteOverride(SwapRouteOverride.exchange));
+  });
 
-    verifyNever(() => cubit.setExchangeFallbackEnabled(any()));
+  testWidgets('turning bitcoin zero-conf on asks first and stores it only '
+      'once the risk is accepted', (tester) async {
+    await pump(tester, const SwapSettingsState(loaded: true));
+    final bitcoin = switchNamed('Accept unconfirmed Bitcoin payments');
+    await tester.ensureVisible(bitcoin);
+
+    await tester.tap(bitcoin);
+    await tester.pumpAndSettle();
+    expect(find.text('Accept unconfirmed payments?'), findsOneWidget);
+    verifyNever(() => cubit.setZeroConf(any()));
+
+    await tester.tap(find.text('KEEP IT OFF'));
+    await tester.pumpAndSettle();
+    verifyNever(() => cubit.setZeroConf(any()));
+
+    await tester.tap(bitcoin);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ACCEPT THE RISK'));
+    await tester.pumpAndSettle();
+    verify(() => cubit.setZeroConf(const ZeroConfPolicy(bitcoin: true)))
+        .called(1);
+  });
+
+  testWidgets('turning liquid zero-conf off needs no warning', (tester) async {
+    await pump(tester, const SwapSettingsState(loaded: true));
+    final liquid = switchNamed('Accept unconfirmed Liquid payments');
+    await tester.ensureVisible(liquid);
+
+    await tester.tap(liquid);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Accept unconfirmed payments?'), findsNothing);
+    verify(() => cubit.setZeroConf(const ZeroConfPolicy(liquid: false)))
+        .called(1);
+  });
+
+  testWidgets('turning liquid zero-conf back on asks first', (tester) async {
+    await pump(
+      tester,
+      const SwapSettingsState(
+        loaded: true,
+        zeroConf: ZeroConfPolicy(liquid: false),
+      ),
+    );
+    final liquid = switchNamed('Accept unconfirmed Liquid payments');
+    await tester.ensureVisible(liquid);
+
+    await tester.tap(liquid);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Accept unconfirmed payments?'), findsOneWidget);
+    verifyNever(() => cubit.setZeroConf(any()));
   });
 }

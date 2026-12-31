@@ -86,22 +86,6 @@ void main() {
     });
   }
 
-  test('the Exchange home row is created on first use and closed', () async {
-    final exchange = owner.exchangeShortcuts;
-
-    expect(exchange, same(owner.exchangeShortcuts));
-    expect(exchange.state.surface, ShortcutsSurface.exchange);
-    expect(exchange.state.defaults, ShortcutsSurface.exchange.defaults);
-    // Wallet Home's sources stay untouched: the Exchange home needs none.
-    expect(trading.counts, (0, 0, 0));
-    await exchange.load();
-    expect(storage.reads, [ShortcutsSurface.exchange.storageKey]);
-
-    await owner.close();
-    expect(exchange.isClosed, isTrue);
-    expect(() => owner.exchangeShortcuts, throwsStateError);
-  });
-
   test('preload reads choices once after visibility', () async {
     final pending = owner.preload();
     expect(storage.reads, isEmpty);

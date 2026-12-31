@@ -22,17 +22,12 @@ void main() {
   test('persists and removes an ordered selection', () async {
     final storage = MemoryStorage();
     final repository = ShortcutsRepositoryImpl(storage);
-    final selection = ShortcutSelection(
-      ShortcutsSurface.wallet.actions.toList().reversed,
-    );
+    final selection = ShortcutSelection(Shortcut.values.reversed);
     expect(await repository.save(selection), isA<Ok<void, ShortcutsFailure>>());
     final result = await repository.load();
     expect(result, isA<Ok<ShortcutSelection?, ShortcutsFailure>>());
     final loaded = (result as Ok<ShortcutSelection?, ShortcutsFailure>).value;
-    expect(
-      loaded?.actions,
-      ShortcutsSurface.wallet.actions.toList().reversed.toList(),
-    );
+    expect(loaded?.actions, Shortcut.values.reversed.toList());
     expect(await repository.reset(), isA<Ok<void, ShortcutsFailure>>());
     expect(storage.value, isNull);
   });

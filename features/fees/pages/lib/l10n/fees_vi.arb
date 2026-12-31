@@ -23,5 +23,17 @@
   "feeSourceElectrumDescription": "Phí ước tính từ máy chủ Electrum của bạn.",
   "feeSourceMempoolDescription": "Mức phí theo thời gian thực từ máy chủ Mempool của bạn (Ví › Máy chủ).",
   "feeSourceRetry": "Thử lại",
-  "feeSourceTitle": "Nguồn ước tính phí"
+  "feeSourceTitle": "Nguồn ước tính phí",
+  "sendCustomTotalMode": "Tổng (sats)",
+  "sendCustomRateMode": "Mức phí (sat/vB)",
+  "sendUseThisFee": "Dùng mức phí này",
+  "sendCustomMinimumRate": "Tối thiểu {rate} sat/vB.",
+  "sendCustomMinimumTotal": "Tối thiểu {amount} sats ({rate} sat/vB).",
+  "sendCustomSizeUnavailable": "Hãy nhập số tiền trước để tính kích thước giao dịch.",
+  "sendCustomInvalid": "Hãy nhập mức phí hợp lệ.",
+  "sendCustomSubOne": "Giao dịch dưới 1 sat/vB có thể mất nhiều thời gian hơn để xác nhận.",
+  "sendEdit": "Sửa",
+  "sendFeeTimeFast": "~10 phút",
+  "sendFeeCustom": "Tùy chỉnh",
+  "sendNetworkFees": "Phí mạng"
 }

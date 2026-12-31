@@ -34,13 +34,12 @@ final class _LogSettingsView extends StatelessWidget {
     onDelete: () => showConfirmDeleteLogsBottomSheet(context),
     filter: BlocBuilder<LogsCubit, LogsState>(
       buildWhen: (previous, current) =>
-          previous.query != current.query ||
           previous.severities != current.severities ||
           previous.startDate != current.startDate ||
           previous.endDate != current.endDate,
       builder: (context, state) => LogsFilterButton(
+        key: const ValueKey('logs-filter'),
         active:
-            state.query.isNotEmpty ||
             state.severities.isNotEmpty ||
             state.startDate != null ||
             state.endDate != null,

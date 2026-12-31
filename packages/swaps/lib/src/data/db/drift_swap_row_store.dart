@@ -19,8 +19,13 @@ class DriftSwapRowStore implements SwapRowStore {
   String _code(Network network) => _networkCode(network);
 
   @override
+  /// Writes the whole row. A null field clears its column: an upsert of the
+  /// row class alone would leave a column untouched where the model holds
+  /// null, and a cleared claim, txid or pending lockup would stay stored.
   Future<void> store(SwapModel swapModel) async {
-    await _db.into(_db.swaps).insertOnConflictUpdate(swapModel.toSqlite());
+    await _db
+        .into(_db.swaps)
+        .insertOnConflictUpdate(swapModel.toSqlite().toCompanion(false));
   }
 
   /// Migration-only write: inserts the row when absent and never overwrites
@@ -148,6 +153,12 @@ class SwapRowMapper {
           receiveAddress: swap.receiveAddress,
           receiveTxid: swap.receiveTxid,
           wasDirectPayment: swap.wasDirectPayment,
+          preimageSent: swap.preimageSent,
+          pendingClaimTx: swap.pendingClaimTx,
+          pendingClaimTxid: swap.pendingClaimTxid,
+          pendingClaimFee: swap.pendingClaimFee,
+          pendingClaimAddress: swap.pendingClaimAddress,
+          pendingClaimFailedBroadcasts: swap.pendingClaimFailedBroadcasts,
           completionTime: swap.completionTime,
           boltzFees: swap.boltzFees,
           lockupFees: swap.lockupFees,
@@ -229,6 +240,13 @@ class SwapRowMapper {
           lockupFees: swap.lockupFees,
           claimFees: swap.claimFees,
           refundFees: swap.refundFees,
+          preimageSent: swap.preimageSent,
+          serverLockupSeen: swap.serverLockupSeen,
+          pendingClaimTx: swap.pendingClaimTx,
+          pendingClaimTxid: swap.pendingClaimTxid,
+          pendingClaimFee: swap.pendingClaimFee,
+          pendingClaimAddress: swap.pendingClaimAddress,
+          pendingClaimFailedBroadcasts: swap.pendingClaimFailedBroadcasts,
           serverNetworkFees: swap.serverNetworkFees,
           expectedOnchainAmount: swap.expectedOnchainAmount,
           recovered: swap.recovered,
@@ -255,6 +273,13 @@ extension SwapModelToSqliteX on SwapModel {
           receiveAddress: swap.receiveAddress,
           receiveTxid: swap.receiveTxid,
           wasDirectPayment: swap.wasDirectPayment,
+          preimageSent: swap.preimageSent,
+          serverLockupSeen: false,
+          pendingClaimTx: swap.pendingClaimTx,
+          pendingClaimTxid: swap.pendingClaimTxid,
+          pendingClaimFee: swap.pendingClaimFee,
+          pendingClaimAddress: swap.pendingClaimAddress,
+          pendingClaimFailedBroadcasts: swap.pendingClaimFailedBroadcasts,
           completionTime: swap.completionTime,
           boltzFees: swap.boltzFees,
           lockupFees: swap.lockupFees,
@@ -288,6 +313,9 @@ extension SwapModelToSqliteX on SwapModel {
           claimFees: swap.claimFees,
           refundFees: swap.refundFees,
           wasDirectPayment: false,
+          preimageSent: false,
+          serverLockupSeen: false,
+          pendingClaimFailedBroadcasts: 0,
           recovered: swap.recovered,
           provider: swap.provider,
         );
@@ -316,6 +344,13 @@ extension SwapModelToSqliteX on SwapModel {
           lockupFees: swap.lockupFees,
           claimFees: swap.claimFees,
           refundFees: swap.refundFees,
+          preimageSent: swap.preimageSent,
+          serverLockupSeen: swap.serverLockupSeen,
+          pendingClaimTx: swap.pendingClaimTx,
+          pendingClaimTxid: swap.pendingClaimTxid,
+          pendingClaimFee: swap.pendingClaimFee,
+          pendingClaimAddress: swap.pendingClaimAddress,
+          pendingClaimFailedBroadcasts: swap.pendingClaimFailedBroadcasts,
           serverNetworkFees: swap.serverNetworkFees,
           expectedOnchainAmount: swap.expectedOnchainAmount,
           wasDirectPayment: false,

@@ -1,9 +1,8 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:logs_pages/logs_pages.dart'
-    show LogsFilterContent, showLogsSettingsSheet;
+    show LogsFilterContent, LogsLocalizations, showLogsSettingsSheet;
 import 'package:bull_ui/testing.dart';
-import 'package:flutter/widgets.dart'
-    show Builder, Container, TextEditingController;
+import 'package:flutter/widgets.dart' show Builder, Container;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show MaterialApp, ThemeData;
 
@@ -11,11 +10,12 @@ void main() {
   testWidgets(
     'LogsFilterContent relies on BullBottomSheet for its grab handle',
     (tester) async {
-      final controller = TextEditingController();
-      addTearDown(controller.dispose);
       await tester.pumpWidget(
         MaterialApp(
-          localizationsDelegates: bullUiLocalizationsDelegates,
+          localizationsDelegates: [
+            LogsLocalizations.delegate,
+            ...bullUiLocalizationsDelegates,
+          ],
           theme: ThemeData(
             extensions: testBullExtensions,
             textTheme: testBullTypography.toTextTheme(),
@@ -25,23 +25,21 @@ void main() {
               label: 'Open filters',
               onPressed: () => showLogsSettingsSheet(
                 context,
-                LogsFilterContent(
-                  severities: const [],
+                LogsFilterContent<int>(
+                  severities: const {},
+                  selectedSeverities: const {},
+                  onSeverities: (_) {},
                   dateLabel: 'Date',
                   onDate: () {},
-                  clearDateLabel: 'Clear',
                   onClearDate: null,
-                  controller: controller,
-                  query: '',
-                  onQuery: (_) {},
-                  searchHint: 'Search',
+                  onReset: null,
                 ),
               ),
             ),
           ),
         ),
       );
-      await tester.tap(find.text('Open filters'));
+      await tester.tap(find.text('OPEN FILTERS'));
       await tester.pumpAndSettle();
       final handles = find.byWidgetPredicate(
         (widget) =>

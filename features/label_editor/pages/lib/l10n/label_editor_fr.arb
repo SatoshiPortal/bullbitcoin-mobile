@@ -46,5 +46,12 @@
   "bip329LabelsTitle": "Étiquettes",
   "systemLabelArkExpiryPayout": "Versement d’expiration Ark",
   "systemLabelArkAutoswap": "Transfert automatique Ark",
-  "systemLabelArkExitFee": "Frais de sortie d’urgence"
+  "systemLabelArkExitFee": "Frais de sortie d’urgence",
+  "labelsManageTitle": "Étiquettes",
+  "labelsNewLabelHint": "Nouvelle étiquette",
+  "labelsAdd": "Ajouter",
+  "labelsDone": "Terminé",
+  "labelsYourLabels": "Vos étiquettes",
+  "labelsChangeFailed": "L'étiquette n'a pas pu être enregistrée. Réessayez.",
+  "labelsRemoveLabel": "Retirer {label}"
 }

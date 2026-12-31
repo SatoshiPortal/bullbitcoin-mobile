@@ -104,6 +104,7 @@ class ReceiveLightningQrFrame extends StatelessWidget {
               onClose: () => Navigator.of(sheetContext).pop(),
               pending: false,
               total: receiveFixtureAmount(totalFee),
+              transferFeePercent: variant == 'high-fees' ? 6 : 0.25,
               fees: [
                 (
                   kind: ReceiveFeeKind.transfer,
@@ -116,8 +117,6 @@ class ReceiveLightningQrFrame extends StatelessWidget {
               ],
               referenceKind: ReceiveFeeReferenceKind.swapId,
               reference: _reference,
-              onCopyReference: () =>
-                  copyReceiveFixture(sheetContext, _reference),
             ),
           ),
         ),

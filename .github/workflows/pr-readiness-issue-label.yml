@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   recheck:
+    if: ${{ github.event.action == 'closed' || github.event.action == 'reopened' || github.event.label.name == 'ready' }}
     runs-on: ubuntu-latest
     steps:
       # The checkout is only the trusted workflow revision; no pull request

@@ -410,11 +410,11 @@
   "txDetailsFromWallet": "Z peněženky {wallet}",
   "txDetailsFeeDetails": "Podrobnosti o poplatcích",
   "txDetailsTotalFees": "Celkové poplatky",
-  "txDetailsLockupNetworkFee": "Síťový poplatek za uzamčení",
+  "txDetailsLockupNetworkFee": "Síťový poplatek do swapu",
   "txDetailsRefundNetworkFee": "Síťový poplatek za vrácení",
   "txDetailsFeeExplanation": "Zobrazené poplatky se týkají této platby.",
-  "txDetailsExpectedCredit": "Očekávané připsání",
-  "txDetailsOriginalFunding": "Původní financování",
+  "swapReviewAmountToReceive": "Částka k přijetí",
+  "swapReviewAmountToSend": "Částka k odeslání",
   "txDetailsLoading": "Načítání",
   "transactionLabelReceiveNetworkFee": "Obdržet Síťový poplatek",
   "transactionLabelServerNetworkFees": "Server Síťové poplatky",
@@ -430,5 +430,18 @@
   "sendTo": "V",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  }
+  },
+  "swapSettingsZeroConfHeading": "Nepotvrzené swapy",
+  "swapSettingsZeroConfLiquidLabel": "Přijímat nepotvrzené platby Liquid",
+  "swapSettingsZeroConfLiquidDescription": "Dokončit swap do Liquid, jakmile je platba poskytovatele swapu vidět, bez čekání na její potvrzení.",
+  "swapSettingsZeroConfBitcoinLabel": "Přijímat nepotvrzené platby Bitcoin",
+  "swapSettingsZeroConfBitcoinDescription": "Dokončit swap do Bitcoinu, jakmile je platba poskytovatele swapu vidět, bez čekání na její potvrzení.",
+  "swapSettingsZeroConfWarningTitle": "Přijímat nepotvrzené platby?",
+  "swapSettingsZeroConfWarningMessage": "Váš swap se dokončí dříve, než je platba poskytovatele swapu potvrzena. Dokud není potvrzena, může být tato platba ještě nahrazena a mohli byste přijít o prostředky swapu.",
+  "swapSettingsZeroConfWarningConfirm": "Přijmout riziko",
+  "swapSettingsZeroConfWarningCancel": "Nechat vypnuté",
+  "swapReviewTotalToSend": "Celkem k odeslání",
+  "swapRescueOwnLockupLabel": "Odeslali jste",
+  "swapRescueProviderLockupLabel": "Drženo pro vás",
+  "swapReviewQuoteAdjustment": "Změna kurzu"
 }

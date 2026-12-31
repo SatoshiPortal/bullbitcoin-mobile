@@ -83,7 +83,7 @@ void main() {
             'first frame after a revocation it was not listening for',
       );
       expect(find.text('Capture protection unavailable'), findsOneWidget);
-      expect(find.text('Retry'), findsOneWidget);
+      expect(find.text('RETRY'), findsOneWidget);
     },
   );
 

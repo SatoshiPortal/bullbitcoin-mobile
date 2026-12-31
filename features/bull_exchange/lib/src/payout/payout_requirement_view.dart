@@ -11,13 +11,13 @@ import 'package:exchange/steps.dart';
 class PayoutRequirementView extends StatelessWidget {
   const PayoutRequirementView({
     super.key,
-    required this.title,
+    this.title,
     required this.running,
     required this.onEvent,
     required this.onBack,
   });
 
-  final String title;
+  final String? title;
   final RequirementsRunning running;
 
   /// The flow's back event, on every requirement page.
@@ -183,6 +183,28 @@ class PayoutRequirementView extends StatelessWidget {
   }
 }
 
+/// The Interac page while the order its answer belongs to is created (Sell):
+/// the answer as given, locked, with the loading bar under the top bar, so
+/// Continue does not fall back to the recipients before the review opens.
+class InteracSubmittingView extends StatelessWidget {
+  const InteracSubmittingView({
+    super.key,
+    required this.evidence,
+    required this.onBack,
+  });
+
+  final InteracSecurityEvidence evidence;
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) => _InteracView(
+    state: InteracAnswered(evidence),
+    onEvent: (_) {},
+    onBack: onBack,
+    submitting: true,
+  );
+}
+
 /// The Interac security question and answer: prefilled from the recipient,
 /// checked by the step on Continue (3–40 characters, answer letters, digits
 /// and hyphens).
@@ -191,11 +213,16 @@ class _InteracView extends StatefulWidget {
     required this.state,
     required this.onEvent,
     required this.onBack,
+    this.submitting = false,
   });
 
   final InteracSecurityState state;
   final void Function(InteracSecurityEvent event) onEvent;
   final VoidCallback onBack;
+
+  /// The order this answer belongs to is being created: the fields are
+  /// locked and the loading bar runs under the top bar.
+  final bool submitting;
 
   @override
   State<_InteracView> createState() => _InteracViewState();
@@ -229,107 +256,110 @@ class _InteracViewState extends State<_InteracView> {
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
-    final state = widget.state;
-    final editing = switch (state) {
+    final type = context.bullType;
+    final editing = switch (widget.state) {
       final InteracEditing editing => editing,
       InteracAnswered() => null,
     };
     final problem = editing?.problem?.toTranslated(context);
-    return BullScaffold(
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            BullTopBar(
-              title: context.loc.withdrawInteracSecurityDetailsTitle,
-              onBack: widget.onBack,
+    final saveAsDefault = switch (widget.state) {
+      InteracEditing(:final saveAsDefault) => saveAsDefault,
+      InteracAnswered(:final evidence) => evidence.saveAsDefault,
+    };
+    final submitting = widget.submitting;
+    Widget label(String text) => Padding(
+      padding: const EdgeInsets.only(bottom: BullSpacing.xs),
+      child: Text(
+        text.toUpperCase(),
+        style: type.sectionLabel.copyWith(color: colors.text),
+      ),
+    );
+    void continuePressed() => widget.onEvent(const InteracContinuePressed());
+    // Field Manual form page (prototype `ex-pay-security`): a line on why the
+    // answer matters, the two fields, the default choice, the action pinned.
+    return BullPageShell(
+      title: context.loc.withdrawInteracSecurityDetailsTitle,
+      onBack: widget.onBack,
+      progress: BullFadingLinearProgress(trigger: submitting),
+      bodyPadding: const EdgeInsets.fromLTRB(
+        BullSpacing.page,
+        BullSpacing.sm,
+        BullSpacing.page,
+        BullSpacing.lg,
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            context.loc.withdrawInteracSecurityIntro,
+            style: type.body.copyWith(color: colors.textMuted),
+          ),
+          const Gap(BullSpacing.md),
+          label(context.loc.recipientsFieldSecurityQuestion),
+          BullInputText(
+            controller: _question,
+            value: _question.text,
+            semanticLabel: context.loc.recipientsFieldSecurityQuestion,
+            maxLength: 40,
+            maxLines: 1,
+            disabled: submitting,
+            onChanged: (text) => widget.onEvent(InteracQuestionTyped(text)),
+          ),
+          const Gap(BullSpacing.md),
+          label(context.loc.recipientsFieldSecurityAnswer),
+          BullInputText(
+            controller: _answer,
+            value: _answer.text,
+            semanticLabel: context.loc.recipientsFieldSecurityAnswer,
+            maxLength: 40,
+            maxLines: 1,
+            disabled: submitting,
+            enableSuggestions: false,
+            autocorrect: false,
+            smartDashesType: SmartDashesType.disabled,
+            smartQuotesType: SmartQuotesType.disabled,
+            onChanged: (text) => widget.onEvent(InteracAnswerTyped(text)),
+            onDone: (_) => continuePressed(),
+          ),
+          // Right under the answer's counter; the row keeps its 48 dp target.
+          // The whole row toggles; it reads as one checkbox named by its text.
+          MergeSemantics(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: editing == null
+                  ? null
+                  : () => widget.onEvent(
+                      InteracSaveAsDefaultSet(save: !saveAsDefault),
+                    ),
+              child: BullListRow(
+                title: context.loc.withdrawInteracSaveAsDefault,
+                density: BullListRowDensity.compact,
+                padding: EdgeInsets.zero,
+                leading: BullCheckbox(
+                  checked: saveAsDefault,
+                  disabled: editing == null,
+                  onChanged: (checked) =>
+                      widget.onEvent(InteracSaveAsDefaultSet(save: checked)),
+                ),
+              ),
             ),
-            Expanded(
-              child: BullScrollableColumn(
-                padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  BullText(
-                    context.loc.recipientsFieldSecurityQuestion,
-                    style: context.bullType.body.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
-                    color: colors.text,
-                  ),
-                  const Gap(8),
-                  BullInputText(
-                    controller: _question,
-                    value: _question.text,
-                    maxLength: 40,
-                    maxLines: 1,
-                    onChanged: (text) =>
-                        widget.onEvent(InteracQuestionTyped(text)),
-                  ),
-                  const Gap(20),
-                  BullText(
-                    context.loc.recipientsFieldSecurityAnswer,
-                    style: context.bullType.body.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
-                    color: colors.text,
-                  ),
-                  const Gap(8),
-                  BullInputText(
-                    controller: _answer,
-                    value: _answer.text,
-                    maxLength: 40,
-                    maxLines: 1,
-                    enableSuggestions: false,
-                    autocorrect: false,
-                    smartDashesType: SmartDashesType.disabled,
-                    smartQuotesType: SmartQuotesType.disabled,
-                    onChanged: (text) =>
-                        widget.onEvent(InteracAnswerTyped(text)),
-                    onDone: (_) =>
-                        widget.onEvent(const InteracContinuePressed()),
-                  ),
-                  const Gap(16),
-                  Row(
-                    children: [
-                      BullCheckbox(
-                        checked: editing?.saveAsDefault ?? false,
-                        onChanged: (checked) => widget.onEvent(
-                          InteracSaveAsDefaultSet(save: checked),
-                        ),
-                      ),
-                      const Gap(8),
-                      Expanded(
-                        child: BullText(
-                          context.loc.withdrawInteracSaveAsDefault,
-                          style: context.bullType.body,
-                          color: colors.text,
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (problem != null) ...[
-                    const Gap(16),
-                    BullText(
-                      problem,
-                      style: context.bullType.label.copyWith(
-                        fontWeight: FontWeight.w400,
-                      ),
-                      color: colors.error,
-                    ),
-                  ],
-                  const Spacer(),
-                  const Gap(24),
-                  BullButton.primary(
-                    label: context.loc.recipientsContinue,
-                    onPressed: editing == null
-                        ? null
-                        : () => widget.onEvent(const InteracContinuePressed()),
-                  ),
-                ],
+          ),
+          if (problem != null) ...[
+            const Gap(BullSpacing.sm),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                problem,
+                style: type.label.copyWith(color: colors.error),
               ),
             ),
           ],
-        ),
+        ],
+      ),
+      footer: BullButton.primary(
+        label: context.loc.recipientsContinue,
+        uppercase: true,
+        onPressed: editing == null ? null : continuePressed,
       ),
     );
   }

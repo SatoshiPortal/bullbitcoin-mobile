@@ -27,6 +27,7 @@ void main() {
 
   setUp(() {
     orders = _Orders();
+    when(() => orders.listActiveCached()).thenAnswer((_) async => const Ok([]));
     notifications = StreamController.broadcast();
     refreshes = StreamController.broadcast();
     exchange = exchangeForTesting(
@@ -48,9 +49,9 @@ void main() {
 
   test('loads, and reloads on a refresh request', () async {
     var reads = 0;
-    when(() => orders.listActive()).thenAnswer((_) async {
+    when(() => orders.listActiveAuthorized()).thenAnswer((_) async {
       reads++;
-      return Ok([limitOrder()]);
+      return Ok(limitSnapshot([limitOrder()]));
     });
     final bloc = list();
     addTearDown(bloc.close);
@@ -66,9 +67,9 @@ void main() {
     'cancel all goes through the gate once and reads the list again',
     () async {
       var reads = 0;
-      when(() => orders.listActive()).thenAnswer((_) async {
+      when(() => orders.listActiveAuthorized()).thenAnswer((_) async {
         reads++;
-        return Ok(reads == 1 ? [limitOrder()] : <LimitOrder>[]);
+        return Ok(limitSnapshot(reads == 1 ? [limitOrder()] : []));
       });
       when(() => orders.cancelAll()).thenAnswer((_) async => const Ok([]));
       final bloc = list();

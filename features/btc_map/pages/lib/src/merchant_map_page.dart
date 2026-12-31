@@ -41,10 +41,13 @@ class MerchantMapPage extends StatelessWidget {
         flexibleSpace: BullTopBar(
           title: loc.merchantMapTitle,
           onBack: onBack,
-          onAction: onFilter,
-          actionIcon: onFilter == null ? null : BullIcons.tune,
-          actionTooltip: onFilter == null ? null : loc.merchantMapFilterTooltip,
-          actionBadge: filterActive,
+          trailing: onFilter == null
+              ? null
+              : BullFilterButton(
+                  tooltip: loc.merchantMapFilterTooltip,
+                  active: filterActive,
+                  onPressed: onFilter,
+                ),
         ),
       ),
       body: Stack(

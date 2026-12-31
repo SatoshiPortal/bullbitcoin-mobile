@@ -177,7 +177,7 @@ void main() {
       AppColors.dark.primaryText,
     );
 
-    await tester.tap(find.text('Open menu'));
+    await tester.tap(find.text('OPEN MENU'));
     await tester.pumpAndSettle();
     expect(
       tester.widget<Text>(find.text('Option A')).style?.color,

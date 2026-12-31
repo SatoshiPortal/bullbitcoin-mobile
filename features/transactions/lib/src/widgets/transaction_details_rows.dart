@@ -3,6 +3,7 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:transactions_pages/transactions_pages.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:label_editor/label_editor.dart' show displayedLabel;
 import 'package:mempool/mempool.dart';
 import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
@@ -159,7 +160,7 @@ class TransactionDetailsRowsBuilder {
         if (payment.detailsSourceDebitSat case final debit?)
           TransactionDetailsAmountRow(
             label: source == null
-                ? const TransactionDetailsLabel.kind(.originalFunding)
+                ? const TransactionDetailsLabel.kind(.amountSent)
                 : TransactionDetailsLabel.fromNamedWallet(source),
             amount: TransactionDetailsAmount.sats(
               debit,
@@ -221,10 +222,10 @@ class TransactionDetailsRowsBuilder {
                 ),
           model.isRefund
               ? loc.transactionDetailLabelRefunded
-              : swap.status.displayName(context),
+              : swap.shownStatus.displayName(context),
           tone: model.isRefund || swap.swapCompleted
               ? BullStatusTone.success
-              : _swapTone(swap.status),
+              : _swapTone(swap.shownStatus),
         ),
       if (orderSwap != null) ...[
         if (_present(txId) || !_present(orderRef))
@@ -316,11 +317,11 @@ class TransactionDetailsRowsBuilder {
           _copy(
             context,
             const TransactionDetailsLabel.kind(.addressNotes),
-            label.label,
+            displayedLabel(context, label.label),
             shorten: false,
           ),
       if (payment.feeSummary(pendingFeeSat: pending?.feeSat) case final fees?)
-        _feeRow(fees),
+        _feeRow(context, fees),
     ].whereType<TransactionDetailsRowItem>().toList();
   }
 
@@ -383,9 +384,7 @@ class TransactionDetailsRowsBuilder {
       if (order.payinMethod != OrderPaymentMethod.unknown)
         _text(
           context,
-          model.isExpiredUnfundedBuy
-              ? const TransactionDetailsLabel.kind(.payWith)
-              : const TransactionDetailsLabel.kind(.payinMethod),
+          const TransactionDetailsLabel.kind(.payinMethod),
           order.payinMethod.toTranslated(context),
         ),
       if (order.payoutMethod != OrderPaymentMethod.unknown)
@@ -396,7 +395,7 @@ class TransactionDetailsRowsBuilder {
         ),
       if (model.orderHeroLeg == DetailsOrderLeg.payin)
         TransactionDetailsAmountRow(
-          label: const TransactionDetailsLabel.kind(.recipientAmount),
+          label: const TransactionDetailsLabel.kind(.payoutAmount),
           amount: price(order.payoutAmount, order.payoutCurrency),
         )
       else if (order is! FiatPaymentOrder)
@@ -431,6 +430,19 @@ class TransactionDetailsRowsBuilder {
           payment.originCedula,
         ),
       ],
+      ...switch (order) {
+        SellOrder(:final claveDeRastreo, :final cepLink) ||
+        FiatPaymentOrder(:final claveDeRastreo, :final cepLink) ||
+        WithdrawOrder(:final claveDeRastreo, :final cepLink) => [
+          _copy(
+            context,
+            const TransactionDetailsLabel.kind(.claveDeRastreo),
+            claveDeRastreo,
+          ),
+          _cepLink(context, cepLink),
+        ],
+        _ => const <TransactionDetailsRowItem?>[],
+      },
       if (rate case (final amount, final currency))
         TransactionDetailsAmountRow(
           label: TransactionDetailsLabel.text(
@@ -441,24 +453,35 @@ class TransactionDetailsRowsBuilder {
     ];
   }
 
-  TransactionDetailsRowItem _feeRow(TransactionFeeSummary summary) {
+  TransactionDetailsRowItem _feeRow(
+    BuildContext context,
+    TransactionFeeSummary summary,
+  ) {
     final payment = model.payment;
     final fees = summary.lines;
     TransactionDetailsAmount amount(int sats) => TransactionDetailsAmount.sats(
       sats,
       sign: sats < 0 ? BullAmountSign.credit : BullAmountSign.debit,
+      fiat: actions.watchFiatAmount?.call(context, sats.abs()),
     );
     return TransactionDetailsFeeRow(
       fees: [
         for (final fee in fees)
-          (label: _feeLabel(fee.fee), amount: amount(fee.sats)),
+          (
+            label: fee.fee == DetailsFee.service || fee.fee == DetailsFee.swap
+                ? TransactionDetailsLabel.transferFee(
+                    percent: summary.serviceFeePercent,
+                  )
+                : _feeLabel(fee.fee),
+            amount: amount(fee.sats),
+          ),
       ],
       afterTotal: [
         if (payment.sourceDebitSat case final source?)
           (
             label: model.transaction?.swap != null && !model.isRefund
                 ? const TransactionDetailsLabel.kind(.lockupAmount)
-                : const TransactionDetailsLabel.kind(.originalFunding),
+                : const TransactionDetailsLabel.kind(.amountSent),
             amount: TransactionDetailsAmount.sats(
               source,
               sign: BullAmountSign.debit,
@@ -475,7 +498,7 @@ class TransactionDetailsRowsBuilder {
         if (payment.originalDestinationQuoteSat case final quote?
             when model.isRefund)
           (
-            label: const TransactionDetailsLabel.kind(.destinationQuote),
+            label: const TransactionDetailsLabel.kind(.amountToReceive),
             amount: TransactionDetailsAmount.sats(quote),
           ),
         if (payment.lightningInvoiceSat case final value?)
@@ -560,7 +583,6 @@ class TransactionDetailsRowsBuilder {
     if (!transactionId && explorer == null && share == null) {
       return _copy(context, label, value);
     }
-    final loc = context.loc;
     return TransactionDetailsIdentifierRow(
       label: label,
       value: value,
@@ -578,25 +600,40 @@ class TransactionDetailsRowsBuilder {
                 ),
                 (false, _, _) => await links.address(value, network: explorer),
               };
-              if (result case Ok(:final value)) {
-                if (await launchUrl(
-                  value,
-                  mode: LaunchMode.externalApplication,
-                )) {
-                  return;
-                }
-              }
-              if (context.mounted) {
-                BullSnackBar.show(
-                  context,
-                  message: loc.transactionDetailLoadError,
-                );
-              }
+              if (!context.mounted) return;
+              await _openLink(context, switch (result) {
+                Ok(:final value) => value,
+                Err() => null,
+              });
             },
       onShare: share == null
           ? null
           : () => shareTransactionIdentifier(context, value, share: share),
     );
+  }
+
+  /// The receipt opens outside the app, so only a secure link is offered.
+  TransactionDetailsRowItem? _cepLink(BuildContext context, String? value) {
+    final link = Uri.tryParse(value ?? '');
+    if (link == null || !link.isScheme('https')) return null;
+    return TransactionDetailsLinkRow(
+      label: const TransactionDetailsLabel.kind(.cepLink),
+      value: context.loc.transactionOrderSeeCepReceipt,
+      onTap: () => _openLink(context, link),
+    );
+  }
+
+  Future<void> _openLink(BuildContext context, Uri? link) async {
+    if (link != null &&
+        await launchUrl(link, mode: LaunchMode.externalApplication)) {
+      return;
+    }
+    if (context.mounted) {
+      BullSnackBar.show(
+        context,
+        message: context.loc.transactionDetailLoadError,
+      );
+    }
   }
 
   TransactionDetailsRowItem? _text(

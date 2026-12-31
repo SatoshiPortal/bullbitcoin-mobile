@@ -27,18 +27,6 @@
   "@transactionDetailLabelSwapFees": {
     "description": "Label for swap fees"
   },
-  "transactionSwapDescLnSendPending": "A tua troca foi iniciada. Estamos a transmitir a transação em cadeia para bloquear os seus fundos.",
-  "@transactionSwapDescLnSendPending": {
-    "description": "Description for pending Lightning send swap"
-  },
-  "transactionStatusTransferFailed": "Falha no swap",
-  "@transactionStatusTransferFailed": {
-    "description": "Status label for failed transfers"
-  },
-  "transactionSwapDescChainPending": "Seu swap foi criado, mas ainda não foi iniciado.",
-  "@transactionSwapDescChainPending": {
-    "description": "Description for pending chain swap"
-  },
   "autoswapAlwaysBlockEnabledInfo": "Quando ativado, os auto swaps com taxas acima do limite definido serão sempre bloqueados",
   "@autoswapAlwaysBlockEnabledInfo": {
     "description": "Info text when always block is enabled"
@@ -54,10 +42,6 @@
   "globalDefaultBitcoinWalletLabel": "Bitcoin seguro",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
-  },
-  "transactionStatusSwapExpired": "Swap Expirou",
-  "@transactionStatusSwapExpired": {
-    "description": "Status label for expired swaps"
   },
   "receiveServerNetworkFees": "Taxas de rede do servidor",
   "@receiveServerNetworkFees": {
@@ -152,14 +136,6 @@
   "@sendErrorSwapFeesNotLoaded": {
     "description": "Error when swap fee information is unavailable"
   },
-  "transactionSwapDescLnSendFailed": "Houve um problema com a tua troca. Os seus fundos serão devolvidos automaticamente à sua carteira.",
-  "@transactionSwapDescLnSendFailed": {
-    "description": "Description for failed Lightning send swap"
-  },
-  "transactionSwapDescLnSendDefault": "A tua troca está em andamento. Este processo é automatizado e pode levar algum tempo para ser concluído.",
-  "@transactionSwapDescLnSendDefault": {
-    "description": "Default description for Lightning send swap"
-  },
   "testBackupDefaultWallets": "Carteiras padrão",
   "@testBackupDefaultWallets": {
     "description": "Label shown when testing the default wallets"
@@ -167,10 +143,6 @@
   "okButton": "ESTÁ BEM",
   "@okButton": {
     "description": "Button to dismiss coming soon message"
-  },
-  "transactionSwapDescChainFailed": "Ocorreu um problema com seu swap. Entre em contato com o suporte se os fundos não forem devolvidos em até 24 horas.",
-  "@transactionSwapDescChainFailed": {
-    "description": "Description for failed chain swap"
   },
   "receiveSendNetworkFee": "Enviar Taxa de rede",
   "@receiveSendNetworkFee": {
@@ -208,10 +180,6 @@
   "@autoswapRecipientWalletInfoText": {
     "description": "Help text explaining wallet selection"
   },
-  "transactionSwapDescLnSendExpired": "Esta troca expirou. Os seus fundos serão automaticamente devolvidos à sua carteira.",
-  "@transactionSwapDescLnSendExpired": {
-    "description": "Description for expired Lightning send swap"
-  },
   "receiveNote": "Nota",
   "@receiveNote": {
     "description": "Label for adding a note to a receive transaction"
@@ -248,10 +216,6 @@
         "type": "String"
       }
     }
-  },
-  "transactionSwapDescLnReceiveExpired": "Esta troca expirou. Quaisquer fundos enviados serão automaticamente devolvidos ao remetente.",
-  "@transactionSwapDescLnReceiveExpired": {
-    "description": "Description for expired Lightning receive swap"
   },
   "physicalBackupTitle": "Backup físico",
   "@physicalBackupTitle": {
@@ -318,10 +282,6 @@
   "@broadcastSignedTxPasteHint": {
     "description": "Hint text for paste input field"
   },
-  "transactionStatusTransferInProgress": "Swap em andamento",
-  "@transactionStatusTransferInProgress": {
-    "description": "Status label for transfers in progress"
-  },
   "walletDeletionErrorDefaultWallet": "Você não pode excluir uma carteira padrão.",
   "@walletDeletionErrorDefaultWallet": {
     "description": "Error message when attempting to delete a default wallet"
@@ -343,17 +303,9 @@
   "@swapAvailableBalance": {
     "description": "Available balance label"
   },
-  "transactionSwapDescLnSendCompleted": "O pagamento Lightning foi enviado com sucesso! A tua troca já está completa.",
-  "@transactionSwapDescLnSendCompleted": {
-    "description": "Description for completed Lightning send swap"
-  },
   "swapProgressRefundInProgress": "Reembolso do swap em andamento",
   "@swapProgressRefundInProgress": {
     "description": "Refund in progress status"
-  },
-  "transactionDetailTransferProgress": "Progresso do swap",
-  "@transactionDetailTransferProgress": {
-    "description": "Title for ongoing transfer details"
   },
   "allSeedViewOldWallets": "Carteiras antigas ({count})",
   "@allSeedViewOldWallets": {
@@ -428,10 +380,6 @@
   "coreScreensAmountLabel": "Montante",
   "@coreScreensAmountLabel": {
     "description": "Label for amount field"
-  },
-  "transactionSwapInfoClaimableTransfer": "O swap será concluído automaticamente em alguns segundos. Se não for, você pode tentar uma reivindicação manual clicando no botão \"Retry Swap Claim\".",
-  "@transactionSwapInfoClaimableTransfer": {
-    "description": "Additional info for claimable transfers"
   },
   "receiveSwapId": "ID do balanço",
   "@receiveSwapId": {
@@ -550,10 +498,6 @@
   "@swapTransferRefundedTitle": {
     "description": "Title when swap has been refunded"
   },
-  "transactionSwapDescChainExpired": "Este swap expirou. Seus fundos serão devolvidos automaticamente à sua carteira.",
-  "@transactionSwapDescChainExpired": {
-    "description": "Description for expired chain swap"
-  },
   "fiatCurrencySettingsLabel": "Moeda de Fiat",
   "@fiatCurrencySettingsLabel": {
     "description": "The label for the button to access the fiat currency settings"
@@ -561,10 +505,6 @@
   "sendTransferFee": "Taxa de swap",
   "@sendTransferFee": {
     "description": "Label for total swap transfer fee"
-  },
-  "transactionSwapDescLnReceiveDefault": "A tua troca está em andamento. Este processo é automatizado e pode levar algum tempo para ser concluído.",
-  "@transactionSwapDescLnReceiveDefault": {
-    "description": "Default description for Lightning receive swap"
   },
   "coreScreensConfirmButton": "Confirmação",
   "@coreScreensConfirmButton": {
@@ -683,10 +623,6 @@
   "@swapErrorAmountExceedsMaximum": {
     "description": "Error when amount is above maximum swap limit"
   },
-  "transactionSwapDescChainRefundable": "O swap será reembolsado. Seus fundos serão devolvidos automaticamente à sua carteira.",
-  "@transactionSwapDescChainRefundable": {
-    "description": "Description for refundable chain swap"
-  },
   "settingsCurrencyTitle": "Moeda",
   "@settingsCurrencyTitle": {
     "description": "Title for the currency settings section in the settings menu"
@@ -694,10 +630,6 @@
   "coreSwapsChainCompletedSuccess": "O swap foi concluído com sucesso.",
   "@coreSwapsChainCompletedSuccess": {
     "description": "Status message for successfully completed chain swap"
-  },
-  "transactionSwapDescChainClaimable": "A transação de bloqueio foi confirmada. Agora você está reivindicando os fundos para concluir seu swap.",
-  "@transactionSwapDescChainClaimable": {
-    "description": "Description for claimable chain swap"
   },
   "sendSats": "sats",
   "@sendSats": {
@@ -742,10 +674,6 @@
   "bitboxScreenDefaultWalletLabel": "Carteira de BitBox",
   "@bitboxScreenDefaultWalletLabel": {
     "description": "Default label for imported BitBox wallet"
-  },
-  "transactionSwapDescChainCompleted": "Seu swap foi concluído com sucesso! Os fundos já devem estar disponíveis na sua carteira.",
-  "@transactionSwapDescChainCompleted": {
-    "description": "Description for completed chain swap"
   },
   "autoswapInfoRemindLater": "Lembra-me mais tarde",
   "@autoswapInfoRemindLater": {
@@ -976,10 +904,6 @@
   "@passphraseLabel": {
     "description": "Label for optional passphrase input field"
   },
-  "transactionSwapInfoClaimableSwap": "A troca será concluída automaticamente dentro de alguns segundos. Se não, você pode tentar uma reivindicação manual clicando no botão \"Retentar Swap Claim\".",
-  "@transactionSwapInfoClaimableSwap": {
-    "description": "Additional info for claimable swaps"
-  },
   "autoswapMaxFeeInfo": "Se a taxa total do swap ficar acima da porcentagem definida, o auto swap será bloqueado",
   "@autoswapMaxFeeInfo": {
     "description": "Info tooltip for max fee field"
@@ -995,10 +919,6 @@
   "autoswapAlwaysBlockLabel": "Sempre bloquear altas taxas",
   "@autoswapAlwaysBlockLabel": {
     "description": "Label for toggle to always block high fee transfers"
-  },
-  "transactionStatusTransferCompleted": "Swap concluído",
-  "@transactionStatusTransferCompleted": {
-    "description": "Status label for completed transfers"
   },
   "appStartupErrorTitle": "Erro de inicialização",
   "@appStartupErrorTitle": {
@@ -1043,14 +963,6 @@
   "confirmLogoutMessage": "Tem a certeza de que deseja fazer login na sua conta Bull Bitcoin? Você precisará fazer login novamente para acessar recursos de troca.",
   "@confirmLogoutMessage": {
     "description": "Confirmation message explaining logout consequences"
-  },
-  "transactionSwapInfoRefundableTransfer": "Este swap será reembolsado automaticamente em alguns segundos. Se não for, você pode tentar um reembolso manual clicando no botão \"Retry Swap Refund\".",
-  "@transactionSwapInfoRefundableTransfer": {
-    "description": "Additional info for refundable transfers"
-  },
-  "transactionSwapDescLnReceiveCompleted": "Sua troca foi concluída com sucesso! Os fundos devem agora estar disponíveis na sua carteira.",
-  "@transactionSwapDescLnReceiveCompleted": {
-    "description": "Description for completed Lightning receive swap"
   },
   "addressViewChangeAddressesComingSoon": "Mudar endereços em breve",
   "@addressViewChangeAddressesComingSoon": {
@@ -1174,10 +1086,6 @@
   "@addressCardBalanceLabel": {
     "description": "Label for the balance field in address card"
   },
-  "transactionSwapInfoRefundableSwap": "Esta troca será reembolsada automaticamente dentro de alguns segundos. Se não, você pode tentar um reembolso manual clicando no botão \"Restaurar Swap Refund\".",
-  "@transactionSwapInfoRefundableSwap": {
-    "description": "Additional info for refundable swaps"
-  },
   "testBackupLastBackupTest": "Último teste de backup: {timestamp}",
   "@testBackupLastBackupTest": {
     "description": "Shows timestamp of last physical backup test",
@@ -1190,10 +1098,6 @@
   "sendTypeSwap": "Swap",
   "@sendTypeSwap": {
     "description": "Send type name for Lightning swap transactions"
-  },
-  "transactionSwapDescChainDefault": "Seu swap está em andamento. Este processo é automatizado e pode levar algum tempo para ser concluído.",
-  "@transactionSwapDescChainDefault": {
-    "description": "Default description for chain swap"
   },
   "receiveBitcoin": "Bitcoin",
   "@receiveBitcoin": {
@@ -1258,10 +1162,6 @@
   "autoswapRecipientWalletPlaceholder": "Selecione uma carteira Bitcoin",
   "@autoswapRecipientWalletPlaceholder": {
     "description": "Dropdown placeholder text when no wallet is selected"
-  },
-  "transactionSwapInfoChainDelay": "Swaps on-chain podem levar algum tempo para serem concluídos devido aos tempos de confirmação da blockchain.",
-  "@transactionSwapInfoChainDelay": {
-    "description": "Additional info about chain transfer delays"
   },
   "swapProgressCompletedMessage": "Uau, você esperou! O swap foi concluído com sucesso.",
   "@swapProgressCompletedMessage": {
@@ -1433,10 +1333,6 @@
   "@replaceByFeeErrorFeeRateTooLow": {
     "description": "Error message when new fee rate is not high enough"
   },
-  "transactionStatusTransferExpired": "Swap expirado",
-  "@transactionStatusTransferExpired": {
-    "description": "Status label for expired transfers"
-  },
   "autoswapWarningDescription": "Autoswap garante que você não manter acidentalmente muito dinheiro na carteira de pagamento instantânea, que não é seguro para armazenamento a longo prazo.",
   "@autoswapWarningDescription": {
     "description": "Description text at the top of the autoswap warning bottom sheet"
@@ -1470,10 +1366,6 @@
   "sendErrorBalanceTooLowForMinimum": "Equilíbrio demasiado baixo para uma quantidade mínima de swap",
   "@sendErrorBalanceTooLowForMinimum": {
     "description": "Error when balance is below minimum required for swap"
-  },
-  "transactionStatusSwapFailed": "Swap Failed",
-  "@transactionStatusSwapFailed": {
-    "description": "Status label for failed swaps"
   },
   "addressLabel": "Endereço: ",
   "@addressLabel": {
@@ -1523,10 +1415,6 @@
   "coreScreensConfirmTransfer": "Confirmar swap",
   "@coreScreensConfirmTransfer": {
     "description": "Title for confirm transfer action"
-  },
-  "transactionSwapDescLnReceiveFailed": "Houve um problema com a tua troca. Por favor, contacte o suporte se os fundos não tiverem sido devolvidos dentro de 24 horas.",
-  "@transactionSwapDescLnReceiveFailed": {
-    "description": "Description for failed Lightning receive swap"
   },
   "autoswapWarningSettingsLink": "Leve-me para configurações de auto-despertar",
   "@autoswapWarningSettingsLink": {
@@ -1633,10 +1521,6 @@
   "@swapProgressPendingMessage": {
     "description": "Pending transfer message"
   },
-  "transactionSwapDescLnReceiveClaimable": "A transação em cadeia foi confirmada. Estamos agora a reivindicar os fundos para completar a sua troca.",
-  "@transactionSwapDescLnReceiveClaimable": {
-    "description": "Description for claimable Lightning receive swap"
-  },
   "sendErrorInsufficientBalanceForPayment": "Não saldo suficiente para cobrir este pagamento",
   "@sendErrorInsufficientBalanceForPayment": {
     "description": "Error when wallet balance is insufficient for payment"
@@ -1713,10 +1597,6 @@
   "sendErrorBuildFailed": "Não foi possível preparar este pagamento. Tente novamente.",
   "@sendErrorBuildFailed": {
     "description": "Error title when transaction build fails"
-  },
-  "transactionDetailSwapProgress": "Progresso de balanço",
-  "@transactionDetailSwapProgress": {
-    "description": "Title for ongoing swap details"
   },
   "autoswapSaveButton": "Salvar",
   "@autoswapSaveButton": {
@@ -1807,10 +1687,6 @@
   "@transactionNoteHint": {
     "description": "Hint text for note input field"
   },
-  "transactionSwapStatusSwapStatus": "Estado do balanço",
-  "@transactionSwapStatusSwapStatus": {
-    "description": "Header for swap status section"
-  },
   "bip85Mnemonic": "Mnemónica",
   "@bip85Mnemonic": {
     "description": "Label for mnemonic type entropy"
@@ -1856,10 +1732,6 @@
   "@backupKeySeparationWarning": {
     "description": "Warning about storing backup key and file separately"
   },
-  "transactionSwapDescLnReceivePending": "A tua troca foi iniciada. Estamos à espera de um pagamento a ser recebido na Rede Lightning.",
-  "@transactionSwapDescLnReceivePending": {
-    "description": "Description for pending Lightning receive swap"
-  },
   "bip85Title": "BIP85 Entropias Deterministas",
   "@bip85Title": {
     "description": "AppBar title for BIP85 entropy derivation screen"
@@ -1873,7 +1745,6 @@
     "description": "Button to derive next hex entropy"
   },
   "transactionHistoryTitle": "Histórico de transações",
-  "exportTransactionsDescription": "Exporte todas as transações da sua carteira (Bitcoin, Liquid, Lightning e swaps) como arquivo CSV. Filtre opcionalmente por intervalo de datas.",
   "walletDetailsWalletFingerprintLabel": "Carteira digital",
   "@walletDetailsWalletFingerprintLabel": {
     "description": "Label for the wallet fingerprint field in wallet details"
@@ -1885,10 +1756,6 @@
   "backupKeyWarningMessage": "Atenção: Tenha cuidado onde você salvar a chave de backup.",
   "@backupKeyWarningMessage": {
     "description": "Warning message about backup key storage"
-  },
-  "transactionSwapStatusTransferStatus": "Status do swap",
-  "@transactionSwapStatusTransferStatus": {
-    "description": "Header for transfer status section"
   },
   "oopsSomethingWentWrong": "Oops! Algo correu mal",
   "bip85NoDefaultWalletError": "Nenhuma carteira Bitcoin padrão encontrada. Por favor, defina uma carteira padrão e tente novamente.",
@@ -2098,5 +1965,6 @@
   "walletSpendBusy": "A carteira está ocupada. Tente novamente em instantes.",
   "walletDetailLiquidNote": "Para gastar. Guarde suas economias em bitcoin.",
   "walletDetailLiquidWhy": "Por quê?",
-  "walletDetailConsolidationHint": "Muitas saídas podem deixar a carteira instável."
+  "walletDetailConsolidationHint": "Muitas saídas podem deixar a carteira instável.",
+  "sendTotalDebited": "Total enviado"
 }

@@ -14,10 +14,10 @@ BullExchangeScene _scene(
 }) {
   final legs = switch (kind) {
     BullExchangeKind.buy => [
+      BullExchangeLeg.payin,
       BullExchangeLeg.seal,
-      BullExchangeLeg.seal,
+      if (!lightning) BullExchangeLeg.seal,
       BullExchangeLeg.payout,
-      if (!lightning) BullExchangeLeg.payout,
     ],
     _ => [
       BullExchangeLeg.payin,
@@ -26,12 +26,7 @@ BullExchangeScene _scene(
       BullExchangeLeg.payout,
     ],
   };
-  return BullExchangeScene(
-    kind: kind,
-    wallet: wallet,
-    legs: legs,
-    broadcastSteps: lightning ? const {} : const {1},
-  );
+  return BullExchangeScene(kind: kind, wallet: wallet, legs: legs);
 }
 
 BullPaymentProgress _progress(
@@ -54,6 +49,7 @@ Future<Uint8List> _paint(
   BullPaymentPhase phase, {
   bool incoming = false,
   double elapsed = 3,
+  double? sentElapsed,
   bool reduced = false,
   ui.Image? mark,
 }) async {
@@ -83,6 +79,7 @@ Future<Uint8List> _paint(
       ends: const ['SOURCE', 'DESTINATION'],
     ),
     reduced: reduced,
+    sentElapsed: sentElapsed,
   );
   final picture = recorder.endRecording();
   final image = await picture.toImage(336, 696);
@@ -107,6 +104,37 @@ int _count(Uint8List bytes, ui.Color color) {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test(
+    'an expired order is stopped by a clock, not the failure square',
+    () async {
+      const wallet = BullExchangeWallet.bitcoin;
+      final scene = _scene(BullExchangeKind.sell, wallet);
+      final expired = BullExchangeScene(
+        kind: scene.kind,
+        wallet: wallet,
+        legs: scene.legs,
+        expired: true,
+      );
+      expect(expired, isNot(scene));
+      final failed = await _paint(
+        _progress(scene, completed: 0, failedAt: 0),
+        BullPaymentPhase.failed,
+      );
+      for (final reduced in [false, true]) {
+        final stopped = await _paint(
+          _progress(expired, completed: 0, failedAt: 0),
+          BullPaymentPhase.failed,
+          reduced: reduced,
+        );
+        expect(stopped, isNot(failed));
+        expect(
+          _count(stopped, PaymentAnimationPalette.standard.failure),
+          greaterThan(0),
+        );
+      }
+    },
+  );
 
   group('painter smoke', () {
     for (final kind in BullExchangeKind.values) {
@@ -245,19 +273,38 @@ void main() {
       },
     );
 
-    test('success draws the success tick', () async {
+    test("green marks the user's own part, then the payout", () async {
       final scene = _scene(
         BullExchangeKind.pay,
         BullExchangeWallet.lightning,
         lightning: true,
       );
-      final done = await _paint(
-        _progress(scene, completed: 3),
-        BullPaymentPhase.success,
-        reduced: true,
+      Future<int> green(int completed, BullPaymentPhase phase) async => _count(
+        await _paint(
+          _progress(scene, completed: completed),
+          phase,
+          reduced: true,
+        ),
+        PaymentAnimationPalette.standard.success,
       );
-      final green = PaymentAnimationPalette.standard.success;
-      expect(_count(done, green), greaterThan(300));
+      expect(await green(0, BullPaymentPhase.sending), 0);
+      final own = await green(1, BullPaymentPhase.sending);
+      expect(own, greaterThan(0));
+      // One more status, and no result stamped over the drawing.
+      expect(await green(3, BullPaymentPhase.success), own * 2);
+    });
+
+    test('the money strikes the seal once, when it goes in', () async {
+      final scene = _scene(BullExchangeKind.buy, BullExchangeWallet.bitcoin);
+      Future<Uint8List> at(double? sentElapsed) => _paint(
+        _progress(scene, completed: 1),
+        BullPaymentPhase.sending,
+        incoming: true,
+        sentElapsed: sentElapsed,
+      );
+      final settled = await at(null);
+      expect(await at(.5), isNot(settled));
+      expect(await at(10), settled);
     });
   });
 
@@ -328,6 +375,16 @@ void main() {
   });
 
   group('model', () {
+    test("the money is in once the user's own statuses are done", () {
+      final buy = _scene(BullExchangeKind.buy, BullExchangeWallet.bitcoin);
+      expect(_progress(buy, completed: 0).isPaidIn, isFalse);
+      expect(_progress(buy, completed: 1).isPaidIn, isTrue);
+      final sell = _scene(BullExchangeKind.sell, BullExchangeWallet.bitcoin);
+      expect(_progress(sell, completed: 1).isPaidIn, isFalse);
+      expect(_progress(sell, completed: 2).isPaidIn, isTrue);
+      expect(_progress(sell, completed: 3, failedAt: 3).isPaidIn, isFalse);
+    });
+
     test('an exchange scene needs one leg per step', () {
       final scene = _scene(BullExchangeKind.sell, BullExchangeWallet.bitcoin);
       expect(

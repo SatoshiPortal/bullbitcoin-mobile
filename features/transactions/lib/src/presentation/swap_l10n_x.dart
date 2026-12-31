@@ -10,9 +10,10 @@ extension SwapStatusL10nX on SwapStatus {
         return context.loc.coreSwapsStatusPending;
       case SwapStatus.paid:
       case SwapStatus.claimable:
-      case SwapStatus.refundable:
       case SwapStatus.canCoop:
         return context.loc.coreSwapsStatusInProgress;
+      case SwapStatus.refundable:
+        return context.loc.paymentStatusRefundInProgress;
       case SwapStatus.completed:
         return context.loc.coreSwapsStatusCompleted;
       case SwapStatus.refunded:
@@ -47,6 +48,8 @@ extension SwapStatusMessage on Swap {
         ),
         SwapStatus.completed when refundTxid == null =>
           TransactionDetailsNoticeText.text(loc.coreSwapsChainCompletedSuccess),
+        SwapStatus.refunded when !isRefundedToUs =>
+          TransactionDetailsNoticeText.text(loc.coreSwapsChainFailedRefunding),
         SwapStatus.completed ||
         SwapStatus.refunded => TransactionDetailsNoticeText.text(
           loc.coreSwapsChainCompletedRefunded,
@@ -109,7 +112,9 @@ extension SwapStatusMessage on Swap {
             return context.loc.coreSwapsLnSendCompletedSuccess;
           }
         case SwapStatus.refunded:
-          return context.loc.coreSwapsLnSendCompletedRefunded;
+          return isRefundedToUs
+              ? context.loc.coreSwapsLnSendCompletedRefunded
+              : context.loc.coreSwapsLnSendFailedRefunding;
         case SwapStatus.expired:
           return context.loc.coreSwapsLnSendExpired;
         case SwapStatus.failed:

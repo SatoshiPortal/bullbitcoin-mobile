@@ -127,7 +127,7 @@
   "@sendBroadcastingTransaction": {
     "description": "Message shown while broadcasting transaction to network"
   },
-  "globalDefaultBitcoinWalletLabel": "Güvenli Bitcoin Bitcoin",
+  "globalDefaultBitcoinWalletLabel": "Güvenli Bitcoin",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
@@ -463,8 +463,8 @@
   "txDetailsLoading": "Yükleniyor",
   "transactionDetailLabelTransactionId": "İşlem ID",
   "sendReviewFees": "Ücretler",
-  "sendTotalDebited": "Toplam borç",
-  "sendReviewEstimatedDebit": "Tahmini toplam borç",
+  "sendReviewTotalToSend": "Gönderilecek toplam",
+  "sendReviewEstimatedTotalToSend": "Tahmini gönderilecek toplam",
   "sendReviewEstimatedFees": "Tahmini toplam ücret",
   "sendReviewOriginalFee": "İlk işlemin ücreti",
   "sendReviewSenderFee": "Gönderenin ücret payı",

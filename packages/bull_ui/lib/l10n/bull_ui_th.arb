@@ -11,7 +11,7 @@
   "copiedToClipboard": "คัดลอกไปยังคลิปบอร์ดแล้ว",
   "txDetailsShare": "แชร์",
   "viewerViewInExplorer": "ดูในเอ็กซ์พลอเรอร์",
-  "txDetailsLockupNetworkFee": "ค่าธรรมเนียมเครือข่ายสำหรับการล็อก",
+  "txDetailsLockupNetworkFee": "ค่าธรรมเนียมเครือข่ายเข้า Swap",
   "importWalletBitBox": "BitBox02",
   "importWalletBitBoxNova": "BitBox02 Nova",
   "importWalletTitle": "เพิ่มกระเป๋าสตางค์ใหม่",
@@ -98,5 +98,8 @@
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
   },
-  "sendErrorAmountBelowDust": "จำนวนเงินต่ำกว่าขั้นต่ำที่อนุญาตสำหรับธุรกรรมนี้"
+  "sendErrorAmountBelowDust": "จำนวนเงินต่ำกว่าขั้นต่ำที่อนุญาตสำหรับธุรกรรมนี้",
+  "filters": "ตัวกรอง",
+  "filtersReset": "รีเซ็ต",
+  "filtersAll": "ทั้งหมด"
 }

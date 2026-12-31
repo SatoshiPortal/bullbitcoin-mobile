@@ -126,14 +126,6 @@
   "@coinsLabels": {
     "description": "Label for the labels filter section"
   },
-  "coinsReset": "Zurücksetzen",
-  "@coinsReset": {
-    "description": "Reset filters button in the sort & filter sheet"
-  },
-  "coinsApply": "Anwenden",
-  "@coinsApply": {
-    "description": "Apply filters button in the sort & filter sheet"
-  },
   "coinsSelectedCount": "{count, plural, =1{{count} ausgewählt} other{{count} ausgewählt}}",
   "@coinsSelectedCount": {
     "description": "Selection count in the selection app bar / action bar",
@@ -260,5 +252,6 @@
   "coinsClose": "Schließen",
   "coinsCancel": "Abbrechen",
   "coinsAddressCopied": "Adresse in Zwischenablage kopiert",
-  "coinsStatusConfirmed": "Bestätigt"
+  "coinsStatusConfirmed": "Bestätigt",
+  "coinsLabel": "Label"
 }

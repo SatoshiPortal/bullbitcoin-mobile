@@ -54,7 +54,7 @@ void main() {
     expect(find.text('the secret'), findsNothing);
     expect(find.text('Capture protection unavailable'), findsOneWidget);
 
-    await tester.tap(find.text('Retry'));
+    await tester.tap(find.text('RETRY'));
     await tester.pumpAndSettle();
 
     expect(find.text('the secret'), findsOneWidget);

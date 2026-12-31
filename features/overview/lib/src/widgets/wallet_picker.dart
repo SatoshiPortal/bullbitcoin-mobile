@@ -5,6 +5,7 @@ import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:secrets/secrets.dart' show WalletSigner;
 
 import '../domain/overview_catalogue.dart' show OverviewWalletSelection;
+import 'wallet_card_fiat.dart';
 
 typedef WalletPickerRow = ({
   OverviewWalletSelection selection,
@@ -43,6 +44,11 @@ class WalletPicker extends StatelessWidget {
   final ValueChanged<OverviewWalletSelection>? onSelected;
   final bool localSignersOnly;
 
+  /// A payment the picked wallet must cover: a wallet whose known balance is
+  /// no more than [sats] shows [shortLabel] and cannot be picked. A balance
+  /// still loading stays pickable; the spend itself checks it.
+  final ({int sats, String shortLabel})? needs;
+
   const WalletPicker({
     super.key,
     required this.rows,
@@ -50,7 +56,8 @@ class WalletPicker extends StatelessWidget {
     this.silent,
     this.padding,
     this.onSelected,
-  }) : localSignersOnly = false;
+  }) : localSignersOnly = false,
+       needs = null;
 
   const WalletPicker.localSigners({
     super.key,
@@ -58,6 +65,7 @@ class WalletPicker extends StatelessWidget {
     required this.copy,
     this.silent,
     this.onSelected,
+    this.needs,
   }) : padding = EdgeInsets.zero,
        localSignersOnly = true;
 
@@ -84,10 +92,13 @@ class WalletPicker extends StatelessWidget {
     return WalletCardList(
       padding: padding,
       unavailableLabel: copy.unavailableLabel,
+      fiat: walletCardFiat,
       rows: [for (final row in ordered) _card(row)],
       onSelectWallet: select == null
           ? null
           : (index) => select(ordered[index].selection),
+      walletProblem: (index) =>
+          _short(ordered[index]) ? needs?.shortLabel : null,
       onOpenSilent: silentCard?.onOpen,
       silent: silentCard == null
           ? null
@@ -99,6 +110,12 @@ class WalletPicker extends StatelessWidget {
               isSyncing: silentCard.isSyncing,
             ),
     );
+  }
+
+  bool _short(WalletPickerRow row) {
+    final balance = row.balanceSat;
+    final need = needs;
+    return need != null && balance != null && balance <= need.sats;
   }
 
   WalletCardData _card(WalletPickerRow row) {
@@ -113,14 +130,12 @@ class WalletPicker extends StatelessWidget {
       title: selection.isDefault
           ? (bitcoin ? copy.defaultBitcoinTitle : copy.defaultLiquidTitle)
           : selection.label ?? row.origin,
-      description: selection.isDefault
-          ? null
-          : switch (row.signer) {
-              WalletSigner.remote => copy.remoteDescription,
-              WalletSigner.none => copy.watchOnlyDescription,
-              WalletSigner.local =>
-                bitcoin ? copy.bitcoinDescription : copy.liquidDescription,
-            },
+      description: switch (row.signer) {
+        WalletSigner.remote => copy.remoteDescription,
+        WalletSigner.none => copy.watchOnlyDescription,
+        WalletSigner.local =>
+          bitcoin ? copy.bitcoinDescription : copy.liquidDescription,
+      },
       balanceSat: row.balanceSat,
       isSyncing: row.isSyncing,
     );

@@ -1,7 +1,7 @@
 import 'package:atlas/frames/ark_demo.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
-        BullAddressCard,
+        BullTextLink,
         BullButton,
         BullFeeSheet,
         BullIdentifierSheet,
@@ -71,7 +71,7 @@ void main() {
     final clipboard = _mockClipboard(tester);
     final selected = await mountArkVariant(tester, 'ark-receive');
     await tester.pumpAndSettle();
-    tester.widget<BullAddressCard>(find.byType(BullAddressCard)).onCopy?.call();
+    tester.widget<BullTextLink>(find.byType(BullTextLink)).onLongPress?.call();
     await tester.pumpAndSettle();
     expect(clipboard(), demoArkAddress);
     expect(find.text('Copied to clipboard'), findsOneWidget);
@@ -522,13 +522,15 @@ void main() {
       ),
       findsOneWidget,
     );
-    await tester.tap(find.byTooltip('Filter'));
+    await tester.tap(find.byTooltip('Filters'));
     await tester.pumpAndSettle();
     expect(find.text('Active 0'), findsOneWidget);
     expect(find.text('Expiring 1'), findsOneWidget);
     await tester.tap(find.text('Expiring 1'));
     await tester.pumpAndSettle();
     expect(selected['ark-vtxos'], 'expiring');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
     expect(list().rows, hasLength(1));
     await tester.tap(find.text('150,000 sats').last);
     await tester.pumpAndSettle();

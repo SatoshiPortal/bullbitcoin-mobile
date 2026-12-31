@@ -178,7 +178,7 @@ void main() {
       );
       expect(fill.color, testBullTheme.primary);
       expect(text.color, testBullTheme.onPrimary);
-      await tester.tap(find.text('Contact support'));
+      await tester.tap(find.text('CONTACT SUPPORT'));
       expect(calls, hasLength(1));
     });
 

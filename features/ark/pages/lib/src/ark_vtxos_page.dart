@@ -334,10 +334,12 @@ class ArkVtxosPage extends StatelessWidget {
         BullTopBar(
           title: loc.arkVtxos,
           onBack: onBack,
-          onAction: showFilter ? onOpenFilters : null,
-          actionIcon: showFilter ? BullIcons.tune : null,
-          actionTooltip: showFilter ? loc.arkVtxosFilter : null,
-          actionBadge: hasActiveFilter,
+          trailing: showFilter
+              ? BullFilterButton(
+                  active: hasActiveFilter,
+                  onPressed: onOpenFilters,
+                )
+              : null,
         ),
         if (data.isEmpty) ...[
           Padding(
@@ -446,59 +448,31 @@ String _vtxoFilterLabel(ArkLocalizations loc, ArkVtxoFilterData filter) =>
 /// Shared filter sheet for the VTXOs inventory, used by both the feature view
 /// and the atlas frame.
 /// [onSelected] receives the [ArkVtxoFilterKind.index] of the chosen filter.
-class ArkVtxosFilterSheet extends StatelessWidget {
-  final List<ArkVtxoFilterData> filters;
-  final ValueChanged<int> onSelected;
-
-  const ArkVtxosFilterSheet({
-    super.key,
-    required this.filters,
-    required this.onSelected,
-  });
-
+abstract final class ArkVtxosFilterSheet {
   static Future<void> show(
     BuildContext context, {
     required List<ArkVtxoFilterData> filters,
     required ValueChanged<int> onSelected,
-  }) => BullBottomSheet.show<void>(
-    context: context,
-    child: ArkVtxosFilterSheet(filters: filters, onSelected: onSelected),
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    void select(int index) {
-      onSelected(index);
-      Navigator.pop(context);
-    }
-
+  }) {
     final loc = arkLocalizationsOf(context);
-    return BullSheetContent(
-      title: loc.arkVtxosFilter,
-      body: BullListGroup(
-        children: [
-          for (final filter in filters)
-            Semantics(
-              container: true,
-              excludeSemantics: true,
-              label: _vtxoFilterLabel(loc, filter),
-              button: true,
-              enabled: true,
-              focusable: true,
-              selected: filter.selected,
-              inMutuallyExclusiveGroup: true,
-              onTap: () => select(filter.kind.index),
-              child: BullListRow(
-                title: _vtxoFilterLabel(loc, filter),
-                showChevron: false,
-                onTap: () => select(filter.kind.index),
-                trailing: filter.selected
-                    ? const BullIcon(BullIcons.check, size: 20)
-                    : null,
-              ),
-            ),
-        ],
-      ),
+    return BullFilterSheet.show<ArkVtxoFilterKind>(
+      context: context,
+      selection:
+          filters.where((filter) => filter.selected).firstOrNull?.kind ??
+          ArkVtxoFilterKind.all,
+      isActive: (kind) => kind != ArkVtxoFilterKind.all,
+      clear: (_) => ArkVtxoFilterKind.all,
+      onChanged: (kind) => onSelected(kind.index),
+      groups: (selected, select) => [
+        BullFilterGroup<ArkVtxoFilterKind>.single(
+          selected: selected,
+          options: {
+            for (final filter in filters)
+              filter.kind: _vtxoFilterLabel(loc, filter),
+          },
+          onChanged: select,
+        ),
+      ],
     );
   }
 }

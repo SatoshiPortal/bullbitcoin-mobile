@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:core';
-import 'dart:io' show TlsException;
+import 'dart:io' show SocketException, TlsException;
 import 'dart:core' as core;
 import 'dart:math';
 import 'dart:typed_data';
@@ -11,6 +11,7 @@ import 'package:bull_payjoin/src/data/payjoin_model.dart';
 import 'package:bull_payjoin/src/domain/payjoin_ports.dart'
     show PayjoinCodecPort, PayjoinLogCode, PayjoinLogRole;
 import 'package:bull_payjoin/src/domain/payjoin_regtest_profile.dart';
+import 'package:bull_payjoin/src/engine/payjoin_admission.dart';
 import 'package:bull_payjoin/src/engine/payjoin_ownership.dart';
 import 'package:bull_payjoin/src/engine/directory_poller.dart';
 import 'package:bull_payjoin/src/engine/payjoin.dart' show Payjoin;
@@ -26,6 +27,8 @@ import 'package:payjoin/payjoin.dart';
 import 'package:payjoin/http.dart' show fetchOhttpKeys;
 import 'package:primitives/primitives.dart'
     show BitcoinNetwork, NetworkEnv, NetworkPersistenceCode, Outpoint;
+
+part 'legacy_sender_request_id.dart';
 
 /// Fetches the OHTTP key config published by [directoryUrl] through
 /// [ohttpRelayUrl]. Matches the signature of `payjoin/http.dart`'s top-level
@@ -43,6 +46,28 @@ typedef OhttpKeysFetcher = Future<OhttpKeys> Function({
 /// again, so key discovery can run alongside the live fee estimate.
 typedef ReceiverDirectory = ({OhttpKeys keys, String directory});
 
+/// Binding seam for tests that cannot construct a native [PqKeys] handle without an OHTTP gateway.
+typedef SenderPqKeyResponse =
+    ({
+      PqKeyFetchStep step,
+      SenderBuilder Function(SenderBuilder, PqKeys) withKeys,
+    })
+    Function(PqKeyFetch fetch, Uint8List body, ClientResponse context);
+
+/// Keeps the key post inside the caller's budget and receiver policy.
+typedef ReceiverPqPreparation = ({
+  Duration Function() remaining,
+  Future<bool> Function() permitted,
+  Stream<void> policyRevoked,
+});
+
+/// Binding seam for offline tests of an authenticated directory reply.
+typedef ReceiverPqKeyResponse = PqKeyPostStep Function(
+  PqReceiverBuilder builder,
+  Uint8List body,
+  ClientResponse context,
+);
+
 final class PreparedSenderRequest {
   final String id;
   final PjUri pjUri;
@@ -58,6 +83,10 @@ class PdkPayjoinDatasource {
   final Dio _dio;
   final logger.PayjoinLogger _log;
   final PayjoinCodecPort _codec;
+  final SenderPqKeyResponse _senderPqKeyResponse;
+  final Set<CancelToken> _senderPqFetches = {};
+  final ReceiverPqKeyResponse _receiverPqKeyResponse;
+  final Set<CancelToken> _receiverPqPosts = {};
   final OhttpKeysFetcher _fetchOhttpKeys;
   final OhttpKeysFetcher? _ohttpKeysFetcherOverride;
 
@@ -127,10 +156,15 @@ class PdkPayjoinDatasource {
     required this._dio,
     required this._log,
     required this._codec,
+    SenderPqKeyResponse? senderPqKeyResponse,
+    ReceiverPqKeyResponse? receiverPqKeyResponse,
     OhttpKeysFetcher? ohttpKeysFetcher,
     this._now = DateTime.now,
   }) : _servers = servers ?? PayjoinConstants.serverUrls,
        _random = random ?? Random.secure(),
+       _senderPqKeyResponse = senderPqKeyResponse ?? _nativeSenderPqKeyResponse,
+       _receiverPqKeyResponse =
+           receiverPqKeyResponse ?? _nativeReceiverPqKeyResponse,
        _fetchOhttpKeys = ohttpKeysFetcher ?? fetchOhttpKeys,
        _ohttpKeysFetcherOverride = ohttpKeysFetcher,
        _payjoinRequestedController = StreamController.broadcast(),
@@ -219,6 +253,12 @@ class PdkPayjoinDatasource {
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;
+    for (final fetch in _senderPqFetches) {
+      fetch.cancel();
+    }
+    for (final post in _receiverPqPosts) {
+      post.cancel();
+    }
     _pollFailures.clear();
     _receiverPolls.dispose();
     _senderPolls.dispose();
@@ -369,6 +409,11 @@ class PdkPayjoinDatasource {
       } on ReceiverCreateRequestException {
         // Same on the receiver side, an expired session included.
         rethrow;
+      } on FatalSenderPersistedException {
+        // The directory answered and the native state machine rejected it.
+        rethrow;
+      } on FatalReceiverPersistedException {
+        rethrow;
       } catch (e) {
         if (cancelToken?.isCancelled ?? false) rethrow;
         failed.add((relay, e));
@@ -416,9 +461,8 @@ class PdkPayjoinDatasource {
   /// so the PDK writes it into the URI itself, which avoids re-encoding a
   /// canonical URI by hand.
   ///
-  /// [directory] is the result of a separate, already budgeted key discovery.
-  /// Building the session makes no network request, so the caller can run that
-  /// discovery alongside its fee estimate instead of after it.
+  /// [directory] is already discovered. Only non-trade receivers post PQ keys
+  /// before initializing the session.
   Future<PayjoinReceiverModel> createReceiver({
     required String walletId,
     required BitcoinNetwork network,
@@ -428,25 +472,58 @@ class PdkPayjoinDatasource {
     required ReceiverDirectory directory,
     int? amountSat,
     bool isTrade = false,
+    ReceiverPqPreparation? pqPreparation,
   }) async {
     try {
-      var receiverBuilder =
-          ReceiverBuilder(
-                address: address,
-                directory: directory.directory,
-                ohttpKeys: directory.keys,
-              )
-              .withExpiration(expirationSecs: expireAfterSec)
-              .withMaxFeeRate(
-                maxEffectiveFeeRateSatPerVb: maxFeeRateSatPerVb.toInt(),
-              );
-
+      var receiverBuilder = ReceiverBuilder(
+        address: address,
+        directory: directory.directory,
+        ohttpKeys: directory.keys,
+      ).withMaxFeeRate(maxEffectiveFeeRateSatPerVb: maxFeeRateSatPerVb.toInt());
       if (amountSat != null) {
         receiverBuilder = receiverBuilder.withAmount(amountSats: amountSat);
       }
+      final configuredAt = _now().millisecondsSinceEpoch ~/ 1000;
+      receiverBuilder = receiverBuilder.withExpiration(
+        expirationSecs: expireAfterSec,
+      );
 
       final persister = InMemoryJsonReceiverSessionPersister();
-      final initialized = receiverBuilder.build().save(persister: persister);
+      final transition = isTrade
+          ? receiverBuilder.build()
+          : await _postReceiverPqKeys(
+              network,
+              directory.directory,
+              receiverBuilder.withPostQuantum(),
+              pqPreparation,
+            );
+      if (!isTrade && (_disposed || !payjoinAdmitted())) {
+        throw const ReceiveCreationException(
+          'Payjoin receiver preparation stopped',
+        );
+      }
+      final initialized = transition.save(persister: persister);
+      final int createdAt;
+      final int lifetime;
+      if (isTrade) {
+        createdAt = _now().millisecondsSinceEpoch ~/ 1000;
+        lifetime = expireAfterSec;
+      } else {
+        final created = persister.events.singleOrNull;
+        // 0.27 exposes the actual second chosen by withExpiration in the Created event, not on Initialized.
+        final event = created == null ? null : jsonDecode(created);
+        switch (event) {
+          case {'Created': {'expiration': final int expiry}}
+              when expiry > configuredAt &&
+                  expiry > _now().millisecondsSinceEpoch ~/ 1000:
+            createdAt = configuredAt;
+            lifetime = expiry - configuredAt;
+          default:
+            throw const ReceiveCreationException(
+              'Invalid Payjoin receiver expiry',
+            );
+        }
+      }
       final pjUri = initialized.pjUri().asString();
       // Derive the receiver ID from pjUri
       final id = sha256.convert(utf8.encode(pjUri)).toString().substring(0, 16);
@@ -460,8 +537,8 @@ class PdkPayjoinDatasource {
         walletId: walletId,
         pjUri: pjUri,
         maxFeeRateSatPerVb: maxFeeRateSatPerVb,
-        createdAt: DateTime.now().millisecondsSinceEpoch ~/ 1000,
-        expireAfterSec: expireAfterSec,
+        createdAt: createdAt,
+        expireAfterSec: lifetime,
         isTrade: isTrade,
       ) as PayjoinReceiverModel;
 
@@ -474,23 +551,276 @@ class PdkPayjoinDatasource {
       // Its own refusal, not a creation failure: the caller reports it as the
       // network being unavailable instead of a rejected protocol exchange.
       rethrow;
-    } catch (e) {
-      throw ReceiveCreationException(e.toString());
+    } on ReceiveCreationException {
+      rethrow;
+    } on Exception {
+      throw const ReceiveCreationException(
+        'Could not prepare Payjoin receiver',
+      );
     }
   }
 
-  /// The canonical payment request is the sender session's primary key, so a
-  /// rust-payjoin bump that changes `asString()` needs a row migration, not a
-  /// new expectation in `prepared sender request identity`.
+  static PqKeyPostStep _nativeReceiverPqKeyResponse(
+    PqReceiverBuilder builder,
+    Uint8List body,
+    ClientResponse context,
+  ) => builder.processKeyResponse(body: body, ctx: context);
+
+  static const _receiverPqAttempts = 3;
+  static const _receiverPqBudget = Duration(seconds: 15);
+
+  Future<InitialReceiveTransition> _postReceiverPqKeys(
+    BitcoinNetwork network,
+    String directory,
+    PqReceiverBuilder builder,
+    ReceiverPqPreparation? preparation,
+  ) async {
+    final remaining = preparation?.remaining() ?? _receiverPqBudget;
+    final budget = min(
+      remaining.inMicroseconds,
+      _receiverPqBudget.inMicroseconds,
+    );
+    if (budget <= 0 || _disposed || !payjoinAdmitted()) {
+      throw const ReceiveCreationException(
+        'Payjoin receiver preparation stopped',
+      );
+    }
+    final transport = _transportFor(network);
+    final relays = relaysOutsideDomainOf(
+      core.Uri.parse(directory),
+      servers: transport.servers,
+    )..shuffle(_random);
+    final cancellation = CancelToken();
+    _receiverPqPosts.add(cancellation);
+    final totalBudget = Duration(microseconds: budget);
+    final timer = Timer(totalBudget, cancellation.cancel);
+    final elapsed = Stopwatch()..start();
+    Duration timeLeft() => totalBudget - elapsed.elapsed;
+    final revocation = receiverPreparationRevocations?.listen(
+      (_) => cancellation.cancel(),
+    );
+    final policy = preparation?.policyRevoked.listen(
+      (_) => cancellation.cancel(),
+      onError: (Object _) => cancellation.cancel(),
+    );
+
+    void requireActive(bool permitted) {
+      if (!permitted || cancellation.isCancelled || !payjoinAdmitted()) {
+        throw const ReceiveCreationException(
+          'Payjoin receiver preparation stopped',
+        );
+      }
+      _requirePqBudget(cancellation, timeLeft);
+    }
+
+    try {
+      for (var attempt = 0; attempt < _receiverPqAttempts; attempt++) {
+        requireActive(await preparation?.permitted() ?? true);
+        // Retry in 0.27 carries only the error, so retain this builder and use a fresh OHTTP context.
+        final request = builder.createKeyRequest(
+          ohttpRelay: relays[attempt % relays.length].toString(),
+        );
+        final response = await _postPqAttempt(
+          transport.dio,
+          request.request,
+          cancellation,
+          timeLeft,
+        );
+        requireActive(await preparation?.permitted() ?? true);
+        if (response == null) continue;
+        switch (_receiverPqKeyResponse(
+          builder,
+          response,
+          request.clientResponse,
+        )) {
+          case StoredPqKeyPostStep(:final inner):
+            return inner;
+          case RetryPqKeyPostStep():
+            continue;
+          default:
+            throw const ReceiveCreationException(
+              'Unrecognized Payjoin key post response',
+            );
+        }
+      }
+      throw const ReceiveCreationException(
+        'Could not store Payjoin receiver keys',
+      );
+    } finally {
+      timer.cancel();
+      _receiverPqPosts.remove(cancellation);
+      await revocation?.cancel();
+      await policy?.cancel();
+    }
+  }
+
+  /// Use the current parser for protocol operations and a frozen 0.26 identity
+  /// for the persisted sender primary key and duplicate check.
   PreparedSenderRequest prepareSenderRequest(String bip21) {
     try {
       final parsedUri = Uri.parse(uri: bip21);
       final pjUri = parsedUri.checkPjSupported();
-      // Match the serialization already stored in the sender's primary key.
-      return PreparedSenderRequest(id: parsedUri.asString(), pjUri: pjUri);
+      return PreparedSenderRequest(
+        id: _legacySenderRequestId(bip21, pjUri),
+        pjUri: pjUri,
+      );
     } catch (_) {
       throw const NoValidPayjoinBip21Exception();
     }
+  }
+
+  static ({
+    PqKeyFetchStep step,
+    SenderBuilder Function(SenderBuilder, PqKeys) withKeys,
+  })
+  _nativeSenderPqKeyResponse(
+    PqKeyFetch fetch,
+    Uint8List body,
+    ClientResponse context,
+  ) => (
+    step: fetch.processResponse(response: body, ohttpCtx: context),
+    withKeys: (builder, keys) => builder.withPqKeys(keys: keys),
+  );
+
+  static SenderBuilder _classicSenderBuilder(SenderBuilder builder) => builder;
+
+  static const _senderPqKeyAttempts = 3;
+  static const _senderPqKeyBudget = Duration(seconds: 15);
+
+  Future<SenderBuilder Function(SenderBuilder)> _fetchSenderPqKeys(
+    BitcoinNetwork network,
+    PjUri uri,
+    PqKeyFetch fetch,
+  ) async {
+    final transport = _transportFor(network);
+    // Same relay separation as other session requests, using the original protocol endpoint.
+    final relays = relaysOutsideDomainOf(
+      core.Uri.parse(uri.pjEndpoint()),
+      servers: transport.servers,
+    )..shuffle(_random);
+    final cancelToken = CancelToken();
+    _senderPqFetches.add(cancelToken);
+    final timer = Timer(_senderPqKeyBudget, cancelToken.cancel);
+    final elapsed = Stopwatch()..start();
+    Duration timeLeft() => _senderPqKeyBudget - elapsed.elapsed;
+    try {
+      for (var attempt = 0; attempt < _senderPqKeyAttempts; attempt++) {
+        _requirePqBudget(cancelToken, timeLeft);
+        // Each attempt uses a fresh OHTTP context and the next available relay.
+        final reqCtx = fetch.createRequest(
+          ohttpRelay: relays[attempt % relays.length].toString(),
+        );
+        final body = await _postPqAttempt(
+          transport.dio,
+          reqCtx.request,
+          cancelToken,
+          timeLeft,
+        );
+        _requirePqBudget(cancelToken, timeLeft);
+        if (body == null) continue;
+        final (step: step, withKeys: withKeys) = _senderPqKeyResponse(
+          fetch,
+          body,
+          reqCtx.ohttpCtx,
+        );
+        switch (step) {
+          case ReadyPqKeyFetchStep(:final inner):
+            return (builder) => withKeys(builder, inner);
+          case UnsupportedSuitePqKeyFetchStep():
+            // The pinned PDK checks the key record against the URI's RK
+            // commitment before reporting an unknown suite. The directory
+            // alone cannot select this fallback.
+            return _classicSenderBuilder;
+          case RetryPqKeyFetchStep():
+            continue;
+          default:
+            throw SendCreationException(
+              'Unrecognized Payjoin key response',
+              originalMayBeDelivered: false,
+            );
+        }
+      }
+      throw SendCreationException(
+        'Could not fetch Payjoin keys',
+        originalMayBeDelivered: false,
+      );
+    } finally {
+      timer.cancel();
+      _senderPqFetches.remove(cancelToken);
+    }
+  }
+
+  static Duration _requirePqBudget(
+    CancelToken parent,
+    Duration Function() timeLeft,
+  ) {
+    final remaining = timeLeft();
+    if (remaining <= Duration.zero && !parent.isCancelled) parent.cancel();
+    if (parent.cancelError case final error?) throw error;
+    return remaining;
+  }
+
+  /// One relay attempt. A null response spends an attempt but permits retry.
+  static Future<Uint8List?> _postPqAttempt(
+    Dio dio,
+    Request request,
+    CancelToken parent,
+    Duration Function() timeLeft,
+  ) async {
+    final remaining = _requirePqBudget(parent, timeLeft);
+    const limit = Duration(seconds: 5);
+    final child = CancelToken();
+    CancelToken? activeChild = child;
+    unawaited(parent.whenCancel.then((_) => activeChild?.cancel()));
+    var timedOut = false;
+    final timer = Timer(remaining < limit ? remaining : limit, () {
+      if (parent.isCancelled || child.isCancelled) return;
+      timedOut = true;
+      child.cancel();
+    });
+    try {
+      final Uint8List body;
+      try {
+        body = await postBytes(
+          dio,
+          request.url,
+          request.body,
+          request.contentType,
+          cancelToken: child,
+        );
+      } on DioException catch (error) {
+        // A revocation or the global deadline always wins over a relay timeout.
+        _requirePqBudget(parent, timeLeft);
+        if ((timedOut && identical(error, child.cancelError)) ||
+            _isRetryablePqTransportError(error)) {
+          return null;
+        }
+        rethrow;
+      }
+      _requirePqBudget(parent, timeLeft);
+      return timedOut ? null : body;
+    } finally {
+      timer.cancel();
+      activeChild = null;
+    }
+  }
+
+  static bool _isRetryablePqTransportError(DioException error) {
+    if (error.error is TlsException) return false;
+    return switch (error.type) {
+      DioExceptionType.connectionTimeout ||
+      DioExceptionType.sendTimeout ||
+      DioExceptionType.receiveTimeout ||
+      DioExceptionType.connectionError => true,
+      DioExceptionType.badResponse => switch (error.response?.statusCode) {
+        408 || 500 || 502 || 503 || 504 => true,
+        _ => false,
+      },
+      DioExceptionType.unknown => error.error is SocketException,
+      DioExceptionType.cancel ||
+      DioExceptionType.badCertificate ||
+      DioExceptionType.transformTimeout => false,
+    };
   }
 
   Future<PayjoinSenderModel> createSender({
@@ -506,18 +836,36 @@ class PdkPayjoinDatasource {
     final expirySec = expireAfterSec ?? PayjoinConstants.defaultExpireAfterSec;
     final senderLogRef = Payjoin.logRefForId(request.id);
 
-    final sendBuilder = SenderBuilder(psbt: originalPsbt, uri: request.pjUri);
     final persister = InMemoryJsonSenderSessionPersister();
     final minFeeRateSatPerKwu = (networkFeesSatPerVb * 250).round();
-    WithReplyKey? withReplyKey;
+    final WithReplyKey withReplyKey;
     try {
+      _requireSenderActive();
+      // The engine already rejected duplicates under its session lock.
+      // The original URI retains the advertisement stripped from the legacy id.
+      final pjUri = request.pjUri;
+      final configure = switch (pjUri.pqKeyFetch()) {
+        null => _classicSenderBuilder,
+        PqKeyFetch fetch => await _fetchSenderPqKeys(network, pjUri, fetch),
+      };
+      _requireSenderActive();
+      final sendBuilder = configure(
+        SenderBuilder(psbt: originalPsbt, uri: pjUri),
+      );
       // The receiver pays for the input it adds: we offer no contribution from
       // our change, only the fee rate the payjoin must keep.
       withReplyKey = sendBuilder
           .buildNonIncentivizing(minFeeRateSatPerKwu: minFeeRateSatPerKwu)
           .save(persister: persister);
-    } catch (e) {
-      throw SendCreationException(e.toString());
+    } on SendCreationException {
+      rethrow;
+    } on Exception {
+      // Binding errors can contain URI or protocol details. Nothing is
+      // persisted or published yet, regardless of the negotiation failure.
+      throw SendCreationException(
+        'Could not prepare Payjoin sender',
+        originalMayBeDelivered: false,
+      );
     }
 
     // Create the model with the data needed to keep track of the payjoin
@@ -559,6 +907,15 @@ class PdkPayjoinDatasource {
     // row carries this post-POST state, so a proposal found by the first
     // poll replays against a row that is already in PollingForProposal.
     return model.copyWith(sender: persister.toJson());
+  }
+
+  void _requireSenderActive() {
+    if (_disposed) {
+      throw SendCreationException(
+        'Payjoin sender stopped',
+        originalMayBeDelivered: false,
+      );
+    }
   }
 
   Future<void> postOriginalProposal(
@@ -1142,10 +1499,8 @@ class PdkPayjoinDatasource {
         return const DirectoryPollResult(DirectoryPollOutcome.empty);
       }
 
-      final maybeInputsOwned = unchecked.assumeInteractiveReceiver().save(
-        persister: persister,
-      );
-      final originalTxBytes = maybeInputsOwned.extractTxToScheduleBroadcast();
+      final originalTxBytes = unchecked.extractTxToCheckBroadcastSuitability();
+      unchecked.assumeInteractiveReceiver().save(persister: persister);
       final originalTx = _codec.decodeTransaction(originalTxBytes);
       final amountSat = amountReceived(
         originalTx,
@@ -1165,6 +1520,14 @@ class PdkPayjoinDatasource {
       );
     } on PayjoinExpiredException {
       return const DirectoryPollResult(DirectoryPollOutcome.expired);
+    } on FatalReceiverPersistedException {
+      // No further poll can help. Keep the independent session expiry armed.
+      _pollFailed(
+        receiverModel,
+        PayjoinLogRole.receiver,
+        PayjoinLogCode.pollStoppedFatal,
+      );
+      return const DirectoryPollResult(DirectoryPollOutcome.stale);
     } catch (_) {
       if (cancelToken.isCancelled) {
         return const DirectoryPollResult(DirectoryPollOutcome.expired);
@@ -1249,6 +1612,13 @@ class PdkPayjoinDatasource {
       );
     } on PayjoinExpiredException {
       return const DirectoryPollResult(DirectoryPollOutcome.expired);
+    } on FatalSenderPersistedException {
+      _pollFailed(
+        senderModel,
+        PayjoinLogRole.sender,
+        PayjoinLogCode.pollStoppedFatal,
+      );
+      return const DirectoryPollResult(DirectoryPollOutcome.stale);
     } catch (_) {
       if (cancelToken.isCancelled) {
         return const DirectoryPollResult(DirectoryPollOutcome.expired);
@@ -1313,6 +1683,8 @@ class PdkPayjoinDatasource {
       throw PayjoinNotFoundException('Could not create poll request');
     } on PayjoinExpiredException {
       rethrow;
+    } on FatalReceiverPersistedException {
+      rethrow;
     } catch (e) {
       throw PayjoinNotFoundException('Failed to poll receiver: $e');
     }
@@ -1353,6 +1725,8 @@ class PdkPayjoinDatasource {
         }
       }, cancelToken: cancelToken);
     } on PayjoinExpiredException {
+      rethrow;
+    } on FatalSenderPersistedException {
       rethrow;
     } on CreateRequestException {
       _pollFailed(
@@ -1410,7 +1784,7 @@ class PayjoinNotFoundException extends PayjoinEngineException {
 }
 
 class ReceiveCreationException extends PayjoinEngineException {
-  ReceiveCreationException(super.message);
+  const ReceiveCreationException(super.message);
 }
 
 class NoValidPayjoinBip21Exception extends PayjoinEngineException {

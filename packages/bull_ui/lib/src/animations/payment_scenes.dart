@@ -9,20 +9,20 @@ import 'recoverbull/vault_timeline.dart';
 
 part 'ark/ark_exit_scene.dart';
 part 'ark/ark_scene.dart';
+part 'exchange/exchange_glyphs.dart';
 part 'exchange/exchange_scene.dart';
 part 'onboarding/app_setup_scene.dart';
 part 'onboarding/setup_placement.dart';
 part 'onboarding/wallet_setup_scene.dart';
 part 'payment/bitcoin_scene.dart';
-part 'payment/boltz_scene.dart';
 part 'payment/lightning_scene.dart';
 part 'payment/liquid_scene.dart';
-part 'payment/payjoin_scene.dart';
+part 'payment/swap_scene.dart';
 part 'recoverbull/onion_scene.dart';
 part 'recoverbull/vault_scene.dart';
 
 /// The diagram played for a payment. [boltz] stages a swap through Boltz
-/// (lockup, counter-lockup, claim); [payjoin] merges both parties' inputs.
+/// (lockup, counter-lockup, claim).
 ///
 /// [arkExit] draws an Ark unilateral exit: the round tree unrolls to the
 /// chain, a timelock runs, then the claim lands on the base line.
@@ -35,7 +35,6 @@ enum BullPaymentNetwork {
   liquid,
   ark,
   boltz,
-  payjoin,
   arkExit,
   exchange,
   appSetup,
@@ -124,11 +123,26 @@ class _Steps {
     );
   }
 
+  /// Whether the payment stopped, or waits on something else.
+  bool get halted =>
+      failed != null || currentState == BullPaymentStepState.held;
+
+  /// Nothing of the payment has been seen yet.
+  bool get waiting => currentState == BullPaymentStepState.waiting;
+
   String label(int i) => i >= 0 && i < labels.length ? labels[i] : '';
 
   /// Role of node [i] for the scenes that draw one node per step.
   _NodeState node(int i, BullPaymentPhase phase) {
     if (failed == i) return _NodeState.failed;
+    // Two statuses follow a failure that is refunded: under way, then done.
+    if (failed case final at? when refund != null && i > at) {
+      return refund == BullPaymentRefund.done
+          ? (i == at + 1 ? _NodeState.done : _NodeState.settled)
+          : i == at + 1
+          ? _NodeState.awaited
+          : _NodeState.later;
+    }
     if (skipped == i) return _NodeState.skipped;
     // The terminal status is the only green one.
     if (tracked && phase == BullPaymentPhase.success && i == count - 1) {
@@ -137,6 +151,7 @@ class _Steps {
     if (i < done) return _NodeState.done;
     if (i == done && failed == null && phase != BullPaymentPhase.success) {
       return switch (currentState) {
+        BullPaymentStepState.waiting => _NodeState.later,
         BullPaymentStepState.active => _NodeState.awaited,
         BullPaymentStepState.broadcast => _NodeState.broadcast,
         BullPaymentStepState.held => _NodeState.held,
@@ -149,10 +164,6 @@ class _Steps {
 
   /// Whether stage [stage] (0-based) of [stages] equal stages is complete.
   bool reached(int stage, int stages) => done * stages >= (stage + 1) * count;
-
-  /// Lit amount of stage [stage] of [stages], from 0 to 1.
-  double stage(int stage, int stages) =>
-      (fraction * stages - stage).clamp(0.0, 1.0);
 
   /// The stage of [stages] holding the failed step.
   int failedStage(int stages) {
@@ -170,6 +181,7 @@ enum _NodeState {
   confirmed,
   later,
   failed,
+  settled,
   skipped,
 }
 
@@ -239,7 +251,6 @@ class PaymentSceneText {
               BullPaymentNetwork.ark => l10n.paymentNetworkArk,
               BullPaymentNetwork.arkExit => l10n.paymentNetworkArkExit,
               BullPaymentNetwork.boltz => l10n.paymentNetworkBoltz,
-              BullPaymentNetwork.payjoin => l10n.paymentNetworkPayjoin,
               BullPaymentNetwork.exchange => l10n.paymentNetworkExchange,
             },
       tag: network.isSetup
@@ -273,8 +284,34 @@ class PaymentSceneText {
 /// dots, whose frozen position would read as an unexplained mark.
 bool _still = false;
 
+/// Values that ease between observed steps, kept from one frame to the next. A
+/// first frame, a still pose or a jump in time shows the settled value.
+class _SceneMotion {
+  final _values = <String, double>{};
+  double? _time;
+  double _dt = 0;
+  bool _settle = true;
+
+  void advance(double time) {
+    final last = _time;
+    _time = time;
+    _dt = last == null ? 0 : time - last;
+    _settle = _still || last == null || _dt < 0 || _dt > .5;
+  }
+
+  /// Moves the value of [key] toward [target], [rate] per second.
+  double ease(String key, double target, double rate) {
+    final from = _values[key];
+    return _values[key] = _settle || from == null
+        ? target
+        : from + (target - from) * (1 - math.exp(-_dt * rate));
+  }
+}
+
 /// Renders the reference diagrams in the 336 × 696 canvas coordinate space.
 class PaymentScenes {
+  final _motion = _SceneMotion();
+
   void paint(
     Canvas canvas,
     Size size, {
@@ -295,7 +332,9 @@ class PaymentScenes {
     double? currentFraction,
     BullSetupScene? setup,
     BullSetupScene? previousSetup,
+    WalletSetupBeats? setupBeats,
     BullExchangeScene? exchange,
+    BullSwapRoute? swapRoute,
     Image? exchangeMark,
     PaymentSceneText text = const PaymentSceneText(),
     bool reduced = false,
@@ -304,6 +343,7 @@ class PaymentScenes {
   }) {
     if (size.isEmpty) return;
     _still = reduced;
+    _motion.advance(time);
     final steps = _Steps.of(
       phase,
       stepCount,
@@ -335,10 +375,7 @@ class PaymentScenes {
       text,
       showLabels: !framed && !network.isSetup,
       framed: framed,
-      alert:
-          setup?.fault == true ||
-          phase == BullPaymentPhase.failed &&
-              steps.refund != BullPaymentRefund.done,
+      alert: setup?.fault == true,
     );
     switch (network) {
       case BullPaymentNetwork.appSetup:
@@ -376,10 +413,9 @@ class PaymentScenes {
             elapsed,
             time,
             palette,
-            steps,
             setup,
             tilt,
-            previousSetup,
+            setupBeats,
           );
         } else {
           assert(false, 'Setup network requires matching setup scene details.');
@@ -402,7 +438,18 @@ class PaymentScenes {
           sentElapsed,
         );
       case BullPaymentNetwork.lightning:
-        _lightning(canvas, phase, elapsed, gx, palette, steps, incoming);
+        _lightning(
+          canvas,
+          phase,
+          elapsed,
+          time,
+          gx,
+          springRoll,
+          palette,
+          steps,
+          incoming,
+          sentElapsed,
+        );
       case BullPaymentNetwork.liquid:
         _liquid(
           canvas,
@@ -413,6 +460,7 @@ class PaymentScenes {
           palette,
           steps,
           incoming,
+          sentElapsed,
         );
       case BullPaymentNetwork.ark:
         _ark(
@@ -428,9 +476,22 @@ class PaymentScenes {
           incoming,
         );
       case BullPaymentNetwork.boltz:
-        _boltz(canvas, phase, elapsed, time, gx, palette, steps, incoming);
-      case BullPaymentNetwork.payjoin:
-        _payjoin(canvas, phase, elapsed, time, gx, palette, steps, incoming);
+        if (swapRoute != null) {
+          _swap(
+            canvas,
+            phase,
+            elapsed,
+            time,
+            gx,
+            springRoll,
+            palette,
+            steps,
+            incoming,
+            swapRoute,
+            sentElapsed,
+            _motion,
+          );
+        }
       case BullPaymentNetwork.exchange:
         _exchange(
           canvas,
@@ -438,12 +499,15 @@ class PaymentScenes {
           elapsed,
           time,
           gx,
+          springRoll,
           palette,
           steps,
           incoming,
           exchange,
           text.ends,
           exchangeMark,
+          sentElapsed,
+          _motion,
         );
       case BullPaymentNetwork.arkExit:
         _arkExit(
@@ -528,22 +592,21 @@ void _text(
   c.drawParagraph(paragraph, Offset(at.dx - dx, at.dy - size));
 }
 
-/// A step node (reference `drawNode`): there is no orange and no green on a
-/// node. Done and confirmed are solid white, awaited and broadcast a pulsing
-/// white square with a halo, held a grey outline with a dot, later a grey
-/// outline, failed red with a cross, skipped grey struck through.
+/// A step node: done is solid white, the status that ends a payment well solid
+/// green, awaited and broadcast a pulsing white square with a halo, held a grey
+/// outline with a dot, later a grey outline, failed solid red, skipped grey
+/// struck through.
 void _node(
   Canvas c,
   Offset at,
   _NodeState node,
   PaymentAnimationPalette p,
-  Color signal,
   double pulse, {
   double size = 10,
 }) {
   final state = switch (node) {
     _NodeState.broadcast => _NodeState.awaited,
-    _NodeState.confirmed => _NodeState.done,
+    _NodeState.confirmed => _NodeState.settled,
     _ => node,
   };
   final box = Rect.fromCenter(center: at, width: size, height: size);
@@ -552,6 +615,8 @@ void _node(
     _fill(switch (state) {
       _NodeState.done => p.foreground,
       _NodeState.awaited => _alpha(p.foreground, .35 + .65 * pulse),
+      _NodeState.failed => p.failure,
+      _NodeState.settled => p.success,
       _ => p.background,
     }),
   );
@@ -570,24 +635,11 @@ void _node(
       _NodeState.done || _NodeState.awaited => p.foreground,
       _NodeState.later => _alpha(p.gray, .7),
       _NodeState.failed => p.failure,
+      _NodeState.settled => p.success,
       _ => _alpha(p.gray, .9),
     }, state == _NodeState.awaited ? 2 : 1.5),
   );
-  final half = size / 2 - 2;
-  if (state == _NodeState.failed) {
-    _line(
-      c,
-      [at + Offset(-half, -half), at + Offset(half, half)],
-      p.failure,
-      1.5,
-    );
-    _line(
-      c,
-      [at + Offset(half, -half), at + Offset(-half, half)],
-      p.failure,
-      1.5,
-    );
-  } else if (state == _NodeState.skipped) {
+  if (state == _NodeState.skipped) {
     _line(
       c,
       [
@@ -620,6 +672,7 @@ void _labelBox(
     _NodeState.done ||
     _NodeState.confirmed ||
     _NodeState.held ||
+    _NodeState.settled ||
     _NodeState.failed => p.foreground,
     _NodeState.broadcast ||
     _NodeState.awaited => _alpha(p.foreground, breathing),
@@ -712,7 +765,8 @@ enum _BadgeKind { ok, refund, fail }
 
 /// A success is a green tick; a refunded swap a white return arrow (nothing
 /// was lost); a failure with nothing to recover a red cross. A refund that is
-/// still available is not terminal: no badge.
+/// still available is not terminal: no badge. Only the Ark scenes stamp one,
+/// and the vault scene for a failure.
 _BadgeKind? _badgeKind(BullPaymentPhase phase, _Steps s) => switch (phase) {
   BullPaymentPhase.success => _BadgeKind.ok,
   BullPaymentPhase.failed => switch (s.refund) {
@@ -722,6 +776,128 @@ _BadgeKind? _badgeKind(BullPaymentPhase phase, _Steps s) => switch (phase) {
   },
   _ => null,
 };
+
+/// When a payment that stopped is marked, in every network's drawing.
+const paymentFailureAt = 1.4;
+
+/// When a payment that failed gives way, after its last attempt.
+const _faultAt = .35;
+
+/// The point where a payment broke: sparks fly off once, two short relapses
+/// follow, and four red corners close in on it, as the frame's do around the
+/// scene. [settled] shows the corners only.
+void _fault(
+  Canvas c,
+  Offset at,
+  double e,
+  PaymentAnimationPalette p, {
+  bool settled = false,
+  double reach = 13,
+}) {
+  final still = _still || settled;
+  final since = e - _faultAt;
+  if (since < 0 && !still) return;
+  final closing = still ? 1.0 : _out(_progress(since, 0, .35));
+  final half = _lerp(reach * 2, reach, closing);
+  for (final sx in [-1.0, 1.0]) {
+    for (final sy in [-1.0, 1.0]) {
+      final corner = at + Offset(sx * half, sy * half);
+      _line(
+        c,
+        [corner - Offset(sx * 5, 0), corner, corner - Offset(0, sy * 5)],
+        _alpha(p.failure, closing),
+        1.5,
+      );
+    }
+  }
+  if (still) return;
+  for (final (k, start) in const [0.0, .3, .75].indexed) {
+    final age = since - start;
+    if (age < 0 || age >= .3) continue;
+    _burst(c, at, 5 + k * 4, age, p.failure);
+    if (k == 0) _burst(c, at, 23, age, p.foreground);
+  }
+}
+
+/// A line that carried the payment up to [breakAt] and snapped there: red to
+/// the break, then a gap, then a dead end hanging loose. In a refund only the
+/// last stretch is red, the rest being the way home.
+void _snapped(
+  Canvas c,
+  List<Offset> points,
+  double breakAt,
+  double e,
+  PaymentAnimationPalette p, {
+  BullPaymentRefund? refund,
+}) {
+  final still = _still || refund == BullPaymentRefund.done;
+  final t = still ? 1.0 : _progress(e, _faultAt, _faultAt + .25);
+  final length = _length(points);
+  final flicker = still || t <= 0 || t >= 1 || math.sin(e * 60) > 0 ? 1.0 : .3;
+  final redFrom = refund == null ? 0.0 : math.max(0.0, breakAt - 30);
+  if (redFrom > 0) {
+    _traceTo(c, points, redFrom, _alpha(p.foreground, _lerp(.95, .4, t)), 2);
+  }
+  _line(
+    c,
+    [
+      for (var d = redFrom; d < breakAt; d += 3) _point(points, d),
+      _point(points, breakAt),
+    ],
+    _alpha(t > 0 ? p.failure : p.foreground, .95 * flicker),
+    2.5,
+  );
+  final gap = 12 * t;
+  final rest = [
+    for (var d = math.min(length, breakAt + gap); d < length; d += 4)
+      _point(points, d),
+    points.last,
+  ];
+  if (rest.length < 2) return;
+  // The far piece sags away from where it was joined.
+  c.save();
+  c.translate(rest.last.dx, rest.last.dy);
+  c.rotate(.07 * _out(t));
+  c.translate(-rest.last.dx, -rest.last.dy);
+  _line(c, rest, _alpha(p.foreground, _lerp(.28, .16, t)), 2);
+  c.restore();
+}
+
+/// A refunded coin, back at rest where the payment started.
+void _coinHome(
+  Canvas c,
+  Offset at,
+  double landed,
+  PaymentAnimationPalette p,
+  Color color,
+) {
+  c.drawRect(Rect.fromCenter(center: at, width: 11, height: 11), _fill(color));
+  // One ring spreads as it lands and stays as a thin frame around it.
+  final ring = _ease(landed);
+  if (ring <= 0) return;
+  final size = 11 + 8 * ring + 6 * math.sin(ring * math.pi);
+  c.drawRect(
+    Rect.fromCenter(center: at, width: size, height: size),
+    _stroke(_alpha(p.foreground, .7), 1.2),
+  );
+}
+
+/// The value of a refund travelling back along [points] from [distance] to
+/// their start, again and again, once the break has been seen.
+void _returning(
+  Canvas c,
+  List<Offset> points,
+  double distance,
+  double e,
+  Color color,
+) {
+  final length = _length(points);
+  final since = e - _faultAt - .5;
+  if (since < 0) return;
+  final run = (since % _loopPeriod) / _loopTravel;
+  if (run >= 1) return;
+  _signal(c, points.reversed.toList(), length - distance, length, run, color);
+}
 
 /// Badge spots already solved, by scene and state.
 final _badgeSpots = <String, ({Offset center, double size})>{};
@@ -800,30 +976,41 @@ void _badge(
 
 /// The step column shared by the scenes whose geometry cannot host labels:
 /// a spine, one node per row and its label to the right. [leaders] are
-/// dotted lines from a label to the drawing element it names.
+/// dotted lines from a label to the drawing element it names. The step [ownEnd]
+/// ends the user's own part of an order: it reads green once done. A payment
+/// that [resumes] can still go on from the status it failed at.
 void _drawColumn(
   Canvas c,
   PaymentNodeLayout layout,
   _Steps s,
   BullPaymentPhase phase,
   PaymentAnimationPalette p,
-  Color signal,
   double pulse, {
   double size = 10,
   String Function(int)? labelOf,
   _NodeState Function(int)? stateOf,
   List<Offset>? leaders,
+  int? ownEnd,
+  bool resumes = false,
 }) {
-  if (layout.nodes.length > 1) {
+  // A payment that stopped has no later statuses, but its refund's.
+  final stopped = stateOf == null && s.refund == null && !resumes
+      ? s.failed
+      : null;
+  final last = stopped ?? layout.nodes.length - 1;
+  if (last > 0) {
     _line(
       c,
-      [layout.nodes.first, layout.nodes.last],
+      [layout.nodes.first, layout.nodes[last]],
       _alpha(p.foreground, .15),
       1,
     );
   }
-  for (var k = 0; k < layout.nodes.length; k++) {
-    final state = stateOf?.call(k) ?? s.node(k, phase);
+  for (var k = 0; k <= last; k++) {
+    final observed = stateOf?.call(k) ?? s.node(k, phase);
+    final state = k == ownEnd && observed == _NodeState.done
+        ? _NodeState.settled
+        : observed;
     final box = layout.labels[k];
     if (leaders != null && !box.isEmpty) {
       final from = Offset(box.right + 6, leaders[k].dy);
@@ -840,7 +1027,7 @@ void _drawColumn(
         );
       }
     }
-    _node(c, layout.nodes[k], state, p, signal, pulse, size: size);
+    _node(c, layout.nodes[k], state, p, pulse, size: size);
     _labelBox(
       c,
       labelOf?.call(k) ?? s.label(k),
@@ -867,7 +1054,7 @@ void _dashed(
   for (var d = from; d < to; d += on + off) {
     _line(
       c,
-      [_point(points, d), _point(points, math.min(d + on, to))],
+      [_point(points, math.max(0, d)), _point(points, (d + on).clamp(0, to))],
       color,
       width,
     );
@@ -916,6 +1103,18 @@ void _traceTo(
   _line(c, result, color, width);
 }
 
+/// The part of [points] between the distances [from] and [to].
+List<Offset> _stretch(List<Offset> points, double from, double to) {
+  final corners = <Offset>[];
+  var distance = 0.0;
+  for (var i = 1; i < points.length; i++) {
+    distance += (points[i] - points[i - 1]).distance;
+    if (distance >= to) break;
+    if (distance > from) corners.add(points[i]);
+  }
+  return [_point(points, from), ...corners, _point(points, to)];
+}
+
 Color _mix(Color a, Color b, double t) => Color.lerp(a, b, t) ?? a;
 
 /// A short comet travelling along [points] between the distances [from] and
@@ -957,8 +1156,9 @@ void _directionSignal(
   PaymentAnimationPalette palette,
   Color color,
   double elapsed,
-  bool incoming,
-) {
+  bool incoming, {
+  required bool moving,
+}) {
   const x = 316.0, top = 230.0, bottom = 410.0;
   final end = incoming ? bottom : top;
   _line(
@@ -971,10 +1171,10 @@ void _directionSignal(
   _line(
     canvas,
     [Offset(x - 5, tail), Offset(x, end), Offset(x + 5, tail)],
-    _alpha(color, .9),
+    moving ? _alpha(color, .9) : _alpha(palette.gray, .7),
     2,
   );
-  if (_still) return;
+  if (_still || !moving) return;
   final y = _lerp(incoming ? top : bottom, end, (elapsed * .8) % 1);
   canvas.drawRect(
     Rect.fromCenter(center: Offset(x, y), width: 6, height: 6),
@@ -982,9 +1182,74 @@ void _directionSignal(
   );
 }
 
+/// How long the flash of an observed broadcast or completion lasts.
+const _flashDuration = 1.3;
+
+/// How much of the scene the flash hides, [e] seconds after its moment.
+double _flashHide(double? e) =>
+    e == null || e >= _flashDuration ? 0 : 1 - _progress(e, .7, _flashDuration);
+
+/// The Bitcoin flash, centred on another network's drawing with [accent].
+void _flash(
+  Canvas c,
+  PaymentAnimationPalette p,
+  double cx,
+  double cy,
+  double spring,
+  double e,
+  Color accent,
+) {
+  final hide = _flashHide(e);
+  if (hide <= 0) return;
+  c.drawRect(
+    const Rect.fromLTRB(0, -200, 336, 896),
+    _fill(_alpha(p.background, hide)),
+  );
+  if (e < 0) return;
+  final burst = e < .06 ? e / .06 : math.max(0.0, 1 - (e - .06) / 1.24);
+  _cubeFlash(c, p, cx, cy, 52, -.55 + spring * .3, e, burst, signal: accent);
+}
+
+/// The small flash of a finished step, [e] seconds after it: a burst of light
+/// on what was finished, at [center] and as far as [reach].
+void _glint(
+  Canvas c,
+  Offset center,
+  double reach,
+  double e,
+  PaymentAnimationPalette p,
+) {
+  const duration = .55;
+  if (_still || e < 0 || e >= duration) return;
+  final burst = e < .05 ? e / .05 : 1 - (e - .05) / (duration - .05);
+  c.drawRect(
+    Rect.fromCircle(center: center, radius: reach),
+    Paint()
+      ..shader = Gradient.radial(
+        center,
+        reach,
+        [
+          _alpha(p.foreground, .9 * burst),
+          _alpha(p.foreground, .35 * burst),
+          _alpha(p.foreground, 0),
+        ],
+        const [0, .35, 1],
+      ),
+  );
+}
+
+/// Runs [draw] with [hide] of its opacity removed, from 0 to 1.
+void _faded(Canvas c, double hide, void Function() draw) {
+  if (hide >= 1) return;
+  if (hide <= 0) return draw();
+  c.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, 1 - hide));
+  draw();
+  c.restore();
+}
+
 /// The block's own white flash (reference `cubeFlash`, HTML l. 850, and its
-/// inline copy l. 1789): a burst whose wave, grid, echo outlines and green
-/// corner marks follow the block's hexagonal silhouette as it flies outward.
+/// inline copy l. 1789): a burst whose wave, grid, echo outlines and
+/// [signal] corner marks follow the block's hexagonal silhouette as it flies outward.
 void _cubeFlash(
   Canvas c,
   PaymentAnimationPalette p,
@@ -994,9 +1259,8 @@ void _cubeFlash(
   double rx,
   double e,
   double ff, {
-  Color? accent,
+  required Color signal,
 }) {
-  final signal = accent ?? p.success;
   final ph = (e / 1.2).clamp(0.0, 1.0), fade = 1 - ph;
   const radius = 380.0, rot = .6;
   c.drawRect(
@@ -1076,7 +1340,7 @@ void _cubeFlash(
       _stroke(_alpha(p.foreground, .8 * fade), 1.5),
     );
   }
-  // Green corner marks hug each corner of the outline as it flies out.
+  // Corner marks hug each corner of the outline as it flies out.
   final box = outline(1.3 + ph * 2.2), blade = 14 + ph * 10;
   for (var i = 0; i < box.length; i++) {
     final q = box[i],

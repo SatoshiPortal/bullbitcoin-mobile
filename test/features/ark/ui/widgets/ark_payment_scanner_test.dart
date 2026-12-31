@@ -38,7 +38,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.text('Open fixture scanner'));
+      await tester.tap(find.text('OPEN FIXTURE SCANNER'));
       await tester.pumpAndSettle();
       final callback = decode;
       if (callback == null) throw StateError('Missing fixture decoder');
@@ -52,11 +52,11 @@ void main() {
       }
       await tester.pumpAndSettle();
       expect(await result.future, cancel ? null : 'raw-public-fixture');
-      expect(find.text('Open fixture scanner'), findsOneWidget);
+      expect(find.text('OPEN FIXTURE SCANNER'), findsOneWidget);
       expect(find.text('Fixture scanner'), findsNothing);
       callback('after-dispose');
       await tester.pumpAndSettle();
-      expect(find.text('Open fixture scanner'), findsOneWidget);
+      expect(find.text('OPEN FIXTURE SCANNER'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

@@ -12,10 +12,11 @@ WalletTransaction walletTx(
   String txId, {
   bool confirmed = false,
   bool incoming = false,
+  bool liquid = false,
   String walletId = 'wallet',
 }) => WalletTransaction(
   walletId: walletId,
-  network: BitcoinNetwork.testnet,
+  network: liquid ? LiquidNetwork.testnet : BitcoinNetwork.testnet,
   direction: incoming
       ? WalletTransactionDirection.incoming
       : WalletTransactionDirection.outgoing,

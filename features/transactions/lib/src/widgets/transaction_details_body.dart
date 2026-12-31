@@ -4,6 +4,7 @@ import 'package:transactions_pages/transactions_pages.dart';
 import 'package:clock/clock.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:label_editor/label_editor.dart' show LabelEditor, LabelsWidget;
 import 'package:labels/labels.dart';
 import 'package:primitives/primitives.dart';
 import 'package:swaps/swaps.dart';
@@ -18,10 +19,14 @@ import '../presentation/transaction_details_l10n.dart';
 import '../presentation/transaction_details_model.dart';
 import '../presentation/transaction_failure_l10n.dart';
 import '../presentation/transactions_localizations_x.dart';
+import '../domain/transaction_failure.dart';
 import '../transaction_ui_actions.dart';
 import '../transactions_navigation.dart';
-import 'broadcast_payjoin_original_tx_button.dart';
+import 'exchange_order_warning.dart';
 import 'transaction_details_rows.dart';
+
+import 'package:transactions/src/widgets/exchange_order_action.dart';
+import 'package:transactions/src/widgets/swap_recovery_action.dart';
 
 /// One scroll surface for the transaction facts and one pinned action stack.
 class TransactionDetailsBody extends StatefulWidget {
@@ -33,6 +38,10 @@ class TransactionDetailsBody extends StatefulWidget {
   final VoidCallback? onStatus;
   final TransactionDetailsNoticeText? waitingMessage;
   final VoidCallback? retryWaiting;
+  final TransactionDetailsAction? payjoinFallback;
+
+  /// This app is confirming or paying the order.
+  final bool payinUnderway;
 
   const TransactionDetailsBody({
     super.key,
@@ -44,6 +53,8 @@ class TransactionDetailsBody extends StatefulWidget {
     this.onStatus,
     this.waitingMessage,
     this.retryWaiting,
+    this.payjoinFallback,
+    this.payinUnderway = false,
   });
 
   @override
@@ -64,7 +75,6 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
 
   @override
   Widget build(BuildContext context) {
-    final loc = context.loc;
     final state = model.state;
     final tx = model.transaction;
     final failure = state.loadFailure;
@@ -76,7 +86,6 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
         failure == null &&
         retryWaiting == null;
     final walletTx = state.walletTransaction;
-    final swap = state.swap;
     final order = tx?.order;
     final payjoin = tx?.payjoin;
     final title = pending != null
@@ -95,24 +104,8 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
                 sign: DetailsSign.debit,
                 qualifier: null,
               ));
-    final askAboutOrder = actions.askAboutOrder;
     final actionList = <TransactionDetailsAction>[
-      if (swap != null && swap.requiresAction)
-        (
-          kind: swap.nextAction == SwapAction.refund
-              ? .retryRefund
-              : .retryClaim,
-          onPressed: state.retryingSwap
-              ? null
-              : () {
-                  if (cubit.retrySwap()) {
-                    BullSnackBar.show(
-                      context,
-                      message: loc.transactionDetailSwapRetryStarted,
-                    );
-                  }
-                },
-        ),
+      ?swapRecoveryAction(context, state),
       if (model.canAddNote)
         (kind: .addNote, onPressed: () => _addNote(context)),
       if (retryWaiting case final retry?) (kind: .retry, onPressed: retry),
@@ -131,21 +124,14 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
         ),
       if (onStatus case final showStatus?)
         (kind: .viewStatus, onPressed: showStatus),
-      if (order is FiatPaymentOrder &&
-          order.payoutMethod == OrderPaymentMethod.sinpe &&
-          order.payoutCurrency == 'CRC')
-        (
-          kind: .viewReceipt,
-          onPressed: () => actions.showReceipt(context, order),
-        ),
-      if (order != null && askAboutOrder != null)
-        (
-          kind: .askAboutOrder,
-          onPressed: () => askAboutOrder(
-            context,
-            '${loc.transactionDetailLabelOrderNumber}: ${order.orderNumber}',
-          ),
-        ),
+      ?widget.payjoinFallback,
+      if (order != null) ...[
+        ?viewReceiptAction(context, order, actions),
+        ?claimVoucherAction(context, model, actions),
+        // An order whose bitcoin is on its way is past cancelling.
+        if (!widget.payinUnderway) ?cancelOrderAction(context, model),
+        ?askAboutOrderAction(context, order, actions),
+      ],
     ];
     final notices = _notice(context);
     return TransactionDetailsViewPage(
@@ -165,8 +151,36 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
         actions: actions,
       ).build(context),
       extras: [
+        if (order != null)
+          ?switch (state.orderDetailsStatus) {
+            OrderDetailsStatus.loading => Padding(
+              padding: const EdgeInsets.only(top: BullSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  BullText(
+                    context.loc.transactionOrderDetailsLoading,
+                    style: context.bullType.caption,
+                    color: context.bull.textMuted,
+                  ),
+                  const Gap(BullSpacing.xs),
+                  const BullShimmerLine(
+                    height: 6,
+                    width: 136,
+                    padding: EdgeInsets.zero,
+                  ),
+                ],
+              ),
+            ),
+            OrderDetailsStatus.failedOffline => ExchangeOrderWarning(
+              message: context.loc.transactionOrderDetailsOffline,
+              retryLabel: context.loc.retry,
+              onRetry: cubit.retryOrderDetails,
+            ),
+            OrderDetailsStatus.notRequested ||
+            OrderDetailsStatus.complete => null,
+          },
         ?notices,
-        if (payjoin != null) BroadcastPayjoinOriginalTxButton(payjoin: payjoin),
         if (order is BuyOrder && model.payment.canAccelerateBuy)
           actions.accelerateOrder(context, order.orderId),
         if (tx?.orderSwap case final orderSwap? when tx?.isOngoingSwap == true)
@@ -174,14 +188,15 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
         if (walletTx != null && walletTx.labels.isNotEmpty)
           TransactionDetailsNotes(
             children: [
+              // What the app wrote itself: a tag, not a note to edit or copy.
+              LabelsWidget(
+                labels: [
+                  for (final label in walletTx.labels)
+                    if (LabelSystem.isSystemLabel(label.label)) label,
+                ],
+              ),
               for (final label in walletTx.labels)
-                if (LabelSystem.isSystemLabel(label.label))
-                  BullCopyValue(
-                    key: ValueKey(label.id),
-                    value: label.label,
-                    copiedMessage: loc.copiedToClipboard,
-                  )
-                else
+                if (!LabelSystem.isSystemLabel(label.label))
                   TransactionDetailsNote(
                     key: ValueKey(label.id),
                     note: label.label,
@@ -213,6 +228,7 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
         : null;
     final swapFailure = state.swapRetryFailure;
     final payjoinFailure = state.payjoinProposalRetryFailure;
+    final fallbackFailure = state.payjoinBroadcastFailure;
     TransactionDetailsNoticeText? text(String message) => message.trim().isEmpty
         ? null
         : TransactionDetailsNoticeText.text(message);
@@ -225,11 +241,15 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
       ],
       if (swap != null && !model.isRefund && !swap.swapCompleted)
         ?swap.detailsNotice(context),
+      if (state.failure
+          case final TransactionOrderNotRefreshableFailure failure)
+        ?text(failure.toTranslated(context)),
       if (swapFailure != null) ?text(swapFailure.toTranslated(context)),
       if (payjoin is PayjoinSenderSession && payjoin.spendFailure != null)
         ?text(
           payjoinFailure?.toTranslated(context) ?? loc.transactionPayjoinPaused,
         ),
+      if (fallbackFailure != null) ?text(fallbackFailure.toTranslated(context)),
       if (payjoin is PayjoinSenderSession &&
           payjoinStatus == PayjoinStatus.aborted)
         const TransactionDetailsNoticeText.kind(.payjoinSentWithout),
@@ -260,7 +280,11 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
     if (messages.isEmpty && !countdownVisible) return null;
     return TransactionDetailsNotice(
       messages: messages,
-      tone: isFailedSwap || swapFailure != null || payjoinFailure != null
+      tone:
+          isFailedSwap ||
+              swapFailure != null ||
+              payjoinFailure != null ||
+              fallbackFailure != null
           ? BullNoticeTone.error
           : BullNoticeTone.warning,
       action: payjoin != null && countdownVisible
@@ -275,17 +299,25 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
     );
   }
 
-  Future<void> _addNote(BuildContext context) async {
+  Future<void> _addNote(BuildContext context) {
     final cubit = context.read<TransactionDetailsCubit>();
-    final note = await TransactionDetailsViewPage.editNote(
+    List<Label> stored() => cubit.state.walletTransaction?.labels ?? const [];
+    return LabelEditor.manage(
       context,
+      labels: [for (final label in stored()) label.label],
       suggestionsFuture: cubit.fetchDistinctLabels(),
+      onAdd: (label) async {
+        final result = await cubit.saveTransactionLabel(label);
+        return result is Ok;
+      },
+      onRemove: (text) async {
+        for (final label in stored().where((label) => label.label == text)) {
+          final result = await cubit.deleteTransactionNote(label);
+          if (result is! Ok) return false;
+        }
+        return true;
+      },
     );
-    if (note == null || !context.mounted) return;
-    final result = await cubit.saveTransactionLabel(note);
-    if (result case Err(:final failure) when context.mounted) {
-      BullSnackBar.show(context, message: failure.toTranslated(context));
-    }
   }
 
   Future<void> _deleteNote(BuildContext context, Label label) async {
@@ -309,11 +341,10 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
         ? _unitOverride?.unit ?? scope?.snapshot.unit ?? BitcoinUnit.sats
         : scope?.snapshot.unit ?? BitcoinUnit.sats;
     final status = [
-      if (amount.qualifier case final qualifier?)
-        qualifier.displayName(context),
+      ?amount.qualifier?.displayName(context),
       if (order != null &&
           order.orderStatus != OrderStatus.unknown &&
-          amount.qualifier != DetailsQualifier.notFundedExpired)
+          amount.qualifier != DetailsQualifier.expired)
         order.orderStatus.toTranslated(context),
     ].join(' · ');
     final generation = scope?.generation;
@@ -326,7 +357,7 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
       OrderStatus.orderExpired => BullStatusTone.warning,
       _ => BullStatusTone.neutral,
     };
-    final muted = amount.qualifier == DetailsQualifier.notFundedExpired;
+    final muted = amount.qualifier == DetailsQualifier.expired;
     final qualifier = status.isEmpty ? null : status;
     if (sats != null) {
       return transactionDetailsBitcoinHero(

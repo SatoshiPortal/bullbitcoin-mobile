@@ -49,7 +49,6 @@ void main() {
             fiatCurrencyCode: '',
             defaultAbsolute: false,
             tileColor: Colors.white,
-            tileShadowColor: Colors.grey,
             unselectedIconColor: Colors.grey,
             onArm: onArm,
             onDisarm: onDisarm,
@@ -68,11 +67,25 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Material tileMaterial(WidgetTester tester) => tester.widget<Material>(
-    find
-        .descendant(of: find.byType(InkWell), matching: find.byType(Material))
-        .first,
-  );
+  // The tile is flat: its highlight is a heavier outline, never a shadow.
+  double tileOutline(WidgetTester tester) {
+    final tile = tester.widget<Container>(
+      find
+          .descendant(
+            of: find.byType(InkWell),
+            matching: find.byWidgetPredicate(
+              (widget) =>
+                  widget is Container &&
+                  widget.decoration is BoxDecoration &&
+                  (widget.decoration as BoxDecoration).border != null,
+            ),
+          )
+          .first,
+    );
+    final decoration = tile.decoration as BoxDecoration;
+    expect(decoration.boxShadow, isNull);
+    return (decoration.border as Border).top.width;
+  }
 
   group('CustomFeeListItem — initial input', () {
     testWidgets('input is empty when no fee has been committed yet', (
@@ -356,14 +369,14 @@ void main() {
       tester,
     ) async {
       await pumpTile(tester);
-      expect(tileMaterial(tester).elevation, 1.0);
+      expect(tileOutline(tester), 1.0);
     });
 
-    testWidgets('focusing the field raises elevation', (tester) async {
+    testWidgets('focusing the field outlines the tile', (tester) async {
       await pumpTile(tester);
       await tester.tap(find.byType(InkWell).first);
       await tester.pumpAndSettle();
-      expect(tileMaterial(tester).elevation, 4.0);
+      expect(tileOutline(tester), 2.0);
     });
 
     testWidgets(
@@ -375,7 +388,7 @@ void main() {
         await pumpTile(tester, isCommittedAsCustom: true);
         await tester.tap(find.byType(InkWell).first);
         await tester.pumpAndSettle();
-        expect(tileMaterial(tester).elevation, 4.0);
+        expect(tileOutline(tester), 2.0);
 
         await tester.pumpWidget(
           MaterialApp(
@@ -393,7 +406,6 @@ void main() {
                 fiatCurrencyCode: '',
                 defaultAbsolute: false,
                 tileColor: Colors.white,
-                tileShadowColor: Colors.grey,
                 unselectedIconColor: Colors.grey,
                 onArm: (_) {},
                 onCommit: (_) async {},
@@ -404,7 +416,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        expect(tileMaterial(tester).elevation, 1.0);
+        expect(tileOutline(tester), 1.0);
       },
     );
   });
@@ -498,7 +510,6 @@ void main() {
                       fiatCurrencyCode: '',
                       defaultAbsolute: false,
                       tileColor: Colors.white,
-                      tileShadowColor: Colors.grey,
                       unselectedIconColor: Colors.grey,
                       onArm: (_) {},
                       onCommit: (_) async {},

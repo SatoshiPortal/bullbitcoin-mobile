@@ -3,6 +3,7 @@ import 'package:primitives/primitives.dart';
 import 'package:swaps/src/domain/entities/swap.dart';
 import 'package:swaps/src/domain/entities/swap_failure.dart';
 import 'package:swaps/src/domain/entities/swap_master_key_info.dart';
+import 'package:swaps/src/domain/entities/swap_server_connection.dart';
 
 /// Where a chain swap's claim lands: one of our wallets, or an external
 /// address on the destination chain.
@@ -33,6 +34,11 @@ abstract interface class BoltzSwaps {
   /// Asks the server for its fees now, past any cached answer, the way a
   /// swap would: it succeeds only when the address and the credentials work.
   Future<Result<void, SwapsFailure>> checkServer();
+
+  /// The swap server's live-connection attempts and closes. A new listener
+  /// first receives the current sequence. The connection opens only while a
+  /// swap is followed, so a quiet stream means nothing needed it.
+  Stream<SwapServerConnectionEvent> get serverConnection;
 
   /// Pays [invoice] from a Bitcoin wallet. Reuses the swap already created
   /// for the same invoice while nothing was locked into it.

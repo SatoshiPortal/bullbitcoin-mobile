@@ -4,13 +4,7 @@ import 'package:transactions_pages/transactions_pages.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
-    show
-        Brightness,
-        CustomPaint,
-        LinearProgressIndicator,
-        MaterialApp,
-        Size,
-        WidgetBuilder;
+    show Brightness, LinearProgressIndicator, MaterialApp, Size, WidgetBuilder;
 
 import 'transactions_test_app.dart';
 
@@ -31,50 +25,47 @@ TransactionHistoryPage _page({
 
 void main() {
   for (final theme in [Brightness.light, Brightness.dark]) {
-    testWidgets(
-      'initial loading shows the decorative refresh mark in ${theme.name}',
-      (tester) async {
-        final semantics = tester.ensureSemantics();
-        await tester.pumpWidget(
-          MaterialApp(
-            theme: testBullThemeData(theme),
-            localizationsDelegates: const [
-              TransactionsLocalizations.delegate,
-              ...bullUiLocalizationsDelegates,
-            ],
-            home: _page(),
-          ),
-        );
-        await tester.pump(const Duration(milliseconds: 300));
-        final progress = find.byWidgetPredicate(
-          (widget) => widget is BullFadingLinearProgress && widget.trigger,
-        );
-        final mark = find.byWidgetPredicate(
-          (widget) =>
-              widget is CustomPaint && widget.painter is BullRefreshMark,
-        );
-        expect(mark, findsOneWidget);
-        expect(
-          tester.getTopLeft(mark).dy,
-          greaterThan(tester.getBottomLeft(progress).dy),
-        );
-        expect(find.bySemanticsLabel('Loading transactions…'), findsOneWidget);
-        expect(find.text('No activity yet'), findsNothing);
-        final indicator = tester.widget<LinearProgressIndicator>(
-          find.descendant(
-            of: progress,
-            matching: find.byType(LinearProgressIndicator),
-          ),
-        );
-        final bull = tester.element(progress).bull;
-        expect(indicator.backgroundColor, bull.surfaceContainerHighest);
-        expect(
-          indicator.color,
-          theme == Brightness.dark ? bull.primaryText : bull.primary,
-        );
-        semantics.dispose();
-      },
-    );
+    testWidgets('initial loading shows the row shimmer in ${theme.name}', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: testBullThemeData(theme),
+          localizationsDelegates: const [
+            TransactionsLocalizations.delegate,
+            ...bullUiLocalizationsDelegates,
+          ],
+          home: _page(),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      final progress = find.byWidgetPredicate(
+        (widget) => widget is BullFadingLinearProgress && widget.trigger,
+      );
+      final shimmer = find.byType(BullTransactionListShimmer);
+      expect(shimmer, findsOneWidget);
+      expect(find.byType(BullRefreshCubes), findsNothing);
+      expect(
+        tester.getTopLeft(shimmer).dy,
+        greaterThan(tester.getBottomLeft(progress).dy),
+      );
+      expect(find.bySemanticsLabel('Loading transactions…'), findsOneWidget);
+      expect(find.text('No activity yet'), findsNothing);
+      final indicator = tester.widget<LinearProgressIndicator>(
+        find.descendant(
+          of: progress,
+          matching: find.byType(LinearProgressIndicator),
+        ),
+      );
+      final bull = tester.element(progress).bull;
+      expect(indicator.backgroundColor, bull.surfaceContainerHighest);
+      expect(
+        indicator.color,
+        theme == Brightness.dark ? bull.primaryText : bull.primary,
+      );
+      semantics.dispose();
+    });
   }
 
   testWidgets('an error replaces loading and empty activity', (tester) async {

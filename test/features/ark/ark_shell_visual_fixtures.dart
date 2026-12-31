@@ -19,6 +19,12 @@ import 'package:bb_mobile/generated/novlang/novlang_quick_actions_localizations.
 import 'package:bb_mobile/generated/novlang/novlang_settings_localizations.dart';
 import 'package:bb_mobile/locator.dart';
 import 'package:bloc_test/bloc_test.dart';
+import 'package:bull_exchange/testing.dart'
+    show
+        SupportUnreadBloc,
+        SupportUnreadEvent,
+        SupportUnreadState,
+        UnreadSignedOut;
 import 'package:ark_pages/ark_pages.dart' show ArkLocalizations;
 import 'package:receive_pages/receive_pages.dart' show ReceiveLocalizations;
 import 'package:shortcuts/shortcuts.dart';
@@ -37,6 +43,9 @@ import 'package:secrets/secrets.dart' show WalletInventory;
 class _Consolidation extends Mock implements Consolidation {}
 
 class _Inventory extends Mock implements WalletInventory {}
+
+class _UnreadBloc extends MockBloc<SupportUnreadEvent, SupportUnreadState>
+    implements SupportUnreadBloc {}
 
 class _Settings extends MockCubit<SettingsState> implements SettingsCubit {}
 
@@ -162,7 +171,6 @@ class ArkShellVisualFixtures {
               shortcuts: () => fixture._shortcuts,
               onShortcut: (_, _) {},
               onCustomizeShortcuts: (_) {},
-              watchUnreadSupportMessages: (_) => 0,
               announcements: () => const SizedBox.shrink(),
               networkWalletProvisioning: () => throw StateError(
                 'The loaded shell fixture must not create a wallet',
@@ -212,8 +220,11 @@ class ArkShellVisualFixtures {
     required GlobalKey<NavigatorState> navigatorKey,
   }) {
     if (_closed) throw StateError('The shell visual fixture has been closed');
+    final unread = _UnreadBloc();
+    when(() => unread.state).thenReturn(const UnreadSignedOut());
     return MultiBlocProvider(
       providers: [
+        BlocProvider<SupportUnreadBloc>.value(value: unread),
         RepositoryProvider<Consolidation>.value(value: _Consolidation()),
         BlocProvider<SettingsCubit>.value(value: _settings),
         BitcoinPriceFixture.prices(

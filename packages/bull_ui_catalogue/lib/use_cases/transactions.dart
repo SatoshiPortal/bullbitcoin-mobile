@@ -1,6 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 // Deterministic fixtures for the shared transaction Details and Status kit.
 const _txid =
@@ -46,11 +45,6 @@ Widget _sheet(BuildContext context, String label, WidgetBuilder builder) =>
       ),
     );
 
-@widgetbook.UseCase(
-  name: 'Signed with status',
-  type: BullAmountHero,
-  path: 'Transactions',
-)
 Widget transactionAmount(BuildContext context) => _frame(
   context,
   const Column(
@@ -64,7 +58,7 @@ Widget transactionAmount(BuildContext context) => _frame(
         unit: 'sats',
         sign: BullAmountSign.credit,
         fiat: r'$60.08',
-        status: 'Credited to destination',
+        status: 'Amount received',
         statusTone: BullStatusTone.success,
         compact: true,
       ),
@@ -95,11 +89,6 @@ final class _AmountPreviewState extends State<_AmountPreview> {
   );
 }
 
-@widgetbook.UseCase(
-  name: 'Themed status tones',
-  type: BullTextLink,
-  path: 'Transactions',
-)
 Widget transactionLinks(BuildContext context) => _frame(
   context,
   const Column(
@@ -130,11 +119,6 @@ Widget transactionLinks(BuildContext context) => _frame(
   ),
 );
 
-@widgetbook.UseCase(
-  name: 'Copy on tap',
-  type: BullCopyValue,
-  path: 'Transactions',
-)
 Widget transactionCopyValue(BuildContext context) => _frame(
   context,
   BullCopyValue(
@@ -145,11 +129,6 @@ Widget transactionCopyValue(BuildContext context) => _frame(
   ),
 );
 
-@widgetbook.UseCase(
-  name: 'Full transaction identifier',
-  type: BullIdentifierSheet,
-  path: 'Transactions',
-)
 Widget transactionIdentifier(BuildContext context) => _sheet(
   context,
   'Show transaction ID',
@@ -166,11 +145,6 @@ Widget transactionIdentifier(BuildContext context) => _sheet(
   ),
 );
 
-@widgetbook.UseCase(
-  name: 'Invoice fees',
-  type: BullFeeSheet,
-  path: 'Transactions',
-)
 Widget transactionFees(BuildContext context) => _sheet(
   context,
   'Show fees',
@@ -185,11 +159,6 @@ Widget transactionFees(BuildContext context) => _sheet(
   ),
 );
 
-@widgetbook.UseCase(
-  name: 'Copy or delete a note',
-  type: BullNoteRow,
-  path: 'Transactions',
-)
 Widget transactionNote(BuildContext context) =>
     _frame(context, const _NotePreview());
 
@@ -219,11 +188,6 @@ final class _NotePreviewState extends State<_NotePreview> {
         );
 }
 
-@widgetbook.UseCase(
-  name: 'New empty note',
-  type: BullNoteSheet,
-  path: 'Transactions',
-)
 Widget transactionAddNote(BuildContext context) => _sheet(
   context,
   'Add note',
@@ -236,11 +200,6 @@ Widget transactionAddNote(BuildContext context) => _sheet(
   ),
 );
 
-@widgetbook.UseCase(
-  name: 'Primary and alternatives',
-  type: BullActionStack,
-  path: 'Transactions',
-)
 Widget transactionActionStack(BuildContext context) => _frame(
   context,
   const BullActionStack(
@@ -252,11 +211,6 @@ Widget transactionActionStack(BuildContext context) => _frame(
   ),
 );
 
-@widgetbook.UseCase(
-  name: 'Tinted warning and error',
-  type: BullNotice,
-  path: 'Transactions',
-)
 Widget transactionNotices(BuildContext context) => _frame(
   context,
   const Column(
@@ -277,21 +231,11 @@ Widget transactionNotices(BuildContext context) => _frame(
   ),
 );
 
-@widgetbook.UseCase(
-  name: 'Waiting for details',
-  type: BullDetailsSkeleton,
-  path: 'Transactions',
-)
 Widget transactionDetailsSkeleton(BuildContext context) => _frame(
   context,
   const BullDetailsSkeleton(loadingLabel: 'Loading transaction details'),
 );
 
-@widgetbook.UseCase(
-  name: 'Waiting for status',
-  type: BullStatusSkeleton,
-  path: 'Transactions',
-)
 Widget transactionStatusSkeleton(BuildContext context) => _frame(
   context,
   const BullStatusSkeleton(

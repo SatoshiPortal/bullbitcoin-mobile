@@ -1,8 +1,6 @@
 {
   "title": "میان‌برها",
   "payCaption": "قبوض، حساب‌های بانکی، SINPE، e-Transfer",
-  "sellCaption": "بیت‌کوین در برابر پول نقد",
   "transferCaption": "بین کیف پول‌های شما",
-  "exchangeCaption": "موجودی، سفارش‌ها، خرید دوره‌ای",
-  "newCount": "{count} جدید"
+  "exchangeCaption": "موجودی، سفارش‌ها، خرید دوره‌ای"
 }

@@ -42,7 +42,6 @@ void main() {
         actions: const [],
         showMore: true,
         loading: false,
-        moreBadgeCount: 0,
         onMore: () => opened = true,
         onCustomize: () {},
       ),

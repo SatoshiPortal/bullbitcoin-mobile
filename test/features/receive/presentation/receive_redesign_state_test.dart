@@ -57,14 +57,9 @@ void main() {
       );
     },
   );
-  test('Boltz bounds never block exchange-only or fallback routes', () {
-    for (final route in [
-      SwapRoute.exchange,
-      SwapRoute.boltzWithExchangeFallback,
-    ]) {
-      expect(amount(999, route).canCreateInvoice, isTrue);
-      expect(amount(10001, route).canCreateInvoice, isTrue);
-    }
+  test('Boltz bounds never block the exchange route', () {
+    expect(amount(999, SwapRoute.exchange).canCreateInvoice, isTrue);
+    expect(amount(10001, SwapRoute.exchange).canCreateInvoice, isTrue);
   });
   test(
     'a changed message requires a new signed invoice at the same amount',
@@ -92,7 +87,7 @@ void main() {
       );
     },
   );
-  test('confirmed amount and message build the live Bitcoin request; clearing restores raw address', () {
+  test('the confirmed amount builds the live Bitcoin request without the note; clearing restores raw address', () {
     final now = DateTime.utc(2026);
     final state = ReceiveState(
       type: ReceiveType.bitcoin,
@@ -109,7 +104,7 @@ void main() {
       ),
     );
     final uri = Uri.parse(state.paymentRequest);
-    expect(uri.queryParameters, {'amount': '0.00012345', 'message': 'Coffee'});
+    expect(uri.queryParameters, {'amount': '0.00012345'});
     expect(
       state.copyWith(confirmedAmountSat: null, note: '').paymentRequest,
       'bc1qpublic',

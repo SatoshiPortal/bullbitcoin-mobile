@@ -20,6 +20,10 @@
   "@recoverbullLongestStep": {
     "description": "Reassurance shown once bootstrap has been running a while without visible progress."
   },
+  "recoverbullBackupRestored": "Backup Restored",
+  "@recoverbullBackupRestored": {
+    "description": "Status once a RecoverBull backup restored the wallet"
+  },
   "recoverbullVaultImportedSuccess": "Your vault was successfully imported",
   "@recoverbullVaultImportedSuccess": {
     "description": "Success message after vault import"
@@ -213,7 +217,7 @@
   "@recoverbullServerConfirmTitle": {
     "description": "AppBar title on the Recoverbull server confirmation page"
   },
-  "recoverbullTestCompletedTitle": "Test completed successfully!",
+  "recoverbullTestCompletedTitle": "Backup Tested",
   "@recoverbullTestCompletedTitle": {
     "description": "Success title after completing backup test"
   },
@@ -285,7 +289,7 @@
   "@recoverbullTestBackupDescription": {
     "description": "Description message before testing backup"
   },
-  "recoverbullEncryptedVaultCreated": "Encrypted Vault created!",
+  "recoverbullEncryptedVaultCreated": "Backup Completed",
   "@recoverbullEncryptedVaultCreated": {
     "description": "Success message title after vault creation"
   },

@@ -154,6 +154,10 @@
   "@broadcastSignedTxColdcardNfcSheetTitle": {
     "description": "NFC read sheet title for receiving a signed transaction from Coldcard"
   },
+  "broadcastSignedTxSent": "Sent",
+  "@broadcastSignedTxSent": {
+    "description": "Status once a signed transaction was broadcast."
+  },
   "broadcastSignedTxDoneButton": "Done",
   "@broadcastSignedTxDoneButton": {
     "description": "Button to finish after successful broadcast"
@@ -1070,13 +1074,13 @@
   "@sendReviewFees": {
     "description": "Combined network and service fees on the swap confirmation screen"
   },
-  "sendTotalDebited": "Total debit",
-  "@sendTotalDebited": {
-    "description": "Transaction confirmation: Total debit"
+  "sendReviewTotalToSend": "Total to send",
+  "@sendReviewTotalToSend": {
+    "description": "Send review: what will leave the wallet, fees included"
   },
-  "sendReviewEstimatedDebit": "Estimated total debit",
-  "@sendReviewEstimatedDebit": {
-    "description": "Transaction confirmation: Estimated total debit"
+  "sendReviewEstimatedTotalToSend": "Estimated total to send",
+  "@sendReviewEstimatedTotalToSend": {
+    "description": "Send review: estimate of what will leave the wallet, fees included"
   },
   "sendReviewEstimatedFees": "Estimated total fees",
   "@sendReviewEstimatedFees": {
@@ -1229,5 +1233,14 @@
   "sendErrorAmountBelowDust": "Amount is below the minimum allowed for this transaction.",
   "@sendErrorAmountBelowDust": {
     "description": "The Bitcoin transaction builder rejected a recipient amount below the minimum allowed for its output."
+  },
+  "transactionDetailLabelTransferFeeWithRate": "Swap fee ({rate})",
+  "@transactionDetailLabelTransferFeeWithRate": {
+    "description": "Swap provider fee label with the provider's percentage rate, already formatted for the locale (for example 0.25%)",
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
   }
 }

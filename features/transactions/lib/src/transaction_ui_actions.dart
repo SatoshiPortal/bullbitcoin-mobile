@@ -13,7 +13,16 @@ final class TransactionUiActions {
   final void Function(BuildContext) openBuy;
   final Future<void> Function(BuildContext) refreshWallets;
   final Widget Function(BuildContext, String orderId) accelerateOrder;
+  final void Function(BuildContext, String orderId) withdrawInstantly;
   final void Function(BuildContext, FiatPaymentOrder) showReceipt;
+
+  /// Opens the page an order that is not paid for is confirmed or paid from,
+  /// and completes once the user is back.
+  final Future<void> Function(BuildContext, Order) reviewOrder;
+
+  /// Opens the page a Lightning voucher is claimed from, and completes once the
+  /// user is back.
+  final Future<void> Function(BuildContext, BuyOrder) claimVoucher;
   final void Function(BuildContext, String draft)? askAboutOrder;
   final BullShareIdentifier? shareIdentifier;
   final String? Function(BuildContext, int)? watchFiatAmount;
@@ -36,7 +45,10 @@ final class TransactionUiActions {
     required this.openBuy,
     required this.refreshWallets,
     required this.accelerateOrder,
+    required this.withdrawInstantly,
     required this.showReceipt,
+    required this.reviewOrder,
+    required this.claimVoucher,
     this.askAboutOrder,
     this.shareIdentifier,
     this.watchFiatAmount,

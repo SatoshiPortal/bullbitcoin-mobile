@@ -241,6 +241,73 @@ void main() {
     );
   });
 
+  group('findCreatedOrder', () {
+    const sent = OrderCreateSent(type: OrderType.buy, amount: FiatAmount(100));
+    final sentAt = DateTime.utc(2026, 7, 1, 12);
+
+    test(
+      'finds a full live match on a later page despite rejected elements',
+      () async {
+        final http = _Pages({
+          1: [
+            null,
+            orderJsonFixture(orderType: 'Sell Bitcoin', orderId: 'sell'),
+          ],
+          2: [
+            orderJsonFixture(
+              overrides: const {'bip21URI': 'bitcoin:synthetic'},
+            ),
+          ],
+        }, failurePage: 3);
+        final order = _valueOf(
+          await _repository(http).findCreatedOrder(sent, sentAt),
+        );
+        expect(
+          order,
+          isA<BuyOrder>().having(
+            (o) => o.bip21URI,
+            'BIP21',
+            'bitcoin:synthetic',
+          ),
+        );
+        expect(http.requests, hasLength(2));
+      },
+    );
+
+    for (final row in [
+      null,
+      orderJsonFixture(overrides: const {'createdAt': 'not a date'}),
+    ]) {
+      test(
+        'returns failure on absence after a ${row == null ? 'wire' : 'mapping'} rejection',
+        () async {
+          final http = _Pages({
+            1: [row],
+          });
+          expect(
+            await _repository(http).findCreatedOrder(sent, sentAt),
+            _fails(isA<ExchangeOrderLoadFailure>()),
+          );
+          expect(http.requests, hasLength(2));
+        },
+      );
+    }
+
+    test(
+      'proves absence only after reaching the empty page of a clean scan',
+      () async {
+        final http = _Pages({
+          1: [orderJsonFixture(orderType: 'Sell Bitcoin')],
+        });
+        expect(
+          _valueOf(await _repository(http).findCreatedOrder(sent, sentAt)),
+          isNull,
+        );
+        expect(http.requests, hasLength(2));
+      },
+    );
+  });
+
   test('txid lookup stops on a match before the next page', () async {
     final http = _Pages({
       1: [
@@ -318,6 +385,25 @@ void main() {
         expect(await _repository(http).getOrder('o-1'), _fails(matcher));
       }
     });
+
+    test(
+      'malformed or missing order details are not a retryable load failure',
+      () async {
+        for (final http in [
+          FakeBbxHttp(
+            body: {
+              'result': {'orderId': 'o-1'},
+            },
+          ),
+          FakeBbxHttp(status: 404, body: const {}),
+        ]) {
+          expect(
+            await _repository(http).getOrder('o-1'),
+            _fails(isA<ExchangeUnexpectedFailure>()),
+          );
+        }
+      },
+    );
 
     test('a JSON-RPC rejection omits its message', () async {
       expect(
@@ -1228,6 +1314,21 @@ void main() {
       expect(_params(http), {'orderId': 'order-1'});
     });
 
+    test('cancelOrder cancels the order summary, whatever its type', () async {
+      final http = FakeBbxHttp(
+        body: {'result': orderJsonFixture(orderType: 'Sell Bitcoin')},
+      );
+      expect(
+        done(await _repository(http).cancelOrder('order-1')),
+        isA<SellOrder>(),
+      );
+      expect(
+        (http.requests.single.data as Map)['method'],
+        'cancelOrderSummary',
+      );
+      expect(_params(http), {'orderId': 'order-1'});
+    });
+
     test('another order type is an unknown outcome, not a failure', () async {
       final http = FakeBbxHttp(body: {'result': orderJsonFixture()});
       expect(
@@ -1241,6 +1342,7 @@ void main() {
           'confirmBuyOrder': (r) => r.confirmBuyOrder('o'),
           'confirmWithdrawOrder': (r) => r.confirmWithdrawOrder('o'),
           'accelerateBuyOrder': (r) => r.accelerateBuyOrder('o'),
+          'cancelOrder': (r) => r.cancelOrder('o'),
         };
 
     for (final MapEntry(key: name, value: call) in calls.entries) {

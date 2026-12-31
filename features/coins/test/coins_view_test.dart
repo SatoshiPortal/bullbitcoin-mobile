@@ -14,6 +14,7 @@ import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:labels/labels.dart' show LabelSystem;
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit, Outpoint;
@@ -58,7 +59,11 @@ void main() {
               BlocProvider<CoinsCubit>.value(value: cubit),
               BitcoinPriceFixture.prices(),
             ],
-            child: CoinsView(onSend: (_) async {}, onSweep: (_) async {}),
+            child: CoinsView(
+              labelName: (_, label) => label,
+              onSend: (_) async {},
+              onSweep: (_) async {},
+            ),
           ),
         ),
       ),
@@ -72,7 +77,7 @@ void main() {
     final line = find.byKey(const ValueKey('bull-refresh-progress'));
     final y = tester.getTopLeft(line).dy;
     expect(y, tester.getBottomLeft(find.byType(BullTopBar)).dy);
-    expect(find.byKey(const ValueKey('bull-refresh-mark')), findsOneWidget);
+    expect(find.byKey(const ValueKey('bull-refresh-cubes')), findsOneWidget);
     verify(cubit.refresh).called(1);
 
     final boundary = tester.renderObject<RenderRepaintBoundary>(
@@ -102,6 +107,51 @@ void main() {
     expect(redPixels, greaterThan(10));
     work.complete();
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('a system label is named as the user reads it', (tester) async {
+    final cubit = _MockCoinsCubit();
+    when(() => cubit.state).thenReturn(
+      CoinsState(
+        walletId: 'wallet',
+        status: CoinsStatus.ready,
+        utxos: [
+          walletUtxoFixture(
+            walletId: 'wallet',
+            txId: 'coin',
+            labels: [LabelSystem.exchangeBuy.label, 'Rent'],
+          ),
+        ],
+      ),
+    );
+    when(() => cubit.stream).thenAnswer((_) => const Stream.empty());
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.light),
+        localizationsDelegates: [
+          CoinsLocalizations.delegate,
+          ...bullUiLocalizationsDelegates,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: CoinsLocalizations.supportedLocales,
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider<CoinsCubit>.value(value: cubit),
+            BitcoinPriceFixture.prices(),
+          ],
+          child: CoinsView(
+            labelName: (_, label) =>
+                label == LabelSystem.exchangeBuy.label ? 'Buy' : label,
+            onSend: (_) async {},
+            onSweep: (_) async {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Buy'), findsOneWidget);
+    expect(find.text('Rent'), findsOneWidget);
+    expect(find.text(LabelSystem.exchangeBuy.label), findsNothing);
   });
 
   for (final isSweep in [false, true]) {
@@ -140,6 +190,7 @@ void main() {
             builder: (context, _) => BlocProvider<CoinsCubit>.value(
               value: coinsCubit,
               child: CoinsView(
+                labelName: (_, label) => label,
                 onSend: (outpoints) async {
                   openedOutpoints = outpoints;
                   openedAsSweep = false;
@@ -213,7 +264,11 @@ void main() {
         supportedLocales: CoinsLocalizations.supportedLocales,
         home: BlocProvider<CoinsCubit>.value(
           value: coinsCubit,
-          child: CoinsView(onSend: (_) async {}, onSweep: (_) async {}),
+          child: CoinsView(
+            labelName: (_, label) => label,
+            onSend: (_) async {},
+            onSweep: (_) async {},
+          ),
         ),
       ),
     );

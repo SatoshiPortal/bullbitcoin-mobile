@@ -46,9 +46,9 @@ void main() {
       );
       await tester.pump();
       expect(find.byType(BullCopyField), findsNothing);
-      expect(find.widgetWithText(BullButton, 'Vault key'), findsNothing);
+      expect(find.widgetWithText(BullButton, 'VAULT KEY'), findsNothing);
       expect(
-        find.widgetWithText(BullButton, 'Retry'),
+        find.widgetWithText(BullButton, 'RETRY'),
         mode == 'pending' ? findsNothing : findsOneWidget,
       );
       expect(find.text(key.hex), findsNothing);

@@ -76,8 +76,8 @@ class _ReceiveQrContainerState extends State<ReceiveQrContainer> {
           );
         } else {
           // As in transaction details: the full address and its actions.
-          // The link is what the QR holds, so the amount, the note and
-          // Payjoin travel with it and the sender's amount is locked.
+          // The link is what the QR holds, so the amount and Payjoin
+          // travel with it and the sender's amount is locked.
           final network = state.wallet?.network;
           final onExplorer = AddressIdentifierSheet.explorerAction(
             context,
@@ -107,7 +107,7 @@ class _ReceiveQrContainerState extends State<ReceiveQrContainer> {
           ? widget.orderSwapUnderReview?.call(order)
           : null,
       // Prototype `r-btc-more`: the amount is a row that opens its sheet.
-      amountInput: lightning ? null : const ReceiveRequestAmountField(),
+      amountInput: null,
       invoice: lightning
           ? ReceiveInvoiceData(
               amount: _amount(
@@ -127,7 +127,8 @@ class _ReceiveQrContainerState extends State<ReceiveQrContainer> {
           child: const ReceiveFeesContainer(),
         ),
       ),
-      disclosure: state.wallet?.isLiquid == true
+      // A Liquid address says it is Liquid. A Lightning invoice does not.
+      disclosure: lightning && state.wallet?.isLiquid == true
           ? const ReceiveLiquidDisclosure()
           : null,
       advancedSettings: lightning
@@ -135,20 +136,21 @@ class _ReceiveQrContainerState extends State<ReceiveQrContainer> {
           : ReceiveAdvancedSettings(
               openPayjoinSettings: widget.openPayjoinSettings,
               inline: true,
+              amount: const ReceiveRequestAmountField(),
             ),
       walletPicker: lightning ? null : const ReceiveWalletPickerField(),
       qrLogo: _qrLogo(context),
       warningId: swap?.id,
       warnings: [
-        if (swap != null && swap.showFeeWarning())
-          (
-            kind: ReceiveFeeWarningKind.highTotalFee,
-            percent: swap.getFeeAsPercentOfAmount(),
-          ),
         if (swap != null && swap.isProviderFeeHigh)
           (
             kind: ReceiveFeeWarningKind.highProviderFee,
             percent: swap.providerFeePercent,
+          ),
+        if (swap != null && swap.showFeeWarning())
+          (
+            kind: ReceiveFeeWarningKind.highTotalFee,
+            percent: swap.getFeeAsPercentOfAmount(),
           ),
       ],
       addressFailure: !lightning && state.qrData.isEmpty
@@ -196,6 +198,7 @@ class ReceiveFeesContainer extends StatelessWidget {
       onClose: () => Navigator.of(context).pop(),
       pending: total == null,
       total: total == null ? null : _amount(state, total),
+      transferFeePercent: boltz ? fees?.boltzPercent : null,
       fees: [
         if (fees != null && boltz) ...[
           row(
@@ -216,9 +219,6 @@ class ReceiveFeesContainer extends StatelessWidget {
           ? ReceiveFeeReferenceKind.swapId
           : ReceiveFeeReferenceKind.transfer,
       reference: reference,
-      onCopyReference: reference == null
-          ? null
-          : () => _copy(context, reference),
     );
   }
 }

@@ -10,6 +10,8 @@ export 'src/domain/entities/transaction_input.dart';
 export 'src/domain/entities/transaction_output.dart';
 export 'src/domain/entities/wallet_transaction.dart';
 export 'src/domain/transaction_failure.dart';
+export 'src/presentation/transaction_payment_animation.dart'
+    show swapPaymentTitle;
 export 'src/widgets/settlement_sync_poller.dart'
     show SettlementPoll, SettlementSyncPoller;
 export 'src/widgets/txs_syncing_indicator.dart' show TxsSyncingIndicator;

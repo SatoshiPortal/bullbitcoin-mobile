@@ -624,7 +624,7 @@ void main() {
       tester.widget<BullButton>(
         find.descendant(
           of: find.byType(ArkRenewSheet),
-          matching: find.widgetWithText(BullButton, label),
+          matching: find.widgetWithText(BullButton, label.toUpperCase()),
         ),
       );
   Future<void> openDetails(WidgetTester tester, Rig r) async {
@@ -686,7 +686,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(ArkRenewSheet),
-        matching: find.text('Cancel'),
+        matching: find.text('CANCEL'),
       ),
     );
     await frame(tester);
@@ -845,7 +845,7 @@ void main() {
       );
       await frame(tester);
       // No Share action on Receive: the address is copied from its tile.
-      expect(find.widgetWithText(BullButton, 'Share'), findsNothing);
+      expect(find.widgetWithText(BullButton, 'SHARE'), findsNothing);
       r.router.go('/ark/vtxos', extra: account());
       await frame(tester);
       expect(find.byType(ArkUnavailableView), findsOneWidget);

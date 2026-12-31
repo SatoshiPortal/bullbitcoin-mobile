@@ -87,16 +87,33 @@ void main() {
     expect(find.text('Swap provider fee is high'), findsNothing);
   });
 
-  testWidgets('a provider fee above 1% warns', (tester) async {
-    await pump(tester, chain(expectedOnchainAmount: 97900, boltzFee: 1500));
+  testWidgets('a provider fee above 1.5% warns with the share it takes', (
+    tester,
+  ) async {
+    await pump(tester, chain(expectedOnchainAmount: 97400, boltzFee: 2000));
 
     expect(find.text('Swap provider fee is high'), findsOneWidget);
     expect(
       find.text(
-        'The swap provider charges 1.50% of the amount, more than usual.',
+        'The swap provider charges 2.00% of the amount, more than usual.',
       ),
       findsOneWidget,
     );
     expect(find.text('High fee warning'), findsNothing);
+  });
+
+  testWidgets('the provider fee warning comes before the total fee warning', (
+    tester,
+  ) async {
+    await pump(tester, chain(expectedOnchainAmount: 90000, boltzFee: 2000));
+
+    final provider = find.text('Swap provider fee is high');
+    final total = find.text('High fee warning');
+    expect(provider, findsOneWidget);
+    expect(total, findsOneWidget);
+    expect(
+      tester.getTopLeft(provider).dy,
+      lessThan(tester.getTopLeft(total).dy),
+    );
   });
 }

@@ -27,5 +27,8 @@
   "nfcFailed": "Опери Хтось пішов неправильно",
   "nfcInvalidData": "Не знайдено підтримуваних даних NFC",
   "broadcastSignedTxColdcardNfcSheetTitle": "Піднесіть Coldcard, щоб отримати підписану транзакцію через NFC",
-  "importColdcardScanNfcSheetTitle": "Піднесіть {deviceName}, щоб імпортувати дескриптор гаманця через NFC"
+  "importColdcardScanNfcSheetTitle": "Піднесіть {deviceName}, щоб імпортувати дескриптор гаманця через NFC",
+  "qrScanGallery": "Сканувати зображення з галереї",
+  "qrScanTorch": "Ліхтарик",
+  "qrScanSwitchCamera": "Перемкнути камеру"
 }

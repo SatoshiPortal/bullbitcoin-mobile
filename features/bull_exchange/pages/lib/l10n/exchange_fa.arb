@@ -38,8 +38,6 @@
   "exchangeReferralsJoinMissionTitle": "پیوستن به ماموریت",
   "exchangeReferralsMissionLink": "bullbitcoin.com",
   "exchangeReferralsTitle": "کد های مرجع",
-  "exchangeSecurityAccessSettingsButton": "تنظیمات دسترسی",
-  "exchangeSecurityManage2FAPasswordLabel": "مدیریت 2FA و رمز عبور",
   "exchangeSettingsErrorDocumentAlreadySubmitted": "یک سند قبلاً ارسال شده است.",
   "exchangeSettingsErrorDocumentEmpty": "این فایل خالی است. فایل دیگری انتخاب کنید.",
   "exchangeSettingsErrorDocumentTooLarge": "این فایل بسیار بزرگ است. فایل کوچک‌تری انتخاب کنید.",
@@ -261,10 +259,10 @@
   "save": "Save",
   "exchangeBitcoinWalletsDescription": "آدرس های کیف پول پیش فرض را برای خروج خودکار بیت کوین تنظیم کنید.",
   "exchangeBitcoinWalletsEnterAddressHint": "آدرس ورودی",
-  "exchangeBitcoinWalletsBitcoinAddressLabel": "Bitcoin Address",
+  "exchangeBitcoinWalletsBitcoinAddressLabel": "آدرس Bitcoin",
   "exchangeBitcoinWalletsSaveSuccess": "آدرس کیف پول با موفقیت نجات یافت",
-  "exchangeBitcoinWalletsLiquidAddressLabel": "آدرس مایع",
-  "exchangeBitcoinWalletsLightningAddressLabel": "رعد و برق (LN Address)",
+  "exchangeBitcoinWalletsLiquidAddressLabel": "آدرس Liquid",
+  "exchangeBitcoinWalletsLightningAddressLabel": "آدرس Lightning",
   "continueButton": "ادامه",
   "autoBuyTitle": "خرید خودکار",
   "autoBuyDescription": "با هر واریز بیت‌کوین بخر",
@@ -338,7 +336,6 @@
   "recipientsListEmpty": "هیچ گیرنده‌ای پیدا نشد.",
   "recipientsContinue": "ادامه",
   "recipientsJurisdictionAll": "همه‌ی حوزه‌های قضایی",
-  "recipientsFilterAll": "همه",
   "recipientsJurisdictionCanada": "🇨🇦 کانادا",
   "recipientsJurisdictionEurope": "🇪🇺 اروپا (SEPA)",
   "recipientsJurisdictionMexico": "🇲🇽 مکزیک",
@@ -512,6 +509,7 @@
   "limitOrderStatusFailed": "Failed",
   "limitOrdersAccountUnavailableError": "Your Bull Bitcoin account or balances could not be loaded. Please try again.",
   "limitOrderNotFoundError": "This limit order could not be found.",
+  "limitOrdersAuthorizationUnavailable": "تأیید همهٔ سفارش‌های باز ممکن نبود. ثبت و لغو سفارش موقتاً متوقف شده است.",
   "limitOrdersLoadError": "Limit orders could not be loaded. Please try again.",
   "limitOrderCancellationError": "The limit order could not be cancelled. Please try again.",
   "limitOrdersMaximumActiveError": "You already have five active limit orders. Cancel one before creating another.",
@@ -541,16 +539,8 @@
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
-  "dcaWalletLiquidSubtitle": "نیاز به کیف پول سازگار",
-  "@dcaWalletLiquidSubtitle": {
-    "description": "Subtitle/description for Liquid wallet option"
-  },
   "buyPayoutMethodLiquid": "L-BTC در Liquid",
   "buyPayoutMethodBitcoin": "BTC در زنجیره بیت‌کوین",
-  "dcaConfirmNetworkLiquid": "مایع",
-  "@dcaConfirmNetworkLiquid": {
-    "description": "Liquid network label"
-  },
   "dcaWalletBitcoinSubtitle": "حداقل 0.001 BTC",
   "@dcaWalletBitcoinSubtitle": {
     "description": "Subtitle/description for Bitcoin wallet option"
@@ -571,13 +561,9 @@
   "@buyEnterAmount": {
     "description": "Label for amount input field in buy flow"
   },
-  "dcaNetworkValidationError": "یک شبکه را انتخاب کنید",
-  "@dcaNetworkValidationError": {
+  "dcaPayoutChoiceMissing": "محل دریافت بیت‌کوین خود را انتخاب کنید",
+  "@dcaPayoutChoiceMissing": {
     "description": "Form validation error when no network is selected"
-  },
-  "dcaWalletTypeBitcoin": "Bitcoin",
-  "@dcaWalletTypeBitcoin": {
-    "description": "Radio button option for Bitcoin wallet"
   },
   "buyConfirmationTime": "تایید زمان",
   "@buyConfirmationTime": {
@@ -655,10 +641,6 @@
   "@dcaSuccessTitle": {
     "description": "Success screen title after DCA is activated"
   },
-  "dcaSetupFrequencyError": "لطفا یک فرکانس انتخاب کنید",
-  "@dcaSetupFrequencyError": {
-    "description": "Frequency validation error"
-  },
   "buyConfirmTitle": "خرید Bitcoin",
   "@buyConfirmTitle": {
     "description": "AppBar title for buy confirmation screen"
@@ -682,10 +664,6 @@
   "globalDefaultLiquidWalletLabel": "پرداخت های فوری",
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
-  },
-  "dcaConfirmNetwork": "شبکه Network",
-  "@dcaConfirmNetwork": {
-    "description": "Field label for network"
   },
   "dcaSetupContinue": "بعدی",
   "@dcaSetupContinue": {
@@ -733,10 +711,6 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "dcaConfirmNetworkBitcoin": "Bitcoin",
-  "@dcaConfirmNetworkBitcoin": {
-    "description": "Bitcoin network label"
-  },
   "dcaConfirmFrequencyHourly": "ساعتی",
   "@dcaConfirmFrequencyHourly": {
     "description": "Hourly frequency label"
@@ -757,10 +731,6 @@
   "@buyGetConfirmedFaster": {
     "description": "Subtitle for acceleration option"
   },
-  "dcaWalletTypeLiquid": "مایع",
-  "@dcaWalletTypeLiquid": {
-    "description": "Radio button option for Liquid wallet"
-  },
   "dcaSetupTitle": "خرید Recurring Buy",
   "@dcaSetupTitle": {
     "description": "AppBar title for DCA setup screen"
@@ -773,17 +743,9 @@
   "@sellKycPendingDescription": {
     "description": "Description explaining user must complete KYC before proceeding"
   },
-  "sellAdvancedOptions": "گزینه های پیشرفته",
-  "@sellAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "paySinpeBeneficiario": "Benefici",
   "@paySinpeBeneficiario": {
     "description": "Label for beneficiary in SINPE details"
-  },
-  "payInstantPayments": "پرداخت های فوری",
-  "@payInstantPayments": {
-    "description": "Display text for instant payment wallet"
   },
   "sellReplaceByFeeActivated": "فعال شده توسط-fee فعال",
   "@sellReplaceByFeeActivated": {
@@ -796,10 +758,6 @@
   "sellCompleteKYC": "کامل KYC",
   "@sellCompleteKYC": {
     "description": "Button to start verification process"
-  },
-  "payPayFromWallet": "پرداخت از کیف پول",
-  "@payPayFromWallet": {
-    "description": "Label for wallet used for payment"
   },
   "sellEurBalance": "یورو یورو تعادل تعادل تعادل",
   "@sellEurBalance": {
@@ -816,10 +774,6 @@
   "paySinpeOrigen": "منشأ",
   "@paySinpeOrigen": {
     "description": "Label for origin in SINPE details"
-  },
-  "payRecipientType": "نوع Recipient Type",
-  "@payRecipientType": {
-    "description": "Label for recipient type"
   },
   "sellCadBalance": "CAD تعادل تعادل تعادل",
   "@sellCadBalance": {
@@ -852,10 +806,6 @@
   "sellInstantPayments": "پرداخت های فوری",
   "@sellInstantPayments": {
     "description": "Display text for instant payment wallet"
-  },
-  "sellDone": "انجام کارها",
-  "@sellDone": {
-    "description": "Button to close bottom sheet"
   },
   "sellBitcoinOnChain": "Bitcoin on-chain",
   "@sellBitcoinOnChain": {
@@ -951,10 +901,6 @@
   "@paySinpeNumeroComprobante": {
     "description": "Label for reference number in SINPE details"
   },
-  "paySecureBitcoinWallet": "کیف پول Bitcoin امن",
-  "@paySecureBitcoinWallet": {
-    "description": "Display text for secure Bitcoin wallet"
-  },
   "payRecipientName": "نام اضطراری",
   "@payRecipientName": {
     "description": "Label for recipient name"
@@ -979,14 +925,11 @@
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
   },
-  "payAdvancedOptions": "گزینه های پیشرفته",
-  "@payAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "sellOrderNumber": "شماره سفارش",
   "@sellOrderNumber": {
     "description": "Label for order number"
   },
+  "sellNotEnoughFundsForFee": "موجودی این کیف پول برای پرداخت این مبلغ و کارمزد شبکه کافی نیست.",
   "payDone": "انجام کارها",
   "@payDone": {
     "description": "Button to close bottom sheet"
@@ -1117,13 +1060,8 @@
   "withdrawConfirmOutcomeUnknownError": "نتوانستیم تأیید کنیم که برداشت شما انجام شده است یا نه. پیش از شروع برداشت جدید، دوباره بررسی کنید.",
   "withdrawConfirmCheckAgainButton": "بررسی دوباره",
   "limitOrderStatusUnknown": "وضعیت نامشخص",
-  "dcaUseDefaultBitcoinWallet": "استفاده از کیف پول Bitcoin پیش‌فرض من",
-  "dcaUseDefaultLiquidWallet": "استفاده از کیف پول Liquid پیش‌فرض من",
-  "dcaNoDefaultBitcoinWallet": "در حساب Bull Bitcoin خود کیف پول Bitcoin پیش‌فرض ندارید. یکی تنظیم کنید یا یک آدرس Bitcoin در پایین وارد کنید.",
-  "dcaNoDefaultLiquidWallet": "در حساب Bull Bitcoin خود کیف پول Liquid پیش‌فرض ندارید. یکی تنظیم کنید یا یک آدرس Liquid در پایین وارد کنید.",
   "dcaManageDefaultWallets": "تغییر کیف‌پول‌های پیش‌فرض",
   "dcaEnterBitcoinAddressLabel": "آدرس Bitcoin را وارد کنید",
-  "dcaEnterLiquidAddressLabel": "آدرس Liquid را وارد کنید",
   "dcaConfirmPayoutAddress": "آدرس دریافت",
   "exchangePaymentOutcomeUnknownChecking": "در حال بررسی ارسال پرداخت شما…",
   "walletSpendAwaitingObservation": "تا زمانی که این کیف پول همگام‌سازی نشود و پرداخت‌های قبلی خود را در شبکه نبیند، خرج کردن در دسترس نیست. کیف پول را تازه‌سازی کنید یا از «اسکن تراکنش‌های گم‌شده» استفاده کنید، سپس دوباره تلاش کنید.",
@@ -1168,8 +1106,6 @@
   "exchangePayinLeaveTitle": "این پرداخت را ترک می‌کنید؟",
   "exchangePayinLeaveMessage": "اگر قبلاً پرداخت کرده‌اید، صرافی همچنان آن را دریافت می‌کند. در غیر این صورت، سفارش در مهلت خود منقضی می‌شود.",
   "exchangePayinStay": "ماندن",
-  "exchangePayinExternalTitle": "دقیقاً همین مبلغ را به آدرس زیر بفرستید",
-  "exchangePayinExternalWaiting": "در انتظار پرداخت شما…",
   "exchangePayinRefusedByExchange": "صرافی این پرداخت را نپذیرفت. با شماره سفارش با پشتیبانی تماس بگیرید.",
   "exchangePayinOrderEnded": "این سفارش پیش از ارسال پرداخت شما به پایان رسید. چیزی ارسال نشد.",
   "exchangePayinDepositRefused": "این سفارش را نمی‌توان از این کیف پول پرداخت کرد. چیزی ارسال نشد.",
@@ -1286,5 +1222,14 @@
   "exchangeLandingCreateAccount": "ایجاد حساب",
   "exchangeShowOnWalletHome": "نمایش صرافی در صفحهٔ اصلی کیف پول",
   "exchangeAccessResetBody": "بازنشانی، صرافی را خاموش می‌کند و اطلاعات ورود را از این دستگاه پاک می‌کند.",
-  "exchangeDashboardAccountTooltip": "حساب صرافی"
+  "exchangeDashboardAccountTooltip": "حساب صرافی",
+  "sellNotEnoughFunds": "موجودی این کیف پول با احتساب کارمزد کافی نیست. می‌توانید تا {amount} بفروشید.",
+  "withdrawInteracSecurityIntro": "برای پذیرش انتقال الکترونیکی به این پاسخ نیاز است.",
+  "exchangePayinExternalForRecipient": "برای {amount} به {recipient}",
+  "exchangeCopyAmount": "کپی مبلغ",
+  "payPaymentMethod": "روش پرداخت",
+  "payRecipientLabel": "برچسب گیرنده",
+  "exchangeSeeTradeDetails": "مشاهده جزئیات معامله",
+  "dcaConfirmNetworkBitcoin": "Bitcoin",
+  "dcaConfirmNetworkLiquid": "مایع"
 }

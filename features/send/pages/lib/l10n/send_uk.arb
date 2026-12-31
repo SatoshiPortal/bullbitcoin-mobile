@@ -182,8 +182,8 @@
   "txDetailsLoading": "Завантаження",
   "transactionDetailLabelTransactionId": "Код транзакції",
   "sendReviewFees": "Комісії",
-  "sendTotalDebited": "Загальна сума списання",
-  "sendReviewEstimatedDebit": "Орієнтовна загальна сума списання",
+  "sendReviewTotalToSend": "Усього до надсилання",
+  "sendReviewEstimatedTotalToSend": "Орієнтовно всього до надсилання",
   "sendReviewEstimatedFees": "Орієнтовна загальна комісія",
   "sendReviewOriginalFee": "Комісія початкової транзакції",
   "sendReviewSenderFee": "Частка комісії відправника",
@@ -209,5 +209,6 @@
   "sendPayjoinLabel": "Payjoin",
   "sendSelfTransfer": "Переказ собі",
   "sendSubSatVbyteWarning": "Транзакції з комісією менше 1 sat/vB можуть підтверджуватися довше і можуть не поширитися на всі вузли.",
-  "sendErrorAmountBelowDust": "Сума менша за мінімально дозволену для цієї транзакції."
+  "sendErrorAmountBelowDust": "Сума менша за мінімально дозволену для цієї транзакції.",
+  "globalDefaultBitcoinWalletLabel": "Безпечний біткоїн"
 }

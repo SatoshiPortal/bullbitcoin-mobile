@@ -31,9 +31,9 @@ class ReceiveInvoiceData {
 /// Payload construction, routing, clipboard operations and feature-owned
 /// viewers remain with the caller.
 ///
-/// Bitcoin and Liquid show the QR, the address in groups of four and a
-/// "More options" section with the optional amount and the advanced settings;
-/// the foot copies the payment link or the bare address. Lightning shows the
+/// Bitcoin and Liquid show the QR, the address as a link and a "More options"
+/// section with the optional amount and the advanced settings; the address
+/// opens with its Copy action, or copies on a long press. Lightning shows the
 /// QR, the requested amount, its fees and what arrives, and copies the
 /// invoice.
 class ReceiveQrPage extends StatefulWidget {
@@ -79,6 +79,8 @@ class ReceiveQrPage extends StatefulWidget {
   final ReceiveInvoiceData? invoice;
   final VoidCallback? onEditAmount;
   final VoidCallback? onShowFees;
+
+  /// Shown under the details of an [invoice].
   final Widget? disclosure;
   final Widget? advancedSettings;
   final String? warningId;
@@ -272,21 +274,17 @@ class _ReceiveQrPageState extends State<ReceiveQrPage> {
           if (widget.addressText.isEmpty)
             const BullShimmerBox(width: double.infinity, height: 64)
           else
-            BullAddressCard(
-              address: widget.addressText,
-              label: loc.receiveAddress,
-              copyLabel: loc.copyDialogButton,
-              onCopy: widget.onCopyAddress,
-              onLongPress: widget.onOpenAddress,
-              // A tap opens the address sheet, as in details; a long press
-              // copies.
-              onOpen: widget.onOpenAddress,
-              openLabel: loc.receiveAddress,
+            // As in details: a tap opens the full address and its actions, a
+            // long press copies what the QR holds.
+            BullTextLink(
+              oneLine: true,
+              textAlign: TextAlign.center,
+              text: widget.addressText,
+              semanticsLabel: '${loc.receiveAddress}: ${widget.addressText}',
+              onTap: widget.onOpenAddress,
+              onLongPress: widget.onCopyAddress,
+              onLongPressHint: loc.copyDialogButton,
             ),
-          if (widget.disclosure case final disclosure?) ...[
-            const Gap(BullSpacing.xs),
-            Center(child: disclosure),
-          ],
         ],
       ],
     );
@@ -342,11 +340,7 @@ class _ReceiveQrPageState extends State<ReceiveQrPage> {
             label: loc.receiveFees,
             onTap: widget.onShowFees,
             value: switch (invoice.fees) {
-              final fees? => BullAmount.signedSats(
-                fees.sats,
-                textAlign: TextAlign.end,
-                interactive: false,
-              ),
+              final fees? => _ReceiveAmountValue(fees),
               null => const BullShimmerLine(width: 90, height: 16),
             },
           ),
@@ -496,25 +490,32 @@ class ReceiveFeesSection extends StatelessWidget {
     required this.fees,
     required this.referenceKind,
     required this.reference,
-    required this.onCopyReference,
     this.total,
+    this.transferFeePercent,
   });
 
   final VoidCallback onClose;
   final bool pending;
   final List<ReceiveFeeItem> fees;
 
+  /// The swap provider's rate in percent units (0.25 is 0.25%), named on the
+  /// transfer fee line. Null when the swap carries no rate.
+  final double? transferFeePercent;
+
   /// The sum, closing the list with an ink rule.
   final ReceiveAmountData? total;
   final ReceiveFeeReferenceKind referenceKind;
   final String? reference;
-  final VoidCallback? onCopyReference;
 
   @override
   Widget build(BuildContext context) {
     final loc = ReceiveLocalizations.of(context);
     final total = this.total;
     final reference = this.reference;
+    final transferFeeRate = FormatAmount.percent(
+      transferFeePercent,
+      locale: bullDateLocale(context),
+    );
     final referenceLabel = switch (referenceKind) {
       ReceiveFeeReferenceKind.swapId => loc.receiveSwapId,
       ReceiveFeeReferenceKind.transfer => loc.swapTransferTitle,
@@ -539,51 +540,35 @@ class ReceiveFeesSection extends StatelessWidget {
           ),
           const Gap(BullSpacing.sm),
           if (pending) const BullShimmerLine(width: 90, height: 16),
-          // Sats only (prototype `r-ln-fees`): the fees are small and exact.
           for (final fee in fees)
             BullSummaryRow(
               label: switch (fee.kind) {
-                ReceiveFeeKind.transfer => loc.receiveTransferFee,
+                ReceiveFeeKind.transfer => switch (transferFeeRate) {
+                  final rate? => loc.receiveTransferFeeWithRate(rate),
+                  null => loc.receiveTransferFee,
+                },
                 ReceiveFeeKind.sendNetwork => loc.receiveSendNetworkFee,
                 ReceiveFeeKind.network => loc.receiveNetworkFee,
                 ReceiveFeeKind.serverNetwork => loc.receiveServerNetworkFees,
               },
-              value: _sats(fee.amount),
+              value: _ReceiveAmountValue(fee.amount),
             ),
           if (total != null)
             BullSummaryRow(
               label: loc.receiveTotalFee,
               total: true,
-              value: _sats(total),
+              value: _ReceiveAmountValue(total),
             ),
           if (reference != null && reference.isNotEmpty)
-            Semantics(
-              button: true,
-              label: '${loc.copyDialogButton} $referenceLabel',
-              value: reference,
-              excludeSemantics: true,
-              onTap: onCopyReference,
-              child: InkWell(
-                onTap: onCopyReference,
-                child: BullSummaryRow(
-                  label: referenceLabel,
-                  divider: false,
-                  value: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          reference,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: BullAddressGrid.style(context, compact: true),
-                        ),
-                      ),
-                      const Gap(6),
-                      const BullIcon(BullIcons.contentCopy, size: 14),
-                    ],
-                  ),
-                ),
+            BullSummaryRow(
+              label: referenceLabel,
+              divider: false,
+              value: BullCopyValue(
+                value: reference,
+                oneLine: true,
+                textAlign: TextAlign.end,
+                semanticsLabel: '$referenceLabel: $reference',
+                copiedMessage: loc.copiedToClipboard,
               ),
             ),
           const Gap(BullSpacing.sm),
@@ -605,12 +590,6 @@ class ReceiveFeesSection extends StatelessWidget {
     );
   }
 }
-
-Widget _sats(ReceiveAmountData amount) => BullAmount.signedSats(
-  amount.sats,
-  textAlign: TextAlign.end,
-  interactive: false,
-);
 
 class _ReceiveAmountValue extends StatelessWidget {
   const _ReceiveAmountValue(this.amount);

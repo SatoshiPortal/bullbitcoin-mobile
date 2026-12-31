@@ -48,13 +48,15 @@ jobs:
             exit 1
           fi
           # POST /api/card/:id/query/json returns the question's rows as a JSON array.
-          code=$(curl -sS -o metabase.json -w '%{http_code}' \
+          if ! code=$(curl --silent -o metabase.json -w '%{http_code}' \
             -X POST "${METABASE_URL%/}/api/card/${METABASE_CARD_ID}/query/json" \
             -H "x-api-key: ${METABASE_API_KEY}" \
-            -H "Content-Type: application/json")
+            -H "Content-Type: application/json"); then
+            echo "::error::Metabase POST /api/card/:id/query/json failed (transport error)"
+            exit 1
+          fi
           if [ "$code" != "200" ]; then
-            echo "::error::Metabase returned HTTP $code"
-            head -c 2000 metabase.json || true
+            echo "::error::Metabase POST /api/card/:id/query/json failed (HTTP $code)"
             exit 1
           fi
           echo "Fetched $(wc -c < metabase.json) bytes."
@@ -90,6 +92,17 @@ jobs:
             const marker = fp => `<!-- crash-cache-fp: ${fp} -->`;
             // Compare bodies ignoring the volatile "synced" footer line.
             const stripFooter = b => (b || '').replace(/<sub>Tracked by[\s\S]*?<\/sub>\s*/, '');
+            // API errors can embed the submitted title/body in their message
+            // or request. Do not pass the original error to the Actions logger.
+            const failure = (stage, error) => {
+              const status = error?.status;
+              if (Number.isInteger(status) && status >= 100 && status <= 599) {
+                return `${stage} failed (HTTP ${status})`;
+              }
+              const kind = error instanceof SyntaxError ? 'SyntaxError'
+                : error instanceof TypeError ? 'TypeError' : 'unexpected error';
+              return `${stage} failed (${kind})`;
+            };
 
             function renderTrace(frames) {
               const lines = [];
@@ -161,8 +174,14 @@ jobs:
             }
 
             // ---- load rows -------------------------------------------------
-            const rows = JSON.parse(fs.readFileSync('metabase.json', 'utf8')).map(norm)
-              .filter(r => r.fingerprint);
+            let rows;
+            try {
+              rows = JSON.parse(fs.readFileSync('metabase.json', 'utf8')).map(norm)
+                .filter(r => r.fingerprint);
+            } catch (error) {
+              core.setFailed(failure('Read Metabase rows', error));
+              return;
+            }
             console.log(`Loaded ${rows.length} crash rows.`);
 
             // ---- index existing synced issues by fingerprint --------------
@@ -174,9 +193,15 @@ jobs:
             const seenNums = new Set();
             const existing = [];
             for (const label of ['report-program', 'crash']) {
-              const page = await github.paginate(github.rest.issues.listForRepo, {
-                owner, repo, labels: label, state: 'all', per_page: 100,
-              });
+              let page;
+              try {
+                page = await github.paginate(github.rest.issues.listForRepo, {
+                  owner, repo, labels: label, state: 'all', per_page: 100,
+                });
+              } catch (error) {
+                core.setFailed(failure('List existing issues', error));
+                return;
+              }
               for (const it of page) {
                 if (seenNums.has(it.number)) continue;
                 seenNums.add(it.number);
@@ -206,27 +231,34 @@ jobs:
               }
             }
             if (!dry) {
-              await ensureLabel('bug', 'd73a4a', 'Something isn\'t working');
-              await ensureLabel('report-program', 'B60205', 'Synced from Bull\'s error reporting program (crash-cache)');
+              try {
+                await ensureLabel('bug', 'd73a4a', 'Something isn\'t working');
+                await ensureLabel('report-program', 'B60205', 'Synced from Bull\'s error reporting program (crash-cache)');
+              } catch (error) {
+                core.setFailed(failure('Ensure issue labels', error));
+                return;
+              }
             }
 
             // ---- reconcile -------------------------------------------------
             const stats = { created: 0, bumped: 0, unchanged: 0, skipped_closed: 0, failed: 0 };
             for (const row of rows) {
               const fp = row.fingerprint;
-              const title = String(row.title || `[${row.version}] ${row.exception_type || 'Error'}`).slice(0, 256);
               const it = byFp.get(fp);
+              let stage = 'Prepare issue';
 
               // One failed write must not abort the whole sync (and lose the run
               // summary): record it, keep going, and mark the job failed at the end.
               try {
+                const title = String(row.title || `[${row.version}] ${row.exception_type || 'Error'}`).slice(0, 256);
                 if (!it) {
                   const body = buildBody(row, today);
-                  console.log(`CREATE  ${row.fingerprint_short}  ${title}`);
+                  stage = 'Create issue';
+                  console.log('CREATE  new crash issue');
                   if (!dry) await github.rest.issues.create({ owner, repo, title, body, labels: LABELS, type: 'Bug' });
                   stats.created++;
                 } else if (it.state === 'closed') {
-                  console.log(`SKIP    ${row.fingerprint_short}  #${it.number} (closed)`);
+                  console.log(`SKIP    #${it.number} (closed)`);
                   stats.skipped_closed++;
                 } else {
                   // Migrate labels + type in place, folded into the same update:
@@ -248,17 +280,18 @@ jobs:
                   const bodyChanged = k(body) !== k(it.body) || title !== it.title;
 
                   if (bodyChanged || labelsChanged || typeChanged) {
-                    console.log(`BUMP    ${row.fingerprint_short}  #${it.number}`);
+                    stage = 'Update issue';
+                    console.log(`BUMP    #${it.number}`);
                     if (!dry) await github.rest.issues.update({ owner, repo, issue_number: it.number, title, body, labels, type: 'Bug' });
                     stats.bumped++;
                   } else {
-                    console.log(`OK      ${row.fingerprint_short}  #${it.number} (unchanged)`);
+                    console.log(`OK      #${it.number} (unchanged)`);
                     stats.unchanged++;
                   }
                 }
-              } catch (e) {
+              } catch (error) {
                 stats.failed++;
-                console.log(`::error::FAIL    ${row.fingerprint_short || fp.slice(0, 8)}  ${e.status || ''} ${e.message}`);
+                core.error(failure(stage, error));
               }
             }
 

@@ -21,13 +21,8 @@ import 'package:secrets/secrets.dart' show Secret;
 
 class VerifyMnemonicView extends StatelessWidget {
   final void Function(BuildContext) onTestSucceeded;
-  final ImageProvider successImage;
 
-  const VerifyMnemonicView({
-    super.key,
-    required this.onTestSucceeded,
-    required this.successImage,
-  });
+  const VerifyMnemonicView({super.key, required this.onTestSucceeded});
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +45,6 @@ class VerifyMnemonicView extends StatelessWidget {
             MaterialPageRoute(
               builder: (_) => BackupTestSuccessView(
                 onContinue: () => onTestSucceeded(context),
-                successImage: successImage,
               ),
             ),
           );

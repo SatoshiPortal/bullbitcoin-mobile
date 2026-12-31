@@ -531,7 +531,9 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
           phase: transitionPhase,
           statusTag: operation?.status.toTranslated(context),
           progress: progress,
-          status: operation?.status.toTranslated(context) ?? l10n.loading,
+          status: transitionPhase == BullPaymentPhase.success
+              ? l10n.operationCompleted
+              : operation?.status.toTranslated(context) ?? l10n.loading,
           useStatusCaption: true,
           amount: amount == null
               ? null

@@ -1,7 +1,4 @@
 {
-  "paymentAmountExpectedCredit": "Očekávaná částka k připsání",
-  "paymentAmountRequestedNotReceived": "Požadovaná částka · nepřijata",
-  "paymentAmountUnfunded": "Bez přijatých prostředků",
   "coreSwapsStatusInProgress": "Zpracovávám",
   "@coreSwapsStatusInProgress": {
     "description": "Display name for in-progress swap status (paid, claimable, refundable, canCoop)"
@@ -58,10 +55,6 @@
   "@transactionDetailLabelTransactionFee": {
     "description": "Label for transaction fee"
   },
-  "transactionSwapDescLnSendPending": "Vaše výměna byla zahájena. Vysíláme transakci on-chain, aby zamknout vaše prostředky.",
-  "@transactionSwapDescLnSendPending": {
-    "description": "Description for pending Lightning send swap"
-  },
   "transactionNoteHint": "Poznámka",
   "@transactionNoteHint": {
     "description": "Hint text for note input field"
@@ -73,18 +66,6 @@
   "transactionDetailLabelConfirmationTime": "Doba potvrzení",
   "@transactionDetailLabelConfirmationTime": {
     "description": "Label for confirmation time"
-  },
-  "transactionSwapDescChainPending": "Váš swap byl vytvořen, ale ještě nebyl zahájen.",
-  "@transactionSwapDescChainPending": {
-    "description": "Description for pending chain swap"
-  },
-  "transactionSwapStatusSwapStatus": "Stav Swapu",
-  "@transactionSwapStatusSwapStatus": {
-    "description": "Header for swap status section"
-  },
-  "transactionStatusTransferFailed": "Swap selhal",
-  "@transactionStatusTransferFailed": {
-    "description": "Status label for failed transfers"
   },
   "transactionFilterTransfer": "Swap",
   "@transactionFilterTransfer": {
@@ -114,29 +95,9 @@
   "@coreSwapsChainFailedRefunding": {
     "description": "Status message for failed chain swap that will be refunded"
   },
-  "transactionSwapDescChainFailed": "U vašeho swapu došlo k problému. Pokud vám prostředky nebudou vráceny do 24 hodin, kontaktujte podporu.",
-  "@transactionSwapDescChainFailed": {
-    "description": "Description for failed chain swap"
-  },
-  "transactionSwapDescLnSendDefault": "Váš swap je v průběhu. Tento proces je automatizovaný a může trvat nějaký čas k dokončení.",
-  "@transactionSwapDescLnSendDefault": {
-    "description": "Default description for Lightning send swap"
-  },
   "buyTitle": "Koupit Bitcoin",
   "@buyTitle": {
     "description": "Screen title for buying Bitcoin"
-  },
-  "transactionSwapDescLnSendFailed": "Byl problém s vaším swapem. Vaše prostředky budou automaticky vráceny do Vaší peněženky.",
-  "@transactionSwapDescLnSendFailed": {
-    "description": "Description for failed Lightning send swap"
-  },
-  "transactionSwapDescLnSendExpired": "Tento swap skončil. Vaše prostředky budou automaticky vráceny do Vaší peněženky.",
-  "@transactionSwapDescLnSendExpired": {
-    "description": "Description for expired Lightning send swap"
-  },
-  "transactionSwapDescLnReceiveExpired": "Tento swap skončil. Jakékoliv finanční prostředky budou automaticky vráceny odesílateli.",
-  "@transactionSwapDescLnReceiveExpired": {
-    "description": "Description for expired Lightning receive swap"
   },
   "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
   "@transactionSwapLiquidToBitcoin": {
@@ -158,21 +119,9 @@
   "@transactionLabelReceiveAmount": {
     "description": "Label for receive amount in swap details"
   },
-  "transactionSwapDescLnSendCompleted": "Splatek blesku byla úspěšně odeslána! Vaše výměna je nyní kompletní.",
-  "@transactionSwapDescLnSendCompleted": {
-    "description": "Description for completed Lightning send swap"
-  },
   "transactionListNoTransactions": "Žádné transakce.",
   "@transactionListNoTransactions": {
     "description": "Message displayed when there are no transactions"
-  },
-  "transactionStatusTransferInProgress": "Swap probíhá",
-  "@transactionStatusTransferInProgress": {
-    "description": "Status label for transfers in progress"
-  },
-  "transactionDetailTransferProgress": "Průběh swapu",
-  "@transactionDetailTransferProgress": {
-    "description": "Title for ongoing transfer details"
   },
   "transactionDetailLabelPayinAmount": "Payin částka",
   "@transactionDetailLabelPayinAmount": {
@@ -181,10 +130,6 @@
   "coreSwapsLnSendPending": "Swap není dosud iniciován.",
   "@coreSwapsLnSendPending": {
     "description": "Status message for pending Lightning send swap"
-  },
-  "transactionSwapInfoClaimableTransfer": "Swap bude automaticky dokončen během několika sekund. Pokud ne, můžete zkusit ruční uplatnění kliknutím na tlačítko „Zkusit uplatnění swapu znovu“.",
-  "@transactionSwapInfoClaimableTransfer": {
-    "description": "Additional info for claimable transfers"
   },
   "transactionDetailLabelRefunded": "Vracení peněz",
   "@transactionDetailLabelRefunded": {
@@ -206,10 +151,6 @@
   "@transactionLabelReceiveNetworkFee": {
     "description": "Label for receive network fee in swap details"
   },
-  "transactionSwapDescChainExpired": "Platnost tohoto swapu vypršela. Vaše prostředky budou automaticky vráceny do vaší peněženky.",
-  "@transactionSwapDescChainExpired": {
-    "description": "Description for expired chain swap"
-  },
   "coreSwapsChainCompletedRefunded": "Swap byl vrácen.",
   "@coreSwapsChainCompletedRefunded": {
     "description": "Status message for chain swap completed via refund"
@@ -217,10 +158,6 @@
   "transactionDetailLabelPayjoinStatus": "Stav Payjoin",
   "@transactionDetailLabelPayjoinStatus": {
     "description": "Label for payjoin status"
-  },
-  "transactionSwapDescLnReceiveDefault": "Váš swap je v průběhu. Tento proces je automatizovaný a může trvat nějaký čas k dokončení.",
-  "@transactionSwapDescLnReceiveDefault": {
-    "description": "Default description for Lightning receive swap"
   },
   "transactionSwapDoNotUninstall": "Odinstalujte aplikaci, dokud se nevymění.",
   "@transactionSwapDoNotUninstall": {
@@ -254,35 +191,19 @@
   "@transactionListOngoingTransfersTitle": {
     "description": "Title for ongoing transfers section"
   },
-  "transactionSwapDescChainClaimable": "Uzamykací transakce byla potvrzena. Nyní uplatňujete prostředky k dokončení swapu.",
-  "@transactionSwapDescChainClaimable": {
-    "description": "Description for claimable chain swap"
-  },
-  "transactionSwapDescChainRefundable": "Swap bude vrácen. Vaše prostředky budou automaticky vráceny do vaší peněženky.",
-  "@transactionSwapDescChainRefundable": {
-    "description": "Description for refundable chain swap"
-  },
-  "receivePaymentNormally": "Přijímejte platbu normálně",
+  "receivePaymentNormally": "Přijmout bez Payjoin",
   "@receivePaymentNormally": {
     "description": "Option to receive payment without payjoin if it fails"
-  },
-  "transactionSwapDescLnReceivePending": "Vaše výměna byla zahájena. Na bleskové síti čekáme platby.",
-  "@transactionSwapDescLnReceivePending": {
-    "description": "Description for pending Lightning receive swap"
   },
   "transactionDetailLabelFromWallet": "Od peněženky",
   "@transactionDetailLabelFromWallet": {
     "description": "Label for source wallet"
   },
-  "transactionSwapDescChainCompleted": "Váš swap byl úspěšně dokončen! Prostředky by nyní měly být dostupné ve vaší peněžence.",
-  "@transactionSwapDescChainCompleted": {
-    "description": "Description for completed chain swap"
-  },
   "coreSwapsLnSendRefundable": "Swap je připraven na vrácení peněz.",
   "@coreSwapsLnSendRefundable": {
     "description": "Status message for refundable Lightning send swap"
   },
-  "transactionPayjoinSendWithout": "Odeslat bez payjoin",
+  "transactionPayjoinSendWithout": "Odeslat bez Payjoin",
   "@transactionPayjoinSendWithout": {
     "description": "Button label to send transaction without payjoin"
   },
@@ -318,18 +239,6 @@
   "@transactionFeesTotalDeducted": {
     "description": "Fee deduction explanation for sending swaps"
   },
-  "transactionStatusPayjoinRequested": "Poptávka Payjoin",
-  "@transactionStatusPayjoinRequested": {
-    "description": "Status label for payjoin transaction requests"
-  },
-  "transactionSwapInfoRefundableTransfer": "Tento swap bude automaticky vrácen během několika sekund. Pokud ne, můžete zkusit ruční vrácení kliknutím na tlačítko „Zkusit vrácení swapu znovu“.",
-  "@transactionSwapInfoRefundableTransfer": {
-    "description": "Additional info for refundable transfers"
-  },
-  "transactionSwapDescLnReceiveCompleted": "Vaše výměna byla úspěšně dokončena! Finanční prostředky by měly být k dispozici ve vaší peněžence.",
-  "@transactionSwapDescLnReceiveCompleted": {
-    "description": "Description for completed Lightning receive swap"
-  },
   "transactionDetailLabelPayoutStatus": "Stav výplaty",
   "@transactionDetailLabelPayoutStatus": {
     "description": "Label for payout status"
@@ -337,10 +246,6 @@
   "coreSwapsLnSendCompletedRefunded": "Swap byl vrácen.",
   "@coreSwapsLnSendCompletedRefunded": {
     "description": "Status message for Lightning send swap completed via refund"
-  },
-  "transactionSwapInfoClaimableSwap": "Výměna bude automaticky dokončena během několika sekund. Pokud ne, můžete zkusit ruční reklamaci kliknutím na tlačítko \"Retry Swap Claim\".",
-  "@transactionSwapInfoClaimableSwap": {
-    "description": "Additional info for claimable swaps"
   },
   "transactionListLoadingTransactions": "Vkládání transakcí...",
   "@transactionListLoadingTransactions": {
@@ -362,10 +267,6 @@
   "@transactionDetailLabelPayinMethod": {
     "description": "Label for payin method"
   },
-  "transactionStatusTransferCompleted": "Swap dokončen",
-  "@transactionStatusTransferCompleted": {
-    "description": "Status label for completed transfers"
-  },
   "transactionDetailLabelLiquidTxId": "ID Tekuté transakce",
   "@transactionDetailLabelLiquidTxId": {
     "description": "Label for Liquid transaction ID"
@@ -377,10 +278,6 @@
   "coreSwapsChainPaid": "Čekáme na potvrzení platby od poskytovatele swapu. Dokončení může chvíli trvat.",
   "@coreSwapsChainPaid": {
     "description": "Status message for paid chain swap"
-  },
-  "transactionSwapDescChainDefault": "Váš swap probíhá. Tento proces je automatický a jeho dokončení může chvíli trvat.",
-  "@transactionSwapDescChainDefault": {
-    "description": "Default description for chain swap"
   },
   "coreSwapsChainClaimable": "Swap je připraven k uplatnění.",
   "@coreSwapsChainClaimable": {
@@ -399,7 +296,6 @@
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
   },
   "transactionHistoryTitle": "Historie transakcí",
-  "exportTransactionsDescription": "Exportujte všechny transakce své peněženky (Bitcoin, Liquid, Lightning a swapy) jako soubor CSV. Volitelně filtrujte podle časového rozsahu.",
   "exportTransactionsStartDate": "Datum od",
   "exportTransactionsEndDate": "Datum do",
   "exportTransactionsAnyDate": "Jakékoli",
@@ -413,10 +309,6 @@
   "exportTransactionsInvalidDateRange": "Datum zahájení musí být před datem ukončení",
   "@exportTransactionsInvalidDateRange": {
     "description": "Message shown when start date is after end date"
-  },
-  "transactionSwapInfoRefundableSwap": "Tento swap se automaticky vrátí během několika sekund. Pokud ne, můžete zkusit manuální vrácení kliknutím na tlačítko \"Retry Swap vracení peněz\".",
-  "@transactionSwapInfoRefundableSwap": {
-    "description": "Additional info for refundable swaps"
   },
   "transactionDetailLabelAddressNotes": "Poznámky k adresám",
   "@transactionDetailLabelAddressNotes": {
@@ -454,10 +346,6 @@
   "@transactionFilterSell": {
     "description": "Filter option to show only sell orders"
   },
-  "transactionSwapInfoChainDelay": "Swapy on-chain mohou kvůli době potvrzení blockchainu chvíli trvat.",
-  "@transactionSwapInfoChainDelay": {
-    "description": "Additional info about chain transfer delays"
-  },
   "sellTitle": "Prodej Bitcoin",
   "@sellTitle": {
     "description": "AppBar title for sell screen"
@@ -481,10 +369,6 @@
   "transactionDetailLabelTransferFees": "Poplatky za swap",
   "@transactionDetailLabelTransferFees": {
     "description": "Label for transfer fees"
-  },
-  "transactionSwapStatusTransferStatus": "Stav swapu",
-  "@transactionSwapStatusTransferStatus": {
-    "description": "Header for transfer status section"
   },
   "transactionDetailLabelOrderType": "Typ objednávky",
   "@transactionDetailLabelOrderType": {
@@ -519,10 +403,6 @@
   "@transactionOrderLabelOriginCedula": {
     "description": "Label for origin cedula in fiat payment order"
   },
-  "transactionStatusTransferExpired": "Swap vypršel",
-  "@transactionStatusTransferExpired": {
-    "description": "Status label for expired transfers"
-  },
   "coreSwapsLnReceiveCompleted": "Swap je dokončen.",
   "@coreSwapsLnReceiveCompleted": {
     "description": "Status message for completed Lightning receive swap"
@@ -530,14 +410,6 @@
   "transactionDetailLabelTransferFee": "Poplatek za swap",
   "@transactionDetailLabelTransferFee": {
     "description": "Label for transfer fee (Boltz fee)"
-  },
-  "transactionSwapDescLnReceiveFailed": "Byl problém s vaším swapem. Máte-li finanční prostředky vráceny do 24 hodin.",
-  "@transactionSwapDescLnReceiveFailed": {
-    "description": "Description for failed Lightning receive swap"
-  },
-  "transactionDetailSwapProgress": "Výměny",
-  "@transactionDetailSwapProgress": {
-    "description": "Title for ongoing swap details"
   },
   "transactionDetailLabelOrderStatus": "Stav zakázky",
   "@transactionDetailLabelOrderStatus": {
@@ -563,17 +435,9 @@
   "@transactionDetailLabelSwapId": {
     "description": "Label for swap ID"
   },
-  "transactionSwapDescLnReceiveClaimable": "Byla potvrzena transakce na řetězci. Nyní prohlašujeme, že finanční prostředky dokončí váš swap.",
-  "@transactionSwapDescLnReceiveClaimable": {
-    "description": "Description for claimable Lightning receive swap"
-  },
   "transactionDetailLabelRecipientAddress": "Adresa příjemce",
   "@transactionDetailLabelRecipientAddress": {
     "description": "Label for recipient address"
-  },
-  "transactionStatusSwapExpired": "Swap vypršel",
-  "@transactionStatusSwapExpired": {
-    "description": "Status label for expired swaps"
   },
   "transactionDetailLabelPayjoinExpired": "Vypršelo",
   "@transactionDetailLabelPayjoinExpired": {
@@ -586,10 +450,6 @@
   "transactionStatusInProgress": "Zpracovávám",
   "@transactionStatusInProgress": {
     "description": "Status label for transactions in progress"
-  },
-  "transactionStatusSwapFailed": "Swap selhal.",
-  "@transactionStatusSwapFailed": {
-    "description": "Status label for failed swaps"
   },
   "viewerTapToCopy": "Klepněte pro kopírování",
   "viewerViewInExplorer": "Zobrazit v prohlížeči",
@@ -624,6 +484,9 @@
   "transactionPayjoinOriginalUnavailable": "Původní transakce již není k dispozici k odeslání.",
   "transactionLabelLimitReached": "Můžete mít nejvýše 10 štítků.",
   "copiedToClipboard": "Zkopírováno do schránky",
+  "transactionListExchangeOrdersStale": "Zobrazují se uložené příkazy z burzy — obnovení se nezdařilo.",
+  "transactionOrderDetailsLoading": "Načítají se úplné údaje o příkazu…",
+  "transactionOrderDetailsOffline": "Úplné údaje o příkazu nejsou offline dostupné",
   "transactionListExchangeOrdersUnavailable": "Objednávky ze směnárny se nepodařilo načíst.",
   "paymentTitleBuy": "Koupit",
   "paymentTitleSell": "Prodej",
@@ -633,7 +496,6 @@
   "txDetailsRefund": "Vrácení",
   "txDetailsLightningReceive": "Příjem přes Lightning",
   "txDetailsShare": "Sdílet",
-  "txDetailsSave": "Uložit",
   "txDetailsLoading": "Načítání",
   "txDetailsLightningInvoice": "Blesková faktura",
   "txDetailsTotalFees": "Celkové poplatky",
@@ -657,46 +519,33 @@
   "txDetailsBitcoinSale": "Prodej bitcoinu",
   "txDetailsSoldBitcoin": "Bitcoin prodán",
   "txDetailsExchangeOrder": "Burzovní objednávka",
-  "txDetailsExpectedCredit": "Očekávané připsání",
-  "txDetailsDestinationCredit": "Připsáno do cílové peněženky",
-  "txDetailsDestinationQuoteRefundPending": "Původní nabídka pro příjemce · Čeká se na vrácení",
   "txDetailsRefundCredit": "Vrácená částka",
-  "txDetailsFundingSent": "Financování odesláno",
-  "txDetailsFundingRefundPending": "Původní financování · Čeká se na vrácení",
-  "txDetailsRequested": "Požadovaná částka",
-  "txDetailsRequestExpired": "Požadovaná částka · Platnost vypršela, nepřijato",
-  "txDetailsNotFundedExpired": "Nezaplaceno · Platnost vypršela",
-  "txDetailsPayWith": "Zaplatit pomocí",
   "txDetailsRetryClaim": "Zkusit vyzvednout znovu",
   "txDetailsRetryRefund": "Zkusit vrátit znovu",
   "txDetailsAskAboutOrder": "Zeptat se na tuto objednávku",
   "txDetailsPayjoinUri": "URI pro Payjoin",
   "txDetailsOrderId": "ID objednávky",
   "txDetailsFeeDetails": "Podrobnosti o poplatcích",
-  "txDetailsLockupNetworkFee": "Síťový poplatek za uzamčení",
+  "txDetailsLockupNetworkFee": "Síťový poplatek do swapu",
   "txDetailsRefundNetworkFee": "Síťový poplatek za vrácení",
   "txDetailsRefundFeeExplanation": "Za vrácení byly účtovány jen síťové poplatky za uzamčení a vrácení.",
-  "txDetailsDestinationQuote": "Původní nabídka pro příjemce",
   "txDetailsFeeExplanation": "Zobrazené poplatky se týkají této platby.",
   "txDetailsFromWallet": "Z peněženky {wallet}",
-  "txDetailsOriginalFunding": "Původní financování",
-  "txDetailsRecipientAmount": "Částka pro příjemce",
   "txDetailsFees": "Poplatky",
   "txDetailsEstimatedTotalFees": "Odhad celkových poplatků",
-  "txDetailsTotalDebit": "Celková odepsaná částka",
+  "txDetailsTotalDebit": "Celkem odesláno",
   "txDetailsNetworkFee": "Síťové poplatky",
-  "txDetailsLockupAmount": "Uzamčená částka",
-  "txDetailsUnconfidentialAddress": "Nedůvěrná adresa",
-  "txDetailsFeeAdjustment": "Úprava poplatků",
+  "txDetailsAmountToReceive": "Částka k přijetí",
+  "txDetailsNotReceived": "Nepřijato",
+  "txDetailsLockupAmount": "Částka odeslaná do swapu",
+  "txDetailsUnconfidentialAddress": "Neprivátní adresa",
+  "txDetailsFeeAdjustment": "Změna poplatku",
   "activityTitle": "Aktivita",
-  "activityFilters": "Filtry",
   "activityWallet": "Aktivita peněženky",
   "activityOrders": "Příkazy na burze",
   "activityEmptyTitle": "Zatím žádná aktivita",
   "activityEmptyBody": "Tady se zobrazí odeslané a přijaté platby i vaše příkazy na burze.",
   "activityNoMatches": "Tomuto filtru neodpovídají žádné transakce.",
-  "activityReset": "Obnovit",
-  "activityApply": "Použít",
   "activityReceive": "Přijmout",
   "activityExchangeRail": "Burza",
   "activityEmptyBuy": "Koupit Bitcoin",
@@ -706,5 +555,13 @@
   },
   "@activityEmptyBuy": {
     "description": "Screen title for buying Bitcoin"
-  }
+  },
+  "paymentStatusLockupSent": "Odesláno do swapu",
+  "paymentStatusSendingLockup": "Odesílání do swapu",
+  "paymentStatusBoltzLockup": "Swap financovaný Boltzem",
+  "paymentStatusClaimable": "Připraveno k vyzvednutí",
+  "paymentStatusPayinBroadcast": "Platba odeslána",
+  "paymentStatusSendingPayin": "Odesílání platby",
+  "paymentStatusPayoutBroadcast": "Výplata odeslána",
+  "paymentStatusClaimBroadcast": "Nárok odeslán"
 }

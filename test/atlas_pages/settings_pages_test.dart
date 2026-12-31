@@ -378,11 +378,7 @@ void main() {
       tester,
       LogSettingsPage(
         progress: const SizedBox(height: 3),
-        filter: LogsFilterButton(
-          label: 'Filter logs',
-          active: false,
-          onPressed: () {},
-        ),
+        filter: LogsFilterButton(active: false, onPressed: () {}),
         viewer: LogsList(
           count: 'Showing 1 of 1 logs',
           expandAll: false,
@@ -465,7 +461,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Open'));
+    await tester.tap(find.text('OPEN'));
     await tester.pumpAndSettle();
     expect(find.byType(BullBottomSheet), findsOneWidget);
     expect(find.byType(BullSheetContent), findsOneWidget);
@@ -590,11 +586,7 @@ void main() {
         await pumpThemed(
           LogSettingsPage(
             progress: const LogsLoadProgress(loading: false),
-            filter: LogsFilterButton(
-              label: 'Filter logs',
-              active: false,
-              onPressed: () {},
-            ),
+            filter: LogsFilterButton(active: false, onPressed: () {}),
             viewer: LogsList(
               count: 'Showing 1 of 1 logs',
               expandAll: false,
@@ -820,7 +812,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.text('Pick currency'));
+      await tester.tap(find.text('PICK CURRENCY'));
       await tester.pumpAndSettle();
       expect(
         find.byType(BullPickerSheet<PickerChoice<String>>),

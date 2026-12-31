@@ -254,7 +254,7 @@ void main() {
       find.text('There seems to be no internet connection.'),
       findsNothing,
     );
-    expect(find.widgetWithText(BullButton, 'New route'), findsNothing);
+    expect(find.widgetWithText(BullButton, 'NEW ROUTE'), findsNothing);
     await leave(tester);
   });
 
@@ -294,7 +294,7 @@ void main() {
     );
     await tester.pump(const Duration(seconds: 6));
 
-    expect(find.widgetWithText(BullButton, 'New route'), findsNothing);
+    expect(find.widgetWithText(BullButton, 'NEW ROUTE'), findsNothing);
     expect(find.text('Active transport: Snowflake'), findsOneWidget);
     await leave(tester);
   });
@@ -337,13 +337,13 @@ void main() {
         findsOneWidget,
       );
       await tester.ensureVisible(
-        find.widgetWithText(BullButton, 'Tor Settings'),
+        find.widgetWithText(BullButton, 'TOR SETTINGS'),
       );
-      await tester.tap(find.widgetWithText(BullButton, 'Tor Settings'));
+      await tester.tap(find.widgetWithText(BullButton, 'TOR SETTINGS'));
       expect(torSettingsOpened, 1);
 
       sessions.pending = Completer();
-      await tester.tap(find.widgetWithText(BullButton, 'New route'));
+      await tester.tap(find.widgetWithText(BullButton, 'NEW ROUTE'));
       await tester.pump();
       expect(sessions.restarts, [false, true]);
       await leave(tester);
@@ -384,12 +384,12 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.widgetWithText(BullButton, 'New route'), findsOneWidget);
+    expect(find.widgetWithText(BullButton, 'NEW ROUTE'), findsOneWidget);
     sessions.pending = Completer();
     await tester.ensureVisible(
-      find.widgetWithText(BullButton, 'Use Snowflake'),
+      find.widgetWithText(BullButton, 'USE SNOWFLAKE'),
     );
-    await tester.tap(find.widgetWithText(BullButton, 'Use Snowflake'));
+    await tester.tap(find.widgetWithText(BullButton, 'USE SNOWFLAKE'));
     await tester.pump();
     expect(sessions.snowflake, [false, true]);
     expect(scene(tester).route, BullConnectionRoute.neutral);
@@ -419,9 +419,9 @@ void main() {
     expect(find.text(genericFailure), findsNothing);
     expect(find.textContaining('Not ready for traffic'), findsNothing);
     expect(tester.takeException(), isNull);
-    expect(find.widgetWithText(BullButton, 'New route'), findsOneWidget);
-    expect(find.widgetWithText(BullButton, 'Use Snowflake'), findsOneWidget);
-    expect(find.widgetWithText(BullButton, 'Tor Settings'), findsOneWidget);
+    expect(find.widgetWithText(BullButton, 'NEW ROUTE'), findsOneWidget);
+    expect(find.widgetWithText(BullButton, 'USE SNOWFLAKE'), findsOneWidget);
+    expect(find.widgetWithText(BullButton, 'TOR SETTINGS'), findsOneWidget);
     await leave(tester);
   });
 
@@ -441,8 +441,8 @@ void main() {
     expect(find.textContaining('SocksPort listener bind failed'), findsNothing);
     expect(tester.takeException(), isNull);
 
-    await tester.ensureVisible(find.widgetWithText(BullButton, 'Tor Settings'));
-    await tester.tap(find.widgetWithText(BullButton, 'Tor Settings'));
+    await tester.ensureVisible(find.widgetWithText(BullButton, 'TOR SETTINGS'));
+    await tester.tap(find.widgetWithText(BullButton, 'TOR SETTINGS'));
     expect(torSettingsOpened, 1);
     await leave(tester);
   });
@@ -462,7 +462,7 @@ void main() {
       findsNothing,
     );
     expect(tester.takeException(), isNull);
-    expect(find.widgetWithText(BullButton, 'New route'), findsOneWidget);
+    expect(find.widgetWithText(BullButton, 'NEW ROUTE'), findsOneWidget);
     await leave(tester);
   });
 
@@ -484,8 +484,8 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.widgetWithText(BullButton, 'New route'), findsOneWidget);
-    expect(find.widgetWithText(BullButton, 'Use Snowflake'), findsNothing);
+    expect(find.widgetWithText(BullButton, 'NEW ROUTE'), findsOneWidget);
+    expect(find.widgetWithText(BullButton, 'USE SNOWFLAKE'), findsNothing);
     await leave(tester);
   });
 
@@ -519,8 +519,8 @@ void main() {
 
     // With Tor ready, a new route opens a new session without restarting Tor.
     sessions.pending = Completer();
-    await tester.ensureVisible(find.widgetWithText(BullButton, 'New route'));
-    await tester.tap(find.widgetWithText(BullButton, 'New route'));
+    await tester.ensureVisible(find.widgetWithText(BullButton, 'NEW ROUTE'));
+    await tester.tap(find.widgetWithText(BullButton, 'NEW ROUTE'));
     await tester.pump();
     expect(sessions.restarts, [false, false]);
     await leave(tester);
@@ -538,10 +538,10 @@ void main() {
       find.text('Bull could not connect to the configured SOCKS5 proxy.'),
       findsOneWidget,
     );
-    expect(find.widgetWithText(BullButton, 'New route'), findsOneWidget);
-    expect(find.widgetWithText(BullButton, 'Use Snowflake'), findsNothing);
-    await tester.ensureVisible(find.widgetWithText(BullButton, 'Tor Settings'));
-    await tester.tap(find.widgetWithText(BullButton, 'Tor Settings'));
+    expect(find.widgetWithText(BullButton, 'NEW ROUTE'), findsOneWidget);
+    expect(find.widgetWithText(BullButton, 'USE SNOWFLAKE'), findsNothing);
+    await tester.ensureVisible(find.widgetWithText(BullButton, 'TOR SETTINGS'));
+    await tester.tap(find.widgetWithText(BullButton, 'TOR SETTINGS'));
     expect(torSettingsOpened, 1);
     await leave(tester);
   });
@@ -588,15 +588,15 @@ void main() {
     // key is offered only once the connection has failed.
     expect(presentation.cubit.state.keyServer, KeyServerStatus.connecting);
     expect(presentation.cubit.state.busy, isFalse);
-    expect(find.text('Enter a vault key instead'), findsNothing);
+    expect(find.text('ENTER A VAULT KEY INSTEAD'), findsNothing);
 
     sessions.pending.complete(
       const Err(KeyServerFailure(KeyServerFailureKind.unavailable)),
     );
     await tester.pump();
     await tester.pump();
-    await tester.ensureVisible(find.text('Enter a vault key instead'));
-    await tester.tap(find.text('Enter a vault key instead'));
+    await tester.ensureVisible(find.text('ENTER A VAULT KEY INSTEAD'));
+    await tester.tap(find.text('ENTER A VAULT KEY INSTEAD'));
     await tester.pumpAndSettle();
     expect(find.text('Select Vault Provider'), findsOneWidget);
     await leave(tester);
@@ -606,7 +606,7 @@ void main() {
     tester,
   ) async {
     await pumpPage(tester, flow: RecoverBullFlow.recoverVault);
-    final bypass = find.widgetWithText(BullButton, 'Enter a vault key instead');
+    final bypass = find.widgetWithText(BullButton, 'ENTER A VAULT KEY INSTEAD');
     expect(find.byType(BullRecoverBullConnection), findsOneWidget);
     expect(bypass, findsNothing);
 
@@ -630,7 +630,7 @@ void main() {
 
   testWidgets('a new backup cannot skip the server', (tester) async {
     await pumpPage(tester);
-    expect(find.text('Enter a vault key instead'), findsNothing);
+    expect(find.text('ENTER A VAULT KEY INSTEAD'), findsNothing);
     await leave(tester);
   });
 
@@ -673,7 +673,7 @@ void main() {
     await completeProbe(tester);
     expect(scene(tester).pose, BullConnectionPose.connected);
     expect(scene(tester).route, BullConnectionRoute.neutral);
-    await tester.pump(const Duration(milliseconds: 2450));
+    await tester.pump(const Duration(milliseconds: 1850));
     expect(find.byType(PasswordInputView), findsNothing);
     final boundary = tester.renderObject<RenderRepaintBoundary>(
       find.descendant(
@@ -717,7 +717,7 @@ void main() {
     await completeProbe(tester);
     await tester.pump();
     expect(scene(tester).pose, BullConnectionPose.connected);
-    await tester.pump(const Duration(milliseconds: 2499));
+    await tester.pump(const Duration(milliseconds: 1899));
     expect(find.byType(PasswordInputView), findsNothing);
     await tester.pump(const Duration(milliseconds: 1));
     await tester.pump();
@@ -1192,7 +1192,7 @@ void main() {
       sessions.pending.complete(const Err(KeyServerFailure(.unavailable)));
       await tester.pump();
       await tester.pump();
-      final bypass = find.text('Enter a vault key instead');
+      final bypass = find.text('ENTER A VAULT KEY INSTEAD');
       await tester.ensureVisible(bypass);
       await tester.tap(bypass);
       await tester.pumpAndSettle();
@@ -1284,7 +1284,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 5));
     expect(scene(tester).pose, BullConnectionPose.held);
-    final button = find.widgetWithText(BullButton, 'New route');
+    final button = find.widgetWithText(BullButton, 'NEW ROUTE');
     expect(tester.widget<BullButton>(button).disabled, isTrue);
     tor.add(const TorConnecting(source: .embedded, transport: .direct));
     await tester.pump();
@@ -1313,7 +1313,7 @@ void main() {
     final scroll = tester.widget<Scrollbar>(find.byType(Scrollbar));
     expect(scroll.thumbVisibility, isTrue);
     expect(scroll.controller?.position.maxScrollExtent, greaterThan(0));
-    final action = find.widgetWithText(BullButton, 'Enter a vault key instead');
+    final action = find.widgetWithText(BullButton, 'ENTER A VAULT KEY INSTEAD');
     await tester.ensureVisible(action);
     expect(tester.getSize(action).height, greaterThanOrEqualTo(48));
     expect(tester.getSize(action).width, greaterThanOrEqualTo(48));
@@ -1417,7 +1417,7 @@ void main() {
     expect(scene(tester).steps.first.state, BullConnectionStepState.done);
     expect(scene(tester).steps.last.state, BullConnectionStepState.failed);
     sessions.pending = Completer();
-    final retry = find.widgetWithText(BullButton, 'New route');
+    final retry = find.widgetWithText(BullButton, 'NEW ROUTE');
     await tester.ensureVisible(retry);
     await tester.tap(retry);
     await tester.pump();
@@ -1461,7 +1461,7 @@ void main() {
     sessions.pending.complete(const Err(KeyServerFailure(.unavailable)));
     await tester.pump();
     await tester.pump();
-    final retry = find.widgetWithText(BullButton, 'New route');
+    final retry = find.widgetWithText(BullButton, 'NEW ROUTE');
     await tester.ensureVisible(retry);
     sessions.pending = Completer();
     await tester.tap(retry);

@@ -162,13 +162,13 @@ void main() {
           ),
         ),
       );
-      const request = 'bitcoin:bc1qpublic?amount=0.00025&message=Coffee';
+      const request = 'bitcoin:bc1qpublic?amount=0.00025';
       // No copy buttons on the page: the address opens its sheet, which
       // shows the whole request.
       expect(find.bySemanticsLabel('Copy link'), findsNothing);
-      await tester.ensureVisible(find.bySemanticsLabel('Address'));
+      await tester.ensureVisible(find.bySemanticsLabel(RegExp('^Address: ')));
       await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel('Address'));
+      await tester.tap(find.bySemanticsLabel(RegExp('^Address: ')));
       await tester.pumpAndSettle();
       final sheet = find.byType(ReceiveAddressSheet);
       expect(sheet, findsOneWidget);

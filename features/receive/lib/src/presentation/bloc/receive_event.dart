@@ -29,6 +29,14 @@ class ReceiveEvent with _$ReceiveEvent {
   const factory ReceiveEvent.receiveNoteChanged(String note) =
       ReceiveNoteChanged;
   const factory ReceiveEvent.receiveNoteSaved() = ReceiveNoteSaved;
+  const factory ReceiveEvent.receiveAddressLabelAdded(
+    String label,
+    void Function(bool kept) onDone,
+  ) = ReceiveAddressLabelAdded;
+  const factory ReceiveEvent.receiveAddressLabelRemoved(
+    String label,
+    void Function(bool removed) onDone,
+  ) = ReceiveAddressLabelRemoved;
   const factory ReceiveEvent.receiveNewAddressGenerated() =
       ReceiveNewAddressGenerated;
   const factory ReceiveEvent.receivePayjoinUpdated(

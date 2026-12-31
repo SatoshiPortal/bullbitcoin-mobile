@@ -135,7 +135,7 @@ class _InternalTransferFormState extends State<InternalTransferForm> {
             value: wallet.id,
             label: wallet.label,
             subtitle: _walletBalance(context, wallet, unitLabel),
-            leading: BullWalletBadge(kind: _badgeFor(wallet.kind), size: 28),
+            leading: BullWalletBadge(kind: _badgeFor(wallet.kind)),
           ),
       ],
     );

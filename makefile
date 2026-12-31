@@ -181,7 +181,7 @@ atlas-web:
 	@fvm dart packages/atlas/tool/check_web_plugin_registrant.dart
 	@echo "🗺️  Atlas web bundle: packages/atlas/build/web"
 
-.PHONY: atlas-web-site catalogue-web catalogue-registry-check
+.PHONY: atlas-web-site catalogue-web
 # Only the Pages jobs override the launchers, using the verified SDK on PATH.
 SITE_FLUTTER ?= fvm flutter
 SITE_DART ?= fvm dart
@@ -193,10 +193,6 @@ atlas-web-site:
 
 catalogue-web:
 	@cd packages/bull_ui_catalogue && $(SITE_FLUTTER) build web --release --no-pub --no-web-resources-cdn --pwa-strategy=none --base-href "$(SITE_BASE_PATH)catalogue/$(SITE_REVISION)/"
-
-# Run after the normal workspace code generation, not in the Pages build.
-catalogue-registry-check:
-	@git diff --exit-code HEAD -- packages/bull_ui_catalogue/lib/main.directories.g.dart
 
 # The atlas tests guard cross-package state that the app's own unit tests do
 # not: the manifest against the app routing table, the committed registry
@@ -416,7 +412,6 @@ container-tools:
 		--build-arg ANDROID_API_LEVEL=$$android_api \
 		--build-arg ANDROID_BUILD_TOOLS=$$android_build_tools \
 		--build-arg ANDROID_NDK=$$android_ndk \
-		--build-arg BDK_RUST_VERSION=$(BDK_RUST_VERSION) \
 		--build-arg PAYJOIN_RUST_VERSION=$(PAYJOIN_RUST_VERSION) \
 		$(if $(EXPECTED_RUST_VERSION),--build-arg EXPECTED_RUST_VERSION=$(EXPECTED_RUST_VERSION)) \
 		.
@@ -521,23 +516,21 @@ android: container-app
 # compilers used by Native Assets. The shell verifier fails on missing ABI/lib,
 # invalid archive, absent or conflicting compiler markers, and new Rust libs.
 # APKs are arm64-only (see FLUTTER_BUILD above).
-RUST_VERSION ?= 1.100.0
+RUST_VERSION ?= 1.101.0
 # Prevent rustup from installing unrelated declared targets during hook setup.
 # Each hook still selects its own pinned compiler for the Cargo build.
 export RUSTUP_TOOLCHAIN ?= $(RUST_VERSION)
 export RUSTUP_AUTO_INSTALL ?= 0
-BDK_RUST_VERSION ?= $(RUST_VERSION)
 # Official hosted Payjoin pins this compiler explicitly in native/rust-toolchain.toml.
 PAYJOIN_RUST_VERSION ?= 1.85.1
 EXPECTED_ABIS ?= arm64-v8a
 # The pinned Rust compilers as KEY=VALUE lines: CI loads them into $GITHUB_ENV so these variables stay their single source.
 rust-versions:
 	@echo RUST_VERSION=$(RUST_VERSION)
-	@echo BDK_RUST_VERSION=$(BDK_RUST_VERSION)
 	@echo PAYJOIN_RUST_VERSION=$(PAYJOIN_RUST_VERSION)
 verify-rustc-pins:
 	@set -e; \
-	for version in $(RUST_VERSION) $(BDK_RUST_VERSION) $(PAYJOIN_RUST_VERSION); do \
+	for version in $(RUST_VERSION) $(PAYJOIN_RUST_VERSION); do \
 		actual=$$($(CONTAINER) run --rm bull-app rustup run $$version rustc --version); \
 		case "$$actual" in "rustc $$version ("*) ;; *) echo "Unexpected Rust compiler: $$actual" >&2; exit 1 ;; esac; \
 	done; \
@@ -703,13 +696,11 @@ exchange-credentials-device-test:
 	@fvm dart run integration_test/device/driver.dart
 
 # Build & render the bull_ui design-system catalogue (Widgetbook) locally in the
-# browser. Dev-only tooling — never shipped in the app. Regenerates the
-# @UseCase directories, then runs the catalogue app on Chrome (hot-reload).
+# browser. Dev-only tooling — never shipped in the app. The story registry
+# is ordinary Dart and does not need code generation.
 catalogue:
 	@echo "📚 Building & rendering the bull_ui catalogue in the browser"
-	@cd packages/bull_ui_catalogue && \
-		fvm dart run build_runner build && \
-		fvm flutter run -d chrome
+	@cd packages/bull_ui_catalogue && fvm flutter run -d chrome
 
 # Keep the icon tool's cli_util separate from Melos, and resolve asset/output
 # paths from the app root using the tool's explicit package configuration.

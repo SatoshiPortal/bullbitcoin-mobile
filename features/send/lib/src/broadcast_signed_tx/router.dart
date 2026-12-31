@@ -40,7 +40,6 @@ ShellRoute broadcastSignedTxRoute({
   required Electrum electrum,
   required ActiveEnvironmentReader environment,
   required void Function(BuildContext) goToWalletHome,
-  required ImageProvider successImage,
 }) {
   final buildReview = BuildReviewableTransactionUsecase(
     electrum: electrum.transactions,
@@ -78,7 +77,6 @@ ShellRoute broadcastSignedTxRoute({
             buildReviewableTransactionUsecase: buildReview,
           ),
           onDone: goToWalletHome,
-          successImage: successImage,
         ),
         routes: [
           GoRoute(
@@ -88,7 +86,7 @@ ShellRoute broadcastSignedTxRoute({
                 BlocListener<BroadcastSignedTxCubit, BroadcastSignedTxState>(
                   listenWhen: (previous, state) =>
                       previous.transaction == null && state.transaction != null,
-                  listener: (context, state) => context.pop(),
+                  listener: _popCurrentScanner,
                   child: const ScanQrView(),
                 ),
           ),
@@ -99,7 +97,7 @@ ShellRoute broadcastSignedTxRoute({
                 BlocListener<BroadcastSignedTxCubit, BroadcastSignedTxState>(
                   listenWhen: (previous, state) =>
                       previous.transaction == null && state.transaction != null,
-                  listener: (context, state) => context.pop(),
+                  listener: _popCurrentScanner,
                   child: const ScanNfcView(),
                 ),
           ),
@@ -107,4 +105,8 @@ ShellRoute broadcastSignedTxRoute({
       ),
     ],
   );
+}
+
+void _popCurrentScanner(BuildContext context, BroadcastSignedTxState _) {
+  if (ModalRoute.of(context)?.isCurrent == true) context.pop();
 }

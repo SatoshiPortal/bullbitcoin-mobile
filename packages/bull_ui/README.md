@@ -44,7 +44,7 @@ The `onPressed` getter remains non-null for existing consumers; use `disabled` t
 
 Use `BullAmountHero` with an unsigned display magnitude and a `BullAmountSign`; the feature provides the unit, localized caption, and optional unit toggle. Use `BullTextLink` to open a value’s details and `BullCopyValue` for values whose only action is copy. `bullShortIdentifier` shortens the visible label without altering the copy or share payload.
 
-Place `BullActionStack` in the page or sheet footer for one filled primary action followed by outlined alternatives. Open `BullIdentifierSheet`, `BullFeeSheet`, and `BullNoteSheet` through `BullBottomSheet.show`. Use `BullNoteRow` for a note that can be copied or deleted, but not edited.
+Place `BullActionStack` in the page or sheet footer for one filled primary action followed by outlined alternatives. A payment status sets `primaryLast`, so its Details action stays at the very bottom while other actions come and go above it. Open `BullIdentifierSheet`, `BullFeeSheet`, and `BullNoteSheet` through `BullBottomSheet.show`. Use `BullNoteRow` for a note that can be copied or deleted, but not edited.
 
 `BullIdentifierShare` anchors the native SharePlus sheet to the initiating view and returns a recoverable failure without logging or retaining the identifier. `BullIdentifierSheet` itself still takes callbacks so atlas scenes can render without invoking platform actions.
 
@@ -96,13 +96,15 @@ the field), `BullLabeledTextInput`, `BullSecretTextInput`, `BullPasteInput`, `Bu
 
 **Controls** — `BullSegmented`, `BullSwitch`.
 
+**Filters** — `BullFilterButton`, `BullFilterSheet`, `BullFilterGroup`: every list filter opens the same sheet, which applies live.
+
 **Feedback** — `BullRefreshIndicator`, `BullShimmerBox`/`BullShimmerLine`,
 `BullSnackBar`, `BullCountdown`, `BullFadingLinearProgress`,
 `BullErrorState`, `BullGuidanceBlock` (decorative icon, heading and explanation).
 
 **Layout** — `BullScrollableColumn`, `BullStackedPage`, `BullPullableBody`.
 
-**Data display** — `BullAddressText`, `BullBadge`, `BullInfoBar`,
+**Data display** — `BullCopyValue`, `BullBadge`, `BullInfoBar`,
 `BullLabelChip`, `BullStatTile`, `BullText`, `BullOptionsTag`,
 `BullInfoCard`, `BullAlertCard`, `BullBackupOptionCard`, `BullBorderedTile`,
 `BullSettingsEntryItem`, `BullDetailsTable` + `BullDetailsTableItem`, `BullQrCode`, `BullInvoiceViewer`, `BullTransactionViewer`, and `BullConfirmationRow`.
@@ -134,7 +136,7 @@ The animations live in `lib/src/animations/`, one file per scene:
 
 | Folder | Scenes |
 |---|---|
-| `payment/` | Bitcoin, Lightning, Liquid, Boltz, Payjoin |
+| `payment/` | Bitcoin, Lightning, Liquid, chain swaps |
 | `ark/` | Ark, Ark exit |
 | `onboarding/` | App setup, wallet setup, and the label placement both share |
 | `exchange/` | Exchange order and its mark |

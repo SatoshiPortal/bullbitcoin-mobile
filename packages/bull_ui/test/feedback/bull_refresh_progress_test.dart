@@ -179,7 +179,7 @@ void main() {
     final shown = state.show();
     await tester.pump();
     final line = find.byType(LinearProgressIndicator);
-    final mark = find.byKey(const ValueKey('bull-refresh-mark'));
+    final mark = find.byKey(const ValueKey('bull-refresh-cubes'));
     expect(line, findsOneWidget);
     expect(tester.widget<LinearProgressIndicator>(line).value, isNull);
     expect(mark, findsOneWidget);

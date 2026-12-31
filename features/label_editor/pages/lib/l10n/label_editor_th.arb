@@ -79,5 +79,12 @@
   "bip329LabelsTitle": "BIP329 ป้าย",
   "@bip329LabelsTitle": {
     "description": "Title for BIP329 labels page"
-  }
+  },
+  "labelsManageTitle": "ป้ายกำกับ",
+  "labelsNewLabelHint": "ป้ายกำกับใหม่",
+  "labelsAdd": "เพิ่ม",
+  "labelsDone": "เสร็จสิ้น",
+  "labelsYourLabels": "ป้ายกำกับของคุณ",
+  "labelsChangeFailed": "บันทึกป้ายกำกับไม่สำเร็จ ลองอีกครั้ง",
+  "labelsRemoveLabel": "ลบ {label}"
 }

@@ -59,7 +59,9 @@ void main() {
         if (confirm) {
           final context = tester.element(find.byType(ShowPsbtView));
           await tester.tap(
-            find.text(SignersLocalizations.of(context).psbtFlowDone),
+            find.text(
+              SignersLocalizations.of(context).psbtFlowDone.toUpperCase(),
+            ),
           );
         } else {
           router.pop();

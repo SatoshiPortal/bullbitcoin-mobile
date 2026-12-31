@@ -55,8 +55,8 @@ void main() {
     tester,
   ) async {
     final storage = await _open(tester);
-    await _drag(tester, _tile(Shortcut.history), _tile(Shortcut.support));
-    expect(homeValue(storage.value), '["transfer","support","history"]');
+    await _drag(tester, _tile(Shortcut.history), _tile(Shortcut.exchange));
+    expect(homeValue(storage.value), '["transfer","exchange","history"]');
     expect(storage.writes, 1);
   });
 
@@ -64,9 +64,9 @@ void main() {
     tester,
   ) async {
     final storage = await _open(tester);
-    await _drag(tester, _tile(Shortcut.exchange), _tile(Shortcut.history));
-    expect(homeValue(storage.value), '["exchange","history","transfer"]');
-    expect(_more(storage.value).first, 'support');
+    await _drag(tester, _tile(Shortcut.pay), _tile(Shortcut.history));
+    expect(homeValue(storage.value), '["pay","history","transfer"]');
+    expect(_more(storage.value).first, 'exchange');
     expect(storage.writes, 1);
   });
 
@@ -93,7 +93,7 @@ void main() {
     expect(storage.writes, 0);
     expect(storage.value, isNull);
     await _drag(tester, _tile(Shortcut.history), moreTile);
-    expect(homeValue(storage.value), '["transfer","support"]');
+    expect(homeValue(storage.value), '["transfer","exchange"]');
     expect(_more(storage.value).first, 'history');
     expect(storage.writes, 1);
   });
@@ -101,10 +101,10 @@ void main() {
   testWidgets('a drop on an empty Home slot appends to Home', (tester) async {
     final storage = await _open(tester);
     await _drag(tester, _tile(Shortcut.transfer), _tile(Shortcut.pay));
-    expect(homeValue(storage.value), '["history","support"]');
+    expect(homeValue(storage.value), '["history","exchange"]');
     final slot = tester
-        .getRect(_tile(Shortcut.support))
-        .translate(tester.getSize(_tile(Shortcut.support)).width + 8, 0);
+        .getRect(_tile(Shortcut.exchange))
+        .translate(tester.getSize(_tile(Shortcut.exchange)).width + 8, 0);
     final gesture = await tester.startGesture(
       tester.getCenter(_tile(Shortcut.pay)),
     );
@@ -113,7 +113,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     await gesture.up();
     await tester.pumpAndSettle();
-    expect(homeValue(storage.value), '["history","support","pay"]');
+    expect(homeValue(storage.value), '["history","exchange","pay"]');
     expect(storage.writes, 2);
   });
 }

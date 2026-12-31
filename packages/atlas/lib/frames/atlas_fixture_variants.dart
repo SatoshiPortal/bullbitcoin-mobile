@@ -467,7 +467,6 @@ abstract final class AtlasFixtureVariants {
       'btc-wallet-reserve-target-input-trigger-input-fee-too-high': 'BTC, Reserve recipient, Target, unrecognized input, Maximum, unrecognized input, Fee above maximum',
       'btc-wallet-reserve-target-input-trigger-input-fee-input': 'BTC, Reserve recipient, Target, unrecognized input, Maximum, unrecognized input, Fee, unrecognized input',
     },
-    'move-swap-settings': {'default': 'Default', 'dev-mode': 'Developer mode'},
     'move-swap-rescue': {
       'unverified': 'Amount unverified',
       'short-lockup': 'Amount lower than expected',
@@ -507,13 +506,13 @@ abstract final class AtlasFixtureVariants {
     'activity-payjoin': _activityDetails,
     'activity-payjoin-tx': _activityDetails,
     'activity-swap': {
-      'pending': 'Sending lockup',
-      'funded': 'Lockup sent',
+      'pending': 'Sending to swap',
+      'funded': 'Sent to swap',
       'completed': 'Confirmed',
       'completed-adjusted': 'Confirmed with adjusted fees',
       'failed': 'Failed',
-      'pending-btc': 'Sending lockup, in BTC',
-      'funded-btc': 'Lockup sent, in BTC',
+      'pending-btc': 'Sending to swap, in BTC',
+      'funded-btc': 'Sent to swap, in BTC',
       'completed-btc': 'Confirmed, in BTC',
       'completed-adjusted-btc': 'Confirmed with adjusted fees, in BTC',
       'failed-btc': 'Failed, in BTC',
@@ -618,7 +617,6 @@ abstract final class AtlasFixtureVariants {
     'settings-mempool': mempoolVariantLabels,
     'settings-tor': torVariantLabels,
     'settings-shortcuts': ShortcutsFrameState.labels,
-    'settings-exchange-shortcuts': ShortcutsFrameState.labels,
     'settings-logs': LogsFrameState.labels,
     ...SettingsStateFixture.variantLabels,
     'settings-service-status': {
@@ -835,17 +833,10 @@ abstract final class AtlasFixtureVariants {
             isValid: (value) => SettingsStateFixture.isValid(entryId, value),
             label: SettingsStateFixture.label,
           ),
-        for (final entryId in [
-          'settings-shortcuts',
-          'settings-exchange-shortcuts',
-        ])
-          entryId: (
-            isValid: (value) => ShortcutsFrameState.accepts(
-              value,
-              exchange: entryId == 'settings-exchange-shortcuts',
-            ),
-            label: (_) => 'Customized shortcuts',
-          ),
+        'settings-shortcuts': (
+          isValid: ShortcutsFrameState.accepts,
+          label: (_) => 'Customized shortcuts',
+        ),
         'settings-logs': (
           isValid: LogsFrameState.accepts,
           label: (_) => 'Filtered logs',
@@ -950,7 +941,7 @@ abstract final class AtlasFixtureVariants {
     'pending-amount-second': 'Typed, 2nd address',
     'confirmed-amount': 'Amount confirmed',
     'confirmed-amount-second': 'Confirmed, 2nd address',
-    'note': 'Note in request',
+    'note': 'Private label',
     'note-second': 'Note, 2nd address',
     'note-error': 'Note rejected',
     'note-error-second': 'Rejected, 2nd address',

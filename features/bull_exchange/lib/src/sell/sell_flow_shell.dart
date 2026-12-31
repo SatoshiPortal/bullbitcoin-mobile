@@ -2,14 +2,12 @@ import 'dart:async';
 
 import 'package:bull_exchange/src/payin/spend_options.dart';
 import 'package:bull_exchange/src/payin/review_details.dart';
-import 'package:bull_exchange/src/payin/spend_options_section.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/exchange_landing_navigation.dart';
 import 'package:bull_exchange/src/payin/exchange_payin_ui.dart';
 import 'package:bull_exchange/src/payin/done_handoff.dart';
 import 'package:bull_exchange/src/payin/order_details_handoff.dart';
-import 'package:bull_exchange/src/payin/views/payin_view.dart';
-import 'package:bull_exchange/src/payin/views/quote_review_view.dart';
+import 'package:bull_exchange/src/payin/views/payin_step_view.dart';
 import 'package:bull_exchange/src/payout/payout_requirement_view.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_failure_l10n.dart';
 import 'package:bull_exchange/src/recipients/public/recipient_pick_view.dart';
@@ -17,12 +15,12 @@ import 'package:bull_exchange/src/sell/presentation/sell_flow.dart';
 import 'package:bull_exchange/src/sell/presentation/sell_flow_bloc.dart';
 import 'package:bull_exchange/src/sell/views/sell_amount_view.dart';
 import 'package:bull_exchange/src/sell/views/sell_payout_view.dart';
+import 'package:bull_exchange/src/sell/views/sell_review_view.dart';
 import 'package:bull_exchange/src/session/exchange_session_scope.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/widgets/flow_status_view.dart';
 import 'package:bull_exchange/src/widgets/flow_busy.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullAmountHero, BullAmountSign, BullDetailsTableItem;
+import 'package:bull_ui/bull_ui.dart' show BullAmountSign;
 import 'package:bull_exchange/src/payin/views/exchange_order_result.dart';
 import 'package:clock/clock.dart';
 import 'package:exchange/exchange.dart';
@@ -230,16 +228,13 @@ List<Page<void>> sellPagesFor(
   );
   FlowAction retry(BuildContext context) =>
       FlowAction(context.loc.retry, () => onEvent(const SellRetryPressed()));
-  FlowAction leave(BuildContext context) => FlowAction(
-    context.loc.exchangePaymentSentLeave,
-    () => onEvent(const SellDonePressed()),
-  );
 
   List<Page<void>> amountPages(
     SellOpen open,
     AmountEntryState amount,
     PayinSource? source, {
     bool maxUnavailable = false,
+    SellFunds funds = const SellFundsNotChecked(),
   }) => switch (amount) {
     final AmountEditing editing => [
       page(
@@ -249,6 +244,7 @@ List<Page<void>> sellPagesFor(
           editing: editing,
           source: source,
           maxUnavailable: maxUnavailable,
+          funds: funds,
           unit: unit,
           onEvent: onEvent,
         ),
@@ -343,8 +339,15 @@ List<Page<void>> sellPagesFor(
       :final amount,
       :final source,
       :final maxUnavailable,
+      :final funds,
     ) =>
-      amountPages(open, amount, source, maxUnavailable: maxUnavailable),
+      amountPages(
+        open,
+        amount,
+        source,
+        maxUnavailable: maxUnavailable,
+        funds: funds,
+      ),
     SellPayoutPick(:final open, :final amount, :final source) => payoutPages(
       open,
       amount,
@@ -378,87 +381,26 @@ List<Page<void>> sellPagesFor(
         OrderQuoted(:final quoted, :final status) => page(
           _orderKey,
           Builder(
-            builder: (context) => QuoteReviewView(
-              title: context.loc.exchangeSellTitle,
-              rows: const [],
-              orderReference: quoted.order.orderNumber.toString(),
-              // Prototype `ex-sell-pay`: what the sale pays, for the bitcoin
-              // sent.
-              hero: BullAmountHero(
-                amount: exchangeDetailsFiat(
-                  context,
-                  quoted.order.payoutAmount,
-                  quoted.order.payoutCurrency,
-                ),
-                unit: null,
-                fiat: context.loc.exchangeReviewFor(
-                  '${exchangeDetailsBitcoin(context, quoted.order.payinAmount, unit: unit)} ${unit.code}',
-                ),
-              ),
-              total: (
-                context.loc.exchangeYouSend,
-                '${exchangeDetailsBitcoin(context, quoted.order.payinAmount, unit: unit)} ${unit.code}',
-              ),
-              confirmLabel: context.loc.exchangeSendAndSell,
-              deadline: quoted.order.confirmationDeadline,
-              refreshLabel: context.loc.exchangePriceHeldFor,
-              details: [
-                ?payinDepositRow(
-                  context,
-                  label: context.loc.sellDepositAddress,
-                  order: quoted.order,
-                  source: request.source,
-                ),
-                ...switch (request.payout) {
-                  SellToBalance() => [
-                    BullDetailsTableItem(
-                      label: context.loc.sellPayoutRecipient,
-                      mutedLabel: true,
-                      displayValue: reviewBalanceLabel(
-                        context,
-                        request.amount.market.currency,
-                      ),
-                    ),
-                  ],
-                  SellToRecipient(:final recipient) => recipientReviewRows(
-                    context,
-                    recipient: recipient,
-                    methodLabel: context.loc.recipientsPayoutMethod,
-                    nameLabel: context.loc.sellPayoutRecipient,
-                  ),
-                },
-                payinWalletRow(
-                  context,
-                  label: context.loc.sellPayFromWallet,
-                  source: request.source,
-                  secureBitcoinWallet: context.loc.sellSecureBitcoinWallet,
-                  instantPayments: context.loc.sellInstantPayments,
-                ),
-                SpendOptionsSection(
-                  reviewRate: payinReviewRate(context, quoted.order),
-                  spend: spend,
-                  changes: states.map(spendOf),
-                  current: () => spendOf(current?.call() ?? state),
-                  labels: (
-                    feePriority: context.loc.sellFeePriority,
-                    fastest: context.loc.sellFastest,
-                    networkFees: context.loc.sellSendPaymentNetworkFees,
-                    advancedSettings: context.loc.sellAdvancedSettings,
-                    advancedOptions: context.loc.sellAdvancedOptions,
-                    replaceByFee: context.loc.sellReplaceByFeeActivated,
-                    selectCoins: context.loc.sellSelectCoinsManually,
-                    done: context.loc.sellDone,
-                    feesUnavailable: context.loc.sellErrorFeesUnavailable,
-                  ),
-                  payjoinOffered: payjoinOffered(quoted.order, request.source),
-                  amountSat: payinAmountSat(quoted.order),
-                  exchangeRate: payinExchangeRate(quoted.order),
-                  fiatCurrency: quoted.order.payoutCurrency,
-                  onEvent: (event) => onEvent(SellSpendChanged(event)),
-                ),
-              ],
+            builder: (context) => SellReviewView(
+              order: quoted.order,
               status: status,
-              canConfirm: spendOptionsChosen(spend) is SpendChosen,
+              source: request.source,
+              payoutRows: switch (request.payout) {
+                SellToBalance() => [
+                  balanceReviewRow(context, request.amount.market.currency),
+                ],
+                SellToRecipient(:final recipient) => recipientReviewRows(
+                  context,
+                  recipient: recipient,
+                  methodLabel: context.loc.recipientsPayoutMethod,
+                  nameLabel: context.loc.sellPayoutRecipient,
+                ),
+              },
+              unit: unit,
+              spend: spend,
+              spendChanges: states.map(spendOf),
+              currentSpend: () => spendOf(current?.call() ?? state),
+              onSpend: (event) => onEvent(SellSpendChanged(event)),
               onConfirm: () => onEvent(SellConfirmPressed(now())),
               onRetry: () => onEvent(const SellRetryPressed()),
               onBack: () => onEvent(const SellBackPressed()),
@@ -495,7 +437,21 @@ List<Page<void>> sellPagesFor(
           message: (context) => context.loc.exchangeStepVerifying,
           busy: true,
         ),
-        OrderCreating() ||
+        // Interac: the answered security page stays, locked with its loading
+        // bar, until the review opens; without it the recipients show.
+        OrderCreating() => switch (request.payout) {
+          SellToRecipient(:final recipient) => switch (recipient.interac) {
+            final evidence? => page(
+              _requirementKey,
+              InteracSubmittingView(
+                evidence: evidence,
+                onBack: () => onEvent(const SellBackPressed()),
+              ),
+            ),
+            null => null,
+          },
+          SellToBalance() => null,
+        },
         OrderPlaced() ||
         OrderCommitted() ||
         OrderSessionEnded() ||
@@ -503,65 +459,26 @@ List<Page<void>> sellPagesFor(
         OrderLeft() => null,
       }),
     SellPaying(:final payin) => [
-      switch (payin) {
-        PayinRefusedByExchange(:final order, :final txid) => status(
-          _payinKey,
-          headline: (context) => context.loc.exchangePayinRefusedByExchange,
-          message: (context) => [
-            context.loc.sellOrderNumber,
-            '${order.orderNumber}',
-            ?txid,
-          ].join(' '),
-          isError: true,
-          actions: (context) => [leave(context)],
-        ),
-        PayinOrderEnded() => status(
-          _payinKey,
-          headline: (context) => context.loc.exchangePayinOrderEnded,
-          isError: true,
-          actions: (context) => [leave(context)],
-        ),
-        PayinDepositRefused() => status(
-          _payinKey,
-          headline: (context) => context.loc.exchangePayinDepositRefused,
-          isError: true,
-          actions: (context) => [leave(context)],
-        ),
-        PayinBuilding() ||
-        PayinBroadcasting() ||
-        PayinWriteRefused() ||
-        PayinSendFailed() ||
-        PayinRechecking() ||
-        PayinRecheckFailed() ||
-        PayinPayjoinNegotiating() ||
-        PayinPayjoinPaused() ||
-        PayinVerifying() ||
-        PayinUnseen() ||
-        PayinUnverified() ||
-        PayinWatching() ||
-        PayinExternal() ||
-        PayinExternalLeaving() ||
-        PayinCompleted() ||
-        PayinQuoteLapsed() ||
-        PayinLeft() ||
-        PayinLeftPending() ||
-        PayinSessionEnded() => page(
-          _payinKey,
-          Builder(
-            builder: (context) => PayinView(
-              title: context.loc.sellTitle,
-              state: payin,
-              onEvent: (event) => onEvent(SellPayinChanged(event)),
-              onBack: () => onEvent(const SellBackPressed()),
-              externalLabels: (
-                refreshIn: context.loc.exchangePriceHeldFor,
-                copyInvoice: context.loc.sellCopyInvoice,
-                qrTitle: context.loc.sellQrCode,
-              ),
+      page(
+        _payinKey,
+        Builder(
+          builder: (context) => PayinStepView(
+            title: context.loc.sellTitle,
+            payin: payin,
+            orderNumberLabel: context.loc.sellOrderNumber,
+            externalLabels: (
+              refreshIn: context.loc.exchangePriceHeldFor,
+              copyInvoice: context.loc.sellCopyInvoice,
+              depositAddress: context.loc.sellDepositAddress,
+              payoutFor: context.loc.exchangeReviewFor,
+              qrTitle: context.loc.sellQrCode,
             ),
+            onEvent: (event) => onEvent(SellPayinChanged(event)),
+            onBack: () => onEvent(const SellBackPressed()),
+            onLeave: () => onEvent(const SellDonePressed()),
           ),
         ),
-      },
+      ),
     ],
     SellDone(:final order) => [
       page(

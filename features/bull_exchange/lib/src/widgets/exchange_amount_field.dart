@@ -1,7 +1,7 @@
 import 'package:bull_exchange/src/exchange_balance_display.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullIcon, BullIcons, BullSpacing, BullThemeX, BullTypographyX;
+    show BullSpacing, BullThemeX, BullTypographyX, BullWalletMarker;
 import 'package:exchange/exchange.dart' show BtcNetwork;
 import 'package:exchange/steps.dart';
 import 'package:exchange_pages/exchange_pages.dart'
@@ -50,6 +50,10 @@ class ExchangeAmountField extends StatelessWidget {
       decimals: inFiat ? currency.decimals : unit.decimals,
       equivalent: exchangeAmountEquivalent(editing, unit),
       alternateCode: alternate,
+      // The line is kept from the start, so the amount never moves when the
+      // rate (and with it the line) arrives.
+      reserveEquivalent: true,
+      equivalentLoading: editing.quote is RateLoading,
       onFlip: onFlip,
       error: error,
       onCurrencyTap: onCurrencyTap,
@@ -120,30 +124,20 @@ class ExchangeProgressNotice extends StatelessWidget {
   );
 }
 
-/// The coin of a bitcoin rail, beside a wallet or a rail in a picker, as in
-/// the Send wallet picker.
-class ExchangeRailIcon extends StatelessWidget {
-  const ExchangeRailIcon(this.rail, {super.key});
+/// The colour marker of a bitcoin rail, beside a wallet or a rail in a
+/// picker, as in the Send wallet picker.
+class ExchangeRailMarker extends StatelessWidget {
+  const ExchangeRailMarker(this.rail, {super.key});
 
   final BtcNetwork rail;
 
   @override
-  Widget build(BuildContext context) => BullIcon(
-    exchangeRailIconData(rail),
-    size: 22,
-    color: rail.color(context),
-  );
+  Widget build(BuildContext context) =>
+      BullWalletMarker(color: rail.color(context));
 }
 
-/// The glyph of a bitcoin rail.
-IconData exchangeRailIconData(BtcNetwork rail) => switch (rail) {
-  BtcNetwork.bitcoin => BullIcons.currencyBitcoin,
-  BtcNetwork.liquid => BullIcons.waterDrop,
-  BtcNetwork.lightning => Icons.bolt,
-};
-
 extension ExchangeRailColor on BtcNetwork {
-  /// The colour of the rail's glyph.
+  /// The colour of the rail's marker.
   Color color(BuildContext context) => switch (this) {
     BtcNetwork.bitcoin => context.bull.bitcoinOrange,
     BtcNetwork.liquid => context.bull.liquidTeal,

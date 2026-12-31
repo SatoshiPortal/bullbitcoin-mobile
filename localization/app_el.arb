@@ -31,17 +31,9 @@
   "@coreScreensTransferFeeLabel": {
     "description": "Label for transfer fee field"
   },
-  "transactionSwapStatusSwapStatus": "Swap status",
-  "@transactionSwapStatusSwapStatus": {
-    "description": "Header for swap status section"
-  },
   "autoswapUpdateSettingsError": "Επιθυμήθηκε να ενημερώσει τις ρυθμίσεις αυτόματης ανταλλαγής",
   "@autoswapUpdateSettingsError": {
     "description": "Error message when updating settings fails"
-  },
-  "transactionStatusTransferFailed": "Η ανταλλαγή απέτυχε",
-  "@transactionStatusTransferFailed": {
-    "description": "Status label for failed transfers"
   },
   "receiveServerNetworkFees": "Δίκτυο server Fees",
   "@receiveServerNetworkFees": {
@@ -75,10 +67,6 @@
   "save": "Εξοικονομήστε",
   "@save": {
     "description": "Generic save button label"
-  },
-  "transactionStatusSwapExpired": "Swap Expired",
-  "@transactionStatusSwapExpired": {
-    "description": "Status label for expired swaps"
   },
   "swapAmountPlaceholder": "0",
   "@swapAmountPlaceholder": {
@@ -300,10 +288,6 @@
     "description": "Error when payment request is invalid"
   },
   "sendErrorUnsupportedQrCodeFormat": "Μη υποστηριζόμενη μορφή κωδικού QR",
-  "transactionStatusTransferInProgress": "Ανταλλαγή σε εξέλιξη",
-  "@transactionStatusTransferInProgress": {
-    "description": "Status label for transfers in progress"
-  },
   "appStartupErrorMessage": "Η εφαρμογή απέτυχε να ξεκινήσει. Δοκιμάστε να την κλείσετε εντελώς και να την επανεκκινήσετε. Αν το πρόβλημα συνεχιστεί, επικοινωνήστε με την υποστήριξη και μοιραστείτε τα logs σας.",
   "@appStartupErrorMessage": {
     "description": "Error message shown when app startup fails"
@@ -324,10 +308,6 @@
         "type": "String"
       }
     }
-  },
-  "transactionDetailTransferProgress": "Πρόοδος ανταλλαγής",
-  "@transactionDetailTransferProgress": {
-    "description": "Title for ongoing transfer details"
   },
   "swapTransferFrom": "Ανταλλαγή από",
   "@swapTransferFrom": {
@@ -672,10 +652,6 @@
   "@autoswapInfoRemindLater": {
     "description": "Tertiary action to close sheet without dismissing"
   },
-  "transactionSwapDescLnReceivePending": "Η ανταλλαγή σας έχει ξεκινήσει. Αναμένουμε μια πληρωμή που πρέπει να ληφθεί στο Lightning Network.",
-  "@transactionSwapDescLnReceivePending": {
-    "description": "Description for pending Lightning receive swap"
-  },
   "swapConfirmTitle": "Επιβεβαίωση ανταλλαγής",
   "@swapConfirmTitle": {
     "description": "AppBar title for swap confirmation screen"
@@ -917,10 +893,6 @@
   "@autoswapEnable": {
     "description": "Toggle label to enable auto transfer"
   },
-  "transactionStatusTransferCompleted": "Η ανταλλαγή ολοκληρώθηκε",
-  "@transactionStatusTransferCompleted": {
-    "description": "Status label for completed transfers"
-  },
   "coreScreensFromLabel": "Από",
   "@coreScreensFromLabel": {
     "description": "Label for source/sender field"
@@ -1010,7 +982,6 @@
     "description": "Warning message about deleting a seed"
   },
   "transactionHistoryTitle": "Ιστορικό συναλλαγών",
-  "exportTransactionsDescription": "Εξαγωγή όλων των συναλλαγών του πορτοφολιού σας (Bitcoin, Liquid, Lightning και swaps) ως αρχείο CSV. Προαιρετικά φιλτράρετε ανά εύρος ημερομηνιών.",
   "autoswapEnableToggleLabel": "Ενεργοποίηση αυτόματης ανταλλαγής",
   "@autoswapEnableToggleLabel": {
     "description": "Label for the main toggle switch to enable/disable auto transfer feature"
@@ -1247,10 +1218,6 @@
   "@swapMaxButton": {
     "description": "Button to use maximum available balance"
   },
-  "transactionSwapStatusTransferStatus": "Κατάσταση ανταλλαγής",
-  "@transactionSwapStatusTransferStatus": {
-    "description": "Header for transfer status section"
-  },
   "sendSlowPaymentWarning": "Αργή προειδοποίηση πληρωμής",
   "@sendSlowPaymentWarning": {
     "description": "Warning title for slow payment confirmation"
@@ -1360,10 +1327,6 @@
   "@settingsSuperuserModeUnlockedMessage": {
     "description": "Message shown when superuser mode is enabled"
   },
-  "transactionStatusTransferExpired": "Η ανταλλαγή έληξε",
-  "@transactionStatusTransferExpired": {
-    "description": "Status label for expired transfers"
-  },
   "coreSwapsLnReceiveCompleted": "Το Swap ολοκληρώνεται.",
   "@coreSwapsLnReceiveCompleted": {
     "description": "Status message for completed Lightning receive swap"
@@ -1400,10 +1363,6 @@
   "@backupWalletImportanceWarning": {
     "description": "Warning message emphasizing the importance of creating a backup"
   },
-  "transactionStatusSwapFailed": "Σουβάλι",
-  "@transactionStatusSwapFailed": {
-    "description": "Status label for failed swaps"
-  },
   "continueButton": "Συνεχίστε να συνεχίζετε",
   "@continueButton": {
     "description": "Default button text for success state"
@@ -1411,10 +1370,6 @@
   "sendErrorBuildFailed": "Αυτή η πληρωμή δεν μπόρεσε να προετοιμαστεί. Δοκιμάστε ξανά.",
   "@sendErrorBuildFailed": {
     "description": "Error title when transaction build fails"
-  },
-  "transactionDetailSwapProgress": "Swap Progress",
-  "@transactionDetailSwapProgress": {
-    "description": "Title for ongoing swap details"
   },
   "swapTransferPendingTitle": "Ανταλλαγή σε εκκρεμότητα",
   "@swapTransferPendingTitle": {
@@ -1579,14 +1534,6 @@
   "@swapProgressRefunded": {
     "description": "Refunded transfer status"
   },
-  "transactionSwapDescLnSendPending": "Η ανταλλαγή σας έχει ξεκινήσει. Μεταδίδουμε τη συναλλαγή on-chain για να κλειδώσουμε τα χρήματά σας.",
-  "@transactionSwapDescLnSendPending": {
-    "description": "Description for pending Lightning send swap"
-  },
-  "transactionSwapDescChainPending": "Η ανταλλαγή σας έχει δημιουργηθεί αλλά δεν έχει ξεκινήσει ακόμα.",
-  "@transactionSwapDescChainPending": {
-    "description": "Description for pending chain swap"
-  },
   "testBackupWriteDownPhrase": "Γράψτε τη φράση ανάκτησης\nστη σωστή τάξη",
   "@testBackupWriteDownPhrase": {
     "description": "Main instruction header for physical backup screen"
@@ -1595,29 +1542,13 @@
   "@testBackupDigitalCopy": {
     "description": "Label with X mark warning against making digital copies"
   },
-  "transactionSwapDescChainFailed": "Παρουσιάστηκε πρόβλημα με τη ανταλλαγή σας. Επικοινωνήστε με την υποστήριξη εάν τα κεφάλαια δεν έχουν επιστραφεί εντός 24 ωρών.",
-  "@transactionSwapDescChainFailed": {
-    "description": "Description for failed chain swap"
-  },
   "backupWalletHowToDecideBackupLosePhysical": "Ένας από τους πιο συνηθισμένους τρόπους που οι άνθρωποι χάνουν το Bitcoin τους είναι επειδή χάνουν το φυσικό αντίγραφο ασφαλείας. Ο καθένας που βρίσκει το φυσικό σας αντίγραφο ασφαλείας θα είναι σε θέση να πάρει όλο το Bitcoin σας. Αν είστε πολύ σίγουροι ότι μπορείτε να το κρύψετε καλά και ποτέ να το χάσετε, είναι μια καλή επιλογή.",
   "@backupWalletHowToDecideBackupLosePhysical": {
     "description": "Explanation of physical backup risks in decision help modal"
   },
-  "transactionSwapDescLnSendDefault": "Η ανταλλαγή σας βρίσκεται σε εξέλιξη. Αυτή η διαδικασία είναι αυτοματοποιημένη και μπορεί να πάρει κάποιο χρόνο για να ολοκληρωθεί.",
-  "@transactionSwapDescLnSendDefault": {
-    "description": "Default description for Lightning send swap"
-  },
-  "transactionSwapDescLnSendFailed": "Υπήρχε ένα θέμα με την ανταλλαγή σας. Τα χρήματά σας θα επιστραφούν αυτόματα στο πορτοφόλι σας.",
-  "@transactionSwapDescLnSendFailed": {
-    "description": "Description for failed Lightning send swap"
-  },
   "testBackupTapWordsInOrder": "Πατήστε τις λέξεις ανάκτησης στις\nσωστή τάξη",
   "@testBackupTapWordsInOrder": {
     "description": "Instruction header for word selection quiz"
-  },
-  "transactionSwapDescLnSendExpired": "Αυτή η ανταλλαγή έχει λήξει. Τα χρήματά σας θα επιστραφούν αυτόματα στο πορτοφόλι σας.",
-  "@transactionSwapDescLnSendExpired": {
-    "description": "Description for expired Lightning send swap"
   },
   "testBackupDefaultWallets": "Default Wallets",
   "@testBackupDefaultWallets": {
@@ -1627,10 +1558,6 @@
   "@autoswapRecipientWalletInfoText": {
     "description": "Help text explaining wallet selection"
   },
-  "transactionSwapDescLnReceiveExpired": "Αυτή η ανταλλαγή έχει λήξει. Κάθε ταμείο που αποστέλλεται θα επιστραφεί αυτόματα στον αποστολέα.",
-  "@transactionSwapDescLnReceiveExpired": {
-    "description": "Description for expired Lightning receive swap"
-  },
   "testBackupSuccessTitle": "Το Test ολοκληρώθηκε με επιτυχία!",
   "@testBackupSuccessTitle": {
     "description": "Success screen title after completing backup verification"
@@ -1639,21 +1566,9 @@
   "@testBackupPassphrase": {
     "description": "Label for optional passphrase field"
   },
-  "transactionSwapDescLnSendCompleted": "Η πληρωμή Lightning έχει αποσταλεί με επιτυχία! Η ανταλλαγή σας είναι τώρα πλήρης.",
-  "@transactionSwapDescLnSendCompleted": {
-    "description": "Description for completed Lightning send swap"
-  },
-  "transactionSwapInfoClaimableTransfer": "Η ανταλλαγή θα ολοκληρωθεί αυτόματα μέσα σε λίγα δευτερόλεπτα. Εάν όχι, μπορείτε να επιχειρήσετε χειροκίνητη διεκδίκηση πατώντας το κουμπί «Επανάληψη διεκδίκησης ανταλλαγής».",
-  "@transactionSwapInfoClaimableTransfer": {
-    "description": "Additional info for claimable transfers"
-  },
   "testBackupAllWordsSelected": "Έχετε επιλέξει όλες τις λέξεις",
   "@testBackupAllWordsSelected": {
     "description": "Message shown when user has selected all 12 words"
-  },
-  "transactionSwapDescChainExpired": "Αυτή η ανταλλαγή έληξε. Τα κεφάλαιά σας θα επιστραφούν αυτόματα στο πορτοφόλι σας.",
-  "@transactionSwapDescChainExpired": {
-    "description": "Description for expired chain swap"
   },
   "backupWalletHowToDecideBackupPhysicalRecommendationText": "Είστε σίγουροι για τις δικές σας δυνατότητες επιχειρησιακής ασφάλειας για να κρύψετε και να διατηρήσετε τα λόγια σας για σπόρους Bitcoin.",
   "@backupWalletHowToDecideBackupPhysicalRecommendationText": {
@@ -1662,10 +1577,6 @@
   "backupWalletHowToDecideBackupEncryptedVault": "Τα κρυπτογραφημένα θησαυροφυλάκια σας εμποδίζουν από τους κλέφτες που θέλουν να κλέψουν το εφεδρικό σας. Επίσης σας αποτρέπει από το να χάσετε τυχαία το εφεδρικό σας δεδομένου ότι θα αποθηκευτεί στο σύννεφο σας. Οι πάροχοι αποθήκευσης Cloud όπως η Google ή η Apple δεν θα έχουν πρόσβαση στο Bitcoin σας επειδή ο κωδικός κρυπτογράφησης είναι πολύ ισχυρός. Υπάρχει μια μικρή πιθανότητα ότι ο διακομιστής ιστού που αποθηκεύει το κλειδί κρυπτογράφησης του backup σας θα μπορούσε να συμβιβαστεί. Σε αυτή την περίπτωση, η ασφάλεια του backup στο λογαριασμό του cloud θα μπορούσε να τεθεί σε κίνδυνο.",
   "@backupWalletHowToDecideBackupEncryptedVault": {
     "description": "Explanation of encrypted vault benefits and risks in decision help modal"
-  },
-  "transactionSwapDescLnReceiveDefault": "Η ανταλλαγή σας βρίσκεται σε εξέλιξη. Αυτή η διαδικασία είναι αυτοματοποιημένη και μπορεί να πάρει κάποιο χρόνο για να ολοκληρωθεί.",
-  "@transactionSwapDescLnReceiveDefault": {
-    "description": "Default description for Lightning receive swap"
   },
   "testBackupTranscribe": "Transcript",
   "@testBackupTranscribe": {
@@ -1695,18 +1606,6 @@
   "@transactionListOngoingTransfersTitle": {
     "description": "Title for ongoing transfers section"
   },
-  "transactionSwapDescChainClaimable": "Η συναλλαγή κλειδώματος επιβεβαιώθηκε. Διεκδικείτε τώρα τα κεφάλαια για να ολοκληρώσετε τη ανταλλαγή σας.",
-  "@transactionSwapDescChainClaimable": {
-    "description": "Description for claimable chain swap"
-  },
-  "transactionSwapDescChainRefundable": "Η ανταλλαγή θα επιστραφεί. Τα κεφάλαιά σας θα επιστραφούν αυτόματα στο πορτοφόλι σας.",
-  "@transactionSwapDescChainRefundable": {
-    "description": "Description for refundable chain swap"
-  },
-  "transactionSwapDescChainCompleted": "Η ανταλλαγή σας ολοκληρώθηκε με επιτυχία! Τα κεφάλαια θα πρέπει να είναι πλέον διαθέσιμα στο πορτοφόλι σας.",
-  "@transactionSwapDescChainCompleted": {
-    "description": "Description for completed chain swap"
-  },
   "autoswapAlwaysBlockInfoEnabled": "Όταν είναι ενεργοποιημένο, οι αυτόματες ανταλλαγές με τέλη πάνω από το καθορισμένο όριο θα αποκλείονται πάντα",
   "@autoswapAlwaysBlockInfoEnabled": {
     "description": "Help text when always block is enabled"
@@ -1727,25 +1626,13 @@
   "@autoswapMaxBalanceInfoText": {
     "description": "Help text explaining how the max balance threshold works"
   },
-  "transactionSwapInfoRefundableTransfer": "Αυτή η ανταλλαγή θα επιστραφεί αυτόματα μέσα σε λίγα δευτερόλεπτα. Εάν όχι, μπορείτε να επιχειρήσετε χειροκίνητη επιστροφή πατώντας το κουμπί «Επανάληψη επιστροφής ανταλλαγής».",
-  "@transactionSwapInfoRefundableTransfer": {
-    "description": "Additional info for refundable transfers"
-  },
   "passphraseLabel": "Passphrase",
   "@passphraseLabel": {
     "description": "Label for optional passphrase input field"
   },
-  "transactionSwapDescLnReceiveCompleted": "Η ανταλλαγή σας έχει ολοκληρωθεί με επιτυχία! Τα κεφάλαια θα πρέπει τώρα να είναι διαθέσιμα στο πορτοφόλι σας.",
-  "@transactionSwapDescLnReceiveCompleted": {
-    "description": "Description for completed Lightning receive swap"
-  },
   "testBackupNext": "Next",
   "@testBackupNext": {
     "description": "Button to proceed to verification quiz"
-  },
-  "transactionSwapInfoClaimableSwap": "Η ανταλλαγή θα ολοκληρωθεί αυτόματα μέσα σε λίγα δευτερόλεπτα. Εάν όχι, μπορείτε να επιχειρήσετε μια χειρωνακτική αξίωση κάνοντας κλικ στο κουμπί \"Retry Swap Claim\".",
-  "@transactionSwapInfoClaimableSwap": {
-    "description": "Additional info for claimable swaps"
   },
   "testBackupScreenshot": "Screenshot",
   "@testBackupScreenshot": {
@@ -1763,17 +1650,9 @@
   "@autoswapAlwaysBlockLabel": {
     "description": "Label for toggle to always block high fee transfers"
   },
-  "transactionSwapDescChainDefault": "Η ανταλλαγή σας βρίσκεται σε εξέλιξη. Αυτή η διαδικασία είναι αυτοματοποιημένη και μπορεί να πάρει κάποιο χρόνο για να ολοκληρωθεί.",
-  "@transactionSwapDescChainDefault": {
-    "description": "Default description for chain swap"
-  },
   "autoswapBaseBalanceInfoText": "Η άμεση ισορροπία του πορτοφόλι σας θα επιστρέψει σε αυτή την ισορροπία-στόχο μετά από ένα autoswap.",
   "@autoswapBaseBalanceInfoText": {
     "description": "Info text explaining what happens to the balance after an autoswap"
-  },
-  "transactionSwapInfoRefundableSwap": "Αυτή η ανταλλαγή θα επιστραφεί αυτόματα μέσα σε λίγα δευτερόλεπτα. Εάν όχι, μπορείτε να επιχειρήσετε μια χειρωνακτική επιστροφή κάνοντας κλικ στο κουμπί \"Retry Swap Refund\".",
-  "@transactionSwapInfoRefundableSwap": {
-    "description": "Additional info for refundable swaps"
   },
   "testBackupConfirm": "Επιβεβαίωση",
   "@testBackupConfirm": {
@@ -1791,10 +1670,6 @@
   "transactionListYesterday": "Χθες",
   "@transactionListYesterday": {
     "description": "Date label for yesterday's transactions"
-  },
-  "transactionSwapInfoChainDelay": "Οι ανταλλαγές on-chain μπορεί να χρειαστούν λίγο χρόνο για να ολοκληρωθούν λόγω των χρόνων επιβεβαίωσης του blockchain.",
-  "@transactionSwapInfoChainDelay": {
-    "description": "Additional info about chain transfer delays"
   },
   "transactionListToday": "Σήμερα σήμερα",
   "@transactionListToday": {
@@ -1875,10 +1750,6 @@
   "@autoswapMaxFeeInfoText": {
     "description": "Help text explaining how the max fee threshold works"
   },
-  "transactionSwapDescLnReceiveFailed": "Υπήρχε ένα θέμα με την ανταλλαγή σας. Παρακαλούμε επικοινωνήστε με την υποστήριξη εάν τα κεφάλαια δεν έχουν επιστραφεί εντός 24 ωρών.",
-  "@transactionSwapDescLnReceiveFailed": {
-    "description": "Description for failed Lightning receive swap"
-  },
   "testBackupSuccessMessage": "Μπορείτε να ανακτήσετε την πρόσβαση σε ένα χαμένο πορτοφόλι Bitcoin",
   "@testBackupSuccessMessage": {
     "description": "Success screen message confirming recovery capability"
@@ -1890,10 +1761,6 @@
   "autoswapRecipientWalletLabel": "Recipient Bitcoin Wallet",
   "@autoswapRecipientWalletLabel": {
     "description": "Label for wallet selection dropdown"
-  },
-  "transactionSwapDescLnReceiveClaimable": "Η συναλλαγή on-chain έχει επιβεβαιωθεί. Υποστηρίζουμε τώρα τα κεφάλαια για να ολοκληρώσουμε την ανταλλαγή σας.",
-  "@transactionSwapDescLnReceiveClaimable": {
-    "description": "Description for claimable Lightning receive swap"
   },
   "autoswapAlwaysBlockInfoDisabled": "Όταν είναι απενεργοποιημένο, θα σας δοθεί η επιλογή να επιτρέψετε μια αυτόματη ανταλλαγή που αποκλείστηκε λόγω υψηλών τελών",
   "@autoswapAlwaysBlockInfoDisabled": {
@@ -2098,5 +1965,6 @@
   "walletSpendBusy": "Το πορτοφόλι είναι απασχολημένο. Δοκιμάστε ξανά σε λίγο.",
   "walletDetailLiquidNote": "Για έξοδα. Κράτα τις αποταμιεύσεις σου σε Bitcoin.",
   "walletDetailLiquidWhy": "Γιατί;",
-  "walletDetailConsolidationHint": "Οι υπερβολικά πολλές έξοδοι μπορεί να κάνουν το πορτοφόλι ασταθές."
+  "walletDetailConsolidationHint": "Οι υπερβολικά πολλές έξοδοι μπορεί να κάνουν το πορτοφόλι ασταθές.",
+  "sendTotalDebited": "Σύνολο αποστολής"
 }

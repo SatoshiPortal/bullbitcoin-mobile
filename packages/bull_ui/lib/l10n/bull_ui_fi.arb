@@ -5,7 +5,7 @@
   "copiedToClipboard": "Kopioitu leikepöydälle",
   "txDetailsShare": "Jaa",
   "viewerViewInExplorer": "Näytä selaimessa",
-  "txDetailsLockupNetworkFee": "Lukituksen verkkomaksu",
+  "txDetailsLockupNetworkFee": "Verkkokulu swappiin",
   "importWalletBitBox": "BitBox02",
   "importWalletBitBoxNova": "BitBox02 Nova",
   "importWalletTitle": "Lisää uusi lompakko",
@@ -62,5 +62,8 @@
   },
   "merchantMapSearchHint": "Hae paikkoja",
   "copyDialogButton": "Kopioi",
-  "sendErrorAmountBelowDust": "Summa alittaa tämän tapahtuman sallitun vähimmäismäärän."
+  "sendErrorAmountBelowDust": "Summa alittaa tämän tapahtuman sallitun vähimmäismäärän.",
+  "filters": "Suodattimet",
+  "filtersReset": "Nollaa",
+  "filtersAll": "Kaikki"
 }

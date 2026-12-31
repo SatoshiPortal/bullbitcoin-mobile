@@ -1,4 +1,5 @@
 import 'package:primitives/primitives.dart';
+import 'package:swaps/src/data/models/swap_model.dart';
 import 'package:swaps/src/data/models/swap_network.dart';
 import 'package:swaps/src/data/swap_storage.dart';
 import 'package:swaps/src/domain/entities/swap.dart';
@@ -61,7 +62,7 @@ class SwapStoreImpl implements SwapStore {
           walletId: walletId,
           networks: _networks,
         );
-        return [for (final model in models) model.toEntity()];
+        return readableSwaps(models);
       });
 
   @override
@@ -77,10 +78,8 @@ class SwapStoreImpl implements SwapStore {
       _read(() async {
         final models = await _storage.fetchAll(networks: _networks);
         return [
-          for (final model in models)
-            if (model.toEntity() case final swap
-                when _involves(swap, walletId) && _needsWatching(swap))
-              swap,
+          for (final swap in readableSwaps(models))
+            if (_involves(swap, walletId) && _needsWatching(swap)) swap,
         ];
       });
 

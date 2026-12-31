@@ -3,10 +3,6 @@
   "@swapMax": {
     "description": "MAX button label"
   },
-  "transactionSwapDescLnSendPending": "스왑이 시작되었습니다. 우리는 당신의 자금을 잠그기 위해 on-chain 거래를 방송하고 있습니다.",
-  "@transactionSwapDescLnSendPending": {
-    "description": "Description for pending Lightning send swap"
-  },
   "receiveInvoice": "Lightning 청구서",
   "@receiveInvoice": {
     "description": "Label for Lightning invoice"
@@ -23,25 +19,13 @@
   "@replaceByFeeErrorNoFeeRateSelected": {
     "description": "Error message when no fee rate is selected"
   },
-  "transactionSwapDescChainPending": "스왑이 생성되었지만 아직 시작되지 않았습니다.",
-  "@transactionSwapDescChainPending": {
-    "description": "Description for pending chain swap"
-  },
   "coreScreensTransferFeeLabel": "스왑 수수료",
   "@coreScreensTransferFeeLabel": {
     "description": "Label for transfer fee field"
   },
-  "transactionSwapStatusSwapStatus": "Swap 상태",
-  "@transactionSwapStatusSwapStatus": {
-    "description": "Header for swap status section"
-  },
   "autoswapUpdateSettingsError": "자동 교환 설정 업데이트 실패",
   "@autoswapUpdateSettingsError": {
     "description": "Error message when updating settings fails"
-  },
-  "transactionStatusTransferFailed": "스왑 실패",
-  "@transactionStatusTransferFailed": {
-    "description": "Status label for failed transfers"
   },
   "receiveServerNetworkFees": "서버 네트워크 요금",
   "@receiveServerNetworkFees": {
@@ -67,10 +51,6 @@
   "globalDefaultBitcoinWalletLabel": "안전한 Bitcoin",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
-  },
-  "transactionStatusSwapExpired": "Swap 만료",
-  "@transactionStatusSwapExpired": {
-    "description": "Status label for expired swaps"
   },
   "testBackupWriteDownPhrase": "복구 구문을 작성\n정확한 순서에서",
   "@testBackupWriteDownPhrase": {
@@ -116,10 +96,6 @@
   "@bip85Mnemonic": {
     "description": "Label for mnemonic type entropy"
   },
-  "transactionSwapDescChainFailed": "스왑에 문제가 발생했습니다. 24시간 이내에 자금이 반환되지 않으면 지원팀에 문의하세요.",
-  "@transactionSwapDescChainFailed": {
-    "description": "Description for failed chain swap"
-  },
   "autoswapWarningTitle": "Autoswap은 다음과 같은 설정으로 활성화됩니다",
   "@autoswapWarningTitle": {
     "description": "Title text in the autoswap warning bottom sheet"
@@ -127,10 +103,6 @@
   "backupWalletHowToDecideBackupLosePhysical": "가장 일반적인 방법 중 하나는 Bitcoin을 잃고 물리적 백업을 잃기 때문입니다. 물리적 백업을 찾는 사람은 모든 Bitcoin을 취할 수 있습니다. 당신이 그것을 잘 숨기고 결코 잃을 수 있는 아주 confident인 경우에, 좋은 선택권입니다.",
   "@backupWalletHowToDecideBackupLosePhysical": {
     "description": "Explanation of physical backup risks in decision help modal"
-  },
-  "transactionSwapDescLnSendDefault": "교환은 진행 중입니다. 이 프로세스는 자동화되어 완료할 수 있습니다.",
-  "@transactionSwapDescLnSendDefault": {
-    "description": "Default description for Lightning send swap"
   },
   "coreScreensReceiveNetworkFeeLabel": "네트워크 수수료",
   "@coreScreensReceiveNetworkFeeLabel": {
@@ -148,10 +120,6 @@
   "@fromLabel": {
     "description": "Label for source wallet in transaction details"
   },
-  "transactionSwapDescLnSendFailed": "교환에 문제가 있습니다. 당신의 자금은 지갑에 자동으로 반환됩니다.",
-  "@transactionSwapDescLnSendFailed": {
-    "description": "Description for failed Lightning send swap"
-  },
   "sendErrorSwapFeesNotLoaded": "인출 수수료로드되지 않음",
   "@sendErrorSwapFeesNotLoaded": {
     "description": "Error when swap fee information is unavailable"
@@ -159,10 +127,6 @@
   "sendErrorInsufficientFundsForFees": "금액과 수수료에 대한 자금이 아닌",
   "@sendErrorInsufficientFundsForFees": {
     "description": "Error when wallet cannot cover transaction amount plus fees"
-  },
-  "transactionSwapDescLnSendExpired": "이 스왑이 만료되었습니다. 귀하의 자금은 지갑에 자동으로 반환됩니다.",
-  "@transactionSwapDescLnSendExpired": {
-    "description": "Description for expired Lightning send swap"
   },
   "coreScreensInternalTransfer": "내부 스왑",
   "@coreScreensInternalTransfer": {
@@ -211,10 +175,6 @@
   "swapTransferRefundedMessage": "스왑이 성공적으로 환불되었습니다.",
   "@swapTransferRefundedMessage": {
     "description": "Refund completion message"
-  },
-  "transactionSwapDescLnReceiveExpired": "이 스왑이 만료되었습니다. 송금된 모든 자금은 자동으로 발송됩니다.",
-  "@transactionSwapDescLnReceiveExpired": {
-    "description": "Description for expired Lightning receive swap"
   },
   "physicalBackupTitle": "물리적 백업",
   "@physicalBackupTitle": {
@@ -293,10 +253,6 @@
   "@sendErrorBitcoinWalletRequired": {
     "description": "Error when wrong wallet type used for Bitcoin to Lightning swap"
   },
-  "transactionSwapDescLnSendCompleted": "번개 결제가 성공적으로 전송되었습니다! 지금 스왑이 완료됩니다.",
-  "@transactionSwapDescLnSendCompleted": {
-    "description": "Description for completed Lightning send swap"
-  },
   "allSeedViewOldWallets": "오래된 지갑 ({count})",
   "@allSeedViewOldWallets": {
     "description": "Section header for old wallets with count",
@@ -316,10 +272,6 @@
     "description": "Error when payment request is invalid"
   },
   "sendErrorUnsupportedQrCodeFormat": "지원되지 않는 QR 코드 형식",
-  "transactionStatusTransferInProgress": "스왑 진행 중",
-  "@transactionStatusTransferInProgress": {
-    "description": "Status label for transfers in progress"
-  },
   "appStartupErrorMessage": "앱을 시작하지 못했습니다. 앱을 완전히 종료한 후 다시 시작해 보세요. 오류가 계속되면 지원팀에 문의하고 로그를 공유하세요.",
   "@appStartupErrorMessage": {
     "description": "Error message shown when app startup fails"
@@ -340,10 +292,6 @@
         "type": "String"
       }
     }
-  },
-  "transactionDetailTransferProgress": "스왑 진행 상황",
-  "@transactionDetailTransferProgress": {
-    "description": "Title for ongoing transfer details"
   },
   "swapTransferFrom": "스왑 출처",
   "@swapTransferFrom": {
@@ -381,10 +329,6 @@
   "sendNetworkFees": "네트워크 수수료",
   "@sendNetworkFees": {
     "description": "Label for network transaction fees"
-  },
-  "transactionSwapInfoClaimableTransfer": "스왑은 몇 초 안에 자동으로 완료됩니다. 완료되지 않으면 \"스왑 수령 재시도\" 버튼을 눌러 수동으로 수령을 시도할 수 있습니다.",
-  "@transactionSwapInfoClaimableTransfer": {
-    "description": "Additional info for claimable transfers"
   },
   "swapValidationSelectFromWallet": "스왑할 출처 지갑을 선택해 주세요",
   "@swapValidationSelectFromWallet": {
@@ -458,10 +402,6 @@
   "@allSeedViewSecurityWarningMessage": {
     "description": "Security warning message about displaying seed phrases"
   },
-  "transactionSwapDescChainExpired": "이 스왑은 만료되었습니다. 자금은 자동으로 지갑에 반환됩니다.",
-  "@transactionSwapDescChainExpired": {
-    "description": "Description for expired chain swap"
-  },
   "exchangeDcaAddressLabelLiquid": "액체 주소",
   "@exchangeDcaAddressLabelLiquid": {
     "description": "Label for Liquid address in DCA settings"
@@ -526,10 +466,6 @@
   "swapTransferTo": "스왑 대상",
   "@swapTransferTo": {
     "description": "Label for destination wallet dropdown"
-  },
-  "transactionSwapDescLnReceiveDefault": "교환은 진행 중입니다. 이 프로세스는 자동화되어 완료할 수 있습니다.",
-  "@transactionSwapDescLnReceiveDefault": {
-    "description": "Default description for Lightning receive swap"
   },
   "sendRefundProcessed": "환불이 처리되었습니다.",
   "@sendRefundProcessed": {
@@ -636,17 +572,9 @@
   "@autoswapWarningExplanation": {
     "description": "Explanation text in the autoswap warning bottom sheet"
   },
-  "transactionSwapDescChainClaimable": "락업 트랜잭션이 확인되었습니다. 스왑을 완료하기 위해 자금을 수령하는 중입니다.",
-  "@transactionSwapDescChainClaimable": {
-    "description": "Description for claimable chain swap"
-  },
   "sendSwapDetails": "Swap 세부사항",
   "@sendSwapDetails": {
     "description": "Section header for swap information"
-  },
-  "transactionSwapDescChainRefundable": "스왑이 환불됩니다. 자금은 자동으로 지갑에 반환됩니다.",
-  "@transactionSwapDescChainRefundable": {
-    "description": "Description for refundable chain swap"
   },
   "sendPaymentWillTakeTime": "지불은 시간을 가지고 갈 것입니다",
   "@sendPaymentWillTakeTime": {
@@ -675,10 +603,6 @@
   "autoswapInfoRemindLater": "나중에 다시",
   "@autoswapInfoRemindLater": {
     "description": "Tertiary action to close sheet without dismissing"
-  },
-  "transactionSwapDescLnReceivePending": "스왑이 시작되었습니다. Lightning Network에서 결제를 기다리고 있습니다.",
-  "@transactionSwapDescLnReceivePending": {
-    "description": "Description for pending Lightning receive swap"
   },
   "swapConfirmTitle": "스왑 확인",
   "@swapConfirmTitle": {
@@ -712,10 +636,6 @@
   "ledgerDefaultWalletLabel": "Ledger 지갑",
   "@ledgerDefaultWalletLabel": {
     "description": "Default label for imported Ledger wallet"
-  },
-  "transactionSwapDescChainCompleted": "스왑이 성공적으로 완료되었습니다! 이제 자금을 지갑에서 사용할 수 있습니다.",
-  "@transactionSwapDescChainCompleted": {
-    "description": "Description for completed chain swap"
   },
   "coreSwapsLnSendRefundable": "Swap은 환불이 가능합니다.",
   "@coreSwapsLnSendRefundable": {
@@ -821,10 +741,6 @@
   "@receiveTotalFee": {
     "description": "Label for the total fee in a receive transaction"
   },
-  "transactionSwapInfoRefundableTransfer": "이 스왑은 몇 초 안에 자동으로 환불됩니다. 환불되지 않으면 \"스왑 환불 재시도\" 버튼을 눌러 수동으로 환불을 시도할 수 있습니다.",
-  "@transactionSwapInfoRefundableTransfer": {
-    "description": "Additional info for refundable transfers"
-  },
   "confirmLogoutMessage": "Bull Bitcoin 계정에서 로그인 하시겠습니까? 교환 기능을 다시 로그인해야합니다.",
   "@confirmLogoutMessage": {
     "description": "Confirmation message explaining logout consequences"
@@ -865,17 +781,9 @@
   "@passphraseLabel": {
     "description": "Label for optional passphrase input field"
   },
-  "transactionSwapDescLnReceiveCompleted": "스왑이 성공적으로 완료되었습니다! 자금은 이제 지갑에서 사용할 수 있어야 합니다.",
-  "@transactionSwapDescLnReceiveCompleted": {
-    "description": "Description for completed Lightning receive swap"
-  },
   "coreSwapsLnSendCompletedRefunded": "교환은 환불되었습니다.",
   "@coreSwapsLnSendCompletedRefunded": {
     "description": "Status message for Lightning send swap completed via refund"
-  },
-  "transactionSwapInfoClaimableSwap": "스왑은 몇 초 안에 자동으로 완료됩니다. 그렇지 않으면 \"Retry Swap Claim\"버튼을 클릭하여 수동 청구를 시도 할 수 있습니다.",
-  "@transactionSwapInfoClaimableSwap": {
-    "description": "Additional info for claimable swaps"
   },
   "allSeedViewShowSeedsButton": "씨앗보기",
   "@allSeedViewShowSeedsButton": {
@@ -937,10 +845,6 @@
   "@autoswapEnable": {
     "description": "Toggle label to enable auto transfer"
   },
-  "transactionStatusTransferCompleted": "스왑 완료",
-  "@transactionStatusTransferCompleted": {
-    "description": "Status label for completed transfers"
-  },
   "coreScreensFromLabel": "내 계정",
   "@coreScreensFromLabel": {
     "description": "Label for source/sender field"
@@ -964,10 +868,6 @@
   "autoswapAlwaysBlockLabel": "항상 블록 높은 비용",
   "@autoswapAlwaysBlockLabel": {
     "description": "Label for toggle to always block high fee transfers"
-  },
-  "transactionSwapDescChainDefault": "스왑이 진행 중입니다. 이 과정은 자동으로 진행되며 완료까지 시간이 걸릴 수 있습니다.",
-  "@transactionSwapDescChainDefault": {
-    "description": "Default description for chain swap"
   },
   "onboardingBullBitcoin": "비트코인",
   "@onboardingBullBitcoin": {
@@ -1034,7 +934,6 @@
     "description": "Warning message about deleting a seed"
   },
   "transactionHistoryTitle": "거래 내역",
-  "exportTransactionsDescription": "지갑의 모든 거래(Bitcoin, Liquid, Lightning, 스왑)를 CSV 파일로 내보냅니다. 선택적으로 날짜 범위로 필터링할 수 있습니다.",
   "autoswapBaseBalanceInfoText": "즉시 지불 지갑 잔액은 autoswap 후에 이 표적 균형에 돌려보낼 것입니다.",
   "@autoswapBaseBalanceInfoText": {
     "description": "Info text explaining what happens to the balance after an autoswap"
@@ -1052,10 +951,6 @@
         "format": "decimalPattern"
       }
     }
-  },
-  "transactionSwapInfoRefundableSwap": "이 스왑은 몇 초 안에 자동으로 환불됩니다. \"Retry Swap Refund\"버튼을 클릭하여 수동 환불을 시도 할 수 있습니다.",
-  "@transactionSwapInfoRefundableSwap": {
-    "description": "Additional info for refundable swaps"
   },
   "allSeedViewTitle": "씨 뷰어",
   "@allSeedViewTitle": {
@@ -1141,10 +1036,6 @@
   "replaceByFeeFastestDescription": "예상 배송 ~ 10 분",
   "@replaceByFeeFastestDescription": {
     "description": "Description for fastest fee option"
-  },
-  "transactionSwapInfoChainDelay": "온체인 스왑은 블록체인 확인 시간 때문에 완료까지 시간이 걸릴 수 있습니다.",
-  "@transactionSwapInfoChainDelay": {
-    "description": "Additional info about chain transfer delays"
   },
   "sellExchangeRate": "환율",
   "@sellExchangeRate": {
@@ -1281,10 +1172,6 @@
   "@swapMaxButton": {
     "description": "Button to use maximum available balance"
   },
-  "transactionSwapStatusTransferStatus": "스왑 상태",
-  "@transactionSwapStatusTransferStatus": {
-    "description": "Header for transfer status section"
-  },
   "sendSlowPaymentWarning": "공급 업체",
   "@sendSlowPaymentWarning": {
     "description": "Warning title for slow payment confirmation"
@@ -1412,10 +1299,6 @@
   "@autoswapMaxFeeLabel": {
     "description": "Label for fee threshold percentage input field"
   },
-  "transactionStatusTransferExpired": "스왑 만료",
-  "@transactionStatusTransferExpired": {
-    "description": "Status label for expired transfers"
-  },
   "coreSwapsLnReceiveCompleted": "스왑이 완료되었습니다.",
   "@coreSwapsLnReceiveCompleted": {
     "description": "Status message for completed Lightning receive swap"
@@ -1448,25 +1331,13 @@
   "@autoswapMaxFeeInfoText": {
     "description": "Help text explaining how the max fee threshold works"
   },
-  "transactionStatusSwapFailed": "스왑 실패",
-  "@transactionStatusSwapFailed": {
-    "description": "Status label for failed swaps"
-  },
   "continueButton": "계속하기",
   "@continueButton": {
     "description": "Default button text for success state"
   },
-  "transactionSwapDescLnReceiveFailed": "교환에 문제가 있습니다. 자금이 24 시간 이내에 반환되지 않은 경우 지원에 문의하십시오.",
-  "@transactionSwapDescLnReceiveFailed": {
-    "description": "Description for failed Lightning receive swap"
-  },
   "sendErrorBuildFailed": "이 결제를 준비할 수 없습니다. 다시 시도하세요.",
   "@sendErrorBuildFailed": {
     "description": "Error title when transaction build fails"
-  },
-  "transactionDetailSwapProgress": "Swap 진행",
-  "@transactionDetailSwapProgress": {
-    "description": "Title for ongoing swap details"
   },
   "swapTransferPendingTitle": "스왑 대기 중",
   "@swapTransferPendingTitle": {
@@ -1581,10 +1452,6 @@
   "torSettingsTitle": "Tor 설정",
   "@torSettingsTitle": {
     "description": "AppBar title for the Tor settings screen"
-  },
-  "transactionSwapDescLnReceiveClaimable": "On-chain 거래가 확인되었습니다. 우리는 지금 당신의 스왑을 완료하기 위해 자금 주장.",
-  "@transactionSwapDescLnReceiveClaimable": {
-    "description": "Description for claimable Lightning receive swap"
   },
   "swapProgressPendingMessage": "스왑이 진행 중입니다. Bitcoin 트랜잭션은 확인되는 데 시간이 걸릴 수 있습니다. 홈으로 돌아가 기다리셔도 됩니다.",
   "@swapProgressPendingMessage": {
@@ -1826,5 +1693,6 @@
   "walletSpendBusy": "지갑이 사용 중입니다. 잠시 후 다시 시도하세요.",
   "walletDetailLiquidNote": "지출용입니다. 저축은 비트코인으로 보관하세요.",
   "walletDetailLiquidWhy": "왜요?",
-  "walletDetailConsolidationHint": "출력이 너무 많으면 지갑이 불안정해질 수 있습니다."
+  "walletDetailConsolidationHint": "출력이 너무 많으면 지갑이 불안정해질 수 있습니다.",
+  "sendTotalDebited": "총 보낸 금액"
 }

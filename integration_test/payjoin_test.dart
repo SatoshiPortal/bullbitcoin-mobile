@@ -14,6 +14,7 @@ import 'package:spend/payjoin.dart';
 import 'package:spend/spend.dart';
 import 'package:sync/sync.dart';
 
+import '../packages/bull_payjoin/integration_test/payjoin_pq_native.dart';
 import 'funded_regtest_wallet.dart';
 import 'initialization_result.dart';
 import 'payjoin_peer_relay.dart';
@@ -342,5 +343,11 @@ Future<void> main({bool isInitialized = false}) async {
         PayjoinStatus.expired,
       );
     }, timeout: const Timeout(Duration(seconds: 270)));
+
+    test(
+      'native PQ Payjoin negotiates and decrypts the original',
+      verifyNativePayjoinPqNegotiation,
+      timeout: const Timeout(Duration(minutes: 2)),
+    );
   }, skip: localRegtest ? null : 'requires the isolated regtest runner');
 }

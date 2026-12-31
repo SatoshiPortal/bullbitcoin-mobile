@@ -8,14 +8,12 @@ enum TestPhysicalBackupFlow { backup, verify }
 class TestPhysicalBackupFlowNavigator extends StatelessWidget {
   final TestPhysicalBackupFlow flow;
   final void Function(BuildContext) onTestSucceeded;
-  final ImageProvider successImage;
   final Access access;
 
   const TestPhysicalBackupFlowNavigator({
     super.key,
     required this.flow,
     required this.onTestSucceeded,
-    required this.successImage,
     required this.access,
   });
 
@@ -38,11 +36,9 @@ class TestPhysicalBackupFlowNavigator extends StatelessWidget {
               TestPhysicalBackupFlow.backup => ShowMnemonicView(
                 access: access,
                 onTestSucceeded: onTestSucceeded,
-                successImage: successImage,
               ),
               TestPhysicalBackupFlow.verify => VerifyMnemonicView(
                 onTestSucceeded: onTestSucceeded,
-                successImage: successImage,
               ),
             },
           );

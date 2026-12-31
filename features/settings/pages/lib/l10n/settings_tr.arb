@@ -107,7 +107,7 @@
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
   },
-  "globalDefaultBitcoinWalletLabel": "Güvenli Bitcoin Bitcoin",
+  "globalDefaultBitcoinWalletLabel": "Güvenli Bitcoin",
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },

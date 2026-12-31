@@ -165,5 +165,9 @@
   "@receiveTotalFee": {
     "description": "Label for the total fee in a receive transaction"
   },
-  "viewerTapToCopy": "แตะเพื่อคัดลอก"
+  "viewerTapToCopy": "แตะเพื่อคัดลอก",
+  "receivePrivateLabel": "ป้ายกำกับส่วนตัว",
+  "receiveRecipientMessage": "ป้ายกำกับส่วนตัว",
+  "receiveRecipientMessageHint": "ไม่บังคับ เห็นได้เฉพาะคุณ",
+  "receiveLabelsAdd": "เพิ่ม"
 }

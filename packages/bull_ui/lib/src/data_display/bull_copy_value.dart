@@ -13,6 +13,14 @@ final class BullCopyValue extends StatelessWidget {
   final BullStatusTone? tone;
   final TextAlign textAlign;
 
+  /// Keeps [value] on one line: when it does not fit, its middle gives way to
+  /// "…" so both ends stay readable, as an address under a QR code. The whole
+  /// value is still what a tap or long press copies.
+  final bool oneLine;
+
+  /// Draws the value at caption size, for a dense row such as a coin's.
+  final bool small;
+
   const BullCopyValue({
     super.key,
     required this.value,
@@ -21,11 +29,15 @@ final class BullCopyValue extends StatelessWidget {
     this.semanticsLabel,
     this.tone,
     this.textAlign = TextAlign.start,
+    this.oneLine = false,
+    this.small = false,
   });
 
   @override
   Widget build(BuildContext context) => BullTextLink(
-    text: text ?? value,
+    text: oneLine ? value : text ?? value,
+    oneLine: oneLine,
+    small: small,
     tone: tone,
     semanticsLabel: semanticsLabel,
     textAlign: textAlign,

@@ -12,7 +12,7 @@
   "copiedToClipboard": "در کلیپ‌بورد کپی شد",
   "txDetailsShare": "اشتراک‌گذاری",
   "viewerViewInExplorer": "مشاهده در اکسپلورر",
-  "txDetailsLockupNetworkFee": "کارمزد شبکهٔ قفل",
+  "txDetailsLockupNetworkFee": "کارمزد شبکه برای مبادله",
   "importWalletBitBox": "BitBox02",
   "importWalletBitBoxNova": "BitBox02 Nova",
   "importWalletTitle": "اضافه کردن کیف پول جدید",
@@ -107,5 +107,8 @@
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
   },
-  "sendErrorAmountBelowDust": "مبلغ کمتر از حداقل مجاز برای این تراکنش است."
+  "sendErrorAmountBelowDust": "مبلغ کمتر از حداقل مجاز برای این تراکنش است.",
+  "filters": "فیلترها",
+  "filtersReset": "بازنشانی",
+  "filtersAll": "همه چیز"
 }

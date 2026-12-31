@@ -154,9 +154,15 @@ void main() {
     url: 'http://unused.invalid',
     environment: NetworkEnv.mainnet,
     boltzStore: storage,
-    webSocketFactory: (url, {headers, onDone, onError}) =>
-        throw StateError('Websocket must stay off'),
-  );
+    webSocketFactory: (
+      url, {
+      headers,
+      onDone,
+      onError,
+      onConnected,
+      onConnectFailed,
+    }) => throw StateError('Websocket must stay off'),
+  )..zeroConf = () async => const ZeroConfPolicy();
 
   test(
     'an event for an id stored on both chains leaves both rows alone',

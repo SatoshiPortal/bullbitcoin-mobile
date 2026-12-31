@@ -6,6 +6,7 @@ import 'package:bull_ui_catalogue/use_cases/animations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart'
     show Brightness, MaterialApp, Size;
+import 'package:widgetbook/widgetbook.dart' show runWidgetbook;
 
 Future<void> pumpStoryboard(WidgetTester tester, Widget storyboard) async {
   tester.view.physicalSize = const Size(1400, 900);
@@ -293,7 +294,7 @@ void main() {
     });
   });
 
-  group('use cases with their default knobs', () {
+  group('published animation stories with their default args', () {
     const families = ['payment', 'ark', 'onboarding', 'exchange'];
     final paths = [
       for (final family in families)
@@ -308,9 +309,10 @@ void main() {
         tester.view.physicalSize = const Size(1400, 1000);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
-        await tester.pumpWidget(
-          BullUiCatalogue(initialRoute: '/?path=$path&preview'),
-        );
+        // Start the test clock before runWidgetbook's warm-up frame starts
+        // the story's animation tickers.
+        await tester.pumpWidget(const SizedBox());
+        runWidgetbook(catalogueConfig(initialRoute: '/?path=$path&preview'));
         await tester.pump(const Duration(milliseconds: 500));
         await tester.pump(const Duration(milliseconds: 500));
         expect(tester.takeException(), isNull);

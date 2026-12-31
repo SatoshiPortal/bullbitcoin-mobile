@@ -1,6 +1,5 @@
 enum SettingsRoute {
   shortcuts('quickActions', 'quick-actions'),
-  exchangeShortcuts('exchangeQuickActions', 'exchange-quick-actions'),
   walletSettings('walletSettings', 'bitcoin-settings'),
   payjoinSettings('payjoinSettings', 'payjoin-settings'),
   payjoinAdvancedSettings(

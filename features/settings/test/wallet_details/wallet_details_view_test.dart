@@ -60,7 +60,7 @@ void main() {
     deleted = [];
   });
 
-  testWidgets('shows the wallet information and ends with Addresses', (
+  testWidgets('shows the wallet information above Addresses and the scan', (
     tester,
   ) async {
     await _pump(tester);
@@ -76,10 +76,15 @@ void main() {
       _linkText(tester, loc.walletDetailsDescriptorLabel),
       bullShortIdentifier('wpkh([0a1b2c3d/84h/0h/0h]xpub-marker/0/*)'),
     );
-    await tester.scrollUntilVisible(_discoveryButton(loc), 100);
+    // Both stay at the foot of the screen, without scrolling.
     expect(_discoveryButton(loc), findsOneWidget);
     expect(find.byType(WalletDiscoveryControl), findsOneWidget);
-    expect(find.text(loc.addressViewAddressesTitle), findsOneWidget);
+    final addresses = find.text(loc.addressViewAddressesTitle.toUpperCase());
+    expect(
+      tester.getBottomLeft(addresses).dy,
+      lessThan(tester.getTopLeft(_discoveryButton(loc)).dy),
+    );
+    expect(tester.getBottomLeft(_discoveryButton(loc)).dy, greaterThan(760));
   });
 
   testWidgets('names a default wallet by its network', (tester) async {
@@ -144,7 +149,13 @@ void main() {
         loc.walletDetailsDescriptorLabel:
             'wpkh([0a1b2c3d/84h/0h/0h]xpub-marker/0/*)',
       };
-      expect(find.byType(BullTextLink), findsNWidgets(values.length));
+      expect(
+        find.descendant(
+          of: find.byType(ListView),
+          matching: find.byType(BullTextLink),
+        ),
+        findsNWidgets(values.length),
+      );
       for (final MapEntry(key: label, :value) in values.entries) {
         expect(
           tester.getSemantics(_link(label)),
@@ -254,7 +265,9 @@ void main() {
     expect(find.byType(WalletDeletionSheet), findsOneWidget);
     expect(find.text(loc.walletDeletionConfirmationMessage), findsOneWidget);
 
-    await tester.tap(find.text(loc.walletDeletionConfirmationDeleteButton));
+    await tester.tap(
+      find.text(loc.walletDeletionConfirmationDeleteButton.toUpperCase()),
+    );
     await tester.pump();
     expect(find.text(loc.walletDetailsDeletingMessage), findsOneWidget);
     expect(_deletionProgress(tester).trigger, isTrue);
@@ -275,7 +288,9 @@ void main() {
 
     await tester.tap(find.byTooltip(loc.walletDeletionConfirmationTitle));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(loc.walletDeletionConfirmationCancelButton));
+    await tester.tap(
+      find.text(loc.walletDeletionConfirmationCancelButton.toUpperCase()),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text(loc.walletDeletionConfirmationMessage), findsNothing);
@@ -291,13 +306,15 @@ void main() {
 
     await tester.tap(find.byTooltip(loc.walletDeletionConfirmationTitle));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(loc.walletDeletionConfirmationDeleteButton));
+    await tester.tap(
+      find.text(loc.walletDeletionConfirmationDeleteButton.toUpperCase()),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text(loc.walletDeletionFailedTitle), findsOneWidget);
     expect(find.text(loc.walletDeletionErrorOngoingSwaps), findsOneWidget);
 
-    await tester.tap(find.text(loc.walletDeletionFailedOkButton));
+    await tester.tap(find.text(loc.walletDeletionFailedOkButton.toUpperCase()));
     await tester.pumpAndSettle();
     expect(find.text(loc.walletDeletionFailedTitle), findsNothing);
     expect(_title('Savings'), findsOneWidget);
@@ -309,7 +326,6 @@ void main() {
   ) async {
     final gate = Completer<Result<void, WalletDetailsFailure>>();
     await _pump(tester, onDiscover: (_) => gate.future);
-    await _revealBottom(tester);
 
     await tester.tap(_discoveryButton(loc));
     await tester.pump();
@@ -338,7 +354,6 @@ void main() {
       tester,
       onDiscover: (_) async => const Err(WalletDetailsDiscoveryFailure()),
     );
-    await _revealBottom(tester);
 
     await tester.tap(_discoveryButton(loc));
     await tester.pumpAndSettle();
@@ -374,14 +389,6 @@ Finder _discoveryButton(SettingsLocalizations loc) => find.byWidgetPredicate(
 /// A running deletion replaces the details with a progress line and message.
 BullFadingLinearProgress _deletionProgress(WidgetTester tester) => tester
     .widget<BullFadingLinearProgress>(find.byType(BullFadingLinearProgress));
-
-/// Scrolls the details list to its last rows. The list is taller than the
-/// phone-sized viewport the tests use, so the scan button is only reachable
-/// once scrolled to.
-Future<void> _revealBottom(WidgetTester tester) async {
-  await tester.drag(find.byType(ListView), const Offset(0, -400));
-  await tester.pumpAndSettle();
-}
 
 Future<({WalletDetailsCubit cubit, _MockDeleteWallet delete})> _pump(
   WidgetTester tester, {

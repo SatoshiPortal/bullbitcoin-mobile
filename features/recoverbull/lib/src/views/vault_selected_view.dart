@@ -157,11 +157,8 @@ class _DriveVaultsListViewState extends State<DriveVaultsListView> {
 
   Future<void> _refresh() async {
     final cubit = context.read<VaultFlowCubit>();
-    await cubit.list();
-    if (!mounted) return;
-    final files = cubit.state.files;
-    // A list skipped while another operation ran says nothing about Drive.
-    if (files == null) return;
+    final files = await cubit.list(interactive: false);
+    if (!mounted || files == null) return;
     setState(() {
       _files = [...files]
         ..sort((a, b) => b.createdTime.compareTo(a.createdTime));

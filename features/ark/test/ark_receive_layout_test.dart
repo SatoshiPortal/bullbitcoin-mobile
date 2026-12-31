@@ -1,6 +1,6 @@
 import 'package:ark/ark.dart';
 import 'package:bull_ark/src/views/ark_receive_view.dart';
-import 'package:bull_ui/bull_ui.dart' show BullAddressCard, BullQrCode;
+import 'package:bull_ui/bull_ui.dart' show BullQrCode, BullTextLink;
 import 'package:ark_pages/ark_pages.dart' show ArkReceivePage;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Size;
@@ -12,7 +12,7 @@ import 'fake_ark_client.dart';
 
 void main() {
   for (final kind in [ArkDestinationKind.ark, ArkDestinationKind.bolt11]) {
-    testWidgets('ready $kind shows its exact QR above its labelled value', (
+    testWidgets('ready $kind shows its exact QR above its named value', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(390, 844);
@@ -37,9 +37,13 @@ void main() {
       expect(find.byType(ArkReceivePage), findsOneWidget);
       final qr = tester.widget<BullQrCode>(find.byType(BullQrCode));
       expect(qr.data, 'public-layout-fixture-$kind');
-      // As on the app's receive screen: the address has its card, an invoice its copy button.
+      // As on the app's receive screen: the address is a link, an invoice has its copy button.
       expect(
-        find.byType(BullAddressCard),
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is BullTextLink &&
+              widget.text == 'public-layout-fixture-$kind',
+        ),
         kind == ArkDestinationKind.ark ? findsOneWidget : findsNothing,
       );
       expect(

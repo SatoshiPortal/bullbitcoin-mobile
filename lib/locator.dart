@@ -21,7 +21,9 @@ import 'package:bull_exchange/bull_exchange.dart'
         BullExchangeNavigation,
         BuyRoute,
         ExchangeSupportChatNavigation,
-        showSinpeReceiptBottomSheet;
+        ReopenOrderNavigation,
+        openSinpeReceipt,
+        openVoucherClaim;
 
 import 'package:backups/backups.dart';
 import 'package:notifications/payment_store.dart' show PaymentNotifications;
@@ -30,7 +32,11 @@ import 'package:bull_recoverbull/setup.dart';
 import 'package:overview/setup.dart';
 import 'package:overview/catalogue.dart';
 import 'package:overview/overview.dart'
-    show OngoingSwaps, OverviewAmountDisplay, OverviewHomeController;
+    show
+        CheckElectrumServerUsecase,
+        OngoingSwaps,
+        OverviewAmountDisplay,
+        OverviewHomeController;
 import 'package:startup/setup.dart';
 import 'package:startup/startup.dart';
 import 'package:provisioning/provisioning.dart';
@@ -39,6 +45,7 @@ import 'package:swaps/swaps.dart'
 import 'package:secrets/storage.dart';
 import 'package:secrets/metadata_backup.dart' show MetadataBackupRestore;
 import 'package:wallet_import/setup.dart';
+import 'package:label_editor/label_editor.dart' show displayedLabel;
 import 'package:labels/labels.dart';
 import 'package:electrum/electrum.dart';
 import 'package:secrets/bip85.dart';
@@ -121,7 +128,7 @@ import 'package:bull_logger/bull_logger.dart';
 import 'package:btc_map/btc_map.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:backup_metadata/setup.dart' show BackupMetadataFeature;
-import 'package:flutter/widgets.dart' show SizedBox;
+import 'package:flutter/widgets.dart' show BuildContext, SizedBox;
 import 'package:secrets/secrets.dart' hide Language;
 import 'package:spend/setup.dart' show SpendCatalog;
 import 'package:spend/spend.dart' show Spend;
@@ -638,12 +645,13 @@ class AppLocator {
               locator<OverviewHomeController>().refresh(),
           accelerateOrder: (context, orderId) => AccelerateTransactionListTile(
             orderId: orderId,
-            onTap: () => context.pushNamed(
-              BuyRoute.buyAccelerate.name,
-              pathParameters: {'orderId': orderId},
-            ),
+            onTap: () => _openInstantWithdrawal(context, orderId),
           ),
-          showReceipt: showSinpeReceiptBottomSheet,
+          withdrawInstantly: _openInstantWithdrawal,
+          showReceipt: openSinpeReceipt,
+          reviewOrder: (context, order) =>
+              ReopenOrderNavigation.open(context, order.orderId),
+          claimVoucher: openVoucherClaim,
           askAboutOrder: (context, draft) => ExchangeSupportChatNavigation.open(
             context,
             initialMessage: draft,
@@ -706,6 +714,7 @@ class AppLocator {
         freezeWalletOutpoints: native.freezeWalletOutpoints,
         unfreezeOutpoints: native.unfreezeOutpoints,
         labels: locator<Labels>(),
+        labelName: displayedLabel,
         preferences: locator<AmountDisplayPreferencesReader>(),
         poll: (id) =>
             overviewSync().coordinator.pollWallet(id, isActive: () => true),
@@ -882,6 +891,9 @@ class AppLocator {
         },
         proxyNeedsAttention: () async =>
             (await torProxy.check()).needsSettingsAttention,
+        checkElectrumServer: CheckElectrumServerUsecase(
+          locator<Electrum>().servers.check,
+        ),
         silentHome: SilentHomeObservation(locator<Silent>()),
         syncStarted: electrumSync.runsStarted.map(
           (event) => (key: event.key, runId: event.runId),
@@ -919,3 +931,9 @@ OnboardingConnectivity _onboardingConnectivity(
     ),
   );
 }
+
+void _openInstantWithdrawal(BuildContext context, String orderId) =>
+    context.pushNamed(
+      BuyRoute.buyAccelerate.name,
+      pathParameters: {'orderId': orderId},
+    );

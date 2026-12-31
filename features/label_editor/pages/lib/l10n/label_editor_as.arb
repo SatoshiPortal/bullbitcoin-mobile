@@ -81,5 +81,12 @@
   "bip329LabelsTitle": "BIP329 Labels",
   "@bip329LabelsTitle": {
     "description": "Title for BIP329 labels page"
-  }
+  },
+  "labelsManageTitle": "লেবেল",
+  "labelsNewLabelHint": "নতুন লেবেল",
+  "labelsAdd": "যোগ কৰক",
+  "labelsDone": "হ'ল",
+  "labelsYourLabels": "আপোনাৰ লেবেল",
+  "labelsChangeFailed": "লেবেলটো ছেভ কৰিব পৰা নগ'ল। পুনৰ চেষ্টা কৰক।",
+  "labelsRemoveLabel": "{label} আঁতৰাওক"
 }

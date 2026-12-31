@@ -68,7 +68,7 @@
   },
   "testBackupAllWordsSelected": "Ha seleccionado todas las palabras",
   "testBackupPassphrase": "Frase de contraseña",
-  "testBackupSuccessTitle": "¡Prueba completada exitosamente!",
+  "testBackupSuccessTitle": "Respaldo probado",
   "testBackupSuccessMessage": "Puede recuperar el acceso a una billetera Bitcoin perdida",
   "testBackupSuccessButton": "Entendido",
   "testBackupErrorIncorrectOrder": "Orden de palabras incorrecto. Por favor intente nuevamente.",

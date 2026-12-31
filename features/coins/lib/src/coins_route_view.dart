@@ -1,3 +1,4 @@
+import 'package:label_editor/label_editor.dart' show LabelEditor;
 import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BuildContext, StatelessWidget, Widget;
@@ -6,15 +7,24 @@ import 'package:coins/src/domain/wallet_utxo.dart';
 import 'package:coins/src/presentation/coins_cubit.dart';
 import 'package:coins/src/presentation/coins_failure_page_error.dart';
 import 'package:coins/src/presentation/coins_state.dart';
-import 'package:coins/src/widgets/coins_sort_filter_sheet.dart';
 import 'package:coins_pages/coins_pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit, Outpoint;
 import 'package:sync/sync.dart' show Keychain;
 
+typedef CoinLabelName = String Function(BuildContext context, String label);
+
 class CoinsView extends StatelessWidget {
-  const CoinsView({super.key, required this.onSend, required this.onSweep});
+  const CoinsView({
+    super.key,
+    required this.labelName,
+    required this.onSend,
+    required this.onSweep,
+  });
+
+  /// How a stored label is named: the app's own labels are stored as codes.
+  final CoinLabelName labelName;
 
   final Future<void> Function(Set<Outpoint> outpoints) onSend;
   final Future<void> Function(Set<Outpoint> outpoints) onSweep;
@@ -62,6 +72,7 @@ class CoinsView extends StatelessWidget {
           // The actions stay under the list; they wait for a ticked coin.
           selection: visible.isNotEmpty
               ? (
+                  canLabel: state.selectedUtxos.isNotEmpty,
                   canSpend:
                       state.anySelectedUnfrozen && !state.anySelectedFrozen,
                   canFreeze: state.anySelectedUnfrozen,
@@ -75,11 +86,15 @@ class CoinsView extends StatelessWidget {
                 id: utxoOutpointKey(coin),
                 amountSat: coin.amountSat,
                 address: coin.address,
-                labels: [
-                  ...coin.labels.map((label) => label.label),
-                  ...coin.addressLabels.map((label) => label.label),
-                  ...coin.txLabels.map((label) => label.label),
-                ].where((label) => label.isNotEmpty).toList(),
+                labels:
+                    [
+                          ...coin.labels.map((label) => label.label),
+                          ...coin.addressLabels.map((label) => label.label),
+                          ...coin.txLabels.map((label) => label.label),
+                        ]
+                        .where((label) => label.isNotEmpty)
+                        .map((label) => labelName(context, label))
+                        .toList(),
                 keychain: coin is! BitcoinWalletUtxo
                     ? null
                     : coin.addressKeyChain == Keychain.external
@@ -122,7 +137,7 @@ class CoinsView extends StatelessWidget {
             for (final label in filter.labels)
               (
                 facet: CoinsFilterFacet.label,
-                label: label,
+                label: labelName(context, label),
                 onRemove: () => cubit.applyFilter(
                   filter.copyWith(labels: {...filter.labels}..remove(label)),
                 ),
@@ -137,10 +152,10 @@ class CoinsView extends StatelessWidget {
           onSend: () => _openTransaction(context, state, open: onSend),
           onSweep: () => _openTransaction(context, state, open: onSweep),
           onFreeze: () => _confirmFreeze(context, state),
+          onLabel: () => _manageLabels(context),
           onSelect: cubit.toggle,
           onToggle: cubit.toggle,
           onUnfreeze: () => _unfreeze(context, state),
-          onAddressCopied: CoinsPage.showAddressCopied,
           onRefresh: cubit.refresh,
         );
       },
@@ -158,6 +173,18 @@ class CoinsView extends StatelessWidget {
     };
     await open(outpoints);
     if (context.mounted) await context.read<CoinsCubit>().load();
+  }
+
+  Future<void> _manageLabels(BuildContext context) async {
+    final cubit = context.read<CoinsCubit>();
+    await LabelEditor.manage(
+      context,
+      labels: cubit.state.selectedLabels,
+      suggestionsFuture: Future.value(cubit.state.allLabels),
+      onAdd: cubit.addSelectedLabel,
+      onRemove: cubit.removeSelectedLabel,
+    );
+    if (!cubit.isClosed) cubit.keepVisibleSelection();
   }
 
   Future<void> _confirmFreeze(BuildContext context, CoinsState state) async {
@@ -210,20 +237,30 @@ class CoinsView extends StatelessWidget {
 
   void _openSortFilterSheet(BuildContext context, CoinsState state) {
     final cubit = context.read<CoinsCubit>();
-    CoinsSortFilterPanel.show(
+    const frozenOrder = [
+      FrozenFilter.all,
+      FrozenFilter.unfrozen,
+      FrozenFilter.frozen,
+    ];
+    final filter = state.filter;
+    CoinsSortFilterSheet.show(
       context,
-      child: CoinsSortFilterSheet(
-        showKeychain: !state.utxos.any((utxo) => utxo is LiquidWalletUtxo),
-        filter: state.filter,
-        allLabels: state.allLabels,
-        onApply: (filter) {
-          cubit.applyFilter(filter);
-          context.pop();
-        },
-        onReset: () {
-          cubit.clearFilters();
-          context.pop();
-        },
+      showKeychain: !state.utxos.any((utxo) => utxo is LiquidWalletUtxo),
+      selection: (
+        sort: filter.sort.index,
+        keychain: filter.keychain.index,
+        frozen: frozenOrder.indexOf(filter.frozen),
+        labels: filter.labels,
+      ),
+      allLabels: state.allLabels,
+      labelName: (label) => labelName(context, label),
+      onChanged: (choice) => cubit.applyFilter(
+        CoinsFilter(
+          sort: CoinsSort.values[choice.sort],
+          keychain: KeychainFilter.values[choice.keychain],
+          frozen: frozenOrder[choice.frozen],
+          labels: choice.labels,
+        ),
       ),
     );
   }

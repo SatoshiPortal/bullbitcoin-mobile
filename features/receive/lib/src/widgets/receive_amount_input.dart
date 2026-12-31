@@ -15,20 +15,10 @@ class ReceiveAmountInput extends StatefulWidget {
     super.key,
     required this.focusNode,
     this.live = false,
-    this.inCard = false,
-    this.hero = false,
-    this.showCurrencyMenu = true,
   });
 
   final FocusNode focusNode;
   final bool live;
-  final bool inCard;
-
-  /// The amount is the screen: large, unframed (the Lightning amount step).
-  final bool hero;
-
-  /// False hides the currency button beside the amount.
-  final bool showCurrencyMenu;
 
   @override
   State<ReceiveAmountInput> createState() => _ReceiveAmountInputState();
@@ -86,9 +76,6 @@ class _ReceiveAmountInputState extends State<ReceiveAmountInput> {
       },
       child: ReceiveAmountField(
         key: ValueKey((state.walletAdmitted, state.wallet?.id, state.type)),
-        framed: widget.inCard && !widget.hero,
-        hero: widget.hero,
-        showCurrencyMenu: widget.showCurrencyMenu,
         emptyEquivalent: widget.live ? context.loc.receiveOptional : null,
         controller: _amountController,
         focusNode: widget.focusNode,

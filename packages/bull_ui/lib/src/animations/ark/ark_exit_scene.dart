@@ -26,7 +26,9 @@ void _arkExit(
     _NodeState.broadcast => _alpha(p.broadcast, pulse),
     _NodeState.awaited => _alpha(p.ark, pulse),
     _NodeState.failed => p.failure,
-    _NodeState.held || _NodeState.skipped => _alpha(p.gray, .9),
+    _NodeState.held ||
+    _NodeState.settled ||
+    _NodeState.skipped => _alpha(p.gray, .9),
     _NodeState.later => _alpha(p.gray, grey),
   };
   double lit(int k) => switch (state(k)) {
@@ -202,7 +204,6 @@ void _arkExit(
     s,
     phase,
     p,
-    p.ark,
     pulse,
     labelOf: (k) =>
         layout.labels[k].isEmpty ? '' : s.label(arkExitStep(k, s.count)),

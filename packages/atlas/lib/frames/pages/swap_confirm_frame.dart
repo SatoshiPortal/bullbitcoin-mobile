@@ -38,15 +38,16 @@ class SwapConfirmFrame extends StatelessWidget {
             rows: quote.feeItems,
             totalSats: quote.totalFees,
             afterTotal: [
-              (kind: SwapFeeLineKind.originalFunding, sats: quote.lockupAmount),
-              (kind: SwapFeeLineKind.totalDebit, sats: quote.debit),
+              (kind: SwapFeeLineKind.amountToSend, sats: quote.lockupAmount),
+              (kind: SwapFeeLineKind.totalToSend, sats: quote.debit),
               (
                 kind: quote.external
                     ? SwapFeeLineKind.receiveAmount
-                    : SwapFeeLineKind.expectedCredit,
+                    : SwapFeeLineKind.amountToReceive,
                 sats: quote.credit,
               ),
             ],
+            transferFeePercent: SwapQuoteFixture.providerFeePercent,
           ),
           warnings: const [],
         ),

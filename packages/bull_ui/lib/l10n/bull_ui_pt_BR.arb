@@ -12,7 +12,7 @@
   "copiedToClipboard": "Copiado para a área de transferência",
   "txDetailsShare": "Compartilhar",
   "viewerViewInExplorer": "Ver no explorador",
-  "txDetailsLockupNetworkFee": "Taxa de rede do bloqueio",
+  "txDetailsLockupNetworkFee": "Taxa de rede para o swap",
   "importWalletBitBox": "BitBox02",
   "importWalletBitBoxNova": "BitBox02 Nova",
   "importWalletTitle": "Adicionar uma nova carteira",
@@ -107,5 +107,8 @@
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
   },
-  "sendErrorAmountBelowDust": "O valor é menor que o mínimo permitido para esta transação."
+  "sendErrorAmountBelowDust": "O valor é menor que o mínimo permitido para esta transação.",
+  "filters": "Filtros",
+  "filtersReset": "Redefinir",
+  "filtersAll": "Todos"
 }

@@ -38,8 +38,6 @@
   "exchangeReferralsJoinMissionTitle": "মিশনে যোগ দিন",
   "exchangeReferralsMissionLink": "bullbitcoin.com/mission",
   "exchangeReferralsTitle": "রেফারেল কোডসমূহ",
-  "exchangeSecurityAccessSettingsButton": "সেটিংস অ্যাক্সেস করুন",
-  "exchangeSecurityManage2FAPasswordLabel": "2FA এবং পাসওয়ার্ড পরিচালনা করুন",
   "exchangeSettingsErrorDocumentAlreadySubmitted": "ইতিমধ্যে একটি নথি জমা দেওয়া হয়েছে।",
   "exchangeSettingsErrorDocumentEmpty": "সেই ফাইলটি খালি। অন্য একটি বেছে নিন।",
   "exchangeSettingsErrorDocumentTooLarge": "সেই ফাইলটি খুব বড়। ছোট একটি বেছে নিন।",
@@ -263,7 +261,7 @@
   "cancel": "বাতিল",
   "exchangeBitcoinWalletsSaveSuccess": "ওয়ালেট ঠিকানা সফলভাবে সংরক্ষিত হয়েছে",
   "exchangeBitcoinWalletsLiquidAddressLabel": "Liquid ঠিকানা",
-  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning (LN ঠিকানা)",
+  "exchangeBitcoinWalletsLightningAddressLabel": "Lightning ঠিকানা",
   "exchangeDcaAddressLabelLightning": "লাইটনিং ঠিকানা",
   "continueButton": "চালিয়ে যান",
   "autoBuyTitle": "স্বয়ংক্রিয় ক্রয়",
@@ -338,7 +336,6 @@
   "recipientsListEmpty": "কোনো প্রাপক পাওয়া যায়নি।",
   "recipientsContinue": "চালিয়ে যান",
   "recipientsJurisdictionAll": "সব এখতিয়ার",
-  "recipientsFilterAll": "সব",
   "recipientsJurisdictionCanada": "🇨🇦 কানাডা",
   "recipientsJurisdictionEurope": "🇪🇺 ইউরোপ (SEPA)",
   "recipientsJurisdictionMexico": "🇲🇽 মেক্সিকো",
@@ -512,6 +509,7 @@
   "limitOrderStatusFailed": "Failed",
   "limitOrdersAccountUnavailableError": "Your Bull Bitcoin account or balances could not be loaded. Please try again.",
   "limitOrderNotFoundError": "This limit order could not be found.",
+  "limitOrdersAuthorizationUnavailable": "সব খোলা অর্ডার যাচাই করা যায়নি। অর্ডার তৈরি ও বাতিল সাময়িকভাবে বন্ধ আছে।",
   "limitOrdersLoadError": "Limit orders could not be loaded. Please try again.",
   "limitOrderCancellationError": "The limit order could not be cancelled. Please try again.",
   "limitOrdersMaximumActiveError": "You already have five active limit orders. Cancel one before creating another.",
@@ -541,16 +539,8 @@
   "@globalDefaultBitcoinWalletLabel": {
     "description": "Default label for Bitcoin wallets when used as the default wallet"
   },
-  "dcaWalletLiquidSubtitle": "উপযোগী ওয়ালেট প্রয়োজন",
-  "@dcaWalletLiquidSubtitle": {
-    "description": "Subtitle/description for Liquid wallet option"
-  },
   "buyPayoutMethodLiquid": "Liquid-এ L-BTC",
   "buyPayoutMethodBitcoin": "Bitcoin চেইনে BTC",
-  "dcaConfirmNetworkLiquid": "লিকুইড নেটওয়ার্ক",
-  "@dcaConfirmNetworkLiquid": {
-    "description": "Liquid network label"
-  },
   "dcaWalletBitcoinSubtitle": "ন্যূনতম 0.001 BTC",
   "@dcaWalletBitcoinSubtitle": {
     "description": "Subtitle/description for Bitcoin wallet option"
@@ -571,13 +561,9 @@
   "@buyEnterAmount": {
     "description": "Label for amount input field in buy flow"
   },
-  "dcaNetworkValidationError": "একটি নেটওয়ার্ক নির্বাচন করুন",
-  "@dcaNetworkValidationError": {
+  "dcaPayoutChoiceMissing": "আপনার বিটকয়েন কোথায় গ্রহণ করবেন তা বেছে নিন",
+  "@dcaPayoutChoiceMissing": {
     "description": "Form validation error when no network is selected"
-  },
-  "dcaWalletTypeBitcoin": "বিটকয়েন",
-  "@dcaWalletTypeBitcoin": {
-    "description": "Radio button option for Bitcoin wallet"
   },
   "buyConfirmationTime": "নিশ্চিতকরণের সময়",
   "@buyConfirmationTime": {
@@ -655,10 +641,6 @@
   "@dcaSuccessTitle": {
     "description": "Success screen title after DCA is activated"
   },
-  "dcaSetupFrequencyError": "দয়া করে একটি পুনরাবৃত্তি নির্ধারণ করুন",
-  "@dcaSetupFrequencyError": {
-    "description": "Frequency validation error"
-  },
   "buyConfirmTitle": "বিটকয়েন কিনুন",
   "@buyConfirmTitle": {
     "description": "AppBar title for buy confirmation screen"
@@ -682,10 +664,6 @@
   "globalDefaultLiquidWalletLabel": "তাত্ক্ষণিক লেনদেন",
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
-  },
-  "dcaConfirmNetwork": "নেটওয়ার্ক",
-  "@dcaConfirmNetwork": {
-    "description": "Field label for network"
   },
   "dcaSetupContinue": "পরবর্তী",
   "@dcaSetupContinue": {
@@ -733,10 +711,6 @@
   "@doneButton": {
     "description": "Button to close advanced options bottom sheet"
   },
-  "dcaConfirmNetworkBitcoin": "বিটকয়েন",
-  "@dcaConfirmNetworkBitcoin": {
-    "description": "Bitcoin network label"
-  },
   "dcaConfirmFrequencyHourly": "প্রতি ঘণ্টা",
   "@dcaConfirmFrequencyHourly": {
     "description": "Hourly frequency label"
@@ -757,25 +731,13 @@
   "@buyGetConfirmedFaster": {
     "description": "Subtitle for acceleration option"
   },
-  "dcaWalletTypeLiquid": "লিকুইড নেটওয়ার্ক",
-  "@dcaWalletTypeLiquid": {
-    "description": "Radio button option for Liquid wallet"
-  },
   "dcaSetupTitle": "পুনরায় ক্রয় নির্ধারণ করুন",
   "@dcaSetupTitle": {
     "description": "AppBar title for DCA setup screen"
   },
-  "sellAdvancedOptions": "উন্নত বিকল্পসমূহ",
-  "@sellAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "paySinpeBeneficiario": "উপকারভোগী",
   "@paySinpeBeneficiario": {
     "description": "Label for beneficiary in SINPE details"
-  },
-  "payInstantPayments": "তাত্ক্ষণিক লেনদেন",
-  "@payInstantPayments": {
-    "description": "Display text for instant payment wallet"
   },
   "sellReplaceByFeeActivated": "রিপ্লেস-বাই-ফি সক্রিয়",
   "@sellReplaceByFeeActivated": {
@@ -788,10 +750,6 @@
   "sellCompleteKYC": "KYC সম্পূর্ণ করুন",
   "@sellCompleteKYC": {
     "description": "Button to start verification process"
-  },
-  "payPayFromWallet": "ওয়ালেট থেকে পরিশোধ করুন",
-  "@payPayFromWallet": {
-    "description": "Label for wallet used for payment"
   },
   "sellEurBalance": "EUR ব্যালেন্স",
   "@sellEurBalance": {
@@ -808,10 +766,6 @@
   "paySinpeOrigen": "উৎস",
   "@paySinpeOrigen": {
     "description": "Label for origin in SINPE details"
-  },
-  "payRecipientType": "প্রাপকের ধরন",
-  "@payRecipientType": {
-    "description": "Label for recipient type"
   },
   "sellCadBalance": "CAD ব্যালেন্স",
   "@sellCadBalance": {
@@ -844,10 +798,6 @@
   "sellInstantPayments": "তাৎক্ষণিক পেমেন্ট",
   "@sellInstantPayments": {
     "description": "Display text for instant payment wallet"
-  },
-  "sellDone": "সম্পন্ন",
-  "@sellDone": {
-    "description": "Button to close bottom sheet"
   },
   "sellBitcoinOnChain": "Bitcoin অন-চেইন",
   "@sellBitcoinOnChain": {
@@ -951,10 +901,6 @@
   "@paySinpeNumeroComprobante": {
     "description": "Label for reference number in SINPE details"
   },
-  "paySecureBitcoinWallet": "নিরাপদ বিটকয়েন ওয়ালেট",
-  "@paySecureBitcoinWallet": {
-    "description": "Display text for secure Bitcoin wallet"
-  },
   "payRecipientName": "প্রাপকের নাম",
   "@payRecipientName": {
     "description": "Label for recipient name"
@@ -979,14 +925,11 @@
   "@sellLiquidNetwork": {
     "description": "Option for Liquid Network payment"
   },
-  "payAdvancedOptions": "উন্নত বিকল্পসমূহ",
-  "@payAdvancedOptions": {
-    "description": "Title for advanced options bottom sheet"
-  },
   "sellOrderNumber": "অর্ডার নম্বর",
   "@sellOrderNumber": {
     "description": "Label for order number"
   },
+  "sellNotEnoughFundsForFee": "এই পরিমাণ এবং নেটওয়ার্ক ফি দেওয়ার জন্য এই ওয়ালেটে যথেষ্ট তহবিল নেই।",
   "payDone": "সম্পন্ন",
   "@payDone": {
     "description": "Button to close bottom sheet"
@@ -1120,13 +1063,8 @@
   "withdrawConfirmOutcomeUnknownError": "আপনার উত্তোলন সম্পন্ন হয়েছে কি না আমরা নিশ্চিত করতে পারিনি। নতুন উত্তোলন শুরু করার আগে আবার যাচাই করুন।",
   "withdrawConfirmCheckAgainButton": "আবার যাচাই করুন",
   "limitOrderStatusUnknown": "অবস্থা অজানা",
-  "dcaUseDefaultBitcoinWallet": "আমার ডিফল্ট Bitcoin ওয়ালেট ব্যবহার করুন",
-  "dcaUseDefaultLiquidWallet": "আমার ডিফল্ট Liquid ওয়ালেট ব্যবহার করুন",
-  "dcaNoDefaultBitcoinWallet": "আপনার Bull Bitcoin অ্যাকাউন্টে কোনো ডিফল্ট Bitcoin ওয়ালেট নেই। একটি সেট করুন, অথবা নিচে একটি Bitcoin ঠিকানা লিখুন।",
-  "dcaNoDefaultLiquidWallet": "আপনার Bull Bitcoin অ্যাকাউন্টে কোনো ডিফল্ট Liquid ওয়ালেট নেই। একটি সেট করুন, অথবা নিচে একটি Liquid ঠিকানা লিখুন।",
   "dcaManageDefaultWallets": "ডিফল্ট ওয়ালেট পরিবর্তন করুন",
   "dcaEnterBitcoinAddressLabel": "Bitcoin ঠিকানা লিখুন",
-  "dcaEnterLiquidAddressLabel": "Liquid ঠিকানা লিখুন",
   "dcaConfirmPayoutAddress": "গ্রহণের ঠিকানা",
   "exchangePaymentOutcomeUnknownChecking": "আপনার পেমেন্ট পাঠানো হয়েছে কি না যাচাই করা হচ্ছে…",
   "walletSpendAwaitingObservation": "এই ওয়ালেটটি সিঙ্ক হয়ে নেটওয়ার্কে এর আগের পেমেন্টগুলো না দেখা পর্যন্ত খরচ করা যাবে না। ওয়ালেট রিফ্রেশ করুন বা \"হারানো লেনদেন স্ক্যান করুন\" ব্যবহার করুন, তারপর আবার চেষ্টা করুন।",
@@ -1171,8 +1109,6 @@
   "exchangePayinLeaveTitle": "এই পেমেন্ট ছেড়ে যাবেন?",
   "exchangePayinLeaveMessage": "আপনি যদি ইতিমধ্যে পেমেন্ট করে থাকেন, এক্সচেঞ্জ তবুও তা পাবে। না করে থাকলে, অর্ডারটি নির্ধারিত সময়সীমায় মেয়াদোত্তীর্ণ হবে।",
   "exchangePayinStay": "থাকুন",
-  "exchangePayinExternalTitle": "নিচের ঠিকানায় ঠিক এই পরিমাণ পাঠান",
-  "exchangePayinExternalWaiting": "আপনার পেমেন্টের অপেক্ষায়…",
   "exchangePayinRefusedByExchange": "এক্সচেঞ্জ এই পেমেন্টটি গ্রহণ করেনি। অর্ডার নম্বরসহ সহায়তার সাথে যোগাযোগ করুন।",
   "exchangePayinOrderEnded": "আপনার পেমেন্ট পাঠানোর আগেই এই অর্ডারটি শেষ হয়ে গেছে। কিছুই পাঠানো হয়নি।",
   "exchangePayinDepositRefused": "এই ওয়ালেট থেকে এই অর্ডারের পেমেন্ট করা যাবে না। কিছুই পাঠানো হয়নি।",
@@ -1289,5 +1225,14 @@
   "exchangeLandingCreateAccount": "অ্যাকাউন্ট তৈরি করুন",
   "exchangeShowOnWalletHome": "ওয়ালেটের হোম স্ক্রিনে এক্সচেঞ্জ দেখান",
   "exchangeAccessResetBody": "রিসেট করলে এই ডিভাইসে এক্সচেঞ্জ বন্ধ হবে এবং সাইন-ইন তথ্য মুছে যাবে।",
-  "exchangeDashboardAccountTooltip": "এক্সচেঞ্জ অ্যাকাউন্ট"
+  "exchangeDashboardAccountTooltip": "এক্সচেঞ্জ অ্যাকাউন্ট",
+  "sellNotEnoughFunds": "এই ওয়ালেটে ফি সহ যথেষ্ট তহবিল নেই। আপনি {amount} পর্যন্ত বিক্রি করতে পারেন।",
+  "withdrawInteracSecurityIntro": "ই-ট্রান্সফার গ্রহণ করতে উত্তরটি প্রয়োজন।",
+  "exchangePayinExternalForRecipient": "{recipient}-কে {amount}-এর জন্য",
+  "exchangeCopyAmount": "পরিমাণ কপি করুন",
+  "payPaymentMethod": "পেমেন্ট পদ্ধতি",
+  "payRecipientLabel": "প্রাপকের লেবেল",
+  "exchangeSeeTradeDetails": "লেনদেনের বিবরণ দেখুন",
+  "dcaConfirmNetworkBitcoin": "বিটকয়েন",
+  "dcaConfirmNetworkLiquid": "লিকুইড নেটওয়ার্ক"
 }

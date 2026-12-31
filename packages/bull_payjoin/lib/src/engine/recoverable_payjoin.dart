@@ -53,10 +53,13 @@ final class RecoverablePayjoin implements PayjoinLifecycle {
   bool _disposed = false;
   bool _suspended = false;
   Future<void>? _suspension;
+  bool _stopFailed = false;
+  Completer<void>? _reopened;
   // Bumped by every revocation. Open, resume and role calls capture it before
   // their first await and give up when it moved.
   int _generation = 0;
   final _sensitive = <Future<void>>{};
+  final _receiverRevocations = StreamController<void>.broadcast(sync: true);
 
   RecoverablePayjoin(this._open);
 
@@ -142,6 +145,7 @@ final class RecoverablePayjoin implements PayjoinLifecycle {
         return await runUnderPayjoinAdmission(
           () => _live(generation),
           () => run(payjoin),
+          receiverRevocations: _receiverRevocations.stream,
         );
       } finally {
         _sensitive.remove(settled.future);
@@ -193,7 +197,9 @@ final class RecoverablePayjoin implements PayjoinLifecycle {
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;
+    _releaseReopenWaiters();
     _failure = const PayjoinUnavailableFailure('Payjoin lifecycle is disposed');
+    _receiverRevocations.add(null);
     // An open or resume started before this call still owns the lifecycle it
     // is about to produce; let it settle so it is disposed rather than leaked.
     await _opening;
@@ -201,6 +207,7 @@ final class RecoverablePayjoin implements PayjoinLifecycle {
     await _lifecycle?.dispose();
     _lifecycle = null;
     _delegate = Payjoin.unavailable(_failure);
+    await _receiverRevocations.close();
   }
 
   @override
@@ -210,6 +217,7 @@ final class RecoverablePayjoin implements PayjoinLifecycle {
     _generation++;
     _failure = _revoked;
     _delegate = Payjoin.unavailable(_failure);
+    _receiverRevocations.add(null);
     return _suspension ??= _suspendAndClear();
   }
 
@@ -227,9 +235,25 @@ final class RecoverablePayjoin implements PayjoinLifecycle {
       _lifecycle = null;
       _delegate = Payjoin.unavailable(_failure);
       await lifecycle?.dispose();
+    } catch (_) {
+      _stopFailed = true;
+      _releaseReopenWaiters();
+      rethrow;
     } finally {
       _suspension = null;
     }
+  }
+
+  @override
+  Future<void> untilReopened() {
+    if (!_suspended || _disposed || _stopFailed) return Future<void>.value();
+    return (_reopened ??= Completer<void>()).future;
+  }
+
+  void _releaseReopenWaiters() {
+    final reopened = _reopened;
+    _reopened = null;
+    reopened?.complete();
   }
 
   @override
@@ -243,6 +267,7 @@ final class RecoverablePayjoin implements PayjoinLifecycle {
       'Payjoin storage is still opening',
     );
     _delegate = Payjoin.unavailable(_failure);
+    _releaseReopenWaiters();
   }
 }
 

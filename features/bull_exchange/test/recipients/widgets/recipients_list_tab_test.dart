@@ -80,7 +80,6 @@ void main() {
     bool enforceRecipientFilter = false,
     ValueChanged<RecipientViewModel>? onDetails,
     VoidCallback? onNewRecipient,
-    bool showSearch = true,
   }) async {
     whenListen(
       bloc,
@@ -95,7 +94,7 @@ void main() {
               ],
               isOwner: true,
             ),
-            jurisdictionFilter: Jurisdiction.europe,
+            jurisdictionFilter: const {Jurisdiction.europe},
             confidentialSepaAvailability: availability,
             recipients: [_recipient],
           ),
@@ -115,7 +114,6 @@ void main() {
             child: RecipientsListTab(
               isHookRunning: isHookRunning,
               enforceRecipientFilter: enforceRecipientFilter,
-              showSearch: showSearch,
               onDetails: onDetails ?? (_) {},
               onNewRecipient: onNewRecipient ?? () {},
             ),
@@ -220,7 +218,9 @@ void main() {
     events.add(const Ok(PendingVirtualIban()));
     await tester.pump();
 
-    await tester.tap(find.text(loc.recipientsConfidentialSepaUseRegularSepa));
+    await tester.tap(
+      find.text(loc.recipientsConfidentialSepaUseRegularSepa.toUpperCase()),
+    );
     await tester.pumpAndSettle();
 
     verify(
@@ -310,26 +310,82 @@ void main() {
     expect(opened, 1);
   });
 
-  testWidgets('a country chip filters the list', (tester) async {
+  testWidgets('search and country narrow the loaded rows while the server '
+      'answers', (tester) async {
+    final interac = recipientFixture(
+      'interac',
+      RecipientType.interacEmailCad,
+      name: 'Satoshi Canada',
+    );
+    final initial = RecipientsState(
+      allowedRecipientFilters: RecipientFilterCriteria(
+        types: const [RecipientType.sepaEur, RecipientType.interacEmailCad],
+      ),
+      recipients: [_recipient, interac],
+    );
+    final updates = StreamController<RecipientsState>.broadcast();
+    addTearDown(updates.close);
     final loc = await pumpList(
       tester,
-      showSearch: false,
+      initialState: initial,
+      updates: updates.stream,
+    );
+    expect(find.text('Satoshi Nakamoto'), findsOneWidget);
+    expect(find.text('Satoshi Canada'), findsOneWidget);
+
+    final searching = initial.copyWith(
+      searchQuery: 'satoshi',
+      jurisdictionFilter: {Jurisdiction.canada},
+      isListOutdated: true,
+      isLoadingRecipients: true,
+    );
+    updates.add(searching);
+    await tester.pump();
+    expect(find.text('Satoshi Nakamoto'), findsNothing);
+    expect(find.text('Satoshi Canada'), findsOneWidget);
+
+    updates.add(searching.copyWith(searchQuery: 'nakamoto'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Satoshi Canada'), findsNothing);
+    // Not empty until the server says so.
+    expect(find.text(loc.recipientsListEmpty), findsNothing);
+  });
+
+  testWidgets('the first frame shows the skeleton, not the empty message', (
+    tester,
+  ) async {
+    // The bloc has not started its first fetch yet: nothing loaded, the
+    // loading flag still false.
+    final loc = await pumpList(
+      tester,
       initialState: RecipientsState(
         allowedRecipientFilters: RecipientFilterCriteria(
-          types: const [RecipientType.sepaEur, RecipientType.interacEmailCad],
+          types: [RecipientType.sepaEur],
+          isOwner: true,
         ),
-        recipients: [_recipient],
+        jurisdictionFilter: const {Jurisdiction.europe},
       ),
     );
-    expect(find.text(loc.recipientsFilterAll.toUpperCase()), findsOneWidget);
-    expect(find.text('🇪🇺 SEPA'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel(loc.recipientsJurisdictionCanada));
-    verify(
-      () => bloc.add(
-        const RecipientsEvent.jurisdictionChanged(Jurisdiction.canada),
+    expect(find.text(loc.recipientsListEmpty), findsNothing);
+    expect(find.byType(BullShimmerBox), findsWidgets);
+  });
+
+  testWidgets('a failed first load shows its problem, not the skeleton', (
+    tester,
+  ) async {
+    await pumpList(
+      tester,
+      initialState: RecipientsState(
+        allowedRecipientFilters: RecipientFilterCriteria(
+          types: [RecipientType.sepaEur],
+          isOwner: true,
+        ),
+        jurisdictionFilter: const {Jurisdiction.europe},
+        failedToLoadRecipients: const RecipientsNetworkFailure(),
       ),
-    ).called(1);
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    );
+    expect(find.byType(BullShimmerBox), findsNothing);
   });
 
   testWidgets('loading rows cannot be picked', (tester) async {
@@ -340,7 +396,7 @@ void main() {
         types: [RecipientType.sepaEur],
         isOwner: true,
       ),
-      jurisdictionFilter: Jurisdiction.europe,
+      jurisdictionFilter: const {Jurisdiction.europe},
       recipients: [_recipient],
     );
     await pumpList(tester, initialState: initial, updates: updates.stream);
@@ -366,7 +422,7 @@ void main() {
           types: [RecipientType.sepaEur, RecipientType.confidentialSepaEur],
           isOwner: true,
         ),
-        jurisdictionFilter: Jurisdiction.europe,
+        jurisdictionFilter: const {Jurisdiction.europe},
         failedToLoadConfidentialSepaAvailability:
             const RecipientsNetworkFailure(),
         recipients: [_recipient],
@@ -391,7 +447,7 @@ void main() {
           types: [RecipientType.confidentialSepaEur],
           isOwner: true,
         ),
-        jurisdictionFilter: Jurisdiction.europe,
+        jurisdictionFilter: const {Jurisdiction.europe},
         confidentialSepaAvailability: ConfidentialSepaAvailability.ready,
         failedToLoadConfidentialSepaAvailability:
             const RecipientsNetworkFailure(),
@@ -412,7 +468,7 @@ void main() {
           types: [RecipientType.sepaEur],
           isOwner: true,
         ),
-        jurisdictionFilter: Jurisdiction.europe,
+        jurisdictionFilter: const {Jurisdiction.europe},
         recipients: [_recipient],
         loadedPages: 1,
         totalRecipients: 100,
@@ -491,7 +547,7 @@ void main() {
             types: [RecipientType.sinpeMovilCrc],
             isOwner: true,
           ),
-          jurisdictionFilter: Jurisdiction.costaRica,
+          jurisdictionFilter: const {Jurisdiction.costaRica},
           recipients: [recipient],
         ),
       );
@@ -530,7 +586,7 @@ void main() {
             types: [RecipientType.sepaEur],
             isOwner: true,
           ),
-          jurisdictionFilter: Jurisdiction.europe,
+          jurisdictionFilter: const {Jurisdiction.europe},
           recipients: [_recipient, unknown, other, wrongType],
         ),
       );
@@ -558,7 +614,7 @@ void main() {
               types: [RecipientType.confidentialSepaEur],
               isOwner: true,
             ),
-            jurisdictionFilter: Jurisdiction.europe,
+            jurisdictionFilter: const {Jurisdiction.europe},
             confidentialSepaAvailability:
                 ConfidentialSepaAvailability.unavailable,
             recipients: [confidential],
@@ -587,7 +643,7 @@ void main() {
           types: [for (final rail in PayoutRails.all) rail.type],
         ),
         confidentialSepaAvailability: ConfidentialSepaAvailability.ready,
-        jurisdictionFilter: Jurisdiction.europe,
+        jurisdictionFilter: const {Jurisdiction.europe},
         // The server answered rows of another rail too.
         recipients: [_recipient, interac],
       ),
@@ -635,7 +691,7 @@ void main() {
           ],
         ),
         confidentialSepaAvailability: ConfidentialSepaAvailability.ready,
-        jurisdictionFilter: Jurisdiction.europe,
+        jurisdictionFilter: const {Jurisdiction.europe},
         sepaType: RecipientType.confidentialSepaEur,
         isLoadingRecipients: true,
         recipients: [interac],

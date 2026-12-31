@@ -86,12 +86,15 @@ void main() {
         openClient: (endpoint, _) => openClient(endpoint),
       ).limitOrders;
 
-  ExchangeLimitOrders repository(FakeBbxHttp mainnet, {FakeBbxHttp? testnet}) =>
-      fromClient(
-        (endpoint) => endpoint.host.startsWith('testnet')
-            ? (testnet ?? FakeBbxHttp()).client()
-            : mainnet.client(),
-      );
+  ExchangeLimitOrders repository(FakeBbxHttp mainnet, {FakeBbxHttp? testnet}) {
+    mainnet.endHistoryAfterFirstPage = true;
+    testnet?.endHistoryAfterFirstPage = true;
+    return fromClient(
+      (endpoint) => endpoint.host.startsWith('testnet')
+          ? (testnet ?? FakeBbxHttp()).client()
+          : mainnet.client(),
+    );
+  }
 
   ExchangeLimitOrders withClient(Bbx client) => fromClient((_) => client);
 
@@ -102,13 +105,13 @@ void main() {
   }
 
   group('requests', () {
-    test('listActive sends the old request', () async {
+    test('listActiveAuthorized starts with the old request', () async {
       final http = FakeBbxHttp(
         body: {
           'result': {'elements': <Object>[]},
         },
       );
-      final _ = await repository(http).listActive();
+      final _ = await repository(http).listActiveAuthorized();
       expect(
         sent(http),
         '{"jsonrpc":"2.0","id":"0","method":"listLimitOrders","params":'
@@ -263,7 +266,7 @@ void main() {
       expect(order.status, LimitOrderStatus.unknown);
     });
 
-    test('listActive keeps only active orders', () async {
+    test('listActiveAuthorized keeps only active orders', () async {
       final orders = _valueOf(
         await repository(
           FakeBbxHttp(
@@ -276,13 +279,13 @@ void main() {
               },
             },
           ),
-        ).listActive(),
-      );
+        ).listActiveAuthorized(),
+      ).orders;
 
       expect(orders.map((o) => o.id), ['lo-1']);
     });
 
-    test('listActive keeps orders whose status is unknown', () async {
+    test('listActiveAuthorized keeps orders whose status is unknown', () async {
       final orders = _valueOf(
         await repository(
           FakeBbxHttp(
@@ -296,35 +299,91 @@ void main() {
               },
             },
           ),
-        ).listActive(),
-      );
+        ).listActiveAuthorized(),
+      ).orders;
 
       expect(orders.map((o) => o.id), ['lo-1']);
       expect(orders.single.status, LimitOrderStatus.unknown);
       expect(orders.single.isActive, isFalse);
     });
 
-    test('listRecent keeps every status of the page', () async {
-      final orders = _valueOf(
-        await repository(
+    test('recovery searches recent orders regardless of status', () async {
+      final limits = repository(
+        FakeBbxHttp(
+          body: {
+            'result': {
+              'elements': [
+                _order,
+                {
+                  ..._order,
+                  'limitOrderId': 'lo-2',
+                  'status': 'EXECUTED',
+                  'address': 'executed-address',
+                },
+                {
+                  ..._order,
+                  'limitOrderId': 'lo-3',
+                  'status': 'EXPIRED',
+                  'address': 'expired-address',
+                },
+                {
+                  ..._order,
+                  'limitOrderId': 'lo-4',
+                  'status': 'CANCELLED',
+                  'address': 'cancelled-address',
+                },
+              ],
+            },
+          },
+        ),
+      );
+      for (final (address, id, status) in [
+        ('bc1qaddress', 'lo-1', LimitOrderStatus.active),
+        ('executed-address', 'lo-2', LimitOrderStatus.executed),
+        ('expired-address', 'lo-3', LimitOrderStatus.expired),
+        ('cancelled-address', 'lo-4', LimitOrderStatus.cancelled),
+      ]) {
+        final order = _valueOf(
+          await limits.findCreatedLimitOrder(
+            LimitOrderDraft(
+              limitPrice: 90000,
+              fiatAmount: 100,
+              currency: FiatCurrency.cad,
+              address: address,
+            ),
+          ),
+        );
+        expect(order?.id, id);
+        expect(order?.status, status);
+      }
+    });
+
+    test(
+      'recovery distinguishes a clean absent order from malformed data',
+      () async {
+        final draft = LimitOrderDraft(
+          limitPrice: 90000,
+          fiatAmount: 100,
+          currency: FiatCurrency.cad,
+          address: 'bc1qaddress',
+        );
+        final clean = repository(
           FakeBbxHttp(
             body: {
-              'result': {
-                'elements': [
-                  _order,
-                  {..._order, 'limitOrderId': 'lo-2', 'status': 'EXECUTED'},
-                  {..._order, 'limitOrderId': 'lo-3', 'status': 'EXPIRED'},
-                  {..._order, 'limitOrderId': 'lo-4', 'status': 'CANCELLED'},
-                ],
-              },
+              'result': {'elements': <Object>[]},
             },
           ),
-        ).listRecent(),
-      );
-
-      expect(orders.map((o) => o.id), ['lo-1', 'lo-2', 'lo-3', 'lo-4']);
-      expect(orders[1].status, LimitOrderStatus.executed);
-    });
+        );
+        final malformed = repository(
+          FakeBbxHttp(body: {'result': <String, Object?>{}}),
+        );
+        expect(_valueOf(await clean.findCreatedLimitOrder(draft)), isNull);
+        expect(
+          await malformed.findCreatedLimitOrder(draft),
+          isA<Err<LimitOrder?, ExchangeFailure>>(),
+        );
+      },
+    );
 
     test('cancelAll keeps every returned order', () async {
       final orders = _valueOf(
@@ -429,7 +488,9 @@ void main() {
         },
       );
 
-      _valueOf(await repository(mainnet, testnet: testnet).listActive());
+      _valueOf(
+        await repository(mainnet, testnet: testnet).listActiveAuthorized(),
+      );
 
       expect(mainnet.requests, isEmpty);
       expect(testnet.requests, hasLength(1));
@@ -441,7 +502,9 @@ void main() {
       final testnet = FakeBbxHttp();
 
       expect(
-        _failureOf(await repository(mainnet, testnet: testnet).listActive()),
+        _failureOf(
+          await repository(mainnet, testnet: testnet).listActiveAuthorized(),
+        ),
         isA<ExchangeUnsupportedNetworkFailure>(),
       );
       expect(mainnet.requests, isEmpty);
@@ -535,7 +598,7 @@ void main() {
       () async {
         final load = _failureOf(
           await repository(FakeBbxHttp(body: _refusal('ERR_SOMETHING_NEW')))
-              .listActive(),
+              .listActiveAuthorized(),
         );
         expect(load, _problem(ExchangeLimitOrderProblem.load));
         expect(load.logMessage, isNot(contains('sat@example.com')));
@@ -609,7 +672,8 @@ void main() {
     test('a 401 is an unavailable account', () async {
       expect(
         _failureOf(
-          await repository(FakeBbxHttp(status: 401, body: {})).listActive(),
+          await repository(FakeBbxHttp(status: 401, body: {}))
+              .listActiveAuthorized(),
         ),
         isA<ExchangeSessionRejectedFailure>(),
       );
@@ -620,7 +684,7 @@ void main() {
         _failureOf(
           await repository(
             FakeBbxHttp(error: DioExceptionType.connectionTimeout),
-          ).listActive(),
+          ).listActiveAuthorized(),
         ),
         isA<ExchangeUnexpectedFailure>(),
       );
@@ -631,7 +695,7 @@ void main() {
       expect(
         _failureOf(
           await withClient(http.client(readApiKey: () async => const Ok(null)))
-              .listActive(),
+              .listActiveAuthorized(),
         ),
         isA<ExchangeNotAuthenticatedFailure>(),
       );

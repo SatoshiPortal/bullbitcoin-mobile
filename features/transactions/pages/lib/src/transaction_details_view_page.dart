@@ -195,6 +195,18 @@ final class TransactionDetailsCopyRow extends TransactionDetailsRowItem {
   }
 }
 
+/// A row whose value opens a page outside the app.
+final class TransactionDetailsLinkRow extends TransactionDetailsRowItem {
+  final String value;
+  final VoidCallback onTap;
+
+  const TransactionDetailsLinkRow({
+    required super.label,
+    required this.value,
+    required this.onTap,
+  });
+}
+
 typedef TransactionDetailsFeeLine = ({
   TransactionDetailsLabel label,
   TransactionDetailsAmount amount,
@@ -218,9 +230,11 @@ final class TransactionDetailsFeeRow extends TransactionDetailsRowItem {
   Widget _link(BuildContext context, String label) {
     final loc = TransactionsLocalizations.of(context);
     final totalValue = total.resolve(context);
+    final totalFiat = total.resolveFiat(context);
     BullFeeLine line(TransactionDetailsFeeLine row) => BullFeeLine(
       label: row.label.resolve(context),
       value: row.amount.resolve(context),
+      detail: row.amount.resolveFiat(context),
     );
     return BullTextLink(
       text: totalValue,
@@ -238,6 +252,7 @@ final class TransactionDetailsFeeRow extends TransactionDetailsRowItem {
                         : TransactionDetailsLabelKind.totalFees)
                     .resolve(context),
             value: totalValue,
+            detail: totalFiat,
           ),
           afterTotal: [for (final row in afterTotal) line(row)],
           explanation: explanation.resolve(context),
@@ -366,6 +381,16 @@ class TransactionDetailsRowsList extends StatelessWidget {
             wideLabel: row.label.wide,
             value: row._copy(context, row.label.resolve(context)),
           ),
+          TransactionDetailsLinkRow(:final label, :final value, :final onTap) =>
+            TransactionDetailsViewRow(
+              label: label.resolve(context),
+              wideLabel: label.wide,
+              value: BullTextLink(
+                text: value,
+                textAlign: TextAlign.end,
+                onTap: onTap,
+              ),
+            ),
           final TransactionDetailsFeeRow row => TransactionDetailsViewRow(
             label: row.label.resolve(context),
             wideLabel: row.label.wide,
@@ -384,6 +409,9 @@ class TransactionDetailsStatusSwitcher extends StatelessWidget {
   final VoidCallback? onClose;
   final TransactionPaymentStatusData? statusData;
   final Widget? statusBottom;
+
+  /// What the user can do about the payment itself, pinned above Details.
+  final TransactionDetailsAction? statusAction;
   final VoidCallback onViewDetails;
   final Widget details;
 
@@ -396,6 +424,7 @@ class TransactionDetailsStatusSwitcher extends StatelessWidget {
     this.onClose,
     this.statusData,
     this.statusBottom,
+    this.statusAction,
   });
 
   @override
@@ -451,17 +480,45 @@ class TransactionDetailsStatusSwitcher extends StatelessWidget {
                             data: data,
                             onClose: onClose,
                             bottom: statusBottom,
+                            extraFooterHeight: statusAction == null
+                                ? 0
+                                : BullSizes.button + BullSpacing.xs,
                           ),
                         ),
                       ),
                       BullActionBarSurface(
                         onScene: true,
-                        child: BullActionStack(
-                          primary: BullStackAction(
-                            label: loc.paymentStatusViewDetails,
-                            onPressed: onViewDetails,
+                        child: switch (statusAction) {
+                          // What an unpaid order waits for is the page's main
+                          // action: filled, above an outlined Details.
+                          final action? when action.kind.leadsStatus =>
+                            BullActionStack(
+                              primary: BullStackAction(
+                                label: action.kind.resolve(context),
+                                onPressed: action.onPressed,
+                              ),
+                              secondary: [
+                                BullStackAction(
+                                  label: loc.paymentStatusViewDetails,
+                                  onPressed: onViewDetails,
+                                ),
+                              ],
+                            ),
+                          final action => BullActionStack(
+                            primaryLast: true,
+                            primary: BullStackAction(
+                              label: loc.paymentStatusViewDetails,
+                              onPressed: onViewDetails,
+                            ),
+                            secondary: [
+                              if (action != null)
+                                BullStackAction(
+                                  label: action.kind.resolve(context),
+                                  onPressed: action.onPressed,
+                                ),
+                            ],
                           ),
-                        ),
+                        },
                       ),
                     ],
                   ),
@@ -509,26 +566,6 @@ class TransactionDetailsViewPage extends StatelessWidget {
     this.extras = const [],
     this.actions = const [],
   });
-
-  static Future<String?> editNote(
-    BuildContext context, {
-    Future<Set<String>>? suggestionsFuture,
-  }) {
-    final loc = TransactionsLocalizations.of(context);
-    return BullBottomSheet.show<String>(
-      context: context,
-      avoidKeyboard: true,
-      child: Builder(
-        builder: (sheetContext) => BullNoteSheet(
-          title: loc.transactionNoteAddTitle,
-          inputLabel: loc.transactionNoteHint,
-          saveLabel: loc.txDetailsSave,
-          suggestionsFuture: suggestionsFuture,
-          onSave: (note) => Navigator.of(sheetContext).pop(note),
-        ),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {

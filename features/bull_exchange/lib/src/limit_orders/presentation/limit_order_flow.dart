@@ -277,23 +277,20 @@ const limitOrderCreatePolicy = ServerConfirmPolicy(
   writeKind: FinancialWriteKind.limitOrderCreate,
 );
 
-/// What the re-read after an unknown create shows: the created order when
-/// the recent orders hold it.
+/// Maps the capability's recovery result into the confirm step.
 ConfirmCheck<LimitOrder> limitOrderCreateCheck(
-  LimitOrderRequest request,
-  ExchangeRead<List<LimitOrder>> recent,
-) => switch (recent) {
-  ReadGot(:final value) => switch (findCreatedLimitOrder(
-    request.draft,
-    value,
-  )) {
+  ExchangeRead<LimitOrder?> recovered,
+) => switch (recovered) {
+  ReadGot(:final value) => switch (value) {
     final order? => ConfirmSeenApplied(order),
     null => const ConfirmSeenNotApplied(),
   },
   ReadSessionRejected() => const ConfirmCheckSessionRejected(),
-  ReadMissing() ||
-  ReadUnreachable() ||
-  ReadMalformed() => ConfirmCheckFailed(ReadProblem.of(recent)!),
+  ReadMissing() => const ConfirmCheckFailed(ReadProblemMissing()),
+  ReadUnreachable(:final isNetwork) => ConfirmCheckFailed(
+    ReadProblemUnreachable(isNetwork: isNetwork),
+  ),
+  ReadMalformed() => const ConfirmCheckFailed(ReadProblemMalformed()),
 };
 
 const _destinationPolicy = PickPolicy<DestinationOption, Destination>(

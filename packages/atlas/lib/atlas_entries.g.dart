@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    '18c4fd56d72af0e39fbbc1cc614111719d4a29a7fa1deefaa7f5c21053e94ecb';
+    'ddfc94775a99fb082d182044b5bb39cf318c412dc1a9b96a5cf29f6813bc58d2';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -624,16 +624,6 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     status: 'covered',
   ),
   AtlasEntry(
-    id: 'settings-exchange-shortcuts',
-    flow: 'settings',
-    title: 'Exchange shortcuts customisation',
-    kind: 'route',
-    name: 'exchangeQuickActions',
-    path: '/settings/exchange-quick-actions',
-    source: 'lib/router.dart:275',
-    status: 'covered',
-  ),
-  AtlasEntry(
     id: 'settings-danger-zone',
     flow: 'settings',
     title: 'Danger Zone',
@@ -1179,6 +1169,17 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     note: 'The preview uses fixture recipients and quote data; it does not create an Exchange order.',
   ),
   AtlasEntry(
+    id: 'exchange-reopen-order',
+    flow: 'exchange',
+    title: 'Confirm or pay an existing order',
+    kind: 'route',
+    name: 'reopenOrder',
+    path: '/reopen-order/:orderId',
+    source: 'features/bull_exchange/lib/src/reopen/mount_reopen.dart:13',
+    status: 'placeholder',
+    note: 'Opens the confirm or invoice page the Buy, Sell and Pay frames already show, for an order that exists.',
+  ),
+  AtlasEntry(
     id: 'exchange-sell',
     flow: 'exchange',
     title: 'Sell bitcoin',
@@ -1259,7 +1260,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     path: '/settings/exchange-security',
     source: 'features/bull_exchange/lib/src/settings/exchange_settings_router.dart:112',
     status: 'covered',
-    note: 'The native security screen is shown; the webview it opens cannot be rendered off-device.',
+    note: 'The native top bar is shown; the web settings under it cannot be rendered off-device.',
   ),
   AtlasEntry(
     id: 'exchange-settings',

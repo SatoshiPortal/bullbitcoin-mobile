@@ -1,4 +1,5 @@
 import 'package:bull_payjoin/bull_payjoin.dart';
+import 'package:clock/clock.dart';
 import 'package:exchange/exchange.dart';
 import 'package:primitives/primitives.dart';
 import 'package:swaps/order_swaps.dart';
@@ -11,15 +12,20 @@ import 'transaction_settlement.dart';
 enum DetailsSign { credit, debit, none }
 
 enum DetailsQualifier {
-  expectedCredit,
-  destinationCredit,
-  destinationQuoteRefundPending,
-  refundCredit,
-  fundingSent,
-  fundingRefundPending,
+  /// Not received yet: the amount quoted for it.
+  toReceive,
+  received,
+
+  /// The refund of a failed swap is still to come, shown on the amount that was
+  /// to be received, or on the one that was sent.
+  refundPendingToReceive,
+  refundPendingSent,
+  refunded,
+
+  /// Asked for, with nothing moved yet: the status says the rest.
   requested,
-  requestExpired,
-  notFundedExpired,
+  notReceived,
+  expired,
 }
 
 enum TransactionPaymentLeg { source, destination, refund, unfunded }
@@ -65,8 +71,14 @@ final class TransactionFeeSummary {
   final List<DetailsFeeAmount> lines;
   final bool isEstimate;
 
-  TransactionFeeSummary(List<DetailsFeeAmount> lines, {this.isEstimate = false})
-    : lines = List.unmodifiable(lines);
+  /// The provider's rate behind the service or swap line, in percent units.
+  final double? serviceFeePercent;
+
+  TransactionFeeSummary(
+    List<DetailsFeeAmount> lines, {
+    this.isEstimate = false,
+    this.serviceFeePercent,
+  }) : lines = List.unmodifiable(lines);
 
   int get totalSat => _totalFeeSat(lines);
 }
@@ -160,13 +172,12 @@ final class TransactionPaymentProjection {
     final value = amount;
     if (value == null) return false;
     return switch (value.qualifier) {
-      DetailsQualifier.expectedCredit ||
-      DetailsQualifier.destinationQuoteRefundPending ||
+      DetailsQualifier.toReceive ||
+      DetailsQualifier.refundPendingToReceive ||
       DetailsQualifier.requested ||
-      DetailsQualifier.requestExpired ||
-      DetailsQualifier.notFundedExpired => true,
-      DetailsQualifier.fundingSent ||
-      DetailsQualifier.fundingRefundPending => _observedSourceDebit == null,
+      DetailsQualifier.notReceived ||
+      DetailsQualifier.expired => true,
+      DetailsQualifier.refundPendingSent => _observedSourceDebit == null,
       _ => false,
     };
   }
@@ -195,6 +206,30 @@ final class TransactionPaymentProjection {
           order.completedAt == null &&
           order.transactionId == null &&
           transaction?.walletTransaction == null,
+    _ => false,
+  };
+
+  /// Whether a payout waiting for its batch can still leave before it.
+  bool get canWithdrawInstantly => switch (transaction?.order) {
+    BuyOrder(
+      payoutStatus: OrderPayoutStatus.scheduled,
+      :final scheduledPayoutTime?,
+    ) =>
+      canAccelerateBuy && scheduledPayoutTime.isAfter(clock.now()),
+    _ => false,
+  };
+
+  /// Whether a purchase waits for the user to claim its Lightning voucher, with
+  /// the code to do it.
+  bool get canClaimVoucher => switch (transaction?.order) {
+    BuyOrder(payoutStatus: OrderPayoutStatus.awaitingClaim, :final lnUrl?) =>
+      lnUrl.isNotEmpty && !isVoucherExpired,
+    _ => false,
+  };
+
+  bool get isVoucherExpired => switch (transaction?.order) {
+    BuyOrder(:final lightningVoucherExpiresAt?) =>
+      !lightningVoucherExpiresAt.isAfter(clock.now()),
     _ => false,
   };
 
@@ -321,10 +356,7 @@ final class TransactionPaymentProjection {
     return tx.walletId == walletId && tx.txId == txId ? tx : null;
   }
 
-  bool get isRefund => switch (transaction?.swap) {
-    final swap? => swap.swapRefunded || swap.refundTxId != null,
-    _ => false,
-  };
+  bool get isRefund => transaction?.swap?.isRefundedToUs ?? false;
 
   int? get originalDestinationQuoteSat {
     final swap = transaction?.swap;
@@ -375,6 +407,17 @@ final class TransactionPaymentProjection {
       lines,
       isEstimate:
           hasUnfundedLockup || hasQuotedLightningFees || hasQuotedOrderFees,
+      serviceFeePercent:
+          swap != null &&
+              !isRefund &&
+              !swap.recovered &&
+              lines.any(
+                (line) =>
+                    line.fee == DetailsFee.service ||
+                    line.fee == DetailsFee.swap,
+              )
+          ? swap.fees?.boltzPercent
+          : null,
     );
   }
 
@@ -562,7 +605,7 @@ final class TransactionPaymentProjection {
         return _sats(
           refundTransaction?.amountSat,
           DetailsSign.credit,
-          DetailsQualifier.refundCredit,
+          DetailsQualifier.refunded,
         );
       }
       final claim = _swapDestinationCredit;
@@ -576,20 +619,20 @@ final class TransactionPaymentProjection {
           claim ?? (swap.recovered ? null : _nonNegative(swap.receieveAmount)),
           DetailsSign.credit,
           claim != null
-              ? DetailsQualifier.destinationCredit
+              ? DetailsQualifier.received
               : swap.nextAction == SwapAction.refund
-              ? DetailsQualifier.destinationQuoteRefundPending
-              : DetailsQualifier.expectedCredit,
+              ? DetailsQualifier.refundPendingToReceive
+              : DetailsQualifier.toReceive,
         ),
         LnReceiveSwap() => _sats(
           claim ?? _nonNegative(swap.receieveAmount),
           DetailsSign.credit,
-          claim == null ? DetailsQualifier.expectedCredit : null,
+          claim == null ? DetailsQualifier.toReceive : null,
         ),
         LnSendSwap() when swap.nextAction == SwapAction.refund => _sats(
           sourceDebitSat,
           DetailsSign.debit,
-          DetailsQualifier.fundingRefundPending,
+          DetailsQualifier.refundPendingSent,
         ),
         LnSendSwap() => _sats(
           lightningSendRecipientSat,
@@ -620,9 +663,7 @@ final class TransactionPaymentProjection {
       return _sats(
         credit ?? _orderSwapPayoutSat(record),
         DetailsSign.credit,
-        credit != null
-            ? DetailsQualifier.destinationCredit
-            : DetailsQualifier.expectedCredit,
+        credit != null ? DetailsQualifier.received : DetailsQualifier.toReceive,
       );
     }
     if (tx.order case final order?) {
@@ -639,7 +680,7 @@ final class TransactionPaymentProjection {
             ? DetailsSign.credit
             : DetailsSign.debit,
         qualifier: isExpiredUnfundedBuy
-            ? DetailsQualifier.notFundedExpired
+            ? DetailsQualifier.expired
             : !order.isCompleted()
             ? DetailsQualifier.requested
             : null,
@@ -658,7 +699,7 @@ final class TransactionPaymentProjection {
       payjoin?.amountSat,
       payjoin is PayjoinSenderSession ? DetailsSign.debit : DetailsSign.credit,
       tx.displayPayjoinStatus == PayjoinStatus.expired
-          ? DetailsQualifier.requestExpired
+          ? DetailsQualifier.notReceived
           : DetailsQualifier.requested,
     );
   }

@@ -120,7 +120,9 @@ void main() {
       }
       if (confirm) {
         await tester.tap(
-          find.text(SignersLocalizations.of(context).psbtFlowDone),
+          find.text(
+            SignersLocalizations.of(context).psbtFlowDone.toUpperCase(),
+          ),
         );
       } else {
         router.pop();

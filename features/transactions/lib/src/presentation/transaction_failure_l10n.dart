@@ -5,7 +5,8 @@ import 'package:flutter/widgets.dart';
 extension TransactionFailureL10n on TransactionFailure {
   String toTranslated(BuildContext context) => switch (this) {
     TransactionAggregationFailure() => context.loc.transactionListLoadingFailed,
-    TransactionNotFoundFailure() => context.loc.transactionDetailLoadError,
+    TransactionNotFoundFailure() || TransactionOrderUnavailableFailure() =>
+      context.loc.transactionDetailLoadError,
     TransactionSwapUnavailableFailure() =>
       context.loc.transactionDetailLoadError,
     TransactionExportEmptyFailure() => context.loc.exportTransactionsEmpty,
@@ -21,8 +22,12 @@ extension TransactionFailureL10n on TransactionFailure {
     TransactionLabelLimitFailure() => context.loc.transactionLabelLimitReached,
     TransactionSwapRetryFailure() =>
       context.loc.transactionDetailSwapRetryFailed,
+    TransactionOrderNotRefreshableFailure() =>
+      context.loc.paymentOrderNotRefreshable,
     // Never `logMessage`.
-    TransactionUnexpectedFailure() || TransactionPayjoinVerificationFailure() =>
+    TransactionUnexpectedFailure() ||
+    TransactionOrderActionFailure() ||
+    TransactionPayjoinVerificationFailure() =>
       context.loc.oopsSomethingWentWrong,
   };
 }

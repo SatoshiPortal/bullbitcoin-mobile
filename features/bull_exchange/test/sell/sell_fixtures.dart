@@ -1,5 +1,6 @@
 import 'package:bull_exchange/src/payin/spend_options.dart';
 import 'package:fees/fees.dart';
+import 'package:bull_exchange/src/sell/domain/sell_wallet_funds.dart';
 import 'package:bull_exchange/src/sell/presentation/sell_flow.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
@@ -42,12 +43,14 @@ const sellAppWallet = PayinFromAppWallet('w-1', BtcNetwork.bitcoin);
 
 SellOrder sellOrder({
   OrderPayinStatus payinStatus = OrderPayinStatus.awaitingPayment,
+  String? bip21URI,
+  double payinAmount = 0.0002,
 }) => Order.sell(
   orderId: 's-1',
   orderType: OrderType.sell,
   message: OrderMessage(code: '', message: ''),
   orderNumber: 1,
-  payinAmount: 0.0002,
+  payinAmount: payinAmount,
   payinCurrency: 'BTC',
   payoutAmount: 10,
   payoutCurrency: 'CAD',
@@ -59,6 +62,7 @@ SellOrder sellOrder({
   confirmationDeadline: DateTime.utc(2026, 11, 24, 12),
   createdAt: DateTime.utc(2026, 11, 24, 10),
   bitcoinAddress: 'bc1qdeposit',
+  bip21URI: bip21URI,
   isTestnet: false,
 ) as SellOrder;
 
@@ -89,15 +93,44 @@ SellFlowState applySell(SellFlowState state, List<SellFlowEvent> events) {
 }
 
 final sellLoadingState = sellFlowStart(sellSession).state;
-final sellAmountState = applySell(sellLoadingState, [
-  SellContextLoaded(1, ReadGot(sellContext)),
-  const SellAmountChanged(
-    AmountRateArrived(ExchangeCatalog.cad, ReadGot(50000.0)),
+final sellAmountState = _amountStateFor(sellContext);
+
+/// The amount step of an account that holds 950 CAD.
+final sellFundedAmountState = _amountStateFor(
+  SellContext(
+    sellSummary.copyWith(
+      balances: const [UserBalance(amount: 950, currencyCode: 'CAD')],
+    ),
+    wallets: const [sellWallet],
   ),
-]);
-final sellPayoutState = applySell(sellAmountState, const [
+);
+
+SellFlowState _amountStateFor(SellContext context) =>
+    applySell(sellLoadingState, [
+      SellContextLoaded(1, ReadGot(context)),
+      const SellAmountChanged(
+        AmountRateArrived(ExchangeCatalog.cad, ReadGot(50000.0)),
+      ),
+    ]);
+
+/// Continue on 10 CAD from the app wallet: its funds are being read.
+final sellCheckingFundsState = applySell(sellAmountState, const [
   SellAmountChanged(AmountTyped('10')),
   SellAmountChanged(AmountContinuePressed()),
+]);
+
+/// The amount [sellCheckingFundsState] checks the wallet's funds for.
+EnteredAmount get sellCheckedAmount => switch (sellCheckingFundsState) {
+  SellAmount(funds: SellFundsChecking(:final amount)) => amount,
+  _ => throw StateError('not checking funds'),
+};
+
+final sellPayoutState = applySell(sellCheckingFundsState, [
+  SellFundsRead(
+    sellAppWallet,
+    sellCheckedAmount,
+    const SellWalletBalance(balanceSats: 150000, maxSats: 140000),
+  ),
 ]);
 final sellRecipientState = applySell(sellPayoutState, const [
   SellPayoutPicked(SellPayoutChoice.recipient),

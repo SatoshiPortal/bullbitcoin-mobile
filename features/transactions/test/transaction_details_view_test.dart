@@ -1,4 +1,5 @@
 import 'package:transactions_pages/transactions_pages.dart';
+import 'package:bitcoin_price/testing.dart';
 
 import 'dart:async';
 import 'dart:io';
@@ -12,6 +13,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:label_editor/label_editor.dart' show LabelEditorLocalizations;
 import 'package:labels/labels.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mempool/mempool.dart';
@@ -19,7 +21,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:preferences/preferences.dart'
     show PaymentAnimationPreferencesReader, PreferencesFailure;
 import 'package:primitives/primitives.dart'
-    show BitcoinNetwork, BitcoinUnit, LiquidNetwork, Network, Ok, Result;
+    show BitcoinNetwork, BitcoinUnit, Err, LiquidNetwork, Network, Ok, Result;
 import 'package:secrets/secrets.dart' show WalletSigner;
 import 'package:secrets/testing.dart' show walletRegistrationForTesting;
 import 'package:swaps/order_swaps.dart'
@@ -49,7 +51,31 @@ class _FakeDetailsCubit extends Cubit<TransactionDetailsState>
 
   int refreshes = 0;
   Completer<void>? refreshGate;
+  Completer<void>? orderRetryGate;
   int payjoinRetries = 0;
+  int orderRefreshes = 0;
+  int orderCancels = 0;
+
+  /// What the next refresh or cancel answers; the order on screen when null.
+  Result<Order, TransactionFailure>? orderActionAnswer;
+
+  Result<Order, TransactionFailure>? _orderAction() {
+    final order = state.transaction?.order;
+    return orderActionAnswer ?? (order == null ? null : Ok(order));
+  }
+
+  @override
+  Future<Result<Order, TransactionFailure>?> refreshOrderPrice() async {
+    orderRefreshes++;
+    return _orderAction();
+  }
+
+  @override
+  Future<Result<Order, TransactionFailure>?> cancelOrder() async {
+    orderCancels++;
+    return _orderAction();
+  }
+
   final savedNotes = <String>[];
   final deletedNotes = <int>[];
   final loaded = <(String, String)>[];
@@ -62,7 +88,8 @@ class _FakeDetailsCubit extends Cubit<TransactionDetailsState>
 
   @override
   Future<Result<bool, TransactionFailure>>
-  canBroadcastPayjoinOriginalTx() async => const Ok(false);
+  canBroadcastPayjoinOriginalTx() async =>
+      Ok(state.payjoin?.canManuallyBroadcastOriginal ?? false);
 
   @override
   Future<void> refresh() async {
@@ -97,6 +124,16 @@ class _FakeDetailsCubit extends Cubit<TransactionDetailsState>
 
   @override
   Future<void> initByOrderId(String orderId) async => loadedOrders.add(orderId);
+
+  @override
+  Future<void> retryOrderDetails() async {
+    setOrderDetailsStatus(OrderDetailsStatus.loading);
+    await orderRetryGate?.future;
+    setOrderDetailsStatus(OrderDetailsStatus.complete);
+  }
+
+  void setOrderDetailsStatus(OrderDetailsStatus status) =>
+      emit(state.copyWith(orderDetailsStatus: status));
 
   /// Intercepted by name so this test compiles against the previous head, where
   /// the details cubit does not own the retry yet: the pointer to the new
@@ -142,30 +179,37 @@ class _AnimationsOn implements PaymentAnimationPreferencesReader {
 class _MockActions {
   static int homes = 0;
   static int exchanges = 0;
+  static int claims = 0;
 
   /// The addresses shown through the app's address viewer.
   static final viewed = <String>[];
 
-  static TransactionUiActions actions({BullShareIdentifier? shareIdentifier}) =>
-      TransactionUiActions(
-        openExchange: (_) => exchanges++,
-        openWalletHome: (context) {
-          homes++;
-          context.go('/home');
-        },
-        openReceive: (_) {},
-        openBuy: (_) {},
-        refreshWallets: (_) async {},
-        accelerateOrder: (_, _) => const SizedBox.shrink(),
-        showReceipt: (_, _) {},
-        shareIdentifier: shareIdentifier,
-        accelerateWalletTransaction: (_, _) {},
-        orderSwapUnderReview: (_) => const SizedBox.shrink(),
-        addressViewer: (address, {required style, required color}) {
-          viewed.add(address);
-          return Text(address, style: style.copyWith(color: color));
-        },
-      );
+  static TransactionUiActions actions({
+    BullShareIdentifier? shareIdentifier,
+    String? Function(BuildContext, int)? watchFiatAmount,
+  }) => TransactionUiActions(
+    watchFiatAmount: watchFiatAmount,
+    openExchange: (_) => exchanges++,
+    openWalletHome: (context) {
+      homes++;
+      context.go('/home');
+    },
+    openReceive: (_) {},
+    openBuy: (_) {},
+    refreshWallets: (_) async {},
+    accelerateOrder: (_, _) => const SizedBox.shrink(),
+    withdrawInstantly: (_, _) {},
+    showReceipt: (_, _) {},
+    claimVoucher: (_, _) async => claims++,
+    reviewOrder: (_, _) async {},
+    shareIdentifier: shareIdentifier,
+    accelerateWalletTransaction: (_, _) {},
+    orderSwapUnderReview: (_) => const SizedBox.shrink(),
+    addressViewer: (address, {required style, required color}) {
+      viewed.add(address);
+      return Text(address, style: style.copyWith(color: color));
+    },
+  );
 }
 
 void main() {
@@ -211,6 +255,7 @@ void main() {
     TransactionStatusCubit? statusOverride,
     BullShareIdentifier? shareIdentifier,
     MempoolLinks? mempoolLinks,
+    String? Function(BuildContext, int)? watchFiatAmount,
     bool showAmounts = false,
   }) async {
     details = _FakeDetailsCubit(
@@ -224,6 +269,7 @@ void main() {
     polls = [];
     _MockActions.homes = 0;
     _MockActions.exchanges = 0;
+    _MockActions.claims = 0;
     _MockActions.viewed.clear();
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -237,7 +283,10 @@ void main() {
             ),
           ],
           child: TransactionDetailsView(
-            actions: _MockActions.actions(shareIdentifier: shareIdentifier),
+            actions: _MockActions.actions(
+              shareIdentifier: shareIdentifier,
+              watchFiatAmount: watchFiatAmount,
+            ),
             pollSettlement:
                 pollOverride ??
                 (walletId, {required isActive}) async {
@@ -312,17 +361,22 @@ void main() {
                   child: content,
                 )
               : content;
+          final priced = MultiBlocProvider(
+            providers: [BitcoinPriceFixture.prices()],
+            child: amounts,
+          );
           return mempoolLinks == null
-              ? amounts
+              ? priced
               : RepositoryProvider<MempoolLinks>.value(
                   value: mempoolLinks,
-                  child: amounts,
+                  child: priced,
                 );
         },
         theme: AppTheme.themeData(theme),
         localizationsDelegates: const [
           ...TransactionsLocalizations.localizationsDelegates,
           TransactionsLocalizations.delegate,
+          LabelEditorLocalizations.delegate,
           bullUiLocalizationsDelegate,
           ...GlobalMaterialLocalizations.delegates,
         ],
@@ -367,6 +421,39 @@ void main() {
     );
   });
 
+  testWidgets('a SPEI payout shows its tracking key and opens its receipt', (
+    tester,
+  ) async {
+    const channel = MethodChannel('plugins.flutter.io/url_launcher');
+    final opened = <Object?>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      opened.add((call.arguments as Map)['url']);
+      return true;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    final order = fiatOnlyPayOrder() as FiatPaymentOrder;
+    Future<void> show(String? cepLink) => pump(
+      tester,
+      query: '?view=details',
+      animationsEnabled: false,
+      transaction: Transaction(
+        order: order.copyWith(claveDeRastreo: 'BB123', cepLink: cepLink),
+      ),
+    );
+
+    await show('http://cep.example/1');
+    expect(find.text('BB123'), findsOneWidget);
+    expect(find.text('See CEP receipt'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    await show('https://cep.example/1');
+    await tester.ensureVisible(find.text('See CEP receipt'));
+    await tester.tap(find.text('See CEP receipt'));
+    await tester.pump();
+    expect(opened, ['https://cep.example/1']);
+  });
+
   testWidgets('orders show only their creation date', (tester) async {
     final created = DateTime(2026, 12, 1, 9);
     await pump(
@@ -386,6 +473,55 @@ void main() {
     expect(find.textContaining('Dec 2, 2026'), findsNothing);
     expect(find.textContaining('Dec 3, 2026'), findsNothing);
     expect(find.text('Completed at'), findsNothing);
+  });
+
+  testWidgets('partial order details stay visible through loading and Retry', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      path: '/transaction/order/pay',
+      query: '?view=details',
+      animationsEnabled: false,
+      detailsState: TransactionDetailsState(
+        transaction: Transaction(order: fiatOnlyPayOrder()),
+        orderDetailsStatus: OrderDetailsStatus.loading,
+      ),
+    );
+    final loading = find.text('Loading full order details…');
+    final offline = find.text('Full order details unavailable offline');
+    final date = find.text('Date');
+    expect(date, findsOneWidget);
+    expect(loading, findsOneWidget);
+    expect(tester.getTopLeft(loading).dx, tester.getTopLeft(date).dx);
+    final shimmer = find.descendant(
+      of: detailsBody,
+      matching: find.byType(BullShimmerLine),
+    );
+    expect(shimmer, findsOneWidget);
+    expect(tester.getTopLeft(shimmer).dx, tester.getTopLeft(date).dx);
+    expect(tester.widget<BullShimmerLine>(shimmer).padding, EdgeInsets.zero);
+
+    details.setOrderDetailsStatus(OrderDetailsStatus.complete);
+    await tester.pump();
+    expect(date, findsOneWidget);
+    expect(loading, findsNothing);
+
+    details.setOrderDetailsStatus(OrderDetailsStatus.failedOffline);
+    await tester.pump();
+    expect(date, findsOneWidget);
+    expect(offline, findsOneWidget);
+    final retry = Completer<void>();
+    details.orderRetryGate = retry;
+    await tester.tap(find.text('Retry'));
+    await tester.pump();
+    expect(offline, findsNothing);
+    expect(loading, findsOneWidget);
+    retry.complete();
+    await tester.pump();
+    expect(date, findsOneWidget);
+    expect(loading, findsNothing);
+    expect(offline, findsNothing);
   });
 
   testWidgets('external swap heroes debit the amount for the payout rail', (
@@ -424,6 +560,21 @@ void main() {
     }
   });
 
+  testWidgets('the details say refunded only once our refund exists', (
+    tester,
+  ) async {
+    final swap = (refundableSwap().swap as ChainSwap).copyWith(
+      status: SwapStatus.refunded,
+    );
+    await pump(
+      tester,
+      transaction: Transaction(swap: swap),
+      animationsEnabled: false,
+    );
+    expect(find.text('Refund in progress'), findsOneWidget);
+    expect(find.text('Refunded'), findsNothing);
+  });
+
   testWidgets('internal Boltz source row includes the send network fee', (
     tester,
   ) async {
@@ -447,6 +598,39 @@ void main() {
     expect(sheet.rows.map((line) => line.value), ['−17 sats', '−3 sats']);
     expect(sheet.total.label, 'Total fees');
     expect(sheet.total.value, '−20 sats');
+    expect(sheet.rows.map((line) => line.detail), [null, null]);
+    expect(sheet.total.detail, isNull);
+  });
+
+  testWidgets('a Boltz swap names the provider rate and prices every fee', (
+    tester,
+  ) async {
+    final swap = (refundableSwap().swap as ChainSwap).copyWith(
+      status: SwapStatus.pending,
+      sendTxid: null,
+      receiveWalletId: 'destination',
+      paymentAmount: 100000,
+      fees: const SwapFees(lockupFee: 17, claimFee: 23, boltzPercent: 0.25),
+    );
+    await pump(
+      tester,
+      transaction: Transaction(swap: swap),
+      animationsEnabled: false,
+      showAmounts: true,
+      watchFiatAmount: (_, sats) => '$sats.00 CAD',
+    );
+    expect(find.text('290.00 CAD'), findsNothing);
+    await tester.tap(find.textContaining('290 sats'));
+    await tester.pumpAndSettle();
+    final sheet = tester.widget<BullFeeSheet>(find.byType(BullFeeSheet));
+    expect(sheet.rows.map((line) => (line.value, line.detail)), [
+      ('−17 sats', '17.00 CAD'),
+      ('−23 sats', '23.00 CAD'),
+      ('−250 sats', '250.00 CAD'),
+    ]);
+    expect(sheet.rows.last.label, 'Swap fee (0.25%)');
+    expect(sheet.total.detail, '290.00 CAD');
+    expect(sheet.afterTotal.map((line) => line.detail), everyElement(isNull));
   });
 
   testWidgets(
@@ -490,8 +674,8 @@ void main() {
       expect(sheet.rows.map((line) => line.value), ['−27 sats', '−34 sats']);
       expect(sheet.total.value, '−61 sats');
       expect(sheet.afterTotal.map((line) => (line.label, line.value)), [
-        ('Lockup amount', '−1,034 sats'),
-        ('Total debit', '−1,061 sats'),
+        ('Amount sent to swap', '−1,034 sats'),
+        ('Total sent', '−1,061 sats'),
       ]);
     },
   );
@@ -749,10 +933,7 @@ void main() {
           find.byType(BullIdentifierSheet),
         );
         expect(sheet.value, address);
-        expect(
-          sheet.title,
-          extra == null ? 'Unconfidential address' : 'Address',
-        );
+        expect(sheet.title, extra == null ? 'Non-private address' : 'Address');
         await tester.tap(find.text('COPY'));
         // The copy confirmation schedules its own dismissal.
         await tester.pump();
@@ -854,7 +1035,7 @@ void main() {
         );
         final expected = isOrder
             ? BullPaymentNetwork.exchange
-            : BullPaymentNetwork.boltz;
+            : BullPaymentNetwork.lightning;
         for (var frame = 0; frame < 3; frame++) {
           await tester.pump();
           expect(
@@ -927,9 +1108,7 @@ void main() {
       );
       expect(find.byType(AppBar), animated ? findsNothing : findsOneWidget);
       expect(
-        animated
-            ? find.text('PENDING IN THE MEMPOOL')
-            : find.byType(BullDetailsSkeleton),
+        animated ? find.text('PAYMENT SENT') : find.byType(BullDetailsSkeleton),
         findsOneWidget,
       );
       status.emit(TransactionStatusState(animationsEnabled: animated));
@@ -982,7 +1161,7 @@ void main() {
         detailsState: const TransactionDetailsState(),
       );
 
-      expect(find.text('WAITING FOR THE TRANSACTION'), findsOneWidget);
+      expect(find.text('SENDING PAYMENT…'), findsOneWidget);
       expect(completed(tester), 0);
       expect(button('Details'), findsOneWidget);
       await tester.tap(button('Details'));
@@ -1056,8 +1235,8 @@ void main() {
 
       expect(details.loaded, [('tx', 'w1')]);
       expect(completed(tester), 1);
-      expect(find.text('WAITING FOR THE TRANSACTION'), findsNothing);
-      expect(find.text('PENDING IN THE MEMPOOL'), findsOneWidget);
+      expect(find.text('SENDING PAYMENT…'), findsNothing);
+      expect(find.text('PAYMENT SENT'), findsOneWidget);
       // The same scene moves on: no new page, no restart.
       expect(tester.state(find.byType(BullPaymentTransition)), same(scene));
       await tester.pump(const Duration(milliseconds: 50));
@@ -1215,7 +1394,7 @@ void main() {
       ),
     );
     expect(polls, ['w1']);
-    expect(find.text('PENDING IN THE MEMPOOL'), findsOneWidget);
+    expect(find.text('PAYMENT SENT'), findsOneWidget);
     expect(find.text('Could not load transaction'), findsNothing);
   });
 
@@ -1544,12 +1723,20 @@ void main() {
       expect(detailsBody, findsOneWidget);
     });
 
-    testWidgets('a pending recovery action opens on the details', (
+    testWidgets('a pending refund opens on the status, with its button', (
       tester,
     ) async {
       await pump(tester, transaction: refundableSwap());
-      expect(find.byType(BullPaymentTransition), findsNothing);
-      expect(detailsBody, findsOneWidget);
+      expect(find.byType(BullPaymentTransition), findsOneWidget);
+      expect(detailsBody, findsNothing);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is BullButton &&
+              widget.label.toLowerCase() == 'retry refund',
+        ),
+        findsOneWidget,
+      );
     });
 
     for (final animated in [true, false]) {
@@ -1607,22 +1794,149 @@ void main() {
       final transition = find.byType(BullPaymentTransition);
       String status() =>
           tester.widget<BullPaymentTransition>(transition).status;
-      expect(status(), 'Signing');
+      String? firstStep() => tester
+          .widget<BullPaymentTransition>(transition)
+          .progress
+          ?.steps
+          .first;
+      expect(status(), 'Sending your bitcoin…');
       expect(find.byTooltip('Close'), findsNothing);
 
       // Signed and handed to the session: it goes out whatever happens here.
       pending.confirmed(order, payjoinRequested: true);
       await tester.pump();
-      expect(status(), 'Payjoin requested');
+      expect(firstStep(), 'Payjoin setup');
       expect(find.byTooltip('Close'), findsOneWidget);
 
       pending.confirmed(order, payinTxId: 'payin');
       await tester.pump();
-      expect(status(), isNot('Payjoin requested'));
-      expect(
-        tester.widget<BullPaymentTransition>(transition).progress?.completed,
-        1,
+      expect(status(), 'You sold bitcoin');
+    });
+
+    testWidgets('a Lightning voucher is claimed from the status and details', (
+      tester,
+    ) async {
+      for (final query in ['', '?view=details']) {
+        await pump(
+          tester,
+          query: query,
+          detailsState: TransactionDetailsState(
+            transaction: Transaction(
+              order: buyOrder(
+                payout: OrderPayoutStatus.awaitingClaim,
+                method: OrderPaymentMethod.lnUrl,
+              ).copyWith(lnUrl: 'LNURL1'),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(seconds: 1));
+        if (query.isEmpty) {
+          expect(tester.widget<BullButton>(button('Claim')).outlined, isFalse);
+          expect(tester.widget<BullButton>(button('Details')).outlined, isTrue);
+        }
+        await tester.tap(button('Claim'));
+        await tester.pump();
+        expect(_MockActions.claims, 1);
+        expect(details.refreshes, 1);
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    });
+
+    group('an expired order', () {
+      final expired = (sellOrder(
+        payin: OrderPayinStatus.awaitingPayment,
+      ) as SellOrder).copyWith(orderStatus: OrderStatus.expired);
+      Finder button(String label) => find.byWidgetPredicate(
+        (widget) => widget is BullButton && widget.label == label,
       );
+      Future<void> show(
+        WidgetTester tester, {
+        TransactionFailure? failure,
+        String query = '',
+        Object? extra,
+      }) => pump(
+        tester,
+        path: '/transaction/tx',
+        query: query,
+        extra: extra,
+        detailsState: TransactionDetailsState(
+          transaction: Transaction(order: expired),
+          failure: failure,
+        ),
+      );
+
+      testWidgets('offers a new price on its status', (tester) async {
+        await show(tester);
+        await tester.pump(const Duration(seconds: 1));
+        expect(button('Cancel order'), findsNothing);
+        expect(button('Ask about this order'), findsNothing);
+        // The new price is the main action: filled, above an outlined Details.
+        final refresh = button('Refresh exchange rate');
+        expect(tester.widget<BullButton>(refresh).outlined, isFalse);
+        expect(tester.widget<BullButton>(button('Details')).outlined, isTrue);
+        expect(
+          tester.getTopLeft(refresh).dy,
+          lessThan(tester.getTopLeft(button('Details')).dy),
+        );
+        await tester.tap(button('Refresh exchange rate'));
+        await tester.pump();
+        expect(details.orderRefreshes, 1);
+        // Back from the confirm page the order is read again.
+        expect(details.refreshes, 1);
+      });
+
+      testWidgets('a failed refresh shows once, where it was tapped', (
+        tester,
+      ) async {
+        await show(tester);
+        details.orderActionAnswer = const Err(TransactionOrderActionFailure());
+        await tester.pump(const Duration(seconds: 1));
+        await tester.tap(button('Refresh exchange rate'));
+        await tester.pump();
+        expect(details.orderRefreshes, 1);
+        expect(find.text('Oops! Something went wrong'), findsOneWidget);
+        // Nothing opened, so nothing is read again.
+        expect(details.refreshes, 0);
+        await tester.pump(const Duration(seconds: 4));
+        await tester.pumpAndSettle();
+        expect(find.text('Oops! Something went wrong'), findsNothing);
+        expect(button('Refresh exchange rate'), findsOneWidget);
+      });
+
+      testWidgets('with no new price can only be cancelled', (tester) async {
+        await show(
+          tester,
+          failure: const TransactionOrderNotRefreshableFailure(),
+        );
+        for (var i = 0; i < 3; i++) {
+          await tester.pump(const Duration(seconds: 1));
+        }
+        expect(
+          find.textContaining('can no longer be refreshed'),
+          findsOneWidget,
+        );
+        expect(button('Refresh exchange rate'), findsNothing);
+        expect(button('Cancel order'), findsOneWidget);
+      });
+
+      testWidgets('is cancelled from its details, once confirmed', (
+        tester,
+      ) async {
+        await show(tester, query: '?view=details');
+        await tester.pump(const Duration(seconds: 1));
+        expect(button('Refresh exchange rate'), findsNothing);
+        for (final (answer, cancels) in [
+          ('Keep order', 0),
+          ('Cancel order', 1),
+        ]) {
+          await tester.tap(button('Cancel order'));
+          await tester.pumpAndSettle();
+          expect(find.text('Cancel your order?'), findsOneWidget);
+          await tester.tap(button(answer).last);
+          await tester.pumpAndSettle();
+          expect(details.orderCancels, cancels);
+        }
+      });
     });
 
     testWidgets('a pending order follows its flow, then closes on failure', (
@@ -1665,14 +1979,14 @@ void main() {
       // The payin went out before the exchange reports it.
       pending.confirmed(order, payinTxId: 'payin');
       await tester.pump();
-      expect(progress()?.completed, 1);
+      expect(progress()?.completed, 2);
       expect(details.loadedOrders, [order.orderId]);
 
       final received = sellOrder(payin: OrderPayinStatus.completed);
       pending.confirmed(received);
       await tester.pump();
       expect(details.state.transaction?.order, received);
-      expect(progress()?.completed, 2);
+      expect(progress()?.completed, 3);
 
       // Once sent, Close returns to the exchange, not the flow below.
       await tester.tap(find.byTooltip('Close'));
@@ -1912,26 +2226,30 @@ void main() {
   });
 
   group('details view', () {
-    testWidgets('Add note opens an empty sheet and saves only the new note', (
+    testWidgets('Add note opens the labels sheet and adds the typed label', (
       tester,
     ) async {
       await pump(tester, query: '?view=details');
       await tester.tap(button('Add note'));
       await tester.pumpAndSettle();
-      final sheet = find.byType(BullNoteSheet);
+      final sheet = find.byType(BullLabelsSheet);
       expect(sheet, findsOneWidget);
       final input = find.descendant(
         of: sheet,
         matching: find.byType(EditableText),
       );
       expect(tester.widget<EditableText>(input).controller.text, isEmpty);
-      expect(tester.widget<BullButton>(button('Save')).disabled, isTrue);
       await tester.enterText(input, '  December savings  ');
-      await tester.pump();
-      expect(tester.widget<BullButton>(button('Save')).disabled, isFalse);
-      await tester.tap(button('Save'));
+      await tester.testTextInput.receiveAction(TextInputAction.done);
       await tester.pumpAndSettle();
       expect(details.savedNotes, ['December savings']);
+      expect(tester.widget<EditableText>(input).controller.text, isEmpty);
+      expect(
+        find.descendant(of: sheet, matching: find.text('December savings')),
+        findsOneWidget,
+      );
+      await tester.tap(button('Done'));
+      await tester.pumpAndSettle();
       expect(sheet, findsNothing);
     });
 
@@ -1956,6 +2274,9 @@ void main() {
         ),
       );
       expect(find.byType(BullNoteRow), findsNWidgets(2));
+      // Named as the user reads it, as a tag: not its stored code.
+      expect(find.widgetWithText(BullLabelChip, 'Swaps'), findsOneWidget);
+      expect(find.text(LabelSystem.swaps.label), findsNothing);
       final secondNote = find.byKey(const ValueKey(12));
       await tester.ensureVisible(secondNote);
       await tester.tap(
@@ -2445,7 +2766,7 @@ void main() {
         ),
         query: '?walletId=wallet&view=details',
       );
-      expect(find.text('Falling back to a normal payment in'), findsOneWidget);
+      expect(find.text('Switching to a regular payment in'), findsOneWidget);
     });
 
     testWidgets('a receiver payjoin far from its fallback has no countdown', (
@@ -2463,7 +2784,7 @@ void main() {
         ),
         query: '?walletId=wallet&view=details',
       );
-      expect(find.text('Falling back to a normal payment in'), findsNothing);
+      expect(find.text('Switching to a regular payment in'), findsNothing);
     });
 
     testWidgets('a completed receiver payjoin carries no outcome text', (
@@ -2487,7 +2808,59 @@ void main() {
       expect(find.text('Payjoin timed out'), findsNothing);
     });
 
-    testWidgets('a paused sender can retry only from Details', (tester) async {
+    testWidgets('sending without Payjoin is pinned under both views', (
+      tester,
+    ) async {
+      final now = DateTime.now();
+      await pump(
+        tester,
+        transaction: Transaction(
+          payjoin: senderSession(
+            PayjoinStatus.requested,
+            createdAt: now,
+            expiresAt: now.add(const Duration(minutes: 30)),
+          ),
+        ),
+        size: const Size(390, 844),
+        query: '?walletId=wallet&view=status',
+      );
+      final initial = details.state;
+      final pinned = find.descendant(
+        of: find.byType(BullActionStack),
+        matching: button('Send without Payjoin'),
+      );
+      expect(pinned, findsOneWidget);
+      expect(button('Send without Payjoin'), findsOneWidget);
+      final onStatus = tester.getRect(pinned);
+      final viewDetails = tester.getRect(button('Details'));
+      expect(onStatus.size, viewDetails.size);
+      expect(onStatus.bottom, lessThan(viewDetails.top));
+      final scene = find.byType(BullPaymentAnimation);
+      final arranging = tester.getRect(scene);
+      details.emit(
+        TransactionDetailsState(
+          transaction: Transaction(
+            payjoin: senderSession(PayjoinStatus.completed, txId: 'pj'),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(button('Send without Payjoin'), findsNothing);
+      expect(tester.getRect(button('Details')), viewDetails);
+      expect(tester.getRect(scene), arranging);
+      details.emit(initial);
+      await tester.pump();
+      await tester.pump();
+
+      await tester.tap(button('Details'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(pinned, findsOneWidget);
+      expect(tester.widget<BullButton>(pinned).outlined, isTrue);
+    });
+
+    testWidgets('a paused sender can retry from both views', (tester) async {
       final now = DateTime.now();
       await pump(
         tester,
@@ -2513,7 +2886,7 @@ void main() {
       expect(
         find.descendant(
           of: page,
-          matching: find.text('Falling back to a normal payment in'),
+          matching: find.text('Switching to a regular payment in'),
         ),
         findsOneWidget,
       );
@@ -2524,11 +2897,16 @@ void main() {
       await tester.tap(button('Status'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
-      expect(button('Retry'), findsNothing);
+      await tester.tap(button('Try again'));
+      await tester.pump();
+      expect(details.payjoinRetries, 1);
       expect(tester.widget<BullButton>(button('Details')).outlined, isFalse);
       expect(
-        tester.widget<BullActionStack>(find.byType(BullActionStack)).secondary,
-        isEmpty,
+        find.descendant(
+          of: find.byType(BullActionStack),
+          matching: button('Try again'),
+        ),
+        findsOneWidget,
       );
       await tester.tap(button('Details'));
       await tester.pump();
@@ -2536,7 +2914,7 @@ void main() {
 
       await tester.tap(retry);
       await tester.pump();
-      expect(details.payjoinRetries, 1);
+      expect(details.payjoinRetries, 2);
     });
   });
 
@@ -2749,48 +3127,23 @@ void main() {
       await live.loadPreference();
       await tester.pump();
       await tester.pump();
-      await tester.tap(button('Status'));
-      await tester.pump();
       await tester.pump(const Duration(seconds: 2));
 
       final transition = find.byType(BullPaymentTransition);
-      final tag = find.descendant(
-        of: transition,
-        matching: find.text('Payjoin aborted'),
+      BullPaymentTransition animation() => tester.widget(transition);
+      expect(find.text('PAYMENT SENT'), findsOneWidget);
+      expect(
+        find.textContaining('Payjoin failed, so this is a regular payment.'),
+        findsOneWidget,
       );
-      final chip = find.descendant(
-        of: transition,
-        matching: find.text('WITHOUT PAYJOIN'),
-      );
-      final explanation = find.descendant(
-        of: transition,
-        matching: find.text(
-          'The Payjoin did not complete: a standard Bitcoin transaction was broadcast instead.',
-        ),
-      );
-      final visibleStatus = <(String, Color?, int, int)>[];
-      void record(String headline) {
-        expect(find.text(headline), findsOneWidget);
-        final visibleChip = chip.hitTestable().evaluate().firstOrNull?.widget;
-        visibleStatus.add((
-          headline,
-          visibleChip is Text ? visibleChip.style?.color : null,
-          tag.evaluate().length,
-          explanation.hitTestable().evaluate().length,
-        ));
-      }
+      expect(animation().payjoin, isNull);
+      expect(animation().progress?.skippedAt, 1);
 
-      record('PENDING IN THE MEMPOOL');
       observed.add(walletTx('original', confirmed: true));
       await tester.pump();
       await tester.pump();
-      record('CONFIRMED');
-
-      final fallbackColor = PaymentAnimationPalette.standard.broadcast;
-      expect(visibleStatus, [
-        ('PENDING IN THE MEMPOOL', fallbackColor, 0, 1),
-        ('CONFIRMED', fallbackColor, 0, 1),
-      ]);
+      expect(find.text('PAYMENT CONFIRMED'), findsOneWidget);
+      expect(animation().progress?.skippedAt, 1);
     });
 
     testWidgets('a late confirmation settles the open view and stops polling', (

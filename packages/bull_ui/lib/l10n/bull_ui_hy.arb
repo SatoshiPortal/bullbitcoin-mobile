@@ -6,7 +6,7 @@
   "copiedToClipboard": "Պատճենվեց սեղմատախտակին",
   "txDetailsShare": "Կիսվել",
   "viewerViewInExplorer": "Դիտել հետախույզում",
-  "txDetailsLockupNetworkFee": "Կողպման ցանցային վճար",
+  "txDetailsLockupNetworkFee": "Ցանցի վճար փոխանակման համար",
   "importWalletBitBox": "BitBox02",
   "importWalletBitBoxNova": "BitBox02 Nova",
   "importWalletTitle": "Ավելացնել նոր դրամապանակ",
@@ -43,5 +43,8 @@
   "merchantMapRetry": "Կրկին փորձել",
   "merchantMapSearchHint": "Որոնել վայրեր",
   "copyDialogButton": "Պատճենել",
-  "sendErrorAmountBelowDust": "Գումարը ցածր է այս գործարքի համար թույլատրելի նվազագույնից։"
+  "sendErrorAmountBelowDust": "Գումարը ցածր է այս գործարքի համար թույլատրելի նվազագույնից։",
+  "filters": "Զտիչներ",
+  "filtersReset": "Վերակայել",
+  "filtersAll": "Բոլորը"
 }

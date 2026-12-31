@@ -27,6 +27,7 @@ import '../../../support/preferences_database.dart';
 import '../support/balance_startup.dart';
 import '../support/overview_home_harness.dart'
     show
+        offlineElectrumCheck,
         FakeAmountDisplayPreferences,
         FakeHomeSync,
         FakeOngoingSwaps,
@@ -225,6 +226,7 @@ void main() {
         readBackupWarning: () async => null,
         readPhysicalBackup: (_) async => true,
         proxyNeedsAttention: () async => false,
+        checkElectrumServer: offlineElectrumCheck,
         silentHome: SilentHomeObservation(silent),
         syncStarted: started.stream,
         syncFinished: finished.stream,
@@ -299,6 +301,7 @@ void main() {
         readBackupWarning: () async => null,
         readPhysicalBackup: (_) async => true,
         proxyNeedsAttention: () async => false,
+        checkElectrumServer: offlineElectrumCheck,
         silentHome: SilentHomeObservation(silent),
         syncStarted: started.stream,
         syncFinished: finished.stream,

@@ -50,6 +50,9 @@ extension SendReviewState on SendState {
         funding: funding,
         networkFee: networkFee,
         fees: swap?.fees,
+        providerPercent: order == null
+            ? state.boltzSendSwap?.fees?.boltzPercent
+            : null,
       );
     }
 
@@ -116,6 +119,7 @@ final class SendReview {
             sats: sats,
           ),
       ],
+      providerFeePercent: amounts.providerFeePercent,
       feePriority: feePriority,
       walletLabel: wallet?.displayLabel(context),
       recipients: [

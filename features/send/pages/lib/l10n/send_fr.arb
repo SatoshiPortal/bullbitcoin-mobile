@@ -26,6 +26,7 @@
   "broadcastSignedTxPasteHint": "Coller un PSBT ou un HEX de transaction",
   "broadcastSignedTxCameraButton": "Caméra",
   "broadcastSignedTxPushTxButton": "PushTx",
+  "broadcastSignedTxSent": "Envoyé",
   "broadcastSignedTxDoneButton": "Terminé",
   "broadcastSignedTxNfcTitle": "NFC",
   "coreScreensAmountLabel": "Montant",
@@ -282,8 +283,8 @@
   "txDetailsLoading": "Chargement",
   "transactionDetailLabelTransactionId": "ID de transaction",
   "sendReviewFees": "Frais",
-  "sendTotalDebited": "Débit total",
-  "sendReviewEstimatedDebit": "Débit total estimé",
+  "sendReviewTotalToSend": "Total à envoyer",
+  "sendReviewEstimatedTotalToSend": "Total estimé à envoyer",
   "sendReviewEstimatedFees": "Total estimé des frais",
   "sendReviewOriginalFee": "Frais de la transaction d’origine",
   "sendReviewSenderFee": "Part des frais de l’expéditeur",
@@ -316,5 +317,6 @@
   "sendSubSatVbyteWarning": "Les transactions à moins de 1 sat/vo peuvent prendre plus de temps à se confirmer et ne pas se propager à tous les nœuds.",
   "silentClearButton": "Effacer",
   "silentScan": "Analyser",
-  "sendErrorAmountBelowDust": "Le montant est inférieur au minimum autorisé pour cette transaction."
+  "sendErrorAmountBelowDust": "Le montant est inférieur au minimum autorisé pour cette transaction.",
+  "transactionDetailLabelTransferFeeWithRate": "Frais d'échange ({rate})"
 }

@@ -160,14 +160,6 @@
   "@coinsLabels": {
     "description": "Label for the labels filter section"
   },
-  "coinsReset": "إعادة تعيين",
-  "@coinsReset": {
-    "description": "Reset filters button in the sort & filter sheet"
-  },
-  "coinsApply": "تطبيق",
-  "@coinsApply": {
-    "description": "Apply filters button in the sort & filter sheet"
-  },
   "coinsSelectedCount": "{count, plural, zero{لم يتم التحديد} one{تم تحديد عنصر واحد} two{تم تحديد عنصرين} few{تم تحديد {count} عناصر} many{تم تحديد {count} عنصرًا} other{تم تحديد {count} عنصر}}",
   "@coinsSelectedCount": {
     "description": "Selection count in the selection app bar / action bar",
@@ -294,5 +286,6 @@
   "coinsClose": "اقترب",
   "coinsCancel": "إلغاء",
   "coinsAddressCopied": "العنوان المنسخ من لوح مشبك",
-  "coinsStatusConfirmed": "تم تأكيدها"
+  "coinsStatusConfirmed": "تم تأكيدها",
+  "coinsLabel": "تسمية"
 }

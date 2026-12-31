@@ -87,5 +87,12 @@
   "bip329LabelsTitle": "برچسب های BIP30",
   "@bip329LabelsTitle": {
     "description": "Title for BIP329 labels page"
-  }
+  },
+  "labelsManageTitle": "برچسب‌ها",
+  "labelsNewLabelHint": "برچسب جدید",
+  "labelsAdd": "افزودن",
+  "labelsDone": "انجام شد",
+  "labelsYourLabels": "برچسب‌های شما",
+  "labelsChangeFailed": "برچسب ذخیره نشد. دوباره تلاش کنید.",
+  "labelsRemoveLabel": "حذف {label}"
 }

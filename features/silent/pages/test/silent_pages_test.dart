@@ -144,6 +144,16 @@ void main() {
         'sp1qdemo-page-test-invalid',
       );
       expect(find.bySemanticsLabel('QR Code'), findsOneWidget);
+      expect(find.byIcon(BullIcons.contentCopy), findsNothing);
+      await tester.tap(find.bySemanticsLabel('sp1qdemo-page-test-invalid'));
+      await tester.pumpAndSettle();
+      final sheet = find.byType(BullIdentifierSheet);
+      expect(
+        tester.widget<BullIdentifierSheet>(sheet).value,
+        'sp1qdemo-page-test-invalid',
+      );
+      Navigator.of(tester.element(sheet)).pop();
+      await tester.pumpAndSettle();
       await tester.tap(
         find.bySemanticsLabel(RegExp('Taproot', caseSensitive: false)),
       );

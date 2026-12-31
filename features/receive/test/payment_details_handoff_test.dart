@@ -16,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork, ScriptType;
 import 'package:receive/receive.dart';
 import 'package:receive/src/domain/usecases/poll_receive_wallet_usecase.dart';
+import 'package:receive/src/widgets/receive_advanced_settings.dart';
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
 import 'package:receive/src/receive_router.dart';
 import 'package:receive/src/widgets/receive_request_amount.dart';
@@ -177,10 +178,12 @@ void main() {
     expect(find.byType(ReceiveScaffoldPage), findsOneWidget);
     expect(find.byType(ReceiveQrPage), findsOneWidget);
     // The amount to request opens from a shared row under "More options"
-    // (prototype `r-btc-more`), not a field on the QR screen.
+    // (prototype `r-btc-more`), after the private label.
     expect(find.byType(BullMoreOptionsLink), findsOneWidget);
+    final page = tester.widget<ReceiveQrPage>(find.byType(ReceiveQrPage));
+    expect(page.amountInput, isNull);
     expect(
-      tester.widget<ReceiveQrPage>(find.byType(ReceiveQrPage)).amountInput,
+      (page.advancedSettings! as ReceiveAdvancedSettings).amount,
       isA<ReceiveRequestAmountField>(),
     );
   });

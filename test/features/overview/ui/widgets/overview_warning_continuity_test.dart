@@ -28,14 +28,20 @@ void main() {
     await tester.runAsync(() async {
       await h.mount();
       h.source.publish(
-        snapshot(OverviewCatalogueStatus.ready, [homeWallet('btc')]),
+        snapshot(OverviewCatalogueStatus.ready, [
+          homeWallet('btc', isDefault: true),
+        ]),
       );
       await flushEvents();
-      h.emitElectrum(
-        WalletKey(id: 'btc', network: BitcoinNetwork.regtest),
-        isLiquid: false,
-        success: false,
-      );
+      for (final runId in [1, 2]) {
+        h.emitElectrum(
+          WalletKey(id: 'btc', network: BitcoinNetwork.regtest),
+          isLiquid: false,
+          success: false,
+          runId: runId,
+        );
+        await flushEvents();
+      }
       await flushEvents();
     });
     final destinations = <HomeWarningDestination>[];

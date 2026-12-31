@@ -160,14 +160,6 @@
   "@coinsLabels": {
     "description": "Label for the labels filter section"
   },
-  "coinsReset": "Reset",
-  "@coinsReset": {
-    "description": "Reset filters button in the sort & filter sheet"
-  },
-  "coinsApply": "Apply karo",
-  "@coinsApply": {
-    "description": "Apply filters button in the sort & filter sheet"
-  },
   "coinsSelectedCount": "{count, plural, =0{{count} chune gaye} one{{count} chuna gaya} other{{count} chune gaye}}",
   "@coinsSelectedCount": {
     "description": "Selection count in the selection app bar / action bar",
@@ -294,5 +286,6 @@
   "coinsClose": "Band Karo",
   "coinsCancel": "Cancel",
   "coinsAddressCopied": "Address clipboard mein copy ho gaya",
-  "coinsStatusConfirmed": "Confirmed"
+  "coinsStatusConfirmed": "Confirmed",
+  "coinsLabel": "Label"
 }

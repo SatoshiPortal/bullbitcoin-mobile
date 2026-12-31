@@ -84,5 +84,9 @@
   "receiveSwapId": "兑换 ID",
   "receiveTitle": "收 款",
   "receiveTotalFee": "共计",
-  "viewerTapToCopy": "点击复制"
+  "viewerTapToCopy": "点击复制",
+  "receivePrivateLabel": "私人标签",
+  "receiveRecipientMessage": "私人标签",
+  "receiveRecipientMessageHint": "可选，仅您可见",
+  "receiveLabelsAdd": "添加"
 }

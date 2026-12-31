@@ -125,7 +125,7 @@ void main() {
       find.text('Notifications are blocked in system settings.'),
       findsOneWidget,
     );
-    await tester.tap(find.text('Open system settings'));
+    await tester.tap(find.text('OPEN SYSTEM SETTINGS'));
     await tester.pumpAndSettle();
     expect(preferences.settingsOpened, 1);
 

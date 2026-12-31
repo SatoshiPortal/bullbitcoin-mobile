@@ -11,7 +11,7 @@
   "copiedToClipboard": "Αντιγράφηκε στο πρόχειρο",
   "txDetailsShare": "Κοινοποίηση",
   "viewerViewInExplorer": "Προβολή στον εξερευνητή",
-  "txDetailsLockupNetworkFee": "Χρέωση δικτύου κλειδώματος",
+  "txDetailsLockupNetworkFee": "Χρέωση δικτύου προς την ανταλλαγή",
   "importWalletBitBox": "BitBox02",
   "importWalletBitBoxNova": "BitBox02 Nova",
   "importWalletTitle": "Προσθέστε ένα νέο πορτοφόλι",
@@ -106,5 +106,8 @@
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
   },
-  "sendErrorAmountBelowDust": "Το ποσό είναι μικρότερο από το ελάχιστο επιτρεπόμενο για αυτή τη συναλλαγή."
+  "sendErrorAmountBelowDust": "Το ποσό είναι μικρότερο από το ελάχιστο επιτρεπόμενο για αυτή τη συναλλαγή.",
+  "filters": "Φίλτρα",
+  "filtersReset": "Επαναφορά",
+  "filtersAll": "Όλα όλα"
 }

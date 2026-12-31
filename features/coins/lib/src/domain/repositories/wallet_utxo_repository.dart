@@ -25,6 +25,23 @@ abstract interface class WalletUtxoRepository {
     required List<Outpoint> outpoints,
   });
 
+  /// Gives each of [outpoints] the private [label], attributed to [walletId],
+  /// next to the labels it already has. A coin that has it keeps one copy.
+  @useResult
+  Future<Result<void, CoinsFailure>> addOutputLabel({
+    required String walletId,
+    required List<Outpoint> outpoints,
+    required String label,
+  });
+
+  /// Takes the private [label] off each of [outpoints], every copy of it, and
+  /// leaves their other labels as they are.
+  @useResult
+  Future<Result<void, CoinsFailure>> removeOutputLabel({
+    required List<Outpoint> outpoints,
+    required String label,
+  });
+
   /// Returns every frozen outpoint across all wallets.
   ///
   /// Freeze is matched by outpoint, not by wallet: an outpoint is globally

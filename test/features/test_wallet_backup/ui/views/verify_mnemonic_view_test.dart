@@ -9,7 +9,7 @@ import 'dart:io';
 import '../../../../support/inventory_fixture.dart';
 
 import 'package:bull_ui/bull_ui.dart'
-    show BullBrandAssets, BullButton, BullMnemonicWordsShimmer, BullPinPad;
+    show BullButton, BullMnemonicWordsShimmer, BullPinPad;
 
 import 'package:access/access.dart';
 import 'package:access/setup.dart';
@@ -233,12 +233,7 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: BlocProvider<TestWalletBackupBloc>.value(
             value: bloc,
-            child:
-                screen ??
-                VerifyMnemonicView(
-                  onTestSucceeded: (_) {},
-                  successImage: BullBrandAssets.success,
-                ),
+            child: screen ?? VerifyMnemonicView(onTestSucceeded: (_) {}),
           ),
         ),
       );
@@ -290,13 +285,7 @@ void main() {
     stubSecret(_secretA);
     bloc.seed(TestWalletBackupState(wallets: [wallet], selectedWallet: wallet));
 
-    await pumpScreen(
-      tester,
-      screen: ShowMnemonicView(
-        onTestSucceeded: (_) {},
-        successImage: BullBrandAssets.success,
-      ),
-    );
+    await pumpScreen(tester, screen: ShowMnemonicView(onTestSucceeded: (_) {}));
     await tester.pump();
     String? title() =>
         (tester.widget<AppBar>(find.byType(AppBar)).title as Text).data;
@@ -369,14 +358,14 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.enterText(find.byType(TextField), 'Mixed');
     final incorrectPassphrase = find.text('Incorrect passphrase.');
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.text('CONTINUE'));
     await flush(tester, until: incorrectPassphrase.tryEvaluate);
     expect(incorrectPassphrase, findsOneWidget);
     expect(completeUsecase.calls, 0);
 
     final success = find.byType(BackupTestSuccessView);
     await tester.enterText(find.byType(TextField), ' Mixed ');
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.text('CONTINUE'));
     await flush(tester, until: success.tryEvaluate);
     expect(success, findsOneWidget);
     expect(completeUsecase.calls, 1);
@@ -481,10 +470,7 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: BlocProvider<TestWalletBackupBloc>.value(
           value: bloc,
-          child: ShowMnemonicView(
-            successImage: BullBrandAssets.success,
-            onTestSucceeded: (_) {},
-          ),
+          child: ShowMnemonicView(onTestSucceeded: (_) {}),
         ),
       ),
     );
@@ -784,10 +770,7 @@ void main() {
     await drainSnackBar(tester);
   });
 
-  Widget showScreen() => ShowMnemonicView(
-    onTestSucceeded: (_) {},
-    successImage: BullBrandAssets.success,
-  );
+  Widget showScreen() => ShowMnemonicView(onTestSucceeded: (_) {});
 
   testWidgets('backup screen ends the spinner when the wallets fail to load', (
     tester,

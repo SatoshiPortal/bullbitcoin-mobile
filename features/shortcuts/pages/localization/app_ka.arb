@@ -1,8 +1,6 @@
 {
   "title": "მალსახმობები",
   "payCaption": "ანგარიშები, საბანკო ანგარიშები, SINPE, e-Transfer",
-  "sellCaption": "ბიტკოინი ნაღდ ფულზე",
   "transferCaption": "შენს საფულეებს შორის",
-  "exchangeCaption": "ბალანსი, შეკვეთები, განმეორებითი ყიდვა",
-  "newCount": "{count} ახალი"
+  "exchangeCaption": "ბალანსი, შეკვეთები, განმეორებითი ყიდვა"
 }

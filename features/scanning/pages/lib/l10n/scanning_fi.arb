@@ -27,5 +27,8 @@
   "nfcFailed": "Hups! Jotain meni pieleen",
   "nfcInvalidData": "Tuettua NFC-dataa ei löytynyt",
   "broadcastSignedTxColdcardNfcSheetTitle": "Napauta Coldcard-laitettasi vastaanottaaksesi allekirjoitetun transaktion NFC:llä",
-  "importColdcardScanNfcSheetTitle": "Napauta {deviceName}-laitettasi tuodaksesi lompakon kuvauksen (descriptor) NFC:llä"
+  "importColdcardScanNfcSheetTitle": "Napauta {deviceName}-laitettasi tuodaksesi lompakon kuvauksen (descriptor) NFC:llä",
+  "qrScanGallery": "Skannaa kuva galleriasta",
+  "qrScanTorch": "Taskulamppu",
+  "qrScanSwitchCamera": "Vaihda kameraa"
 }

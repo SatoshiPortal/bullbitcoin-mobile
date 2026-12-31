@@ -9,7 +9,6 @@
   "paymentNetworkArk": "ARK // ROUND",
   "paymentNetworkArkExit": "ARK // SALIDA UNILATERAL",
   "paymentNetworkBoltz": "BOLTZ // SWAP",
-  "paymentNetworkPayjoin": "PAYJOIN // BIP 77",
   "paymentNetworkExchange": "EXCHANGE",
   "paymentNodeFiatBalance": "SALDO FIAT",
   "paymentNodeBank": "BANCO",
@@ -71,7 +70,7 @@
   "txDetailsShare": "Compartir",
   "viewerViewInExplorer": "Ver en explorador",
   "sendBalance": "Saldo",
-  "txDetailsLockupNetworkFee": "Comisión de red de bloqueo",
+  "txDetailsLockupNetworkFee": "Comisión de red al intercambio",
   "amountHiddenSemantics": "Importe oculto",
   "importWalletBitBox": "BitBox",
   "importWalletBitBoxNova": "BitBox Nova",
@@ -134,5 +133,9 @@
   },
   "merchantMapSearchHint": "Buscar lugares",
   "copyDialogButton": "Copiar",
-  "sendErrorAmountBelowDust": "El importe es inferior al mínimo permitido para esta transacción."
+  "sendErrorAmountBelowDust": "El importe es inferior al mínimo permitido para esta transacción.",
+  "paymentTagPayjoin": "Payjoin",
+  "filters": "Filtros",
+  "filtersReset": "Restablecer",
+  "filtersAll": "Todas"
 }

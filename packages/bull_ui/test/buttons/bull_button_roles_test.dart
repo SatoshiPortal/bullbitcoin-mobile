@@ -38,7 +38,7 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull);
-    await tester.tap(find.text('Retry'));
+    await tester.tap(find.text('RETRY'));
     expect(taps, 1);
   });
   testWidgets('a loading button is disabled and shows a line, not a spinner', (
@@ -54,7 +54,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Send'), warnIfMissed: false);
+    await tester.tap(find.text('SEND'), warnIfMissed: false);
     expect(taps, 0);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
@@ -62,7 +62,7 @@ void main() {
     await tester.pumpWidget(
       wrapWithTheme(BullButton.primary(label: 'Send', onPressed: () => taps++)),
     );
-    await tester.tap(find.text('Send'));
+    await tester.tap(find.text('SEND'));
     expect(taps, 1);
     expect(find.byType(LinearProgressIndicator), findsNothing);
   });
@@ -85,8 +85,8 @@ void main() {
         ),
       ),
     );
-    final activeScope = find.widgetWithText(BullButton, 'Copy invoice');
-    final disabledScope = find.widgetWithText(BullButton, 'Unavailable');
+    final activeScope = find.widgetWithText(BullButton, 'COPY INVOICE');
+    final disabledScope = find.widgetWithText(BullButton, 'UNAVAILABLE');
     BoxDecoration decoration(Finder scope) =>
         tester
                 .widget<Container>(
@@ -114,9 +114,9 @@ void main() {
           .onTap,
       isNull,
     );
-    await tester.tap(find.text('Unavailable'), warnIfMissed: false);
+    await tester.tap(find.text('UNAVAILABLE'), warnIfMissed: false);
     expect(taps, 0);
-    await tester.tap(find.text('Copy invoice'));
+    await tester.tap(find.text('COPY INVOICE'));
     expect(taps, 1);
   });
 
@@ -163,7 +163,10 @@ void main() {
                   .widget<Container>(
                     find
                         .descendant(
-                          of: find.widgetWithText(BullButton, label),
+                          of: find.widgetWithText(
+                            BullButton,
+                            label.toUpperCase(),
+                          ),
                           matching: find.byType(Container),
                         )
                         .first,
@@ -187,7 +190,7 @@ void main() {
         ('Confirm', colors.onPrimary),
         ('Cancel', colors.text),
       ]) {
-        final scope = find.widgetWithText(BullButton, label);
+        final scope = find.widgetWithText(BullButton, label.toUpperCase());
         expect(
           tester
               .widget<BullText>(

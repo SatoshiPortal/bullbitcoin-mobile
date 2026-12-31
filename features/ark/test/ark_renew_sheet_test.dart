@@ -44,7 +44,7 @@ Future<Future<ArkRenewOutcome?>> open(
       ),
     ),
   );
-  await tester.tap(find.text('Open'));
+  await tester.tap(find.text('OPEN'));
   await tester.pumpAndSettle();
   return outcome;
 }
@@ -53,7 +53,7 @@ BullButton sheetButton(WidgetTester tester, String label) =>
     tester.widget<BullButton>(
       find.descendant(
         of: find.byType(ArkRenewSheet),
-        matching: find.widgetWithText(BullButton, label),
+        matching: find.widgetWithText(BullButton, label.toUpperCase()),
       ),
     );
 
@@ -99,7 +99,7 @@ void main() {
     final r = Rig();
     await r.ready();
     final outcome = await open(tester, r.cubit);
-    await tester.tap(find.text('Cancel'));
+    await tester.tap(find.text('CANCEL'));
     await tester.pumpAndSettle();
     expect(find.byType(ArkRenewSheet), findsNothing);
     expect(await outcome, isNull);
@@ -135,7 +135,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(ArkRenewSheet),
-        matching: find.widgetWithText(BullButton, 'Renew'),
+        matching: find.widgetWithText(BullButton, 'RENEW'),
       ),
       findsNothing,
     );

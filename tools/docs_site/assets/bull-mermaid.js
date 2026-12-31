@@ -9,7 +9,7 @@
       securityLevel: 'strict',
       theme: 'base',
       fontFamily: '"Golos Text", system-ui, -apple-system, sans-serif',
-      flowchart: { useMaxWidth: false, htmlLabels: true },
+      flowchart: { useMaxWidth: false },
       themeVariables: dark
         ? {
             darkMode: true,

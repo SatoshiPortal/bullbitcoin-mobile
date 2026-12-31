@@ -493,7 +493,7 @@ class BackupMetadataFirstBackupView extends StatelessWidget {
         onBack: null,
         children: [
           BackupOutcome(
-            icon: BullIcons.checkCircle,
+            icon: BullIcons.backup,
             title: l10n.successTitle,
             text: l10n.successText(place, verifiedAt ?? ''),
           ),

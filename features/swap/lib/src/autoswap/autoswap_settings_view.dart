@@ -1,6 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:swap_pages/swap_pages.dart' show AutoSwapSettingsPage;
-import 'package:flutter/widgets.dart' show AssetImage;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:swaps/swaps.dart';
@@ -92,7 +91,7 @@ class _AutoSwapSettingsViewState extends State<AutoSwapSettingsView> {
                 (
                   value: wallet.id,
                   name: wallet.swapWalletLabel(context),
-                  logo: const AssetImage('assets/logos/bitcoin.png'),
+                  kind: BullWalletBadgeKind.bitcoin,
                 ),
             ],
             value: state.selectedBitcoinWalletId,

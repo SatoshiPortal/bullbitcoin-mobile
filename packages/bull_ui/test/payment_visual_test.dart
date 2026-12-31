@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'dart:typed_data';
 
@@ -15,6 +16,7 @@ Future<ByteData> raster(
   BullAppSetupScene? setup,
   BullPaymentPhase phase = BullPaymentPhase.sending,
   double elapsed = 1,
+  double? sentElapsed,
 }) async {
   final recorder = ui.PictureRecorder();
   PaymentScenes().paint(
@@ -28,6 +30,7 @@ Future<ByteData> raster(
     springRoll: 0,
     palette: PaymentAnimationPalette.standard,
     framed: framed,
+    sentElapsed: sentElapsed,
     setup: network == BullPaymentNetwork.appSetup
         ? setup ?? BullAppSetupScene(owners: const [], phases: const [])
         : null,
@@ -123,15 +126,15 @@ void main() {
       );
       // Sample inside the faces in the painter's 336 × 696 coordinate system.
       int light(ByteData d, int x, int y) => pixel(d, x, y) & 0xff;
-      final crown = await frame(.60);
+      final crown = await frame(.465);
       for (final x in [141, 168, 198]) {
         expect(light(crown, x, 217), greaterThan(210));
       }
       for (final x in [117, 226]) {
         expect(light(crown, x, 230), lessThan(45));
       }
-      final pillars = await frame(1.295);
-      final settled = await frame(1.72);
+      final pillars = await frame(1.005);
+      final settled = await frame(1.335);
       for (final x in [59, 277]) {
         expect(light(pillars, x, 308), greaterThan(220));
         expect(light(pillars, x, 350), greaterThan(220));
@@ -143,12 +146,11 @@ void main() {
       expect(light(pillars, 168, 300), lessThan(80));
       expect(light(settled, 168, 300), greaterThan(100));
       expect(light(settled, 168, 322), lessThan(40));
-      final peak = await frame(1.855);
-      final held = await frame(2.50);
+      final peak = await frame(1.44);
+      final held = await frame(1.95);
       expect(light(peak, 179, 322), greaterThan(light(held, 179, 322) + 25));
       expect(light(held, 168, 322), greaterThan(220));
       expect(debugSetupGeometry, isNotNull);
-      expect(debugSetupGeometry?.badge, isNull);
     },
   );
 
@@ -160,8 +162,7 @@ void main() {
     expect(p.broadcast, AppColors.dark.warning);
     expect(p.gray, AppColors.dark.textMuted);
     expect(p.liquid, AppColors.dark.liquidTeal);
-    expect(p.failure, AppColors.dark.primary);
-    expect(p.failure, const Color(0xFFC50909));
+    expect(p.failure, AppColors.dark.error);
     expect(p.success, AppColors.dark.success);
     expect(p.grid, p.foreground.withValues(alpha: .15));
   });
@@ -172,7 +173,7 @@ void main() {
     expect(p.lightning, const Color(0xFFFFD84A));
     expect(p.ark, const Color(0xFF6D9BFF));
     expect(p.boltz, const Color(0xFFB38CFF));
-    expect(p.payjoin, const Color(0xFFE86BD8));
+    expect(p.payjoin, const Color(0xFF9BE3FF));
     expect(p.tor, const Color(0xFFA07CCC));
   });
 
@@ -210,6 +211,28 @@ void main() {
     expect(pixel(d, 335, 300), 0x000000, reason: 'right of the frame');
   });
 
+  testWidgets('liquid turns teal once sent, and only then', (tester) async {
+    Future<int> tealest({double? sentElapsed}) async {
+      final d = await raster(
+        tester,
+        network: BullPaymentNetwork.liquid,
+        elapsed: 3,
+        sentElapsed: sentElapsed,
+      );
+      var best = 0;
+      for (var y = 400; y <= 445; y++) {
+        for (var x = 170; x <= 280; x++) {
+          final i = (y * 336 + x) * 4;
+          best = math.max(best, d.getUint8(i + 1) - d.getUint8(i));
+        }
+      }
+      return best;
+    }
+
+    expect(await tealest(), lessThan(0x10));
+    expect(await tealest(sentElapsed: 3), greaterThan(0x30));
+  });
+
   for (final tilt in [.37, -.37]) {
     testWidgets('liquid fills both bottom corners of the gauge at tilt $tilt', (
       tester,
@@ -241,7 +264,8 @@ void main() {
         var best = 0;
         for (var y = 425; y <= 445; y++) {
           for (var x = x0; x <= x1; x++) {
-            final i = (y * 336 + x) * 4;
+            // The confirmed liquid is teal: its green channel is the bright one.
+            final i = (y * 336 + x) * 4 + 1;
             if (d.getUint8(i) > best) best = d.getUint8(i);
           }
         }

@@ -8,7 +8,7 @@ import 'package:bull_ark/src/domain/usecases/request_ark_receive_usecase.dart';
 import 'package:bull_ark/src/presentation/ark_receive_cubit.dart';
 import 'package:bull_ark/src/views/ark_receive_view.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullAddressCard, BullAmountSnapshot, BullButton, BullQrCode;
+    show BullTextLink, BullAmountSnapshot, BullButton, BullQrCode;
 import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -200,7 +200,7 @@ void main() {
       await tester.pumpWidget(app(ArkReceiveView(cubit: cubit)));
       await tester.pumpAndSettle();
       expect(find.text('Ark is unavailable. Try again.'), findsOneWidget);
-      expect(find.byType(BullAddressCard), findsNothing);
+      expect(find.byType(BullTextLink), findsNothing);
       expect(find.byType(BullQrCode), findsNothing);
       expect(client.calls, ['receive']);
     },

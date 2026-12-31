@@ -160,14 +160,6 @@
   "@coinsLabels": {
     "description": "Label for the labels filter section"
   },
-  "coinsReset": "بازنشانی",
-  "@coinsReset": {
-    "description": "Reset filters button in the sort & filter sheet"
-  },
-  "coinsApply": "اعمال",
-  "@coinsApply": {
-    "description": "Apply filters button in the sort & filter sheet"
-  },
   "coinsSelectedCount": "{count, plural, =1{{count} انتخاب‌شده} other{{count} انتخاب‌شده}}",
   "@coinsSelectedCount": {
     "description": "Selection count in the selection app bar / action bar",
@@ -294,5 +286,6 @@
   "coinsClose": "نزدیک",
   "coinsCancel": "لغو",
   "coinsAddressCopied": "آدرس کپی شده برای Clipboard",
-  "coinsStatusConfirmed": "تایید"
+  "coinsStatusConfirmed": "تایید",
+  "coinsLabel": "برچسب"
 }

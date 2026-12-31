@@ -8,6 +8,7 @@ import 'exchange_environment.dart';
 enum FinancialWriteKind {
   orderCreate,
   orderConfirm,
+  orderCancel,
   payin,
   accelerate,
   dcaCreate,

@@ -4,6 +4,7 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:bull_exchange/src/buy/presentation/buy_flow.dart';
 import 'package:bull_exchange/src/buy/presentation/buy_payjoin.dart';
 import 'package:bull_exchange/src/exchange_answers.dart';
+import 'package:bull_exchange/src/exchange_payout_wallet_choices.dart';
 import 'package:bull_exchange/src/exchange_payout_wallets.dart';
 import 'package:bull_exchange/src/payin/outcome_watch_runner.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
@@ -60,7 +61,6 @@ BuyFlowCalls buyFlowCallsOf(
 ) {
   final orders = exchange.orders(session.environment);
   final bitcoin = BitcoinNetwork.fromName(session.environment.name);
-  final liquid = LiquidNetwork.fromName(session.environment.name);
   // The wallets offered, by id: a receive address is only ever read from a
   // wallet the flow listed.
   final registrations = <String, WalletRegistration>{};
@@ -89,32 +89,15 @@ BuyFlowCalls buyFlowCallsOf(
   };
 
   Future<List<BuyPayoutWallet>?> wallets() async {
-    final listed = <BuyPayoutWallet>[];
-    for (final network in <Network>[bitcoin, liquid]) {
-      switch (await services.payouts.walletsForNetwork(network)) {
-        case Ok(:final value):
-          for (final wallet in value.wallets) {
-            if (wallet.network != network) continue;
-            registrations[wallet.id] = wallet;
-            listed.add(
-              BuyPayoutWallet(
-                walletId: wallet.id,
-                rail: network is LiquidNetwork
-                    ? BtcNetwork.liquid
-                    : BtcNetwork.bitcoin,
-                label: wallet.label,
-                isDefault: wallet.isDefault,
-                canPayjoin:
-                    network is BitcoinNetwork &&
-                    wallet.signer == WalletSigner.local,
-              ),
-            );
-          }
-        case Err():
-          return null;
-      }
+    final choices = await listExchangePayoutWallets(
+      services.payouts,
+      session.environment,
+    );
+    if (choices == null) return null;
+    for (final (:wallet, :registration) in choices) {
+      registrations[wallet.walletId] = registration;
     }
-    return listed;
+    return [for (final choice in choices) choice.wallet];
   }
 
   return (
@@ -217,14 +200,14 @@ BuyFlowCalls buyFlowCallsOf(
       }
     },
     findCreated: (request, sentAt) async {
-      switch (await orders.getOrders(type: OrderType.buy)) {
-        case Ok(:final value):
-          final found = findCreatedOrder(request.sent, sentAt, value);
-          if (found is! BuyOrder) return const ReadMissing();
+      switch (await orders.findCreatedOrder(request.sent, sentAt)) {
+        case Ok(value: final BuyOrder found):
           if (bip21ByRequest[request] case final bip21?) {
             bip21ByOrder[found.orderId] = bip21;
           }
           return ReadGot(withBip21(found));
+        case Ok():
+          return const ReadMissing();
         case Err(:final failure):
           return readOfExchangeFailure(failure);
       }

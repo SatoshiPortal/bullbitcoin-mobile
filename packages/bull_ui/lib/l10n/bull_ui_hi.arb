@@ -12,7 +12,7 @@
   "copiedToClipboard": "क्लिपबोर्ड पर कॉपी किया गया",
   "txDetailsShare": "शेयर करें",
   "viewerViewInExplorer": "एक्सप्लोरर में देखें",
-  "txDetailsLockupNetworkFee": "लॉक करने का नेटवर्क शुल्क",
+  "txDetailsLockupNetworkFee": "स्वैप का नेटवर्क शुल्क",
   "importWalletBitBox": "बिटबॉक्स02",
   "importWalletBitBoxNova": "बिटबॉक्स02 Nova",
   "importWalletTitle": "एक नया वॉलेट जोड़ें",
@@ -107,5 +107,8 @@
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
   },
-  "sendErrorAmountBelowDust": "राशि इस लेन-देन के लिए अनुमत न्यूनतम राशि से कम है।"
+  "sendErrorAmountBelowDust": "राशि इस लेन-देन के लिए अनुमत न्यूनतम राशि से कम है।",
+  "filters": "फ़िल्टर",
+  "filtersReset": "रीसेट करें",
+  "filtersAll": "सभी"
 }

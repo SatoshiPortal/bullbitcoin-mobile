@@ -1,6 +1,7 @@
 import 'package:primitives/primitives.dart';
 import 'package:rust_bindings/boltz.dart' as boltz;
 import 'package:swaps/src/data/models/swap_model.dart';
+import 'package:swaps/src/domain/entities/zero_conf_policy.dart';
 import 'package:swaps/src/data/swap_status_mapper.dart';
 import 'package:swaps/src/domain/entities/swap.dart';
 import 'package:swaps/src/data/models/swap_network.dart';
@@ -28,6 +29,45 @@ void main() {
         sendTxid: sendTxid,
       ) as LnSendSwapModel;
 
+  ChainSwapModel chain({String status = 'paid'}) => SwapModel.chain(
+    id: 'chain-1',
+    type: SwapType.liquidToBitcoin.name,
+    status: status,
+    network: swapNetworkForType(
+      SwapType.liquidToBitcoin,
+      NetworkEnv.mainnet,
+    ).persistenceCode,
+    keyIndex: 0,
+    creationTime: DateTime(2026, 9).millisecondsSinceEpoch,
+    sendWalletId: 'w-liquid',
+    paymentAddress: 'lq1lockup',
+    paymentAmount: 100000,
+    sendTxid: 'our-lockup',
+  ) as ChainSwapModel;
+
+  for (final (event, claimable) in [
+    (boltz.SwapStatus.txnServerMempool, false),
+    (boltz.SwapStatus.txnServerConfirmed, true),
+  ]) {
+    test('$event on a Bitcoin claim without zero-conf records that Boltz '
+        'has sent its side', () {
+      expect(chain().serverLockupSeen, isFalse);
+      final mapping = mapper.map(
+        swap: chain(),
+        boltzStatus: event,
+        now: now,
+        zeroConf: const ZeroConfPolicy(),
+      );
+
+      final updated = (mapping as SwapUpdated).swap as ChainSwapModel;
+      expect(
+        updated.status,
+        claimable ? SwapStatus.claimable.name : SwapStatus.paid.name,
+      );
+      expect(updated.serverLockupSeen, isTrue);
+    });
+  }
+
   test('txnMempool records the Boltz-reported lockup txid when none is '
       'stored — the row must never read as "no funds moved"', () {
     final mapping = mapper.map(
@@ -35,6 +75,7 @@ void main() {
       boltzStatus: boltz.SwapStatus.txnMempool,
       transactionId: 'boltz-saw-lockup',
       now: now,
+      zeroConf: const ZeroConfPolicy(),
     );
 
     final updated = (mapping as SwapUpdated).swap as LnSendSwapModel;
@@ -48,6 +89,7 @@ void main() {
       boltzStatus: boltz.SwapStatus.txnConfirmed,
       transactionId: 'boltz-saw-different',
       now: now,
+      zeroConf: const ZeroConfPolicy(),
     );
 
     final updated = (mapping as SwapUpdated).swap as LnSendSwapModel;
@@ -61,6 +103,7 @@ void main() {
       boltzStatus: boltz.SwapStatus.txnMempool,
       transactionId: 'boltz-saw-lockup',
       now: now,
+      zeroConf: const ZeroConfPolicy(),
     );
     final paid = (withTxid as SwapUpdated).swap as LnSendSwapModel;
 
@@ -68,6 +111,7 @@ void main() {
       swap: paid,
       boltzStatus: boltz.SwapStatus.txnLockupFailed,
       now: now,
+      zeroConf: const ZeroConfPolicy(),
     );
 
     final outcome = (failure as SwapUpdated).swap as LnSendSwapModel;
@@ -80,6 +124,7 @@ void main() {
       boltzStatus: boltz.SwapStatus.txnMempool,
       transactionId: 'boltz-saw-lockup',
       now: now,
+      zeroConf: const ZeroConfPolicy(),
     );
 
     final updated = (mapping as SwapUpdated).swap as LnSendSwapModel;
@@ -96,6 +141,7 @@ void main() {
       boltzStatus: boltz.SwapStatus.txnMempool,
       transactionId: 'boltz-saw-lockup',
       now: now,
+      zeroConf: const ZeroConfPolicy(),
     );
 
     expect(mapping, isA<SwapUnchanged>());
@@ -114,6 +160,7 @@ void main() {
         boltzStatus: boltz.SwapStatus.txnMempool,
         transactionId: 'boltz-saw-lockup',
         now: now,
+        zeroConf: const ZeroConfPolicy(),
       );
 
       final updated = (mapping as SwapUpdated).swap as LnSendSwapModel;
@@ -128,6 +175,7 @@ void main() {
         boltzStatus: boltz.SwapStatus.txnMempool,
         transactionId: 'boltz-saw-other',
         now: now,
+        zeroConf: const ZeroConfPolicy(),
       );
 
       final updated = (mapping as SwapUpdated).swap as LnSendSwapModel;

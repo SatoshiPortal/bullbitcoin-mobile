@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../theme/bull_shapes.dart';
 import '../theme/bull_theme.dart';
 
 /// Exact public request rendering; parsing, copying and sharing belong to callers.
@@ -112,8 +113,11 @@ final class BullQrCode extends StatelessWidget {
       final label = semanticsLabel;
       final mark = marked == null ? null : logo;
       // About a fifth of the code: well inside what high error correction
-      // restores, on a white square that clears the modules beneath it.
-      final markSide = (qr.moduleCount * 0.22).ceil() * step;
+      // restores, on a white square that clears the modules beneath it. A code
+      // is an odd number of modules wide, so an odd square centred in it cuts
+      // no module in half.
+      final markModules = 2 * ((qr.moduleCount * 0.22 - 1) / 2).round() + 1;
+      final markSide = markModules * step;
       final code = mark == null
           ? image
           : Stack(
@@ -138,5 +142,43 @@ final class BullQrCode extends StatelessWidget {
         ),
       );
     },
+  );
+}
+
+/// A [BullQrCode] on its white card, as Receive shows it: a thin outline,
+/// the card's corners, and the card itself as the quiet zone, so the code
+/// keeps only two modules of margin. [logo] sits in the middle.
+final class BullQrCard extends StatelessWidget {
+  const BullQrCard({
+    super.key,
+    required this.data,
+    required this.size,
+    this.logo,
+    this.semanticsLabel,
+  });
+
+  final String data;
+  final double size;
+  final Widget? logo;
+  final String? semanticsLabel;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: BullQrCode.cardColor(context),
+      borderRadius: BorderRadius.circular(context.bullShapes.card),
+      border: Border.all(color: context.bull.outline),
+    ),
+    child: BullQrCode(
+      data: data,
+      size: size - 2,
+      quietZone: 2,
+      logo: logo,
+      backgroundColor: BullQrCode.cardColor(context),
+      fill: true,
+      semanticsLabel: semanticsLabel,
+    ),
   );
 }

@@ -12,6 +12,7 @@ import 'package:bull_payjoin/src/data/payjoin_model.dart';
 import 'package:bull_payjoin/src/data/payjoin_input_pair_model.dart';
 import 'package:bull_payjoin/src/data/payjoin_policy_store.dart';
 import 'package:bull_payjoin/src/engine/payjoin.dart' as internal;
+import 'package:bull_payjoin/src/engine/payjoin_admission.dart';
 import 'package:bull_payjoin/src/engine/payjoin_engine.dart';
 import 'package:bull_payjoin/src/engine/payjoin_engine_exception.dart';
 import 'package:bull_payjoin/src/engine/payjoin_logger.dart';
@@ -97,14 +98,19 @@ class _GatedLocalPayjoinDatasource extends LocalPayjoinDatasource {
   Completer<void>? receiverSnapshotRead;
   Completer<void>? receiverSnapshotGate;
   Future<void> Function()? afterReceiverStored;
+  Future<void> Function()? afterAllFetched;
+  Future<void> Function(String id)? afterReceiverFetched;
   Object? fetchSenderError;
 
   _GatedLocalPayjoinDatasource({required super.db});
 
   @override
-  Future<void> storeReceiver(PayjoinReceiverModel receiver) async {
+  Future<void> storeReceiver(
+    PayjoinReceiverModel receiver, {
+    Future<void> Function()? beforeCommit,
+  }) async {
     await storeReceiverGate?.future;
-    await super.storeReceiver(receiver);
+    await super.storeReceiver(receiver, beforeCommit: beforeCommit);
     await afterReceiverStored?.call();
   }
 
@@ -114,6 +120,36 @@ class _GatedLocalPayjoinDatasource extends LocalPayjoinDatasource {
     receiverSnapshotRead?.complete();
     await receiverSnapshotGate?.future;
     return snapshot;
+  }
+
+  @override
+  Future<List<PayjoinModel>> fetchAll({
+    String? walletId,
+    bool onlyUnfinished = false,
+    bool includeExpiredReservations = false,
+    BitcoinNetwork? network,
+  }) async {
+    final rows = await super.fetchAll(
+      walletId: walletId,
+      onlyUnfinished: onlyUnfinished,
+      includeExpiredReservations: includeExpiredReservations,
+      network: network,
+    );
+    if (afterAllFetched case final callback?) {
+      afterAllFetched = null;
+      await callback();
+    }
+    return rows;
+  }
+
+  @override
+  Future<PayjoinReceiverModel?> fetchReceiver({
+    required BitcoinNetwork network,
+    required String id,
+  }) async {
+    final row = await super.fetchReceiver(network: network, id: id);
+    await afterReceiverFetched?.call(id);
+    return row;
   }
 
   @override
@@ -398,6 +434,7 @@ void main() {
         directory: any(named: 'directory'),
         amountSat: any(named: 'amountSat'),
         isTrade: any(named: 'isTrade'),
+        pqPreparation: any(named: 'pqPreparation'),
       ),
     ).thenAnswer((_) async => model);
   }
@@ -613,6 +650,7 @@ void main() {
         directory: any(named: 'directory'),
         amountSat: any(named: 'amountSat'),
         isTrade: any(named: 'isTrade'),
+        pqPreparation: any(named: 'pqPreparation'),
       ),
     ).thenAnswer((_) async => model);
 
@@ -639,16 +677,20 @@ void main() {
     stubCreateReceiver(model);
     gated.storeReceiverGate = Completer<void>();
 
-    final creation = engine.createPayjoinReceiver(
-      walletId: model.walletId,
-      address: model.address,
-      network: BitcoinNetwork.testnet,
-      maxFeeRateSatPerVb: model.maxFeeRateSatPerVb,
-      expireAfterSec: model.expireAfterSec,
-      directory: directory(),
-      amountSat: model.amountSat,
-    );
+    var exposed = false;
+    final creation = engine
+        .createPayjoinReceiver(
+          walletId: model.walletId,
+          address: model.address,
+          network: BitcoinNetwork.testnet,
+          maxFeeRateSatPerVb: model.maxFeeRateSatPerVb,
+          expireAfterSec: model.expireAfterSec,
+          directory: directory(),
+          amountSat: model.amountSat,
+        )
+        .whenComplete(() => exposed = true);
     await settle();
+    expect(exposed, isFalse);
     verifyNever(() => pdk.startListeningForRequest(model));
 
     gated.storeReceiverGate?.complete();
@@ -656,54 +698,201 @@ void main() {
     verify(() => pdk.startListeningForRequest(model)).called(1);
   });
 
-  test('failed creation cancels a poll started by concurrent resume', () async {
+  test(
+    'PQ publication revoked after its store never exposes or resumes the row',
+    () async {
+      final gated = await useGatedLocal();
+      final model = receiver();
+      stubCreateReceiver(model);
+      final snapshotTaken = Completer<void>();
+      final releaseSnapshot = Completer<void>();
+      late Future<List<internal.Payjoin>> staleRead;
+      addTearDown(() {
+        if (!releaseSnapshot.isCompleted) releaseSnapshot.complete();
+      });
+      gated.afterReceiverStored = () async {
+        expect(await engine.getPayjoinById(model.id), isNull);
+        expect(await engine.getPayjoins(), isEmpty);
+        await engine.resumePayjoinsOnStartup();
+        gated.afterAllFetched = () async {
+          snapshotTaken.complete();
+          await releaseSnapshot.future;
+        };
+        staleRead = engine.getPayjoins();
+        await snapshotTaken.future;
+        await policy.setActionEnabled(PayjoinAction.receive, enabled: false);
+      };
+      await expectLater(
+        engine.createPayjoinReceiver(
+          walletId: model.walletId,
+          address: model.address,
+          network: model.network,
+          maxFeeRateSatPerVb: model.maxFeeRateSatPerVb,
+          expireAfterSec: model.expireAfterSec,
+          directory: directory(),
+        ),
+        throwsA(isA<ReceiveCreationException>()),
+      );
+      releaseSnapshot.complete();
+      expect(await staleRead, isEmpty);
+      verifyNever(() => pdk.startListeningForRequest(model));
+      expect(
+        await local.fetchReceiver(network: model.network, id: model.id),
+        isNull,
+      );
+    },
+  );
+
+  test(
+    'startup retries a receiver read after another receiver rolls back',
+    () async {
+      final gated = await useGatedLocal();
+      final existing = receiver(id: 'existing');
+      final revoked = receiver(id: 'revoked');
+      await gated.storeReceiver(existing);
+      stubCreateReceiver(revoked);
+      when(() => pdk.startListeningForRequest(existing)).thenReturn(null);
+
+      final readingExisting = Completer<void>();
+      final releaseRead = Completer<void>();
+      var existingReads = 0;
+      // Arm the gate after the resume snapshot, not during the earlier recovery sweep.
+      gated.afterAllFetched = () async {
+        gated.afterReceiverFetched = (id) async {
+          if (id == existing.id && ++existingReads == 1) {
+            readingExisting.complete();
+            await releaseRead.future;
+          }
+        };
+      };
+      final resuming = engine.resumePayjoinsOnStartup();
+      try {
+        await readingExisting.future.timeout(const Duration(seconds: 5));
+        verifyNever(() => pdk.startListeningForRequest(existing));
+
+        var admitted = true;
+        gated.afterReceiverStored = () async => admitted = false;
+        await expectLater(
+          runUnderPayjoinAdmission(
+            () => admitted,
+            () => engine.createPayjoinReceiver(
+              walletId: revoked.walletId,
+              address: revoked.address,
+              network: revoked.network,
+              maxFeeRateSatPerVb: revoked.maxFeeRateSatPerVb,
+              expireAfterSec: revoked.expireAfterSec,
+              directory: directory(),
+            ),
+            receiverRevocations: const Stream<void>.empty(),
+          ),
+          throwsA(isA<ReceiveCreationException>()),
+        );
+        expect(
+          await gated.fetchReceiver(network: revoked.network, id: revoked.id),
+          isNull,
+        );
+        verifyNever(() => pdk.startListeningForRequest(revoked));
+      } finally {
+        releaseRead.complete();
+        await resuming;
+      }
+      expect(existingReads, 2);
+      verify(() => pdk.startListeningForRequest(existing)).called(1);
+    },
+  );
+
+  test(
+    'failed trade creation cancels a poll started by concurrent resume',
+    () async {
+      final gated = await useGatedLocal();
+      final model = receiver(isTrade: true);
+      stubCreateReceiver(model);
+      final snapshotRead = Completer<void>();
+      final snapshotGate = Completer<void>();
+      gated.receiverSnapshotRead = snapshotRead;
+      gated.receiverSnapshotGate = snapshotGate;
+      final active = <String>{};
+      when(() => pdk.startListeningForRequest(model)).thenAnswer((_) {
+        active.add(model.id);
+      });
+      when(
+        () => pdk.stopPolling(
+          network: any(named: 'network'),
+          id: any(named: 'id'),
+        ),
+      ).thenAnswer((invocation) {
+        active.remove(invocation.namedArguments[#id] as String);
+      });
+
+      final resume = engine.resumePayjoinsOnStartup();
+      await snapshotRead.future;
+      gated.afterReceiverStored = () async {
+        snapshotGate.complete();
+        await resume;
+        expect(active, {model.id});
+        // The second policy read now fails after the row was stored and polled.
+        await database.delete(database.payjoinPolicies).go();
+      };
+
+      await expectLater(
+        engine.createPayjoinReceiver(
+          walletId: model.walletId,
+          address: model.address,
+          network: BitcoinNetwork.testnet,
+          maxFeeRateSatPerVb: model.maxFeeRateSatPerVb,
+          expireAfterSec: model.expireAfterSec,
+          directory: directory(),
+          amountSat: model.amountSat,
+          isTrade: true,
+        ),
+        throwsStateError,
+      );
+      expect(
+        await local.fetchReceiver(network: model.network, id: model.id),
+        isNull,
+      );
+      expect(active, isEmpty);
+    },
+  );
+
+  test('disposing waits for an unpublished PQ receiver to roll back', () async {
     final gated = await useGatedLocal();
     final model = receiver();
     stubCreateReceiver(model);
-    final snapshotRead = Completer<void>();
-    final snapshotGate = Completer<void>();
-    gated.receiverSnapshotRead = snapshotRead;
-    gated.receiverSnapshotGate = snapshotGate;
-    final active = <String>{};
-    when(() => pdk.startListeningForRequest(model)).thenAnswer((_) {
-      active.add(model.id);
+    final stored = Completer<void>();
+    final release = Completer<void>();
+    addTearDown(() {
+      if (!release.isCompleted) release.complete();
     });
-    when(
-      () => pdk.stopPolling(
-        network: any(named: 'network'),
-        id: any(named: 'id'),
-      ),
-    ).thenAnswer((invocation) {
-      active.remove(invocation.namedArguments[#id] as String);
-    });
-
-    final resume = engine.resumePayjoinsOnStartup();
-    await snapshotRead.future;
     gated.afterReceiverStored = () async {
-      snapshotGate.complete();
-      await resume;
-      expect(active, {model.id});
-      // The second policy read now fails after the row was stored and polled.
-      await database.delete(database.payjoinPolicies).go();
+      stored.complete();
+      await release.future;
     };
-
-    await expectLater(
+    final starting = expectLater(
       engine.createPayjoinReceiver(
         walletId: model.walletId,
         address: model.address,
-        network: BitcoinNetwork.testnet,
+        network: model.network,
         maxFeeRateSatPerVb: model.maxFeeRateSatPerVb,
         expireAfterSec: model.expireAfterSec,
         directory: directory(),
-        amountSat: model.amountSat,
       ),
-      throwsStateError,
+      throwsA(isA<ReceiveCreationException>()),
     );
+    await stored.future;
+    var disposed = false;
+    final disposing = engine.dispose().whenComplete(() => disposed = true);
+    await settle();
+    final disposedWhileStored = disposed;
+    release.complete();
+    await starting;
+    await disposing;
+    expect(disposedWhileStored, isFalse);
     expect(
       await local.fetchReceiver(network: model.network, id: model.id),
       isNull,
     );
-    expect(active, isEmpty);
+    verifyNever(() => pdk.startListeningForRequest(model));
   });
 
   test('a receiver disabled during creation never starts polling', () async {
@@ -718,6 +907,7 @@ void main() {
         directory: any(named: 'directory'),
         amountSat: any(named: 'amountSat'),
         isTrade: any(named: 'isTrade'),
+        pqPreparation: any(named: 'pqPreparation'),
       ),
     ).thenAnswer((_) async {
       // The switch flips while the directory session is being created.
@@ -735,7 +925,7 @@ void main() {
         directory: directory(),
         amountSat: model.amountSat,
       ),
-      throwsStateError,
+      throwsA(isA<ReceiveCreationException>()),
     );
 
     expect(
@@ -842,6 +1032,7 @@ void main() {
           directory: any(named: 'directory'),
           amountSat: any(named: 'amountSat'),
           isTrade: any(named: 'isTrade'),
+          pqPreparation: any(named: 'pqPreparation'),
         ),
       ).thenAnswer((_) async => model);
 
@@ -1104,6 +1295,7 @@ void main() {
           directory: any(named: 'directory'),
           amountSat: any(named: 'amountSat'),
           isTrade: any(named: 'isTrade'),
+          pqPreparation: any(named: 'pqPreparation'),
         ),
       ).thenAnswer((_) async => model);
 
@@ -1127,6 +1319,7 @@ void main() {
           directory: discovered,
           amountSat: model.amountSat,
           isTrade: false,
+          pqPreparation: any(named: 'pqPreparation'),
         ),
       ).called(1);
     });
@@ -1156,6 +1349,7 @@ void main() {
         directory: any(named: 'directory'),
         amountSat: any(named: 'amountSat'),
         isTrade: any(named: 'isTrade'),
+        pqPreparation: any(named: 'pqPreparation'),
       ),
     );
   });
@@ -1175,6 +1369,7 @@ void main() {
           directory: any(named: 'directory'),
           amountSat: any(named: 'amountSat'),
           isTrade: any(named: 'isTrade'),
+          pqPreparation: any(named: 'pqPreparation'),
         ),
       ).thenAnswer((_) async => model);
 
@@ -2546,6 +2741,116 @@ void main() {
       );
     },
   );
+
+  for (final variant in [
+    'BIP321 alias',
+    'PQ offer',
+    'expired PQ offer',
+    'new PQ offer',
+  ]) {
+    test(
+      'a fresh engine handles a $variant with 0.26 sender identity',
+      () async {
+        final fixture = jsonDecode(
+          File('test/fixtures/payjoin_026_events.json').readAsStringSync(),
+        ) as Map<String, dynamic>;
+        final legacyUri = fixture['uri'] as String;
+        final expired = variant == 'expired PQ offer';
+        final existing = variant != 'new PQ offer';
+        final fetchesKeys = expired || !existing;
+        final model =
+            sender(
+              uri: legacyUri,
+              originalPsbt: fixture['originalPsbt'] as String,
+              originalTxId: fixture['fallbackTxId'] as String,
+            ).copyWith(
+              sender: jsonEncode(fixture['senderEvents']),
+              isExpired: expired,
+              hasNetworkEvidence: !expired,
+            );
+        if (existing) await local.storeSender(model);
+        await engine.dispose();
+
+        final dio = Dio();
+        addTearDown(dio.close);
+        var posts = 0;
+        dio.interceptors.add(
+          InterceptorsWrapper(
+            onRequest: (options, handler) {
+              posts++;
+              handler.resolve(
+                Response<List<int>>(
+                  requestOptions: options,
+                  data: [0],
+                  statusCode: 200,
+                ),
+              );
+            },
+          ),
+        );
+        engine = PayjoinRepositoryImpl(
+          codec: const TestPayjoinCodec(),
+          localPayjoinDatasource: LocalPayjoinDatasource(db: database),
+          pdkPayjoinDatasource: PdkPayjoinDatasource(
+            codec: const TestPayjoinCodec(),
+            dio: dio,
+            log: PayjoinLogger.silent,
+          ),
+          wallet: wallet,
+          blockchain: blockchain,
+          transactions: transactions,
+          policy: policy,
+          labels: labels,
+          log: PayjoinLogger.silent,
+        );
+        final alias = variant != 'BIP321 alias'
+            ? legacyUri.replaceFirst('-RK1', '-PQ1-RK1')
+            : legacyUri
+                  .replaceFirst('pj=', 'req-PJ=')
+                  .replaceFirst('pjos=', 'req-pjos=')
+                  .replaceFirst('HTTPS://LOCALHOST', 'https://localhost');
+        final resumed = await engine.senderByRequestUri(
+          network: model.network,
+          requestUri: alias,
+        );
+        expect(posts, 0);
+        await expectLater(
+          engine.createPayjoinSender(
+            walletId: model.walletId,
+            network: model.network,
+            bip21: alias,
+            originalPsbt: model.originalPsbt,
+            amountSat: model.amountSat,
+            networkFeesSatPerVb: 1,
+          ),
+          throwsA(
+            fetchesKeys
+                ? isA<SendCreationException>().having(
+                    (error) => error.originalMayBeDelivered,
+                    'originalMayBeDelivered',
+                    isFalse,
+                  )
+                : isA<PayjoinSessionConflictException>(),
+          ),
+        );
+        // A new attempt must retain the fresh URI's PQ advertisement; a
+        // resumed lookup uses only the compatible identity and does no I/O.
+        expect(posts, fetchesKeys ? 3 : 0);
+        expect(resumed?.id, existing ? model.id : null);
+        expect(
+          await local.fetchSender(network: model.network, uri: legacyUri),
+          existing ? model : null,
+        );
+        verifyNever(() => transactions.watchWallet(model.walletId));
+        verifyNever(
+          () => blockchain.broadcastTransaction(
+            network: model.network,
+            transaction: any(named: 'transaction'),
+          ),
+        );
+      },
+    );
+  }
 
   test('duplicate sender is rejected before directory publication', () async {
     final model = sender();

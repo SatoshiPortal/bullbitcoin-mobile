@@ -190,7 +190,6 @@ void main() {
                 GoRouter.of(context)
                     .pushReplacementNamed('coins', extra: wallet),
             orderUnderReview: (_) => const SizedBox.shrink(),
-            successImage: const AssetImage('unused-success'),
             child: BullAmountScope(
               snapshot: BullAmountSnapshot(
                 unit: value.bitcoinUnit ?? BitcoinUnit.sats,
@@ -717,7 +716,7 @@ void main() {
     );
 
     expect(find.byType(PaymentReviewPage), findsOneWidget);
-    expect(find.text('Total debit'), findsOneWidget);
+    expect(find.text('Total to send'), findsOneWidget);
     expect(find.textContaining('2,000'), findsWidgets);
   });
 
@@ -1529,6 +1528,32 @@ void main() {
 
     expect(find.byType(SendSendingView), findsOneWidget);
     expect(find.byType(BullFadingLinearProgress), findsOneWidget);
+  });
+
+  testWidgets('the sent page waits for our own refund', (tester) async {
+    await pump(
+      tester,
+      state(step: SendStep.success).copyWith(
+        lightningSwap: Swap.lnSend(
+          id: 'boltz-1',
+          keyIndex: 0,
+          type: SwapType.bitcoinToLightning,
+          status: SwapStatus.refunded,
+          network: BitcoinNetwork.mainnet,
+          creationTime: DateTime.utc(2026),
+          sendWalletId: 'mono',
+          invoice: 'fixture-invoice',
+          paymentAddress: 'bc1qfixture',
+          paymentAmount: 10000,
+          sendTxid: 'lockup',
+        ) as LnSendSwap,
+      ),
+      silent: true,
+      settle: false,
+    );
+
+    expect(find.text('Swap Refund In Progress'), findsOneWidget);
+    expect(find.text('Swap Refund Completed'), findsNothing);
   });
 
   testWidgets('mono Confirm starts one confirmation for repeated taps', (

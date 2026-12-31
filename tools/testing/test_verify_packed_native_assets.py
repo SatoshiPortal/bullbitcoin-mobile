@@ -1,11 +1,17 @@
 from __future__ import annotations
 
 import json
+import os
+import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
+import textwrap
 import unittest
 from pathlib import Path
+
+from tools.testing.test_ci_cache_keys import ANALYZE_YML, _extract_block, _extract_top_job
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "verify_packed_native_assets.py"
@@ -63,6 +69,45 @@ class VerifyPackedNativeAssetsTest(unittest.TestCase):
             capture_output=True,
             check=False,
         )
+
+    def test_prepare_packs_zxing_library_without_intermediates(self):
+        workflow = ANALYZE_YML.read_text(encoding="utf-8")
+        prepare = _extract_top_job(workflow, "prepare-x64")
+        pack = _extract_block(prepare, "- name: Pack generated code and Native Assets")
+        script = textwrap.dedent(pack.split("run: |\n", 1)[1])
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            (root / ".gitignore").write_text("/lib/generated/\n", encoding="utf-8")
+            for rel in ("lib/generated/l10n/localization.dart", "lib/generated/novlang/fixture.dart"):
+                generated = root / rel
+                generated.parent.mkdir(parents=True, exist_ok=True)
+                generated.touch()
+            (root / "tools").mkdir()
+            shutil.copyfile(SCRIPT, root / "tools" / SCRIPT.name)
+
+            library = Path(".dart_tool/hooks_runner/shared/flutter_zxing/build/6b4ebf10e7/libfzx.so")
+            self._create_hook(root, "flutter_zxing", "6b4ebf10e7", rel_so=library.as_posix())
+            for rel in ("out0.o", "part0/6b4ebf10e7/libfzx_core0.a"):
+                intermediate = root / library.parent / rel
+                intermediate.parent.mkdir(parents=True, exist_ok=True)
+                intermediate.touch()
+
+            result = subprocess.run(
+                ["bash", "-eo", "pipefail", "-c", script],
+                cwd=root,
+                env={**os.environ, "RUNNER_TEMP": directory},
+                text=True,
+                capture_output=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            with tarfile.open(root / "flutter-codegen.tar.gz") as archive:
+                names = archive.getnames()
+                self.assertIn(library.as_posix(), names)
+                self.assertFalse(any(name.endswith((".o", ".a")) for name in names))
+                checksums = archive.extractfile(".dart_tool/hooks_runner/ci_packed_checksums.sha256")
+                self.assertIn(library.as_posix(), checksums.read().decode("utf-8"))
 
     def test_succeeds_for_flat_and_encoded_native_libraries(self):
         with tempfile.TemporaryDirectory() as directory:

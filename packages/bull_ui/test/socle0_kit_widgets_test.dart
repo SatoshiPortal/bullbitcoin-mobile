@@ -59,6 +59,22 @@ void main() {
     );
   });
 
+  testWidgets('BullMoreOptionsLink centres its label, not label and chevron', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      wrapWithTheme(
+        SizedBox(
+          width: 360,
+          child: BullMoreOptionsLink(label: 'More', onPressed: () {}),
+        ),
+      ),
+    );
+    final link = tester.getCenter(find.byType(BullMoreOptionsLink)).dx;
+    final label = tester.getCenter(find.text('MORE')).dx;
+    expect(label, moreOrLessEquals(link, epsilon: 0.5));
+  });
+
   group('BullListGroup & BullListRow', () {
     testWidgets('places dividers only between rows, never above or below', (
       tester,
@@ -94,6 +110,27 @@ void main() {
           color: context.bull.text,
           fontWeight: FontWeight.w600,
         ),
+      );
+    });
+
+    testWidgets('draws its dividers in a given colour', (tester) async {
+      await tester.pumpWidget(
+        wrapWithTheme(
+          Builder(
+            builder: (context) => BullListGroup(
+              dividerColor: context.bull.border,
+              children: [
+                BullListRow(title: 'First', onTap: () {}),
+                BullListRow(title: 'Second', onTap: () {}),
+              ],
+            ),
+          ),
+        ),
+      );
+      final context = tester.element(find.byType(BullListGroup));
+      expect(
+        tester.widget<Divider>(find.byType(Divider)).color,
+        context.bull.border,
       );
     });
 
@@ -266,7 +303,7 @@ void main() {
         ),
       );
       await tester.tap(find.text('Backup needed'));
-      await tester.tap(find.text('Retry'));
+      await tester.tap(find.text('RETRY'));
       expect(cardTaps, 1);
       expect(actionTaps, 1);
     });

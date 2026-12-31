@@ -22,14 +22,11 @@ const sendDemoInvoiceSats = 1000;
 
 const sendDemoAmount = 250000;
 const sendDemoNote = 'Coffee';
-const sendDemoExplorerUrl =
-    'https://explorer.invalid/address/$sendDemoBitcoinAddress';
 
 enum SendRecipientFixture {
   empty(),
   recognized(
     value: sendDemoBitcoinAddress,
-    explorerUrl: sendDemoExplorerUrl,
     showSettings: true,
     nextVariant: 'amount',
   ),
@@ -56,7 +53,6 @@ enum SendRecipientFixture {
   liquid(standalone: true, kind: SendDestinationKind.liquid);
 
   final String value;
-  final String? explorerUrl;
   final int? amountSat;
   final SendDestinationKind kind;
   final SendDestinationError? error;
@@ -67,7 +63,6 @@ enum SendRecipientFixture {
 
   const SendRecipientFixture({
     this.value = '',
-    this.explorerUrl,
     this.amountSat,
     this.kind = SendDestinationKind.bitcoin,
     this.error,
@@ -139,6 +134,7 @@ enum SendAmountFixture {
       (kind: PaymentReviewFeeKind.lockup, sats: 100),
       (kind: PaymentReviewFeeKind.service, sats: 140),
     ],
+    providerFeePercent: 0.1,
     warnings: (
       feePercent: 24.0,
       providerFeePercent: null,
@@ -160,6 +156,7 @@ enum SendAmountFixture {
   final int? debitSat;
   final int? feeSat;
   final List<({PaymentReviewFeeKind kind, int sats})> feeComponents;
+  final double? providerFeePercent;
   final ({PaymentReviewReferenceKind kind, String value})? reference;
   final PaymentReviewFeePriority? feePriority;
   final PaymentReviewWarnings warnings;
@@ -183,6 +180,7 @@ enum SendAmountFixture {
     this.debitSat,
     this.feeSat,
     this.feeComponents = const [],
+    this.providerFeePercent,
     this.reference,
     this.feePriority,
     this.warnings = (

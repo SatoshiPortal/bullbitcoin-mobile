@@ -478,7 +478,7 @@ void main() {
       expect((cubit.state as ArkViewFailed).lastObserved?.stale, false);
       expect(find.text(historical), findsOneWidget);
       expect(find.byType(ArkActivityTile), findsOneWidget);
-      for (final label in ['Send', 'Receive']) {
+      for (final label in ['SEND', 'RECEIVE']) {
         expect(button(tester, label).disabled, true);
         button(tester, label).onPressed();
       }

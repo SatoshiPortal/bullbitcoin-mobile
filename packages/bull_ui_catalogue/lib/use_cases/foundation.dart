@@ -6,17 +6,11 @@
 
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart' as m;
-import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 // ---------------------------------------------------------------------------
 // Colours — the BullTheme palette (mirrors AppColors), light/dark via the addon
 // ---------------------------------------------------------------------------
 
-@widgetbook.UseCase(
-  name: 'Colours',
-  type: FoundationColours,
-  path: 'Foundation',
-)
 m.Widget foundationColoursUseCase(m.BuildContext context) =>
     const FoundationColours();
 
@@ -112,7 +106,6 @@ class FoundationColours extends m.StatelessWidget {
 // Radius — BullShapes roles
 // ---------------------------------------------------------------------------
 
-@widgetbook.UseCase(name: 'Radius', type: FoundationRadius, path: 'Foundation')
 m.Widget foundationRadiusUseCase(m.BuildContext context) =>
     const FoundationRadius();
 
@@ -175,11 +168,6 @@ class FoundationRadius extends m.StatelessWidget {
 // Spacing — BullSpacing scale
 // ---------------------------------------------------------------------------
 
-@widgetbook.UseCase(
-  name: 'Spacing',
-  type: FoundationSpacing,
-  path: 'Foundation',
-)
 m.Widget foundationSpacingUseCase(m.BuildContext context) =>
     const FoundationSpacing();
 
@@ -236,11 +224,6 @@ class FoundationSpacing extends m.StatelessWidget {
 // TextStyles — the Material projection, rendered through BullTypography roles
 // ---------------------------------------------------------------------------
 
-@widgetbook.UseCase(
-  name: 'TextStyles',
-  type: FoundationTextStyles,
-  path: 'Foundation',
-)
 m.Widget foundationTextStylesUseCase(m.BuildContext context) =>
     const FoundationTextStyles();
 

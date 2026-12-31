@@ -199,7 +199,7 @@ void main() {
     );
 
     await _openServers(tester);
-    await tester.tap(find.text('Fetch regtest defaults'));
+    await tester.tap(find.text('FETCH REGTEST DEFAULTS'));
     await tester.pump();
 
     verify(() => settingsCubit.fetchRegtestDefaults()).called(1);
@@ -218,7 +218,7 @@ void main() {
     expect(find.text('Save server settings?'), findsOneWidget);
 
     verifyNever(() => settingsCubit.saveBackendConfig());
-    await tester.tap(find.text('SAVE'));
+    await tester.tap(find.text('SAVE').last);
     await tester.pumpAndSettle();
 
     verify(() => settingsCubit.saveBackendConfig()).called(1);

@@ -377,6 +377,7 @@ enum PayjoinLogCode {
   pollReplayFailed('Poll failed stage=replay'),
   pollRequestFailed('Poll failed stage=request'),
   pollParseFailed('Poll failed stage=parse'),
+  pollStoppedFatal('Directory polling stopped after a fatal protocol error'),
   pollRecovered('Poll state recovered'),
   migrationFailure('Payjoin storage migration failed'),
   labelFailure('Transaction labelling failed'),

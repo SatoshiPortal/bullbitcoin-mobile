@@ -128,7 +128,7 @@ void main() {
     );
 
     expect(find.byType(Slider), findsOneWidget);
-    expect(find.text('Earliest'), findsOneWidget);
+    expect(find.text('EARLIEST'), findsOneWidget);
     expect(_label('Start scan from 709632'), findsOneWidget);
   });
 

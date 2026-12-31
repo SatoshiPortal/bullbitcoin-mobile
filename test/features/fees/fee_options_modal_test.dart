@@ -60,7 +60,6 @@ void main() {
               defaultAbsoluteCustomFee: false,
               customFeeColors: FeeModalCustomFeeColors(
                 tile: context.appColors.surface,
-                shadow: context.appColors.border,
                 unselectedIcon: context.appColors.textMuted,
               ),
             ),
@@ -122,7 +121,6 @@ void main() {
                       defaultAbsoluteCustomFee: false,
                       customFeeColors: FeeModalCustomFeeColors(
                         tile: context.appColors.surface,
-                        shadow: context.appColors.border,
                         unselectedIcon: context.appColors.textMuted,
                       ),
                     ),

@@ -18,7 +18,12 @@ import 'package:provisioning/provisioning.dart';
 import 'package:signers/storage.dart' show SignerDevices;
 import 'package:swaps/order_swaps.dart' show OrderSwaps;
 import 'package:swaps/swaps.dart'
-    show BoltzSwaps, SwapRouting, SwapServerSettings, SwapStore;
+    show
+        BoltzSwaps,
+        SwapRouting,
+        SwapServerSettings,
+        SwapStore,
+        ZeroConfPolicySettings;
 import 'package:sync/sync.dart'
     show
         PublicWalletDescriptor,
@@ -152,6 +157,8 @@ class _UnusedSwapRouting extends Mock implements SwapRouting {}
 
 class _UnusedSwapServers extends Mock implements SwapServerSettings {}
 
+class _UnusedZeroConf extends Mock implements ZeroConfPolicySettings {}
+
 class _SwapRoutes extends Fake implements SwapFeature {
   @override
   final List<GoRoute> routes = [
@@ -159,6 +166,8 @@ class _SwapRoutes extends Fake implements SwapFeature {
       _UnusedSwapRouting(),
       _UnusedSwapServers(),
       _UnusedSwaps(),
+      zeroConf: _UnusedZeroConf(),
+      preferences: _UnusedPreferences(),
       createAutoSwapSettings: () => throw StateError('Unused swap settings'),
     ),
   ];
@@ -400,6 +409,7 @@ void main() {
           freezeWalletOutpoints: (_, _) => fail('Unexpected freeze'),
           unfreezeOutpoints: (_) => fail('Unexpected unfreeze'),
           labels: _UnusedLabels(),
+          labelName: (_, label) => label,
           preferences: preferences,
           poll: (_) async {},
           watchRevisions: (_) => const Stream.empty(),

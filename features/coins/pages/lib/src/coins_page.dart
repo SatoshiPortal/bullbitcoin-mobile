@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:material_ui/material_ui.dart' show ModalRoute;
 import 'package:primitives/primitives.dart'
     show BitcoinUnit, ConvertAmount, FormatAmount;
 
@@ -82,10 +83,12 @@ class CoinsPage extends StatelessWidget {
   final VoidCallback onSend;
   final VoidCallback onSweep;
   final VoidCallback onFreeze;
+
+  /// Opens the private labels of the selected coins.
+  final VoidCallback onLabel;
   final ValueChanged<String> onSelect;
   final ValueChanged<String> onToggle;
   final VoidCallback onUnfreeze;
-  final ValueChanged<BuildContext> onAddressCopied;
   final Future<void> Function() onRefresh;
 
   const CoinsPage({
@@ -111,10 +114,10 @@ class CoinsPage extends StatelessWidget {
     required this.onSend,
     required this.onSweep,
     required this.onFreeze,
+    required this.onLabel,
     required this.onSelect,
     required this.onToggle,
     required this.onUnfreeze,
-    required this.onAddressCopied,
     required this.onRefresh,
   });
 
@@ -122,18 +125,15 @@ class CoinsPage extends StatelessWidget {
       status == CoinsPageStatus.ready ||
       status == CoinsPageStatus.filteredEmpty;
 
-  static void showAddressCopied(BuildContext context) => BullSnackBar.show(
-    context,
-    message: CoinsLocalizations.of(context).coinsAddressCopied,
-    leadingIcon: BullIcons.contentCopy,
-  );
-
-  /// Words a failure the host reports outside the list, as a snack bar.
-  static void showFailure(BuildContext context, CoinsPageError error) =>
-      BullSnackBar.show(
-        context,
-        message: coinsErrorText(CoinsLocalizations.of(context), error),
-      );
+  /// Words a failure the host reports outside the list, as a snack bar,
+  /// only while the Coins screen is the one in front.
+  static void showFailure(BuildContext context, CoinsPageError error) {
+    if (ModalRoute.isCurrentOf(context) == false) return;
+    BullSnackBar.show(
+      context,
+      message: coinsErrorText(CoinsLocalizations.of(context), error),
+    );
+  }
 
   /// Reports coins frozen.
   static void showFrozen(BuildContext context, {required int count}) =>
@@ -201,6 +201,7 @@ class CoinsPage extends StatelessWidget {
           ? null
           : CoinsSelectionBar(
               data: selection,
+              onLabel: onLabel,
               onSend: onSend,
               onSweep: onSweep,
               onFreeze: onFreeze,
@@ -225,10 +226,13 @@ class _TopChrome extends StatelessWidget {
     return BullTopBar(
       title: loc.coinsTitle,
       onBack: view.onBack,
-      onAction: view._ready ? view.onSortFilter : null,
-      actionIcon: BullIcons.tune,
-      actionTooltip: loc.coinsSortFilter,
-      actionBadge: view.activeFilterCount > 0,
+      trailing: view._ready
+          ? BullFilterButton(
+              tooltip: loc.coinsSortFilter,
+              active: view.activeFilterCount > 0,
+              onPressed: view.onSortFilter,
+            )
+          : null,
     );
   }
 }
@@ -464,7 +468,6 @@ class _UtxoList extends StatelessWidget {
             selecting: true,
             onLongPress: () => view.onSelect(coin.id),
             onToggle: () => view.onToggle(coin.id),
-            onCopied: () => view.onAddressCopied(context),
           );
         },
       ),

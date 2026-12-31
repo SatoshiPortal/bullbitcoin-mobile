@@ -5,7 +5,8 @@ import 'package:mocktail/mocktail.dart';
 import 'package:overview/overview.dart';
 import 'package:preferences/preferences.dart' show PreferencesMissingFailure;
 import 'package:primitives/primitives.dart';
-import 'package:swaps/swaps.dart' show Swap, SwapStatus, SwapType;
+import 'package:swaps/swaps.dart'
+    show Swap, SwapServerConnection, SwapStatus, SwapType;
 import 'package:sync/sync.dart' show WalletKey;
 
 import '../support/overview_home_harness.dart';
@@ -348,44 +349,46 @@ void main() {
     OverviewCatalogueStatus.revoked,
     OverviewCatalogueStatus.replacing,
   ]) {
-    test('retired $retired ignores pending server and late finish', () async {
-      await h.mount();
-      h.source.publish(
-        snapshot(OverviewCatalogueStatus.ready, [
-          homeWallet('old', isDefault: true, balanceSat: 10),
-        ]),
-      );
-      await flushEvents();
-      h.swapServer.manual = true;
-      h.swaps.manual = true;
-      final refresh = h.controller.refresh();
-      await flushEvents();
-      expect(h.swapServer.pending, hasLength(1));
-      h.source.publish(snapshot(retired, []));
-      await flushEvents();
-      final retiredReads = h.swaps.reads;
-      final retiredBackups = h.backupReadsStarted;
-      h.finished.add(WalletKey(id: 'old', network: BitcoinNetwork.regtest));
-      await flushEvents();
-      expect(h.swaps.reads, retiredReads);
-      expect(h.backupReadsStarted, retiredBackups);
-      h.source.publish(
-        snapshot(OverviewCatalogueStatus.ready, [
-          homeWallet('new', isDefault: true, balanceSat: 20),
-        ]),
-      );
-      await flushEvents();
-      final reads = h.swaps.reads;
-      final backups = h.backupReadsStarted;
-      h.finished.add(WalletKey(id: 'old', network: BitcoinNetwork.regtest));
-      h.swapServer.pending.single.complete(false);
-      h.swaps.complete(const Ok([]));
-      await refresh;
-      await flushEvents();
-      expect(h.controller.current.swapServerUnreachable, isFalse);
-      expect(h.swaps.reads, reads);
-      expect(h.backupReadsStarted, backups);
-    });
+    test(
+      'retired $retired shows no swap card and ignores a late finish',
+      () async {
+        await h.mount();
+        h.source.publish(
+          snapshot(OverviewCatalogueStatus.ready, [
+            homeWallet('old', isDefault: true, balanceSat: 10),
+          ]),
+        );
+        await flushEvents();
+        h.swapServer.emit(SwapServerConnection.connectFailed);
+        h.swaps.manual = true;
+        final refresh = h.controller.refresh();
+        await flushEvents();
+        h.source.publish(snapshot(retired, []));
+        await flushEvents();
+        final retiredReads = h.swaps.reads;
+        final retiredBackups = h.backupReadsStarted;
+        h.finished.add(WalletKey(id: 'old', network: BitcoinNetwork.regtest));
+        await flushEvents();
+        expect(h.swaps.reads, retiredReads);
+        expect(h.backupReadsStarted, retiredBackups);
+        h.source.publish(
+          snapshot(OverviewCatalogueStatus.ready, [
+            homeWallet('new', isDefault: true, balanceSat: 20),
+          ]),
+        );
+        await flushEvents();
+        final reads = h.swaps.reads;
+        final backups = h.backupReadsStarted;
+        h.finished.add(WalletKey(id: 'old', network: BitcoinNetwork.regtest));
+        h.swapServer.emit(SwapServerConnection.connectFailed);
+        h.swaps.complete(Ok([pendingSwap('swap')]));
+        await refresh;
+        await flushEvents();
+        expect(h.controller.current.swapServerUnreachable, isFalse);
+        expect(h.swaps.reads, reads);
+        expect(h.backupReadsStarted, backups);
+      },
+    );
   }
 
   test('non-admitted sync finish starts no follow-up work', () async {
@@ -437,7 +440,6 @@ void main() {
       );
       await flushEvents();
       final swapsBefore = h.swaps.reads;
-      final checksBefore = h.swapServer.checks;
       expect(h.controller.current.backupCard, isFalse);
       h.backupAnswer = true;
       await h.controller.verifyBackup();
@@ -445,7 +447,6 @@ void main() {
       expect(h.controller.current.backupWarning, isTrue);
       expect(h.sync.triggers, isEmpty);
       expect(h.swaps.reads, swapsBefore);
-      expect(h.swapServer.checks, checksBefore);
     },
   );
 
@@ -616,7 +617,7 @@ void main() {
   });
 
   test(
-    'partial catalogue retains readable rows and reports stale balances',
+    'partial catalogue retains readable rows and reports the failed load',
     () async {
       await h.mount();
       h.source.publish(
@@ -628,10 +629,7 @@ void main() {
       expect(h.controller.current.rows, hasLength(1));
       expect(h.controller.current.totalSat, isNull);
       expect(h.controller.current.isEmpty, isFalse);
-      expect(
-        h.controller.current.loadFailure,
-        OverviewLoadFailure.balancesMayBeStale,
-      );
+      expect(h.controller.current.loadFailure, OverviewLoadFailure.loadFailed);
     },
   );
 
@@ -926,50 +924,167 @@ void main() {
     expect(h.controller.current.backupCard, isTrue);
   });
 
+  test('network warnings follow default electrum outcomes and the proxy diagnostic', () async {
+    await h.mount();
+    h.source.publish(
+      snapshot(OverviewCatalogueStatus.ready, [
+        homeWallet('btc:regtest', isDefault: true, balanceSat: 100),
+        homeWallet(
+          'liquid:regtest',
+          network: LiquidNetwork.regtest,
+          isDefault: true,
+          balanceSat: 100,
+        ),
+      ]),
+    );
+    await h.controller.refresh();
+    await flushEvents();
+
+    h.emitElectrum(bitcoinKey, isLiquid: false, success: false);
+    await flushEvents();
+    expect(h.controller.current.networkWarnings, isEmpty);
+    expect(h.controller.current.loadFailure, isNull);
+
+    h.emitElectrum(bitcoinKey, isLiquid: false, success: false, runId: 2);
+    await flushEvents();
+    var warning = h.controller.current.networkWarnings.single;
+    expect(warning.reason, ElectrumServerDown.bitcoin);
+    expect(warning.action, WalletWarningAction.electrumSettings);
+    expect(h.controller.current.loadFailure, isNull);
+
+    h.proxyNeedsAttention = true;
+    h.emitElectrum(bitcoinKey, isLiquid: false, success: false, runId: 3);
+    await flushEvents();
+    warning = h.controller.current.networkWarnings.single;
+    expect(warning.action, WalletWarningAction.torSettings);
+
+    h.emitElectrum(liquidKey, isLiquid: true, success: false, runId: 4);
+
+    await flushEvents();
+    h.emitElectrum(liquidKey, isLiquid: true, success: false, runId: 5);
+    await flushEvents();
+    warning = h.controller.current.networkWarnings.single;
+    expect(warning.reason, ElectrumServerDown.both);
+
+    h.emitElectrum(bitcoinKey, isLiquid: false, success: true, runId: 6);
+    await flushEvents();
+    warning = h.controller.current.networkWarnings.single;
+    expect(warning.reason, ElectrumServerDown.liquid);
+
+    h.emitElectrum(liquidKey, isLiquid: true, success: true, runId: 7);
+    await flushEvents();
+    expect(h.controller.current.networkWarnings, isEmpty);
+    expect(h.controller.current.loadFailure, isNull);
+  });
+
   test(
-    'network warnings follow electrum outcomes and the proxy diagnostic',
+    'a syncing default wallet hides its warnings until it resolves',
     () async {
       await h.mount();
       h.source.publish(
         snapshot(OverviewCatalogueStatus.ready, [
-          homeWallet('btc:regtest', balanceSat: 100),
-          homeWallet(
-            'liquid:regtest',
-            network: LiquidNetwork.regtest,
-            balanceSat: 100,
-          ),
+          homeWallet('btc:regtest', isDefault: true, balanceSat: 100),
         ]),
       );
-      await h.controller.refresh();
       await flushEvents();
-
       h.emitElectrum(bitcoinKey, isLiquid: false, success: false);
       await flushEvents();
-      var warning = h.controller.current.networkWarnings.single;
-      expect(warning.reason, ElectrumServerDown.bitcoin);
-      expect(warning.action, WalletWarningAction.electrumSettings);
-
-      h.proxyNeedsAttention = true;
       h.emitElectrum(bitcoinKey, isLiquid: false, success: false, runId: 2);
       await flushEvents();
-      warning = h.controller.current.networkWarnings.single;
-      expect(warning.action, WalletWarningAction.torSettings);
+      expect(h.controller.current.networkWarnings, hasLength(1));
 
-      h.emitElectrum(liquidKey, isLiquid: true, success: false, runId: 3);
-      await flushEvents();
-      warning = h.controller.current.networkWarnings.single;
-      expect(warning.reason, ElectrumServerDown.both);
-
-      h.emitElectrum(bitcoinKey, isLiquid: false, success: true, runId: 4);
-      await flushEvents();
-      warning = h.controller.current.networkWarnings.single;
-      expect(warning.reason, ElectrumServerDown.liquid);
-
-      h.emitElectrum(liquidKey, isLiquid: true, success: true, runId: 5);
+      h.started.add((key: bitcoinKey, runId: 3));
       await flushEvents();
       expect(h.controller.current.networkWarnings, isEmpty);
+      expect(h.controller.current.loadFailure, isNull);
+
+      h.finished.add(bitcoinKey);
+      h.electrum.add((
+        key: bitcoinKey,
+        runId: 3,
+        isLiquid: false,
+        success: false,
+      ));
+      await flushEvents();
+      expect(h.controller.current.networkWarnings, hasLength(1));
+      expect(h.controller.current.loadFailure, isNull);
     },
   );
+
+  test('a non-default wallet never raises a warning', () async {
+    await h.mount();
+    h.source.publish(
+      snapshot(OverviewCatalogueStatus.ready, [
+        homeWallet('btc:regtest', isDefault: true, balanceSat: 100),
+        homeWallet('other', balanceSat: 100),
+      ]),
+    );
+    await flushEvents();
+    final other = WalletKey(id: 'other', network: BitcoinNetwork.regtest);
+    for (var run = 1; run <= 3; run++) {
+      h.emitElectrum(other, isLiquid: false, success: false, runId: run);
+      await flushEvents();
+    }
+    h.sync.outcome = HomeSyncOutcome.failed;
+    await h.controller.refresh();
+    await flushEvents();
+    expect(h.controller.current.networkWarnings, isEmpty);
+    expect(h.controller.current.loadFailure, isNull);
+  });
+
+  test('a swap the engine settles leaves Home at once and the balances are '
+      'read again, without waiting for a wallet sync', () async {
+    await h.mount();
+    h.source.publish(
+      snapshot(OverviewCatalogueStatus.ready, [
+        homeWallet('btc:regtest', balanceSat: 100),
+      ]),
+    );
+    await flushEvents();
+    final swap = pendingSwap('swap-1');
+    h.swaps.result = Ok([swap]);
+    h.finished.add(bitcoinKey);
+    await flushEvents();
+    expect(h.controller.current.ongoingSwaps, hasLength(1));
+    final syncsBefore = h.sync.triggers.length;
+
+    h.swaps.result = const Ok([]);
+    h.swaps.changes['swap-1']!.add(swap);
+    await flushEvents();
+
+    expect(h.controller.current.ongoingSwaps, isEmpty);
+    expect(h.sync.triggers.skip(syncsBefore), [SyncTrigger.automatic]);
+  });
+
+  test('a retired catalogue stops following its swaps: the next catalogue '
+      'starts no sync for them', () async {
+    await h.mount();
+    h.source.publish(
+      snapshot(OverviewCatalogueStatus.ready, [
+        homeWallet('old', balanceSat: 100),
+      ]),
+    );
+    await flushEvents();
+    h.swaps.result = Ok([pendingSwap('old-swap')]);
+    h.finished.add(WalletKey(id: 'old', network: BitcoinNetwork.regtest));
+    await flushEvents();
+    expect(h.controller.current.ongoingSwaps, hasLength(1));
+
+    h.source.publish(snapshot(OverviewCatalogueStatus.revoked, const []));
+    await flushEvents();
+    h.swaps.result = const Ok([]);
+    h.source.publish(
+      snapshot(OverviewCatalogueStatus.ready, [
+        homeWallet('new', balanceSat: 100),
+      ]),
+    );
+    await flushEvents();
+    final syncsBefore = h.sync.triggers.length;
+    h.finished.add(WalletKey(id: 'new', network: BitcoinNetwork.regtest));
+    await flushEvents();
+
+    expect(h.sync.triggers.skip(syncsBefore), isEmpty);
+  });
 
   test(
     'replacement never republishes swaps from the retired catalogue',
@@ -1002,6 +1117,15 @@ void main() {
     },
   );
 
+  Future<void> answerProxies() async {
+    for (var turn = 0; turn < 8; turn++) {
+      for (final read in h.proxyReads) {
+        if (!read.isCompleted) read.complete(false);
+      }
+      await flushEvents();
+    }
+  }
+
   test(
     'replacement retires a pending Electrum diagnostic and its facts',
     () async {
@@ -1014,11 +1138,13 @@ void main() {
       await h.mount();
       h.source.publish(
         snapshot(OverviewCatalogueStatus.ready, [
-          homeWallet('old', balanceSat: 100),
+          homeWallet('old', isDefault: true, balanceSat: 100),
         ]),
       );
       await flushEvents();
       h.emitElectrum(oldKey, isLiquid: false, success: false);
+      await flushEvents();
+      h.emitElectrum(oldKey, isLiquid: false, success: false, runId: 2);
       await flushEvents();
       expect(h.proxyReads, hasLength(1));
 
@@ -1026,10 +1152,11 @@ void main() {
       await flushEvents();
       h.source.publish(
         snapshot(OverviewCatalogueStatus.ready, [
-          homeWallet('new', balanceSat: 100),
+          homeWallet('new', isDefault: true, balanceSat: 100),
           homeWallet(
             'new-liquid',
             network: LiquidNetwork.regtest,
+            isDefault: true,
             balanceSat: 100,
           ),
         ]),
@@ -1037,14 +1164,16 @@ void main() {
       h.proxyReads.single.complete(false);
       await flushEvents();
       expect(h.controller.current.networkWarnings, isEmpty);
+      expect(h.controller.current.loadFailure, isNull);
 
-      h.emitElectrum(newLiquidKey, isLiquid: true, success: false, runId: 2);
+      h.emitElectrum(newLiquidKey, isLiquid: true, success: false, runId: 3);
+
+      await flushEvents();
+      h.emitElectrum(newLiquidKey, isLiquid: true, success: false, runId: 4);
       await flushEvents();
       final warning = h.controller.current.networkWarnings.single;
       expect(warning.reason, ElectrumServerDown.liquid);
       expect(warning.action, WalletWarningAction.electrumSettings);
-      // Bitcoin still answers and the proxy is healthy: a Liquid-only failure
-      // adds no diagnostic read and keeps the Electrum settings as the fix.
       expect(h.proxyReads, hasLength(1));
     },
   );
@@ -1056,7 +1185,7 @@ void main() {
       await h.mount();
       h.source.publish(
         snapshot(OverviewCatalogueStatus.ready, [
-          homeWallet('same', balanceSat: 100),
+          homeWallet('same', isDefault: true, balanceSat: 100),
         ]),
       );
       await flushEvents();
@@ -1071,15 +1200,17 @@ void main() {
 
       h.source.publish(
         snapshot(OverviewCatalogueStatus.ready, [
-          homeWallet('same', balanceSat: 100),
+          homeWallet('same', isDefault: true, balanceSat: 100),
         ]),
       );
       await flushEvents();
       h.electrum.add((key: key, runId: 1, isLiquid: false, success: false));
       await flushEvents();
+      h.emitElectrum(key, isLiquid: false, success: false, runId: 2);
+      await flushEvents();
       expect(h.controller.current.networkWarnings, isEmpty);
 
-      h.emitElectrum(key, isLiquid: false, success: false, runId: 2);
+      h.emitElectrum(key, isLiquid: false, success: false, runId: 3);
       await flushEvents();
       expect(
         h.controller.current.networkWarnings.single.reason,
@@ -1094,21 +1225,25 @@ void main() {
     await h.mount();
     h.source.publish(
       snapshot(OverviewCatalogueStatus.ready, [
-        homeWallet('same', balanceSat: 100),
+        homeWallet('same', isDefault: true, balanceSat: 100),
       ]),
     );
     await flushEvents();
 
     h.emitElectrum(key, isLiquid: false, success: false, runId: 1);
+
+    await flushEvents();
+    h.emitElectrum(key, isLiquid: false, success: false, runId: 2);
     await flushEvents();
     expect(h.proxyReads, hasLength(1));
-    h.started.add((key: key, runId: 2));
+    h.started.add((key: key, runId: 3));
     await flushEvents();
     h.proxyReads.first.complete(false);
     await flushEvents();
     expect(h.controller.current.networkWarnings, isEmpty);
 
-    h.electrum.add((key: key, runId: 2, isLiquid: false, success: false));
+    h.finished.add(key);
+    h.electrum.add((key: key, runId: 3, isLiquid: false, success: false));
     await flushEvents();
     expect(h.proxyReads, hasLength(2));
     h.proxyReads.last.complete(false);
@@ -1126,22 +1261,33 @@ void main() {
     await h.mount();
     h.source.publish(
       snapshot(OverviewCatalogueStatus.ready, [
-        homeWallet('btc', balanceSat: 100),
-        homeWallet('liquid', network: LiquidNetwork.regtest, balanceSat: 100),
+        homeWallet('btc', isDefault: true, balanceSat: 100),
+        homeWallet(
+          'liquid',
+          network: LiquidNetwork.regtest,
+          isDefault: true,
+          balanceSat: 100,
+        ),
       ]),
     );
     await flushEvents();
 
     h.emitElectrum(bitcoin, isLiquid: false, success: false, runId: 1);
+
+    await flushEvents();
+    h.emitElectrum(bitcoin, isLiquid: false, success: false, runId: 2);
     await flushEvents();
     expect(h.proxyReads, hasLength(1));
-    h.started.add((key: bitcoin, runId: 2));
+    h.started.add((key: bitcoin, runId: 3));
     await flushEvents();
     h.proxyReads.first.complete(false);
     await flushEvents();
     expect(h.controller.current.networkWarnings, isEmpty);
 
-    h.emitElectrum(liquid, isLiquid: true, success: false, runId: 3);
+    h.emitElectrum(liquid, isLiquid: true, success: false, runId: 4);
+
+    await flushEvents();
+    h.emitElectrum(liquid, isLiquid: true, success: false, runId: 5);
     await flushEvents();
     expect(h.proxyReads, hasLength(1));
     expect(
@@ -1157,83 +1303,218 @@ void main() {
     await h.mount();
     h.source.publish(
       snapshot(OverviewCatalogueStatus.ready, [
-        homeWallet('btc', balanceSat: 100),
-        homeWallet('liquid', network: LiquidNetwork.regtest, balanceSat: 100),
+        homeWallet('btc', isDefault: true, balanceSat: 100),
+        homeWallet(
+          'liquid',
+          network: LiquidNetwork.regtest,
+          isDefault: true,
+          balanceSat: 100,
+        ),
       ]),
     );
     await flushEvents();
 
-    h.emitElectrum(bitcoin, isLiquid: false, success: false, runId: 1);
+    h.emitElectrum(liquid, isLiquid: true, success: false, runId: 1);
+    await flushEvents();
+    h.emitElectrum(bitcoin, isLiquid: false, success: false, runId: 2);
+    await flushEvents();
+    h.emitElectrum(bitcoin, isLiquid: false, success: false, runId: 3);
     await flushEvents();
     expect(h.proxyReads, hasLength(1));
-    h.emitElectrum(liquid, isLiquid: true, success: false, runId: 2);
-    await flushEvents();
-    h.proxyReads.single.complete(false);
-    await flushEvents();
-    expect(h.proxyReads, hasLength(2));
-    h.proxyReads.last.complete(false);
-    await flushEvents();
+    h.emitElectrum(liquid, isLiquid: true, success: false, runId: 4);
+    await answerProxies();
     expect(
       h.controller.current.networkWarnings.single.reason,
       ElectrumServerDown.both,
     );
   });
 
-  test('swap reachability and notices survive a failed read', () async {
-    h.swapServer.isReachable = false;
+  test('the swap server warning follows the live connection while a swap '
+      'is in progress', () async {
     await h.mount();
-    h.controller.refreshVisible();
     h.source.publish(
       snapshot(OverviewCatalogueStatus.ready, [
-        homeWallet('btc:regtest', balanceSat: 100),
+        homeWallet('btc:regtest', isDefault: true, balanceSat: 100),
       ]),
     );
     await flushEvents();
-    expect(h.controller.current.swapServerUnreachable, isTrue);
+    h.swapServer.emit(SwapServerConnection.connectFailed);
+    h.swapServer.emit(SwapServerConnection.connectFailed);
+    await flushEvents();
+    expect(h.controller.current.swapServerUnreachable, isFalse);
 
     h.swaps.result = Ok([pendingSwap('swap-1')]);
     h.finished.add(bitcoinKey);
     await flushEvents();
-    expect(h.controller.current.ongoingSwaps, hasLength(1));
+    expect(h.controller.current.swapServerUnreachable, isTrue);
 
     h.swaps.result = const Err(OngoingSwapsUnavailableFailure());
     h.finished.add(bitcoinKey);
     await flushEvents();
     expect(h.controller.current.ongoingSwaps, hasLength(1));
+    expect(h.controller.current.swapServerUnreachable, isTrue);
 
-    h.swapServer.isReachable = true;
-    await h.controller.refresh();
+    h.swapServer.emit(SwapServerConnection.connected);
+    await flushEvents();
+    expect(h.controller.current.swapServerUnreachable, isTrue);
+
+    h.swapServer.emit(SwapServerConnection.closed);
+    h.swapServer.emit(
+      SwapServerConnection.connected,
+      at: DateTime.now().subtract(HomeSwapServerWarning.heldAfter * 2),
+    );
+    await flushEvents();
+    expect(h.controller.current.swapServerUnreachable, isFalse);
+
+    h.swapServer.emit(SwapServerConnection.connectFailed);
+    await flushEvents();
+    expect(h.controller.current.swapServerUnreachable, isFalse);
+  });
+
+  test('a swap server that accepts and drops the socket still warns', () async {
+    h.swaps.result = Ok([pendingSwap('swap-1')]);
+    await h.mount();
+    h.source.publish(
+      snapshot(OverviewCatalogueStatus.ready, [
+        homeWallet('btc:regtest', isDefault: true, balanceSat: 100),
+      ]),
+    );
+    await flushEvents();
+    expect(h.controller.current.ongoingSwaps, hasLength(1));
+    for (var attempt = 0; attempt < 2; attempt++) {
+      h.swapServer.emit(SwapServerConnection.connected);
+      h.swapServer.emit(SwapServerConnection.closed);
+    }
+    await flushEvents();
+    expect(h.controller.current.swapServerUnreachable, isTrue);
+  });
+
+  test('a held connection clears the swap server card on its own', () async {
+    h.swaps.result = Ok([pendingSwap('swap-1')]);
+    await h.mount();
+    h.source.publish(
+      snapshot(OverviewCatalogueStatus.ready, [
+        homeWallet('btc:regtest', isDefault: true, balanceSat: 100),
+      ]),
+    );
+    await flushEvents();
+    final start = DateTime.now();
+    h.swapServer.emit(
+      SwapServerConnection.connectFailed,
+      at: start.subtract(const Duration(seconds: 12)),
+    );
+    h.swapServer.emit(
+      SwapServerConnection.connectFailed,
+      at: start.subtract(const Duration(seconds: 11)),
+    );
+    h.swapServer.emit(
+      SwapServerConnection.connected,
+      at: start.subtract(
+        HomeSwapServerWarning.heldAfter - const Duration(milliseconds: 300),
+      ),
+    );
+    await flushEvents();
+    expect(h.controller.current.swapServerUnreachable, isTrue);
+    await Future<void>.delayed(const Duration(milliseconds: 500));
     await flushEvents();
     expect(h.controller.current.swapServerUnreachable, isFalse);
   });
 
   test(
-    'refresh outcome maps to a stale-balance warning and clears it',
+    'an online server turns repeated failures into the wallet card only',
     () async {
+      h.serverOnline = true;
       await h.mount();
-      h.sync.outcome = HomeSyncOutcome.failed;
-      await h.controller.refresh();
+      h.source.publish(
+        snapshot(OverviewCatalogueStatus.ready, [
+          homeWallet('btc:regtest', isDefault: true, balanceSat: 100),
+        ]),
+      );
       await flushEvents();
+      h.emitElectrum(bitcoinKey, isLiquid: false, success: false);
+      await flushEvents();
+      expect(h.serverChecks, isEmpty);
+      h.emitElectrum(bitcoinKey, isLiquid: false, success: false, runId: 2);
+      await flushEvents();
+      expect(h.serverChecks, hasLength(1));
+      expect(h.controller.current.networkWarnings, isEmpty);
       expect(
         h.controller.current.loadFailure,
         OverviewLoadFailure.balancesMayBeStale,
       );
 
-      h.sync.outcome = HomeSyncOutcome.busy;
-      await h.controller.refresh();
+      h.started.add((key: bitcoinKey, runId: 3));
       await flushEvents();
       expect(h.controller.current.loadFailure, isNull);
-      expect(h.controller.current.isRefreshing, isFalse);
 
-      h.sync.outcome = HomeSyncOutcome.failed;
-      await h.controller.refresh();
+      h.finished.add(bitcoinKey);
+      h.electrum.add((
+        key: bitcoinKey,
+        runId: 3,
+        isLiquid: false,
+        success: true,
+      ));
       await flushEvents();
-      h.sync.outcome = HomeSyncOutcome.completed;
-      await h.controller.refresh();
+      expect(h.controller.current.loadFailure, isNull);
+      expect(h.controller.current.networkWarnings, isEmpty);
+    },
+  );
+
+  test(
+    'an offline server turns repeated failures into the server card only',
+    () async {
+      await h.mount();
+      h.source.publish(
+        snapshot(OverviewCatalogueStatus.ready, [
+          homeWallet('btc:regtest', isDefault: true, balanceSat: 100),
+        ]),
+      );
       await flushEvents();
+      h.emitElectrum(bitcoinKey, isLiquid: false, success: false);
+      await flushEvents();
+      h.emitElectrum(bitcoinKey, isLiquid: false, success: false, runId: 2);
+      await flushEvents();
+      expect(
+        h.controller.current.networkWarnings.single.reason,
+        ElectrumServerDown.bitcoin,
+      );
       expect(h.controller.current.loadFailure, isNull);
     },
   );
+
+  test(
+    'a partly loaded list keeps the load card over the wallet card',
+    () async {
+      h.serverOnline = true;
+      await h.mount();
+      h.source.publish(
+        snapshot(OverviewCatalogueStatus.partial, [
+          homeWallet('btc:regtest', isDefault: true, balanceSat: 100),
+        ]),
+      );
+      await flushEvents();
+      h.emitElectrum(bitcoinKey, isLiquid: false, success: false);
+      await flushEvents();
+      h.emitElectrum(bitcoinKey, isLiquid: false, success: false, runId: 2);
+      await flushEvents();
+      expect(h.controller.current.loadFailure, OverviewLoadFailure.loadFailed);
+    },
+  );
+
+  test('a failed refresh round alone raises no stale warning', () async {
+    await h.mount();
+    h.source.publish(
+      snapshot(OverviewCatalogueStatus.ready, [
+        homeWallet('btc:regtest', isDefault: true, balanceSat: 100),
+      ]),
+    );
+    h.sync.outcome = HomeSyncOutcome.failed;
+    await h.controller.refresh();
+    await h.controller.refresh();
+    await flushEvents();
+    expect(h.controller.current.loadFailure, isNull);
+    expect(h.controller.current.isRefreshing, isFalse);
+  });
 
   test(
     'automatic refresh is waited for; the user pull retries swaps',

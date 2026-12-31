@@ -64,7 +64,7 @@ void main() {
     await tester.tap(
       find.bySemanticsLabel('125,000 sats, Expires in ~1 day. Show details'),
     );
-    await tester.tap(find.byTooltip('Filter'));
+    await tester.tap(find.byTooltip('Filters'));
     expect(opened, ['atlas-vtxo']);
     expect(selected, [1]);
   });
@@ -173,21 +173,24 @@ void main() {
     );
     tester.view.physicalSize = const Size(360, 740);
     await tester.pump();
-    await tester.tap(find.byTooltip('Filtrer'));
+    await tester.tap(find.byTooltip('Filtres'));
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(find.byType(BullListGroup), findsOneWidget);
-    expect(find.byType(BullSegmented), findsNothing);
-    final option = tester
-        .widgetList<Semantics>(find.byType(Semantics))
-        .singleWhere((node) => node.properties.label == 'Bientôt expirés 12');
-    expect(option.properties.selected, isTrue);
-    expect(option.properties.inMutuallyExclusiveGroup, isTrue);
+    expect(
+      tester.getSemantics(find.text('Bientôt expirés 12')),
+      isSemantics(
+        label: 'Bientôt expirés 12',
+        isButton: true,
+        hasSelectedState: true,
+        isSelected: true,
+        isInMutuallyExclusiveGroup: true,
+      ),
+    );
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await tester.tap(find.bySemanticsLabel('Bientôt expirés 12'));
+    await tester.tap(find.text('RÉINITIALISER'));
     await tester.pumpAndSettle();
-    expect(selected, [ArkVtxoFilterKind.expiring.index]);
+    expect(selected, [ArkVtxoFilterKind.all.index]);
     semantics.dispose();
   });
 }

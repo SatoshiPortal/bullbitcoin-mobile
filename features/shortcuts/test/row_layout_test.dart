@@ -115,8 +115,7 @@ void main() {
     // Prototype `h-more`: full names in rows, a caption where it helps.
     expect(find.text('Show amounts'), findsOneWidget);
     expect(find.text('Map'), findsOneWidget);
-    expect(find.text('Exchange'), findsOneWidget);
-    expect(find.text('Balance, orders, recurring buy'), findsOneWidget);
+    expect(find.text('Pay'), findsOneWidget);
     expect(find.byType(BullListRow), findsWidgets);
     await tester.tap(find.text('Edit'));
     await tester.pumpAndSettle();
@@ -144,6 +143,7 @@ void matrixTests() {
                 storage: MemoryStorage(),
                 warning: (_) {},
                 exchangeVisible: Stream.value(true),
+                exchangeEntry: Stream.value(true),
               );
               await tester.pumpWidget(
                 MaterialApp(

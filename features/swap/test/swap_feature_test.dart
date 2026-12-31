@@ -1,5 +1,3 @@
-import 'dart:ui' show Tristate;
-
 import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegates;
 import 'package:bull_ui/testing.dart';
 import 'package:bull_ui/bull_ui.dart' show BullSwitch;
@@ -7,6 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:preferences/preferences.dart'
+    show
+        Preferences,
+        PreferencesReadFailure,
+        PreferencesFailure,
+        SettingsEntity;
 import 'package:primitives/primitives.dart';
 import 'package:swap_feature/swap_feature.dart';
 import 'package:swap_feature/src/swap_feature.dart' show swapSettingsRoute;
@@ -24,6 +28,25 @@ class _MockSwapRouting extends Mock implements SwapRouting {}
 class _MockSwapServerSettings extends Mock implements SwapServerSettings {}
 
 class _MockBoltzSwaps extends Mock implements BoltzSwaps {}
+
+class _UnreadablePreferences extends Fake implements Preferences {
+  @override
+  Future<Result<SettingsEntity, PreferencesFailure>> fetch() async =>
+      const Err(PreferencesReadFailure());
+}
+
+class _DefaultZeroConf implements ZeroConfPolicySettings {
+  @override
+  Future<Result<ZeroConfPolicy, SwapsFailure>> readZeroConf({
+    required NetworkEnv environment,
+  }) async => const Ok(ZeroConfPolicy());
+
+  @override
+  Future<Result<void, SwapsFailure>> saveZeroConf(
+    ZeroConfPolicy policy, {
+    required NetworkEnv environment,
+  }) async => const Ok(null);
+}
 
 class _MockLoadAutoSwapSettings extends Mock
     implements LoadAutoswapSettingsUsecase {}
@@ -68,7 +91,7 @@ void main() {
   });
 
   testWidgets(
-    'opens the existing settings route and toggles the named switch',
+    'opens the existing settings route and stores the chosen provider',
     (tester) async {
       final routing = _MockSwapRouting();
       final servers = _MockSwapServerSettings();
@@ -78,14 +101,10 @@ void main() {
           environment: NetworkEnv.mainnet,
         )),
       );
-      when(routing.readRouteSettings).thenAnswer(
-        (_) async => const Ok((
-          exchangeFallbackEnabled: false,
-          override: SwapRouteOverride.auto,
-          devModeEnabled: false,
-        )),
-      );
-      when(() => routing.setExchangeFallbackEnabled(true))
+      when(
+        routing.readRouteSettings,
+      ).thenAnswer((_) async => const Ok((override: SwapRouteOverride.boltz)));
+      when(() => routing.setRouteOverride(SwapRouteOverride.exchange))
           .thenAnswer((_) async => const Ok(null));
       final load = _MockLoadAutoSwapSettings();
       when(load.execute).thenAnswer(
@@ -96,6 +115,8 @@ void main() {
         routing,
         servers,
         _MockBoltzSwaps(),
+        zeroConf: _DefaultZeroConf(),
+        preferences: _UnreadablePreferences(),
         createAutoSwapSettings: () => AutoSwapSettingsCubit(
           loadAutoswapSettingsUsecase: load,
           saveAutoswapSettingsUsecase: _MockSaveAutoSwapSettings(),
@@ -140,22 +161,17 @@ void main() {
 
         expect(router.namedLocation('swapSettings'), '/swap-settings');
         expect(_barTitle('Swaps'), findsOneWidget);
-        final toggle = find.bySemanticsLabel('Fallback swap provider');
-        expect(toggle, findsOneWidget);
-        expect(
-          tester.getSemantics(toggle).flagsCollection.isToggled,
-          Tristate.isFalse,
-        );
-        await tester.tap(toggle);
+        expect(find.bySemanticsLabel('Fallback swap provider'), findsNothing);
+        expect(find.text('Trusted provider'), findsNothing);
+        await tester.tap(find.text('Swap provider'));
         await tester.pumpAndSettle();
-        expect(
-          tester.getSemantics(toggle).flagsCollection.isToggled,
-          Tristate.isTrue,
-        );
-        verify(() => routing.setExchangeFallbackEnabled(true)).called(1);
+        await tester.tap(find.text('Trusted provider'));
+        await tester.pumpAndSettle();
+        verify(() => routing.setRouteOverride(SwapRouteOverride.exchange))
+            .called(1);
+        expect(find.text('Trusted provider'), findsOneWidget);
         expect(find.text('Failed to load auto swap settings'), findsOneWidget);
         expect(find.text('Auto swap settings'), findsNothing);
-        expect(find.text('Provider override'), findsNothing);
         final recover = find.text('Recover a swap');
         await tester.ensureVisible(recover);
         await tester.tap(recover);
@@ -178,13 +194,8 @@ void main() {
         environment: NetworkEnv.mainnet,
       )),
     );
-    when(routing.readRouteSettings).thenAnswer(
-      (_) async => const Ok((
-        exchangeFallbackEnabled: false,
-        override: SwapRouteOverride.auto,
-        devModeEnabled: false,
-      )),
-    );
+    when(routing.readRouteSettings)
+        .thenAnswer((_) async => const Ok((override: SwapRouteOverride.boltz)));
     final load = _MockLoadAutoSwapSettings();
     const initial = AutoSwap(
       enabled: false,
@@ -217,6 +228,8 @@ void main() {
           routing,
           servers,
           _MockBoltzSwaps(),
+          zeroConf: _DefaultZeroConf(),
+          preferences: _UnreadablePreferences(),
           createAutoSwapSettings: () => AutoSwapSettingsCubit(
             loadAutoswapSettingsUsecase: load,
             saveAutoswapSettingsUsecase: save,

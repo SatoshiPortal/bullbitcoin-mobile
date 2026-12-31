@@ -1,0 +1,10 @@
+targets:
+  $default:
+    builders:
+      # The catalogue registers stories in source, not in generated code.
+      widgetbook:story_builder:
+        enabled: false
+      widgetbook:components_builder:
+        enabled: false
+      widgetbook:telemetry:
+        enabled: false

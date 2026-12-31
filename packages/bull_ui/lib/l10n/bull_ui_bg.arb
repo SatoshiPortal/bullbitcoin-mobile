@@ -8,7 +8,7 @@
   "copiedToClipboard": "Копирано в клипборда",
   "txDetailsShare": "Споделяне",
   "viewerViewInExplorer": "Виж в експлорър",
-  "txDetailsLockupNetworkFee": "Мрежова такса за заключване",
+  "txDetailsLockupNetworkFee": "Мрежова такса към суапа",
   "importWalletBitBox": "BitBox02",
   "importWalletBitBoxNova": "BitBox02 Nova",
   "importWalletTitle": "- Добави нов портфейл",
@@ -103,5 +103,8 @@
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
   },
-  "sendErrorAmountBelowDust": "Сумата е под минимално разрешената за тази трансакция."
+  "sendErrorAmountBelowDust": "Сумата е под минимално разрешената за тази трансакция.",
+  "filters": "Филтри",
+  "filtersReset": "Нулиране",
+  "filtersAll": "Всички"
 }

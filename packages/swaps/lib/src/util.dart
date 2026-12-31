@@ -44,21 +44,24 @@ class ElectrumConnection {
   });
 }
 
-/// The wallet facts the engine acts on: a transaction's presence, direction
-/// and inputs. `isIncoming` is load-bearing — an on-chain settle is only
+/// The wallet facts the engine acts on: a transaction's presence, direction,
+/// what it pays the wallet and its inputs. `isIncoming` is load-bearing — an on-chain settle is only
 /// accepted when the spender PAYS the wallet, never for the wallet's own
 /// outgoing/change spend. `spendsTxIds` (the previous txids of the tx's
 /// inputs) lets a refund-side settle additionally require that the candidate
 /// actually spends OUR lockup transaction, not some other tx a hostile
-/// backend pointed at.
+/// backend pointed at. `receivedSat` is what the transaction pays the wallet
+/// net of what it spends from it, in bitcoin or L-BTC only.
 class SwapWalletTx {
   final String txId;
   final bool isIncoming;
+  final int receivedSat;
   final List<String> spendsTxIds;
 
   const SwapWalletTx({
     required this.txId,
     required this.isIncoming,
+    required this.receivedSat,
     this.spendsTxIds = const [],
   });
 }
@@ -294,22 +297,50 @@ class SwapCreationAttempt {
 String _messageOf(Object error) =>
     error is BoltzApiException ? error.message : error.toString();
 
+/// Kind of the error a claim ends with when its cooperative attempt failed
+/// after the preimage went to Boltz; [BoltzApiException.causeKind] is what
+/// failed.
+const preimageSentKind = 'PreimageSent';
+
+/// The lockup timeout was reached: a swap state, not an unreachable server,
+/// whatever its message says.
+const lockupTimeoutKinds = {'LockupTimeoutReached'};
+
+/// Boltz's lockup holds less than the swap was created for: never claimed.
+const lockupUnderfundedKinds = {'LockupUnderfunded'};
+
+/// The server answered a broadcast with an error: its node refused it.
+const broadcastRejectedKinds = {'BroadcastRejected'};
+
+/// No unspent output is listed for the lockup and a confirmed transaction
+/// spends it.
+const lockupSpentKinds = {'LockupSpent'};
+
 /// A call to the Boltz backend failed. [kind] is boltz-client's error
-/// variant name; [statusCode] is set only when Boltz answered with a non-2xx
-/// status, so a null code with an `HTTP`/`IO` kind means no answer at all.
+/// variant name and [causeKind] the variant it wraps, for `PreimageSent`;
+/// [statusCode] is set only when Boltz answered with a non-2xx status, so a
+/// null code with an `HTTP`/`IO` kind means no answer at all.
 class BoltzApiException implements Exception {
   final String kind;
   final String message;
+  final String? causeKind;
   final int? statusCode;
 
-  BoltzApiException({required this.kind, required this.message})
-    : statusCode = kind == 'HTTPStatusNotSuccess'
-          ? int.tryParse(_statusPattern.firstMatch(message)?.group(1) ?? '')
-          : null;
+  BoltzApiException({
+    required this.kind,
+    required this.message,
+    this.causeKind,
+    this.statusCode,
+  });
 
-  static final _statusPattern = RegExp(r'HTTP Status Not Success: (\d{3})');
+  bool get preimageSent => kind == preimageSentKind;
+
+  /// The error, or for `PreimageSent` the error it wraps, is one of [kinds].
+  bool failedWith(Set<String> kinds) =>
+      kinds.contains(kind) || (preimageSent && kinds.contains(causeKind));
 
   bool get isUnreachable => switch (statusCode) {
+    _ when preimageSent => false,
     null => kind == 'HTTP' || kind == 'IO' || kind == 'WebSocket',
     final code => code >= 500 || code == 418,
   };

@@ -121,8 +121,6 @@ class ArkReceiveFrame extends StatelessWidget {
                         (throw StateError('Missing preview controller')),
                     readOnly: false,
                     isLiquid: false,
-                    framed: false,
-                    hero: true,
                     defaultCurrencyCode: 'USD',
                     currencies: receiveQuotes,
                     // The field reports its initial text too; only an edit moves on.

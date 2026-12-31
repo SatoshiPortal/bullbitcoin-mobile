@@ -160,14 +160,6 @@
   "@coinsLabels": {
     "description": "Label for the labels filter section"
   },
-  "coinsReset": "रीसेट करें",
-  "@coinsReset": {
-    "description": "Reset filters button in the sort & filter sheet"
-  },
-  "coinsApply": "लागू करें",
-  "@coinsApply": {
-    "description": "Apply filters button in the sort & filter sheet"
-  },
   "coinsSelectedCount": "{count, plural, =1{{count} चयनित} other{{count} चयनित}}",
   "@coinsSelectedCount": {
     "description": "Selection count in the selection app bar / action bar",
@@ -294,5 +286,6 @@
   "coinsClose": "बंद",
   "coinsCancel": "रद्द करना",
   "coinsAddressCopied": "पता क्लिपबोर्ड पर कॉपी हो गया",
-  "coinsStatusConfirmed": "पुष्टि हो गई"
+  "coinsStatusConfirmed": "पुष्टि हो गई",
+  "coinsLabel": "लेबल"
 }

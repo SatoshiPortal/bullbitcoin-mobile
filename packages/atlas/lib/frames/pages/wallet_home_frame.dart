@@ -9,6 +9,7 @@ import 'package:atlas/frames/wallet_demo.dart';
 import 'package:bull_ui/bull_ui.dart' show BullIcons;
 import 'package:bitcoin_price_pages/bitcoin_price_pages.dart'
     show WalletFiatBalance;
+import 'package:exchange_pages/exchange_pages.dart' show ExchangeLocalizations;
 import 'package:overview_pages/overview_pages.dart'
     show
         HomeElectrumWarning,
@@ -56,6 +57,8 @@ class WalletHomeFrame extends StatelessWidget {
       const total = demoWalletTotalSats;
       return WalletHomeScaffold(
         appBar: WalletHomeAppBar(
+          supportTooltip: ExchangeLocalizations.of(context)
+              .exchangeSupportChatTitle,
           onOpenSettings: () => AtlasLink.open(context, 'settings-hub'),
           logoActivation: (
             label: copy.onboardingBullBitcoin,
@@ -84,14 +87,13 @@ class WalletHomeFrame extends StatelessWidget {
                 ),
                 _link(
                   context,
-                  shortcuts.support,
-                  BullIcons.supportAgent,
-                  'exchange-support-chat',
+                  shortcuts.quickActionTrade,
+                  BullIcons.candlestickChart,
+                  'exchange-dashboard',
                 ),
               ],
               showMore: true,
               loading: false,
-              moreBadgeCount: 0,
               onMore: () => _showMore(context, display),
               onCustomize: () => _customize(context),
             ),
@@ -134,7 +136,7 @@ class WalletHomeFrame extends StatelessWidget {
                       ? WalletCardKind.liquid
                       : WalletCardKind.bitcoin,
                   title: wallet.title,
-                  description: wallet.watchOnly ? wallet.description : null,
+                  description: wallet.description,
                   balanceSat: wallet.sats,
                   isSyncing: false,
                 ),
@@ -191,11 +193,6 @@ class WalletHomeFrame extends StatelessWidget {
           return WalletShortcutsMoreSheet(
             actions: [
               link(shortcuts.pay, BullIcons.receiptLong, 'exchange-pay'),
-              link(
-                shortcuts.quickActionTrade,
-                BullIcons.candlestickChart,
-                'exchange-dashboard',
-              ),
               _action(
                 display.hideAmounts ? shortcuts.show : shortcuts.hide,
                 BullIcons.currencyBitcoin,
@@ -209,7 +206,7 @@ class WalletHomeFrame extends StatelessWidget {
               ),
               link(shortcuts.map, BullIcons.map, 'tools-map'),
             ],
-            captions: [shortcuts.payCaption, shortcuts.exchangeCaption],
+            captions: [shortcuts.payCaption],
             onEdit: () =>
                 Navigator.pop(sheetContext, () => _customize(context)),
             onClose: () => Navigator.pop(sheetContext),
@@ -237,7 +234,6 @@ class WalletHomeFrame extends StatelessWidget {
     semanticLabel: semanticLabel ?? label,
     icon: icon,
     disabled: false,
-    badgeCount: 0,
     onPressed: onPressed,
   );
 }

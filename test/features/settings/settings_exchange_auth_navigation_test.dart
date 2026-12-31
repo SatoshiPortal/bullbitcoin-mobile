@@ -7,6 +7,7 @@ import 'package:overview/routes.dart';
 import 'package:bull_ui/bull_ui.dart' show BullSwitch;
 import 'package:primitives/primitives.dart' show BitcoinUnit, Err, Ok;
 import 'package:transactions/routes.dart' show TransactionsRoute;
+import 'package:webview_flutter/webview_flutter.dart' show WebViewWidget;
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
 import 'dart:async';
@@ -46,6 +47,7 @@ List<RouteBase> _mountSettings(Exchange exchange) => BullExchangeFeature.mount(
   homePath: WalletRoute.walletHome.path,
   onExit: AppRouter.exitExchange,
   shortcuts: (_) => const SizedBox.shrink(),
+  announcements: (_) => const SizedBox.shrink(),
   settings: AppRouter.exchangeSettingsHost,
 ).settingsRoutes;
 
@@ -81,6 +83,7 @@ void main() {
           homePath: '/home',
           onExit: (_) {},
           shortcuts: (_) => const SizedBox.shrink(),
+          announcements: (_) => const SizedBox.shrink(),
           settings: AppRouter.exchangeSettingsHost,
         ).settingsRoutes.whereType<GoRoute>().singleWhere(
           (route) => route.name == ExchangeAccessSettingsNavigation.name,
@@ -160,8 +163,6 @@ void main() {
     );
     addTearDown(() => locator.unregister<Exchange>());
     final settingsRoutes = AppRouter.settingsChildren(
-      exchangeShortcuts: () =>
-          fail('Unexpected Exchange Quick Actions resolution'),
       shortcuts: () => fail('Unexpected Quick Actions resolution'),
       swapRecoveryRoutes: const [],
       accessRoutes: const [],
@@ -173,6 +174,7 @@ void main() {
         homePath: '/home',
         onExit: (_) {},
         shortcuts: (_) => const SizedBox.shrink(),
+        announcements: (_) => const SizedBox.shrink(),
         settings: AppRouter.exchangeSettingsHost,
       ).settingsRoutes,
       backupRoutes: const [],
@@ -278,6 +280,7 @@ void main() {
           homePath: '/home',
           onExit: (_) {},
           shortcuts: (_) => const SizedBox.shrink(),
+          announcements: (_) => const SizedBox.shrink(),
           settings: AppRouter.exchangeSettingsHost,
         ).settingsRoutes.whereType<GoRoute>().singleWhere(
           (route) => route.name == ExchangeAccessSettingsNavigation.name,
@@ -343,6 +346,7 @@ void main() {
     addTearDown(() {
       if (previous != null) WebViewPlatform.instance = previous;
       FakeWebViewPlatform.lastController = null;
+      FakeWebViewPlatform.lastNavigationDelegate = null;
     });
     final settings = _Settings();
     final changes = StreamController<SettingsState>();
@@ -375,31 +379,47 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
-    final context = tester.element(find.byType(Navigator).first);
-    final access = find.text(
-      ExchangeLocalizations.of(context).exchangeSecurityAccessSettingsButton
-          .toUpperCase(),
-    );
+    // The page shows progress until its load ends.
+    Future<void> finishLoad() async {
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      FakeWebViewPlatform.lastNavigationDelegate?.pageFinishedCallback?.call(
+        '',
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await finishLoad();
+    // The page opens on the web settings, and a change of environment while it
+    // is open loads the other one.
     for (final (state, expected) in [
-      (_settingsState(Environment.mainnet), ExchangeDefaults.bbAuthUrl),
-      (_settingsState(Environment.testnet), ExchangeDefaults.bbAuthTestUrl),
+      (
+        _settingsState(Environment.mainnet),
+        'https://accounts.bullbitcoin.com/settings',
+      ),
+      (
+        _settingsState(Environment.testnet),
+        'https://accounts05.bullbitcoin.dev/settings',
+      ),
       (_settingsState(Environment.regtest), null),
       (const SettingsState(), null),
     ]) {
       changes.add(state);
-      await tester.pumpAndSettle();
-      FakeWebViewPlatform.lastController = null;
-      await tester.tap(access);
-      await tester.pumpAndSettle();
+      await finishLoad();
       expect(
-        FakeWebViewPlatform.lastController?.loadedUri,
-        expected == null ? null : Uri.parse(expected).resolve('/settings'),
+        expected == null
+            ? null
+            : FakeWebViewPlatform.lastController?.loadedUri?.toString(),
+        expected,
       );
-      if (expected != null) {
-        Navigator.of(context).pop();
-        await tester.pumpAndSettle();
-      }
+      expect(
+        find.byType(WebViewWidget),
+        expected == null ? findsNothing : findsOneWidget,
+      );
+      expect(
+        find.text('This feature is unavailable on the selected network.'),
+        expected == null ? findsOneWidget : findsNothing,
+      );
     }
     await tester.pumpWidget(const SizedBox.shrink());
     await settings.close();

@@ -48,11 +48,7 @@
     "description": "Description for the coming soon dialog when trying to view change addresses"
   },
   "addressViewerTitle": "ที่อยู่",
-  "viewerTapToCopy": "แตะเพื่อคัดลอก",
   "viewerViewInExplorer": "ดูในเอ็กซ์พลอเรอร์",
-  "viewerCopyLink": "คัดลอกลิงก์",
-  "viewerAddressTab": "ที่อยู่",
-  "viewerPaymentUriTab": "Payment URI",
   "addressViewErrorWalletNotFound": "ไม่พบกระเป๋าเงินนี้",
   "addressViewErrorLoadFailed": "ไม่สามารถโหลดที่อยู่ของคุณได้ กรุณาลองใหม่อีกครั้ง",
   "copiedToClipboard": "คัดลอกไปยังคลิปบอร์ดแล้ว",
@@ -72,5 +68,7 @@
   "sendTo": "ไปที่",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  }
+  },
+  "copyDialogButton": "คัดลอก",
+  "detailsShare": "แชร์"
 }

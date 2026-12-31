@@ -3,6 +3,7 @@ import 'package:receive_pages/receive_pages.dart'
 import 'package:bb_mobile/localizations.dart';
 import 'package:bb_mobile/localization/app_localizations_context.dart';
 import 'package:bull_ui/app_theme.dart';
+import 'package:address_view/address_view.dart' show WalletAddress;
 import 'package:receive/testing.dart';
 import 'package:receive/receive.dart' show ReceiveWallet;
 import 'package:primitives/primitives.dart'
@@ -22,7 +23,11 @@ const _invoice =
     'dq5xysxxatsyp3k7enxv4jsxqzpuaztrnwngzn3kdzw5hydlzf03qdgm2hdq27cqv3agm2aw'
     'hz5se903vruatfhq77w3ls4evs3ch9zw97j25emudupq63nyw24cg27h2rspfj9srp';
 
-Future<void> _mount(WidgetTester tester, {Network? destination}) async {
+Future<void> _mount(
+  WidgetTester tester, {
+  Network? destination,
+  ReceiveType type = ReceiveType.lightning,
+}) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
@@ -49,7 +54,7 @@ Future<void> _mount(WidgetTester tester, {Network? destination}) async {
   final bloc = _Receive();
   when(() => bloc.state).thenReturn(
     ReceiveState(
-      type: ReceiveType.lightning,
+      type: type,
       wallet: destination == null
           ? null
           : ReceiveWallet(
@@ -61,9 +66,17 @@ Future<void> _mount(WidgetTester tester, {Network? destination}) async {
               balanceSat: BigInt.zero,
             ),
       lightningSwap: swap,
+      liquidAddress: WalletAddress(
+        walletId: 'destination',
+        index: 0,
+        address: 'lq1qqtestaddress',
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      ),
       confirmedNote: 'Coffee',
     ),
   );
+  when(() => bloc.fetchDistinctLabels()).thenAnswer((_) async => {});
   when(() => bloc.stream).thenAnswer((_) => const Stream.empty());
   await tester.pumpWidget(
     MaterialApp(
@@ -89,7 +102,12 @@ Future<void> _mount(WidgetTester tester, {Network? destination}) async {
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  if (type == ReceiveType.lightning) {
+    await tester.pumpAndSettle();
+  } else {
+    // The QR placeholder keeps shimmering in this state and never settles.
+    await tester.pump();
+  }
 }
 
 void main() {
@@ -133,6 +151,16 @@ void main() {
     });
   }
 
+  testWidgets('a Liquid address needs no Liquid disclosure', (tester) async {
+    await _mount(
+      tester,
+      destination: LiquidNetwork.mainnet,
+      type: ReceiveType.liquid,
+    );
+    expect(find.textContaining('lq1qq'), findsOneWidget);
+    expect(find.byType(BullDisclosureLink), findsNothing);
+  });
+
   testWidgets('invoice values end at the page gutter', (tester) async {
     await _mount(tester);
     // The requested amount, the fees and what arrives.
@@ -167,9 +195,9 @@ void main() {
     await tester.tap(find.text('Fees'));
     await tester.pumpAndSettle();
     expect(find.text('Server network fees'), findsOneWidget);
-    final identifier = tester.widget<Text>(find.text('public-swap-1234'));
-    expect(identifier.maxLines, 1);
-    expect(identifier.overflow, TextOverflow.ellipsis);
+    final identifier = tester.widget<BullCopyValue>(find.byType(BullCopyValue));
+    expect(identifier.value, 'public-swap-1234');
+    expect(identifier.oneLine, isTrue);
     final sheetValues = find.descendant(
       of: find.byType(ReceiveFeesSection),
       matching: find.byType(BullAmount),

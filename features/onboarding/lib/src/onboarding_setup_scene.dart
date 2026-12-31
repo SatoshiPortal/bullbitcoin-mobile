@@ -44,8 +44,6 @@ final class OnboardingSetupScene extends StatelessWidget {
           switch (chain) {
             DefaultWalletChain.bitcoin => BullSetupAccount(
               id: 'bitcoin',
-              label: loc.setupBitcoin,
-              accent: BullSetupAccent.orange,
               state: account(
                 observed.bitcoin,
                 OnboardingWalletSetupStage.bitcoin,
@@ -53,8 +51,6 @@ final class OnboardingSetupScene extends StatelessWidget {
             ),
             DefaultWalletChain.liquid => BullSetupAccount(
               id: 'liquid',
-              label: loc.setupLiquid,
-              accent: BullSetupAccent.teal,
               state: account(
                 observed.liquid,
                 OnboardingWalletSetupStage.liquid,
@@ -68,8 +64,6 @@ final class OnboardingSetupScene extends StatelessWidget {
           ? BullSetupSecretState.resolved
           : BullSetupSecretState.absent,
       backup: backup,
-      walletLabel: loc.setupSecret,
-      backupLabel: loc.setupBackup,
     );
     final status = state.isSuccess
         ? loc.setupReady

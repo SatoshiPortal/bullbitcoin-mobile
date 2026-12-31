@@ -21,11 +21,13 @@ class _Engine {
   final store = _MockStore();
   final boltz = _MockBoltz();
   final updates = StreamController<Swap>.broadcast();
+  final connection = StreamController<SwapServerConnectionEvent>.broadcast();
 
   _Engine({required NetworkEnv environment}) {
     when(() => boltz.isTestnet).thenReturn(environment == NetworkEnv.testnet);
     when(() => boltz.environment).thenReturn(environment);
     when(() => boltz.updates).thenAnswer((_) => updates.stream);
+    when(() => boltz.serverConnection).thenAnswer((_) => connection.stream);
     when(() => boltz.close()).thenAnswer((_) async => boltz.dispose());
     when(() => store.ongoing()).thenAnswer((_) async => const Ok([]));
   }
@@ -70,6 +72,33 @@ void main() {
       verify(() => testnet.store.ongoing()).called(1);
       verify(() => mainnet.boltz.dispose()).called(1);
       verifyNever(() => testnet.boltz.dispose());
+    });
+
+    test('server connection follows the current engine and restarts on '
+        'replace', () async {
+      final mainnet = _Engine(environment: NetworkEnv.mainnet);
+      final testnet = _Engine(environment: NetworkEnv.testnet);
+      final repository = SwitchableSwapEngine(mainnet.parts);
+      final seen = <SwapServerConnection>[];
+      final sub = repository.serverConnection.listen(
+        (event) => seen.add(event.kind),
+      );
+      addTearDown(sub.cancel);
+
+      SwapServerConnectionEvent event(SwapServerConnection kind) =>
+          SwapServerConnectionEvent(kind, DateTime.now());
+      mainnet.connection.add(event(SwapServerConnection.connectFailed));
+      await pumpEventQueue();
+      await repository.replace(testnet.parts);
+      mainnet.connection.add(event(SwapServerConnection.connectFailed));
+      testnet.connection.add(event(SwapServerConnection.connected));
+      await pumpEventQueue();
+
+      expect(seen, [
+        SwapServerConnection.connectFailed,
+        SwapServerConnection.restarted,
+        SwapServerConnection.connected,
+      ]);
     });
   });
 
@@ -286,5 +315,22 @@ void main() {
         );
       },
     );
+  });
+
+  test('a late listener to the engine receives the current sequence', () async {
+    final mainnet = _Engine(environment: NetworkEnv.mainnet);
+    final repository = SwitchableSwapEngine(mainnet.parts);
+    final failed = SwapServerConnectionEvent(
+      SwapServerConnection.connectFailed,
+      DateTime.utc(2026, 12, 30),
+    );
+    mainnet.connection
+      ..add(failed)
+      ..add(failed);
+    await pumpEventQueue();
+    expect(await repository.serverConnection.take(2).toList(), [
+      failed,
+      failed,
+    ]);
   });
 }

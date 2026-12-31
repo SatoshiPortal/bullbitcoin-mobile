@@ -16,10 +16,7 @@ class ExchangeSecurityFrame extends StatelessWidget {
     builder: (context) => ExchangeSecurityPage(
       onBack: () =>
           AtlasLink.back(context, fallbackEntryId: 'exchange-settings'),
-      onAccessSettings:
-          AtlasFixtureVariants.of(context, entry.id) == 'unavailable'
-          ? null
-          : () {},
+      available: AtlasFixtureVariants.of(context, entry.id) != 'unavailable',
     ),
   );
 }

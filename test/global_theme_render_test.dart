@@ -273,7 +273,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         if (name.endsWith('Sheet') || name == 'BullDialog') {
-          await tester.tap(find.text('Open preview'));
+          await tester.tap(find.text('OPEN PREVIEW'));
           await tester.pumpAndSettle();
         }
         await tester.pump(const Duration(milliseconds: 16));

@@ -57,7 +57,7 @@ dev_dependencies:
   # The route scanner parses the app's sources; the manifest parser, the
   # registry generator and the path helpers need the rest. Tool-only, so no
   # release build ever compiles them.
-  analyzer: ^13.0.0
+  analyzer: ^14.8.0
   crypto: ^3.0.7
   flutter_test:
     sdk: flutter
@@ -71,8 +71,6 @@ flutter:
     - assets/backgrounds/bg-red.png
     - assets/backgrounds/bg_secure_wallet.png
     - assets/import/QR-Placeholder.png
-    - assets/logos/bitcoin.png
-    - assets/logos/liquid.png
   # The brand fonts the bull_ui theme names. Declared here because this package
   # is its own Flutter root: the bundler does not follow the repository's
   # symlinked assets.

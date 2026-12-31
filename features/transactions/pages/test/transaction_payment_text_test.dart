@@ -52,34 +52,72 @@ void main() {
         TransactionPaymentWord.refundInProgress: 'Refund in progress',
         TransactionPaymentWord.failed: 'Failed',
         TransactionPaymentWord.pendingMempool: 'Pending in the mempool',
-        TransactionPaymentWord.broadcastWaiting: TransactionsLocalizations.of(
-          context,
-        ).transactionBroadcastWaiting,
-        TransactionPaymentWord.broadcastWaitExpired:
-            TransactionsLocalizations.of(context)
-                .transactionBroadcastWaitExpired,
-        TransactionPaymentWord.expired: 'Expired',
-        TransactionPaymentWord.swapExpired: 'Expired',
-        TransactionPaymentWord.payjoinWithoutChip: 'Without Payjoin',
-        TransactionPaymentWord.payjoinFallbackBroadcast: 'The Payjoin did not complete: a standard Bitcoin transaction was broadcast instead.',
-        TransactionPaymentWord.payjoinReceiveFallbackStandard: 'The Payjoin did not complete: the payment arrived as a standard Bitcoin transaction.',
+        TransactionPaymentWord.sendingPayment: 'Sending payment…',
+        TransactionPaymentWord.sendingPaymentDetails:
+            'Signing and broadcasting your transaction.',
+        TransactionPaymentWord.paymentSent: 'Payment sent',
+        TransactionPaymentWord.paymentSentLate: 'It’s taking longer than usual to appear in your wallet. Don’t send it again.',
+        TransactionPaymentWord.paymentConfirmed: 'Payment confirmed',
+        TransactionPaymentWord.receivingPayment: 'Receiving payment…',
+        TransactionPaymentWord.paymentIncoming: 'Payment incoming',
+        TransactionPaymentWord.paymentReceived: 'Payment received',
+        TransactionPaymentWord.payjoinSendSetup:
+            'Arranging Payjoin with the recipient…',
+        TransactionPaymentWord.payjoinSendReady:
+            'Payjoin is ready. Sending your payment.',
+        TransactionPaymentWord.payjoinSendFailed: 'Payjoin failed, so this is a regular payment. Waiting for the Bitcoin network to confirm it.',
+        TransactionPaymentWord.payjoinSendExpired: 'This payment may still go through. Check Transactions before paying again.',
+        TransactionPaymentWord.payjoinReceiveSetup:
+            'Arranging Payjoin with the sender…',
+        TransactionPaymentWord.payjoinReceiveReady:
+            'Payjoin is ready. Waiting for the sender to send the payment.',
+        TransactionPaymentWord.payjoinReceiveFailed: 'Payjoin failed, so this is a regular payment. Waiting for the Bitcoin network to confirm it. It can still be reversed.',
+        TransactionPaymentWord.payjoinReceiveExpired:
+            'You can still receive this as a regular payment.',
+        TransactionPaymentWord.payjoinReceiveNoPayment:
+            'The payjoin window closed and no payment arrived.',
+        TransactionPaymentWord.payjoinExpired: 'Payjoin expired',
+        TransactionPaymentWord.paymentPaused: 'Payment paused',
+        TransactionPaymentWord.paymentPausedDetails:
+            'Your wallet can’t finish this yet. Don’t start a new payment.',
+        TransactionPaymentWord.titleSwap: 'Swap',
+        TransactionPaymentWord.swapSending:
+            'Sending your funds to the Boltz swap provider.',
+        TransactionPaymentWord.lightningWaitingPaid: 'Your funds have been sent. Waiting for the Boltz swap provider to pay the recipient.',
+        TransactionPaymentWord.lightningPaid:
+            'The recipient has been paid. Finishing up.',
+        TransactionPaymentWord.paymentCompleted: 'Payment completed',
+        TransactionPaymentWord.paymentCompletedDetails:
+            'Your recipient has received the funds over the Lightning Network.',
+        TransactionPaymentWord.waitingForPayment: 'Waiting for payment…',
+        TransactionPaymentWord.waitingForPaymentDetails:
+            'This updates when the Lightning payment arrives.',
+        TransactionPaymentWord.fundsReceived: 'The funds have been sent to your wallet. You can close this screen.',
+        TransactionPaymentWord.paymentNotReceived: 'Payment not received',
+        TransactionPaymentWord.paymentNotReceivedDetails: 'The Lightning payment didn’t complete. Anything sent goes back to the sender automatically. To get paid, create a new invoice.',
+        TransactionPaymentWord.swapInProgress: 'Swap in progress',
+        TransactionPaymentWord.swapWaiting: 'Your funds have been sent. Waiting for the Boltz swap provider to do its part.',
+        TransactionPaymentWord.swapCompleted: 'Swap completed',
+        TransactionPaymentWord.swapConfirmed: 'Swap confirmed',
+        TransactionPaymentWord.chainSwapping: 'Your funds are with the Boltz swap provider. Waiting for it to do its part.',
+        TransactionPaymentWord.chainPaid: 'The payment has been sent to the recipient. You can close this screen.',
+        TransactionPaymentWord.paymentFailed: 'Payment failed',
+        TransactionPaymentWord.swapFailed: 'Swap failed',
+        TransactionPaymentWord.fundsNeverLeft:
+            'Your funds never left your wallet. You can try again.',
+        TransactionPaymentWord.refundPending:
+            'Your funds will come back to your wallet.',
+        TransactionPaymentWord.refundDone:
+            'Your funds have been sent back to your wallet.',
+        TransactionPaymentWord.checkingPayment: 'Checking your payment',
+        TransactionPaymentWord.checkingPaymentDetails: 'The payment didn’t go through. If your funds left your wallet, they will come back.',
+        TransactionPaymentWord.checkingSwap: 'Checking your swap',
+        TransactionPaymentWord.checkingSwapDetails: 'The swap didn’t go through. If your funds left your wallet, they will come back.',
         TransactionPaymentWord.titleBuy: 'Buy',
         TransactionPaymentWord.titleSell: 'Sell',
         TransactionPaymentWord.titlePay: 'Pay',
-        TransactionPaymentWord.amountExpectedCredit:
-            'Expected destination credit',
-        TransactionPaymentWord.destinationQuoteRefundPending:
-            'Original destination quote · Refund pending',
-        TransactionPaymentWord.amountRequestedNotReceived:
-            TransactionsLocalizations.of(context)
-                .paymentAmountRequestedNotReceived,
-        TransactionPaymentWord.amountRequested: 'Requested amount',
-        TransactionPaymentWord.notFundedExpired: TransactionsLocalizations.of(
-          context,
-        ).txDetailsNotFundedExpired,
-        TransactionPaymentWord.amountUnfunded: TransactionsLocalizations.of(
-          context,
-        ).paymentAmountUnfunded,
+        TransactionPaymentWord.amountToReceive: 'Amount to receive',
+        TransactionPaymentWord.amountNotReceived: 'Not received',
       },
     );
   });

@@ -5,7 +5,10 @@ import 'package:coins/src/domain/usecases/watch_wallet_revisions_usecase.dart';
 import 'dart:async';
 
 import 'package:primitives/primitives.dart';
+import 'package:coins/src/domain/coins_failure.dart';
+import 'package:coins/src/domain/usecases/add_coin_label_usecase.dart';
 import 'package:coins/src/domain/usecases/freeze_utxos_usecase.dart';
+import 'package:coins/src/domain/usecases/remove_coin_label_usecase.dart';
 import 'package:coins/src/domain/usecases/get_utxos_usecase.dart';
 import 'package:coins/src/domain/usecases/refresh_coins_usecase.dart';
 import 'package:coins/src/domain/usecases/unfreeze_utxos_usecase.dart';
@@ -17,6 +20,10 @@ import 'package:coins/src/domain/usecases/load_coin_label_filters_usecase.dart';
 /// Debounce applied before reloading after a wallet sync finishes — a real
 /// wait that keeps multiple finish events from each triggering a reload.
 const _syncReloadDebounce = Duration(seconds: 3);
+
+/// Reads in a row that may find the wallet mid-update before the list
+/// reports a load failure.
+const _busyRetryLimit = 5;
 
 /// Thin presentation layer for the Coins view: calls the feature usecases,
 /// holds UI state, derives the visible list via the pure sort/filter function,
@@ -31,6 +38,8 @@ class CoinsCubit extends Cubit<CoinsState> {
     required this._unfreezeUtxosUsecase,
     required this._refreshCoinsUsecase,
     required this._loadCoinLabelFilters,
+    required this._addCoinLabelUsecase,
+    required this._removeCoinLabelUsecase,
     required Stream<String> startedSyncs,
     required Stream<String> finishedSyncs,
   }) : super(CoinsState(walletId: walletId)) {
@@ -53,6 +62,8 @@ class CoinsCubit extends Cubit<CoinsState> {
   final UnfreezeUtxosUsecase _unfreezeUtxosUsecase;
   final RefreshCoinsUsecase _refreshCoinsUsecase;
   final LoadCoinLabelFiltersUsecase _loadCoinLabelFilters;
+  final AddCoinLabelUsecase _addCoinLabelUsecase;
+  final RemoveCoinLabelUsecase _removeCoinLabelUsecase;
 
   late final StreamSubscription<AmountDisplayPreferences?>?
   _amountDisplaySubscription;
@@ -60,9 +71,12 @@ class CoinsCubit extends Cubit<CoinsState> {
   StreamSubscription? _finishedSub;
   StreamSubscription? _revisionsSubscription;
   Timer? _debounceTimer;
+  int _busyRetries = 0;
+  bool _closing = false;
 
   @override
   Future<void> close() async {
+    _closing = true;
     _debounceTimer?.cancel();
     await _amountDisplaySubscription?.cancel();
     await _revisionsSubscription?.cancel();
@@ -73,13 +87,24 @@ class CoinsCubit extends Cubit<CoinsState> {
 
   // ── Loading ───────────────────────────────────────────────────────────────
 
-  Future<void> load() async {
+  /// [afterChange] hides a list that a busy read would leave showing freeze
+  /// states from before the change.
+  Future<void> load({bool afterChange = false}) async {
+    _debounceTimer?.cancel();
+    if (_closing) return;
     if (state.status == CoinsStatus.error) {
       emit(state.copyWith(status: CoinsStatus.loading, failure: null));
     }
     final result = await _getUtxosUsecase.execute(walletId: state.walletId);
     switch (result) {
+      case Err(failure: CoinsBusyFailure()) when _busyRetries < _busyRetryLimit:
+        _busyRetries++;
+        if (afterChange && !isClosed) {
+          emit(state.copyWith(status: CoinsStatus.loading));
+        }
+        await _scheduleReload();
       case Err(:final failure):
+        _busyRetries = 0;
         if (!isClosed) {
           emit(
             state.copyWith(
@@ -90,6 +115,7 @@ class CoinsCubit extends Cubit<CoinsState> {
           );
         }
       case Ok(:final value):
+        _busyRetries = 0;
         final labels = await _loadCoinLabelFilters.execute();
         if (isClosed) return;
 
@@ -118,6 +144,7 @@ class CoinsCubit extends Cubit<CoinsState> {
 
   Future<void> _scheduleReload() async {
     _debounceTimer?.cancel();
+    if (_closing) return;
     _debounceTimer = Timer(_syncReloadDebounce, load);
   }
 
@@ -155,6 +182,10 @@ class CoinsCubit extends Cubit<CoinsState> {
 
   void applyFilter(CoinsFilter filter) => _filter(filter);
 
+  /// Drops from the selection the coins the filter now hides, after a label
+  /// change took them out of it.
+  void keepVisibleSelection() => _filter(state.filter);
+
   void clearFilters() => _filter(CoinsFilter(sort: state.filter.sort));
 
   /// A coin the filter hides leaves the selection: Freeze, Sweep and Send
@@ -188,7 +219,7 @@ class CoinsCubit extends Cubit<CoinsState> {
         if (!isClosed) emit(state.copyWith(failure: failure));
         return false;
       case Ok():
-        await load();
+        await load(afterChange: true);
         if (!isClosed) exitSelect();
         return true;
     }
@@ -206,10 +237,43 @@ class CoinsCubit extends Cubit<CoinsState> {
         if (!isClosed) emit(state.copyWith(failure: failure));
         return false;
       case Ok():
-        await load();
+        await load(afterChange: true);
         if (!isClosed) exitSelect();
         return true;
     }
+  }
+
+  // ── Labels ────────────────────────────────────────────────────────────────
+
+  /// Gives every selected coin [label]. Resolves to whether it was kept; the
+  /// caller reports a failure, so none is put in [state].
+  Future<bool> addSelectedLabel(String label) async {
+    if (state.selectedUtxos.isEmpty) return false;
+    final result = await _addCoinLabelUsecase.execute(
+      walletId: state.walletId,
+      outpoints: _selectedOutpoints(),
+      label: label,
+    );
+    return _afterLabelChange(result);
+  }
+
+  /// Takes [label] off every selected coin. Resolves to whether it was kept.
+  Future<bool> removeSelectedLabel(String label) async {
+    if (state.selectedUtxos.isEmpty) return false;
+    final result = await _removeCoinLabelUsecase.execute(
+      outpoints: _selectedOutpoints(),
+      label: label,
+    );
+    return _afterLabelChange(result);
+  }
+
+  List<Outpoint> _selectedOutpoints() => [
+    for (final utxo in state.selectedUtxos) (txId: utxo.txId, vout: utxo.vout),
+  ];
+
+  Future<bool> _afterLabelChange(Result<void, CoinsFailure> result) async {
+    await load();
+    return result is Ok;
   }
 
   /// Clears a transient failure after the UI has shown it.

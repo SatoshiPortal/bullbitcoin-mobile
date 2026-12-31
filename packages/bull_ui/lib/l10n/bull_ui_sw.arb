@@ -5,7 +5,7 @@
   "copiedToClipboard": "Imenakiliwa kwenye ubao wa kunakili",
   "txDetailsShare": "Shiriki",
   "viewerViewInExplorer": "Tazama kwenye kivinjari",
-  "txDetailsLockupNetworkFee": "Ada ya mtandao ya kufunga fedha",
+  "txDetailsLockupNetworkFee": "Ada ya mtandao kwa swap",
   "importWalletBitBox": "BitBox02",
   "importWalletBitBoxNova": "BitBox02 Nova",
   "importWalletTitle": "Ongeza pochi mpya",
@@ -42,5 +42,8 @@
   "merchantMapRetry": "Jaribu Tena",
   "merchantMapSearchHint": "Tafuta maeneo",
   "copyDialogButton": "Nakili",
-  "sendErrorAmountBelowDust": "Kiasi kiko chini ya kiwango cha chini kinachoruhusiwa kwa muamala huu."
+  "sendErrorAmountBelowDust": "Kiasi kiko chini ya kiwango cha chini kinachoruhusiwa kwa muamala huu.",
+  "filters": "Vichujio",
+  "filtersReset": "Weka upya",
+  "filtersAll": "Zote"
 }

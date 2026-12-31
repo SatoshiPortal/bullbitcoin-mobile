@@ -97,7 +97,10 @@ final _actions = TransactionUiActions(
   openBuy: (_) {},
   refreshWallets: (_) async {},
   accelerateOrder: (_, _) => const SizedBox.shrink(),
+  withdrawInstantly: (_, _) {},
   showReceipt: (_, _) {},
+  claimVoucher: (_, _) async {},
+  reviewOrder: (_, _) async {},
   accelerateWalletTransaction: (_, _) {},
   orderSwapUnderReview: (_) => const SizedBox.shrink(),
   addressViewer: (address, {required style, required color}) =>
@@ -203,9 +206,9 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await tester.pump();
 
-    expect(find.text('CONFIRMED'), findsOneWidget);
-    expect(find.text('−1,000'), findsOneWidget);
-    expect(find.textContaining(r'$0.60', findRichText: true), findsOneWidget);
+    expect(find.text('PAYMENT CONFIRMED'), findsOneWidget);
+    expect(find.text('1,000'), findsOneWidget);
+    expect(find.textContaining('0.60 USD', findRichText: true), findsOneWidget);
     expect(
       tester.widget<BullAmountHero>(find.byType(BullAmountHero)).compact,
       isTrue,
@@ -233,17 +236,10 @@ void main() {
         TransactionsNavigation.openDetails(context, target);
       }
     });
-    // A pending recovery opens Details first; Status is still reachable.
-    await tester.tap(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is BullButton && widget.label.toLowerCase() == 'status',
-      ),
-    );
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));
     await tester.pump();
-    expect(find.text('REFUND IN PROGRESS'), findsOneWidget);
+    expect(find.text('Refund in progress'), findsOneWidget);
     expect(find.byType(BullAmountHero), findsNothing);
 
     final refunded = pendingRefund.copyWith(
@@ -252,7 +248,7 @@ void main() {
     );
     details.resolveRefund(refunded);
     await tester.pump();
-    expect(find.text('REFUNDED'), findsOneWidget);
+    expect(find.text('Refunded'), findsOneWidget);
     expect(find.byType(BullAmountHero), findsNothing);
 
     details.resolveRefund(
@@ -260,10 +256,9 @@ void main() {
       receipt: walletTx('refund-tx', incoming: true).copyWith(amountSat: 950),
     );
     await tester.pump();
-    expect(find.text('+950'), findsOneWidget);
-    expect(find.text('−1,000'), findsNothing);
-    expect(find.text('+1,000'), findsNothing);
-    expect(find.textContaining(r'$0.57', findRichText: true), findsOneWidget);
+    expect(find.text('950'), findsOneWidget);
+    expect(find.text('1,000'), findsNothing);
+    expect(find.textContaining('0.57 USD', findRichText: true), findsOneWidget);
   });
 
   for (final orderStatus in [
@@ -289,13 +284,13 @@ void main() {
       await tester.pump();
 
       final expired = order.isExpired();
-      expect(find.text(expired ? 'EXPIRED' : 'FAILED'), findsOneWidget);
       expect(
-        find.text(expired ? 'Not funded · Expired' : 'Not funded'),
+        find.text(expired ? 'ORDER EXPIRED' : 'PAYMENT FAILED'),
         findsOneWidget,
       );
       final amount = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
-      expect(amount.amount, r'$100.00');
+      expect(amount.amount, '100.00');
+      expect(amount.unit, 'CAD');
       expect(amount.sign, BullAmountSign.none);
       expect(amount.muted, isTrue);
       final renderedAmount = find.text(amount.amount);
@@ -305,6 +300,18 @@ void main() {
       );
     });
   }
+
+  testWidgets('an order from history enters through the transaction seed', (
+    tester,
+  ) async {
+    final transaction = Transaction(order: fiatOnlyPayOrder());
+    await pump(tester, (context) {
+      if (TransactionDetailsTarget.of(transaction) case final target?) {
+        TransactionsNavigation.openDetails(context, target, fromHistory: true);
+      }
+    });
+    expect(details.shown, [transaction]);
+  });
 
   for (final (label, transaction, load) in [
     ('wallet transaction', sent, 'wallet:tx:wallet'),

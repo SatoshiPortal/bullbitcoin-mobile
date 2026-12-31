@@ -390,7 +390,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(AtlasPhoneFrame),
-        matching: find.text('Receive'),
+        matching: find.text('RECEIVE'),
       ),
     );
     await tester.pumpAndSettle();
@@ -653,7 +653,7 @@ void main() {
     // Navigate inside the phone before resizing.
     final receiveInPhone = find.descendant(
       of: find.byType(AtlasPhoneFrame),
-      matching: find.text('Receive'),
+      matching: find.text('RECEIVE'),
     );
     await tester.ensureVisible(receiveInPhone);
     await tester.pumpAndSettle();
@@ -713,7 +713,7 @@ void main() {
 
       final receiveInPhone = find.descendant(
         of: find.byType(AtlasPhoneFrame),
-        matching: find.text('Receive'),
+        matching: find.text('RECEIVE'),
       );
       await tester.ensureVisible(receiveInPhone);
       await tester.pumpAndSettle();

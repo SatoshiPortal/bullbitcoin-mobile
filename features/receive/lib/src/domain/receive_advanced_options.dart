@@ -42,7 +42,9 @@ final class ReceiveAdvancedOptions {
 
   List<ReceiveAdvancedSummaryPart> get summary => [
     if (showWalletPicker) ReceiveAdvancedSummaryPart.wallet,
-    if (showPayjoin && payjoinEnabled) ReceiveAdvancedSummaryPart.payjoin,
+    // Without funds there is no coin to contribute: Payjoin is not on yet.
+    if (showPayjoin && payjoinEnabled && hasFunds)
+      ReceiveAdvancedSummaryPart.payjoin,
     if (hasMessage) ReceiveAdvancedSummaryPart.message,
   ];
 }

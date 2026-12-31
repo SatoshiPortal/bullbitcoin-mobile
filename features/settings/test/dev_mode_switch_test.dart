@@ -60,7 +60,9 @@ void main() {
 
       await tester.tap(toggle);
       await tester.pumpAndSettle();
-      await tester.tap(find.text(loc.settingsDevModeUnderstandButton));
+      await tester.tap(
+        find.text(loc.settingsDevModeUnderstandButton.toUpperCase()),
+      );
       await tester.pumpAndSettle();
       expect(sheet, findsNothing);
       verify(() => settings.toggleDevMode(true)).called(1);
@@ -88,14 +90,14 @@ void main() {
       findsOneWidget,
     );
     expect(find.text(loc.settingsExperimentalOffMessage), findsOneWidget);
-    await tester.tap(find.text(loc.errorReportingCancelButton));
+    await tester.tap(find.text(loc.errorReportingCancelButton.toUpperCase()));
     await tester.pumpAndSettle();
     verifyNever(() => settings.toggleDevMode(false));
     expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
 
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(loc.settingsExperimentalTurnOff));
+    await tester.tap(find.text(loc.settingsExperimentalTurnOff.toUpperCase()));
     await tester.pumpAndSettle();
     verify(() => settings.toggleDevMode(false)).called(1);
   });

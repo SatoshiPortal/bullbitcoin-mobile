@@ -74,21 +74,57 @@ class SwapStatusFrame extends StatelessWidget {
       }
 
       final copy = TransactionsLocalizations.of(context);
-      final progress = transactionPaymentProgress(
-        steps: [
-          copy.paymentStatusSendingLockup,
-          copy.paymentStatusLockupSent,
-          copy.paymentStatusClaimable,
-          copy.paymentStatusClaimBroadcast,
-          if (!quote.external) copy.paymentStatusConfirmed,
-        ],
-        completed: complete
-            ? (quote.external ? 3 : 4)
-            : failed || funded
-            ? 1
-            : 0,
-        failedAt: failed ? 1 : null,
-      );
+      final progress =
+          transactionPaymentProgress(
+            steps: [
+              copy.paymentStatusSendingLockup,
+              if (failed)
+                copy.paymentStatusFailed
+              else
+                copy.paymentStatusLockupSent,
+              copy.paymentStatusClaimable,
+              copy.paymentStatusClaimBroadcast,
+              if (!quote.external) copy.paymentStatusConfirmed,
+            ],
+            completed: complete
+                ? (quote.external ? 3 : 4)
+                : failed || funded
+                ? 1
+                : 0,
+            failedAt: failed ? 1 : null,
+          ).copyWith(
+            swapRoute: quote.fromLiquid
+                ? BullSwapRoute.liquidToBitcoin
+                : BullSwapRoute.bitcoinToLiquid,
+          );
+      final target = quote.fromLiquid
+          ? BullPaymentNetwork.bitcoin
+          : BullPaymentNetwork.liquid;
+      final (
+        TransactionPaymentText status,
+        TransactionPaymentText explanation,
+      ) = switch ((external: quote.external, complete, failed, funded)) {
+        (external: true, true, _, _) => (
+          const .word(.paymentSent),
+          const .word(.chainPaid),
+        ),
+        (external: false, true, _, _) => (
+          const .word(.swapConfirmed),
+          .on(target, .swapSettled),
+        ),
+        (:final external, _, true, _) => (
+          .word(external ? .paymentFailed : .swapFailed),
+          const .word(.fundsNeverLeft),
+        ),
+        (:final external, _, _, true) => (
+          .word(external ? .sendingPayment : .swapInProgress),
+          .word(external ? .chainSwapping : .swapWaiting),
+        ),
+        (:final external, _, _, _) => (
+          .word(external ? .sendingPayment : .swapInProgress),
+          const .word(.swapSending),
+        ),
+      };
       final magnitude = quote.external
           ? quote.lockupAmount
           : observedCredit ?? quote.credit;
@@ -101,11 +137,21 @@ class SwapStatusFrame extends StatelessWidget {
         rate: swapDemoCadPerBitcoin,
         showAmount: !hidden,
       );
+      TransactionDetailsAmount fee(int sats) => .sats(
+        sats,
+        sign: BullAmountSign.debit,
+        fiat: FormatAmount.reviewFiat(
+          sats,
+          'CAD',
+          rate: swapDemoCadPerBitcoin,
+          showAmount: true,
+        ),
+      );
       final qualifier = quote.external
-          ? (funded ? null : copy.txDetailsRequested)
+          ? null
           : observedCredit != null
-          ? copy.txDetailsDestinationCredit
-          : copy.txDetailsExpectedCredit;
+          ? copy.transactionDetailLabelAmountReceived
+          : copy.txDetailsAmountToReceive;
       return TransactionDetailsStatusSwitcher(
         showingStatus: showingStatus,
         onClose: close,
@@ -119,25 +165,17 @@ class SwapStatusFrame extends StatelessWidget {
                     ? .failed
                     : .sending,
                 progress: progress,
-                status: complete
-                    ? .text(
-                        quote.external
-                            ? copy.paymentStatusClaimBroadcast
-                            : copy.paymentStatusConfirmed,
-                      )
-                    : failed
-                    ? .word(.failed)
-                    : funded
-                    ? .text(copy.paymentStatusLockupSent)
-                    : .text(copy.paymentStatusSendingLockup),
+                status: status,
+                title: quote.external ? null : const .word(.titleSwap),
+                route: [
+                  quote.fromLiquid
+                      ? BullPaymentNetwork.liquid
+                      : BullPaymentNetwork.bitcoin,
+                  target,
+                ],
+                explanation: explanation,
                 amountSat: magnitude,
-                amountSign: sign,
                 fiatEquivalent: fiat,
-                amountQualifier: quote.external
-                    ? (funded ? null : const .word(.amountRequested))
-                    : observedCredit != null
-                    ? null
-                    : const .word(.amountExpectedCredit),
               )
             : null,
         onViewDetails: () => switchView('details'),
@@ -219,34 +257,27 @@ class SwapStatusFrame extends StatelessWidget {
               fees: [
                 (
                   label: const .kind(.lockupNetworkFee),
-                  amount: .sats(
-                    SwapQuoteFixture.lockupFee(quote.fromLiquid),
-                    sign: BullAmountSign.debit,
-                  ),
+                  amount: fee(SwapQuoteFixture.lockupFee(quote.fromLiquid)),
                 ),
                 (
                   label: const .kind(.receiveNetworkFee),
-                  amount: .sats(quote.claimFee, sign: BullAmountSign.debit),
+                  amount: fee(quote.claimFee),
                 ),
                 (
                   label: const .kind(.serverNetworkFees),
-                  amount: .sats(quote.serverFee, sign: BullAmountSign.debit),
+                  amount: fee(quote.serverFee),
                 ),
                 (
-                  label: const .kind(.transferFee),
-                  amount: .sats(quote.providerFee, sign: BullAmountSign.debit),
+                  label: const .transferFee(
+                    percent: SwapQuoteFixture.providerFeePercent,
+                  ),
+                  amount: fee(quote.providerFee),
                 ),
                 if (adjusted)
-                  (
-                    label: const .kind(.feeAdjustment),
-                    amount: .sats(17, sign: BullAmountSign.debit),
-                  ),
+                  (label: const .kind(.feeAdjustment), amount: fee(17)),
               ],
               estimate: !funded,
-              total: .sats(
-                adjusted ? quote.adjustedTotalFees : quote.totalFees,
-                sign: BullAmountSign.debit,
-              ),
+              total: fee(adjusted ? quote.adjustedTotalFees : quote.totalFees),
               afterTotal: [
                 (
                   label: const .kind(.lockupAmount),

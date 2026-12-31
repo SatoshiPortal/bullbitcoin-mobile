@@ -70,5 +70,17 @@
         "type": "String"
       }
     }
+  },
+  "qrScanGallery": "Scan an image from the gallery",
+  "@qrScanGallery": {
+    "description": "Accessible label for selecting an image to scan for a barcode"
+  },
+  "qrScanTorch": "Torch",
+  "@qrScanTorch": {
+    "description": "Accessible label for the camera torch toggle"
+  },
+  "qrScanSwitchCamera": "Switch camera",
+  "@qrScanSwitchCamera": {
+    "description": "Accessible label for switching the camera used to scan"
   }
 }

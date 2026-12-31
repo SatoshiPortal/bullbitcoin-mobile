@@ -52,11 +52,7 @@
     "description": "Description for the coming soon dialog when trying to view change addresses"
   },
   "addressViewerTitle": "Adres",
-  "viewerTapToCopy": "Kopyalamak için dokunun",
   "viewerViewInExplorer": "Gezginde görüntüle",
-  "viewerCopyLink": "Bağlantıyı kopyala",
-  "viewerAddressTab": "Adres",
-  "viewerPaymentUriTab": "Ödeme URI'si",
   "addressViewErrorWalletNotFound": "Bu cüzdan bulunamadı.",
   "addressViewErrorLoadFailed": "Adresleriniz yüklenemedi. Lütfen tekrar deneyin.",
   "copiedToClipboard": "Panoya kopyalandı",
@@ -80,5 +76,7 @@
   "sendTo": "To",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  }
+  },
+  "copyDialogButton": "Kopya kopya",
+  "detailsShare": "Paylaş"
 }

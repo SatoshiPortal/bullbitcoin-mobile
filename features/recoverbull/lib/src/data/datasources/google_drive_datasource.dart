@@ -22,6 +22,12 @@ class GoogleDriveAppDatasource {
       await _connect(interactive: true) ??
       (throw const _DriveOperationException());
 
+  String? get currentAccount => switch (_session) {
+    AccountBoundStorageSession(isAccountCurrent: true, :final account) =>
+      account.id,
+    _ => null,
+  };
+
   Future<String?> connectSilently() async =>
       (await _connect(interactive: false))?.id;
 
@@ -40,10 +46,8 @@ class GoogleDriveAppDatasource {
         _replaceSession(value);
         return value.account;
       case Err():
-        // A failed discovery probe leaves the foreground capability available
-        // for the same account. Storage itself fences any account change.
-        if (!interactive) return null;
         _replaceSession(null);
+        if (!interactive) return null;
         throw const _DriveOperationException();
     }
   }

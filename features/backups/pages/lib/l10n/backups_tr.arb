@@ -1,5 +1,5 @@
 {
-  "globalDefaultBitcoinWalletLabel": "Güvenli Bitcoin Bitcoin",
+  "globalDefaultBitcoinWalletLabel": "Güvenli Bitcoin",
   "testBackupWriteDownPhrase": "Kurtarma cümlenizi yazın\nDoğru sırayla",
   "@testBackupWriteDownPhrase": {
     "description": "Main instruction header for physical backup screen"

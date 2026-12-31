@@ -4,6 +4,8 @@ import 'package:address_view/address_view.dart' show AddressViewer;
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/payin/payin_l10n.dart';
 import 'package:bull_exchange/src/payin/payin_runner.dart';
+import 'package:bull_exchange/src/payin/views/exchange_order_result.dart'
+    show exchangeDetailsFiat;
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/widgets/flow_status_view.dart';
 import 'package:bip21_uri/bip21_uri.dart';
@@ -12,14 +14,14 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullActionStack,
         BullAmountHero,
+        BullBrandAssets,
+        BullCopyValue,
         BullCountdown,
         BullPageShell,
-        BullQrCode,
+        BullQrCard,
         BullSnackBar,
         BullSpacing,
         BullStackAction,
-        BullStatusDot,
-        BullStatusTone,
         BullThemeX,
         BullTypographyX,
         Gap;
@@ -37,19 +39,24 @@ typedef PayinExternalLabels = ({
   String refreshIn,
   String copyInvoice,
   String qrTitle,
+  String depositAddress,
+
+  /// Under the exact amount (prototype `ex-sell-external`): what it buys,
+  /// as "for US$61.01", from the formatted fiat amount.
+  String Function(String fiat) payoutFor,
 });
 
 class PayinView extends StatelessWidget {
   const PayinView({
     super.key,
-    required this.title,
+    this.title,
     required this.state,
     required this.onEvent,
     required this.onBack,
     required this.externalLabels,
   });
 
-  final String title;
+  final String? title;
 
   /// The flow's back event; the app bar shows it on every payin page.
   final VoidCallback onBack;
@@ -72,6 +79,7 @@ class PayinView extends StatelessWidget {
       bool busy = false,
       bool isError = false,
       List<FlowAction> actions = const [],
+      bool inkPrimary = false,
     }) => FlowStatusView(
       title: title,
       onBack: onBack,
@@ -80,6 +88,7 @@ class PayinView extends StatelessWidget {
       busy: busy,
       isError: isError,
       actions: actions,
+      inkPrimary: inkPrimary,
     );
     return switch (state) {
       PayinBuilding() || PayinBroadcasting() => page(
@@ -182,6 +191,8 @@ class PayinView extends StatelessWidget {
       PayinExternalLeaving() => page(
         headline: context.loc.exchangePayinLeaveTitle,
         message: context.loc.exchangePayinLeaveMessage,
+        // Prototype `ex-sell-leave`: Stay in ink, as it commits nothing.
+        inkPrimary: true,
         actions: [
           FlowAction(
             context.loc.exchangePayinStay,
@@ -210,18 +221,23 @@ class PayinView extends StatelessWidget {
 /// the amount. The order watch runs meanwhile; Back asks first (PAY-4).
 class _ExternalPayin extends StatelessWidget {
   const _ExternalPayin({
-    required this.title,
+    this.title,
     required this.labels,
     required this.order,
     required this.target,
     required this.onBack,
   });
 
-  final String title;
+  final String? title;
   final PayinExternalLabels labels;
   final Order order;
   final DepositTarget target;
   final VoidCallback onBack;
+
+  /// The exact amount to send, as the hero shows it and as Copy amount
+  /// copies it: up to 8 decimals, never in exponent form (1e-7).
+  String get _amount =>
+      order.payinAmount.toStringAsFixed(8).replaceFirst(RegExp(r'\.?0+$'), '');
 
   /// What another wallet pays: a payment link with the amount on chain and
   /// on Liquid (with the L-BTC asset), the invoice itself on Lightning.
@@ -246,86 +262,130 @@ class _ExternalPayin extends StatelessWidget {
       LiquidDeposit(:final address) => address,
       LightningInvoiceDeposit(:final invoice) => invoice,
     };
-    void copyInvoice() {
-      unawaited(Clipboard.setData(ClipboardData(text: _invoice)));
+    void copy(String text) {
+      unawaited(Clipboard.setData(ClipboardData(text: text)));
       BullSnackBar.show(context, message: context.loc.copiedToClipboard);
     }
 
-    // Prototype `ex-sell-external`: how long the price holds, the exact
-    // amount, the code and the deposit to pay, then copy and leave.
+    // Prototype `ex-sell-external`: the exact amount, the code and the
+    // deposit to pay, how long the price holds, then copy and leave.
     return BullPageShell(
       title: title,
       onBack: onBack,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (order.confirmationDeadline case final deadline?)
-            DefaultTextStyle.merge(
-              style: context.bullType.caption.copyWith(
-                color: context.bull.textMuted,
-              ),
-              child: Wrap(
-                alignment: WrapAlignment.center,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(labels.refreshIn),
-                  BullCountdown(
-                    until: deadline,
-                    textStyle: context.bullType.caption.copyWith(
-                      color: context.bull.text,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
+          BullAmountHero(
+            amount: _amount,
+            unit: order.payinCurrency,
+            // Formatted as the review shows it (C$10.00, US$61.01).
+            fiat: labels.payoutFor(
+              exchangeDetailsFiat(
+                context,
+                order.payoutAmount,
+                order.payoutCurrency,
               ),
             ),
-          const Gap(BullSpacing.xs),
-          BullAmountHero(
-            amount: '${order.payinAmount}',
-            unit: order.payinCurrency,
-            fiat: context.loc.exchangePayinExternalTitle,
           ),
           const Gap(BullSpacing.lg),
-          Center(
-            child: BullQrCode(
+          // As Receive draws it: the white card with the Bull mark, edge to
+          // edge with the rows below.
+          LayoutBuilder(
+            builder: (context, constraints) => BullQrCard(
               data: _invoice,
-              size: 200,
+              size: constraints.maxWidth,
+              logo: Image(
+                image: BullBrandAssets.mark,
+                color: context.bull.onSurfaceFixed,
+              ),
               semanticsLabel: labels.qrTitle,
             ),
           ),
           const Gap(BullSpacing.md),
-          AddressViewer(deposit),
-          const Gap(BullSpacing.sm),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const BullStatusDot(tone: BullStatusTone.warning),
-              const Gap(BullSpacing.xs),
-              Flexible(
-                child: Text(
-                  context.loc.exchangePayinExternalWaiting,
-                  textAlign: TextAlign.center,
-                  style: context.bullType.caption.copyWith(
-                    color: context.bull.textMuted,
-                  ),
-                ),
-              ),
-            ],
-          ),
+          switch (target) {
+            OnchainDeposit(:final address) ||
+            LiquidDeposit(:final address) => _depositAddress(context, address),
+            // An invoice is not read: the short line, its sheet on a tap.
+            LightningInvoiceDeposit() => AddressViewer(deposit),
+          },
         ],
       ),
-      footer: BullActionStack(
-        primary: BullStackAction(
-          label: labels.copyInvoice,
-          onPressed: copyInvoice,
-        ),
-        secondary: [
-          BullStackAction(
-            label: context.loc.exchangePaymentSentLeave,
-            onPressed: onBack,
-          ),
+      // How long the price holds stays on screen with the actions, however
+      // small the phone.
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (order.confirmationDeadline case final deadline?) ...[
+            _priceHeld(context, deadline),
+            const Gap(BullSpacing.md),
+          ],
+          // On chain and on Liquid the address copies from itself (a tap or a
+          // long press); the exact amount has its own copy, so it is never
+          // retyped in the other wallet. A Lightning invoice holds its amount and
+          // is not shown whole, so it keeps its copy. Ink, not red: the order is
+          // placed and copying commits nothing.
+          switch (target) {
+            OnchainDeposit() || LiquidDeposit() => BullActionStack(
+              ink: true,
+              primary: BullStackAction(
+                label: context.loc.exchangeCopyAmount,
+                onPressed: () => copy(_amount),
+              ),
+              secondary: [
+                BullStackAction(
+                  label: context.loc.exchangePaymentSentLeave,
+                  onPressed: onBack,
+                ),
+              ],
+            ),
+            LightningInvoiceDeposit() => BullActionStack(
+              ink: true,
+              primary: BullStackAction(
+                label: labels.copyInvoice,
+                onPressed: () => copy(_invoice),
+              ),
+              secondary: [
+                BullStackAction(
+                  label: context.loc.exchangePaymentSentLeave,
+                  onPressed: onBack,
+                ),
+              ],
+            ),
+          },
         ],
       ),
     );
   }
+
+  /// How long the order's price holds.
+  Widget _priceHeld(BuildContext context, DateTime deadline) {
+    final style = context.bullType.caption.copyWith(
+      color: context.bull.textMuted,
+    );
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(labels.refreshIn, style: style),
+        BullCountdown(
+          until: deadline,
+          textStyle: style.copyWith(
+            color: context.bull.text,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The address as a copyable value is marked in transaction details: red
+  /// and underlined, on one line with "…" in the middle when it does not fit;
+  /// a tap or a long press copies the whole address.
+  Widget _depositAddress(BuildContext context, String address) => BullCopyValue(
+    value: address,
+    textAlign: TextAlign.center,
+    oneLine: true,
+    semanticsLabel: '${labels.depositAddress}: $address',
+    copiedMessage: context.loc.copiedToClipboard,
+  );
 }

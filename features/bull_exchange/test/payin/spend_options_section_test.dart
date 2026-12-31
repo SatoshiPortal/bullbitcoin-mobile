@@ -16,6 +16,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sync/sync.dart' show BitcoinCoin, Keychain;
 
+import '../support/button_finder.dart';
+
 const _fees = FeeOptions(
   fastest: RelativeFee(2500),
   economic: RelativeFee(1250),
@@ -35,10 +37,8 @@ const SpendOptionsLabels _labels = (
   fastest: 'Fastest',
   networkFees: 'Network fees',
   advancedSettings: 'Advanced Settings',
-  advancedOptions: 'Advanced options',
   replaceByFee: 'Replace-by-fee activated',
   selectCoins: 'Select coins manually',
-  done: 'Done',
   feesUnavailable: 'Fees unavailable',
 );
 
@@ -58,17 +58,29 @@ Future<ExchangeLocalizations> _pump(
       supportedLocales: ExchangeLocalizations.supportedLocales,
       home: Scaffold(
         body: SingleChildScrollView(
-          child: SpendOptionsSection(
-            spend: spend,
-            changes: changes ?? const Stream.empty(),
-            current: () => spend,
-            labels: _labels,
-            payjoinOffered: payjoin,
-            amountSat: 20000,
-            exchangeRate: 50000,
-            fiatCurrency: 'CAD',
-            onEvent: onEvent ?? events.add,
-            reviewRate: reviewRate,
+          child: Builder(
+            builder: (context) {
+              final section = SpendOptionsSection(
+                spend: spend,
+                changes: changes ?? const Stream.empty(),
+                current: () => spend,
+                labels: _labels,
+                payjoinOffered: payjoin,
+                amountSat: 20000,
+                exchangeRate: 50000,
+                fiatCurrency: 'CAD',
+                onEvent: onEvent ?? events.add,
+                reviewRate: reviewRate,
+              );
+              // As a review lays them out: the rows, payjoin under the total, the links.
+              return Column(
+                children: [
+                  if (section.hasRows) section,
+                  ?section.payjoin,
+                  ?section.links,
+                ],
+              );
+            },
           ),
         ),
       ),
@@ -83,8 +95,14 @@ void main() {
     tester,
   ) async {
     await _pump(tester, _ready, []);
-    expect(find.text('Fee Priority'), findsOneWidget);
-    expect(find.text('Fastest'), findsOneWidget);
+    // One link under the rows: its sheet holds the fee, RBF and the coins,
+    // and it names the fee priority picked.
+    expect(find.text('Fee Priority'), findsNothing);
+    expect(find.text('ADVANCED SETTINGS'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('Advanced Settings, Fee Priority: Fastest')),
+      findsOneWidget,
+    );
     expect(find.text('Fees'), findsOneWidget);
     expect(find.textContaining('352'), findsOneWidget);
   });
@@ -98,13 +116,75 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('Fees: −352')), findsOneWidget);
   });
 
-  testWidgets('the fee priority opens the shared fee sheet', (tester) async {
+  testWidgets("Advanced settings opens Send's sheet; a preset applies", (
+    tester,
+  ) async {
     final events = <SpendOptionsEvent>[];
     await _pump(tester, _ready, events);
-    await tester.tap(find.text('Fastest'));
+    await tester.tap(find.text('ADVANCED SETTINGS'));
     await tester.pumpAndSettle();
-    expect(find.byType(FeeOptionsModal), findsOneWidget);
+    expect(find.byType(FeeSettingsSheet), findsOneWidget);
     expect(events, contains(isA<SpendPresetPreviewsRequested>()));
+    // The picked fee's time and sats under the choices.
+    expect(find.textContaining('352'), findsWidgets);
+    await tester.tap(find.text('ECONOMY'));
+    await tester.pump();
+    expect(
+      events.last,
+      isA<SpendFeePicked>().having(
+        (e) => e.selection,
+        'selection',
+        FeeSelection.economic,
+      ),
+    );
+  });
+
+  testWidgets("Custom opens Send's fee editor; Use this fee applies it", (
+    tester,
+  ) async {
+    final events = <SpendOptionsEvent>[];
+    await _pump(tester, _ready, events);
+    await tester.tap(find.text('ADVANCED SETTINGS'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('CUSTOM'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CustomFeeEditor), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '5');
+    await tester.pump();
+    expect(
+      events.last,
+      isA<SpendCustomFeeArmed>().having(
+        (e) => e.fee,
+        'fee',
+        const NetworkFee.relativeSatPerKwu(1250),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(events.last, isA<SpendCustomPreviewRequested>());
+
+    await tester.tap(find.bySemanticsLabel('Use this fee'));
+    await tester.pumpAndSettle();
+    expect(events.last, isA<SpendCustomFeeFinalized>());
+    expect(find.byType(CustomFeeEditor), findsNothing);
+    expect(find.byType(FeeSettingsSheet), findsOneWidget);
+  });
+
+  testWidgets('leaving the fee editor rolls the typed fee back', (
+    tester,
+  ) async {
+    final events = <SpendOptionsEvent>[];
+    await _pump(tester, _ready, events);
+    await tester.tap(find.text('ADVANCED SETTINGS'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('CUSTOM'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '5');
+    await tester.pump();
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(events.last, isA<SpendCustomFeeDisarmed>());
+    expect(events.whereType<SpendCustomFeeFinalized>(), isEmpty);
   });
 
   testWidgets(
@@ -156,7 +236,7 @@ void main() {
     addTearDown(runner.close);
 
     await _pump(tester, state, [], onEvent: dispatch);
-    await tester.tap(find.text('Fastest'));
+    await tester.tap(find.text('ADVANCED SETTINGS'));
     await tester.pumpAndSettle();
     expect(builds, isEmpty);
     expect(spendOptionsChosen(state), isA<SpendNotChosen>());
@@ -173,7 +253,7 @@ void main() {
     );
     expect(find.text('Fees unavailable'), findsOneWidget);
     expect(find.text('Fees'), findsNothing);
-    await tester.tap(find.text(labels.retry));
+    await tester.tap(buttonLabeled(labels.retry));
     expect(events.single, isA<SpendRetryPressed>());
   });
 
@@ -205,14 +285,13 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('advanced options: RBF and the coin selection', (tester) async {
+  testWidgets('the fee sheet: RBF and the coin selection', (tester) async {
     final events = <SpendOptionsEvent>[];
     final changes = StreamController<SpendOptionsState>.broadcast();
     await _pump(tester, _ready, events, changes: changes.stream);
-    await tester.tap(find.text('Advanced Settings'));
+    await tester.tap(find.text('ADVANCED SETTINGS'));
     await tester.pumpAndSettle();
-    expect(find.text('Replace-by-fee activated'), findsOneWidget);
-    await tester.tap(find.byType(Switch).last);
+    await tester.tap(find.text('Replace-by-fee activated'));
     expect(
       events.last,
       isA<SpendRbfChanged>().having((e) => e.enabled, 'enabled', false),
@@ -235,7 +314,7 @@ void main() {
   ) async {
     final changes = StreamController<SpendOptionsState>.broadcast();
     await _pump(tester, _ready, [], changes: changes.stream);
-    await tester.tap(find.text('Advanced Settings'));
+    await tester.tap(find.text('ADVANCED SETTINGS'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Select coins manually'));
     await tester.pump();
@@ -270,5 +349,9 @@ void main() {
   ) async {
     await _pump(tester, const SpendOptionsNone(), []);
     expect(find.text('Fee Priority'), findsNothing);
+    // And nothing for a review to lay out: no empty row, link or switch.
+    expect(find.byType(SpendOptionsSection), findsNothing);
+    expect(find.text('ADVANCED SETTINGS'), findsNothing);
+    expect(find.byType(Switch), findsNothing);
   });
 }

@@ -11,7 +11,7 @@
   "copiedToClipboard": "Panoya kopyalandı",
   "txDetailsShare": "Paylaş",
   "viewerViewInExplorer": "Gezginde görüntüle",
-  "txDetailsLockupNetworkFee": "Kilitleme ağ ücreti",
+  "txDetailsLockupNetworkFee": "Takas için ağ ücreti",
   "importWalletBitBox": "BitBox02",
   "importWalletBitBoxNova": "BitBox02 Nova",
   "importWalletTitle": "Yeni bir cüzdan ekleyin",
@@ -106,5 +106,8 @@
   "@copyDialogButton": {
     "description": "Button in modal dialog to copy value to clipboard"
   },
-  "sendErrorAmountBelowDust": "Tutar, bu işlem için izin verilen asgari tutarın altında."
+  "sendErrorAmountBelowDust": "Tutar, bu işlem için izin verilen asgari tutarın altında.",
+  "filters": "Filtreler",
+  "filtersReset": "Sıfırla",
+  "filtersAll": "Bütün Bütün Hepsi"
 }

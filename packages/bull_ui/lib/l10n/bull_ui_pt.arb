@@ -6,7 +6,7 @@
   "copiedToClipboard": "Copiado para a área de transferência",
   "txDetailsShare": "Partilhar",
   "viewerViewInExplorer": "Ver no explorador",
-  "txDetailsLockupNetworkFee": "Taxa de rede do bloqueio",
+  "txDetailsLockupNetworkFee": "Taxa de rede para o swap",
   "importWalletBitBox": "BitBox02",
   "importWalletBitBoxNova": "BitBox02 Nova",
   "importWalletTitle": "Adicionar uma nova carteira",
@@ -63,5 +63,8 @@
   },
   "merchantMapSearchHint": "Pesquisar locais",
   "copyDialogButton": "Entendido",
-  "sendErrorAmountBelowDust": "O montante é inferior ao mínimo permitido para esta transação."
+  "sendErrorAmountBelowDust": "O montante é inferior ao mínimo permitido para esta transação.",
+  "filters": "Filtros",
+  "filtersReset": "Repor",
+  "filtersAll": "Todos"
 }

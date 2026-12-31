@@ -48,4 +48,23 @@ void main() {
     expect(viewModel.displayName, 'Mobile');
     expect(viewModel.accountRows.single.value, '+506-8888-7777');
   });
+
+  test('a search matches every word in the name or label', () {
+    final viewModel = RecipientViewModel(
+      _recipient(
+        SepaEurDetails.create(
+          label: 'Primary account',
+          isOwner: true,
+          iban: 'FR7630006000011234567890189',
+          isCorporate: false,
+          firstname: 'Ada',
+          lastname: 'Lovelace',
+        ),
+      ),
+    );
+    for (final search in ['', 'ada', 'LOVE', 'lovelace ada', 'ada primary ']) {
+      expect(viewModel.matches(search), isTrue, reason: search);
+    }
+    expect(viewModel.matches('ada byron'), isFalse);
+  });
 }

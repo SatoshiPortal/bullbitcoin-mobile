@@ -1,8 +1,6 @@
 {
   "title": "Schnellzugriffe",
   "payCaption": "Rechnungen, Bankkonten, SINPE, e-Transfer",
-  "sellCaption": "Bitcoin gegen Bargeld",
   "transferCaption": "Zwischen deinen Wallets",
-  "exchangeCaption": "Guthaben, Aufträge, Sparplan",
-  "newCount": "{count} neu"
+  "exchangeCaption": "Guthaben, Aufträge, Sparplan"
 }

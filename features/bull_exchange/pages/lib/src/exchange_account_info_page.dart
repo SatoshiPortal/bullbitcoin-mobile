@@ -33,7 +33,6 @@ class ExchangeAccountInfoPage extends StatelessWidget {
   final ExchangeAccountInfo? info;
   final bool loading;
   final String? error;
-  final VoidCallback? onCopy;
   final VoidCallback? onRetry;
   final VoidCallback onBack;
 
@@ -41,7 +40,6 @@ class ExchangeAccountInfoPage extends StatelessWidget {
     required this.info,
     this.loading = false,
     this.error,
-    this.onCopy,
     this.onRetry,
     required this.onBack,
     super.key,
@@ -83,29 +81,18 @@ class ExchangeAccountInfoPage extends StatelessWidget {
       );
     }
     final tone = account.verification.tone;
-    final copy = onCopy;
     return BullDetailsTable(
       framed: false,
       items: [
         BullDetailsTableItem(
           label: loc.exchangeAccountInfoUserNumberLabel,
-          displayValue: copy == null ? account.userNumber : null,
-          displayWidget: copy == null
-              ? null
-              : Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        account.userNumber,
-                        textAlign: TextAlign.end,
-                        style: context.bullType.body,
-                      ),
-                    ),
-                    BullCopyAction(label: loc.copyDialogButton, onCopy: copy),
-                  ],
-                ),
+          displayWidget: BullCopyValue(
+            value: account.userNumber,
+            textAlign: TextAlign.end,
+            semanticsLabel:
+                '${loc.exchangeAccountInfoUserNumberLabel}: ${account.userNumber}',
+            copiedMessage: loc.exchangeAccountInfoUserNumberCopiedMessage,
+          ),
         ),
         BullDetailsTableItem(
           label: loc.exchangeAccountInfoVerificationLevelLabel,

@@ -18,10 +18,14 @@ export 'src/notifications/notification_socket.dart' show BbxNotificationSocket;
 export 'src/order_triggers/dca.dart';
 export 'src/order_triggers/limit_order.dart';
 export 'src/order_triggers/order_triggers_api.dart' show OrderTriggersApi;
+export 'src/order_triggers/order_triggers_wire.dart'
+    show decodeLimitOrder, encodeLimitOrder;
 export 'src/orders/order_limits.dart';
 export 'src/orders/order_stats.dart';
 export 'src/orders/order_summary.dart';
 export 'src/orders/orders_api.dart';
+export 'src/orders/orders_wire.dart'
+    show decodeOrderSummary, encodeOrderSummary;
 export 'src/prices/prices_api.dart';
 export 'src/prices/user_rate.dart';
 export 'src/recipients/cad_biller.dart';

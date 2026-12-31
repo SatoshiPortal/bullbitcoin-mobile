@@ -446,11 +446,11 @@
   "txDetailsFromWallet": "{wallet} से",
   "txDetailsFeeDetails": "शुल्क का विवरण",
   "txDetailsTotalFees": "कुल शुल्क",
-  "txDetailsLockupNetworkFee": "लॉक करने का नेटवर्क शुल्क",
+  "txDetailsLockupNetworkFee": "स्वैप का नेटवर्क शुल्क",
   "txDetailsRefundNetworkFee": "वापसी का नेटवर्क शुल्क",
   "txDetailsFeeExplanation": "दिखाए गए शुल्क इस भुगतान के हैं।",
-  "txDetailsExpectedCredit": "अपेक्षित जमा",
-  "txDetailsOriginalFunding": "मूल फंडिंग",
+  "swapReviewAmountToReceive": "प्राप्त होने वाली राशि",
+  "swapReviewAmountToSend": "भेजी जाने वाली राशि",
   "txDetailsLoading": "लोड हो रहा है",
   "transactionLabelReceiveNetworkFee": "नेटवर्क प्राप्त करने का शुल्क",
   "transactionLabelServerNetworkFees": "सर्वर नेटवर्क शुल्क",
@@ -470,5 +470,18 @@
   "sendTo": "को",
   "@sendTo": {
     "description": "Label for the recipient/destination in a transaction"
-  }
+  },
+  "swapSettingsZeroConfHeading": "अपुष्ट स्वैप",
+  "swapSettingsZeroConfLiquidLabel": "अपुष्ट Liquid भुगतान स्वीकार करें",
+  "swapSettingsZeroConfLiquidDescription": "स्वैप प्रदाता का भुगतान दिखते ही Liquid में स्वैप पूरा करें, उसकी पुष्टि का इंतज़ार किए बिना।",
+  "swapSettingsZeroConfBitcoinLabel": "अपुष्ट Bitcoin भुगतान स्वीकार करें",
+  "swapSettingsZeroConfBitcoinDescription": "स्वैप प्रदाता का भुगतान दिखते ही Bitcoin में स्वैप पूरा करें, उसकी पुष्टि का इंतज़ार किए बिना।",
+  "swapSettingsZeroConfWarningTitle": "अपुष्ट भुगतान स्वीकार करें?",
+  "swapSettingsZeroConfWarningMessage": "स्वैप प्रदाता के भुगतान की पुष्टि होने से पहले ही आपका स्वैप पूरा हो जाता है। पुष्टि होने तक वह भुगतान अब भी बदला जा सकता है, और आप स्वैप की राशि खो सकते हैं।",
+  "swapSettingsZeroConfWarningConfirm": "जोखिम स्वीकार करें",
+  "swapSettingsZeroConfWarningCancel": "बंद ही रखें",
+  "swapReviewTotalToSend": "भेजी जाने वाली कुल राशि",
+  "swapRescueOwnLockupLabel": "आपने भेजा",
+  "swapRescueProviderLockupLabel": "आपके लिए रखा गया",
+  "swapReviewQuoteAdjustment": "दर में बदलाव"
 }

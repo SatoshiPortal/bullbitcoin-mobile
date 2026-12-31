@@ -7,6 +7,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullAsyncStatusState,
         BullCopyValue,
         BullDetailsTableItem,
+        BullIdentifierSheet,
         BullTextLink,
         BullTypographyX,
         bullShortIdentifier;
@@ -94,8 +95,58 @@ BullDetailsTableItem _copyable(
   ),
 );
 
+/// Where the payout goes, as the user checks it before Confirm. Read as
+/// words (email, phone, payee): shown whole, wrapping, a tap copies. Codes
+/// (IBAN, account, CLABE, card…): shortened like an address, a tap opens the
+/// whole value with Copy, a long press copies.
+BullDetailsTableItem _accountRow(BuildContext context, AccountRow account) {
+  final label = account.field.label(context);
+  final value = account.value;
+  final loc = context.loc;
+  return switch (account.field) {
+    AccountField.email ||
+    AccountField.phone ||
+    AccountField.payee => BullDetailsTableItem(
+      label: label,
+      mutedLabel: true,
+      singleLineLabel: true,
+      displayWidget: BullCopyValue(
+        value: value,
+        textAlign: TextAlign.end,
+        semanticsLabel: '$label: $value',
+        copiedMessage: loc.copiedToClipboard,
+      ),
+    ),
+    AccountField.accountNumber ||
+    AccountField.bankAccount ||
+    AccountField.iban ||
+    AccountField.clabe ||
+    AccountField.card ||
+    AccountField.cbuCvu => BullDetailsTableItem(
+      label: label,
+      mutedLabel: true,
+      singleLineLabel: true,
+      displayWidget: BullTextLink(
+        text: bullShortIdentifier(value),
+        semanticsLabel: '$label: ${bullShortIdentifier(value)}',
+        textAlign: TextAlign.end,
+        copyValue: value,
+        copiedMessage: loc.copiedToClipboard,
+        onLongPressHint: loc.copyDialogButton,
+        onTap: () => BullIdentifierSheet.show(
+          context,
+          title: label,
+          value: value,
+          copyLabel: loc.copyDialogButton,
+          copiedMessage: loc.copiedToClipboard,
+        ),
+      ),
+    ),
+  };
+}
+
 /// The payout rows of a recipient: its payout method, name and first
-/// account detail (copyable).
+/// account detail.
 List<Widget> recipientReviewRows(
   BuildContext context, {
   required ReadyRecipient recipient,
@@ -116,10 +167,123 @@ List<Widget> recipientReviewRows(
         displayValue: name,
         mutedLabel: true,
       ),
-    if (account != null)
-      _copyable(context, account.field.label(context), account.value),
+    if (account != null) _accountRow(context, account),
   ];
 }
+
+/// A payment's recipient rows (prototype `ex-pay-review`): who is paid,
+/// then how. The name and label show only when set, and the label not when
+/// the rail already shows it as the name (bill payments and bank transfers
+/// fall back to it).
+List<Widget> payRecipientReviewRows(
+  BuildContext context, {
+  required ReadyRecipient recipient,
+}) {
+  final chosen = recipient.chosen.recipient;
+  final details = chosen.onRail;
+  final account = details.accountRows.firstOrNull;
+  final name = details.displayName?.trim();
+  final label = chosen.label?.trim();
+  return [
+    if (name != null && name.isNotEmpty)
+      BullDetailsTableItem(
+        label: context.loc.payRecipientName,
+        displayValue: name,
+        mutedLabel: true,
+      ),
+    if (label != null && label.isNotEmpty && label != name)
+      BullDetailsTableItem(
+        label: context.loc.payRecipientLabel,
+        displayValue: label,
+        mutedLabel: true,
+      ),
+    if (account != null) _accountRow(context, account),
+    BullDetailsTableItem(
+      label: context.loc.payPaymentMethod,
+      displayValue: recipient.rail.label(context),
+      mutedLabel: true,
+    ),
+  ];
+}
+
+/// The payout rows of an [order] made earlier, from what the exchange keeps
+/// of its recipient.
+List<Widget> orderRecipientRows(
+  BuildContext context, {
+  required FiatPaymentOrder order,
+  required String methodLabel,
+  required String nameLabel,
+}) {
+  final loc = context.loc;
+  final (method, field) = switch (order.payoutMethod) {
+    OrderPaymentMethod.eTransfer => (
+      loc.recipientsTypeInteracEmail,
+      AccountField.email,
+    ),
+    OrderPaymentMethod.billPayment => (
+      loc.recipientsTypeBillPayment,
+      AccountField.accountNumber,
+    ),
+    OrderPaymentMethod.bankTransfer => (
+      loc.recipientsTypeBankTransfer,
+      AccountField.bankAccount,
+    ),
+    OrderPaymentMethod.sepa => (loc.recipientsTypeSepa, AccountField.iban),
+    OrderPaymentMethod.ibanCrc => (
+      loc.recipientsTypeSinpeIbanCrc,
+      AccountField.iban,
+    ),
+    OrderPaymentMethod.ibanUsd => (
+      loc.recipientsTypeSinpeIbanUsd,
+      AccountField.iban,
+    ),
+    OrderPaymentMethod.sinpe => (
+      loc.recipientsTypeSinpeMovil,
+      AccountField.phone,
+    ),
+    OrderPaymentMethod.eTransferArs => (
+      loc.recipientsTypeBankAccountAr,
+      AccountField.cbuCvu,
+    ),
+    // One method for several kinds of account.
+    final method => (method.value, AccountField.bankAccount),
+  };
+  final account =
+      order.beneficiaryAccountNumber ?? order.beneficiaryETransferAddress;
+  return [
+    BullDetailsTableItem(
+      label: methodLabel,
+      displayValue: method,
+      mutedLabel: true,
+    ),
+    if (orderRecipientName(order) case final name? when name.trim().isNotEmpty)
+      BullDetailsTableItem(
+        label: nameLabel,
+        displayValue: name,
+        mutedLabel: true,
+      ),
+    if (account != null && account.isNotEmpty)
+      _accountRow(context, AccountRow(field, account)),
+  ];
+}
+
+String? orderRecipientName(FiatPaymentOrder order) =>
+    order.beneficiaryName ?? order.beneficiaryLabel;
+
+/// Under the bitcoin amount to send from another wallet: the [fiat] it pays,
+/// and who gets it when the recipient has a [name].
+String payoutForRecipient(BuildContext context, String fiat, String? name) =>
+    name == null || name.trim().isEmpty
+    ? context.loc.exchangeReviewFor(fiat)
+    : context.loc.exchangePayinExternalForRecipient(fiat, name);
+
+/// The payout row of an order that credits the user's [currency] balance.
+Widget balanceReviewRow(BuildContext context, FiatCurrency currency) =>
+    BullDetailsTableItem(
+      label: context.loc.sellPayoutRecipient,
+      mutedLabel: true,
+      displayValue: reviewBalanceLabel(context, currency),
+    );
 
 /// The payin amount in sats of [order].
 int payinAmountSat(Order order) => ConvertAmount.btcToSats(order.payinAmount);

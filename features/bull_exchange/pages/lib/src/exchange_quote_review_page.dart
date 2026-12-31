@@ -1,15 +1,25 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:material_ui/material_ui.dart' show Divider;
 
 import '../generated/l10n/exchange_localizations.dart';
 import 'exchange_review_page.dart';
 
 /// Confirmation is enabled only for a live quote with chosen spend options.
 final class ExchangeQuoteReviewPage extends StatelessWidget {
-  final String title;
+  final String? title;
   final List<(String, String)> rows;
   final DateTime? deadline;
   final String? refreshLabel;
   final List<Widget> details;
+
+  /// Right above the confirm button: links to how the order is sent, such
+  /// as its advanced settings. Pinned there, so opening the trade details
+  /// never moves them.
+  final Widget? links;
+
+  /// Right under [total], such as the payjoin switch: a choice about how
+  /// that amount is sent.
+  final Widget? afterTotal;
   final bool canConfirm;
   final bool busy;
   final bool unavailable;
@@ -27,9 +37,14 @@ final class ExchangeQuoteReviewPage extends StatelessWidget {
   /// The confirm button; Confirm payment by default.
   final String? confirmLabel;
 
+  /// The less used rows (such as the exchange rate), folded under "See trade
+  /// details" under the rows and how long the price holds. When given, the order number moves into the
+  /// fold too, after these rows.
+  final List<Widget>? tradeDetails;
+
   const ExchangeQuoteReviewPage({
     super.key,
-    required this.title,
+    this.title,
     required this.rows,
     required this.onConfirm,
     required this.onRetry,
@@ -37,6 +52,8 @@ final class ExchangeQuoteReviewPage extends StatelessWidget {
     this.deadline,
     this.refreshLabel,
     this.details = const [],
+    this.links,
+    this.afterTotal,
     this.canConfirm = true,
     this.busy = false,
     this.unavailable = false,
@@ -45,6 +62,7 @@ final class ExchangeQuoteReviewPage extends StatelessWidget {
     this.notice,
     this.total,
     this.confirmLabel,
+    this.tradeDetails,
   });
 
   @override
@@ -68,20 +86,7 @@ final class ExchangeQuoteReviewPage extends StatelessWidget {
             singleLineLabel: true,
           ),
         ...details,
-        if (orderReference case final number?)
-          BullDetailsTableItem(
-            label: loc.sellOrderNumber,
-            mutedLabel: true,
-            singleLineLabel: true,
-            displayWidget: BullCopyValue(
-              value: number,
-              text: bullShortIdentifier(number),
-              textAlign: TextAlign.end,
-              semanticsLabel:
-                  '${loc.sellOrderNumber}: ${bullShortIdentifier(number)}',
-              copiedMessage: loc.copiedToClipboard,
-            ),
-          ),
+        if (tradeDetails == null) ?_orderNumberRow(context),
         if (total case (final label, final value))
           BullDetailsTableItem(
             label: label,
@@ -89,6 +94,7 @@ final class ExchangeQuoteReviewPage extends StatelessWidget {
             emphasized: true,
             singleLineLabel: true,
           ),
+        ?afterTotal,
       ],
       // Prototype `ex-buy-review`: how long the price holds, under the rows.
       caption: switch ((deadline, refreshLabel)) {
@@ -108,6 +114,9 @@ final class ExchangeQuoteReviewPage extends StatelessWidget {
         _ => null,
       },
       below: [
+        // Under how long the price holds.
+        if (tradeDetails case final folded?)
+          _TradeDetails(rows: [...folded, ?_orderNumberRow(context)]),
         if (notice case final message?)
           BullNotice(body: message, tone: BullNoticeTone.error),
         if (unavailable)
@@ -120,6 +129,58 @@ final class ExchangeQuoteReviewPage extends StatelessWidget {
           ? BullStackAction(label: loc.retry, onPressed: onRetry)
           : confirm,
       secondary: [if (unavailable) confirm],
+      aboveAction: links,
     );
   }
+
+  Widget? _orderNumberRow(BuildContext context) {
+    final number = orderReference;
+    if (number == null) return null;
+    final loc = ExchangeLocalizations.of(context);
+    return BullDetailsTableItem(
+      label: loc.sellOrderNumber,
+      mutedLabel: true,
+      singleLineLabel: true,
+      displayWidget: BullCopyValue(
+        value: number,
+        text: bullShortIdentifier(number),
+        textAlign: TextAlign.end,
+        semanticsLabel:
+            '${loc.sellOrderNumber}: ${bullShortIdentifier(number)}',
+        copiedMessage: loc.copiedToClipboard,
+      ),
+    );
+  }
+}
+
+/// "See trade details": [rows] folded away until the user asks for them.
+class _TradeDetails extends StatefulWidget {
+  const _TradeDetails({required this.rows});
+
+  final List<Widget> rows;
+
+  @override
+  State<_TradeDetails> createState() => _TradeDetailsState();
+}
+
+class _TradeDetailsState extends State<_TradeDetails> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      BullMoreOptionsLink(
+        label: ExchangeLocalizations.of(context).exchangeSeeTradeDetails,
+        expanded: _open,
+        onPressed: () => setState(() => _open = !_open),
+      ),
+      // The table draws no hairline inside one item: draw its own.
+      if (_open)
+        for (final row in widget.rows) ...[
+          Divider(height: 1, color: context.bull.outlineVariant),
+          row,
+        ],
+    ],
+  );
 }

@@ -57,7 +57,7 @@ void main() {
     );
     expect(page.review?.amountSat, 123000);
     expect(find.text('123,000 sats'), findsWidgets);
-    final submit = find.widgetWithText(BullButton, 'Consolidate');
+    final submit = find.widgetWithText(BullButton, 'CONSOLIDATE');
     await tester.ensureVisible(submit);
     await tester.tap(submit);
     verify(() => cubit.consolidate()).called(1);
@@ -78,7 +78,6 @@ void main() {
           child: BroadcastSignedTxView(
             createReview: () => throw StateError('No transaction to review'),
             onDone: (_) {},
-            successImage: BullBrandAssets.success,
           ),
         ),
       ),

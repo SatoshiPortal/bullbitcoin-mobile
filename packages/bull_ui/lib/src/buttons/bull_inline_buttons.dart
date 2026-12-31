@@ -30,10 +30,12 @@ class BullInlineIconButton extends StatelessWidget {
     required this.onPressed,
     required this.icon,
     required this.tooltip,
+    this.foregroundColor,
   });
   final VoidCallback? onPressed;
   final Widget icon;
   final String tooltip;
+  final Color? foregroundColor;
 
   @override
   Widget build(BuildContext context) => IconButton(
@@ -41,7 +43,7 @@ class BullInlineIconButton extends StatelessWidget {
     icon: icon,
     tooltip: tooltip,
     style: IconButton.styleFrom(
-      foregroundColor: context.bull.text,
+      foregroundColor: foregroundColor ?? context.bull.text,
       minimumSize: const Size(48, 48),
     ),
   );
