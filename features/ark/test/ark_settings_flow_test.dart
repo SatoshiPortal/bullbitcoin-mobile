@@ -480,9 +480,17 @@ void main() {
         isNotNull,
       );
       f.preferences.failEnable = false;
-      await f.cubit.enable(privacyDisclosureAccepted: true);
+      await tester.tap(find.byType(BullSwitch));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('I UNDERSTAND'));
+      await tester.pumpAndSettle();
       expect(f.walletCalls, ['create', 'create']);
-      expect(f.client.arguments.every((arg) => identical(arg, captured)), true);
+      expect(
+        f.client.arguments.whereType<ArkAccountConfig>().every(
+          (config) => identical(config, captured),
+        ),
+        true,
+      );
       expect(f.cubit.state.settings?.enabled, true);
       await tester.pumpWidget(const SizedBox.shrink());
     },

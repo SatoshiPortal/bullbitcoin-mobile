@@ -131,7 +131,7 @@ class _ArkSettingsViewState extends State<ArkSettingsView> {
     if (!identical(owner, widget.cubit)) return;
     final current = owner.state;
     final config = current.settings?.config;
-    if (current is! ArkSettingsReady || config == null) return;
+    if (current.busy || config == null) return;
     if (current.settings?.enabled == true) return;
     if (_configuration(config) != _configuration(shown)) return;
     await owner.enable(privacyDisclosureAccepted: true);
@@ -164,7 +164,7 @@ class _ArkSettingsViewState extends State<ArkSettingsView> {
         !owner.isClosed &&
         identical(owner, widget.cubit) &&
         identical(state, owner.state) &&
-        state is ArkSettingsReady;
+        !state.busy;
     VoidCallback? guarded(VoidCallback? action) =>
         state is ArkSettingsReady && action != null
         ? () {
