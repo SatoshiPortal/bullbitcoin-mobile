@@ -146,7 +146,14 @@ class ScuttleLightningSend {
           feeSats == other.feeSats;
 }
 
-enum ScuttleLightningSendStatus { unknown, inProgress, paid }
+enum ScuttleLightningSendStatus {
+  unknown,
+  inProgress,
+  paid,
+
+  /// Ended without paying: the VTXOs came back, or are in an exit.
+  failed,
+}
 
 class ScuttleMovement {
   final int id;

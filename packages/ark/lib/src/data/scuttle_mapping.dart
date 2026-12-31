@@ -113,6 +113,7 @@ ArkOperationStatus scuttleLightningSendOutcome(
 ) => switch (status) {
   scuttle.ScuttleLightningSendStatus.paid => ArkOperationStatus.succeeded,
   scuttle.ScuttleLightningSendStatus.inProgress => ArkOperationStatus.pending,
+  scuttle.ScuttleLightningSendStatus.failed => ArkOperationStatus.failed,
   scuttle.ScuttleLightningSendStatus.unknown =>
     ArkOperationStatus.outcomeUnknown,
 };

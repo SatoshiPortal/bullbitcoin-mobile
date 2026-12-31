@@ -50,6 +50,9 @@ abstract interface class ArkNativeSession {
     required ArkRecoveryStatus previousRecovery,
   });
   Future<void> synchronizeStage(String name);
+
+  /// The VTXOs of the payments the library saved and has not finished: it can still spend them.
+  Future<Set<String>> pendingPaymentInputs();
   Future<ArkQuote> estimate({
     required ArkSnapshot snapshot,
     required ArkQuoteRequest request,

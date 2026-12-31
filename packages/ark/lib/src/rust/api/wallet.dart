@@ -146,6 +146,9 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
 
   Future<List<ScuttleLightningSend>> pendingLightningSends();
 
+  /// The VTXOs of every payment the library saved and has not finished, locked or not.
+  Future<List<String>> pendingPaymentInputs();
+
   Future<List<ScuttleRoundState>> pendingRoundStates();
 
   /// Derives and persists a new Scuttle board key; requires server and chain access.
@@ -163,6 +166,10 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
     required List<String> outpoints,
     required String destination,
   });
+
+  /// Resumes the Ark payments that were admitted but not finished, such as one the app was closed
+  /// on. One that the server is slow to move on is not a failure.
+  Future<void> progressPendingArkoorSends();
 
   /// Resumes the Lightning payments that were admitted but not settled, such as one the app was
   /// closed on. One that the server is slow to move on is not a failure.

@@ -3,6 +3,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use bark::actions::lightning::pay::LightningSendState;
 use bark::actions::lightning::receive::{LightningReceiveState, Progress};
+use bark::actions::offboard::OffboardKind;
 use bark::ark::VtxoId;
 use bark::ark::lightning::{Invoice, PaymentHash};
 use bark::ark::vtxo::VtxoRef;
@@ -57,6 +58,8 @@ pub enum ScuttleLightningSendStatus {
     Unknown,
     InProgress,
     Paid,
+    /// Ended without paying: the VTXOs came back, or are in an exit.
+    Failed,
 }
 
 pub struct ScuttleLightningSend {
@@ -305,6 +308,37 @@ impl ScuttleWallet {
         }
     }
 
+    /// Resumes the Ark payments that were admitted but not finished, such as one the app was closed
+    /// on. One that the server is slow to move on is not a failure.
+    pub async fn progress_pending_arkoor_sends(&self) -> Result<(), String> {
+        let guard = self.wallet.lock().await;
+        let wallet = guard.as_ref().ok_or("Wallet closed")?;
+        match timeout(OFFBOARD_WAIT, wallet.sync_pending_arkoor_sends()).await {
+            Ok(synced) => synced.map_err(|_| "Cannot progress Ark sends".into()),
+            Err(_) => Ok(()),
+        }
+    }
+
+    /// The VTXOs of every payment the library saved and has not finished, locked or not.
+    pub async fn pending_payment_inputs(&self) -> Result<Vec<String>, String> {
+        let guard = self.wallet.lock().await;
+        let wallet = guard.as_ref().ok_or("Wallet closed")?;
+        let unreadable = |_| "Cannot read pending payments";
+        let arkoor = wallet.pending_arkoor_sends().await.map_err(unreadable)?;
+        let lightning = wallet.pending_lightning_sends().await.map_err(unreadable)?;
+        let offboards = wallet.pending_offboards().await.map_err(unreadable)?;
+        Ok(arkoor
+            .iter()
+            .flat_map(|send| &send.input_vtxo_ids)
+            .chain(lightning.iter().flat_map(|send| &send.input_vtxo_ids))
+            .chain(offboards.iter().flat_map(|send| match &send.kind {
+                OffboardKind::OffboardWhole { input_vtxo_ids }
+                | OffboardKind::SendOnchain { input_vtxo_ids, .. } => input_vtxo_ids,
+            }))
+            .map(|id| id.to_string())
+            .collect())
+    }
+
     /// Stores a fresh BOLT11 invoice and returns it; the claim happens in a later pass.
     pub async fn create_lightning_invoice(
         &self,
@@ -391,15 +425,27 @@ impl ScuttleWallet {
         let hash = PaymentHash::from_str(&payment_hash).map_err(|_| "Invalid payment hash")?;
         let guard = self.wallet.lock().await;
         let wallet = guard.as_ref().ok_or("Wallet closed")?;
-        wallet
-            .lightning_send_state(hash)
-            .await
-            .map(|state| match state {
-                LightningSendState::Unknown => ScuttleLightningSendStatus::Unknown,
-                LightningSendState::InProgress(_) => ScuttleLightningSendStatus::InProgress,
-                LightningSendState::Paid(_) => ScuttleLightningSendStatus::Paid,
-            })
-            .map_err(|_| "Cannot read Lightning send state".into())
+        let unreadable = |_| "Cannot read Lightning send state";
+        match wallet.lightning_send_state(hash).await.map_err(unreadable)? {
+            LightningSendState::InProgress(_) => Ok(ScuttleLightningSendStatus::InProgress),
+            LightningSendState::Paid(_) => Ok(ScuttleLightningSendStatus::Paid),
+            // The library drops a send that ended without paying and keeps only its movement.
+            LightningSendState::Unknown => {
+                let ended = wallet
+                    .lightning_send_movement_id(hash)
+                    .await
+                    .map_err(unreadable)?;
+                let history = wallet.history().await.map_err(unreadable)?;
+                let failed = history
+                    .iter()
+                    .any(|m| Some(m.id) == ended && m.status == MovementStatus::Failed);
+                Ok(if failed {
+                    ScuttleLightningSendStatus::Failed
+                } else {
+                    ScuttleLightningSendStatus::Unknown
+                })
+            }
+        }
     }
 
     /// Spendable VTXOs the wallet has to refresh itself, in the next round. The scheduled refresh is what renews a VTXO, so there are none before its time: only once one was missed, was never scheduled or would come too late, or when a VTXO cannot be sent again without a refresh. The library then refreshes every VTXO near its expiry along.

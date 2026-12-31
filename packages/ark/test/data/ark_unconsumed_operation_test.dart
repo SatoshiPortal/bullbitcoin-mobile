@@ -144,6 +144,68 @@ void main() {
       },
     );
   }
+  ArkOperationStatus statusOf(ArkSnapshot snapshot) =>
+      snapshot.operations.singleWhere((o) => o.id == 'unknown').status;
+  ArkMovement movement(ArkMovementStatus status) => ArkMovement(
+    id: 'attempt',
+    kind: ArkMovementKind.payment,
+    status: status,
+    amount: Sats.zero,
+    fee: Sats.zero,
+    inputVtxoIds: [FakeOpener.firstId],
+  );
+  test('a failed attempt that gave its coins back settles as failed', () async {
+    await unknown('payment');
+    native.movementEvidence = [movement(ArkMovementStatus.failed)];
+    final pass = ok(await client.synchronize(account, renew: false));
+    expect(statusOf(pass.snapshot), ArkOperationStatus.failed);
+    expect(native.executes, 1);
+  });
+  for (final status in [
+    ArkMovementStatus.pending,
+    ArkMovementStatus.successful,
+    ArkMovementStatus.unknown,
+  ]) {
+    test('a ${status.name} movement keeps a payment open', () async {
+      await unknown('payment');
+      native.movementEvidence = [movement(status)];
+      final pass = ok(await client.synchronize(account, renew: false));
+      expect(statusOf(pass.snapshot), ArkOperationStatus.outcomeUnknown);
+    });
+  }
+  for (final status in [
+    ArkOperationStatus.outcomeUnknown,
+    ArkOperationStatus.admitted,
+  ]) {
+    test('a ${status.name} payment the library can still send stays open '
+        'until it cannot', () async {
+      final operation = await unknown('payment');
+      final store = ArkStore.open(
+        '${ArkStore.accountPath(temp.path, account)}/state.sqlite',
+        create: false,
+      );
+      final record = store.operation(operation.id)!;
+      store.saveOperation(
+        ArkOperation(
+          id: operation.id,
+          kind: operation.kind,
+          status: status,
+          chainSource: operation.chainSource,
+          configGeneration: operation.configGeneration,
+          actualIds: operation.actualIds,
+        ),
+        record.binding,
+      );
+      store.close();
+      native.pendingPaymentInputs = {...operation.actualIds};
+      var pass = ok(await client.synchronize(account, renew: false));
+      expect(statusOf(pass.snapshot), status);
+      native.pendingPaymentInputs = {};
+      pass = ok(await client.synchronize(account, renew: false));
+      expect(statusOf(pass.snapshot), ArkOperationStatus.failed);
+      expect(native.executes, 1, reason: 'never sent again');
+    });
+  }
   test('emergency exit bypasses unknown hold only for selected ids', () async {
     final original = await unknown('renewal', both: true);
     final exitQuote = ok(

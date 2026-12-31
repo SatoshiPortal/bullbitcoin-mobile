@@ -51,22 +51,28 @@ void main() {
     temp.deleteSync(recursive: true);
   });
 
-  test('foreground progresses offboards before onchain observation', () async {
-    final stages = <String>[];
-    native.afterStage = stages.add;
-    final pass = requireOk(await client.synchronize(account, renew: false));
-    expect(pass.failedStages, isEmpty);
-    expect(stages, contains('offboards'));
-    expect(stages.indexOf('offboards'), lessThan(stages.indexOf('onchain')));
-  });
+  test(
+    'foreground resumes unfinished payments before onchain observation',
+    () async {
+      final stages = <String>[];
+      native.afterStage = stages.add;
+      final pass = requireOk(await client.synchronize(account, renew: false));
+      expect(pass.failedStages, isEmpty);
+      expect(
+        stages,
+        containsAllInOrder(['arkoor-sends', 'offboards', 'onchain']),
+      );
+    },
+  );
 
-  test('background does not progress offboard checkpoints', () async {
+  test('background resumes no Ark or bitcoin payment', () async {
     await client.close();
     client = build(ArkExecutionMode.backgroundExisting);
     final stages = <String>[];
     native.afterStage = stages.add;
     final pass = requireOk(await client.synchronize(account, renew: true));
     expect(pass.failedStages, isEmpty);
+    expect(stages, isNot(contains('arkoor-sends')));
     expect(stages, isNot(contains('offboards')));
   });
 

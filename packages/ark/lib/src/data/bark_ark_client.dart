@@ -1118,9 +1118,11 @@ final class BarkArkClient implements ArkClient {
         'lightning': ArkStage.lightning,
         'rounds': ArkStage.rounds,
         'boards': ArkStage.boards,
-        if (executionMode == ArkExecutionMode.foreground &&
-            session is ArkNativeOffboardSession)
-          'offboards': ArkStage.onchain,
+        if (executionMode == ArkExecutionMode.foreground) ...{
+          'arkoor-sends': ArkStage.ark,
+          if (session is ArkNativeOffboardSession)
+            'offboards': ArkStage.onchain,
+        },
         'server': ArkStage.server,
         'onchain': ArkStage.onchain,
         'exits-observe': ArkStage.exits,
@@ -1328,13 +1330,33 @@ final class BarkArkClient implements ArkClient {
           snapshot.vtxoInventoryComplete &&
           snapshot.tipHeight != null &&
           snapshot.recovery == ArkRecoveryStatus.complete) {
-        for (final operation in store.operations) {
-          if (operation.status == ArkOperationStatus.outcomeUnknown &&
-              (operation.kind == ArkOperationKind.payment ||
-                  operation.kind == ArkOperationKind.renewal) &&
-              operation.chainSource == source &&
+        final candidates = store.operations
+            .where(
+              (o) => switch (o.kind) {
+                // Still admitted when the app stopped before the library had the payment.
+                ArkOperationKind.payment =>
+                  o.status == ArkOperationStatus.outcomeUnknown ||
+                      o.status == ArkOperationStatus.admitted,
+                ArkOperationKind.renewal =>
+                  o.status == ArkOperationStatus.outcomeUnknown,
+                _ => false,
+              },
+            )
+            .toList();
+        Set<String>? held;
+        if (candidates.isNotEmpty) {
+          try {
+            held = await session.pendingPaymentInputs();
+          } catch (error) {
+            // Unread, the library may still spend them: the next pass settles.
+            if (error is Error) rethrow;
+          }
+        }
+        for (final operation in held == null ? <ArkOperation>[] : candidates) {
+          if (operation.chainSource == source &&
               operation.configGeneration == 1 &&
               operation.actualIds.isNotEmpty &&
+              !operation.actualIds.any(held!.contains) &&
               operation.actualIds.every(
                 (id) => snapshot.vtxos.any(
                   (v) =>
@@ -1343,8 +1365,11 @@ final class BarkArkClient implements ArkClient {
                       !v.pendingRound,
                 ),
               ) &&
+              // A failed movement gave back every VTXO that is spendable.
               !snapshot.movements.any(
-                (m) => m.inputVtxoIds.any(operation.actualIds.contains),
+                (m) =>
+                    m.status != ArkMovementStatus.failed &&
+                    m.inputVtxoIds.any(operation.actualIds.contains),
               )) {
             settled.add(
               operationFromJson({
@@ -2327,6 +2352,7 @@ final class _SyncFailures {
     'lightning',
     'rounds',
     'boards',
+    'arkoor-sends',
     'offboards',
     'server',
     'onchain',

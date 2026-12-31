@@ -2936,6 +2936,24 @@ class ScuttleCoreWire implements BaseWire {
       _wire__crate__api__wallet__ScuttleWallet_pending_lightning_sendsPtr
           .asFunction<void Function(int, int)>();
 
+  void wire__crate__api__wallet__ScuttleWallet_pending_payment_inputs(
+    int port_,
+    int that,
+  ) {
+    return _wire__crate__api__wallet__ScuttleWallet_pending_payment_inputs(
+      port_,
+      that,
+    );
+  }
+
+  late final _wire__crate__api__wallet__ScuttleWallet_pending_payment_inputsPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Int64, ffi.UintPtr)>>(
+        'frbgen_ark_wire__crate__api__wallet__ScuttleWallet_pending_payment_inputs',
+      );
+  late final _wire__crate__api__wallet__ScuttleWallet_pending_payment_inputs =
+      _wire__crate__api__wallet__ScuttleWallet_pending_payment_inputsPtr
+          .asFunction<void Function(int, int)>();
+
   void wire__crate__api__wallet__ScuttleWallet_pending_round_states(
     int port_,
     int that,
@@ -3048,6 +3066,24 @@ class ScuttleCoreWire implements BaseWire {
               ffi.Pointer<wire_cst_list_prim_u_8_strict>,
             )
           >();
+
+  void wire__crate__api__wallet__ScuttleWallet_progress_pending_arkoor_sends(
+    int port_,
+    int that,
+  ) {
+    return _wire__crate__api__wallet__ScuttleWallet_progress_pending_arkoor_sends(
+      port_,
+      that,
+    );
+  }
+
+  late final _wire__crate__api__wallet__ScuttleWallet_progress_pending_arkoor_sendsPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Int64, ffi.UintPtr)>>(
+        'frbgen_ark_wire__crate__api__wallet__ScuttleWallet_progress_pending_arkoor_sends',
+      );
+  late final _wire__crate__api__wallet__ScuttleWallet_progress_pending_arkoor_sends =
+      _wire__crate__api__wallet__ScuttleWallet_progress_pending_arkoor_sendsPtr
+          .asFunction<void Function(int, int)>();
 
   void wire__crate__api__wallet__ScuttleWallet_progress_pending_lightning_sends(
     int port_,

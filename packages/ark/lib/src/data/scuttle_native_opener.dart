@@ -155,6 +155,8 @@ final class _ScuttleSession
         });
       case 'rounds':
         await _stages.run(name, _wallet.progressPendingRounds);
+      case 'arkoor-sends':
+        await _stages.run(name, _wallet.progressPendingArkoorSends);
       case 'offboards':
         await _stages.run(name, _wallet.progressPendingOffboards);
       case 'boards':
@@ -172,6 +174,12 @@ final class _ScuttleSession
         _unsupported();
     }
   }
+
+  @override
+  Future<Set<String>> pendingPaymentInputs() => _stages.run(
+    'scuttle-pending-payment-inputs',
+    () async => {...await _wallet.pendingPaymentInputs()},
+  );
 
   @override
   Future<ArkSnapshot> observe({

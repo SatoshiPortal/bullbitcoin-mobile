@@ -288,6 +288,10 @@ void main() {
       ArkOperationStatus.pending,
     );
     expect(
+      scuttleLightningSendOutcome(ScuttleLightningSendStatus.failed),
+      ArkOperationStatus.failed,
+    );
+    expect(
       scuttleLightningSendOutcome(ScuttleLightningSendStatus.unknown),
       ArkOperationStatus.outcomeUnknown,
     );

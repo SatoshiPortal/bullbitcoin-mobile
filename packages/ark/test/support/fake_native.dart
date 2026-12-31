@@ -223,6 +223,10 @@ final class FakeSession implements ArkNativeSession {
   }
 
   @override
+  Future<Set<String>> pendingPaymentInputs() async =>
+      owner.pendingPaymentInputs;
+
+  @override
   Future<void> synchronizeStage(String name) => stages.run(name, () async {
     if (name == 'ark' && owner.stageEntered != null) {
       owner.stageEntered?.complete();
