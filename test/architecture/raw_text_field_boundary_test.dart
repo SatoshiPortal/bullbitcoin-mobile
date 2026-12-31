@@ -12,7 +12,9 @@ const _rawFields = {
   'TextField',
   'TextFormField',
   'CupertinoTextField',
+  'CupertinoTextFormFieldRow',
   'EditableText',
+  'SearchBar',
 };
 
 // At most one construction of the named type is allowed at each site.
@@ -162,6 +164,11 @@ final createPrefixed = widgets.EditableText.new;
 final borderless = cupertino.CupertinoTextField.borderless;
 class MyField extends material.TextFormField {}
 TextField? nullableField;
+void search() {
+  material.SearchBar();
+  const CupertinoTextFormFieldRow();
+  const BullSearchBar();
+}
 '''),
         [
           (type: 'TextField', owner: 'draw', use: _Use.construction, line: 4),
@@ -197,6 +204,18 @@ TextField? nullableField;
             owner: 'MyField',
             use: _Use.inheritance,
             line: 13,
+          ),
+          (
+            type: 'SearchBar',
+            owner: 'search',
+            use: _Use.construction,
+            line: 16,
+          ),
+          (
+            type: 'CupertinoTextFormFieldRow',
+            owner: 'search',
+            use: _Use.construction,
+            line: 17,
           ),
         ],
       );
