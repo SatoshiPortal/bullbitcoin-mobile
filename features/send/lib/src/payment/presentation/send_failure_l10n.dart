@@ -32,6 +32,18 @@ extension SendFailureL10n on SendFailure {
     SendLnurlLimitsUnavailableFailure() => const SendPaymentIssue.message(
       .lnurlLimitsUnavailable,
     ),
+    SendLnurlDescriptionHashMismatchFailure() => const SendPaymentIssue.message(
+      .lnurlDescriptionHashMismatch,
+    ),
+    SendLnurlProviderRejectedFailure() => const SendPaymentIssue.message(
+      .lnurlProviderRejected,
+    ),
+    SendLnurlInvalidInvoiceFailure() => const SendPaymentIssue.message(
+      .lnurlInvalidInvoice,
+    ),
+    SendLnurlUnavailableFailure() => const SendPaymentIssue.message(
+      .lnurlUnavailable,
+    ),
     SendLnurlNoPayableAmountFailure() => const SendPaymentIssue.message(
       .lnurlNoPayableAmount,
     ),
@@ -125,6 +137,10 @@ extension SendFailureL10n on SendFailure {
       context.loc.sendErrorInvoiceMustContainAmount,
     SendLnurlLimitsUnavailableFailure() =>
       context.loc.sendLnurlLimitsUnavailable,
+    SendLnurlDescriptionHashMismatchFailure() ||
+    SendLnurlProviderRejectedFailure() ||
+    SendLnurlInvalidInvoiceFailure() ||
+    SendLnurlUnavailableFailure() => issue().localized(context.loc),
     SendLnurlNoPayableAmountFailure() => context.loc.sendLnurlNoPayableAmount,
     SendLnurlAmountOutOfBoundsFailure(:final minimumSat, :final maximumSat) =>
       context.loc.sendLnurlAmountRange(minimumSat, maximumSat),

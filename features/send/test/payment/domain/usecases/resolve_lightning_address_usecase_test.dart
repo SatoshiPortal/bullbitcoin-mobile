@@ -1,3 +1,4 @@
+import 'package:satoshifier/lightning_address.dart';
 import 'package:satoshifier/payment_request.dart';
 import 'package:primitives/primitives.dart';
 import 'package:send/src/payment/domain/send_failure.dart';
@@ -8,6 +9,49 @@ void main() {
   const usecase = ResolveLightningAddressUsecase();
 
   group('ResolveLightningAddressUsecase', () {
+    for (final (source, expected) in [
+      (
+        const LightningAddressDescriptionHashMismatch(),
+        isA<SendLnurlDescriptionHashMismatchFailure>(),
+      ),
+      (
+        const LightningAddressProviderRejected(),
+        isA<SendLnurlProviderRejectedFailure>(),
+      ),
+      (
+        const InvalidLightningAddressInvoice(),
+        isA<SendLnurlInvalidInvoiceFailure>(),
+      ),
+      (const LightningAddressUnavailable(), isA<SendLnurlUnavailableFailure>()),
+    ]) {
+      test('maps ${source.runtimeType} to a specific send failure', () async {
+        final usecase = ResolveLightningAddressUsecase(
+          resolve: (address, amount, network) async {
+            expect(address, 'alice@example.com');
+            expect(amount.value, BigInt.from(5000));
+            expect(network, BitcoinNetwork.mainnet);
+            return Err(source);
+          },
+        );
+
+        final result = await usecase.execute(
+          lightningAddress: 'alice@example.com',
+          amountSat: 5000,
+          network: BitcoinNetwork.mainnet,
+        );
+        expect(
+          result,
+          isA<Err<Bolt11PaymentRequest, SendFailure>>()
+              .having((result) => result.failure, 'failure', expected)
+              .having(
+                (result) => result.failure.logMessage,
+                'logMessage',
+                isNull,
+              ),
+        );
+      });
+    }
+
     // The amount guard runs before any LNURL lookup, so these are the cases
     // that can be asserted without touching the network.
     for (final amountSat in [0, -1, -100000]) {

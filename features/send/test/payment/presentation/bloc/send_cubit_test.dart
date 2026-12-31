@@ -7761,6 +7761,49 @@ void main() {
       expect(cubit.state.step, SendStep.address);
     });
 
+    for (final failure in <SendFailure>[
+      const SendLnurlDescriptionHashMismatchFailure(),
+      const SendLnurlProviderRejectedFailure(),
+      const SendLnurlInvalidInvoiceFailure(),
+      const SendLnurlUnavailableFailure(),
+    ]) {
+      test('${failure.runtimeType} stops before creating a swap', () async {
+        const recipient = 'alice@example.com';
+        final cubit = buildCubit();
+        addTearDown(cubit.close);
+        cubit.setStateForTest(
+          SendState(
+            step: SendStep.amount,
+            selectedWallet: SendWalletBitcoin(_bitcoinLocalWallet()),
+            paymentRequest: const PaymentRequest.lnAddress(address: recipient),
+            lnurlPay: (
+              recipient: recipient,
+              limits: _lnurlLimits(1000, 10000000),
+            ),
+            amount: '5000',
+            inputAmountCurrencyCode: 'sats',
+          ),
+        );
+        when(
+          () => resolveLightningAddressUsecase.execute(
+            lightningAddress: recipient,
+            amountSat: 5000,
+            network: any(named: 'network'),
+          ),
+        ).thenAnswer((_) async => Err(failure));
+
+        await cubit.onAmountConfirmed();
+
+        expect(cubit.state.failure, same(failure));
+        expect(cubit.state.lightningInvoice, isNull);
+        expect(cubit.state.amountConfirmedClicked, isFalse);
+        expect(cubit.state.creatingSwap, isFalse);
+        verifyZeroInteractions(createBoltzSendSwapUsecase);
+        verifyZeroInteractions(getSendSwapQuoteUsecase);
+        verifyZeroInteractions(createSendSwapUsecase);
+      });
+    }
+
     test('ignores an invoice response from a canceled LNURL attempt', () async {
       const recipient = 'user@example.com';
       final cubit = buildCubit();

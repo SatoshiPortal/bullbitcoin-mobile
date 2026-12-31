@@ -5,8 +5,19 @@ import 'package:satoshifier/payment_request.dart';
 
 import '../send_failure.dart';
 
+typedef LightningAddressResolver =
+    Future<Result<Bolt11PaymentRequest, LightningAddressFailure>> Function(
+      String address,
+      Sats amount,
+      Network network,
+    );
+
 class ResolveLightningAddressUsecase {
-  const ResolveLightningAddressUsecase();
+  final LightningAddressResolver _resolve;
+
+  const ResolveLightningAddressUsecase({
+    this._resolve = resolveLightningAddress,
+  });
 
   @useResult
   Future<Result<Bolt11PaymentRequest, SendFailure>> execute({
@@ -17,14 +28,20 @@ class ResolveLightningAddressUsecase {
     if (amountSat <= 0) {
       return const Err(SendInvoiceAmountRequiredFailure());
     }
-    return (await resolveLightningAddress(
+    return (await _resolve(
       lightningAddress,
       Sats.fromInt(amountSat),
       network,
     )).mapErr(
-      (failure) => SendInvalidPaymentRequestFailure(
-        logMessage: failure.runtimeType.toString(),
-      ),
+      (failure) => switch (failure) {
+        LightningAddressDescriptionHashMismatch() =>
+          const SendLnurlDescriptionHashMismatchFailure(),
+        LightningAddressProviderRejected() =>
+          const SendLnurlProviderRejectedFailure(),
+        InvalidLightningAddressInvoice() =>
+          const SendLnurlInvalidInvoiceFailure(),
+        LightningAddressUnavailable() => const SendLnurlUnavailableFailure(),
+      },
     );
   }
 }

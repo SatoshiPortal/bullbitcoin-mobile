@@ -1242,5 +1242,21 @@
         "type": "String"
       }
     }
+  },
+  "sendLnurlDescriptionHashMismatch": "The invoice doesn’t match the Lightning address’s payment details. Ask the recipient for a new invoice.",
+  "@sendLnurlDescriptionHashMismatch": {
+    "description": "Shown when the invoice description hash does not match the Lightning address payment details."
+  },
+  "sendLnurlProviderRejected": "The Lightning address provider refused the request. Ask the recipient for an invoice.",
+  "@sendLnurlProviderRejected": {
+    "description": "Shown when the Lightning address provider refuses an invoice request."
+  },
+  "sendLnurlInvalidInvoice": "Couldn’t get a valid invoice for this Lightning address. Ask the recipient for a new invoice.",
+  "@sendLnurlInvalidInvoice": {
+    "description": "Shown when the invoice or payment endpoint from a Lightning address fails validation."
+  },
+  "sendLnurlUnavailable": "Couldn’t reach the Lightning address provider. Try again.",
+  "@sendLnurlUnavailable": {
+    "description": "Shown when a Lightning address cannot be reached to request an invoice."
   }
 }
