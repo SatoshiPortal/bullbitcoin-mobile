@@ -14,18 +14,33 @@ class SendConsolidationFrame extends StatelessWidget {
   Widget build(BuildContext context) => AtlasNavigableFrame(
     entry: entry,
     initialPathParameters: const {'walletId': 'demo-liquid'},
-    builder: (context) => ConsolidationPage(
-      status: AtlasFixtureVariants.of(context, entry.id) == 'success'
-          ? ConsolidationPageStatus.success
-          : ConsolidationPageStatus.review,
-      review: const (
-        amountSat: 612000,
-        feeSat: 960,
-        outputs: 300,
-        transactions: 2,
-      ),
-      onBack: () => Navigator.of(context).maybePop(),
-      onSubmit: () {},
-    ),
+    builder: (context) {
+      final variant = AtlasFixtureVariants.of(context, entry.id);
+      final status = switch (variant) {
+        'broadcasting' => ConsolidationPageStatus.broadcasting,
+        'failure' => ConsolidationPageStatus.failed,
+        'success' => ConsolidationPageStatus.success,
+        _ => ConsolidationPageStatus.review,
+      };
+      return ConsolidationPage(
+        status: status,
+        review: variant == 'success' || variant == 'unavailable'
+            ? null
+            : (
+                amountSat: 612000,
+                feeSat: variant == 'unknown-fee' || variant == 'failure'
+                    ? null
+                    : 960,
+                outputs: 300,
+                transactions: 2,
+              ),
+        onBack: () => Navigator.of(context).maybePop(),
+        onSubmit:
+            status == ConsolidationPageStatus.review ||
+                status == ConsolidationPageStatus.failed
+            ? () {}
+            : null,
+      );
+    },
   );
 }

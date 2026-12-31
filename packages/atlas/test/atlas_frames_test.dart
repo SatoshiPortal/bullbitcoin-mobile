@@ -2627,6 +2627,9 @@ void main() {
       await pumpFrame(tester, frameOf(entry.id)(entry));
       expect(entry.path, '/consolidate/:walletId');
       expect(_location(tester), '/consolidate/demo-liquid');
+      expect(find.text('612,000 SATS', findRichText: true), findsOneWidget);
+      expect(find.text('300'), findsOneWidget);
+      expect(find.byIcon(Icons.arrow_forward), findsOneWidget);
       expect(_money('960 sats'), findsOneWidget);
       final submit = find.widgetWithText(BullButton, 'CONSOLIDATE');
       await tester.ensureVisible(submit);
@@ -2639,6 +2642,29 @@ void main() {
       expect(find.byType(ConsolidationPage), findsOneWidget);
     },
   );
+
+  for (final (variant, text) in [
+    ('unknown-fee', '—'),
+    ('broadcasting', 'Consolidating…'),
+    ('failure', 'Consolidation failed'),
+  ]) {
+    testWidgets('consolidation preview shows $variant', (tester) async {
+      await pumpFrame(
+        tester,
+        AtlasFixtureSelection(
+          values: {'send-consolidation': variant},
+          onSelected: (_, _) {},
+          child: frameOf('send-consolidation')(entryOf('send-consolidation')),
+        ),
+      );
+      expect(find.text(text), findsOneWidget);
+      expect(find.text('300'), findsOneWidget);
+      expect(find.byIcon(Icons.arrow_forward), findsOneWidget);
+      final action = tester.widget<BullButton>(find.byType(BullButton));
+      expect(action.loading, variant == 'broadcasting');
+      expect(action.disabled, variant == 'broadcasting');
+    });
+  }
 
   testWidgets('fee replacement previews fixed custom and fastest states', (
     tester,

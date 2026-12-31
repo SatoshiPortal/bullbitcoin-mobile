@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -67,7 +69,7 @@ void main() {
         expect(find.text(copy.consolidationScreenDescription), findsOneWidget);
         expect(find.text(copy.consolidationRowNetworkFees), findsOneWidget);
         expect(find.text('960 SATS', findRichText: true), findsOneWidget);
-        expect(find.text('612,000 SATS', findRichText: true), findsWidgets);
+        expect(find.text('612,000 SATS', findRichText: true), findsOneWidget);
         final rtl = {'ar', 'fa'}.contains(locale.languageCode);
         expect(
           Directionality.of(tester.element(find.byType(ConsolidationView))),
@@ -78,6 +80,7 @@ void main() {
         expect(find.text(copy.consolidationFailedBody), findsOneWidget);
         await pumpStatus(ConsolidationStatus.broadcasting);
         expect(find.text(copy.consolidationInProgress), findsOneWidget);
+        expect(find.text('960 SATS', findRichText: true), findsOneWidget);
         await pumpStatus(ConsolidationStatus.success);
         expect(find.text(copy.consolidationSuccessTitle), findsOneWidget);
         expect(find.text(copy.consolidationSuccessBody), findsOneWidget);
@@ -85,4 +88,45 @@ void main() {
       });
     }
   }
+
+  testWidgets('keeps the reviewed balance while the batch is broadcasting', (
+    tester,
+  ) async {
+    final cubit = _ConsolidationCubit();
+    final states = StreamController<ConsolidationState>.broadcast();
+    addTearDown(states.close);
+    const initial = ConsolidationState(walletId: 'liquid', utxoCount: 300);
+    when(() => cubit.state).thenReturn(initial);
+    when(() => cubit.stream).thenAnswer((_) => states.stream);
+    when(() => cubit.canSubmit).thenReturn(true);
+    var balance = 612000;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.dark),
+        localizationsDelegates: const [
+          SendLocalizations.delegate,
+          ...bullUiLocalizationsDelegates,
+        ],
+        home: BlocProvider<ConsolidationCubit>.value(
+          value: cubit,
+          child: ConsolidationView(selectBalanceSat: (_, _) => balance),
+        ),
+      ),
+    );
+    expect(find.text('612,000 SATS', findRichText: true), findsOneWidget);
+    expect(
+      tester.widget<BullAmountHero>(find.byType(BullAmountHero)).amount,
+      '612,000',
+    );
+    balance = 0;
+    states.add(initial.copyWith(status: ConsolidationStatus.broadcasting));
+    await tester.pump();
+    expect(find.text('612,000 SATS', findRichText: true), findsOneWidget);
+    expect(
+      tester.widget<BullAmountHero>(find.byType(BullAmountHero)).amount,
+      '612,000',
+    );
+    expect(find.bySemanticsLabel('0 sats'), findsNothing);
+    expect(tester.widget<BullButton>(find.byType(BullButton)).loading, isTrue);
+  });
 }

@@ -66,7 +66,14 @@ abstract final class AtlasFixtureVariants {
       'review': 'Review',
       'success': 'Success',
     },
-    'send-consolidation': {'review': 'Review', 'success': 'Success'},
+    'send-consolidation': {
+      'review': 'Review',
+      'unknown-fee': 'Fee not yet known',
+      'broadcasting': 'Broadcasting',
+      'failure': 'Failed; can retry',
+      'success': 'Success',
+      'unavailable': 'Wallet unavailable',
+    },
     'send-replace-by-fee': {
       'prefill': 'Default fee',
       'custom': 'Custom fee',

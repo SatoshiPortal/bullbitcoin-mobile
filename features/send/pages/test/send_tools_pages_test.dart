@@ -14,6 +14,7 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart' show Intl;
 import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 Widget _wrapSendPage(Widget child) => wrapWithTheme(
   child,
@@ -419,7 +420,13 @@ void main() {
         ),
       ),
     );
-    expect(find.text('612,000 SATS', findRichText: true), findsWidgets);
+    expect(
+      find.ancestor(
+        of: find.byType(BullAmountHero),
+        matching: find.bySemanticsLabel('612,000 sats'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('1,960 SATS', findRichText: true), findsOneWidget);
   });
 
@@ -448,6 +455,7 @@ void main() {
     expect(find.byTooltip('Back'), findsOneWidget);
     expect(find.text('Outputs'), findsOneWidget);
     expect(find.text('48'), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_forward), findsOneWidget);
     expect(find.text('960 SATS', findRichText: true), findsOneWidget);
     final submit = find.ancestor(
       of: find.text('CONSOLIDATE'),
@@ -469,17 +477,142 @@ void main() {
       _wrapSendPage(page(ConsolidationPageStatus.broadcasting)),
     );
     expect(find.text('Consolidating…'), findsOneWidget);
-    expect(submit, findsNothing);
+    final busyAction = tester.widget<BullButton>(find.byType(BullButton));
+    expect(busyAction.loading, isTrue);
+    expect(busyAction.disabled, isTrue);
+    expect(find.text('48'), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_forward), findsOneWidget);
+    expect(find.text('960 SATS', findRichText: true), findsOneWidget);
+    expect(submits, 1);
 
     await tester.pumpWidget(
       _wrapSendPage(page(ConsolidationPageStatus.success)),
     );
     expect(find.text('Consolidation started'), findsOneWidget);
+    expect(find.byType(BullSuccessIcon), findsOneWidget);
+    expect(find.byType(BullButton), findsOneWidget);
+    expect(find.text('Outputs'), findsNothing);
+    expect(find.byTooltip('Back'), findsNothing);
     await tester.tap(find.bySemanticsLabel('Done'));
     expect(backs, 1);
     await _expectAccessible(tester);
     semantics.dispose();
   });
+
+  testWidgets('consolidation keeps the fee dash and respects amount settings', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    Widget page({required bool hidden, int? feeSat}) => BullAmountScope(
+      snapshot: BullAmountSnapshot(
+        unit: BitcoinUnit.btc,
+        hideAmounts: hidden,
+        isReady: true,
+      ),
+      writeUnit: (_) async => true,
+      child: ConsolidationPage(
+        status: ConsolidationPageStatus.review,
+        review: (
+          amountSat: 612000,
+          feeSat: feeSat,
+          outputs: 300,
+          transactions: 2,
+        ),
+        onBack: () {},
+        onSubmit: () {},
+      ),
+    );
+    await tester.pumpWidget(_wrapSendPage(page(hidden: false)));
+    expect(find.bySemanticsLabel('0.00612000 BTC'), findsOneWidget);
+    expect(find.text('—'), findsOneWidget);
+    await tester.pumpWidget(_wrapSendPage(page(hidden: false, feeSat: 960)));
+    expect(find.text('960 SATS', findRichText: true), findsOneWidget);
+    await tester.pumpWidget(_wrapSendPage(page(hidden: true, feeSat: 960)));
+    expect(find.text('**'), findsNWidgets(3));
+    expect(find.textContaining('0.00612', findRichText: true), findsNothing);
+    expect(find.textContaining('960 SATS', findRichText: true), findsNothing);
+    expect(
+      find.bySemanticsLabel(RegExp(r'0\.00612|612,000 sats|960 sats')),
+      findsNothing,
+    );
+    expect(find.text('300'), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_forward), findsOneWidget);
+    semantics.dispose();
+  });
+
+  for (final (state, fee) in [
+    (ConsolidationPageStatus.review, 960),
+    (ConsolidationPageStatus.review, null),
+    (ConsolidationPageStatus.failed, null),
+  ]) {
+    testWidgets(
+      'consolidation preserves the plain detail rows ($state, $fee)',
+      (tester) async {
+        await tester.pumpWidget(
+          _wrapSendPage(
+            ConsolidationPage(
+              status: state,
+              review: (
+                amountSat: 612000,
+                feeSat: fee,
+                outputs: 300,
+                transactions: 2,
+              ),
+              onBack: () {},
+              onSubmit: () {},
+            ),
+          ),
+        );
+        final rows = find.byWidgetPredicate(
+          (widget) => widget.runtimeType.toString() == '_InfoRow',
+        );
+        expect(rows, findsNWidgets(4));
+        expect(find.byType(BullDetailsTable), findsNothing);
+        final firstRow = tester.widget(rows.first);
+        final column = find.ancestor(
+          of: rows.first,
+          matching: find.byWidgetPredicate(
+            (widget) => widget is Column && widget.children.contains(firstRow),
+          ),
+        );
+        expect(column, findsOneWidget);
+        final items = tester.widget<Column>(column).children;
+        expect(items, hasLength(7));
+        for (final index in [1, 3, 5]) {
+          expect((items[index] as Container).constraints?.maxHeight, 1);
+        }
+        for (final (i, label, vals) in [
+          (0, 'Outputs', ['300', '2']),
+          (1, 'Amount', ['612,000 SATS']),
+          (2, 'Network fees', [fee == null ? '—' : '960 SATS']),
+          (3, 'Transactions', ['2']),
+        ]) {
+          expect(tester.getTopLeft(rows.at(i)).dx, closeTo(24, 1));
+          expect(
+            find.descendant(of: rows.at(i), matching: find.text(label)),
+            findsOneWidget,
+          );
+          for (final value in vals) {
+            expect(
+              find.descendant(
+                of: rows.at(i),
+                matching: find.text(value, findRichText: true),
+              ),
+              findsOneWidget,
+            );
+          }
+        }
+        expect(
+          find.descendant(
+            of: rows.first,
+            matching: find.byIcon(Icons.arrow_forward),
+          ),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
 
   testWidgets('fee replacement exposes back and the selected fee option', (
     tester,
@@ -545,8 +678,12 @@ void main() {
   testWidgets(
     'consolidation pins primary action at viewport bottom when content overflows',
     (tester) async {
-      await tester.binding.setSurfaceSize(const Size(390, 420));
+      final semantics = tester.ensureSemantics();
+      await tester.binding.setSurfaceSize(const Size(320, 480));
       addTearDown(() => tester.binding.setSurfaceSize(null));
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      var retries = 0;
       await tester.pumpWidget(
         _wrapSendPage(
           ConsolidationPage(
@@ -558,7 +695,7 @@ void main() {
               transactions: 1,
             ),
             onBack: () {},
-            onSubmit: () {},
+            onSubmit: () => retries++,
           ),
         ),
       );
@@ -566,14 +703,41 @@ void main() {
         of: find.text('CONSOLIDATE'),
         matching: find.byType(BullButton),
       );
+      final loc = SendLocalizations.of(
+        tester.element(find.byType(ConsolidationPage)),
+      );
+      final title = find.text(loc.consolidationScreenTitle);
+      final paragraph = find.text(loc.consolidationScreenDescription);
+      final notice = find.text(loc.consolidationFailedTitle);
+      final amount = find.text('500,000');
+      expect(
+        tester.getSemantics(title),
+        isSemantics(label: loc.consolidationScreenTitle, isHeader: true),
+      );
+      final left = tester.getTopLeft(title).dx;
+      expect(tester.getTopLeft(paragraph).dx, closeTo(left, 1));
+      expect(tester.getTopLeft(amount).dx, closeTo(left, 1));
+      expect(
+        tester.getTopLeft(notice).dy,
+        greaterThan(tester.getTopLeft(paragraph).dy),
+      );
+      expect(
+        tester.getTopLeft(amount).dy,
+        greaterThan(tester.getTopLeft(notice).dy),
+      );
       final beforeScroll = tester.getBottomLeft(submit).dy;
-      expect(beforeScroll, closeTo(420 - BullSpacing.md, 2));
+      expect(beforeScroll, closeTo(480 - BullSpacing.md, 2));
+      expect(tester.getSize(submit).height, greaterThanOrEqualTo(48));
       await tester.drag(
         find.byType(SingleChildScrollView),
         const Offset(0, -150),
       );
       await tester.pump();
       expect(tester.getBottomLeft(submit).dy, closeTo(beforeScroll, 1));
+      expect(tester.takeException(), isNull);
+      await tester.tap(submit);
+      expect(retries, 1);
+      semantics.dispose();
     },
   );
 

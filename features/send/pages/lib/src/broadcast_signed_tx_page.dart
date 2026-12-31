@@ -1,4 +1,5 @@
 import '../generated/l10n/send_localizations.dart' show SendLocalizations;
+import 'send_page_heading.dart';
 
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -119,7 +120,6 @@ class _BroadcastSignedTxPageState extends State<BroadcastSignedTxPage> {
     final review = widget.review;
     final reviewing = review != null;
     final entering = !reviewing;
-    final colors = context.bull;
 
     return BullPageShell(
       title: copy.broadcastSignedTxBroadcast,
@@ -132,18 +132,9 @@ class _BroadcastSignedTxPageState extends State<BroadcastSignedTxPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (entering) ...[
-            Semantics(
-              header: true,
-              child: Text(
-                copy.broadcastSignedTxPageTitle,
-                style: context.bullType.pageTitle.copyWith(color: colors.text),
-              ),
-            ),
-            const Gap(BullSpacing.xs),
-            BullText(
-              copy.broadcastSignedTxLede,
-              style: context.bullType.body,
-              color: colors.textMuted,
+            SendPageHeading(
+              title: copy.broadcastSignedTxPageTitle,
+              description: copy.broadcastSignedTxLede,
             ),
             const Gap(BullSpacing.lg),
             BullInputText(
