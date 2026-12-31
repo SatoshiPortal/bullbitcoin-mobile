@@ -5,9 +5,11 @@ import 'package:rust_bindings/bwk.dart' show SpNetwork;
 import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
 import 'package:secrets/secrets.dart' show SecretExtension;
 import 'package:silent/metadata.dart';
+import 'package:silent/src/domain/entities/sp_backend_defaults.dart';
 import 'package:silent/src/domain/entities/sp_balance.dart';
 import 'package:silent/src/domain/entities/sp_wallet.dart';
 import 'package:silent/src/domain/usecases/create_sp_wallet_usecase.dart';
+import 'package:silent/src/domain/usecases/get_sp_backend_defaults_usecase.dart';
 import 'package:silent/src/domain/usecases/get_sp_wallet_usecase.dart';
 
 import '../sp_fakes.dart';
@@ -61,6 +63,9 @@ void main() {
         account: FakeSpAccountRepository(),
         config: config,
         create: create,
+        backendDefaults: GetSpBackendDefaultsUsecase(
+          probe: FakeSpBackendProbe(),
+        ),
       );
       final captured = await metadata.capture(
         network: network,
@@ -167,63 +172,80 @@ void main() {
     },
   );
 
-  test('a restore creates the account with the archived birthday', () async {
-    const network = BitcoinNetwork.mainnet;
-    final seed = await spSecret();
-    final address = (await seed.silentPayments.publicAddress(
-      network: SpNetwork.bitcoin,
-    )).fold((s) => s, (failure) => fail('${failure.runtimeType}'));
-    final wallet = _Wallet();
-    final create = _Create();
-    final secret = MockGetSpSecretUsecase();
-    // No account on this phone yet.
-    when(() => wallet.execute()).thenAnswer((_) async => const Ok(null));
-    when(() => secret.execute(network)).thenAnswer((_) async => Ok(seed));
-    when(
-      () => create.execute(
-        network: network,
-        blindbitUrl: any(named: 'blindbitUrl'),
-        electrumUrl: any(named: 'electrumUrl'),
-        scanFromNow: false,
-        recovery: any(named: 'recovery'),
-      ),
-    ).thenAnswer((_) async => const Ok(null));
-    final metadata = SilentMetadata(
-      gate: FakeSpFeatureGateUsecase(),
-      readDefault: (_) async => Ok(seed.id),
-      secret: secret,
-      wallet: wallet,
-      account: FakeSpAccountRepository(),
-      config: FakeSpBackendConfigRepository(),
-      create: create,
-    );
-
-    expect(
-      await metadata.restore(
-        network: network,
-        parent: seed.id,
-        current: () => true,
-        account: (
-          address: address,
-          origin: '[${seed.id.hex}/352h/0h/0h]',
-          birthdayHeight: 850000,
-        ),
-      ),
-      isA<Ok>(),
-    );
-
-    final recovery =
-        verify(
-              () => create.execute(
-                network: network,
-                blindbitUrl: any(named: 'blindbitUrl'),
-                electrumUrl: any(named: 'electrumUrl'),
-                scanFromNow: false,
-                recovery: captureAny(named: 'recovery'),
+  for (final (network, spNetwork, path) in [
+    (BitcoinNetwork.mainnet, SpNetwork.bitcoin, '352h/0h/0h'),
+    (BitcoinNetwork.regtest, SpNetwork.regtest, '352h/1h/0h'),
+  ]) {
+    test(
+      'a ${network.name} restore creates the account with the archived birthday',
+      () async {
+        final seed = await spSecret();
+        final address = (await seed.silentPayments.publicAddress(
+          network: spNetwork,
+        )).fold((s) => s, (failure) => fail('${failure.runtimeType}'));
+        final wallet = _Wallet();
+        final create = _Create();
+        final secret = MockGetSpSecretUsecase();
+        // No account on this phone yet.
+        when(() => wallet.execute()).thenAnswer((_) async => const Ok(null));
+        when(() => secret.execute(network)).thenAnswer((_) async => Ok(seed));
+        when(
+          () => create.execute(
+            network: network,
+            blindbitUrl: any(named: 'blindbitUrl'),
+            electrumUrl: any(named: 'electrumUrl'),
+            scanFromNow: false,
+            recovery: any(named: 'recovery'),
+          ),
+        ).thenAnswer((_) async => const Ok(null));
+        final metadata = SilentMetadata(
+          gate: FakeSpFeatureGateUsecase(),
+          readDefault: (_) async => Ok(seed.id),
+          secret: secret,
+          wallet: wallet,
+          account: FakeSpAccountRepository(),
+          config: FakeSpBackendConfigRepository(),
+          create: create,
+          backendDefaults: GetSpBackendDefaultsUsecase(
+            probe: FakeSpBackendProbe()
+              ..regtestDefaults = const Ok(
+                SpBackendDefaults(
+                  blindbitUrl: 'http://blindbit',
+                  electrumUrl: 'tcp://electrum:1',
+                ),
               ),
-            ).captured.single
-            as SilentRecovery;
-    expect(recovery.parent, seed.id);
-    expect(recovery.birthdayHeight, 850000);
-  });
+            resolveRegtestProfile: () => null,
+          ),
+        );
+
+        expect(
+          await metadata.restore(
+            network: network,
+            parent: seed.id,
+            current: () => true,
+            account: (
+              address: address,
+              origin: '[${seed.id.hex}/$path]',
+              birthdayHeight: 850000,
+            ),
+          ),
+          isA<Ok>(),
+        );
+
+        final recovery =
+            verify(
+                  () => create.execute(
+                    network: network,
+                    blindbitUrl: any(named: 'blindbitUrl'),
+                    electrumUrl: any(named: 'electrumUrl'),
+                    scanFromNow: false,
+                    recovery: captureAny(named: 'recovery'),
+                  ),
+                ).captured.single
+                as SilentRecovery;
+        expect(recovery.parent, seed.id);
+        expect(recovery.birthdayHeight, 850000);
+      },
+    );
+  }
 }

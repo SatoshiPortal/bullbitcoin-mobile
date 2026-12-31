@@ -2,12 +2,14 @@ import 'package:bull_logger/bull_logger.dart';
 import 'package:secrets/secrets.dart' show SecretExtension;
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/data/mappers/sp_network_mapper.dart';
+import 'package:silent/src/domain/entities/sp_backend_defaults.dart';
 import 'package:silent/src/domain/entities/sp_update.dart';
 import 'package:silent/src/domain/repositories/sp_account_repository.dart';
 import 'package:silent/src/domain/repositories/sp_backend_config_repository.dart';
 import 'package:silent/src/domain/silent_failure.dart';
 import 'package:silent/src/domain/sp_config.dart';
 import 'package:silent/src/domain/usecases/create_sp_wallet_usecase.dart';
+import 'package:silent/src/domain/usecases/get_sp_backend_defaults_usecase.dart';
 import 'package:silent/src/domain/usecases/get_sp_feature_gate_usecase.dart';
 import 'package:silent/src/domain/usecases/get_sp_secret_usecase.dart';
 import 'package:silent/src/domain/usecases/get_sp_wallet_usecase.dart';
@@ -33,6 +35,7 @@ final class SilentMetadata {
   final SpAccountRepository _account;
   final SpBackendConfigRepository _config;
   final CreateSpWalletUsecase _create;
+  final GetSpBackendDefaultsUsecase _backendDefaults;
 
   SilentMetadata({
     required this._gate,
@@ -42,6 +45,7 @@ final class SilentMetadata {
     required this._account,
     required this._config,
     required this._create,
+    required this._backendDefaults,
   }) : _default = readDefault;
 
   static const _unavailable = SilentUnexpected('Silent account scope changed');
@@ -118,8 +122,7 @@ final class SilentMetadata {
     required SilentRecoveryAccount account,
     required bool Function() current,
   }) async {
-    final defaults = SpConfig.staticDefaults(network);
-    if (defaults == null || !current()) return const Err(_unavailable);
+    if (!current()) return const Err(_unavailable);
     final derived = await _address(parent, network, current);
     if (derived case Err(:final failure)) return Err(failure);
     if (derived case Ok(:final value) when value != account.address) {
@@ -155,6 +158,14 @@ final class SilentMetadata {
         return const Ok(null);
       case Ok():
         break;
+    }
+    if (!current()) return const Err(_unavailable);
+    final SpBackendDefaults defaults;
+    switch (await _backendDefaults.execute(network)) {
+      case Err(:final failure):
+        return Err(failure);
+      case Ok(:final value):
+        defaults = value;
     }
     if (!current()) return const Err(_unavailable);
     // A restored account starts with no cursor and scans nothing by itself.

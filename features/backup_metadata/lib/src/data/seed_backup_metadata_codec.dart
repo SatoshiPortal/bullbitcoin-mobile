@@ -291,7 +291,7 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
   };
 
   static final _silentAddress = RegExp(
-    r'^(sp1|tsp1)[023456789acdefghjklmnpqrstuvwxyz]{20,200}$',
+    r'^(sp1|tsp1|sprt1)[023456789acdefghjklmnpqrstuvwxyz]{20,200}$',
   );
 
   static bool _isHeight(Object? value) =>
@@ -348,7 +348,11 @@ final class SeedBackupMetadataCodec implements BackupMetadataCodec {
   }
 
   static bool _silentNetworkMatches(BitcoinNetwork network, String address) =>
-      address.startsWith(network == BitcoinNetwork.mainnet ? 'sp1' : 'tsp1');
+      address.startsWith(switch (network) {
+        BitcoinNetwork.mainnet => 'sp1',
+        BitcoinNetwork.testnet || BitcoinNetwork.signet => 'tsp1',
+        BitcoinNetwork.regtest => 'sprt1',
+      });
 
   static Map<String, Object?> _record(BackupLabelRecord record) => {
     'type': record.type.name,

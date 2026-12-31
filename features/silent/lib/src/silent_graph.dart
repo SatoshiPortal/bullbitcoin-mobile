@@ -401,6 +401,7 @@ abstract final class SilentGraph {
         account: locator<SpAccountRepository>(),
         config: locator<SpBackendConfigRepository>(),
         create: locator<CreateSpWalletUsecase>(),
+        backendDefaults: locator<GetSpBackendDefaultsUsecase>(),
       ),
     );
     locator.registerFactory<CreateSpWalletUsecase>(

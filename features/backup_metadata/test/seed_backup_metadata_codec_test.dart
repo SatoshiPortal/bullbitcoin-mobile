@@ -232,6 +232,28 @@ void main() {
     expect(_codec.decode(_group(), _frame(document)), isA<Err>());
   });
 
+  test('a regtest silent account is archived only for regtest', () async {
+    const address =
+        'sprt1qqfsqvnrfh5l5r2j5u20mtl468lev0ylxm8sjv6v6st9cjh925gftyqkc4nxfdzsf7fjfy2stwzr2uc06ju6m9dzf3qp9klmau5kmngdz6qhk32cg';
+    final content = BackupContent(
+      labels: LabelsSnapshot(
+        records: [],
+        unattributedCount: 0,
+        skippedCount: 0,
+      ),
+      wallets: _content().wallets,
+      derivations: [],
+      silentAccount: const BackupSilentAccount(
+        address: address,
+        origin: '[d34db33f/352h/1h/0h]',
+      ),
+    );
+    final regtest = _group(network: BitcoinNetwork.regtest);
+    final bytes = await _prepare(regtest, content);
+    expect(_decode(regtest, bytes)?.silentAccount?.address, address);
+    expect(await _codec.prepare(_group(), content), isA<Err>());
+  });
+
   test('mainnet uses the BIP139 bitcoin network name', () async {
     const external =
         'wpkh(xpub661MyMwAqRbcEYS8w7XLSVeEsBXy79zSzH1J8vCdxAZningWLdN3zgtU6RpmZnd4aqWHHnM5UyKSsvyBgU61Xo1DJ8wYJfuTHfCzDdfJhT4/0/*)';
