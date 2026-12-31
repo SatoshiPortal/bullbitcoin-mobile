@@ -18,7 +18,6 @@
   "infoBlocksDays": "{count} բլոկ (~{days, plural, =1{{days} օր} other{{days} օր}})",
   "vtxosAboutHours": "{count, plural, =1{~{count} ժամ} other{~{count} ժամ}}",
   "vtxosAboutDays": "{count, plural, =1{~{count} օր} other{~{count} օր}}",
-  "vtxosCountNextExpiry": "{count, plural, =1{{count} VTXO} other{{count} VTXO}} · Հաջորդ ժամկետի ավարտը՝ {time}-ից",
   "vtxosCount": "{count, plural, =1{{count} VTXO} other{{count} VTXO}}",
   "exitVtxoExpiresIn": "{count, plural, =1{Կավարտվի {count} բլոկից} other{Կավարտվի {count} բլոկից}}",
   "exitStepDelayBlocksLeft": "{count, plural, =1{Մնացել է {count} բլոկ} other{Մնացել է {count} բլոկ}}",

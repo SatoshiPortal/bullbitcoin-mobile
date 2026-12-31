@@ -690,6 +690,7 @@ class ArkFrame extends StatelessWidget {
           'ark-vtxos',
           const {demoArkOtherVtxo: 'details-unknown'}[id] ?? 'details',
         ),
+        onRefresh: simulateAtlasRefresh,
       ),
     );
   }

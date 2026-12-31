@@ -648,6 +648,10 @@ class _ArkViewState extends State<_ArkView> {
         // Boarding is new money: offer it only while Ark is enabled.
         onBoard: _enabled ? _board(owner) : null,
         onRenew: (ids) => _renew(owner, ids),
+        onRefresh: () async {
+          if (_live(owner)) await owner.refresh(renew: false);
+        },
+        price: _displayData(snapshot)?.price,
       ),
       _Kind.exitRequest => ArkExitRequestView(
         snapshot: snapshot,
@@ -679,18 +683,21 @@ class _ArkViewState extends State<_ArkView> {
     };
   }
 
+  ArkDisplayData? _displayData(ArkSnapshot snapshot) =>
+      switch (_displayOwner?.state) {
+        ArkDisplayDataReady(:final source)
+            when source.account == snapshot.account =>
+          source,
+        _ => null,
+      };
+
   Widget _exits(
     ArkCubit owner,
     ArkSnapshot snapshot,
     ArkExitFunding? funding,
   ) => ArkExitsView(
     snapshot: snapshot,
-    displayData: switch (_displayOwner?.state) {
-      ArkDisplayDataReady(:final source)
-          when source.account == snapshot.account =>
-        source,
-      _ => null,
-    },
+    displayData: _displayData(snapshot),
     waitingForFunds: funding?.needed,
     feesToApprove: funding?.toApprove,
     onApproveFees: (total) async {

@@ -51,6 +51,7 @@ void main() {
               snapshot: vtxos.view(),
               renewalThresholdBlocks: 1008,
               onRenew: (_) async => false,
+              onRefresh: () async {},
             ),
             exits.Harness(exits.view()).screen,
             ArkExitRequestView(snapshot: request.inventory(), onReview: (_) {}),

@@ -51,12 +51,12 @@ void main() {
         onBoard: null,
         onOpenFilters: () => selected.add(1),
         onOpen: opened.add,
+        onRefresh: () async {},
       ),
     );
-    expect(
-      find.text('Total in Ark · 1 VTXO · Next expiry in ~1 day'),
-      findsOneWidget,
-    );
+    expect(find.text('1 VTXO'), findsOneWidget);
+    expect(find.text('NEXT EXPIRY'), findsOneWidget);
+    expect(find.text('~1 day'), findsOneWidget);
     expect(
       find.bySemanticsLabel('125,000 sats, Expires in ~1 day. Show details'),
       findsOneWidget,
@@ -97,6 +97,7 @@ void main() {
         onBoard: null,
         onOpenFilters: () {},
         onOpen: (_) {},
+        onRefresh: () async {},
       );
 
   testWidgets('a VTXO of another state shows its state, not an expiry', (
@@ -167,6 +168,7 @@ void main() {
             onSelected: selected.add,
           ),
           onOpen: (_) {},
+          onRefresh: () async {},
         ),
       ),
       locale: const Locale('fr'),

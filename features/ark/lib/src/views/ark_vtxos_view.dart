@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:address_view/address_view.dart' show AddressIdentifierSheet;
 import 'package:ark/ark.dart';
 import 'package:ark_pages/ark_pages.dart';
+import 'package:bull_pricer/bull_pricer.dart' show BitcoinPrice;
 import 'package:bull_ui/bull_ui.dart';
+import 'package:primitives/primitives.dart' show Sats;
 
 import '../ark_amount.dart';
 
@@ -22,12 +24,18 @@ class ArkVtxosView extends StatefulWidget {
 
   /// Opens boarding from the empty state; the link is hidden when null.
   final VoidCallback? onBoard;
+
+  /// Reads the account again.
+  final Future<void> Function() onRefresh;
+  final BitcoinPrice? price;
   const ArkVtxosView({
     super.key,
     required this.snapshot,
     required this.renewalThresholdBlocks,
     required this.onRenew,
+    required this.onRefresh,
     this.onBoard,
+    this.price,
   });
 
   @override
@@ -297,6 +305,7 @@ class _ArkVtxosViewState extends State<ArkVtxosView> {
         },
         blocksLeft: _blocksLeft(vtxo),
         state: _stateKind(vtxo),
+        fiat: arkFiat(context, vtxo.amount, widget.price),
       );
     }
 
@@ -327,6 +336,9 @@ class _ArkVtxosViewState extends State<ArkVtxosView> {
                   totalSats: knowable ? total : null,
                   liveCount: knowable ? live.length : null,
                   nextExpiryBlocks: knowable ? next : null,
+                  fiat: knowable
+                      ? arkFiat(context, Sats(total), widget.price)
+                      : null,
                 ),
           rows: values.map(row).toList(),
         ),
@@ -340,6 +352,7 @@ class _ArkVtxosViewState extends State<ArkVtxosView> {
               setState(() => _filter = ArkVtxoFilterKind.values[index]),
         ),
         onOpen: (id) => _openDetails(snapshot.account, id),
+        onRefresh: widget.onRefresh,
       ),
     );
   }

@@ -18,7 +18,6 @@
   "infoBlocksDays": "{count} بلاک (~{days, plural, =1{{days} روز} other{{days} روز}})",
   "vtxosAboutHours": "{count, plural, =1{~{count} ساعت} other{~{count} ساعت}}",
   "vtxosAboutDays": "{count, plural, =1{~{count} روز} other{~{count} روز}}",
-  "vtxosCountNextExpiry": "{count, plural, =1{{count} VTXO} other{{count} VTXO}} · انقضای بعدی تا {time} دیگر",
   "vtxosCount": "{count, plural, =1{{count} VTXO} other{{count} VTXO}}",
   "exitVtxoExpiresIn": "{count, plural, =1{تا {count} بلاک دیگر منقضی می‌شود} other{تا {count} بلاک دیگر منقضی می‌شود}}",
   "exitStepDelayBlocksLeft": "{count, plural, =1{{count} بلاک باقی مانده} other{{count} بلاک باقی مانده}}",

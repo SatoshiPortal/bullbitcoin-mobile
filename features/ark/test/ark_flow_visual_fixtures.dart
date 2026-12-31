@@ -70,6 +70,7 @@ Future<List<ArkFlowFrame>> arkFlowFrames() async {
         snapshot: vtxos.view(),
         renewalThresholdBlocks: 1008,
         onRenew: (_) async => false,
+        onRefresh: () async {},
       ),
       arrange: (tester) async {
         await tester.tap(find.byKey(const ValueKey('vtxo-details-shared')));

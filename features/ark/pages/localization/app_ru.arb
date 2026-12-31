@@ -18,7 +18,6 @@
   "infoBlocksDays": "Блоков: {count} (~{days, plural, one{{days} день} few{{days} дня} many{{days} дней} other{{days} дня}})",
   "vtxosAboutHours": "{count, plural, one{~{count} час} few{~{count} часа} many{~{count} часов} other{~{count} часа}}",
   "vtxosAboutDays": "{count, plural, one{~{count} день} few{~{count} дня} many{~{count} дней} other{~{count} дня}}",
-  "vtxosCountNextExpiry": "{count, plural, =1{{count} VTXO} other{{count} VTXO}} · Следующее истечение через {time}",
   "vtxosCount": "{count, plural, =1{{count} VTXO} other{{count} VTXO}}",
   "exitVtxoExpiresIn": "{count, plural, one{Истекает через {count} блок} few{Истекает через {count} блока} many{Истекает через {count} блоков} other{Истекает через {count} блока}}",
   "exitStepDelayBlocksLeft": "{count, plural, one{Остался {count} блок} few{Осталось {count} блока} many{Осталось {count} блоков} other{Осталось {count} блока}}",

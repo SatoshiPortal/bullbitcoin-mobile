@@ -106,6 +106,7 @@ Future<void> captureArkVisualFixtures(ArkVisualCapture capture) async {
       snapshot: vtxos.view(),
       renewalThresholdBlocks: 1008,
       onRenew: (_) async => false,
+      onRefresh: () async {},
     ),
   );
   await capture(
@@ -114,6 +115,7 @@ Future<void> captureArkVisualFixtures(ArkVisualCapture capture) async {
       snapshot: vtxos.view(values: []),
       renewalThresholdBlocks: 1008,
       onRenew: (_) async => false,
+      onRefresh: () async {},
     ),
   );
   await capture('EmergencyExit', exits.Harness(exits.view()).screen);

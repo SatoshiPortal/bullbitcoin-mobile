@@ -18,7 +18,6 @@
   "infoBlocksDays": "{count} blocos (~{days, plural, =1{{days} dia} other{{days} dias}})",
   "vtxosAboutHours": "{count, plural, =1{~{count} hora} other{~{count} horas}}",
   "vtxosAboutDays": "{count, plural, =1{~{count} dia} other{~{count} dias}}",
-  "vtxosCountNextExpiry": "{count, plural, =1{{count} VTXO} other{{count} VTXO}} · Próxima expiração em {time}",
   "vtxosCount": "{count, plural, =1{{count} VTXO} other{{count} VTXO}}",
   "exitVtxoExpiresIn": "{count, plural, =1{Expira em {count} bloco} other{Expira em {count} blocos}}",
   "exitStepDelayBlocksLeft": "{count, plural, =1{Falta {count} bloco} other{Faltam {count} blocos}}",

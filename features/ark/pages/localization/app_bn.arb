@@ -18,7 +18,6 @@
   "infoBlocksDays": "{count}টি ব্লক (~{days, plural, =1{{days} দিন} other{{days} দিন}})",
   "vtxosAboutHours": "{count, plural, =1{~{count} ঘণ্টা} other{~{count} ঘণ্টা}}",
   "vtxosAboutDays": "{count, plural, =1{~{count} দিন} other{~{count} দিন}}",
-  "vtxosCountNextExpiry": "{count, plural, =1{{count} VTXO} other{{count} VTXO}} · পরবর্তী মেয়াদ শেষ {time} পরে",
   "vtxosCount": "{count, plural, =1{{count} VTXO} other{{count} VTXO}}",
   "exitVtxoExpiresIn": "{count, plural, =1{{count}টি ব্লকে মেয়াদ শেষ হবে} other{{count}টি ব্লকে মেয়াদ শেষ হবে}}",
   "exitStepDelayBlocksLeft": "{count, plural, =1{{count}টি ব্লক বাকি} other{{count}টি ব্লক বাকি}}",

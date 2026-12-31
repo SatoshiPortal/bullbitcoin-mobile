@@ -12,7 +12,6 @@ void main() {
         'vtxosAboutHours': loc.vtxosAboutHours,
         'vtxosAboutDays': loc.vtxosAboutDays,
         'vtxosCount': loc.vtxosCount,
-        'vtxosCountNextExpiry': (count) => loc.vtxosCountNextExpiry(count, '…'),
         'exitVtxoExpiresIn': loc.exitVtxoExpiresIn,
         'exitStepDelayBlocksLeft': loc.exitStepDelayBlocksLeft,
         'exitSummaryAll': loc.exitSummaryAll,

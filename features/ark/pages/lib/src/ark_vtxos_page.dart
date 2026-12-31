@@ -2,6 +2,7 @@ import 'package:bull_ui/bull_ui.dart';
 
 import '../generated/l10n/ark_localizations.dart';
 import 'ark_amount_text.dart';
+import 'ark_fiat.dart';
 import 'ark_l10n.dart' show arkLocalizationsOf;
 
 /// Mainnet target spacing; the estimates it feeds are always shown with `~`.
@@ -75,6 +76,7 @@ class ArkVtxosPage extends StatelessWidget {
   final VoidCallback? onBoard;
   final VoidCallback onOpenFilters;
   final ValueChanged<String> onOpen;
+  final Future<void> Function() onRefresh;
 
   const ArkVtxosPage({
     super.key,
@@ -84,6 +86,7 @@ class ArkVtxosPage extends StatelessWidget {
     required this.onBoard,
     required this.onOpenFilters,
     required this.onOpen,
+    required this.onRefresh,
   });
 
   String _noneLabel(ArkLocalizations loc) => switch (data.activeFilter) {
@@ -117,50 +120,67 @@ class ArkVtxosPage extends StatelessWidget {
     );
   }
 
-  List<Widget> _warning(BuildContext context, ArkLocalizations loc) => [
-    if (arkVtxoWarningLabel(loc, data.warning) case final message?) ...[
-      BullText(
-        message,
-        role: BullTextRole.label,
+  Widget _fiat(BuildContext context, ArkFiat fiat) => Padding(
+    padding: const EdgeInsets.only(top: 2),
+    child: Text(
+      fiat.text(context),
+      style: context.bullType.caption.copyWith(
         color: context.bull.textMuted,
+        fontFeatures: const [FontFeature.tabularFigures()],
       ),
-      const Gap(BullSpacing.sm),
-    ],
-  ];
+    ),
+  );
 
+  /// The two-stat bar of the app's Coins list: what is held, and what is next.
   Widget _summary(
     BuildContext context,
     ArkLocalizations loc,
     ArkVtxoSummaryData summary,
   ) {
-    final detail = switch ((summary.liveCount, summary.nextExpiryBlocks)) {
-      (final count?, final next?) => loc.vtxosCountNextExpiry(
-        count,
-        arkVtxoAboutBlocks(loc, next),
+    final colors = context.bull;
+    return Container(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: colors.outlineVariant)),
       ),
-      (final count?, null) => loc.vtxosCount(count),
-      (null, _) => null,
-    };
-    return Semantics(
-      container: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.symmetric(
+        horizontal: BullSpacing.md,
+        vertical: BullSpacing.sm,
+      ),
+      child: Row(
         children: [
-          BullText(
-            arkObservedSatsText(
-              context,
-              summary.totalSats,
-              hidden: data.hidden,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                BullStatTile(
+                  label: switch (summary.liveCount) {
+                    final count? => loc.vtxosCount(count),
+                    null => loc.arkVtxos,
+                  },
+                  value: arkObservedSatsText(
+                    context,
+                    summary.totalSats,
+                    hidden: data.hidden,
+                  ),
+                ),
+                if (summary.fiat case final fiat?) _fiat(context, fiat),
+              ],
             ),
-            role: BullTextRole.display,
           ),
-          const Gap(BullSpacing.xxs),
-          BullText(
-            detail == null
-                ? loc.arkVtxosTotalInArk
-                : '${loc.arkVtxosTotalInArk} · $detail',
-            role: BullTextRole.body,
-            color: context.bull.textMuted,
+          Container(
+            width: 1,
+            height: 36,
+            margin: const EdgeInsets.symmetric(horizontal: BullSpacing.md),
+            color: colors.outlineVariant,
+          ),
+          Expanded(
+            child: BullStatTile(
+              label: loc.arkVtxosNextExpiry,
+              value: switch (summary.nextExpiryBlocks) {
+                final blocks? => arkVtxoAboutBlocks(loc, blocks),
+                null => '—',
+              },
+            ),
           ),
         ],
       ),
@@ -168,73 +188,90 @@ class ArkVtxosPage extends StatelessWidget {
   }
 
   Widget _row(BuildContext context, ArkLocalizations loc, ArkVtxoRowData row) {
-    final color = switch (row.tone) {
-      ArkVtxoTone.expired => context.bull.error,
-      ArkVtxoTone.expiring => context.bull.warning,
-      _ => context.bull.textMuted,
-    };
-    final dot = switch (row.tone) {
-      ArkVtxoTone.normal || ArkVtxoTone.other => null,
-      _ => color,
+    final colors = context.bull;
+    final (icon, iconColor, textColor) = switch (row.tone) {
+      ArkVtxoTone.normal => (
+        BullIcons.checkCircle,
+        colors.success,
+        colors.textMuted,
+      ),
+      ArkVtxoTone.expiring => (
+        BullIcons.schedule,
+        colors.warning,
+        colors.warning,
+      ),
+      ArkVtxoTone.expired => (
+        BullIcons.errorOutline,
+        colors.error,
+        colors.error,
+      ),
+      ArkVtxoTone.locked => (
+        BullIcons.lock,
+        colors.textMuted,
+        colors.textMuted,
+      ),
+      ArkVtxoTone.other => (null, null, colors.textMuted),
     };
     final status = _rowStatus(loc, row);
     final amount = arkObservedSatsText(context, row.sats, hidden: data.hidden);
-    final semantics = loc.arkVtxosRowSemantics(amount, status);
     return Semantics(
       button: true,
-      label: semantics,
+      label: loc.arkVtxosRowSemantics(amount, status),
       onTap: () => onOpen(row.id),
       excludeSemantics: true,
       child: GestureDetector(
         key: ValueKey('vtxo-details-${row.id}'),
         behavior: HitTestBehavior.opaque,
         onTap: () => onOpen(row.id),
-        child: ConstrainedBox(
+        child: Container(
           constraints: const BoxConstraints(minHeight: 64),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: BullSpacing.sm),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      BullText(
-                        amount,
-                        role: BullTextRole.body,
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: colors.outlineVariant)),
+          ),
+          padding: const EdgeInsets.symmetric(
+            horizontal: BullSpacing.md,
+            vertical: BullSpacing.sm,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      amount,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.bullType.body.copyWith(
                         fontWeight: FontWeight.w600,
+                        color: colors.text,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
-                      const Gap(BullSpacing.xxs),
-                      Row(
-                        children: [
-                          if (dot != null) ...[
-                            Container(
-                              width: 7,
-                              height: 7,
-                              decoration: BoxDecoration(
-                                color: dot,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const Gap(BullSpacing.xs),
-                          ],
-                          Flexible(
-                            child: BullText(
-                              status,
-                              role: BullTextRole.caption,
-                              color: color,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
+                    ),
+                    if (row.fiat case final fiat?) _fiat(context, fiat),
+                    const Gap(BullSpacing.xxs),
+                    Row(
+                      children: [
+                        if (icon != null) ...[
+                          BullIcon(icon, size: 13, color: iconColor),
+                          const Gap(BullSpacing.xxs),
                         ],
-                      ),
-                    ],
-                  ),
+                        Flexible(
+                          child: BullText(
+                            status,
+                            role: BullTextRole.caption,
+                            color: textColor,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-                BullIcon(BullIcons.chevronRight, color: context.bull.textMuted),
-              ],
-            ),
+              ),
+              BullIcon(BullIcons.chevronRight, color: colors.textMuted),
+            ],
           ),
         ),
       ),
@@ -258,13 +295,7 @@ class ArkVtxosPage extends StatelessWidget {
       );
     }
     return Column(
-      children: [
-        for (final (index, vtxo) in values.indexed) ...[
-          if (index > 0)
-            Container(height: 1, color: context.bull.outlineVariant),
-          _row(context, loc, vtxo),
-        ],
-      ],
+      children: [for (final vtxo in values) _row(context, loc, vtxo)],
     );
   }
 
@@ -341,53 +372,49 @@ class ArkVtxosPage extends StatelessWidget {
                 )
               : null,
         ),
-        if (data.isEmpty) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              BullSpacing.page,
-              BullSpacing.xxs,
-              BullSpacing.page,
-              BullSpacing.zero,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [..._warning(context, loc)],
-            ),
-          ),
-          // The empty state sits in the middle of the space left under the
-          // filters, and still scrolls when that space is too small.
-          Expanded(
+        if (data.summary case final summary? when !data.isEmpty)
+          _summary(context, loc, summary),
+        Expanded(
+          child: BullRefreshIndicator(
+            onRefresh: onRefresh,
             child: LayoutBuilder(
               builder: (context, constraints) => SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                  child: Center(child: _empty(context, loc)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    // The empty state sits in the middle of the space left.
+                    mainAxisAlignment: data.isEmpty
+                        ? MainAxisAlignment.center
+                        : MainAxisAlignment.start,
+                    children: [
+                      if (arkVtxoWarningLabel(loc, data.warning)
+                          case final message?)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            BullSpacing.md,
+                            BullSpacing.sm,
+                            BullSpacing.md,
+                            BullSpacing.zero,
+                          ),
+                          child: BullText(
+                            message,
+                            role: BullTextRole.label,
+                            color: context.bull.textMuted,
+                          ),
+                        ),
+                      if (data.isEmpty)
+                        _empty(context, loc)
+                      else if (data.summary != null)
+                        _list(context, loc),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-        ] else
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(
-                BullSpacing.page,
-                BullSpacing.xxs,
-                BullSpacing.page,
-                BullSpacing.xl,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ..._warning(context, loc),
-                  if (data.summary case final summary?) ...[
-                    _summary(context, loc, summary),
-                    const Gap(BullSpacing.md),
-                    _list(context, loc),
-                  ],
-                ],
-              ),
-            ),
-          ),
+        ),
       ],
     );
   }
@@ -409,11 +436,13 @@ final class ArkVtxoSummaryData {
   final BigInt? totalSats;
   final int? liveCount;
   final int? nextExpiryBlocks;
+  final ArkFiat? fiat;
 
   const ArkVtxoSummaryData({
     required this.totalSats,
     required this.liveCount,
     required this.nextExpiryBlocks,
+    this.fiat,
   });
 }
 
@@ -423,6 +452,7 @@ final class ArkVtxoRowData {
   final ArkVtxoTone tone;
   final int? blocksLeft;
   final ArkVtxoStateKind state;
+  final ArkFiat? fiat;
 
   const ArkVtxoRowData({
     required this.id,
@@ -430,6 +460,7 @@ final class ArkVtxoRowData {
     required this.tone,
     required this.blocksLeft,
     required this.state,
+    this.fiat,
   });
 }
 

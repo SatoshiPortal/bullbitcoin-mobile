@@ -18,7 +18,6 @@
   "infoBlocksDays": "{count} blocks (~{days, plural, =1{{days} din} other{{days} din}})",
   "vtxosAboutHours": "{count, plural, =1{~{count} ghanta} other{~{count} ghante}}",
   "vtxosAboutDays": "{count, plural, =1{~{count} din} other{~{count} din}}",
-  "vtxosCountNextExpiry": "{count, plural, =1{{count} VTXO} other{{count} VTXO}} · Agli samapti {time} mein",
   "vtxosCount": "{count, plural, =1{{count} VTXO} other{{count} VTXO}}",
   "exitVtxoExpiresIn": "{count, plural, =1{{count} block mein samapt hoga} other{{count} block mein samapt hoga}}",
   "exitStepDelayBlocksLeft": "{count, plural, =1{{count} block baaki} other{{count} block baaki}}",

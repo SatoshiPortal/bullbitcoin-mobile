@@ -832,28 +832,12 @@
   "@exitClaimCount": {
     "description": "Ark emergency exit flow"
   },
-  "vtxosTotalInArk": "Total in Ark",
-  "@vtxosTotalInArk": {
-    "description": "Ark VTXOs screen"
-  },
   "vtxosCount": "{count, plural, =1{1 VTXO} other{{count} VTXOs}}",
   "@vtxosCount": {
     "description": "Ark VTXOs screen",
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "vtxosCountNextExpiry": "{count, plural, =1{1 VTXO} other{{count} VTXOs}} · Next expiry in {time}",
-  "@vtxosCountNextExpiry": {
-    "description": "Ark VTXOs screen",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "time": {
-        "type": "String"
       }
     }
   },
@@ -1596,8 +1580,8 @@
       }
     }
   },
-  "arkVtxosTotalInArk": "Total in Ark",
-  "@arkVtxosTotalInArk": {
+  "arkVtxosNextExpiry": "Next expiry",
+  "@arkVtxosNextExpiry": {
     "description": "Ark VTXOs screen"
   },
   "arkVtxosRowSemantics": "{amount}, {status}. Show details",
