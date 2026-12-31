@@ -488,6 +488,7 @@
   "sendCoinsInsteadCaption": "کوین‌های خرج‌شدنی را انتخاب کنید",
   "sendUseThisFee": "استفاده از این کارمزد",
   "sendAvailableAmount": "{amount} موجود",
+  "sendToRecipient": "به {recipient}",
   "sendNext": "بعدی",
   "broadcastSignedTxLede": "یک PSBT امضاشده یا تراکنش خام را از دستگاه دیگری جای‌گذاری یا اسکن کنید.",
   "coreScreensFromLabel": "از",

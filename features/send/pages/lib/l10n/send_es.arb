@@ -302,6 +302,7 @@
   "sendCoinsInsteadCaption": "Elige las monedas que vas a gastar",
   "sendUseThisFee": "Usar esta comisión",
   "sendAvailableAmount": "{amount} disponibles",
+  "sendToRecipient": "A {recipient}",
   "sendNext": "Siguiente",
   "amountHidden": "**",
   "amountSwitchToBtc": "Mostrar este importe en BTC",

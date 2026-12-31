@@ -217,6 +217,7 @@
   "sendCoinsInsteadCaption": "Valitse käytettävät kolikot",
   "sendUseThisFee": "Käytä tätä maksua",
   "sendAvailableAmount": "{amount} käytettävissä",
+  "sendToRecipient": "Vastaanottaja {recipient}",
   "sendNext": "Seuraava",
   "broadcastSignedTxLede": "Liitä tai skannaa allekirjoitettu PSBT tai raakatransaktio toiselta laitteelta.",
   "coreScreensFromLabel": "Lähde",

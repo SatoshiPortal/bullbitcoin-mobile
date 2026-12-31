@@ -412,6 +412,7 @@
   "sendCoinsInsteadCaption": "Vyber mince k utracení",
   "sendUseThisFee": "Použít tento poplatek",
   "sendAvailableAmount": "{amount} k dispozici",
+  "sendToRecipient": "Komu: {recipient}",
   "sendNext": "Další",
   "broadcastSignedTxLede": "Vložte nebo naskenujte podepsanou PSBT nebo surovou transakci z jiného zařízení.",
   "coreScreensNetworkFeesLabel": "Síťové poplatky",

@@ -4,6 +4,15 @@
   "@mempoolServerStatusUnknown": {
     "description": "Status label when mempool server status is unknown"
   },
+  "sendToRecipient": "To {recipient}",
+  "@sendToRecipient": {
+    "description": "Line at the top of the send amount step naming the shortened recipient",
+    "placeholders": {
+      "recipient": {
+        "type": "String"
+      }
+    }
+  },
   "continueButton": "Continue",
   "@continueButton": {
     "description": "Default button text for success state"

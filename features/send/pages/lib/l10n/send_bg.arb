@@ -440,6 +440,7 @@
   "sendCoinsInsteadCaption": "Избери монетите за харчене",
   "sendUseThisFee": "Използвай тази такса",
   "sendAvailableAmount": "{amount} налични",
+  "sendToRecipient": "До {recipient}",
   "sendNext": "Напред",
   "broadcastSignedTxLede": "Постави или сканирай подписана PSBT или необработена транзакция от друго устройство.",
   "coreScreensFromLabel": "От",

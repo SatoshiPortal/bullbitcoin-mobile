@@ -186,6 +186,7 @@
   "sendCoinsInsteadCaption": "Ընտրեք ծախսվող մետաղադրամները",
   "sendUseThisFee": "Օգտագործել այս վճարը",
   "sendAvailableAmount": "{amount} հասանելի",
+  "sendToRecipient": "{recipient}-ին",
   "sendNext": "Հաջորդը",
   "broadcastSignedTxLede": "Փակցրեք կամ սկանավորեք ստորագրված PSBT կամ հում գործարք այլ սարքից։",
   "coreScreensFromLabel": "Ումից",

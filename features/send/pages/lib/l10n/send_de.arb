@@ -226,6 +226,7 @@
   "sendCoinsInsteadCaption": "Wähle die Coins, die du ausgibst",
   "sendUseThisFee": "Diese Gebühr verwenden",
   "sendAvailableAmount": "{amount} verfügbar",
+  "sendToRecipient": "An {recipient}",
   "sendNext": "Weiter",
   "broadcastSignedTxLede": "Füge eine signierte PSBT oder Rohtransaktion von einem anderen Gerät ein oder scanne sie.",
   "coreScreensFromLabel": "Von",

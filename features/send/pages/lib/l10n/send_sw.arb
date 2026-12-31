@@ -186,6 +186,7 @@
   "sendCoinsInsteadCaption": "Chagua sarafu za kutumia",
   "sendUseThisFee": "Tumia ada hii",
   "sendAvailableAmount": "{amount} zinapatikana",
+  "sendToRecipient": "Kwa {recipient}",
   "sendNext": "Endelea",
   "broadcastSignedTxLede": "Bandika au changanua PSBT iliyosainiwa au muamala ghafi kutoka kifaa kingine.",
   "coreScreensFromLabel": "Kutoka",

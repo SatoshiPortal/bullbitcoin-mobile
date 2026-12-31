@@ -305,7 +305,6 @@ final class _SendPaymentSession {
         onUnitChanged: (value) => unit.value = value,
         balanceSat: state.maxAvailableBalanceSat,
         recipientAddress: ready ? state.paymentRequestAddress : null,
-        recipientValue: ready ? state.paymentRequestValue : null,
         note: ready ? SendNoteField(enabled: !busy) : null,
         walletId: wallet?.id,
         wallets: [

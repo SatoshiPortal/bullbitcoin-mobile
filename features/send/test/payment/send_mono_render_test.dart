@@ -332,7 +332,7 @@ void main() {
         if (scene == 'amount') {
           // Prototype `s-amount`: the recipient is a "To …" line on top, not
           // a field.
-          expect(find.bySemanticsLabel(RegExp('^To, ')), findsWidgets);
+          expect(find.bySemanticsLabel(RegExp('^To ')), findsWidgets);
           expect(find.byType(BullBorderedTile), findsNothing);
         }
 

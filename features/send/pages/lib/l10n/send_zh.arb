@@ -206,6 +206,7 @@
   "sendCoinsInsteadCaption": "选择要花费的币",
   "sendUseThisFee": "使用此手续费",
   "sendAvailableAmount": "可用 {amount}",
+  "sendToRecipient": "发送至 {recipient}",
   "sendNext": "下一步",
   "broadcastSignedTxLede": "粘贴或扫描来自其他设备的已签名 PSBT 或原始交易。",
   "coreScreensFromLabel": "摘自",

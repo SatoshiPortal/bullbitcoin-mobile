@@ -496,6 +496,7 @@
   "sendCoinsInsteadCaption": "Kharch karne ke coins chunein",
   "sendUseThisFee": "Yeh fee istemaal karein",
   "sendAvailableAmount": "{amount} available",
+  "sendToRecipient": "{recipient} ko",
   "sendNext": "Aage",
   "broadcastSignedTxLede": "Dusre device se signed PSBT ya raw transaction paste ya scan karo.",
   "coreScreensFromLabel": "Se",

@@ -1304,11 +1304,25 @@ class _SendAmountViewState extends State<SendAmountView> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              sendRecipientCaption(
-                context,
-                state.paymentRequestAddress,
-                value: state.paymentRequestValue,
-                onEdit: cubit.backClicked,
+              Semantics(
+                button: true,
+                onTap: cubit.backClicked,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: cubit.backClicked,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight: BullSpacing.xxl,
+                    ),
+                    child: Center(
+                      child: sendRecipientCaption(
+                        context,
+                        state.paymentRequestAddress,
+                        invoice: state.paymentRequest?.isBolt11 == true,
+                      ),
+                    ),
+                  ),
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: BullSpacing.lg),

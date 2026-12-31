@@ -29,22 +29,39 @@ typedef SendPaymentAmountData = ({
 Widget sendRecipientCaption(
   BuildContext context,
   String address, {
-  String? value,
-  VoidCallback? onEdit,
+  bool invoice = false,
 }) {
-  final fullValue = value == null || value.isEmpty ? address : value;
-  if (fullValue.isEmpty) return const SizedBox.shrink();
   final copy = SendLocalizations.of(context);
-  return BullCopyField(
-    text: address.isEmpty ? fullValue : address,
-    clipboardText: fullValue,
-    label: copy.sendTo,
-    copyLabel: BullUiLocalizations.of(context).copyDialogButton,
-    copiedMessage: copy.copiedToClipboard,
-    actions: [
-      if (onEdit != null)
-        BullValueAction(label: copy.sendEdit, onPressed: onEdit),
-    ],
+  final suffix = invoice ? copy.sendLightningInvoice : null;
+  final short = address.length > 16
+      ? '${address.substring(0, 8)}…${address.substring(address.length - 4)}'
+      : address;
+  const marker = '\u0000';
+  final parts = copy.sendToRecipient(marker).split(marker);
+  final muted = context.bullType.caption.copyWith(
+    color: context.bull.textMuted,
+  );
+  return Semantics(
+    label: [copy.sendToRecipient(address), ?suffix].join(' · '),
+    excludeSemantics: true,
+    child: Text.rich(
+      TextSpan(
+        style: muted,
+        children: [
+          TextSpan(text: parts.first),
+          TextSpan(
+            text: short,
+            style: context.bullType.mono.copyWith(
+              fontSize: muted.fontSize,
+              color: context.bull.text,
+            ),
+          ),
+          if (parts.length > 1) TextSpan(text: parts.sublist(1).join()),
+          if (suffix != null) TextSpan(text: ' · $suffix'),
+        ],
+      ),
+      textAlign: TextAlign.center,
+    ),
   );
 }
 
@@ -199,7 +216,6 @@ class SendPaymentPage extends StatelessWidget {
     this.onConsolidate,
     this.onMyWallet,
     this.recipientAddress,
-    this.recipientValue,
     this.note,
   });
 
@@ -228,7 +244,6 @@ class SendPaymentPage extends StatelessWidget {
   /// "To bcrt1qaq…ccyl" at the top of the amount step (prototype `s-amount`),
   /// in place of the recipient field.
   final String? recipientAddress;
-  final String? recipientValue;
 
   @override
   Widget build(BuildContext context) {
@@ -357,11 +372,12 @@ extension on SendPaymentPage {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (summary != null)
-                sendRecipientCaption(
-                  context,
-                  summary,
-                  value: recipientValue,
-                  onEdit: isBusy ? null : onBack,
+                DefaultTextStyle.merge(
+                  textAlign: TextAlign.center,
+                  style: context.bullType.caption.copyWith(
+                    color: context.bull.textMuted,
+                  ),
+                  child: sendRecipientCaption(context, summary),
                 )
               else
                 recipient,
@@ -432,9 +448,6 @@ extension on SendPaymentPage {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Balance the recipient box's extra height without moving the hero or its footer.
-                  if (summary != null)
-                    const Gap(BullSizes.input - BullSizes.touchTarget),
                   if (onConsolidate case final consolidate?) ...[
                     BullNotice(
                       body: copy.consolidationRequiredTitle,
