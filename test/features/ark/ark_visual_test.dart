@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:bull_ui/app_theme.dart';
 import 'package:ark_pages/ark_pages.dart' show ArkLocalizations;
 import 'package:receive_pages/receive_pages.dart' show ReceiveLocalizations;
+import 'package:send_pages/send_pages.dart' show SendLocalizations;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -55,6 +56,7 @@ void main() {
             localizationsDelegates: const [
               ArkLocalizations.delegate,
               ReceiveLocalizations.delegate,
+              SendLocalizations.delegate,
               BullUiLocalizations.delegate,
               ...GlobalMaterialLocalizations.delegates,
             ],

@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart'
     show Locale, MaterialApp, Semantics, Size, ThemeData;
 import 'package:receive_pages/receive_pages.dart' show ReceiveLocalizations;
+import 'package:send_pages/send_pages.dart' show SendLocalizations;
 
 void expectOneRefreshAction(WidgetTester tester) {
   final actions = tester
@@ -32,6 +33,7 @@ Future<void> mountArk(
       localizationsDelegates: [
         ArkLocalizations.delegate,
         ReceiveLocalizations.delegate,
+        SendLocalizations.delegate,
         ...bullUiLocalizationsDelegates,
       ],
       supportedLocales: BullUiLocalizations.supportedLocales,

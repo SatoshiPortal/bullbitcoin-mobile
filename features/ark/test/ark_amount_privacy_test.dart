@@ -89,9 +89,10 @@ void main() {
                 reason: screen.runtimeType.toString(),
               );
             }
+            // The Send page leaves a hidden balance out.
             expect(
               find.text(identical(screen, accountView) ? '**' : '••••'),
-              findsWidgets,
+              screen is ArkPaymentView ? findsNothing : findsWidgets,
               reason: screen.runtimeType.toString(),
             );
             expect(find.bySemanticsLabel(RegExp(r'\b1,?234\b')), findsNothing);

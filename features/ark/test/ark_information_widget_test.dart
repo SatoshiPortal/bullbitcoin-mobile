@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
 import 'package:receive_pages/receive_pages.dart' show ReceiveLocalizations;
+import 'package:send_pages/send_pages.dart' show SendLocalizations;
 
 import 'ark_operations_test.dart' show account;
 
@@ -43,6 +44,7 @@ Widget app(
   localizationsDelegates: const [
     ArkLocalizations.delegate,
     ReceiveLocalizations.delegate,
+    SendLocalizations.delegate,
     bullUiLocalizationsDelegate,
     ...GlobalMaterialLocalizations.delegates,
   ],

@@ -19,6 +19,7 @@ dependencies:
   overview_pages: any
   primitives: any
   receive_pages: any
+  send_pages: any
   transactions_pages: any
 dev_dependencies:
   flutter_test:

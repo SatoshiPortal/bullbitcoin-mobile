@@ -1328,10 +1328,6 @@
   "@arkReceive": {},
   "arkReceiveTabArk": "Ark",
   "arkReceiveTabLightning": "Lightning",
-  "arkAmountLabel": "Amount",
-  "@arkAmountLabel": {
-    "description": "Ark payment journey label"
-  },
   "arkSend": "Send",
   "@arkSend": {},
   "arkWalletArkSettings": "Ark settings",
@@ -2060,16 +2056,8 @@
   "@arkExitDetailUnknown": {
     "description": "Ark emergency exit flow"
   },
-  "arkBalanceLabel": "Balance:",
-  "@arkBalanceLabel": {
-    "description": "Ark payment journey label"
-  },
   "arkCameraUnavailable": "Camera is unavailable. Enter the recipient's address.",
   "@arkCameraUnavailable": {
-    "description": "Ark payment journey label"
-  },
-  "arkMaxPaymentUnavailable": "Max requires a current payment fee quote.",
-  "@arkMaxPaymentUnavailable": {
     "description": "Ark payment journey label"
   },
   "arkPaymentAddressHint": "Paste a payment address or invoice",
@@ -2088,10 +2076,6 @@
   "@arkPaymentScan": {
     "description": "Opens the camera to scan an Ark payment destination"
   },
-  "arkRecipientAddress": "Recipient's address",
-  "@arkRecipientAddress": {
-    "description": "Ark payment journey label"
-  },
   "arkReview": "Review",
   "@arkReview": {},
   "arkSendReviewFees": "Fees",
@@ -2101,10 +2085,6 @@
   "arkTxDetailsFeeExplanation": "Fee amounts shown are for this payment.",
   "@arkTxDetailsFeeExplanation": {
     "description": "Confirmation: explains that the fees shown belong to this payment"
-  },
-  "arkWalletLabel": "Wallet:",
-  "@arkWalletLabel": {
-    "description": "Ark payment journey label"
   },
   "arkInvalid": "Check the destination and amount.",
   "@arkInvalid": {},

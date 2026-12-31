@@ -20,7 +20,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullDetailsTableItem,
         BullFeeSheet,
         BullIdentifierSheet,
-        BullInputText,
         BullPaymentTransition,
         BullPaymentDestinationInput,
         BullTopBar,
@@ -80,10 +79,11 @@ BullButton action(WidgetTester tester, String label) {
     );
     return (value: field.value, onChanged: field.onChanged);
   }
-  final field = tester.widget<BullInputText>(
-    find.byKey(const ValueKey('ark-payment-amount')),
+  final page = tester.widget<ArkPaymentPage>(find.byType(ArkPaymentPage));
+  return (
+    value: page.data.amount.text,
+    onChanged: (value) => page.onAmount(BigInt.tryParse(value)),
   );
-  return (value: field.value, onChanged: field.onChanged);
 }
 
 /// The destination field's scan action.
@@ -451,7 +451,7 @@ void main() {
       await frame(tester);
       expect(r.client.calls, isEmpty);
       r.client.quoted = Ok(paymentQuote(r.cubit.account));
-      final review = action(tester, 'Continue').onPressed;
+      final review = action(tester, 'Next').onPressed;
       review();
       review();
       await frame(tester);
@@ -476,7 +476,7 @@ void main() {
       expect(fees.title, 'Fee details');
       expect(fees.rows.single.label, 'Network fees');
       expect((fees.total.label, fees.total.value), ('Total fees', '−100 sats'));
-      expect(find.widgetWithText(BullButton, 'Continue'), findsNothing);
+      expect(find.widgetWithText(BullButton, 'Next'), findsNothing);
       expect(r.ids, 0);
     },
   );
@@ -518,7 +518,7 @@ void main() {
       await frame(tester);
       final reply = Completer<Result<ArkQuote, ArkWalletFailure>>();
       r.client.replies.add(reply);
-      action(tester, 'Continue').onPressed();
+      action(tester, 'Next').onPressed();
       await frame(tester);
       expect(r.cubit.state, isA<ArkPaymentQuoting>());
       oldField('2000');
@@ -528,7 +528,7 @@ void main() {
       await frame(tester);
       expect(r.cubit.state, isA<ArkPaymentEditing>());
       r.client.quoted = Ok(paymentQuote(r.cubit.account, amount: 2000));
-      action(tester, 'Continue').onPressed();
+      action(tester, 'Next').onPressed();
       await frame(tester);
       oldField('9999');
       await frame(tester);
@@ -587,7 +587,7 @@ void main() {
       await frame(tester);
       expect(r.ids, 1);
       expect(r.client.journal.keys, ['payment-1']);
-      expect(find.widgetWithText(BullButton, 'Continue'), findsNothing);
+      expect(find.widgetWithText(BullButton, 'Next'), findsNothing);
       expect(find.widgetWithText(BullButton, 'Cancel'), findsNothing);
       await tester.pump(const Duration(seconds: 4)); // Snackbar timer.
     },
@@ -601,7 +601,7 @@ void main() {
         await tester.pumpWidget(app(page(a, reconcile: () => oldReconciles++)));
         await frame(tester);
         final oldField = input(tester, 1).onChanged;
-        final oldReview = action(tester, 'Continue').onPressed;
+        final oldReview = action(tester, 'Next').onPressed;
         await a.ready();
         await frame(tester);
         final oldConfirm = action(tester, 'Confirm').onPressed;
@@ -638,7 +638,7 @@ void main() {
         expect(oldReconciles, 1);
         expect(a.cubit.isClosed, false);
         final field = input(tester, 1).onChanged;
-        final review = action(tester, 'Continue').onPressed;
+        final review = action(tester, 'Next').onPressed;
         await b.ready();
         await frame(tester);
         final confirm = action(tester, 'Confirm').onPressed;
@@ -670,7 +670,7 @@ void main() {
       // A disabled Continue is inert, so capture it once enabled; then edit
       // again. Editing may retain its canonical state identity: Review
       // captures CURRENT locals, not the ones from the captured frame.
-      final oldReview = action(tester, 'Continue').onPressed;
+      final oldReview = action(tester, 'Next').onPressed;
       field('2000');
       await frame(tester);
       r.client.quoted = Ok(paymentQuote(r.cubit.account));
@@ -679,7 +679,7 @@ void main() {
       expect(r.client.calls, ['quote']);
       r.cubit.emit(const ArkPaymentEditing(ArkInvalidRequestFailure()));
       await frame(tester);
-      final stale = action(tester, 'Continue').onPressed;
+      final stale = action(tester, 'Next').onPressed;
       r.cubit.edit();
       await frame(tester);
       stale();

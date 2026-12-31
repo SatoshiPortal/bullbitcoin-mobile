@@ -44,6 +44,7 @@ dependencies:
   sqlite3: ^3.5.2
   crypto: ^3.0.7
 dev_dependencies:
+  send_pages: any
   test: ^1.32.0
   flutter_test:
     sdk: flutter

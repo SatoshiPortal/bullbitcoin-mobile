@@ -312,7 +312,9 @@ final class _SendPaymentSession {
             (
               id: source.id,
               label: source.displayLabel(context),
-              liquid: source.isLiquid,
+              badge: source.isLiquid
+                  ? BullWalletBadgeKind.liquid
+                  : BullWalletBadgeKind.bitcoin,
             ),
         ],
         onWalletChanged:

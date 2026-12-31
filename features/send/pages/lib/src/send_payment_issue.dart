@@ -55,6 +55,9 @@ sealed class SendPaymentIssue {
   ) = _SwapRoute;
   const factory SendPaymentIssue.retryIn(int seconds) = _RetryIn;
 
+  /// A message its feature has already translated.
+  const factory SendPaymentIssue.translated(String message) = _Translated;
+
   String localized(SendLocalizations copy) => switch (this) {
     _Message(:final kind) => _message(copy, kind),
     _LnurlRange(:final min, :final max) => copy.sendLnurlAmountRange(min, max),
@@ -71,6 +74,7 @@ sealed class SendPaymentIssue {
       _network(copy, to),
     ),
     _RetryIn(:final seconds) => copy.swapErrorRateLimited(seconds),
+    _Translated(:final message) => message,
   };
 
   String _network(SendLocalizations copy, PaymentNetwork network) =>
@@ -160,6 +164,11 @@ final class _SwapRoute extends SendPaymentIssue {
   final PaymentNetwork from;
   final PaymentNetwork to;
   const _SwapRoute(this.from, this.to);
+}
+
+final class _Translated extends SendPaymentIssue {
+  final String message;
+  const _Translated(this.message);
 }
 
 final class _RetryIn extends SendPaymentIssue {

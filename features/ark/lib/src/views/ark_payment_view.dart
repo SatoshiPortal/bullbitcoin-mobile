@@ -4,7 +4,7 @@ import 'package:ark/ark.dart';
 import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter/services.dart' show Clipboard;
-import 'package:primitives/primitives.dart' show Sats;
+import 'package:primitives/primitives.dart' show BitcoinUnit, Sats;
 
 import '../ark_amount.dart';
 import '../ark_payment_progress_policy.dart';
@@ -55,7 +55,10 @@ class ArkPaymentView extends StatefulWidget {
 
 class _ArkPaymentViewState extends State<ArkPaymentView> {
   late String _destination;
-  String _amount = '';
+
+  /// The amount in sats, whatever unit or currency it is typed in.
+  final _amount = TextEditingController();
+  BitcoinUnit? _unit;
   late bool _amountStep;
   int _phase = 0;
   Object? _scanInFlight;
@@ -217,7 +220,7 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
     unawaited(_readAnimations());
     _destination = widget.initialDestination;
     _amountStep = _destination.trim().isNotEmpty;
-    _amount = arkInvoiceAmount(_destination)?.value.toString() ?? '';
+    _amount.text = arkInvoiceAmount(_destination)?.value.toString() ?? '';
     _listen();
   }
 
@@ -227,7 +230,7 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
     if (!identical(oldWidget.cubit, widget.cubit)) {
       unawaited(_subscription.cancel());
       _destination = widget.initialDestination;
-      _amount = arkInvoiceAmount(_destination)?.value.toString() ?? '';
+      _amount.text = arkInvoiceAmount(_destination)?.value.toString() ?? '';
       _amountStep = _destination.trim().isNotEmpty;
       _scanIntent = null;
       _scanFailed = false;
@@ -248,6 +251,7 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
     _scanIntent = null;
     _scanInFlight = null;
     unawaited(_subscription.cancel());
+    _amount.dispose();
     super.dispose();
   }
 
@@ -273,7 +277,8 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
       if (destination) {
         _destination = value;
       } else {
-        _amount = value;
+        // The field already holds what was typed in it.
+        if (_amount.text != value) _amount.text = value;
       }
     });
   }
@@ -296,7 +301,7 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
     final asked = arkInvoiceAmount(_destination);
     setState(() {
       _amountStep = true;
-      if (asked != null) _amount = asked.value.toString();
+      if (asked != null) _amount.text = asked.value.toString();
       ++_phase;
     });
     if (asked == null) return;
@@ -314,10 +319,10 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
     if (!_current(owner, account, state) ||
         phase != _phase ||
         !_amountStep ||
-        _amount.isEmpty) {
+        !_hasAmount) {
       return;
     }
-    unawaited(owner.review(destination: _destination, amount: _amount));
+    unawaited(owner.review(destination: _destination, amount: _amount.text));
   }
 
   void _confirm(
@@ -425,11 +430,7 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
     }
   }
 
-  Sats? get _preview {
-    if (!RegExp(r'^[0-9]+$').hasMatch(_amount)) return null;
-    final value = BigInt.tryParse(_amount);
-    return value == null || value.isNegative ? null : Sats(value);
-  }
+  bool get _hasAmount => (BigInt.tryParse(_amount.text)?.sign ?? 0) > 0;
 
   /// The Status | Details frame of a sent payment, with the facts its review
   /// showed as the details. Its status view is given by the caller.
@@ -582,7 +583,6 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
               state is ArkPaymentUncertain
         ? ArkPaymentPageStep.submitting
         : ArkPaymentPageStep.review;
-    final preview = _preview;
     final price = widget.displayData?.account == account
         ? widget.displayData?.price
         : null;
@@ -603,22 +603,38 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
             ),
             _ => null,
           },
-          input: _amount,
+          amount: _amount,
+          amountFixed: arkInvoiceAmount(_destination) != null,
+          unit:
+              _unit ??
+              BullAmountScope.maybeOf(context)?.snapshot.unit ??
+              BitcoinUnit.sats,
+          currency: price == null
+              ? null
+              : BullAmountCurrency(
+                  code: price.currency.code,
+                  decimals: price.currency.decimals,
+                  price: price.fiatAmount,
+                  priceAt: price.fetchedAt,
+                ),
           destination: _destination,
           balanceSats: widget.observedSpendable?.value,
           hidden: !arkAmountsVisible(context),
         ),
-        fiat: preview == null
-            ? null
-            : ArkFiatAmount(amount: preview, price: price, approximate: true),
         review: review == null
             ? const []
             : arkPaymentReview(context, review.quote, price),
         onBack: () => _back(owner, account, state, phase),
         onRetry: owner.edit,
         onAddress: setAddress,
-        onAmount: (value) =>
-            _edit(owner, account, phase, value, destination: false),
+        onAmount: (sats) => _edit(
+          owner,
+          account,
+          phase,
+          sats?.toString() ?? '',
+          destination: false,
+        ),
+        onUnit: (unit) => setState(() => _unit = unit),
         onPaste: () async {
           final text = (await Clipboard.getData('text/plain'))?.text;
           if (mounted && text != null) setAddress(text);
@@ -644,7 +660,7 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
                 ? null
                 : () => _confirm(owner, account, review),
           ArkPaymentPageStep.amount =>
-            state is ArkPaymentQuoting || _amount.isEmpty
+            state is ArkPaymentQuoting || !_hasAmount
                 ? null
                 : () {
                     if (state is ArkPaymentEditing) {

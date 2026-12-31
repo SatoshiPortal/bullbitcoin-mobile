@@ -34,7 +34,7 @@ void main() {
     action(tester, 'Continue').onPressed();
     await frame(tester);
     expect(find.byKey(const ValueKey('ark-payment-address')), findsNothing);
-    expect(find.byKey(const ValueKey('ark-payment-amount')), findsOneWidget);
+    expect(find.byType(BullAmountInput), findsOneWidget);
     expect(rig.client.calls, isEmpty);
     staleAddress('old-screen');
     input(tester, 1).onChanged('1000');

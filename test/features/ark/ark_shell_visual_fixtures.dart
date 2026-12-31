@@ -27,6 +27,7 @@ import 'package:bull_exchange/testing.dart'
         UnreadSignedOut;
 import 'package:ark_pages/ark_pages.dart' show ArkLocalizations;
 import 'package:receive_pages/receive_pages.dart' show ReceiveLocalizations;
+import 'package:send_pages/send_pages.dart' show SendLocalizations;
 import 'package:shortcuts/shortcuts.dart';
 import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegate;
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -246,6 +247,7 @@ class ArkShellVisualFixtures {
             bullUiLocalizationsDelegate,
             ArkLocalizations.delegate,
             ReceiveLocalizations.delegate,
+            SendLocalizations.delegate,
             const NovlangShortcutsLocalizationsDelegate(
               NovlangPolicy.apple,
               ShortcutsFallbackDelegate(),

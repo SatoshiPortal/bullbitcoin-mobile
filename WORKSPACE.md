@@ -352,6 +352,7 @@ flowchart TD
   pkg_ark_pages --> pkg_bitcoin_price_pages
   pkg_ark_pages --> pkg_overview_pages
   pkg_ark_pages --> pkg_receive_pages
+  pkg_ark_pages --> pkg_send_pages
   pkg_ark_pages --> pkg_transactions_pages
   pkg_backup_metadata_pages --> pkg_transactions_pages
   pkg_coins_pages --> pkg_overview_pages
@@ -426,6 +427,7 @@ flowchart TD
   pkg_btc_map --> pkg_btc_map_pages
   pkg_bull_ark --> pkg_ark_pages
   pkg_bull_ark --> pkg_receive_pages
+  pkg_bull_ark --> pkg_send_pages
   pkg_bull_exchange --> pkg_exchange_pages
   pkg_bull_logs --> pkg_logs_pages
   pkg_bull_recoverbull --> pkg_recoverbull_pages

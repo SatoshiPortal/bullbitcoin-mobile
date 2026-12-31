@@ -143,7 +143,13 @@ Widget _page(_Flow flow, TextEditingController controller) {
       ),
       balanceSat: 100000,
       walletId: 'bitcoin',
-      wallets: const [(id: 'bitcoin', label: 'Bitcoin wallet', liquid: false)],
+      wallets: const [
+        (
+          id: 'bitcoin',
+          label: 'Bitcoin wallet',
+          badge: BullWalletBadgeKind.bitcoin,
+        ),
+      ],
       unit: BitcoinUnit.sats,
       onUnitChanged: (_) {},
       onWalletChanged: null,

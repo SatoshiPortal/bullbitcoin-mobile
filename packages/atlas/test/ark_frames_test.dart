@@ -335,12 +335,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'amount');
     expect(payment().data.step, ArkPaymentPageStep.amount);
-    expect(tester.widget<BullButton>(_button('Continue')).disabled, isTrue);
+    expect(tester.widget<BullButton>(_button('Next')).disabled, isTrue);
     await tester.enterText(find.byType(EditableText), '25000');
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'amount-ready');
-    expect(find.text('~25.00 USD'), findsOneWidget);
-    await tester.tap(_button('Continue'));
+    await tester.tap(_button('Next'));
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'review');
     expect(payment().data.destination, demoArkAddress);
@@ -358,8 +357,7 @@ void main() {
     await tester.enterText(find.byType(EditableText), '100000');
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'amount-large');
-    expect(find.text('~100.00 USD'), findsOneWidget);
-    await tester.tap(_button('Continue'));
+    await tester.tap(_button('Next'));
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'review-large');
     expect(find.text('−100,040 sats'), findsOneWidget);
@@ -409,9 +407,9 @@ void main() {
     await tester.enterText(find.byType(EditableText), '329');
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'amount-rejected');
-    expect(payment().data.input, '329');
+    expect(payment().data.amount.text, '329');
     expect(payment().data.failure, isNotNull);
-    await tester.tap(_button('Continue'));
+    await tester.tap(_button('Next'));
     await tester.pumpAndSettle();
     expect(payment().data.step, ArkPaymentPageStep.amount);
     expect(selected['ark-pay'], 'amount-rejected');
@@ -419,8 +417,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'amount-minimum');
     expect(payment().data.failure, isNull);
-    expect(find.text('~0.33 USD'), findsOneWidget);
-    await tester.tap(_button('Continue'));
+    await tester.tap(_button('Next'));
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'review-minimum');
     expect(payment().data.step, ArkPaymentPageStep.review);

@@ -36,6 +36,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
 import 'package:receive_pages/receive_pages.dart' show ReceiveLocalizations;
+import 'package:send_pages/send_pages.dart' show SendLocalizations;
 
 import 'ark_account_view_test.dart' as account_test;
 import 'ark_exit_request_view_test.dart' as exit_input;
@@ -242,6 +243,7 @@ class Rig {
     theme: ThemeData(extensions: testBullExtensions),
     localizationsDelegates: [
       ReceiveLocalizations.delegate,
+      SendLocalizations.delegate,
       ...BullUiLocalizations.localizationsDelegates,
     ],
     supportedLocales: BullUiLocalizations.supportedLocales,

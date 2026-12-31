@@ -6,6 +6,8 @@ import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
+import 'package:atlas/frames/send_fixtures.dart' show sendDemoCurrencies;
+import 'package:atlas/viewer/atlas_amount_preview.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter/services.dart' show Clipboard;
 
@@ -574,6 +576,7 @@ class ArkFrame extends StatelessWidget {
   );
 
   Widget _pay(BuildContext context) {
+    final demo = AtlasWalletScope.of(context);
     final variant = AtlasFixtureVariants.of(context, 'ark-pay');
     void select(String value) =>
         AtlasFixtureVariants.select(context, 'ark-pay', value);
@@ -585,58 +588,62 @@ class ArkFrame extends StatelessWidget {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) select(pay.back ?? 'address');
       },
-      child: ArkPaymentPage(
-        data: ArkPaymentData(
-          step: pay.step,
-          editable: pay.step != ArkPaymentPageStep.review,
-          unavailable: false,
-          scanFailed: false,
-          failure: pay.refused ? const ArkRequestRejected() : null,
-          input: shown,
-          destination: pay.destination,
-          balanceSats: demoArkVtxoSats,
-          hidden: AtlasWalletScope.of(context).hideAmounts,
+      child: AtlasAmountPreview(
+        key: ValueKey((pay.step, shown)),
+        initialSat: pay.sats == 0 ? null : pay.sats,
+        editable: true,
+        builder: (amount) => ArkPaymentPage(
+          data: ArkPaymentData(
+            step: pay.step,
+            editable: pay.step != ArkPaymentPageStep.review,
+            unavailable: false,
+            scanFailed: false,
+            failure: pay.refused ? const ArkRequestRejected() : null,
+            amount: amount ?? (throw StateError('Missing preview controller')),
+            amountFixed: pay.destination == demoArkInvoice25000,
+            unit: demo.unit,
+            currency: sendDemoCurrencies
+                .where((currency) => currency.code == demo.currency)
+                .firstOrNull,
+            destination: pay.destination,
+            balanceSats: demoArkVtxoSats,
+            hidden: demo.hideAmounts,
+          ),
+          review: pay.step == ArkPaymentPageStep.review
+              ? _paymentReview(context, pay)
+              : const [],
+          onBack: () => switch (pay.back) {
+            final back? => select(back),
+            null => AtlasLink.back(context),
+          },
+          onRetry: () => select(pay.back ?? 'address'),
+          onPaste: () async {
+            // The fixture reads the real clipboard: only the fixture
+            // destinations are recognized, anything else is refused.
+            final text = (await Clipboard.getData('text/plain'))?.text;
+            if (context.mounted && text != null) {
+              select(_typedAddresses[text] ?? 'address-invalid');
+            }
+          },
+          onScan: () {},
+          onAddress: (value) {
+            if (_typedAddresses[value] case final next?
+                when value != pay.destination) {
+              select(next);
+            }
+          },
+          onAmount: (sats) {
+            final value = sats?.toString() ?? '';
+            if (_typedPayAmounts[value] case final next? when value != shown) {
+              select(next);
+            }
+          },
+          onUnit: (unit) => demo.unit = unit,
+          onContinue: switch (pay.next) {
+            final next? => () => select(next),
+            null => null,
+          },
         ),
-        fiat: pay.sats == 0
-            ? null
-            : ArkFiatEquivalent(
-                value: demoArkFiatValue(pay.sats),
-                approximate: true,
-                color: null,
-                chip: false,
-              ),
-        review: pay.step == ArkPaymentPageStep.review
-            ? _paymentReview(context, pay)
-            : const [],
-        onBack: () => switch (pay.back) {
-          final back? => select(back),
-          null => AtlasLink.back(context),
-        },
-        onRetry: () => select(pay.back ?? 'address'),
-        onPaste: () async {
-          // The fixture reads the real clipboard: only the fixture
-          // destinations are recognized, anything else is refused.
-          final text = (await Clipboard.getData('text/plain'))?.text;
-          if (context.mounted && text != null) {
-            select(_typedAddresses[text] ?? 'address-invalid');
-          }
-        },
-        onScan: () {},
-        onAddress: (value) {
-          if (_typedAddresses[value] case final next?
-              when value != pay.destination) {
-            select(next);
-          }
-        },
-        onAmount: (value) {
-          if (_typedPayAmounts[value] case final next? when value != shown) {
-            select(next);
-          }
-        },
-        onContinue: switch (pay.next) {
-          final next? => () => select(next),
-          null => null,
-        },
       ),
     );
   }

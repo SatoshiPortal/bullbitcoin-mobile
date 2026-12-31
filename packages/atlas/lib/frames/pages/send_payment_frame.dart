@@ -7,7 +7,8 @@ import 'package:atlas/frames/send_fixtures.dart';
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:atlas/viewer/atlas_amount_preview.dart';
 import 'package:atlas/viewer/atlas_identifier_sheet.dart';
-import 'package:bull_ui/bull_ui.dart' show BullTypographyX, copyWithFeedback;
+import 'package:bull_ui/bull_ui.dart'
+    show BullTypographyX, BullWalletBadgeKind, copyWithFeedback;
 import 'package:address_view_pages/address_view_pages.dart'
     show AddressViewLocalizations, ReceiveAddressText;
 import 'package:overview_pages/overview_pages.dart' show WalletEmptySlot;
@@ -200,7 +201,13 @@ class SendPaymentFrame extends StatelessWidget {
         walletId: wallet?.id,
         wallets: [
           for (final source in sendWalletChoices)
-            (id: source.id, label: source.title, liquid: source.liquid),
+            (
+              id: source.id,
+              label: source.title,
+              badge: source.liquid
+                  ? BullWalletBadgeKind.liquid
+                  : BullWalletBadgeKind.bitcoin,
+            ),
         ],
         onWalletChanged: null,
         onConsolidate: onConsolidate,

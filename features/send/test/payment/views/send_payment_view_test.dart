@@ -46,7 +46,13 @@ void main() {
           ),
           balanceSat: 1250000,
           walletId: 'test',
-          wallets: const [(id: 'test', label: 'Wallet picker', liquid: false)],
+          wallets: const [
+            (
+              id: 'test',
+              label: 'Wallet picker',
+              badge: BullWalletBadgeKind.bitcoin,
+            ),
+          ],
           unit: BitcoinUnit.sats,
           onUnitChanged: (_) {},
           onWalletChanged: null,

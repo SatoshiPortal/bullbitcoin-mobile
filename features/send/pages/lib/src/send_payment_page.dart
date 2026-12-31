@@ -8,7 +8,11 @@ import 'package:primitives/primitives.dart'
 
 import 'send_payment_issue.dart';
 
-typedef SendPaymentWalletChoice = ({String id, String label, bool liquid});
+typedef SendPaymentWalletChoice = ({
+  String id,
+  String label,
+  BullWalletBadgeKind badge,
+});
 
 typedef SendPaymentAmountData = ({
   BitcoinUnit canonicalUnit,
@@ -162,7 +166,7 @@ Widget sendWalletPicker(
   BuildContext context, {
   required String caption,
   required String? value,
-  required List<({String id, String label, bool liquid})> wallets,
+  required List<SendPaymentWalletChoice> wallets,
   required ValueChanged<String>? onChanged,
 }) => BullDropdown<String>(
   caption: caption,
@@ -172,11 +176,7 @@ Widget sendWalletPicker(
       BullPickerItem(
         value: wallet.id,
         label: wallet.label,
-        leading: BullWalletBadge(
-          kind: wallet.liquid
-              ? BullWalletBadgeKind.liquid
-              : BullWalletBadgeKind.bitcoin,
-        ),
+        leading: BullWalletBadge(kind: wallet.badge),
       ),
   ],
   onChanged: onChanged,
