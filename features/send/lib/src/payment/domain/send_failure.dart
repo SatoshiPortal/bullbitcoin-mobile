@@ -30,6 +30,22 @@ final class SendLnurlLimitsUnavailableFailure extends SendFailure {
   const SendLnurlLimitsUnavailableFailure();
 }
 
+final class SendLnurlDescriptionHashMismatchFailure extends SendFailure {
+  const SendLnurlDescriptionHashMismatchFailure();
+}
+
+final class SendLnurlProviderRejectedFailure extends SendFailure {
+  const SendLnurlProviderRejectedFailure();
+}
+
+final class SendLnurlInvalidInvoiceFailure extends SendFailure {
+  const SendLnurlInvalidInvoiceFailure();
+}
+
+final class SendLnurlUnavailableFailure extends SendFailure {
+  const SendLnurlUnavailableFailure();
+}
+
 final class SendLnurlNoPayableAmountFailure extends SendFailure {
   const SendLnurlNoPayableAmountFailure();
 }
