@@ -415,6 +415,47 @@ void main() {
       expect(cubit.state.failure, isNull);
     });
 
+    test(
+      'screen privacy rejects an overlapping toggle and accepts a retry',
+      () async {
+        final disable = Completer<Result<void, SettingsFailure>>();
+        final enable = Completer<Result<void, SettingsFailure>>();
+        when(() => setScreenCapture.execute(false))
+            .thenAnswer((_) => disable.future);
+        when(() => setScreenCapture.execute(true))
+            .thenAnswer((_) => enable.future);
+
+        final disabling = cubit.toggleScreenCaptureProtection(false);
+        final overlapping = cubit.toggleScreenCaptureProtection(true);
+
+        verify(() => setScreenCapture.execute(false)).called(1);
+        verifyNever(() => setScreenCapture.execute(true));
+        expect(await overlapping, isFalse);
+        expect(
+          cubit.state.storedSettings?.screenCaptureProtectionEnabled,
+          isTrue,
+        );
+
+        disable.complete(const Ok(null));
+        expect(await disabling, isTrue);
+        expect(
+          cubit.state.storedSettings?.screenCaptureProtectionEnabled,
+          isFalse,
+        );
+
+        final enabling = cubit.toggleScreenCaptureProtection(true);
+        verify(() => setScreenCapture.execute(true)).called(1);
+        enable.complete(const Ok(null));
+
+        expect(await enabling, isTrue);
+        expect(
+          cubit.state.storedSettings?.screenCaptureProtectionEnabled,
+          isTrue,
+        );
+        expect(cubit.state.failure, isNull);
+      },
+    );
+
     test('payment animations toggle persists and updates the state', () async {
       when(() => setShowPaymentAnimations.execute(any()))
           .thenAnswer((_) async => const Ok(null));

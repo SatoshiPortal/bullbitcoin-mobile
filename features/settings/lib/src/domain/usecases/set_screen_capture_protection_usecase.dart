@@ -23,7 +23,7 @@ class SetScreenCaptureProtectionUsecase {
       return Err(SettingsStorageFailure(failure.logMessage));
     }
     final applied = await _applyScreenCaptureProtection(enabled);
-    if (!applied) return const Err(SettingsScreenCaptureFailure());
+    if (!applied) return Err(SettingsScreenCaptureFailure());
     return const Ok(null);
   }
 }

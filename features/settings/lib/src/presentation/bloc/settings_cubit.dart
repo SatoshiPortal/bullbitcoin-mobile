@@ -98,6 +98,7 @@ class SettingsCubit extends Cubit<SettingsState> {
   final SetPayjoinMinAmountUsecase _setPayjoinMinAmountUsecase;
   final SetPayjoinExpireAfterSecUsecase _setPayjoinExpireAfterSecUsecase;
   late final StreamSubscription<PayjoinPolicy> _payjoinPolicySubscription;
+  bool _isTogglingScreenCaptureProtection = false;
 
   @override
   Future<void> close() async {
@@ -456,26 +457,35 @@ class SettingsCubit extends Cubit<SettingsState> {
   }
 
   Future<bool> toggleScreenCaptureProtection(bool enabled) async {
-    final settings = state.storedSettings;
-    log.config(
-      'Screen capture protection toggled: $enabled was '
-      '${settings?.screenCaptureProtectionEnabled}',
-    );
-    final result = await _setScreenCaptureProtectionUsecase.execute(enabled);
-    final storedSettings = state.storedSettings?.copyWith(
-      screenCaptureProtectionEnabled: enabled,
-    );
-    switch (result) {
-      case Err(failure: final SettingsScreenCaptureFailure failure):
-        // The preference persisted even though the OS did not confirm it.
-        emit(state.copyWith(storedSettings: storedSettings, failure: failure));
-        return false;
-      case Err(:final failure):
-        emit(state.copyWith(failure: failure));
-        return false;
-      case Ok():
-        emit(state.copyWith(storedSettings: storedSettings));
-        return true;
+    if (isClosed || _isTogglingScreenCaptureProtection) return false;
+    _isTogglingScreenCaptureProtection = true;
+    try {
+      final settings = state.storedSettings;
+      log.config(
+        'Screen capture protection toggled: $enabled was '
+        '${settings?.screenCaptureProtectionEnabled}',
+      );
+      final result = await _setScreenCaptureProtectionUsecase.execute(enabled);
+      if (isClosed) return false;
+      final storedSettings = state.storedSettings?.copyWith(
+        screenCaptureProtectionEnabled: enabled,
+      );
+      switch (result) {
+        case Err(failure: final SettingsScreenCaptureFailure failure):
+          // The preference persisted even though the OS did not confirm it.
+          emit(
+            state.copyWith(storedSettings: storedSettings, failure: failure),
+          );
+          return false;
+        case Err(:final failure):
+          emit(state.copyWith(failure: failure));
+          return false;
+        case Ok():
+          emit(state.copyWith(storedSettings: storedSettings));
+          return true;
+      }
+    } finally {
+      _isTogglingScreenCaptureProtection = false;
     }
   }
 
