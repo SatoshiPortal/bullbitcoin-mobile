@@ -23,6 +23,7 @@ use url::Host;
 // Leave room for the LNURL-pay metadata image allowed by LUD-06.
 const MAX_PAY_RESPONSE_BYTES: usize = 256 * 1024;
 const MAX_REDIRECTS: usize = 5;
+const PAY_STATUS_OK: &str = "OK";
 
 #[derive(Clone, serde::Serialize, serde::Deserialize, Debug, PartialEq, Eq)]
 pub struct LnurlPayBounds {
@@ -77,6 +78,15 @@ fn invoice_error(cause: &str, status: Option<u16>) -> BoltzError {
     error
 }
 
+fn invoice_http_error(status: u16) -> BoltzError {
+    let cause = if status == 429 || status >= 500 {
+        "Unreachable"
+    } else {
+        "ProviderRejected"
+    };
+    invoice_error(cause, Some(status))
+}
+
 #[derive(Debug)]
 enum UrlRejection {
     Insecure,
@@ -101,40 +111,36 @@ impl fmt::Display for UrlRejection {
 impl Error for UrlRejection {}
 
 fn map_lnurl_error(error: LnurlError) -> BoltzError {
-    let (cause, status) = match error {
-        LnurlError::InvalidAmount | LnurlError::InvoiceAmountMismatch { .. } => {
-            ("AmountMismatch", None)
-        }
-        LnurlError::InvalidInvoice(_) | LnurlError::InvalidSuccessAction => {
-            ("InvalidInvoice", None)
-        }
-        LnurlError::InvalidLnUrl | LnurlError::InvalidLightningAddress => ("InsecureUrl", None),
-        LnurlError::HttpResponse(status) => ("ProviderRejected", Some(status)),
+    let cause = match error {
+        LnurlError::InvoiceAmountMismatch { .. } => "AmountMismatch",
+        LnurlError::InvalidInvoice(_) | LnurlError::InvalidSuccessAction => "InvalidInvoice",
+        LnurlError::InvalidLnUrl | LnurlError::InvalidLightningAddress => "InsecureUrl",
+        LnurlError::HttpResponse(status) => return invoice_http_error(status),
         LnurlError::Reqwest(error) => {
             if let Some(status) = error.status() {
-                ("ProviderRejected", Some(status.as_u16()))
+                return invoice_http_error(status.as_u16());
+            }
+            let mut source = error.source();
+            while let Some(error) = source {
+                if let Some(url_rejection) = error.downcast_ref::<UrlRejection>() {
+                    return invoice_error(url_rejection.cause(), None);
+                }
+                source = error.source();
+            }
+            if error.is_decode() {
+                "InvalidInvoice"
             } else {
-                let mut source = error.source();
-                while let Some(error) = source {
-                    if let Some(url_rejection) = error.downcast_ref::<UrlRejection>() {
-                        return invoice_error(url_rejection.cause(), None);
-                    }
-                    source = error.source();
-                }
-                if error.is_decode() {
-                    ("InvalidInvoice", None)
-                } else {
-                    ("Unreachable", None)
-                }
+                "Unreachable"
             }
         }
-        LnurlError::Io(_) => ("Unreachable", None),
-        LnurlError::Other(_)
+        LnurlError::Io(_) => "Unreachable",
+        LnurlError::InvalidAmount
+        | LnurlError::Other(_)
         | LnurlError::InvalidResponse
         | LnurlError::Json(_)
-        | LnurlError::InvalidComment => ("ProviderRejected", None),
+        | LnurlError::InvalidComment => "ProviderRejected",
     };
-    invoice_error(cause, status)
+    invoice_error(cause, None)
 }
 
 // Keep this wrapper local until boltz-client exposes a description-hash policy
@@ -204,7 +210,10 @@ fn checked_url(value: &str) -> Result<reqwest::Url, BoltzError> {
 }
 
 fn parse_pay_response(json: serde_json::Value, status: u16) -> Result<PayResponse, BoltzError> {
-    if json.get("status").and_then(serde_json::Value::as_str) == Some("ERROR") {
+    if json
+        .get("status")
+        .is_some_and(|status| status.as_str() != Some(PAY_STATUS_OK))
+    {
         return Err(invoice_error("ProviderRejected", Some(status)));
     }
     match decode_ln_url_response_from_json(json).map_err(map_lnurl_error)? {
@@ -245,12 +254,17 @@ fn check_invoice(
 #[derive(serde::Deserialize)]
 struct PayLimitsResponse {
     tag: String,
-    status: Option<String>,
+    #[serde(default = "default_pay_status")]
+    status: String,
     #[serde(rename = "minSendable")]
     min_sendable: u64,
     #[serde(rename = "maxSendable")]
     max_sendable: u64,
     metadata: Option<String>,
+}
+
+fn default_pay_status() -> String {
+    PAY_STATUS_OK.to_owned()
 }
 
 fn plain_text_description(metadata: &str) -> Option<String> {
@@ -271,10 +285,7 @@ fn parse_pay_bounds(bytes: &[u8]) -> Result<LnurlPayBounds, BoltzError> {
     let response: PayLimitsResponse =
         serde_json::from_slice(bytes).map_err(|_| pay_error("invalid_pay_response"))?;
     if response.tag != "payRequest"
-        || response
-            .status
-            .as_deref()
-            .is_some_and(|status| status != "OK")
+        || response.status != PAY_STATUS_OK
         || response.min_sendable == 0
         || response.min_sendable > response.max_sendable
     {
@@ -288,6 +299,23 @@ fn parse_pay_bounds(bytes: &[u8]) -> Result<LnurlPayBounds, BoltzError> {
             .as_deref()
             .and_then(plain_text_description),
     })
+}
+
+#[derive(Debug)]
+enum PayBodyError {
+    TooLarge,
+    Read(reqwest::Error),
+}
+
+async fn read_pay_body(mut response: reqwest::Response) -> Result<Vec<u8>, PayBodyError> {
+    let mut body = Vec::new();
+    while let Some(chunk) = response.chunk().await.map_err(PayBodyError::Read)? {
+        if chunk.len() > MAX_PAY_RESPONSE_BYTES - body.len() {
+            return Err(PayBodyError::TooLarge);
+        }
+        body.extend_from_slice(&chunk);
+    }
+    Ok(body)
 }
 
 /// LNURL utilities for working with Lightning Network URLs
@@ -313,7 +341,7 @@ impl Lnurl {
             .timeout(Duration::from_secs(15))
             .build()
             .map_err(|_| pay_error("pay_request_failed"))?;
-        let mut response = client
+        let response = client
             .get(url)
             .send()
             .await
@@ -321,17 +349,10 @@ impl Lnurl {
         if !response.status().is_success() {
             return Err(pay_error("pay_request_failed"));
         }
-        let mut body = Vec::new();
-        while let Some(chunk) = response
-            .chunk()
-            .await
-            .map_err(|_| pay_error("pay_request_failed"))?
-        {
-            if chunk.len() > MAX_PAY_RESPONSE_BYTES - body.len() {
-                return Err(pay_error("pay_response_too_large"));
-            }
-            body.extend_from_slice(&chunk);
-        }
+        let body = read_pay_body(response).await.map_err(|error| match error {
+            PayBodyError::TooLarge => pay_error("pay_response_too_large"),
+            PayBodyError::Read(_) => pay_error("pay_request_failed"),
+        })?;
         parse_pay_bounds(&body)
     }
     /// Fetches an invoice for `msats` that must be for the network of `chain`.
@@ -343,19 +364,23 @@ impl Lnurl {
         let endpoint = checked_url(&endpoint)?;
         let client = client()?;
         // AsyncClient::make_request decodes by tag and drops the status field.
-        // Read the initial reply here so an ERROR cannot be treated as payRequest.
+        // Read the initial reply here so a non-OK status cannot be treated as payRequest.
         let response = client
             .client
             .get(endpoint)
             .send()
             .await
-            .and_then(reqwest::Response::error_for_status)
             .map_err(|error| map_lnurl_error(error.into()))?;
         let status = response.status().as_u16();
-        let json = response
-            .json()
-            .await
-            .map_err(|error| map_lnurl_error(error.into()))?;
+        if !response.status().is_success() {
+            return Err(invoice_http_error(status));
+        }
+        let body = read_pay_body(response).await.map_err(|error| match error {
+            PayBodyError::TooLarge => invoice_error("ProviderRejected", Some(status)),
+            PayBodyError::Read(error) => map_lnurl_error(error.into()),
+        })?;
+        let json =
+            serde_json::from_slice(&body).map_err(|_| invoice_error("InvalidInvoice", None))?;
         let pay = parse_pay_response(json, status)?;
         checked_url(&pay.callback)?;
         // Keep lnurl-rs' inclusive amount limits, callback query construction,
