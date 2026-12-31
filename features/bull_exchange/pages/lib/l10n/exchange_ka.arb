@@ -890,5 +890,6 @@
   "payRecipientLabel": "მიმღების იარლიყი",
   "exchangeSeeTradeDetails": "გარიგების დეტალების ნახვა",
   "dcaConfirmNetworkBitcoin": "Bitcoin",
-  "dcaConfirmNetworkLiquid": "Liquid"
+  "dcaConfirmNetworkLiquid": "Liquid",
+  "exchangeShowAllBalances": "ყველა ბალანსის ჩვენება, კიდევ {count}"
 }

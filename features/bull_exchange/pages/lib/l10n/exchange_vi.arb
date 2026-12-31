@@ -890,5 +890,6 @@
   "payRecipientLabel": "Nhãn người nhận",
   "exchangeSeeTradeDetails": "Xem chi tiết giao dịch",
   "dcaConfirmNetworkBitcoin": "Bitcoin",
-  "dcaConfirmNetworkLiquid": "Liquid"
+  "dcaConfirmNetworkLiquid": "Liquid",
+  "exchangeShowAllBalances": "Hiển thị tất cả số dư, thêm {count}"
 }

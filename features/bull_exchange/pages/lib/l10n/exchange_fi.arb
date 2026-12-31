@@ -900,5 +900,6 @@
   "payRecipientLabel": "Vastaanottajan tunniste",
   "exchangeSeeTradeDetails": "Näytä kaupan tiedot",
   "dcaConfirmNetworkBitcoin": "Bitcoin",
-  "dcaConfirmNetworkLiquid": "Liquid"
+  "dcaConfirmNetworkLiquid": "Liquid",
+  "exchangeShowAllBalances": "Näytä kaikki saldot, {count} lisää"
 }

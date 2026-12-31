@@ -865,5 +865,6 @@
   "exchangeSeeTradeDetails": "Деталі угоди",
   "globalDefaultBitcoinWalletLabel": "Безпечний біткоїн",
   "dcaConfirmNetworkLiquid": "Рідина",
-  "exchangeBitcoinWalletsLiquidAddressLabel": "Liquid-адреса"
+  "exchangeBitcoinWalletsLiquidAddressLabel": "Liquid-адреса",
+  "exchangeShowAllBalances": "Показати всі баланси, ще {count}"
 }

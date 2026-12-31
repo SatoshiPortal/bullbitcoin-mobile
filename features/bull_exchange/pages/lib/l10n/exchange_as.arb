@@ -1039,5 +1039,6 @@
   "payRecipientLabel": "প্ৰাপকৰ লেবেল",
   "exchangeSeeTradeDetails": "লেনদেনৰ বিৱৰণ চাওক",
   "dcaConfirmNetworkBitcoin": "Bitcoin",
-  "dcaConfirmNetworkLiquid": "Liquid"
+  "dcaConfirmNetworkLiquid": "Liquid",
+  "exchangeShowAllBalances": "সকলো বেলেঞ্চ দেখুৱাওক, আৰু {count}"
 }

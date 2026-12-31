@@ -920,5 +920,6 @@
   "payRecipientLabel": "Bezeichnung des Empfängers",
   "exchangeSeeTradeDetails": "Handelsdetails ansehen",
   "dcaConfirmNetworkBitcoin": "Bitcoin",
-  "dcaConfirmNetworkLiquid": "Liquid"
+  "dcaConfirmNetworkLiquid": "Liquid",
+  "exchangeShowAllBalances": "Alle Guthaben anzeigen, {count} weitere"
 }
