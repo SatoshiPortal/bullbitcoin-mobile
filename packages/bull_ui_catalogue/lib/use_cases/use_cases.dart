@@ -1229,6 +1229,25 @@ m.Widget bullPageShellUseCase(m.BuildContext context) => BullPageShell(
   footerActions: [BullButton.primary(label: 'Continue', onPressed: () {})],
 );
 
+m.Widget bullPinnedActionsUseCase(m.BuildContext context) => BullScaffold(
+  body: m.SafeArea(
+    bottom: false,
+    child: BullPinnedActions(
+      actions: BullButton.primary(label: 'Continue', onPressed: () {}),
+      child: m.ListView(
+        padding: const m.EdgeInsets.all(BullSpacing.page),
+        children: [
+          for (var i = 1; i <= 24; i++)
+            m.Padding(
+              padding: const m.EdgeInsets.symmetric(vertical: BullSpacing.sm),
+              child: BullText('Recipient detail $i'),
+            ),
+        ],
+      ),
+    ),
+  ),
+);
+
 CataloguePreview bullGuidanceBlockUseCase() {
   final messageArg = StringArg(
     'Keep your backup somewhere safe.',

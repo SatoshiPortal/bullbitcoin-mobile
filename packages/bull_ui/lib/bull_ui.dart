@@ -239,6 +239,7 @@ export 'src/layout/bull_after_route_transition.dart';
 export 'src/layout/bull_stream_value_builder.dart';
 export 'src/layout/bull_header_background.dart';
 export 'src/layout/bull_pattern_background.dart';
+export 'src/layout/bull_pinned_actions.dart';
 export 'src/layout/bull_scrollable_column.dart';
 export 'src/layout/bull_stacked_page.dart';
 

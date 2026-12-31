@@ -249,6 +249,16 @@ List<Component<Widget, StoryArgs<Widget>>> catalogueComponents() => [
     ],
   ),
   Component(
+    name: 'BullPinnedActions',
+    path: 'layout',
+    stories: [
+      CatalogueStory(
+        name: 'Scrollable form',
+        builder: bullPinnedActionsUseCase,
+      ),
+    ],
+  ),
+  Component(
     name: 'BullScaffold',
     path: 'chrome',
     stories: [CatalogueStory(name: 'Default', builder: bullScaffoldUseCase)],

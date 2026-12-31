@@ -1,5 +1,6 @@
 import 'package:bull_ui/src/chrome/bull_scaffold.dart';
 import 'package:bull_ui/src/chrome/bull_top_bar.dart';
+import 'package:bull_ui/src/layout/bull_pinned_actions.dart';
 import 'package:bull_ui/src/layout/gap.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:bull_ui/src/theme/bull_tokens.dart';
@@ -385,19 +386,7 @@ class _ShellFooter extends StatelessWidget {
               ),
             )
           : const BoxDecoration(),
-      child: SafeArea(
-        top: false,
-        minimum: const EdgeInsets.only(bottom: BullSpacing.md),
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            BullSpacing.page,
-            BullSpacing.sm,
-            BullSpacing.page,
-            0,
-          ),
-          child: child,
-        ),
-      ),
+      child: BullPinnedActions.bar(actions: child),
     );
   }
 }
