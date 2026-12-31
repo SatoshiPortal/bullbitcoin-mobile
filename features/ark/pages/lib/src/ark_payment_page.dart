@@ -163,6 +163,7 @@ class ArkPaymentPage extends StatelessWidget {
       input: data.input,
       equivalent: equivalent,
       readOnly: !data.editable,
+      hasError: data.failure?.concernsAmount ?? false,
       onChanged: onAmount,
     );
     const padding = EdgeInsets.symmetric(
@@ -283,6 +284,7 @@ final class _ArkPaymentDraftField extends StatefulWidget {
   final String input;
   final String? equivalent;
   final bool readOnly;
+  final bool hasError;
   final ValueChanged<String> onChanged;
 
   const _ArkPaymentDraftField({
@@ -290,6 +292,7 @@ final class _ArkPaymentDraftField extends StatefulWidget {
     required this.input,
     required this.equivalent,
     required this.readOnly,
+    required this.hasError,
     required this.onChanged,
   });
 
@@ -323,6 +326,7 @@ final class _ArkPaymentDraftFieldState extends State<_ArkPaymentDraftField> {
       amountController: _controller,
       amountEquivalent: widget.equivalent ?? '',
       readOnly: widget.readOnly,
+      hasError: widget.hasError,
       onEntryChanged: (entry) {
         if (entry.isEdit) widget.onChanged(entry.sats?.toString() ?? '');
       },

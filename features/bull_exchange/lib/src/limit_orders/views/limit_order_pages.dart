@@ -385,6 +385,16 @@ class _LimitAmountViewState extends State<LimitAmountView> {
       amount: BullHeroAmountField(
         controller: _amount,
         focusNode: _focus,
+        error: switch (problem) {
+          AmountBelowMinimum() ||
+          AmountAboveMaximum() ||
+          AmountInvalid() ||
+          AmountOverBalance() => true,
+          AmountNoRate() ||
+          AmountRefusedByExchange() ||
+          AmountKycNeeded() ||
+          null => false,
+        },
         code: currency.code,
         decimals: currency.decimals,
         semanticsLabel: context.loc.limitOrdersFiatAmount,

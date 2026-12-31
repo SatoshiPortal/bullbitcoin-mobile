@@ -67,6 +67,7 @@ class BullAmountInput extends StatefulWidget {
     this.initialCurrencyCode,
     this.onEntryChanged,
     this.error,
+    this.hasError = false,
     this.focusNode,
     this.readOnly = false,
     this.isMax = false,
@@ -128,6 +129,7 @@ class BullAmountInput extends StatefulWidget {
        initialCurrencyCode = null,
        onEntryChanged = null,
        error = null,
+       hasError = false,
        isMax = false,
        maxAmountSat = null,
        maxLoading = false,
@@ -164,6 +166,10 @@ class BullAmountInput extends StatefulWidget {
   final String? initialCurrencyCode;
   final ValueChanged<BullAmountInputValue>? onEntryChanged;
   final String? error;
+
+  /// Marks the amount's digits in the error colour when the caller renders the
+  /// error message itself instead of passing [error].
+  final bool hasError;
   final FocusNode? focusNode;
   final bool readOnly;
   final bool isMax;
@@ -981,12 +987,16 @@ class _BullAmountInputState extends State<BullAmountInput> {
     return '≈ ${_groupAmount(text)} $code';
   }
 
-  Widget _framedEditor(BuildContext context, String? error) {
+  Widget _framedEditor(
+    BuildContext context,
+    String? error, {
+    required bool hasError,
+  }) {
     final copy = BullUiLocalizations.of(context);
     final label = widget.label ?? copy.amountField;
     final style = context.bullType.body.copyWith(
       fontWeight: FontWeight.w500,
-      color: context.bull.text,
+      color: hasError ? context.bull.error : context.bull.text,
     );
     final bitcoin = _fiatCurrency == null;
     final canPickUnit = widget.showControls && !widget.readOnly && bitcoin;
@@ -1049,15 +1059,20 @@ class _BullAmountInputState extends State<BullAmountInput> {
     );
   }
 
-  Widget _numberRow(BuildContext context, String equivalent) {
+  Widget _numberRow(
+    BuildContext context,
+    String equivalent, {
+    required bool hasError,
+  }) {
     final l10n = BullUiLocalizations.of(context);
     final boxed = !widget.hero && widget.compact && widget.compactBorder;
+    final digitColor = hasError ? context.bull.error : context.bull.text;
     final base = widget.hero
-        ? context.bullType.heroAmount.copyWith(color: context.bull.text)
+        ? context.bullType.heroAmount.copyWith(color: digitColor)
         : (widget.compact || widget.inCard || boxed
                   ? context.bullType.body
                   : context.bullType.display)
-              .copyWith(fontWeight: FontWeight.w500, color: context.bull.text);
+              .copyWith(fontWeight: FontWeight.w500, color: digitColor);
     TextStyle unitStyleOf(TextStyle style) => widget.hero
         ? context.bullType
               .heroUnit(style)
@@ -1326,6 +1341,7 @@ class _BullAmountInputState extends State<BullAmountInput> {
     final error = _missingPrice && !_priceLoading
         ? l10n.amountPriceUnavailable
         : widget.error;
+    final inError = error != null || widget.hasError;
     final boxed =
         !widget.hero &&
         (widget.framed || widget.compact && widget.compactBorder);
@@ -1336,7 +1352,7 @@ class _BullAmountInputState extends State<BullAmountInput> {
         if (boxed && widget.framed)
           KnownIntrinsicHeight(
             height: BullSizes.input,
-            child: _framedEditor(context, error),
+            child: _framedEditor(context, error, hasError: inError),
           )
         else if (boxed)
           ListenableBuilder(
@@ -1349,7 +1365,9 @@ class _BullAmountInputState extends State<BullAmountInput> {
               error: error,
               child: Row(
                 children: [
-                  Expanded(child: _numberRow(context, equivalent)),
+                  Expanded(
+                    child: _numberRow(context, equivalent, hasError: inError),
+                  ),
                   if (widget.showControls &&
                       widget.currencies.isNotEmpty &&
                       widget.showCurrencyMenu)
@@ -1382,7 +1400,9 @@ class _BullAmountInputState extends State<BullAmountInput> {
                 : null,
             child: Row(
               children: [
-                Expanded(child: _numberRow(context, equivalent)),
+                Expanded(
+                  child: _numberRow(context, equivalent, hasError: inError),
+                ),
                 if (widget.showControls && widget.currencies.isNotEmpty)
                   BullFieldAction(
                     label: l10n.amountCurrency(
@@ -1398,7 +1418,9 @@ class _BullAmountInputState extends State<BullAmountInput> {
           Row(
             children: [
               const SizedBox(width: BullSpacing.xxl + 4),
-              Expanded(child: _numberRow(context, equivalent)),
+              Expanded(
+                child: _numberRow(context, equivalent, hasError: inError),
+              ),
               const SizedBox(width: BullSpacing.xxl + 4),
             ],
           )
@@ -1406,7 +1428,9 @@ class _BullAmountInputState extends State<BullAmountInput> {
           Row(
             children: [
               if (widget.showControls) const SizedBox(width: BullSpacing.xxl),
-              Expanded(child: _numberRow(context, equivalent)),
+              Expanded(
+                child: _numberRow(context, equivalent, hasError: inError),
+              ),
               if (widget.showControls &&
                   (widget.currencies.isEmpty || !widget.showCurrencyMenu))
                 const SizedBox(width: BullSpacing.xxl),

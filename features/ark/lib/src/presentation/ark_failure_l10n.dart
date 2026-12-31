@@ -10,7 +10,25 @@ extension ArkFailureL10n on ArkFailure {
   ArkRequestFailure toRequestFailure(BuildContext context) => switch (this) {
     ArkChildCollisionFailure() ||
     ArkInvalidRequestFailure() => const ArkRequestRejected(),
-    _ => ArkRequestFailed(toTranslated(context)),
+    ArkPaymentInsufficientFundsFailure() ||
+    ArkExitAwaitingFeesFailure() ||
+    ArkExitFeesUnfundedFailure() ||
+    ArkBoardBelowMinimumFailure() => ArkRequestFailed(
+      toTranslated(context),
+      isAmountError: true,
+    ),
+    ArkDisabledFailure() ||
+    ArkReviewExpiredFailure() ||
+    ArkOperationBusyFailure() ||
+    ArkAccountRecoveryFailure() ||
+    ArkSubmissionUncertainFailure() ||
+    ArkPrivacyDisclosureFailure() ||
+    ArkReminderUnavailableFailure() ||
+    ArkReminderMigrationFailure() ||
+    ArkServiceUnavailableFailure() ||
+    ArkFeatureStorageFailure() ||
+    ArkNetworkUnavailableFailure() ||
+    ArkUnexpectedFailure() => ArkRequestFailed(toTranslated(context)),
   };
 
   String toTranslated(BuildContext context) {

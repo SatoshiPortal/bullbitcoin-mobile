@@ -12,6 +12,7 @@ import 'ark_review_facts.dart';
 class ArkReceiveAmountField extends StatefulWidget {
   final String input;
   final bool readOnly;
+  final bool hasError;
   final ArkFiat? equivalent;
   final ValueChanged<String> onAmountChanged;
 
@@ -19,6 +20,7 @@ class ArkReceiveAmountField extends StatefulWidget {
     super.key,
     required this.input,
     required this.readOnly,
+    this.hasError = false,
     required this.equivalent,
     required this.onAmountChanged,
   });
@@ -52,6 +54,7 @@ class _ArkReceiveAmountFieldState extends State<ArkReceiveAmountField> {
     canonicalUnit: BitcoinUnit.sats,
     amountController: _controller,
     readOnly: widget.readOnly,
+    hasError: widget.hasError,
     amountEquivalent: widget.equivalent?.text(context) ?? '',
     onEntryChanged: (entry) {
       if (entry.isEdit) widget.onAmountChanged(entry.sats?.toString() ?? '');

@@ -1,0 +1,164 @@
+import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit;
+
+void main() {
+  Widget wrap({required ThemeData theme, required Widget child}) => MaterialApp(
+    theme: theme,
+    localizationsDelegates: bullUiLocalizationsDelegates,
+    supportedLocales: BullUiLocalizations.supportedLocales,
+    home: Scaffold(
+      body: Align(alignment: Alignment.topCenter, child: child),
+    ),
+  );
+
+  BullTheme colorsOf(ThemeData theme) {
+    final colors = theme.extension<BullTheme>();
+    if (colors == null) throw StateError('Missing BullTheme extension');
+    return colors;
+  }
+
+  for (final (label, theme) in [
+    ('dark', AppTheme.themeData(AppThemeType.dark)),
+    ('light', AppTheme.themeData(AppThemeType.light)),
+  ]) {
+    final colors = colorsOf(theme);
+
+    testWidgets('hero digits turn error colour and unit stays muted ($label)', (
+      tester,
+    ) async {
+      final controller = TextEditingController(text: '12500');
+      addTearDown(controller.dispose);
+
+      Future<void> pump({
+        String? error,
+        bool hasError = false,
+        bool readOnly = false,
+      }) => tester.pumpWidget(
+        wrap(
+          theme: theme,
+          child: BullAmountInput(
+            hero: true,
+            canonicalUnit: BitcoinUnit.sats,
+            amountController: controller,
+            error: error,
+            hasError: hasError,
+            readOnly: readOnly,
+          ),
+        ),
+      );
+
+      await pump();
+      final normalField = tester.widget<TextField>(find.byType(TextField));
+      expect(normalField.style?.color, colors.text);
+      final normalUnit = tester.widget<Text>(find.text('sats'));
+      expect(normalUnit.style?.color, colors.textMuted);
+      final normalFieldRect = tester.getRect(find.byType(TextField));
+      final normalUnitRect = tester.getRect(find.text('sats'));
+
+      await pump(error: 'Exceeds balance');
+      final errorField = tester.widget<TextField>(find.byType(TextField));
+      expect(errorField.style?.color, colors.error);
+      final errorUnit = tester.widget<Text>(find.text('sats'));
+      expect(errorUnit.style?.color, colors.textMuted);
+      expect(find.text('Exceeds balance'), findsOneWidget);
+
+      await pump(hasError: true);
+      final flagField = tester.widget<TextField>(find.byType(TextField));
+      expect(flagField.style?.color, colors.error);
+      expect(tester.getRect(find.byType(TextField)), normalFieldRect);
+      expect(tester.getRect(find.text('sats')), normalUnitRect);
+
+      await pump(error: 'Fixed amount too high', readOnly: true);
+      final readOnlyField = tester.widget<TextField>(find.byType(TextField));
+      expect(readOnlyField.style?.color, colors.error);
+    });
+
+    testWidgets(
+      'boxed framed digits turn error colour and unit stays muted ($label)',
+      (tester) async {
+        final controller = TextEditingController(text: '50000');
+        addTearDown(controller.dispose);
+
+        Future<void> pump({String? error}) => tester.pumpWidget(
+          wrap(
+            theme: theme,
+            child: BullAmountInput(
+              framed: true,
+              canonicalUnit: BitcoinUnit.sats,
+              amountController: controller,
+              error: error,
+            ),
+          ),
+        );
+
+        await pump();
+        final normalField = tester.widget<TextField>(find.byType(TextField));
+        expect(normalField.style?.color, colors.text);
+        final normalUnit = tester.widget<Text>(find.text('SATS'));
+        expect(normalUnit.style?.color, colors.textMuted);
+        final normalDigitsRect = tester.getRect(find.byType(EditableText));
+        final normalUnitRect = tester.getRect(find.text('SATS'));
+
+        await pump(error: 'Below minimum');
+        final errorField = tester.widget<TextField>(find.byType(TextField));
+        expect(errorField.style?.color, colors.error);
+        final errorUnit = tester.widget<Text>(find.text('SATS'));
+        expect(errorUnit.style?.color, colors.textMuted);
+        expect(find.text('Below minimum'), findsOneWidget);
+        expect(tester.getRect(find.byType(EditableText)), normalDigitsRect);
+        expect(tester.getRect(find.text('SATS')), normalUnitRect);
+      },
+    );
+  }
+
+  testWidgets('empty placeholder keeps muted hint style even in error', (
+    tester,
+  ) async {
+    final theme = AppTheme.themeData(AppThemeType.dark);
+    final colors = colorsOf(theme);
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      wrap(
+        theme: theme,
+        child: BullAmountInput(
+          hero: true,
+          canonicalUnit: BitcoinUnit.sats,
+          amountController: controller,
+          error: 'Amount required',
+        ),
+      ),
+    );
+
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.style?.color, colors.error);
+    expect(field.decoration?.hintStyle?.color, colors.textMuted);
+  });
+
+  testWidgets('missing-price error turns fiat digits red', (tester) async {
+    final theme = AppTheme.themeData(AppThemeType.dark);
+    final colors = colorsOf(theme);
+    final controller = TextEditingController(text: '100');
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      wrap(
+        theme: theme,
+        child: BullAmountInput(
+          hero: true,
+          canonicalUnit: BitcoinUnit.sats,
+          amountController: controller,
+          initialCurrencyCode: 'CAD',
+          currencies: const [BullAmountCurrency(code: 'CAD', decimals: 2)],
+        ),
+      ),
+    );
+
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.style?.color, colors.error);
+  });
+}

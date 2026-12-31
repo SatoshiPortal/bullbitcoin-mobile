@@ -100,12 +100,15 @@ final class _ArkBoardAmountPageState extends State<ArkBoardAmountPage> {
         widget;
     final loc = arkLocalizationsOf(context);
     final keyboard = _keyboard;
+    final hasAmountError =
+        data.issue != null || data.amountError != null || data.minimumMissed;
     final field = BullAmountInput(
       key: const ValueKey('ark-board-draft'),
       hero: true,
       canonicalUnit: BitcoinUnit.sats,
       amountController: _amount,
       readOnly: data.inputDisabled,
+      hasError: hasAmountError,
       amountEquivalent: fiat?.text(context) ?? '',
       onEntryChanged: (entry) {
         if (entry.isEdit) onEdit(entry.sats?.toString() ?? '');
