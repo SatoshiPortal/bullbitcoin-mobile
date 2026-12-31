@@ -83,7 +83,9 @@ class _ReplaceByFeeHomeViewState extends State<ReplaceByFeeHomeView> {
                         .satPerVbyte
                         .toStringAsFixed(2)
                         .replaceFirst(RegExp(r'\.?0+$'), ''),
-                    minimumRate: prefill.satPerVbyte.toStringAsFixed(2),
+                    minimumRate:
+                        NetworkFeeRelayPolicy.minimumEditableSatPerVbyte(floor)
+                            .toStringAsFixed(2),
                     selected: customSelected,
                     focusNode: _feeNode,
                     previewFor: (input) {

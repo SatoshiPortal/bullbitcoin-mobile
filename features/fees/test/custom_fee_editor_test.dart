@@ -72,6 +72,17 @@ void main() {
     expect(focus.hasFocus, isFalse);
   });
 
+  testWidgets('custom fee editor submits a comma decimal as the same rate', (
+    tester,
+  ) async {
+    final values = <String>[];
+    await tester.pumpWidget(shell(editor(submit: values.add)));
+    await tester.enterText(find.byType(TextField), '2,50');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    expect(values, ['2.50']);
+  });
+
   testWidgets('Done on the iOS keyboard bar applies the value', (tester) async {
     tester.view.viewInsets = const FakeViewPadding(bottom: 300);
     addTearDown(tester.view.resetViewInsets);

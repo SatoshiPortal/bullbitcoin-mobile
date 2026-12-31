@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:flutter/services.dart';
 
 /// Shared numeric editor for a custom fee. The caller owns validation and commit.
 class CustomFeeInput extends StatelessWidget {
@@ -30,6 +31,7 @@ class CustomFeeInput extends StatelessWidget {
     focusNode: focusNode,
     onChanged: onChanged,
     onlyNumbers: true,
+    inputFormatters: const [_DecimalCommaFormatter()],
     maxLines: 1,
     style: context.bullType.body,
     suffixText: unit,
@@ -38,4 +40,19 @@ class CustomFeeInput extends StatelessWidget {
     onDone: onDone,
     onEditingComplete: onEditingComplete,
   );
+}
+
+final class _DecimalCommaFormatter extends TextInputFormatter {
+  const _DecimalCommaFormatter();
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    if (newValue.composing.isValid && !newValue.composing.isCollapsed) {
+      return newValue;
+    }
+    return newValue.copyWith(text: newValue.text.replaceAll(',', '.'));
+  }
 }

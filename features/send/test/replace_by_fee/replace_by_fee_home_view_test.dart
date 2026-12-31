@@ -35,6 +35,87 @@ void main() {
     registerFallbackValue(BitcoinNetwork.mainnet);
   });
 
+  const thresholdTx = (
+    walletId: 'w1',
+    txId: 'rounding-threshold',
+    network: BitcoinNetwork.mainnet,
+    feeSat: 106,
+    vsize: 100,
+  );
+
+  Future<_SeededReplaceByFeeCubit> mountThreshold(WidgetTester tester) async {
+    const fastest = FeeEntity(
+      type: FeeType.fastest,
+      feeRate: RelativeFee(1000),
+    );
+    final cubit =
+        _SeededReplaceByFeeCubit(
+          originalTransaction: thresholdTx,
+          bumpFeeUsecase: _MockBumpFeeUsecase(),
+        )..emit(
+          const ReplaceByFeeState(fastestFeeRate: fastest, newFeeRate: fastest),
+        );
+    addTearDown(cubit.close);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.light),
+        localizationsDelegates: [
+          bullUiLocalizationsDelegate,
+          ...SendLocalizations.localizationsDelegates,
+        ],
+        home: BlocProvider<ReplaceByFeeCubit>.value(
+          value: cubit,
+          child: const ReplaceByFeeHomeView(tx: thresholdTx),
+        ),
+      ),
+    );
+    await tester.tap(find.text('CUSTOM FEE'));
+    await tester.pumpAndSettle();
+    return cubit;
+  }
+
+  for (final paste in [false, true]) {
+    testWidgets('RBF accepts a ${paste ? 'pasted' : 'typed'} decimal comma', (
+      tester,
+    ) async {
+      final cubit = await mountThreshold(tester);
+      final editor = find.byType(EditableText);
+      if (paste) {
+        await tester.enterText(editor, '2,50');
+      } else {
+        await tester.enterText(editor, '');
+        for (final text in ['2', '2,', '2,5', '2,50']) {
+          tester.testTextInput.updateEditingValue(
+            TextEditingValue(
+              text: text,
+              selection: TextSelection.collapsed(offset: text.length),
+            ),
+          );
+          await tester.pump();
+        }
+      }
+      await tester.pumpAndSettle();
+      expect(cubit.state.customFeeBelowFloor, isFalse);
+      expect(cubit.state.newFeeRate?.feeRate, const RelativeFee(625));
+    });
+  }
+
+  testWidgets('RBF announces the first accepted two-decimal fee rate', (
+    tester,
+  ) async {
+    final cubit = await mountThreshold(tester);
+    final editor = find.byType(EditableText);
+    await tester.enterText(editor, '2.06');
+    await tester.pumpAndSettle();
+    expect(cubit.state.customFeeBelowFloor, isTrue);
+    expect(find.text('Minimum 2.07 sat/vB.'), findsOneWidget);
+
+    await tester.enterText(editor, '2.07');
+    await tester.pumpAndSettle();
+    expect(cubit.state.customFeeBelowFloor, isFalse);
+    expect(cubit.state.newFeeRate?.feeRate, const RelativeFee(518));
+  });
+
   testWidgets('ReplaceByFeeHomeView mounts shared ReplaceByFeePage', (
     tester,
   ) async {

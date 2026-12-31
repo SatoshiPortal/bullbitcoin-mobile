@@ -37,6 +37,7 @@ class BullInputText extends StatefulWidget {
     this.onlyPaste = false,
     this.onlyNumbers = false,
     this.digitsOnly = false,
+    this.inputFormatters = const [],
     this.suffixText,
     this.suffixStyle,
     this.obscure = false,
@@ -115,6 +116,9 @@ class BullInputText extends StatefulWidget {
 
   /// When true, shows a decimal numeric keyboard.
   final bool onlyNumbers;
+
+  /// Extra input rules owned by the caller.
+  final List<TextInputFormatter> inputFormatters;
 
   /// Restrict input to integer digits only. Unlike [onlyNumbers], this rejects
   /// the decimal point, so keep [onlyNumbers] for decimal amount fields.
@@ -259,6 +263,7 @@ class _BullInputTextState extends State<BullInputText> {
         if (widget.maxLength != null)
           LengthLimitingTextInputFormatter(widget.maxLength),
         if (widget.digitsOnly) FilteringTextInputFormatter.digitsOnly,
+        ...widget.inputFormatters,
       ],
       obscureText: widget.obscure,
       obscuringCharacter: widget.onlyNumbers ? 'x' : '*',
