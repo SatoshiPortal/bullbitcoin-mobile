@@ -465,7 +465,7 @@ void main() {
           repository: repo,
         ),
         foregroundChanges: foreground.stream,
-        initiallyForeground: true,
+        isForeground: () => true,
       )..start();
     });
 

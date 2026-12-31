@@ -43,6 +43,7 @@ class SpTipWatcher {
   final SyncSpWalletUsecase _syncSpWalletUsecase;
   final WatchSpNotificationLogUsecase _watchSpNotificationLogUsecase;
   final Stream<bool> _foregroundChanges;
+  final bool Function() _isForeground;
 
   StreamSubscription<SilentUpdate>? _subscription;
   StreamSubscription<SpNotifLogLine>? _notificationSubscription;
@@ -50,7 +51,7 @@ class SpTipWatcher {
   Timer? _retry;
   int _attempts = 0;
   int _syncFailures = 0;
-  bool _foreground;
+  bool _foreground = false;
   int? _lastHandledTip;
 
   SpTipWatcher({
@@ -58,10 +59,12 @@ class SpTipWatcher {
     required this._syncSpWalletUsecase,
     required this._watchSpNotificationLogUsecase,
     required this._foregroundChanges,
-    required bool initiallyForeground,
-  }) : _foreground = initiallyForeground;
+    required this._isForeground,
+  });
 
   void start() {
+    // Read on every start: a stopped watcher does not hear the app come back.
+    if (_foregroundSubscription == null) _foreground = _isForeground();
     _subscription ??= _watchSpUpdatesUsecase.execute().listen(_onUpdate);
     _notificationSubscription ??= _watchSpNotificationLogUsecase
         .execute()

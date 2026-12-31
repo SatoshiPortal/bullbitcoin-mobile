@@ -30,8 +30,10 @@ void main() {
   late _MockWatchSpNotificationLogUsecase notificationUsecase;
   late _MockSyncSpWalletUsecase syncUsecase;
   late SpTipWatcher watcher;
+  late bool isForeground;
 
   setUp(() {
+    isForeground = true;
     updates = StreamController<SilentUpdate>.broadcast();
     notificationLog = StreamController<SpNotifLogLine>.broadcast();
     foreground = StreamController<bool>.broadcast();
@@ -51,7 +53,7 @@ void main() {
       syncSpWalletUsecase: syncUsecase,
       watchSpNotificationLogUsecase: notificationUsecase,
       foregroundChanges: foreground.stream,
-      initiallyForeground: true,
+      isForeground: () => isForeground,
     );
   });
 
@@ -116,6 +118,24 @@ void main() {
     await emit(const SilentChainTipChanged(900000));
 
     verify(() => syncUsecase.execute()).called(3);
+  });
+
+  // Ending the app session in the background stops the watcher. The app is in
+  // front again before the user unlocks it, which starts the watcher again.
+  test('one stopped in the background syncs once started in front', () async {
+    watcher.start();
+    foreground.add(false);
+    await Future<void>.delayed(Duration.zero);
+    isForeground = false;
+    await watcher.dispose();
+    foreground.add(true);
+    isForeground = true;
+    await Future<void>.delayed(Duration.zero);
+
+    watcher.start();
+    await emit(const SilentSetupChanged());
+
+    verify(() => syncUsecase.execute()).called(1);
   });
 
   test('a session that opens in the background does not sync', () async {

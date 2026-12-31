@@ -273,7 +273,7 @@ abstract final class SilentGraph {
         syncSpWalletUsecase: locator<SyncSpWalletUsecase>(),
         watchSpNotificationLogUsecase: locator<WatchSpNotificationLogUsecase>(),
         foregroundChanges: _foregroundChanges(),
-        initiallyForeground: _isForegroundNow(),
+        isForeground: _isForegroundNow,
       ),
     );
     locator.registerLazySingleton<SpElectrumReconnectWatcher>(
@@ -283,7 +283,7 @@ abstract final class SilentGraph {
         lifecycleStates: _appLifecycleStates(),
         // Null before the first lifecycle event: the app is starting in the
         // foreground.
-        initialLifecycleState:
+        lifecycleState: () =>
             WidgetsBinding.instance.lifecycleState ?? AppLifecycleState.resumed,
       ),
     );
