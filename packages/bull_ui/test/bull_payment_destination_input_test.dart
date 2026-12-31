@@ -18,11 +18,13 @@ void main() {
     ValueChanged<String>? onChanged,
     VoidCallback? onScan,
     ValueChanged<String>? onCommitted,
+    ValueChanged<String>? onDraftChanged,
   }) => wrapWithTheme(
     BullPaymentDestinationInput(
       value: value,
       onChanged: onChanged ?? (_) {},
       onCommitted: onCommitted,
+      onDraftChanged: onDraftChanged,
       label: label,
       hint: 'Address',
       scanLabel: 'Scan',
@@ -76,6 +78,31 @@ void main() {
       FocusManager.instance.primaryFocus?.context?.widget,
       isNot(isA<EditableText>()),
     );
+  });
+
+  testWidgets('echoing each draft cannot consume its eventual commit', (
+    tester,
+  ) async {
+    var draft = '';
+    final commits = <String>[];
+    await tester.pumpWidget(
+      StatefulBuilder(
+        builder: (_, setState) => field(
+          value: draft,
+          onDraftChanged: (text) => setState(() => draft = text),
+          onCommitted: commits.add,
+        ),
+      ),
+    );
+    await tester.tap(find.byType(EditableText));
+    await tester.pump();
+    await typeText(tester, 'fixture');
+    await tester.pump();
+    expect(draft, 'fixture');
+    expect(commits, isEmpty);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    expect(commits, ['fixture']);
   });
 
   testWidgets('commit mode keeps typed text when the host rebuilds', (

@@ -799,6 +799,8 @@ abstract final class AtlasFixtureVariants {
       'amount-ready': 'Amount ready',
       'amount-large': 'Large amount',
       'amount-rejected': 'Amount rejected',
+      'amount-over-balance': 'Over the balance',
+      'amount-unavailable': 'Quote unavailable',
       'amount-minimum': 'Amount at the minimum',
       'review': 'Review',
       'review-large': 'Review of the large amount',

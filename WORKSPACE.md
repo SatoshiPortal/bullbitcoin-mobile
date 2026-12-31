@@ -424,6 +424,7 @@ flowchart TD
   pkg_bitcoin_price --> pkg_bitcoin_price_pages
   pkg_btc_map --> pkg_btc_map_pages
   pkg_bull_ark --> pkg_ark_pages
+  pkg_bull_ark --> pkg_send_pages
   pkg_bull_exchange --> pkg_exchange_pages
   pkg_bull_logs --> pkg_logs_pages
   pkg_bull_recoverbull --> pkg_recoverbull_pages

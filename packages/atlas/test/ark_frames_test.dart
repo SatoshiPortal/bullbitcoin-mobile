@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:send_pages/send_pages.dart'
+    show SendAddressInput, SendDestinationError, SendPaymentPage;
 
 import 'ark_frame_checks.dart';
 import 'refresh_frame_checks.dart';
@@ -45,6 +47,7 @@ void main() {
       25000,
       99960,
       100000,
+      demoArkPaymentOverBalance,
       250000,
       300000,
     ]) {
@@ -326,25 +329,34 @@ void main() {
   ) async {
     _mockClipboard(tester, initial: demoArkAddress);
     final selected = await mountArkVariant(tester, 'ark-pay');
-    ArkPaymentPage payment() => tester.widget(find.byType(ArkPaymentPage));
-    expect(payment().data.destination, isEmpty);
+    SendPaymentPage payment() => tester.widget(find.byType(SendPaymentPage));
+    SendAddressInput recipient() =>
+        tester.widget(find.byType(SendAddressInput));
+    expect(recipient().value, isEmpty);
     expect(tester.widget<BullButton>(_button('Continue')).disabled, isTrue);
     await _pasteDestination(tester);
     expect(selected['ark-pay'], 'address-filled');
-    expect(payment().data.destination, demoArkAddress);
+    expect(recipient().value, demoArkAddress);
+    expect(recipient().recognised, isTrue);
     await tester.tap(_button('Continue'));
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'amount');
-    expect(payment().data.step, ArkPaymentPageStep.amount);
-    expect(tester.widget<BullButton>(_button('Continue')).disabled, isTrue);
+    expect(payment().recipientReady, isTrue);
+    expect(tester.widget<BullButton>(_button('Next')).disabled, isTrue);
     await tester.enterText(find.byType(EditableText), '25000');
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'amount-ready');
     expect(find.text('≈ 25.00 USD'), findsOneWidget);
-    await tester.tap(_button('Continue'));
+    await tester.tap(_button('Next'));
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'review');
-    expect(payment().data.destination, demoArkAddress);
+    expect(find.byType(ArkPaymentReviewPage), findsOneWidget);
+    expect(
+      tester
+          .widget<ArkReviewAddressRow>(find.byType(ArkReviewAddressRow))
+          .address,
+      demoArkAddress,
+    );
     expect(find.text('−25,040 sats'), findsOneWidget);
   });
 
@@ -360,7 +372,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'amount-large');
     expect(find.text('≈ 100.00 USD'), findsOneWidget);
-    await tester.tap(_button('Continue'));
+    await tester.tap(_button('Next'));
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'review-large');
     expect(find.text('−100,040 sats'), findsOneWidget);
@@ -390,13 +402,13 @@ void main() {
     await _pasteDestination(tester);
     expect(selected['ark-pay'], 'address-invalid');
     expect(
-      tester.widget<ArkPaymentPage>(find.byType(ArkPaymentPage)).data.failure,
-      isNotNull,
+      tester.widget<SendAddressInput>(find.byType(SendAddressInput)).error,
+      SendDestinationError.invalid,
     );
     expect(tester.widget<BullButton>(_button('Continue')).disabled, isTrue);
   });
 
-  testWidgets('Ark payment rejects 329 sats and accepts 330 sats', (
+  testWidgets('Ark payment rejects low or over-balance amounts', (
     tester,
   ) async {
     final selected = await mountArkVariant(
@@ -404,25 +416,32 @@ void main() {
       'ark-pay',
       variant: 'amount',
     );
-    ArkPaymentPage payment() => tester.widget(find.byType(ArkPaymentPage));
+    SendPaymentPage payment() => tester.widget(find.byType(SendPaymentPage));
+    await tester.enterText(
+      find.byType(EditableText),
+      '$demoArkPaymentOverBalance',
+    );
+    await tester.pumpAndSettle();
+    expect(selected['ark-pay'], 'amount-over-balance');
+    expect(payment().externalIssue?.concernsAmount, isTrue);
     await tester.enterText(find.byType(EditableText), '329');
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'amount-rejected');
-    expect(payment().data.input, '329');
-    expect(payment().data.failure, isNotNull);
-    await tester.tap(_button('Continue'));
+    expect(payment().amount.controller.text, '329');
+    expect(payment().externalIssue?.concernsAmount, isTrue);
+    await tester.tap(_button('Next'));
     await tester.pumpAndSettle();
-    expect(payment().data.step, ArkPaymentPageStep.amount);
+    expect(payment().recipientReady, isTrue);
     expect(selected['ark-pay'], 'amount-rejected');
     await tester.enterText(find.byType(EditableText), '330');
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'amount-minimum');
-    expect(payment().data.failure, isNull);
+    expect(payment().externalIssue, isNull);
     expect(find.text('≈ 0.33 USD'), findsOneWidget);
-    await tester.tap(_button('Continue'));
+    await tester.tap(_button('Next'));
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'review-minimum');
-    expect(payment().data.step, ArkPaymentPageStep.review);
+    expect(find.byType(ArkPaymentReviewPage), findsOneWidget);
     expect(find.text('−370 sats'), findsOneWidget);
   });
 
@@ -434,23 +453,23 @@ void main() {
       'ark-pay',
       variant: 'review',
     );
-    ArkPaymentPage payment() => tester.widget(find.byType(ArkPaymentPage));
-    expect(payment().data.step, ArkPaymentPageStep.review);
+    SendPaymentPage payment() => tester.widget(find.byType(SendPaymentPage));
+    expect(find.byType(ArkPaymentReviewPage), findsOneWidget);
     expect(find.text('−25,040 sats'), findsOneWidget);
     expect(find.byType(ArkReviewAddressRow), findsOneWidget);
     await tester.tap(_button('Confirm'));
     await tester.pumpAndSettle();
-    expect(_path(tester, ArkPaymentPage), '/ark/pay');
-    expect(payment().data.step, ArkPaymentPageStep.review);
+    expect(_path(tester, ArkPaymentReviewPage), '/ark/pay');
+    expect(find.byType(ArkPaymentReviewPage), findsOneWidget);
     expect(find.text('Atlas fixture only'), findsNothing);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'amount-ready');
-    expect(payment().data.step, ArkPaymentPageStep.amount);
+    expect(payment().recipientReady, isTrue);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'address-filled');
-    expect(payment().data.step, ArkPaymentPageStep.address);
+    expect(payment().recipientReady, isFalse);
   });
 
   testWidgets('Ark payment review copies an invoice destination', (

@@ -18,6 +18,7 @@ class BullPaymentDestinationInput extends StatefulWidget {
     required this.value,
     required this.onChanged,
     this.onCommitted,
+    this.onDraftChanged,
     this.label,
     this.attachTop = false,
     required this.hint,
@@ -42,6 +43,9 @@ class BullPaymentDestinationInput extends StatefulWidget {
   /// every keystroke. System paste, scan and clear
   /// still report at once.
   final ValueChanged<String>? onCommitted;
+
+  /// Observes native typing before commitment, without replacing the field.
+  final ValueChanged<String>? onDraftChanged;
   final String? label;
 
   /// Connects under a transfer card using a top hairline and bottom-only corners.
@@ -111,6 +115,10 @@ class _BullPaymentDestinationInputState
   /// Typing waits for the user to leave the field, but a paste from the
   /// keyboard or the system menu is reported at once.
   void _onTyped(String text) {
+    if (widget.onDraftChanged case final observe?) {
+      _committed ??= widget.value;
+      observe(text);
+    }
     final onCommitted = widget.onCommitted;
     if (onCommitted == null || _lastInserted <= 1) return;
     _replacing(() => onCommitted(text))();
@@ -145,8 +153,13 @@ class _BullPaymentDestinationInputState
   @override
   void didUpdateWidget(covariant BullPaymentDestinationInput oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.value != oldWidget.value) _committed = null;
-    if (_focus.hasFocus && widget.onCommitted != null) return;
+    final editing = _focus.hasFocus && widget.onCommitted != null;
+    final echoedDraft =
+        editing &&
+        widget.onDraftChanged != null &&
+        widget.value == _controller.text;
+    if (!echoedDraft && widget.value != oldWidget.value) _committed = null;
+    if (editing) return;
     if (_controller.text != widget.value) {
       _controller.value = TextEditingValue(
         text: widget.value,

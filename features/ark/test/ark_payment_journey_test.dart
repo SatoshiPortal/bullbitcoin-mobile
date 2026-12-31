@@ -20,7 +20,7 @@ void main() {
   ) async {
     final rig = PaymentRig();
     await tester.pumpWidget(app(page(rig)));
-    expect(find.byKey(const ValueKey('ark-payment-address')), findsOneWidget);
+    expect(find.byType(BullPaymentDestinationInput), findsOneWidget);
     // Without a camera, scanning explains why and keeps manual entry.
     scanAction(tester)();
     await frame(tester);
@@ -33,8 +33,8 @@ void main() {
     await frame(tester);
     action(tester, 'Continue').onPressed();
     await frame(tester);
-    expect(find.byKey(const ValueKey('ark-payment-address')), findsNothing);
-    expect(find.byKey(const ValueKey('ark-payment-amount')), findsOneWidget);
+    expect(find.byType(BullPaymentDestinationInput), findsNothing);
+    expect(find.byType(BullAmountInput), findsOneWidget);
     expect(rig.client.calls, isEmpty);
     staleAddress('old-screen');
     input(tester, 1).onChanged('1000');

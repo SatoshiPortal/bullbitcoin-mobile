@@ -45,6 +45,7 @@ const demoArkPaymentFee = 40;
 const demoArkPaymentDebit = 25040;
 const demoArkPaymentLargeAmount = 100000;
 const demoArkPaymentLargeDebit = 100040;
+const demoArkPaymentOverBalance = 175000;
 const demoArkPaymentMinimumDebit = 370;
 
 /// Today at [hour]:[minute], so a fixture movement reads as Today.
@@ -74,6 +75,7 @@ const _demoArkFiat = <int, double>{
   25000: 25,
   99960: 99.96,
   100000: 100,
+  demoArkPaymentOverBalance: 175,
   250000: 250,
   300000: 300,
 };

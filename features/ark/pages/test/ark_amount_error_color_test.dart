@@ -7,53 +7,6 @@ import 'ark_test_app.dart';
 
 void main() {
   testWidgets(
-    'ark payment turns digits red only for amount failures, not general failures',
-    (tester) async {
-      ArkPaymentPage buildPage(ArkRequestFailure failure) => ArkPaymentPage(
-        data: ArkPaymentData(
-          step: ArkPaymentPageStep.amount,
-          editable: true,
-          unavailable: false,
-          scanFailed: false,
-          failure: failure,
-          input: '500000',
-          destination: 'ark-demo',
-          balanceSats: BigInt.from(200000),
-          hidden: false,
-        ),
-        fiat: null,
-        review: const [],
-        onBack: () {},
-        onRetry: () {},
-        onScan: () {},
-        onContinue: () {},
-        onAddress: (_) {},
-        onAmount: (_) {},
-      );
-
-      await mountArk(
-        tester,
-        buildPage(
-          const ArkRequestFailed('Insufficient balance', isAmountError: true),
-        ),
-      );
-      var field = tester.widget<TextField>(find.byType(TextField));
-      var context = tester.element(find.byType(TextField));
-      expect(field.style?.color, context.bull.error);
-      expect(find.text('Insufficient balance'), findsOneWidget);
-
-      await mountArk(
-        tester,
-        buildPage(const ArkRequestFailed('Server unreachable')),
-      );
-      field = tester.widget<TextField>(find.byType(TextField));
-      context = tester.element(find.byType(TextField));
-      expect(field.style?.color, context.bull.text);
-      expect(find.text('Server unreachable'), findsOneWidget);
-    },
-  );
-
-  testWidgets(
     'ark board turns digits red only for amount issues, not general failures',
     (tester) async {
       ArkBoardAmountPage buildPage({

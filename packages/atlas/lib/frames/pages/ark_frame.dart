@@ -6,13 +6,22 @@ import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/atlas_refresh_delay.dart';
+import 'package:atlas/viewer/atlas_amount_preview.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:send_pages/send_pages.dart'
+    show
+        SendAddressInput,
+        SendDestinationError,
+        SendDestinationKind,
+        SendPaymentPage;
+
+enum _PayStep { address, amount, review }
 
 /// What each variant of the payment route shows and where it leads: the step,
 /// the destination and amount, what the review debits, whether Ark refused the
 /// request, the variant a continue moves to and the one a back returns to.
 typedef _Pay = ({
-  ArkPaymentPageStep step,
+  _PayStep step,
   String destination,
   int sats,
   int debit,
@@ -23,7 +32,7 @@ typedef _Pay = ({
 
 const _pays = <String, _Pay>{
   'address': (
-    step: ArkPaymentPageStep.address,
+    step: _PayStep.address,
     destination: '',
     sats: 0,
     debit: 0,
@@ -32,7 +41,7 @@ const _pays = <String, _Pay>{
     back: null,
   ),
   'address-filled': (
-    step: ArkPaymentPageStep.address,
+    step: _PayStep.address,
     destination: demoArkAddress,
     sats: 0,
     debit: 0,
@@ -41,7 +50,7 @@ const _pays = <String, _Pay>{
     back: null,
   ),
   'address-invoice': (
-    step: ArkPaymentPageStep.address,
+    step: _PayStep.address,
     destination: demoArkInvoice25000,
     sats: 0,
     debit: 0,
@@ -50,8 +59,8 @@ const _pays = <String, _Pay>{
     back: null,
   ),
   'address-invalid': (
-    step: ArkPaymentPageStep.address,
-    destination: '',
+    step: _PayStep.address,
+    destination: 'not-an-address',
     sats: 0,
     debit: 0,
     refused: true,
@@ -59,7 +68,7 @@ const _pays = <String, _Pay>{
     back: null,
   ),
   'amount': (
-    step: ArkPaymentPageStep.amount,
+    step: _PayStep.amount,
     destination: demoArkAddress,
     sats: 0,
     debit: 0,
@@ -68,7 +77,7 @@ const _pays = <String, _Pay>{
     back: 'address-filled',
   ),
   'amount-ready': (
-    step: ArkPaymentPageStep.amount,
+    step: _PayStep.amount,
     destination: demoArkAddress,
     sats: demoArkPaymentAmount,
     debit: 0,
@@ -77,7 +86,7 @@ const _pays = <String, _Pay>{
     back: 'address-filled',
   ),
   'amount-large': (
-    step: ArkPaymentPageStep.amount,
+    step: _PayStep.amount,
     destination: demoArkAddress,
     sats: demoArkPaymentLargeAmount,
     debit: 0,
@@ -86,7 +95,7 @@ const _pays = <String, _Pay>{
     back: 'address-filled',
   ),
   'amount-minimum': (
-    step: ArkPaymentPageStep.amount,
+    step: _PayStep.amount,
     destination: demoArkAddress,
     sats: demoArkMinimumNet,
     debit: 0,
@@ -95,7 +104,7 @@ const _pays = <String, _Pay>{
     back: 'address-filled',
   ),
   'amount-rejected': (
-    step: ArkPaymentPageStep.amount,
+    step: _PayStep.amount,
     destination: demoArkAddress,
     sats: demoArkPaymentRejectedAmount,
     debit: 0,
@@ -103,8 +112,26 @@ const _pays = <String, _Pay>{
     next: 'amount-rejected',
     back: 'address-filled',
   ),
+  'amount-over-balance': (
+    step: _PayStep.amount,
+    destination: demoArkAddress,
+    sats: demoArkPaymentOverBalance,
+    debit: 0,
+    refused: true,
+    next: 'amount-over-balance',
+    back: 'address-filled',
+  ),
+  'amount-unavailable': (
+    step: _PayStep.amount,
+    destination: demoArkAddress,
+    sats: demoArkPaymentAmount,
+    debit: 0,
+    refused: true,
+    next: 'amount-unavailable',
+    back: 'address-filled',
+  ),
   'review': (
-    step: ArkPaymentPageStep.review,
+    step: _PayStep.review,
     destination: demoArkAddress,
     sats: demoArkPaymentAmount,
     debit: demoArkPaymentDebit,
@@ -113,7 +140,7 @@ const _pays = <String, _Pay>{
     back: 'amount-ready',
   ),
   'review-large': (
-    step: ArkPaymentPageStep.review,
+    step: _PayStep.review,
     destination: demoArkAddress,
     sats: demoArkPaymentLargeAmount,
     debit: demoArkPaymentLargeDebit,
@@ -122,7 +149,7 @@ const _pays = <String, _Pay>{
     back: 'amount-large',
   ),
   'review-minimum': (
-    step: ArkPaymentPageStep.review,
+    step: _PayStep.review,
     destination: demoArkAddress,
     sats: demoArkMinimumNet,
     debit: demoArkPaymentMinimumDebit,
@@ -131,7 +158,7 @@ const _pays = <String, _Pay>{
     back: 'amount-minimum',
   ),
   'review-invoice': (
-    step: ArkPaymentPageStep.review,
+    step: _PayStep.review,
     destination: demoArkInvoice25000,
     sats: demoArkPaymentAmount,
     debit: demoArkPaymentDebit,
@@ -153,6 +180,7 @@ const _typedPayAmounts = {
   '': 'amount',
   '$demoArkPaymentAmount': 'amount-ready',
   '$demoArkPaymentLargeAmount': 'amount-large',
+  '$demoArkPaymentOverBalance': 'amount-over-balance',
   '$demoArkMinimumNet': 'amount-minimum',
   '$demoArkPaymentRejectedAmount': 'amount-rejected',
 };
@@ -550,52 +578,111 @@ class ArkFrame extends StatelessWidget {
     final pay =
         _pays[variant] ?? (throw StateError('no ark-pay variant $variant'));
     final shown = pay.sats == 0 ? '' : pay.sats.toString();
+    final wallet = AtlasWalletScope.of(context);
+    final loc = arkLocalizationsOf(context);
+    void back() => switch (pay.back) {
+      final back? => select(back),
+      null => AtlasLink.back(context),
+    };
+    final next = pay.next;
+    final onContinue = next == null ? null : () => select(next);
     return PopScope(
       canPop: pay.back == null,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) select(pay.back ?? 'address');
       },
-      child: ArkPaymentPage(
-        data: ArkPaymentData(
-          step: pay.step,
-          editable: pay.step != ArkPaymentPageStep.review,
-          unavailable: false,
-          scanFailed: false,
-          failure: pay.refused ? const ArkRequestRejected() : null,
-          input: shown,
-          destination: pay.destination,
-          balanceSats: demoArkVtxoSats,
-          hidden: AtlasWalletScope.of(context).hideAmounts,
-        ),
-        fiat: pay.sats == 0 ? null : demoArkFiatValue(pay.sats),
-        review: pay.step == ArkPaymentPageStep.review
-            ? _paymentReview(context, pay)
-            : const [],
-        onBack: () => switch (pay.back) {
-          final back? => select(back),
-          null => AtlasLink.back(context),
-        },
-        onRetry: () => select(pay.back ?? 'address'),
-        onScan: () {},
-        onAddress: (value) {
-          if (value != pay.destination) {
-            select(
-              value.isEmpty
-                  ? 'address'
-                  : _typedAddresses[value] ?? 'address-invalid',
-            );
-          }
-        },
-        onAmount: (value) {
-          if (_typedPayAmounts[value] case final next? when value != shown) {
-            select(next);
-          }
-        },
-        onContinue: switch (pay.next) {
-          final next? => () => select(next),
-          null => null,
-        },
-      ),
+      child: pay.step == _PayStep.review
+          ? ArkPaymentReviewPage(
+              review: _paymentReview(context, pay),
+              onBack: back,
+              onRetry: () => select(pay.back ?? 'address'),
+              onConfirm: onContinue,
+            )
+          : AtlasAmountPreview(
+              key: ValueKey(variant),
+              initialSat: pay.sats == 0 ? null : pay.sats,
+              editable: true,
+              builder: (controller) => SendPaymentPage(
+                recipient: SendAddressInput(
+                  value: pay.destination,
+                  enabled: true,
+                  recognised: !pay.refused && pay.destination.isNotEmpty,
+                  kind: pay.destination == demoArkInvoice25000
+                      ? SendDestinationKind.lightningInvoice
+                      : SendDestinationKind.ark,
+                  amountSat: pay.destination == demoArkInvoice25000
+                      ? 25000
+                      : null,
+                  error: pay.refused ? SendDestinationError.invalid : null,
+                  onScan: () {},
+                  onInput: (value) {
+                    if (value != pay.destination) {
+                      select(_typedAddresses[value] ?? 'address-invalid');
+                    }
+                  },
+                ),
+                amount: (
+                  canonicalUnit: .sats,
+                  controller:
+                      controller ??
+                      (throw StateError('Missing payment amount editor')),
+                  currencyCode: null,
+                  currencies: const [],
+                  isLiquid: false,
+                  fixedByRequest: false,
+                  issue: null,
+                  focusNode: null,
+                  onEntryChanged: (entry) {
+                    final value = entry.sats?.toString() ?? '';
+                    if (_typedPayAmounts[value] case final next?
+                        when entry.isEdit && value != shown) {
+                      select(next);
+                    }
+                  },
+                  isMax: false,
+                  maxLoading: false,
+                  maxAmountSat: null,
+                ),
+                amountEquivalent: pay.sats == 0
+                    ? ''
+                    : demoArkFiatValue(pay.sats).text(context),
+                externalIssue: switch (variant) {
+                  'amount-over-balance' => (
+                    message: loc.insufficient,
+                    concernsAmount: true,
+                  ),
+                  'amount-unavailable' => (
+                    message: loc.unavailable,
+                    concernsAmount: false,
+                  ),
+                  'amount-rejected' => (
+                    message: loc.arkInvalid,
+                    concernsAmount: true,
+                  ),
+                  _ => null,
+                },
+                recipientReady: pay.step == _PayStep.amount,
+                recipientAddress: pay.step == _PayStep.amount
+                    ? pay.destination
+                    : null,
+                balanceSat: wallet.hideAmounts ? null : demoArkVtxoSats.toInt(),
+                balanceText: wallet.hideAmounts ? loc.hiddenAmount : null,
+                walletId: null,
+                wallets: const [],
+                fixedSource: (label: loc.arkTitle, network: loc.arkTitle),
+                unit: wallet.unit,
+                onUnitChanged: (unit) => wallet.unit = unit,
+                onWalletChanged: null,
+                onBack: back,
+                onSettings: () {},
+                onMax: null,
+                maxDisabledHint: loc.arkMaxPaymentUnavailable,
+                onContinue: onContinue,
+                isBusy: false,
+                showMax: true,
+                showSettings: false,
+              ),
+            ),
     );
   }
 
@@ -610,7 +697,7 @@ class ArkFrame extends StatelessWidget {
     ),
     // The internal transfer opens Ark's payment review, not a renewal quote.
     header: _paymentReview(context, (
-      step: ArkPaymentPageStep.review,
+      step: _PayStep.review,
       destination: demoArkBitcoinAddress,
       sats: demoArkPaymentAmount,
       debit: demoArkPaymentDebit,

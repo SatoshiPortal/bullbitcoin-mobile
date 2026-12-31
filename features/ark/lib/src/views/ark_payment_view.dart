@@ -3,7 +3,15 @@ import 'dart:async';
 import 'package:ark/ark.dart';
 import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
-import 'package:primitives/primitives.dart' show Sats;
+import 'package:address_view/address_view.dart' show AddressViewer;
+import 'package:primitives/primitives.dart' show BitcoinUnit, Sats;
+import 'package:send_pages/send_pages.dart'
+    show
+        SendAddressInput,
+        SendDestinationError,
+        SendDestinationKind,
+        SendLocalizations,
+        SendPaymentPage;
 
 import '../ark_amount.dart';
 import '../ark_payment_progress_policy.dart';
@@ -53,7 +61,10 @@ class ArkPaymentView extends StatefulWidget {
 
 class _ArkPaymentViewState extends State<ArkPaymentView> {
   late String _destination;
+  String? _committedDestination;
   String _amount = '';
+  final _amountController = TextEditingController();
+  BitcoinUnit? _unit;
   late bool _amountStep;
   int _phase = 0;
   Object? _scanInFlight;
@@ -214,6 +225,7 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
     super.initState();
     unawaited(_readAnimations());
     _destination = widget.initialDestination;
+    _committedDestination = _destination;
     _amountStep = _destination.trim().isNotEmpty;
     _listen();
   }
@@ -224,7 +236,10 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
     if (!identical(oldWidget.cubit, widget.cubit)) {
       unawaited(_subscription.cancel());
       _destination = widget.initialDestination;
+      _committedDestination = _destination;
       _amount = '';
+      _amountController.clear();
+      _unit = null;
       _amountStep = _destination.trim().isNotEmpty;
       _scanIntent = null;
       _scanFailed = false;
@@ -245,6 +260,7 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
     _scanIntent = null;
     _scanInFlight = null;
     unawaited(_subscription.cancel());
+    _amountController.dispose();
     super.dispose();
   }
 
@@ -254,6 +270,7 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
     int phase,
     String value, {
     required bool destination,
+    bool committed = true,
   }) {
     if (!_owns(owner, account) ||
         phase != _phase ||
@@ -269,8 +286,10 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
       _scanFailed = false;
       if (destination) {
         _destination = value;
+        _committedDestination = committed ? value : null;
       } else {
         _amount = value;
+        if (_amountController.text != value) _amountController.text = value;
       }
     });
   }
@@ -284,12 +303,13 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
     if (!_current(owner, account, state) ||
         phase != _phase ||
         _amountStep ||
-        _destination.trim().isEmpty) {
+        owner.classifyDestination(_destination) == null) {
       return;
     }
     _scanIntent = null;
     owner.edit();
     setState(() {
+      _committedDestination = _destination;
       _amountStep = true;
       ++_phase;
     });
@@ -556,98 +576,205 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
             _started(operation.status)) {
       return _views(_success(account, operation), operation);
     }
+    final busy = state is ArkPaymentQuoting;
     final localBack =
         (state is ArkPaymentEditing && _amountStep) || review != null;
     final scanner = widget.onScan;
-    void setAddress(String value) {
+    final destination = owner.classifyDestination(_destination);
+    final recognised =
+        destination != null && _committedDestination == _destination;
+    void commitAddress(String value) {
       final current = owner.state;
-      if (current is ArkPaymentEditing) {
+      if (current is! ArkPaymentEditing ||
+          !_owns(owner, account) ||
+          phase != _phase ||
+          _amountStep) {
+        return;
+      }
+      if (_destination != value) {
         _edit(owner, account, phase, value, destination: true);
+      } else if (_committedDestination != value) {
+        setState(() => _committedDestination = value);
       }
     }
 
-    final step = editing
-        ? (_amountStep ? ArkPaymentPageStep.amount : ArkPaymentPageStep.address)
-        : state is ArkPaymentSubmitting ||
-              state is ArkPaymentSubmitted ||
-              state is ArkPaymentUncertain
-        ? ArkPaymentPageStep.submitting
-        : ArkPaymentPageStep.review;
+    void scanAddress() {
+      // Callbacks kept from an earlier frame cannot act for a replacement.
+      if (!_owns(owner, account) ||
+          phase != _phase ||
+          _amountStep ||
+          !identical(scanner, widget.onScan)) {
+        return;
+      }
+      final current = owner.state;
+      if (current is! ArkPaymentEditing) return;
+      if (scanner == null) {
+        setState(() => _scanFailed = true);
+      } else if (_scanInFlight == null) {
+        unawaited(_scan(owner, account, current, phase, scanner));
+      }
+    }
+
+    void back() => _back(owner, account, state, phase);
+
     final preview = _preview;
     final price = widget.displayData?.account == account
         ? widget.displayData?.price
         : null;
-    return PopScope<Object?>(
-      canPop: !localBack,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _back(owner, account, state, phase);
-      },
-      child: ArkPaymentPage(
-        data: ArkPaymentData(
-          step: step,
-          editable: state is ArkPaymentEditing,
-          unavailable: state is ArkPaymentReview && review == null,
-          scanFailed: _scanFailed,
-          failure: switch (state) {
-            ArkPaymentEditing(:final failure?) => failure.toRequestFailure(
-              context,
-            ),
-            _ => null,
-          },
-          input: _amount,
-          destination: _destination,
-          balanceSats: widget.observedSpendable?.value,
-          hidden: !arkAmountsVisible(context),
+    final failure = switch (state) {
+      ArkPaymentEditing(:final failure?) => failure.toRequestFailure(context),
+      _ => null,
+    };
+    final visible = arkAmountsVisible(context);
+    final balance = widget.observedSpendable;
+    final unit =
+        _unit ??
+        BullAmountScope.maybeOf(context)?.snapshot.unit ??
+        BitcoinUnit.sats;
+    final kind = switch (destination?.kind) {
+      ArkDestinationKind.ark => SendDestinationKind.ark,
+      ArkDestinationKind.bolt11 => SendDestinationKind.lightningInvoice,
+      ArkDestinationKind.bitcoin || null => SendDestinationKind.bitcoin,
+    };
+    final Widget content;
+    if (editing) {
+      final entry = SendPaymentPage(
+        recipient: SendAddressInput(
+          value: _destination,
+          enabled: !busy,
+          recognised: recognised,
+          recognisedDisplayValue: destination?.value,
+          valueActions: recognised
+              ? AddressViewer.valueActions(
+                  context,
+                  address: destination.value,
+                  value: _destination,
+                  onChain: destination.kind == ArkDestinationKind.bitcoin,
+                )
+              : const [],
+          kind: kind,
+          amountSat: null,
+          helper: _scanFailed ? l10n.arkCameraUnavailable : null,
+          error:
+              _committedDestination == _destination &&
+                  _destination.trim().isNotEmpty &&
+                  destination == null
+              ? SendDestinationError.invalid
+              : null,
+          errorMessage: !_amountStep ? failure?.text(context) : null,
+          onInput: commitAddress,
+          onDraftChanged: (value) => _edit(
+            owner,
+            account,
+            phase,
+            value,
+            destination: true,
+            committed: false,
+          ),
+          onScan: scanAddress,
         ),
-        fiat: preview == null ? null : arkFiat(context, preview, price),
+        amount: (
+          canonicalUnit: BitcoinUnit.sats,
+          controller: _amountController,
+          currencyCode: null,
+          currencies: const [],
+          isLiquid: false,
+          fixedByRequest: false,
+          issue: null,
+          focusNode: null,
+          onEntryChanged: (entry) {
+            if (entry.isEdit) {
+              _edit(
+                owner,
+                account,
+                phase,
+                entry.sats?.toString() ?? '',
+                destination: false,
+              );
+            }
+          },
+          isMax: false,
+          maxLoading: false,
+          maxAmountSat: null,
+        ),
+        amountReadOnly: busy,
+        keepAmountVisibleWithKeyboard: true,
+        amountEquivalent: preview == null
+            ? ''
+            : arkFiat(context, preview, price)?.text(context) ?? '',
+        externalIssue: !_amountStep || failure == null
+            ? null
+            : (
+                message: failure.text(context),
+                concernsAmount: failure.concernsAmount,
+              ),
+        balanceSat: visible ? balance?.value.toInt() : null,
+        balanceText: visible && balance != null && unit != BitcoinUnit.sats
+            ? null
+            : formatArkObservedSats(context, balance),
+        walletId: null,
+        wallets: const [],
+        fixedSource: (label: l10n.arkTitle, network: l10n.arkTitle),
+        unit: unit,
+        onUnitChanged: (value) {
+          if (_owns(owner, account) && phase == _phase) {
+            setState(() => _unit = value);
+          }
+        },
+        onWalletChanged: null,
+        onBack: back,
+        onSettings: () {},
+        onMax: null,
+        maxDisabledHint: l10n.arkMaxPaymentUnavailable,
+        onContinue: switch (state) {
+          ArkPaymentEditing() when _amountStep && _amount.isNotEmpty =>
+            () => _review(owner, account, state, phase),
+          ArkPaymentEditing() when !_amountStep && destination != null => () {
+            final current = owner.state;
+            if (current is ArkPaymentEditing) {
+              _advance(owner, account, current, phase);
+            }
+          },
+          _ => null,
+        },
+        recipientReady: _amountStep,
+        recipientAddress: _amountStep ? _destination : null,
+        isBusy: busy,
+        showMax: true,
+        showSettings: false,
+      );
+      content =
+          Localizations.of<SendLocalizations>(context, SendLocalizations) !=
+              null
+          ? entry
+          : Localizations.override(
+              context: context,
+              delegates: const [SendLocalizations.delegate],
+              child: entry,
+            );
+    } else {
+      content = ArkPaymentReviewPage(
+        submitting:
+            state is ArkPaymentSubmitting ||
+            state is ArkPaymentSubmitted ||
+            state is ArkPaymentUncertain,
+        unavailable: state is ArkPaymentReview && review == null,
         review: review == null
             ? const []
             : arkPaymentReview(context, review.quote, price),
-        onBack: () => _back(owner, account, state, phase),
+        onBack: back,
         onRetry: owner.edit,
-        onAddress: setAddress,
-        onAmount: (value) =>
-            _edit(owner, account, phase, value, destination: false),
-        onScan: () {
-          // A callback kept from an earlier frame never acts for a
-          // replaced owner or scanner, or after dispose.
-          if (!mounted ||
-              !identical(owner, widget.cubit) ||
-              !identical(scanner, widget.onScan)) {
-            return;
-          }
-          final current = owner.state;
-          if (scanner == null) {
-            setState(() => _scanFailed = true);
-          } else if (_scanInFlight == null && current is ArkPaymentEditing) {
-            unawaited(_scan(owner, account, current, phase, scanner));
-          }
-        },
-        onContinue: switch (step) {
-          ArkPaymentPageStep.review =>
-            review == null || _animations == null
-                ? null
-                : () => _confirm(owner, account, review),
-          ArkPaymentPageStep.amount =>
-            state is ArkPaymentQuoting || _amount.isEmpty
-                ? null
-                : () {
-                    if (state is ArkPaymentEditing) {
-                      _review(owner, account, state, phase);
-                    }
-                  },
-          ArkPaymentPageStep.address =>
-            state is! ArkPaymentEditing || _destination.trim().isEmpty
-                ? null
-                : () {
-                    final current = owner.state;
-                    if (current is ArkPaymentEditing) {
-                      _advance(owner, account, current, phase);
-                    }
-                  },
-          ArkPaymentPageStep.submitting => null,
-        },
-      ),
+        onConfirm: review == null || _animations == null
+            ? null
+            : () => _confirm(owner, account, review),
+      );
+    }
+    return PopScope<Object?>(
+      canPop: !localBack,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) back();
+      },
+      child: content,
     );
   }
 }

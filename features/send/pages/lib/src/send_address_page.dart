@@ -139,6 +139,9 @@ class SendAddressInput extends StatelessWidget {
   final SendDestinationKind kind;
   final int? amountSat;
   final String? uriLabel;
+  final ValueChanged<String>? onDraftChanged;
+  final String? helper;
+  final String? errorMessage;
 
   const SendAddressInput({
     super.key,
@@ -153,6 +156,9 @@ class SendAddressInput extends StatelessWidget {
     required this.kind,
     required this.amountSat,
     this.uriLabel,
+    this.onDraftChanged,
+    this.helper,
+    this.errorMessage,
   });
 
   @override
@@ -172,18 +178,22 @@ class SendAddressInput extends StatelessWidget {
       hint: copy.sendPasteAddressOrInvoice,
       onChanged: onInput,
       onCommitted: onInput,
+      onDraftChanged: onDraftChanged,
       scanLabel: copy.silentScan,
       clearLabel: copy.silentClearButton,
       onScan: onScan,
       recognised: recognised,
       recognisedDisplayValue: recognisedDisplayValue,
       valueActions: valueActions,
-      error: switch (error) {
-        .invalid => copy.sendErrorInvalidAddressOrInvoice,
-        .unsupportedQr => copy.sendErrorUnsupportedQrCodeFormat,
-        null => null,
-      },
-      kind: caption,
+      error:
+          errorMessage ??
+          switch (error) {
+            .invalid => copy.sendErrorInvalidAddressOrInvoice,
+            .unsupportedQr => copy.sendErrorUnsupportedQrCodeFormat,
+            null => null,
+          },
+      kind: caption ?? helper,
+      helper: helper,
     );
   }
 }
