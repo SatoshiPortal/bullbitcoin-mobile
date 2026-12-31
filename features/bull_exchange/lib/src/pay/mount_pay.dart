@@ -1,3 +1,4 @@
+import 'package:bull_exchange/src/payin/app_wallets.dart';
 import 'package:bull_exchange/src/payin/open_order_details.dart';
 import 'package:bull_exchange/src/payin/payin_spend_calls.dart';
 import 'package:bull_exchange/src/pay/presentation/pay_flow_bloc.dart';
@@ -29,7 +30,21 @@ GoRoute mountPay(ExchangePayinHost host) => GoRoute(
         ),
       );
       return PayFlowBloc(
-        calls: (session) => payFlowCallsOf(exchange, session, wallets),
+        calls: (session) => payFlowCallsOf(
+          exchange,
+          session,
+          wallets,
+          payWallets: appWalletsOf(
+            inventory: host.inventory(),
+            environment: session.environment,
+            coins: wallets.coins,
+          ),
+          payFunds: appWalletFundsOf(
+            inventory: host.inventory(),
+            coins: wallets.coins,
+            fees: wallets.fees,
+          ),
+        ),
         session: exchange.currentSession,
         accessChanges: exchange.watchAccess(),
       );
@@ -37,7 +52,7 @@ GoRoute mountPay(ExchangePayinHost host) => GoRoute(
     // The SINPE receipt card reads the payin UI for its assets.
     child: RepositoryProvider.value(
       value: host.ui,
-      child: PayFlowShell(ui: host.ui, openOrder: openOrderDetails),
+      child: PayFlowShell(openOrder: openOrderDetails),
     ),
   ),
 );

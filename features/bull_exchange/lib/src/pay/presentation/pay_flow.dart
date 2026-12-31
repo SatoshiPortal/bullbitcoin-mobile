@@ -1,3 +1,6 @@
+import 'package:bull_exchange/src/payin/app_wallet.dart';
+import 'package:bull_exchange/src/payin/app_wallet_funds.dart';
+import 'package:bull_exchange/src/payin/payin_funds.dart';
 import 'package:bull_exchange/src/payin/payin_runner.dart';
 import 'package:bull_exchange/src/payin/spend_options.dart';
 import 'package:exchange/exchange.dart';
@@ -6,9 +9,9 @@ import 'package:meta/meta.dart';
 
 /// The pay flow (composition §5, Pay column): session → account load →
 /// recipient (any rail, anyone's) → its payout requirements → amount in the
-/// recipient's currency with a description → payin source → order create
-/// and quote → payin → done, or for a SINPE payout a bounded watch for the
-/// receipt.
+/// recipient's currency with a description, the payin source picked beside
+/// it → order create and quote → payin → done, or for a SINPE payout a
+/// bounded watch for the receipt.
 @immutable
 sealed class PayFlowState {
   const PayFlowState();
@@ -44,7 +47,13 @@ final class PayContext {
   /// the amount step checks them before the next order.
   final Map<FiatCurrency, AmountLimits> limits;
 
-  const PayContext(this.summary, {this.limits = const {}});
+  final List<AppWallet> wallets;
+
+  const PayContext(
+    this.summary, {
+    this.limits = const {},
+    this.wallets = const [],
+  });
 
   AmountContext get amountContext => AmountContext(
     kycGroups: summary.kycGroups,
@@ -56,20 +65,22 @@ final class PayContext {
   PayContext withExchangeLimit(ExchangeOrderLimit limit) => PayContext(
     summary,
     limits: amountContext.withExchangeLimit(limit).limits,
+    wallets: wallets,
   );
 
   /// [loaded] (a reload), keeping the limits this flow learned.
   PayContext withAccount(PayContext loaded) =>
-      PayContext(loaded.summary, limits: limits);
+      PayContext(loaded.summary, limits: limits, wallets: loaded.wallets);
 
   @override
   bool operator ==(Object other) =>
       other is PayContext &&
       other.summary == summary &&
-      _sameLimits(other.limits, limits);
+      _sameLimits(other.limits, limits) &&
+      _listEquals(other.wallets, wallets);
 
   @override
-  int get hashCode => summary.hashCode;
+  int get hashCode => Object.hash(summary, Object.hashAll(wallets));
 }
 
 @immutable
@@ -77,14 +88,20 @@ final class PayOpen {
   final ExchangeSession session;
   final PayContext context;
 
-  const PayOpen(this.session, this.context);
+  /// The user picked the source: the amount no longer changes it.
+  final bool sourcePicked;
+
+  const PayOpen(this.session, this.context, {this.sourcePicked = false});
 
   @override
   bool operator ==(Object other) =>
-      other is PayOpen && other.session == session && other.context == context;
+      other is PayOpen &&
+      other.session == session &&
+      other.context == context &&
+      other.sourcePicked == sourcePicked;
 
   @override
-  int get hashCode => Object.hash(session, context);
+  int get hashCode => Object.hash(session, context, sourcePicked);
 }
 
 /// The order create: the entered amount to the ready recipient, paid in
@@ -209,6 +226,8 @@ final class PayRequirements extends PayFlowState {
   List<Object?> get _props => [open, requirements];
 }
 
+/// The amount and, beside it, the wallet (or outside rail) that pays the
+/// bitcoin in; Continue needs both.
 final class PayAmount extends PayFlowState {
   final PayOpen open;
   final ReadyRecipient recipient;
@@ -216,23 +235,23 @@ final class PayAmount extends PayFlowState {
   /// Never [AmountDone] or [AmountSessionRejected].
   final AmountEntryState amount;
 
-  const PayAmount(this.open, this.recipient, this.amount);
+  final PayinSource? source;
+
+  /// The picked app wallet's funds, checked against the amount on Continue.
+  final PayinFunds funds;
+
+  const PayAmount(
+    this.open,
+    this.recipient,
+    this.amount, [
+    this.source,
+    this.funds = const PayinFundsNotChecked(),
+  ]);
 
   AmountPolicy get policy => payAmountPolicy(recipient.rail.market);
 
   @override
-  List<Object?> get _props => [open, recipient, amount];
-}
-
-final class PaySource extends PayFlowState {
-  final PayOpen open;
-  final ReadyRecipient recipient;
-  final EnteredAmount amount;
-
-  const PaySource(this.open, this.recipient, this.amount);
-
-  @override
-  List<Object?> get _props => [open, recipient, amount];
+  List<Object?> get _props => [open, recipient, amount, source, funds];
 }
 
 /// Creating the order and holding its quote; [OrderQuoted] is the review.
@@ -355,6 +374,15 @@ final class PayDetourLoaded extends PayFlowEvent {
   const PayDetourLoaded(this.read);
 }
 
+/// What [source] holds, read for the Continue on [amount].
+final class PayFundsRead extends PayFlowEvent {
+  final PayinFromAppWallet source;
+  final EnteredAmount amount;
+  final AppWalletFunds funds;
+
+  const PayFundsRead(this.source, this.amount, this.funds);
+}
+
 final class PaySourcePicked extends PayFlowEvent {
   final PayinSource source;
 
@@ -457,6 +485,18 @@ final class PayFetchRate extends PayFlowEffect {
   Object get _value => market;
 }
 
+/// Read what [source] holds, for the Continue on [amount]. Answer
+/// [PayFundsRead] with the same [amount].
+final class PayCheckFunds extends PayFlowEffect {
+  final PayinFromAppWallet source;
+  final EnteredAmount amount;
+
+  const PayCheckFunds(this.source, this.amount);
+
+  @override
+  Object get _value => (source, amount);
+}
+
 final class PayRequirementsEffect extends PayFlowEffect {
   final RequirementsEffect effect;
 
@@ -526,7 +566,6 @@ PayFlowNext transitionPayFlow(PayFlowState state, PayFlowEvent event) {
     PayRecipient() => _recipient(state, event),
     PayRequirements() => _requirements(state, event),
     PayAmount() => _amount(state, event),
-    PaySource() => _source(state, event),
     PayOrdering() => _ordering(state, event),
     PayPaying() => _paying(state, event),
     PayDone() => _done(state, event),
@@ -540,7 +579,6 @@ ExchangeSession? _sessionOf(PayFlowState state) => switch (state) {
   PayRecipient(:final open) ||
   PayRequirements(:final open) ||
   PayAmount(:final open) ||
-  PaySource(:final open) ||
   PayOrdering(:final open) ||
   PayPaying(:final open) ||
   PayDone(:final open) => open.session,
@@ -565,7 +603,6 @@ List<PayFlowEffect> _stopAll(PayFlowState state) => switch (state) {
   PayRecipient() ||
   PayRequirements() ||
   PayAmount() ||
-  PaySource() ||
   PayOrdering() ||
   PayDone() ||
   PaySessionEnded() ||
@@ -596,6 +633,7 @@ PayFlowNext _loading(PayLoading state, PayFlowEvent event) {
         PayKycReturned() ||
         PayDetourLoaded() ||
         PaySourcePicked() ||
+        PayFundsRead() ||
         PayOrderChanged() ||
         PayConfirmPressed() ||
         PayPayinChanged() ||
@@ -643,6 +681,7 @@ PayFlowNext _recipient(PayRecipient state, PayFlowEvent event) =>
       PayKycReturned() ||
       PayDetourLoaded() ||
       PaySourcePicked() ||
+      PayFundsRead() ||
       PayOrderChanged() ||
       PayConfirmPressed() ||
       PayPayinChanged() ||
@@ -655,13 +694,15 @@ PayFlowNext _recipient(PayRecipient state, PayFlowEvent event) =>
 
 PayFlowNext _requirementsNext(PayOpen open, RequirementsNext next) =>
     switch (next.state) {
+      // Another recipient is another payment: its source starts over.
       RequirementsReady(:final ready) => _amountNext(
-        open,
+        PayOpen(open.session, open.context),
         ready,
         amountEntryStart(
           payAmountPolicy(ready.rail.market),
           open.context.amountContext,
         ),
+        open.context.wallets.initialSource,
       ),
       RequirementsCancelled() => PayFlowNext(PayRecipient(open)),
       RequirementsSessionEnded() => _ended,
@@ -689,6 +730,7 @@ PayFlowNext _requirements(PayRequirements state, PayFlowEvent event) {
         PayKycReturned() ||
         PayDetourLoaded() ||
         PaySourcePicked() ||
+        PayFundsRead() ||
         PayOrderChanged() ||
         PayConfirmPressed() ||
         PayPayinChanged() ||
@@ -725,28 +767,125 @@ PayFlowNext _amountNext(
   PayOpen open,
   ReadyRecipient recipient,
   AmountEntryNext next,
+  PayinSource? source,
 ) => switch (next.state) {
-  AmountDone(:final amount) => PayFlowNext(PaySource(open, recipient, amount)),
+  AmountDone(:final amount) => switch (source) {
+    final source? => _startOrder(open, PayRequest(recipient, amount, source)),
+    // Continue waits for a source; never leave the amount without one.
+    null => _amountNext(
+      open,
+      recipient,
+      transitionAmountEntry(
+        payAmountPolicy(recipient.rail.market),
+        next.state,
+        const AmountEditRequested(),
+      ),
+      null,
+    ),
+  },
   AmountSessionRejected() => _ended,
   AmountNoMarket() ||
   AmountEditing() ||
   AmountKycDetour() ||
-  AmountFundingDetour() => PayFlowNext(PayAmount(open, recipient, next.state), [
-    for (final effect in next.effects)
-      ...switch (effect) {
-        AmountFetchRate(:final market) => [PayFetchRate(market)],
-        AmountOpenKyc() || AmountOpenFunding() => const <PayFlowEffect>[],
-      },
-  ]),
+  AmountFundingDetour() => PayFlowNext(
+    PayAmount(open, recipient, next.state, source),
+    [
+      for (final effect in next.effects)
+        ...switch (effect) {
+          AmountFetchRate(:final market) => [PayFetchRate(market)],
+          AmountOpenKyc() || AmountOpenFunding() => const <PayFlowEffect>[],
+        },
+    ],
+  ),
 };
 
 PayFlowNext _amount(PayAmount state, PayFlowEvent event) => switch (event) {
+  // Continue waits for the source the bitcoin comes from.
+  PayAmountChanged(event: AmountContinuePressed()) when state.source == null =>
+    PayFlowNext.stay(state),
+  // An edit while the funds are read makes their answer stale; a second
+  // Continue waits for it.
+  PayAmountChanged(event: AmountContinuePressed())
+      when state.funds is PayinFundsChecking =>
+    PayFlowNext.stay(state),
   PayAmountChanged(:final event) => _stepped(
     state,
     transitionAmountEntry(state.policy, state.amount, event),
     state.amount,
-    (next) => _amountNext(state.open, state.recipient, next),
+    (next) => switch ((next.state, state.source)) {
+      // An app wallet pays the order: its funds are read before going on.
+      (AmountDone(:final amount), final PayinFromAppWallet source) =>
+        PayFlowNext(
+          PayAmount(
+            state.open,
+            state.recipient,
+            state.amount,
+            source,
+            PayinFundsChecking(amount),
+          ),
+          [PayCheckFunds(source, amount)],
+        ),
+      // Nothing to read: an outside wallet pays, or the step is not done.
+      (AmountDone(), PayinFromExternal() || null) ||
+      (
+        AmountNoMarket() ||
+            AmountEditing() ||
+            AmountKycDetour() ||
+            AmountFundingDetour() ||
+            AmountSessionRejected(),
+        PayinFromAppWallet() || PayinFromExternal() || null,
+      ) => _amountNext(
+        state.open,
+        state.recipient,
+        next,
+        state.open.context.wallets.sourceFor(
+          next.state,
+          current: state.source,
+          picked: state.open.sourcePicked,
+        ),
+      ),
+    },
   ),
+  // Only the answer for the Continue being checked lands: an edit, another
+  // wallet or Back since then made it stale.
+  PayFundsRead(:final source, :final amount, :final funds)
+      when source == state.source &&
+          state.funds == PayinFundsChecking(amount) =>
+    switch (funds) {
+      // The wallet can't pay it: the page says so.
+      final AppWalletBalance balance when !balance.canPay(amount.sats) =>
+        PayFlowNext(
+          PayAmount(
+            state.open,
+            state.recipient,
+            state.amount,
+            source,
+            PayinFundsShort(balance.maxSats),
+          ),
+        ),
+      // A wallet that could not be read does not hold the payment up: the
+      // payin says so later.
+      AppWalletBalance() || AppWalletUnreadable() => _startOrder(
+        state.open,
+        PayRequest(state.recipient, amount, source),
+      ),
+    },
+  PaySourcePicked(:final source) =>
+    payinSourceAllowed(source) &&
+            (source != state.source || !state.open.sourcePicked)
+        ? PayFlowNext(
+            PayAmount(
+              PayOpen(
+                state.open.session,
+                state.open.context,
+                sourcePicked: true,
+              ),
+              state.recipient,
+              state.amount,
+              source,
+            ),
+          )
+        : PayFlowNext.stay(state),
   PayKycReturned() => switch (state.amount) {
     AmountKycDetour() => PayFlowNext(state, const [PayReloadForDetour()]),
     AmountNoMarket() ||
@@ -757,15 +896,7 @@ PayFlowNext _amount(PayAmount state, PayFlowEvent event) => switch (event) {
   },
   PayDetourLoaded(:final read) => switch (state.amount) {
     AmountKycDetour() => switch (read) {
-      ReadGot(value: final context) => _amountNext(
-        PayOpen(state.open.session, state.open.context.withAccount(context)),
-        state.recipient,
-        transitionAmountEntry(
-          state.policy,
-          state.amount,
-          AmountDetourReturned(context.amountContext),
-        ),
-      ),
+      ReadGot(value: final context) => _detourReturned(state, context),
       ReadSessionRejected() => _ended,
       ReadMissing() ||
       ReadUnreachable() ||
@@ -782,7 +913,7 @@ PayFlowNext _amount(PayAmount state, PayFlowEvent event) => switch (event) {
   PayRetryPressed() ||
   PayRecipientPicked() ||
   PayRequirementsChanged() ||
-  PaySourcePicked() ||
+  PayFundsRead() ||
   PayOrderChanged() ||
   PayConfirmPressed() ||
   PayPayinChanged() ||
@@ -793,19 +924,42 @@ PayFlowNext _amount(PayAmount state, PayFlowEvent event) => switch (event) {
   PaySessionChanged() => PayFlowNext.stay(state),
 };
 
-/// Back to the amount with the entered draft kept.
-PayFlowNext _editAmount(
-  PayOpen open,
-  ReadyRecipient recipient,
-  EnteredAmount amount,
-) => _amountNext(
+/// Back from the KYC detour with the account read again. An app wallet
+/// that is no longer listed gives way to the initial source, so the amount
+/// is never continued from a wallet the picker does not show.
+PayFlowNext _detourReturned(PayAmount state, PayContext context) {
+  final reopened = state.open.context.withAccount(context);
+  final source = state.source;
+  final kept =
+      source is PayinFromAppWallet && reopened.wallets.of(source) == null
+      ? reopened.wallets.initialSource
+      : source;
+  return _amountNext(
+    PayOpen(
+      state.open.session,
+      reopened,
+      sourcePicked: state.open.sourcePicked,
+    ),
+    state.recipient,
+    transitionAmountEntry(
+      state.policy,
+      state.amount,
+      AmountDetourReturned(context.amountContext),
+    ),
+    kept,
+  );
+}
+
+/// Back to the amount with the entered draft and the source kept.
+PayFlowNext _editAmount(PayOpen open, PayRequest request) => _amountNext(
   open,
-  recipient,
+  request.recipient,
   transitionAmountEntry(
-    payAmountPolicy(recipient.rail.market),
-    AmountDone(amount, open.context.amountContext),
+    payAmountPolicy(request.recipient.rail.market),
+    AmountDone(request.amount, open.context.amountContext),
     const AmountEditRequested(),
   ),
+  request.source,
 );
 
 /// The exchange refused [request]'s amount for [limit]: back to the amount
@@ -815,7 +969,11 @@ PayFlowNext _amountRefused(
   PayRequest request,
   ExchangeOrderLimit limit,
 ) {
-  final learned = PayOpen(open.session, open.context.withExchangeLimit(limit));
+  final learned = PayOpen(
+    open.session,
+    open.context.withExchangeLimit(limit),
+    sourcePicked: open.sourcePicked,
+  );
   return _amountNext(
     learned,
     request.recipient,
@@ -824,40 +982,9 @@ PayFlowNext _amountRefused(
       AmountDone(request.amount, learned.context.amountContext),
       AmountLimitRefused(limit),
     ),
+    request.source,
   );
 }
-
-/// Whether [source] can pay in (as sell).
-bool _sourceAllowed(PayinSource source) => switch (source) {
-  PayinFromAppWallet(:final rail) => rail.rail.canBeAppWallet,
-  PayinFromExternal(:final rail) => rail.rail.canBeExternalPayin,
-};
-
-PayFlowNext _source(PaySource state, PayFlowEvent event) => switch (event) {
-  PaySourcePicked(:final source) =>
-    _sourceAllowed(source)
-        ? _startOrder(
-            state.open,
-            PayRequest(state.recipient, state.amount, source),
-          )
-        : PayFlowNext.stay(state),
-  PayBackPressed() => _editAmount(state.open, state.recipient, state.amount),
-  PayContextLoaded() ||
-  PayRetryPressed() ||
-  PayRecipientPicked() ||
-  PayRequirementsChanged() ||
-  PayAmountChanged() ||
-  PayKycReturned() ||
-  PayDetourLoaded() ||
-  PayOrderChanged() ||
-  PayConfirmPressed() ||
-  PayPayinChanged() ||
-  PaySpendChanged() ||
-  PayReceiptChanged() ||
-  PayDonePressed() ||
-  PayVisibilityChanged() ||
-  PaySessionChanged() => PayFlowNext.stay(state),
-};
 
 /// The order step of a new order: the spend options start beside it.
 PayFlowNext _startOrder(PayOpen open, PayRequest request) {
@@ -926,10 +1053,7 @@ PayFlowNext _order(
         const [],
       ),
     },
-    OrderLeft() => PayFlowNext(
-      PaySource(open, request.recipient, request.amount),
-      effects,
-    ),
+    OrderLeft() => PayFlowNext(_editAmount(open, request).state, effects),
     // Retry would send the same amount: back to it, with the limit shown.
     OrderAmountRefused(:final limit) => _amountRefused(open, request, limit),
     OrderSessionEnded() => PayFlowNext(const PaySessionEnded(), effects),
@@ -988,6 +1112,7 @@ PayFlowNext _ordering(PayOrdering state, PayFlowEvent event) {
         PayKycReturned() ||
         PayDetourLoaded() ||
         PaySourcePicked() ||
+        PayFundsRead() ||
         PayPayinChanged() ||
         PayReceiptChanged() ||
         PayDonePressed() ||
@@ -1117,6 +1242,7 @@ PayFlowNext _paying(PayPaying state, PayFlowEvent event) {
         PayKycReturned() ||
         PayDetourLoaded() ||
         PaySourcePicked() ||
+        PayFundsRead() ||
         PayOrderChanged() ||
         PayConfirmPressed() ||
         PaySpendChanged() ||
@@ -1180,6 +1306,7 @@ PayFlowNext _done(PayDone state, PayFlowEvent event) {
         PayKycReturned() ||
         PayDetourLoaded() ||
         PaySourcePicked() ||
+        PayFundsRead() ||
         PayOrderChanged() ||
         PayConfirmPressed() ||
         PayPayinChanged() ||
@@ -1206,6 +1333,7 @@ PayFlowNext _terminal(PayFlowState state, PayFlowEvent event) =>
       PayKycReturned() ||
       PayDetourLoaded() ||
       PaySourcePicked() ||
+      PayFundsRead() ||
       PayOrderChanged() ||
       PayConfirmPressed() ||
       PayPayinChanged() ||

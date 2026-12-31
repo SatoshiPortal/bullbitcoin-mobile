@@ -1,12 +1,12 @@
 import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:bull_exchange/src/pay/presentation/pay_flow.dart';
+import 'package:bull_exchange/src/payin/app_wallet_funds.dart';
 import 'package:bull_exchange/src/pay/pay_flow_shell.dart';
 import 'package:bull_exchange/src/pay/pay_amount_view.dart';
 import 'package:bull_exchange/src/pay/widgets/sinpe_receipt_card.dart';
 import 'package:bull_exchange/src/payin/exchange_payin_ui.dart';
 import 'package:bull_exchange/src/payin/payin_runner.dart';
 import 'package:bull_exchange/src/payin/spend_options.dart';
-import 'package:bull_exchange/src/payin/views/payin_source_view.dart';
 import 'package:bull_exchange/src/payin/views/payin_view.dart';
 import 'package:bull_exchange/src/payin/views/quote_review_view.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_bloc.dart';
@@ -30,11 +30,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:primitives/primitives.dart' show BitcoinNetwork, FormatAmount;
 
 import '../support/button_finder.dart';
-
-import 'package:sync/sync.dart' show WalletKey;
 
 import 'pay_fixtures.dart';
 
@@ -54,28 +51,10 @@ RecipientsServices _recipients() {
   );
 }
 
-/// The sats the last wallet cards were asked to cover.
-int? _cardsAmountSats;
-
 final ExchangePayinUi _ui = (
-  walletCards: (_, onSelected, amountSats, {rail}) => _recordAmount(
-    amountSats,
-    TextButton(
-      onPressed: () => onSelected?.call((
-        key: WalletKey(id: 'btc:regtest', network: BitcoinNetwork.regtest),
-        label: null,
-        isDefault: true,
-      )),
-      child: const Text('Pick Bitcoin wallet'),
-    ),
-  ),
+  walletCards: (_, _, _, {rail}) => const SizedBox.shrink(),
   openWalletHome: (context) {},
 );
-
-Widget _recordAmount(int amountSats, Widget cards) {
-  _cardsAmountSats = amountSats;
-  return cards;
-}
 
 Future<ExchangeLocalizations> _pump(
   WidgetTester tester,
@@ -100,7 +79,6 @@ Future<ExchangeLocalizations> _pump(
         home: Navigator(
           pages: payPagesFor(
             state,
-            ui: _ui,
             openOrder: (_, order) => opened?.add(order.orderId),
             onEvent: (event) => events?.add(event),
             now: () => payNow,
@@ -115,62 +93,47 @@ Future<ExchangeLocalizations> _pump(
 }
 
 void main() {
-  testWidgets('Pay preserves the selected wallet ID and default marker', (
+  testWidgets('the amount page picks the source beside the amount', (
     tester,
   ) async {
     final events = <PayFlowEvent>[];
-    await _pump(tester, paySourceState, events: events);
-    await tester.tap(find.text('Pick Bitcoin wallet'));
-    expect(
-      (events.single as PaySourcePicked).source,
-      const PayinFromAppWallet(
-        'btc:regtest',
-        BtcNetwork.bitcoin,
-        isDefault: true,
-      ),
-    );
-  });
-
-  testWidgets('another wallet stays folded until asked for', (tester) async {
-    final events = <PayFlowEvent>[];
-    final loc = await _pump(tester, paySourceState, events: events);
-    final link = find.bySemanticsLabel(loc.exchangeAnotherWallet);
-    expect(link, findsOneWidget);
-    expect(find.text(loc.sellLiquidNetwork), findsNothing);
-
-    await tester.tap(link);
+    final loc = await _pump(tester, payAmountState, events: events);
+    await tester.tap(find.text(loc.sellBitcoinOnChain).first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text(loc.sellLiquidNetwork));
+    await tester.tap(
+      find.text(loc.sellFromExternalWallet(loc.sellLiquidNetwork)).last,
+    );
+    await tester.pumpAndSettle();
     expect(
-      (events.single as PaySourcePicked).source,
+      events.whereType<PaySourcePicked>().single.source,
       const PayinFromExternal(BtcNetwork.liquid),
     );
   });
 
-  testWidgets('the wallet cards are asked to cover the order amount', (
-    tester,
-  ) async {
-    _cardsAmountSats = null;
-    await _pump(tester, paySourceState);
-    final source = paySourceState as PaySource;
-    expect(_cardsAmountSats, source.amount.sats);
-    expect(_cardsAmountSats, greaterThan(0));
+  testWidgets('Next waits while the wallet funds are read', (tester) async {
+    await _pump(tester, payCheckingFundsState);
+    final buttons = tester.widgetList<BullButton>(find.byType(BullButton));
+    expect(buttons.where((button) => button.loading), hasLength(1));
+    expect(find.byType(PayAmountView), findsOneWidget);
   });
 
-  testWidgets('back cancels Pay source selection without picking a wallet', (
-    tester,
-  ) async {
-    final events = <PayFlowEvent>[];
-    await _pump(tester, paySourceState, events: events);
-    await tester.tap(find.byTooltip('Back').last);
-    expect(events.single, isA<PayBackPressed>());
+  testWidgets('a wallet short of the amount says so', (tester) async {
+    final loc = await _pump(
+      tester,
+      applyPay(payCheckingFundsState, [
+        PayFundsRead(
+          payAppWallet,
+          payCheckedAmount,
+          const AppWalletBalance(balanceSats: 300, maxSats: null),
+        ),
+      ]),
+    );
+    expect(find.text(loc.exchangePayinNoFunds), findsOneWidget);
   });
 
   testWidgets('each step shows its page on top', (tester) async {
     await _pump(tester, payAmountState);
     expect(find.byType(PayAmountView), findsOneWidget);
-    await _pump(tester, paySourceState);
-    expect(find.byType(PayinSourceView), findsOneWidget);
     await _pump(tester, payReviewState);
     expect(find.byType(QuoteReviewView), findsOneWidget);
     await _pump(tester, payPayingState);
@@ -187,24 +150,6 @@ void main() {
     expect(find.text(loc.payMessageOptional), findsOneWidget);
     expect(find.text(loc.payMessageOptional.toUpperCase()), findsOneWidget);
     expect(buttonLabeled(loc.payNext), findsOneWidget);
-
-    loc = await _pump(tester, paySourceState);
-    // The amount step stays under the source step, out of sight.
-    expect(
-      find.text(loc.payToRecipient(name).toUpperCase()).hitTestable(),
-      findsNothing,
-    );
-    expect(find.text(loc.payTitle.toUpperCase()), findsNothing);
-    expect(find.text(loc.exchangePayWith), findsOneWidget);
-    expect(
-      find.text(
-        loc.exchangePayWithSummary(
-          FormatAmount.fiat(10, 'CAD', simpleFormat: true),
-          FormatAmount.sats(20000),
-        ),
-      ),
-      findsOneWidget,
-    );
 
     for (final state in [payReviewState, payPayingState]) {
       loc = await _pump(tester, state);
@@ -307,7 +252,11 @@ void main() {
       ),
       const PayAmountChanged(AmountTyped('10')),
       const PayAmountChanged(AmountContinuePressed()),
-      const PaySourcePicked(payAppWallet),
+      PayFundsRead(
+        payAppWallet,
+        payCheckedAmount,
+        const AppWalletBalance(balanceSats: 150000, maxSats: 140000),
+      ),
       PayOrderChanged(
         OrderCreateAnswered(1, GateAdmitted(WriteDone<Order>(payOrder()))),
       ),

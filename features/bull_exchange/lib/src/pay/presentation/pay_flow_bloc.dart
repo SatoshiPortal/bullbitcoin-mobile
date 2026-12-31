@@ -3,6 +3,10 @@ import 'dart:async';
 import 'package:bull_exchange/src/payin/spend_options_runner.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:bull_exchange/src/exchange_answers.dart';
+import 'package:bull_exchange/src/payin/app_wallet.dart';
+import 'package:bull_exchange/src/payin/app_wallet_funds.dart';
+import 'package:bull_exchange/src/payin/payin_funds.dart';
+import 'package:bull_logger/bull_logger.dart';
 import 'package:bull_exchange/src/payin/outcome_watch_runner.dart';
 import 'package:bull_exchange/src/payin/payin_runner.dart';
 import 'package:bull_exchange/src/payin/payin_spend_calls.dart';
@@ -18,6 +22,7 @@ import 'package:primitives/primitives.dart';
 typedef PayFlowCalls = ({
   Future<ExchangeRead<PayContext>> Function() loadContext,
   Future<ExchangeRead<double>> Function(Market market) rate,
+  Future<AppWalletFunds> Function(PayinFromAppWallet source) funds,
   Future<OrderCreateAnswered<PayRequest, Order>> Function(
     OrderSendCreate<PayRequest> effect,
   )
@@ -34,16 +39,24 @@ typedef PayFlowCalls = ({
 PayFlowCalls payFlowCallsOf(
   Exchange exchange,
   ExchangeSession session,
-  PayinWalletServices wallets,
-) {
+  PayinWalletServices wallets, {
+  required Future<List<AppWallet>?> Function() payWallets,
+  required Future<AppWalletFunds> Function(PayinFromAppWallet source) payFunds,
+}) {
   final orders = exchange.orders(session.environment);
   return (
     loadContext: () async {
       final summary = readOfResult(
         await exchange.getUserSummary(session.environment),
       );
+      // The account's own answer comes first: a rejected session ends the
+      // flow whatever the wallets say.
+      final listed = summary is ReadGot ? await payWallets() : null;
       return switch (summary) {
-        ReadGot(:final value) => ReadGot(PayContext(value)),
+        ReadGot(:final value) =>
+          listed == null
+              ? const ReadUnreachable('pay wallets', isNetwork: false)
+              : ReadGot(PayContext(value, wallets: listed)),
         ReadMissing() => const ReadMissing(),
         ReadUnreachable(:final reason, :final isNetwork) => ReadUnreachable(
           reason,
@@ -58,6 +71,7 @@ PayFlowCalls payFlowCallsOf(
           Ok(:final value) => ReadGot(value.indexPrice),
           Err(:final failure) => readOfExchangeFailure(failure),
         },
+    funds: payFunds,
     create: (effect) => runOrderCreate(
       gate: exchange.writeGate,
       session: session,
@@ -167,7 +181,7 @@ class PayFlowBloc extends Bloc<PayFlowEvent, PayFlowState> {
 
   void _onEvent(PayFlowEvent event, Emitter<PayFlowState> emit) {
     var admitted = event;
-    if (state is PaySource && event is PaySourcePicked) {
+    if (state is PayAmount && event is PaySourcePicked) {
       if (event.source case final PayinFromAppWallet source) {
         final bound = source.bindAttempt();
         if (bound == null) return;
@@ -181,9 +195,7 @@ class PayFlowBloc extends Bloc<PayFlowEvent, PayFlowState> {
       }
     }
     final next = transitionPayFlow(state, admitted);
-    if (next.state is PayClosed ||
-        next.state is PaySessionEnded ||
-        (next.state is PaySource && state is! PaySource)) {
+    if (next.state is PayClosed || next.state is PaySessionEnded) {
       _walletAttempt?.retire();
       _walletAttempt = null;
     }
@@ -209,6 +221,25 @@ class PayFlowBloc extends Bloc<PayFlowEvent, PayFlowState> {
                 .rate(market)
                 .then((r) => PayAmountChanged(AmountRateArrived(market, r))),
           );
+        case PayCheckFunds(:final source, :final amount):
+          _answer(
+            calls
+                .funds(source)
+                // A fee estimate that never answers must not keep Continue
+                // spinning: past the timeout it is a wallet not read.
+                .timeout(payinFundsTimeout)
+                .then<PayFlowEvent>(
+                  (funds) => PayFundsRead(source, amount, funds),
+                )
+                .onError<Exception>((_, _) {
+                  log.warning('Pay funds check unavailable: read failed');
+                  return PayFundsRead(
+                    source,
+                    amount,
+                    const AppWalletUnreadable(),
+                  );
+                }),
+          );
         case PayRequirementsEffect(:final effect):
           _requirements?.run([effect]);
         case PayOrderEffect(:final effect):
@@ -229,7 +260,6 @@ class PayFlowBloc extends Bloc<PayFlowEvent, PayFlowState> {
     PayRecipient() ||
     PayRequirements() ||
     PayAmount() ||
-    PaySource() ||
     PayOrdering() ||
     PayPaying() ||
     PayDone() ||
@@ -266,7 +296,6 @@ class PayFlowBloc extends Bloc<PayFlowEvent, PayFlowState> {
           PayRecipient() ||
           PayRequirements() ||
           PayAmount() ||
-          PaySource() ||
           PayOrdering() ||
           PayDone() ||
           PaySessionEnded() ||

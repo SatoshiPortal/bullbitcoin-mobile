@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:fees/fees.dart';
 import 'package:bull_exchange/src/pay/presentation/pay_flow.dart';
+import 'package:bull_exchange/src/payin/app_wallet_funds.dart';
 import 'package:bull_exchange/src/pay/presentation/pay_flow_bloc.dart';
 import 'package:bull_exchange/src/payin/payin_runner.dart';
 import 'package:bull_exchange/src/payout/payout_requirements_runner.dart';
@@ -42,6 +43,10 @@ final class _Calls {
     rate: (market) async {
       log.add('rate ${market.currency.code}');
       return const ReadGot(50000.0);
+    },
+    funds: (source) async {
+      log.add('funds ${source.walletId}');
+      return const AppWalletBalance(balanceSats: 150000, maxSats: 140000);
     },
     create: (effect) async {
       log.add('create ${effect.attempt}');
@@ -88,9 +93,8 @@ void main() {
       bloc.add(PayRecipientPicked(payBankRecipient));
       await _settle();
       bloc.add(const PayAmountChanged(AmountTyped('10')));
-      bloc.add(const PayAmountChanged(AmountContinuePressed()));
       await _settle();
-      expect(bloc.state, isA<PaySource>());
+      expect(bloc.state, isA<PayAmount>());
       var live = true;
       bloc.add(
         PaySourcePicked(
@@ -106,7 +110,8 @@ void main() {
       );
       live = false;
       await _settle();
-      expect(bloc.state, isA<PaySource>());
+      // The revoked choice is refused; the preselected wallet stays.
+      expect((bloc.state as PayAmount).source, payAppWallet);
       expect(calls.log.where((call) => call.startsWith('create')), isEmpty);
     }),
   );
@@ -127,8 +132,8 @@ void main() {
       await _settle();
       for (final event in const [
         PayAmountChanged(AmountTyped('10')),
-        PayAmountChanged(AmountContinuePressed()),
         PaySourcePicked(payAppWallet),
+        PayAmountChanged(AmountContinuePressed()),
       ]) {
         bloc.add(event);
       }
@@ -141,7 +146,14 @@ void main() {
         ..add(PayConfirmPressed(payNow))
         ..add(PayConfirmPressed(payNow));
       await _settle();
-      expect(calls.log, ['load', 'rate CAD', 'create 1', 'fees', 'build w-1']);
+      expect(calls.log, [
+        'load',
+        'rate CAD',
+        'funds w-1',
+        'create 1',
+        'fees',
+        'build w-1',
+      ]);
       expect(
         (bloc.state as PayPaying).payin,
         isA<PayinSendFailed<PayinSpend>>(),

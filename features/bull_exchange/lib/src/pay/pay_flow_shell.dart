@@ -9,10 +9,9 @@ import 'package:bull_exchange/src/pay/presentation/pay_flow_bloc.dart';
 import 'package:bull_exchange/src/pay/pay_amount_view.dart';
 import 'package:bull_exchange/src/pay/pay_review_view.dart';
 import 'package:bull_exchange/src/pay/widgets/sinpe_receipt_card.dart';
-import 'package:bull_exchange/src/payin/exchange_payin_ui.dart';
 import 'package:bull_exchange/src/payin/done_handoff.dart';
+import 'package:bull_exchange/src/payin/payin_funds.dart';
 import 'package:bull_exchange/src/payin/order_details_handoff.dart';
-import 'package:bull_exchange/src/payin/views/payin_source_view.dart';
 import 'package:bull_exchange/src/payin/views/payin_step_view.dart';
 import 'package:bull_exchange/src/payout/payout_requirement_view.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_failure_l10n.dart';
@@ -36,14 +35,11 @@ import 'package:exchange/steps.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show FormatAmount;
 
 /// The pay flow's one screen: its page stack is a function of the flow
 /// state and Back is an event the machine answers.
 class PayFlowShell extends StatefulWidget {
-  const PayFlowShell({super.key, required this.ui, required this.openOrder});
-
-  final ExchangePayinUi ui;
+  const PayFlowShell({super.key, required this.openOrder});
 
   /// Opens an order's transaction details, where the payment continues.
   final void Function(BuildContext context, Order order) openOrder;
@@ -120,7 +116,6 @@ class _PayFlowShellState extends State<PayFlowShell> {
               PayRecipient() ||
               PayRequirements() ||
               PayAmount() ||
-              PaySource() ||
               PayOrdering() ||
               PayPaying() ||
               PaySessionEnded():
@@ -131,7 +126,6 @@ class _PayFlowShellState extends State<PayFlowShell> {
         final bloc = context.read<PayFlowBloc>();
         final pages = payPagesFor(
           state,
-          ui: widget.ui,
           // Details opened on Confirm already follow the payment.
           openOrder: (context, order) {
             if (!_handoff.isOpen) widget.openOrder(context, order);
@@ -163,7 +157,6 @@ class _PayFlowShellState extends State<PayFlowShell> {
 const _recipientKey = ValueKey('pay-recipient');
 const _requirementKey = ValueKey('pay-requirement');
 const _amountKey = ValueKey('pay-amount');
-const _sourceKey = ValueKey('pay-source');
 const _orderKey = ValueKey('pay-order');
 const _payinKey = ValueKey('pay-payin');
 const _endKey = ValueKey('pay-end');
@@ -171,7 +164,6 @@ const _endKey = ValueKey('pay-end');
 /// The page stack of [state].
 List<Page<void>> payPagesFor(
   PayFlowState state, {
-  required ExchangePayinUi ui,
   required void Function(BuildContext context, Order order) openOrder,
   required void Function(PayFlowEvent event) onEvent,
   required DateTime Function() now,
@@ -184,7 +176,6 @@ List<Page<void>> payPagesFor(
     PayRecipient() ||
     PayRequirements() ||
     PayAmount() ||
-    PaySource() ||
     PayPaying() ||
     PayDone() ||
     PaySessionEnded() ||
@@ -239,14 +230,24 @@ List<Page<void>> payPagesFor(
     ),
   ];
   List<Page<void>> amountPages(
+    PayOpen open,
     ReadyRecipient recipient,
     AmountEntryState amount,
-  ) => [
+    PayinSource? source, {
+    PayinFunds funds = const PayinFundsNotChecked(),
+  }) => [
     ...recipientPages(),
     switch (amount) {
       final AmountEditing editing => page(
         _amountKey,
-        PayAmountView(recipient: recipient, editing: editing, onEvent: onEvent),
+        PayAmountView(
+          open: open,
+          recipient: recipient,
+          editing: editing,
+          source: source,
+          funds: funds,
+          onEvent: onEvent,
+        ),
       ),
       AmountKycDetour() => status(
         _amountKey,
@@ -269,45 +270,17 @@ List<Page<void>> payPagesFor(
       AmountSessionRejected() => status(_amountKey, busy: true),
     },
   ];
-  List<Page<void>> enteredPages(
-    PayOpen open,
-    ReadyRecipient recipient,
-    EnteredAmount amount,
-  ) => amountPages(
-    recipient,
-    AmountEditing(
-      draft: amount.draft,
-      quote: RateReady(amount.rate),
-      context: open.context.amountContext,
-    ),
-  );
-  List<Page<void>> sourcePages(
-    PayOpen open,
-    ReadyRecipient recipient,
-    EnteredAmount amount,
-  ) => [
-    ...enteredPages(open, recipient, amount),
-    page(
-      _sourceKey,
-      Builder(
-        builder: (context) => PayinSourceView(
-          headline: context.loc.exchangePayWith,
-          summary: context.loc.exchangePayWithSummary(
-            FormatAmount.fiat(
-              amount.fiat,
-              amount.market.currency.code,
-              simpleFormat: true,
-            ),
-            FormatAmount.sats(amount.sats),
-          ),
-          amountSats: amount.sats,
-          ui: ui,
-          onPicked: (source) => onEvent(PaySourcePicked(source)),
-          onBack: () => onEvent(const PayBackPressed()),
+  List<Page<void>> enteredPages(PayOpen open, PayRequest request) =>
+      amountPages(
+        open,
+        request.recipient,
+        AmountEditing(
+          draft: request.amount.draft,
+          quote: RateReady(request.amount.rate),
+          context: open.context.amountContext,
         ),
-      ),
-    ),
-  ];
+        request.source,
+      );
 
   return switch (state) {
     PayLoading(load: ContextFailed(:final problem)) => [
@@ -334,79 +307,75 @@ List<Page<void>> payPagesFor(
         ),
       ),
     ],
-    PayAmount(:final recipient, :final amount) => amountPages(
-      recipient,
-      amount,
-    ),
-    PaySource(:final open, :final recipient, :final amount) => sourcePages(
-      open,
-      recipient,
-      amount,
-    ),
+    PayAmount(
+      :final open,
+      :final recipient,
+      :final amount,
+      :final source,
+      :final funds,
+    ) =>
+      amountPages(open, recipient, amount, source, funds: funds),
     // Creating the order keeps the page that asked for it, then the review.
     PayOrdering(:final open, :final request, :final order, :final spend) =>
-      stepPages(
-        sourcePages(open, request.recipient, request.amount),
-        switch (order) {
-          OrderQuoted(:final quoted, :final status) => page(
-            _orderKey,
-            Builder(
-              builder: (context) => PayReviewView(
-                order: quoted.order,
-                status: status,
-                source: request.source,
-                payoutRows: payRecipientReviewRows(
-                  context,
-                  recipient: request.recipient,
-                ),
-                spend: spend,
-                spendChanges: states.map(spendOf),
-                currentSpend: () => spendOf(current?.call() ?? state),
-                onSpend: (event) => onEvent(PaySpendChanged(event)),
-                onConfirm: () => onEvent(PayConfirmPressed(now())),
-                onRetry: () => onEvent(const PayRetryPressed()),
-                onBack: () => onEvent(const PayBackPressed()),
+      stepPages(enteredPages(open, request), switch (order) {
+        OrderQuoted(:final quoted, :final status) => page(
+          _orderKey,
+          Builder(
+            builder: (context) => PayReviewView(
+              order: quoted.order,
+              status: status,
+              source: request.source,
+              payoutRows: payRecipientReviewRows(
+                context,
+                recipient: request.recipient,
               ),
+              spend: spend,
+              spendChanges: states.map(spendOf),
+              currentSpend: () => spendOf(current?.call() ?? state),
+              onSpend: (event) => onEvent(PaySpendChanged(event)),
+              onConfirm: () => onEvent(PayConfirmPressed(now())),
+              onRetry: () => onEvent(const PayRetryPressed()),
+              onBack: () => onEvent(const PayBackPressed()),
             ),
           ),
-          OrderWriteRefused(:final refusal) => status(
-            _orderKey,
-            message: (context) => refusal.toTranslated(context),
-            isError: true,
-            actions: (context) => [retry(context), back(context)],
-          ),
-          OrderCreateFailed(:final problem) => status(
-            _orderKey,
-            message: (context) => problem.toTranslated(context),
-            isError: true,
-            actions: (context) => [retry(context), back(context)],
-          ),
-          OrderUnverified(:final problem) => status(
-            _orderKey,
-            headline: (context) => context.loc.exchangeStepUnverified,
-            message: (context) => problem.toTranslated(context),
-            isError: true,
-            actions: (context) => [
-              FlowAction(
-                context.loc.exchangeStepCheckAgain,
-                () => onEvent(const PayRetryPressed()),
-              ),
-              back(context),
-            ],
-          ),
-          OrderVerifying() => status(
-            _orderKey,
-            message: (context) => context.loc.exchangeStepVerifying,
-            busy: true,
-          ),
-          OrderCreating() ||
-          OrderPlaced() ||
-          OrderCommitted() ||
-          OrderSessionEnded() ||
-          OrderAmountRefused() ||
-          OrderLeft() => null,
-        },
-      ),
+        ),
+        OrderWriteRefused(:final refusal) => status(
+          _orderKey,
+          message: (context) => refusal.toTranslated(context),
+          isError: true,
+          actions: (context) => [retry(context), back(context)],
+        ),
+        OrderCreateFailed(:final problem) => status(
+          _orderKey,
+          message: (context) => problem.toTranslated(context),
+          isError: true,
+          actions: (context) => [retry(context), back(context)],
+        ),
+        OrderUnverified(:final problem) => status(
+          _orderKey,
+          headline: (context) => context.loc.exchangeStepUnverified,
+          message: (context) => problem.toTranslated(context),
+          isError: true,
+          actions: (context) => [
+            FlowAction(
+              context.loc.exchangeStepCheckAgain,
+              () => onEvent(const PayRetryPressed()),
+            ),
+            back(context),
+          ],
+        ),
+        OrderVerifying() => status(
+          _orderKey,
+          message: (context) => context.loc.exchangeStepVerifying,
+          busy: true,
+        ),
+        OrderCreating() ||
+        OrderPlaced() ||
+        OrderCommitted() ||
+        OrderSessionEnded() ||
+        OrderAmountRefused() ||
+        OrderLeft() => null,
+      }),
     PayPaying(:final payin, :final request) => [
       page(
         _payinKey,
