@@ -12,7 +12,7 @@ import 'package:primitives/primitives.dart';
 
 abstract class PayjoinRepository {
   Stream<Payjoin> get payjoinStream;
-  Future<bool> checkOhttpRelayHealth();
+  Future<bool> checkOhttpRelayHealth({required BitcoinNetwork network});
   Future<List<Payjoin>> getPayjoins({
     String? walletId,
     bool onlyOngoing = false,

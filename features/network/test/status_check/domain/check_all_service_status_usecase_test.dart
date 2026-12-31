@@ -127,19 +127,22 @@ void main() {
   group('on regtest', () {
     late _MockElectrumServers electrum;
     late _MockFeesRepository fees;
+    late _MockPayjoinDiagnostics payjoin;
+    late _FakeIndexPriceReader prices;
 
     Future<AllServicesStatus> check(RegtestProfile? regtest) {
       final payjoinPolicy = _MockPayjoinPolicyAccess();
-      when(payjoinPolicy.load).thenAnswer((_) async => Ok(_allPayjoinOff()));
+      when(payjoinPolicy.load)
+          .thenAnswer((_) async => Ok(PayjoinPolicy.defaults()));
       final preferences = _MockSettingsRepository();
       when(preferences.readTorProxyPreferences)
           .thenAnswer((_) async => _settings(useTorProxy: false));
       return CheckAllServiceStatusUsecase(
         silent: _Silent(),
         electrumServers: electrum,
-        getIndexPrice: _FakeIndexPriceReader().call,
+        getIndexPrice: prices.call,
         payjoinPolicy: payjoinPolicy,
-        payjoinDiagnostics: _MockPayjoinDiagnostics(),
+        payjoinDiagnostics: payjoin,
         fees: fees,
         isTorRequired: () async => const Ok(false),
         checkServerConnection: () async => const Ok(false),
@@ -162,6 +165,10 @@ void main() {
     setUp(() {
       electrum = _MockElectrumServers();
       fees = _MockFeesRepository();
+      prices = _FakeIndexPriceReader();
+      payjoin = _MockPayjoinDiagnostics();
+      when(() => payjoin.relayHealth(network: any(named: 'network')))
+          .thenAnswer((_) async => const Ok(PayjoinRelayHealth.available));
     });
 
     test('the servers of the regtest in use are really checked', () async {
@@ -180,6 +187,11 @@ void main() {
       final up = await check(builtIn);
       expect(up.liquidElectrum.status, ServiceStatus.online);
       expect(up.mempool.status, ServiceStatus.online);
+      expect(up.pricer.status, ServiceStatus.online);
+      expect(up.payjoin.status, ServiceStatus.online);
+      expect(prices.requests.single.network, BitcoinNetwork.regtest);
+      verify(() => payjoin.relayHealth(network: BitcoinNetwork.regtest))
+          .called(1);
       verify(() => electrum.check(network: ElectrumServerNetwork.liquidRegtest))
           .called(1);
       verify(
@@ -204,6 +216,8 @@ void main() {
         RegtestProfile.forRegtest(host: '10.0.2.2', defines: const {}),
       );
       expect(local.mempool.status, ServiceStatus.disabled);
+      expect(local.pricer.status, ServiceStatus.disabled);
+      expect(prices.requests, isEmpty);
 
       clearInteractions(electrum);
       final none = await check(null);
@@ -314,7 +328,9 @@ void main() {
 
       expect(status.payjoin.status, ServiceStatus.disabled);
       expect(status.payjoin.isOffline, isFalse);
-      verifyNever(payjoinDiagnostics.relayHealth);
+      verifyNever(
+        () => payjoinDiagnostics.relayHealth(network: any(named: 'network')),
+      );
     },
   );
 

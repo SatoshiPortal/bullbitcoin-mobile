@@ -67,7 +67,10 @@ void main() {
       payjoin.policy.setSessionLifetime(const Duration(hours: 1)),
       failure,
     );
-    await _expectFailure(payjoin.diagnostics.relayHealth(), failure);
+    await _expectFailure(
+      payjoin.diagnostics.relayHealth(network: BitcoinNetwork.mainnet),
+      failure,
+    );
     _expectResultFailure(await payjoin.sessions.watch().first, failure);
     _expectResultFailure(await payjoin.policy.watch().first, failure);
   });

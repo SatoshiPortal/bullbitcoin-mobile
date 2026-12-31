@@ -155,6 +155,7 @@ final class _UnavailablePayjoinDiagnostics implements PayjoinDiagnostics {
   const _UnavailablePayjoinDiagnostics(this._failure);
 
   @override
-  Future<Result<PayjoinRelayHealth, PayjoinFailure>> relayHealth() async =>
-      Err(_failure);
+  Future<Result<PayjoinRelayHealth, PayjoinFailure>> relayHealth({
+    required BitcoinNetwork network,
+  }) async => Err(_failure);
 }

@@ -454,8 +454,10 @@ final class _RecoverablePayjoinDiagnostics implements PayjoinDiagnostics {
   const _RecoverablePayjoinDiagnostics(this._owner);
 
   @override
-  Future<Result<PayjoinRelayHealth, PayjoinFailure>> relayHealth() async {
+  Future<Result<PayjoinRelayHealth, PayjoinFailure>> relayHealth({
+    required BitcoinNetwork network,
+  }) async {
     final payjoin = await _owner._admit();
-    return payjoin.diagnostics.relayHealth();
+    return payjoin.diagnostics.relayHealth(network: network);
   }
 }
