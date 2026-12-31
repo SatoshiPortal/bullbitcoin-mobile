@@ -85,7 +85,7 @@ void main() {
   });
 
   test('regtest carries its own login, never the testnet one', () async {
-    final regtest = Uri.parse('https://verify-regtest.example.invalid');
+    final regtest = Uri.parse('https://app.regtest.bull-wallet.com/kyc');
     final storage = InMemoryExchangeCredentialStorage()
       ..username = 'test-user'
       ..password = 'test-password';
@@ -101,6 +101,21 @@ void main() {
     expect(await load(), (
       url: regtest,
       basicAuth: (username: 'reg', password: 'secret'),
+    ));
+  });
+
+  test('another regtest exchange never gets the saved login', () async {
+    final other = Uri.parse('https://exchange.example.invalid/kyc');
+    final result = await open(
+      const Ok(Environment.regtest),
+      storage: InMemoryExchangeCredentialStorage()
+        ..regtestUsername = 'reg'
+        ..regtestPassword = 'secret',
+      regtest: other,
+    ).loadKyc();
+    expect(result.fold((value) => value, (failure) => failure), (
+      url: other,
+      basicAuth: null,
     ));
   });
 

@@ -36,7 +36,11 @@ final class ExchangeKycConfigurationRepository {
           if (url == null) {
             return const Err(ExchangeUnsupportedNetworkFailure());
           }
-          return Ok((url: url, basicAuth: value.basicAuth));
+          // The regtest login belongs to Bull Bitcoin's servers only.
+          final ours =
+              value.environment != Environment.regtest ||
+              RegtestProfile.isBehindLogin(url);
+          return Ok((url: url, basicAuth: ours ? value.basicAuth : null));
       }
     } on Exception catch (exception, trace) {
       log.warning(
