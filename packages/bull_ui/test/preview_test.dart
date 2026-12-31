@@ -197,7 +197,7 @@ void main() {
         ),
       );
       final still = await at(0, reduced: true);
-      for (final ms in [1295, 1855, 2585]) {
+      for (final ms in [1000, 1440, 2000]) {
         final live = await frameOf(
           tester,
           BullPaymentAnimation(
@@ -212,7 +212,7 @@ void main() {
         expect(listEquals(scrubbed, live), isTrue, reason: 'Live at $ms ms');
         expect(
           listEquals(scrubbed, still),
-          ms == 2585,
+          ms == 2000,
           reason: 'Settled at $ms ms',
         );
       }
