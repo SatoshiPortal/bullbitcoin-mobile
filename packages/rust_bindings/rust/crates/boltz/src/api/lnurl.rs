@@ -422,6 +422,11 @@ mod invoice_tests {
         },
         lightning_invoice::{Currency, InvoiceBuilder, PaymentSecret},
     };
+    use std::{
+        io::{BufRead, BufReader, Write},
+        net::TcpListener,
+        thread,
+    };
 
     const METADATA: &str = r#"[["text/plain","test payment"]]"#;
     const CREATED: Duration = Duration::from_secs(1_726_000_000);
@@ -591,17 +596,33 @@ mod invoice_tests {
     }
 
     #[test]
-    fn initial_reply_requires_pay_tag_and_cannot_be_an_error() {
+    fn initial_reply_requires_pay_tag_and_an_optional_ok_status() {
         let pay = parse_pay_response(pay_json(), 200).unwrap();
         assert_eq!(pay.callback, "https://pay.example.test/cb?token=example");
-        let mut rejected = pay_json();
-        rejected["status"] = serde_json::json!("ERROR");
-        rejected["reason"] = serde_json::json!("Provider detail for alice@example.com");
-        assert_error(
-            parse_pay_response(rejected, 200).unwrap_err(),
-            "ProviderRejected",
-            Some(200),
-        );
+        let mut explicit_ok = pay_json();
+        explicit_ok["status"] = serde_json::json!("OK");
+        parse_pay_response(explicit_ok, 200).unwrap();
+        for status in [
+            serde_json::json!("ERROR"),
+            serde_json::json!("PENDING"),
+            serde_json::json!("ok"),
+            serde_json::json!(null),
+        ] {
+            let mut rejected = pay_json();
+            rejected["status"] = status;
+            rejected["reason"] = serde_json::json!("Provider detail for alice@example.com");
+            assert_error(
+                parse_pay_response(rejected.clone(), 200).unwrap_err(),
+                "ProviderRejected",
+                Some(200),
+            );
+            assert_eq!(
+                parse_pay_bounds(&serde_json::to_vec(&rejected).unwrap())
+                    .unwrap_err()
+                    .kind,
+                "invalid_pay_response",
+            );
+        }
         let mut wrong_tag = pay_json();
         wrong_tag["tag"] = serde_json::json!("unknown");
         assert_error(
@@ -620,6 +641,11 @@ mod invoice_tests {
                 None,
             ),
             (LnurlError::HttpResponse(400), "ProviderRejected", Some(400)),
+            (LnurlError::HttpResponse(403), "ProviderRejected", Some(403)),
+            (LnurlError::HttpResponse(404), "ProviderRejected", Some(404)),
+            (LnurlError::HttpResponse(429), "Unreachable", Some(429)),
+            (LnurlError::HttpResponse(502), "Unreachable", Some(502)),
+            (LnurlError::HttpResponse(503), "Unreachable", Some(503)),
             (
                 LnurlError::Io(std::io::Error::new(
                     std::io::ErrorKind::TimedOut,
@@ -630,6 +656,89 @@ mod invoice_tests {
             ),
         ] {
             assert_error(map_lnurl_error(error), cause, status);
+        }
+    }
+
+    #[test]
+    fn distinguishes_rejected_amount_from_a_mismatched_invoice_amount() {
+        assert_error(
+            map_lnurl_error(LnurlError::InvalidAmount),
+            "ProviderRejected",
+            None,
+        );
+        assert_error(
+            map_lnurl_error(LnurlError::InvoiceAmountMismatch {
+                requested_msats: AMOUNT_MSAT,
+                invoice_msats: Some(AMOUNT_MSAT - 1),
+            }),
+            "AmountMismatch",
+            None,
+        );
+    }
+
+    async fn local_chunked_reply(status: u16, body_len: usize) -> reqwest::Response {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        thread::spawn(move || -> std::io::Result<()> {
+            let (mut stream, _) = listener.accept()?;
+            stream.set_read_timeout(Some(Duration::from_secs(5)))?;
+            stream.set_write_timeout(Some(Duration::from_secs(5)))?;
+            let mut reader = BufReader::new(&stream);
+            let mut line = String::new();
+            while reader.read_line(&mut line)? > 0 && line != "\r\n" {
+                line.clear();
+            }
+            write!(
+                stream,
+                "HTTP/1.1 {status} Test\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n"
+            )?;
+            for chunk in vec![b'x'; body_len].chunks(4096) {
+                write!(stream, "{:x}\r\n", chunk.len())?;
+                stream.write_all(chunk)?;
+                stream.write_all(b"\r\n")?;
+            }
+            stream.write_all(b"0\r\n\r\n")
+        });
+
+        // Exercise the response reader directly, without bypassing check_url in production.
+        reqwest::Client::builder()
+            .no_proxy()
+            .timeout(Duration::from_secs(5))
+            .build()
+            .unwrap()
+            .get(format!("http://{address}"))
+            .send()
+            .await
+            .unwrap()
+    }
+
+    #[tokio::test]
+    async fn pay_body_limit_counts_streamed_bytes() {
+        let exact_limit = local_chunked_reply(200, MAX_PAY_RESPONSE_BYTES).await;
+        assert_eq!(
+            read_pay_body(exact_limit).await.unwrap().len(),
+            MAX_PAY_RESPONSE_BYTES,
+        );
+        let oversized = local_chunked_reply(200, MAX_PAY_RESPONSE_BYTES + 1).await;
+        assert!(matches!(
+            read_pay_body(oversized).await,
+            Err(PayBodyError::TooLarge)
+        ));
+    }
+
+    #[tokio::test]
+    async fn reqwest_http_errors_keep_status_and_retry_classification() {
+        for (status, cause) in [
+            (400, "ProviderRejected"),
+            (429, "Unreachable"),
+            (502, "Unreachable"),
+            (503, "Unreachable"),
+        ] {
+            let error = local_chunked_reply(status, 0)
+                .await
+                .error_for_status()
+                .unwrap_err();
+            assert_error(map_lnurl_error(error.into()), cause, Some(status));
         }
     }
 }
