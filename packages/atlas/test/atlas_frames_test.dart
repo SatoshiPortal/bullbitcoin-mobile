@@ -2420,7 +2420,10 @@ void main() {
             (widget) =>
                 widget is BullDetailsTableItem && widget.label == 'Input 1',
           ),
-          matching: find.byType(BullValueLink),
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is BullValueLink && widget.value == sendDemoInputAddress,
+          ),
         ),
       );
       await tester.pumpAndSettle();

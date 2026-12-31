@@ -603,16 +603,23 @@ void main() {
   });
 
   testWidgets(
-    'Ark keeps exact identifier truncation and copies the VTXO anchor',
+    'Ark links the exact VTXO identifier and anchor and copies the anchor',
     (tester) async {
       final clipboard = _mockClipboard(tester);
       await mountArkVariant(tester, 'ark-vtxos', variant: 'details');
       expect(find.text('VTXO ID'), findsOneWidget);
       expect(find.text('Anchor point'), findsOneWidget);
-      expect(find.byType(BullValueLink), findsAtLeastNWidgets(2));
       const anchor =
           '9f52dc08b371f4336f78a772bcf470ace23ae13404617ddcc0ade751a4074ef1:0';
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is BullValueLink && widget.value == anchor,
+        ),
+        findsNWidgets(2),
+      );
+      expect(find.bySemanticsLabel('VTXO ID, $anchor'), findsOneWidget);
       final copyAnchor = find.bySemanticsLabel('Anchor point, $anchor');
+      expect(copyAnchor, findsOneWidget);
       await tester.ensureVisible(copyAnchor);
       await tester.tap(copyAnchor);
       await tester.pumpAndSettle();
@@ -631,7 +638,14 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
       await mountRefreshFrame(tester, 'ark-info');
       expect(find.text('Server public key'), findsOneWidget);
-      expect(find.byType(BullValueLink), findsWidgets);
+      const serverKey =
+          '0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798';
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is BullValueLink && widget.value == serverKey,
+        ),
+        findsOneWidget,
+      );
     },
   );
 

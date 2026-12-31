@@ -97,7 +97,11 @@ void main() {
     expect(find.text('Ark'), findsOneWidget);
     expect(find.text('−1,500 sats'), findsOneWidget);
     expect(find.text('Outcome unknown'), findsOneWidget);
-    await tester.tap(find.byType(BullValueLink));
+    final transaction = find.byWidgetPredicate(
+      (widget) => widget is BullValueLink && widget.value == '9f52dc08b371f4336f78a772bcf470ace23ae13404617ddcc0ade751a4074ef1',
+    );
+    expect(transaction, findsOneWidget);
+    await tester.tap(transaction);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Share'));
     await tester.pumpAndSettle();
