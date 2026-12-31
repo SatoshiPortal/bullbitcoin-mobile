@@ -828,4 +828,47 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Retry'));
     expect(retries, 1);
   });
+
+  _testPage(
+    'sell balance choice shows selected wallet rail in collapsed caption and semantics',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      Widget choice(String value) => ExchangeOrderBalanceChoice<String>(
+        role: ExchangeOrderBalanceRole.from,
+        value: value,
+        choices: const [
+          (
+            value: 'btc',
+            label: 'Secure Bitcoin',
+            subtitle: 'Bitcoin on-chain',
+            leading: null,
+            dividerBefore: false,
+          ),
+          (
+            value: 'lbtc',
+            label: 'Instant payments',
+            subtitle: 'Liquid network',
+            leading: null,
+            dividerBefore: false,
+          ),
+        ],
+        onChanged: (_) {},
+      );
+
+      await _mount(tester, choice('btc'));
+      expect(find.text('FROM · BITCOIN ON-CHAIN'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('Bitcoin on-chain', caseSensitive: false)),
+        findsOneWidget,
+      );
+
+      await _mount(tester, choice('lbtc'));
+      expect(find.text('FROM · LIQUID NETWORK'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('Liquid network', caseSensitive: false)),
+        findsOneWidget,
+      );
+      semantics.dispose();
+    },
+  );
 }

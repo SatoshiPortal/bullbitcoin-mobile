@@ -162,9 +162,13 @@ final class ExchangeOrderBalanceChoice<T> extends StatelessWidget {
     };
     final selectedIndex = choices.indexWhere((choice) => choice.value == value);
     final selected = selectedIndex < 0 ? null : choices[selectedIndex];
+    final displayLabel = switch (selected?.subtitle) {
+      final sub? when sub.isNotEmpty => '$label · $sub',
+      _ => label,
+    };
     if (choices.length == 1 && selected != null) {
       return _ExchangeBalanceDetailRow(
-        label: label,
+        label: displayLabel,
         value: selected.label,
         leading: selected.leading,
       );
@@ -191,7 +195,7 @@ final class ExchangeOrderBalanceChoice<T> extends StatelessWidget {
       );
     }
     return BullDropdown<T>(
-      label: label,
+      label: displayLabel,
       sheetTitle: role == ExchangeOrderBalanceRole.sendTo
           ? loc.exchangeSendBitcoinTo
           : label,
