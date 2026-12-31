@@ -264,30 +264,7 @@ class SendPaymentPage extends StatelessWidget {
                 onTap: () => FocusScope.of(context).unfocus(),
                 child: recipientReady
                     ? _amountStep(context, copy)
-                    : SingleChildScrollView(
-                        padding: const EdgeInsets.fromLTRB(
-                          BullSpacing.page,
-                          BullSpacing.xs,
-                          BullSpacing.page,
-                          BullSpacing.md,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            recipient,
-                            if (onMyWallet case final open?) ...[
-                              const Gap(BullSpacing.sm),
-                              BullListRow(
-                                title: copy.sendToOneOfMyWallets,
-                                icon: BullIcons.accountBalanceWallet,
-                                density: BullListRowDensity.compact,
-                                enabled: !isBusy,
-                                onTap: open,
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
+                    : _recipientStep(context, copy),
               ),
             ),
             Padding(
@@ -329,6 +306,55 @@ class SendPaymentPage extends StatelessWidget {
 }
 
 extension on SendPaymentPage {
+  Widget _recipientStep(BuildContext context, SendLocalizations copy) {
+    // Anchor on BullSizes.input (boxed input minimum height); a taller box grows downwards.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final topOffset = constraints.maxHeight.isFinite
+            ? ((constraints.maxHeight - BullSizes.input) / 2).clamp(
+                BullSpacing.xs,
+                double.infinity,
+              )
+            : BullSpacing.xs;
+        final padding = EdgeInsets.fromLTRB(
+          BullSpacing.page,
+          topOffset,
+          BullSpacing.page,
+          BullSpacing.md,
+        );
+        final minHeight = constraints.maxHeight.isFinite
+            ? (constraints.maxHeight - padding.vertical).clamp(
+                0.0,
+                double.infinity,
+              )
+            : 0.0;
+        return SingleChildScrollView(
+          padding: padding,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: minHeight),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                recipient,
+                if (onMyWallet case final open?) ...[
+                  const Gap(BullSpacing.sm),
+                  BullListRow(
+                    title: copy.sendToOneOfMyWallets,
+                    icon: BullIcons.accountBalanceWallet,
+                    density: BullListRowDensity.compact,
+                    enabled: !isBusy,
+                    onTap: open,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   /// Prototype `s-amount`: the recipient on top, the amount in the middle of
   /// the screen, the paying wallet at the bottom.
   Widget _amountStep(BuildContext context, SendLocalizations copy) {

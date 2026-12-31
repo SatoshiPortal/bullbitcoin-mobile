@@ -313,7 +313,7 @@
   "@sendReplaceByFeeActivated": {
     "description": "Message indicating that replace-by-fee (RBF) is activated"
   },
-  "sendRecipientAddress": "Recipient's address",
+  "sendRecipientAddress": "To recipient's address",
   "@sendRecipientAddress": {
     "description": "Label for the recipient address field"
   },

@@ -72,7 +72,7 @@
   "sendDone": "Terminé",
   "sendSelectedUtxosInsufficient": "Les UTXO sélectionnés ne couvrent pas le montant requis",
   "sendReplaceByFeeActivated": "Remplacement par frais activé",
-  "sendRecipientAddress": "Adresse du destinataire",
+  "sendRecipientAddress": "À l'adresse du destinataire",
   "sendInsufficientBalance": "Solde insuffisant",
   "sendCustomFee": "Frais personnalisés",
   "sendSats": "sats",

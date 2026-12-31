@@ -466,7 +466,7 @@ class ReceiveWalletField extends StatelessWidget {
 class ReceiveAddressNumberRow extends StatelessWidget {
   final int? addressIndex;
   final String? path;
-  final VoidCallback onNewAddress;
+  final VoidCallback? onNewAddress;
 
   const ReceiveAddressNumberRow({
     super.key,
@@ -478,44 +478,65 @@ class ReceiveAddressNumberRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = ReceiveLocalizations.of(context);
+    final colors = context.bull;
+    final callback = onNewAddress;
     return BullBorderedTile(
-      backgroundColor: context.bull.cardBackground,
-      padding: const EdgeInsets.fromLTRB(16, BullSpacing.xs, 8, BullSpacing.xs),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (addressIndex case final index?)
-                  Text(
-                    loc.receiveAddressNumber(index),
-                    style: context.bullType.body.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+      backgroundColor: colors.cardBackground,
+      padding: EdgeInsets.zero,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: BullSizes.input),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: BullSpacing.md,
+                    vertical: BullSpacing.xs,
                   ),
-                if (path case final derivation?)
-                  Text(
-                    derivation,
-                    style: BullAddressGrid.style(
-                      context,
-                      compact: true,
-                    ).copyWith(height: 1.4, color: context.bull.textMuted),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (addressIndex case final index?)
+                        Text(
+                          loc.receiveAddressNumber(index),
+                          style: context.bullType.body.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      if (path case final derivation?)
+                        Text(
+                          derivation,
+                          style: BullAddressGrid.style(
+                            context,
+                            compact: true,
+                          ).copyWith(height: 1.4, color: colors.textMuted),
+                        ),
+                    ],
                   ),
-              ],
-            ),
+                ),
+              ),
+              Container(
+                width: BullSizes.borderHairline,
+                color: colors.outlineVariant,
+              ),
+              Center(
+                child: BullInputAction(
+                  icon: BullIcons.renew,
+                  tooltip: loc.receiveNewAddress,
+                  onPressed: callback == null
+                      ? null
+                      : () {
+                          callback();
+                          _announceNewAddress(context);
+                        },
+                ),
+              ),
+            ],
           ),
-          const Gap(BullSpacing.xs),
-          BullTextLink(
-            text: loc.receiveNewAddress,
-            uppercase: true,
-            textAlign: TextAlign.end,
-            onTap: () {
-              onNewAddress();
-              _announceNewAddress(context);
-            },
-          ),
-        ],
+        ),
       ),
     );
   }

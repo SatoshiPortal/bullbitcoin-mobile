@@ -75,7 +75,7 @@
   "sendDone": "Listo",
   "sendSelectedUtxosInsufficient": "Los UTXO seleccionados no cubren el monto requerido",
   "sendReplaceByFeeActivated": "Reemplazar por comisión activado",
-  "sendRecipientAddress": "Dirección del destinatario",
+  "sendRecipientAddress": "A la dirección del destinatario",
   "sendInsufficientBalance": "Saldo insuficiente",
   "sendCustomFee": "Comisión personalizada",
   "sendSats": "satoshis",

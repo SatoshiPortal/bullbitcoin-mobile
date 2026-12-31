@@ -490,7 +490,7 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
     await tester.pumpAndSettle();
     expect(named.evaluate().length, resting);
-    await tester.tap(find.text('NEW ADDRESS'));
+    await tester.tap(find.byTooltip('New address'));
     await tester.pump();
     expect(requested, 2);
     expect(find.text('New address'), findsNWidgets(2));
@@ -498,6 +498,81 @@ void main() {
     expect(named.evaluate().length, resting + 1);
     await tester.pump(const Duration(seconds: 6));
     await tester.pumpAndSettle();
+  });
+
+  _testSemantics('address number row places renew action in end compartment', (
+    tester,
+  ) async {
+    var requested = 0;
+    await _pump(
+      tester,
+      Scaffold(
+        body: ReceiveAddressNumberRow(
+          addressIndex: 1,
+          path: "m/84'/0'/0'/0/1",
+          onNewAddress: () => requested++,
+        ),
+      ),
+    );
+
+    expect(find.text('Address #1'), findsOneWidget);
+    expect(find.text("m/84'/0'/0'/0/1"), findsOneWidget);
+    expect(find.text('NEW ADDRESS'), findsNothing);
+
+    final action = find.byTooltip('New address');
+    expect(action, findsOneWidget);
+
+    await tester.tap(action);
+    await tester.pump();
+    expect(requested, 1);
+
+    final tileRect = tester.getRect(find.byType(BullBorderedTile));
+    final actionRect = tester.getRect(find.byType(BullInputAction));
+    expect(actionRect.right, closeTo(tileRect.right, 0.5));
+    expect(actionRect.width, greaterThanOrEqualTo(BullSizes.touchTarget));
+    expect(actionRect.height, greaterThanOrEqualTo(BullSizes.touchTarget));
+
+    final divider = find.byWidgetPredicate(
+      (w) =>
+          w is Container &&
+          w.constraints?.maxWidth == BullSizes.borderHairline &&
+          w.color != null,
+    );
+    expect(divider, findsOneWidget);
+    final dividerRect = tester.getRect(divider);
+    expect(dividerRect.right, closeTo(actionRect.left, 0.5));
+
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+  });
+
+  _testSemantics('address number row disables renew action without callback', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const Scaffold(
+        body: ReceiveAddressNumberRow(
+          addressIndex: 1,
+          path: "m/84'/0'/0'/0/1",
+          onNewAddress: null,
+        ),
+      ),
+    );
+
+    final action = find.byTooltip('New address');
+    expect(action, findsOneWidget);
+    final button = tester.widget<BullInputAction>(find.byType(BullInputAction));
+    expect(button.onPressed, isNull);
+    expect(
+      tester.getSemantics(find.byType(BullInputAction)),
+      matchesSemantics(
+        label: 'New address',
+        isButton: true,
+        hasEnabledState: true,
+        isEnabled: false,
+      ),
+    );
   });
 
   group('the fee breakdown', () {

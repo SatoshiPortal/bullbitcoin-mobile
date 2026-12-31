@@ -1,11 +1,15 @@
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 import 'package:send_pages/send_pages.dart'
     show
         SendAddressContinue,
         SendAddressInput,
         SendAddressPage,
+        SendDestinationError,
+        SendDestinationKind,
         SendIssueMessage,
         SendLocalizations,
-        SendPaymentIssue;
+        SendPaymentIssue,
+        SendPaymentPage;
 import 'package:bull_ui/testing.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -132,11 +136,11 @@ void main() {
     );
     final field = find.byType(TextField);
     expect(tester.widget<TextField>(field).readOnly, isFalse);
-    expect(find.bySemanticsLabel("Recipient's address"), findsWidgets);
+    expect(find.bySemanticsLabel("To recipient's address"), findsWidgets);
     final destination = find.byType(BullPaymentDestinationInput);
     final label = find.descendant(
       of: destination,
-      matching: find.text("RECIPIENT'S ADDRESS"),
+      matching: find.text("TO RECIPIENT'S ADDRESS"),
     );
     final hint = find.descendant(
       of: destination,
@@ -176,6 +180,195 @@ void main() {
     await tester.pump();
     expect(values, ['replacement']);
   });
+
+  testWidgets(
+    'single-recipient step centres the input box without jumping on caption or error',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      final amountController = TextEditingController();
+      addTearDown(amountController.dispose);
+
+      Widget buildPage({
+        required String value,
+        required bool recognised,
+        SendDestinationError? error,
+        SendDestinationKind kind = .bitcoin,
+        int? amountSat,
+      }) => MaterialApp(
+        theme: testBullThemeData(Brightness.dark),
+        localizationsDelegates: const [
+          SendLocalizations.delegate,
+          ...bullUiLocalizationsDelegates,
+        ],
+        home: SendPaymentPage(
+          recipient: SendAddressInput(
+            value: value,
+            enabled: true,
+            onInput: (_) {},
+            onScan: _noop,
+            recognised: recognised,
+            error: error,
+            kind: kind,
+            amountSat: amountSat,
+          ),
+          amount: (
+            canonicalUnit: BitcoinUnit.sats,
+            controller: amountController,
+            currencyCode: 'sats',
+            currencies: const [],
+            isLiquid: false,
+            fixedByRequest: false,
+            focusNode: null,
+            onEntryChanged: null,
+            isMax: false,
+            maxLoading: false,
+            maxAmountSat: null,
+            issue: null,
+          ),
+          unit: BitcoinUnit.sats,
+          onUnitChanged: (_) {},
+          balanceSat: null,
+          walletId: null,
+          wallets: const [],
+          onWalletChanged: null,
+          onBack: _noop,
+          onSettings: _noop,
+          onMax: null,
+          onContinue: null,
+          recipientReady: false,
+          isBusy: false,
+          showMax: false,
+          showSettings: true,
+        ),
+      );
+
+      double boxTopY() =>
+          tester.getTopLeft(find.byType(BullPaymentDestinationInput)).dy;
+
+      Rect freeArea() => tester.getRect(find.byType(SingleChildScrollView));
+
+      await tester.pumpWidget(buildPage(value: '', recognised: false));
+      expect(find.text("TO RECIPIENT'S ADDRESS"), findsOneWidget);
+      final free = freeArea();
+      final expectedTop = free.top + (free.height - BullSizes.input) / 2;
+      final emptyTop = boxTopY();
+      expect(emptyTop, closeTo(expectedTop, 0.5));
+
+      await tester.pumpWidget(
+        buildPage(
+          value:
+              'lnbc10u1p59tufa000000000000000000000000000000000kxn2l60qpn65s0q',
+          recognised: true,
+          kind: .lightningInvoice,
+          amountSat: 1000,
+        ),
+      );
+      final recognisedTop = boxTopY();
+      expect(recognisedTop, closeTo(expectedTop, 0.5));
+      expect(recognisedTop, closeTo(emptyTop, 0.5));
+
+      await tester.pumpWidget(
+        buildPage(value: 'not-an-address', recognised: false, error: .invalid),
+      );
+      final invalidTop = boxTopY();
+      expect(invalidTop, closeTo(expectedTop, 0.5));
+      expect(invalidTop, closeTo(emptyTop, 0.5));
+
+      // On a wider surface where the label fits on one line, the box is
+      // BullSizes.input tall and centred in the free area.
+      tester.view.physicalSize = const Size(600, 844);
+      await tester.pumpWidget(buildPage(value: '', recognised: false));
+      final boxRect = tester.getRect(find.byType(BullPaymentDestinationInput));
+      expect(boxRect.height, closeTo(BullSizes.input, 1));
+      expect(boxRect.center.dy, closeTo(freeArea().center.dy, 1));
+    },
+  );
+
+  for (final (size, inset) in const [
+    (Size(390, 844), 300.0),
+    (Size(320, 480), 200.0),
+    (Size(320, 480), 300.0),
+  ]) {
+    testWidgets(
+      'single-recipient step keeps input visible at ${size.width.toInt()}x${size.height.toInt()} with ${inset.toInt()}dp keyboard',
+      (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        tester.view.viewInsets = FakeViewPadding(bottom: inset);
+        addTearDown(tester.view.reset);
+
+        final amountController = TextEditingController();
+        addTearDown(amountController.dispose);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: testBullThemeData(Brightness.dark),
+            localizationsDelegates: const [
+              SendLocalizations.delegate,
+              ...bullUiLocalizationsDelegates,
+            ],
+            home: SendPaymentPage(
+              recipient: SendAddressInput(
+                value: '',
+                enabled: true,
+                onInput: (_) {},
+                onScan: _noop,
+                recognised: false,
+                error: null,
+                kind: .bitcoin,
+                amountSat: null,
+              ),
+              amount: (
+                canonicalUnit: BitcoinUnit.sats,
+                controller: amountController,
+                currencyCode: 'sats',
+                currencies: const [],
+                isLiquid: false,
+                fixedByRequest: false,
+                focusNode: null,
+                onEntryChanged: null,
+                isMax: false,
+                maxLoading: false,
+                maxAmountSat: null,
+                issue: null,
+              ),
+              unit: BitcoinUnit.sats,
+              onUnitChanged: (_) {},
+              balanceSat: null,
+              walletId: null,
+              wallets: const [],
+              onWalletChanged: null,
+              onBack: _noop,
+              onSettings: _noop,
+              onMax: null,
+              onContinue: null,
+              recipientReady: false,
+              isBusy: false,
+              showMax: false,
+              showSettings: true,
+            ),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        final freeRect = tester.getRect(find.byType(SingleChildScrollView));
+        final fieldRect = tester.getRect(
+          find.byType(BullPaymentDestinationInput),
+        );
+        final topBarRect = tester.getRect(find.byType(BullTopBar));
+        final buttonRect = tester.getRect(find.byType(BullButton));
+        expect(buttonRect.bottom, lessThanOrEqualTo(size.height - inset));
+        if (freeRect.height <= BullSizes.input) {
+          expect(fieldRect.top, closeTo(freeRect.top + BullSpacing.xs, 0.5));
+        } else {
+          expect(fieldRect.top, greaterThanOrEqualTo(topBarRect.bottom));
+          expect(fieldRect.bottom, lessThanOrEqualTo(buttonRect.top));
+        }
+      },
+    );
+  }
 }
 
 void _noop() {}

@@ -68,9 +68,9 @@ void main() {
       final editor = find.byType(BullPaymentDestinationInput);
       expect(
         tester.widget<BullPaymentDestinationInput>(editor).label,
-        "Recipient's address",
+        "To recipient's address",
       );
-      expect(find.text("RECIPIENT'S ADDRESS"), findsNWidgets(2));
+      expect(find.text("TO RECIPIENT'S ADDRESS"), findsNWidgets(2));
       expect(find.bySemanticsLabel('Paste'), findsNothing);
       expect(find.bySemanticsLabel('Scan'), findsOneWidget);
       expect(find.byTooltip('Remove Recipient'), findsOneWidget);
