@@ -269,7 +269,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Secure Bitcoin wallet'), findsOneWidget);
-      final trigger = find.byType(EditableText).first;
+      final trigger = find.byType(EditableText).at(1);
       await tester.enterText(trigger, '400000');
       await tester.pump();
       expect(

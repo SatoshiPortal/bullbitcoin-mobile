@@ -2050,10 +2050,6 @@
       }
     }
   },
-  "arkAutoswapIntro": "When your Ark balance reaches the limit, the extra goes to Bitcoin shortly before it would need renewing. This happens while the app is open.",
-  "@arkAutoswapIntro": {
-    "description": "Ark autoswap settings: introduction"
-  },
   "arkAutoswapTrigger": "Swap when the balance reaches",
   "@arkAutoswapTrigger": {
     "description": "Ark autoswap settings: amount field"
@@ -2069,6 +2065,22 @@
   "arkAutoswapWallet": "Receiving Bitcoin wallet",
   "@arkAutoswapWallet": {
     "description": "Ark autoswap settings: wallet field"
+  },
+  "arkAutoswapTargetInfo": "A swap never takes your Ark balance below this amount.",
+  "@arkAutoswapTargetInfo": {
+    "description": "Ark auto swap settings"
+  },
+  "arkAutoswapTriggerInfo": "From this balance, the extra goes to Bitcoin shortly before it would need renewing. This happens while the app is open.",
+  "@arkAutoswapTriggerInfo": {
+    "description": "Ark auto swap settings"
+  },
+  "arkAutoswapMaxFeeInfo": "If a swap would cost more than this, it is not made and your funds are renewed on Ark instead.",
+  "@arkAutoswapMaxFeeInfo": {
+    "description": "Ark auto swap settings"
+  },
+  "arkAutoswapWalletInfo": "The Bitcoin wallet that receives the swapped funds.",
+  "@arkAutoswapWalletInfo": {
+    "description": "Ark auto swap settings"
   },
   "arkAutoswapSave": "Save",
   "@arkAutoswapSave": {

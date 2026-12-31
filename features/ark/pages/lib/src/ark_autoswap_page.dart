@@ -1,4 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:material_ui/material_ui.dart'
+    show ScrollViewKeyboardDismissBehavior;
 
 import 'ark_l10n.dart' show arkLocalizationsOf;
 
@@ -44,134 +46,135 @@ class ArkAutoswapPage extends StatelessWidget {
     required this.onSave,
   });
 
+  /// The app's autoswap settings page, with a Save button: a half-typed amount
+  /// must never move funds.
   @override
   Widget build(BuildContext context) {
     final loc = arkLocalizationsOf(context);
-    return BullScaffold(
-      backgroundColor: context.bull.background,
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.all(BullSpacing.page),
-          child: BullButton.primary(
-            label: loc.arkAutoswapSave,
-            uppercase: true,
-            height: 56,
-            onPressed: onSave,
-          ),
-        ),
+    return BullPageShell(
+      title: loc.arkAutoswapSettings,
+      onBack: onBack,
+      progress: BullFadingLinearProgress(trigger: data.loading),
+      scrollable: false,
+      footer: BullButton.primary(
+        label: loc.arkAutoswapSave,
+        uppercase: true,
+        onPressed: onSave,
       ),
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            BullTopBar(title: loc.arkAutoswapSettings, onBack: onBack),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(BullSpacing.page),
-                child: data.loading
-                    ? Semantics(
-                        label: loc.arkLoading,
-                        liveRegion: true,
-                        child: const ExcludeSemantics(
-                          child: Column(
-                            children: [
-                              BullShimmerLine(),
-                              BullShimmerLine(),
-                              BullShimmerLine(),
-                            ],
-                          ),
-                        ),
-                      )
-                    : _form(context),
-              ),
-            ),
-          ],
+      body: BullKeyboardActions(
+        doneText: loc.done,
+        disableScroll: true,
+        child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (data.failure case final failure?)
+                Semantics(
+                  liveRegion: true,
+                  child: BullInfoCard(
+                    description: failure,
+                    tagColor: context.bull.error,
+                    bgColor: context.bull.errorContainer,
+                  ),
+                ),
+              if (!data.loading) ..._form(context),
+              const Gap(BullSpacing.lg),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _form(BuildContext context) {
+  List<Widget> _form(BuildContext context) {
     final loc = arkLocalizationsOf(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        BullText(
-          loc.arkAutoswapIntro,
-          role: BullTextRole.body,
-          color: context.bull.textMuted,
-        ),
-        if (data.failure case final failure?) ...[
-          const Gap(BullSpacing.md),
-          Semantics(
-            liveRegion: true,
-            child: BullText(
-              failure,
-              role: BullTextRole.body,
-              color: context.bull.error,
-              maxLines: 5,
+    return [
+      const Gap(BullSpacing.md),
+      _Field(
+        label: loc.arkAutoswapTarget,
+        description: loc.arkAutoswapTargetInfo,
+        unit: loc.arkSatsUnit,
+        field: data.target,
+        digitsOnly: true,
+      ),
+      const Gap(BullSpacing.md),
+      _Field(
+        label: loc.arkAutoswapTrigger,
+        description: loc.arkAutoswapTriggerInfo,
+        unit: loc.arkSatsUnit,
+        field: data.trigger,
+        digitsOnly: true,
+      ),
+      const Gap(BullSpacing.md),
+      _Field(
+        label: loc.arkAutoswapMaxFee,
+        description: loc.arkAutoswapMaxFeeInfo,
+        unit: '%',
+        field: data.maxFee,
+        digitsOnly: false,
+      ),
+      if (data.wallets.isNotEmpty) ...[
+        const Gap(BullSpacing.md),
+        _Label(loc.arkAutoswapWallet),
+        const Gap(BullSpacing.xs),
+        MergeSemantics(
+          child: Semantics(
+            label: loc.arkAutoswapWallet,
+            child: BullDropdown<String>(
+              items: [
+                for (final wallet in data.wallets)
+                  BullPickerItem(
+                    value: wallet.id,
+                    label: wallet.name ?? loc.exitSecureBitcoinWallet,
+                  ),
+              ],
+              value: data.walletId,
+              onChanged: onWallet,
             ),
           ),
-        ],
-        const Gap(BullSpacing.md),
-        _Field(
-          label: loc.arkAutoswapTrigger,
-          unit: loc.arkSatsUnit,
-          field: data.trigger,
-          digitsOnly: true,
         ),
-        const Gap(BullSpacing.md),
-        _Field(
-          label: loc.arkAutoswapTarget,
-          unit: loc.arkSatsUnit,
-          field: data.target,
-          digitsOnly: true,
-        ),
-        const Gap(BullSpacing.md),
-        _Field(
-          label: loc.arkAutoswapMaxFee,
-          unit: '%',
-          field: data.maxFee,
-          digitsOnly: false,
-        ),
-        if (data.wallets.isNotEmpty) ...[
-          const Gap(BullSpacing.md),
-          BullText(
-            loc.arkAutoswapWallet,
-            role: BullTextRole.label,
-            fontWeight: FontWeight.w700,
-          ),
-          const Gap(BullSpacing.xs),
-          MergeSemantics(
-            child: Semantics(
-              label: loc.arkAutoswapWallet,
-              child: BullDropdown<String>(
-                items: [
-                  for (final wallet in data.wallets)
-                    BullPickerItem(
-                      value: wallet.id,
-                      label: wallet.name ?? loc.exitSecureBitcoinWallet,
-                    ),
-                ],
-                value: data.walletId,
-                onChanged: onWallet,
-              ),
-            ),
-          ),
-        ],
+        const Gap(BullSpacing.xxs),
+        _Description(loc.arkAutoswapWalletInfo),
       ],
-    );
+    ];
   }
+}
+
+class _Label extends StatelessWidget {
+  final String text;
+  const _Label(this.text);
+
+  @override
+  Widget build(BuildContext context) => BullText(
+    text,
+    style: context.bullType.body.copyWith(
+      fontWeight: FontWeight.w500,
+      color: context.bull.text,
+    ),
+  );
+}
+
+class _Description extends StatelessWidget {
+  final String text;
+  const _Description(this.text);
+
+  @override
+  Widget build(BuildContext context) => BullText(
+    text,
+    style: context.bullType.caption.copyWith(color: context.bull.textMuted),
+  );
 }
 
 class _Field extends StatelessWidget {
   final String label;
+  final String description;
   final String unit;
   final ArkAutoswapField field;
   final bool digitsOnly;
   const _Field({
     required this.label,
+    required this.description,
     required this.unit,
     required this.field,
     required this.digitsOnly,
@@ -181,7 +184,7 @@ class _Field extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      BullText(label, role: BullTextRole.label, fontWeight: FontWeight.w700),
+      _Label(label),
       const Gap(BullSpacing.xs),
       BullInputText(
         semanticLabel: label,
@@ -197,11 +200,15 @@ class _Field extends StatelessWidget {
           liveRegion: true,
           child: BullText(
             error,
-            role: BullTextRole.caption,
-            color: context.bull.error,
+            style: context.bullType.label.copyWith(
+              fontWeight: FontWeight.w400,
+              color: context.bull.error,
+            ),
           ),
         ),
       ],
+      const Gap(BullSpacing.xxs),
+      _Description(description),
     ],
   );
 }
