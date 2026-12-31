@@ -1,14 +1,19 @@
 use boltz_client::{
     bitcoin::consensus::encode::serialize,
+    elements,
     elements::encode::serialize as serialize_liquid,
     error::Error,
     network::{
         electrum::{ElectrumBitcoinClient, ElectrumLiquidClient},
-        BitcoinChain, LiquidChain,
+        BitcoinChain, LiquidChain, LiquidClient, LockupStatus, SpentLiquidOutput,
     },
     swaps::{BtcLikeTransaction, ChainClient, TransactionOptions, ZeroConfGuard},
     DisplayHex,
 };
+
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex, MutexGuard};
+use std::time::{Duration, Instant};
 
 use crate::api::{error::BoltzError, types::ElectrumSettings};
 use crate::util::get_electrum_configs;
@@ -29,20 +34,168 @@ pub(crate) fn bitcoin_client(
     )?)
 }
 
+/// Seconds a Liquid Electrum connection may sit unused and still be reused.
+/// A claim or a creation makes its calls within a few seconds of each other;
+/// a connection idle for longer may have been cut by the network or the
+/// server, and a call on it would wait for the timeout before reconnecting.
+const LIQUID_REUSE_IDLE: Duration = Duration::from_secs(20);
+
+/// Seconds a Liquid Electrum connection is reused at most, however busy.
+const LIQUID_REUSE_AGE: Duration = Duration::from_secs(60);
+
+struct PooledLiquid {
+    client: Arc<ElectrumLiquidClient>,
+    opened: Instant,
+    used: Instant,
+}
+
+fn reusable(opened: Instant, used: Instant, now: Instant) -> bool {
+    now.duration_since(used) < LIQUID_REUSE_IDLE && now.duration_since(opened) < LIQUID_REUSE_AGE
+}
+
+static LIQUID_POOL: Mutex<Option<HashMap<String, PooledLiquid>>> = Mutex::new(None);
+
+fn liquid_pool() -> MutexGuard<'static, Option<HashMap<String, PooledLiquid>>> {
+    LIQUID_POOL
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
+/// A Liquid Electrum client that the calls of one operation share: the
+/// connection is opened once and reused for [`LIQUID_REUSE_IDLE`] after its
+/// last lease, at most [`LIQUID_REUSE_AGE`] after it opened, and never after
+/// any call on it failed.
+pub(crate) struct SharedLiquidClient {
+    key: String,
+    inner: Arc<ElectrumLiquidClient>,
+}
+
+impl SharedLiquidClient {
+    fn checked<T>(&self, result: Result<T, Error>) -> Result<T, Error> {
+        if result.is_err() {
+            let mut pool = liquid_pool();
+            if let Some(pooled) = pool.as_mut().and_then(|map| map.get(&self.key)) {
+                if Arc::ptr_eq(&pooled.client, &self.inner) {
+                    pool.as_mut().map(|map| map.remove(&self.key));
+                }
+            }
+        }
+        result
+    }
+}
+
+#[async_trait::async_trait]
+impl LiquidClient for SharedLiquidClient {
+    async fn get_lockup_status(
+        &self,
+        address: &elements::Address,
+        outpoint: elements::OutPoint,
+    ) -> Result<LockupStatus, Error> {
+        self.checked(self.inner.get_lockup_status(address, outpoint).await)
+    }
+
+    async fn get_address_utxo(
+        &self,
+        address: &elements::Address,
+    ) -> Result<Option<(elements::OutPoint, elements::TxOut)>, Error> {
+        self.checked(self.inner.get_address_utxo(address).await)
+    }
+
+    async fn get_address_utxos(
+        &self,
+        address: &elements::Address,
+    ) -> Result<Vec<(elements::OutPoint, elements::TxOut)>, Error> {
+        self.checked(self.inner.get_address_utxos(address).await)
+    }
+
+    async fn get_genesis_hash(&self) -> Result<elements::BlockHash, Error> {
+        self.checked(self.inner.get_genesis_hash().await)
+    }
+
+    async fn get_tip_height(&self) -> Result<u32, Error> {
+        self.checked(self.inner.get_tip_height().await)
+    }
+
+    async fn is_unspent(
+        &self,
+        address: &elements::Address,
+        outpoint: elements::OutPoint,
+    ) -> Result<bool, Error> {
+        self.checked(self.inner.is_unspent(address, outpoint).await)
+    }
+
+    async fn get_spent_address_outputs(
+        &self,
+        address: &elements::Address,
+    ) -> Result<Vec<SpentLiquidOutput>, Error> {
+        self.checked(self.inner.get_spent_address_outputs(address).await)
+    }
+
+    async fn get_tx(&self, txid: elements::Txid) -> Result<elements::Transaction, Error> {
+        self.checked(self.inner.get_tx(txid).await)
+    }
+
+    async fn broadcast_tx(&self, signed_tx: &elements::Transaction) -> Result<String, Error> {
+        self.checked(self.inner.broadcast_tx(signed_tx).await)
+    }
+
+    fn network(&self) -> LiquidChain {
+        self.inner.network()
+    }
+}
+
 pub(crate) fn liquid_client(
     chain: LiquidChain,
     electrum_settings: Option<ElectrumSettings>,
     default_electrum_url: &str,
-) -> Result<ElectrumLiquidClient, BoltzError> {
+) -> Result<SharedLiquidClient, BoltzError> {
     let (url, tls, validate_domain, timeout) =
         get_electrum_configs(electrum_settings, default_electrum_url);
-    Ok(ElectrumLiquidClient::new(
+    let key = format!("{chain:?}|{url}|{tls}|{validate_domain}|{timeout}");
+    let now = Instant::now();
+    {
+        let mut pool = liquid_pool();
+        let map = pool.get_or_insert_with(HashMap::new);
+        map.retain(|_, pooled| reusable(pooled.opened, pooled.used, now));
+        match map.get_mut(&key) {
+            Some(pooled) if Arc::strong_count(&pooled.client) == 1 => {
+                pooled.used = now;
+                return Ok(SharedLiquidClient {
+                    key,
+                    inner: Arc::clone(&pooled.client),
+                });
+            }
+            Some(_) => {
+                return Ok(SharedLiquidClient {
+                    key,
+                    inner: Arc::new(ElectrumLiquidClient::new(
+                        chain,
+                        &url,
+                        tls,
+                        validate_domain,
+                        timeout,
+                    )?),
+                });
+            }
+            None => {}
+        }
+    }
+    let client = Arc::new(ElectrumLiquidClient::new(
         chain,
         &url,
         tls,
         validate_domain,
         timeout,
-    )?)
+    )?);
+    liquid_pool().get_or_insert_with(HashMap::new).insert(
+        key.clone(),
+        PooledLiquid {
+            client: Arc::clone(&client),
+            opened: now,
+            used: now,
+        },
+    );
+    Ok(SharedLiquidClient { key, inner: client })
 }
 
 pub(crate) fn bitcoin_chain_client(
@@ -159,6 +312,17 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_liquid_connection_is_reused_only_while_recent() {
+        let opened = Instant::now();
+        let at = |seconds| opened + Duration::from_secs(seconds);
+
+        assert!(reusable(opened, opened, at(19)));
+        assert!(!reusable(opened, opened, at(20)));
+        assert!(reusable(opened, at(40), at(59)));
+        assert!(!reusable(opened, at(55), at(60)));
+    }
     use boltz_client::bitcoin::{
         absolute::LockTime, transaction::Version, Amount, ScriptBuf, Transaction, TxOut,
     };

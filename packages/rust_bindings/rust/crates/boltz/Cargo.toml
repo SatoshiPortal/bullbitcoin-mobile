@@ -29,6 +29,7 @@ hex = "0.4"
 bip85_extended = "1.1.0"
 zeroize = "1"
 reqwest = { version = "0.12", features = ["json"] }
+async-trait = "0.1"
 lnurl-rs = { version = "0.11.0", default-features = false }
 
 [features]
@@ -38,7 +39,6 @@ bull_sdk = []
 flutter_rust_bridge_codegen = "=2.13.0"
 
 [dev-dependencies]
-async-trait = "0.1"
 bip39 = "3.0.0"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
