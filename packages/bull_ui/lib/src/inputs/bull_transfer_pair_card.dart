@@ -1,6 +1,4 @@
 import 'package:bull_ui/src/buttons/bull_flip_button.dart';
-import 'package:bull_ui/src/data_display/bull_wallet_badge.dart';
-import 'package:bull_ui/src/layout/bull_attached_card.dart';
 import 'package:bull_ui/src/layout/gap.dart';
 import 'package:bull_ui/src/theme/bull_shapes.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
@@ -18,7 +16,6 @@ class BullTransferParty {
     required this.directionLabel,
     this.name,
     this.balance,
-    this.badge,
     this.placeholder,
     this.onTap,
     this.rowKey,
@@ -30,11 +27,8 @@ class BullTransferParty {
   /// Selected wallet name; when null, [placeholder] is shown in muted ink.
   final String? name;
 
-  /// Optional formatted balance shown below [name].
+  /// Optional formatted caption (such as network and balance) shown below [name].
   final String? balance;
-
-  /// Shared vector/icon wallet badge from [BullWalletBadge].
-  final BullWalletBadgeKind? badge;
 
   /// Placeholder shown when [name] is null.
   final String? placeholder;
@@ -208,7 +202,6 @@ class _PartyRow extends StatelessWidget {
     final tap = party.onTap;
     final name = party.name;
     final balance = party.balance;
-    final badge = party.badge;
     final displayTitle = name ?? party.placeholder ?? '';
 
     return Semantics(
@@ -249,51 +242,27 @@ class _PartyRow extends StatelessWidget {
                           ),
                         ),
                         const Gap(BullSpacing.xxs),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (badge != null) ...[
-                              BullWalletBadge(
-                                kind: badge,
-                                size: BullAttachedCard.walletBadgeSize,
-                              ),
-                              const Gap(BullSpacing.xs),
-                            ],
-                            Flexible(
-                              child: Text(
-                                displayTitle,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: name == null
-                                    ? inputHintStyle(context)
-                                    : type.body.copyWith(
-                                        fontWeight: FontWeight.w600,
-                                        color: colors.text,
-                                      ),
-                              ),
-                            ),
-                          ],
+                        Text(
+                          displayTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: name == null
+                              ? inputHintStyle(context)
+                              : type.body.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: colors.text,
+                                ),
                         ),
                         if (balance != null)
-                          Padding(
-                            // The balance starts under the name, not under
-                            // the wallet badge that precedes it.
-                            padding: EdgeInsetsDirectional.only(
-                              start: badge == null
-                                  ? 0
-                                  : BullAttachedCard.walletBadgeSize +
-                                        BullSpacing.xs,
-                            ),
-                            child: Text(
-                              balance,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: type.caption.copyWith(
-                                color: colors.textMuted,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
+                          Text(
+                            balance,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: type.caption.copyWith(
+                              color: colors.textMuted,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
                             ),
                           ),
                       ],
@@ -338,17 +307,6 @@ class _LoadingRows extends StatelessWidget {
             child: Row(
               children: [
                 box(BullSpacing.xl, BullSpacing.sm),
-                const Gap(BullSpacing.sm),
-                Container(
-                  width: BullAttachedCard.walletBadgeSize,
-                  height: BullAttachedCard.walletBadgeSize,
-                  decoration: BoxDecoration(
-                    color: colors.surface,
-                    borderRadius: BorderRadius.circular(
-                      context.bullShapes.badge,
-                    ),
-                  ),
-                ),
                 const Gap(BullSpacing.sm),
                 Expanded(
                   child: Column(

@@ -20,9 +20,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullSwitchField,
         BullText,
         Gap,
-        BullTypographyX,
-        BullWalletBadge,
-        BullWalletBadgeKind;
+        BullTypographyX;
 
 class AutoSwapSettingsContent extends StatefulWidget {
   const AutoSwapSettingsContent({super.key});
@@ -432,11 +430,6 @@ class _WalletSelectionDropdown extends StatelessWidget {
               BullPickerItem(
                 value: wallet,
                 label: wallet.swapWalletLabel(context),
-                leading: BullWalletBadge(
-                  kind: wallet.isLiquid
-                      ? BullWalletBadgeKind.liquid
-                      : BullWalletBadgeKind.bitcoin,
-                ),
               ),
           ],
           value: selectedWallet,

@@ -12,12 +12,11 @@ class SwapWalletPair extends StatelessWidget {
 
   const SwapWalletPair({super.key, this.externalDestination});
 
-  BullWalletBadgeKind _badgeFor(SwapWallet wallet) {
-    if (wallet.isLiquid) return BullWalletBadgeKind.liquid;
-    if (wallet.isHardwareWallet || wallet.isWatchOnly) {
-      return BullWalletBadgeKind.device;
-    }
-    return BullWalletBadgeKind.bitcoin;
+  String _networkFor(BuildContext context, SwapWallet wallet) {
+    final copy = context.swapCopyForLocale;
+    return wallet.isLiquid
+        ? copy.transactionNetworkLiquid
+        : copy.transactionNetworkBitcoin;
   }
 
   SwapWalletOption<SwapWallet> _optionFor(
@@ -26,7 +25,7 @@ class SwapWalletPair extends StatelessWidget {
   ) => (
     value: wallet,
     name: wallet.swapWalletLabel(context),
-    badge: _badgeFor(wallet),
+    network: _networkFor(context, wallet),
     balanceSats: wallet.balanceSat?.toInt(),
   );
 

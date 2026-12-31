@@ -2934,7 +2934,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(SendAddressInput),
-          matching: find.text("RECIPIENT'S ADDRESS"),
+          matching: find.text("TO RECIPIENT'S ADDRESS"),
         ),
         findsOneWidget,
       );
@@ -5245,8 +5245,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ReceiveAmountRequestSheet), findsNothing);
       // A new address keeps the amount that was asked for.
-      await tester.ensureVisible(find.text('NEW ADDRESS'));
-      await tester.tap(find.text('NEW ADDRESS'));
+      await tester.ensureVisible(find.byTooltip('New address'));
+      await tester.tap(find.byTooltip('New address'));
       await tester.pumpAndSettle();
       final rotated = Uri.parse(page().qrPayload);
       expect(rotated.path, isNot(first));
@@ -5301,8 +5301,8 @@ void main() {
     await tester.tap(find.byType(BullSwitch));
     await tester.pumpAndSettle();
     // A new address keeps the note.
-    await tester.ensureVisible(find.text('NEW ADDRESS'));
-    await tester.tap(find.text('NEW ADDRESS'));
+    await tester.ensureVisible(find.byTooltip('New address'));
+    await tester.tap(find.byTooltip('New address'));
     await tester.pumpAndSettle();
     expect(page().addressText, receiveBitcoinAddresses.last);
     expect(noteField(), 'Lunch');
@@ -5370,8 +5370,8 @@ void main() {
       await tester.tap(find.text('MORE OPTIONS'));
       await tester.pumpAndSettle();
       expect(find.text('Address #1'), findsOneWidget);
-      await tester.ensureVisible(find.text('NEW ADDRESS'));
-      await tester.tap(find.text('NEW ADDRESS'));
+      await tester.ensureVisible(find.byTooltip('New address'));
+      await tester.tap(find.byTooltip('New address'));
       await tester.pumpAndSettle();
       expect(shown(), second);
       expect(find.text('Address #2'), findsOneWidget);
@@ -5620,7 +5620,7 @@ void main() {
       expect(find.text('Applies to all your receives'), findsOneWidget);
       expect(
         tester.getTopLeft(find.text('Payjoin')).dy,
-        lessThan(tester.getTopLeft(find.text('NEW ADDRESS')).dy),
+        lessThan(tester.getTopLeft(find.byTooltip('New address')).dy),
       );
       await tester.tap(find.byType(BullSwitch));
       await tester.pumpAndSettle();

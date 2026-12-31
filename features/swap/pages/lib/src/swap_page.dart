@@ -9,7 +9,7 @@ import '../generated/l10n/swap_localizations.dart';
 typedef SwapWalletOption<T> = ({
   T value,
   String name,
-  BullWalletBadgeKind badge,
+  String network,
   int? balanceSats,
 });
 
@@ -302,6 +302,15 @@ class SwapWalletPairField<T> extends StatelessWidget {
     return null;
   }
 
+  String _swapWalletCaption(
+    BuildContext context,
+    String network,
+    int? balanceSats,
+  ) => switch (balanceSats) {
+    final sats? => '$network · ${_swapBalanceText(context, unit, sats)}',
+    null => network,
+  };
+
   Future<void> _pick(
     BuildContext context, {
     required String title,
@@ -318,11 +327,11 @@ class SwapWalletPairField<T> extends StatelessWidget {
           BullPickerItem<T>(
             value: wallet.value,
             label: wallet.name,
-            subtitle: switch (wallet.balanceSats) {
-              final sats? => _swapBalanceText(context, unit, sats),
-              null => null,
-            },
-            leading: BullWalletBadge(kind: wallet.badge),
+            subtitle: _swapWalletCaption(
+              context,
+              wallet.network,
+              wallet.balanceSats,
+            ),
           ),
       ],
     );
@@ -369,11 +378,13 @@ class SwapWalletPairField<T> extends StatelessWidget {
           from: BullTransferParty(
             directionLabel: sourceLabel,
             name: fromOption?.name,
-            balance: switch (fromOption?.balanceSats) {
-              final sats? => _swapBalanceText(context, unit, sats),
-              null => null,
-            },
-            badge: fromOption?.badge,
+            balance: fromOption == null
+                ? null
+                : _swapWalletCaption(
+                    context,
+                    fromOption.network,
+                    fromOption.balanceSats,
+                  ),
             placeholder: fromRequiredMessage,
             onTap: fromWallets.isEmpty
                 ? null
@@ -390,11 +401,13 @@ class SwapWalletPairField<T> extends StatelessWidget {
               : BullTransferParty(
                   directionLabel: destinationLabel,
                   name: toOption?.name,
-                  balance: switch (toOption?.balanceSats) {
-                    final sats? => _swapBalanceText(context, unit, sats),
-                    null => null,
-                  },
-                  badge: toOption?.badge,
+                  balance: toOption == null
+                      ? null
+                      : _swapWalletCaption(
+                          context,
+                          toOption.network,
+                          toOption.balanceSats,
+                        ),
                   placeholder: toRequiredMessage,
                   onTap: onDestinationChanged == null || toWallets.isEmpty
                       ? null

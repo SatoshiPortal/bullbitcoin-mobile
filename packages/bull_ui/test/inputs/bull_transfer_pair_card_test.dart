@@ -34,15 +34,13 @@ void main() {
               from: BullTransferParty(
                 directionLabel: 'From',
                 name: 'Secure Bitcoin',
-                balance: '49,999,984 sats',
-                badge: BullWalletBadgeKind.bitcoin,
+                balance: 'Bitcoin · 49,999,984 sats',
                 onTap: () => fromTapped = true,
               ),
               to: BullTransferParty(
                 directionLabel: 'To',
                 name: 'Instant payments',
-                balance: '949,262 sats',
-                badge: BullWalletBadgeKind.liquid,
+                balance: 'Liquid · 949,262 sats',
                 onTap: () => toTapped = true,
               ),
               switchTooltip: 'Reverse direction',
@@ -56,26 +54,18 @@ void main() {
         expect(find.text('Secure Bitcoin'), findsOneWidget);
         expect(find.text('Instant payments'), findsOneWidget);
         expect(find.byType(BullFlipButton), findsOneWidget);
-        expect(find.byType(BullWalletBadge), findsNWidgets(2));
-        for (final (caption, wallet, amount, badgeIndex) in [
-          ('FROM', 'Secure Bitcoin', '49,999,984 sats', 0),
-          ('TO', 'Instant payments', '949,262 sats', 1),
+        expect(find.byType(BullWalletBadge), findsNothing);
+        for (final (caption, wallet, amount) in [
+          ('FROM', 'Secure Bitcoin', 'Bitcoin · 49,999,984 sats'),
+          ('TO', 'Instant payments', 'Liquid · 949,262 sats'),
         ]) {
           final label = tester.getRect(find.text(caption));
           final value = tester.getRect(find.text(wallet));
           final balance = tester.getRect(find.text(amount));
-          final badge = tester.getRect(
-            find.byType(BullWalletBadge).at(badgeIndex),
-          );
           expect(label.bottom, lessThan(value.top));
-          expect(label.left, badge.left);
-          expect(badge.right, lessThan(value.left));
+          expect(value.left, closeTo(label.left, 0.5));
           expect(value.bottom, lessThanOrEqualTo(balance.top));
-          expect(
-            balance.left,
-            value.left,
-            reason: 'the balance lines up with the name, not with the badge',
-          );
+          expect(balance.left, closeTo(label.left, 0.5));
         }
 
         await tester.tap(find.byTooltip('Reverse direction'));
@@ -104,7 +94,6 @@ void main() {
             from: BullTransferParty(
               directionLabel: 'From',
               name: 'Secure Bitcoin',
-              badge: BullWalletBadgeKind.bitcoin,
             ),
           ),
         ),
@@ -190,7 +179,6 @@ void main() {
                     directionLabel: 'From',
                     name: 'Secure Bitcoin',
                     balance: '49,999,984 sats',
-                    badge: BullWalletBadgeKind.bitcoin,
                     onTap: () {},
                   ),
                 ),
@@ -233,11 +221,10 @@ void main() {
             ? find.text('Enter external wallet address')
             : find.byType(EditableText);
         expect(tester.getTopLeft(body).dx, fromLabel.left);
-        final badge = tester.getRect(find.byType(BullWalletBadge));
-        expect(badge.left, fromLabel.left);
+        expect(find.byType(BullWalletBadge), findsNothing);
         expect(
-          badge.right,
-          lessThan(tester.getTopLeft(find.text('Secure Bitcoin')).dx),
+          tester.getTopLeft(find.text('Secure Bitcoin')).dx,
+          closeTo(fromLabel.left, 0.5),
         );
         expect(toLabel.left, tester.getTopLeft(body).dx);
         expect(toLabel.bottom, lessThan(tester.getTopLeft(body).dy));
@@ -285,7 +272,6 @@ void main() {
                             directionLabel: 'From',
                             name: 'Very long wallet name that must ellipsize',
                             balance: '49,999,984 sats',
-                            badge: BullWalletBadgeKind.bitcoin,
                           ),
                           attachedDestination: BullPaymentDestinationInput(
                             key: editorKey,

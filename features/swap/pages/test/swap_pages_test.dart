@@ -11,7 +11,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullFeeSheet,
         BullSwapAmountShimmer,
         BullUiLocalizations,
-        BullWalletBadgeKind,
         bullUiLocalizationsDelegates;
 import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter/services.dart';
@@ -694,16 +693,8 @@ void main() {
       wallet: (
         value: 'savings',
         items: const [
-          (
-            value: 'savings',
-            name: 'Bitcoin savings',
-            kind: BullWalletBadgeKind.bitcoin,
-          ),
-          (
-            value: 'reserve',
-            name: 'Bitcoin reserve',
-            kind: BullWalletBadgeKind.bitcoin,
-          ),
+          (value: 'savings', name: 'Bitcoin savings'),
+          (value: 'reserve', name: 'Bitcoin reserve'),
         ],
         onChanged: (value) => walletChanged = value,
       ),
@@ -1373,7 +1364,7 @@ void main() {
                         (
                           value: 'btc',
                           name: 'Secure Bitcoin',
-                          badge: BullWalletBadgeKind.bitcoin,
+                          network: 'Bitcoin',
                           balanceSats: 340000,
                         ),
                       ],
@@ -1383,7 +1374,7 @@ void main() {
                         (
                           value: 'liquid',
                           name: 'Instant payments',
-                          badge: BullWalletBadgeKind.liquid,
+                          network: 'Liquid',
                           balanceSats: 275000,
                         ),
                       ],
@@ -1405,19 +1396,25 @@ void main() {
           tester.element(find.byType(SwapAvailableBalance)),
         );
         final semantics = _semanticsAmounts(tester, find.byType(Scaffold));
-        for (final sats in [340000, 275000]) {
+        for (final (sats, network) in [
+          (340000, 'Bitcoin'),
+          (275000, 'Liquid'),
+        ]) {
           final amount = unit == BitcoinUnit.sats
               ? FormatAmount.sats(sats)
               : FormatAmount.btc(ConvertAmount.satsToBtc(sats));
-          expect(find.text(amount), visible ? findsWidgets : findsNothing);
+          expect(
+            find.text('$network · $amount'),
+            visible ? findsWidgets : findsNothing,
+          );
           if (visible) {
-            expect(semantics, contains(contains(amount)));
+            expect(semantics, contains(contains('$network · $amount')));
           } else {
             _expectNoAmount(semantics, _bitcoinMagnitudes(sats));
           }
         }
         expect(
-          find.text(copy.amountHidden),
+          find.textContaining(copy.amountHidden),
           visible ? findsNothing : findsWidgets,
         );
         handle.dispose();

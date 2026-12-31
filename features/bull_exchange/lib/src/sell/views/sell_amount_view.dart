@@ -219,8 +219,8 @@ class _SellAmountViewState extends State<SellAmountView> {
           (
             value: _keyOf(wallet.source),
             label: _walletName(context, wallet),
-            subtitle: null,
-            leading: ExchangeRailMarker(wallet.rail),
+            subtitle: _railName(context, wallet.rail),
+            leading: null,
             dividerBefore: false,
           ),
         for (final (index, (:key, :rail)) in externals.indexed)
@@ -228,7 +228,7 @@ class _SellAmountViewState extends State<SellAmountView> {
             value: key,
             label: context.loc.sellFromExternalWallet(_railName(context, rail)),
             subtitle: null,
-            leading: ExchangeRailMarker(rail),
+            leading: null,
             // Another wallet pays the order's address.
             dividerBefore: index == 0 && wallets.isNotEmpty,
           ),

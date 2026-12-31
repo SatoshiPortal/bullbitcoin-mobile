@@ -23,11 +23,7 @@ typedef AutoSwapMaxFeeFieldData = ({
   ValueChanged<String> onChanged,
 });
 
-typedef AutoSwapWalletOption = ({
-  String value,
-  String name,
-  BullWalletBadgeKind kind,
-});
+typedef AutoSwapWalletOption = ({String value, String name});
 
 typedef AutoSwapWalletFieldData = ({
   String? value,
@@ -187,11 +183,7 @@ class AutoSwapSettingsPage extends StatelessWidget {
             label: copy.autoswapRecipientWalletLabel,
             items: [
               for (final item in data.items)
-                BullPickerItem(
-                  value: item.value,
-                  label: item.name,
-                  leading: BullWalletBadge(kind: item.kind),
-                ),
+                BullPickerItem(value: item.value, label: item.name),
             ],
             value: data.value,
             hint: copy.autoswapRecipientWalletPlaceholderRequired,

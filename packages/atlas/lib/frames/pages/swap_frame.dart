@@ -32,13 +32,13 @@ class SwapFrame extends StatelessWidget {
     (
       value: 'btc',
       name: 'Secure Bitcoin',
-      badge: BullWalletBadgeKind.bitcoin,
+      network: 'Bitcoin',
       balanceSats: 340000,
     ),
     (
       value: 'liquid',
       name: 'Instant payments',
-      badge: BullWalletBadgeKind.liquid,
+      network: 'Liquid',
       balanceSats: 275000,
     ),
   ];

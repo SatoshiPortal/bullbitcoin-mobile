@@ -166,31 +166,36 @@ Widget sendBalanceValue(
   ),
 );
 
-/// The From row (prototype `s-amount`): a caption above the wallet, each
-/// wallet marked with its coin.
+/// The From row (prototype `s-amount`): a caption above the wallet with its
+/// network in text.
 Widget sendWalletPicker(
   BuildContext context, {
   required String caption,
   required String? value,
   required List<({String id, String label, bool liquid})> wallets,
   required ValueChanged<String>? onChanged,
-}) => BullDropdown<String>(
-  caption: caption,
-  value: value,
-  items: [
-    for (final wallet in wallets)
-      BullPickerItem(
-        value: wallet.id,
-        label: wallet.label,
-        leading: BullWalletBadge(
-          kind: wallet.liquid
-              ? BullWalletBadgeKind.liquid
-              : BullWalletBadgeKind.bitcoin,
+}) {
+  final copy = SendLocalizations.of(context);
+  String network({required bool liquid}) => liquid
+      ? copy.exchangeDcaAddressLabelLiquid
+      : copy.exchangeDcaAddressLabelBitcoin;
+  final selected = wallets.where((w) => w.id == value).firstOrNull;
+  return BullDropdown<String>(
+    caption: selected == null
+        ? caption
+        : '$caption · ${network(liquid: selected.liquid)}',
+    value: value,
+    items: [
+      for (final wallet in wallets)
+        BullPickerItem(
+          value: wallet.id,
+          label: wallet.label,
+          subtitle: network(liquid: wallet.liquid),
         ),
-      ),
-  ],
-  onChanged: onChanged,
-);
+    ],
+    onChanged: onChanged,
+  );
+}
 
 /// Recipient and amount share a page; the screen owner supplies verified views
 /// and callbacks without exposing wallet entities to the layout.

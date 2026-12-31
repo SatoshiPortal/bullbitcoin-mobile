@@ -651,17 +651,11 @@ void main() {
           showDescription: true,
           rows: [
             (
-              markerColor: const Color(0xFFF7931A),
               title: 'Bitcoin',
               address: 'tb1qa7jw5vxv0gak4tjwf6m4l9kmc34mr89usc2v2p',
               onTap: () => opened.add('Bitcoin'),
             ),
-            (
-              markerColor: const Color(0xFF2FA7A0),
-              title: 'Liquid',
-              address: null,
-              onTap: () => opened.add('Liquid'),
-            ),
+            (title: 'Liquid', address: null, onTap: () => opened.add('Liquid')),
           ],
         ),
       ),

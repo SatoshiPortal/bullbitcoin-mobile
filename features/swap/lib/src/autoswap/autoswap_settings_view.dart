@@ -88,11 +88,7 @@ class _AutoSwapSettingsViewState extends State<AutoSwapSettingsView> {
           wallet: (
             items: [
               for (final wallet in state.availableBitcoinWallets)
-                (
-                  value: wallet.id,
-                  name: wallet.swapWalletLabel(context),
-                  kind: BullWalletBadgeKind.bitcoin,
-                ),
+                (value: wallet.id, name: wallet.swapWalletLabel(context)),
             ],
             value: state.selectedBitcoinWalletId,
             onChanged: cubit.walletPickerCallback(),
