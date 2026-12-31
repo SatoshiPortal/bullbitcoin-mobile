@@ -1,13 +1,11 @@
 use crate::api::types::SpentOutput;
-use crate::client::no_redirect_client;
+use crate::client::boltz_api;
 use crate::handles::{
     claim_fee, claim_options, claim_with_script_path_retry, liquid_chain_client, liquid_client,
     refund_options, tx_hex, txid,
 };
 use crate::sizing::{liquid_claim_size, liquid_refund_size};
-use crate::util::{
-    ensure_boltz_url, ensure_http_prefix, force_https, strip_protocol_prefix, HTTP_TIMEOUT,
-};
+use crate::util::{ensure_boltz_url, ensure_http_prefix, force_https, strip_protocol_prefix};
 use boltz_client::swaps::ChainClient;
 use std::str::FromStr;
 
@@ -153,7 +151,7 @@ impl LbtcLnSwap {
     }
 
     fn boltz_client(&self) -> BoltzApiClientV2 {
-        BoltzApiClientV2::new(ensure_http_prefix(&self.boltz_url), Some(HTTP_TIMEOUT))
+        boltz_api(ensure_http_prefix(&self.boltz_url))
     }
 
     /// Used to create the class when starting a submarine swap to pay a lightning invoice with Liquid.
@@ -183,7 +181,7 @@ impl LbtcLnSwap {
         let preimage: PreImage = PreImage::from_invoice_str(&invoice)?;
         let boltz_url = ensure_boltz_url(&boltz_url, Network::from(network) != Network::Mainnet)
             .map_err(|e| BoltzError::new("Network".to_string(), e))?;
-        let boltz_client = no_redirect_client(boltz_url.clone())?;
+        let boltz_client = boltz_api(boltz_url.clone());
         let refund_public_key = PublicKey::new(refund_kps.public_key());
         let pair = boltz_client
             .get_submarine_pairs()
@@ -295,7 +293,7 @@ impl LbtcLnSwap {
         let claim_public_key = PublicKey::new(claim_kps.public_key());
         let boltz_url = ensure_boltz_url(&boltz_url, Network::from(network) != Network::Mainnet)
             .map_err(|e| BoltzError::new("Network".to_string(), e))?;
-        let boltz_client = no_redirect_client(boltz_url.clone())?;
+        let boltz_client = boltz_api(boltz_url.clone());
         let (address, address_signature, description) = match out_address {
             Some(address) => {
                 let signature = magic_routing::sign_address(&address, &claim_kps)?.to_string();

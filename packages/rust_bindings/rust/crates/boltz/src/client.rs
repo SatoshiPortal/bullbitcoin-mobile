@@ -1,30 +1,38 @@
-//! The HTTP client used by every swap-creation request.
+//! The HTTP client used by every Boltz request.
+
+use std::sync::OnceLock;
+use std::time::Duration;
 
 use boltz_client::swaps::boltz::BoltzApiClientV2;
 
-use crate::api::error::BoltzError;
 use crate::util::HTTP_TIMEOUT;
 
-/// Client for a swap-creation request: same base URL, transport and timeout as
-/// [`BoltzApiClientV2::new`], except that it never follows a redirect.
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
+
+static SHARED: OnceLock<reqwest::Client> = OnceLock::new();
+
+/// Client for a Boltz request: the configuration of
+/// [`BoltzApiClientV2::new`] (no redirects, 10 s to connect, [`HTTP_TIMEOUT`]
+/// per request) on one connection pool shared by every request, so that a
+/// swap's calls reuse an open TLS connection instead of opening one each.
 ///
 /// Boltz creates the swap while serving the request, so the status that the
-/// creation `POST` received is what proves whether a swap exists. `reqwest`
-/// follows redirects by default and boltz-client's parser only sees the final
-/// status: a `303` answer to the creation `POST` would be followed as a `GET`,
-/// and a `404` at the redirect target would be reported instead of the `303`
-/// that already created a swap. Restoring and status lookups keep the default
-/// client; only creation needs the request's own answer.
-pub(crate) fn no_redirect_client(base_url: String) -> Result<BoltzApiClientV2, BoltzError> {
-    let client = reqwest::Client::builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .build()
-        .map_err(|e| BoltzError::new("HTTP".to_string(), e.to_string()))?;
-    Ok(BoltzApiClientV2::with_client(
-        base_url,
-        client,
-        Some(HTTP_TIMEOUT),
-    ))
+/// creation `POST` received is what proves whether a swap exists: a `303`
+/// must be refused, never followed as a `GET` whose `404` would hide it.
+pub(crate) fn boltz_api(base_url: String) -> BoltzApiClientV2 {
+    let shared = match SHARED.get() {
+        Some(client) => Some(client.clone()),
+        None => reqwest::Client::builder()
+            .redirect(reqwest::redirect::Policy::none())
+            .connect_timeout(CONNECT_TIMEOUT)
+            .build()
+            .ok()
+            .map(|client| SHARED.get_or_init(|| client).clone()),
+    };
+    match shared {
+        Some(client) => BoltzApiClientV2::with_client(base_url, client, Some(HTTP_TIMEOUT)),
+        None => BoltzApiClientV2::new(base_url, Some(HTTP_TIMEOUT)),
+    }
 }
 
 #[cfg(test)]
@@ -112,9 +120,9 @@ mod tests {
     /// The creation request's own answer is the one that decides what the
     /// swap did, so the client must not follow a `303` to a redirect target.
     #[tokio::test]
-    async fn the_no_redirect_client_refuses_redirects_without_following() {
+    async fn the_shared_client_refuses_redirects_without_following() {
         let (base_url, seen) = redirecting_boltz();
-        let client = no_redirect_client(base_url).expect("build the creation client");
+        let client = boltz_api(base_url);
 
         let error = client
             .post_swap_req(&creation_request())

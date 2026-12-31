@@ -5,15 +5,13 @@ use super::{
     types::{BtcSwapScriptStr, Chain, ClaimTx, ElectrumSettings, Network, PreImage, SwapType},
 };
 use crate::api::types::SpentOutput;
-use crate::client::no_redirect_client;
+use crate::client::boltz_api;
 use crate::handles::{
     bitcoin_chain_client, bitcoin_client, claim_fee, claim_options, claim_with_script_path_retry,
     refund_options, tx_hex, txid,
 };
 use crate::sizing::{bitcoin_claim_size, bitcoin_refund_size};
-use crate::util::{
-    ensure_boltz_url, ensure_http_prefix, force_https, strip_protocol_prefix, HTTP_TIMEOUT,
-};
+use crate::util::{ensure_boltz_url, ensure_http_prefix, force_https, strip_protocol_prefix};
 use boltz_client::swaps::ChainClient;
 use boltz_client::util::secrets::{Preimage, SwapMasterKey as BoltzSwapMasterKey};
 use std::str::FromStr;
@@ -148,7 +146,7 @@ impl BtcLnSwap {
     }
 
     fn boltz_client(&self) -> BoltzApiClientV2 {
-        BoltzApiClientV2::new(ensure_http_prefix(&self.boltz_url), Some(HTTP_TIMEOUT))
+        boltz_api(ensure_http_prefix(&self.boltz_url))
     }
 
     /// Used to create the class when starting a submarine swap to pay a lightning invoice with Bitcoin.
@@ -178,7 +176,7 @@ impl BtcLnSwap {
         let preimage: PreImage = PreImage::from_invoice_str(&invoice)?;
         let boltz_url = ensure_boltz_url(&boltz_url, Network::from(network) != Network::Mainnet)
             .map_err(|e| BoltzError::new("Network".to_string(), e))?;
-        let boltz_client = no_redirect_client(boltz_url.clone())?;
+        let boltz_client = boltz_api(boltz_url.clone());
         let refund_public_key = PublicKey::new(refund_kps.public_key());
         let pair = boltz_client
             .get_submarine_pairs()
@@ -288,7 +286,7 @@ impl BtcLnSwap {
         let claim_public_key = PublicKey::new(claim_kps.public_key());
         let boltz_url = ensure_boltz_url(&boltz_url, Network::from(network) != Network::Mainnet)
             .map_err(|e| BoltzError::new("Network".to_string(), e))?;
-        let boltz_client = no_redirect_client(boltz_url.clone())?;
+        let boltz_client = boltz_api(boltz_url.clone());
         let (address, address_signature, description) = match out_address {
             Some(address) => {
                 let signature = magic_routing::sign_address(&address, &claim_kps)?.to_string();

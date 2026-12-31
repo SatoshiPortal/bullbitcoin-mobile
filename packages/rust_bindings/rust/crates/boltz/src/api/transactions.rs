@@ -2,11 +2,11 @@ use super::{
     error::BoltzError,
     types::{Chain, ChainSwapDirection, OutspendStatus, SwapTxKind, SwapType, VoutOutspend},
 };
+use crate::client::boltz_api;
 use crate::util::{
     ensure_boltz_url, ensure_http_prefix, HTTP_TIMEOUT, MEMPOOL_BITCOIN_TESTNET_URL,
     MEMPOOL_BITCOIN_URL, MEMPOOL_LIQUID_TESTNET_URL, MEMPOOL_LIQUID_URL,
 };
-use boltz_client::swaps::boltz::BoltzApiClientV2;
 
 /// This function queries the Boltz API to get the swap transaction ID, then checks
 /// the mempool API to see if the transaction's first output has been spent.
@@ -155,7 +155,7 @@ async fn resolve_lockup_tx(
 ) -> Result<(String, String), BoltzError> {
     let chain = lockup_chain(network, swap_type, tx_kind, chain_swap_direction)?;
     let explorer = explorer_for(chain, explorer_url)?;
-    let client = BoltzApiClientV2::new(ensure_http_prefix(boltz_url), Some(HTTP_TIMEOUT));
+    let client = boltz_api(ensure_http_prefix(boltz_url));
     let txid = match (swap_type, tx_kind) {
         (SwapType::Reverse, SwapTxKind::Claim) => client.get_reverse_tx(swap_id).await?.id,
         (SwapType::Submarine, SwapTxKind::Refund) => client.get_submarine_tx(swap_id).await?.id,
