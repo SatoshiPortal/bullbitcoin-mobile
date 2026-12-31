@@ -1,6 +1,8 @@
 import 'package:bull_exchange/src/payin/spend_options.dart';
 import 'package:fees/fees.dart';
-import 'package:bull_exchange/src/sell/domain/sell_wallet_funds.dart';
+import 'package:bull_exchange/src/payin/app_wallet_funds.dart';
+import 'package:bull_exchange/src/payin/app_wallet.dart';
+import 'package:bull_exchange/src/payin/payin_funds.dart';
 import 'package:bull_exchange/src/sell/presentation/sell_flow.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
@@ -34,7 +36,7 @@ final sellSummary = UserSummary(
   ),
 );
 
-const sellWallet = SellWallet(walletId: 'w-1', rail: BtcNetwork.bitcoin);
+const sellWallet = AppWallet(walletId: 'w-1', rail: BtcNetwork.bitcoin);
 
 final sellContext = SellContext(sellSummary, wallets: const [sellWallet]);
 
@@ -121,7 +123,7 @@ final sellCheckingFundsState = applySell(sellAmountState, const [
 
 /// The amount [sellCheckingFundsState] checks the wallet's funds for.
 EnteredAmount get sellCheckedAmount => switch (sellCheckingFundsState) {
-  SellAmount(funds: SellFundsChecking(:final amount)) => amount,
+  SellAmount(funds: PayinFundsChecking(:final amount)) => amount,
   _ => throw StateError('not checking funds'),
 };
 
@@ -129,7 +131,7 @@ final sellPayoutState = applySell(sellCheckingFundsState, [
   SellFundsRead(
     sellAppWallet,
     sellCheckedAmount,
-    const SellWalletBalance(balanceSats: 150000, maxSats: 140000),
+    const AppWalletBalance(balanceSats: 150000, maxSats: 140000),
   ),
 ]);
 final sellRecipientState = applySell(sellPayoutState, const [

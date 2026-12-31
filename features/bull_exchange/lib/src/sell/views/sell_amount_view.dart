@@ -1,4 +1,6 @@
 import 'package:bull_exchange/src/exchange_l10n.dart';
+import 'package:bull_exchange/src/payin/payin_funds.dart';
+import 'package:bull_exchange/src/payin/views/payin_source_row.dart';
 import 'package:bull_exchange/src/sell/presentation/sell_flow.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/amount_problem_l10n.dart';
@@ -27,7 +29,7 @@ class SellAmountView extends StatefulWidget {
     required this.editing,
     required this.source,
     this.maxUnavailable = false,
-    this.funds = const SellFundsNotChecked(),
+    this.funds = const PayinFundsNotChecked(),
     required this.unit,
     required this.onEvent,
   });
@@ -40,7 +42,7 @@ class SellAmountView extends StatefulWidget {
   final bool maxUnavailable;
 
   /// The picked wallet's funds, checked on Continue.
-  final SellFunds funds;
+  final PayinFunds funds;
 
   final BitcoinUnit unit;
   final void Function(SellFlowEvent event) onEvent;
@@ -122,11 +124,19 @@ class _SellAmountViewState extends State<SellAmountView> {
             ? () => widget.onEvent(const SellMaxPressed())
             : null,
       ),
-      rows: [_source(context), _currency(context, editing)],
+      rows: [
+        PayinSourceRow(
+          wallets: widget.open.context.wallets,
+          source: widget.source,
+          hint: context.loc.sellWhichWalletQuestion,
+          onPicked: (source) => widget.onEvent(SellSourcePicked(source)),
+        ),
+        _currency(context, editing),
+      ],
       notices: [
         if (widget.maxUnavailable)
           ExchangeAmountProblem(context.loc.sellMaxUnavailable),
-        if (widget.funds case SellFundsShort(:final availableSats))
+        if (widget.funds case PayinFundsShort(:final availableSats))
           ExchangeAmountProblem(switch (availableSats) {
             final max? => context.loc.sellNotEnoughFunds(
               _bitcoinAmount(max, widget.unit),
@@ -142,7 +152,7 @@ class _SellAmountViewState extends State<SellAmountView> {
           ExchangeAmountProblem(problem.toTranslated(context)),
       ],
       actionLabel: context.loc.exchangeReviewButton,
-      actionLoading: widget.funds is SellFundsChecking,
+      actionLoading: widget.funds is PayinFundsChecking,
       onAction: widget.source == null
           ? null
           : () => widget.onEvent(
@@ -189,82 +199,10 @@ class _SellAmountViewState extends State<SellAmountView> {
       },
     );
   }
-
-  /// From (prototype `ex-sell-from`): one of the user's wallets, or another
-  /// wallet that pays the order's address.
-  Widget _source(BuildContext context) {
-    final wallets = widget.open.context.wallets;
-    final sources = <String, PayinSource>{
-      for (final wallet in wallets) _keyOf(wallet.source): wallet.source,
-      for (final rail in BitcoinRails.all)
-        if (rail.canBeExternalPayin)
-          _keyOf(PayinFromExternal(rail.network)): PayinFromExternal(
-            rail.network,
-          ),
-    };
-    final selected = switch (widget.source) {
-      final source? => _keyOf(source),
-      null => null,
-    };
-    final externals = [
-      for (final MapEntry(:key, value: source) in sources.entries)
-        if (source case PayinFromExternal(:final rail)) (key: key, rail: rail),
-    ];
-    return ExchangeOrderBalanceChoice<String>(
-      role: ExchangeOrderBalanceRole.from,
-      value: sources.containsKey(selected) ? selected : null,
-      hint: context.loc.sellWhichWalletQuestion,
-      choices: [
-        for (final wallet in wallets)
-          (
-            value: _keyOf(wallet.source),
-            label: _walletName(context, wallet),
-            subtitle: _railName(context, wallet.rail),
-            leading: null,
-            dividerBefore: false,
-          ),
-        for (final (index, (:key, :rail)) in externals.indexed)
-          (
-            value: key,
-            label: context.loc.sellFromExternalWallet(_railName(context, rail)),
-            subtitle: null,
-            leading: null,
-            // Another wallet pays the order's address.
-            dividerBefore: index == 0 && wallets.isNotEmpty,
-          ),
-      ],
-      onChanged: (key) {
-        if (sources[key] case final source?) {
-          widget.onEvent(SellSourcePicked(source));
-        }
-      },
-    );
-  }
 }
 
 /// [sats] in the user's bitcoin [unit], with the unit: `12,000 sats`.
 String _bitcoinAmount(int sats, BitcoinUnit unit) => switch (unit) {
   BitcoinUnit.sats => FormatAmount.sats(sats),
   BitcoinUnit.btc => FormatAmount.btc(sats / 100000000),
-};
-
-String _keyOf(PayinSource source) => switch (source) {
-  PayinFromAppWallet(:final walletId, :final rail) =>
-    'app:$walletId:${rail.name}',
-  PayinFromExternal(:final rail) => 'external:${rail.name}',
-};
-
-String _walletName(BuildContext context, SellWallet wallet) {
-  if (wallet.isDefault) {
-    return wallet.rail == BtcNetwork.liquid
-        ? context.loc.globalDefaultLiquidWalletLabel
-        : context.loc.globalDefaultBitcoinWalletLabel;
-  }
-  return wallet.label ?? _railName(context, wallet.rail);
-}
-
-String _railName(BuildContext context, BtcNetwork network) => switch (network) {
-  BtcNetwork.bitcoin => context.loc.sellBitcoinOnChain,
-  BtcNetwork.liquid => context.loc.sellLiquidNetwork,
-  BtcNetwork.lightning => context.loc.sellLightningNetwork,
 };

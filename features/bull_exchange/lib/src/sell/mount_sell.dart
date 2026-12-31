@@ -5,7 +5,7 @@ import 'package:bull_exchange/src/payin/exchange_payin_host.dart';
 import 'package:bull_exchange/src/sell/presentation/sell_flow_bloc.dart';
 import 'package:bull_exchange/src/sell/sell_flow_shell.dart';
 import 'package:bull_exchange/src/sell/sell_router.dart';
-import 'package:bull_exchange/src/sell/sell_wallets.dart';
+import 'package:bull_exchange/src/payin/app_wallets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -30,7 +30,7 @@ GoRoute mountSell(ExchangePayinHost host) => GoRoute(
           loadWallet: native.loadWallet,
         ),
       );
-      final funds = sellFundsOf(
+      final funds = appWalletFundsOf(
         inventory: host.inventory(),
         coins: wallets.coins,
         fees: wallets.fees,
@@ -40,11 +40,11 @@ GoRoute mountSell(ExchangePayinHost host) => GoRoute(
           exchange,
           session,
           wallets,
-          sellWallets: sellWalletsOf(
+          sellWallets: appWalletsOf(
             inventory: host.inventory(),
             environment: session.environment,
           ),
-          sellMax: sellMaxOf(funds),
+          sellMax: appWalletMaxOf(funds),
           sellFunds: funds,
         ),
         session: exchange.currentSession,

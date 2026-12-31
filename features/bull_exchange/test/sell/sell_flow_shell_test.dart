@@ -7,6 +7,7 @@ import 'package:bull_exchange/src/payin/views/payin_view.dart';
 import 'package:bull_exchange/src/payin/views/quote_review_view.dart';
 import 'package:bull_exchange/src/payout/payout_requirement_view.dart'
     show InteracSubmittingView;
+import 'package:bull_exchange/src/payin/payin_funds.dart';
 import 'package:bull_exchange/src/sell/presentation/sell_flow.dart';
 import 'package:bull_exchange/src/sell/views/sell_amount_view.dart';
 import 'package:bull_exchange/src/sell/views/sell_payout_view.dart';
@@ -274,7 +275,7 @@ void main() {
         amount.amount,
         amount.source,
         false,
-        const SellFundsShort(12345),
+        const PayinFundsShort(12345),
       ),
       showAmounts: true,
     );
@@ -290,7 +291,7 @@ void main() {
         amount.amount,
         amount.source,
         false,
-        const SellFundsShort(null),
+        const PayinFundsShort(null),
       ),
       showAmounts: true,
     );

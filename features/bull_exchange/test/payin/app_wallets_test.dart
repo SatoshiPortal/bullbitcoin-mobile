@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 
-import 'package:bull_exchange/src/sell/domain/sell_max_amount.dart';
-import 'package:bull_exchange/src/sell/domain/sell_wallet_funds.dart';
-import 'package:bull_exchange/src/sell/presentation/sell_flow.dart';
-import 'package:bull_exchange/src/sell/sell_wallets.dart';
+import 'package:bull_exchange/src/payin/app_wallet_max.dart';
+import 'package:bull_exchange/src/payin/app_wallet_funds.dart';
+import 'package:bull_exchange/src/payin/app_wallet.dart';
+import 'package:bull_exchange/src/payin/app_wallets.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart' show PayinFromAppWallet;
 import 'package:fees/fees.dart';
@@ -59,7 +59,7 @@ void main() {
     fees = _Fees();
   });
 
-  group('sellWalletsOf', () {
+  group('appWalletsOf', () {
     void list(Network network, List<WalletRegistration> wallets) =>
         when(() => inventory.walletsForNetwork(network))
             .thenAnswer((_) async => Ok(walletSelectionForTesting(wallets)));
@@ -74,13 +74,13 @@ void main() {
         _wallet('l-1', LiquidNetwork.mainnet, isDefault: true),
       ]);
 
-      final wallets = await sellWalletsOf(
+      final wallets = await appWalletsOf(
         inventory: inventory,
         environment: ExchangeEnvironment.mainnet,
       )();
 
       expect(wallets, isNotNull);
-      final listed = wallets ?? const <SellWallet>[];
+      final listed = wallets ?? const <AppWallet>[];
       expect(listed.map((w) => (w.walletId, w.rail)), [
         ('b-1', BtcNetwork.bitcoin),
         ('l-1', BtcNetwork.liquid),
@@ -93,7 +93,7 @@ void main() {
       list(BitcoinNetwork.testnet, [_wallet('t-1', BitcoinNetwork.testnet)]);
       list(LiquidNetwork.testnet, const []);
 
-      final wallets = await sellWalletsOf(
+      final wallets = await appWalletsOf(
         inventory: inventory,
         environment: ExchangeEnvironment.testnet,
       )();
@@ -107,7 +107,7 @@ void main() {
       when(() => inventory.walletsForNetwork(LiquidNetwork.mainnet))
           .thenAnswer((_) async => const Err(UnreadableWalletFailure()));
 
-      final wallets = await sellWalletsOf(
+      final wallets = await appWalletsOf(
         inventory: inventory,
         environment: ExchangeEnvironment.mainnet,
       )();
@@ -116,7 +116,7 @@ void main() {
     });
   });
 
-  group('sellMaxOf', () {
+  group('appWalletMaxOf', () {
     const source = PayinFromAppWallet('b-1', BtcNetwork.bitcoin);
 
     void wallet(WalletRegistration registration) =>
@@ -126,15 +126,15 @@ void main() {
     void rate(Network network, FeeOptions options) =>
         when(() => fees.estimate(network)).thenAnswer((_) async => Ok(options));
 
-    Future<SellWalletFunds> funds(List<Coin>? coins) => sellFundsOf(
+    Future<AppWalletFunds> funds(List<Coin>? coins) => appWalletFundsOf(
       inventory: inventory,
       coins: (_) async => coins,
       fees: fees,
     )(source);
 
     Future<int?> max(List<Coin>? coins, {PayinFromAppWallet from = source}) =>
-        sellMaxOf(
-          sellFundsOf(
+        appWalletMaxOf(
+          appWalletFundsOf(
             inventory: inventory,
             coins: (_) async => coins,
             fees: fees,
@@ -155,7 +155,7 @@ void main() {
       // 10 sat/vB.
       expect(
         sats,
-        sellMaxSat(
+        appWalletMaxSat(
           spendable: [BigInt.from(100000), BigInt.from(50000)],
           rail: BtcNetwork.bitcoin,
           scriptType: ScriptType.bip84,
@@ -188,7 +188,7 @@ void main() {
 
       expect(
         sats,
-        sellMaxSat(
+        appWalletMaxSat(
           spendable: [BigInt.from(100000)],
           rail: BtcNetwork.liquid,
           scriptType: ScriptType.bip84,
@@ -247,11 +247,11 @@ void main() {
     test('the funds of a wallet that cannot be read are unreadable', () async {
       when(() => inventory.readWallet('b-1'))
           .thenAnswer((_) async => const Err(UnreadableWalletFailure()));
-      expect(await funds([_coin(100000)]), const SellWalletUnreadable());
+      expect(await funds([_coin(100000)]), const AppWalletUnreadable());
 
       wallet(_wallet('b-1', BitcoinNetwork.mainnet));
       rate(BitcoinNetwork.mainnet, _fees(10));
-      expect(await funds(null), const SellWalletUnreadable());
+      expect(await funds(null), const AppWalletUnreadable());
     });
 
     // A fee outage must not switch the check off: the balance needs no rate,
@@ -263,7 +263,7 @@ void main() {
 
       expect(
         await funds([_coin(100000), _coin(5000, frozen: true)]),
-        const SellWalletBalance(balanceSats: 100000, maxSats: null),
+        const AppWalletBalance(balanceSats: 100000, maxSats: null),
       );
       expect(await max([_coin(100000)]), isNull);
     });
@@ -275,9 +275,9 @@ void main() {
       final read = await funds([_coin(100000), _coin(900000, frozen: true)]);
       expect(
         read,
-        SellWalletBalance(
+        AppWalletBalance(
           balanceSats: 100000,
-          maxSats: sellMaxSat(
+          maxSats: appWalletMaxSat(
             spendable: [BigInt.from(100000)],
             rail: BtcNetwork.bitcoin,
             scriptType: ScriptType.bip84,
@@ -288,7 +288,7 @@ void main() {
       // The reserve may take everything; the balance is still known.
       expect(
         await funds([_coin(300)]),
-        const SellWalletBalance(balanceSats: 300, maxSats: null),
+        const AppWalletBalance(balanceSats: 300, maxSats: null),
       );
     });
   });

@@ -1,31 +1,31 @@
 import 'package:meta/meta.dart';
 
-/// What an app wallet holds for a sale, read when Continue is pressed.
+/// What an app wallet holds for an order, read when Continue is pressed.
 @immutable
-sealed class SellWalletFunds {
-  const SellWalletFunds();
+sealed class AppWalletFunds {
+  const AppWalletFunds();
 }
 
 /// The wallet, its coins or the fee rate could not be read: nothing is
 /// known about what it can pay.
-final class SellWalletUnreadable extends SellWalletFunds {
-  const SellWalletUnreadable();
+final class AppWalletUnreadable extends AppWalletFunds {
+  const AppWalletUnreadable();
 
   @override
-  bool operator ==(Object other) => other is SellWalletUnreadable;
+  bool operator ==(Object other) => other is AppWalletUnreadable;
 
   @override
-  int get hashCode => (SellWalletUnreadable).hashCode;
+  int get hashCode => (AppWalletUnreadable).hashCode;
 }
 
 /// The wallet was read: [balanceSats] is its unfrozen coins, [maxSats]
-/// those less the Max fee reserve (`sellMaxSat`), null when the reserve
+/// those less the Max fee reserve (`appWalletMaxSat`), null when the reserve
 /// takes everything or the fee rate can't be read.
-final class SellWalletBalance extends SellWalletFunds {
+final class AppWalletBalance extends AppWalletFunds {
   final int balanceSats;
   final int? maxSats;
 
-  const SellWalletBalance({required this.balanceSats, required this.maxSats});
+  const AppWalletBalance({required this.balanceSats, required this.maxSats});
 
   /// The whole balance or more can't be paid: no fee is left, on chain or
   /// on Liquid (whose fee is paid in L-BTC too). An amount between Max and
@@ -35,10 +35,10 @@ final class SellWalletBalance extends SellWalletFunds {
 
   @override
   bool operator ==(Object other) =>
-      other is SellWalletBalance &&
+      other is AppWalletBalance &&
       other.balanceSats == balanceSats &&
       other.maxSats == maxSats;
 
   @override
-  int get hashCode => Object.hash(SellWalletBalance, balanceSats, maxSats);
+  int get hashCode => Object.hash(AppWalletBalance, balanceSats, maxSats);
 }

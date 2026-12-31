@@ -6,7 +6,7 @@ import 'package:primitives/primitives.dart' show ScriptType;
 /// built later at the fee picked on the review; the reserve leans high (a
 /// change output, the larger input sizes) so that Max still fits a fast fee.
 /// Null when nothing is left once the reserve is taken.
-int? sellMaxSat({
+int? appWalletMaxSat({
   required Iterable<BigInt> spendable,
   required BtcNetwork rail,
   required ScriptType scriptType,

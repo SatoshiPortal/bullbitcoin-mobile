@@ -1,7 +1,7 @@
 import 'package:bull_logger/bull_logger.dart';
-import 'package:bull_exchange/src/sell/domain/sell_max_amount.dart';
-import 'package:bull_exchange/src/sell/domain/sell_wallet_funds.dart';
-import 'package:bull_exchange/src/sell/presentation/sell_flow.dart';
+import 'package:bull_exchange/src/payin/app_wallet_max.dart';
+import 'package:bull_exchange/src/payin/app_wallet_funds.dart';
+import 'package:bull_exchange/src/payin/app_wallet.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart' show PayinFromAppWallet;
 import 'package:fees/fees.dart';
@@ -9,13 +9,13 @@ import 'package:primitives/primitives.dart';
 import 'package:secrets/secrets.dart';
 import 'package:sync/sync.dart' show Coin;
 
-/// The wallets a sale of [environment] can pay in from: the Bitcoin and
+/// The wallets an order of [environment] can be paid from: the Bitcoin and
 /// Liquid wallets this device signs for. Null when they can't be listed.
-Future<List<SellWallet>?> Function() sellWalletsOf({
+Future<List<AppWallet>?> Function() appWalletsOf({
   required WalletInventory inventory,
   required ExchangeEnvironment environment,
 }) => () async {
-  final listed = <SellWallet>[];
+  final listed = <AppWallet>[];
   for (final network in <Network>[
     BitcoinNetwork.fromName(environment.name),
     LiquidNetwork.fromName(environment.name),
@@ -26,7 +26,7 @@ Future<List<SellWallet>?> Function() sellWalletsOf({
           if (wallet.network != network) continue;
           if (wallet.signer != WalletSigner.local) continue;
           listed.add(
-            SellWallet(
+            AppWallet(
               walletId: wallet.id,
               rail: network is LiquidNetwork
                   ? BtcNetwork.liquid
@@ -43,12 +43,12 @@ Future<List<SellWallet>?> Function() sellWalletsOf({
   return listed;
 };
 
-/// What [PayinFromAppWallet] holds for a sale, read when Continue is
+/// What [PayinFromAppWallet] holds for an order, read when Continue is
 /// pressed: its unfrozen coins, and those less a fee reserve at the
-/// network's fastest rate (`sellMaxSat`). [SellWalletUnreadable] only when
+/// network's fastest rate (`appWalletMaxSat`). [AppWalletUnreadable] only when
 /// the wallet or its coins can't be read: never an empty balance. Without a
 /// fee rate the balance is still known, with no max.
-Future<SellWalletFunds> Function(PayinFromAppWallet source) sellFundsOf({
+Future<AppWalletFunds> Function(PayinFromAppWallet source) appWalletFundsOf({
   required WalletInventory inventory,
   required Future<List<Coin>?> Function(String walletId) coins,
   required Fees fees,
@@ -58,13 +58,13 @@ Future<SellWalletFunds> Function(PayinFromAppWallet source) sellFundsOf({
     case Ok(:final value) when value.signer == WalletSigner.local:
       wallet = value;
     case Ok() || Err():
-      log.warning('Sell funds unavailable: wallet unreadable');
-      return const SellWalletUnreadable();
+      log.warning('Payin funds unavailable: wallet unreadable');
+      return const AppWalletUnreadable();
   }
   final unspent = await coins(wallet.id);
   if (unspent == null) {
-    log.warning('Sell funds unavailable: coins unreadable');
-    return const SellWalletUnreadable();
+    log.warning('Payin funds unavailable: coins unreadable');
+    return const AppWalletUnreadable();
   }
   final spendable = [
     for (final coin in unspent)
@@ -80,12 +80,12 @@ Future<SellWalletFunds> Function(PayinFromAppWallet source) sellFundsOf({
     Ok() || Err() => null,
   };
   if (satPerVbyte == null) {
-    log.warning('Sell max unavailable: fee rate unavailable');
-    return SellWalletBalance(balanceSats: balanceSats, maxSats: null);
+    log.warning('Payin max unavailable: fee rate unavailable');
+    return AppWalletBalance(balanceSats: balanceSats, maxSats: null);
   }
-  return SellWalletBalance(
+  return AppWalletBalance(
     balanceSats: balanceSats,
-    maxSats: sellMaxSat(
+    maxSats: appWalletMaxSat(
       spendable: spendable,
       rail: source.rail,
       scriptType: wallet.scriptType,
@@ -97,12 +97,12 @@ Future<SellWalletFunds> Function(PayinFromAppWallet source) sellFundsOf({
 /// What [PayinFromAppWallet] can sell now, in sats, from [funds]: read when
 /// Max is pressed, so it follows the wallet's latest sync. Null when the
 /// wallet can't be read or the reserve leaves nothing.
-Future<int?> Function(PayinFromAppWallet source) sellMaxOf(
-  Future<SellWalletFunds> Function(PayinFromAppWallet source) funds,
+Future<int?> Function(PayinFromAppWallet source) appWalletMaxOf(
+  Future<AppWalletFunds> Function(PayinFromAppWallet source) funds,
 ) => (source) async {
   final max = switch (await funds(source)) {
-    SellWalletBalance(:final maxSats) => maxSats,
-    SellWalletUnreadable() => null,
+    AppWalletBalance(:final maxSats) => maxSats,
+    AppWalletUnreadable() => null,
   };
   if (max == null) log.warning('Sell max unavailable');
   return max;
