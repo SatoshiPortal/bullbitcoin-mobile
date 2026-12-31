@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    'f39f2518f457694592ea3391e0eaea3b60338d0c57b33b3387e9990215403e8c';
+    '4b5247885409baf0b1be5961f7c8d2b8765f19bd245422f49f06e0965f830eb5';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -449,7 +449,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'spCoins',
     path: '/sp-coins',
-    source: 'features/silent/lib/src/sp_router.dart:136',
+    source: 'features/silent/lib/src/sp_router.dart:144',
     status: 'covered',
   ),
   AtlasEntry(
@@ -459,7 +459,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'spHeaderValidation',
     path: '/sp-header-validation',
-    source: 'features/silent/lib/src/sp_router.dart:165',
+    source: 'features/silent/lib/src/sp_router.dart:168',
     status: 'covered',
   ),
   AtlasEntry(
@@ -469,17 +469,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'spReceive',
     path: '/sp-receive',
-    source: 'features/silent/lib/src/sp_router.dart:154',
-    status: 'covered',
-  ),
-  AtlasEntry(
-    id: 'tools-sp-scan',
-    flow: 'tools',
-    title: 'Silent payments scan',
-    kind: 'route',
-    name: 'spScan',
-    path: '/sp-scan',
-    source: 'features/silent/lib/src/sp_router.dart:160',
+    source: 'features/silent/lib/src/sp_router.dart:162',
     status: 'covered',
   ),
   AtlasEntry(
@@ -489,7 +479,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'spSettings',
     path: '/sp-settings',
-    source: 'features/silent/lib/src/sp_router.dart:128',
+    source: 'features/silent/lib/src/sp_router.dart:136',
     status: 'covered',
   ),
   AtlasEntry(
@@ -509,7 +499,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'spTransactionDetails',
     path: '/sp-transaction-details',
-    source: 'features/silent/lib/src/sp_router.dart:141',
+    source: 'features/silent/lib/src/sp_router.dart:149',
     status: 'covered',
   ),
   AtlasEntry(
@@ -520,6 +510,16 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     name: 'spWalletDetail',
     path: '/sp-wallet-detail',
     source: 'features/silent/lib/src/sp_router.dart:119',
+    status: 'covered',
+  ),
+  AtlasEntry(
+    id: 'tools-sp-scan',
+    flow: 'tools',
+    title: 'Silent payments scan',
+    kind: 'route',
+    name: 'spScan',
+    path: '/sp-wallet-detail/scan',
+    source: 'features/silent/lib/src/sp_router.dart:129',
     status: 'covered',
   ),
   AtlasEntry(

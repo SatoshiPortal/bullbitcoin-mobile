@@ -1359,7 +1359,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Scan'));
     await tester.pumpAndSettle();
-    expect(_location(tester), '/sp-scan');
+    expect(_location(tester), '/sp-wallet-detail/scan');
     expect(find.byType(SpScanStartSection), findsNothing);
     expect(find.byType(SpScanStatusSection), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
@@ -1602,7 +1602,7 @@ void main() {
     await tester.ensureVisible(find.text('CREATE'));
     await tester.tap(find.text('CREATE'));
     await tester.pumpAndSettle();
-    expect(_location(tester), '/sp-scan');
+    expect(_location(tester), '/sp-wallet-detail/scan');
     final start = tester.widget<SpScanStartSection>(
       find.byType(SpScanStartSection),
     );

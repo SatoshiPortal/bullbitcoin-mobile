@@ -39,8 +39,8 @@ class SpSetupFrame extends StatelessWidget {
         // Demonstrate the successful destination without creating a wallet.
         // SpSetupView's `fromNow` branch calls `context.go(successRedirectPath)`
         // (dynamic runtime argument, not statically resolvable by
-        // generate_navigation.dart); `earlierBlock` lands on the wallet then
-        // pushes Scan via the generated openSpScan link.
+        // generate_navigation.dart); `earlierBlock` goes to Scan, a child
+        // route of the wallet; the atlas routes are flat, so stack both.
         onCreate: () {
           final router = GoRouter.of(context);
           AtlasWalletScope.of(context).silentHasScanned = !isImport;
