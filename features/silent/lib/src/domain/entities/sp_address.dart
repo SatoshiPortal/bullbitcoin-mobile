@@ -48,4 +48,20 @@ final class SilentAddress {
   }
 
   bool get isSilentPayment => kind.isSilentPayment;
+
+  /// The smallest amount nodes relay to this address, by the default policy of
+  /// Bitcoin Core for each output type. A silent payment is a Taproot output.
+  int get dustLimitSat {
+    if (isSilentPayment) return 330;
+    final lower = value.toLowerCase();
+    final separator = lower.lastIndexOf('1');
+    if (RegExp('^(bc|tb|bcrt)1').hasMatch(lower)) {
+      // A witness v0 key hash is 39 characters after the separator.
+      final isKeyHash =
+          lower.startsWith('q', separator + 1) &&
+          lower.length - separator - 1 == 39;
+      return isKeyHash ? 294 : 330;
+    }
+    return lower.startsWith('3') || lower.startsWith('2') ? 540 : 546;
+  }
 }
