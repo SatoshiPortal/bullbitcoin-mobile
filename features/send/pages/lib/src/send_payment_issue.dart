@@ -14,6 +14,10 @@ enum SendIssueMessage {
   invoiceExpiryTooShort,
   invoiceRequiresAmount,
   lnurlLimitsUnavailable,
+  lnurlDescriptionHashMismatch,
+  lnurlProviderRejected,
+  lnurlInvalidInvoice,
+  lnurlUnavailable,
   lnurlNoPayableAmount,
   hardwareCannotSwap,
   insufficientBalance,
@@ -97,6 +101,11 @@ sealed class SendPaymentIssue {
     SendIssueMessage.invoiceRequiresAmount =>
       copy.sendErrorInvoiceMustContainAmount,
     SendIssueMessage.lnurlLimitsUnavailable => copy.sendLnurlLimitsUnavailable,
+    SendIssueMessage.lnurlDescriptionHashMismatch =>
+      copy.sendLnurlDescriptionHashMismatch,
+    SendIssueMessage.lnurlProviderRejected => copy.sendLnurlProviderRejected,
+    SendIssueMessage.lnurlInvalidInvoice => copy.sendLnurlInvalidInvoice,
+    SendIssueMessage.lnurlUnavailable => copy.sendLnurlUnavailable,
     SendIssueMessage.lnurlNoPayableAmount => copy.sendLnurlNoPayableAmount,
     SendIssueMessage.hardwareCannotSwap =>
       copy.sendErrorHardwareWalletCannotSwap,

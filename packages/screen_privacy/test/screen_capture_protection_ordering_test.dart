@@ -128,6 +128,22 @@ void main() {
     },
   );
 
+  test('preference synchronization cannot undo a later acquire', () async {
+    holdsAnswers = true;
+
+    final synced = controller.setEnabledByUser(true);
+    final acquired = controller.acquire();
+    await pumpEventQueue();
+
+    expect(calls.map((call) => call.method), ['screenshotOn', 'screenshotOff']);
+    await answerNewestFirst();
+
+    expect(await acquired, isTrue);
+    expect(await synced, isTrue);
+    expect(protected, isTrue);
+    expect(controller.permitsSecret, isTrue);
+  });
+
   test(
     'an opt-out in flight cannot clear the flag after opting back in',
     () async {
