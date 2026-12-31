@@ -97,6 +97,48 @@ Future<String> _translate(
 }
 
 void main() {
+  for (final (failure, expected) in <(SendFailure, String)>[
+    (
+      const SendLnurlDescriptionHashMismatchFailure(),
+      'The invoice doesn’t match the Lightning address’s payment details. Ask the recipient for a new invoice.',
+    ),
+    (
+      const SendLnurlProviderRejectedFailure(),
+      'The Lightning address provider refused the request. Ask the recipient for an invoice.',
+    ),
+    (
+      const SendLnurlInvalidInvoiceFailure(),
+      'Couldn’t get a valid invoice for this Lightning address. Ask the recipient for a new invoice.',
+    ),
+    (
+      const SendLnurlUnavailableFailure(),
+      'Couldn’t reach the Lightning address provider. Try again.',
+    ),
+  ]) {
+    testWidgets('${failure.runtimeType} uses fixed copy on both paths', (
+      tester,
+    ) async {
+      late (String, String) actual;
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: sendTestLocalizationsDelegates,
+          supportedLocales: SendLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) {
+              actual = (
+                failure.toTranslated(context),
+                failure.issue().localized(context.loc),
+              );
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+      expect(actual, (expected, expected));
+    });
+  }
+
   testWidgets('a Boltz expiry rejection asks for a new invoice', (
     tester,
   ) async {
