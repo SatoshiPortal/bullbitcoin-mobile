@@ -14,7 +14,7 @@ import 'package:bull_pricer/bull_pricer.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart'
-    show BitcoinNetwork, NetworkEnv, Result, Err, Failure, Ok;
+    show BitcoinNetwork, NetworkEnv, RegtestProfile, Result, Err, Failure, Ok;
 
 class _MockElectrumServers extends Mock implements ElectrumServers {}
 
@@ -122,6 +122,98 @@ void main() {
     expect((await usecase.execute(network: NetworkEnv.mainnet)).silent, isNull);
     silent.result = const Err(SilentUnexpected('admission unavailable'));
     expect((await usecase.execute(network: NetworkEnv.mainnet)).silent, isNull);
+  });
+
+  group('on regtest', () {
+    late _MockElectrumServers electrum;
+    late _MockFeesRepository fees;
+
+    Future<AllServicesStatus> check(RegtestProfile? regtest) {
+      final payjoinPolicy = _MockPayjoinPolicyAccess();
+      when(payjoinPolicy.load).thenAnswer((_) async => Ok(_allPayjoinOff()));
+      final preferences = _MockSettingsRepository();
+      when(preferences.readTorProxyPreferences)
+          .thenAnswer((_) async => _settings(useTorProxy: false));
+      return CheckAllServiceStatusUsecase(
+        silent: _Silent(),
+        electrumServers: electrum,
+        getIndexPrice: _FakeIndexPriceReader().call,
+        payjoinPolicy: payjoinPolicy,
+        payjoinDiagnostics: _MockPayjoinDiagnostics(),
+        fees: fees,
+        isTorRequired: () async => const Ok(false),
+        checkServerConnection: () async => const Ok(false),
+        preferences: preferences,
+        tor: _MockTor(),
+        regtest: regtest,
+      ).execute(network: NetworkEnv.regtest);
+    }
+
+    void answer(
+      Result<ElectrumServerStatus, ElectrumFailure> server,
+      Result<FeeOptions, FeesFailure> estimate,
+    ) {
+      when(() => electrum.check(network: any(named: 'network')))
+          .thenAnswer((_) async => server);
+      when(() => fees.estimate(any(), source: FeeSource.mempool))
+          .thenAnswer((_) async => estimate);
+    }
+
+    setUp(() {
+      electrum = _MockElectrumServers();
+      fees = _MockFeesRepository();
+    });
+
+    test('the servers of the regtest in use are really checked', () async {
+      final builtIn = RegtestProfile.forRegtest(host: '', defines: const {});
+      answer(
+        const Ok(ElectrumServerStatus.online),
+        const Ok(
+          FeeOptions(
+            fastest: RelativeFee(1000),
+            economic: RelativeFee(750),
+            slow: RelativeFee(500),
+            minRelay: RelativeFee(25),
+          ),
+        ),
+      );
+      final up = await check(builtIn);
+      expect(up.liquidElectrum.status, ServiceStatus.online);
+      expect(up.mempool.status, ServiceStatus.online);
+      verify(() => electrum.check(network: ElectrumServerNetwork.liquidRegtest))
+          .called(1);
+      verify(
+        () => fees.estimate(BitcoinNetwork.regtest, source: FeeSource.mempool),
+      ).called(1);
+
+      answer(
+        const Ok(ElectrumServerStatus.offline),
+        const Err(FeeEstimateUnavailableFailure()),
+      );
+      final down = await check(builtIn);
+      expect(down.liquidElectrum.status, ServiceStatus.offline);
+      expect(down.mempool.status, ServiceStatus.unknown);
+    });
+
+    test('a server the regtest does not have stays disabled', () async {
+      answer(
+        const Ok(ElectrumServerStatus.offline),
+        const Err(FeeEstimateUnavailableFailure()),
+      );
+      final local = await check(
+        RegtestProfile.forRegtest(host: '10.0.2.2', defines: const {}),
+      );
+      expect(local.mempool.status, ServiceStatus.disabled);
+
+      clearInteractions(electrum);
+      final none = await check(null);
+      expect(none.liquidElectrum.status, ServiceStatus.disabled);
+      expect(none.mempool.status, ServiceStatus.disabled);
+      verifyNever(
+        () => electrum.check(network: ElectrumServerNetwork.liquidRegtest),
+      );
+      verifyNever(() => fees.estimate(any(), source: FeeSource.mempool));
+    });
   });
 
   test('an offline pricer is dated by the controlled clock', () async {

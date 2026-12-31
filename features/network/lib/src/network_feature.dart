@@ -1,3 +1,4 @@
+import 'package:primitives/primitives.dart' show RegtestProfile;
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
@@ -73,6 +74,7 @@ final class NetworkFeature {
           preferences: preferences,
           tor: services<Tor>(),
           silent: silent,
+          regtest: RegtestProfile.fromBuildEnvironment(),
         ),
       ),
     );

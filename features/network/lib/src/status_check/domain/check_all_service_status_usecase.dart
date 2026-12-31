@@ -17,7 +17,7 @@ import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:bull_tor/tor.dart';
 import 'package:primitives/primitives.dart'
-    show BitcoinNetwork, NetworkEnv, Err, Failure, Ok, Result;
+    show BitcoinNetwork, NetworkEnv, Err, Failure, Ok, RegtestProfile, Result;
 
 class CheckAllServiceStatusUsecase {
   /// Ceiling for the two Tor-backed rows, which can otherwise start a bootstrap
@@ -38,6 +38,9 @@ class CheckAllServiceStatusUsecase {
   final Tor _tor;
   final Silent _silent;
 
+  /// The regtest in use, or null when the build has none.
+  final RegtestProfile? _regtest;
+
   CheckAllServiceStatusUsecase({
     required this._electrumServers,
     required this._getIndexPrice,
@@ -49,6 +52,7 @@ class CheckAllServiceStatusUsecase {
     required this._preferences,
     required this._tor,
     required this._silent,
+    this._regtest,
   });
 
   Future<AllServicesStatus> execute({
@@ -169,7 +173,9 @@ class CheckAllServiceStatusUsecase {
     NetworkEnv network, {
     required bool isLiquid,
   }) async {
-    if (isLiquid && network == NetworkEnv.regtest) {
+    if (isLiquid &&
+        network == NetworkEnv.regtest &&
+        _regtest?.electrumLiquid == null) {
       return ServiceStatusInfo(
         status: ServiceStatus.disabled,
         lastChecked: DateTime.now(),
@@ -252,7 +258,7 @@ class CheckAllServiceStatusUsecase {
   }
 
   Future<ServiceStatusInfo> _checkMempoolService(NetworkEnv network) async {
-    if (network == NetworkEnv.regtest) {
+    if (network == NetworkEnv.regtest && _regtest?.explorerBitcoin == null) {
       return ServiceStatusInfo(
         status: ServiceStatus.disabled,
 
