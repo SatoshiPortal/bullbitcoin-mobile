@@ -50,6 +50,7 @@ abstract final class BullExchangeServices {
       testnetEndpoint: Uri.parse(ExchangeDefaults.bbApiTestUrl),
       regtestEndpoint: regtest?.api,
       paymentReturnUrl: Uri.parse(ExchangeDefaults.bbAppUrl),
+      regtestPaymentReturnUrl: regtest?.app,
       access: access,
       credentialStorage: storage,
       sessionPreferences: preferences,

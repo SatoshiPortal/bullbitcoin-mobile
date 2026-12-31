@@ -215,6 +215,7 @@ final class Exchange {
     required ExchangeSessionReader readSession,
     ExchangeNotificationBindings? notifications,
     Uri? paymentReturnUrl,
+    Uri? regtestPaymentReturnUrl,
     ExchangeKycSetup? kyc,
     ExchangeAccessLifecycle? access,
     ExchangeCredentialStorage? credentialStorage,
@@ -229,6 +230,7 @@ final class Exchange {
     readSession: readSession,
     notifications: notifications,
     paymentReturnUrl: paymentReturnUrl,
+    regtestPaymentReturnUrl: regtestPaymentReturnUrl,
     kyc: kyc,
     access: access,
     credentialStorage: credentialStorage,
@@ -252,6 +254,7 @@ final class Exchange {
     required OpenInventoryClient openClient,
     ExchangeNotificationBindings? notifications,
     Uri? paymentReturnUrl,
+    Uri? regtestPaymentReturnUrl,
     ExchangeKycSetup? kyc,
     ExchangeAccessLifecycle? access,
     ExchangeCredentialStorage? credentialStorage,
@@ -464,15 +467,24 @@ final class Exchange {
 
     final fundingReturnUrl =
         paymentReturnUrl ?? Uri.parse('https://app.bullbitcoin.com');
+    BbxApiFundingRails fundingRails(
+      Bbx client,
+      ExchangeEnvironment environment,
+    ) => BbxApiFundingRails(
+      client,
+      paymentReturnUrl: switch (environment) {
+        ExchangeEnvironment.regtest =>
+          regtestPaymentReturnUrl ?? fundingReturnUrl,
+        ExchangeEnvironment.mainnet ||
+        ExchangeEnvironment.testnet => fundingReturnUrl,
+      },
+    );
     Future<ExchangeRead<T>> fundRead<T>(
       ExchangeSession session,
       Future<ExchangeRead<T>> Function(BbxApiFundingRails) call,
     ) async => switch (await withClient<ExchangeRead<T>>(
-      (client) async => Ok(
-        await call(
-          BbxApiFundingRails(client, paymentReturnUrl: fundingReturnUrl),
-        ),
-      ),
+      (client) async =>
+          Ok(await call(fundingRails(client, session.environment))),
       environment: session.environment,
       completionCheck: _CompletionCheck.read,
     )) {
@@ -776,12 +788,8 @@ final class Exchange {
             fundRead(session, (rails) => rails.institutions(jurisdiction)),
         consent: (session) async =>
             switch (await withClient<ExchangeWrite<void>>(
-              (client) async => Ok(
-                await BbxApiFundingRails(
-                  client,
-                  paymentReturnUrl: fundingReturnUrl,
-                ).consent(),
-              ),
+              (client) async =>
+                  Ok(await fundingRails(client, session.environment).consent()),
               environment: session.environment,
               completionCheck: _CompletionCheck.write,
             )) {
@@ -1509,6 +1517,7 @@ Exchange exchangeWithTransportForTesting({
   mainnetEndpoint: Uri.parse('https://mainnet.example.invalid'),
   testnetEndpoint: Uri.parse('https://testnet.example.invalid'),
   regtestEndpoint: Uri.parse('https://regtest.example.invalid'),
+  regtestPaymentReturnUrl: Uri.parse('https://app-regtest.example.invalid'),
   readSession: readSession,
   openClient: openClient,
   access: access,

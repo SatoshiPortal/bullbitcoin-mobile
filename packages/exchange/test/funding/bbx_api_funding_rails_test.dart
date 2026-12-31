@@ -232,6 +232,36 @@ void main() {
       },
     );
 
+    test('a COP payment on regtest returns to the regtest web app', () async {
+      final http = FakeBbxHttp(body: {'result': 'https://pay.example/cop'});
+
+      final read =
+          await testExchange(
+            http,
+            environment: ExchangeEnvironment.regtest,
+          ).funding.instructions(
+            const ExchangeSession(
+              environment: ExchangeEnvironment.regtest,
+              epoch: 0,
+              sessionId: 'session',
+            ),
+            CopPaymentRequest(
+              institution: FundingInstitution.create(
+                code: 'BC01',
+                name: 'Bank',
+              ),
+              amount: CopAmount.parse('50000')!,
+              consent: _consent,
+            ),
+          );
+
+      expect(
+        _sent(http)['params'],
+        containsPair('callbackUrl', 'https://app-regtest.example.invalid'),
+      );
+      expect(read, isA<ReadGot<FundingAnswer>>());
+    });
+
     test('a COP link that is not a web page is malformed', () async {
       final read =
           await testExchange(
