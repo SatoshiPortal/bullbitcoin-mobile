@@ -39,6 +39,7 @@ final class AutoSwapBalanceInput extends StatefulWidget {
   final ValueChanged<String> onChanged;
   final VoidCallback? onToggleUnit;
   final FocusNode? focusNode;
+  final bool invalid;
 
   const AutoSwapBalanceInput({
     super.key,
@@ -48,6 +49,7 @@ final class AutoSwapBalanceInput extends StatefulWidget {
     required this.onChanged,
     required this.onToggleUnit,
     this.focusNode,
+    this.invalid = false,
   });
 
   @override
@@ -81,6 +83,7 @@ final class _AutoSwapBalanceInputState extends State<AutoSwapBalanceInput> {
       label: widget.label,
       code: widget.unit.code,
       decimals: widget.unit.decimals,
+      invalid: widget.invalid,
       onRawChanged: widget.onChanged,
       onCodeTap: onToggle,
       codeTooltip: onToggle == null
@@ -139,20 +142,22 @@ class AutoSwapSettingsPage extends StatelessWidget {
                   label: label,
                   onlyNumbers: true,
                   suffixText: unitLabel,
+                  error: errorText,
                   onChanged: onChanged,
                 )
               : AutoSwapBalanceInput(
                   value: value,
                   label: label,
                   unit: unit,
+                  invalid: errorText != null,
                   onChanged: onChanged,
                   onToggleUnit: onToggleUnit,
                 ),
         ),
-        if (errorText case final message?) ...[
+        if (unitLabel != '%' && errorText != null) ...[
           const Gap(8),
           BullText(
-            message,
+            errorText,
             style: context.bullType.label
                 .copyWith(fontWeight: FontWeight.w400)
                 .copyWith(color: context.bull.error),

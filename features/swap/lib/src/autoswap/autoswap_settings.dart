@@ -233,6 +233,7 @@ class _AmountThresholdField extends StatelessWidget {
                 label: context.swapCopyForLocale.autoswapMaxBalanceLabel,
                 focusNode: focusNode,
                 unit: bitcoinUnit ?? BitcoinUnit.sats,
+                invalid: amountThresholdFailure != null,
                 onToggleUnit: () =>
                     context.read<AutoSwapSettingsCubit>().toggleBitcoinUnit(),
                 onChanged: (value) {
@@ -293,6 +294,7 @@ class _TriggerBalanceField extends StatelessWidget {
                 label: context.swapCopyForLocale.autoswapMaximumBalanceLabel,
                 focusNode: focusNode,
                 unit: bitcoinUnit ?? BitcoinUnit.sats,
+                invalid: triggerBalanceFailure != null,
                 onToggleUnit: () =>
                     context.read<AutoSwapSettingsCubit>().toggleBitcoinUnit(),
                 onChanged: (value) {
@@ -351,6 +353,7 @@ class _FeeThresholdField extends StatelessWidget {
                 focusNode: focusNode,
                 onlyNumbers: true,
                 suffixText: '%',
+                error: feeThresholdFailure?.toTranslated(context),
                 onChanged: (value) {
                   context.read<AutoSwapSettingsCubit>().onFeeThresholdChanged(
                     value,
@@ -360,15 +363,6 @@ class _FeeThresholdField extends StatelessWidget {
             ),
           ],
         ),
-        if (feeThresholdFailure != null) ...[
-          const Gap(8),
-          BullText(
-            feeThresholdFailure.toTranslated(context),
-            style: context.bullType.label
-                .copyWith(fontWeight: FontWeight.w400)
-                .copyWith(color: context.appColors.error),
-          ),
-        ],
         const Gap(4),
         BullText(
           context.swapCopyForLocale.autoswapMaxFeeInfoText,

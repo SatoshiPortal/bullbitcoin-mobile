@@ -121,6 +121,7 @@ class BullTextFormField extends StatelessWidget {
       bool inlineUnit = false,
       ValueChanged<String>? handleChange,
       WidgetStatesController? states,
+      TextStyle? textStyle,
     }) => TextFormField(
       controller: controller,
       initialValue: initialValue,
@@ -144,7 +145,7 @@ class BullTextFormField extends StatelessWidget {
       textInputAction: textInputAction,
       textAlignVertical: textAlignVertical ?? TextAlignVertical.top,
       inputFormatters: inputFormatters,
-      style: valueStyle,
+      style: textStyle ?? valueStyle,
       enabled: !disabled,
       decoration: decoration.copyWith(
         hintText: hintText,
@@ -203,11 +204,16 @@ class BullTextFormField extends StatelessWidget {
         ),
       );
     }
+    final hasUnitError =
+        suffixText != null && (errorText != null || forceErrorText != null);
+    final editorStyle = hasUnitError
+        ? valueStyle.copyWith(color: colors.error)
+        : valueStyle;
     Widget frame({InputFrameUnit? unit, ValueChanged<String>? handleChange}) =>
         _FormEditorStates(
           builder: (states) => InputFrame.editable(
             label: labelText,
-            valueStyle: valueStyle,
+            valueStyle: editorStyle,
             shaded: disabled || readOnly,
             error: errorText,
             helper: helperText,
@@ -225,6 +231,7 @@ class BullTextFormField extends StatelessWidget {
                 inlineUnit: unit != null,
                 handleChange: handleChange,
                 states: states,
+                textStyle: editorStyle,
               ),
             ),
           ),

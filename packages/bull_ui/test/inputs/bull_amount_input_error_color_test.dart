@@ -161,4 +161,100 @@ void main() {
     final field = tester.widget<TextField>(find.byType(TextField));
     expect(field.style?.color, colors.error);
   });
+
+  for (final (label, theme) in [
+    ('dark', AppTheme.themeData(AppThemeType.dark)),
+    ('light', AppTheme.themeData(AppThemeType.light)),
+  ]) {
+    final colors = colorsOf(theme);
+
+    testWidgets(
+      'unit-suffixed BullInputText turns digits red and keeps unit muted ($label)',
+      (tester) async {
+        await tester.pumpWidget(
+          wrap(
+            theme: theme,
+            child: BullInputText(
+              value: '1.5',
+              label: 'Fee rate',
+              onlyNumbers: true,
+              suffixText: 'sat/vB',
+              error: 'Minimum is 2 sat/vB',
+              onChanged: (_) {},
+            ),
+          ),
+        );
+
+        final field = tester.widget<TextField>(find.byType(TextField));
+        expect(field.style?.color, colors.error);
+        final unit = tester.widget<Text>(find.text('SAT/VB'));
+        expect(unit.style?.color, colors.textMuted);
+        expect(find.text('Minimum is 2 sat/vB'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'plain BullInputText in error keeps normal text colour ($label)',
+      (tester) async {
+        await tester.pumpWidget(
+          wrap(
+            theme: theme,
+            child: BullInputText(
+              value: 'bc1qinvalid',
+              label: 'Address',
+              error: 'Invalid address',
+              onChanged: (_) {},
+            ),
+          ),
+        );
+
+        final field = tester.widget<TextField>(find.byType(TextField));
+        expect(field.style?.color, colors.onSurface);
+        expect(field.style?.color, isNot(colors.error));
+      },
+    );
+  }
+
+  testWidgets('unit-suffixed BullTextFormField turns digits red in error', (
+    tester,
+  ) async {
+    final theme = AppTheme.themeData(AppThemeType.dark);
+    final colors = colorsOf(theme);
+    await tester.pumpWidget(
+      wrap(
+        theme: theme,
+        child: const BullTextFormField(
+          initialValue: '500',
+          labelText: 'Custom fee',
+          suffixText: 'sats',
+          errorText: 'Too low',
+        ),
+      ),
+    );
+
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.style?.color, colors.error);
+    final unit = tester.widget<Text>(find.text('SATS'));
+    expect(unit.style?.color, colors.textMuted);
+  });
+
+  testWidgets('plain BullTextFormField in error keeps normal text colour', (
+    tester,
+  ) async {
+    final theme = AppTheme.themeData(AppThemeType.dark);
+    final colors = colorsOf(theme);
+    await tester.pumpWidget(
+      wrap(
+        theme: theme,
+        child: const BullTextFormField(
+          initialValue: 'my-wallet',
+          labelText: 'Label',
+          errorText: 'Already used',
+        ),
+      ),
+    );
+
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.style?.color, isNot(colors.error));
+  });
 }

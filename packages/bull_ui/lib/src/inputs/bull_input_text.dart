@@ -214,8 +214,12 @@ class _BullInputTextState extends State<BullInputText> {
     final colors = context.bull;
     final semanticLabel = widget.semanticLabel ?? widget.label;
     final placeholder = widget.hint;
-    final fieldStyle =
+    final unit = widget.suffixText;
+    final baseStyle =
         widget.style ?? context.bullType.body.copyWith(color: colors.onSurface);
+    final fieldStyle = unit != null && widget.error != null
+        ? baseStyle.copyWith(color: colors.error)
+        : baseStyle;
     final hintStyle = inputHintStyle(
       context,
       valueStyle: fieldStyle,
@@ -228,7 +232,6 @@ class _BullInputTextState extends State<BullInputText> {
     final shouldPreventNewlines =
         effectiveMaxLines != null && effectiveMaxLines <= 2;
 
-    final unit = widget.suffixText;
     final unitAction = widget.unitAction;
     final unitStyle = widget.hideBorder
         ? fieldStyle.copyWith(color: colors.textMuted).merge(widget.suffixStyle)

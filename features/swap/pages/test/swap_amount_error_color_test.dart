@@ -46,4 +46,51 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('autoswap boxed balance and fee % turn digits red in error', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: testBullThemeData(Brightness.dark),
+        localizationsDelegates: [
+          SwapLocalizations.delegate,
+          ...bullUiLocalizationsDelegates,
+        ],
+        supportedLocales: SwapLocalizations.supportedLocales,
+        home: AutoSwapSettingsPage(
+          loading: false,
+          ready: true,
+          onBack: () {},
+          unit: BitcoinUnit.sats,
+          onToggleUnit: () {},
+          targetBalance: (
+            value: '100',
+            minimumSatsError: 1000,
+            onChanged: (_) {},
+          ),
+          triggerBalance: (
+            value: '2000',
+            tooLowError: false,
+            onChanged: (_) {},
+          ),
+          maximumFee: (value: '15', maximumPercentError: 10, onChanged: (_) {}),
+          wallet: (
+            value: 'w1',
+            items: const [(value: 'w1', name: 'Wallet 1')],
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    final fields = tester
+        .widgetList<TextField>(find.byType(TextField))
+        .toList();
+    final context = tester.element(find.byType(AutoSwapSettingsPage));
+    // Target balance (index 0) and max fee % (index 2) are in error; trigger (index 1) is not.
+    expect(fields[0].style?.color, context.bull.error);
+    expect(fields[1].style?.color, context.bull.text);
+    expect(fields[2].style?.color, context.bull.error);
+  });
 }
