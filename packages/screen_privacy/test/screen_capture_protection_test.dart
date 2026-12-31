@@ -43,15 +43,20 @@ void main() {
   String? lastCall;
   // What the fake plugin answers to screenshotOff: true, false, or a throw.
   Object answer = true;
+  Object unblockAnswer = true;
 
   setUp(() async {
     lastCall = null;
+    answer = true;
+    unblockAnswer = true;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(_channel, (call) async {
           lastCall = call.method;
-          if (call.method != 'screenshotOff') return true;
-          if (answer case final Exception e) throw e;
-          return answer;
+          final response = call.method == 'screenshotOff'
+              ? answer
+              : unblockAnswer;
+          if (response case final Exception e) throw e;
+          return response;
         });
 
     // The controller is a process-wide singleton, so normalise it to a known
@@ -61,7 +66,7 @@ void main() {
       await controller.release();
     }
     controller.enabledByUser = true;
-    answer = true;
+    await pumpEventQueue();
     lastCall = null;
   });
 
@@ -117,6 +122,50 @@ void main() {
     controller.enabledByUser = true;
     await pumpEventQueue();
     expect(lastCall, 'screenshotOff');
+  });
+
+  group('awaited user preference synchronization', () {
+    test('applies the default even without acquired screens', () async {
+      expect(controller.enabledByUser, isTrue);
+
+      expect(await controller.setEnabledByUser(true), isTrue);
+      expect(lastCall, 'screenshotOn');
+    });
+
+    test('reapplies protection with an acquired screen', () async {
+      expect(await controller.acquire(), isTrue);
+      lastCall = null;
+
+      expect(await controller.setEnabledByUser(true), isTrue);
+      expect(lastCall, 'screenshotOff');
+    });
+
+    for (final (name, response) in <(String, Object)>[
+      ('refuses', false),
+      ('throws', PlatformException(code: 'no-window')),
+    ]) {
+      test('revokes permission when the platform $name to block', () async {
+        expect(await controller.acquire(), isTrue);
+        answer = response;
+
+        expect(await controller.setEnabledByUser(true), isFalse);
+        expect(lastCall, 'screenshotOff');
+        expect(controller.permitsSecret, isFalse);
+      });
+
+      test('reports failure when the platform $name to unblock', () async {
+        expect(await controller.acquire(), isTrue);
+        unblockAnswer = response;
+
+        expect(await controller.setEnabledByUser(false), isFalse);
+        expect(lastCall, 'screenshotOn');
+        expect(controller.enabledByUser, isFalse);
+        expect(controller.permitsSecret, isTrue);
+        expect(await controller.acquire(), isTrue);
+        expect(await controller.resync(), isTrue);
+        expect(controller.permitsSecret, isTrue);
+      });
+    }
   });
 
   group('the verdict a secret screen waits for', () {

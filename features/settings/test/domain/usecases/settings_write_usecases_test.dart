@@ -178,15 +178,55 @@ void main() {
         SetErrorReportingUsecase(settingsRepository: repository).execute(true),
   );
 
-  expectsLift(
-    'setScreenCaptureProtectionEnabled',
-    () =>
-        when(() => repository.setScreenCaptureProtectionEnabled(any()))
-            .thenAnswer((_) async => const Err(_sanitized)),
-    () =>
-        SetScreenCaptureProtectionUsecase(settingsRepository: repository)
-            .execute(false),
-  );
+  group('SetScreenCaptureProtectionUsecase', () {
+    test('does not apply protection when storage fails', () async {
+      when(() => repository.setScreenCaptureProtectionEnabled(false))
+          .thenAnswer((_) async => const Err(_sanitized));
+
+      final result = await SetScreenCaptureProtectionUsecase(
+        preferences: repository,
+        applyScreenCaptureProtection: (_) async =>
+            fail('must not apply a preference that did not persist'),
+      ).execute(false);
+
+      expect(
+        _failureOf(result),
+        isA<SettingsStorageFailure>().having(
+          (failure) => failure.logMessage,
+          'logMessage',
+          _sanitized.logMessage,
+        ),
+      );
+    });
+
+    for (final applied in [false, true]) {
+      test(
+        'reports the platform verdict after storage succeeds ($applied)',
+        () async {
+          final steps = <String>[];
+          when(() => repository.setScreenCaptureProtectionEnabled(any()))
+              .thenAnswer((invocation) async {
+                steps.add('stored ${invocation.positionalArguments.single}');
+                return const Ok(null);
+              });
+          final result = await SetScreenCaptureProtectionUsecase(
+            preferences: repository,
+            applyScreenCaptureProtection: (enabled) async {
+              steps.add('applied $enabled');
+              return applied;
+            },
+          ).execute(false);
+
+          expect(steps, ['stored false', 'applied false']);
+          if (applied) {
+            expect(result, isA<Ok<void, SettingsFailure>>());
+          } else {
+            expect(_failureOf(result), isA<SettingsScreenCaptureFailure>());
+          }
+        },
+      );
+    }
+  });
 
   expectsLift(
     'setShowPaymentAnimations',

@@ -19,10 +19,10 @@ class ScreenCaptureProtectionSwitch extends StatelessWidget {
       onChanged: (value) async {
         // Await the toggle so the message follows the actual state change: for
         // a security toggle we must not claim protection is off before it is.
-        await context.read<SettingsCubit>().toggleScreenCaptureProtection(
-          value,
-        );
-        if (!value && context.mounted) {
+        final applied = await context
+            .read<SettingsCubit>()
+            .toggleScreenCaptureProtection(value);
+        if (applied && !value && context.mounted) {
           BullSnackBar.show(
             context,
             message: context.loc.settingsScreenPrivacyDisabledMessage,

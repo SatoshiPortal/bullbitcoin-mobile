@@ -5,8 +5,11 @@ import 'dart:async';
 import 'package:preferences/preferences.dart';
 import 'package:primitives/primitives.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
-import 'package:screen_privacy/screen_privacy.dart';
+import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart' show BullSnackBar, BullSwitch;
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MockGetSettingsUsecase extends Mock implements Preferences {}
@@ -166,6 +169,89 @@ void main() {
     await changes.close();
   });
 
+  Future<Finder> tapScreenPrivacySwitch(WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.light),
+        localizationsDelegates: settingsTestLocalizationsDelegates,
+        supportedLocales: SettingsLocalizations.supportedLocales,
+        home: BlocProvider<SettingsCubit>.value(
+          value: cubit,
+          child: const Scaffold(
+            body: Center(child: ScreenCaptureProtectionSwitch()),
+          ),
+        ),
+      ),
+    );
+    final toggle = find.byType(BullSwitch);
+    final message = SettingsLocalizations.of(tester.element(toggle))
+        .settingsScreenPrivacyDisabledMessage;
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    return find.text(message);
+  }
+
+  testWidgets(
+    'screen privacy does not show a success toast on storage failure',
+    (tester) async {
+      when(() => setScreenCapture.execute(false))
+          .thenAnswer((_) async => const Err(SettingsStorageFailure()));
+      final notice = await tapScreenPrivacySwitch(tester);
+      try {
+        expect(notice, findsNothing);
+        expect(
+          tester.widget<BullSwitch>(find.byType(BullSwitch)).value,
+          isTrue,
+        );
+      } finally {
+        BullSnackBar.dismiss();
+        await tester.pumpAndSettle();
+      }
+    },
+  );
+
+  testWidgets(
+    'screen privacy does not show a success toast on platform failure',
+    (tester) async {
+      when(() => setScreenCapture.execute(false))
+          .thenAnswer((_) async => const Err(SettingsScreenCaptureFailure()));
+      final notice = await tapScreenPrivacySwitch(tester);
+      try {
+        expect(notice, findsNothing);
+        expect(
+          tester.widget<BullSwitch>(find.byType(BullSwitch)).value,
+          isFalse,
+        );
+      } finally {
+        BullSnackBar.dismiss();
+        await tester.pumpAndSettle();
+      }
+    },
+  );
+
+  testWidgets(
+    'screen privacy shows a success toast only after disabling succeeds',
+    (tester) async {
+      final result = Completer<Result<void, SettingsFailure>>();
+      when(() => setScreenCapture.execute(false))
+          .thenAnswer((_) => result.future);
+      final notice = await tapScreenPrivacySwitch(tester);
+      try {
+        expect(notice, findsNothing);
+        result.complete(const Ok(null));
+        await tester.pumpAndSettle();
+        expect(notice, findsOneWidget);
+        expect(
+          tester.widget<BullSwitch>(find.byType(BullSwitch)).value,
+          isFalse,
+        );
+      } finally {
+        BullSnackBar.dismiss();
+        await tester.pumpAndSettle();
+      }
+    },
+  );
+
   group('Exchange testnet Basic Auth', () {
     test(
       'is stored through Exchange and kept out of the stored settings',
@@ -262,20 +348,15 @@ void main() {
       expect(cubit.state.failure, isNull);
     });
 
-    // `init` mirrors the persisted value into this flag, so it must never get
-    // ahead of storage. Opting out is the dangerous direction — it would lower
-    // FLAG_SECURE while storage still says protection is on.
     test(
-      'screen-capture protection is not lowered on a failed write',
+      'screen-capture protection keeps the stored value on a failed write',
       () async {
-        ScreenCaptureProtection.instance.enabledByUser = true;
         when(() => setScreenCapture.execute(any())).thenAnswer(
           (_) async => const Err(SettingsStorageFailure('drift write failed')),
         );
 
-        await cubit.toggleScreenCaptureProtection(false);
+        expect(await cubit.toggleScreenCaptureProtection(false), isFalse);
 
-        expect(ScreenCaptureProtection.instance.enabledByUser, isTrue);
         expect(
           cubit.state.storedSettings?.screenCaptureProtectionEnabled,
           isTrue,
@@ -286,20 +367,94 @@ void main() {
       },
     );
 
-    // The opposite direction: enabling that did not persist must not look
-    // protected, or the user believes they are covered and is not after a
-    // restart.
     test('screen-capture protection is not raised on a failed write', () async {
-      ScreenCaptureProtection.instance.enabledByUser = false;
+      final settings = cubit.state.storedSettings;
+      if (settings == null) fail('expected stored settings');
+      cubit.seed(
+        settings.copyWith(screenCaptureProtectionEnabled: false),
+        PayjoinPolicy.defaults(),
+      );
       when(() => setScreenCapture.execute(any())).thenAnswer(
         (_) async => const Err(SettingsStorageFailure('drift write failed')),
       );
 
-      await cubit.toggleScreenCaptureProtection(true);
+      expect(await cubit.toggleScreenCaptureProtection(true), isFalse);
 
-      expect(ScreenCaptureProtection.instance.enabledByUser, isFalse);
+      expect(
+        cubit.state.storedSettings?.screenCaptureProtectionEnabled,
+        isFalse,
+      );
       expect(cubit.state.failure, isA<SettingsStorageFailure>());
     });
+
+    test(
+      'screen privacy keeps the saved value after a platform failure',
+      () async {
+        const failure = SettingsScreenCaptureFailure();
+        when(() => setScreenCapture.execute(false))
+            .thenAnswer((_) async => const Err(failure));
+
+        expect(await cubit.toggleScreenCaptureProtection(false), isFalse);
+        expect(
+          cubit.state.storedSettings?.screenCaptureProtectionEnabled,
+          isFalse,
+        );
+        expect(cubit.state.failure, same(failure));
+      },
+    );
+
+    test('screen privacy updates the saved value on success', () async {
+      when(() => setScreenCapture.execute(false))
+          .thenAnswer((_) async => const Ok(null));
+
+      expect(await cubit.toggleScreenCaptureProtection(false), isTrue);
+      expect(
+        cubit.state.storedSettings?.screenCaptureProtectionEnabled,
+        isFalse,
+      );
+      expect(cubit.state.failure, isNull);
+    });
+
+    test(
+      'screen privacy rejects an overlapping toggle and accepts a retry',
+      () async {
+        final disable = Completer<Result<void, SettingsFailure>>();
+        final enable = Completer<Result<void, SettingsFailure>>();
+        when(() => setScreenCapture.execute(false))
+            .thenAnswer((_) => disable.future);
+        when(() => setScreenCapture.execute(true))
+            .thenAnswer((_) => enable.future);
+
+        final disabling = cubit.toggleScreenCaptureProtection(false);
+        final overlapping = cubit.toggleScreenCaptureProtection(true);
+
+        verify(() => setScreenCapture.execute(false)).called(1);
+        verifyNever(() => setScreenCapture.execute(true));
+        expect(await overlapping, isFalse);
+        expect(
+          cubit.state.storedSettings?.screenCaptureProtectionEnabled,
+          isTrue,
+        );
+
+        disable.complete(const Ok(null));
+        expect(await disabling, isTrue);
+        expect(
+          cubit.state.storedSettings?.screenCaptureProtectionEnabled,
+          isFalse,
+        );
+
+        final enabling = cubit.toggleScreenCaptureProtection(true);
+        verify(() => setScreenCapture.execute(true)).called(1);
+        enable.complete(const Ok(null));
+
+        expect(await enabling, isTrue);
+        expect(
+          cubit.state.storedSettings?.screenCaptureProtectionEnabled,
+          isTrue,
+        );
+        expect(cubit.state.failure, isNull);
+      },
+    );
 
     test('payment animations toggle persists and updates the state', () async {
       when(() => setShowPaymentAnimations.execute(any()))
