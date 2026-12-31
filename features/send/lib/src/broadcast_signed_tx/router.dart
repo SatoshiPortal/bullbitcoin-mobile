@@ -40,7 +40,6 @@ ShellRoute broadcastSignedTxRoute({
   required Electrum electrum,
   required ActiveEnvironmentReader environment,
   required void Function(BuildContext) goToWalletHome,
-  required ImageProvider successImage,
 }) {
   final buildReview = BuildReviewableTransactionUsecase(
     electrum: electrum.transactions,
@@ -78,7 +77,6 @@ ShellRoute broadcastSignedTxRoute({
             buildReviewableTransactionUsecase: buildReview,
           ),
           onDone: goToWalletHome,
-          successImage: successImage,
         ),
         routes: [
           GoRoute(

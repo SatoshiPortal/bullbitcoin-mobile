@@ -297,6 +297,9 @@ class _FetchVaultKeyViewState extends State<FetchVaultKeyView> {
         completion.warning == null &&
         !withData &&
         scope.onRecovered != null) {
+      setState(() {
+        _outcome = (title: loc.recoverbullBackupRestored, description: '');
+      });
       _settle(
         BullVaultProgress.done,
         () async => scope.onRecovered?.call(),
@@ -322,7 +325,7 @@ class _FetchVaultKeyViewState extends State<FetchVaultKeyView> {
         title: recovered
             ? withData
                   ? loc.recoverbullStepWalletRecovered
-                  : loc.recoverbullVaultImportedSuccess
+                  : loc.recoverbullBackupRestored
             : loc.recoverbullTestCompletedTitle,
         description: recovered
             ? withData

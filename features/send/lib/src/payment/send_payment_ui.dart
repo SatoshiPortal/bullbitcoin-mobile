@@ -6,14 +6,12 @@ class SendPaymentUi extends InheritedWidget {
   final void Function(BuildContext) openHome;
   final void Function(BuildContext, WalletKey) openCoins;
   final Widget Function(OrderSwapRecord) orderUnderReview;
-  final ImageProvider successImage;
 
   const SendPaymentUi({
     super.key,
     required this.openHome,
     required this.openCoins,
     required this.orderUnderReview,
-    required this.successImage,
     required super.child,
   });
 
@@ -30,6 +28,5 @@ class SendPaymentUi extends InheritedWidget {
   bool updateShouldNotify(SendPaymentUi oldWidget) =>
       openHome != oldWidget.openHome ||
       openCoins != oldWidget.openCoins ||
-      orderUnderReview != oldWidget.orderUnderReview ||
-      successImage != oldWidget.successImage;
+      orderUnderReview != oldWidget.orderUnderReview;
 }

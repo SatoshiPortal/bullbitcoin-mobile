@@ -81,10 +81,6 @@ void main() {
     expect(transition.phase, BullPaymentPhase.failed);
     expect(transition.status, 'Secret setup paused');
     expect(
-      (transition.progress?.setup as BullWalletSetupScene).walletLabel,
-      'Secret',
-    );
-    expect(
       (transition.progress?.setup as BullWalletSetupScene).secretState,
       BullSetupSecretState.failed,
     );

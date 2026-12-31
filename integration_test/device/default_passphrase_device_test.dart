@@ -571,10 +571,7 @@ void registerPhysicalRecoveryTests() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: BlocProvider.value(
             value: selectedBloc,
-            child: VerifyMnemonicView(
-              onTestSucceeded: (_) {},
-              successImage: BullBrandAssets.success,
-            ),
+            child: VerifyMnemonicView(onTestSucceeded: (_) {}),
           ),
         ),
       );
@@ -631,7 +628,6 @@ void registerReturnNavigationTest() {
           builder: (_, _) => BlocProvider.value(
             value: bloc,
             child: ShowMnemonicView(
-              successImage: BullBrandAssets.success,
               onTestSucceeded: (_) {},
               access: const _DeviceCancelUnlock(),
             ),

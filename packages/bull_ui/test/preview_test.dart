@@ -37,15 +37,11 @@ BullPaymentProgress progressFor(BullPaymentNetwork network) {
         accounts: const [
           BullSetupAccount(
             id: 'bitcoin',
-            label: 'Bitcoin',
-            accent: BullSetupAccent.orange,
             state: BullSetupAccountState.creating,
           ),
         ],
         backup: BullSetupBackupState.none,
         secretState: BullSetupSecretState.resolved,
-        walletLabel: 'Wallet',
-        backupLabel: 'Backup',
       ),
       _ => null,
     },

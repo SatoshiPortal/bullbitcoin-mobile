@@ -45,7 +45,6 @@ void main() {
       electrum: electrum,
       environment: _Environment(),
       goToWalletHome: (_) {},
-      broadcastSuccessImage: const AssetImage('unused-success'),
       missingWalletRedirect: '/wallet',
       selectBalanceSat: (_, _) => 0,
       payment: () => throw StateError('Unexpected Bitcoin payment setup'),

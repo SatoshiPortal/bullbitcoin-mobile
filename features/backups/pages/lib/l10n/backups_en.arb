@@ -206,7 +206,7 @@
   "@testBackupPassphrase": {
     "description": "Label for optional passphrase field"
   },
-  "testBackupSuccessTitle": "Test completed successfully!",
+  "testBackupSuccessTitle": "Backup Tested",
   "@testBackupSuccessTitle": {
     "description": "Success screen title after completing backup verification"
   },

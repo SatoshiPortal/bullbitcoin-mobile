@@ -35,7 +35,6 @@ void main() {
       electrum: electrum,
       environment: environment,
       goToWalletHome: (_) {},
-      broadcastSuccessImage: const AssetImage('unused-in-this-test'),
       missingWalletRedirect: '/wallet',
       selectBalanceSat: (_, _) => 0,
       payment: () => throw StateError('payment not opened'),

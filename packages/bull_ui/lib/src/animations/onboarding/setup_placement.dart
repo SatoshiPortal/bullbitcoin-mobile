@@ -22,17 +22,12 @@ final _setupLabelSizes = <(String, double), Size>{};
 
 final _setupLabelSpots = <String, List<(Rect, PaymentLabelSide)>>{};
 
-final _setupBadgeSpots = <String, ({Offset center, double size})>{};
-
 /// Cache entry counts for setup geometry tests.
-({int sizes, int labels, int badges}) get debugSetupCacheSizes => (
-  sizes: _setupLabelSizes.length,
-  labels: _setupLabelSpots.length,
-  badges: _setupBadgeSpots.length,
-);
+({int sizes, int labels}) get debugSetupCacheSizes =>
+    (sizes: _setupLabelSizes.length, labels: _setupLabelSpots.length);
 
 /// Geometry of the last setup paint, populated only with assertions enabled.
-({List<Rect> labels, List<Rect> obstacles, Rect? badge})? debugSetupGeometry;
+({List<Rect> labels, List<Rect> obstacles})? debugSetupGeometry;
 
 class _SetupPlacement {
   final String key;
@@ -51,7 +46,6 @@ class _SetupPlacement {
           double width,
         })
       >[];
-  Offset? badge;
 
   _SetupPlacement(Canvas canvas, this.key)
     : unit = canvas.getTransform()[0],
@@ -127,7 +121,6 @@ class _SetupPlacement {
     // Scene labels are user-provided; keep only a bounded set of measurements.
     if (_setupLabelSizes.length > 256) _setupLabelSizes.clear();
     if (_setupLabelSpots.length > 128) _setupLabelSpots.clear();
-    if (_setupBadgeSpots.length > 128) _setupBadgeSpots.clear();
     final layoutKey =
         '$key|${labels.map((l) => (l.text, l.size, l.width)).toList()}';
     final spots = _setupLabelSpots.putIfAbsent(
@@ -170,43 +163,12 @@ class _SetupPlacement {
       );
       obstacles.add(rect);
     }
-    Rect? badgeRect;
-    if (badge case final preferred?) {
-      final ink = [...paymentBrackets, ...obstacles];
-      final spot = _setupBadgeSpots.putIfAbsent(
-        '$layoutKey|setup-small-success',
-        () => placePaymentBadge(
-          ink,
-          preferred: preferred,
-          sizes: const [36, 32, 28],
-        ),
-      );
-      badgeRect = Rect.fromCenter(
-        center: spot.center,
-        width: spot.size,
-        height: spot.size,
-      );
-      _badge(
-        canvas,
-        phase,
-        elapsed,
-        setupImpactAt,
-        palette,
-        steps,
-        key: layoutKey,
-        ink: () => ink,
-        solved: spot,
-      );
-    }
     assert(() {
       debugSetupGeometry = (
         labels: [for (final spot in spots) spot.$1],
         obstacles: originalObstacles,
-        badge: badgeRect,
       );
       return true;
     }());
   }
 }
-
-void _smallSuccess(Canvas c, Offset at) => _setupPlacement[c]?.badge = at;

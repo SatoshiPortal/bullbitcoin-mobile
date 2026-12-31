@@ -381,18 +381,12 @@ BullPaymentProgress animationProgress(
     );
   } else if (network == BullPaymentNetwork.walletSetup) {
     final ready = done.clamp(0, 3);
-    const accounts = [
-      ('Bitcoin', BullSetupAccent.orange),
-      ('Liquid', BullSetupAccent.teal),
-      ('Lightning', BullSetupAccent.yellow),
-    ];
+    const accounts = 3;
     setup = BullWalletSetupScene(
       accounts: [
-        for (var i = 0; i < accounts.length; i++)
+        for (var i = 0; i < accounts; i++)
           BullSetupAccount(
             id: 'account-$i',
-            label: accounts[i].$1,
-            accent: accounts[i].$2,
             state: i < ready
                 ? BullSetupAccountState.ready
                 : i == ready
@@ -404,8 +398,6 @@ BullPaymentProgress animationProgress(
       ],
       secretState: secret,
       backup: backup,
-      walletLabel: 'Main wallet',
-      backupLabel: 'Encrypted backup',
     );
   }
   final exchange = network == BullPaymentNetwork.exchange

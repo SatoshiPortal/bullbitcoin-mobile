@@ -154,6 +154,10 @@
   "@broadcastSignedTxColdcardNfcSheetTitle": {
     "description": "NFC read sheet title for receiving a signed transaction from Coldcard"
   },
+  "broadcastSignedTxSent": "Sent",
+  "@broadcastSignedTxSent": {
+    "description": "Status once a signed transaction was broadcast."
+  },
   "broadcastSignedTxDoneButton": "Done",
   "@broadcastSignedTxDoneButton": {
     "description": "Button to finish after successful broadcast"

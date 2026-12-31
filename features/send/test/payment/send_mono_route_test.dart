@@ -190,7 +190,6 @@ void main() {
                 GoRouter.of(context)
                     .pushReplacementNamed('coins', extra: wallet),
             orderUnderReview: (_) => const SizedBox.shrink(),
-            successImage: const AssetImage('unused-success'),
             child: BullAmountScope(
               snapshot: BullAmountSnapshot(
                 unit: value.bitcoinUnit ?? BitcoinUnit.sats,

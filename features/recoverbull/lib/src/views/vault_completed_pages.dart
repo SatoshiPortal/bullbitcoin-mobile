@@ -81,7 +81,7 @@ class VaultVerifiedView extends StatelessWidget {
       title: recovered
           ? withData
                 ? context.loc.recoverbullStepWalletRecovered
-                : context.loc.recoverbullVaultImportedSuccess
+                : context.loc.recoverbullBackupRestored
           : context.loc.recoverbullTestCompletedTitle,
       description: recovered
           ? withData

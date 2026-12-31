@@ -132,7 +132,6 @@ void main() {
       openHome: (_) {},
       openCoins: (_, _) {},
       orderUnderReview: (_) => const SizedBox.shrink(),
-      successImage: BullBrandAssets.success,
       child: BlocProvider<SendCubit>.value(
         value: cubit,
         child: const SendView(),

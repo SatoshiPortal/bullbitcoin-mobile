@@ -3,7 +3,9 @@ import 'dart:ui';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/src/animations/payment_node_layout.dart';
 import 'package:bull_ui/src/animations/payment_scenes.dart';
+import 'package:bull_ui/src/theme/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   for (final ownerCount in [12, 25]) {
@@ -41,21 +43,12 @@ void main() {
         accounts: [
           BullSetupAccount(
             id: 'bitcoin-$i',
-            label: 'BTC-$i',
-            accent: BullSetupAccent.orange,
             state: BullSetupAccountState.ready,
           ),
-          BullSetupAccount(
-            id: 'liquid-$i',
-            label: 'LQ-$i',
-            accent: BullSetupAccent.teal,
-            state: BullSetupAccountState.ready,
-          ),
+          BullSetupAccount(id: 'liquid-$i', state: BullSetupAccountState.ready),
         ],
         secretState: BullSetupSecretState.resolved,
         backup: BullSetupBackupState.none,
-        walletLabel: 'WALLET-$i',
-        backupLabel: 'BACKUP',
       );
       final recorder = PictureRecorder();
       PaymentScenes().paint(
@@ -74,7 +67,117 @@ void main() {
     }
     expect(debugSetupCacheSizes.sizes, lessThanOrEqualTo(259));
     expect(debugSetupCacheSizes.labels, lessThanOrEqualTo(129));
-    expect(debugSetupCacheSizes.badges, lessThanOrEqualTo(129));
+  });
+
+  testWidgets('A finished wallet turns green, with nothing stamped beside it', (
+    tester,
+  ) async {
+    const palette = PaymentAnimationPalette.standard;
+    Future<int> greenPixels(BullPaymentPhase phase) async {
+      final recorder = PictureRecorder();
+      PaymentScenes().paint(
+        Canvas(recorder),
+        const Size(336, 696),
+        network: BullPaymentNetwork.walletSetup,
+        phase: phase,
+        elapsed: settledSceneElapsed,
+        time: 1,
+        roll: 0,
+        springRoll: 0,
+        palette: palette,
+        setup: BullWalletSetupScene(
+          accounts: const [
+            BullSetupAccount(id: 'account', state: BullSetupAccountState.ready),
+          ],
+          backup: BullSetupBackupState.none,
+          secretState: BullSetupSecretState.resolved,
+        ),
+      );
+      final picture = recorder.endRecording();
+      final data = await tester.runAsync(() async {
+        final image = await picture.toImage(336, 696);
+        final bytes = await image.toByteData();
+        image.dispose();
+        picture.dispose();
+        return bytes;
+      });
+      if (data == null) fail('Expected image bytes');
+      var green = 0;
+      for (var i = 0; i < data.lengthInBytes; i += 4) {
+        if (data.getUint8(i + 1) > 100 &&
+            data.getUint8(i + 1) > data.getUint8(i) * 1.5) {
+          green++;
+        }
+      }
+      return green;
+    }
+
+    expect(await greenPixels(BullPaymentPhase.sending), 0);
+    expect(await greenPixels(BullPaymentPhase.success), greaterThan(200));
+  });
+
+  test('Wallet parts reported at once still move one after the other', () {
+    BullWalletSetupScene scene(BullSetupAccountState state) =>
+        BullWalletSetupScene(
+          accounts: [
+            for (final id in ['bitcoin', 'liquid'])
+              BullSetupAccount(id: id, state: state),
+          ],
+          secretState: BullSetupSecretState.resolved,
+          backup: BullSetupBackupState.none,
+        );
+    final beats = WalletSetupBeats()
+      ..observe(scene(BullSetupAccountState.ready), 1, finished: true);
+    double start(String key) => 10 - beats.since(key, 10);
+    final order = [
+      for (final key in ['secret', 'ready bitcoin', 'ready liquid', 'end'])
+        start(key),
+    ];
+    expect(order.first, 1);
+    for (var i = 1; i < order.length; i++) {
+      expect(order[i], greaterThan(order[i - 1]));
+    }
+    // A later report does not restart a part.
+    beats.observe(scene(BullSetupAccountState.ready), 5, finished: true);
+    expect(start('end'), closeTo(order.last, 1e-9));
+  });
+
+  testWidgets('A wallet reads ready once its success lands', (tester) async {
+    Widget page(BullPaymentPhase phase) => MaterialApp(
+      theme: AppTheme.themeData(AppThemeType.dark),
+      localizationsDelegates: BullUiLocalizations.localizationsDelegates,
+      home: BullPaymentTransition(
+        network: BullPaymentNetwork.walletSetup,
+        phase: phase,
+        status: phase == BullPaymentPhase.success ? 'Ready' : 'Working',
+        progress: BullPaymentProgress(
+          steps: const ['Ready'],
+          completed: 1,
+          setup: BullWalletSetupScene(
+            accounts: const [
+              BullSetupAccount(
+                id: 'account',
+                state: BullSetupAccountState.ready,
+              ),
+            ],
+            secretState: BullSetupSecretState.resolved,
+            backup: BullSetupBackupState.none,
+          ),
+        ),
+        onDone: () {},
+      ),
+    );
+    Finder caption(String text) =>
+        find.textContaining(RegExp('^$text\$', caseSensitive: false));
+    await tester.pumpWidget(page(BullPaymentPhase.sending));
+    await tester.pumpWidget(page(BullPaymentPhase.success));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(caption('Working'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 2500));
+    await tester.pump();
+    expect(caption('Ready'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
   });
 
   testWidgets('Setup labels avoid scene ink and remain stable under tilt', (
@@ -97,37 +200,18 @@ void main() {
       BullWalletSetupScene(
         accounts: [
           for (var i = 0; i < 4; i++)
-            BullSetupAccount(
-              id: '$i',
-              label: 'ACCOUNT $i',
-              accent: BullSetupAccent.values[i],
-              state: BullSetupAccountState.ready,
-            ),
+            BullSetupAccount(id: '$i', state: BullSetupAccountState.ready),
         ],
         secretState: BullSetupSecretState.resolved,
         backup: BullSetupBackupState.none,
-        walletLabel: 'WALLET',
-        backupLabel: 'BACKUP',
       ),
       BullWalletSetupScene(
         accounts: const [
-          BullSetupAccount(
-            id: 'bitcoin',
-            label: 'BITCOIN',
-            accent: BullSetupAccent.orange,
-            state: BullSetupAccountState.ready,
-          ),
-          BullSetupAccount(
-            id: 'liquid',
-            label: 'LIQUID',
-            accent: BullSetupAccent.teal,
-            state: BullSetupAccountState.ready,
-          ),
+          BullSetupAccount(id: 'bitcoin', state: BullSetupAccountState.ready),
+          BullSetupAccount(id: 'liquid', state: BullSetupAccountState.ready),
         ],
         secretState: BullSetupSecretState.resolved,
         backup: BullSetupBackupState.none,
-        walletLabel: 'WALLET',
-        backupLabel: 'BACKUP',
       ),
     ];
     for (final (index, scene) in scenes.indexed) {
@@ -163,21 +247,8 @@ void main() {
         expect(rect.bottom, lessThanOrEqualTo(paymentFrame.bottom));
         expect(initial.obstacles.any(rect.overlaps), isFalse, reason: '$rect');
       }
-      if (index == 2) {
-        final badge = initial.badge;
-        expect(badge, isNotNull);
-        if (badge != null) {
-          expect(badge.left, greaterThanOrEqualTo(paymentFrame.left));
-          expect(badge.top, greaterThanOrEqualTo(paymentFrame.top));
-          expect(badge.right, lessThanOrEqualTo(paymentFrame.right));
-          expect(badge.bottom, lessThanOrEqualTo(paymentFrame.bottom));
-          expect(initial.obstacles.any(badge.overlaps), isFalse);
-          expect(initial.labels.any(badge.overlaps), isFalse);
-        }
-      }
       paint(.01);
       expect(debugSetupGeometry?.labels, initial.labels);
-      expect(debugSetupGeometry?.badge, initial.badge);
     }
   });
 }

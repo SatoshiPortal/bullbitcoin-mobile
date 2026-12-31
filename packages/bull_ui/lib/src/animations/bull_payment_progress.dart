@@ -1,8 +1,4 @@
-import 'dart:ui' show Color;
-
 import 'package:flutter/foundation.dart' show listEquals;
-
-import '../theme/payment_animation_palette.dart';
 
 /// Neutral display observations. Producers own validation and failure handling.
 sealed class BullSetupScene {
@@ -66,45 +62,18 @@ final class BullSetupPhase {
 }
 
 /// Palette roles, independent of account identities or chain membership.
-enum BullSetupAccent {
-  orange,
-  teal,
-  yellow,
-  blue,
-  violet;
-
-  Color resolve(PaymentAnimationPalette palette) => switch (this) {
-    orange => palette.bitcoin,
-    teal => palette.liquid,
-    yellow => palette.lightning,
-    blue => palette.ark,
-    violet => palette.boltz,
-  };
-}
-
 final class BullSetupAccount {
   final String id;
-  final String label;
-  final BullSetupAccent accent;
   final BullSetupAccountState state;
 
-  const BullSetupAccount({
-    required this.id,
-    required this.label,
-    required this.accent,
-    required this.state,
-  });
+  const BullSetupAccount({required this.id, required this.state});
 
   @override
   bool operator ==(Object other) =>
-      other is BullSetupAccount &&
-      id == other.id &&
-      label == other.label &&
-      accent == other.accent &&
-      state == other.state;
+      other is BullSetupAccount && id == other.id && state == other.state;
 
   @override
-  int get hashCode => Object.hash(id, label, accent, state);
+  int get hashCode => Object.hash(id, state);
 }
 
 bool _unique(Iterable<String> ids) =>
@@ -178,15 +147,11 @@ final class BullWalletSetupScene extends BullSetupScene {
   final List<BullSetupAccount> accounts;
   final BullSetupSecretState secretState;
   final BullSetupBackupState backup;
-  final String walletLabel;
-  final String backupLabel;
 
   BullWalletSetupScene({
     required List<BullSetupAccount> accounts,
     required this.secretState,
     required this.backup,
-    required this.walletLabel,
-    required this.backupLabel,
   }) : accounts = List.unmodifiable(accounts),
        assert(accounts.isNotEmpty, 'At least one account is required.'),
        assert(
@@ -207,7 +172,7 @@ final class BullWalletSetupScene extends BullSetupScene {
       secretState == BullSetupSecretState.failed ||
       backup == BullSetupBackupState.failed;
 
-  Object get _fields => (secretState, backup, walletLabel, backupLabel);
+  Object get _fields => (secretState, backup);
 
   @override
   bool operator ==(Object other) =>
