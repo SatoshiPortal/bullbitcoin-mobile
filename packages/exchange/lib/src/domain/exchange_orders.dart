@@ -107,6 +107,11 @@ abstract interface class ExchangeOrders {
   Future<Result<FiatPaymentOrder, ExchangeFailure>> refreshPayOrder(
     String orderId,
   );
+
+  /// Only an order nothing was paid for can be cancelled; the exchange refuses
+  /// any other.
+  @useResult
+  Future<ExchangeWrite<Order>> cancelOrder(String orderId);
   @useResult
   Future<ExchangeWrite<BuyOrder>> accelerateBuyOrder(String orderId);
   @useResult

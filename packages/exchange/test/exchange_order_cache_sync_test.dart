@@ -1349,6 +1349,82 @@ void main() {
       );
     });
 
+    group('refresh after this session saw the order end', () {
+      Future<Result<BuyOrder, ExchangeFailure>> refreshAfterSeeing(
+        String seenStatus,
+      ) async {
+        final ctx = await _openCache();
+        addTearDown(ctx.dispose);
+        final http = _OrderHttp((options) async {
+          final data = options.data as Map<String, Object?>;
+          if (data['method'] == 'getOrderSummary') {
+            return _jsonResponse({
+              'result': {
+                'element': _orderAt(
+                  id: 'o-1',
+                  orderNumber: 1,
+                  createdAt: '2026-07-01T12:00:00.000Z',
+                  orderStatus: seenStatus,
+                  payinStatus: 'Not started',
+                  payoutStatus: 'Not started',
+                ),
+              },
+            });
+          }
+          return _jsonResponse({
+            'result': _orderAt(
+              id: 'o-1',
+              orderNumber: 1,
+              createdAt: '2026-07-01T12:00:00.000Z',
+              orderStatus: 'Awaiting confirmation',
+              payinStatus: 'Not started',
+              payoutStatus: 'Not started',
+              confirmationDeadline: '2026-07-01T12:30:00.000Z',
+            ),
+          });
+        });
+        final repo = _repo(
+          http: http,
+          storage: ctx.storage,
+          coordinator: ctx.coordinator,
+          session: ctx.session!,
+        );
+        expect(
+          await repo.getOrder('o-1'),
+          isA<Ok<Order, ExchangeFailure>>().having(
+            (r) => r.value.orderStatus.value,
+            'orderStatus',
+            seenStatus,
+          ),
+        );
+        return repo.refreshBuyOrder('o-1');
+      }
+
+      for (final seen in ['Expired', 'Payment deadline expired']) {
+        test('a new price renews an order seen as $seen', () async {
+          expect(
+            await refreshAfterSeeing(seen),
+            isA<Ok<BuyOrder, ExchangeFailure>>().having(
+              (r) => r.value.orderStatus,
+              'orderStatus',
+              OrderStatus.awaitingConfirmation,
+            ),
+          );
+        });
+      }
+
+      test('nothing reopens an order seen cancelled', () async {
+        expect(
+          await refreshAfterSeeing('Canceled'),
+          isA<Err<BuyOrder, ExchangeFailure>>().having(
+            (r) => r.failure,
+            'failure',
+            isA<ExchangeOperationStaleFailure>(),
+          ),
+        );
+      });
+    });
+
     test('in-flight detail and subsequent conflicting refresh cannot reopen a locally confirmed terminal order', () async {
       final ctx = await _openCache();
       addTearDown(ctx.dispose);

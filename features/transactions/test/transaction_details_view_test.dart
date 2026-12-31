@@ -21,7 +21,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:preferences/preferences.dart'
     show PaymentAnimationPreferencesReader, PreferencesFailure;
 import 'package:primitives/primitives.dart'
-    show BitcoinNetwork, BitcoinUnit, LiquidNetwork, Network, Ok, Result;
+    show BitcoinNetwork, BitcoinUnit, Err, LiquidNetwork, Network, Ok, Result;
 import 'package:secrets/secrets.dart' show WalletSigner;
 import 'package:secrets/testing.dart' show walletRegistrationForTesting;
 import 'package:swaps/order_swaps.dart'
@@ -53,6 +53,29 @@ class _FakeDetailsCubit extends Cubit<TransactionDetailsState>
   Completer<void>? refreshGate;
   Completer<void>? orderRetryGate;
   int payjoinRetries = 0;
+  int orderRefreshes = 0;
+  int orderCancels = 0;
+
+  /// What the next refresh or cancel answers; the order on screen when null.
+  Result<Order, TransactionFailure>? orderActionAnswer;
+
+  Result<Order, TransactionFailure>? _orderAction() {
+    final order = state.transaction?.order;
+    return orderActionAnswer ?? (order == null ? null : Ok(order));
+  }
+
+  @override
+  Future<Result<Order, TransactionFailure>?> refreshOrderPrice() async {
+    orderRefreshes++;
+    return _orderAction();
+  }
+
+  @override
+  Future<Result<Order, TransactionFailure>?> cancelOrder() async {
+    orderCancels++;
+    return _orderAction();
+  }
+
   final savedNotes = <String>[];
   final deletedNotes = <int>[];
   final loaded = <(String, String)>[];
@@ -176,6 +199,7 @@ class _MockActions {
     accelerateOrder: (_, _) => const SizedBox.shrink(),
     withdrawInstantly: (_, _) {},
     showReceipt: (_, _) {},
+    reviewOrder: (_, _) async {},
     shareIdentifier: shareIdentifier,
     accelerateWalletTransaction: (_, _) {},
     orderSwapUnderReview: (_) => const SizedBox.shrink(),
@@ -1805,6 +1829,103 @@ void main() {
       pending.confirmed(order, payinTxId: 'payin');
       await tester.pump();
       expect(status(), 'You sold bitcoin');
+    });
+
+    group('an expired order', () {
+      final expired = (sellOrder(
+        payin: OrderPayinStatus.awaitingPayment,
+      ) as SellOrder).copyWith(orderStatus: OrderStatus.expired);
+      Finder button(String label) => find.byWidgetPredicate(
+        (widget) => widget is BullButton && widget.label == label,
+      );
+      Future<void> show(
+        WidgetTester tester, {
+        TransactionFailure? failure,
+        String query = '',
+        Object? extra,
+      }) => pump(
+        tester,
+        path: '/transaction/tx',
+        query: query,
+        extra: extra,
+        detailsState: TransactionDetailsState(
+          transaction: Transaction(order: expired),
+          failure: failure,
+        ),
+      );
+
+      testWidgets('offers a new price on its status', (tester) async {
+        await show(tester);
+        await tester.pump(const Duration(seconds: 1));
+        expect(button('Cancel order'), findsNothing);
+        expect(button('Ask about this order'), findsNothing);
+        // The new price is the main action: filled, above an outlined Details.
+        final refresh = button('Refresh exchange rate');
+        expect(tester.widget<BullButton>(refresh).outlined, isFalse);
+        expect(tester.widget<BullButton>(button('Details')).outlined, isTrue);
+        expect(
+          tester.getTopLeft(refresh).dy,
+          lessThan(tester.getTopLeft(button('Details')).dy),
+        );
+        await tester.tap(button('Refresh exchange rate'));
+        await tester.pump();
+        expect(details.orderRefreshes, 1);
+        // Back from the confirm page the order is read again.
+        expect(details.refreshes, 1);
+      });
+
+      testWidgets('a failed refresh shows once, where it was tapped', (
+        tester,
+      ) async {
+        await show(tester);
+        details.orderActionAnswer = const Err(TransactionOrderActionFailure());
+        await tester.pump(const Duration(seconds: 1));
+        await tester.tap(button('Refresh exchange rate'));
+        await tester.pump();
+        expect(details.orderRefreshes, 1);
+        expect(find.text('Oops! Something went wrong'), findsOneWidget);
+        // Nothing opened, so nothing is read again.
+        expect(details.refreshes, 0);
+        await tester.pump(const Duration(seconds: 4));
+        await tester.pumpAndSettle();
+        expect(find.text('Oops! Something went wrong'), findsNothing);
+        expect(button('Refresh exchange rate'), findsOneWidget);
+      });
+
+      testWidgets('with no new price can only be cancelled', (tester) async {
+        await show(
+          tester,
+          failure: const TransactionOrderNotRefreshableFailure(),
+        );
+        for (var i = 0; i < 3; i++) {
+          await tester.pump(const Duration(seconds: 1));
+        }
+        expect(
+          find.textContaining('can no longer be refreshed'),
+          findsOneWidget,
+        );
+        expect(button('Refresh exchange rate'), findsNothing);
+        expect(button('Cancel order'), findsOneWidget);
+      });
+
+      testWidgets('is cancelled from its details, once confirmed', (
+        tester,
+      ) async {
+        await show(tester, query: '?view=details');
+        await tester.pump(const Duration(seconds: 1));
+        expect(button('Refresh exchange rate'), findsNothing);
+        for (final (answer, cancels) in [
+          ('Keep order', 0),
+          ('Cancel order', 1),
+        ]) {
+          await tester.tap(button('Cancel order'));
+          await tester.pumpAndSettle();
+          expect(find.text('Cancel your order?'), findsOneWidget);
+          await tester.tap(button(answer).last);
+          await tester.pumpAndSettle();
+          expect(details.orderCancels, cancels);
+        }
+      });
     });
 
     testWidgets('a pending order follows its flow, then closes on failure', (

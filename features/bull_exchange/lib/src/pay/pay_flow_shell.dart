@@ -2,19 +2,18 @@ import 'dart:async';
 
 import 'package:bull_exchange/src/payin/spend_options.dart';
 import 'package:bull_exchange/src/payin/review_details.dart';
-import 'package:bull_exchange/src/payin/spend_options_section.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/exchange_landing_navigation.dart';
 import 'package:bull_exchange/src/pay/presentation/pay_flow.dart';
 import 'package:bull_exchange/src/pay/presentation/pay_flow_bloc.dart';
 import 'package:bull_exchange/src/pay/pay_amount_view.dart';
+import 'package:bull_exchange/src/pay/pay_review_view.dart';
 import 'package:bull_exchange/src/pay/widgets/sinpe_receipt_card.dart';
 import 'package:bull_exchange/src/payin/exchange_payin_ui.dart';
 import 'package:bull_exchange/src/payin/done_handoff.dart';
 import 'package:bull_exchange/src/payin/order_details_handoff.dart';
 import 'package:bull_exchange/src/payin/views/payin_source_view.dart';
-import 'package:bull_exchange/src/payin/views/payin_view.dart';
-import 'package:bull_exchange/src/payin/views/quote_review_view.dart';
+import 'package:bull_exchange/src/payin/views/payin_step_view.dart';
 import 'package:bull_exchange/src/payout/payout_requirement_view.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_failure_l10n.dart';
 import 'package:bull_exchange/src/recipients/public/recipient_pick_view.dart';
@@ -25,10 +24,7 @@ import 'package:bull_exchange/src/widgets/flow_busy.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullActionStack,
-        BullAmountHero,
-        BullAmountScope,
         BullAmountSign,
-        BullDetailsTableItem,
         BullNotice,
         BullNoticeTone,
         BullPageShell,
@@ -40,7 +36,7 @@ import 'package:exchange/steps.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show BitcoinUnit, FormatAmount;
+import 'package:primitives/primitives.dart' show FormatAmount;
 
 /// The pay flow's one screen: its page stack is a function of the flow
 /// state and Back is an event the machine answers.
@@ -227,13 +223,6 @@ List<Page<void>> payPagesFor(
   FlowAction retry(BuildContext context) =>
       FlowAction(context.loc.retry, () => onEvent(const PayRetryPressed()));
 
-  /// The one way out of a payment that failed: outlined, never red.
-  FlowAction leave(BuildContext context) => FlowAction(
-    context.loc.exchangePaymentSentLeave,
-    () => onEvent(const PayDonePressed()),
-    primary: false,
-  );
-
   List<Page<void>> recipientPages({Recipient? refused}) => [
     page(
       _recipientKey,
@@ -362,86 +351,22 @@ List<Page<void>> payPagesFor(
           OrderQuoted(:final quoted, :final status) => page(
             _orderKey,
             Builder(
-              builder: (context) {
-                // The exchange rate folds under "See trade details" instead
-                // of riding on the fee row.
-                final spendOptions = SpendOptionsSection(
-                  spend: spend,
-                  changes: states.map(spendOf),
-                  current: () => spendOf(current?.call() ?? state),
-                  labels: (
-                    feePriority: context.loc.payFeePriority,
-                    fastest: context.loc.payFastest,
-                    networkFees: context.loc.payNetworkFees,
-                    advancedSettings: context.loc.payAdvancedSettings,
-                    replaceByFee: context.loc.payRbfActivated,
-                    selectCoins: context.loc.paySelectCoinsManually,
-                    feesUnavailable: context.loc.payErrorFeesUnavailable,
-                  ),
-                  payjoinOffered: payjoinOffered(quoted.order, request.source),
-                  amountSat: payinAmountSat(quoted.order),
-                  exchangeRate: payinExchangeRate(quoted.order),
-                  fiatCurrency: quoted.order.payoutCurrency,
-                  onEvent: (event) => onEvent(PaySpendChanged(event)),
-                );
-                // No bar title: the amount hero heads the review.
-                return QuoteReviewView(
-                  rows: const [],
-                  orderReference: quoted.order.orderNumber.toString(),
-                  // Prototype `ex-pay-review`: what the recipient gets; the
-                  // recipient's rows follow.
-                  hero: BullAmountHero(
-                    amount: exchangeDetailsFiat(
-                      context,
-                      quoted.order.payoutAmount,
-                      quoted.order.payoutCurrency,
-                    ),
-                    unit: null,
-                  ),
-                  // Prototype `ex-pay-review`: who is paid and how, the
-                  // network fee and payjoin, then what is sent as the last
-                  // line; the rest folds under "See trade details".
-                  details: [
-                    ...payRecipientReviewRows(
-                      context,
-                      recipient: request.recipient,
-                    ),
-                    if (spendOptions.hasRows) spendOptions,
-                    ?spendOptions.payjoin,
-                  ],
-                  total: (
-                    context.loc.exchangeYouSend,
-                    '${exchangeDetailsBitcoin(context, quoted.order.payinAmount, unit: _reviewUnit(context))} ${_reviewUnit(context).code}',
-                  ),
-                  confirmLabel: context.loc.exchangePayAmount(
-                    exchangeDetailsFiat(
-                      context,
-                      quoted.order.payoutAmount,
-                      quoted.order.payoutCurrency,
-                    ),
-                  ),
-                  deadline: quoted.order.confirmationDeadline,
-                  refreshLabel: context.loc.exchangePriceHeldFor,
-                  links: spendOptions.links,
-                  tradeDetails: [
-                    if (payinReviewRate(context, quoted.order) case (
-                      final label,
-                      final value,
-                    ))
-                      BullDetailsTableItem(
-                        label: label,
-                        displayValue: value,
-                        mutedLabel: true,
-                        singleLineLabel: true,
-                      ),
-                  ],
-                  status: status,
-                  canConfirm: spendOptionsChosen(spend) is SpendChosen,
-                  onConfirm: () => onEvent(PayConfirmPressed(now())),
-                  onRetry: () => onEvent(const PayRetryPressed()),
-                  onBack: () => onEvent(const PayBackPressed()),
-                );
-              },
+              builder: (context) => PayReviewView(
+                order: quoted.order,
+                status: status,
+                source: request.source,
+                payoutRows: payRecipientReviewRows(
+                  context,
+                  recipient: request.recipient,
+                ),
+                spend: spend,
+                spendChanges: states.map(spendOf),
+                currentSpend: () => spendOf(current?.call() ?? state),
+                onSpend: (event) => onEvent(PaySpendChanged(event)),
+                onConfirm: () => onEvent(PayConfirmPressed(now())),
+                onRetry: () => onEvent(const PayRetryPressed()),
+                onBack: () => onEvent(const PayBackPressed()),
+              ),
             ),
           ),
           OrderWriteRefused(:final refusal) => status(
@@ -483,76 +408,29 @@ List<Page<void>> payPagesFor(
         },
       ),
     PayPaying(:final payin, :final request) => [
-      switch (payin) {
-        PayinRefusedByExchange(:final order, :final txid) => status(
-          _payinKey,
-          headline: (context) => context.loc.exchangePayinRefusedByExchange,
-          message: (context) => [
-            context.loc.payOrderNumber,
-            '${order.orderNumber}',
-            ?txid,
-          ].join(' '),
-          isError: true,
-          actions: (context) => [leave(context)],
-        ),
-        PayinOrderEnded() => status(
-          _payinKey,
-          headline: (context) => context.loc.exchangePayinOrderEnded,
-          isError: true,
-          actions: (context) => [leave(context)],
-        ),
-        PayinDepositRefused() => status(
-          _payinKey,
-          headline: (context) => context.loc.exchangePayinDepositRefused,
-          isError: true,
-          actions: (context) => [leave(context)],
-        ),
-        PayinBuilding() ||
-        PayinBroadcasting() ||
-        PayinWriteRefused() ||
-        PayinSendFailed() ||
-        PayinRechecking() ||
-        PayinRecheckFailed() ||
-        PayinPayjoinNegotiating() ||
-        PayinPayjoinPaused() ||
-        PayinVerifying() ||
-        PayinUnseen() ||
-        PayinUnverified() ||
-        PayinWatching() ||
-        PayinExternal() ||
-        PayinExternalLeaving() ||
-        PayinCompleted() ||
-        PayinQuoteLapsed() ||
-        PayinLeft() ||
-        PayinLeftPending() ||
-        PayinSessionEnded() => page(
-          _payinKey,
-          Builder(
-            builder: (context) => PayinView(
-              state: payin,
-              onEvent: (event) => onEvent(PayPayinChanged(event)),
-              onBack: () => onEvent(const PayBackPressed()),
-              externalLabels: (
-                refreshIn: context.loc.exchangePriceHeldFor,
-                copyInvoice: context.loc.payCopyInvoice,
-                depositAddress: context.loc.payDepositAddress,
-                // Who the fiat goes to, when the recipient has a name.
-                payoutFor: (fiat) => switch (request
-                    .recipient
-                    .chosen
-                    .recipient
-                    .onRail
-                    .displayName) {
-                  final name? when name.trim().isNotEmpty =>
-                    context.loc.exchangePayinExternalForRecipient(fiat, name),
-                  _ => context.loc.exchangeReviewFor(fiat),
-                },
-                qrTitle: context.loc.payQrCode,
+      page(
+        _payinKey,
+        Builder(
+          builder: (context) => PayinStepView(
+            payin: payin,
+            orderNumberLabel: context.loc.payOrderNumber,
+            externalLabels: (
+              refreshIn: context.loc.exchangePriceHeldFor,
+              copyInvoice: context.loc.payCopyInvoice,
+              depositAddress: context.loc.payDepositAddress,
+              payoutFor: (fiat) => payoutForRecipient(
+                context,
+                fiat,
+                request.recipient.chosen.recipient.onRail.displayName,
               ),
+              qrTitle: context.loc.payQrCode,
             ),
+            onEvent: (event) => onEvent(PayPayinChanged(event)),
+            onBack: () => onEvent(const PayBackPressed()),
+            onLeave: () => onEvent(const PayDonePressed()),
           ),
         ),
-      },
+      ),
     ],
     PayDone(receipt: null, :final order) => [
       page(
@@ -620,9 +498,6 @@ List<Page<void>> payPagesFor(
     PayClosed() => [status(_endKey)],
   };
 }
-
-BitcoinUnit _reviewUnit(BuildContext context) =>
-    BullAmountScope.maybeOf(context)?.snapshot.unit ?? BitcoinUnit.sats;
 
 /// A SINPE payment's receipt, updated by the bounded receipt watch; a watch
 /// that timed out or could not read offers Check again.

@@ -71,6 +71,16 @@ final class TransactionSwapRetryFailure extends TransactionFailure {
   const TransactionSwapRetryFailure([super.logMessage]);
 }
 
+/// The exchange has no new price for an expired order.
+final class TransactionOrderNotRefreshableFailure extends TransactionFailure {
+  const TransactionOrderNotRefreshableFailure([super.logMessage]);
+}
+
+/// Refreshing or cancelling an order did not go through.
+final class TransactionOrderActionFailure extends TransactionFailure {
+  const TransactionOrderActionFailure([super.logMessage]);
+}
+
 /// Catch-all. [logMessage] is for logs ONLY and MUST never reach the UI.
 final class TransactionUnexpectedFailure extends TransactionFailure {
   const TransactionUnexpectedFailure([super.logMessage]);

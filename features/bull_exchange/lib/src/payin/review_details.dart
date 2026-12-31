@@ -206,6 +206,85 @@ List<Widget> payRecipientReviewRows(
   ];
 }
 
+/// The payout rows of an [order] made earlier, from what the exchange keeps
+/// of its recipient.
+List<Widget> orderRecipientRows(
+  BuildContext context, {
+  required FiatPaymentOrder order,
+  required String methodLabel,
+  required String nameLabel,
+}) {
+  final loc = context.loc;
+  final (method, field) = switch (order.payoutMethod) {
+    OrderPaymentMethod.eTransfer => (
+      loc.recipientsTypeInteracEmail,
+      AccountField.email,
+    ),
+    OrderPaymentMethod.billPayment => (
+      loc.recipientsTypeBillPayment,
+      AccountField.accountNumber,
+    ),
+    OrderPaymentMethod.bankTransfer => (
+      loc.recipientsTypeBankTransfer,
+      AccountField.bankAccount,
+    ),
+    OrderPaymentMethod.sepa => (loc.recipientsTypeSepa, AccountField.iban),
+    OrderPaymentMethod.ibanCrc => (
+      loc.recipientsTypeSinpeIbanCrc,
+      AccountField.iban,
+    ),
+    OrderPaymentMethod.ibanUsd => (
+      loc.recipientsTypeSinpeIbanUsd,
+      AccountField.iban,
+    ),
+    OrderPaymentMethod.sinpe => (
+      loc.recipientsTypeSinpeMovil,
+      AccountField.phone,
+    ),
+    OrderPaymentMethod.eTransferArs => (
+      loc.recipientsTypeBankAccountAr,
+      AccountField.cbuCvu,
+    ),
+    // One method for several kinds of account.
+    final method => (method.value, AccountField.bankAccount),
+  };
+  final account =
+      order.beneficiaryAccountNumber ?? order.beneficiaryETransferAddress;
+  return [
+    BullDetailsTableItem(
+      label: methodLabel,
+      displayValue: method,
+      mutedLabel: true,
+    ),
+    if (orderRecipientName(order) case final name? when name.trim().isNotEmpty)
+      BullDetailsTableItem(
+        label: nameLabel,
+        displayValue: name,
+        mutedLabel: true,
+      ),
+    if (account != null && account.isNotEmpty)
+      _accountRow(context, AccountRow(field, account)),
+  ];
+}
+
+String? orderRecipientName(FiatPaymentOrder order) =>
+    order.beneficiaryName ?? order.beneficiaryLabel;
+
+/// Under the bitcoin amount to send from another wallet: the [fiat] it pays,
+/// and who gets it when the recipient has a [name].
+String payoutForRecipient(BuildContext context, String fiat, String? name) =>
+    name == null || name.trim().isEmpty
+    ? context.loc.exchangeReviewFor(fiat)
+    : context.loc.exchangePayinExternalForRecipient(fiat, name);
+
+/// The payout row of an order that credits the user's [currency] balance.
+Widget balanceReviewRow(BuildContext context, FiatCurrency currency) =>
+    BullDetailsTableItem(
+      label: context.loc.sellPayoutRecipient,
+      mutedLabel: true,
+      displayValue: reviewBalanceLabel(context, currency),
+    );
+
 /// The payin amount in sats of [order].
 int payinAmountSat(Order order) => ConvertAmount.btcToSats(order.payinAmount);
 

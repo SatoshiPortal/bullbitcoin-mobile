@@ -1314,6 +1314,21 @@ void main() {
       expect(_params(http), {'orderId': 'order-1'});
     });
 
+    test('cancelOrder cancels the order summary, whatever its type', () async {
+      final http = FakeBbxHttp(
+        body: {'result': orderJsonFixture(orderType: 'Sell Bitcoin')},
+      );
+      expect(
+        done(await _repository(http).cancelOrder('order-1')),
+        isA<SellOrder>(),
+      );
+      expect(
+        (http.requests.single.data as Map)['method'],
+        'cancelOrderSummary',
+      );
+      expect(_params(http), {'orderId': 'order-1'});
+    });
+
     test('another order type is an unknown outcome, not a failure', () async {
       final http = FakeBbxHttp(body: {'result': orderJsonFixture()});
       expect(
@@ -1327,6 +1342,7 @@ void main() {
           'confirmBuyOrder': (r) => r.confirmBuyOrder('o'),
           'confirmWithdrawOrder': (r) => r.confirmWithdrawOrder('o'),
           'accelerateBuyOrder': (r) => r.accelerateBuyOrder('o'),
+          'cancelOrder': (r) => r.cancelOrder('o'),
         };
 
     for (final MapEntry(key: name, value: call) in calls.entries) {

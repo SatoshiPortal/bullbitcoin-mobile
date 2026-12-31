@@ -428,6 +428,8 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
                   )) {
                     (final payjoin?, _) => PayjoinStatusNotes(payjoin: payjoin),
                     (_, final failure?) => StatusActionFailure(failure),
+                    // An order action that failed shows as a snackbar, and
+                    // one that cannot be refreshed is explained already.
                     _ => null,
                   },
                   statusAction:
@@ -453,6 +455,7 @@ class _TransactionDetailsViewState extends State<TransactionDetailsView> {
                         ? retryBroadcastSync
                         : null,
                     payjoinFallback: payjoinFallback,
+                    payinUnderway: _pendingOrder != null,
                   ),
                 ),
           ),

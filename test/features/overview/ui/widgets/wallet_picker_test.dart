@@ -143,19 +143,20 @@ void main() {
         headline: 'Pay with',
         amountSats: 1000,
         ui: (
-          walletCards: (context, onSelected, _) => WalletPicker.localSigners(
-            rows: [remote, btc, watch, savings],
-            copy: _copy(context),
-            silent: (
-              balanceSat: 0,
-              isSyncing: false,
-              onOpen: () => silentOpens++,
-            ),
-            onSelected: (selection) {
-              selections.add(selection);
-              onSelected?.call(selection);
-            },
-          ),
+          walletCards: (context, onSelected, _, {rail}) =>
+              WalletPicker.localSigners(
+                rows: [remote, btc, watch, savings],
+                copy: _copy(context),
+                silent: (
+                  balanceSat: 0,
+                  isSyncing: false,
+                  onOpen: () => silentOpens++,
+                ),
+                onSelected: (selection) {
+                  selections.add(selection);
+                  onSelected?.call(selection);
+                },
+              ),
           openWalletHome: (_) {},
         ),
         onPicked: payins.add,
@@ -278,19 +279,20 @@ void main() {
         headline: 'Pay with',
         amountSats: 1000,
         ui: (
-          walletCards: (context, onSelected, _) => WalletPicker.localSigners(
-            rows: rows,
-            copy: _copy(context),
-            silent: (
-              balanceSat: 9000,
-              isSyncing: false,
-              onOpen: () => silentOpens++,
-            ),
-            onSelected: (selection) {
-              selections.add(selection);
-              onSelected?.call(selection);
-            },
-          ),
+          walletCards: (context, onSelected, _, {rail}) =>
+              WalletPicker.localSigners(
+                rows: rows,
+                copy: _copy(context),
+                silent: (
+                  balanceSat: 9000,
+                  isSyncing: false,
+                  onOpen: () => silentOpens++,
+                ),
+                onSelected: (selection) {
+                  selections.add(selection);
+                  onSelected?.call(selection);
+                },
+              ),
           openWalletHome: (_) {},
         ),
         onPicked: payins.add,

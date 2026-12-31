@@ -247,6 +247,10 @@ final class OrdersApi {
     String orderId,
   ) => _orderCall('confirmOrderSummary', {'orderId': orderId});
 
+  /// Cancels the order [orderId], which must not have been paid for.
+  Future<Result<OrderSummary, BbxFailure>> cancelOrderSummary(String orderId) =>
+      _orderCall('cancelOrderSummary', {'orderId': orderId});
+
   /// Takes the buy order [orderId] out of its payout batch and pays it now.
   Future<Result<OrderSummary, BbxFailure>> unbatchAndExpressOrder(
     String orderId,

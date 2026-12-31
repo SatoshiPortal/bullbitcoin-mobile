@@ -475,20 +475,37 @@ class TransactionDetailsStatusSwitcher extends StatelessWidget {
                       ),
                       BullActionBarSurface(
                         onScene: true,
-                        child: BullActionStack(
-                          primaryLast: true,
-                          primary: BullStackAction(
-                            label: loc.paymentStatusViewDetails,
-                            onPressed: onViewDetails,
-                          ),
-                          secondary: [
-                            if (statusAction case final action?)
-                              BullStackAction(
+                        child: switch (statusAction) {
+                          // What an unpaid order waits for is the page's main
+                          // action: filled, above an outlined Details.
+                          final action? when action.kind.leadsStatus =>
+                            BullActionStack(
+                              primary: BullStackAction(
                                 label: action.kind.resolve(context),
                                 onPressed: action.onPressed,
                               ),
-                          ],
-                        ),
+                              secondary: [
+                                BullStackAction(
+                                  label: loc.paymentStatusViewDetails,
+                                  onPressed: onViewDetails,
+                                ),
+                              ],
+                            ),
+                          final action => BullActionStack(
+                            primaryLast: true,
+                            primary: BullStackAction(
+                              label: loc.paymentStatusViewDetails,
+                              onPressed: onViewDetails,
+                            ),
+                            secondary: [
+                              if (action != null)
+                                BullStackAction(
+                                  label: action.kind.resolve(context),
+                                  onPressed: action.onPressed,
+                                ),
+                            ],
+                          ),
+                        },
                       ),
                     ],
                   ),

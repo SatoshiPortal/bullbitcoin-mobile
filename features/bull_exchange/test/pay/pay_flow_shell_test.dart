@@ -58,7 +58,7 @@ RecipientsServices _recipients() {
 int? _cardsAmountSats;
 
 final ExchangePayinUi _ui = (
-  walletCards: (_, onSelected, amountSats) => _recordAmount(
+  walletCards: (_, onSelected, amountSats, {rail}) => _recordAmount(
     amountSats,
     TextButton(
       onPressed: () => onSelected?.call((

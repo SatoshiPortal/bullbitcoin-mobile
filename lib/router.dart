@@ -96,7 +96,7 @@ import 'package:bull_ark/ark_foreground_setup.dart';
 import 'package:bb_mobile/locator.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:preferences/preferences.dart';
-import 'package:primitives/primitives.dart' show NetworkEnv;
+import 'package:primitives/primitives.dart' show LiquidNetwork, NetworkEnv;
 import 'package:go_router/go_router.dart';
 import 'package:get_it/get_it.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
@@ -160,11 +160,18 @@ class AppRouter {
   static Widget _payWalletCards(
     BuildContext context,
     ValueChanged<({WalletKey key, String? label, bool isDefault})>? onSelected,
-    int amountSats,
-  ) => ValueListenableBuilder<OverviewHomeState>(
+    int amountSats, {
+    BtcNetwork? rail,
+  }) => ValueListenableBuilder<OverviewHomeState>(
     valueListenable: locator<OverviewHomeController>(),
     builder: (context, state, _) => WalletPicker.localSigners(
-      rows: state.rows,
+      rows: [
+        for (final row in state.rows)
+          if (rail == null ||
+              (rail == BtcNetwork.liquid) ==
+                  (row.selection.key.network is LiquidNetwork))
+            row,
+      ],
       copy: _walletPickerCopy(context),
       onSelected: onSelected,
       needs: (
@@ -619,6 +626,7 @@ class AppRouter {
         ?exchange.sellRoute,
         ?exchange.withdrawalRoute,
         ?exchange.payRoute,
+        ?exchange.reopenRoute,
         send.broadcastSignedTx,
         ...locator<SignersFeature>().routes,
         ?exchange.dcaRoute,

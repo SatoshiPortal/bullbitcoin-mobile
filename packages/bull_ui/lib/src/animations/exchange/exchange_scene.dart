@@ -130,6 +130,7 @@ void _exchange(
     lit: payin,
     // A refunded swap broke on its way out, and its payin runs back.
     broken: s.refund == null && broke(BullExchangeLeg.payin),
+    expired: x.expired,
     refund: s.refund,
     returns: true,
     moving: moving && payin < 1,
@@ -231,6 +232,7 @@ void _exchange(
       p,
       .55 + .45 * math.sin(time * 5),
       ownEnd: x.paidInStep - 1,
+      resumes: x.expired,
     );
   });
 }
@@ -240,6 +242,7 @@ void _exchange(
 /// [due] is the running time of a payout still to come, drawn as a dashed line
 /// moving slowly to its end. [train] is how far the money has run along the
 /// leg, while it runs. [cycled] and [glow] light it again in the closing cycle.
+/// A leg that is [broken] because the order [expired] is stopped by a clock.
 void _exchangeLeg(
   Canvas c,
   List<Offset> points,
@@ -251,12 +254,17 @@ void _exchangeLeg(
   required double rest,
   required double cycled,
   required double glow,
+  bool expired = false,
   BullPaymentRefund? refund,
   bool returns = false,
   double? due,
   double? train,
 }) {
   final length = _length(points);
+  if (broken && expired) {
+    _timedOut(c, points, e, p);
+    return;
+  }
   if (broken) {
     final settled = refund == BullPaymentRefund.done;
     _snapped(c, points, length * .5, e, p, refund: refund);
@@ -305,6 +313,57 @@ void _exchangeLeg(
     length - 4,
     lit >= .99 ? p.exchange : _alpha(p.gray, .8),
   );
+}
+
+/// Seconds into an expired order when its clock reaches the hour.
+const _timeUpAt = 1.0;
+
+/// A leg whose time ran out: the money waits behind a clock, whose hands race to
+/// the hour. Then the clock turns red, rings once and stays there.
+void _timedOut(
+  Canvas c,
+  List<Offset> points,
+  double e,
+  PaymentAnimationPalette p,
+) {
+  const radius = 13.0;
+  final length = _length(points), middle = length / 2;
+  final at = _point(points, middle);
+  final since = _still ? double.infinity : e - _timeUpAt;
+  final up = since >= 0;
+  final color = up ? p.failure : p.foreground;
+  _traceTo(c, points, middle - radius, _alpha(color, .95), 2.5);
+  _line(
+    c,
+    [_point(points, middle + radius), points.last],
+    _alpha(p.foreground, .2),
+    2,
+  );
+  final left = up ? 0.0 : 1 - _ease(_progress(e, 0, _timeUpAt));
+  final ringing = up && since < .5;
+  if (ringing) _burst(c, at, 10, since, p.failure);
+  c.save();
+  c.translate(at.dx, at.dy);
+  if (ringing) c.rotate(.22 * math.sin(since * 50) * (1 - since / .5));
+  c.drawCircle(Offset.zero, radius, _fill(p.background));
+  c.drawCircle(Offset.zero, radius, _stroke(color, 1.8));
+  for (var i = 0; i < 4; i++) {
+    final direction = Offset.fromDirection(i * math.pi / 2);
+    c.drawLine(
+      direction * (radius - 3.5),
+      direction * (radius - 1.5),
+      _stroke(_alpha(color, .7), 1),
+    );
+  }
+  void hand(double turns, double reach, double width) => c.drawLine(
+    Offset.zero,
+    Offset.fromDirection(-math.pi / 2 - turns * math.pi * 2, reach),
+    _stroke(color, width),
+  );
+  // It stops at nine: at twelve the hands would hide each other.
+  hand(.25 + left * .25, 5.5, 2);
+  hand(left * 3, 8.5, 1.5);
+  c.restore();
 }
 
 /// The Bull seal: a ring of ticks around the logo that closes with the user's

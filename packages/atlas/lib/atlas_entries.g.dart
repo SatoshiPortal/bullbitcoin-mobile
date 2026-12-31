@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    '55e76db226a3b8d5674a541c59c4b7f307364504d5b36445b76f51515fb1af43';
+    'f39f2518f457694592ea3391e0eaea3b60338d0c57b33b3387e9990215403e8c';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -1157,6 +1157,17 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     source: 'features/bull_exchange/lib/src/pay/mount_pay.dart:11',
     status: 'covered',
     note: 'The preview uses fixture recipients and quote data; it does not create an Exchange order.',
+  ),
+  AtlasEntry(
+    id: 'exchange-reopen-order',
+    flow: 'exchange',
+    title: 'Confirm or pay an existing order',
+    kind: 'route',
+    name: 'reopenOrder',
+    path: '/reopen-order/:orderId',
+    source: 'features/bull_exchange/lib/src/reopen/mount_reopen.dart:13',
+    status: 'placeholder',
+    note: 'Opens the confirm or invoice page the Buy, Sell and Pay frames already show, for an order that exists.',
   ),
   AtlasEntry(
     id: 'exchange-sell',

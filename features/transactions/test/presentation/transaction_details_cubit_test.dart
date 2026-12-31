@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bull_payjoin/bull_payjoin.dart';
+import 'package:clock/clock.dart';
 import 'package:exchange/exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -25,6 +26,10 @@ class _Swap extends Mock implements GetTransactionSwapUsecase {}
 class _WatchSwap extends Mock implements WatchTransactionSwapUsecase {}
 
 class _Order extends Mock implements GetTransactionOrderUsecase {}
+
+class _RefreshOrder extends Mock implements RefreshTransactionOrderUsecase {}
+
+class _CancelOrder extends Mock implements CancelTransactionOrderUsecase {}
 
 class _ReceiverSessions extends Fake implements PayjoinSessions {
   final PayjoinReceiverSession session;
@@ -78,6 +83,9 @@ void main() {
     network: BitcoinNetwork.testnet,
   );
 
+  late _RefreshOrder refreshOrder;
+  late _CancelOrder cancelOrder;
+
   TransactionDetailsCubit createCubit({PayjoinSessions? sessions}) =>
       detailsCubitFixture(
         wallets: wallets,
@@ -87,11 +95,15 @@ void main() {
         swaps: swaps,
         swapEvents: swapEvents,
         orders: orders,
+        refreshOrder: refreshOrder,
+        cancelOrder: cancelOrder,
         exchangeSession: () => exchangeSession,
         sessions: sessions,
       );
 
   setUp(() {
+    refreshOrder = _RefreshOrder();
+    cancelOrder = _CancelOrder();
     wallets = _Wallets();
     walletTxs = _WalletTx();
     walletEvents = _WatchTx();
@@ -627,6 +639,129 @@ void main() {
       expect(cubit.state.transaction, sent);
       expect(cubit.state.wallet, wallet);
       verifyNever(() => wallets.execute('other'));
+    });
+  });
+
+  group('an order waiting for its payment', () {
+    testWidgets('is read once, just after its deadline', (tester) async {
+      final waiting =
+          (sellOrder(
+            payin: OrderPayinStatus.awaitingPayment,
+          ) as SellOrder).copyWith(
+            confirmationDeadline: clock.now().add(const Duration(minutes: 1)),
+          );
+      when(() => orders.execute(waiting.orderId))
+          .thenAnswer((_) async => Ok(waiting));
+      await cubit.initByOrderId(waiting.orderId);
+      verify(() => orders.execute(waiting.orderId)).called(1);
+
+      await tester.pump(const Duration(minutes: 1));
+      verifyNever(() => orders.execute(waiting.orderId));
+
+      final expired = waiting.copyWith(orderStatus: OrderStatus.expired);
+      when(() => orders.execute(waiting.orderId))
+          .thenAnswer((_) async => Ok(expired));
+      await tester.pump(TransactionDetailsCubit.deadlineGrace);
+      verify(() => orders.execute(waiting.orderId)).called(1);
+      expect(cubit.state.transaction?.order?.orderStatus, OrderStatus.expired);
+
+      // Nothing is polled after.
+      await tester.pump(const Duration(minutes: 10));
+      verifyNever(() => orders.execute(waiting.orderId));
+    });
+
+    testWidgets('that the exchange has not expired yet is not read again', (
+      tester,
+    ) async {
+      final waiting =
+          (sellOrder(
+            payin: OrderPayinStatus.awaitingPayment,
+          ) as SellOrder).copyWith(
+            confirmationDeadline: clock.now().add(const Duration(seconds: 1)),
+          );
+      when(() => orders.execute(waiting.orderId))
+          .thenAnswer((_) async => Ok(waiting));
+      await cubit.initByOrderId(waiting.orderId);
+      await tester.pump(
+        const Duration(seconds: 1) + TransactionDetailsCubit.deadlineGrace,
+      );
+      verify(() => orders.execute(waiting.orderId)).called(2);
+      await tester.pump(const Duration(minutes: 10));
+      verifyNever(() => orders.execute(waiting.orderId));
+    });
+  });
+
+  group('order actions', () {
+    final expired = (sellOrder(
+      payin: OrderPayinStatus.awaitingPayment,
+    ) as SellOrder).copyWith(orderStatus: OrderStatus.expired);
+    setUpAll(() => registerFallbackValue(expired));
+    setUp(() => cubit.showOrder(expired));
+
+    test('a new price replaces the expired order on screen', () async {
+      final fresh = expired.copyWith(orderStatus: OrderStatus.inProgress);
+      when(() => refreshOrder.execute(any()))
+          .thenAnswer((_) async => Ok(fresh));
+      final asked = cubit.refreshOrderPrice();
+      expect(cubit.state.isOrderActionRunning, isTrue);
+      // A second tap asks for nothing.
+      expect(await cubit.refreshOrderPrice(), isNull);
+      expect(
+        await asked,
+        isA<Ok<Order, TransactionFailure>>().having(
+          (r) => r.value,
+          'value',
+          fresh,
+        ),
+      );
+      expect(cubit.state.transaction?.order, fresh);
+      expect(cubit.state.isOrderActionRunning, isFalse);
+      verify(() => refreshOrder.execute(any())).called(1);
+    });
+
+    test('a refused refresh keeps the order and says why', () async {
+      when(() => refreshOrder.execute(any())).thenAnswer(
+        (_) async => const Err(TransactionOrderNotRefreshableFailure()),
+      );
+      expect(
+        await cubit.refreshOrderPrice(),
+        isA<Err<Order, TransactionFailure>>(),
+      );
+      expect(cubit.state.transaction?.order, expired);
+      expect(cubit.state.failure, isA<TransactionOrderNotRefreshableFailure>());
+      expect(cubit.state.isOrderActionRunning, isFalse);
+    });
+
+    test('a failed refresh is answered once, not kept on screen', () async {
+      when(() => refreshOrder.execute(any()))
+          .thenAnswer((_) async => const Err(TransactionOrderActionFailure()));
+      expect(
+        await cubit.refreshOrderPrice(),
+        isA<Err<Order, TransactionFailure>>().having(
+          (r) => r.failure,
+          'failure',
+          isA<TransactionOrderActionFailure>(),
+        ),
+      );
+      expect(cubit.state.transaction?.order, expired);
+      expect(cubit.state.failure, isNull);
+      expect(cubit.state.isOrderActionRunning, isFalse);
+    });
+
+    test('a failed cancel is answered once, not kept on screen', () async {
+      when(() => cancelOrder.execute('sell'))
+          .thenAnswer((_) async => const Err(TransactionOrderActionFailure()));
+      expect(await cubit.cancelOrder(), isA<Err<Order, TransactionFailure>>());
+      expect(cubit.state.transaction?.order, expired);
+      expect(cubit.state.failure, isNull);
+    });
+
+    test('a cancelled order shows at once', () async {
+      final cancelled = expired.copyWith(orderStatus: OrderStatus.canceled);
+      when(() => cancelOrder.execute('sell'))
+          .thenAnswer((_) async => Ok(cancelled));
+      await cubit.cancelOrder();
+      expect(cubit.state.transaction?.order, cancelled);
     });
   });
 }
