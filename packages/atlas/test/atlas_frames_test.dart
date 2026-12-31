@@ -2472,7 +2472,7 @@ void main() {
         child: frameOf(entry.id)(entry),
       ),
     );
-    expect(find.bySemanticsLabel('To, $sendDemoLiquidAddress'), findsOneWidget);
+    expect(find.bySemanticsLabel('To $sendDemoLiquidAddress'), findsOneWidget);
     final consolidate = find.text('Consolidate the wallet');
     await tester.ensureVisible(consolidate);
     await tester.tap(consolidate);
@@ -2783,32 +2783,9 @@ void main() {
         final page = tester.widget<SendPaymentPage>(
           find.byType(SendPaymentPage),
         );
-        final destination = find.byType(BullCopyField);
-        final label = find.descendant(
-          of: destination,
-          matching: find.text('TO'),
-        );
-        final link = find.descendant(
-          of: destination,
-          matching: find.byType(BullValueLink),
-        );
-        final valueLink = tester.widget<BullValueLink>(link);
-        expect(valueLink.displayValue, address);
-        expect(
-          valueLink.actions.map((action) => action.label),
-          contains('Edit'),
-        );
-        final box = tester.getRect(destination);
-        final valueText = find.descendant(
-          of: link,
-          matching: find.byType(Text),
-        );
-        expect(box.contains(tester.getCenter(label)), isTrue);
-        expect(
-          tester.getBottomLeft(label).dy,
-          lessThan(tester.getTopLeft(valueText).dy),
-        );
-        expect(find.bySemanticsLabel('To, $address'), findsOneWidget);
+        expect(find.bySemanticsLabel('To $address'), findsOneWidget);
+        expect(find.byType(BullCopyField), findsNothing);
+        expect(find.text('TO'), findsNothing);
         final amountField = find.byType(BullAmountInput);
         final amount = tester.widget<BullAmountInput>(amountField);
         expect(amount.hero, isTrue);
@@ -5555,8 +5532,9 @@ void main() {
     expect(qrSize.width, qrSize.height);
     expect(qrSize.width, greaterThan(300));
     // The amount is the hero; the rows under it end on what is received.
+    // The unit of a boxed amount is drawn in the display face, in capitals.
     final labels = [
-      '25,000 sats',
+      '25,000 SATS',
       'Fees',
       'Message',
       'You receive',
@@ -5564,7 +5542,7 @@ void main() {
     ];
     var previousBottom = tester.getBottomLeft(qr).dy;
     for (final label in labels) {
-      final text = find.text(label);
+      final text = find.text(label, findRichText: true);
       expect(text, findsOneWidget);
       expect(tester.getTopLeft(text).dy, greaterThan(previousBottom));
       previousBottom = tester.getBottomLeft(text).dy;
