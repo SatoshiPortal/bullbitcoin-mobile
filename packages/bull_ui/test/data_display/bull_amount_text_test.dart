@@ -132,4 +132,51 @@ void main() {
     expect(find.bySemanticsLabel('•••• BTC'), findsOneWidget);
     semantics.dispose();
   });
+
+  testWidgets('fee detail slots speak the original amount at a narrow width', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    try {
+      await tester.pumpWidget(
+        harness(
+          width: 320,
+          textScale: 1.3,
+          child: const BullFeeSheet(
+            title: 'Fee details',
+            rows: [],
+            total: BullFeeLine(
+              label: 'Total',
+              value: '−21,000,000.00000000 BTC',
+              valueWidget: BullAmountText(
+                amount: '−21,000,000.00000000',
+                unit: 'BTC',
+                textAlign: TextAlign.end,
+              ),
+              detail: '0.12 USD',
+              detailWidget: BullAmountText(amount: '0.12', unit: 'USD'),
+            ),
+            explanation: '',
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.bySemanticsLabel('−21,000,000.00000000 BTC'), findsOneWidget);
+      expect(find.bySemanticsLabel('0.12 USD'), findsOneWidget);
+      final detail = find.byWidgetPredicate(
+        (widget) => widget is BullAmountText && widget.label == '0.12 USD',
+      );
+      final text = tester.widget<Text>(
+        find.descendant(of: detail, matching: find.byType(Text)),
+      );
+      final context = tester.element(detail);
+      expect(text.style?.fontSize, context.bullType.caption.fontSize);
+      expect(
+        (text.textSpan as TextSpan).children?.single.style,
+        inputUnitStyle(context, context.bullType.caption, 'USD'),
+      );
+    } finally {
+      semantics.dispose();
+    }
+  });
 }

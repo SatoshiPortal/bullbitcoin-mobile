@@ -257,10 +257,21 @@ final class LimitOrderTechnicalDetailsPage extends StatelessWidget {
         );
     // An amount is short, so its label takes the wider column: it stays on
     // one line on every phone and wraps only when the text is enlarged.
-    BullDetailsTableItem amount(String label, String value) =>
+    BullDetailsTableItem amount(String label, String value, {String? unit}) =>
         BullDetailsTableItem(
           label: label,
-          displayValue: value,
+          displayValue: unit == null ? value : null,
+          displayWidget: unit == null
+              ? null
+              : BullAmountText(
+                  amount: value,
+                  unit: unit,
+                  style: context.bullType.body.copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: context.bull.onSurface,
+                  ),
+                  textAlign: TextAlign.end,
+                ),
           mutedLabel: true,
           wideLabel: true,
         );
@@ -301,19 +312,27 @@ final class LimitOrderTechnicalDetailsPage extends StatelessWidget {
           ),
           amount(
             loc.limitOrdersTargetPrice,
-            FormatAmount.fiat(order.limitPrice, order.currencyCode),
+            FormatAmount.fiatMagnitude(
+              order.limitPrice,
+              currencyCode: order.currencyCode,
+            ),
+            unit: order.currencyCode,
           ),
           if (order.estimatedBtcAmount > 0) ...[
             amount(
               loc.limitOrdersEstimatedBuyPrice,
-              FormatAmount.fiat(
+              FormatAmount.fiatMagnitude(
                 order.fiatAmount / order.estimatedBtcAmount,
-                order.currencyCode,
+                currencyCode: order.currencyCode,
               ),
+              unit: order.currencyCode,
             ),
             amount(
               loc.limitOrderDetailsEstimatedBitcoin,
-              showAmounts ? FormatAmount.btc(order.estimatedBtcAmount) : hidden,
+              showAmounts
+                  ? FormatAmount.btcMagnitude(order.estimatedBtcAmount)
+                  : hidden,
+              unit: showAmounts ? 'BTC' : null,
             ),
           ],
           if (order.address.trim().isNotEmpty)

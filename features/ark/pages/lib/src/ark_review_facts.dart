@@ -31,12 +31,15 @@ class ArkPaymentReviewSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = arkLocalizationsOf(context);
-    String debit(BigInt sats) => hidden
-        ? loc.arkHiddenAmount
-        : bullSignedAmount(
-            loc.arkWalletBalance(arkSatsMagnitude(context, sats)),
-            sats == BigInt.zero ? BullAmountSign.none : BullAmountSign.debit,
-          );
+    String debit(BigInt sats) =>
+        arkSignedSatsText(context, sats, BullAmountSign.debit, hidden: hidden);
+    Widget debitValue(BigInt sats, {TextStyle? style}) =>
+        arkDebitValue(context, sats, hidden: hidden, style: style);
+    BullFeeLine fee(String label, BigInt sats) => BullFeeLine(
+      label: label,
+      value: debit(sats),
+      valueWidget: debitValue(sats),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -77,15 +80,22 @@ class ArkPaymentReviewSummary extends StatelessWidget {
             ArkReviewFeeRow(
               label: loc.arkSendReviewFees,
               value: debit(feeSats),
-              total: debit(feeSats),
+              valueWidget: hidden ? null : debitValue(feeSats),
+              total: fee(loc.arkTxDetailsTotalFees, feeSats),
               title: loc.arkTxDetailsFeeDetails,
-              totalLabel: loc.arkTxDetailsTotalFees,
-              lines: [(label: loc.arkNetworkFees, value: debit(feeSats))],
+              lines: [fee(loc.arkNetworkFees, feeSats)],
               explanation: loc.arkTxDetailsFeeExplanation,
             ),
-            ArkReviewRow(
+            BullDetailsTableItem(
               label: loc.arkSendTotalDebited,
-              value: debit(totalDebitSats),
+              mutedLabel: true,
+              displayWidget: debitValue(
+                totalDebitSats,
+                style: context.bullType.body.copyWith(
+                  fontWeight: FontWeight.w500,
+                  color: context.bull.onSurface,
+                ),
+              ),
             ),
           ],
         ),
@@ -222,19 +232,19 @@ class ArkReviewAddressRow extends StatelessWidget {
 class ArkReviewFeeRow extends StatelessWidget {
   final String label;
   final String value;
-  final String total;
+  final Widget? valueWidget;
+  final BullFeeLine total;
   final String title;
-  final String totalLabel;
-  final List<({String label, String value})> lines;
+  final List<BullFeeLine> lines;
   final String explanation;
 
   const ArkReviewFeeRow({
     super.key,
     required this.label,
     required this.value,
+    this.valueWidget,
     required this.total,
     required this.title,
-    required this.totalLabel,
     required this.lines,
     required this.explanation,
   });
@@ -245,17 +255,15 @@ class ArkReviewFeeRow extends StatelessWidget {
     mutedLabel: true,
     displayWidget: BullTextLink(
       text: value,
+      textWidget: valueWidget,
       textAlign: TextAlign.end,
       semanticsLabel: '$label: $value',
       onTap: () => BullBottomSheet.show<void>(
         context: context,
         child: BullFeeSheet(
           title: title,
-          rows: [
-            for (final line in lines)
-              BullFeeLine(label: line.label, value: line.value),
-          ],
-          total: BullFeeLine(label: totalLabel, value: total),
+          rows: lines,
+          total: total,
           explanation: explanation,
         ),
       ),

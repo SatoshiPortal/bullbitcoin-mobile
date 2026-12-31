@@ -260,7 +260,7 @@ void main() {
                   amount: TransactionDetailsAmount.sats(
                     100,
                     sign: BullAmountSign.debit,
-                    fiat: fiat ? '0.10 CAD' : null,
+                    fiat: fiat ? (magnitude: '0.10', code: 'CAD') : null,
                   ),
                 ),
                 (
@@ -268,7 +268,7 @@ void main() {
                   amount: TransactionDetailsAmount.sats(
                     250,
                     sign: BullAmountSign.debit,
-                    fiat: fiat ? '0.25 CAD' : null,
+                    fiat: fiat ? (magnitude: '0.25', code: 'CAD') : null,
                   ),
                 ),
               ],
@@ -276,7 +276,7 @@ void main() {
               total: TransactionDetailsAmount.sats(
                 350,
                 sign: BullAmountSign.debit,
-                fiat: fiat ? '0.35 CAD' : null,
+                fiat: fiat ? (magnitude: '0.35', code: 'CAD') : null,
               ),
               afterTotal: const [],
               explanation: TransactionDetailsFeeExplanation.payment,
@@ -286,15 +286,15 @@ void main() {
 
     testWidgets('names the rate and shows each fiat value', (tester) async {
       await _pump(tester, rows(percent: 0.25), amounts: _snapshot(hide: false));
-      expect(find.text('0.35 CAD'), findsNothing);
+      expect(find.text('0.35 CAD', findRichText: true), findsNothing);
       await tester.tap(find.text('−350 SATS', findRichText: true));
       await tester.pumpAndSettle();
       expect(find.text('Swap fee (0.25%)'), findsOneWidget);
       expect(find.text('Swap fee'), findsNothing);
       expect(find.text('−250 SATS', findRichText: true), findsOneWidget);
-      expect(find.text('0.25 CAD'), findsOneWidget);
-      expect(find.text('0.10 CAD'), findsOneWidget);
-      expect(find.text('0.35 CAD'), findsOneWidget);
+      expect(find.text('0.25 CAD', findRichText: true), findsOneWidget);
+      expect(find.text('0.10 CAD', findRichText: true), findsOneWidget);
+      expect(find.text('0.35 CAD', findRichText: true), findsOneWidget);
     });
 
     testWidgets('formats the rate for the locale', (tester) async {
@@ -319,23 +319,23 @@ void main() {
 
     testWidgets('stays in sats without a rate or a price', (tester) async {
       await _pump(tester, rows(fiat: false), amounts: _snapshot(hide: false));
-      expect(find.textContaining('CAD'), findsNothing);
+      expect(find.textContaining('CAD', findRichText: true), findsNothing);
       await tester.tap(find.text('−350 SATS', findRichText: true));
       await tester.pumpAndSettle();
       expect(find.text('Swap fee'), findsOneWidget);
       expect(find.textContaining('%'), findsNothing);
       expect(find.text('−250 SATS', findRichText: true), findsOneWidget);
-      expect(find.textContaining('CAD'), findsNothing);
+      expect(find.textContaining('CAD', findRichText: true), findsNothing);
     });
 
     testWidgets('hides the fiat values with the amounts', (tester) async {
       await _pump(tester, rows(percent: 0.25), amounts: _snapshot(hide: true));
-      expect(find.textContaining('CAD'), findsNothing);
+      expect(find.textContaining('CAD', findRichText: true), findsNothing);
       await tester.tap(find.byType(BullTextLink));
       await tester.pumpAndSettle();
       expect(find.text('Swap fee (0.25%)'), findsOneWidget);
-      expect(find.textContaining('CAD'), findsNothing);
-      expect(find.textContaining('250'), findsNothing);
+      expect(find.textContaining('CAD', findRichText: true), findsNothing);
+      expect(find.textContaining('250', findRichText: true), findsNothing);
     });
   });
 

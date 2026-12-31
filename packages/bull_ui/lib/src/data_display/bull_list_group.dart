@@ -71,11 +71,13 @@ class BullListRow extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle,
+    this.subtitleWidget,
     this.leading,
     this.icon,
     this.iconColor,
     this.titleColor,
     this.value,
+    this.valueWidget,
     this.valueColor,
     this.valueCaption,
     this.trailing,
@@ -99,6 +101,7 @@ class BullListRow extends StatelessWidget {
 
   /// Optional supporting line rendered below [title].
   final String? subtitle;
+  final Widget? subtitleWidget;
 
   /// Custom leading widget (e.g. an account icon or status badge).
   final Widget? leading;
@@ -114,6 +117,7 @@ class BullListRow extends StatelessWidget {
 
   /// Optional right-aligned primary value.
   final String? value;
+  final Widget? valueWidget;
 
   /// Colour override for [value]. Defaults to [BullTheme.text].
   final Color? valueColor;
@@ -177,7 +181,13 @@ class BullListRow extends StatelessWidget {
             fontWeight: FontWeight.w600,
           ),
         ),
-        if (subtitle case final sub?) ...[
+        if (subtitleWidget case final child?) ...[
+          const Gap(2),
+          DefaultTextStyle.merge(
+            style: typography.caption.copyWith(color: colors.textMuted),
+            child: child,
+          ),
+        ] else if (subtitle case final sub?) ...[
           const Gap(2),
           Text(
             sub,
@@ -187,20 +197,24 @@ class BullListRow extends StatelessWidget {
       ],
     );
 
-    final valueBlock = (value != null || valueCaption != null)
+    final valueStyle = typography.label.copyWith(
+      color: valueColor ?? colors.text,
+      fontWeight: FontWeight.w500,
+    );
+    final valueBlock =
+        (valueWidget != null || value != null || valueCaption != null)
         ? Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              if (value case final v?)
-                Text(
-                  v,
+              if (valueWidget case final child?)
+                DefaultTextStyle.merge(
+                  style: valueStyle,
                   textAlign: TextAlign.end,
-                  style: typography.label.copyWith(
-                    color: valueColor ?? colors.text,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
+                  child: child,
+                )
+              else if (value case final v?)
+                Text(v, textAlign: TextAlign.end, style: valueStyle),
               if (valueCaption case final vc?) ...[
                 const Gap(2),
                 Text(

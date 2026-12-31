@@ -275,7 +275,7 @@ void main() {
       );
       expect(find.text('7:08 PM'), findsOneWidget);
       expect(find.text('Bitcoin'), findsNothing);
-      expect(find.text('+75,000 sats'), findsOneWidget);
+      expect(find.text('+75,000 SATS', findRichText: true), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('Confirmed')), findsOneWidget);
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
@@ -353,7 +353,7 @@ void main() {
         ),
       ),
     );
-    final amount = find.text('+2,100,000,000,000,000 sats');
+    final amount = find.text('+2,100,000,000,000,000 SATS', findRichText: true);
     expect(tester.takeException(), isNull);
     expect(
       tester.getTopLeft(amount).dy,

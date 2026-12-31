@@ -25,7 +25,8 @@ final class TransactionUiActions {
   final Future<void> Function(BuildContext, BuyOrder) claimVoucher;
   final void Function(BuildContext, String draft)? askAboutOrder;
   final BullShareIdentifier? shareIdentifier;
-  final String? Function(BuildContext, int)? watchFiatAmount;
+  final ({String magnitude, String code})? Function(BuildContext, int)?
+  watchFiatQuote;
   final void Function(BuildContext, WalletTransaction)
   accelerateWalletTransaction;
 
@@ -51,7 +52,7 @@ final class TransactionUiActions {
     required this.claimVoucher,
     this.askAboutOrder,
     this.shareIdentifier,
-    this.watchFiatAmount,
+    this.watchFiatQuote,
     required this.accelerateWalletTransaction,
     required this.addressViewer,
     required this.orderSwapUnderReview,

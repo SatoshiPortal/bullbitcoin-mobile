@@ -13,6 +13,7 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
         BullAmountHero,
+        BullAmountText,
         BullAmountSnapshot,
         BullAmountSign,
         BullCopyValue,
@@ -124,6 +125,7 @@ Map<String, String?> details(WidgetTester tester) => {
           BullCopyValue(:final value) => value,
           BullTextLink(:final text) => text,
           BullValueLink(:final value) => value,
+          final BullAmountText amount => amount.label,
           _ => null,
         },
 };

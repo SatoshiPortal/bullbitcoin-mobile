@@ -217,5 +217,26 @@ void main() {
       expect(FormatAmount.fiat(1000.50, 'USD'), '1,000.50 USD');
       expect(FormatAmount.fiat(1234.56, 'EUR'), '1,234.56 EUR');
     });
+
+    test('coded fiat magnitudes preserve currency-specific precision', () {
+      for (final (code, magnitude) in [
+        ('JPY', '-1,235'),
+        ('CAD', '-1,234.57'),
+        ('KWD', '-1,234.567'),
+      ]) {
+        expect(
+          FormatAmount.fiatMagnitude(
+            -1234.567,
+            currencyCode: code,
+            locale: 'en_US',
+          ),
+          magnitude,
+        );
+        expect(
+          FormatAmount.fiat(-1234.567, code, locale: 'en_US'),
+          '$magnitude $code',
+        );
+      }
+    });
   });
 }

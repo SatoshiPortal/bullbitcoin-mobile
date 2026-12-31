@@ -8,7 +8,7 @@ import '../testing/send_source_fixture.dart';
 import 'package:secrets/secrets.dart' show WalletSigner;
 import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:bull_pricer/bull_pricer.dart';
-import 'package:primitives/primitives.dart' show BitcoinUnit, FormatAmount;
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 import 'package:send/src/payment/presentation/send_wallet_view.dart';
 
 import 'dart:async';
@@ -135,10 +135,10 @@ void main() {
           ),
         ),
       );
-      expect(
-        find.text(entry.key),
-        entry.value is PsbtPaymentRequest ? findsNothing : findsOneWidget,
-      );
+      expect(find.text(entry.key), findsOneWidget);
+      if (entry.value is PsbtPaymentRequest) {
+        expect(find.textContaining('VIA '), findsNothing);
+      }
       final fullValue = switch (entry.value) {
         PsbtPaymentRequest(:final psbt) => psbt,
         Bip21PaymentRequest(:final uri) => uri,
@@ -806,7 +806,7 @@ void main() {
 
     expect(find.text('Coin Control'), findsOneWidget);
     expect(find.text('1 selected'), findsOneWidget);
-    expect(find.text(FormatAmount.sats(75000)), findsOneWidget);
+    expect(find.text('75,000 SATS', findRichText: true), findsOneWidget);
   });
 
   testWidgets(
@@ -958,9 +958,9 @@ void main() {
 
       expect(find.text('bc1qfirst'), findsOneWidget);
       expect(find.text('bc1qsecond'), findsOneWidget);
-      expect(find.text(FormatAmount.sats(97000)), findsOneWidget);
-      expect(find.text(FormatAmount.sats(2000)), findsOneWidget);
-      expect(find.text('−1,000 sats'), findsOneWidget);
+      expect(find.text('97,000 SATS', findRichText: true), findsOneWidget);
+      expect(find.text('2,000 SATS', findRichText: true), findsOneWidget);
+      expect(find.text('−1,000 SATS', findRichText: true), findsOneWidget);
 
       state = state.copyWith(
         failure: const SendInsufficientFundsForFeesFailure(),
@@ -973,7 +973,8 @@ void main() {
       states.add(state);
       await tester.pumpAndSettle();
 
-      expect(find.text(FormatAmount.sats(97000)), findsNothing);
+      expect(find.text('97,000 SATS', findRichText: true), findsNothing);
+      expect(find.text('97,000 sats'), findsNothing);
       expect(
         find.text('Not enough funds to cover amount and fees'),
         findsOneWidget,

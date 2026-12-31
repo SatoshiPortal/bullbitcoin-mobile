@@ -657,7 +657,7 @@ class AppLocator {
             initialMessage: draft,
           ),
           shareIdentifier: BullIdentifierShare.share,
-          watchFiatAmount: BitcoinPriceFeature.watchFiatAmount,
+          watchFiatQuote: BitcoinPriceFeature.watchFiatQuote,
           accelerateWalletTransaction: (context, transaction) =>
               ReplaceByFee.openForTransaction(
                 context,

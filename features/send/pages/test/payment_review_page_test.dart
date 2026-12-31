@@ -118,7 +118,11 @@ void main() {
       );
       expect(
         tester.getTopLeft(find.text('High fee warning')).dy,
-        greaterThan(tester.getBottomLeft(find.text('−50,200 sats')).dy),
+        greaterThan(
+          tester
+              .getBottomLeft(find.text('−50,200 SATS', findRichText: true))
+              .dy,
+        ),
       );
       expect(
         tester.getSemantics(find.bySemanticsLabel('Send')),
@@ -188,8 +192,8 @@ void main() {
         locale: locale,
       ),
     );
-    await tester.ensureVisible(find.text('−350 sats'));
-    await tester.tap(find.text('−350 sats'));
+    await tester.ensureVisible(find.text('−350 SATS', findRichText: true));
+    await tester.tap(find.text('−350 SATS', findRichText: true));
     await tester.pumpAndSettle();
   }
 
@@ -221,9 +225,9 @@ void main() {
     await openFees(tester, data);
     expect(find.text('Swap fee (0.25%)'), findsOneWidget);
     expect(find.text('Swap fee'), findsNothing);
-    expect(find.text('−250 sats'), findsOneWidget);
+    expect(find.text('−250 SATS', findRichText: true), findsOneWidget);
     expect(find.text('≈ 0.25 USD'), findsOneWidget);
-    expect(find.text('−100 sats'), findsOneWidget);
+    expect(find.text('−100 SATS', findRichText: true), findsOneWidget);
     expect(find.text('≈ 0.10 USD'), findsOneWidget);
     expect(find.text('≈ 0.35 USD'), findsNWidgets(2));
   });
@@ -253,7 +257,7 @@ void main() {
     await openFees(tester, swapData());
     expect(find.text('Swap fee'), findsOneWidget);
     expect(find.textContaining('%'), findsNothing);
-    expect(find.text('−250 sats'), findsOneWidget);
+    expect(find.text('−250 SATS', findRichText: true), findsOneWidget);
     expect(find.textContaining('USD'), findsNothing);
     expect(find.textContaining('≈'), findsNothing);
   });

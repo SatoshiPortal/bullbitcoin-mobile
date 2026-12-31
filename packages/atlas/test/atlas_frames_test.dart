@@ -271,6 +271,7 @@ import 'package:wallet_import_pages/wallet_import_pages.dart'
         ImportWatchOnlyPage,
         ScanWatchOnlyPage;
 import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/testing.dart' show bullAmountHasLabel;
 import 'package:flutter/services.dart';
 import 'package:flutter/semantics.dart'
     show CustomSemanticsAction, SemanticsAction;
@@ -287,6 +288,9 @@ import 'refresh_frame_checks.dart';
 /// A frame is keyed by a manifest id, so a renamed id silently loses its frame
 /// and an entry without a path cannot host a nested router at all. Both are
 /// static mistakes; this test reports them before the viewer is opened.
+Finder _money(String label) =>
+    find.byWidgetPredicate((widget) => bullAmountHasLabel(widget, label));
+
 void main() {
   setUpAll(() async {
     await (FontLoader(
@@ -2623,7 +2627,7 @@ void main() {
       await pumpFrame(tester, frameOf(entry.id)(entry));
       expect(entry.path, '/consolidate/:walletId');
       expect(_location(tester), '/consolidate/demo-liquid');
-      expect(find.text('960 sats'), findsOneWidget);
+      expect(_money('960 sats'), findsOneWidget);
       final submit = find.widgetWithText(BullButton, 'CONSOLIDATE');
       await tester.ensureVisible(submit);
       await tester.tap(submit);
@@ -2819,7 +2823,7 @@ void main() {
           findsOneWidget,
         );
         expect(
-          find.text('−${fee == 1240 ? '1,240' : '$fee'} sats'),
+          _money('−${fee == 1240 ? '1,240' : '$fee'} sats'),
           findsOneWidget,
         );
         expect(_location(tester), entry.path);
@@ -2871,7 +2875,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    final fee = find.text('−240 sats');
+    final fee = _money('−240 sats');
     await tester.ensureVisible(fee);
     await tester.tap(fee);
     await tester.pumpAndSettle();
@@ -2880,7 +2884,7 @@ void main() {
       ('Swap fee (0.1%)', '−140 sats'),
     ]) {
       expect(find.text(label), findsOneWidget);
-      expect(find.text(value), findsOneWidget);
+      expect(_money(value), findsOneWidget);
     }
     expect(find.text('Receive network fee'), findsNothing);
     expect(find.text('Server network fees'), findsNothing);
@@ -3048,17 +3052,19 @@ void main() {
       await pumpVariant(tester, id, variant);
       final session = AtlasWalletScope.of(tester.element(find.byType(type)));
       expect(find.text(sats), findsOneWidget);
-      expect(find.text(fee), findsOneWidget);
-      expect(find.text(debit), findsOneWidget);
+      expect(_money(fee), findsOneWidget);
+      expect(_money(debit), findsOneWidget);
       await tester.tap(find.byTooltip('Show this amount in BTC'));
       await tester.pumpAndSettle();
       expect(session.unit, BitcoinUnit.btc);
       expect(find.text(btc), findsOneWidget);
-      expect(find.text(fee), findsOneWidget);
+      expect(_money(fee), findsOneWidget);
       session.hideAmounts = true;
       await tester.pumpAndSettle();
       expect(find.text('**'), findsOneWidget);
       expect(find.text('** sats'), findsWidgets);
+      expect(_money(fee), findsNothing);
+      expect(_money(debit), findsNothing);
       expect(find.text(fee), findsNothing);
       expect(find.text(debit), findsNothing);
       expect(find.textContaining('USD'), findsNothing);
@@ -3099,7 +3105,7 @@ void main() {
         );
         final page = find.byType(PaymentReviewPage);
         expect(page, findsOneWidget);
-        expect(find.text('−251,240 sats'), findsOneWidget);
+        expect(_money('−251,240 sats'), findsOneWidget);
         final recipient = find.byWidgetPredicate(
           (widget) =>
               widget is BullValueLink && widget.value == sendDemoBitcoinAddress,
@@ -7347,7 +7353,11 @@ void main() {
     try {
       await pumpFrame(tester, frameOf(entry.id)(entry));
       expect(find.text('8,479.42'), findsOneWidget);
-      expect(find.text('108 trades · avg 134,067.00 CAD'), findsOneWidget);
+      expect(_money('108 trades · avg 134,067.00 CAD'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('108 trades · avg 134,067.00 CAD'),
+        findsOneWidget,
+      );
       await tester.tap(find.bySemanticsLabel('Sell'));
       await tester.pumpAndSettle();
       expect(find.text('150.00'), findsOneWidget);

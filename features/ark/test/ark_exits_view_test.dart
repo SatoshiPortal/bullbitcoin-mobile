@@ -217,7 +217,7 @@ void main() {
     expect(find.text('No emergency exits'), findsNothing);
     // One entry for the two VTXOs exited together, with their total.
     expect(find.text('Claimed'), findsOneWidget);
-    expect(find.text('2,000 sats'), findsOneWidget);
+    expect(find.text('2,000 SATS', findRichText: true), findsOneWidget);
     await openDetail(tester);
     expect(find.textContaining(claimTxid.substring(0, 6)), findsWidgets);
   });
@@ -385,7 +385,7 @@ void main() {
         }
         await tester.tap(find.byTooltip('Back'));
         await tester.pump();
-        expect(find.text('1,234 sats'), findsOneWidget);
+        expect(find.text('1,234 SATS', findRichText: true), findsOneWidget);
         for (final button in buttons(tester)) {
           expect(button.disabled, true);
           button.onPressed();
@@ -422,7 +422,7 @@ void main() {
     await tester.pumpWidget(app(h.screen));
     // Two blocks: the pair and the one started on its own.
     expect(exitRows(), findsNWidgets(2));
-    expect(find.text('2,468 sats'), findsOneWidget);
+    expect(find.text('2,468 SATS', findRichText: true), findsOneWidget);
     expect(find.text('2 VTXOs'), findsOneWidget);
     // The pair is as far along as its slower member.
     expect(
@@ -430,7 +430,7 @@ void main() {
       findsOneWidget,
     );
     // Tapping the pair opens it as one exit.
-    await tester.tap(find.text('2,468 sats'));
+    await tester.tap(find.text('2,468 SATS', findRichText: true));
     await tester.pump();
     expect(find.byType(ArkExitSteps), findsOneWidget);
     expect(find.text('−2,468'), findsOneWidget);
@@ -951,8 +951,10 @@ void main() {
     await tester.pumpWidget(
       app(Harness(view()).screen, amountPreferences: null),
     );
+    expect(find.text('1,234 SATS', findRichText: true), findsNothing);
     expect(find.text('1,234 sats'), findsNothing);
     await openDetail(tester);
+    expect(find.text('1,234 SATS', findRichText: true), findsNothing);
     expect(find.text('1,234 sats'), findsNothing);
     expect(find.textContaining('1,234'), findsNothing);
   });

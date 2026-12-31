@@ -71,3 +71,28 @@ String arkSignedSatsText(
     sats == BigInt.zero ? BullAmountSign.none : sign,
   );
 }
+
+Widget arkDebitValue(
+  BuildContext context,
+  BigInt sats, {
+  required bool hidden,
+  TextStyle? style,
+}) {
+  final label = arkSignedSatsText(
+    context,
+    sats,
+    BullAmountSign.debit,
+    hidden: hidden,
+  );
+  if (hidden) return Text(label, style: style, textAlign: TextAlign.end);
+  return BullAmountText(
+    amount: bullSignedAmount(
+      arkSatsMagnitude(context, sats),
+      sats == BigInt.zero ? BullAmountSign.none : BullAmountSign.debit,
+    ),
+    unit: BitcoinUnit.sats.code,
+    semanticsLabel: label,
+    style: style,
+    textAlign: TextAlign.end,
+  );
+}

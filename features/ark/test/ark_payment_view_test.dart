@@ -12,6 +12,7 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullAmount,
         BullAmountHero,
+        BullAmountText,
         BullSuccessScreen,
         BullAmountSign,
         BullAmountSnapshot,
@@ -65,6 +66,8 @@ Map<String, String> details(WidgetTester tester) => {
       row.label: value
     else if (row.displayWidget case BullValueLink(:final value))
       row.label: value
+    else if (row.displayWidget case final BullAmountText amount)
+      row.label: amount.label
     else if (row.displayWidget case BullTextLink(:final text))
       row.label: text,
   for (final address in tester.widgetList<ArkReviewAddressRow>(

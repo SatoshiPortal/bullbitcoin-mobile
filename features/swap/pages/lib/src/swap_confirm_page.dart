@@ -1,5 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:primitives/primitives.dart' show BitcoinUnit, FormatAmount;
+import 'package:primitives/primitives.dart'
+    show BitcoinUnit, ConvertAmount, FormatAmount;
 import 'package:material_ui/material_ui.dart'
     show
         AppBar,
@@ -195,6 +196,18 @@ class SwapConfirmPage extends StatelessWidget {
         ),
       _ => null,
     };
+    Widget? fiatValue(int value) => switch (review.fiat) {
+      (:final currency, :final rate) when currency.isNotEmpty && !hidden =>
+        BullAmountText(
+          amount: FormatAmount.fiatMagnitude(
+            ConvertAmount.satsToFiat(value.abs(), rate),
+            currencyCode: currency,
+          ),
+          unit: currency,
+          textAlign: TextAlign.end,
+        ),
+      _ => null,
+    };
     final totalFeesFiat = switch (fees?.totalSats) {
       final total? => fiat(total),
       null => null,
@@ -317,6 +330,7 @@ class SwapConfirmPage extends StatelessWidget {
                               signed(row.sats),
                               signedValue(row.sats),
                               fiat(row.sats),
+                              fiatValue(row.sats),
                               transferFeeRate,
                             ),
                         ],
@@ -328,6 +342,10 @@ class SwapConfirmPage extends StatelessWidget {
                             null => Text(copy.swapRescueAmountUnknown),
                           },
                           detail: totalFeesFiat,
+                          detailWidget: switch (fees.totalSats) {
+                            final value? => fiatValue(value),
+                            null => null,
+                          },
                         ),
                         afterTotal: [
                           for (final row in fees.afterTotal)
@@ -337,6 +355,7 @@ class SwapConfirmPage extends StatelessWidget {
                               sats(row.sats, afterSign(row)),
                               satsValue(row.sats, afterSign(row)),
                               fiat(row.sats),
+                              fiatValue(row.sats),
                               transferFeeRate,
                             ),
                         ],
@@ -419,12 +438,14 @@ class SwapConfirmPage extends StatelessWidget {
     String label,
     Widget value,
     String? fiat,
+    Widget? fiatValue,
     String? transferFeeRate,
   ) => BullFeeLine(
     label: _feeLabel(copy, line.kind, transferFeeRate),
     value: label,
     valueWidget: value,
     detail: fiat,
+    detailWidget: fiatValue,
   );
 
   Widget _reviewRow(

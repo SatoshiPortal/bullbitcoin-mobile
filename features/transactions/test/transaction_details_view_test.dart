@@ -186,9 +186,10 @@ class _MockActions {
 
   static TransactionUiActions actions({
     BullShareIdentifier? shareIdentifier,
-    String? Function(BuildContext, int)? watchFiatAmount,
+    ({String magnitude, String code})? Function(BuildContext, int)?
+    watchFiatAmount,
   }) => TransactionUiActions(
-    watchFiatAmount: watchFiatAmount,
+    watchFiatQuote: watchFiatAmount,
     openExchange: (_) => exchanges++,
     openWalletHome: (context) {
       homes++;
@@ -255,7 +256,8 @@ void main() {
     TransactionStatusCubit? statusOverride,
     BullShareIdentifier? shareIdentifier,
     MempoolLinks? mempoolLinks,
-    String? Function(BuildContext, int)? watchFiatAmount,
+    ({String magnitude, String code})? Function(BuildContext, int)?
+    watchFiatAmount,
     bool showAmounts = false,
   }) async {
     details = _FakeDetailsCubit(
@@ -617,7 +619,7 @@ void main() {
       transaction: Transaction(swap: swap),
       animationsEnabled: false,
       showAmounts: true,
-      watchFiatAmount: (_, sats) => '$sats.00 CAD',
+      watchFiatAmount: (_, sats) => (magnitude: '$sats.00', code: 'CAD'),
     );
     expect(find.text('290.00 CAD'), findsNothing);
     await tester.tap(find.textContaining('290 SATS', findRichText: true));

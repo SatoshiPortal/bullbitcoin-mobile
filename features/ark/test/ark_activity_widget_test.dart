@@ -129,7 +129,10 @@ void main() {
         ),
       );
       final tile = find.byType(ArkActivityTile);
-      expect(find.text('${sign}250 sats'), findsNWidgets(2));
+      expect(
+        find.text('${sign}250 SATS', findRichText: true),
+        findsNWidgets(2),
+      );
       await tester.tap(tile);
       await tester.pumpAndSettle();
       final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
@@ -187,7 +190,7 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('Fees'), findsOneWidget);
-        await tester.tap(find.text('−521 sats'));
+        await tester.tap(find.text('−521 SATS', findRichText: true));
         await tester.pumpAndSettle();
         final sheet = tester.widget<BullFeeSheet>(find.byType(BullFeeSheet));
         expect(sheet.rows.single.value, '−521 sats');
@@ -326,7 +329,7 @@ void main() {
     expect(find.byType(ArkActivityTile), findsNWidgets(2));
     expect(find.text('NOVEMBER 4'), findsOneWidget);
     expect(find.text('DATE UNAVAILABLE'), findsOneWidget);
-    expect(find.text('+50,000 sats'), findsOneWidget);
+    expect(find.text('+50,000 SATS', findRichText: true), findsOneWidget);
     expect(find.text('Board'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp(r'\bCompleted\b')), findsOneWidget);
     expect(rows(tester), isEmpty);
@@ -580,6 +583,7 @@ void main() {
         },
       );
       expect(current, hasLength(1));
+      expect(find.text('66 SATS', findRichText: true), findsNothing);
       expect(find.text('66 sats'), findsNothing);
       expect(a.isClosed, false);
       expect(b.isClosed, false);
@@ -611,7 +615,7 @@ void main() {
           tester.widget<BullAmountHero>(find.byType(BullAmountHero)).amount,
           '80,000',
         );
-        await tester.tap(find.text('1,048 sats'));
+        await tester.tap(find.text('1,048 SATS', findRichText: true));
         await tester.pumpAndSettle();
         final sheet = tester.widget<BullFeeSheet>(find.byType(BullFeeSheet));
         expect(sheet.afterTotal.single.value, '78,952 sats');
@@ -735,9 +739,10 @@ void main() {
     await tester.pumpWidget(app(screen(controller(client), [])));
     await frame(tester);
     expect(find.byType(ArkActivityTile), findsNWidgets(2));
+    expect(find.text('0 SATS', findRichText: true), findsNothing);
     expect(find.text('0 sats'), findsNothing);
-    expect(find.text('+29,670 sats'), findsOneWidget);
+    expect(find.text('+29,670 SATS', findRichText: true), findsOneWidget);
     // A failed Board that moved funds stays visible.
-    expect(find.text('19,670 sats'), findsOneWidget);
+    expect(find.text('19,670 SATS', findRichText: true), findsOneWidget);
   });
 }

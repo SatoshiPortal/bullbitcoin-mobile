@@ -203,8 +203,8 @@ void main() {
       expect(selected['ark-board'], 'review');
       expect(find.byType(ArkBoardPage), findsOneWidget);
       expect(find.text('+24,960'), findsOneWidget);
-      expect(find.text('−25,500 sats'), findsOneWidget);
-      await tester.tap(find.text('−540 sats'));
+      expect(find.text('−25,500 SATS', findRichText: true), findsOneWidget);
+      await tester.tap(find.text('−540 SATS', findRichText: true));
       await tester.pumpAndSettle();
       expect(find.byType(BullFeeSheet), findsOneWidget);
       expect(find.text('Ark boarding fee'), findsOneWidget);
@@ -259,7 +259,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(selected['ark-board'], 'review-large');
     expect(find.text('+99,960'), findsOneWidget);
-    expect(find.text('−100,500 sats'), findsOneWidget);
+    expect(find.text('−100,500 SATS', findRichText: true), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(selected['ark-board'], 'large');
@@ -294,7 +294,7 @@ void main() {
     await tester.tap(_button('Continue'));
     await tester.pumpAndSettle();
     expect(selected['ark-board'], 'review');
-    expect(find.text('−25,500 sats'), findsOneWidget);
+    expect(find.text('−25,500 SATS', findRichText: true), findsOneWidget);
   });
 
   testWidgets('Ark Board keeps its variant for unregistered input', (
@@ -357,7 +357,7 @@ void main() {
           .address,
       demoArkAddress,
     );
-    expect(find.text('−25,040 sats'), findsOneWidget);
+    expect(find.text('−25,040 SATS', findRichText: true), findsOneWidget);
   });
 
   testWidgets('Ark payment reviews the amount typed, not a fixed one', (
@@ -375,7 +375,7 @@ void main() {
     await tester.tap(_button('Next'));
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'review-large');
-    expect(find.text('−100,040 sats'), findsOneWidget);
+    expect(find.text('−100,040 SATS', findRichText: true), findsOneWidget);
     expect(find.text('~100.00 USD'), findsOneWidget);
   });
 
@@ -390,7 +390,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'review-invoice');
     expect(find.byType(ArkReviewCopyRow), findsOneWidget);
-    expect(find.text('−25,040 sats'), findsOneWidget);
+    expect(find.text('−25,040 SATS', findRichText: true), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'address-invoice');
@@ -442,7 +442,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'review-minimum');
     expect(find.byType(ArkPaymentReviewPage), findsOneWidget);
-    expect(find.text('−370 sats'), findsOneWidget);
+    expect(find.text('−370 SATS', findRichText: true), findsOneWidget);
   });
 
   testWidgets('Ark payment review confirms in place and goes back', (
@@ -455,7 +455,7 @@ void main() {
     );
     SendPaymentPage payment() => tester.widget(find.byType(SendPaymentPage));
     expect(find.byType(ArkPaymentReviewPage), findsOneWidget);
-    expect(find.text('−25,040 sats'), findsOneWidget);
+    expect(find.text('−25,040 SATS', findRichText: true), findsOneWidget);
     expect(find.byType(ArkReviewAddressRow), findsOneWidget);
     await tester.tap(_button('Confirm'));
     await tester.pumpAndSettle();
@@ -498,7 +498,7 @@ void main() {
     expect(recipient.address, matches(RegExp(r'^bcrt1q[0-9ac-hj-np-z]{38}$')));
     expect(_polymod(recipient.address), isNot(anyOf(1, 0x2bc830a3)));
     expect(recipient.onExplorer, isNull);
-    expect(find.text('−25,040 sats'), findsOneWidget);
+    expect(find.text('−25,040 SATS', findRichText: true), findsOneWidget);
     await tester.tap(_button('Confirm'));
     await tester.pumpAndSettle();
     expect(_path(tester, ArkOperationReviewPage), '/ark/review');

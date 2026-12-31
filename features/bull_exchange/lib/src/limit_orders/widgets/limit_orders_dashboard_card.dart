@@ -230,9 +230,12 @@ final class _LimitOrdersListPage extends StatelessWidget {
                   title: context.loc.limitOrdersBuyAt(
                     FormatAmount.fiat(order.limitPrice, order.currencyCode),
                   ),
-                  subtitle: FormatAmount.fiat(
-                    order.fiatAmount,
-                    order.currencyCode,
+                  subtitleWidget: BullAmountText(
+                    amount: FormatAmount.fiatMagnitude(
+                      order.fiatAmount,
+                      currencyCode: order.currencyCode,
+                    ),
+                    unit: order.currencyCode,
                   ),
                   trailing: BullBadge(
                     label: limitOrderStatusText(context, order.status),

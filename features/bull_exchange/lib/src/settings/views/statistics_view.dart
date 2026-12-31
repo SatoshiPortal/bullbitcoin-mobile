@@ -35,16 +35,13 @@ class _StatisticsViewState extends State<StatisticsView> {
       for (final stat in stats)
         (
           label: stat.currency,
-          caption: switch ([
-            if (stat.tradeCount case final count?)
-              loc.exchangeStatisticsTradeCountValue(count),
-            if (stat.averagePrice case final price?)
-              loc.exchangeStatisticsAverage(price),
-          ]) {
-            [] => null,
-            final parts => parts.join(' · '),
+          caption: switch (stat.tradeCount) {
+            final count? => loc.exchangeStatisticsTradeCountValue(count),
+            null => null,
           },
+          average: stat.averagePrice,
           value: stat.volume,
+          unit: null,
         ),
     ];
     return ExchangeStatisticsPage(
@@ -71,7 +68,9 @@ class _StatisticsViewState extends State<StatisticsView> {
                     caption: loc.exchangeStatisticsTradeCountValue(
                       stat.tradeCount,
                     ),
-                    value: stat.formattedAmount,
+                    value: stat.magnitude,
+                    unit: stat.currency,
+                    average: null,
                   ),
               ],
             ),

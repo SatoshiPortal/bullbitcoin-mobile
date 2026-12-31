@@ -17,12 +17,14 @@ final class BullFeeLine {
   /// The already formatted fiat equivalent, shown under [value]. Null when
   /// there is no price or amounts are hidden.
   final String? detail;
+  final Widget? detailWidget;
 
   const BullFeeLine({
     required this.label,
     required this.value,
     this.valueWidget,
     this.detail,
+    this.detailWidget,
   });
 }
 
@@ -58,8 +60,11 @@ final class BullFeeSheet extends StatelessWidget {
       fontWeight: emphasized ? FontWeight.w700 : FontWeight.w500,
       color: colors.onSurface,
     );
+    final detailStyle = context.bullType.caption.copyWith(
+      color: colors.textMuted,
+    );
     final custom = line.valueWidget;
-    if (detail == null || detail.isEmpty) {
+    if ((detail == null || detail.isEmpty) && line.detailWidget == null) {
       return BullDetailsTableItem(
         label: line.label,
         displayValue: line.value,
@@ -90,11 +95,14 @@ final class BullFeeSheet extends StatelessWidget {
                 textAlign: TextAlign.end,
                 child: custom,
               ),
-            Text(
-              detail,
-              textAlign: TextAlign.end,
-              style: context.bullType.caption.copyWith(color: colors.textMuted),
-            ),
+            if (line.detailWidget case final child?)
+              DefaultTextStyle.merge(
+                style: detailStyle,
+                textAlign: TextAlign.end,
+                child: child,
+              )
+            else if (detail != null)
+              Text(detail, textAlign: TextAlign.end, style: detailStyle),
           ],
         ),
       ),

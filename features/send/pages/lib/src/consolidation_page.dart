@@ -2,7 +2,6 @@ import '../generated/l10n/send_localizations.dart' show SendLocalizations;
 
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show FormatAmount;
 
 typedef ConsolidationReviewData = ({
   int amountSat,
@@ -69,7 +68,6 @@ class ConsolidationPage extends StatelessWidget {
     ConsolidationReviewData data,
     SendLocalizations copy,
   ) {
-    final amount = FormatAmount.sats(data.amountSat);
     final fee = data.feeSat;
     final before = data.outputs;
     final after = data.transactions;
@@ -90,7 +88,7 @@ class ConsolidationPage extends StatelessWidget {
               ),
               const Gap(24),
             ],
-            _header(context, amount, copy),
+            _header(context, data.amountSat, copy),
             const Gap(16),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -131,15 +129,14 @@ class ConsolidationPage extends StatelessWidget {
                   _divider(context),
                   _InfoRow(
                     title: copy.consolidationRowAmount,
-                    details: _valueText(context, amount),
+                    details: _amountValue(context, data.amountSat),
                   ),
                   _divider(context),
                   _InfoRow(
                     title: copy.consolidationRowNetworkFees,
-                    details: _valueText(
-                      context,
-                      fee == null ? dash : FormatAmount.sats(fee),
-                    ),
+                    details: fee == null
+                        ? _valueText(context, dash)
+                        : _amountValue(context, fee),
                   ),
                   _divider(context),
                   _InfoRow(
@@ -172,7 +169,14 @@ class ConsolidationPage extends StatelessWidget {
   Widget _divider(BuildContext context) =>
       Container(height: 1, color: context.bull.secondaryFixedDim);
 
-  Widget _header(BuildContext context, String amount, SendLocalizations copy) =>
+  Widget _amountValue(BuildContext context, int sats) => BullAmountText.sats(
+    sats,
+    style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
+    color: context.bull.secondary,
+    textAlign: TextAlign.end,
+  );
+
+  Widget _header(BuildContext context, int amount, SendLocalizations copy) =>
       Column(
         children: [
           Container(
@@ -192,7 +196,7 @@ class ConsolidationPage extends StatelessWidget {
             color: context.bull.secondary,
           ),
           const Gap(4),
-          BullText(
+          BullAmountText.sats(
             amount,
             style: context.bullType.headline,
             color: context.bull.secondary,

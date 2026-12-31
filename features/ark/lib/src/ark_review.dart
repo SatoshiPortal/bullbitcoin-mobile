@@ -95,10 +95,15 @@ Widget arkReviewFees(
   return ArkReviewFeeRow(
     label: label,
     value: text,
-    total: value,
+    total: BullFeeLine(
+      label: totalLabel ?? loc.txDetailsTotalFees,
+      value: value,
+    ),
     title: loc.txDetailsFeeDetails,
-    totalLabel: totalLabel ?? loc.txDetailsTotalFees,
-    lines: lines,
+    lines: [
+      for (final line in lines)
+        BullFeeLine(label: line.label, value: line.value),
+    ],
     explanation: explanation,
   );
 }

@@ -66,8 +66,8 @@ void main() {
         expect(find.text(copy.consolidationScreenTitle), findsWidgets);
         expect(find.text(copy.consolidationScreenDescription), findsOneWidget);
         expect(find.text(copy.consolidationRowNetworkFees), findsOneWidget);
-        expect(find.text('960 sats'), findsOneWidget);
-        expect(find.text('612,000 sats'), findsWidgets);
+        expect(find.text('960 SATS', findRichText: true), findsOneWidget);
+        expect(find.text('612,000 SATS', findRichText: true), findsWidgets);
         final rtl = {'ar', 'fa'}.contains(locale.languageCode);
         expect(
           Directionality.of(tester.element(find.byType(ConsolidationView))),

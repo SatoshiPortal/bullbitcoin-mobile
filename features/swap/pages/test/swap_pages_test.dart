@@ -966,17 +966,17 @@ void main() {
         ),
       ),
     );
-    expect(find.text(fiat(468)), findsNothing);
+    expect(find.text(fiat(468), findRichText: true), findsNothing);
     await tester.tap(find.bySemanticsLabel('Fees: −468 sats'));
     await tester.pumpAndSettle();
     expect(find.text('Swap fee (0.25%)'), findsOneWidget);
     expect(find.text('Swap fee'), findsNothing);
     for (final sats in [17, 23, 178, 250]) {
       expect(_amount('−$sats sats'), findsOneWidget);
-      expect(find.text(fiat(sats)), findsOneWidget);
+      expect(find.text(fiat(sats), findRichText: true), findsOneWidget);
     }
-    expect(find.text(fiat(468)), findsOneWidget);
-    expect(find.text(fiat(99549)), findsOneWidget);
+    expect(find.text(fiat(468), findRichText: true), findsOneWidget);
+    expect(find.text(fiat(99549), findRichText: true), findsOneWidget);
   });
 
   testWidgets('the fee breakdown stays in sats without a rate, a price or '

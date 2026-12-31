@@ -140,11 +140,12 @@ class SwapStatusFrame extends StatelessWidget {
       TransactionDetailsAmount fee(int sats) => .sats(
         sats,
         sign: BullAmountSign.debit,
-        fiat: FormatAmount.reviewFiat(
-          sats,
-          'CAD',
-          rate: swapDemoCadPerBitcoin,
-          showAmount: true,
+        fiat: (
+          magnitude: FormatAmount.fiatMagnitude(
+            ConvertAmount.satsToFiat(sats, swapDemoCadPerBitcoin),
+            currencyCode: 'CAD',
+          ),
+          code: 'CAD',
         ),
       );
       final qualifier = quote.external

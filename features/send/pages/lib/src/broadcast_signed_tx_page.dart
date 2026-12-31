@@ -362,8 +362,21 @@ class BroadcastTransactionReview extends StatelessWidget {
           showAmount: visible,
           hiddenAmount: copy.amountHidden,
         );
-    String sats(int value, {bool debit = false}) =>
-        '${bullSignedAmount(magnitude(value, BitcoinUnit.sats), visible && debit ? BullAmountSign.debit : BullAmountSign.none)} ${BitcoinUnit.sats.code}';
+    String signed(int value, bool debit) => bullSignedAmount(
+      magnitude(value, BitcoinUnit.sats),
+      visible && debit ? BullAmountSign.debit : BullAmountSign.none,
+    );
+    String sats(int value) => '${signed(value, true)} ${BitcoinUnit.sats.code}';
+    Widget amountValue(int value, {bool debit = false}) {
+      final digits = signed(value, debit);
+      return visible
+          ? BullAmountText(
+              amount: digits,
+              unit: BitcoinUnit.sats.code,
+              textAlign: TextAlign.end,
+            )
+          : Text('$digits ${BitcoinUnit.sats.code}', textAlign: TextAlign.end);
+    }
 
     return Padding(
       padding: const EdgeInsets.all(BullSpacing.page),
@@ -418,7 +431,7 @@ class BroadcastTransactionReview extends StatelessWidget {
                         : null,
                   ),
                   const Gap(BullSpacing.lg),
-                  _details(context, copy, data, sats),
+                  _details(context, copy, data, sats, amountValue),
                 ],
                 ?feePriorityWidget,
                 if (outputsExceedInputs) ...[
@@ -442,7 +455,8 @@ class BroadcastTransactionReview extends StatelessWidget {
     BuildContext context,
     SendLocalizations copy,
     BroadcastReviewDetails data,
-    String Function(int, {bool debit}) sats,
+    String Function(int) signedSats,
+    Widget Function(int, {bool debit}) amountValue,
   ) => BullDetailsTable(
     framed: false,
     items: [
@@ -451,7 +465,7 @@ class BroadcastTransactionReview extends StatelessWidget {
         copy,
         copy.transactionDetailLabelTransactionId,
         data.transactionId,
-        sats,
+        amountValue,
       ),
       if (data.inputs.isEmpty)
         _fact(copy.coreScreensFromLabel, copy.coreScreensUnknown),
@@ -461,7 +475,7 @@ class BroadcastTransactionReview extends StatelessWidget {
           copy,
           copy.sendReviewInput(row.position),
           row,
-          sats,
+          amountValue,
         ),
       for (final row in data.recipients)
         _identifier(
@@ -471,21 +485,30 @@ class BroadcastTransactionReview extends StatelessWidget {
               ? copy.sendReviewOutput(row.position)
               : copy.sendToRecipientNumber(row.position),
           row,
-          sats,
+          amountValue,
         ),
       if (data.change case final row?)
-        _identifier(context, copy, copy.sendReviewChange, row, sats),
+        _identifier(context, copy, copy.sendReviewChange, row, amountValue),
       if (data.satPerVbyte case final rate?)
-        _fact(
-          copy.coreScreensFeeRateLabel,
-          copy.coreScreensFeeRateValue(rate.toStringAsFixed(1)),
+        BullDetailsTableItem(
+          label: copy.coreScreensFeeRateLabel,
+          mutedLabel: true,
+          displayWidget: BullAmountText(
+            amount: rate.toStringAsFixed(1),
+            unit: copy.sendSatsPerVB,
+            semanticsLabel: copy.coreScreensFeeRateValue(
+              rate.toStringAsFixed(1),
+            ),
+            textAlign: TextAlign.end,
+          ),
         ),
-      _fees(context, copy, switch (data.feeSat) {
-        final value? => sats(value, debit: true),
-        null => null,
-      }),
+      _fees(context, copy, data.feeSat, signedSats, amountValue),
       if (data.totalDebitedSat case final total?)
-        _fact(copy.sendReviewTotalToSend, sats(total, debit: true)),
+        BullDetailsTableItem(
+          label: copy.sendReviewTotalToSend,
+          mutedLabel: true,
+          displayWidget: amountValue(total, debit: true),
+        ),
     ],
   );
 
@@ -500,7 +523,7 @@ class BroadcastTransactionReview extends StatelessWidget {
     SendLocalizations copy,
     String label,
     BroadcastReviewIdentifier row,
-    String Function(int) sats,
+    Widget Function(int) amountValue,
   ) {
     final share = row.onShare;
     final explore = row.onExplore;
@@ -536,26 +559,32 @@ class BroadcastTransactionReview extends StatelessWidget {
       displayWidget: switch (row.amountSat) {
         final detail? => Column(
           crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            value,
-            Text(sats(detail), textAlign: TextAlign.end),
-          ],
+          children: [value, amountValue(detail)],
         ),
         null => value,
       },
     );
   }
 
-  Widget _fees(BuildContext context, SendLocalizations copy, String? amount) {
+  Widget _fees(
+    BuildContext context,
+    SendLocalizations copy,
+    int? sats,
+    String Function(int) signedSats,
+    Widget Function(int, {bool debit}) amountValue,
+  ) {
     final label = copy.sendReviewFees;
-    if (amount == null) {
+    if (sats == null) {
       return _fact(label, copy.mempoolServerStatusUnknown);
     }
+    final amount = signedSats(sats);
+    final value = amountValue(sats, debit: true);
     return BullDetailsTableItem(
       label: label,
       mutedLabel: true,
       displayWidget: BullTextLink(
         text: amount,
+        textWidget: value,
         textAlign: TextAlign.end,
         semanticsLabel: '$label: $amount',
         onTap: () => BullBottomSheet.show<void>(
@@ -566,9 +595,14 @@ class BroadcastTransactionReview extends StatelessWidget {
               BullFeeLine(
                 label: copy.coreScreensNetworkFeesLabel,
                 value: amount,
+                valueWidget: value,
               ),
             ],
-            total: BullFeeLine(label: copy.txDetailsTotalFees, value: amount),
+            total: BullFeeLine(
+              label: copy.txDetailsTotalFees,
+              value: amount,
+              valueWidget: value,
+            ),
             explanation: copy.txDetailsFeeExplanation,
           ),
         ),

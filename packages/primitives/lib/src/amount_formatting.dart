@@ -121,8 +121,20 @@ class FormatAmount {
     return format.format(double.parse(percent.toStringAsFixed(2)) / 100);
   }
 
-  static String fiatMagnitude(double amount, {String? locale}) =>
-      NumberFormat('#,##0.00', locale).format(amount);
+  /// A two-decimal quote, or the magnitude of [fiat] for [currencyCode].
+  static String fiatMagnitude(
+    double amount, {
+    String? locale,
+    String? currencyCode,
+  }) =>
+      (currencyCode == null
+              ? NumberFormat('#,##0.00', locale)
+              : NumberFormat.currency(
+                  locale: locale,
+                  name: currencyCode,
+                  customPattern: '#,##0.00',
+                ))
+          .format(amount);
 
   static String fiat(
     double fiat,

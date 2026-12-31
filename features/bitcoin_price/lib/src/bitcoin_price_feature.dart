@@ -48,6 +48,21 @@ final class BitcoinPriceFeature {
   static String? watchFiatAmount(BuildContext context, int sats) => context
       .select((BitcoinPriceBloc? bloc) => bloc?.state.calculateFiatPrice(sats));
 
+  static ({String magnitude, String code})? watchFiatQuote(
+    BuildContext context,
+    int sats,
+  ) => context.select((BitcoinPriceBloc? bloc) {
+    final state = bloc?.state;
+    final code = state?.currency;
+    final magnitude = FormatAmount.listedFiatMagnitude(
+      sats,
+      rate: state?.bitcoinPrice,
+    );
+    return magnitude == null || code == null
+        ? null
+        : (magnitude: magnitude, code: code);
+  });
+
   /// The selected currency and its price per bitcoin, once a valid quote is
   /// known, for pages that convert amounts themselves.
   static ({String currency, double rate})? watchFiatRate(

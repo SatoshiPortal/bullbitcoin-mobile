@@ -349,8 +349,8 @@ void main() {
     await pump(tester, liquidState(step: SendStep.confirm));
     expect(find.byType(PaymentReviewPage), findsOneWidget);
     expect(find.text('Public amount'), findsOneWidget);
-    expect(find.text('−100 sats'), findsOneWidget);
-    expect(find.text('−10,100 sats'), findsOneWidget);
+    expect(find.text('−100 SATS', findRichText: true), findsOneWidget);
+    expect(find.text('−10,100 SATS', findRichText: true), findsOneWidget);
     // Advanced settings live on the amount step, not on the review.
     expect(find.byType(BullAdvancedOptionsLink), findsNothing);
   });
@@ -1509,7 +1509,13 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.text('Send UTXOs instead'), findsOneWidget);
-      expect(find.textContaining(RegExp(r'\b(?:sats|sat/vB)\b')), findsNothing);
+      expect(
+        find.textContaining(
+          RegExp(r'\b(?:sats|sat/vB)\b', caseSensitive: false),
+          findRichText: true,
+        ),
+        findsNothing,
+      );
 
       await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
@@ -1608,7 +1614,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('−300 sats'), findsOneWidget);
+      expect(find.text('−300 SATS', findRichText: true), findsOneWidget);
       expect(find.text('Custom · 2 sat/vB'), findsOneWidget);
       expect(find.textContaining('1 sat/vB'), findsNothing);
     },
@@ -3060,7 +3066,7 @@ void main() {
       ).copyWith(confirmedAmountSat: 999800),
     );
     expect(find.text('−80,000'), findsOneWidget);
-    expect(find.text('−80,200 sats'), findsOneWidget);
+    expect(find.text('−80,200 SATS', findRichText: true), findsOneWidget);
   });
   testWidgets('mono Total uses the real current preset preview size', (
     tester,

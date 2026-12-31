@@ -133,7 +133,7 @@ void main() {
     );
     expect(find.textContaining('Total in Ark'), findsOneWidget);
     // The expired VTXO is not counted as funds in Ark.
-    expect(find.text('3,300 sats'), findsOneWidget);
+    expect(find.text('3,300 SATS', findRichText: true), findsOneWidget);
     expect(
       find.textContaining('3 VTXOs · Next expiry in ~3 days'),
       findsOneWidget,
@@ -159,7 +159,8 @@ void main() {
       ),
       [],
     );
-    expect(find.text('2,000 sats'), findsNWidgets(2));
+    expect(find.text('2,000 SATS', findRichText: true), findsNWidgets(2));
+    expect(find.text('19,670 SATS', findRichText: true), findsNothing);
     expect(find.text('19,670 sats'), findsNothing);
     expect(
       find.textContaining('1 VTXO · Next expiry in ~13 days'),
@@ -207,7 +208,7 @@ void main() {
       [],
     );
     expect(find.text('Unavailable'), findsOneWidget);
-    expect(find.text('1,234 sats'), findsNWidgets(2));
+    expect(find.text('1,234 SATS', findRichText: true), findsNWidgets(2));
   });
 
   testWidgets('filters classify against the renewal threshold', (tester) async {
@@ -655,7 +656,7 @@ void main() {
     expect(find.text('Unavailable'), findsNothing);
     expect(find.byType(BullInfoBar), findsNothing);
     expect(find.text('Locked'), findsOneWidget);
-    expect(find.text('2,468 sats'), findsOneWidget);
+    expect(find.text('2,468 SATS', findRichText: true), findsOneWidget);
   });
 
   testWidgets('the empty state sits in the middle of the space under filters', (

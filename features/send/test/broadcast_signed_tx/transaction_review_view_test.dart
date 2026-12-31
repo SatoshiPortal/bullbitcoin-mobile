@@ -162,7 +162,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text(l10n.coreScreensChangeOutputUnknown), findsOneWidget);
-    await tester.tap(find.text('−200 sats'));
+    await tester.tap(find.text('−200 SATS', findRichText: true));
     await tester.pumpAndSettle();
     expect(find.byType(BullFeeSheet), findsOneWidget);
   });

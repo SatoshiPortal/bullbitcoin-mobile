@@ -41,6 +41,7 @@ import 'package:bull_ui/bull_ui.dart'
         Row,
         SizedBox;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:bull_ui/testing.dart' show bullAmountHasLabel;
 import 'package:primitives/primitives.dart';
 
 import 'ark_board_journey_test.dart' show minimumReader, prepared;
@@ -166,7 +167,9 @@ void main() {
       expect(find.byType(ArkBoardPage), findsOneWidget);
       // Laid out like the send confirmation: plain rows, fees in one total.
       Finder row(String label, String value) => find.ancestor(
-        of: find.text(value),
+        of: find.byWidgetPredicate(
+          (widget) => bullAmountHasLabel(widget, value),
+        ),
         matching: find.ancestor(
           of: find.text(label),
           matching: find.byType(Row),

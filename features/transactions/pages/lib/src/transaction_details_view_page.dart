@@ -223,6 +223,7 @@ final class TransactionDetailsFeeRow extends TransactionDetailsRowItem {
       value: row.amount.resolve(context),
       valueWidget: row.amount.valueWidget(context),
       detail: row.amount.resolveFiat(context),
+      detailWidget: row.amount.fiatWidget(context),
     );
     return BullTextLink(
       text: totalValue,
@@ -243,6 +244,7 @@ final class TransactionDetailsFeeRow extends TransactionDetailsRowItem {
             value: totalValue,
             valueWidget: total.valueWidget(context),
             detail: totalFiat,
+            detailWidget: total.fiatWidget(context),
           ),
           afterTotal: [for (final row in afterTotal) line(row)],
           explanation: explanation.resolve(context),

@@ -419,8 +419,8 @@ void main() {
         ),
       ),
     );
-    expect(find.text('612,000 sats'), findsWidgets);
-    expect(find.text('1,960 sats'), findsOneWidget);
+    expect(find.text('612,000 SATS', findRichText: true), findsWidgets);
+    expect(find.text('1,960 SATS', findRichText: true), findsOneWidget);
   });
 
   testWidgets('consolidation distinguishes review, progress and success', (
@@ -448,7 +448,7 @@ void main() {
     expect(find.byTooltip('Back'), findsOneWidget);
     expect(find.text('Outputs'), findsOneWidget);
     expect(find.text('48'), findsOneWidget);
-    expect(find.text('960 sats'), findsOneWidget);
+    expect(find.text('960 SATS', findRichText: true), findsOneWidget);
     final submit = find.ancestor(
       of: find.text('CONSOLIDATE'),
       matching: find.byType(BullButton),

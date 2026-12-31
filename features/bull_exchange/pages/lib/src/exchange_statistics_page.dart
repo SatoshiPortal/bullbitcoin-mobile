@@ -4,7 +4,13 @@ import '../generated/l10n/exchange_localizations.dart';
 
 /// A named figure with an optional caption, such as one currency's volume
 /// with its trade count, or one biller's total.
-typedef ExchangeStatRow = ({String label, String? caption, String value});
+typedef ExchangeStatRow = ({
+  String label,
+  String? caption,
+  String value,
+  String? unit,
+  ({String magnitude, String code})? average,
+});
 
 typedef ExchangeStatisticsData = ({
   String? asOf,
@@ -168,9 +174,31 @@ final class _StatList extends StatelessWidget {
         BullListRow(
           title: row.label,
           subtitle: row.caption,
-          value: row.value,
+          subtitleWidget: switch (row.average) {
+            (:final magnitude, :final code) => BullAmountText(
+              amount: _averageCaption(context, row.caption, magnitude),
+              unit: code,
+              semanticsLabel: _averageCaption(
+                context,
+                row.caption,
+                '$magnitude $code',
+              ),
+            ),
+            null => null,
+          },
+          value: row.unit == null ? row.value : null,
+          valueWidget: switch (row.unit) {
+            final unit? => BullAmountText(amount: row.value, unit: unit),
+            null => null,
+          },
           density: BullListRowDensity.compact,
         ),
     ],
   );
+
+  String _averageCaption(BuildContext context, String? count, String value) {
+    final average = ExchangeLocalizations.of(context)
+        .exchangeStatisticsAverage(value);
+    return count == null ? average : '$count · $average';
+  }
 }

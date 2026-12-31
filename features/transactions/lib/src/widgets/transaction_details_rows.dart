@@ -461,7 +461,7 @@ class TransactionDetailsRowsBuilder {
     TransactionDetailsAmount amount(int sats) => TransactionDetailsAmount.sats(
       sats,
       sign: sats < 0 ? BullAmountSign.credit : BullAmountSign.debit,
-      fiat: actions.watchFiatAmount?.call(context, sats.abs()),
+      fiat: actions.watchFiatQuote?.call(context, sats.abs()),
     );
     return TransactionDetailsFeeRow(
       fees: [

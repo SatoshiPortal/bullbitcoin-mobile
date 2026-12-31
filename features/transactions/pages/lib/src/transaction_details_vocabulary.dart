@@ -415,12 +415,12 @@ enum TransactionDetailsActionKind {
 sealed class TransactionDetailsAmount {
   const TransactionDetailsAmount();
 
-  /// Satoshis, shown in sats with their [sign]. [fiat] is the already
-  /// formatted fiat equivalent, when a price is known.
+  /// Satoshis, shown in sats with their [sign]. [fiat] keeps the already
+  /// formatted magnitude separate from its currency code.
   const factory TransactionDetailsAmount.sats(
     int sats, {
     BullAmountSign sign,
-    String? fiat,
+    ({String magnitude, String code})? fiat,
   }) = _SatsAmount;
 
   /// A fiat or exchange-currency amount followed by its [currency] code.
@@ -451,7 +451,21 @@ sealed class TransactionDetailsAmount {
 
   /// The fiat equivalent shown under the amount, or null when there is none
   /// or amounts are hidden.
-  String? resolveFiat(BuildContext context) => null;
+  String? resolveFiat(BuildContext context) => switch (fiatQuote(context)) {
+    (:final magnitude, :final code) => '$magnitude $code',
+    null => null,
+  };
+
+  ({String magnitude, String code})? fiatQuote(BuildContext context) => null;
+
+  Widget? fiatWidget(BuildContext context) => switch (fiatQuote(context)) {
+    (:final magnitude, :final code) => BullAmountText(
+      amount: magnitude,
+      unit: code,
+      textAlign: TextAlign.end,
+    ),
+    null => null,
+  };
 }
 
 bool _amountsHidden(BuildContext context) {
@@ -462,12 +476,12 @@ bool _amountsHidden(BuildContext context) {
 final class _SatsAmount extends TransactionDetailsAmount {
   final int sats;
   final BullAmountSign sign;
-  final String? fiat;
+  final ({String magnitude, String code})? fiat;
 
   const _SatsAmount(this.sats, {this.sign = BullAmountSign.none, this.fiat});
 
   @override
-  String? resolveFiat(BuildContext context) =>
+  ({String magnitude, String code})? fiatQuote(BuildContext context) =>
       _amountsHidden(context) ? null : fiat;
 
   @override

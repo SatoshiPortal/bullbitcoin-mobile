@@ -366,7 +366,12 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
         unit: unit,
         sign: detailsAmountSign(amount.sign),
         muted: muted,
-        fiat: hidden ? null : actions.watchFiatAmount?.call(context, sats),
+        fiat: switch (hidden
+            ? null
+            : actions.watchFiatQuote?.call(context, sats)) {
+          (:final magnitude, :final code) => '$magnitude $code',
+          null => null,
+        },
         status: qualifier,
         statusTone: tone,
         onToggleUnit: generation == null
