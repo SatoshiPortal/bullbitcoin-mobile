@@ -177,6 +177,23 @@ class BoltzDatasource {
   final Set<String> _subscribedSwapIds = {};
 
   final Map<String, Future<void>> _eventChains = {};
+  final Map<String, String> _serverLockups = {};
+
+  /// The lockup transaction Boltz reported for a reverse swap, as it sent it:
+  /// unverified, for the claim to hand to the user's own chain server, which
+  /// then checks it like any lockup it found itself.
+  String? serverLockupHex(String swapId) => _serverLockups[swapId];
+
+  void forgetServerLockup(String swapId) => _serverLockups.remove(swapId);
+
+  void _keepServerLockup(String swapId, SwapStatus status, String? hex) {
+    if (status != SwapStatus.txnMempool && status != SwapStatus.txnConfirmed) {
+      return;
+    }
+    if (hex == null || hex.isEmpty) return;
+    _serverLockups[swapId] = hex;
+  }
+
   final List<String> _reconcileQueue = [];
   Future<void>? _reconcileWork;
 
@@ -1794,6 +1811,7 @@ class BoltzDatasource {
         swapsLog.fine(
           '[Boltz] event status=${event.status.name} op=websocket_event',
         );
+        _keepServerLockup(event.id, event.status, event.transaction?.hex);
         _enqueueEvent(event.id, event.status, event.transaction?.id);
       },
       onError: (error) {
@@ -1900,6 +1918,7 @@ class BoltzDatasource {
           if (data == null) continue;
           final status = SwapStatusResponse.fromJson(json: jsonEncode(data));
           // An admitted mutation remains owned even after the HTTP budget.
+          _keepServerLockup(swapId, status.status, status.transaction?.hex);
           await _enqueueEvent(swapId, status.status, status.transaction?.id);
         } catch (e) {
           swapsLog.warning(
@@ -2083,6 +2102,7 @@ class BoltzDatasource {
     _boltzWebSocket = null;
     webSocket?.dispose();
     _subscribedSwapIds.clear();
+    _serverLockups.clear();
     _http.close(force: true);
     unawaited(_connectionLog.close());
   }

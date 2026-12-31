@@ -2490,6 +2490,9 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         environment: _environment,
         isTransient: _isServerFailure,
         operation: (connection) async {
+          if (swap.type == SwapType.lightningToLiquid) {
+            await _sendServerLockup(swap.id, connection);
+          }
           connectedMs = clock.elapsedMilliseconds;
           feeMs = connectedMs;
           Future<PendingClaim> signNew(String claimAddress) async {
@@ -2656,6 +2659,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
             rethrow;
           }
           await _recordClaimed(swap, claim, txid);
+          _boltz.forgetServerLockup(swap.id);
           final totalMs = clock.elapsedMilliseconds;
           swapsLog.fine(
             'SWAPS: claim succeeded connect_ms=$connectedMs '
@@ -3335,6 +3339,33 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       case SwapType.bitcoinToLightning:
       case SwapType.liquidToLightning:
         throw SwapsException('submarine swaps have no claim transaction');
+    }
+  }
+
+  /// Hands the lockup Boltz reported to the user's own chain server, so the
+  /// claim need not wait for that server to hear of it. Best effort: the
+  /// claim still finds and checks the lockup on that server as before, and a
+  /// transaction the server refuses or already holds changes nothing.
+  Future<void> _sendServerLockup(
+    String swapId,
+    ElectrumConnection connection,
+  ) async {
+    final hex = _boltz.serverLockupHex(swapId);
+    if (hex == null) return;
+    try {
+      await _boltz.broadcastLbtcLnSwap(
+        swapId: swapId,
+        signedTxHex: hex,
+        broadcastViaBoltz: false,
+        electrum: connection,
+      );
+    } catch (e) {
+      if (!_isAlreadyBroadcast(e)) {
+        swapsLog.fine(
+          'SWAPS: server lockup not sent op=send_server_lockup '
+          'category=${swapDiagnosticCategory(e)}',
+        );
+      }
     }
   }
 
