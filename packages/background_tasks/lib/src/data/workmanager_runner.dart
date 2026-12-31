@@ -241,6 +241,7 @@ final class BackgroundTaskRunner {
       'elapsed_ms=${stopwatch.elapsedMilliseconds}',
     );
 
+    var needsPostCleanupFlush = false;
     try {
       // Persist the task outcome before closing native resources.
       try {
@@ -259,14 +260,19 @@ final class BackgroundTaskRunner {
         await _afterCleanup?.call();
       } on Exception catch (error) {
         _warning('Opportunistic log pruning failed type=${error.runtimeType}');
+        needsPostCleanupFlush = true;
       }
       return result;
     } finally {
-      // Flush diagnostics from the whole run without changing its outcome.
-      try {
-        await logger.flush();
-      } catch (error) {
-        _warning('Background task log flush failed type=${error.runtimeType}');
+      // Flush diagnostics logged during cleanup or pruning without changing the outcome.
+      if (needsPostCleanupFlush) {
+        try {
+          await logger.flush();
+        } catch (error) {
+          _warning(
+            'Background task log flush failed type=${error.runtimeType}',
+          );
+        }
       }
     }
   }

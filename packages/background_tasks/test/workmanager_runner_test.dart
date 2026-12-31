@@ -49,8 +49,7 @@ void main() {
         'wallet',
         'flush',
         'close',
-        if (platform == TargetPlatform.iOS) 'prune',
-        'flush',
+        if (platform == TargetPlatform.iOS) ...['prune', 'flush'],
       ]);
       expect(
         logger.messages.where((message) => message.contains('pruning failed')),
