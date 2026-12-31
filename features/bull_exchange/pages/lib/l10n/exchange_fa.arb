@@ -1231,5 +1231,6 @@
   "payRecipientLabel": "برچسب گیرنده",
   "exchangeSeeTradeDetails": "مشاهده جزئیات معامله",
   "dcaConfirmNetworkBitcoin": "Bitcoin",
-  "dcaConfirmNetworkLiquid": "مایع"
+  "dcaConfirmNetworkLiquid": "مایع",
+  "exchangeShowAllBalances": "نمایش همه موجودی‌ها، {count} مورد دیگر"
 }

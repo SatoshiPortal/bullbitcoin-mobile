@@ -1234,5 +1234,6 @@
   "payRecipientLabel": "Praptkarta ka label",
   "exchangeSeeTradeDetails": "Trade ka vivaran dekho",
   "dcaConfirmNetworkBitcoin": "Bitcoin",
-  "dcaConfirmNetworkLiquid": "Liquid"
+  "dcaConfirmNetworkLiquid": "Liquid",
+  "exchangeShowAllBalances": "Sabhi balance dikhayein, {count} aur"
 }

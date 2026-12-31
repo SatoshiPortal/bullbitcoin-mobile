@@ -2,6 +2,7 @@ import '../generated/l10n/exchange_localizations.dart'
     show ExchangeLocalizations;
 
 import 'package:bull_ui/bull_ui.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show FormatAmount;
 
@@ -163,6 +164,9 @@ class ExchangeDashboardPage extends StatelessWidget {
   }
 }
 
+/// One of the account's balances, before display formatting.
+typedef ExchangeDashboardBalance = ({String currencyCode, double amount});
+
 /// Prototype `ex-dash` hero, laid out as the wallet home's: the account
 /// balance over the patterned backdrop, the other currencies under it, and
 /// the shortcuts straddling the bottom edge.
@@ -175,8 +179,17 @@ class ExchangeDashboardTop extends StatelessWidget {
 
   final bool hideAmounts;
 
-  /// The other balances ("EUR 317"), and a "+N" for those left out.
-  final List<String> others;
+  /// The other balances, shown as "EUR 317" under the main one.
+  final List<ExchangeDashboardBalance> others;
+
+  /// How many balances [others] leaves out, shown as "+N" when above zero.
+  final int moreCount;
+
+  /// Called with the currency of a tapped balance, to make it the main one.
+  final ValueChanged<String> onBalance;
+
+  /// Called when "+N" is tapped, to list every balance.
+  final VoidCallback onMore;
   final Widget actions;
 
   const ExchangeDashboardTop({
@@ -184,6 +197,9 @@ class ExchangeDashboardTop extends StatelessWidget {
     required this.currencyCode,
     this.hideAmounts = false,
     this.others = const [],
+    this.moreCount = 0,
+    required this.onBalance,
+    required this.onMore,
     required this.actions,
     super.key,
   });
@@ -239,6 +255,8 @@ class ExchangeDashboardTop extends StatelessWidget {
 
   Widget _balance(BuildContext context) {
     final muted = context.bull.walletHeroMuted;
+    final loc = ExchangeLocalizations.of(context);
+    final whole = NumberFormat('#,##0');
     return SizedBox(
       width: double.infinity,
       child: Padding(
@@ -249,8 +267,7 @@ class ExchangeDashboardTop extends StatelessWidget {
           children: [
             const Gap(_labelTopSpacing),
             Text(
-              ExchangeLocalizations.of(context).exchangeHomeBalanceLabel
-                  .toUpperCase(),
+              loc.exchangeHomeBalanceLabel.toUpperCase(),
               style: context.bullType.sectionLabel.copyWith(color: muted),
             ),
             const Gap(6),
@@ -261,27 +278,28 @@ class ExchangeDashboardTop extends StatelessWidget {
               ),
             ),
             if (others.isNotEmpty) ...[
-              const Gap(BullSpacing.sm),
+              // No gap or run spacing: the 48 dp targets bring their own.
               Wrap(
                 spacing: 6,
-                runSpacing: 6,
                 children: [
-                  for (final other in others)
-                    BullBadge(
-                      label: other,
-                      background: Colors.transparent,
-                      foreground: muted,
-                      radius: 0,
-                      border: Border.all(
-                        color: context.bull.onPrimary.withValues(alpha: .2),
-                      ),
-                      textStyle: context.bullType.caption.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: BullSpacing.xs,
-                        vertical: 4,
-                      ),
+                  for (final (:currencyCode, :amount) in others)
+                    _balanceLabel(
+                      context,
+                      label: hideAmounts
+                          ? currencyCode
+                          : '$currencyCode ${whole.format(amount)}',
+                      semanticLabel: hideAmounts
+                          ? loc.exchangeBalanceOf(currencyCode)
+                          : '${loc.exchangeBalanceOf(currencyCode)}, '
+                                '${whole.format(amount)}',
+                      onTap: () => onBalance(currencyCode),
+                    ),
+                  if (moreCount > 0)
+                    _balanceLabel(
+                      context,
+                      label: '+$moreCount',
+                      semanticLabel: loc.exchangeShowAllBalances(moreCount),
+                      onTap: onMore,
                     ),
                 ],
               ),
@@ -291,4 +309,47 @@ class ExchangeDashboardTop extends StatelessWidget {
       ),
     );
   }
+
+  Widget _balanceLabel(
+    BuildContext context, {
+    required String label,
+    required String semanticLabel,
+    required VoidCallback onTap,
+  }) => Semantics(
+    button: true,
+    label: semanticLabel,
+    onTap: onTap,
+    excludeSemantics: true,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          minWidth: BullSizes.touchTarget,
+          minHeight: BullSizes.touchTarget,
+        ),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          widthFactor: 1,
+          heightFactor: 1,
+          child: BullBadge(
+            label: label,
+            background: Colors.transparent,
+            foreground: context.bull.walletHeroMuted,
+            radius: 0,
+            border: Border.all(
+              color: context.bull.onPrimary.withValues(alpha: .2),
+            ),
+            textStyle: context.bullType.caption.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+            padding: const EdgeInsets.symmetric(
+              horizontal: BullSpacing.xs,
+              vertical: 4,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }

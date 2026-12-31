@@ -1234,5 +1234,6 @@
   "payRecipientLabel": "প্রাপকের লেবেল",
   "exchangeSeeTradeDetails": "লেনদেনের বিবরণ দেখুন",
   "dcaConfirmNetworkBitcoin": "বিটকয়েন",
-  "dcaConfirmNetworkLiquid": "লিকুইড নেটওয়ার্ক"
+  "dcaConfirmNetworkLiquid": "লিকুইড নেটওয়ার্ক",
+  "exchangeShowAllBalances": "সব ব্যালেন্স দেখান, আরও {count}"
 }

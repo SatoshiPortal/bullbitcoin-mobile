@@ -3906,5 +3906,15 @@
   "buyClaimCopy": "Copy code",
   "@buyClaimCopy": {
     "description": "Button: copy the code of a Lightning voucher"
+  },
+  "exchangeShowAllBalances": "Show all balances, {count} more",
+  "@exchangeShowAllBalances": {
+    "description": "Exchange home: screen reader name of the +N label under the balance, which opens the list of every balance",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
   }
 }

@@ -25,6 +25,8 @@ import 'package:material_ui/material_ui.dart';
 
 void _noop() {}
 
+void _ignoreBalance(String _) {}
+
 Future<void> _mount(
   WidgetTester tester,
   Widget page, {
@@ -299,6 +301,8 @@ void main() {
             top: const ExchangeDashboardTop(
               amount: 250,
               currencyCode: 'CAD',
+              onBalance: _ignoreBalance,
+              onMore: _noop,
               actions: SizedBox.shrink(),
             ),
             announcements: const SizedBox.shrink(),
@@ -332,6 +336,8 @@ void main() {
           top: const ExchangeDashboardTop(
             amount: 250,
             currencyCode: 'CAD',
+            onBalance: _ignoreBalance,
+            onMore: _noop,
             actions: SizedBox.shrink(),
           ),
           rows: [
@@ -370,15 +376,19 @@ void main() {
     var refreshes = 0;
     var activateDca = false;
     var createOrders = 0;
+    final balanceTaps = <String>[];
     await _mount(
       tester,
       Scaffold(
         body: ExchangeDashboardPage(
-          top: const ExchangeDashboardTop(
+          top: ExchangeDashboardTop(
             amount: 250,
             currencyCode: 'CAD',
-            others: ['EUR 317', '+2'],
-            actions: SizedBox.shrink(),
+            others: const [(currencyCode: 'EUR', amount: 317)],
+            moreCount: 2,
+            onBalance: balanceTaps.add,
+            onMore: () => balanceTaps.add('more'),
+            actions: const SizedBox.shrink(),
           ),
           announcements: const SizedBox.shrink(),
           rows: [
@@ -406,6 +416,9 @@ void main() {
     expect(find.text('CAD'), findsOneWidget);
     expect(find.text('EUR 317'), findsOneWidget);
     expect(find.text('+2'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('EUR balance, 317'));
+    await tester.tap(find.bySemanticsLabel('Show all balances, 2 more'));
+    expect(balanceTaps, ['EUR', 'more']);
     expect(find.byTooltip('Exchange account'), findsOneWidget);
     final recurringBuy = find.bySemanticsLabel('Activate Recurring Buy');
     final limitOrders = find.bySemanticsLabel('Limit orders');

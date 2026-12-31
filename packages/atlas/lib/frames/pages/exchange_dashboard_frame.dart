@@ -27,7 +27,14 @@ class ExchangeDashboardFrame extends StatelessWidget {
         top: ExchangeDashboardTop(
           amount: 120504.84,
           currencyCode: 'CAD',
-          others: const ['EUR 317', 'MXN 8,862', 'USD 45', '+2'],
+          others: const [
+            (currencyCode: 'EUR', amount: 317),
+            (currencyCode: 'MXN', amount: 8862),
+            (currencyCode: 'USD', amount: 45),
+          ],
+          moreCount: 2,
+          onBalance: (_) {},
+          onMore: () {},
           actions: ExchangeShortcutsCard(
             onBuy: () => AtlasLink.open(context, 'exchange-buy'),
             onSell: () => AtlasLink.open(context, 'exchange-sell'),

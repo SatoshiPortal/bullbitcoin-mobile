@@ -1231,5 +1231,6 @@
   "payRecipientLabel": "Ετικέτα παραλήπτη",
   "exchangeSeeTradeDetails": "Δες τις λεπτομέρειες συναλλαγής",
   "dcaConfirmNetworkBitcoin": "Bitcoin",
-  "dcaConfirmNetworkLiquid": "Υγρό"
+  "dcaConfirmNetworkLiquid": "Υγρό",
+  "exchangeShowAllBalances": "Εμφάνιση όλων των υπολοίπων, {count} ακόμη"
 }
