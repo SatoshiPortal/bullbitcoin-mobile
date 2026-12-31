@@ -213,8 +213,6 @@
   "@receiveAmountPrompt": {
     "description": "Heading above the amount to receive"
   },
-  "receiveArrivesAsLiquid": "Arrives as L-BTC on Liquid.",
-  "@receiveArrivesAsLiquid": {},
   "receiveBelowMinimum": "Enter at least {min} sats",
   "@receiveBelowMinimum": {
     "placeholders": {
@@ -426,5 +424,23 @@
   "receiveLabelsAdd": "Add",
   "@receiveLabelsAdd": {
     "description": "Red action on the Private label row under More options; opens the sheet to add or remove this receive address's private labels"
+  },
+  "receiveInvoiceDescription": "Description",
+  "@receiveInvoiceDescription": {
+    "description": "Lightning receive advanced settings field: the invoice description, which the payer sees"
+  },
+  "receiveInvoiceDescriptionHint": "Optional, shown to the payer",
+  "@receiveInvoiceDescriptionHint": {
+    "description": "Hint of the Lightning invoice description field"
+  },
+  "receiveArrivesInWallet": "Arrives in your {wallet} wallet.",
+  "@receiveArrivesInWallet": {
+    "description": "Under the Lightning receive amount: the wallet the payment lands in, for example the Instant payments wallet",
+    "placeholders": {
+      "wallet": {
+        "type": "String",
+        "example": "Instant payments"
+      }
+    }
   }
 }

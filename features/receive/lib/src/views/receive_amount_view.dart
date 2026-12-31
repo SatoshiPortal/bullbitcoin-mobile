@@ -3,6 +3,7 @@ import 'package:receive_pages/receive_pages.dart'
 import 'package:receive/src/presentation/bloc/receive_bloc.dart';
 import 'package:receive/src/presentation/receive_failure_l10n.dart';
 import 'package:receive/src/presentation/receive_navigation.dart';
+import 'package:receive/src/receive_localizations.dart';
 import 'package:receive/src/widgets/receive_amount_input.dart';
 import 'package:receive/src/widgets/receive_advanced_settings.dart';
 import 'package:bull_ui/bull_ui.dart';
@@ -73,7 +74,10 @@ class _ReceiveAmountViewState extends State<ReceiveAmountView> {
         amountInput: ReceiveAmountInput(focusNode: _amountNode),
         limits: limits == null ? null : (min: limits.min, max: limits.max),
         limitWarning: limitWarning,
-        arrivesAsLiquid: state.wallet?.isLiquid == true,
+        arrivesInWallet: switch (state.wallet) {
+          final wallet? when wallet.isLiquid => wallet.displayLabel(context),
+          _ => null,
+        },
         failure: failure?.toTranslated(context),
         advancedSettings: ReceiveAdvancedSettingsLink(
           openPayjoinSettings: widget.openPayjoinSettings,

@@ -53,7 +53,7 @@ class ReceiveLightningAmountFrame extends StatelessWidget {
         ),
         limits: (min: 1000, max: 1000000),
         limitWarning: warning,
-        arrivesAsLiquid: entryWallet.liquid,
+        arrivesInWallet: entryWallet.liquid ? 'Instant payments' : null,
         advancedSettings: const ReceiveSettingsFixture(),
         action: ReceiveAmountAction.createInvoice,
         onContinue: sats == null || warning != null ? null : back,

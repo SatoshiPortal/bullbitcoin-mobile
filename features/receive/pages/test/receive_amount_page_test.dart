@@ -29,7 +29,10 @@ void main() {
       tester.getSemantics(find.text('HOW MUCH DO YOU WANT TO RECEIVE?')),
       isSemantics(label: 'HOW MUCH DO YOU WANT TO RECEIVE?', isHeader: true),
     );
-    expect(find.text('Arrives as L-BTC on Liquid.'), findsOneWidget);
+    expect(
+      find.text('Arrives in your Instant payments wallet.'),
+      findsOneWidget,
+    );
     expect(find.bySemanticsLabel('Advanced settings'), findsOneWidget);
     expect(
       tester.getSemantics(find.byType(EditableText)).label,
@@ -121,7 +124,7 @@ Future<void> _pumpAmount(
           ),
           limits: (min: 1000, max: 1000000),
           limitWarning: limitWarning,
-          arrivesAsLiquid: true,
+          arrivesInWallet: 'Instant payments',
           failure: failure,
           advancedSettings: ReceiveAdvancedSettingsTile(
             walletLabel: 'Instant Payments Wallet',

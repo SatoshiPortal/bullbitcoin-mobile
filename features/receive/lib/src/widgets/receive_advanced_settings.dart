@@ -47,6 +47,7 @@ class ReceiveAdvancedSettingsLink extends StatelessWidget {
           : null,
       payjoinOn: summary.contains(ReceiveAdvancedSummaryPart.payjoin),
       hasMessage: summary.contains(ReceiveAdvancedSummaryPart.message),
+      publicDescription: state.isLightning,
       link: !tile,
       onPressed: () => ReceiveAdvancedSettings.show(
         context,
@@ -215,6 +216,7 @@ class _ReceiveAdvancedSettingsState extends State<ReceiveAdvancedSettings> {
         messageFocus: _messageFocus,
         messageReadOnly: state.creatingSwap,
         messageError: _messageError,
+        publicDescription: state.isLightning,
         onMessageChanged: _changeMessage,
         onMessageSubmitted: _submitMessage,
         suggestions: _suggestions,
