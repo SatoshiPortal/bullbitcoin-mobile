@@ -162,15 +162,12 @@ final class ExchangeOrderBalanceChoice<T> extends StatelessWidget {
     };
     final selectedIndex = choices.indexWhere((choice) => choice.value == value);
     final selected = selectedIndex < 0 ? null : choices[selectedIndex];
-    if (choices.length == 1) {
+    if (choices.length == 1 && selected != null) {
       return _ExchangeBalanceDetailRow(
         label: label,
-        value: selected?.label ?? hint ?? '',
-        leading: selected?.leading,
+        value: selected.label,
+        leading: selected.leading,
       );
-    }
-    if (choiceCallback == null) {
-      return const SizedBox.shrink();
     }
     if (segmentWhenFew && choices.length >= 2 && choices.length <= 4) {
       final items = {for (final (index, _) in choices.indexed) '$index'};
@@ -182,11 +179,13 @@ final class ExchangeOrderBalanceChoice<T> extends StatelessWidget {
             items: items,
             initialValue: selectedIndex < 0 ? null : '$selectedIndex',
             allowEmptySelection: selectedIndex < 0,
+            disabledItems: choiceCallback == null ? items : const {},
+            controlled: choiceCallback == null,
             outlined: true,
             fitLabels: true,
             labelBuilder: (item) => choices[int.parse(item)].label,
             onSelected: (item) =>
-                choiceCallback(choices[int.parse(item)].value),
+                choiceCallback?.call(choices[int.parse(item)].value),
           ),
         ],
       );

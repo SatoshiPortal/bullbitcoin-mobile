@@ -75,6 +75,115 @@ void _testPage(String description, WidgetTesterCallback body) {
 }
 
 void main() {
+  final balances = [
+    for (final code in ['CAD', 'USD', 'EUR', 'GBP', 'CHF'])
+      (
+        value: code,
+        label: code,
+        subtitle: null,
+        leading: null,
+        dividerBefore: false,
+      ),
+  ];
+
+  _testPage('an unselected sole balance keeps its picker and hint', (
+    tester,
+  ) async {
+    String? picked;
+    await _mount(
+      tester,
+      Scaffold(
+        body: ExchangeOrderBalanceChoice<String>(
+          role: ExchangeOrderBalanceRole.payWith,
+          value: null,
+          choices: balances.take(1).toList(),
+          hint: 'Choose a balance',
+          segmentWhenFew: true,
+          onChanged: (value) => picked = value,
+        ),
+      ),
+    );
+    final dropdown = find.byType(BullDropdown<String>);
+    final label = find.descendant(
+      of: dropdown,
+      matching: find.text('PAY WITH'),
+    );
+    final hint = find.text('Choose a balance');
+    expect(dropdown, findsOneWidget);
+    expect(tester.getRect(dropdown).contains(tester.getCenter(label)), isTrue);
+    expect(
+      tester.getBottomLeft(label).dy,
+      lessThan(tester.getTopLeft(hint).dy),
+    );
+    await tester.tap(hint);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('CAD'));
+    await tester.pumpAndSettle();
+    expect(picked, 'CAD');
+  });
+
+  _testPage('a busy order retains its selected disabled segments', (
+    tester,
+  ) async {
+    await _mount(
+      tester,
+      Scaffold(
+        body: ExchangeOrderBalanceChoice<String>(
+          role: ExchangeOrderBalanceRole.payWith,
+          value: 'USD',
+          choices: balances.take(2).toList(),
+          segmentWhenFew: true,
+        ),
+      ),
+    );
+    final finder = find.byType(BullSegmented);
+    expect(finder, findsOneWidget);
+    final segments = tester.widget<BullSegmented>(finder);
+    expect(segments.initialValue, '1');
+    expect(segments.disabledItems, segments.items);
+    final selected = find.bySemanticsLabel('USD');
+    expect(
+      tester.getSemantics(selected),
+      isSemantics(
+        label: 'USD',
+        isButton: true,
+        hasEnabledState: true,
+        isEnabled: false,
+        hasSelectedState: true,
+        isSelected: true,
+        isInMutuallyExclusiveGroup: true,
+      ),
+    );
+    await tester.tap(find.text('CAD'));
+    await tester.pumpAndSettle();
+    expect(tester.getSemantics(selected), isSemantics(isSelected: true));
+    expect(find.byType(BullPickerSheet<String>), findsNothing);
+  });
+
+  _testPage('a busy order retains its disabled dropdown for many balances', (
+    tester,
+  ) async {
+    await _mount(
+      tester,
+      Scaffold(
+        body: ExchangeOrderBalanceChoice<String>(
+          role: ExchangeOrderBalanceRole.payWith,
+          value: 'USD',
+          choices: balances,
+          segmentWhenFew: true,
+        ),
+      ),
+    );
+    final finder = find.byType(BullDropdown<String>);
+    expect(finder, findsOneWidget);
+    expect(tester.widget<BullDropdown<String>>(finder).onChanged, isNull);
+    expect(find.text('USD'), findsOneWidget);
+    await tester.tap(find.text('USD'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(find.byType(BullPickerSheet<String>), findsNothing);
+    expect(find.text('CAD'), findsNothing);
+  });
+
   for (final scale in [1.0, 1.3]) {
     _testPage('order summary scrolls above the pinned review at $scale', (
       tester,
