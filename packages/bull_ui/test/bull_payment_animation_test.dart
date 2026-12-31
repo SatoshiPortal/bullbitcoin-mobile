@@ -30,17 +30,10 @@ BullSetupScene? setupDetails(BullPaymentNetwork network) => switch (network) {
   ),
   BullPaymentNetwork.walletSetup => BullWalletSetupScene(
     accounts: const [
-      BullSetupAccount(
-        id: 'account',
-        label: 'Account',
-        accent: BullSetupAccent.orange,
-        state: BullSetupAccountState.creating,
-      ),
+      BullSetupAccount(id: 'account', state: BullSetupAccountState.creating),
     ],
     backup: BullSetupBackupState.none,
     secretState: BullSetupSecretState.resolved,
-    walletLabel: 'Wallet',
-    backupLabel: 'Backup',
   ),
   _ => null,
 };
@@ -534,7 +527,7 @@ void main() {
         await tester.pumpWidget(scene(visible: true));
         await tester.pump();
         // 600 ms of foreground time has already elapsed.
-        final remaining = network == BullPaymentNetwork.appSetup ? 1985 : 300;
+        final remaining = network == BullPaymentNetwork.appSetup ? 1400 : 300;
         await tester.pump(Duration(milliseconds: remaining - 1));
         expect(calls, 0);
         await tester.pump(const Duration(milliseconds: 1));

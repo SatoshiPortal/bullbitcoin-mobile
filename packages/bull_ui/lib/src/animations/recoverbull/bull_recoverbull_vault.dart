@@ -2,11 +2,13 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/bull_typography.dart';
 import '../../theme/payment_animation_palette.dart';
 import '../payment_scenes.dart';
+import '../scene_status.dart';
 import 'vault_timeline.dart';
 
 export 'vault_timeline.dart'
@@ -19,6 +21,9 @@ export 'vault_timeline.dart'
 class BullRecoverBullVault extends StatefulWidget {
   /// Time the reduced-motion pose stays before [onFinished] is called.
   static const reducedFinishDelay = Duration(milliseconds: 600);
+
+  /// The same after a restore, which leaves its page by itself.
+  static const reducedRestoredDelay = Duration(milliseconds: 1600);
 
   final BullVaultFlow flow;
   final BullVaultProgress progress;
@@ -146,9 +151,16 @@ class _BullRecoverBullVaultState extends State<BullRecoverBullVault>
     if (_timeline.terminal != VaultTerminal.none &&
         !_finished &&
         _timer == null) {
-      _timer = Timer(BullRecoverBullVault.reducedFinishDelay, _finish);
+      _timer = Timer(
+        _timeline.isRestore && _timeline.terminal == VaultTerminal.success
+            ? BullRecoverBullVault.reducedRestoredDelay
+            : BullRecoverBullVault.reducedFinishDelay,
+        _finish,
+      );
     }
   }
+
+  bool get _landed => _timeline.scene.landed;
 
   void _finish() {
     _timer = null;
@@ -159,8 +171,7 @@ class _BullRecoverBullVaultState extends State<BullRecoverBullVault>
 
   void _syncTicker() {
     final appState = WidgetsBinding.instance.lifecycleState;
-    final moves =
-        _timeline.terminal == VaultTerminal.none || _timeline.since < 1.5;
+    final moves = !_timeline.settled || _timeline.since < 1.5;
     if (_visible &&
         !_reduced &&
         (appState == null || appState == AppLifecycleState.resumed) &&
@@ -178,10 +189,13 @@ class _BullRecoverBullVaultState extends State<BullRecoverBullVault>
       .25,
     );
     _lastTick = now;
-    final before = (_timeline.terminal, _timeline.step);
+    final before = (_timeline.terminal, _timeline.step, _landed);
     _timeline.advance(seconds, widget.progress, widget.failure);
     _frame.repaint();
-    if (before != (_timeline.terminal, _timeline.step)) setState(() {});
+    if (!before.$3 && _landed) unawaited(HapticFeedback.mediumImpact());
+    if (before != (_timeline.terminal, _timeline.step, _landed)) {
+      setState(() {});
+    }
     if (_timeline.settled && !_finished) _finish();
     _syncTicker();
   }
@@ -202,8 +216,12 @@ class _BullRecoverBullVaultState extends State<BullRecoverBullVault>
         PaymentAnimationPalette.standard;
     final text = context.bullType;
     final terminal = _timeline.terminal != VaultTerminal.none;
+    final landed = _landed;
+    final completed = landed && widget.outcome != null;
     final index = _timeline.step;
-    final caption = terminal && widget.outcome != null
+    final ended =
+        terminal && (landed || _timeline.terminal != VaultTerminal.success);
+    final caption = ended && widget.outcome != null
         ? widget.outcome
         : index < widget.captions.length
         ? widget.captions[index]
@@ -246,17 +264,23 @@ class _BullRecoverBullVaultState extends State<BullRecoverBullVault>
             ),
             const SizedBox(height: 8),
             if (caption != null) ...[
-              Semantics(
-                header: true,
-                liveRegion: true,
-                child: Text(
-                  caption.title,
-                  style: text.headline.copyWith(color: palette.foreground),
+              if (completed)
+                SceneStatus(caption.title, color: palette.success)
+              else
+                Semantics(
+                  header: true,
+                  liveRegion: true,
+                  label: caption.title,
+                  child: ExcludeSemantics(
+                    child: Text(
+                      caption.title,
+                      style: text.headline.copyWith(color: palette.foreground),
+                    ),
+                  ),
                 ),
-              ),
-              Text(caption.description),
+              if (caption.description.isNotEmpty) Text(caption.description),
             ],
-            if (terminal && widget.actions.isNotEmpty) ...[
+            if (ended && widget.actions.isNotEmpty) ...[
               const SizedBox(height: 16),
               ...widget.actions,
             ],
@@ -323,7 +347,7 @@ class _VaultBarPainter extends CustomPainter {
     final width = (size.width - gap * (n - 1)) / n;
     final pulse = still ? 1.0 : .55 + .45 * math.sin(scene.clock * 5);
     final mid = size.height / 2;
-    final success = scene.terminal == VaultTerminal.success;
+    final success = scene.landed;
     for (var i = 0; i < n; i++) {
       final x = i * (width + gap);
       final (color, height, outline) = switch (scene.nodes[i]) {

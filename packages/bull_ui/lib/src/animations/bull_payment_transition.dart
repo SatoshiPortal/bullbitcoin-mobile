@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -16,6 +17,7 @@ import 'bull_payment_animation.dart';
 import 'bull_payment_progress.dart';
 import 'bull_payment_step_rail.dart';
 import 'payment_scenes.dart' show PaymentSceneText;
+import 'scene_status.dart';
 
 /// Payjoin tag of a Bitcoin payment: dim while the two wallets arrange it, lit
 /// once it is ready.
@@ -124,6 +126,9 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
   bool _reduced = false;
   bool _visible = false;
 
+  /// The status of a wallet setup until its success lands on the scene.
+  String? _heldStatus;
+
   @override
   void initState() {
     super.initState();
@@ -146,6 +151,22 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
         TickerMode.valuesOf(context).enabled &&
         (ModalRoute.isCurrentOf(context) ?? true);
     _updateIntro();
+  }
+
+  @override
+  void didUpdateWidget(BullPaymentTransition oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.phase != BullPaymentPhase.success) {
+      _heldStatus = null;
+    } else if (oldWidget.phase != BullPaymentPhase.success &&
+        widget.network == BullPaymentNetwork.walletSetup &&
+        !_reduced) {
+      _heldStatus = oldWidget.status;
+    }
+  }
+
+  void _releaseStatus() {
+    if (_heldStatus != null) setState(() => _heldStatus = null);
   }
 
   void _updateIntro() {
@@ -353,11 +374,11 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
         Theme.of(context).extension<PaymentAnimationPalette>() ??
         PaymentAnimationPalette.standard;
     final successful =
-        phase == BullPaymentPhase.success ||
+        (phase == BullPaymentPhase.success && _heldStatus == null) ||
         (!showIntro &&
             widget.statusLine != null &&
             widget.progress?.isPaidIn == true);
-    final headline = masked ? _initialStatus : widget.status;
+    final headline = masked ? _initialStatus : _heldStatus ?? widget.status;
     final failed =
         phase == BullPaymentPhase.failed ||
         (!showIntro && widget.progress?.refund != null);
@@ -485,8 +506,14 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
                               statusTag: widget.statusTag,
                               descriptor: widget.descriptor,
                               framed: true,
-                              onImpact: HapticFeedback.mediumImpact,
-                              onDone: widget.onDone,
+                              onImpact: () {
+                                unawaited(HapticFeedback.mediumImpact());
+                                _releaseStatus();
+                              },
+                              onDone: () {
+                                _releaseStatus();
+                                widget.onDone();
+                              },
                             ),
                           ),
                           Expanded(
@@ -511,23 +538,10 @@ class _BullPaymentTransitionState extends State<BullPaymentTransition>
                                     ),
                                     const SizedBox(height: 10),
                                   ],
-                                  Semantics(
-                                    label: headline,
+                                  SceneStatus(
+                                    headline,
+                                    color: headlineColor,
                                     header: widget.useStatusCaption,
-                                    liveRegion: true,
-                                    child: ExcludeSemantics(
-                                      child: Text(
-                                        headline.toUpperCase(),
-                                        style: type.display.copyWith(
-                                          fontFamily:
-                                              BullTypography.brandFamily,
-                                          height: 1,
-                                          letterSpacing: .4,
-                                          fontWeight: FontWeight.w400,
-                                          color: headlineColor,
-                                        ),
-                                      ),
-                                    ),
                                   ),
                                   if (!masked)
                                     if (widget.statusLine case final line?)

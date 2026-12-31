@@ -74,6 +74,7 @@ TransactionPaymentAnimation? exchangeOrderAnimation(
           status,
           labels,
           instant: payment.canWithdrawInstantly,
+          voucherExpired: payment.isVoucherExpired,
         )
       : _payinCaption(order, status, labels);
   final buy = order is BuyOrder;
@@ -181,6 +182,7 @@ _Caption _buyCaption(
   ExchangeOrderStatus status,
   TransactionsLocalizations labels, {
   required bool instant,
+  required bool voucherExpired,
 }) {
   final lightning = status.scene.wallet == BullExchangeWallet.lightning;
   _Caption payingOut(String details) => _caption(
@@ -215,7 +217,9 @@ _Caption _buyCaption(
       return _caption(
         labels.paymentOrderBought,
         line: labels.coreSwapsStatusAwaitingClaim,
-        details: labels.paymentOrderAwaitingClaimDetails,
+        details: voucherExpired
+            ? labels.paymentOrderVoucherExpiredDetails
+            : labels.paymentOrderAwaitingClaimDetails,
       );
     case ExchangeOrderStage.payjoinSetup:
       return payingOut(labels.paymentOrderBuyPayjoinSetup);

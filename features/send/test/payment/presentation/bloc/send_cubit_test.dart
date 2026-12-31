@@ -968,7 +968,6 @@ void main() {
               openHome: (_) => fail('Unexpected navigation'),
               openCoins: (_, _) => fail('Unexpected navigation'),
               orderUnderReview: (_) => fail('Unexpected order'),
-              successImage: const AssetImage('unused-success'),
               child: const SendView(),
             ),
           ),

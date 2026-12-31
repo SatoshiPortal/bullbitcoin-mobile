@@ -139,7 +139,7 @@ final class StartupProgressController extends ChangeNotifier {
     _finished = completion;
     _success = true;
     notifyListeners();
-    // Allow the 2.585 s finale to finish even if a few frames arrive late.
+    // Allow the 2 s finale to finish even if a few frames arrive late.
     // Bound the wait in case the view goes offstage and misses the callback.
     final future = completion.future.timeout(
       const Duration(seconds: 3),

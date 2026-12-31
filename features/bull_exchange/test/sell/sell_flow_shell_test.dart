@@ -216,6 +216,12 @@ void main() {
     );
   });
 
+  testWidgets('Get paid in shows the balance of the account', (tester) async {
+    await _pump(tester, sellFundedAmountState, showAmounts: true);
+    expect(find.textContaining(r'$950.00'), findsOneWidget);
+    expect(find.textContaining(r'$0.00'), findsNothing);
+  });
+
   testWidgets('the flip button switches the amount unit', (tester) async {
     final handle = tester.ensureSemantics();
     final events = <SellFlowEvent>[];

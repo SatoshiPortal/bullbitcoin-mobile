@@ -121,7 +121,7 @@ OnboardingFeature mountOnboardingRoutes({
                   final bloc = context.read<OnboardingBloc>();
                   await awaitFinale(
                     bloc.waitForSetupAnimation(),
-                    cap: const Duration(milliseconds: 1500),
+                    cap: const Duration(seconds: 5),
                     reduced:
                         MediaQuery.disableAnimationsOf(context) ||
                         MediaQuery.reduceMotionOf(context),

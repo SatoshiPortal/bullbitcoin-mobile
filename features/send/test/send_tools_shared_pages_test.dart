@@ -78,7 +78,6 @@ void main() {
           child: BroadcastSignedTxView(
             createReview: () => throw StateError('No transaction to review'),
             onDone: (_) {},
-            successImage: BullBrandAssets.success,
           ),
         ),
       ),

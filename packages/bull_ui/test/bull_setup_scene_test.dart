@@ -73,8 +73,6 @@ BullWalletSetupScene wallet(int m, [WalletPose pose = WalletPose.creating]) =>
         for (var i = 0; i < m; i++)
           BullSetupAccount(
             id: 'account-$i',
-            label: 'Account ${i + 1}',
-            accent: BullSetupAccent.values[i],
             state: switch (pose) {
               WalletPose.creating when i == m - 1 =>
                 BullSetupAccountState.creating,
@@ -98,8 +96,6 @@ BullWalletSetupScene wallet(int m, [WalletPose pose = WalletPose.creating]) =>
         WalletPose.backupFailure => BullSetupBackupState.failed,
         _ => BullSetupBackupState.none,
       },
-      walletLabel: 'Wallet',
-      backupLabel: 'Backup check',
     );
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -117,38 +113,23 @@ void main() {
     expect(() => wallet(0), throwsAssertionError);
     expect(wallet(4).wallet, isFalse);
   });
-  test(
-    'Setup display values compare by content, including account accents',
-    () {
-      const first = BullSetupAccount(
-        id: 'id',
-        label: 'A',
-        accent: BullSetupAccent.blue,
-        state: BullSetupAccountState.ready,
-      );
-      final same = BullSetupAccount(
-        id: first.id,
-        label: first.label,
-        accent: first.accent,
-        state: first.state,
-      );
-      expect(first, same);
-      expect(first.hashCode, same.hashCode);
-      expect(
-        first,
-        isNot(
-          const BullSetupAccount(
-            id: 'id',
-            label: 'A',
-            accent: BullSetupAccent.teal,
-            state: BullSetupAccountState.ready,
-          ),
-        ),
-      );
-      expect(wallet(2), wallet(2));
-      expect(wallet(2).hashCode, wallet(2).hashCode);
-    },
-  );
+  test('Setup display values compare by content', () {
+    const first = BullSetupAccount(
+      id: 'id',
+      state: BullSetupAccountState.ready,
+    );
+    final same = BullSetupAccount(id: first.id, state: first.state);
+    expect(first, same);
+    expect(first.hashCode, same.hashCode);
+    expect(
+      first,
+      isNot(
+        const BullSetupAccount(id: 'id', state: BullSetupAccountState.creating),
+      ),
+    );
+    expect(wallet(2), wallet(2));
+    expect(wallet(2).hashCode, wallet(2).hashCode);
+  });
   testWidgets('Mismatched network and setup details assert in debug', (
     tester,
   ) async {

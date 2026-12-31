@@ -123,6 +123,31 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
     _ticker = createTicker(_tick);
     _lifecycle = AppLifecycleListener(onStateChange: (_) => _updateActivity());
     if (widget.network == BullPaymentNetwork.exchange) unawaited(_loadMark());
+    final setup = widget.progress?.setup;
+    if (setup is BullWalletSetupScene &&
+        widget.phase == BullPaymentPhase.success) {
+      // Opened once everything is ready: only the end is left to show.
+      _frame.setupBeats.observe(
+        setup,
+        double.negativeInfinity,
+        finished: false,
+      );
+    }
+    _observeSetup();
+  }
+
+  void _observeSetup() {
+    final setup = widget.progress?.setup;
+    if (setup is! BullWalletSetupScene) return;
+    _frame.setupBeats.observe(
+      setup,
+      _frame.time,
+      finished: widget.phase == BullPaymentPhase.success,
+    );
+    // The end waits for the parts that are still moving.
+    if (widget.phase == BullPaymentPhase.success && !_impacted) {
+      _frame.elapsed = _frame.setupBeats.since('end', _frame.time);
+    }
   }
 
   Future<void> _loadMark() async {
@@ -186,7 +211,10 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
       _frame.elapsed = 0;
       _impacted = false;
       _done = false;
+      _observeSetup();
       _updateActivity();
+    } else {
+      _observeSetup();
     }
     if (widget.network != oldWidget.network ||
         widget.direction != oldWidget.direction ||
@@ -397,6 +425,7 @@ class _BullPaymentAnimationState extends State<BullPaymentAnimation>
 class _PaymentFrame extends ChangeNotifier {
   final scenes = PaymentScenes();
   BullSetupScene? previousSetup;
+  final setupBeats = WalletSetupBeats();
   double elapsed = 0;
   double time = 0;
   double roll = 0;
@@ -461,6 +490,7 @@ class _PaymentPainter extends CustomPainter {
       currentFraction: progress?.currentFraction,
       setup: progress?.setup,
       previousSetup: frame.previousSetup,
+      setupBeats: settled ? null : frame.setupBeats,
       exchange: progress?.exchange,
       swapRoute: progress?.swapRoute,
       exchangeMark: mark,

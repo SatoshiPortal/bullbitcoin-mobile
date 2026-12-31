@@ -1141,7 +1141,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 250));
       }
       await tester.pumpAndSettle();
-      expect(find.text('Wallet recovered'), findsOneWidget);
+      expect(find.text('WALLET RECOVERED'), findsOneWidget);
       expect(find.text('Metadata backup is on'), findsOneWidget);
       final rect = tester.getRect(gotIt);
       expect(rect.top, greaterThanOrEqualTo(0));

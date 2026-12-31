@@ -26,6 +26,7 @@
   "broadcastSignedTxPasteHint": "Pegar un PSBT o HEX de transacción",
   "broadcastSignedTxCameraButton": "Cámara",
   "broadcastSignedTxPushTxButton": "PushTx",
+  "broadcastSignedTxSent": "Enviado",
   "broadcastSignedTxDoneButton": "Hecho",
   "broadcastSignedTxNfcTitle": "NFC",
   "coreScreensAmountLabel": "Monto",
