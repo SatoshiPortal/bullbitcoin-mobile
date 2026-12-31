@@ -102,6 +102,8 @@ void main() {
       greaterThan(tester.getBottomLeft(editor).dy),
     );
     // To, then the amount, then the paying wallet.
+    expect(find.byType(BullWalletBadge), findsNothing);
+    expect(find.text('From · Bitcoin'), findsOneWidget);
     expect(
       tester.getTopLeft(editor).dy,
       greaterThan(tester.getBottomLeft(recipient).dy),

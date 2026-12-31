@@ -369,6 +369,82 @@ void main() {
       },
     );
   }
+
+  testWidgets(
+    'Send From row shows network name in caption, picker subtitles, and semantics without badge',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      final amountController = TextEditingController(text: '10000');
+      addTearDown(amountController.dispose);
+
+      Widget buildPage(String walletId) => MaterialApp(
+        theme: testBullThemeData(Brightness.dark),
+        localizationsDelegates: const [
+          SendLocalizations.delegate,
+          ...bullUiLocalizationsDelegates,
+        ],
+        home: SendPaymentPage(
+          recipient: const SizedBox.shrink(),
+          recipientAddress: 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3tq',
+          amount: (
+            canonicalUnit: BitcoinUnit.sats,
+            controller: amountController,
+            currencyCode: 'sats',
+            currencies: const [],
+            isLiquid: walletId == 'lbtc',
+            fixedByRequest: false,
+            focusNode: null,
+            onEntryChanged: null,
+            isMax: false,
+            maxLoading: false,
+            maxAmountSat: null,
+            issue: null,
+          ),
+          unit: BitcoinUnit.sats,
+          onUnitChanged: (_) {},
+          balanceSat: 100000,
+          walletId: walletId,
+          wallets: const [
+            (id: 'btc', label: 'Secure Bitcoin', liquid: false),
+            (id: 'lbtc', label: 'Instant payments', liquid: true),
+          ],
+          onWalletChanged: (_) {},
+          onBack: _noop,
+          onSettings: _noop,
+          onMax: _noop,
+          onContinue: _noop,
+          recipientReady: true,
+          isBusy: false,
+          showMax: true,
+          showSettings: false,
+        ),
+      );
+
+      await tester.pumpWidget(buildPage('btc'));
+      expect(find.byType(BullWalletBadge), findsNothing);
+      expect(find.text('From · Bitcoin'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.byType(BullDropdown<String>)).label,
+        contains('Bitcoin'),
+      );
+
+      await tester.tap(find.text('Secure Bitcoin'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bitcoin'), findsOneWidget);
+      expect(find.text('Liquid'), findsOneWidget);
+      Navigator.of(tester.element(find.text('Liquid'))).pop();
+      await tester.pumpAndSettle();
+
+      await tester.pumpWidget(buildPage('lbtc'));
+      expect(find.byType(BullWalletBadge), findsNothing);
+      expect(find.text('From · Liquid'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.byType(BullDropdown<String>)).label,
+        contains('Liquid'),
+      );
+      semantics.dispose();
+    },
+  );
 }
 
 void _noop() {}

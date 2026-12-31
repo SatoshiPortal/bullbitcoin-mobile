@@ -2743,8 +2743,8 @@ Widget _sendFromRow(BuildContext context, SendState state, {Widget? trailing}) {
   final locked =
       state.usesSelectedInputsOnly || state.selectedBitcoinWallet == null;
   String network({required bool isLiquid}) => isLiquid
-      ? context.loc.exchangeDcaAddressLabelLiquid
-      : context.loc.exchangeDcaAddressLabelBitcoin;
+      ? context.loc.transactionNetworkLiquid
+      : context.loc.transactionNetworkBitcoin;
   final wallets = state.selectableWallets;
   return BullDropdown<String>(
     caption:

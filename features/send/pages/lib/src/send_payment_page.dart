@@ -176,9 +176,8 @@ Widget sendWalletPicker(
   required ValueChanged<String>? onChanged,
 }) {
   final copy = SendLocalizations.of(context);
-  String network({required bool liquid}) => liquid
-      ? copy.exchangeDcaAddressLabelLiquid
-      : copy.exchangeDcaAddressLabelBitcoin;
+  String network({required bool liquid}) =>
+      liquid ? copy.transactionNetworkLiquid : copy.transactionNetworkBitcoin;
   final selected = wallets.where((w) => w.id == value).firstOrNull;
   return BullDropdown<String>(
     caption: selected == null
