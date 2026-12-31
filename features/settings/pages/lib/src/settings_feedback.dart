@@ -44,6 +44,7 @@ Future<bool> confirmSettingsChangeInSheet(
           title: title,
           namesRoute: true,
           body: BullText(message),
+          footerSpacing: BullSpacing.md,
           footer: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -138,6 +139,7 @@ class _ErrorReportingConsent extends StatelessWidget {
         ],
       ],
     ),
+    footerSpacing: BullSpacing.md,
     footer: Row(
       children: [
         Expanded(

@@ -26,6 +26,9 @@ final class BullSheetContent extends StatelessWidget {
   final Widget body;
   final Widget? footer;
 
+  /// Fixed separation above the pinned footer, outside the scrolling body.
+  final double footerSpacing;
+
   /// Whether the title names the enclosing route for assistive technology.
   final bool namesRoute;
 
@@ -44,6 +47,7 @@ final class BullSheetContent extends StatelessWidget {
     required this.title,
     required this.body,
     this.footer,
+    this.footerSpacing = 0,
     this.close,
     this.headerAction,
     this.namesRoute = false,
@@ -104,7 +108,12 @@ final class BullSheetContent extends StatelessWidget {
           ),
           if (footer case final action?)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: BullSpacing.page),
+              padding: EdgeInsets.fromLTRB(
+                BullSpacing.page,
+                footerSpacing,
+                BullSpacing.page,
+                0,
+              ),
               child: action,
             ),
         ],

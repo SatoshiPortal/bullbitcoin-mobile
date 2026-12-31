@@ -45,6 +45,7 @@ class WalletDeletionFailedSheet extends StatelessWidget {
           ),
         ],
       ),
+      footerSpacing: BullSpacing.md,
       footer: BullButton.primary(
         label: loc.walletDeletionFailedOkButton,
         onPressed: () => Navigator.of(context).pop(),

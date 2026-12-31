@@ -115,6 +115,7 @@ final class _NameSheetState extends State<_NameSheet> {
         controller: _controller,
         onChanged: (_) {},
       ),
+      footerSpacing: BullSpacing.md,
       footer: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -146,6 +147,7 @@ final class _DeleteSheet extends StatelessWidget {
       title: l10n.viewDelete,
       namesRoute: true,
       body: Text(l10n.viewDeleteConfirm(name), style: context.bullType.body),
+      footerSpacing: BullSpacing.md,
       footer: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

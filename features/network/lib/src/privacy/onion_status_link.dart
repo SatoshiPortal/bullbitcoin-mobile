@@ -234,6 +234,7 @@ final class _OnionStatusSheet extends StatelessWidget {
             ],
           ],
         ),
+        footerSpacing: BullSpacing.md,
         footer: (torFailed || serverFailed)
             ? BullButton.primary(
                 label: loc.torSettingsRetry,
@@ -437,6 +438,7 @@ final class _EditOnionSheetState extends State<_EditOnionSheet> {
         ],
       ],
     ),
+    footerSpacing: BullSpacing.md,
     footer: BullButton.primary(
       label: context.loc.save,
       onPressed: _saving ? null : _save,

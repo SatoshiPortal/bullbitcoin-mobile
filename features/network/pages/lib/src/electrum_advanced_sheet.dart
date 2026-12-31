@@ -268,6 +268,7 @@ class _ElectrumAdvancedSheetState extends State<ElectrumAdvancedSheet> {
             ],
           ],
         ),
+        footerSpacing: BullSpacing.md,
         footer: Row(
           children: [
             Expanded(

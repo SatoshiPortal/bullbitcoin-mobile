@@ -144,6 +144,7 @@ class LogsDeleteContent extends StatelessWidget {
         message ?? l10n.logsViewerDeleteConfirmation,
         style: context.bullType.body.copyWith(color: context.bull.onSurface),
       ),
+      footerSpacing: BullSpacing.md,
       footer: Row(
         children: [
           Expanded(

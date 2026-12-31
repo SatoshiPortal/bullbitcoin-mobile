@@ -47,6 +47,27 @@ void main() {
     expect(find.byType(BullSheetContent), findsNothing);
   });
 
+  testWidgets('opt-in footer spacing separates the body from the action', (
+    tester,
+  ) async {
+    for (final spacing in [0.0, BullSpacing.md]) {
+      await openSheet(
+        tester,
+        BullSheetContent(
+          title: 'Edit server',
+          body: const Text('Server URL'),
+          footerSpacing: spacing,
+          footer: BullButton.primary(label: 'Save', onPressed: () {}),
+        ),
+      );
+      final body = tester.getRect(find.text('Server URL'));
+      final footer = tester.getRect(find.byType(BullButton));
+      expect(footer.top - body.bottom, closeTo(spacing, 0.01));
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+    }
+  });
+
   testWidgets('honors an explicit close action and tooltip', (tester) async {
     var cancelled = false;
     await openSheet(

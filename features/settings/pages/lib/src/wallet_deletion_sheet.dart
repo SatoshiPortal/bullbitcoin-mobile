@@ -46,6 +46,7 @@ class WalletDeletionSheet extends StatelessWidget {
           ),
         ],
       ),
+      footerSpacing: BullSpacing.md,
       footer: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

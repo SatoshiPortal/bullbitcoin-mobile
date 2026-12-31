@@ -186,9 +186,10 @@ class _Failed extends StatelessWidget {
             ),
             Expanded(
               child: Center(
-                child: Padding(
+                child: SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(
                     horizontal: BullSpacing.xl,
+                    vertical: BullSpacing.md,
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,

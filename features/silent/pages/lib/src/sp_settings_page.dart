@@ -248,6 +248,7 @@ class _SpMinScanAmountSheetState extends State<SpMinScanAmountSheet> {
           ],
         ],
       ),
+      footerSpacing: BullSpacing.md,
       footer: BullButton.primary(
         label: widget.saveLabel,
         uppercase: true,

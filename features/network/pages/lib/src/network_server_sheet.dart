@@ -103,6 +103,7 @@ class NetworkServerForm extends StatelessWidget {
           for (final child in children) ...[const Gap(BullSpacing.xs), child],
         ],
       ),
+      footerSpacing: BullSpacing.md,
       footer: submit,
     ),
   );
