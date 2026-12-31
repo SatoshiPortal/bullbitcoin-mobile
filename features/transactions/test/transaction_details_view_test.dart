@@ -179,6 +179,7 @@ class _AnimationsOn implements PaymentAnimationPreferencesReader {
 class _MockActions {
   static int homes = 0;
   static int exchanges = 0;
+  static int claims = 0;
 
   /// The addresses shown through the app's address viewer.
   static final viewed = <String>[];
@@ -199,6 +200,7 @@ class _MockActions {
     accelerateOrder: (_, _) => const SizedBox.shrink(),
     withdrawInstantly: (_, _) {},
     showReceipt: (_, _) {},
+    claimVoucher: (_, _) async => claims++,
     reviewOrder: (_, _) async {},
     shareIdentifier: shareIdentifier,
     accelerateWalletTransaction: (_, _) {},
@@ -267,6 +269,7 @@ void main() {
     polls = [];
     _MockActions.homes = 0;
     _MockActions.exchanges = 0;
+    _MockActions.claims = 0;
     _MockActions.viewed.clear();
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -1808,6 +1811,35 @@ void main() {
       pending.confirmed(order, payinTxId: 'payin');
       await tester.pump();
       expect(status(), 'You sold bitcoin');
+    });
+
+    testWidgets('a Lightning voucher is claimed from the status and details', (
+      tester,
+    ) async {
+      for (final query in ['', '?view=details']) {
+        await pump(
+          tester,
+          query: query,
+          detailsState: TransactionDetailsState(
+            transaction: Transaction(
+              order: buyOrder(
+                payout: OrderPayoutStatus.awaitingClaim,
+                method: OrderPaymentMethod.lnUrl,
+              ).copyWith(lnUrl: 'LNURL1'),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(seconds: 1));
+        if (query.isEmpty) {
+          expect(tester.widget<BullButton>(button('Claim')).outlined, isFalse);
+          expect(tester.widget<BullButton>(button('Details')).outlined, isTrue);
+        }
+        await tester.tap(button('Claim'));
+        await tester.pump();
+        expect(_MockActions.claims, 1);
+        expect(details.refreshes, 1);
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
     });
 
     group('an expired order', () {

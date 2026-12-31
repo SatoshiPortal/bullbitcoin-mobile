@@ -127,6 +127,7 @@ class _TransactionDetailsBodyState extends State<TransactionDetailsBody> {
       ?widget.payjoinFallback,
       if (order != null) ...[
         ?viewReceiptAction(context, order, actions),
+        ?claimVoucherAction(context, model, actions),
         // An order whose bitcoin is on its way is past cancelling.
         if (!widget.payinUnderway) ?cancelOrderAction(context, model),
         ?askAboutOrderAction(context, order, actions),

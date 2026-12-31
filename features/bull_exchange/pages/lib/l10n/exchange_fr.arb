@@ -923,5 +923,9 @@
   "payRecipientLabel": "Libellé du bénéficiaire",
   "exchangeSeeTradeDetails": "Voir les détails de l’opération",
   "dcaConfirmNetworkBitcoin": "Bitcoin",
-  "dcaConfirmNetworkLiquid": "Liquid"
+  "dcaConfirmNetworkLiquid": "Liquid",
+  "buyClaimTitle": "Réclamez votre bitcoin",
+  "buyClaimScan": "Scannez ce code avec votre portefeuille Lightning ou copiez-le",
+  "buyClaimExpires": "Expire le {date}",
+  "buyClaimCopy": "Copier le code"
 }

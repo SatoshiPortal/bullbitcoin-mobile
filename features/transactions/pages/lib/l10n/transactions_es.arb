@@ -422,5 +422,7 @@
   "paymentOrderKeep": "Conservar orden",
   "paymentOrderCancelTitle": "¿Cancelar tu orden?",
   "paymentOrderCancelBuyMessage": "No se te ha cobrado. Esto no se puede deshacer.",
-  "paymentOrderCancelPayinMessage": "No canceles si ya enviaste el bitcoin. Esto no se puede deshacer."
+  "paymentOrderCancelPayinMessage": "No canceles si ya enviaste el bitcoin. Esto no se puede deshacer.",
+  "paymentOrderClaim": "Reclamar",
+  "paymentOrderVoucherExpiredDetails": "El código para reclamar tu bitcoin venció. Pregúntanos por esta orden."
 }

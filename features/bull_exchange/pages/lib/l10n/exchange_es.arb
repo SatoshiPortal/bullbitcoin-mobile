@@ -923,5 +923,9 @@
   "payRecipientLabel": "Etiqueta del destinatario",
   "exchangeSeeTradeDetails": "Ver detalles de la operación",
   "dcaConfirmNetworkBitcoin": "Bitcoin",
-  "dcaConfirmNetworkLiquid": "Liquid"
+  "dcaConfirmNetworkLiquid": "Liquid",
+  "buyClaimTitle": "Reclama tu bitcoin",
+  "buyClaimScan": "Escanea este código con tu billetera Lightning o cópialo",
+  "buyClaimExpires": "Vence: {date}",
+  "buyClaimCopy": "Copiar código"
 }

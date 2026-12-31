@@ -1785,5 +1785,13 @@
   "paymentOrderCancelPayinMessage": "Don’t cancel if you’ve already sent the bitcoin. This can’t be undone.",
   "@paymentOrderCancelPayinMessage": {
     "description": "Asked before a sell or pay order is cancelled"
+  },
+  "paymentOrderClaim": "Claim",
+  "@paymentOrderClaim": {
+    "description": "Button: open the code a Lightning voucher is claimed with"
+  },
+  "paymentOrderVoucherExpiredDetails": "The code to claim your bitcoin has expired. Ask us about this order.",
+  "@paymentOrderVoucherExpiredDetails": {
+    "description": "Under Awaiting claim, once the Lightning voucher expired"
   }
 }

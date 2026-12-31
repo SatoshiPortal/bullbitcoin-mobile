@@ -62,6 +62,8 @@ TransactionDetailsAction? exchangeOrderAction(
       return _canReview(transaction, order)
           ? _reviewAction(context, order, actions)
           : null;
+    case ExchangeOrderStage.awaitingClaim:
+      return claimVoucherAction(context, model, actions);
     case ExchangeOrderStage.expired:
       if (model.state.failure is TransactionOrderNotRefreshableFailure) {
         return cancelOrderAction(context, model);
@@ -70,7 +72,6 @@ TransactionDetailsAction? exchangeOrderAction(
           ? _refreshAction(context, model, actions)
           : null;
     case null ||
-        ExchangeOrderStage.awaitingClaim ||
         ExchangeOrderStage.payoutDelayed ||
         ExchangeOrderStage.payoutFailed ||
         ExchangeOrderStage.paymentFailed ||
@@ -142,6 +143,25 @@ Future<void> _review(
   final cubit = context.read<TransactionDetailsCubit>();
   await actions.reviewOrder(context, order);
   if (!cubit.isClosed) await cubit.refresh();
+}
+
+/// Opens the code a Lightning wallet claims the bitcoin with. The details load
+/// again on the way back: it may have been claimed.
+TransactionDetailsAction? claimVoucherAction(
+  BuildContext context,
+  TransactionDetailsModel model,
+  TransactionUiActions actions,
+) {
+  final order = model.transaction?.order;
+  if (order is! BuyOrder || !model.payment.canClaimVoucher) return null;
+  return (
+    kind: .claim,
+    onPressed: () async {
+      final cubit = context.read<TransactionDetailsCubit>();
+      await actions.claimVoucher(context, order);
+      if (!cubit.isClosed) await cubit.refresh();
+    },
+  );
 }
 
 /// Whether the app can still take [order] through: a buy from a fiat balance,
