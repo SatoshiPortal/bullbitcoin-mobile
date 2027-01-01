@@ -335,7 +335,7 @@ final class ArkSnapshot {
       final at = payout.createdAt;
       final older = at == null
           ? -1
-          : shown.indexWhere((m) => m.createdAt?.isBefore(at) ?? false);
+          : shown.indexWhere((m) => !(m.createdAt?.isAfter(at) ?? true));
       shown.insert(older < 0 ? shown.length : older, payout);
     }
     return shown;
@@ -410,10 +410,22 @@ final class ArkSnapshot {
         },
         direction: ArkMovementDirection.outgoing,
         amount: v.amount,
-        createdAt: v.payoutAt,
+        createdAt: _notBeforeArrival(v),
         inputVtxoIds: [v.id],
       );
     }
+  }
+
+  /// [ArkVtxo.payoutAt] is worked out from block heights: blocks faster than usual would put it before the VTXO was received.
+  DateTime? _notBeforeArrival(ArkVtxo vtxo) {
+    final at = vtxo.payoutAt;
+    if (at == null) return null;
+    for (final m in movements) {
+      if (!m.outputVtxoIds.contains(vtxo.id)) continue;
+      final arrival = m.completedAt ?? m.createdAt;
+      if (arrival != null && arrival.isAfter(at)) return arrival;
+    }
+    return at;
   }
 
   bool get vtxoInventoryComplete =>

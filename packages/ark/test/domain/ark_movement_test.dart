@@ -196,6 +196,42 @@ void main() {
     expect(snapshot.movements.length, 2);
   });
 
+  test('a payout is never shown before its VTXO was received', () {
+    final received = DateTime.utc(2026, 11, 16, 12);
+    final snapshot = ArkSnapshot(
+      account: ArkAccountId(
+        parent: Fingerprint('12345678'),
+        network: BitcoinNetwork.regtest,
+        serverIdentity: 'test-server',
+      ),
+      revision: 1,
+      observedAt: received.add(const Duration(hours: 1)),
+      vtxos: [
+        ArkVtxo(
+          id: 'quick',
+          amount: Sats.fromInt(1000),
+          expiryHeight: 300,
+          state: ArkVtxoState.spent,
+          payout: ArkExpiryPayout.paid,
+          payoutAt: received.subtract(const Duration(minutes: 46)),
+        ),
+      ],
+      movements: [
+        ArkMovement(
+          id: 'receipt',
+          kind: ArkMovementKind.payment,
+          status: ArkMovementStatus.successful,
+          createdAt: received,
+          outputVtxoIds: const ['quick'],
+        ),
+      ],
+    );
+    final [payout, receipt] = snapshot.shownMovements;
+    expect(payout.kind, ArkMovementKind.expiryPayout);
+    expect(payout.createdAt, received);
+    expect(receipt.id, 'receipt');
+  });
+
   test('a failed Board that moved nothing is unfunded', () {
     expect(movement(amount: Sats.zero).isUnfundedBoard, true);
   });
