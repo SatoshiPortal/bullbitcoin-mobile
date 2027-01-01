@@ -56,6 +56,9 @@ final class ArkMaintenance {
   /// Moves a large balance to Bitcoin; foreground only.
   final ArkAutoswapHost? _autoswapHost;
 
+  /// Names the transaction that claims an emergency exit's funds, for the wallet it pays; foreground only.
+  final Future<void> Function(ArkAccountId account, String txid)? _labelClaim;
+
   ArkMaintenance({
     required ArkClient client,
     required this.reminders,
@@ -65,6 +68,7 @@ final class ArkMaintenance {
     this._exitFunding,
     this._payoutDestination,
     this._autoswapHost,
+    this._labelClaim,
   }) : _repository = ArkRepositoryImpl(client);
 
   RunArkBackgroundUsecase get _renew => RunArkBackgroundUsecase(
@@ -141,6 +145,14 @@ final class ArkMaintenance {
       _repository,
       budget,
     ).execute(account);
+    if (claims case Ok(:final value)) {
+      // The wallet the funds arrive in only shows a payment received: say where it comes from. Best effort, the claim is sent.
+      for (final operation in value) {
+        if (operation.claimRecovery case final claim?) {
+          await _labelClaim?.call(account, claim.txid);
+        }
+      }
+    }
     if (progress case Err(:final failure)) return Err(failure);
     return switch (claims) {
       Ok() => const Ok(null),

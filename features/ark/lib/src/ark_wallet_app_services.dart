@@ -36,6 +36,12 @@ ArkAppServices arkWalletAppServices(
     String? transactionId,
   })?
   labelExitFee,
+  Future<Result<void, ArkFailure>> Function(
+    String walletId, {
+    String? address,
+    String? transactionId,
+  })?
+  labelExit,
   Widget? confirmIcon,
   void Function(BuildContext context)? onHome,
   void Function(BuildContext context)? onBoard,
@@ -74,6 +80,7 @@ ArkAppServices arkWalletAppServices(
   ),
   labelExpiryPayout: labelExpiryPayout,
   labelAutoswap: labelAutoswap,
+  labelExit: labelExit,
   bitcoinWallets: () async => switch (await locator<WalletInventory>()
       .walletsForNetwork(BitcoinNetwork.regtest)) {
     Err() => const Err(ArkFeatureStorageFailure()),

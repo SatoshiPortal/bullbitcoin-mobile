@@ -607,6 +607,7 @@ Future<void> _setupArkRegtestProfile() async {
       labelExpiryPayout: _arkLabeller(LabelSystem.arkExpiryPayout),
       labelAutoswap: _arkLabeller(LabelSystem.arkAutoswap),
       labelExitFee: _arkLabeller(LabelSystem.arkExitFee),
+      labelExit: _arkLabeller(LabelSystem.arkExit),
       confirmIcon: Image.asset(
         Assets.icons.rightArrow.path,
         height: 24,

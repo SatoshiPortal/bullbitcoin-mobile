@@ -36,6 +36,14 @@ final class ArkAppServices {
   })?
   labelAutoswap;
 
+  /// As [labelExpiryPayout], for the transaction that claims an emergency exit's funds.
+  final Future<Result<void, ArkFailure>> Function(
+    String walletId, {
+    String? address,
+    String? transactionId,
+  })?
+  labelExit;
+
   /// The user's Bitcoin wallets an autoswap may go to.
   final Future<Result<List<ArkAutoswapWallet>, ArkFailure>> Function()?
   bitcoinWallets;
@@ -57,6 +65,7 @@ final class ArkAppServices {
     this.exitFees,
     this.labelExpiryPayout,
     this.labelAutoswap,
+    this.labelExit,
     this.bitcoinWallets,
     this.walletName,
     this.confirmIcon,

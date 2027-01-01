@@ -80,6 +80,7 @@ openArkForegroundMaintenance({
   ArkExitFunding? exitFunding,
   ArkBitcoinDestinationPort? payoutDestination,
   ArkAutoswapHost? autoswap,
+  Future<void> Function(ArkAccountId account, String txid)? labelClaim,
 }) async {
   final copy = arkExpiryCopy(locale);
   final initialized = await initializeArkNotifications(locale);
@@ -117,6 +118,7 @@ openArkForegroundMaintenance({
         exitFunding: exitFunding,
         payoutDestination: payoutDestination,
         autoswapHost: autoswap,
+        labelClaim: labelClaim,
       ),
       ready,
     ),

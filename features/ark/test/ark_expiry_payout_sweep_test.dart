@@ -140,14 +140,30 @@ void main() {
   });
 
   group('maintenance', () {
-    ArkMaintenance maintenance({WalletArkBitcoinDestination? payouts}) =>
-        ArkMaintenance(
-          client: client,
-          reminders: Reminders(),
-          accounts: _Accounts(),
-          budget: budget,
-          payoutDestination: payouts,
-        );
+    ArkMaintenance maintenance({
+      WalletArkBitcoinDestination? payouts,
+      Future<void> Function(ArkAccountId account, String txid)? labelClaim,
+    }) => ArkMaintenance(
+      client: client,
+      reminders: Reminders(),
+      accounts: _Accounts(),
+      budget: budget,
+      payoutDestination: payouts,
+      labelClaim: labelClaim,
+    );
+
+    test('the transaction that claims an exit is named', () async {
+      final claim = saved(status: ArkOperationStatus.pending);
+      client.claimed = Ok([claim, saved(summary: false)]);
+      final named = <(ArkAccountId, String)>[];
+      expect(
+        await maintenance(
+          labelClaim: (account, txid) async => named.add((account, txid)),
+        ).runExits(account()),
+        isA<Ok<void, ArkFailure>>(),
+      );
+      expect(named, [(account(), claim.claimRecovery!.txid)]);
+    });
 
     test('the foreground sweeps last, after the pass that records '
         'payouts', () async {

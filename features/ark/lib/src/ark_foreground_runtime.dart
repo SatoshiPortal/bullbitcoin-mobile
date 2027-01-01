@@ -415,6 +415,16 @@ Future<Result<ArkForegroundRuntime, ArkFailure>> openArkForeground(
           _ => null,
         },
         autoswap: autoswap,
+        labelClaim: switch (services.labelExit) {
+          final label? => (account, txid) async {
+            if (await selection.displaySourceWalletId(account) case Ok(
+              :final value,
+            )) {
+              final _ = await label(value, transactionId: txid);
+            }
+          },
+          null => null,
+        },
       );
       if (openedMaintenance case Err(:final failure)) {
         throw _SelectionFailure(failure);
