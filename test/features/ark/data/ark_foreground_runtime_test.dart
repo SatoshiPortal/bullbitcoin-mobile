@@ -15,6 +15,7 @@ import 'package:bull_ark/ark_setup.dart';
 import 'package:bull_ark/ark_notification_setup.dart';
 import 'package:ark/ark.dart' show ArkClient;
 import 'package:bull_ark/bull_ark.dart';
+import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
@@ -108,6 +109,11 @@ class _Preferences implements ArkPreferencesRepository {
     _enabled[account] = enabled;
     return const Ok(null);
   }
+}
+
+class _SwitchedOff extends Fake implements ArkAvailability {
+  @override
+  final effective = ValueNotifier(false);
 }
 
 class _Paths extends PathProviderPlatform {
@@ -590,6 +596,27 @@ void main() {
       boardFunding: () => _Binding().value,
       preferences: _Preferences(),
     );
+
+    test('with Ark switched off app-wide, the wallet settings offer nothing '
+        'and no runtime opens', () async {
+      final binding = _Binding();
+      final subject = ArkForegroundHost(
+        locator,
+        inventory: locator<WalletInventory>(),
+        arkUrl: Uri.parse('http://127.0.0.1:3535'),
+        primaryEsploraUrl: Uri.parse('http://127.0.0.1:3000'),
+        initializeNew: true,
+        boardFunding: () => binding.value,
+        preferences: _Preferences(),
+        availability: _SwitchedOff(),
+        posUrl: Uri.parse('http://127.0.0.1:3781'),
+        posBrand: 'brand',
+      );
+      expect(await subject.lightningChoice(), isNull);
+      expect(await subject.offersLightningAddress(), isFalse);
+      expect(binding.binds, 0);
+      await subject.close();
+    });
 
     test('dashboard observation does not open an absent runtime', () async {
       final binding = _Binding();

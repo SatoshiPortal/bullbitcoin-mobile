@@ -1,3 +1,4 @@
+import 'package:bull_ark/ark_ui.dart' show ArkLightningChoice;
 import 'package:bull_exchange/bull_exchange.dart' show ExchangeAccessBuilder;
 import 'package:exchange/exchange.dart' show Exchange, ExchangeAccess;
 import 'package:flutter_bloc/flutter_bloc.dart' show RepositoryProvider;
@@ -77,6 +78,7 @@ final class SettingsFeature {
     ValueListenable<bool>? dataBackupAvailable,
     Future<String?> Function(String localeName)? readFeeSourceLabel,
     Future<bool> Function()? offersLightningAddress,
+    Future<ArkLightningChoice?> Function()? readLightningChoice,
   }) {
     Widget scoped(Widget child) {
       final availability = dataBackupAvailable;
@@ -124,6 +126,7 @@ final class SettingsFeature {
             ...Settings.walletRoutes(
               readFeeSourceLabel: readFeeSourceLabel,
               offersLightningAddress: offersLightningAddress,
+              readLightningChoice: readLightningChoice,
             ),
             Settings.appSettingsRoute(appSettingsRoutes, settings: settings),
             GoRoute(

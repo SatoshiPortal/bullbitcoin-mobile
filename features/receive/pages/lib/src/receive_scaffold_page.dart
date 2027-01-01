@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../generated/l10n/receive_localizations.dart' show ReceiveLocalizations;
 
 import 'package:bull_ui/bull_ui.dart';
@@ -87,11 +89,15 @@ class ReceiveNetworkPage extends StatefulWidget {
     required this.methods,
     required this.selected,
     required this.onSelected,
+    this.openElsewhere,
   });
 
   final Set<ReceiveNetworkMethod> methods;
   final ReceiveNetworkMethod selected;
   final ValueChanged<ReceiveNetworkMethod> onSelected;
+
+  /// Asked before a tab is selected. True when the method was handled outside these tabs, which then stay as they are.
+  final Future<bool> Function(ReceiveNetworkMethod)? openElsewhere;
 
   @override
   State<ReceiveNetworkPage> createState() => _ReceiveNetworkPageState();
@@ -99,6 +105,22 @@ class ReceiveNetworkPage extends StatefulWidget {
 
 class _ReceiveNetworkPageState extends State<ReceiveNetworkPage> {
   late ReceiveNetworkMethod _selected = widget.selected;
+  bool _opening = false;
+
+  Future<void> _select(ReceiveNetworkMethod method) async {
+    if (widget.openElsewhere case final elsewhere?) {
+      if (_opening) return;
+      _opening = true;
+      try {
+        if (await elsewhere(method)) return;
+      } finally {
+        _opening = false;
+      }
+      if (!mounted) return;
+    }
+    setState(() => _selected = method);
+    widget.onSelected(method);
+  }
 
   @override
   void didUpdateWidget(ReceiveNetworkPage oldWidget) {
@@ -132,9 +154,7 @@ class _ReceiveNetworkPageState extends State<ReceiveNetworkPage> {
         selected: _label(loc, active),
         onSelected: (label) {
           final method = labels[label];
-          if (method == null) return;
-          setState(() => _selected = method);
-          widget.onSelected(method);
+          if (method != null) unawaited(_select(method));
         },
       ),
     );

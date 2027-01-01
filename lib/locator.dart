@@ -2,6 +2,7 @@ import 'dart:io' show File;
 
 import 'package:background_tasks/background_tasks.dart';
 import 'package:transactions/transactions.dart' show Transactions;
+import 'package:bull_ark/ark_ui.dart' show ArkNavigation;
 import 'package:bull_ark/bull_ark.dart' show ArkTransferFacade;
 import 'package:bull_ui/bull_ui.dart' show BullIdentifierShare;
 import 'package:sync/setup.dart'
@@ -702,6 +703,13 @@ class AppLocator {
         openHome: (context) => context.goNamed(WalletRoute.walletHome.name),
         openPayjoinSettings: (context) =>
             context.pushNamed(SettingsRoute.payjoinSettings.routeName),
+        openArkLightning: (context) async {
+          final choice = await locator
+              .maybeGet<ArkForegroundHost>()
+              ?.lightningChoice();
+          if (!context.mounted) return true;
+          return ArkNavigation.receiveLightning(context, choice);
+        },
         orderSwapUnderReview: (order) =>
             OrderSwapUnderReviewCard(orderSwap: order),
       ),

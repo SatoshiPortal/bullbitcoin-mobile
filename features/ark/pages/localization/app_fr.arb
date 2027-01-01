@@ -605,5 +605,10 @@
   "arkCosignersUnmet": "Trop peu de signatures",
   "arkCosignersInvalid": "Preuve invalide",
   "arkCosignersNote": "Sans cette confirmation, vous dépendez du seul serveur Ark pour ces fonds. Vous pouvez les renouveler de nouveau ou les envoyer vers Bitcoin.",
-  "invoiceExpired": "Cette facture a expiré. Demandez une nouvelle facture au destinataire."
+  "invoiceExpired": "Cette facture a expiré. Demandez une nouvelle facture au destinataire.",
+  "arkLightningWalletTitle": "Portefeuille Lightning par défaut",
+  "arkLightningWalletDescription": "Choisissez où arrivent les paiements Lightning que vous recevez. Vous pouvez changer ce choix dans les paramètres du portefeuille.",
+  "arkLightningWalletArk": "Arrive dans votre portefeuille Ark.",
+  "arkLightningWalletLiquidTitle": "Liquid",
+  "arkLightningWalletLiquid": "Arrive dans votre portefeuille Paiements instantanés."
 }

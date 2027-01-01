@@ -155,6 +155,7 @@ class ReceiveRouter {
     required PollReceiveWalletUsecase poll,
     required void Function(BuildContext) openHome,
     required void Function(BuildContext) openPayjoinSettings,
+    Future<bool> Function(BuildContext)? openArkLightning,
     Widget Function(OrderSwapRecord)? orderSwapUnderReview,
   }) => ShellRoute(
     navigatorKey: GlobalKey<NavigatorState>(),
@@ -173,6 +174,7 @@ class ReceiveRouter {
         child: ReceiveScaffold(
           poll: poll,
           openHome: openHome,
+          openArkLightning: openArkLightning,
           wallet: wallet,
           child: _ReceiveNavigationListeners(child: child),
         ),

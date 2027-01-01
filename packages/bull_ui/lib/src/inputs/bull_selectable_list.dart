@@ -12,7 +12,7 @@ class BullSelectableListItem {
     this.iconPath,
     required this.title,
     required this.subtitle1,
-    required this.subtitle2,
+    this.subtitle2,
     required this.value,
     this.isSubtitle2Loading = false,
   });
@@ -26,8 +26,8 @@ class BullSelectableListItem {
   /// First subtitle line.
   final String subtitle1;
 
-  /// Second subtitle line.
-  final String subtitle2;
+  /// Optional second subtitle line.
+  final String? subtitle2;
 
   /// The value returned via `Navigator.pop` when this row is tapped.
   final String value;
@@ -135,18 +135,17 @@ class _BullSelectableRow extends StatelessWidget {
                           item.subtitle1,
                           style: context.bullType.caption,
                         ),
-                        const Gap(2),
-                        if (item.isSubtitle2Loading)
+                        if (item.isSubtitle2Loading) ...[
+                          const Gap(2),
                           const BullShimmerLine(
                             width: 160,
                             height: 12,
                             padding: EdgeInsets.zero,
-                          )
-                        else
-                          BullText(
-                            item.subtitle2,
-                            style: context.bullType.caption,
                           ),
+                        ] else if (item.subtitle2 case final subtitle?) ...[
+                          const Gap(2),
+                          BullText(subtitle, style: context.bullType.caption),
+                        ],
                       ],
                     ),
                   ),

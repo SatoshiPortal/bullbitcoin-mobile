@@ -1,6 +1,11 @@
+import 'dart:async';
+
 import 'package:ark/ark.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:go_router/go_router.dart';
+
+import '../ark_lightning_wallet_sheet.dart';
+import '../domain/ark_lightning_wallet.dart';
 
 export 'ark_transfer_facade.dart'
     show ArkTransferBoardEntry, ArkTransferPaymentEntry;
@@ -25,6 +30,12 @@ final class ArkPaymentEntry {
   const ArkPaymentEntry(this.account, {this.destination = ''});
 }
 
+/// Opens Receive of [account] on its Lightning side.
+final class ArkLightningReceiveEntry {
+  final ArkAccountId account;
+  const ArkLightningReceiveEntry(this.account);
+}
+
 /// A route selector, not recovery authority. The page reads its own journal.
 final class ArkClaimRecoveryEntry {
   final ArkAccountId account;
@@ -38,6 +49,28 @@ abstract final class ArkNavigation {
   /// The page that sets up the wallet's Lightning address, then shows it.
   static Future<void> lightningAddress(BuildContext context) =>
       context.push<void>('/ark/lightning-address');
+
+  /// Receives Lightning in Ark if that is the user's pick, asking the first time. False when the payment belongs in Liquid; a null [choice] means Ark is off.
+  static Future<bool> receiveLightning(
+    BuildContext context,
+    ArkLightningChoice? choice,
+  ) async {
+    if (choice == null) return false;
+    if (!context.mounted) return true;
+    final wallet =
+        choice.wallet ?? await ArkLightningWalletSheet.show(context, choice);
+    if (wallet == ArkLightningWallet.liquid) return false;
+    if (wallet == ArkLightningWallet.ark && context.mounted) {
+      unawaited(
+        context.push(
+          '/ark/receive',
+          extra: ArkLightningReceiveEntry(choice.account),
+        ),
+      );
+    }
+    return true;
+  }
+
   static void account(BuildContext context, ArkAccountId account) =>
       context.push('/ark/account', extra: ArkAccountEntry(account));
   static void exits(BuildContext context, ArkAccountId account) =>

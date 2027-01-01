@@ -37,6 +37,7 @@ import 'domain/usecases/set_payjoin_expire_after_sec_usecase.dart';
 
 import 'dart:async';
 
+import 'package:bull_ark/ark_ui.dart' show ArkLightningChoice;
 import 'package:provider/single_child_widget.dart';
 import 'package:silent/silent.dart';
 import 'package:bull_ark/bull_ark.dart' show ArkAvailability;
@@ -338,6 +339,7 @@ class Settings {
   static List<RouteBase> walletRoutes({
     Future<String?> Function(String localeName)? readFeeSourceLabel,
     Future<bool> Function()? offersLightningAddress,
+    Future<ArkLightningChoice?> Function()? readLightningChoice,
   }) => [
     GoRoute(
       name: SettingsRoute.walletSettings.routeName,
@@ -345,6 +347,7 @@ class Settings {
       builder: (_, _) => WalletSettingsView(
         readFeeSourceLabel: readFeeSourceLabel,
         offersLightningAddress: offersLightningAddress,
+        readLightningChoice: readLightningChoice,
       ),
     ),
     GoRoute(

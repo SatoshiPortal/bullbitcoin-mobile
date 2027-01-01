@@ -18,7 +18,15 @@ import '../presentation/ark_receive_cubit.dart';
 class ArkReceiveView extends StatefulWidget {
   final ArkReceiveCubit cubit;
   final ArkDisplayData? displayData;
-  const ArkReceiveView({super.key, required this.cubit, this.displayData});
+
+  /// Opens on the invoice side instead of the address.
+  final bool lightning;
+  const ArkReceiveView({
+    super.key,
+    required this.cubit,
+    this.displayData,
+    this.lightning = false,
+  });
   @override
   State<ArkReceiveView> createState() => _ArkReceiveViewState();
 }
@@ -28,7 +36,7 @@ class _ArkReceiveViewState extends State<ArkReceiveView> {
 
   /// The typed amount, null while it cannot be requested.
   BigInt? _sats;
-  late bool _lightning = _showsInvoice;
+  late bool _lightning = widget.lightning || _showsInvoice;
   late StreamSubscription<ArkReceiveState> _subscription;
   @override
   void initState() {
@@ -73,7 +81,7 @@ class _ArkReceiveViewState extends State<ArkReceiveView> {
       _subscription = widget.cubit.stream.listen(_changed);
       _amount.clear();
       _sats = null;
-      _lightning = _showsInvoice;
+      _lightning = widget.lightning || _showsInvoice;
       // A new account shows its own address, as when the screen opens.
       WidgetsBinding.instance.addPostFrameCallback((_) => _requestAddress());
     }

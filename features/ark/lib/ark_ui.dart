@@ -1,6 +1,9 @@
 library;
 
 export 'src/public/ark_navigation.dart';
+export 'src/domain/ark_lightning_wallet.dart'
+    show ArkLightningChoice, ArkLightningWallet;
+export 'src/ark_lightning_wallet_sheet.dart' show ArkLightningWalletSheet;
 export 'src/ark_attention.dart';
 export 'src/ark_send_entry_button.dart';
 export 'src/ark_wallet_card.dart' show ArkWalletCard;

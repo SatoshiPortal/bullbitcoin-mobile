@@ -17,6 +17,7 @@ import 'package:bull_ark/bull_ark.dart'
         ArkFailure,
         ArkServiceUnavailableFailure,
         ArkTransferFacade;
+import 'package:bull_ark/src/domain/ark_lightning_wallet.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:bull_ui/bull_ui.dart' show BullFadingLinearProgress;
 import 'package:get_it/get_it.dart';
@@ -278,12 +279,23 @@ final class ArkForegroundHost {
 
   /// Whether the wallet settings offer a Lightning address: only while Ark is on and a server is configured.
   Future<bool> offersLightningAddress() async {
-    if (_posUrl == null || _posBrand == null) return false;
+    if (!isAvailable || _posUrl == null || _posBrand == null) return false;
     return switch (await current()) {
       Ok(value: final runtime) => runtime.feature.offersLightningAddress(
         runtime.account,
       ),
       Err() => false,
+    };
+  }
+
+  /// See [ArkFeature.lightningChoice].
+  Future<ArkLightningChoice?> lightningChoice() async {
+    if (!isAvailable) return null;
+    return switch (await current()) {
+      Ok(value: final runtime) => runtime.feature.lightningChoice(
+        runtime.account,
+      ),
+      Err() => null,
     };
   }
 

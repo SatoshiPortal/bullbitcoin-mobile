@@ -31,6 +31,7 @@ import 'data/ark_board_funding.dart';
 import 'data/ark_exit_notification_setup.dart';
 import 'data/ark_repository_impl.dart';
 import 'data/pos_ark_lightning_address.dart';
+import 'data/shared_preferences_ark_lightning_wallet_repository.dart';
 import 'data/shared_preferences_ark_autoswap_repository.dart';
 
 /// Constructs the wallet-owned Board actor over the runtime's single client.
@@ -468,6 +469,7 @@ Future<Result<ArkForegroundRuntime, ArkFailure>> openArkForeground(
                               throw Exception('Preferences read failed'),
                         ),
               ),
+        lightningWallet: SharedPreferencesArkLightningWalletRepository(),
         paymentAnimations: locator.isRegistered<Preferences>()
             ? locator<Preferences>()
             : null,

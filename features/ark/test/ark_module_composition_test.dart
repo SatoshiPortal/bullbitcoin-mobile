@@ -1,14 +1,16 @@
 import 'dart:async';
 
 import 'package:ark/ark.dart';
-import 'package:ark_pages/ark_pages.dart' show ArkVtxosPage;
+import 'package:ark_pages/ark_pages.dart' show ArkReceivePage, ArkVtxosPage;
 import 'package:bloc/bloc.dart';
-import 'package:bull_ark/ark_ui.dart' show ArkPaymentEntry, ArkAccountEntry;
+import 'package:bull_ark/ark_ui.dart'
+    show ArkAccountEntry, ArkLightningReceiveEntry, ArkPaymentEntry;
 import 'package:bull_ark/ark_ui_setup.dart';
 import 'package:bull_ark/src/ark_exit_start_sheet.dart';
 import 'package:bull_ark/src/ark_renew_sheet.dart';
 import 'package:bull_ark/src/domain/ark_failure.dart';
 import 'package:bull_ark/src/domain/ark_lightning_address.dart';
+import 'package:bull_ark/src/domain/ark_lightning_wallet.dart';
 import 'package:bull_ark/src/domain/repositories/ark_account_registry_repository.dart';
 import 'package:bull_ark/src/presentation/ark_cubit.dart';
 import 'package:bull_ark/src/presentation/ark_next_round_cubit.dart';
@@ -60,6 +62,24 @@ class Registry implements ArkAccountRegistryRepository {
   @override
   Future<Result<List<ArkAccountConfig>, ArkFailure>> list() async =>
       const Ok([]);
+}
+
+class LightningWallets implements ArkLightningWalletRepository {
+  ArkLightningWallet? wallet;
+  bool fails = false;
+  @override
+  Future<Result<ArkLightningWallet?, ArkFailure>> read(
+    ArkAccountId account,
+  ) async => fails ? const Err(ArkFeatureStorageFailure()) : Ok(wallet);
+  @override
+  Future<Result<void, ArkFailure>> save(
+    ArkAccountId account,
+    ArkLightningWallet wallet,
+  ) async {
+    if (fails) return const Err(ArkFeatureStorageFailure());
+    this.wallet = wallet;
+    return const Ok(null);
+  }
 }
 
 class Client extends account_test.Client {
@@ -154,6 +174,7 @@ class Rig {
 
   /// Set before [feature] is first used.
   ArkLightningAddressPort? lightningAddress;
+  final lightningWallet = LightningWallets();
   late final feature = make(config(), client);
   late final routing = ValueNotifier(RoutingConfig(routes: routes(feature)));
   late final router = GoRouter.routingConfig(
@@ -177,6 +198,7 @@ class Rig {
     registry: Registry(),
     onBoard: (_) => boards++,
     lightningAddress: lightningAddress,
+    lightningWallet: lightningWallet,
   );
   List<RouteBase> routes(ArkFeature feature) => [
     for (final route in [
@@ -336,6 +358,37 @@ void main() {
     rig.preferences.enabled = false;
     expect(await rig.feature.offersLightningAddress(account()), isFalse);
     expect(await Rig().feature.offersLightningAddress(account()), isFalse);
+  });
+
+  test('there is a Lightning wallet to pick only while Ark is on', () async {
+    final rig = Rig();
+    final first = await rig.feature.lightningChoice(account());
+    expect(first?.wallet, isNull);
+    await first?.save(ArkLightningWallet.ark);
+    final next = await rig.feature.lightningChoice(account());
+    expect(next?.wallet, ArkLightningWallet.ark);
+
+    rig.lightningWallet.fails = true;
+    expect(await rig.feature.lightningChoice(account()), isNull);
+    rig.lightningWallet.fails = false;
+    rig.preferences.enabled = false;
+    expect(await rig.feature.lightningChoice(account()), isNull);
+  });
+
+  testWidgets('Receive opened for Lightning starts on the invoice side', (
+    tester,
+  ) async {
+    final rig = Rig();
+    await tester.pumpWidget(rig.app());
+    await frame(tester);
+    unawaited(
+      rig.router.push(
+        '/ark/receive',
+        extra: ArkLightningReceiveEntry(account()),
+      ),
+    );
+    await frame(tester);
+    expect(page<ArkReceivePage>(tester).lightning, isTrue);
   });
 
   testWidgets('dashboard account selector opens only the captured account', (

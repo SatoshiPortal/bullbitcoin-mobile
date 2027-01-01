@@ -2200,5 +2200,25 @@
     "description": "VTXO details: explains a missing co-signer confirmation"
   },
   "invoiceExpired": "This invoice is expired. Ask the recipient for a new invoice.",
-  "@invoiceExpired": {}
+  "@invoiceExpired": {},
+  "arkLightningWalletTitle": "Default Lightning wallet",
+  "@arkLightningWalletTitle": {
+    "description": "Settings row and sheet title: the wallet that receives Lightning payments"
+  },
+  "arkLightningWalletDescription": "Choose where the Lightning payments you receive arrive. You can change this in the wallet settings.",
+  "@arkLightningWalletDescription": {
+    "description": "Default Lightning wallet sheet: explanation under the title"
+  },
+  "arkLightningWalletArk": "Arrives in your Ark wallet.",
+  "@arkLightningWalletArk": {
+    "description": "Default Lightning wallet sheet: line under the Ark option"
+  },
+  "arkLightningWalletLiquidTitle": "Liquid",
+  "@arkLightningWalletLiquidTitle": {
+    "description": "Default Lightning wallet sheet and settings row: the Liquid option"
+  },
+  "arkLightningWalletLiquid": "Arrives in your Instant payments wallet.",
+  "@arkLightningWalletLiquid": {
+    "description": "Default Lightning wallet sheet: line under the Liquid option"
+  }
 }

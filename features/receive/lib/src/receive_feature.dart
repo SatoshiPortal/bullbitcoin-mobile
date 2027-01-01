@@ -58,6 +58,7 @@ final class ReceiveFeature {
     required SetReceivePayjoinEnabled setPayjoinEnabled,
     required void Function(BuildContext) openHome,
     required void Function(BuildContext) openPayjoinSettings,
+    Future<bool> Function(BuildContext)? openArkLightning,
     required Widget Function(OrderSwapRecord) orderSwapUnderReview,
   }) {
     locator.registerFactory<PollReceiveWalletUsecase>(
@@ -168,6 +169,7 @@ final class ReceiveFeature {
         poll: locator<PollReceiveWalletUsecase>(),
         openHome: openHome,
         openPayjoinSettings: openPayjoinSettings,
+        openArkLightning: openArkLightning,
         orderSwapUnderReview: orderSwapUnderReview,
       ),
     );

@@ -1,8 +1,14 @@
+import 'package:ark/ark.dart' show ArkAccountId;
+import 'package:ark_pages/ark_pages.dart' show ArkLocalizations;
+import 'package:bull_ark/ark_ui.dart'
+    show ArkLightningChoice, ArkLightningWallet;
+
 import 'dart:async';
 
 import 'package:go_router/go_router.dart';
 import 'package:preferences/preferences.dart';
-import 'package:primitives/primitives.dart' show BitcoinUnit;
+import 'package:primitives/primitives.dart'
+    show BitcoinNetwork, BitcoinUnit, Fingerprint;
 import 'package:settings/testing.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
@@ -154,6 +160,63 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Mempool'), findsNothing);
       expect(find.text('Electrum'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'the Default Lightning wallet row shows the pick and changes it',
+    (tester) async {
+      when(() => settingsCubit.state).thenReturn(_settingsState());
+      final account = ArkAccountId(
+        parent: Fingerprint('00112233'),
+        network: BitcoinNetwork.regtest,
+        serverIdentity: 'https://ark.example',
+      );
+      ArkLightningWallet? picked;
+      Future<void> open({required bool ark}) async {
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.themeData(AppThemeType.light),
+            localizationsDelegates: [
+              ...settingsTestLocalizationsDelegates,
+              ArkLocalizations.delegate,
+            ],
+            supportedLocales: SettingsLocalizations.supportedLocales,
+            home: BlocProvider<SettingsCubit>.value(
+              value: settingsCubit,
+              child: WalletSettingsView(
+                readLightningChoice: () async => ark
+                    ? ArkLightningChoice(
+                        account,
+                        picked,
+                        save: (wallet) async => picked = wallet,
+                      )
+                    : null,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await open(ark: false);
+      expect(find.text('Default Lightning wallet'), findsNothing);
+
+      await open(ark: true);
+      expect(find.text('Ark'), findsNothing);
+      expect(find.text('Liquid'), findsNothing);
+      for (final (name, wallet) in [
+        ('Ark', ArkLightningWallet.ark),
+        ('Liquid', ArkLightningWallet.liquid),
+      ]) {
+        await tester.tap(find.text('Default Lightning wallet'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(name).last);
+        await tester.pumpAndSettle();
+        expect(picked, wallet);
+        expect(find.text(name), findsOneWidget);
+      }
     },
   );
 

@@ -554,6 +554,8 @@ class AppRouter {
           offersLightningAddress: () async =>
               locator.isRegistered<ArkForegroundHost>() &&
               await locator<ArkForegroundHost>().offersLightningAddress(),
+          readLightningChoice: () async =>
+              locator.maybeGet<ArkForegroundHost>()?.lightningChoice(),
           dataBackupAvailable: locator.isRegistered<BackupMetadataFeature>()
               ? locator<BackupMetadataFeature>().availability
               : null,

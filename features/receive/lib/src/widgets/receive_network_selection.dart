@@ -8,10 +8,18 @@ import 'package:receive_pages/receive_pages.dart'
     show ReceiveNetworkMethod, ReceiveNetworkPage;
 
 class ReceiveNetworkSelection extends StatelessWidget {
-  const ReceiveNetworkSelection({super.key, this.wallet, this.network});
+  const ReceiveNetworkSelection({
+    super.key,
+    this.wallet,
+    this.network,
+    this.openArkLightning,
+  });
 
   final ReceiveWallet? wallet;
   final primitives.Network? network;
+
+  /// Receives a Lightning payment in Ark; false when it belongs in Liquid.
+  final Future<bool> Function(BuildContext)? openArkLightning;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +34,14 @@ class ReceiveNetworkSelection extends StatelessWidget {
     final defaultNetwork =
         wallet?.defaultReceiveNetwork ?? ReceiveNetworkType.bitcoin;
 
+    // Receive opened from one wallet stays with that wallet.
+    final openArk = wallet == null ? openArkLightning : null;
     return ReceiveNetworkPage(
+      openElsewhere: openArk == null
+          ? null
+          : (method) async =>
+                method == ReceiveNetworkMethod.lightning &&
+                await openArk(context),
       methods: {for (final type in availableNetworks) _method(type)},
       selected: _method(defaultNetwork),
       onSelected: (method) => switch (method) {

@@ -29,11 +29,13 @@ class ReceiveScaffold extends StatelessWidget {
     required this.child,
     required this.poll,
     required this.openHome,
+    this.openArkLightning,
     this.wallet,
   });
 
   final Widget child;
   final void Function(BuildContext) openHome;
+  final Future<bool> Function(BuildContext)? openArkLightning;
   final ReceiveWallet? wallet;
   final PollReceiveWalletUsecase poll;
 
@@ -117,6 +119,7 @@ class ReceiveScaffold extends StatelessWidget {
         networkSelection: ReceiveNetworkSelection(
           wallet: selectionWallet,
           network: selectedWallet?.network,
+          openArkLightning: openArkLightning,
         ),
         child: child,
       ),

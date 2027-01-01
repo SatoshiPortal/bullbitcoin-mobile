@@ -67,6 +67,7 @@ dependencies:
   wallet_import:
 
 dev_dependencies:
+  ark:
   bloc_test: ^10.0.0
   build_runner: ^2.10.4
   drift: ^2.35.4

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:ark/ark.dart';
 import 'package:ark_pages/ark_pages.dart';
 import 'package:bloc/bloc.dart';
+import 'package:bull_logger/bull_logger.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter/widgets.dart' show StreamBuilder;
 import 'package:go_router/go_router.dart';
@@ -27,6 +28,7 @@ import '../domain/ark_provisioning_port.dart';
 import '../domain/repositories/ark_account_registry_repository.dart';
 import '../domain/ark_autoswap_settings.dart' show ArkAutoswapWallet;
 import '../domain/ark_lightning_address.dart';
+import '../domain/ark_lightning_wallet.dart';
 import '../domain/repositories/ark_autoswap_repository.dart';
 import '../domain/usecases/confirm_ark_board_usecase.dart';
 import '../domain/usecases/confirm_ark_operation_usecase.dart';
@@ -139,6 +141,7 @@ final class ArkFeature {
   final Future<Result<List<ArkAutoswapWallet>, ArkFailure>> Function()?
   _autoswapWallets;
   final ArkLightningAddressPort? _lightningAddress;
+  final ArkLightningWalletRepository? _lightningWallet;
 
   /// Returns to the app's home; without it, a finished flow just closes.
   final void Function(BuildContext context)? _onHome;
@@ -186,6 +189,7 @@ final class ArkFeature {
     this._autoswap,
     this._autoswapWallets,
     this._lightningAddress,
+    this._lightningWallet,
     PaymentAnimationPreferencesReader? paymentAnimations,
   }) : _readPaymentAnimations = paymentAnimations == null
            ? null
@@ -234,6 +238,28 @@ final class ArkFeature {
       Ok(:final value) => value,
       Err() => false,
     };
+  }
+
+  /// The user's pick of Lightning wallet, or null while there is none to make: Ark is off or its settings cannot be read.
+  Future<ArkLightningChoice?> lightningChoice(ArkAccountId account) async {
+    final wallets = _lightningWallet;
+    if (!_active || wallets == null) return null;
+    if (await facade.isEnabled(account) case Ok(value: true)) {
+      return switch (await wallets.read(account)) {
+        Ok(:final value) => ArkLightningChoice(
+          account,
+          value,
+          save: (wallet) async {
+            // An unsaved pick still holds for this payment; the next one asks again.
+            if (await wallets.save(account, wallet) case Err(:final failure)) {
+              log.warning('Lightning wallet not saved: ${failure.runtimeType}');
+            }
+          },
+        ),
+        Err() => null,
+      };
+    }
+    return null;
   }
 
   /// UI invalidation, not revocation of facade references or backend effects.
@@ -355,6 +381,9 @@ class _ArkViewState extends State<_ArkView> {
               entry.amount.value <= BigInt.from(2100000000000000),
         final ArkAccountEntry entry =>
           widget.kind == _Kind.account &&
+              entry.account == widget.feature._config.id,
+        final ArkLightningReceiveEntry entry =>
+          widget.kind == _Kind.receive &&
               entry.account == widget.feature._config.id,
         final ArkExitsEntry entry =>
           widget.kind == _Kind.exits &&
@@ -957,7 +986,11 @@ class _ArkViewState extends State<_ArkView> {
           widget.feature._config.id,
           renew: false,
         ),
-        child: ArkReceiveView(cubit: owner, displayData: displayData),
+        child: ArkReceiveView(
+          cubit: owner,
+          displayData: displayData,
+          lightning: widget.entry is ArkLightningReceiveEntry,
+        ),
       ),
       ArkBoardCubit() => ArkBoardView(
         cubit: owner,
