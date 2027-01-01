@@ -104,6 +104,8 @@ Map<String, Object?> movementToJson(ArkMovement v) => {
   'completedAt': v.completedAt?.toIso8601String(),
   'inputs': v.inputVtxoIds,
   'outputs': v.outputVtxoIds,
+  'paymentHash': v.paymentHash,
+  'paymentPreimage': v.paymentPreimage,
 };
 ArkMovement movementFromJson(Map<String, Object?> m) => _decode(
   () => ArkMovement(
@@ -129,6 +131,8 @@ ArkMovement movementFromJson(Map<String, Object?> m) => _decode(
         : DateTime.parse(m['completedAt'] as String),
     inputVtxoIds: strings(m['inputs']),
     outputVtxoIds: strings(m['outputs']),
+    paymentHash: m['paymentHash'] as String?,
+    paymentPreimage: m['paymentPreimage'] as String?,
   ),
 );
 Map<String, Object?> serverToJson(ArkServerInfo v) => {

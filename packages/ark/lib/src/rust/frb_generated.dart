@@ -2940,8 +2940,8 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   ScuttleMovement dco_decode_scuttle_movement(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 16)
-      throw Exception('unexpected arr length: expect 16 but see ${arr.length}');
+    if (arr.length != 19)
+      throw Exception('unexpected arr length: expect 19 but see ${arr.length}');
     return ScuttleMovement(
       id: dco_decode_u_32(arr[0]),
       subsystem: dco_decode_String(arr[1]),
@@ -2955,10 +2955,13 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
       completedAt: dco_decode_opt_box_autoadd_i_64(arr[9]),
       offboardTxid: dco_decode_opt_String(arr[10]),
       sentTo: dco_decode_opt_String(arr[11]),
-      boardTxid: dco_decode_opt_String(arr[12]),
-      boardNetworkFeeSats: dco_decode_opt_box_autoadd_u_64(arr[13]),
-      inputVtxoIds: dco_decode_list_String(arr[14]),
-      outputVtxoIds: dco_decode_list_String(arr[15]),
+      receivedOn: dco_decode_opt_String(arr[12]),
+      paymentHash: dco_decode_opt_String(arr[13]),
+      paymentPreimage: dco_decode_opt_String(arr[14]),
+      boardTxid: dco_decode_opt_String(arr[15]),
+      boardNetworkFeeSats: dco_decode_opt_box_autoadd_u_64(arr[16]),
+      inputVtxoIds: dco_decode_list_String(arr[17]),
+      outputVtxoIds: dco_decode_list_String(arr[18]),
     );
   }
 
@@ -3918,6 +3921,9 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     var var_completedAt = sse_decode_opt_box_autoadd_i_64(deserializer);
     var var_offboardTxid = sse_decode_opt_String(deserializer);
     var var_sentTo = sse_decode_opt_String(deserializer);
+    var var_receivedOn = sse_decode_opt_String(deserializer);
+    var var_paymentHash = sse_decode_opt_String(deserializer);
+    var var_paymentPreimage = sse_decode_opt_String(deserializer);
     var var_boardTxid = sse_decode_opt_String(deserializer);
     var var_boardNetworkFeeSats = sse_decode_opt_box_autoadd_u_64(deserializer);
     var var_inputVtxoIds = sse_decode_list_String(deserializer);
@@ -3935,6 +3941,9 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
       completedAt: var_completedAt,
       offboardTxid: var_offboardTxid,
       sentTo: var_sentTo,
+      receivedOn: var_receivedOn,
+      paymentHash: var_paymentHash,
+      paymentPreimage: var_paymentPreimage,
       boardTxid: var_boardTxid,
       boardNetworkFeeSats: var_boardNetworkFeeSats,
       inputVtxoIds: var_inputVtxoIds,
@@ -5017,6 +5026,9 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     sse_encode_opt_box_autoadd_i_64(self.completedAt, serializer);
     sse_encode_opt_String(self.offboardTxid, serializer);
     sse_encode_opt_String(self.sentTo, serializer);
+    sse_encode_opt_String(self.receivedOn, serializer);
+    sse_encode_opt_String(self.paymentHash, serializer);
+    sse_encode_opt_String(self.paymentPreimage, serializer);
     sse_encode_opt_String(self.boardTxid, serializer);
     sse_encode_opt_box_autoadd_u_64(self.boardNetworkFeeSats, serializer);
     sse_encode_list_String(self.inputVtxoIds, serializer);

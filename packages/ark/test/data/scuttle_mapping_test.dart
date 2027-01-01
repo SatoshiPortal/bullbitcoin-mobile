@@ -18,6 +18,9 @@ ScuttleMovement _movement({
   int? completedAt,
   String? offboardTxid,
   String? sentTo,
+  String? receivedOn,
+  String? paymentHash,
+  String? paymentPreimage,
   String? boardTxid,
   int? boardNetworkFee,
   List<String> inputs = const [],
@@ -35,6 +38,9 @@ ScuttleMovement _movement({
   completedAt: completedAt,
   offboardTxid: offboardTxid,
   sentTo: sentTo,
+  receivedOn: receivedOn,
+  paymentHash: paymentHash,
+  paymentPreimage: paymentPreimage,
   boardTxid: boardTxid,
   boardNetworkFeeSats: boardNetworkFee == null
       ? null
@@ -120,6 +126,24 @@ void main() {
       }
     },
   );
+
+  test('a Lightning receive keeps its invoice, hash and preimage', () {
+    final projected = projectScuttleMovement(
+      _movement(
+        subsystem: 'bark.lightning_receive',
+        kind: 'receive',
+        effective: 2000,
+        fee: 0,
+        receivedOn: 'lnbcrt20u1invoice',
+        paymentHash: 'hash',
+        paymentPreimage: 'preimage',
+      ),
+    );
+    final reread = movementFromJson(movementToJson(projected));
+    expect(reread.kind, ArkMovementKind.lightningReceive);
+    expect(reread.receivedOn, ['lnbcrt20u1invoice']);
+    expect((reread.paymentHash, reread.paymentPreimage), ('hash', 'preimage'));
+  });
 
   test('signed effective amounts survive projection and persistence', () {
     for (final (subsystem, amount, expected) in [

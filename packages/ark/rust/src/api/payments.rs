@@ -136,6 +136,11 @@ pub struct ScuttleMovement {
     pub offboard_txid: Option<String>,
     /// Who was paid, as the user gave it: an address, an invoice or an Ark address. None when nobody was, or more than one.
     pub sent_to: Option<String>,
+    /// Where the funds arrived, as the user gave it out: an invoice or an Ark address. None when nowhere, or more than one.
+    pub received_on: Option<String>,
+    /// The hash of a Lightning payment, and its preimage once the wallet holds it.
+    pub payment_hash: Option<String>,
+    pub payment_preimage: Option<String>,
     /// The bitcoin transaction that funded a board, and the network fee it paid.
     pub board_txid: Option<String>,
     pub board_network_fee_sats: Option<u64>,
@@ -688,6 +693,23 @@ fn unix_secs(time: SystemTime) -> Result<u64, String> {
         .map_err(|_| "Invalid round time".into())
 }
 
+/// A 32-byte fact of a Lightning payment, as the wallet recorded it.
+#[frb(ignore)]
+fn lightning_fact(movement: &Movement, key: &str) -> Option<String> {
+    if !matches!(
+        movement.subsystem.name.as_str(),
+        "bark.lightning_send" | "bark.lightning_receive"
+    ) {
+        return None;
+    }
+    movement
+        .metadata
+        .get(key)
+        .and_then(|value| value.as_str())
+        .filter(|hex| hex.len() == 64 && hex.bytes().all(|b| b.is_ascii_hexdigit()))
+        .map(str::to_owned)
+}
+
 #[frb(ignore)]
 fn project_movement(movement: &Movement) -> ScuttleMovement {
     ScuttleMovement {
@@ -719,6 +741,21 @@ fn project_movement(movement: &Movement) -> ScuttleMovement {
             ("bark.offboard" | "bark.arkoor" | "bark.lightning_send", [recipient]) => {
                 Some(recipient.destination.value_string())
             }
+            _ => None,
+        },
+        received_on: match (
+            movement.subsystem.name.as_str(),
+            movement.received_on.as_slice(),
+        ) {
+            ("bark.arkoor" | "bark.lightning_receive", [place]) => {
+                Some(place.destination.value_string())
+            }
+            _ => None,
+        },
+        payment_hash: lightning_fact(movement, "payment_hash"),
+        // Until a payment settles, its preimage is a secret.
+        payment_preimage: match movement.status {
+            MovementStatus::Successful => lightning_fact(movement, "payment_preimage"),
             _ => None,
         },
         board_txid: movement
@@ -792,6 +829,61 @@ mod tests {
                 Amount::from_sat(7000),
             )];
             assert_eq!(project_movement(&movement).sent_to.as_deref(), expected);
+        }
+    }
+
+    #[test]
+    fn a_lightning_payment_carries_its_hash_preimage_and_where_it_arrived() {
+        use bark::movement::{MovementDestination, MovementId, MovementSubsystem};
+
+        let destination = bitcoin::Address::from_str(ADDRESS)
+            .unwrap()
+            .require_network(bitcoin::Network::Regtest)
+            .unwrap();
+        let hash = "ab".repeat(32);
+        for (name, lightning, arrives) in [
+            ("bark.lightning_receive", true, true),
+            ("bark.lightning_send", true, false),
+            ("bark.arkoor", false, true),
+            ("bark.round", false, false),
+        ] {
+            let subsystem = MovementSubsystem {
+                name: name.into(),
+                kind: "receive".into(),
+            };
+            let mut movement = Movement::new(
+                MovementId(1),
+                MovementStatus::Successful,
+                &subsystem,
+                UNIX_EPOCH.try_into().unwrap(),
+            );
+            movement
+                .metadata
+                .insert("payment_hash".into(), hash.clone().into());
+            // Not 32 bytes of hex: never shown as a preimage.
+            movement
+                .metadata
+                .insert("payment_preimage".into(), "pending".into());
+            movement.received_on = vec![MovementDestination::bitcoin(
+                destination.clone(),
+                Amount::from_sat(7000),
+            )];
+            let projected = project_movement(&movement);
+            assert_eq!(projected.payment_hash, lightning.then(|| hash.clone()));
+            assert_eq!(projected.payment_preimage, None);
+            assert_eq!(projected.received_on.as_deref(), arrives.then_some(ADDRESS));
+
+            // A settled payment shows its preimage; one still pending keeps it.
+            let preimage = "cd".repeat(32);
+            movement
+                .metadata
+                .insert("payment_preimage".into(), preimage.clone().into());
+            assert_eq!(
+                project_movement(&movement).payment_preimage,
+                lightning.then(|| preimage.clone())
+            );
+            movement.status = MovementStatus::Pending;
+            assert_eq!(project_movement(&movement).payment_preimage, None);
         }
     }
 

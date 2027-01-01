@@ -3584,6 +3584,9 @@ impl SseDecode for crate::api::payments::ScuttleMovement {
         let mut var_completedAt = <Option<i64>>::sse_decode(deserializer);
         let mut var_offboardTxid = <Option<String>>::sse_decode(deserializer);
         let mut var_sentTo = <Option<String>>::sse_decode(deserializer);
+        let mut var_receivedOn = <Option<String>>::sse_decode(deserializer);
+        let mut var_paymentHash = <Option<String>>::sse_decode(deserializer);
+        let mut var_paymentPreimage = <Option<String>>::sse_decode(deserializer);
         let mut var_boardTxid = <Option<String>>::sse_decode(deserializer);
         let mut var_boardNetworkFeeSats = <Option<u64>>::sse_decode(deserializer);
         let mut var_inputVtxoIds = <Vec<String>>::sse_decode(deserializer);
@@ -3601,6 +3604,9 @@ impl SseDecode for crate::api::payments::ScuttleMovement {
             completed_at: var_completedAt,
             offboard_txid: var_offboardTxid,
             sent_to: var_sentTo,
+            received_on: var_receivedOn,
+            payment_hash: var_paymentHash,
+            payment_preimage: var_paymentPreimage,
             board_txid: var_boardTxid,
             board_network_fee_sats: var_boardNetworkFeeSats,
             input_vtxo_ids: var_inputVtxoIds,
@@ -4505,6 +4511,9 @@ impl flutter_rust_bridge::IntoDart for crate::api::payments::ScuttleMovement {
             self.completed_at.into_into_dart().into_dart(),
             self.offboard_txid.into_into_dart().into_dart(),
             self.sent_to.into_into_dart().into_dart(),
+            self.received_on.into_into_dart().into_dart(),
+            self.payment_hash.into_into_dart().into_dart(),
+            self.payment_preimage.into_into_dart().into_dart(),
             self.board_txid.into_into_dart().into_dart(),
             self.board_network_fee_sats.into_into_dart().into_dart(),
             self.input_vtxo_ids.into_into_dart().into_dart(),
@@ -5449,6 +5458,9 @@ impl SseEncode for crate::api::payments::ScuttleMovement {
         <Option<i64>>::sse_encode(self.completed_at, serializer);
         <Option<String>>::sse_encode(self.offboard_txid, serializer);
         <Option<String>>::sse_encode(self.sent_to, serializer);
+        <Option<String>>::sse_encode(self.received_on, serializer);
+        <Option<String>>::sse_encode(self.payment_hash, serializer);
+        <Option<String>>::sse_encode(self.payment_preimage, serializer);
         <Option<String>>::sse_encode(self.board_txid, serializer);
         <Option<u64>>::sse_encode(self.board_network_fee_sats, serializer);
         <Vec<String>>::sse_encode(self.input_vtxo_ids, serializer);
@@ -6186,6 +6198,9 @@ mod io {
                 completed_at: self.completed_at.cst_decode(),
                 offboard_txid: self.offboard_txid.cst_decode(),
                 sent_to: self.sent_to.cst_decode(),
+                received_on: self.received_on.cst_decode(),
+                payment_hash: self.payment_hash.cst_decode(),
+                payment_preimage: self.payment_preimage.cst_decode(),
                 board_txid: self.board_txid.cst_decode(),
                 board_network_fee_sats: self.board_network_fee_sats.cst_decode(),
                 input_vtxo_ids: self.input_vtxo_ids.cst_decode(),
@@ -6568,6 +6583,9 @@ mod io {
                 completed_at: core::ptr::null_mut(),
                 offboard_txid: core::ptr::null_mut(),
                 sent_to: core::ptr::null_mut(),
+                received_on: core::ptr::null_mut(),
+                payment_hash: core::ptr::null_mut(),
+                payment_preimage: core::ptr::null_mut(),
                 board_txid: core::ptr::null_mut(),
                 board_network_fee_sats: core::ptr::null_mut(),
                 input_vtxo_ids: core::ptr::null_mut(),
@@ -7762,6 +7780,9 @@ mod io {
         completed_at: *mut i64,
         offboard_txid: *mut wire_cst_list_prim_u_8_strict,
         sent_to: *mut wire_cst_list_prim_u_8_strict,
+        received_on: *mut wire_cst_list_prim_u_8_strict,
+        payment_hash: *mut wire_cst_list_prim_u_8_strict,
+        payment_preimage: *mut wire_cst_list_prim_u_8_strict,
         board_txid: *mut wire_cst_list_prim_u_8_strict,
         board_network_fee_sats: *mut u64,
         input_vtxo_ids: *mut wire_cst_list_String,

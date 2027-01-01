@@ -179,6 +179,12 @@ final class ArkMovement {
 
   /// How far a Board's funding is from what the server asks; null for anything else, or when unknown.
   final ArkConfirmations? confirmations;
+
+  /// The hash of a Lightning payment; null for anything else.
+  final String? paymentHash;
+
+  /// The preimage of a Lightning payment, once it settled.
+  final String? paymentPreimage;
   ArkMovement({
     required this.id,
     required this.kind,
@@ -197,6 +203,8 @@ final class ArkMovement {
     List<String> receivedOn = const [],
     this.completedAt,
     this.confirmations,
+    this.paymentHash,
+    this.paymentPreimage,
   }) : inputVtxoIds = List.unmodifiable(inputVtxoIds),
        outputVtxoIds = List.unmodifiable(outputVtxoIds),
        sentTo = List.unmodifiable(sentTo),
@@ -221,6 +229,8 @@ final class ArkMovement {
         receivedOn: address == null ? receivedOn : [address],
         completedAt: completedAt,
         confirmations: confirmations,
+        paymentHash: paymentHash,
+        paymentPreimage: paymentPreimage,
       );
 
   /// A Board that failed with nothing reaching Ark: its review was left

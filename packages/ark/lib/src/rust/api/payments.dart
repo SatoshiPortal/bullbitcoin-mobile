@@ -7,7 +7,7 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `amount`, `bitcoin_address`, `classify`, `fee_estimate`, `invoice_for`, `parse_vtxo_ids`, `project_movement`, `project_request`, `round_flow`, `unix_secs`
+// These functions are ignored because they are not marked as `pub`: `amount`, `bitcoin_address`, `classify`, `fee_estimate`, `invoice_for`, `lightning_fact`, `parse_vtxo_ids`, `project_movement`, `project_request`, `round_flow`, `unix_secs`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
 /// Outcome of one non-waiting claim pass over every pending receive.
@@ -171,6 +171,13 @@ class ScuttleMovement {
   /// Who was paid, as the user gave it: an address, an invoice or an Ark address. None when nobody was, or more than one.
   final String? sentTo;
 
+  /// Where the funds arrived, as the user gave it out: an invoice or an Ark address. None when nowhere, or more than one.
+  final String? receivedOn;
+
+  /// The hash of a Lightning payment, and its preimage once the wallet holds it.
+  final String? paymentHash;
+  final String? paymentPreimage;
+
   /// The bitcoin transaction that funded a board, and the network fee it paid.
   final String? boardTxid;
   final BigInt? boardNetworkFeeSats;
@@ -194,6 +201,9 @@ class ScuttleMovement {
     this.completedAt,
     this.offboardTxid,
     this.sentTo,
+    this.receivedOn,
+    this.paymentHash,
+    this.paymentPreimage,
     this.boardTxid,
     this.boardNetworkFeeSats,
     required this.inputVtxoIds,
@@ -214,6 +224,9 @@ class ScuttleMovement {
       completedAt.hashCode ^
       offboardTxid.hashCode ^
       sentTo.hashCode ^
+      receivedOn.hashCode ^
+      paymentHash.hashCode ^
+      paymentPreimage.hashCode ^
       boardTxid.hashCode ^
       boardNetworkFeeSats.hashCode ^
       inputVtxoIds.hashCode ^
@@ -236,6 +249,9 @@ class ScuttleMovement {
           completedAt == other.completedAt &&
           offboardTxid == other.offboardTxid &&
           sentTo == other.sentTo &&
+          receivedOn == other.receivedOn &&
+          paymentHash == other.paymentHash &&
+          paymentPreimage == other.paymentPreimage &&
           boardTxid == other.boardTxid &&
           boardNetworkFeeSats == other.boardNetworkFeeSats &&
           inputVtxoIds == other.inputVtxoIds &&

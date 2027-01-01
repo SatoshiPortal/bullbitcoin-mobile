@@ -1263,6 +1263,9 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
     wireObj.completed_at = cst_encode_opt_box_autoadd_i_64(apiObj.completedAt);
     wireObj.offboard_txid = cst_encode_opt_String(apiObj.offboardTxid);
     wireObj.sent_to = cst_encode_opt_String(apiObj.sentTo);
+    wireObj.received_on = cst_encode_opt_String(apiObj.receivedOn);
+    wireObj.payment_hash = cst_encode_opt_String(apiObj.paymentHash);
+    wireObj.payment_preimage = cst_encode_opt_String(apiObj.paymentPreimage);
     wireObj.board_txid = cst_encode_opt_String(apiObj.boardTxid);
     wireObj.board_network_fee_sats = cst_encode_opt_box_autoadd_u_64(
       apiObj.boardNetworkFeeSats,
@@ -4303,6 +4306,12 @@ final class wire_cst_scuttle_movement extends ffi.Struct {
 
   external ffi.Pointer<wire_cst_list_prim_u_8_strict> sent_to;
 
+  external ffi.Pointer<wire_cst_list_prim_u_8_strict> received_on;
+
+  external ffi.Pointer<wire_cst_list_prim_u_8_strict> payment_hash;
+
+  external ffi.Pointer<wire_cst_list_prim_u_8_strict> payment_preimage;
+
   external ffi.Pointer<wire_cst_list_prim_u_8_strict> board_txid;
 
   external ffi.Pointer<ffi.Uint64> board_network_fee_sats;
@@ -4325,6 +4334,9 @@ final class wire_cst_scuttle_movement extends ffi.Struct {
     required ffi.Pointer<ffi.Int64> completed_at,
     required ffi.Pointer<wire_cst_list_prim_u_8_strict> offboard_txid,
     required ffi.Pointer<wire_cst_list_prim_u_8_strict> sent_to,
+    required ffi.Pointer<wire_cst_list_prim_u_8_strict> received_on,
+    required ffi.Pointer<wire_cst_list_prim_u_8_strict> payment_hash,
+    required ffi.Pointer<wire_cst_list_prim_u_8_strict> payment_preimage,
     required ffi.Pointer<wire_cst_list_prim_u_8_strict> board_txid,
     required ffi.Pointer<ffi.Uint64> board_network_fee_sats,
     required ffi.Pointer<wire_cst_list_String> input_vtxo_ids,
@@ -4342,6 +4354,9 @@ final class wire_cst_scuttle_movement extends ffi.Struct {
     ..ref.completed_at = completed_at
     ..ref.offboard_txid = offboard_txid
     ..ref.sent_to = sent_to
+    ..ref.received_on = received_on
+    ..ref.payment_hash = payment_hash
+    ..ref.payment_preimage = payment_preimage
     ..ref.board_txid = board_txid
     ..ref.board_network_fee_sats = board_network_fee_sats
     ..ref.input_vtxo_ids = input_vtxo_ids
