@@ -84,9 +84,15 @@ fn known_liquid_genesis(chain: LiquidChain) -> Option<&'static str> {
     }
 }
 
+/// A server reply to a request proves the connection is alive; anything else
+/// may be the connection itself.
+fn breaks_connection(error: &Error) -> bool {
+    !matches!(error, Error::Electrum(electrum_client::Error::Protocol(_)))
+}
+
 impl SharedLiquidClient {
     fn checked<T>(&self, result: Result<T, Error>) -> Result<T, Error> {
-        if result.is_err() {
+        if result.as_ref().is_err_and(breaks_connection) {
             let mut pool = liquid_pool();
             if let Some(pooled) = pool.as_mut().and_then(|map| map.get(&self.key)) {
                 if Arc::ptr_eq(&pooled.client, &self.inner) {
@@ -163,6 +169,11 @@ impl LiquidClient for SharedLiquidClient {
     }
 }
 
+enum Lease {
+    Reuse(Arc<ElectrumLiquidClient>),
+    Open { pooled: bool },
+}
+
 pub(crate) fn liquid_client(
     chain: LiquidChain,
     electrum_settings: Option<ElectrumSettings>,
@@ -171,49 +182,44 @@ pub(crate) fn liquid_client(
     let (url, tls, validate_domain, timeout) =
         get_electrum_configs(electrum_settings, default_electrum_url);
     let key = format!("{chain:?}|{url}|{tls}|{validate_domain}|{timeout}");
-    let now = Instant::now();
-    {
+    let lease = {
+        let now = Instant::now();
         let mut pool = liquid_pool();
         let map = pool.get_or_insert_with(HashMap::new);
         map.retain(|_, pooled| reusable(pooled.opened, pooled.used, now));
         match map.get_mut(&key) {
             Some(pooled) if Arc::strong_count(&pooled.client) == 1 => {
                 pooled.used = now;
-                return Ok(SharedLiquidClient {
-                    key,
-                    inner: Arc::clone(&pooled.client),
-                });
+                Lease::Reuse(Arc::clone(&pooled.client))
             }
-            Some(_) => {
-                return Ok(SharedLiquidClient {
-                    key,
-                    inner: Arc::new(ElectrumLiquidClient::new(
-                        chain,
-                        &url,
-                        tls,
-                        validate_domain,
-                        timeout,
-                    )?),
-                });
-            }
-            None => {}
+            Some(_) => Lease::Open { pooled: false },
+            None => Lease::Open { pooled: true },
         }
-    }
-    let client = Arc::new(ElectrumLiquidClient::new(
-        chain,
-        &url,
-        tls,
-        validate_domain,
-        timeout,
-    )?);
-    liquid_pool().get_or_insert_with(HashMap::new).insert(
-        key.clone(),
-        PooledLiquid {
-            client: Arc::clone(&client),
-            opened: now,
-            used: now,
-        },
-    );
+    };
+    let client = match lease {
+        Lease::Reuse(client) => client,
+        Lease::Open { pooled } => {
+            let client = Arc::new(ElectrumLiquidClient::new(
+                chain,
+                &url,
+                tls,
+                validate_domain,
+                timeout,
+            )?);
+            if pooled {
+                let now = Instant::now();
+                liquid_pool()
+                    .get_or_insert_with(HashMap::new)
+                    .entry(key.clone())
+                    .or_insert_with(|| PooledLiquid {
+                        client: Arc::clone(&client),
+                        opened: now,
+                        used: now,
+                    });
+            }
+            client
+        }
+    };
     Ok(SharedLiquidClient { key, inner: client })
 }
 
@@ -339,6 +345,16 @@ mod tests {
             assert!(matches!(hash, Some(Ok(_))));
         }
         assert_eq!(known_liquid_genesis(LiquidChain::LiquidRegtest), None);
+    }
+
+    #[test]
+    fn only_a_server_reply_keeps_a_pooled_connection() {
+        let refused = Error::Electrum(electrum_client::Error::Protocol(
+            serde_json::json!({"code": -26}),
+        ));
+        let dropped = Error::Electrum(electrum_client::Error::Message("closed".into()));
+        assert!(!breaks_connection(&refused));
+        assert!(breaks_connection(&dropped));
     }
 
     #[test]
