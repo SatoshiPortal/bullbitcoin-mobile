@@ -167,7 +167,9 @@ class ScuttleMovement {
   final PlatformInt64 updatedAt;
   final PlatformInt64? completedAt;
   final String? offboardTxid;
-  final String? offboardAddress;
+
+  /// Who was paid, as the user gave it: an address, an invoice or an Ark address. None when nobody was, or more than one.
+  final String? sentTo;
 
   /// The bitcoin transaction that funded a board, and the network fee it paid.
   final String? boardTxid;
@@ -191,7 +193,7 @@ class ScuttleMovement {
     required this.updatedAt,
     this.completedAt,
     this.offboardTxid,
-    this.offboardAddress,
+    this.sentTo,
     this.boardTxid,
     this.boardNetworkFeeSats,
     required this.inputVtxoIds,
@@ -211,7 +213,7 @@ class ScuttleMovement {
       updatedAt.hashCode ^
       completedAt.hashCode ^
       offboardTxid.hashCode ^
-      offboardAddress.hashCode ^
+      sentTo.hashCode ^
       boardTxid.hashCode ^
       boardNetworkFeeSats.hashCode ^
       inputVtxoIds.hashCode ^
@@ -233,7 +235,7 @@ class ScuttleMovement {
           updatedAt == other.updatedAt &&
           completedAt == other.completedAt &&
           offboardTxid == other.offboardTxid &&
-          offboardAddress == other.offboardAddress &&
+          sentTo == other.sentTo &&
           boardTxid == other.boardTxid &&
           boardNetworkFeeSats == other.boardNetworkFeeSats &&
           inputVtxoIds == other.inputVtxoIds &&

@@ -179,6 +179,7 @@ class _ArkMovementDetailsViewState extends State<ArkMovementDetailsView> {
             if (address != null && address.isNotEmpty)
               ArkMovementAddressRow(
                 address: address,
+                invoice: address.toLowerCase().startsWith('ln'),
                 onTap: () => _openDestination(context, address),
               ),
             if (fees != null)

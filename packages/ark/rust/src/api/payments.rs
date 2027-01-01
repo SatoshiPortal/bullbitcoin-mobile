@@ -134,7 +134,8 @@ pub struct ScuttleMovement {
     pub updated_at: i64,
     pub completed_at: Option<i64>,
     pub offboard_txid: Option<String>,
-    pub offboard_address: Option<String>,
+    /// Who was paid, as the user gave it: an address, an invoice or an Ark address. None when nobody was, or more than one.
+    pub sent_to: Option<String>,
     /// The bitcoin transaction that funded a board, and the network fee it paid.
     pub board_txid: Option<String>,
     pub board_network_fee_sats: Option<u64>,
@@ -711,14 +712,12 @@ fn project_movement(movement: &Movement) -> ScuttleMovement {
             .and_then(|value| value.as_str())
             .and_then(|txid| bitcoin::Txid::from_str(txid).ok())
             .map(|txid| txid.to_string()),
-        offboard_address: match movement.sent_to.as_slice() {
-            [recipient] if movement.subsystem.name == "bark.offboard" => {
-                match &recipient.destination {
-                    PaymentMethod::Bitcoin(address) => {
-                        Some(address.assume_checked_ref().to_string())
-                    }
-                    _ => None,
-                }
+        sent_to: match (
+            movement.subsystem.name.as_str(),
+            movement.sent_to.as_slice(),
+        ) {
+            ("bark.offboard" | "bark.arkoor" | "bark.lightning_send", [recipient]) => {
+                Some(recipient.destination.value_string())
             }
             _ => None,
         },
@@ -763,18 +762,25 @@ mod tests {
     const ADDRESS: &str = "bcrt1qw508d6qejxtdg4y5r3zarvary0c5xw7kygt080";
 
     #[test]
-    fn offboard_recipient_is_public_in_pending_and_settled_history() {
+    fn only_a_payment_names_its_recipient_pending_or_settled() {
         use bark::movement::{MovementDestination, MovementId, MovementSubsystem};
 
         let destination = bitcoin::Address::from_str(ADDRESS)
             .unwrap()
             .require_network(bitcoin::Network::Regtest)
             .unwrap();
-        let subsystem = MovementSubsystem {
-            name: "bark.offboard".into(),
-            kind: "send_onchain".into(),
-        };
-        for status in [MovementStatus::Pending, MovementStatus::Successful] {
+        for (name, status, expected) in [
+            ("bark.offboard", MovementStatus::Pending, Some(ADDRESS)),
+            ("bark.offboard", MovementStatus::Successful, Some(ADDRESS)),
+            ("bark.arkoor", MovementStatus::Successful, Some(ADDRESS)),
+            ("bark.lightning_send", MovementStatus::Successful, Some(ADDRESS)),
+            // An exit names the address of the VTXO it takes out of Ark, the wallet's own.
+            ("bark.exit", MovementStatus::Successful, None),
+        ] {
+            let subsystem = MovementSubsystem {
+                name: name.into(),
+                kind: "send".into(),
+            };
             let mut movement = Movement::new(
                 MovementId(1),
                 status,
@@ -785,10 +791,7 @@ mod tests {
                 destination.clone(),
                 Amount::from_sat(7000),
             )];
-            assert_eq!(
-                project_movement(&movement).offboard_address.as_deref(),
-                Some(ADDRESS)
-            );
+            assert_eq!(project_movement(&movement).sent_to.as_deref(), expected);
         }
     }
 

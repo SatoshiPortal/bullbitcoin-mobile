@@ -2954,7 +2954,7 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
       updatedAt: dco_decode_i_64(arr[8]),
       completedAt: dco_decode_opt_box_autoadd_i_64(arr[9]),
       offboardTxid: dco_decode_opt_String(arr[10]),
-      offboardAddress: dco_decode_opt_String(arr[11]),
+      sentTo: dco_decode_opt_String(arr[11]),
       boardTxid: dco_decode_opt_String(arr[12]),
       boardNetworkFeeSats: dco_decode_opt_box_autoadd_u_64(arr[13]),
       inputVtxoIds: dco_decode_list_String(arr[14]),
@@ -3916,7 +3916,7 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     var var_updatedAt = sse_decode_i_64(deserializer);
     var var_completedAt = sse_decode_opt_box_autoadd_i_64(deserializer);
     var var_offboardTxid = sse_decode_opt_String(deserializer);
-    var var_offboardAddress = sse_decode_opt_String(deserializer);
+    var var_sentTo = sse_decode_opt_String(deserializer);
     var var_boardTxid = sse_decode_opt_String(deserializer);
     var var_boardNetworkFeeSats = sse_decode_opt_box_autoadd_u_64(deserializer);
     var var_inputVtxoIds = sse_decode_list_String(deserializer);
@@ -3933,7 +3933,7 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
       updatedAt: var_updatedAt,
       completedAt: var_completedAt,
       offboardTxid: var_offboardTxid,
-      offboardAddress: var_offboardAddress,
+      sentTo: var_sentTo,
       boardTxid: var_boardTxid,
       boardNetworkFeeSats: var_boardNetworkFeeSats,
       inputVtxoIds: var_inputVtxoIds,
@@ -5013,7 +5013,7 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     sse_encode_i_64(self.updatedAt, serializer);
     sse_encode_opt_box_autoadd_i_64(self.completedAt, serializer);
     sse_encode_opt_String(self.offboardTxid, serializer);
-    sse_encode_opt_String(self.offboardAddress, serializer);
+    sse_encode_opt_String(self.sentTo, serializer);
     sse_encode_opt_String(self.boardTxid, serializer);
     sse_encode_opt_box_autoadd_u_64(self.boardNetworkFeeSats, serializer);
     sse_encode_list_String(self.inputVtxoIds, serializer);

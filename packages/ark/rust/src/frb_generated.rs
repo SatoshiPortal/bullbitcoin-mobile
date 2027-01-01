@@ -3583,7 +3583,7 @@ impl SseDecode for crate::api::payments::ScuttleMovement {
         let mut var_updatedAt = <i64>::sse_decode(deserializer);
         let mut var_completedAt = <Option<i64>>::sse_decode(deserializer);
         let mut var_offboardTxid = <Option<String>>::sse_decode(deserializer);
-        let mut var_offboardAddress = <Option<String>>::sse_decode(deserializer);
+        let mut var_sentTo = <Option<String>>::sse_decode(deserializer);
         let mut var_boardTxid = <Option<String>>::sse_decode(deserializer);
         let mut var_boardNetworkFeeSats = <Option<u64>>::sse_decode(deserializer);
         let mut var_inputVtxoIds = <Vec<String>>::sse_decode(deserializer);
@@ -3600,7 +3600,7 @@ impl SseDecode for crate::api::payments::ScuttleMovement {
             updated_at: var_updatedAt,
             completed_at: var_completedAt,
             offboard_txid: var_offboardTxid,
-            offboard_address: var_offboardAddress,
+            sent_to: var_sentTo,
             board_txid: var_boardTxid,
             board_network_fee_sats: var_boardNetworkFeeSats,
             input_vtxo_ids: var_inputVtxoIds,
@@ -4502,7 +4502,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::payments::ScuttleMovement {
             self.updated_at.into_into_dart().into_dart(),
             self.completed_at.into_into_dart().into_dart(),
             self.offboard_txid.into_into_dart().into_dart(),
-            self.offboard_address.into_into_dart().into_dart(),
+            self.sent_to.into_into_dart().into_dart(),
             self.board_txid.into_into_dart().into_dart(),
             self.board_network_fee_sats.into_into_dart().into_dart(),
             self.input_vtxo_ids.into_into_dart().into_dart(),
@@ -5445,7 +5445,7 @@ impl SseEncode for crate::api::payments::ScuttleMovement {
         <i64>::sse_encode(self.updated_at, serializer);
         <Option<i64>>::sse_encode(self.completed_at, serializer);
         <Option<String>>::sse_encode(self.offboard_txid, serializer);
-        <Option<String>>::sse_encode(self.offboard_address, serializer);
+        <Option<String>>::sse_encode(self.sent_to, serializer);
         <Option<String>>::sse_encode(self.board_txid, serializer);
         <Option<u64>>::sse_encode(self.board_network_fee_sats, serializer);
         <Vec<String>>::sse_encode(self.input_vtxo_ids, serializer);
@@ -6181,7 +6181,7 @@ mod io {
                 updated_at: self.updated_at.cst_decode(),
                 completed_at: self.completed_at.cst_decode(),
                 offboard_txid: self.offboard_txid.cst_decode(),
-                offboard_address: self.offboard_address.cst_decode(),
+                sent_to: self.sent_to.cst_decode(),
                 board_txid: self.board_txid.cst_decode(),
                 board_network_fee_sats: self.board_network_fee_sats.cst_decode(),
                 input_vtxo_ids: self.input_vtxo_ids.cst_decode(),
@@ -6562,7 +6562,7 @@ mod io {
                 updated_at: Default::default(),
                 completed_at: core::ptr::null_mut(),
                 offboard_txid: core::ptr::null_mut(),
-                offboard_address: core::ptr::null_mut(),
+                sent_to: core::ptr::null_mut(),
                 board_txid: core::ptr::null_mut(),
                 board_network_fee_sats: core::ptr::null_mut(),
                 input_vtxo_ids: core::ptr::null_mut(),
@@ -7755,7 +7755,7 @@ mod io {
         updated_at: i64,
         completed_at: *mut i64,
         offboard_txid: *mut wire_cst_list_prim_u_8_strict,
-        offboard_address: *mut wire_cst_list_prim_u_8_strict,
+        sent_to: *mut wire_cst_list_prim_u_8_strict,
         board_txid: *mut wire_cst_list_prim_u_8_strict,
         board_network_fee_sats: *mut u64,
         input_vtxo_ids: *mut wire_cst_list_String,

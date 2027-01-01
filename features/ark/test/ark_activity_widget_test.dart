@@ -212,6 +212,33 @@ void main() {
     },
   );
 
+  testWidgets('a sent payment names the invoice or the address it paid', (
+    tester,
+  ) async {
+    for (final (paid, label) in [
+      ('lnbcrt33u1p4n0p0jsp5p3n2p7vwmqjch2c9', 'Lightning invoice'),
+      ('tark1pwh9vsmezqqpjy9akejayl2vvcse6he97rn', 'Address'),
+    ]) {
+      await tester.pumpWidget(
+        app(
+          ArkMovementDetailsView(
+            movement: ArkMovement(
+              id: 'send',
+              kind: ArkMovementKind.payment,
+              direction: ArkMovementDirection.outgoing,
+              status: ArkMovementStatus.successful,
+              amount: Sats.fromInt(3317),
+              fee: Sats.fromInt(17),
+              sentTo: [paid],
+            ),
+          ),
+        ),
+      );
+      expect(find.text(label), findsOneWidget);
+      expect(find.text(bullShortIdentifier(paid)), findsOneWidget);
+    }
+  });
+
   testWidgets('a Board shows its transaction, source, address and both fees', (
     tester,
   ) async {

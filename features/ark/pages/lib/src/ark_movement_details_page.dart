@@ -195,9 +195,11 @@ class ArkMovementDetailsPage extends StatelessWidget {
           value: loc.arkDefaultBitcoinWalletLabel,
         ),
       },
-      ArkMovementAddressRow(:final address, :final onTap) =>
+      ArkMovementAddressRow(:final address, :final invoice, :final onTap) =>
         TransactionDetailsLinkRow(
-          label: const TransactionDetailsLabel.kind(.address),
+          label: TransactionDetailsLabel.kind(
+            invoice ? .lightningInvoice : .address,
+          ),
           value: bullShortIdentifier(address),
           onTap: onTap,
         ),
@@ -253,9 +255,16 @@ final class ArkMovementSourceRow extends ArkMovementDetailRowData {
 
 final class ArkMovementAddressRow extends ArkMovementDetailRowData {
   final String address;
+
+  /// [address] is a Lightning invoice.
+  final bool invoice;
   final VoidCallback onTap;
 
-  const ArkMovementAddressRow({required this.address, required this.onTap});
+  const ArkMovementAddressRow({
+    required this.address,
+    this.invoice = false,
+    required this.onTap,
+  });
 }
 
 final class ArkMovementFeeRow extends ArkMovementDetailRowData {

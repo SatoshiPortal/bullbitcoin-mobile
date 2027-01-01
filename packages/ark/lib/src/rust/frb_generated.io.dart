@@ -1262,7 +1262,7 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
     wireObj.updated_at = cst_encode_i_64(apiObj.updatedAt);
     wireObj.completed_at = cst_encode_opt_box_autoadd_i_64(apiObj.completedAt);
     wireObj.offboard_txid = cst_encode_opt_String(apiObj.offboardTxid);
-    wireObj.offboard_address = cst_encode_opt_String(apiObj.offboardAddress);
+    wireObj.sent_to = cst_encode_opt_String(apiObj.sentTo);
     wireObj.board_txid = cst_encode_opt_String(apiObj.boardTxid);
     wireObj.board_network_fee_sats = cst_encode_opt_box_autoadd_u_64(
       apiObj.boardNetworkFeeSats,
@@ -4300,7 +4300,7 @@ final class wire_cst_scuttle_movement extends ffi.Struct {
 
   external ffi.Pointer<wire_cst_list_prim_u_8_strict> offboard_txid;
 
-  external ffi.Pointer<wire_cst_list_prim_u_8_strict> offboard_address;
+  external ffi.Pointer<wire_cst_list_prim_u_8_strict> sent_to;
 
   external ffi.Pointer<wire_cst_list_prim_u_8_strict> board_txid;
 
@@ -4323,7 +4323,7 @@ final class wire_cst_scuttle_movement extends ffi.Struct {
     required int updated_at,
     required ffi.Pointer<ffi.Int64> completed_at,
     required ffi.Pointer<wire_cst_list_prim_u_8_strict> offboard_txid,
-    required ffi.Pointer<wire_cst_list_prim_u_8_strict> offboard_address,
+    required ffi.Pointer<wire_cst_list_prim_u_8_strict> sent_to,
     required ffi.Pointer<wire_cst_list_prim_u_8_strict> board_txid,
     required ffi.Pointer<ffi.Uint64> board_network_fee_sats,
     required ffi.Pointer<wire_cst_list_String> input_vtxo_ids,
@@ -4340,7 +4340,7 @@ final class wire_cst_scuttle_movement extends ffi.Struct {
     ..ref.updated_at = updated_at
     ..ref.completed_at = completed_at
     ..ref.offboard_txid = offboard_txid
-    ..ref.offboard_address = offboard_address
+    ..ref.sent_to = sent_to
     ..ref.board_txid = board_txid
     ..ref.board_network_fee_sats = board_network_fee_sats
     ..ref.input_vtxo_ids = input_vtxo_ids

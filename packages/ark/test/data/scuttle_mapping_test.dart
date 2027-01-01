@@ -17,7 +17,7 @@ ScuttleMovement _movement({
   int fee = 3,
   int? completedAt,
   String? offboardTxid,
-  String? offboardAddress,
+  String? sentTo,
   String? boardTxid,
   int? boardNetworkFee,
   List<String> inputs = const [],
@@ -34,7 +34,7 @@ ScuttleMovement _movement({
   updatedAt: 1700000001,
   completedAt: completedAt,
   offboardTxid: offboardTxid,
-  offboardAddress: offboardAddress,
+  sentTo: sentTo,
   boardTxid: boardTxid,
   boardNetworkFeeSats: boardNetworkFee == null
       ? null
@@ -104,7 +104,7 @@ void main() {
             intended: -7000,
             effective: -7521,
             fee: 521,
-            offboardAddress: 'bitcoin-recipient',
+            sentTo: 'bitcoin-recipient',
           ),
         );
         expect(projected.direction, ArkMovementDirection.outgoing);
