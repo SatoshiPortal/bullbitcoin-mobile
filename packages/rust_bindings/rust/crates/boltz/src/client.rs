@@ -9,6 +9,12 @@ use crate::util::HTTP_TIMEOUT;
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 
+/// How long an unused connection stays open for the next request. A swap's
+/// calls come seconds apart; a connection idle for longer may have been cut
+/// by a mobile network without notice and would stall a request until
+/// [`HTTP_TIMEOUT`].
+const POOL_IDLE: Duration = Duration::from_secs(20);
+
 static SHARED: OnceLock<reqwest::Client> = OnceLock::new();
 
 /// Client for a Boltz request: the configuration of
@@ -25,6 +31,7 @@ pub(crate) fn boltz_api(base_url: String) -> BoltzApiClientV2 {
         None => reqwest::Client::builder()
             .redirect(reqwest::redirect::Policy::none())
             .connect_timeout(CONNECT_TIMEOUT)
+            .pool_idle_timeout(POOL_IDLE)
             .build()
             .ok()
             .map(|client| SHARED.get_or_init(|| client).clone()),
