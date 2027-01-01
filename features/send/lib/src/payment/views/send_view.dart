@@ -1,3 +1,4 @@
+import 'package:bull_ark/ark_ui.dart' show ArkNavigation;
 import 'package:swaps/order_swaps.dart';
 import 'package:primitives/primitives.dart'
     as chains
@@ -27,6 +28,7 @@ import 'package:fees_feature/fee_ui.dart'
 
 import 'package:transactions/payment_status.dart';
 
+import '../presentation/send_ark_cubit.dart';
 import '../widgets/send_ark_routing_actions.dart';
 
 import 'package:primitives/primitives.dart'

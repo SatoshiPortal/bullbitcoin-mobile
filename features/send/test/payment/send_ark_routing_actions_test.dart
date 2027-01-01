@@ -6,11 +6,15 @@ import 'package:send/src/payment/presentation/bloc/send_cubit.dart';
 import 'package:send/src/payment/presentation/bloc/send_state.dart';
 import 'package:send/src/payment/presentation/send_ark_cubit.dart';
 import 'package:send/src/payment/presentation/send_wallet_view.dart';
+import 'package:send/src/payment/views/send_view.dart';
 import 'package:send/src/payment/widgets/send_ark_routing_actions.dart';
+import 'package:send_pages/send_pages.dart' show SendLocalizations;
 
 import 'testing/send_source_fixture.dart';
+import 'testing/send_test_localizations.dart';
 
 import 'package:bull_ark/ark_ui.dart';
+import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegates;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -174,4 +178,61 @@ void main() {
       router.dispose();
     },
   );
+
+  for (final (enabled, opens) in [(true, true), (false, false)]) {
+    testWidgets(
+      'the Send page ${opens ? 'hands an Ark address to Ark' : 'says '
+                'Ark is unavailable when it is off'}',
+      (tester) async {
+        when(() => fixture.preferences.isEnabled(account))
+            .thenAnswer((_) async => Ok(enabled));
+        // No wallet is chosen yet on the recipient step.
+        state = SendState(
+          copiedRawPaymentRequest: address,
+          wallets: [sendSourceFixture(network: BitcoinNetwork.regtest)],
+        );
+        when(send.readShowPaymentAnimations).thenAnswer((_) async => true);
+        ArkPaymentEntry? captured;
+        final router = GoRouter(
+          routes: [
+            GoRoute(path: '/', builder: (_, _) => const SendView()),
+            GoRoute(
+              path: '/ark/pay',
+              builder: (_, state) {
+                captured = state.extra as ArkPaymentEntry?;
+                return const Scaffold(body: Text('Ark payment entry'));
+              },
+            ),
+          ],
+        );
+        addTearDown(router.dispose);
+        await tester.pumpWidget(
+          providers(
+            MaterialApp.router(
+              theme: ThemeData(
+                extensions: testBullExtensions,
+                textTheme: testBullTypography.toTextTheme(),
+              ),
+              localizationsDelegates: [
+                SendLocalizations.delegate,
+                ...bullUiLocalizationsDelegates,
+                ...sendTestLocalizationsDelegates,
+              ],
+              supportedLocales: SendLocalizations.supportedLocales,
+              routerConfig: router,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('CONTINUE'));
+        await tester.pumpAndSettle();
+        expect(captured?.destination, opens ? address : null);
+        expect(
+          find.textContaining('unavailable'),
+          opens ? findsNothing : findsOneWidget,
+        );
+        verifyZeroInteractions(fixture.client);
+      },
+    );
+  }
 }
