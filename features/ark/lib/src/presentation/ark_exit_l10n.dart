@@ -20,7 +20,9 @@ ArkExitNow? arkExitNow(
 }) {
   final pending = exit.status == ArkExitStatus.pending;
   return switch (exit.status) {
-    ArkExitStatus.unknown || ArkExitStatus.none => null,
+    ArkExitStatus.unknown ||
+    ArkExitStatus.none ||
+    ArkExitStatus.canceled => null,
     _ when pending && hold == ArkExitHold.fees => (
       title: l10n.exitNowPaused,
       line: l10n.exitNowFeesWentUp,

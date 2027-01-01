@@ -64,4 +64,42 @@ void main() {
     expect(together.amount, Sats.fromInt(3000));
     expect(vtxos, hasLength(2));
   });
+
+  test('an exit is canceled only when payments spent every VTXO', () {
+    ArkMovement movement(ArkMovementStatus status) => ArkMovement(
+      id: 'exit',
+      kind: ArkMovementKind.exit,
+      status: status,
+      inputVtxoIds: const ['a', 'b'],
+    );
+    ArkSnapshot snapshot(List<ArkExit> exits) => ArkSnapshot(
+      account: account(),
+      revision: 1,
+      observedAt: DateTime.utc(2026),
+      exitDetails: exits,
+    );
+    final spent = snapshot([
+      exit('a', ArkExitStatus.canceled, 1000),
+      exit('b', ArkExitStatus.canceled, 2000),
+    ]);
+    expect(arkExitCanceled(spent, movement(ArkMovementStatus.failed)), isTrue);
+    expect(
+      arkExitCanceled(spent, movement(ArkMovementStatus.successful)),
+      isFalse,
+    );
+    expect(
+      arkExitCanceled(
+        snapshot([
+          exit('a', ArkExitStatus.canceled, 1000),
+          exit('b', ArkExitStatus.failed, 2000),
+        ]),
+        movement(ArkMovementStatus.failed),
+      ),
+      isFalse,
+    );
+    expect(
+      arkExitCanceled(snapshot([]), movement(ArkMovementStatus.failed)),
+      isFalse,
+    );
+  });
 }

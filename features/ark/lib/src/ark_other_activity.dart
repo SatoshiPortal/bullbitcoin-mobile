@@ -33,8 +33,13 @@ class ArkOtherActivity extends StatelessWidget {
         if (snapshot != null)
           ...arkActivity(
             snapshot,
-            onOpen: (context, movement) =>
-                _open(context, host, snapshot.account, movement),
+            onOpen: (context, movement) => _open(
+              context,
+              host,
+              snapshot.account,
+              movement,
+              canceled: arkExitCanceled(snapshot, movement),
+            ),
           ),
       ]),
     );
@@ -44,8 +49,9 @@ class ArkOtherActivity extends StatelessWidget {
     BuildContext context,
     ArkForegroundHost host,
     ArkAccountId account,
-    ArkMovement movement,
-  ) {
+    ArkMovement movement, {
+    required bool canceled,
+  }) {
     if (arkExitOf(movement) case final exit?) {
       ArkNavigation.exits(context, account, exit: exit);
       return;
@@ -54,6 +60,7 @@ class ArkOtherActivity extends StatelessWidget {
       MaterialPageRoute<void>(
         builder: (_) => ArkMovementDetailsView(
           movement: movement,
+          canceled: canceled,
           onRefresh: () async {
             await host.refresh();
             final snapshot = await host.homeObservation();
@@ -85,6 +92,7 @@ List<OtherActivity> arkActivity(
             (context, {required flow, required labels, required showDivider}) =>
                 _ArkActivityRow(
                   movement: movement,
+                  canceled: arkExitCanceled(snapshot, movement),
                   flow: flow,
                   labels: labels,
                   showDivider: showDivider,
@@ -105,12 +113,16 @@ OtherActivityFlow _flow(ArkMovement movement) => switch (movement.kind) {
 
 class _ArkActivityRow extends StatelessWidget {
   final ArkMovement movement;
+
+  /// An exit whose VTXOs a payment used first.
+  final bool canceled;
   final OtherActivityFlow flow;
   final List<Widget> labels;
   final bool showDivider;
   final VoidCallback onTap;
   const _ArkActivityRow({
     required this.movement,
+    required this.canceled,
     required this.flow,
     required this.labels,
     required this.showDivider,
@@ -158,8 +170,10 @@ class _ArkActivityRow extends StatelessWidget {
           TransactionHistoryState.completed,
           at,
         ),
-        ArkMovementStatus.failed => const TransactionHistoryEntryStatus.state(
-          TransactionHistoryState.failed,
+        ArkMovementStatus.failed => TransactionHistoryEntryStatus.state(
+          canceled
+              ? TransactionHistoryState.canceled
+              : TransactionHistoryState.failed,
         ),
         _ => const TransactionHistoryEntryStatus.state(
           TransactionHistoryState.pending,

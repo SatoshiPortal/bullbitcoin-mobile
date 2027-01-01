@@ -137,3 +137,16 @@ String? arkExitOf(ArkMovement movement) {
     _ => movement.id,
   };
 }
+
+/// Whether [movement] is an exit that ended because its VTXOs were spent in Ark first.
+bool arkExitCanceled(ArkSnapshot snapshot, ArkMovement movement) {
+  if (movement.kind != ArkMovementKind.exit ||
+      movement.status != ArkMovementStatus.failed) {
+    return false;
+  }
+  final ended = snapshot.exitDetails.where(
+    (exit) => movement.inputVtxoIds.contains(exit.id),
+  );
+  return ended.isNotEmpty &&
+      ended.every((exit) => exit.status == ArkExitStatus.canceled);
+}

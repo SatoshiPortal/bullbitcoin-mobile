@@ -1077,7 +1077,7 @@ ArkExit _projectExit(exit.ScuttleExit item) => ArkExit(
     exit.ScuttleExitState.claimable => ArkExitStatus.claimable,
     exit.ScuttleExitState.claimInProgress => ArkExitStatus.submitted,
     exit.ScuttleExitState.claimed => ArkExitStatus.claimed,
-    exit.ScuttleExitState.vtxoAlreadySpent ||
+    exit.ScuttleExitState.vtxoAlreadySpent => ArkExitStatus.canceled,
     exit.ScuttleExitState.vtxoSwept => ArkExitStatus.failed,
     exit.ScuttleExitState.canceled => ArkExitStatus.none,
   },

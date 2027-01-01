@@ -88,6 +88,8 @@
   "exitStatusClaimable": "Prêt à récupérer",
   "exitStatusSubmitted": "Récupération",
   "exitStatusClaimed": "Récupéré",
+  "exitStatusCanceled": "Annulée",
+  "exitDetailCanceled": "Un paiement a utilisé ces coins avant la fin de la sortie, ce qui l’a annulée.",
   "exitStatusFailed": "Échec",
   "exitProgressUnrolling": "Déroulement",
   "exitProgressClaimBroadcast": "Récupération diffusée",

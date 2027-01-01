@@ -90,6 +90,7 @@ enum TransactionHistoryState {
   confirmed,
   completed,
   refunded,
+  canceled,
   failed,
   inProgress,
   pending;
@@ -100,6 +101,7 @@ enum TransactionHistoryState {
       confirmed => loc.coreWalletTransactionStatusConfirmed,
       completed => loc.coreSwapsStatusCompleted,
       refunded => loc.coreSwapsStatusRefunded,
+      canceled => loc.coreSwapsStatusCanceled,
       failed => loc.coreSwapsStatusFailed,
       inProgress => loc.transactionStatusInProgress,
       pending => loc.transactionStatusPending,

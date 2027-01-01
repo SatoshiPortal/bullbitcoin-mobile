@@ -12,6 +12,7 @@ enum ArkExitDisplayStatus {
   submitted,
   claimed,
   failed,
+  canceled,
   unknown,
 }
 
@@ -25,6 +26,7 @@ String arkExitDisplayStatusLabel(
   ArkExitDisplayStatus.submitted => loc.arkExitStatusSubmitted,
   ArkExitDisplayStatus.claimed => loc.arkExitStatusClaimed,
   ArkExitDisplayStatus.failed => loc.arkExitStatusFailed,
+  ArkExitDisplayStatus.canceled => loc.exitStatusCanceled,
   ArkExitDisplayStatus.unknown => loc.arkExitStatusUnknown,
 };
 
@@ -48,6 +50,7 @@ List<ArkExitStep>? arkExitStepsFor(
 }) {
   if (status == ArkExitDisplayStatus.unknown ||
       status == ArkExitDisplayStatus.failed ||
+      status == ArkExitDisplayStatus.canceled ||
       status == ArkExitDisplayStatus.none) {
     return null;
   }

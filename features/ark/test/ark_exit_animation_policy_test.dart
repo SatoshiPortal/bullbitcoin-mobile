@@ -25,7 +25,9 @@ void main() {
   test('phase reflects observed exit status only', () {
     for (final status in ArkExitStatus.values) {
       expect(arkExitAnimationPhase(status), switch (status) {
-        ArkExitStatus.unknown || ArkExitStatus.none => null,
+        ArkExitStatus.unknown ||
+        ArkExitStatus.none ||
+        ArkExitStatus.canceled => null,
         ArkExitStatus.failed => BullPaymentPhase.failed,
         ArkExitStatus.claimed => BullPaymentPhase.success,
         _ => BullPaymentPhase.sending,
@@ -36,6 +38,7 @@ void main() {
   test('each observed exit status is one progress status', () {
     expect(progress(ArkExitStatus.unknown), isNull);
     expect(progress(ArkExitStatus.none), isNull);
+    expect(progress(ArkExitStatus.canceled), isNull);
     expect(progress(ArkExitStatus.pending)?.completed, 1);
     expect(progress(ArkExitStatus.pending, height: 100)?.completed, 2);
     expect(progress(ArkExitStatus.claimable, height: 100)?.completed, 3);

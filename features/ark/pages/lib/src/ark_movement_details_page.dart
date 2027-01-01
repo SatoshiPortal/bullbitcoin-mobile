@@ -77,6 +77,10 @@ class ArkMovementDetailsPage extends StatelessWidget {
         loc.arkOperationCompleted,
         BullStatusTone.success,
       ),
+      ArkMovementDisplayStatus.canceled => (
+        loc.exitStatusCanceled,
+        BullStatusTone.neutral,
+      ),
       ArkMovementDisplayStatus.failed => (
         loc.arkOperationFailed,
         BullStatusTone.error,
@@ -96,7 +100,9 @@ class ArkMovementDetailsPage extends StatelessWidget {
           context,
           sats: sats.toInt(),
           unit: BitcoinUnit.sats,
-          sign: data.unfundedBoard
+          sign:
+              data.unfundedBoard ||
+                  data.status == ArkMovementDisplayStatus.canceled
               ? BullAmountSign.none
               : switch (data.incoming) {
                   true => BullAmountSign.credit,
@@ -124,6 +130,10 @@ class ArkMovementDetailsPage extends StatelessWidget {
         if (data.status == ArkMovementDisplayStatus.unknown) ...[
           const Gap(BullSpacing.md),
           BullNotice(body: loc.arkOperationUnknown, tinted: true),
+        ],
+        if (data.status == ArkMovementDisplayStatus.canceled) ...[
+          const Gap(BullSpacing.md),
+          BullNotice(body: loc.exitDetailCanceled, tinted: true),
         ],
         if (data.notice case final notice?) ...[
           const Gap(BullSpacing.md),

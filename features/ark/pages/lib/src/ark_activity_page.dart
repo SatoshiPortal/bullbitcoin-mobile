@@ -21,7 +21,7 @@ enum ArkMovementDisplayKind {
   unknown,
 }
 
-enum ArkMovementDisplayStatus { pending, successful, failed, unknown }
+enum ArkMovementDisplayStatus { pending, successful, canceled, failed, unknown }
 
 enum ArkMovementFlow { incoming, outgoing, unknown }
 
@@ -137,6 +137,7 @@ class ArkActivityTile extends StatelessWidget {
     final status = switch (data.status) {
       ArkMovementDisplayStatus.pending => loc.arkOperationPending,
       ArkMovementDisplayStatus.successful => loc.arkOperationCompleted,
+      ArkMovementDisplayStatus.canceled => loc.exitStatusCanceled,
       ArkMovementDisplayStatus.failed => loc.arkOperationFailed,
       ArkMovementDisplayStatus.unknown => loc.arkUnknownState,
     };

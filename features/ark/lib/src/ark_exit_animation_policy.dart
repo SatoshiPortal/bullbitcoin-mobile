@@ -3,7 +3,10 @@ import 'package:bull_ui/bull_ui.dart';
 
 BullPaymentPhase? arkExitAnimationPhase(ArkExitStatus status) =>
     switch (status) {
-      ArkExitStatus.unknown || ArkExitStatus.none => null,
+      // Nothing is left to follow once the VTXO is spent in Ark.
+      ArkExitStatus.unknown ||
+      ArkExitStatus.none ||
+      ArkExitStatus.canceled => null,
       ArkExitStatus.failed => BullPaymentPhase.failed,
       ArkExitStatus.claimed => BullPaymentPhase.success,
       _ => BullPaymentPhase.sending,
@@ -20,7 +23,7 @@ BullPaymentProgress? arkExitAnimationProgress(
   assert(steps.length == 4);
   final unrolled = exit.claimableHeight != null;
   switch (exit.status) {
-    case ArkExitStatus.unknown || ArkExitStatus.none:
+    case ArkExitStatus.unknown || ArkExitStatus.none || ArkExitStatus.canceled:
       return null;
     case ArkExitStatus.failed:
       final failed = (exit.claimTxid?.isNotEmpty ?? false)

@@ -19,6 +19,9 @@ class ArkActivityList extends StatelessWidget {
   /// Refreshes Ark and returns the movement with this id as it is now.
   final Future<ArkMovement?> Function(String id)? onRefresh;
 
+  /// Whether a failed exit ended because its VTXOs were spent first.
+  final bool Function(ArkMovement movement)? isCanceled;
+
   /// Opens an emergency exit, by its id in [arkExitGroups].
   final void Function(String exit)? onOpenExit;
 
@@ -26,6 +29,7 @@ class ArkActivityList extends StatelessWidget {
     super.key,
     required List<ArkMovement> movements,
     this.onRefresh,
+    this.isCanceled,
     this.onOpenExit,
   })
     // A Board left before funding moved nothing, so it is not activity.
@@ -61,6 +65,9 @@ class ArkActivityList extends StatelessWidget {
                 ArkMovementStatus.pending => ArkMovementDisplayStatus.pending,
                 ArkMovementStatus.successful =>
                   ArkMovementDisplayStatus.successful,
+                ArkMovementStatus.failed
+                    when isCanceled?.call(movement) ?? false =>
+                  ArkMovementDisplayStatus.canceled,
                 ArkMovementStatus.failed => ArkMovementDisplayStatus.failed,
                 ArkMovementStatus.unknown => ArkMovementDisplayStatus.unknown,
               },
@@ -76,6 +83,7 @@ class ArkActivityList extends StatelessWidget {
           MaterialPageRoute<void>(
             builder: (_) => ArkMovementDetailsView(
               movement: movements[index],
+              canceled: isCanceled?.call(movements[index]) ?? false,
               onRefresh: switch (onRefresh) {
                 final refresh? => () => refresh(movements[index].id),
                 null => null,

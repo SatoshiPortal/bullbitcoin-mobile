@@ -97,6 +97,8 @@ class _ArkExitDetailsPageState extends State<ArkExitDetailsPage> {
       // The status screen already says what the exit is doing.
       if (!widget.offerStatus) ?current,
       if (failed) loc.arkExitDetailFailed,
+      if (widget.status == ArkExitDisplayStatus.canceled)
+        loc.exitDetailCanceled,
       if (widget.status == ArkExitDisplayStatus.unknown)
         loc.arkExitDetailUnknown,
       if (widget.stale) loc.arkStale,

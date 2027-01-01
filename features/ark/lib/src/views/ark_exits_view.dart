@@ -430,6 +430,7 @@ String arkExitStatusLabel(ArkLocalizations l10n, ArkExitStatus status) =>
       ArkExitStatus.submitted => l10n.exitStatusSubmitted,
       ArkExitStatus.claimed => l10n.exitStatusClaimed,
       ArkExitStatus.failed => l10n.exitStatusFailed,
+      ArkExitStatus.canceled => l10n.exitStatusCanceled,
     };
 
 ArkExitDisplayStatus _displayStatus(ArkExitStatus status) => switch (status) {
@@ -440,6 +441,7 @@ ArkExitDisplayStatus _displayStatus(ArkExitStatus status) => switch (status) {
   ArkExitStatus.submitted => ArkExitDisplayStatus.submitted,
   ArkExitStatus.claimed => ArkExitDisplayStatus.claimed,
   ArkExitStatus.failed => ArkExitDisplayStatus.failed,
+  ArkExitStatus.canceled => ArkExitDisplayStatus.canceled,
 };
 
 ArkExitRowData _row(BuildContext context, ArkExit exit, {int count = 1}) {

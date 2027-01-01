@@ -17,6 +17,9 @@ class ArkMovementDetailsView extends StatefulWidget {
   final ResolveArkMovementAddressUsecase resolveAddress;
   final BullShareIdentifier shareIdentifier;
 
+  /// An exit that ended because its VTXOs were spent first.
+  final bool canceled;
+
   /// Leaves straight for the app's home, as after a finished flow; without
   /// it, closing returns to the previous page.
   final VoidCallback? onClose;
@@ -28,6 +31,7 @@ class ArkMovementDetailsView extends StatefulWidget {
   const ArkMovementDetailsView({
     super.key,
     required this.movement,
+    this.canceled = false,
     this.onClose,
     this.onRefresh,
     this.resolveAddress = const ResolveArkMovementAddressUsecase(),
@@ -140,6 +144,8 @@ class _ArkMovementDetailsViewState extends State<ArkMovementDetailsView> {
           status: switch (movement.status) {
             ArkMovementStatus.pending => ArkMovementDisplayStatus.pending,
             ArkMovementStatus.successful => ArkMovementDisplayStatus.successful,
+            ArkMovementStatus.failed when widget.canceled =>
+              ArkMovementDisplayStatus.canceled,
             ArkMovementStatus.failed => ArkMovementDisplayStatus.failed,
             ArkMovementStatus.unknown => ArkMovementDisplayStatus.unknown,
           },

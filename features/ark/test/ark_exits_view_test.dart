@@ -1046,6 +1046,7 @@ void main() {
                 'Ready to claim',
                 'Claiming',
                 'Claimed',
+                'Canceled',
                 'Failed',
               }
             : {
@@ -1055,6 +1056,7 @@ void main() {
                 'Prêt à récupérer',
                 'Récupération',
                 'Récupéré',
+                'Annulée',
                 'Échec',
               };
         for (final status in statuses) {

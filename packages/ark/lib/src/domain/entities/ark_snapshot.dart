@@ -21,6 +21,9 @@ enum ArkExitStatus {
   submitted,
   claimed,
   failed,
+
+  /// Spent in Ark before its exit completed.
+  canceled,
 }
 
 enum ArkObligationStatus { unknown, none, present }

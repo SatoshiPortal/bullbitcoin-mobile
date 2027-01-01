@@ -9,7 +9,8 @@ Iterable<ArkVtxo> arkExitCandidates(ArkSnapshot snapshot) {
   final exiting = {
     for (final exit in snapshot.exitDetails)
       if (exit.status != ArkExitStatus.none &&
-          exit.status != ArkExitStatus.failed)
+          exit.status != ArkExitStatus.failed &&
+          exit.status != ArkExitStatus.canceled)
         exit.id,
   };
   return snapshot.vtxos.where(
