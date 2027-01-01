@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:ark/ark.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:primitives/primitives.dart';
 
 import '../ark_lightning_wallet_sheet.dart';
 import '../domain/ark_lightning_wallet.dart';
+import 'ark_transfer_facade.dart';
 
 export 'ark_transfer_facade.dart'
     show ArkTransferBoardEntry, ArkTransferPaymentEntry;
@@ -73,6 +75,21 @@ abstract final class ArkNavigation {
     }
     return true;
   }
+
+  /// Opens on the review of [invoice], and comes back saying why when it cannot be paid.
+  static void payInvoice(
+    BuildContext context,
+    ArkAccountId account, {
+    required String invoice,
+    required Sats amount,
+  }) => context.push(
+    '/ark/pay',
+    extra: ArkTransferPaymentEntry(
+      account: account,
+      destination: invoice,
+      amount: amount,
+    ),
+  );
 
   static void account(BuildContext context, ArkAccountId account) =>
       context.push('/ark/account', extra: ArkAccountEntry(account));

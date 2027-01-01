@@ -11,10 +11,14 @@ final class ArkTransferContext {
   final ArkAccountConfig config;
   final ArkSnapshot snapshot;
   final String boardSourceWalletId;
+
+  /// The user receives Lightning payments in Ark.
+  final bool isLightningDefault;
   const ArkTransferContext({
     required this.config,
     required this.snapshot,
     required this.boardSourceWalletId,
+    this.isLightningDefault = false,
   });
 }
 
@@ -48,14 +52,14 @@ final class ArkTransferPaymentEntry {
   final ArkAccountId account;
   final String destination;
 
-  /// The wallet [destination] belongs to, as the user knows it.
-  final String walletName;
+  /// The user's own wallet [destination] belongs to, as they know it; null when it is someone else's.
+  final String? walletName;
   final Sats amount;
   bool consumed = false;
   ArkTransferPaymentEntry({
     required this.account,
     required this.destination,
-    required this.walletName,
+    this.walletName,
     required this.amount,
   });
 }

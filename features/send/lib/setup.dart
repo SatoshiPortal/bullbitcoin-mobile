@@ -1,4 +1,5 @@
-import 'package:bull_ark/bull_ark.dart' show ArkAccountsFacade;
+import 'package:bull_ark/bull_ark.dart'
+    show ArkAccountsFacade, ArkTransferFacade;
 import 'package:electrum/electrum.dart';
 import 'package:fees/fees.dart';
 import 'package:flutter/widgets.dart';
@@ -41,6 +42,7 @@ abstract final class SendFeature {
     required void Function(BuildContext, WalletKey) openCoins,
     required Widget Function(OrderSwapRecord) orderUnderReview,
     ArkAccountsFacade? Function()? arkAccounts,
+    ArkTransferFacade? Function()? arkTransfer,
     ValueListenable<bool>? Function()? arkAvailability,
     bool Function()? allowSilentPayments,
   }) => (
@@ -52,6 +54,7 @@ abstract final class SendFeature {
         spend: spend,
         fees: fees,
         environment: environment,
+        ark: arkTransfer?.call(),
       ),
       createArkCubit: () => createPaymentArkCubit(
         arkAccounts?.call(),

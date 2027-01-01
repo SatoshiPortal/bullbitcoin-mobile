@@ -3,7 +3,8 @@ import 'package:send/src/payment/domain/usecases/read_send_payment_animations_us
 
 import 'domain/usecases/watch_send_settlement_usecase.dart';
 
-import 'package:bull_ark/bull_ark.dart' show ArkAccountsFacade;
+import 'package:bull_ark/bull_ark.dart'
+    show ArkAccountsFacade, ArkTransferFacade;
 import 'package:flutter/foundation.dart' show ValueListenable;
 
 import 'domain/usecases/recognize_ark_address_usecase.dart';
@@ -33,6 +34,7 @@ import 'package:send/src/payment/domain/usecases/get_send_swap_route_usecase.dar
 import 'package:send/src/payment/domain/usecases/get_send_cross_chain_quote_usecase.dart';
 import 'package:send/src/payment/domain/usecases/validate_bitcoin_selection_usecase.dart';
 import 'package:send/src/payment/data/boltz_lnurl_pay_limits_repository.dart';
+import 'package:send/src/payment/domain/usecases/find_ark_invoice_source_usecase.dart';
 import 'package:send/src/payment/domain/usecases/load_lnurl_pay_limits_usecase.dart';
 import 'package:send/src/payment/domain/usecases/resolve_lightning_address_usecase.dart';
 import 'package:send/src/payment/domain/usecases/resolve_selected_inputs_usecase.dart';
@@ -68,6 +70,7 @@ SendCubit createPaymentCubit({
   required Spend spend,
   required Fees fees,
   required ActiveEnvironmentReader environment,
+  ArkTransferFacade? ark,
 }) {
   final d = dependencies;
   final sources = LoadSendSourcesUsecase(
@@ -128,6 +131,7 @@ SendCubit createPaymentCubit({
     ),
     getSendCrossChainQuoteUsecase: GetSendCrossChainQuoteUsecase(d.orders),
     resolveLightningAddressUsecase: ResolveLightningAddressUsecase(),
+    findArkInvoiceSource: FindArkInvoiceSourceUsecase(ark),
     loadLnurlPayLimitsUsecase: const LoadLnurlPayLimitsUsecase(
       BoltzLnurlPayLimitsRepository(),
     ),

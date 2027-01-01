@@ -54,6 +54,7 @@ import 'package:send/src/payment/domain/usecases/validate_bitcoin_selection_usec
 import 'package:send/src/payment/domain/usecases/prepare_sp_payment_for_send_usecase.dart';
 import 'package:send/src/payment/domain/usecases/refresh_sp_wallet_for_send_usecase.dart';
 import 'package:send/src/payment/domain/usecases/resolve_lightning_address_usecase.dart';
+import 'package:send/src/payment/domain/usecases/find_ark_invoice_source_usecase.dart';
 import 'package:send/src/payment/domain/usecases/load_lnurl_pay_limits_usecase.dart';
 import 'package:send/src/payment/domain/usecases/resolve_selected_inputs_usecase.dart';
 import 'package:send/src/payment/domain/usecases/select_best_wallet_usecase.dart';
@@ -137,6 +138,7 @@ class SendCubit extends Cubit<SendState>
     required this._getSendCrossChainQuoteUsecase,
     required this._resolveLightningAddressUsecase,
     required this._loadLnurlPayLimitsUsecase,
+    this._findArkInvoiceSource = const FindArkInvoiceSourceUsecase(null),
     required this._updateSendSwapPayinUsecase,
     required this._watchSendSwapUsecase,
     required this._getSwapLimitsAndFeesUsecase,
@@ -254,6 +256,7 @@ class SendCubit extends Cubit<SendState>
   final GetSendCrossChainQuoteUsecase _getSendCrossChainQuoteUsecase;
   final ResolveLightningAddressUsecase _resolveLightningAddressUsecase;
   final LoadLnurlPayLimitsUsecase _loadLnurlPayLimitsUsecase;
+  final FindArkInvoiceSourceUsecase _findArkInvoiceSource;
   final UpdateSendSwapPayinUsecase _updateSendSwapPayinUsecase;
   final WatchSendSwapUsecase _watchSendSwapUsecase;
   final SendWithPayjoinUsecase _sendWithPayjoinUsecase;
@@ -1575,7 +1578,36 @@ class SendCubit extends Cubit<SendState>
           );
           return;
         }
-        emit(state.copyWith(lightningInvoice: invoice));
+        // Ark pays from its whole balance: never for a chosen wallet or coins.
+        final ark = _wallet != null || state.usesSelectedInputsOnly
+            ? null
+            : await _findArkInvoiceSource.execute(invoice);
+        if (isStale()) return;
+        final paysWithArk =
+            ark != null &&
+            (ark.isLightningDefault ||
+                const FixedAmountWalletChoicePolicy()
+                    .eligibleWallets(invoice, state.wallets)
+                    .where((source) => !source.isHardwareWallet)
+                    .isEmpty);
+        emit(
+          state.copyWith(
+            lightningInvoice: invoice,
+            foundArkSource: ark,
+            paysWithArk: paysWithArk,
+          ),
+        );
+        if (paysWithArk) {
+          _applyEmbeddedPaymentLabel(invoice);
+          emit(
+            state.copyWith(
+              sendType: SendType.lightning,
+              step: SendStep.amount,
+              loadingBestWallet: false,
+            ),
+          );
+          return;
+        }
       }
 
       if (paymentRequest is LnAddressPaymentRequest) {
@@ -1708,6 +1740,7 @@ class SendCubit extends Cubit<SendState>
         // Several wallets can fund the swap: let the user pick the source
         // before a swap is created, since Boltz holds one swap per invoice.
         if (invoice.amountSat == 0 ||
+            state.arkSource != null ||
             const FixedAmountWalletChoicePolicy().requiresChoice(
               request: invoice,
               wallets: state.wallets,
@@ -5345,6 +5378,12 @@ class SendCubit extends Cubit<SendState>
     await _setSelectedWallet(newWallet, manual: true);
   }
 
+  /// Pays the invoice from Ark, whose own page prices and confirms it.
+  void selectArk() {
+    if (state.arkSource == null || state.creatingSwap) return;
+    emit(state.copyWith(paysWithArk: true, failure: null));
+  }
+
   /// Central path for every wallet change in the send flow.
   /// `manual: true` locks the pick so [updateBestWallet]'s auto-switching
   /// (used as the user types an amount) doesn't override the user's choice —
@@ -5366,6 +5405,7 @@ class SendCubit extends Cubit<SendState>
       state.copyWith(
         selectedWallet: SendWalletBitcoin(wallet),
         isWalletManuallySelected: manual,
+        paysWithArk: false,
         failure: null,
         // Drop resolved UTXOs on a wallet change so balance math never mixes
         // wallets. A user-selected wallet clears the old input intent below;

@@ -1,3 +1,4 @@
+import 'package:bull_ark/bull_ark.dart' show ArkTransferFacade;
 import 'package:send/src/payment/domain/usecases/watch_send_settlement_usecase.dart';
 import 'package:swaps/order_swaps.dart';
 import 'package:spend/spend.dart';
@@ -63,6 +64,7 @@ import 'package:send/src/payment/domain/usecases/create_boltz_send_swap_usecase.
 import 'package:send/src/payment/domain/usecases/get_send_swap_route_usecase.dart';
 import 'package:send/src/payment/domain/lnurl_pay_limits.dart';
 import 'package:send/src/payment/domain/lnurl_pay_limits_repository.dart';
+import 'package:send/src/payment/domain/usecases/find_ark_invoice_source_usecase.dart';
 import 'package:send/src/payment/domain/usecases/load_lnurl_pay_limits_usecase.dart';
 import 'package:swaps/swaps.dart' as boltz;
 import 'package:swaps/swaps.dart' show SwapRoute;
@@ -97,6 +99,8 @@ import 'package:send/src/payment/domain/usecases/load_send_label_suggestions_use
 import 'package:send/src/payment/domain/usecases/store_send_transaction_label_usecase.dart';
 
 import '../../testing/send_test_localizations.dart';
+import '../../domain/usecases/find_ark_invoice_source_usecase_test.dart'
+    show arkTransferFacade;
 
 class _BroadcastReporter extends Mock implements LoggerReporter {}
 
@@ -328,6 +332,7 @@ class _TestableSendCubit extends SendCubit {
     required super.getSendCrossChainQuoteUsecase,
     required super.resolveLightningAddressUsecase,
     required super.loadLnurlPayLimitsUsecase,
+    super.findArkInvoiceSource,
     required super.updateSendSwapPayinUsecase,
     required super.watchSendSwapUsecase,
     required super.watchSettlement,
@@ -577,6 +582,7 @@ void main() {
     SendSpPaymentForSendUsecase? sendSpPaymentForSendUsecase,
     ValidateSpRecipientForSendUsecase? validateSpRecipientForSendUsecase,
     GetAdoptablePayjoinSenderUsecase? adoptPayjoinSender,
+    ArkTransferFacade? ark,
   }) {
     if (wallet != null) {
       when(() => loadSources.read(wallet.id))
@@ -634,6 +640,7 @@ void main() {
       createSendCrossChainSwapUsecase: createSendCrossChainSwapUsecase,
       getSendCrossChainQuoteUsecase: getSendCrossChainQuoteUsecase,
       resolveLightningAddressUsecase: resolveLightningAddressUsecase,
+      findArkInvoiceSource: FindArkInvoiceSourceUsecase(ark),
       loadLnurlPayLimitsUsecase: LoadLnurlPayLimitsUsecase(
         lnurlPayLimitsRepository,
       ),
@@ -5672,6 +5679,98 @@ void main() {
       expect(cubit.state.failure, isNull);
       expect(cubit.state.sendType, SendType.lightning);
       expect(cubit.state.step, SendStep.amount);
+    });
+
+    group('an invoice Ark can pay', () {
+      final request = PaymentRequest.bolt11(
+        invoice: 'lnbcrt1invoice',
+        amountSat: 50000,
+        paymentHash: 'hash',
+        expiresAt: DateTime(2030).millisecondsSinceEpoch ~/ 1000,
+        isTestnet: false,
+      );
+
+      Future<_TestableSendCubit> confirmed({
+        required bool isLightningDefault,
+        required List<SendSource> wallets,
+      }) async {
+        for (final wallet in wallets) {
+          when(
+            () => bestWalletUsecase.execute(
+              wallets: wallets,
+              request: request,
+              amountSat: 50000,
+            ),
+          ).thenReturn(Ok(wallet));
+          when(() => coins.load(walletId: wallet.id))
+              .thenAnswer((_) async => Ok(const []));
+          when(() => loadSources.watchFinished(wallet.key))
+              .thenAnswer((_) => const Stream.empty());
+        }
+        when(() => consolidation.isRequired(any()))
+            .thenAnswer((_) async => const Ok(false));
+        when(() => feeEstimates.estimate(any()))
+            .thenAnswer((_) async => Ok(_sweepFeeOptions));
+        final cubit = buildCubit(
+          ark: arkTransferFacade(
+            network: BitcoinNetwork.mainnet,
+            isLightningDefault: isLightningDefault,
+          ),
+        );
+        addTearDown(cubit.close);
+        cubit.setStateForTest(
+          SendState(wallets: wallets, paymentRequest: request),
+        );
+        await cubit.continueOnAddressConfirmed();
+        expect(cubit.state.failure, isNull);
+        expect(cubit.state.step, SendStep.amount);
+        expect(cubit.state.sendType, SendType.lightning);
+        expect(cubit.state.arkSource, isNotNull);
+        verifyNever(
+          () => createSendSwapUsecase.execute(
+            walletId: any(named: 'walletId'),
+            invoice: any(named: 'invoice'),
+            amountSat: any(named: 'amountSat'),
+            quote: any(named: 'quote'),
+            note: any(named: 'note'),
+          ),
+        );
+        return cubit;
+      }
+
+      test('starts on Ark when it is the Lightning wallet', () async {
+        final liquid = _liquidWallet(balanceSat: 1000000);
+        final cubit = await confirmed(
+          isLightningDefault: true,
+          wallets: [liquid],
+        );
+        expect(cubit.state.paysWithArk, isTrue);
+
+        await cubit.updateSelectedWallet(liquid);
+        expect(cubit.state.paysWithArk, isFalse);
+        expect(cubit.state.selectedBitcoinWallet, liquid);
+
+        cubit.selectArk();
+        expect(cubit.state.paysWithArk, isTrue);
+      });
+
+      test('offers Ark beside the wallet it starts on otherwise', () async {
+        final liquid = _liquidWallet(balanceSat: 1000000);
+        final cubit = await confirmed(
+          isLightningDefault: false,
+          wallets: [liquid],
+        );
+        expect(cubit.state.paysWithArk, isFalse);
+        expect(cubit.state.selectedBitcoinWallet, liquid);
+      });
+
+      test('starts on Ark when no other wallet can pay', () async {
+        final cubit = await confirmed(
+          isLightningDefault: false,
+          wallets: [_liquidWallet(balanceSat: 1000)],
+        );
+        expect(cubit.state.paysWithArk, isTrue);
+      });
     });
 
     test(

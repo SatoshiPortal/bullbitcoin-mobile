@@ -21,6 +21,7 @@ import 'package:satoshifier/payment_request.dart';
 import 'package:primitives/primitives.dart' show calculatePercentage;
 
 import '../../domain/send_source.dart';
+import '../../domain/usecases/find_ark_invoice_source_usecase.dart';
 
 import 'package:send/src/payment/presentation/send_wallet_view.dart';
 import 'package:transactions/transactions.dart';
@@ -123,6 +124,10 @@ abstract class SendState with _$SendState {
     PaymentRequest? paymentRequest,
     ({String recipient, LnurlPayLimits limits})? lnurlPay,
     Bolt11PaymentRequest? lightningInvoice,
+
+    /// Ark, when it can pay [lightningInvoice]; see [arkSource].
+    SendArkSource? foundArkSource,
+    @Default(false) bool paysWithArk,
     @Default([]) List<SendSource> wallets,
     SendWalletView? selectedWallet,
     @Default(false) bool isWalletManuallySelected,
@@ -263,6 +268,14 @@ abstract class SendState with _$SendState {
     Bolt11PaymentRequest(:final amountSat) => amountSat > 0,
     LnAddressPaymentRequest() => lnurlPayLimits?.fixedAmountSat != null,
     _ => false,
+  };
+
+  /// Ark as a wallet to pay the current invoice from; null when it cannot.
+  SendArkSource? get arkSource => switch ((paymentRequest, foundArkSource)) {
+    (Bolt11PaymentRequest(:final invoice), final source?)
+        when source.invoice == invoice =>
+      source,
+    _ => null,
   };
 
   LnurlPayLimits? get lnurlPayLimits => switch ((paymentRequest, lnurlPay)) {

@@ -1,5 +1,8 @@
 part of 'send_view.dart';
 
+/// Ark's entry among the wallets; real ones have generated ids.
+const _arkWalletId = 'ark';
+
 /// Owns ephemeral mono UI state; transaction intent remains in SendCubit.
 final class _SendPaymentSession {
   _SendPaymentSession(this.cubit, this.confirm, this.recipientList)
@@ -240,6 +243,7 @@ final class _SendPaymentSession {
               .toList()
         : <SendSource>[];
     final wallet = state.selectedWallet;
+    final payer = state.paysWithArk ? state.arkSource : null;
     final canonical =
         BitcoinUnit.values
             .where((v) => v.code == state.inputAmountCurrencyCode)
@@ -310,10 +314,18 @@ final class _SendPaymentSession {
           ),
           unit: displayUnit,
           onUnitChanged: (value) => unit.value = value,
-          balanceSat: state.maxAvailableBalanceSat,
+          balanceSat: payer == null
+              ? state.maxAvailableBalanceSat
+              : payer.balanceSat.toInt(),
           recipientAddress: ready ? state.paymentRequestAddress : null,
-          walletId: wallet?.id,
+          walletId: payer == null ? wallet?.id : _arkWalletId,
           wallets: [
+            if (state.arkSource != null)
+              (
+                id: _arkWalletId,
+                label: arkLocalizationsOf(context).title,
+                badge: BullWalletBadgeKind.ark,
+              ),
             for (final source in walletChoices(state))
               (
                 id: source.id,
@@ -327,10 +339,13 @@ final class _SendPaymentSession {
               ready &&
                   !busy &&
                   (!fixedInvoice ||
+                      (state.arkSource != null && eligible.isNotEmpty) ||
                       eligible.length > 1 ||
                       (eligible.length == 1 &&
                           eligible.single.id != wallet?.id))
-              ? selectWallet
+              ? (id) => id == _arkWalletId
+                    ? cubit.selectArk()
+                    : unawaited(selectWallet(id))
               : null,
           onMyWallet: cubit.isSpMode || state.wallets.isEmpty
               ? null
@@ -376,6 +391,15 @@ final class _SendPaymentSession {
               ? (state.hasValidPaymentRequest && state.failure == null && !busy
                     ? confirmRecipient
                     : null)
+              : payer != null
+              ? (busy
+                    ? null
+                    : () => ArkNavigation.payInvoice(
+                        context,
+                        payer.account,
+                        invoice: payer.invoice,
+                        amount: Sats.fromInt(state.effectiveAmountSat),
+                      ))
               : state.effectiveAmountSat > 0 &&
                     state.hasValidAmountEntry &&
                     (fixedInvoice || state.failure == null) &&

@@ -222,12 +222,14 @@ final class ArkFeature {
       }
     }
     final result = await facade.read(_config.id);
+    final lightning = await lightningChoice(_config.id);
     if (!_active) return const Err(ArkServiceUnavailableFailure());
     return result.map(
       (snapshot) => ArkTransferContext(
         config: _config,
         snapshot: snapshot,
         boardSourceWalletId: sourceWalletId,
+        isLightningDefault: lightning?.wallet == ArkLightningWallet.ark,
       ),
     );
   }

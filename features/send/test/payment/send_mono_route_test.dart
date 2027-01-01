@@ -1,9 +1,10 @@
+import 'package:ark/ark.dart' show ArkAccountId;
 import 'package:send_pages/send_pages.dart';
 
 import 'testing/send_test_localizations.dart';
 
 import 'package:primitives/primitives.dart'
-    show BitcoinNetwork, BitcoinUnit, LiquidNetwork, Sats;
+    show BitcoinNetwork, BitcoinUnit, Fingerprint, LiquidNetwork, Sats;
 
 import 'testing/send_source_fixture.dart';
 
@@ -1023,6 +1024,54 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Next'));
     await tester.pump();
     verify(() => cubit.onAmountConfirmed()).called(1);
+  });
+
+  testWidgets('an invoice Ark can pay lists Ark with the other wallets', (
+    tester,
+  ) async {
+    final liquid = sendSourceFixture(
+      id: 'liquid',
+      label: 'Liquid source',
+      network: LiquidNetwork.mainnet,
+      balanceSat: BigInt.from(100000),
+    );
+    final cubit = await pump(
+      tester,
+      SendState(
+        step: SendStep.amount,
+        sendType: SendType.lightning,
+        paymentRequest: const PaymentRequest.bolt11(
+          invoice: 'lnbc1invoice',
+          amountSat: 50000,
+          paymentHash: 'hash',
+          expiresAt: 0,
+          isTestnet: false,
+        ),
+        foundArkSource: (
+          account: ArkAccountId(
+            parent: Fingerprint('00112233'),
+            network: BitcoinNetwork.mainnet,
+            serverIdentity: 'public-server',
+          ),
+          invoice: 'lnbc1invoice',
+          balanceSat: BigInt.from(70000),
+          isLightningDefault: true,
+        ),
+        paysWithArk: true,
+        wallets: [liquid],
+        bitcoinUnit: BitcoinUnit.sats,
+      ),
+    );
+    when(() => cubit.updateSelectedWallet(liquid)).thenAnswer((_) async {});
+
+    final page = tester.widget<SendPaymentPage>(find.byType(SendPaymentPage));
+    expect(page.balanceSat, 70000);
+    expect(page.onContinue, isNotNull);
+    await tester.tap(find.text('Ark'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Liquid source'));
+    await tester.pumpAndSettle();
+    verify(() => cubit.updateSelectedWallet(liquid)).called(1);
   });
 
   testWidgets('fixed invoice keeps the existing Lightning confirmation', (

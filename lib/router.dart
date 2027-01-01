@@ -4,7 +4,8 @@ import 'dart:convert';
 import 'package:address_view/address_view.dart' show AddressView;
 import 'package:address_view/routes.dart';
 import 'package:all_seed_view/setup.dart' show AllSeedViewFeature;
-import 'package:bull_ark/bull_ark.dart' show ArkAccountsFacade;
+import 'package:bull_ark/bull_ark.dart'
+    show ArkAccountsFacade, ArkTransferFacade;
 import 'package:receive/receive.dart' show Receive;
 import 'package:secrets/custody.dart' show SeedReferences;
 import 'package:signers/storage.dart' show SignerDevices;
@@ -397,6 +398,7 @@ class AppRouter {
     arkAccounts: () => locator.isRegistered<ArkAccountsFacade>()
         ? locator<ArkAccountsFacade>()
         : null,
+    arkTransfer: () => locator.maybeGet<ArkTransferFacade>(),
     arkAvailability: () => locator.maybeGet<ArkForegroundHost>()?.availability,
     allowSilentPayments: () =>
         locator<SilentFeature>().experimental?.effective.value ?? false,

@@ -1,3 +1,4 @@
+import 'package:ark_pages/ark_pages.dart' show arkLocalizationsOf;
 import 'package:bull_ark/ark_ui.dart' show ArkNavigation;
 import 'package:swaps/order_swaps.dart';
 import 'package:primitives/primitives.dart'
