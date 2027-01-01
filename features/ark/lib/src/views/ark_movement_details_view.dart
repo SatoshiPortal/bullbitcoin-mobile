@@ -1,10 +1,20 @@
+import 'dart:async';
+
 import 'package:address_view/address_view.dart' show AddressIdentifierSheet;
 import 'package:ark/ark.dart';
 import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
+import 'package:bull_pricer/bull_pricer.dart' show BitcoinPrice;
 import 'package:primitives/primitives.dart';
 import 'package:transactions_pages/transactions_pages.dart'
-    show shareTransactionIdentifier;
+    show
+        TransactionDetailsStatusSwitcher,
+        TransactionPaymentStatusData,
+        TransactionPaymentText,
+        TransactionPaymentWord,
+        TransactionsLocalizations,
+        shareTransactionIdentifier,
+        transactionPaymentProgress;
 
 import '../ark_amount.dart';
 import '../domain/ark_fee_breakdown.dart';
@@ -28,12 +38,25 @@ class ArkMovementDetailsView extends StatefulWidget {
   /// could not be read; without it, pulling down changes nothing.
   final Future<ArkMovement?> Function()? onRefresh;
 
+  /// What the amount is valued at; without it no fiat value shows.
+  final BitcoinPrice? price;
+
+  /// Opened as the end of a receive: the payment shows its status first,
+  /// with its details one tap away, as the app's other payments do.
+  final bool statusFirst;
+
+  /// The payment animation preference; unread or off, the details show alone.
+  final Future<bool> Function()? readPaymentAnimations;
+
   const ArkMovementDetailsView({
     super.key,
     required this.movement,
     this.canceled = false,
     this.onClose,
     this.onRefresh,
+    this.price,
+    this.statusFirst = false,
+    this.readPaymentAnimations,
     this.resolveAddress = const ResolveArkMovementAddressUsecase(),
     this.shareIdentifier = BullIdentifierShare.share,
   });
@@ -44,6 +67,64 @@ class ArkMovementDetailsView extends StatefulWidget {
 
 class _ArkMovementDetailsViewState extends State<ArkMovementDetailsView> {
   late ArkMovement _movement = widget.movement;
+
+  // Null until the preference is read: the details show meanwhile.
+  bool? _animations;
+  bool _showDetails = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.statusFirst) unawaited(_readAnimations());
+  }
+
+  Future<void> _readAnimations() async {
+    bool value;
+    try {
+      value = await widget.readPaymentAnimations?.call() ?? true;
+    } on Object {
+      value = true;
+    }
+    if (mounted) setState(() => _animations = value);
+  }
+
+  /// The status of a payment that just arrived; null for anything else.
+  TransactionPaymentStatusData? _received(BuildContext context) {
+    final movement = _movement;
+    final amount = movement.amount;
+    if (!widget.statusFirst ||
+        _animations != true ||
+        amount == null ||
+        movement.status != ArkMovementStatus.successful ||
+        movement.displayDirection != ArkMovementDirection.incoming) {
+      return null;
+    }
+    final labels = TransactionsLocalizations.of(context);
+    return TransactionPaymentStatusData(
+      network: movement.kind == ArkMovementKind.lightningReceive
+          ? BullPaymentNetwork.lightning
+          : BullPaymentNetwork.ark,
+      direction: BullPaymentDirection.incoming,
+      phase: BullPaymentPhase.success,
+      progress: transactionPaymentProgress(
+        steps: [labels.paymentStatusIncoming, labels.txDetailsReceived],
+        completed: 2,
+      ),
+      status: const TransactionPaymentText.word(
+        TransactionPaymentWord.paymentReceived,
+      ),
+      explanation: const TransactionPaymentText.word(
+        TransactionPaymentWord.fundsReceived,
+      ),
+      amountSat: amount.value.toInt(),
+      fiatEquivalent: arkFiatText(
+        context,
+        amount,
+        widget.price,
+        approximate: true,
+      ),
+    );
+  }
 
   @override
   void didUpdateWidget(ArkMovementDetailsView oldWidget) {
@@ -113,7 +194,8 @@ class _ArkMovementDetailsViewState extends State<ArkMovementDetailsView> {
         ? arkDetailsDebit(context, fee)
         : formatArkObservedSats(context, fee);
     final close = widget.onClose;
-    return PopScope<Object?>(
+    final received = _received(context);
+    final details = PopScope<Object?>(
       // Opened from a finished flow: back goes home directly, never through
       // the flow's own screen.
       canPop: close == null,
@@ -139,6 +221,9 @@ class _ArkMovementDetailsViewState extends State<ArkMovementDetailsView> {
           },
           incoming: incoming,
           sats: amount?.value,
+          fiat: amount == null
+              ? null
+              : arkFiatText(context, amount, widget.price),
           hidden: !arkAmountsVisible(context),
           unfundedBoard: movement.isUnfundedBoard,
           confirmations: movement.confirmations,
@@ -182,6 +267,23 @@ class _ArkMovementDetailsViewState extends State<ArkMovementDetailsView> {
                 invoice: address.toLowerCase().startsWith('ln'),
                 onTap: () => _openDestination(context, address),
               ),
+            if (movement.paymentHash case final hash?)
+              ArkMovementIdentifierRow(
+                kind: ArkMovementIdentifier.paymentHash,
+                value: hash,
+              ),
+            if (movement.paymentPreimage case final preimage?)
+              ArkMovementIdentifierRow(
+                kind: ArkMovementIdentifier.preimage,
+                value: preimage,
+              ),
+            // Where money that came in sits now.
+            if (incoming == true && !board)
+              for (final vtxo in movement.outputVtxoIds)
+                ArkMovementIdentifierRow(
+                  kind: ArkMovementIdentifier.vtxo,
+                  value: vtxo,
+                ),
             if (fees != null)
               ArkMovementFeeRow(
                 sats: fees.total.value,
@@ -208,7 +310,18 @@ class _ArkMovementDetailsViewState extends State<ArkMovementDetailsView> {
         ),
         onClose: close ?? () => Navigator.pop(context),
         onRefresh: _refresh,
+        onViewStatus: received == null
+            ? null
+            : () => setState(() => _showDetails = false),
       ),
+    );
+    if (received == null) return details;
+    return TransactionDetailsStatusSwitcher(
+      showingStatus: !_showDetails,
+      statusData: received,
+      onClose: close ?? () => Navigator.pop(context),
+      onViewDetails: () => setState(() => _showDetails = true),
+      details: details,
     );
   }
 }

@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart' show StreamBuilder;
 import 'package:go_router/go_router.dart';
 import 'package:preferences/preferences.dart'
     show PaymentAnimationPreferencesReader;
+import 'package:bull_pricer/bull_pricer.dart' show BitcoinPrice;
 import 'package:primitives/primitives.dart';
 
 import '../ark_exit_start_sheet.dart';
@@ -793,12 +794,19 @@ class _ArkViewState extends State<_ArkView> {
   );
 
   /// Like the app's Receive: the payment takes the place of its request.
-  void _received(ArkReceiveCubit owner, ArkMovement movement) {
+  void _received(
+    ArkReceiveCubit owner,
+    ArkMovement movement,
+    BitcoinPrice? price,
+  ) {
     if (!_live(owner)) return;
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (context) => ArkMovementDetailsView(
           movement: movement,
+          price: price,
+          statusFirst: true,
+          readPaymentAnimations: widget.feature._readPaymentAnimations?.execute,
           onClose: switch (widget.feature._onHome) {
             final home? => () => home(context),
             null => null,
@@ -1027,7 +1035,8 @@ class _ArkViewState extends State<_ArkView> {
           cubit: owner,
           displayData: displayData,
           lightning: widget.entry is ArkLightningReceiveEntry,
-          onReceived: (movement) => _received(owner, movement),
+          onReceived: (movement) =>
+              _received(owner, movement, displayData?.price),
         ),
       ),
       ArkBoardCubit() => _polled(

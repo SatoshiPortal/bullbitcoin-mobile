@@ -1398,6 +1398,8 @@
   "@arkExpiryPayoutPaid": {},
   "arkExpiryPayoutNone": "Expired, too small to pay out",
   "@arkExpiryPayoutNone": {},
+  "arkPaymentHash": "Payment hash",
+  "arkVtxo": "VTXO",
   "arkMovementLightningReceipt": "Lightning",
   "@arkMovementLightningReceipt": {},
   "arkUnknownState": "Unknown",

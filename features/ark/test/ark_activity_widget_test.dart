@@ -239,6 +239,91 @@ void main() {
     }
   });
 
+  ArkMovement lightningReceive() => ArkMovement(
+    id: 'receive',
+    kind: ArkMovementKind.lightningReceive,
+    direction: ArkMovementDirection.incoming,
+    status: ArkMovementStatus.successful,
+    amount: Sats.fromInt(2000),
+    fee: Sats.zero,
+    receivedOn: const ['lnbcrt20u1p4n066dsp5zs4v9gtcx5zp5nu0j3pnag4hgqqeduaua'],
+    paymentHash: 'd3${'ab' * 31}',
+    paymentPreimage: '02${'cd' * 31}',
+    outputVtxoIds: ['${'f6' * 32}:0'],
+    completedAt: DateTime.utc(2027, 1, 1, 18, 8),
+  );
+
+  testWidgets('a Lightning receive names its invoice, hash, preimage and '
+      'VTXO', (tester) async {
+    final received = lightningReceive();
+    await tester.pumpWidget(app(ArkMovementDetailsView(movement: received)));
+    for (final (label, value) in [
+      ('Lightning invoice', received.receivedOn.single),
+      ('Payment hash', received.paymentHash!),
+      ('Preimage', received.paymentPreimage!),
+      ('VTXO', received.outputVtxoIds.single),
+    ]) {
+      expect(find.text(label), findsOneWidget);
+      expect(find.text(bullShortIdentifier(value)), findsOneWidget);
+    }
+    // Opened from history, it has no status view to return to.
+    expect(find.text('PAYMENT RECEIVED'), findsNothing);
+    expect(find.text('STATUS'), findsNothing);
+
+    // The whole value opens from its row.
+    await tester.tap(find.text(bullShortIdentifier(received.paymentHash!)));
+    await tester.pumpAndSettle();
+    expect(find.byType(BullIdentifierSheet), findsOneWidget);
+  });
+
+  testWidgets('a payment that just arrived opens on its status, details one '
+      'tap away', (tester) async {
+    var closed = 0;
+    await tester.pumpWidget(
+      app(
+        ArkMovementDetailsView(
+          movement: lightningReceive(),
+          statusFirst: true,
+          readPaymentAnimations: () async => true,
+          onClose: () => closed++,
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('PAYMENT RECEIVED'), findsOneWidget);
+    expect(find.text('LIGHTNING'), findsOneWidget);
+    expect(find.text('Payment hash'), findsNothing);
+
+    await tester.tap(find.text('DETAILS'));
+    await tester.pump();
+    expect(find.text('Payment hash'), findsOneWidget);
+
+    await tester.tap(find.text('STATUS'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Payment hash'), findsNothing);
+    expect(closed, 0);
+  });
+
+  testWidgets('with payment animations off, a payment that just arrived '
+      'shows its details', (tester) async {
+    await tester.pumpWidget(
+      app(
+        ArkMovementDetailsView(
+          movement: lightningReceive(),
+          statusFirst: true,
+          readPaymentAnimations: () async => false,
+          onClose: () {},
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('PAYMENT RECEIVED'), findsNothing);
+    expect(find.text('Payment hash'), findsOneWidget);
+    expect(find.text('STATUS'), findsNothing);
+  });
+
   testWidgets('a Board shows its transaction, source, address and both fees', (
     tester,
   ) async {

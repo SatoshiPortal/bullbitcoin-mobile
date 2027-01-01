@@ -412,6 +412,8 @@
   "arkExpiryPayoutPending": "Expiré, en cours de versement dans votre portefeuille Bitcoin",
   "arkExpiryPayoutPaid": "Expiré, versé dans votre portefeuille Bitcoin",
   "arkExpiryPayoutNone": "Expiré, trop petit pour être versé",
+  "arkPaymentHash": "Hash du paiement",
+  "arkVtxo": "VTXO",
   "arkMovementLightningReceipt": "Lightning",
   "arkUnknownState": "Inconnu",
   "arkOperationPending": "En attente",

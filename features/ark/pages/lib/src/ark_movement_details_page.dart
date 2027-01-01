@@ -25,6 +25,9 @@ final class ArkMovementDetailsData {
   final bool? incoming;
   final BigInt? sats;
   final bool hidden;
+
+  /// What [sats] is worth, under the amount; null when no price is known.
+  final String? fiat;
   final bool unfundedBoard;
   final ArkMovementDisplayStatus status;
   final ArkMovementDetailsNotice? notice;
@@ -38,6 +41,7 @@ final class ArkMovementDetailsData {
     required this.incoming,
     required this.sats,
     required this.hidden,
+    this.fiat,
     required this.unfundedBoard,
     required this.status,
     this.notice,
@@ -51,11 +55,15 @@ class ArkMovementDetailsPage extends StatelessWidget {
   final VoidCallback onClose;
   final Future<void> Function() onRefresh;
 
+  /// Returns to the payment's status view, for a payment that has one.
+  final VoidCallback? onViewStatus;
+
   const ArkMovementDetailsPage({
     super.key,
     required this.data,
     required this.onClose,
     required this.onRefresh,
+    this.onViewStatus,
   });
 
   @override
@@ -116,7 +124,7 @@ class ArkMovementDetailsPage extends StatelessWidget {
                   null => BullAmountSign.none,
                 },
           muted: false,
-          fiat: null,
+          fiat: data.fiat,
           status: status,
           statusTone: tone,
           onToggleUnit: null,
@@ -136,6 +144,10 @@ class ArkMovementDetailsPage extends StatelessWidget {
             value: loc.boardConfirmationCount(current, required),
           ),
         for (final row in data.rows) _row(context, row),
+      ],
+      actions: [
+        if (onViewStatus case final view?)
+          (kind: TransactionDetailsActionKind.viewStatus, onPressed: view),
       ],
       extras: [
         if (data.status == ArkMovementDisplayStatus.unknown) ...[
@@ -216,6 +228,21 @@ class ArkMovementDetailsPage extends StatelessWidget {
               : arkSatsText(context, sats),
           onTap: onTap,
         ),
+      ArkMovementIdentifierRow(:final kind, :final value) =>
+        TransactionDetailsIdentifierRow(
+          label: switch (kind) {
+            ArkMovementIdentifier.paymentHash => TransactionDetailsLabel.text(
+              loc.arkPaymentHash,
+            ),
+            ArkMovementIdentifier.preimage =>
+              const TransactionDetailsLabel.kind(.preimage),
+            ArkMovementIdentifier.vtxo => TransactionDetailsLabel.text(
+              loc.arkVtxo,
+            ),
+          },
+          value: value,
+          transactionId: false,
+        ),
     };
   }
 }
@@ -277,4 +304,14 @@ final class ArkMovementFeeRow extends ArkMovementDetailRowData {
     required this.debit,
     required this.onTap,
   });
+}
+
+enum ArkMovementIdentifier { paymentHash, preimage, vtxo }
+
+/// A long identifier: shown short, opened whole and copied from there.
+final class ArkMovementIdentifierRow extends ArkMovementDetailRowData {
+  final ArkMovementIdentifier kind;
+  final String value;
+
+  const ArkMovementIdentifierRow({required this.kind, required this.value});
 }
