@@ -69,7 +69,7 @@ ArkQuote quote(ArkAccountId account) => ArkQuote(
   fee: Sats.fromInt(2),
   net: Sats.fromInt(1000),
   observedTip: 100,
-  validUntil: DateTime.utc(2027),
+  validUntil: DateTime.utc(2100),
   chainSource: Uri.parse('https://example.com'),
   configGeneration: 1,
 );
@@ -119,7 +119,7 @@ void main() {
     final result = await ConfirmArkOperationUsecase(
       ArkRepositoryImpl(client),
       Preferences(),
-      now: () => DateTime.utc(2027),
+      now: () => DateTime.utc(2100),
     ).execute(id, quote(id), 'operation');
     expect(
       result,
