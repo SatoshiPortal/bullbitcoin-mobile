@@ -5,6 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import '../generated/l10n/overview_localizations.dart';
 
 class WalletHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
+  /// The mark's horns lift its box above the head, so the action icons drop to the head's middle.
+  static const _actionsDrop = 5.0;
+
   final String? settingsTooltip;
   final String supportTooltip;
   final VoidCallback onOpenSettings;
@@ -70,23 +73,29 @@ class WalletHomeAppBar extends StatelessWidget implements PreferredSizeWidget {
       actions: [
         SizedBox.square(
           dimension: BullSizes.touchTarget,
-          child: BullSupportButton.icon(
-            label: supportTooltip,
-            unreadCount: unreadSupportMessages,
+          child: Transform.translate(
+            offset: const Offset(0, _actionsDrop),
+            child: BullSupportButton.icon(
+              label: supportTooltip,
+              unreadCount: unreadSupportMessages,
+            ),
           ),
         ),
-        IconButton(
-          tooltip:
-              settingsTooltip ??
-              OverviewLocalizations.of(context).settingsScreenTitle,
-          onPressed: onOpenSettings,
-          iconSize: 24,
-          color: colors.onPrimary,
-          style: IconButton.styleFrom(
-            minimumSize: const Size.square(BullSizes.touchTarget),
-            padding: const EdgeInsets.all(12),
+        Transform.translate(
+          offset: const Offset(0, _actionsDrop),
+          child: IconButton(
+            tooltip:
+                settingsTooltip ??
+                OverviewLocalizations.of(context).settingsScreenTitle,
+            onPressed: onOpenSettings,
+            iconSize: 24,
+            color: colors.onPrimary,
+            style: IconButton.styleFrom(
+              minimumSize: const Size.square(BullSizes.touchTarget),
+              padding: const EdgeInsets.all(12),
+            ),
+            icon: const BullIcon(BullIcons.settings),
           ),
-          icon: const BullIcon(BullIcons.settings),
         ),
       ],
     );
