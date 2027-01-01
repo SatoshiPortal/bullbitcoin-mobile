@@ -140,6 +140,10 @@ class _ArkRenewSheetState extends State<ArkRenewSheet> {
   Widget build(BuildContext context) {
     final l10n = context.loc;
     final state = widget.cubit.state;
+    final count = switch (widget.cubit.request) {
+      ArkRenewalQuoteRequest(:final ids) => ids.length,
+      _ => 1,
+    };
     final quote = switch (state) {
       ArkOperationReview(:final quote) when _matches(quote) => quote,
       _ => _repricing,
@@ -177,14 +181,14 @@ class _ArkRenewSheetState extends State<ArkRenewSheet> {
             Semantics(
               header: true,
               child: BullText(
-                l10n.renewSheetTitle,
+                l10n.renewSheetTitle(count),
                 role: BullTextRole.subtitle,
                 fontWeight: FontWeight.w700,
               ),
             ),
             const Gap(BullSpacing.xs),
             BullText(
-              l10n.renewSheetDescription,
+              l10n.renewSheetDescription(count),
               role: BullTextRole.body,
               color: context.bull.textMuted,
             ),

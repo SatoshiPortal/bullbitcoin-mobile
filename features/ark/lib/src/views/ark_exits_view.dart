@@ -9,6 +9,7 @@ import 'package:primitives/primitives.dart';
 
 import '../ark_amount.dart';
 import '../ark_exit_animation_policy.dart';
+import '../ark_exit_online_sheet.dart';
 import '../ark_exit_facts.dart';
 import '../ark_exit_fees_sheet.dart';
 import '../domain/ark_display_data_port.dart';
@@ -48,6 +49,9 @@ class ArkExitsView extends StatefulWidget {
   /// Whether started exits repeatedly failed to continue.
   final bool stuck;
 
+  /// Reviews a renewal of these VTXOs; not offered when null.
+  final Future<bool> Function(List<String> ids)? onRenew;
+
   /// Whether payment animations are on. Null: always on.
   final Future<bool> Function()? readPaymentAnimations;
 
@@ -58,6 +62,7 @@ class ArkExitsView extends StatefulWidget {
     required this.onReviewExit,
     this.onRefresh,
     this.onSendOnChain,
+    this.onRenew,
     this.displayData,
     this.waitingForFunds,
     this.feesToApprove,
@@ -164,8 +169,38 @@ class _ArkExitsViewState extends State<ArkExitsView> {
       widget.snapshot.exits != ArkExitStatus.unknown &&
       widget.snapshot.exits != ArkExitStatus.failed &&
       (!widget.snapshot.stale || arkExitCandidates(widget.snapshot).isNotEmpty);
-  void _review(ArkAccountId account) {
-    if (!mounted || widget.snapshot.account != account || !_current) return;
+
+  bool get _online =>
+      !widget.snapshot.stale && widget.snapshot.serverInfo != null;
+
+  /// The VTXOs a renewal would combine, when one can start now.
+  List<String> get _renewable {
+    final snapshot = widget.snapshot;
+    if (widget.onRenew == null ||
+        !snapshot.vtxoInventoryComplete ||
+        snapshot.renewal == ArkRenewalStatus.delegated) {
+      return const [];
+    }
+    return [for (final vtxo in arkExitCandidates(snapshot)) vtxo.id];
+  }
+
+  bool _mayReview(ArkAccountId account) =>
+      mounted && widget.snapshot.account == account && _current;
+
+  Future<void> _review(ArkAccountId account) async {
+    if (!_mayReview(account)) return;
+    if (_online) {
+      final choice = await ArkExitOnlineSheet.show(
+        context,
+        canRenew: _renewable.length > 1,
+      );
+      if (choice == null || !_mayReview(account)) return;
+      if (choice == ArkExitOnlineChoice.renew) {
+        final ids = _renewable;
+        if (ids.length > 1) await widget.onRenew?.call(ids);
+        return;
+      }
+    }
     widget.onReviewExit();
   }
 
@@ -327,7 +362,7 @@ class _ArkExitsViewState extends State<ArkExitsView> {
     if (detail != null) return _exitDetails(context, detail);
     return ArkExitsPage(
       data: ArkExitsData(
-        online: !snapshot.stale && snapshot.serverInfo != null
+        online: _online
             ? true
             : widget.unreached
             ? false
@@ -347,7 +382,7 @@ class _ArkExitsViewState extends State<ArkExitsView> {
       ),
       detail: null,
       onBack: () => Navigator.pop(context),
-      onNewExit: () => _review(account),
+      onNewExit: () => unawaited(_review(account)),
       onRefresh: () async => _refresh(account),
       onDetails: (id) => _details(account, id),
       onSendOnChain: widget.onSendOnChain == null

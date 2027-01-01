@@ -1085,13 +1085,23 @@
   "@paymentClear": {
     "description": "Clears the Ark payment destination field"
   },
-  "renewSheetTitle": "Renew VTXO?",
+  "renewSheetTitle": "{count, plural, =1{Renew VTXO?} other{Renew VTXOs?}}",
   "@renewSheetTitle": {
-    "description": "Ark renew sheet"
+    "description": "Ark renew sheet",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
-  "renewSheetDescription": "This renews the VTXO in the next Ark round.",
+  "renewSheetDescription": "{count, plural, =1{This renews the VTXO in the next Ark round.} other{This renews the VTXOs in the next Ark round.}}",
   "@renewSheetDescription": {
-    "description": "Ark renew sheet"
+    "description": "Ark renew sheet",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "renewAmountSelected": "Amount selected",
   "@renewAmountSelected": {
@@ -1191,6 +1201,13 @@
   "arkExitStuck": "Your emergency exit could not continue. Check your internet connection and keep BULL open: it tries again on its own.",
   "exitAttentionTitle": "Emergency exit needs you",
   "exitAttentionBody": "Tap to see what to do so it can continue.",
+  "exitOnlineTitle": "The Ark server is online",
+  "exitOnlineNotNeeded": "You don’t need an emergency exit now. It is only for when the Ark server is down or not responding.",
+  "exitOnlineCost": "It takes longer and costs more than sending on-chain from your Ark balance.",
+  "exitOnlineTesting": "Just testing? We encourage you to check for yourself that emergency exits work, and to go through the process.",
+  "exitOnlineRenewFirst": "To make it smoother, renew your VTXOs first. That is closer to what an exit looks like for most people.",
+  "exitOnlineRenew": "Renew VTXOs first",
+  "exitOnlineContinue": "Continue anyway",
   "paymentCancelsExitTitle": "This payment cancels your emergency exit",
   "paymentSendAnyway": "Send anyway",
   "paymentCancelsExit": "This payment uses coins that are in an emergency exit. Sending it cancels their exit.",

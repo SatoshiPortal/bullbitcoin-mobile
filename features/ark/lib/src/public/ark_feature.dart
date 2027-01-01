@@ -789,6 +789,7 @@ class _ArkViewState extends State<_ArkView> {
       }),
     ),
     onSendOnChain: () => _open(owner, _Kind.payment),
+    onRenew: (ids) => _renew(owner, ids),
   );
 
   /// Like the app's Receive: the payment takes the place of its request.

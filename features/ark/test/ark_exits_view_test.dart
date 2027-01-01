@@ -77,6 +77,7 @@ class Harness {
   final bool stuck, unreached;
   final ArkExitFees? feesToApprove;
   final approved = <Sats>[];
+  final renewed = <List<String>>[];
 
   /// The payment animation preference; the tests of the page keep it off.
   final Future<bool> Function()? readAnimations;
@@ -94,6 +95,10 @@ class Harness {
     snapshot: snapshot,
     onReviewExit: () => exits++,
     onSendOnChain: withSend ? () => sends++ : null,
+    onRenew: (ids) async {
+      renewed.add(ids);
+      return true;
+    },
     waitingForFunds: waitingForFunds,
     feesToApprove: feesToApprove,
     onApproveFees: (total) async {
@@ -309,6 +314,65 @@ void main() {
     await openDetail(tester);
     expect(find.textContaining(message), findsOneWidget);
   });
+
+  for (final (name, vtxos) in [
+    ('several VTXOs', ['a', 'b']),
+    ('one VTXO', ['a']),
+  ]) {
+    testWidgets('an exit while the server is online warns first: $name', (
+      tester,
+    ) async {
+      final seen = view(online: true);
+      final h = Harness(
+        ArkSnapshot(
+          account: seen.account,
+          revision: 1,
+          observedAt: seen.observedAt,
+          tipHeight: 100,
+          exits: ArkExitStatus.none,
+          recovery: ArkRecoveryStatus.complete,
+          vtxoCompleteness: ArkSectionCompleteness.complete,
+          stale: false,
+          serverInfo: seen.serverInfo,
+          vtxos: [
+            for (final id in vtxos)
+              ArkVtxo(
+                id: id,
+                amount: Sats.fromInt(1000),
+                expiryHeight: 500,
+                state: ArkVtxoState.spendable,
+              ),
+          ],
+        ),
+      );
+      await tester.pumpWidget(app(h.screen));
+      Future<void> start() async {
+        button(tester, 'START EMERGENCY EXIT').onPressed();
+        await tester.pumpAndSettle();
+      }
+
+      await start();
+      expect(find.text('The Ark server is online'), findsOneWidget);
+      expect(find.textContaining('Just testing?'), findsOneWidget);
+      button(tester, 'CANCEL').onPressed();
+      await tester.pumpAndSettle();
+      expect(h.exits, 0);
+      expect(h.renewed, isEmpty);
+      await start();
+      if (vtxos.length > 1) {
+        button(tester, 'RENEW VTXOS FIRST').onPressed();
+        await tester.pumpAndSettle();
+        expect(h.renewed, [vtxos]);
+        expect(h.exits, 0);
+        await start();
+      } else {
+        expect(find.text('RENEW VTXOS FIRST'), findsNothing);
+      }
+      button(tester, 'CONTINUE ANYWAY').onPressed();
+      await tester.pumpAndSettle();
+      expect(h.exits, 1);
+    });
+  }
 
   testWidgets('nothing missing shows no funds message', (tester) async {
     final h = Harness(view(rows: [exitRow(status: ArkExitStatus.pending)]));
