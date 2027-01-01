@@ -21,7 +21,7 @@ class ReceiveAmountPage extends StatelessWidget {
     required this.onContinue,
     this.limits,
     this.limitWarning,
-    this.arrivesAsLiquid = false,
+    this.arrivesInWallet,
     this.failure,
   });
 
@@ -31,7 +31,9 @@ class ReceiveAmountPage extends StatelessWidget {
   final VoidCallback? onContinue;
   final ReceiveAmountLimits? limits;
   final ReceiveAmountLimitWarning? limitWarning;
-  final bool arrivesAsLiquid;
+
+  /// The wallet a Lightning payment lands in, named under the amount.
+  final String? arrivesInWallet;
   final String? failure;
 
   @override
@@ -120,10 +122,10 @@ class ReceiveAmountPage extends StatelessWidget {
                               textAlign: TextAlign.center,
                               style: muted,
                             ),
-                          if (arrivesAsLiquid) ...[
+                          if (arrivesInWallet case final wallet?) ...[
                             const Gap(BullSpacing.xxs),
                             Text(
-                              loc.receiveArrivesAsLiquid,
+                              loc.receiveArrivesInWallet(wallet),
                               textAlign: TextAlign.center,
                               style: muted,
                             ),

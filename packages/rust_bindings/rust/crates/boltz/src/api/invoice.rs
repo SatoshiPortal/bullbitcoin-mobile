@@ -1,13 +1,12 @@
+use crate::client::boltz_api;
 use std::{
     str::FromStr,
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
-use boltz_client::{
-    lightning_invoice::Bolt11InvoiceDescriptionRef, swaps::boltz::BoltzApiClientV2, Bolt11Invoice,
-};
+use boltz_client::{lightning_invoice::Bolt11InvoiceDescriptionRef, Bolt11Invoice};
 
-use crate::util::{ensure_http_prefix, HTTP_TIMEOUT};
+use crate::util::ensure_http_prefix;
 
 use super::error::BoltzError;
 
@@ -39,10 +38,7 @@ impl DecodedInvoice {
             if mrh.is_none() {
                 None
             } else {
-                let boltz_client = BoltzApiClientV2::new(
-                    ensure_http_prefix(&boltz_url.unwrap()),
-                    Some(HTTP_TIMEOUT),
-                );
+                let boltz_client = boltz_api(ensure_http_prefix(&boltz_url.unwrap()));
                 match boltz_client.get_mrh_bip21(&s).await {
                     Ok(r) => Some(r.bip21),
                     Err(_) => None,

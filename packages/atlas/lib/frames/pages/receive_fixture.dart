@@ -202,7 +202,9 @@ class ReceiveAmountFixture extends StatelessWidget {
         ),
         limits: (min: _min, max: _max),
         limitWarning: warning,
-        arrivesAsLiquid: entryWallet.liquid || entryWallet.unselected,
+        arrivesInWallet: entryWallet.liquid || entryWallet.unselected
+            ? 'Instant payments'
+            : null,
         advancedSettings: const ReceiveSettingsFixture(),
         action: ReceiveAmountAction.createInvoice,
         onContinue: sats == null || warning != null

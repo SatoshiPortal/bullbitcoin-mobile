@@ -847,6 +847,7 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         }
 
         final swap = swapModel.toEntity();
+        if (swap.status == SwapStatus.completed) return;
         if (!(swap.status == SwapStatus.paid ||
             swap.status == SwapStatus.canCoop)) {
           throw "Can only update status of a paid or canCoop swap";
@@ -2435,6 +2436,20 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     bool scriptPathOnly = false,
     bool replaceRefused = false,
   }) async {
+    final result = await _claim(
+      swap,
+      scriptPathOnly: scriptPathOnly,
+      replaceRefused: replaceRefused,
+    );
+    if (result is Ok) _boltz.forgetServerLockup(swap.id);
+    return result;
+  }
+
+  Future<Result<String, SwapsFailure>> _claim(
+    Swap swap, {
+    required bool scriptPathOnly,
+    required bool replaceRefused,
+  }) async {
     final clock = Stopwatch()..start();
     final stored = await getSwap(swapId: swap.id);
     final existing = switch (stored) {
@@ -2490,6 +2505,9 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
         environment: _environment,
         isTransient: _isServerFailure,
         operation: (connection) async {
+          if (swap.type == SwapType.lightningToLiquid) {
+            await _sendServerLockup(swap.id, connection);
+          }
           connectedMs = clock.elapsedMilliseconds;
           feeMs = connectedMs;
           Future<PendingClaim> signNew(String claimAddress) async {
@@ -2519,7 +2537,25 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
                           : null,
                       electrum: connection,
                     );
-                final scriptPathSize = await size(cooperative: false);
+                final quoted = swap.fees?.claimFee;
+                final usesQuote =
+                    !scriptPathOnly &&
+                    !replaceRefused &&
+                    quoted != null &&
+                    quoted > 0;
+                final cooperativeSizeOrError = usesQuote
+                    ? size(cooperative: true).then<Object>(
+                        (value) => value,
+                        onError: (Object e, StackTrace stack) => (e, stack),
+                      )
+                    : null;
+                final int scriptPathSize;
+                try {
+                  scriptPathSize = await size(cooperative: false);
+                } catch (_) {
+                  await cooperativeSizeOrError;
+                  rethrow;
+                }
                 final amountSat = _amountSatOrNull(swap);
                 final capBase = amountSat != null && amountSat > 0
                     ? amountSat
@@ -2531,18 +2567,17 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
                   relayMinimumFloor: true,
                 );
                 final liveRate = fees / scriptPathSize;
-                final quoted = swap.fees?.claimFee;
-                if (scriptPathOnly ||
-                    replaceRefused ||
-                    quoted == null ||
-                    quoted <= 0) {
+                if (quoted == null || cooperativeSizeOrError == null) {
                   return boltz.TxFee.relative(liveRate);
                 }
-                final int cooperativeSize;
-                try {
-                  cooperativeSize = await size(cooperative: true);
-                } catch (e) {
-                  if (e is SwapsFailure) rethrow;
+                final cooperativeSize = switch (await cooperativeSizeOrError) {
+                  final int measured => measured,
+                  (final Object e, final StackTrace stack)
+                      when e is SwapsFailure || e is Error =>
+                    Error.throwWithStackTrace(e, stack),
+                  _ => null,
+                };
+                if (cooperativeSize == null) {
                   return boltz.TxFee.relative(liveRate);
                 }
                 if (cooperativeSize <= 0) {
@@ -3327,6 +3362,36 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
       case SwapType.bitcoinToLightning:
       case SwapType.liquidToLightning:
         throw SwapsException('submarine swaps have no claim transaction');
+    }
+  }
+
+  /// Hands the lockup Boltz reported to the user's own chain server, so the
+  /// claim need not wait for that server to hear of it. Best effort: the
+  /// claim still finds and checks the lockup on that server as before, and a
+  /// transaction the server refuses or already holds changes nothing. A
+  /// server that cannot be reached fails the attempt here, so the next
+  /// server is tried without waiting out a second timeout.
+  Future<void> _sendServerLockup(
+    String swapId,
+    ElectrumConnection connection,
+  ) async {
+    final hex = _boltz.serverLockupHex(swapId);
+    if (hex == null) return;
+    try {
+      await _boltz.relayServerLockup(
+        swapId: swapId,
+        lockupHex: hex,
+        electrum: connection,
+      );
+    } catch (e) {
+      if (e is Error || e is SwapsFailure) rethrow;
+      if (!_isBroadcastRejected(e) && _isServerFailure(e)) rethrow;
+      if (!_isAlreadyBroadcast(e)) {
+        swapsLog.fine(
+          'SWAPS: server lockup not sent op=send_server_lockup '
+          'category=${swapDiagnosticCategory(e)}',
+        );
+      }
     }
   }
 

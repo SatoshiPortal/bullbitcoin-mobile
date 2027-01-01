@@ -1,5 +1,5 @@
 use crate::api::types::SpentOutput;
-use crate::client::no_redirect_client;
+use crate::client::boltz_api;
 use crate::handles::{
     bitcoin_chain_client, bitcoin_client, claim_fee, claim_options, claim_with_script_path_retry,
     liquid_chain_client, liquid_client, refund_options, tx_hex, txid,
@@ -7,9 +7,7 @@ use crate::handles::{
 use crate::sizing::{
     bitcoin_claim_size, bitcoin_refund_size, liquid_claim_size, liquid_refund_size,
 };
-use crate::util::{
-    ensure_boltz_url, ensure_http_prefix, force_https, strip_protocol_prefix, HTTP_TIMEOUT,
-};
+use crate::util::{ensure_boltz_url, ensure_http_prefix, force_https, strip_protocol_prefix};
 
 use super::{
     error::BoltzError,
@@ -243,7 +241,7 @@ impl ChainSwap {
     }
 
     fn boltz_client(&self) -> BoltzApiClientV2 {
-        BoltzApiClientV2::new(ensure_http_prefix(&self.boltz_url), Some(HTTP_TIMEOUT))
+        boltz_api(ensure_http_prefix(&self.boltz_url))
     }
 
     fn btc_script(&self) -> Result<BtcSwapScript, BoltzError> {
@@ -304,7 +302,7 @@ impl ChainSwap {
         let preimage: Preimage = Preimage::from_swap_key(&claim_kps);
         let boltz_url = ensure_boltz_url(&boltz_url, network != Network::Mainnet)
             .map_err(|e| BoltzError::new("Network".to_string(), e))?;
-        let boltz_client = no_redirect_client(boltz_url.clone())?;
+        let boltz_client = boltz_api(boltz_url.clone());
         let (from, to) = match direction {
             ChainSwapDirection::BtcToLbtc => ("BTC", "L-BTC"),
             ChainSwapDirection::LbtcToBtc => ("L-BTC", "BTC"),

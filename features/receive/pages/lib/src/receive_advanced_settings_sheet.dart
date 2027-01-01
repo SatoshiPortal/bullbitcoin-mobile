@@ -7,6 +7,10 @@ class ReceiveAdvancedSettingsTile extends StatelessWidget {
   final String? walletLabel;
   final bool payjoinOn;
   final bool hasMessage;
+
+  /// The message is a Lightning invoice description, which the payer sees,
+  /// not a private label.
+  final bool publicDescription;
   final VoidCallback onPressed;
 
   /// A "More options" link (prototype `r-btc-more`) instead of a settings
@@ -18,6 +22,7 @@ class ReceiveAdvancedSettingsTile extends StatelessWidget {
     this.walletLabel,
     this.payjoinOn = false,
     this.hasMessage = false,
+    this.publicDescription = false,
     required this.onPressed,
     required this.link,
   });
@@ -29,7 +34,10 @@ class ReceiveAdvancedSettingsTile extends StatelessWidget {
     final summary = [
       if (walletLabel case final wallet? when wallet.isNotEmpty) wallet,
       if (payjoinOn) loc.receivePayjoinOn,
-      if (hasMessage) loc.receivePrivateLabel,
+      if (hasMessage)
+        publicDescription
+            ? loc.receiveInvoiceDescription
+            : loc.receivePrivateLabel,
     ].join(' · ');
     return link
         ? BullMoreOptionsLink(
@@ -79,6 +87,10 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
   final FocusNode messageFocus;
   final bool messageReadOnly;
   final ReceiveNoteError? messageError;
+
+  /// The message is a Lightning invoice description, which the payer sees,
+  /// not a private label.
+  final bool publicDescription;
   final ValueChanged<String> onMessageChanged;
   final ValueChanged<String>? onMessageSubmitted;
   final Iterable<String> suggestions;
@@ -111,12 +123,15 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
     this.newAddress,
     this.verification,
     this.inline = false,
+    this.publicDescription = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final loc = ReceiveLocalizations.of(context);
-    final messageLabel = loc.receiveRecipientMessage;
+    final messageLabel = publicDescription
+        ? loc.receiveInvoiceDescription
+        : loc.receiveRecipientMessage;
     const gap = BullSpacing.xs;
     final messageError = switch (this.messageError) {
       ReceiveNoteTooLong(:final maxLength) => loc.receiveNoteErrorTooLong(
@@ -143,7 +158,9 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
       maxLines: 1,
       disabled: messageReadOnly,
       label: messageLabel,
-      hint: loc.receiveOptional,
+      hint: publicDescription
+          ? loc.receiveInvoiceDescriptionHint
+          : loc.receiveOptional,
       error: messageError,
     );
     final fields = Column(

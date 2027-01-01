@@ -689,6 +689,7 @@ name = "boltz"
 version = "0.6.0"
 dependencies = [
  "anyhow",
+ "async-trait",
  "bip85_extended",
  "boltz-client",
  "electrum-client",

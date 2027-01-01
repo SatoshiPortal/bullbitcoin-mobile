@@ -1,5 +1,5 @@
 import 'package:primitives/primitives.dart'
-    show BitcoinNetwork, LiquidNetwork, Network;
+    show BitcoinNetwork, BitcoinUnit, LiquidNetwork, Network;
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -132,6 +132,33 @@ void main() {
       (cards.last.headline as BullAmount).magnitude.value,
       BigInt.from(1000),
     );
+  });
+
+  testWidgets('the amount reads as plain text, unit included', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.light),
+        localizationsDelegates: const [
+          SwapLocalizations.delegate,
+          TransactionsLocalizations.delegate,
+          ...bullUiLocalizationsDelegates,
+        ],
+        home: BullAmountScope(
+          snapshot: const BullAmountSnapshot(
+            unit: BitcoinUnit.sats,
+            hideAmounts: false,
+            isReady: true,
+          ),
+          writeUnit: (_) async => true,
+          child: Scaffold(
+            body: HomeSwapNotice(swap: _swap(SwapType.bitcoinToLiquid)),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('1,000 sats'), findsOneWidget);
+    expect(find.byType(BullAmountText), findsNothing);
   });
 
   testWidgets('a swap that failed says so while its refund is pending', (

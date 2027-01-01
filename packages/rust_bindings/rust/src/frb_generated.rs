@@ -46,7 +46,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueNom,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 462394010;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -589986821;
 
 // Section: executor
 
@@ -6006,6 +6006,39 @@ fn wire__boltz__api__lbtc_ln__lbtc_ln_swap_broadcast_local_impl(
                         let output_ok = boltz::api::lbtc_ln::LbtcLnSwap::broadcast_local(
                             &api_that,
                             api_signed_hex,
+                            api_electrum_settings,
+                        )
+                        .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__boltz__api__lbtc_ln__lbtc_ln_swap_broadcast_server_lockup_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    that: impl CstDecode<boltz::api::lbtc_ln::LbtcLnSwap>,
+    lockup_hex: impl CstDecode<String>,
+    electrum_settings: impl CstDecode<Option<boltz::api::types::ElectrumSettings>>,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::DcoCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "lbtc_ln_swap_broadcast_server_lockup",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let api_that = that.cst_decode();
+            let api_lockup_hex = lockup_hex.cst_decode();
+            let api_electrum_settings = electrum_settings.cst_decode();
+            move |context| async move {
+                transform_result_dco::<_, _, FrbWrapper<boltz::api::error::BoltzError>>(
+                    (move || async move {
+                        let output_ok = boltz::api::lbtc_ln::LbtcLnSwap::broadcast_server_lockup(
+                            &api_that,
+                            api_lockup_hex,
                             api_electrum_settings,
                         )
                         .await?;
@@ -19738,6 +19771,21 @@ mod io {
             port_,
             that,
             signed_hex,
+            electrum_settings,
+        )
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_rust_bindings_wire__boltz__api__lbtc_ln__lbtc_ln_swap_broadcast_server_lockup(
+        port_: i64,
+        that: *mut wire_cst_lbtc_ln_swap,
+        lockup_hex: *mut wire_cst_list_prim_u_8_strict,
+        electrum_settings: *mut wire_cst_electrum_settings,
+    ) {
+        wire__boltz__api__lbtc_ln__lbtc_ln_swap_broadcast_server_lockup_impl(
+            port_,
+            that,
+            lockup_hex,
             electrum_settings,
         )
     }

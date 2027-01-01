@@ -1,4 +1,5 @@
-use crate::util::{ensure_http_prefix, HTTP_TIMEOUT};
+use crate::client::boltz_api;
+use crate::util::ensure_http_prefix;
 use boltz_client::{
     boltz::{
         ChainFees, GetChainPairsResponse, GetReversePairsResponse, GetSubmarinePairsResponse,
@@ -6,7 +7,6 @@ use boltz_client::{
     },
     error::Error as LibError,
     fees::Fee,
-    swaps::boltz::BoltzApiClientV2,
 };
 use serde::{Deserialize, Serialize};
 
@@ -58,21 +58,21 @@ impl Fees {
 
     /// Method to get the fees & limits for a submarine swap
     pub async fn submarine(&self) -> Result<SubmarineFeesAndLimits, BoltzError> {
-        let boltz_client = BoltzApiClientV2::new(self.boltz_url.clone(), Some(HTTP_TIMEOUT));
+        let boltz_client = boltz_api(self.boltz_url.clone());
         let sub_fees: SubmarineFeesAndLimits =
             boltz_client.get_submarine_pairs().await?.try_into()?;
         Ok(sub_fees)
     }
     /// Method to get the fees & limits for a reverse swap
     pub async fn reverse(&self) -> Result<ReverseFeesAndLimits, BoltzError> {
-        let boltz_client = BoltzApiClientV2::new(self.boltz_url.clone(), Some(HTTP_TIMEOUT));
+        let boltz_client = boltz_api(self.boltz_url.clone());
         let reverse_fees: ReverseFeesAndLimits =
             boltz_client.get_reverse_pairs().await?.try_into()?;
         Ok(reverse_fees)
     }
     /// Method to get the fees & limits for a chain swap
     pub async fn chain(&self) -> Result<ChainFeesAndLimits, BoltzError> {
-        let boltz_client = BoltzApiClientV2::new(self.boltz_url.clone(), Some(HTTP_TIMEOUT));
+        let boltz_client = boltz_api(self.boltz_url.clone());
         let chain_fees: ChainFeesAndLimits = boltz_client.get_chain_pairs().await?.try_into()?;
         Ok(chain_fees)
     }

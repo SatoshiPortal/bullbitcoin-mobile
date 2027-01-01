@@ -102,7 +102,7 @@ class BullSdk extends BaseEntrypoint<BullSdkApi, BullSdkApiImpl, BullSdkWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 462394010;
+  int get rustContentHash => -589986821;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -968,6 +968,12 @@ abstract class BullSdkApi extends BaseApi {
   Future<String> boltzApiLbtcLnLbtcLnSwapBroadcastLocal({
     required LbtcLnSwap that,
     required String signedHex,
+    ElectrumSettings? electrumSettings,
+  });
+
+  Future<String> boltzApiLbtcLnLbtcLnSwapBroadcastServerLockup({
+    required LbtcLnSwap that,
+    required String lockupHex,
     ElectrumSettings? electrumSettings,
   });
 
@@ -7733,6 +7739,45 @@ class BullSdkApiImpl extends BullSdkApiImplPlatform implements BullSdkApi {
       const TaskConstMeta(
         debugName: "lbtc_ln_swap_broadcast_local",
         argNames: ["that", "signedHex", "electrumSettings"],
+      );
+
+  @override
+  Future<String> boltzApiLbtcLnLbtcLnSwapBroadcastServerLockup({
+    required LbtcLnSwap that,
+    required String lockupHex,
+    ElectrumSettings? electrumSettings,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          var arg0 = cst_encode_box_autoadd_lbtc_ln_swap(that);
+          var arg1 = cst_encode_String(lockupHex);
+          var arg2 = cst_encode_opt_box_autoadd_electrum_settings(
+            electrumSettings,
+          );
+          return wire
+              .wire__boltz__api__lbtc_ln__lbtc_ln_swap_broadcast_server_lockup(
+                port_,
+                arg0,
+                arg1,
+                arg2,
+              );
+        },
+        codec: DcoCodec(
+          decodeSuccessData: dco_decode_String,
+          decodeErrorData: dco_decode_boltz_error,
+        ),
+        constMeta: kBoltzApiLbtcLnLbtcLnSwapBroadcastServerLockupConstMeta,
+        argValues: [that, lockupHex, electrumSettings],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kBoltzApiLbtcLnLbtcLnSwapBroadcastServerLockupConstMeta =>
+      const TaskConstMeta(
+        debugName: "lbtc_ln_swap_broadcast_server_lockup",
+        argNames: ["that", "lockupHex", "electrumSettings"],
       );
 
   @override

@@ -631,6 +631,18 @@ void main() {
       );
     });
 
+    test('co-signing a send already completed keeps its record', () async {
+      when(coopSigning).thenAnswer((_) async {});
+      final send = completedSend();
+      when(() => storage.fetchUnique(any(), any()))
+          .thenAnswer((_) async => send);
+
+      await repo().coopSign(send.toEntity());
+
+      verify(coopSigning).called(1);
+      verifyNever(() => storage.store(any()));
+    });
+
     test('a refunded send is never co-signed', () async {
       when(() => storage.fetchUnique(any(), any()))
           .thenAnswer((_) async => completedSend(refundTxid: 'refund'));
@@ -1022,6 +1034,143 @@ void main() {
               ),
             ).captured.single
             as frb.TxFee;
+
+    group('a lockup the provider reported', () {
+      SwapModel liquidReceive() => SwapModel.lnReceive(
+        id: 'receive-l',
+        type: SwapType.lightningToLiquid.name,
+        status: 'claimable',
+        network: swapNetworkForType(
+          SwapType.lightningToLiquid,
+          NetworkEnv.mainnet,
+        ).persistenceCode,
+        keyIndex: 0,
+        creationTime: DateTime.now().millisecondsSinceEpoch,
+        receiveWalletId: 'w-liquid',
+        invoice: 'lnbc1',
+        expectedOnchainAmount: 10000,
+        boltzFees: 25,
+        lockupFees: 150,
+        claimFees: 111,
+      );
+
+      final calls = <String>[];
+
+      setUp(() {
+        calls.clear();
+        when(() => storage.fetchUnique(any(), any()))
+            .thenAnswer((_) async => liquidReceive());
+        when(
+          () => boltz.getLbtcLnClaimTxSize(
+            swapId: any(named: 'swapId'),
+            isCooperative: any(named: 'isCooperative'),
+            electrum: any(named: 'electrum'),
+          ),
+        ).thenAnswer((_) async {
+          calls.add('size');
+          return 1000;
+        });
+        when(
+          () => boltz.claimLBtcReverseSwap(
+            swapId: any(named: 'swapId'),
+            claimAddress: any(named: 'claimAddress'),
+            fee: any(named: 'fee'),
+            tryCooperate: any(named: 'tryCooperate'),
+            acceptZeroConf: any(named: 'acceptZeroConf'),
+            electrum: any(named: 'electrum'),
+          ),
+        ).thenAnswer(
+          (_) async => PendingClaim(
+            txHex: 'claim-hex',
+            txid: 'claim-txid',
+            feeSat: 100,
+            address: 'addr-of-w-liquid',
+          ),
+        );
+      });
+
+      void broadcasts({bool refuseLockup = false, Object? lockupError}) {
+        when(
+          () => boltz.relayServerLockup(
+            swapId: any(named: 'swapId'),
+            lockupHex: any(named: 'lockupHex'),
+            electrum: any(named: 'electrum'),
+          ),
+        ).thenAnswer((invocation) async {
+          calls.add('own:${invocation.namedArguments[#lockupHex]}');
+          if (lockupError != null) throw lockupError;
+          if (refuseLockup) {
+            throw BoltzApiException(
+              kind: 'LockupMismatch',
+              message: 'The reported transaction does not pay this swap',
+            );
+          }
+          return 'lockup-txid';
+        });
+        when(
+          () => boltz.broadcastLbtcLnSwap(
+            swapId: any(named: 'swapId'),
+            signedTxHex: any(named: 'signedTxHex'),
+            broadcastViaBoltz: any(named: 'broadcastViaBoltz'),
+            electrum: any(named: 'electrum'),
+          ),
+        ).thenAnswer((invocation) async {
+          final hex = invocation.namedArguments[#signedTxHex] as String;
+          final viaProvider =
+              invocation.namedArguments[#broadcastViaBoltz] as bool;
+          calls.add(viaProvider ? 'provider:$hex' : 'own:$hex');
+          return 'claim-txid';
+        });
+      }
+
+      test('is handed to the user\'s own server before the claim', () async {
+        when(() => boltz.serverLockupHex('receive-l')).thenReturn('lockup-hex');
+        broadcasts();
+
+        final result = await repo().claim(liquidReceive().toEntity());
+
+        expect(result, isA<Ok<String, SwapsFailure>>());
+        expect(calls.first, 'own:lockup-hex');
+        expect(calls, contains('size'));
+        expect(calls.last, 'own:claim-hex');
+      });
+
+      test('a server that refuses it does not stop the claim', () async {
+        when(() => boltz.serverLockupHex('receive-l')).thenReturn('lockup-hex');
+        broadcasts(refuseLockup: true);
+
+        final result = await repo().claim(liquidReceive().toEntity());
+
+        expect(result, isA<Ok<String, SwapsFailure>>());
+        expect(calls.last, 'own:claim-hex');
+      });
+
+      test('a server that cannot be reached fails the attempt', () async {
+        when(() => boltz.serverLockupHex('receive-l')).thenReturn('lockup-hex');
+        broadcasts(
+          lockupError: BoltzApiException(
+            kind: 'Electrum',
+            message: 'connection refused',
+          ),
+        );
+
+        await expectLater(
+          repo().claim(liquidReceive().toEntity()),
+          throwsA(isA<SwapsException>()),
+        );
+        expect(calls, isNot(contains('own:claim-hex')));
+      });
+
+      test('without one, only the claim is broadcast', () async {
+        when(() => boltz.serverLockupHex('receive-l')).thenReturn(null);
+        broadcasts();
+
+        final result = await repo().claim(liquidReceive().toEntity());
+
+        expect(result, isA<Ok<String, SwapsFailure>>());
+        expect(calls.where((call) => call.contains('lockup')), isEmpty);
+      });
+    });
 
     test('pays the live fee over the stored creation-time quote', () async {
       when(

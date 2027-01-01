@@ -63,7 +63,6 @@
   "receiveAddressNumber": "Adresse n° {index}",
   "receiveAdvancedSettings": "Paramètres avancés",
   "receiveAmountPrompt": "Combien voulez-vous recevoir ?",
-  "receiveArrivesAsLiquid": "Arrive en L-BTC sur Liquid.",
   "receiveBelowMinimum": "Saisissez au moins {min} sats",
   "receiveBitcoin": "Bitcoin",
   "receiveContinue": "Continuer",
@@ -132,5 +131,8 @@
   "viewerTapToCopy": "Appuyez pour copier",
   "receiveTransferFeeWithRate": "Frais d'échange ({rate})",
   "receivePrivateLabel": "Étiquette privée",
-  "receiveLabelsAdd": "Ajouter"
+  "receiveLabelsAdd": "Ajouter",
+  "receiveInvoiceDescription": "Description",
+  "receiveInvoiceDescriptionHint": "Facultatif, visible par le payeur",
+  "receiveArrivesInWallet": "Arrive dans votre portefeuille {wallet}."
 }

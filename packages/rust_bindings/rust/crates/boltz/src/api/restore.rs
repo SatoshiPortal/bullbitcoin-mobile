@@ -1,5 +1,6 @@
+use crate::client::boltz_api;
 use crate::handles::{bitcoin_client, claim_options, liquid_client};
-use crate::util::{ensure_boltz_url, HTTP_TIMEOUT};
+use crate::util::ensure_boltz_url;
 
 use super::{
     btc_ln::BtcLnSwap,
@@ -16,8 +17,8 @@ use boltz_client::{
     network::Chain as AllChains,
     swaps::{
         boltz::{
-            BoltzApiClientV2, ChainSwapDetails, ClaimDetails, CreateReverseResponse,
-            CreateSubmarineResponse, RefundDetails, SwapRestoreResponse, SwapRestoreType, SwapTree,
+            ChainSwapDetails, ClaimDetails, CreateReverseResponse, CreateSubmarineResponse,
+            RefundDetails, SwapRestoreResponse, SwapRestoreType, SwapTree,
         },
         ChainClient, ChainSwap as ChainSwapHandle, ReverseSwap, SubmarineSwap,
     },
@@ -182,7 +183,7 @@ async fn restore_swaps(
         swap_master_key.network != super::types::Network::Mainnet,
     )
     .map_err(|e| BoltzError::new("Network".to_string(), e))?;
-    let boltz_client = BoltzApiClientV2::new(boltz_url, Some(HTTP_TIMEOUT));
+    let boltz_client = boltz_api(boltz_url);
     let xpub = swap_master_key.xpub.clone();
     // xpub is the swap-account key (m/44/0/0/0); tell boltz to derive
     // `xpub/{index}` directly ("m") instead of re-applying its default path.
@@ -222,7 +223,7 @@ pub async fn restore_swap_summaries(
         swap_master_key.network != super::types::Network::Mainnet,
     )
     .map_err(|e| BoltzError::new("Network".to_string(), e))?;
-    let boltz_client = BoltzApiClientV2::new(boltz_url, Some(HTTP_TIMEOUT));
+    let boltz_client = boltz_api(boltz_url);
     let xpub = swap_master_key.xpub.clone();
     let responses = boltz_client
         .post_swap_restore(&xpub, Some("m".to_string()), Some(100))
@@ -283,7 +284,7 @@ pub async fn next_swap_index(
         swap_master_key.network != super::types::Network::Mainnet,
     )
     .map_err(|e| BoltzError::new("Network".to_string(), e))?;
-    let boltz_client = BoltzApiClientV2::new(boltz_url, Some(HTTP_TIMEOUT));
+    let boltz_client = boltz_api(boltz_url);
     let master: boltz_client::util::secrets::SwapMasterKey = swap_master_key.try_into()?;
     Ok(master.next_index(&boltz_client).await?)
 }

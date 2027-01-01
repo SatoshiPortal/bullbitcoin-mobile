@@ -272,6 +272,7 @@ Local path crates are shown and their own manifests are inventoried separately. 
 | [`bitbox`](packages/rust_bindings/rust/crates/bitbox/Cargo.toml) | `miniscript` | `runtime` | `13.2.0` |
 | [`bitbox`](packages/rust_bindings/rust/crates/bitbox/Cargo.toml) | `tokio` | `runtime` | `1.40` |
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `anyhow` | `runtime` | `1.0.68` |
+| [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `async-trait` | `runtime` | `0.1` |
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `bip85_extended` | `runtime` | `1.1.0` |
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `boltz-client` | `runtime` | `=1.0.0` |
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `electrum-client` | `runtime` | `0.25.2` |
@@ -285,7 +286,6 @@ Local path crates are shown and their own manifests are inventoried separately. 
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `serde_json` | `runtime` | `1.0.0` |
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `url` | `runtime` | `2.5` |
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `zeroize` | `runtime` | `1` |
-| [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `async-trait` | `dev` | `0.1` |
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `bip39` | `dev` | `3.0.0` |
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `tokio` | `dev` | `1` |
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `flutter_rust_bridge_codegen` | `build` | `=2.13.0` |

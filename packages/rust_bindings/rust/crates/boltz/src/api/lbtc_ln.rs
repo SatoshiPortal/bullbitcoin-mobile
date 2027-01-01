@@ -1,13 +1,11 @@
 use crate::api::types::SpentOutput;
-use crate::client::no_redirect_client;
+use crate::client::boltz_api;
 use crate::handles::{
     claim_fee, claim_options, claim_with_script_path_retry, liquid_chain_client, liquid_client,
     refund_options, tx_hex, txid,
 };
 use crate::sizing::{liquid_claim_size, liquid_refund_size};
-use crate::util::{
-    ensure_boltz_url, ensure_http_prefix, force_https, strip_protocol_prefix, HTTP_TIMEOUT,
-};
+use crate::util::{ensure_boltz_url, ensure_http_prefix, force_https, strip_protocol_prefix};
 use boltz_client::swaps::ChainClient;
 use std::str::FromStr;
 
@@ -153,7 +151,7 @@ impl LbtcLnSwap {
     }
 
     fn boltz_client(&self) -> BoltzApiClientV2 {
-        BoltzApiClientV2::new(ensure_http_prefix(&self.boltz_url), Some(HTTP_TIMEOUT))
+        boltz_api(ensure_http_prefix(&self.boltz_url))
     }
 
     /// Used to create the class when starting a submarine swap to pay a lightning invoice with Liquid.
@@ -183,7 +181,7 @@ impl LbtcLnSwap {
         let preimage: PreImage = PreImage::from_invoice_str(&invoice)?;
         let boltz_url = ensure_boltz_url(&boltz_url, Network::from(network) != Network::Mainnet)
             .map_err(|e| BoltzError::new("Network".to_string(), e))?;
-        let boltz_client = no_redirect_client(boltz_url.clone())?;
+        let boltz_client = boltz_api(boltz_url.clone());
         let refund_public_key = PublicKey::new(refund_kps.public_key());
         let pair = boltz_client
             .get_submarine_pairs()
@@ -295,7 +293,7 @@ impl LbtcLnSwap {
         let claim_public_key = PublicKey::new(claim_kps.public_key());
         let boltz_url = ensure_boltz_url(&boltz_url, Network::from(network) != Network::Mainnet)
             .map_err(|e| BoltzError::new("Network".to_string(), e))?;
-        let boltz_client = no_redirect_client(boltz_url.clone())?;
+        let boltz_client = boltz_api(boltz_url.clone());
         let (address, address_signature, description) = match out_address {
             Some(address) => {
                 let signature = magic_routing::sign_address(&address, &claim_kps)?.to_string();
@@ -496,6 +494,51 @@ impl LbtcLnSwap {
             .map_err(crate::util::broadcast_error)?;
         Ok(txid.to_string())
     }
+    /// Relays, through the user's own server, the lockup transaction Boltz
+    /// reported for this reverse swap. Only a transaction paying this swap's
+    /// lockup script is relayed: the user's server never carries a
+    /// transaction the provider chose for any other purpose.
+    pub async fn broadcast_server_lockup(
+        &self,
+        lockup_hex: String,
+        electrum_settings: Option<ElectrumSettings>,
+    ) -> Result<String, BoltzError> {
+        let transaction = self.reported_lockup(&lockup_hex)?;
+        let client = liquid_client(self.liquid_chain()?, electrum_settings, &self.electrum_url)?;
+        let txid = client
+            .broadcast_tx(&transaction)
+            .await
+            .map_err(crate::util::broadcast_error)?;
+        Ok(txid.to_string())
+    }
+
+    fn reported_lockup(&self, lockup_hex: &str) -> Result<Transaction, BoltzError> {
+        if self.kind != SwapType::Reverse {
+            return Err(BoltzError::new(
+                "Input".to_string(),
+                "Only a reverse swap has a lockup reported by Boltz".to_string(),
+            ));
+        }
+        let bytes = hex::decode(lockup_hex)
+            .map_err(|e| BoltzError::new("HexDecode".to_string(), e.to_string()))?;
+        let transaction = Transaction::consensus_decode(&mut &bytes[..])
+            .map_err(|e| BoltzError::new("Bitcoin".to_string(), e.to_string()))?;
+        let lockup_script = self
+            .script()?
+            .to_address(self.liquid_chain()?)?
+            .script_pubkey();
+        if !transaction
+            .output
+            .iter()
+            .any(|output| output.script_pubkey == lockup_script)
+        {
+            return Err(BoltzError::new(
+                "LockupMismatch".to_string(),
+                "The reported transaction does not pay this swap".to_string(),
+            ));
+        }
+        Ok(transaction)
+    }
     /// Broadcast using boltz's electrum server
     pub async fn broadcast_boltz(&self, signed_hex: String) -> Result<String, BoltzError> {
         let txid = self
@@ -622,6 +665,56 @@ mod tests {
                 .expected_onchain_amount,
             Some(1_000)
         );
+    }
+
+    fn reported(swap: &LbtcLnSwap, pays: boltz_client::elements::Script) -> String {
+        use boltz_client::elements::{
+            confidential, encode::serialize, LockTime, Transaction as LiquidTx, TxOut,
+        };
+        let tx = LiquidTx {
+            version: 2,
+            lock_time: LockTime::ZERO,
+            input: vec![],
+            output: vec![TxOut {
+                asset: confidential::Asset::Null,
+                value: confidential::Value::Explicit(swap.out_amount),
+                nonce: confidential::Nonce::Null,
+                script_pubkey: pays,
+                witness: Default::default(),
+            }],
+        };
+        hex::encode(serialize(&tx))
+    }
+
+    #[test]
+    fn only_a_lockup_paying_this_swap_is_relayed() {
+        let json_str: &str = r#"{"id":"U36attpPqMUo","kind":"Submarine","network":"Liquid","keys":{"secret_key":"5207026dc10ed9e698a210fa33eda0593cc33e02ef9179627c87717b11db70ed","public_key":"037f4e416e89dbe06dbdd73e9e7046f38c5ed807e5dc6d6659fa97bc42bca0d542"},"key_index":12,"preimage":{"value":"","sha256":"b2e3a7b04d8da12d66d7675e8b49cd9eb0aacb678906ae6041c841afdad18afa","hash160":"afb3f5c2b0a81fa6b5fddaa59f860aee631673f9"},"swap_script":{"swap_type":"Submarine","funding_addrs":"lq1pqv6t4czgftrm2tf8u5z977ysdxjucpepfjhfkj0gr74cex03fn6umma9lf64zdk6vv2jnznjztq68uf48wv3fmuheee665j3a3t5f0d75mfvuuypmtjy","hashlock":"afb3f5c2b0a81fa6b5fddaa59f860aee631673f9","receiver_pubkey":"02b4a11c513f485248cd0f631c582a17cc368b971d6fffa697702b8142a5b7975b","locktime":3343910,"sender_pubkey":"037f4e416e89dbe06dbdd73e9e7046f38c5ed807e5dc6d6659fa97bc42bca0d542","blinding_key":"091ed0fb1420d4e92535b3e627fae4ed14ce164ccab0efe17a5938a816dcb58c","side":null},"invoice":"lnbc10u1pnle5gcpp5kt360vzd3ksj6ekhva0gkjwdn6c24jm83yr2uczpepq6lkk33taqhp5pk24lyjep93uz92uxpc7c3d8s58q5g0xr66fpja5xg7zrq47sf2qcqzzsxqyz5vqsp5wc4yxlh83cnm0zc4w64lren8hmn59jq7jmc9m2m6wcsveumpxvvq9qxpqysgqw58qkad47xdmnca3c4elk9eex9smhk36x768u7zrld5kmwzmaf29ad45503fhkdacc8dnnf00ph6qzwuprwsf7uud83safs5adux8scpv9kkjf","out_amount":1020,"script_address":"lq1pqv6t4czgftrm2tf8u5z977ysdxjucpepfjhfkj0gr74cex03fn6umma9lf64zdk6vv2jnznjztq68uf48wv3fmuheee665j3a3t5f0d75mfvuuypmtjy","blinding_key":"091ed0fb1420d4e92535b3e627fae4ed14ce164ccab0efe17a5938a816dcb58c","electrum_url":"les.bullbitcoin.com:995","boltz_url":"https://api.boltz.exchange/v2","referral_id":""}"#;
+        let mut swap = LbtcLnSwap::from_json(json_str).unwrap();
+        let lockup_script = swap
+            .script()
+            .unwrap()
+            .to_address(swap.liquid_chain().unwrap())
+            .unwrap()
+            .script_pubkey();
+        let elsewhere = boltz_client::elements::Script::from(vec![0x51]);
+
+        assert_eq!(
+            swap.reported_lockup(&reported(&swap, lockup_script.clone()))
+                .unwrap_err()
+                .kind,
+            "Input"
+        );
+        swap.kind = SwapType::Reverse;
+        assert!(swap
+            .reported_lockup(&reported(&swap, lockup_script))
+            .is_ok());
+        assert_eq!(
+            swap.reported_lockup(&reported(&swap, elsewhere))
+                .unwrap_err()
+                .kind,
+            "LockupMismatch"
+        );
+        assert_eq!(swap.reported_lockup("zz").unwrap_err().kind, "HexDecode");
     }
 
     #[tokio::test]
