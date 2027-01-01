@@ -5,6 +5,7 @@ import 'package:swaps/swaps.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullAmountScope, BullThemeX, BullTypographyX;
 import 'package:label_editor/label_editor.dart';
+import 'package:labels/labels.dart' show Label;
 import 'package:swaps/order_swaps.dart';
 import 'package:transactions/src/domain/entities/transaction.dart';
 import 'package:transactions/src/presentation/order_l10n.dart';
@@ -120,18 +121,8 @@ class TransactionHistoryEntry extends StatelessWidget {
           ? '${fiat.$1.abs().toStringAsFixed(2)} ${fiat.$2}'
           : null,
       signedSats: sats,
-      fiat: sats == null ? null : _fiatQuote(sats.abs()),
-      labels: labels.isEmpty
-          ? const []
-          : [
-              LabelsWidget(
-                labels: labels,
-                plain: true,
-                textStyle: context.bullType.caption.copyWith(
-                  color: context.bull.textMuted,
-                ),
-              ),
-            ],
+      fiat: sats == null ? null : activityFiatQuote(sats.abs()),
+      labels: activityLabels(context, labels),
       status: status.status,
       time: timestamp,
       walletScoped: walletScoped,
@@ -145,16 +136,6 @@ class TransactionHistoryEntry extends StatelessWidget {
       onTap: () => _openTransaction(context, _tx, onDetailsClosed),
     );
   }
-
-  static TransactionHistoryFiatBuilder _fiatQuote(int sats) =>
-      (context, style) => FiatAmountText.quote(
-        sats,
-        hideAmounts:
-            BullAmountScope.maybeOf(context)?.snapshot.hideAmounts ?? true,
-        style: style,
-        color: style.color,
-        amountOnly: true,
-      );
 
   bool get _walletLeg =>
       walletScoped && _tx.isSwap && _tx.walletTransaction != null;
@@ -261,3 +242,26 @@ class TransactionHistoryEntry extends StatelessWidget {
     return tx.isBitcoin || tx.isLiquid ? tx.timestamp : null;
   }
 }
+
+/// The fiat line under a Bitcoin amount in Activity.
+TransactionHistoryFiatBuilder activityFiatQuote(int sats) =>
+    (context, style) => FiatAmountText.quote(
+      sats,
+      hideAmounts:
+          BullAmountScope.maybeOf(context)?.snapshot.hideAmounts ?? true,
+      style: style,
+      color: style.color,
+      amountOnly: true,
+    );
+
+/// The labels of a transaction, as an Activity row shows them.
+List<Widget> activityLabels(BuildContext context, List<Label> labels) => [
+  if (labels.isNotEmpty)
+    LabelsWidget(
+      labels: labels,
+      plain: true,
+      textStyle: context.bullType.caption.copyWith(
+        color: context.bull.textMuted,
+      ),
+    ),
+];

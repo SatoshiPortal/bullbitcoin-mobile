@@ -11,6 +11,9 @@ enum TransactionHistoryNetwork {
   lightning,
   liquidToBitcoin,
   bitcoinToLiquid,
+  ark,
+  bitcoinToArk,
+  arkToBitcoin,
   exchange;
 
   String label(BuildContext context) {
@@ -21,6 +24,9 @@ enum TransactionHistoryNetwork {
       lightning => loc.transactionNetworkLightning,
       liquidToBitcoin => loc.transactionSwapLiquidToBitcoin,
       bitcoinToLiquid => loc.transactionSwapBitcoinToLiquid,
+      ark => loc.transactionNetworkArk,
+      bitcoinToArk => loc.transactionBitcoinToArk,
+      arkToBitcoin => loc.transactionArkToBitcoin,
       exchange => loc.activityExchangeRail,
     };
   }

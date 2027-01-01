@@ -4,6 +4,7 @@ import 'package:exchange/exchange.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'domain/entities/wallet_transaction.dart';
+import 'other_activity.dart';
 
 /// Callbacks to flows and widgets owned by the host application.
 final class TransactionUiActions {
@@ -38,6 +39,9 @@ final class TransactionUiActions {
   addressViewer;
   final Widget Function(OrderSwapRecord orderSwap) orderSwapUnderReview;
 
+  /// Rows of Activity that come from outside the app's wallets.
+  final OtherActivityScope? otherActivity;
+
   const TransactionUiActions({
     required this.openExchange,
     required this.openWalletHome,
@@ -55,5 +59,6 @@ final class TransactionUiActions {
     required this.accelerateWalletTransaction,
     required this.addressViewer,
     required this.orderSwapUnderReview,
+    this.otherActivity,
   });
 }

@@ -79,11 +79,15 @@ class TransactionsRouter {
     path: TransactionsRoute.exchangeTransactions.path,
     builder: (context, state) => BlocProvider(
       create: (context) => locator<TransactionsCubit>(param2: true),
-      child: _history(),
+      child: _history(exchangeOnly: true),
     ),
   );
 
-  TransactionsView _history({bool openExport = false}) => TransactionsView(
+  TransactionsView _history({
+    bool openExport = false,
+    bool exchangeOnly = false,
+  }) => TransactionsView(
+    otherActivity: exchangeOnly ? null : actions.otherActivity,
     refreshWallets: actions.refreshWallets,
     openReceive: actions.openReceive,
     openBuy: actions.openBuy,

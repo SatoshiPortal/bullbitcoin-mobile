@@ -4,6 +4,8 @@ import 'package:transactions_pages/transactions_pages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:transactions/src/domain/entities/transaction.dart';
+import 'package:transactions/src/other_activity.dart';
 import 'package:transactions/src/presentation/blocs/export/export_transactions_cubit.dart';
 import 'package:transactions/src/presentation/blocs/transactions_cubit.dart';
 import 'package:transactions/src/presentation/transaction_failure_l10n.dart';
@@ -17,6 +19,7 @@ class TransactionsView extends StatefulWidget {
   final void Function(BuildContext) openReceive;
   final void Function(BuildContext) openBuy;
   final ExportTransactionsCubit Function()? createExportCubit;
+  final OtherActivityScope? otherActivity;
   final bool openExportOnMount;
   final bool loadOnReady;
 
@@ -26,6 +29,7 @@ class TransactionsView extends StatefulWidget {
     required this.openReceive,
     required this.openBuy,
     this.createExportCubit,
+    this.otherActivity,
     this.openExportOnMount = false,
     this.loadOnReady = false,
   });
@@ -163,9 +167,100 @@ class _TransactionsViewState extends State<TransactionsView> {
   @override
   Widget build(BuildContext context) {
     final cubit = context.watch<TransactionsCubit>();
+    return widget.otherActivity?.call(
+          (context, other) => _page(context, cubit, other),
+        ) ??
+        _page(context, cubit, const []);
+  }
+
+  /// The rows by day: the wallets' own, then [other] placed among them by time.
+  Map<int, List<WidgetBuilder>>? _rowsByDay(
+    TransactionsCubit cubit,
+    List<OtherActivity> other,
+  ) {
+    final state = cubit.state;
+    final txsByDay = state.filteredTransactionsByDay;
+    if (txsByDay == null) return null;
+    final known = {
+      for (final tx in state.transactions ?? const <Transaction>[])
+        if (tx.walletTransaction case final wallet? when !tx.isOrder)
+          wallet.txId: wallet,
+    };
+    final replaced = {
+      for (final entry in other)
+        if (known.containsKey(entry.transactionId)) entry.transactionId,
+    };
+    final rows =
+        <int, List<(DateTime?, Widget Function(BuildContext, bool divider))>>{};
+    for (final MapEntry(key: day, value: txs) in txsByDay.entries) {
+      for (final tx in txs) {
+        if (!tx.isOrder && replaced.contains(tx.walletTransaction?.txId)) {
+          continue;
+        }
+        (rows[day] ??= []).add((
+          tx.timestamp,
+          (_, divider) => TransactionHistoryEntry(
+            tx,
+            showDivider: divider,
+            onDetailsClosed: cubit.refreshLabels,
+            key: ValueKey((
+              tx.walletTransaction?.walletId,
+              tx.txId,
+              tx.swap?.id,
+              tx.orderSwap?.localId,
+              tx.payjoin?.id,
+              tx.order?.orderId,
+            )),
+          ),
+        ));
+      }
+    }
+    var pending = 0;
+    for (final entry in other) {
+      final wallet = known[entry.transactionId];
+      final flow = wallet == null ? entry.flow : OtherActivityFlow.own;
+      final filter = switch (flow) {
+        OtherActivityFlow.incoming => TransactionsFilter.receive,
+        OtherActivityFlow.outgoing => TransactionsFilter.send,
+        OtherActivityFlow.own => TransactionsFilter.swap,
+      };
+      if (!state.isAll && !state.filters.contains(filter)) continue;
+      final day = rows[TransactionsState.dayOf(entry.at)] ??= [];
+      final at = entry.at;
+      final older = at == null
+          ? pending++
+          : day.indexWhere((row) => row.$1?.isBefore(at) ?? false);
+      day.insert(older < 0 ? day.length : older, (
+        entry.at,
+        (context, divider) => KeyedSubtree(
+          key: ValueKey(entry.id),
+          child: entry.row(
+            context,
+            flow: flow,
+            labels: activityLabels(context, wallet?.labels ?? const []),
+            showDivider: divider,
+          ),
+        ),
+      ));
+    }
+    final days = rows.keys.toList()..sort((a, b) => b.compareTo(a));
+    return {
+      for (final day in days)
+        day: [
+          for (final (index, (_, row)) in rows[day]!.indexed)
+            (context) => row(context, index < rows[day]!.length - 1),
+        ],
+    };
+  }
+
+  Widget _page(
+    BuildContext context,
+    TransactionsCubit cubit,
+    List<OtherActivity> other,
+  ) {
     final state = cubit.state;
     final failure = state.failure?.toTranslated(context);
-    final txsByDay = state.filteredTransactionsByDay;
+    final rowsByDay = _rowsByDay(cubit, other);
     final ongoingSwaps = state.ongoingSwaps;
     // Transfers do not belong under unrelated filters such as Send or Buy.
     final showOngoingSwaps =
@@ -179,30 +274,12 @@ class _TransactionsViewState extends State<TransactionsView> {
       errorMessage: failure,
       hasActivity:
           failure == null &&
-          ((txsByDay?.isNotEmpty ?? false) ||
+          ((rowsByDay?.isNotEmpty ?? false) ||
               (ongoingSwaps?.isNotEmpty ?? false) ||
-              (state.isFilterActive && state.hasActivity)),
+              (state.isFilterActive &&
+                  (state.hasActivity || other.isNotEmpty))),
       isFilterActive: state.isFilterActive,
-      itemsByDay: failure != null
-          ? const {}
-          : txsByDay?.map(
-              (day, transactions) => MapEntry(day, [
-                for (final (index, tx) in transactions.indexed)
-                  (_) => TransactionHistoryEntry(
-                    tx,
-                    showDivider: index < transactions.length - 1,
-                    onDetailsClosed: cubit.refreshLabels,
-                    key: ValueKey((
-                      tx.walletTransaction?.walletId,
-                      tx.txId,
-                      tx.swap?.id,
-                      tx.orderSwap?.localId,
-                      tx.payjoin?.id,
-                      tx.order?.orderId,
-                    )),
-                  ),
-              ]),
-            ),
+      itemsByDay: failure != null ? const {} : rowsByDay,
       isSyncing: state.isSyncing,
       notice: ExchangeOrdersNotice.shows(state.exchangeOrders)
           ? const ExchangeOrdersNotice()

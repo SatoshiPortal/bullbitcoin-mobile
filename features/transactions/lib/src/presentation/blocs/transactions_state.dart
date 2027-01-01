@@ -64,6 +64,17 @@ abstract class TransactionsState with _$TransactionsState {
     return ongoingList;
   }
 
+  /// The day bucket of [timestamp]. Pending transactions can't be assigned to
+  /// a specific day yet, since they are in the future we assign them to a day
+  /// that is always greater than any other day. This way they will always be
+  /// at the top of the list when sorted by date.
+  static int dayOf(DateTime? timestamp) {
+    final local = timestamp?.toLocal();
+    return local == null
+        ? 8640000000000000 // Max milliseconds value for DateTime
+        : DateTime(local.year, local.month, local.day).millisecondsSinceEpoch;
+  }
+
   Map<int, List<Transaction>>? get transactionsByDay => _transactionsByDay();
 
   Map<int, List<Transaction>>? _transactionsByDay({
@@ -77,18 +88,8 @@ abstract class TransactionsState with _$TransactionsState {
     for (final tx in txList) {
       final timestamp = ongoingSwapsPending && tx.isOngoingSwap
           ? null
-          : tx.timestamp?.toLocal();
-      // Pending transactions can't be assigned to a specific day yet, since
-      // they are in the future we assign them to a day that is always
-      // greater than any other day. This way they will always be at the top
-      // of the list when sorted by date.
-      final day = timestamp == null
-          ? 8640000000000000 // Max milliseconds value for DateTime
-          : DateTime(
-              timestamp.year,
-              timestamp.month,
-              timestamp.day,
-            ).millisecondsSinceEpoch;
+          : tx.timestamp;
+      final day = dayOf(timestamp);
       grouped.putIfAbsent(day, () => []).add(tx);
     }
 

@@ -232,6 +232,18 @@
   "@transactionNetworkLiquid": {
     "description": "Label for Liquid network transactions"
   },
+  "transactionNetworkArk": "Ark",
+  "@transactionNetworkArk": {
+    "description": "Label for Ark payments"
+  },
+  "transactionBitcoinToArk": "BTC → Ark",
+  "@transactionBitcoinToArk": {
+    "description": "Label for a transfer from a Bitcoin wallet to Ark"
+  },
+  "transactionArkToBitcoin": "Ark → BTC",
+  "@transactionArkToBitcoin": {
+    "description": "Label for a transfer from Ark to a Bitcoin wallet"
+  },
   "transactionSwapLiquidToBitcoin": "L-BTC → BTC",
   "@transactionSwapLiquidToBitcoin": {
     "description": "Label for Liquid to Bitcoin swap"

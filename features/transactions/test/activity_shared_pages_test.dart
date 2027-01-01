@@ -33,6 +33,100 @@ void main() {
     ),
   );
 
+  testWidgets('rows from elsewhere sit among the wallets and obey filters', (
+    tester,
+  ) async {
+    Transaction sent(String txId, DateTime? at) => Transaction(
+      walletTransaction: WalletTransaction(
+        walletId: 'wallet',
+        network: BitcoinNetwork.mainnet,
+        direction: WalletTransactionDirection.outgoing,
+        status: at == null
+            ? WalletTransactionStatus.pending
+            : WalletTransactionStatus.confirmed,
+        confirmationTime: at,
+        txId: txId,
+        amountSat: 1000,
+        feeSat: 1,
+        vsize: 1,
+        inputs: const [],
+        outputs: const [],
+        isRbf: false,
+      ),
+    );
+    OtherActivity other(
+      String id,
+      DateTime? at,
+      OtherActivityFlow flow, {
+      String? txId,
+    }) => OtherActivity(
+      id: id,
+      at: at,
+      flow: flow,
+      transactionId: txId,
+      row: (_, {required flow, required labels, required showDivider}) =>
+          Text('$id ${flow.name}'),
+    );
+    final cubit = _HistoryCubit();
+    when(() => cubit.stream).thenAnswer((_) => const Stream.empty());
+    Future<void> pump(Set<TransactionsFilter> filters) async {
+      when(() => cubit.state).thenReturn(
+        TransactionsState(
+          transactions: [
+            sent('board', DateTime(2026, 5, 2, 9)),
+            sent('plain', DateTime(2026, 5, 2, 8)),
+          ],
+          filters: filters,
+        ),
+      );
+      await tester.pumpWidget(
+        app(
+          BlocProvider<TransactionsCubit>.value(
+            value: cubit,
+            child: TransactionsView(
+              key: ValueKey(filters),
+              refreshWallets: (_) async {},
+              openReceive: (_) {},
+              openBuy: (_) {},
+              otherActivity: (builder) => Builder(
+                builder: (context) => builder(context, [
+                  other('pending', null, OtherActivityFlow.incoming),
+                  other(
+                    'boarded',
+                    DateTime(2026, 5, 2, 10),
+                    OtherActivityFlow.outgoing,
+                    txId: 'board',
+                  ),
+                  other(
+                    'old',
+                    DateTime(2026, 5, 2, 7),
+                    OtherActivityFlow.outgoing,
+                  ),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await pump(const {TransactionsFilter.all});
+    double top(Finder finder) => tester.getTopLeft(finder).dy;
+    final plain = find.byType(TransactionHistoryEntryRow);
+    // The wallet's side of the Board gives way to the one transfer.
+    expect(plain, findsOneWidget);
+    final boarded = find.text('boarded own');
+    expect(top(find.text('pending incoming')), lessThan(top(boarded)));
+    expect(top(boarded), lessThan(top(plain)));
+    expect(top(plain), lessThan(top(find.text('old outgoing'))));
+
+    await pump(const {TransactionsFilter.receive});
+    expect(find.text('pending incoming'), findsOneWidget);
+    expect(boarded, findsNothing);
+    expect(find.text('old outgoing'), findsNothing);
+  });
+
   testWidgets('history View mounts the shared page with its live filters', (
     tester,
   ) async {
