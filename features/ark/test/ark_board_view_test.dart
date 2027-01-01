@@ -454,6 +454,8 @@ void main() {
     );
     expect(shown.status, 'Waiting for confirmations');
     expect(shown.statusLine, '2 of 6');
+    expect(shown.progress!.steps, ['Sent', 'Confirmations', 'Completed']);
+    expect(shown.progress!.completed, 1);
 
     observed(ArkOperationStatus.succeeded, null);
     await rig.cubit.follow();

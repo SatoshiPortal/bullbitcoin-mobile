@@ -50,6 +50,26 @@ void main() {
     expect(progress.failedAt, isNull);
   });
 
+  test('a Board waits at its middle step, then completes at the last', () {
+    const board = ['Sent', 'Confirmations', 'Completed'];
+    expect(
+      arkPaymentProgress(
+        ArkOperationStatus.pending,
+        steps: board,
+        pendingStep: 1,
+      ).completed,
+      1,
+    );
+    expect(
+      arkPaymentProgress(ArkOperationStatus.succeeded, steps: board).completed,
+      2,
+    );
+    expect(
+      arkPaymentProgress(ArkOperationStatus.failed, steps: board).failedAt,
+      2,
+    );
+  });
+
   test('a board funding transaction is on the network while pending', () {
     expect(
       arkPaymentProgress(

@@ -997,7 +997,12 @@ void _drawColumn(
   final stopped = stateOf == null && s.refund == null && !resumes
       ? s.failed
       : null;
-  final last = stopped ?? layout.nodes.length - 1;
+  // Ark's rings outnumber the statuses of a short payment: no box without one.
+  final last =
+      stopped ??
+      (leaders == null
+          ? layout.nodes.length - 1
+          : layout.labels.lastIndexWhere((label) => !label.isEmpty));
   if (last > 0) {
     _line(
       c,
