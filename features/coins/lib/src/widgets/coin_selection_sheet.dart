@@ -127,13 +127,15 @@ class _CoinSelectionSheetState extends State<CoinSelectionSheet> {
     final hasEnough = total >= widget.requestedAmount.value;
 
     return CoinSelectionContent(
-      total: hidden ? null : _formatBitcoin(total),
+      total: hidden ? null : (sats: total.toInt(), unit: widget.bitcoinUnit),
       totalFiat: hidden ? null : _formatFiat(total),
       coins: [
         for (final coin in coins)
           (
             id: coin.outpoint,
-            amount: hidden ? null : _formatBitcoin(coin.amount.value),
+            amount: hidden
+                ? null
+                : (sats: coin.amount.value.toInt(), unit: widget.bitcoinUnit),
             fiat: hidden ? null : _formatFiat(coin.amount.value),
             address: coin.address,
             addressType: (widget.showAddressType?.call(coin) ?? true)

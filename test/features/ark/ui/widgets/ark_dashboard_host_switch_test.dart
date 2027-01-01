@@ -1,5 +1,5 @@
 import 'package:overview_pages/overview_pages.dart'
-    show OverviewLocalizations, WalletCard, WalletCardKind;
+    show OverviewLocalizations, WalletCard;
 
 import 'dart:async';
 
@@ -90,7 +90,6 @@ void main() {
                       required isSyncing,
                       required onTap,
                     }) => WalletCard(
-                      kind: WalletCardKind.ark,
                       title: title,
                       description: description,
                       balanceSat: balanceSat,

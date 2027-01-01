@@ -1,8 +1,7 @@
 import 'package:bull_ui/bull_ui.dart'
-    show BullBottomSheet, BullIdentifierSheet, BullPickerSheet, BullSnackBar;
+    show BullBottomSheet, BullPickerSheet, BullSnackBar, BullValueLink;
 import 'package:wallet_import_pages/wallet_import_pages.dart'
     show ImportWatchOnlyDetails, ImportWatchOnlyFact, ImportWatchOnlyPage;
-import 'package:flutter/services.dart' show Clipboard;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -54,24 +53,13 @@ class ImportWatchOnlyView extends StatelessWidget {
             onBack: context.pop,
             onChanged: cubit.parsePastedInput,
             onScan: () => ImportNavigation.replaceWithWatchOnlyScanner(context),
-            onPaste: () => _paste(context, cubit),
             // A key from a hardware flow belongs to its device: keep it.
-            onClear: signerDeviceLocked
-                ? null
-                : () => cubit.parsePastedInput(''),
+            readOnly: signerDeviceLocked,
             onSubmit: wallet == null || state.importing ? null : cubit.import,
           );
         },
       ),
     );
-  }
-
-  Future<void> _paste(BuildContext context, ImportWatchOnlyCubit cubit) async {
-    final data = await Clipboard.getData(Clipboard.kTextPlain);
-    final text = data?.text;
-    if (context.mounted && text != null) {
-      await cubit.parsePastedInput(text);
-    }
   }
 
   String _source(WatchOnlyWalletEntity wallet) => switch (wallet) {
@@ -137,21 +125,15 @@ class ImportWatchOnlyView extends StatelessWidget {
             trailing: network,
             link: plain
                 ? null
-                : (
-                    label: loc.importWatchOnlyShowAsXpub,
-                    onTap: () => BullIdentifierSheet.show(
-                      context,
-                      title: loc.importWatchOnlyXpubLabel,
-                      value: wallet.bip32Pubkey,
-                      copyLabel: MaterialLocalizations.of(context)
-                          .copyButtonLabel,
-                      copiedMessage: loc.importWatchOnlyCopiedToClipboard,
-                    ),
+                : BullValueLink(
+                    value: wallet.bip32Pubkey,
+                    displayValue: loc.importWatchOnlyShowAsXpub,
+                    semanticsLabel: loc.importWatchOnlyShowAsXpub,
+                    sheetTitle: loc.importWatchOnlyXpubLabel,
+                    copyLabel: MaterialLocalizations.of(context)
+                        .copyButtonLabel,
+                    copiedMessage: loc.importWatchOnlyCopiedToClipboard,
                   ),
-            linkCopyValue: plain ? null : wallet.bip32Pubkey,
-            linkCopiedMessage: plain
-                ? null
-                : loc.importWatchOnlyCopiedToClipboard,
           ),
           ImportWatchOnlyFact(
             caption: loc.importWatchOnlyScriptType,

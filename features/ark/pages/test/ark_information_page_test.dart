@@ -27,7 +27,7 @@ void main() {
       ArkInformationPage(
         data: ArkInformationData(
           arkUrl: Uri.parse('https://ark.example'),
-          primaryEsploraUrl: Uri.parse('https://esplora.example'),
+          primaryEsploraUrl: Uri.parse('https://esplora.example?auth=fixture'),
           hasServerInfo: true,
           renewalThresholdBlocks: 1008,
         ),
@@ -35,15 +35,15 @@ void main() {
       ),
     );
     expect(find.text('ark.example'), findsOneWidget);
-    expect(find.bySemanticsLabel('Ark server: ark.example'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('Ark server: ark.example'));
+    expect(find.text('esplora.example'), findsOneWidget);
+    expect(find.byType(BullValueLink), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('auth=fixture')), findsNothing);
+    final server = find.bySemanticsLabel('Ark server, https://ark.example');
+    expect(server, findsOneWidget);
+    await tester.tap(server);
     await tester.pumpAndSettle();
-    expect(find.byType(BullIdentifierSheet), findsOneWidget);
-    await tester.tap(
-      find.byWidgetPredicate(
-        (widget) => widget is BullButton && widget.label == 'Copy',
-      ),
-    );
+    expect(find.byType(BullValueSheet), findsOneWidget);
+    await tester.tap(find.text('Copy'));
     expect(clipboard, ['https://ark.example']);
     await tester.pump();
     expect(find.text('Copied to clipboard'), findsOneWidget);

@@ -10,6 +10,7 @@ flutter:
 dependencies:
   bull_ui: any
   cupertino_ui: ^1.1.6
+  fees_pages: any
   flutter:
     sdk: flutter
   flutter_localizations:

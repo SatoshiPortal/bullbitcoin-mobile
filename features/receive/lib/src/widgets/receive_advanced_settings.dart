@@ -238,7 +238,7 @@ class _ReceiveAdvancedSettingsState extends State<ReceiveAdvancedSettings> {
             : null,
         newAddress: !state.advancedOptions.showNewAddress
             ? null
-            : inline
+            : inline || state.shownAddress != null
             ? _addressRow(state)
             : ReceiveNewAddressTile(
                 address: state.addressOrInvoiceOnly,

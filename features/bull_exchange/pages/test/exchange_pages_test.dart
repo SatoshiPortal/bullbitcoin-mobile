@@ -6,6 +6,10 @@ import 'package:exchange_pages/exchange_pages.dart'
         ExchangeDashboardPage,
         ExchangeDashboardToggleTile,
         ExchangeDashboardTop,
+        ExchangeAmountPage,
+        ExchangeOrderBalanceChoice,
+        ExchangeOrderBalanceRole,
+        ExchangeRecurringBuyReviewPage,
         ExchangeDefaultWalletEditPage,
         ExchangeDefaultWalletsEditor,
         ExchangeDefaultWalletsPage,
@@ -73,6 +77,202 @@ void _testPage(String description, WidgetTesterCallback body) {
 }
 
 void main() {
+  final balances = [
+    for (final code in ['CAD', 'USD', 'EUR', 'GBP', 'CHF'])
+      (
+        value: code,
+        label: code,
+        subtitle: null,
+        leading: null,
+        dividerBefore: false,
+      ),
+  ];
+
+  _testPage('an unselected sole balance keeps its picker and hint', (
+    tester,
+  ) async {
+    String? picked;
+    await _mount(
+      tester,
+      Scaffold(
+        body: ExchangeOrderBalanceChoice<String>(
+          role: ExchangeOrderBalanceRole.payWith,
+          value: null,
+          choices: balances.take(1).toList(),
+          hint: 'Choose a balance',
+          segmentWhenFew: true,
+          onChanged: (value) => picked = value,
+        ),
+      ),
+    );
+    final dropdown = find.byType(BullDropdown<String>);
+    final label = find.descendant(
+      of: dropdown,
+      matching: find.text('PAY WITH'),
+    );
+    final hint = find.text('Choose a balance');
+    expect(dropdown, findsOneWidget);
+    expect(tester.getRect(dropdown).contains(tester.getCenter(label)), isTrue);
+    expect(
+      tester.getBottomLeft(label).dy,
+      lessThan(tester.getTopLeft(hint).dy),
+    );
+    await tester.tap(hint);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('CAD'));
+    await tester.pumpAndSettle();
+    expect(picked, 'CAD');
+  });
+
+  _testPage('a busy order retains its selected disabled segments', (
+    tester,
+  ) async {
+    await _mount(
+      tester,
+      Scaffold(
+        body: ExchangeOrderBalanceChoice<String>(
+          role: ExchangeOrderBalanceRole.payWith,
+          value: 'USD',
+          choices: balances.take(2).toList(),
+          segmentWhenFew: true,
+        ),
+      ),
+    );
+    final finder = find.byType(BullSegmented);
+    expect(finder, findsOneWidget);
+    final segments = tester.widget<BullSegmented>(finder);
+    expect(segments.initialValue, '1');
+    expect(segments.disabledItems, segments.items);
+    final selected = find.bySemanticsLabel('USD');
+    expect(
+      tester.getSemantics(selected),
+      isSemantics(
+        label: 'USD',
+        isButton: true,
+        hasEnabledState: true,
+        isEnabled: false,
+        hasSelectedState: true,
+        isSelected: true,
+        isInMutuallyExclusiveGroup: true,
+      ),
+    );
+    await tester.tap(find.text('CAD'));
+    await tester.pumpAndSettle();
+    expect(tester.getSemantics(selected), isSemantics(isSelected: true));
+    expect(find.byType(BullPickerSheet<String>), findsNothing);
+  });
+
+  _testPage('a busy order retains its disabled dropdown for many balances', (
+    tester,
+  ) async {
+    await _mount(
+      tester,
+      Scaffold(
+        body: ExchangeOrderBalanceChoice<String>(
+          role: ExchangeOrderBalanceRole.payWith,
+          value: 'USD',
+          choices: balances,
+          segmentWhenFew: true,
+        ),
+      ),
+    );
+    final finder = find.byType(BullDropdown<String>);
+    expect(finder, findsOneWidget);
+    expect(tester.widget<BullDropdown<String>>(finder).onChanged, isNull);
+    expect(find.text('USD'), findsOneWidget);
+    await tester.tap(find.text('USD'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(find.byType(BullPickerSheet<String>), findsNothing);
+    expect(find.text('CAD'), findsNothing);
+  });
+
+  for (final scale in [1.0, 1.3]) {
+    _testPage('order summary scrolls above the pinned review at $scale', (
+      tester,
+    ) async {
+      const lastLine = Key('last summary line');
+      await _mount(
+        tester,
+        ExchangeAmountPage(
+          title: 'Buy',
+          onBack: _noop,
+          amount: const SizedBox(height: 200),
+          rows: const [
+            SizedBox(height: 64, child: Text('Pay with CAD balance')),
+            SizedBox(height: 64, child: Text('Send to Secure Bitcoin')),
+          ],
+          notices: const [
+            BullNotice(
+              key: lastLine,
+              title: 'Order summary',
+              body: 'You will buy bitcoin with your CAD balance. Your bitcoin will be sent to your Secure Bitcoin wallet. This final summary line must remain readable.',
+            ),
+          ],
+          actionLabel: 'Review',
+          onAction: _noop,
+        ),
+      );
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -1000),
+      );
+      await tester.pumpAndSettle();
+      final summary = tester.getRect(find.byKey(lastLine));
+      final review = tester.getRect(find.byType(BullButton));
+      expect(review.top, lessThan(844));
+      expect(review.bottom, lessThanOrEqualTo(844));
+      expect(
+        summary.bottom,
+        lessThanOrEqualTo(review.top),
+        reason: 'The whole summary must clear the pinned Review button',
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  _testPage('review values and a single balance stay detail rows', (
+    tester,
+  ) async {
+    await _mount(
+      tester,
+      Scaffold(
+        body: ExchangeOrderBalanceChoice<String>(
+          role: ExchangeOrderBalanceRole.payWith,
+          value: 'CAD',
+          choices: const [
+            (
+              value: 'CAD',
+              label: 'CAD balance',
+              subtitle: null,
+              leading: null,
+              dividerBefore: false,
+            ),
+          ],
+          onChanged: null,
+        ),
+      ),
+    );
+    expect(find.byType(BullDropdown<String>), findsNothing);
+    expect(find.byType(BullSegmented), findsNothing);
+    expect(find.text('CAD balance'), findsOneWidget);
+
+    await _mount(
+      tester,
+      ExchangeRecurringBuyReviewPage(
+        amount: '120.00',
+        frequency: 'every week',
+        currency: 'CAD',
+        destination: 'Secure Bitcoin',
+        address: 'tb1qa7jw5vxv0gak4tjwf6m4l9kmc34mr89usc2v2p',
+        onBack: _noop,
+      ),
+    );
+    expect(find.byType(BullDropdown<String>), findsNothing);
+    expect(find.text('CAD balance'), findsOneWidget);
+    expect(find.text('Secure Bitcoin'), findsOneWidget);
+    expect(find.byType(BullCopyValue), findsOneWidget);
+  });
+
   _testPage('limit orders row opens on a full-width tap', (tester) async {
     var opens = 0;
     await _mount(
@@ -169,15 +369,16 @@ void main() {
             confirm: 'Confirm express withdrawal',
             wait: 'Wait for free withdrawal',
           ),
-          feeRate: '5 sat/vB',
-          networkFee: '1,250 sats',
+          feeRate: '5',
+          networkFee: '1,250',
+          networkFeeUnit: 'sats',
           networkFeeFiat: '≈ 1.75 CAD',
           confirmationTime: 'Next block',
           onBack: () => backs++,
           onConfirm: () => confirmations++,
         ),
       );
-      expect(find.text('1,250 sats'), findsOneWidget);
+      expect(find.text('1,250 SATS', findRichText: true), findsOneWidget);
       expect(find.text('≈ 1.75 CAD'), findsOneWidget);
       expect(find.text('Get it faster'), findsOneWidget);
       await _guidelines(tester);
@@ -464,17 +665,11 @@ void main() {
           showDescription: true,
           rows: [
             (
-              markerColor: const Color(0xFFF7931A),
               title: 'Bitcoin',
               address: 'tb1qa7jw5vxv0gak4tjwf6m4l9kmc34mr89usc2v2p',
               onTap: () => opened.add('Bitcoin'),
             ),
-            (
-              markerColor: const Color(0xFF2FA7A0),
-              title: 'Liquid',
-              address: null,
-              onTap: () => opened.add('Liquid'),
-            ),
+            (title: 'Liquid', address: null, onTap: () => opened.add('Liquid')),
           ],
         ),
       ),
@@ -647,4 +842,47 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Retry'));
     expect(retries, 1);
   });
+
+  _testPage(
+    'sell balance choice shows selected wallet rail in collapsed caption and semantics',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      Widget choice(String value) => ExchangeOrderBalanceChoice<String>(
+        role: ExchangeOrderBalanceRole.from,
+        value: value,
+        choices: const [
+          (
+            value: 'btc',
+            label: 'Secure Bitcoin',
+            subtitle: 'Bitcoin on-chain',
+            leading: null,
+            dividerBefore: false,
+          ),
+          (
+            value: 'lbtc',
+            label: 'Instant payments',
+            subtitle: 'Liquid network',
+            leading: null,
+            dividerBefore: false,
+          ),
+        ],
+        onChanged: (_) {},
+      );
+
+      await _mount(tester, choice('btc'));
+      expect(find.text('FROM · BITCOIN ON-CHAIN'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('Bitcoin on-chain', caseSensitive: false)),
+        findsOneWidget,
+      );
+
+      await _mount(tester, choice('lbtc'));
+      expect(find.text('FROM · LIQUID NETWORK'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('Liquid network', caseSensitive: false)),
+        findsOneWidget,
+      );
+      semantics.dispose();
+    },
+  );
 }

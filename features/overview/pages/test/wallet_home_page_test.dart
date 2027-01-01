@@ -5,7 +5,6 @@ import 'package:overview_pages/overview_pages.dart'
         HomeWarningDestination,
         OverviewLocalizations,
         WalletCard,
-        WalletCardKind,
         WalletCardList,
         WalletHomePage,
         WalletPaymentActions,
@@ -57,7 +56,6 @@ void main() {
                   unavailableLabel: 'Balance unavailable',
                   rows: [
                     (
-                      kind: WalletCardKind.bitcoin,
                       title: 'Bitcoin wallet',
                       description: null,
                       balanceSat: 21000,
@@ -319,7 +317,6 @@ void main() {
                   unavailableLabel: 'Balance unavailable',
                   rows: const [
                     (
-                      kind: WalletCardKind.bitcoin,
                       title: 'Bitcoin wallet',
                       description: null,
                       balanceSat: 21000,
@@ -328,7 +325,6 @@ void main() {
                   ],
                   onSelectWallet: selections.add,
                   silent: (
-                    kind: WalletCardKind.silent,
                     title: 'Silent Payments',
                     description: 'Private payments',
                     balanceSat: 5000,
@@ -464,14 +460,12 @@ void main() {
                 unavailableLabel: 'Unavailable',
                 rows: [
                   (
-                    kind: WalletCardKind.bitcoin,
                     title: 'Bitcoin',
                     description: null,
                     balanceSat: 1000000,
                     isSyncing: false,
                   ),
                   (
-                    kind: WalletCardKind.liquid,
                     title: 'Instant',
                     description: null,
                     balanceSat: 250000,
@@ -499,4 +493,52 @@ void main() {
     expect(find.text('0.01'), findsOneWidget);
     expect(find.text('0.0025'), findsOneWidget);
   });
+
+  testWidgets(
+    'wallet card aligns title and network line at content edge without marker',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      for (final (title, desc, balance, syncing) in const [
+        ('Secure Bitcoin', 'Bitcoin network', 340000, false),
+        ('Instant payments', 'Liquid and Lightning', 275000, false),
+        ('Cold storage', 'Watch-Only', 0, false),
+        ('Syncing wallet', 'Bitcoin network', null, true),
+      ]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: testBullThemeData(Brightness.dark),
+            localizationsDelegates: const [
+              OverviewLocalizations.delegate,
+              ...bullUiLocalizationsDelegates,
+            ],
+            home: Scaffold(
+              body: WalletCard(
+                title: title,
+                description: desc,
+                balanceSat: balance,
+                isSyncing: syncing,
+                onTap: () {},
+              ),
+            ),
+          ),
+        );
+        final cardRect = tester.getRect(find.byType(WalletCard));
+        final titleRect = tester.getRect(find.text(title));
+        // 1 dp card border + 14 dp content padding.
+        expect(titleRect.left, closeTo(cardRect.left + 15, 0.5));
+        if (balance == null && syncing) {
+          final shimmerRect = tester.getRect(find.byType(BullShimmerLine));
+          expect(shimmerRect.left, closeTo(cardRect.left + 15, 0.5));
+        } else {
+          final descRect = tester.getRect(find.text(desc));
+          expect(descRect.left, closeTo(cardRect.left + 15, 0.5));
+          expect(
+            tester.getSemantics(find.byType(WalletCard)).label,
+            contains(desc),
+          );
+        }
+      }
+      semantics.dispose();
+    },
+  );
 }

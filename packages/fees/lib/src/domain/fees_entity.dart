@@ -139,7 +139,8 @@ extension NetworkFeeRelayPolicy on NetworkFee {
     return originalSatPerKwu + incrementalRelaySatPerKwu;
   }
 
-  /// A safe replacement rate after the custom input displays and reparses it.
+  /// A safe replacement rate after the custom input displays and reparses it,
+  /// also meeting [relayFloorSatPerKwu] when provided.
   ///
   /// The input is expressed to two decimal places in sat/vByte. One displayed
   /// cent therefore represents 2.5 sat/kwu, so formatting the exact minimum
@@ -148,10 +149,29 @@ extension NetworkFeeRelayPolicy on NetworkFee {
   static int replacementPrefillSatPerKwu({
     required int feeSat,
     required int vsize,
+    int? relayFloorSatPerKwu,
   }) {
-    final minimum = minimumReplacementSatPerKwu(feeSat: feeSat, vsize: vsize);
+    final replacement = minimumReplacementSatPerKwu(
+      feeSat: feeSat,
+      vsize: vsize,
+    );
+    final relay = relayFloorSatPerKwu ?? minRelaySatPerKwu;
+    final minimum = replacement >= relay ? replacement : relay;
     final centiSatPerVbyte = (minimum * 2 + 4) ~/ 5;
     return (centiSatPerVbyte * 5 + 1) ~/ 2;
+  }
+
+  /// The first two-decimal rate that rounds to at least [floorSatPerKwu] when
+  /// parsed as sat/vByte. Unlike the prefill, this can lie half a sat/kwu
+  /// below the floor before rounding.
+  static double minimumEditableSatPerVbyte(int floorSatPerKwu) {
+    final cents = (floorSatPerKwu * 2 + 3) ~/ 5;
+    final candidate = cents / 100;
+    // Use the input's actual conversion at a floating-point rounding tie.
+    return NetworkFee.relativeFromSatPerVbyte(candidate).satPerKwu >=
+            floorSatPerKwu
+        ? candidate
+        : (cents + 1) / 100;
   }
 
   /// True when this fee is at or above the relay floor. The floor defaults

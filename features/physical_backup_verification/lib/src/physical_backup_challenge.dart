@@ -175,10 +175,23 @@ class _PhysicalBackupChallengeState extends State<PhysicalBackupChallenge>
       unavailableMessage: labels.privacyUnavailable,
       retryLabel: labels.retry,
       onRetry: () => setState(() => _protection = enableScreenPrivacy()),
-      builder: (context) => SingleChildScrollView(
-        padding: const EdgeInsets.only(bottom: BullSpacing.lg),
-        child: _content(context, labels),
-      ),
+      builder: (context) {
+        final scrollable = SingleChildScrollView(
+          padding: const EdgeInsets.only(bottom: BullSpacing.lg),
+          child: _content(context, labels),
+        );
+        if (!_needsPassphrase) return scrollable;
+        return BullPinnedActions(
+          child: scrollable,
+          actions: BullButton.primary(
+            size: BullButtonSize.small,
+            label: labels.continueLabel,
+            onPressed: _foreground && !_verifying && !_reported
+                ? _verifyPassphrase
+                : null,
+          ),
+        );
+      },
     );
   }
 
@@ -216,14 +229,6 @@ class _PhysicalBackupChallengeState extends State<PhysicalBackupChallenge>
                   style: context.bullType.body,
                   color: context.bull.error,
                 ),
-              const Gap(16),
-              BullButton.primary(
-                size: BullButtonSize.small,
-                label: labels.continueLabel,
-                onPressed: _foreground && !_verifying && !_reported
-                    ? _verifyPassphrase
-                    : null,
-              ),
             ],
           )
         : _foreground

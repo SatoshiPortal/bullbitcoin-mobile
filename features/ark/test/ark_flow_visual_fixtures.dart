@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 
 import 'ark_account_view_test.dart' as wallet;
+import 'ark_board_amount_view_test.dart' as board_amount;
 import 'ark_board_view_test.dart' as board;
 import 'ark_exit_request_view_test.dart' as request;
 import 'ark_exits_view_test.dart' as exits;
@@ -63,12 +64,7 @@ Future<List<ArkFlowFrame>> arkFlowFrames() async {
     ArkFlowFrame(
       'BoardAmountError',
       refused.screen,
-      arrange: (tester) async {
-        tester
-            .widget<BullInputText>(find.byType(BullInputText))
-            .onChanged('30000');
-        await tester.pump();
-      },
+      arrange: (tester) => board_amount.edit(tester, '30000'),
     ),
   );
   frames.add(
@@ -83,12 +79,7 @@ Future<List<ArkFlowFrame>> arkFlowFrames() async {
           available: Sats.zero,
         ),
       ),
-      arrange: (tester) async {
-        tester
-            .widget<BullInputText>(find.byType(BullInputText))
-            .onChanged('1000');
-        await tester.pump();
-      },
+      arrange: (tester) => board_amount.edit(tester, '1000'),
     ),
   );
   final pending = board.Rig();

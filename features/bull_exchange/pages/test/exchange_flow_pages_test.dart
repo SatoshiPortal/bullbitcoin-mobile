@@ -10,6 +10,7 @@ import 'package:exchange_pages/exchange_pages.dart'
         ExchangeRecipientResults,
         ExchangeRecipientTile,
         ExchangeSecureFileUploadPage,
+        ExchangeSupportChatDraft,
         ExchangeUploadStatus;
 import 'package:exchange_pages/src/exchange_fund_detail.dart';
 import 'package:flutter/services.dart';
@@ -55,6 +56,48 @@ void main() {
     expect(typed, '89500');
     await tester.tap(find.byTooltip(loc.limitOrdersDiscountMore));
     expect(discount, 10.5);
+  });
+
+  testWidgets('limit target segments two fixed balance choices', (
+    tester,
+  ) async {
+    String? currency;
+    await mount(
+      tester,
+      ExchangeLimitTargetPage<String>(
+        currencyCode: 'CAD',
+        currency: 'CAD',
+        price: 90_000,
+        indexPrice: 100_000,
+        discount: 10,
+        choices: const [
+          (value: 'CAD', label: 'CAD balance'),
+          (value: 'USD', label: 'USD balance'),
+        ],
+        onCurrencyChanged: (value) => currency = value,
+        onBack: () {},
+      ),
+    );
+    expect(find.byType(BullSegmented), findsOneWidget);
+    expect(find.byType(BullDropdown<String>), findsNothing);
+    await tester.tap(find.text('USD BALANCE'));
+    expect(currency, 'USD');
+  });
+
+  testWidgets('support chat draft has an accessible name and full height', (
+    tester,
+  ) async {
+    await mount(
+      tester,
+      Scaffold(body: ExchangeSupportChatDraft(onChanged: (_) {})),
+    );
+    final context = tester.element(find.byType(ExchangeSupportChatDraft));
+    final loc = ExchangeLocalizations.of(context);
+    expect(find.bySemanticsLabel(loc.exchangeSupportChatInputHint), findsOne);
+    expect(
+      tester.getSize(find.byType(BullInputText)).height,
+      greaterThanOrEqualTo(64),
+    );
   });
 
   testWidgets('synthetic amount stays read-only without a draft owner', (
@@ -191,7 +234,7 @@ void main() {
       tester.widget<BullCopyValue>(find.byType(BullCopyValue)).value,
       'demo.recipient@example.com',
     );
-    await tester.tap(find.text('demo.recipient@example.com'));
+    await tester.longPress(find.byType(BullCopyValue));
     await tester.pump();
     expect(copied, ['demo.recipient@example.com']);
     await tester.pump(const Duration(seconds: 5));
@@ -216,7 +259,7 @@ void main() {
       ),
     );
     expect(find.byIcon(BullIcons.contentCopy), findsNothing);
-    await tester.tap(find.bySemanticsLabel('IBAN: FR7616958'));
+    await tester.longPress(find.bySemanticsLabel('IBAN, FR7616958'));
     await tester.pump();
     await tester.pump();
     expect(copied, ['FR7616958']);

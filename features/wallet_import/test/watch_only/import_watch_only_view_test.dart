@@ -142,12 +142,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byTooltip('Scan QR'), findsNothing);
-    await tester.tap(find.bySemanticsLabel('Paste'));
+    await tester.showKeyboard(find.byType(EditableText).first);
+    await tester
+        .state<EditableTextState>(find.byType(EditableText).first)
+        .pasteText(SelectionChangedCause.toolbar);
     await tester.pumpAndSettle();
     expect(find.text(vpub), findsOneWidget);
     expect(find.text('VALID'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Clear'));
+    await tester.enterText(find.byType(EditableText).first, '');
     await tester.pumpAndSettle();
     expect(find.text('VALID'), findsNothing);
 

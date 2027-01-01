@@ -1,8 +1,12 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:material_ui/material_ui.dart' show DefaultTextStyle;
+import 'package:primitives/primitives.dart' show BitcoinUnit;
+
+typedef CoinSelectionAmount = ({int sats, BitcoinUnit unit});
 
 typedef CoinSelectionRowData = ({
   ({String txId, int vout}) id,
-  String? amount,
+  CoinSelectionAmount? amount,
   String? fiat,
   String address,
   String? addressType,
@@ -26,7 +30,7 @@ typedef CoinSelectionCopy = ({
 class CoinSelectionContent extends StatelessWidget {
   static const hiddenAmount = '••••••';
 
-  final String? total;
+  final CoinSelectionAmount? total;
   final String? totalFiat;
   final List<CoinSelectionRowData> coins;
   final CoinSelectionCopy copy;
@@ -82,9 +86,12 @@ class CoinSelectionContent extends StatelessWidget {
             ],
           ),
           const Gap(32),
-          BullText(
-            total ?? hiddenAmount,
+          DefaultTextStyle.merge(
             style: type.headline.copyWith(color: colors.secondary),
+            child: switch (total) {
+              (:final sats, :final unit) => BullAmountText.bitcoin(sats, unit),
+              null => const Text(hiddenAmount),
+            },
           ),
           if (totalFiat != null) ...[
             const Gap(4),
@@ -113,7 +120,13 @@ class CoinSelectionContent extends StatelessWidget {
             separatorBuilder: (_, _) => const Gap(24),
             itemBuilder: (_, index) {
               final coin = coins[index];
-              final amount = coin.amount;
+              final amount = switch (coin.amount) {
+                (:final sats, :final unit) => BullAmountText.bitcoin(
+                  sats,
+                  unit,
+                ),
+                null => null,
+              };
               final fiat = coin.fiat;
               final status = coin.status;
               final addressType = coin.addressType;
@@ -127,7 +140,7 @@ class CoinSelectionContent extends StatelessWidget {
                       container: true,
                       label: amount == null
                           ? coin.address
-                          : '$amount, ${coin.address}',
+                          : '${amount.label}, ${coin.address}',
                       checked: coin.selected,
                       button: true,
                       onTap: coin.onToggle,
@@ -141,9 +154,9 @@ class CoinSelectionContent extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Expanded(
-                                  child: BullText(
-                                    amount ?? hiddenAmount,
+                                  child: DefaultTextStyle.merge(
                                     style: type.headline,
+                                    child: amount ?? const Text(hiddenAmount),
                                   ),
                                 ),
                                 BullCheckbox(

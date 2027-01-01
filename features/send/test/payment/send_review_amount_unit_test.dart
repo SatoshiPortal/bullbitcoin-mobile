@@ -82,9 +82,9 @@ void main() {
     );
     await tester.pump();
 
-    await tester.tap(find.text('12,345 sats'));
+    await tester.tap(find.text('12,345 SATS', findRichText: true));
     await tester.pump();
-    expect(find.text('0.00012345 BTC'), findsOneWidget);
-    expect(find.text('777 sats'), findsOneWidget);
+    expect(find.text('0.00012345 BTC', findRichText: true), findsOneWidget);
+    expect(find.text('777 SATS', findRichText: true), findsOneWidget);
   });
 }

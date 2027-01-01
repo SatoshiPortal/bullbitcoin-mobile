@@ -1,4 +1,5 @@
 import '../generated/l10n/send_localizations.dart' show SendLocalizations;
+import 'send_page_heading.dart';
 
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,7 +30,7 @@ enum BroadcastSignedTxIssue {
 }
 
 /// Paste a signed transaction, review it, or show the broadcast confirmation.
-class BroadcastSignedTxPage extends StatelessWidget {
+class BroadcastSignedTxPage extends StatefulWidget {
   const BroadcastSignedTxPage({
     super.key,
     required this.forSend,
@@ -66,9 +67,16 @@ class BroadcastSignedTxPage extends StatelessWidget {
   final bool broadcasting;
 
   @override
+  State<BroadcastSignedTxPage> createState() => _BroadcastSignedTxPageState();
+}
+
+class _BroadcastSignedTxPageState extends State<BroadcastSignedTxPage> {
+  String _draft = '';
+
+  @override
   Widget build(BuildContext context) {
     final copy = SendLocalizations.of(context);
-    if (sent) {
+    if (widget.sent) {
       return ColoredBox(
         color: PaymentAnimationPalette.standard.background,
         child: Column(
@@ -87,7 +95,7 @@ class BroadcastSignedTxPage extends StatelessWidget {
                 status: copy.broadcastSignedTxSent,
                 useStatusCaption: true,
                 extraFooterHeight: BullSizes.button + BullSpacing.page,
-                onBack: onBack,
+                onBack: widget.onBack,
                 onDone: () {},
               ),
             ),
@@ -101,7 +109,7 @@ class BroadcastSignedTxPage extends StatelessWidget {
               ),
               child: BullButton.primary(
                 label: copy.broadcastSignedTxDoneButton,
-                onPressed: onDone,
+                onPressed: widget.onDone,
                 uppercase: true,
               ),
             ),
@@ -109,13 +117,13 @@ class BroadcastSignedTxPage extends StatelessWidget {
         ),
       );
     }
+    final review = widget.review;
     final reviewing = review != null;
     final entering = !reviewing;
-    final colors = context.bull;
 
     return BullPageShell(
       title: copy.broadcastSignedTxBroadcast,
-      onBack: onBack,
+      onBack: widget.onBack,
       // The review section brings its own page gutter.
       applyHorizontalPadding: entering,
       // Pin actions so an error does not move them.
@@ -124,29 +132,29 @@ class BroadcastSignedTxPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (entering) ...[
-            Semantics(
-              header: true,
-              child: Text(
-                copy.broadcastSignedTxPageTitle,
-                style: context.bullType.pageTitle.copyWith(color: colors.text),
-              ),
-            ),
-            const Gap(BullSpacing.xs),
-            BullText(
-              copy.broadcastSignedTxLede,
-              style: context.bullType.body,
-              color: colors.textMuted,
+            SendPageHeading(
+              title: copy.broadcastSignedTxPageTitle,
+              description: copy.broadcastSignedTxLede,
             ),
             const Gap(BullSpacing.lg),
-            BullPasteInput(
-              text: '',
-              hint: copy.broadcastSignedTxPasteHint,
-              multiline: true,
-              onChanged: onPaste,
+            BullInputText(
+              value: _draft,
+              label: copy.broadcastSignedTxPasteHint,
+              minLines: 1,
+              maxLines: 4,
+              style: context.bullType.identifier,
+              autocorrect: false,
+              enableSuggestions: false,
+              smartQuotesType: SmartQuotesType.disabled,
+              smartDashesType: SmartDashesType.disabled,
+              onChanged: (value) {
+                _draft = value;
+                widget.onPaste(value);
+              },
             ),
           ],
           ?review,
-          if (error case final issue?) ...[
+          if (widget.error case final issue?) ...[
             const Gap(BullSpacing.md),
             if (reviewing)
               Padding(
@@ -194,7 +202,7 @@ class BroadcastSignedTxPage extends StatelessWidget {
         children: [
           BullButton.ghost(
             label: copy.broadcastSignedTxCameraButton,
-            onPressed: onCamera,
+            onPressed: widget.onCamera,
             iconData: Icons.qr_code_scanner,
             iconFirst: true,
             compact: true,
@@ -202,13 +210,13 @@ class BroadcastSignedTxPage extends StatelessWidget {
           ),
           BullButton.ghost(
             label: copy.broadcastSignedTxNfcButton,
-            onPressed: onNfc,
+            onPressed: widget.onNfc,
             compact: true,
             uppercase: true,
           ),
           BullButton.ghost(
             label: copy.broadcastSignedTxPushTxButton,
-            onPressed: onScanPushTx,
+            onPressed: widget.onScanPushTx,
             compact: true,
             uppercase: true,
           ),
@@ -216,14 +224,16 @@ class BroadcastSignedTxPage extends StatelessWidget {
       ),
       const Gap(BullSpacing.xs),
       BullButton.primary(
-        label: forSend ? copy.continueButton : copy.broadcastSignedTxBroadcast,
+        label: widget.forSend
+            ? copy.continueButton
+            : copy.broadcastSignedTxBroadcast,
         onPressed: null,
         uppercase: true,
       ),
     ],
   );
 
-  Widget _broadcastActions(SendLocalizations copy) => broadcasting
+  Widget _broadcastActions(SendLocalizations copy) => widget.broadcasting
       ? Semantics(
           label: copy.sendSending,
           liveRegion: true,
@@ -231,16 +241,16 @@ class BroadcastSignedTxPage extends StatelessWidget {
         )
       : BullActionStack(
           primary: BullStackAction(
-            label: forSend
+            label: widget.forSend
                 ? copy.continueButton
                 : copy.broadcastSignedTxBroadcast,
-            onPressed: onBroadcast,
+            onPressed: widget.onBroadcast,
           ),
           secondary: [
-            if (showPushTx)
+            if (widget.showPushTx)
               BullStackAction(
                 label: copy.broadcastSignedTxPushTxButton,
-                onPressed: onSharePushTx,
+                onPressed: widget.onSharePushTx,
               ),
           ],
         );
@@ -343,8 +353,21 @@ class BroadcastTransactionReview extends StatelessWidget {
           showAmount: visible,
           hiddenAmount: copy.amountHidden,
         );
-    String sats(int value, {bool debit = false}) =>
-        '${bullSignedAmount(magnitude(value, BitcoinUnit.sats), visible && debit ? BullAmountSign.debit : BullAmountSign.none)} ${BitcoinUnit.sats.code}';
+    String signed(int value, bool debit) => bullSignedAmount(
+      magnitude(value, BitcoinUnit.sats),
+      visible && debit ? BullAmountSign.debit : BullAmountSign.none,
+    );
+    String sats(int value) => '${signed(value, true)} ${BitcoinUnit.sats.code}';
+    Widget amountValue(int value, {bool debit = false}) {
+      final digits = signed(value, debit);
+      return visible
+          ? BullAmountText(
+              amount: digits,
+              unit: BitcoinUnit.sats.code,
+              textAlign: TextAlign.end,
+            )
+          : Text('$digits ${BitcoinUnit.sats.code}', textAlign: TextAlign.end);
+    }
 
     return Padding(
       padding: const EdgeInsets.all(BullSpacing.page),
@@ -399,7 +422,7 @@ class BroadcastTransactionReview extends StatelessWidget {
                         : null,
                   ),
                   const Gap(BullSpacing.lg),
-                  _details(context, copy, data, sats),
+                  _details(context, copy, data, sats, amountValue),
                 ],
                 ?feePriorityWidget,
                 if (outputsExceedInputs) ...[
@@ -423,7 +446,8 @@ class BroadcastTransactionReview extends StatelessWidget {
     BuildContext context,
     SendLocalizations copy,
     BroadcastReviewDetails data,
-    String Function(int, {bool debit}) sats,
+    String Function(int) signedSats,
+    Widget Function(int, {bool debit}) amountValue,
   ) => BullDetailsTable(
     framed: false,
     items: [
@@ -432,7 +456,7 @@ class BroadcastTransactionReview extends StatelessWidget {
         copy,
         copy.transactionDetailLabelTransactionId,
         data.transactionId,
-        sats,
+        amountValue,
       ),
       if (data.inputs.isEmpty)
         _fact(copy.coreScreensFromLabel, copy.coreScreensUnknown),
@@ -442,7 +466,7 @@ class BroadcastTransactionReview extends StatelessWidget {
           copy,
           copy.sendReviewInput(row.position),
           row,
-          sats,
+          amountValue,
         ),
       for (final row in data.recipients)
         _identifier(
@@ -452,21 +476,30 @@ class BroadcastTransactionReview extends StatelessWidget {
               ? copy.sendReviewOutput(row.position)
               : copy.sendToRecipientNumber(row.position),
           row,
-          sats,
+          amountValue,
         ),
       if (data.change case final row?)
-        _identifier(context, copy, copy.sendReviewChange, row, sats),
+        _identifier(context, copy, copy.sendReviewChange, row, amountValue),
       if (data.satPerVbyte case final rate?)
-        _fact(
-          copy.coreScreensFeeRateLabel,
-          copy.coreScreensFeeRateValue(rate.toStringAsFixed(1)),
+        BullDetailsTableItem(
+          label: copy.coreScreensFeeRateLabel,
+          mutedLabel: true,
+          displayWidget: BullAmountText(
+            amount: rate.toStringAsFixed(1),
+            unit: copy.sendSatsPerVB,
+            semanticsLabel: copy.coreScreensFeeRateValue(
+              rate.toStringAsFixed(1),
+            ),
+            textAlign: TextAlign.end,
+          ),
         ),
-      _fees(context, copy, switch (data.feeSat) {
-        final value? => sats(value, debit: true),
-        null => null,
-      }),
+      _fees(context, copy, data.feeSat, signedSats, amountValue),
       if (data.totalDebitedSat case final total?)
-        _fact(copy.sendReviewTotalToSend, sats(total, debit: true)),
+        BullDetailsTableItem(
+          label: copy.sendReviewTotalToSend,
+          mutedLabel: true,
+          displayWidget: amountValue(total, debit: true),
+        ),
     ],
   );
 
@@ -481,43 +514,35 @@ class BroadcastTransactionReview extends StatelessWidget {
     SendLocalizations copy,
     String label,
     BroadcastReviewIdentifier row,
-    String Function(int) sats,
+    Widget Function(int) amountValue,
   ) {
-    final shortened = bullShortIdentifier(row.value);
-    final name = '$label: $shortened';
     final share = row.onShare;
     final explore = row.onExplore;
-    final open = share == null && explore == null
-        ? null
-        : () => BullIdentifierSheet.show(
-            context,
-            title: label,
-            value: row.value,
-            copyLabel: MaterialLocalizations.of(context).copyButtonLabel,
-            copiedMessage: copy.copiedToClipboard,
-            splitTransactionId: row.isTransactionId,
-            shareLabel: share == null ? null : copy.txDetailsShare,
-            onShare: share,
-            explorerLabel: explore == null ? null : copy.viewerViewInExplorer,
-            onExplorer: explore,
-          );
     final value = row.value.isEmpty
         ? Text(copy.coreScreensUnknown, textAlign: TextAlign.end)
-        : open == null
+        : share == null && explore == null
         ? BullCopyValue(
             value: row.value,
-            text: shortened,
+            copyLabel: MaterialLocalizations.of(context).copyButtonLabel,
             textAlign: TextAlign.end,
-            semanticsLabel: name,
+            semanticsLabel: label,
             copiedMessage: copy.copiedToClipboard,
           )
-        : BullTextLink(
-            text: shortened,
+        : BullValueLink(
+            value: row.value,
             textAlign: TextAlign.end,
-            semanticsLabel: name,
-            copyValue: row.value,
+            semanticsLabel: label,
+            copyLabel: MaterialLocalizations.of(context).copyButtonLabel,
             copiedMessage: copy.copiedToClipboard,
-            onTap: open,
+            actions: [
+              if (explore != null)
+                BullValueAction(
+                  label: copy.viewerViewInExplorer,
+                  onPressed: explore,
+                ),
+              if (share != null)
+                BullValueAction(label: copy.txDetailsShare, onPressed: share),
+            ],
           );
     return BullDetailsTableItem(
       label: label,
@@ -525,26 +550,32 @@ class BroadcastTransactionReview extends StatelessWidget {
       displayWidget: switch (row.amountSat) {
         final detail? => Column(
           crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            value,
-            Text(sats(detail), textAlign: TextAlign.end),
-          ],
+          children: [value, amountValue(detail)],
         ),
         null => value,
       },
     );
   }
 
-  Widget _fees(BuildContext context, SendLocalizations copy, String? amount) {
+  Widget _fees(
+    BuildContext context,
+    SendLocalizations copy,
+    int? sats,
+    String Function(int) signedSats,
+    Widget Function(int, {bool debit}) amountValue,
+  ) {
     final label = copy.sendReviewFees;
-    if (amount == null) {
+    if (sats == null) {
       return _fact(label, copy.mempoolServerStatusUnknown);
     }
+    final amount = signedSats(sats);
+    final value = amountValue(sats, debit: true);
     return BullDetailsTableItem(
       label: label,
       mutedLabel: true,
       displayWidget: BullTextLink(
         text: amount,
+        textWidget: value,
         textAlign: TextAlign.end,
         semanticsLabel: '$label: $amount',
         onTap: () => BullBottomSheet.show<void>(
@@ -555,9 +586,14 @@ class BroadcastTransactionReview extends StatelessWidget {
               BullFeeLine(
                 label: copy.coreScreensNetworkFeesLabel,
                 value: amount,
+                valueWidget: value,
               ),
             ],
-            total: BullFeeLine(label: copy.txDetailsTotalFees, value: amount),
+            total: BullFeeLine(
+              label: copy.txDetailsTotalFees,
+              value: amount,
+              valueWidget: value,
+            ),
             explanation: copy.txDetailsFeeExplanation,
           ),
         ),

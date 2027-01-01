@@ -1,5 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter/services.dart' show TextRange, TextSelection;
+import 'package:material_ui/material_ui.dart' show DecoratedBox;
 
 import '../generated/l10n/exchange_localizations.dart';
 
@@ -137,7 +138,7 @@ final class ExchangeOrderBalanceChoice<T> extends StatelessWidget {
   choices;
   final ValueChanged<T>? onChanged;
   final String? hint;
-  final bool topDivider;
+  final bool segmentWhenFew;
 
   const ExchangeOrderBalanceChoice({
     required this.role,
@@ -145,25 +146,59 @@ final class ExchangeOrderBalanceChoice<T> extends StatelessWidget {
     required this.choices,
     this.onChanged,
     this.hint,
-    this.topDivider = true,
+    this.segmentWhenFew = false,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
     final loc = ExchangeLocalizations.of(context);
-    final caption = switch (role) {
+    final choiceCallback = onChanged;
+    final label = switch (role) {
       ExchangeOrderBalanceRole.payWith => loc.exchangePayWith,
       ExchangeOrderBalanceRole.from => loc.exchangeSellFrom,
       ExchangeOrderBalanceRole.receiveIn => loc.exchangeGetPaidIn,
       ExchangeOrderBalanceRole.sendTo => loc.exchangeSendTo,
     };
+    final selectedIndex = choices.indexWhere((choice) => choice.value == value);
+    final selected = selectedIndex < 0 ? null : choices[selectedIndex];
+    final displayLabel = switch (selected?.subtitle) {
+      final sub? when sub.isNotEmpty => '$label · $sub',
+      _ => label,
+    };
+    if (choices.length == 1 && selected != null) {
+      return _ExchangeBalanceDetailRow(
+        label: displayLabel,
+        value: selected.label,
+        leading: selected.leading,
+      );
+    }
+    if (segmentWhenFew && choices.length >= 2 && choices.length <= 4) {
+      final items = {for (final (index, _) in choices.indexed) '$index'};
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BullSectionHeader(title: label),
+          BullSegmented(
+            items: items,
+            initialValue: selectedIndex < 0 ? null : '$selectedIndex',
+            allowEmptySelection: selectedIndex < 0,
+            disabledItems: choiceCallback == null ? items : const {},
+            controlled: choiceCallback == null,
+            outlined: true,
+            fitLabels: true,
+            labelBuilder: (item) => choices[int.parse(item)].label,
+            onSelected: (item) =>
+                choiceCallback?.call(choices[int.parse(item)].value),
+          ),
+        ],
+      );
+    }
     return BullDropdown<T>(
-      caption: caption,
+      label: displayLabel,
       sheetTitle: role == ExchangeOrderBalanceRole.sendTo
           ? loc.exchangeSendBitcoinTo
-          : caption,
-      topDivider: topDivider,
+          : label,
       value: value,
       hint: hint,
       items: [
@@ -176,7 +211,71 @@ final class ExchangeOrderBalanceChoice<T> extends StatelessWidget {
             dividerBefore: choice.dividerBefore,
           ),
       ],
-      onChanged: onChanged,
+      onChanged: choiceCallback,
     );
   }
+}
+
+final class _ExchangeBalanceDetailRow extends StatelessWidget {
+  final String label;
+  final String value;
+  final Widget? leading;
+
+  const _ExchangeBalanceDetailRow({
+    required this.label,
+    required this.value,
+    this.leading,
+  });
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: label,
+    value: value,
+    excludeSemantics: true,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: context.bull.outlineVariant)),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: BullSpacing.xs),
+          child: Row(
+            children: [
+              if (leading case final icon?) ...[
+                SizedBox.square(
+                  dimension: BullSpacing.xl,
+                  child: Center(child: icon),
+                ),
+                const Gap(BullSpacing.sm),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      label,
+                      style: context.bullType.caption.copyWith(
+                        color: context.bull.textMuted,
+                      ),
+                    ),
+                    Text(
+                      value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.bullType.body.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: context.bull.text,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }

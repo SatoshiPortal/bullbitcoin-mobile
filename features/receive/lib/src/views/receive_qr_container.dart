@@ -51,22 +51,12 @@ class _ReceiveQrContainerState extends State<ReceiveQrContainer> {
     final swap = lightning && order == null ? state.lightningSwap : null;
     final address = state.addressOrInvoiceOnly;
     final clipboard = state.clipboardData;
-    final addressStyle = context.bullType.body.copyWith(
-      decorationThickness: 1.5,
-    );
     final failure = state.failure;
 
     return ReceiveQrPage(
       isLightning: lightning,
       qrPayload: state.displayQrData,
       addressText: address,
-      address: lightning
-          ? ReceiveInvoicePreview(data: address, clipboardText: clipboard)
-          : AddressViewer(
-              address,
-              clipboardText: clipboard,
-              style: addressStyle,
-            ),
       onOpenAddress: () {
         if (lightning) {
           ReceiveInvoicePreview.showDetail(

@@ -7,7 +7,13 @@ import 'package:silent/src/presentation/sp_cubit.dart';
 import 'package:silent/src/presentation/sp_state.dart';
 import 'package:silent/src/views/sp_receive_view.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullButton, BullQrCode, BullShimmerBox, BullTabs, BullUiLocalizations;
+    show
+        BullButton,
+        BullQrCode,
+        BullShimmerBox,
+        BullTabs,
+        BullUiLocalizations,
+        BullValueLink;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -136,7 +142,9 @@ void main() {
     final loc = BullUiLocalizations.of(
       tester.element(find.byType(SpReceiveView)),
     );
-    final copyAction = find.bySemanticsLabel(address);
+    final copyAction = find.byWidgetPredicate(
+      (widget) => widget is BullValueLink && widget.value == address,
+    );
     expect(tester.getSize(copyAction).shortestSide, greaterThanOrEqualTo(48));
     await tester.longPress(copyAction);
     await tester.pumpAndSettle();

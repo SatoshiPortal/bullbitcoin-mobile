@@ -39,6 +39,13 @@ class ArkBoardPage extends StatelessWidget {
       BullAmountSign.debit,
       hidden: data.hidden,
     );
+    Widget debitValue(BigInt sats) =>
+        arkDebitValue(context, sats, hidden: data.hidden);
+    BullFeeLine fee(String label, BigInt sats) => BullFeeLine(
+      label: label,
+      value: debit(sats),
+      valueWidget: debitValue(sats),
+    );
     return BullPageShell(
       title: loc.arkBoardToArk,
       onBack: onBack,
@@ -84,24 +91,32 @@ class ArkBoardPage extends StatelessWidget {
                     ArkReviewFeeRow(
                       label: loc.arkTxDetailsFees,
                       value: debit(review.totalFeeSats),
-                      total: debit(review.totalFeeSats),
+                      valueWidget: data.hidden
+                          ? null
+                          : debitValue(review.totalFeeSats),
+                      total: fee(
+                        loc.arkTxDetailsTotalFees,
+                        review.totalFeeSats,
+                      ),
                       title: loc.arkTxDetailsFeeDetails,
-                      totalLabel: loc.arkTxDetailsTotalFees,
                       lines: [
-                        (
-                          label: loc.arkNetworkFees,
-                          value: debit(review.minerFeeSats),
-                        ),
-                        (
-                          label: loc.arkBoardArkFee,
-                          value: debit(review.arkFeeSats),
-                        ),
+                        fee(loc.arkNetworkFees, review.minerFeeSats),
+                        fee(loc.arkBoardArkFee, review.arkFeeSats),
                       ],
                       explanation: '',
                     ),
-                    ArkReviewRow(
+                    BullDetailsTableItem(
                       label: loc.arkSendTotalDebited,
-                      value: debit(review.totalDebitSats),
+                      mutedLabel: true,
+                      displayWidget: arkDebitValue(
+                        context,
+                        review.totalDebitSats,
+                        hidden: data.hidden,
+                        style: context.bullType.body.copyWith(
+                          fontWeight: FontWeight.w500,
+                          color: context.bull.onSurface,
+                        ),
+                      ),
                     ),
                   ],
                 ),

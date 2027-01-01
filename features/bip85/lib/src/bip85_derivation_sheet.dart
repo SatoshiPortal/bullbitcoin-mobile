@@ -20,7 +20,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullScreenPrivacyGate,
         BullSheetCloseAction,
         BullSheetContent,
-        BullSizes,
         BullSnackBar,
         BullSpacing,
         BullStackAction,
@@ -267,23 +266,21 @@ class _Bip85DerivationSheetBodyState extends State<_Bip85DerivationSheetBody> {
     super.initState();
     _alias = widget.derivation.alias?.trim() ?? '';
     _aliasController = TextEditingController(text: _alias);
+    _aliasFocus.addListener(_onAliasFocusChanged);
   }
 
   @override
   void dispose() {
     _aliasController.dispose();
+    _aliasFocus.removeListener(_onAliasFocusChanged);
     _aliasFocus.dispose();
     super.dispose();
   }
 
-  void _startEditingAlias() {
-    setState(() {
-      _aliasController.text = _alias;
-      _isEditingAlias = true;
-    });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _aliasFocus.requestFocus();
-    });
+  void _onAliasFocusChanged() {
+    if (_aliasFocus.hasFocus && !_isEditingAlias) {
+      setState(() => _isEditingAlias = true);
+    }
   }
 
   void _cancelEditingAlias() {
@@ -307,6 +304,10 @@ class _Bip85DerivationSheetBodyState extends State<_Bip85DerivationSheetBody> {
         case Ok():
           setState(() {
             _alias = nextAlias;
+            _aliasController.value = TextEditingValue(
+              text: nextAlias,
+              selection: TextSelection.collapsed(offset: nextAlias.length),
+            );
             _isEditingAlias = false;
           });
         case Err(:final failure):
@@ -423,6 +424,7 @@ class _Bip85DerivationSheetBodyState extends State<_Bip85DerivationSheetBody> {
     final colors = context.bull;
     final typography = context.bullType;
     final isRevoked = widget.derivation.status == Bip85Status.revoked;
+    final canEditAlias = !isRevoked && widget.onAliasChanged != null;
     final sheetTitle = _alias.isNotEmpty ? _alias : loc.bip85DetailsTitle;
 
     return BullSheetContent(
@@ -432,17 +434,6 @@ class _Bip85DerivationSheetBodyState extends State<_Bip85DerivationSheetBody> {
         tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
         onPressed: _close,
       ),
-      headerAction:
-          !isRevoked && !_isEditingAlias && widget.onAliasChanged != null
-          ? SizedBox.square(
-              dimension: BullSizes.touchTarget,
-              child: IconButton(
-                tooltip: loc.bip85EditAliasTooltip,
-                onPressed: _isBusy ? null : _startEditingAlias,
-                icon: BullIcon(BullIcons.editOutlined, color: colors.onSurface),
-              ),
-            )
-          : null,
       body: Padding(
         padding: const EdgeInsets.only(
           top: BullSpacing.xs,
@@ -452,13 +443,14 @@ class _Bip85DerivationSheetBodyState extends State<_Bip85DerivationSheetBody> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (_isEditingAlias) ...[
+            if (canEditAlias) ...[
               BullInputText(
                 controller: _aliasController,
                 focusNode: _aliasFocus,
                 value: _aliasController.text,
                 onChanged: (_) {},
                 semanticLabel: loc.bip85AliasLabel,
+                label: loc.bip85AliasLabel,
                 hint: loc.bip85AliasHint,
                 maxLines: 1,
                 disabled: _isBusy,
@@ -468,7 +460,7 @@ class _Bip85DerivationSheetBodyState extends State<_Bip85DerivationSheetBody> {
             ],
             BullDetailsTable(
               items: [
-                if (!_isEditingAlias)
+                if (!canEditAlias)
                   BullDetailsTableItem(
                     label: loc.bip85AliasLabel,
                     mutedLabel: true,

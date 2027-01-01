@@ -31,43 +31,39 @@ class WalletDeletionSheet extends StatelessWidget {
     final colors = context.bull;
     final text = context.bullType;
 
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Gap(24),
-            BullIcon(BullIcons.deleteOutline, size: 36, color: colors.error),
-            const Gap(16),
-            Text(
-              title,
-              style: text.subtitle
-                  .copyWith(fontWeight: FontWeight.w400)
-                  .copyWith(fontWeight: FontWeight.bold, color: colors.text),
-              textAlign: TextAlign.center,
-            ),
-            const Gap(8),
-            Text(
-              message,
-              style: text.body.copyWith(color: colors.text),
-              textAlign: TextAlign.center,
-            ),
-            const Gap(24),
-            BullButton.primary(
-              label: deleteLabel,
-              onPressed: () {
-                Navigator.of(context).pop();
-                onConfirm();
-              },
-            ),
-            const Gap(12),
-            BullButton.secondary(
-              label: cancelLabel,
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-          ],
-        ),
+    return BullSheetContent(
+      title: title,
+      body: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Gap(BullSpacing.sm),
+          BullIcon(BullIcons.deleteOutline, size: 36, color: colors.error),
+          const Gap(BullSpacing.md),
+          Text(
+            message,
+            style: text.body.copyWith(color: colors.text),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+      footerSpacing: BullSpacing.md,
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BullButton.primary(
+            label: deleteLabel,
+            onPressed: () {
+              Navigator.of(context).pop();
+              onConfirm();
+            },
+          ),
+          const Gap(BullSpacing.sm),
+          BullButton.secondary(
+            label: cancelLabel,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
       ),
     );
   }

@@ -6,10 +6,7 @@ import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/receive_fixture.dart' show receiveQuotes;
 import 'package:atlas/frames/pages/swap_quote_fixture.dart';
 import 'package:address_view_pages/address_view_pages.dart'
-    show
-        AddressViewLocalizations,
-        PaymentDestinationContent,
-        ReceiveAddressText;
+    show AddressViewLocalizations, PaymentDestinationContent;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:coins_pages/coins_pages.dart' show CoinSelectionContent;
 import 'package:swap_pages/swap_pages.dart'
@@ -22,7 +19,7 @@ import 'package:swap_pages/swap_pages.dart'
         SwapWalletOption,
         SwapWalletPairField;
 import 'package:material_ui/material_ui.dart'
-    show ListenableBuilder, MaterialLocalizations, Navigator, TextInputType;
+    show ListenableBuilder, Navigator, TextInputType;
 import 'package:primitives/primitives.dart';
 import 'package:silent_pages/silent_pages.dart' show SilentLocalizations;
 
@@ -35,13 +32,13 @@ class SwapFrame extends StatelessWidget {
     (
       value: 'btc',
       name: 'Secure Bitcoin',
-      badge: BullWalletBadgeKind.bitcoin,
+      network: 'Bitcoin',
       balanceSats: 340000,
     ),
     (
       value: 'liquid',
       name: 'Instant payments',
-      badge: BullWalletBadgeKind.liquid,
+      network: 'Liquid',
       balanceSats: 275000,
     ),
   ];
@@ -110,27 +107,16 @@ class SwapFrame extends StatelessWidget {
                   keyboardType: TextInputType.text,
                   onChanged: (text) {
                     session.swapTypedAddress = text;
-                    move(form.editAddress?.call(text));
+                    move(
+                      text.isEmpty
+                          ? form.clearAddress
+                          : form.editAddress?.call(text),
+                    );
                   },
-                  pasteLabel: MaterialLocalizations.of(context)
-                      .pasteButtonLabel,
                   scanLabel: silentCopy.silentScan,
                   clearLabel: silentCopy.silentClearButton,
-                  onPaste: () {},
                   onScan: () {},
-                  onClear: () {
-                    session.swapTypedAddress = '';
-                    move(form.clearAddress);
-                  },
-                  validAddress: recognized
-                      ? ReceiveAddressText(
-                          form.address,
-                          style: context.bullType.body,
-                          onOpen: () {},
-                          onCopy: () {},
-                        )
-                      : null,
-                  kind: recognized ? kind : null,
+                  recognised: recognized,
                   error: recognized || form.address.isEmpty
                       ? null
                       : addressCopy.destinationExpectedType(kind),
@@ -244,12 +230,12 @@ class SwapFrame extends StatelessWidget {
             'CAD',
           );
           return CoinSelectionContent(
-            total: hidden ? null : FormatAmount.sats(total),
+            total: hidden ? null : (sats: total, unit: BitcoinUnit.sats),
             totalFiat: hidden ? null : fiat(total),
             coins: [
               (
                 id: (txId: 'swap-demo-coin', vout: 0),
-                amount: hidden ? null : FormatAmount.sats(balance),
+                amount: hidden ? null : (sats: balance, unit: BitcoinUnit.sats),
                 fiat: hidden ? null : fiat(balance),
                 address: swapDemoBitcoinAddress,
                 addressType: loc.coinsKeychainReceive,

@@ -212,6 +212,5 @@
     "description": "Generic retry button label"
   },
   "scanNfcButton": "NFC scannen",
-  "silentClearButton": "Löschen",
   "silentScan": "Scannen"
 }

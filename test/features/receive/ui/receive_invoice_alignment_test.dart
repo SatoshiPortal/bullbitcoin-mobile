@@ -161,16 +161,17 @@ void main() {
     expect(find.byType(BullDisclosureLink), findsNothing);
   });
 
-  testWidgets('invoice values end at the page gutter', (tester) async {
+  testWidgets('invoice values line up before the fee chevron', (tester) async {
     await _mount(tester);
     // The requested amount, the fees and what arrives.
     final values = find.byType(BullAmount);
     expect(values, findsNWidgets(3));
-    const edge = 390.0 - 20;
+    const pageGutter = 390.0 - 20;
+    const trailingSlot = 16.0 + 4.0;
+    final edge = tester.getTopRight(values.at(1)).dx;
+    expect(edge, pageGutter - trailingSlot);
     expect(tester.getTopRight(values.at(2)).dx, edge);
     expect(tester.getTopRight(find.text('Coffee')).dx, edge);
-    // The fees value stops before the row's chevron.
-    expect(tester.getTopRight(values.at(1)).dx, lessThan(edge));
   });
 
   testWidgets('fee details is a named row that opens the sheet', (
@@ -197,7 +198,17 @@ void main() {
     expect(find.text('Server network fees'), findsOneWidget);
     final identifier = tester.widget<BullCopyValue>(find.byType(BullCopyValue));
     expect(identifier.value, 'public-swap-1234');
-    expect(identifier.oneLine, isTrue);
+    expect(
+      tester
+          .widget<BullTextLink>(
+            find.descendant(
+              of: find.byType(BullCopyValue),
+              matching: find.byType(BullTextLink),
+            ),
+          )
+          .oneLine,
+      isTrue,
+    );
     final sheetValues = find.descendant(
       of: find.byType(ReceiveFeesSection),
       matching: find.byType(BullAmount),

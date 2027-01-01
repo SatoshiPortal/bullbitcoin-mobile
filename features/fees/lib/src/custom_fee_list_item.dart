@@ -7,10 +7,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAmountInputFormatter,
+        BullAmountText,
         BullThemeX,
         BullShapesX,
         BullShimmerLine,
         BullText,
+        BullTextFormField,
         Gap,
         BullTypographyX;
 
@@ -504,13 +506,13 @@ class _CustomFeeListItemState extends State<CustomFeeListItem> {
                 ),
               ],
               const Gap(8),
-              TextFormField(
+              BullTextFormField(
                 controller: _controller,
                 focusNode: _focusNode,
                 keyboardType: TextInputType.numberWithOptions(
                   decimal: !_isAbsolute,
                 ),
-                textInputAction: .done,
+                textInputAction: TextInputAction.done,
                 inputFormatters: [
                   if (_isAbsolute)
                     BullAmountInputFormatter(
@@ -526,41 +528,11 @@ class _CustomFeeListItemState extends State<CustomFeeListItem> {
                 ],
                 onChanged: _onValueChanged,
                 style: TextStyle(color: context.bull.onSurface),
-                decoration: InputDecoration(
-                  fillColor: context.bull.surfaceContainer,
-                  filled: true,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(
-                      context.bullShapes.input,
-                    ),
-                    borderSide: BorderSide(color: context.bull.border),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(
-                      context.bullShapes.input,
-                    ),
-                    borderSide: BorderSide(color: context.bull.border),
-                  ),
-                  disabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(
-                      context.bullShapes.input,
-                    ),
-                    borderSide: BorderSide(
-                      color: context.bull.border.withValues(alpha: 0.5),
-                    ),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  hintText: _isAbsolute
-                      ? copy.sendEnterAbsoluteFee
-                      : copy.sendEnterRelativeFee,
-                  hintStyle: context.bullType.body.copyWith(
-                    color: context.bull.onSurface,
-                  ),
-                  suffixText: _isAbsolute ? copy.sendSats : copy.sendSatsPerVB,
-                  suffixStyle: context.bullType.body.copyWith(
-                    color: context.bull.onSurface,
-                  ),
-                ),
+                labelText: _isAbsolute
+                    ? copy.sendEnterAbsoluteFee
+                    : copy.sendEnterRelativeFee,
+                suffixText: _isAbsolute ? copy.sendSats : copy.sendSatsPerVB,
+                errorText: belowFloor ? copy.sendBelowMinFeeRateError : null,
                 // Modal mode: Enter / soft-keyboard "Done" dismisses the
                 // sheet — the parent then runs finalizeArmedCustomFee
                 // (same path as tap-outside / swipe / back / Escape).
@@ -576,15 +548,6 @@ class _CustomFeeListItemState extends State<CustomFeeListItem> {
                   copy.sendSubSatVbyteWarning,
                   style: context.bullType.caption.copyWith(
                     color: context.bull.warning,
-                  ),
-                ),
-              ],
-              if (belowFloor) ...[
-                const Gap(8),
-                BullText(
-                  copy.sendBelowMinFeeRateError,
-                  style: context.bullType.caption.copyWith(
-                    color: context.bull.error,
                   ),
                 ),
               ],
@@ -624,11 +587,16 @@ class _PreviewLine extends StatelessWidget {
     final copy = context.feeCopy;
     final unit = isAbsolute ? copy.sendSats : copy.sendSatsPerVB;
     final rateLabel = '${customFee.value} $unit';
+    final standalone = BullAmountText(
+      amount: '${customFee.value}',
+      unit: unit,
+      style: context.bullType.caption,
+    );
 
     if (previewLoading) {
       return Row(
         children: [
-          BullText(rateLabel, style: context.bullType.caption),
+          Flexible(child: standalone),
           const Gap(8),
           // Shimmer fills the rest of the line where "~ X sats" would
           // appear once the real fee lands.
@@ -643,7 +611,7 @@ class _PreviewLine extends StatelessWidget {
     if (feeSat == null) {
       // No preview built yet (e.g. user just typed but debounce hasn't
       // fired). Show only the rate — never compute a fee ourselves.
-      return BullText(rateLabel, style: context.bullType.caption);
+      return standalone;
     }
 
     final rate = exchangeRate;

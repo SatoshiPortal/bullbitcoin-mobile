@@ -30,10 +30,10 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(host(BullAmount.signedSats(-12345)));
-    expect(find.text('-12,345 sats'), findsOneWidget);
-    await tester.tap(find.text('-12,345 sats'));
+    expect(find.text('-12,345 SATS', findRichText: true), findsOneWidget);
+    await tester.tap(find.text('-12,345 SATS', findRichText: true));
     await tester.pump();
-    expect(find.text('-0.00012345 BTC'), findsOneWidget);
+    expect(find.text('-0.00012345 BTC', findRichText: true), findsOneWidget);
   });
 
   testWidgets('explicit fiat remains a separate noninteractive amount', (
@@ -41,10 +41,14 @@ void main() {
   ) async {
     await tester.pumpWidget(
       host(
-        const FiatAmountText(formattedAmount: '12.34 USD', hideAmounts: false),
+        const FiatAmountText(
+          formattedAmount: '12.34',
+          currencyCode: 'USD',
+          hideAmounts: false,
+        ),
       ),
     );
-    expect(find.text('12.34 USD'), findsOneWidget);
+    expect(find.text('12.34 USD', findRichText: true), findsOneWidget);
     expect(find.byType(BullAmountUnitToggle), findsNothing);
   });
 
@@ -62,7 +66,8 @@ void main() {
               overrideHideAmounts: true,
             ),
             const FiatAmountText(
-              formattedAmount: '12.34 USD',
+              formattedAmount: '12.34',
+              currencyCode: 'USD',
               hideAmounts: true,
             ),
           ],
@@ -71,7 +76,7 @@ void main() {
       ),
     );
     expect(find.text('** sats'), findsOneWidget);
-    expect(find.text('12,345 sats'), findsOneWidget);
+    expect(find.text('12,345 SATS', findRichText: true), findsOneWidget);
     expect(find.text('** USD'), findsOneWidget);
   });
 
@@ -104,7 +109,7 @@ void main() {
     quotes.add(priced);
     await tester.pump();
 
-    expect(find.text('12.50 CAD'), findsOneWidget);
+    expect(find.text('12.50 CAD', findRichText: true), findsOneWidget);
     expect(find.text('** CAD'), findsOneWidget);
   });
 

@@ -3,6 +3,7 @@ import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:bull_ui/src/theme/bull_tokens.dart';
 import 'package:bull_ui/src/theme/bull_typography.dart';
 import 'package:bull_ui/src/theme/bull_glyph.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:material_ui/material_ui.dart';
 
 /// Minimum height density for [BullListRow]. Rows always grow when text scales.
@@ -70,17 +71,20 @@ class BullListRow extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle,
+    this.subtitleWidget,
     this.leading,
     this.icon,
     this.iconColor,
     this.titleColor,
     this.value,
+    this.valueWidget,
     this.valueColor,
     this.valueCaption,
     this.trailing,
     this.showChevron,
     this.onTap,
     this.tapLabel,
+    this.longPressAction,
     this.enabled = true,
     this.density = BullListRowDensity.standard,
     this.padding = const EdgeInsetsDirectional.symmetric(
@@ -89,13 +93,15 @@ class BullListRow extends StatelessWidget {
   }) : assert(
          leading == null || icon == null,
          'Pass either leading or icon, not both',
-       );
+       ),
+       assert(longPressAction == null || (tapLabel != null && onTap != null));
 
   /// Primary row label.
   final String title;
 
   /// Optional supporting line rendered below [title].
   final String? subtitle;
+  final Widget? subtitleWidget;
 
   /// Custom leading widget (e.g. an account icon or status badge).
   final Widget? leading;
@@ -111,6 +117,7 @@ class BullListRow extends StatelessWidget {
 
   /// Optional right-aligned primary value.
   final String? value;
+  final Widget? valueWidget;
 
   /// Colour override for [value]. Defaults to [BullTheme.text].
   final Color? valueColor;
@@ -131,6 +138,9 @@ class BullListRow extends StatelessWidget {
   /// Names a body action separate from the trailing control. The body and
   /// trailing control then have independent hit targets and semantics.
   final String? tapLabel;
+
+  /// Optional named alternate action for the tappable body.
+  final ({String label, VoidCallback onPressed})? longPressAction;
 
   /// Visual and interactive enabled state.
   final bool enabled;
@@ -171,7 +181,13 @@ class BullListRow extends StatelessWidget {
             fontWeight: FontWeight.w600,
           ),
         ),
-        if (subtitle case final sub?) ...[
+        if (subtitleWidget case final child?) ...[
+          const Gap(2),
+          DefaultTextStyle.merge(
+            style: typography.caption.copyWith(color: colors.textMuted),
+            child: child,
+          ),
+        ] else if (subtitle case final sub?) ...[
           const Gap(2),
           Text(
             sub,
@@ -181,20 +197,24 @@ class BullListRow extends StatelessWidget {
       ],
     );
 
-    final valueBlock = (value != null || valueCaption != null)
+    final valueStyle = typography.label.copyWith(
+      color: valueColor ?? colors.text,
+      fontWeight: FontWeight.w500,
+    );
+    final valueBlock =
+        (valueWidget != null || value != null || valueCaption != null)
         ? Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              if (value case final v?)
-                Text(
-                  v,
+              if (valueWidget case final child?)
+                DefaultTextStyle.merge(
+                  style: valueStyle,
                   textAlign: TextAlign.end,
-                  style: typography.label.copyWith(
-                    color: valueColor ?? colors.text,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
+                  child: child,
+                )
+              else if (value case final v?)
+                Text(v, textAlign: TextAlign.end, style: valueStyle),
               if (valueCaption case final vc?) ...[
                 const Gap(2),
                 Text(
@@ -218,17 +238,27 @@ class BullListRow extends StatelessWidget {
     );
     final label = tapLabel;
     if (effectiveTap != null && label != null) {
+      final longPress = longPressAction;
       body = Semantics(
         label: label,
         button: true,
         enabled: true,
         onTap: effectiveTap,
+        onLongPress: longPress?.onPressed,
+        onLongPressHint: longPress?.label,
+        customSemanticsActions: longPress == null
+            ? null
+            : {
+                CustomSemanticsAction(label: longPress.label):
+                    longPress.onPressed,
+              },
         excludeSemantics: true,
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
             excludeFromSemantics: true,
             onTap: effectiveTap,
+            onLongPress: longPress?.onPressed,
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
               child: body,

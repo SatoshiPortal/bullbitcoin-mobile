@@ -5,6 +5,7 @@ import 'package:bb_mobile/localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:bull_ui/bull_ui.dart' show BullShimmerLine;
+import 'package:bull_ui/testing.dart' show bullAmountHasLabel;
 
 /// Widget tests for [CustomFeeListItem] — the shared custom-fee tile used
 /// by send, swap, and RBF.
@@ -350,9 +351,11 @@ void main() {
         reason: 'no sat-count rendered',
       );
       expect(
-        find.textContaining('sats/vB'),
-        findsAtLeastNWidgets(1),
-        reason: 'rate suffix is shown',
+        find.byWidgetPredicate(
+          (widget) => bullAmountHasLabel(widget, '0.5 sat/vB'),
+        ),
+        findsOneWidget,
+        reason: 'the actual rate is shown without an estimated total',
       );
     });
 

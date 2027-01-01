@@ -267,13 +267,6 @@ class _InteracViewState extends State<_InteracView> {
       InteracAnswered(:final evidence) => evidence.saveAsDefault,
     };
     final submitting = widget.submitting;
-    Widget label(String text) => Padding(
-      padding: const EdgeInsets.only(bottom: BullSpacing.xs),
-      child: Text(
-        text.toUpperCase(),
-        style: type.sectionLabel.copyWith(color: colors.text),
-      ),
-    );
     void continuePressed() => widget.onEvent(const InteracContinuePressed());
     // Field Manual form page (prototype `ex-pay-security`): a line on why the
     // answer matters, the two fields, the default choice, the action pinned.
@@ -295,10 +288,10 @@ class _InteracViewState extends State<_InteracView> {
             style: type.body.copyWith(color: colors.textMuted),
           ),
           const Gap(BullSpacing.md),
-          label(context.loc.recipientsFieldSecurityQuestion),
           BullInputText(
             controller: _question,
             value: _question.text,
+            label: context.loc.recipientsFieldSecurityQuestion,
             semanticLabel: context.loc.recipientsFieldSecurityQuestion,
             maxLength: 40,
             maxLines: 1,
@@ -306,10 +299,10 @@ class _InteracViewState extends State<_InteracView> {
             onChanged: (text) => widget.onEvent(InteracQuestionTyped(text)),
           ),
           const Gap(BullSpacing.md),
-          label(context.loc.recipientsFieldSecurityAnswer),
           BullInputText(
             controller: _answer,
             value: _answer.text,
+            label: context.loc.recipientsFieldSecurityAnswer,
             semanticLabel: context.loc.recipientsFieldSecurityAnswer,
             maxLength: 40,
             maxLines: 1,

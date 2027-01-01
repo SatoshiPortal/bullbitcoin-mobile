@@ -95,7 +95,6 @@ class SpScanNudgeCard extends StatelessWidget {
     return BullNotice(
       body: loc.silentLastScannedAgo(ago),
       tone: BullNoticeTone.info,
-      icon: BullIcons.infoOutline,
       action: TextButton(
         onPressed: onScan,
         style: TextButton.styleFrom(

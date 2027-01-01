@@ -1,5 +1,5 @@
 import 'package:overview_pages/overview_pages.dart'
-    show WalletCardData, WalletCardKind, WalletCardList;
+    show WalletCardData, WalletCardList;
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'package:secrets/secrets.dart' show WalletSigner;
@@ -103,7 +103,6 @@ class WalletPicker extends StatelessWidget {
       silent: silentCard == null
           ? null
           : (
-              kind: WalletCardKind.silent,
               title: copy.silentTitle,
               description: copy.silentDescription,
               balanceSat: silentCard.balanceSat,
@@ -122,11 +121,6 @@ class WalletPicker extends StatelessWidget {
     final selection = row.selection;
     final bitcoin = selection.key.network is BitcoinNetwork;
     return (
-      kind: switch (row.signer) {
-        WalletSigner.local =>
-          bitcoin ? WalletCardKind.bitcoin : WalletCardKind.liquid,
-        WalletSigner.remote || WalletSigner.none => WalletCardKind.device,
-      },
       title: selection.isDefault
           ? (bitcoin ? copy.defaultBitcoinTitle : copy.defaultLiquidTitle)
           : selection.label ?? row.origin,

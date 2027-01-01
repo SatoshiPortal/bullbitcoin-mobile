@@ -86,6 +86,13 @@ final class ExchangeLimitIntroPage extends StatelessWidget {
             label: loc.continueButton,
             uppercase: true,
             onPressed: onAction,
+          )
+        else
+          ExchangeNoBalance(
+            title: loc.limitOrdersInsufficientBalance,
+            message: loc.limitOrdersInsufficientBalanceMessage,
+            fundLabel: loc.limitOrdersFundAccount,
+            onFund: onAction,
           ),
       ],
       body: hasBalance
@@ -120,21 +127,7 @@ final class ExchangeLimitIntroPage extends StatelessWidget {
                 ),
               ],
             )
-          : Padding(
-              padding: const EdgeInsets.all(BullSpacing.page),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Spacer(),
-                  ExchangeNoBalance(
-                    title: loc.limitOrdersInsufficientBalance,
-                    message: loc.limitOrdersInsufficientBalanceMessage,
-                    fundLabel: loc.limitOrdersFundAccount,
-                    onFund: onAction,
-                  ),
-                ],
-              ),
-            ),
+          : const SizedBox.shrink(),
     );
   }
 }

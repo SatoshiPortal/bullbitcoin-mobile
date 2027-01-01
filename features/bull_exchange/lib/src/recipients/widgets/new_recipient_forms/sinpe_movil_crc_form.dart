@@ -3,6 +3,7 @@ import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'dart:async';
 
 import 'package:exchange/exchange.dart';
+import 'package:bull_exchange/src/recipients/widgets/new_recipient_forms/recipient_form_layout.dart';
 import 'package:bull_exchange/src/recipients/widgets/recipient_form_continue_button.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_bloc.dart';
 import 'package:bull_exchange/src/recipients/presentation/models/recipient_form_data_model.dart';
@@ -38,8 +39,9 @@ String? validateSinpeMovilPhone(String? value, ExchangeLocalizations loc) {
 }
 
 class SinpeMovilCrcForm extends StatefulWidget {
-  const SinpeMovilCrcForm({super.key, this.hookError});
+  const SinpeMovilCrcForm({super.key, this.header = const [], this.hookError});
 
+  final List<Widget> header;
   final String? hookError;
 
   @override
@@ -99,111 +101,98 @@ class SinpeMovilCrcFormState extends State<SinpeMovilCrcForm> {
 
   @override
   Widget build(BuildContext context) {
-    return Form(
-      key: _formKey,
+    return RecipientFormLayout(
+      formKey: _formKey,
       autovalidateMode: AutovalidateMode.onUserInteraction,
-      child: Column(
-        crossAxisAlignment: .start,
-        mainAxisSize: .min,
-        children: [
-          BullTextFormField(
-            labelText: context.loc.recipientsFieldPhoneNumber,
-            hintText: context.loc.recipientsFieldSinpePhoneNumberHint,
-            focusNode: _phoneNumberFocusNode,
-            autofocus: true,
-            prefixText: '+506',
-            textInputAction: .next,
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(8),
-            ],
-            onFieldSubmitted: (_) => _labelFocusNode.requestFocus(),
-            validator: _validatePhoneNumberInput,
-            onChanged: (value) {
-              setState(() {
-                _phoneNumber = value;
-              });
-              _ownerNameController.text = '';
+      header: widget.header,
+      fields: [
+        BullTextFormField(
+          labelText: context.loc.recipientsFieldPhoneNumber,
+          hintText: context.loc.recipientsFieldSinpePhoneNumberHint,
+          focusNode: _phoneNumberFocusNode,
+          autofocus: true,
+          prefixText: '+506',
+          textInputAction: .next,
+          inputFormatters: [
+            FilteringTextInputFormatter.digitsOnly,
+            LengthLimitingTextInputFormatter(8),
+          ],
+          onFieldSubmitted: (_) => _labelFocusNode.requestFocus(),
+          validator: _validatePhoneNumberInput,
+          onChanged: (value) {
+            setState(() {
+              _phoneNumber = value;
+            });
+            _ownerNameController.text = '';
 
-              if (_isPhoneValid) {
-                context.read<RecipientsBloc>().add(
-                  RecipientsEvent.sinpeChecked(value.trim()),
-                );
-              }
-            },
-          ),
-          // A failed lookup used to just stop the loader, leaving the owner
-          //  field blank with no explanation. Shown under the phone field
-          //  because that is what the message asks the user to check.
-          BlocSelector<RecipientsBloc, RecipientsState, RecipientsFailure?>(
-            selector: (state) => state.failedToCheckSinpe,
-            builder: (context, failure) {
-              if (failure == null) return const SizedBox.shrink();
-              return Padding(
-                padding: const EdgeInsets.only(top: 8.0),
-                child: Text(
-                  failure.toTranslated(context),
-                  style: context.bullType.label
-                      .copyWith(fontWeight: FontWeight.w400)
-                      .copyWith(color: context.appColors.error),
+            if (_isPhoneValid) {
+              context.read<RecipientsBloc>().add(
+                RecipientsEvent.sinpeChecked(value.trim()),
+              );
+            }
+          },
+        ),
+        // A failed lookup used to just stop the loader, leaving the owner
+        //  field blank with no explanation. Shown under the phone field
+        //  because that is what the message asks the user to check.
+        BlocSelector<RecipientsBloc, RecipientsState, RecipientsFailure?>(
+          selector: (state) => state.failedToCheckSinpe,
+          builder: (context, failure) {
+            if (failure == null) return const SizedBox.shrink();
+            return Padding(
+              padding: const EdgeInsets.only(top: 8.0),
+              child: Text(
+                failure.toTranslated(context),
+                style: context.bullType.label
+                    .copyWith(fontWeight: FontWeight.w400)
+                    .copyWith(color: context.appColors.error),
+              ),
+            );
+          },
+        ),
+        const Gap(12.0),
+        BlocSelector<RecipientsBloc, RecipientsState, bool>(
+          selector: (state) => state.isCheckingSinpe,
+          builder: (context, isChecking) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                BullTextFormField(
+                  labelText: context.loc.recipientsFieldOwnerName,
+                  hintText: context.loc.recipientsFieldOwnerNameSinpeHint,
+                  controller: _ownerNameController,
+                  disabled: true,
+                  validator: (v) {
+                    if (v == null || v.trim().isEmpty) {
+                      return context.loc.recipientsValidationSinpeOwner;
+                    }
+                    return null;
+                  },
                 ),
-              );
-            },
-          ),
-          const Gap(8.0),
-          BlocSelector<RecipientsBloc, RecipientsState, bool>(
-            selector: (state) => state.isCheckingSinpe,
-            builder: (context, isChecking) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  BullTextFormField(
-                    labelText: context.loc.recipientsFieldOwnerName,
-                    hintText: context.loc.recipientsFieldOwnerNameSinpeHint,
-                    controller: _ownerNameController,
-                    disabled: true,
-                    suffix: _ownerNameController.text.isNotEmpty
-                        ? Icon(
-                            Icons.check_circle,
-                            color: context.appColors.primary,
-                          )
-                        : Icon(
-                            Icons.check_circle_outline,
-                            color: context.appColors.outline,
-                          ),
-                    validator: (v) {
-                      if (v == null || v.trim().isEmpty) {
-                        return context.loc.recipientsValidationSinpeOwner;
-                      }
-                      return null;
-                    },
-                  ),
-                  BullFadingLinearProgress(trigger: isChecking),
-                ],
-              );
-            },
-          ),
-          const Gap(12.0),
-          BullTextFormField(
-            labelText: context.loc.recipientsLabelOptional,
-            hintText: context.loc.recipientsLabelHint,
-            focusNode: _labelFocusNode,
-            textInputAction: .done,
-            onFieldSubmitted: (_) => _submitForm(),
-            validator: null,
-            onChanged: (value) {
-              setState(() {
-                _label = value;
-              });
-            },
-          ),
-          const Gap(24.0),
-          RecipientFormContinueButton(
-            onPressed: _submitForm,
-            hookError: widget.hookError,
-            formDisabled: !_isPhoneValid || !_isOwnerValidated,
-          ),
-        ],
+                BullFadingLinearProgress(trigger: isChecking),
+              ],
+            );
+          },
+        ),
+        const Gap(12.0),
+        BullTextFormField(
+          labelText: context.loc.recipientsLabelOptional,
+          hintText: context.loc.recipientsLabelHint,
+          focusNode: _labelFocusNode,
+          textInputAction: .done,
+          onFieldSubmitted: (_) => _submitForm(),
+          validator: null,
+          onChanged: (value) {
+            setState(() {
+              _label = value;
+            });
+          },
+        ),
+      ],
+      footer: RecipientFormContinueButton(
+        onPressed: _submitForm,
+        hookError: widget.hookError,
+        formDisabled: !_isPhoneValid || !_isOwnerValidated,
       ),
     );
   }

@@ -113,6 +113,7 @@ class _PayAmountViewState extends State<PayAmountView> {
           controller: _description,
           value: _description.text,
           onChanged: (_) {},
+          label: context.loc.payMessageOptional,
           hint: context.loc.payMessageOptional,
           semanticLabel: context.loc.payMessageOptional,
           maxLength: 140,

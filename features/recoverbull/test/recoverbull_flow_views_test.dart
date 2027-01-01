@@ -176,6 +176,54 @@ void main() {
   );
 
   const drive = StorageAccount(id: 'reading-session');
+  testWidgets('password visibility is accessible without exposing the value', (
+    tester,
+  ) async {
+    usePhoneScreen(tester);
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      _channel,
+      (_) async => true,
+    );
+    final presentation = flow();
+    addTearDown(presentation.close);
+    final semantics = tester.ensureSemantics();
+    try {
+      await tester.pumpWidget(recovery(presentation));
+      await tester.pumpAndSettle();
+      final editor = find.byType(EditableText);
+      await tester.enterText(editor, "synthetic-'--password");
+      await tester.pumpAndSettle();
+      final text = tester.widget<TextField>(find.byType(TextField));
+      expect(text.smartQuotesType, SmartQuotesType.disabled);
+      expect(text.smartDashesType, SmartDashesType.disabled);
+      expect(
+        tester
+            .widget<TextFormField>(find.byType(TextFormField))
+            .autovalidateMode,
+        AutovalidateMode.onUserInteraction,
+      );
+      expect(tester.widget<EditableText>(editor).obscureText, isFalse);
+      expect(tester.getSemantics(editor).getSemanticsData().value, isEmpty);
+      final hide = find.bySemanticsLabel('Hide passphrase');
+      expect(hide, findsOneWidget);
+      await tester.tap(hide);
+      await tester.pumpAndSettle();
+      expect(tester.widget<EditableText>(editor).obscureText, isTrue);
+      expect(tester.getSemantics(editor).getSemanticsData().value, isEmpty);
+      final show = find.bySemanticsLabel('Show passphrase');
+      expect(show, findsOneWidget);
+      await tester.tap(show);
+      await tester.pumpAndSettle();
+      expect(tester.widget<EditableText>(editor).obscureText, isFalse);
+      expect(tester.getSemantics(editor).getSemanticsData().value, isEmpty);
+      expect(find.bySemanticsLabel('Hide passphrase'), findsOneWidget);
+      await tester.pumpWidget(app(const SizedBox.shrink()));
+      await tester.pumpAndSettle();
+    } finally {
+      semantics.dispose();
+    }
+  });
+
   testWidgets(
     'provider title fits at 360 dp and server status is in the body',
     (tester) async {
@@ -1770,7 +1818,7 @@ void main() {
     await submit('482913');
     expect(find.textContaining('too common'), findsNothing);
     expect(find.textContaining('at least 6'), findsNothing);
-    expect(find.text('Confirm PIN'), findsWidgets);
+    expect(find.text('CONFIRM PIN'), findsWidgets);
     await tester.pumpWidget(app(const SizedBox.shrink()));
     await tester.pumpAndSettle();
   });

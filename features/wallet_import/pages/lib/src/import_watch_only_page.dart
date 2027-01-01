@@ -32,9 +32,7 @@ final class ImportWatchOnlyFact {
   final String value;
   final String? badge;
   final ({String caption, String value})? trailing;
-  final ({String label, VoidCallback onTap})? link;
-  final String? linkCopyValue;
-  final String? linkCopiedMessage;
+  final BullValueLink? link;
   final VoidCallback? onTap;
 
   const ImportWatchOnlyFact({
@@ -43,8 +41,6 @@ final class ImportWatchOnlyFact {
     this.badge,
     this.trailing,
     this.link,
-    this.linkCopyValue,
-    this.linkCopiedMessage,
     this.onTap,
   });
 }
@@ -79,10 +75,9 @@ class ImportWatchOnlyPage extends StatelessWidget {
   final VoidCallback onBack;
   final ValueChanged<String> onChanged;
   final VoidCallback onScan;
-  final VoidCallback onPaste;
 
-  /// Empties a filled field; null locks the field to a key the flow supplied.
-  final VoidCallback? onClear;
+  /// The hardware flow can lock the field to the key it supplied.
+  final bool readOnly;
   final VoidCallback? onSubmit;
 
   const ImportWatchOnlyPage({
@@ -91,9 +86,8 @@ class ImportWatchOnlyPage extends StatelessWidget {
     required this.onBack,
     required this.onChanged,
     required this.onScan,
-    required this.onPaste,
     required this.onSubmit,
-    this.onClear,
+    this.readOnly = false,
     this.issue,
     this.details,
   });
@@ -101,28 +95,20 @@ class ImportWatchOnlyPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = ImportLocalizations.of(context);
-    final clear = onClear;
     return BullPageShell(
       title: loc.importWalletWatchOnly,
       onBack: onBack,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          BullSectionHeader(
-            title: loc.importWatchOnlyInputTitle,
-            padding: const EdgeInsetsDirectional.only(bottom: BullSpacing.xs),
-          ),
           BullPaymentDestinationInput(
+            label: loc.importWatchOnlyInputTitle,
             value: input,
-            enabled: clear != null,
+            enabled: !readOnly,
             hint: loc.importWatchOnlyPasteHint,
             onChanged: onChanged,
-            pasteLabel: MaterialLocalizations.of(context).pasteButtonLabel,
             scanLabel: loc.silentScan,
-            clearLabel: loc.silentClearButton,
-            onPaste: onPaste,
             onScan: onScan,
-            onClear: clear ?? _ignore,
             error: issue?.message(context),
           ),
           if (details case final details?) ...[
@@ -140,10 +126,10 @@ class ImportWatchOnlyPage extends StatelessWidget {
                 tone: BullNoticeTone.warning,
               ),
             ],
-            BullSectionHeader(title: details.labelTitle),
             BullInputText(
               value: details.label,
               hint: details.labelHint,
+              label: details.labelTitle,
               semanticLabel: details.labelTitle,
               onChanged: details.onLabelChanged,
               maxLines: 1,
@@ -161,8 +147,6 @@ class ImportWatchOnlyPage extends StatelessWidget {
     );
   }
 }
-
-void _ignore() {}
 
 class _FactRow extends StatelessWidget {
   final ImportWatchOnlyFact fact;
@@ -189,12 +173,7 @@ class _FactRow extends StatelessWidget {
             Flexible(child: Text(fact.caption, style: caption)),
             if (fact.link case final link?) ...[
               const Gap(BullSpacing.xs),
-              BullTextLink(
-                text: link.label,
-                onTap: link.onTap,
-                copyValue: fact.linkCopyValue,
-                copiedMessage: fact.linkCopiedMessage,
-              ),
+              Flexible(child: link),
             ],
           ],
         ),

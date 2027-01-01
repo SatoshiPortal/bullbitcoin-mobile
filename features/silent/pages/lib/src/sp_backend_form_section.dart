@@ -295,12 +295,13 @@ class _SpBackendFormSectionState extends State<SpBackendFormSection> {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Expanded(
-              child: BullLabeledTextInput(
+              child: BullInputText(
                 label: field.label,
                 controller: controller,
                 value: controller.text,
                 maxLines: 1,
-                onChanged: editable ? field.onChanged : null,
+                disabled: !editable,
+                onChanged: field.onChanged,
               ),
             ),
             const Gap(8),

@@ -117,9 +117,22 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final loc = ReceiveLocalizations.of(context);
     final messageLabel = loc.receiveRecipientMessage;
-    final messageHint = loc.receiveRecipientMessageHint;
     const gap = BullSpacing.xs;
-    final dashed = inline && message.text.isEmpty;
+    final messageError = switch (this.messageError) {
+      ReceiveNoteTooLong(:final maxLength) => loc.receiveNoteErrorTooLong(
+        maxLength,
+      ),
+      // Tabs, line breaks and the like draw nothing, so they are named.
+      ReceiveNoteForbiddenCharacter(:final character)
+          when character.trim().isEmpty ||
+              character.codeUnits.every(
+                (unit) => unit < 0x20 || unit == 0x7F,
+              ) =>
+        loc.receiveNoteErrorForbiddenWhitespace,
+      ReceiveNoteForbiddenCharacter(:final character) =>
+        loc.receiveNoteErrorForbiddenCharacter(character),
+      null => null,
+    };
     final input = BullInputText(
       controller: message,
       focusNode: messageFocus,
@@ -129,31 +142,9 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
       // Notes reject line breaks, so the keyboard must not offer one.
       maxLines: 1,
       disabled: messageReadOnly,
-      hideBorder: dashed,
-      filled: !dashed,
-      hint: inline ? messageLabel : messageHint,
-      hintStyle: inline
-          ? context.bullType.body.copyWith(
-              fontWeight: FontWeight.w600,
-              color: context.bull.onSurface,
-            )
-          : null,
-      rightDecoration: inline && message.text.isEmpty
-          ? Padding(
-              padding: const EdgeInsets.only(right: BullSpacing.sm),
-              child: Center(
-                widthFactor: 1,
-                child: ExcludeSemantics(
-                  child: Text(
-                    loc.receiveOptional,
-                    style: context.bullType.caption.copyWith(
-                      color: context.bull.textMuted,
-                    ),
-                  ),
-                ),
-              ),
-            )
-          : null,
+      label: messageLabel,
+      hint: loc.receiveOptional,
+      error: messageError,
     );
     final fields = Column(
       mainAxisSize: MainAxisSize.min,
@@ -163,32 +154,12 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
           BullTopBar(title: loc.receiveAdvancedSettings, onAction: onClose),
         if (!inline)
           if (wallet case final slot?) ...[slot, const Gap(16)],
-        if (!inline)
+        if (!inline && labels != null)
           _ReceiveSettingsHeading(
             icon: BullIcons.chatBubbleOutline,
             title: messageLabel,
           ),
-        if (labels case final labels?)
-          labels
-        else if (dashed)
-          BullDashedOutline(child: input)
-        else
-          input,
-        if (messageError case final error? when labels == null)
-          Text(switch (error) {
-            ReceiveNoteTooLong(:final maxLength) => loc.receiveNoteErrorTooLong(
-              maxLength,
-            ),
-            // Tabs, line breaks and the like draw nothing, so they are named.
-            ReceiveNoteForbiddenCharacter(:final character)
-                when character.trim().isEmpty ||
-                    character.codeUnits.every(
-                      (unit) => unit < 0x20 || unit == 0x7F,
-                    ) =>
-              loc.receiveNoteErrorForbiddenWhitespace,
-            ReceiveNoteForbiddenCharacter(:final character) =>
-              loc.receiveNoteErrorForbiddenCharacter(character),
-          }, style: context.bullType.label.copyWith(color: context.bull.error)),
+        BullFieldGroup(rows: [?amount, labels ?? input, ?payjoin, ?newAddress]),
         // Earlier notes, as chips that fill the field.
         if (labels == null && !messageReadOnly && suggestions.isNotEmpty)
           Padding(
@@ -207,11 +178,7 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
               ],
             ),
           ),
-        if (amount case final amount?) ...[const Gap(gap), amount],
-        if (payjoin case final payjoin?) ...[const Gap(gap), payjoin],
-        const Gap(gap),
-        ?newAddress,
-        ?verification,
+        if (verification case final notice?) ...[const Gap(gap), notice],
       ],
     );
     return inline
@@ -400,7 +367,11 @@ class ReceivePayjoinTile extends StatelessWidget {
                   ),
                 ),
                 const Gap(BullSpacing.xs),
-                BullSwitch(value: enabled && !needsFunds, onChanged: onChanged),
+                BullSwitch(
+                  value: enabled && !needsFunds,
+                  onChanged: onChanged,
+                  semanticLabel: loc.receivePayjoinQrBadge,
+                ),
               ],
             ),
           ),
@@ -471,7 +442,7 @@ class ReceiveWalletField extends StatelessWidget {
 class ReceiveAddressNumberRow extends StatelessWidget {
   final int? addressIndex;
   final String? path;
-  final VoidCallback onNewAddress;
+  final VoidCallback? onNewAddress;
 
   const ReceiveAddressNumberRow({
     super.key,
@@ -483,44 +454,65 @@ class ReceiveAddressNumberRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = ReceiveLocalizations.of(context);
+    final colors = context.bull;
+    final callback = onNewAddress;
     return BullBorderedTile(
-      backgroundColor: context.bull.cardBackground,
-      padding: const EdgeInsets.fromLTRB(16, BullSpacing.xs, 8, BullSpacing.xs),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (addressIndex case final index?)
-                  Text(
-                    loc.receiveAddressNumber(index),
-                    style: context.bullType.body.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+      backgroundColor: colors.cardBackground,
+      padding: EdgeInsets.zero,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: BullSizes.input),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: BullSpacing.md,
+                    vertical: BullSpacing.xs,
                   ),
-                if (path case final derivation?)
-                  Text(
-                    derivation,
-                    style: BullAddressGrid.style(
-                      context,
-                      compact: true,
-                    ).copyWith(height: 1.4, color: context.bull.textMuted),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (addressIndex case final index?)
+                        Text(
+                          loc.receiveAddressNumber(index),
+                          style: context.bullType.body.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      if (path case final derivation?)
+                        Text(
+                          derivation,
+                          style: BullAddressGrid.style(
+                            context,
+                            compact: true,
+                          ).copyWith(height: 1.4, color: colors.textMuted),
+                        ),
+                    ],
                   ),
-              ],
-            ),
+                ),
+              ),
+              Container(
+                width: BullSizes.borderHairline,
+                color: colors.outlineVariant,
+              ),
+              Center(
+                child: BullInputAction(
+                  icon: BullIcons.renew,
+                  tooltip: loc.receiveNewAddress,
+                  onPressed: callback == null
+                      ? null
+                      : () {
+                          callback();
+                          _announceNewAddress(context);
+                        },
+                ),
+              ),
+            ],
           ),
-          const Gap(BullSpacing.xs),
-          BullTextLink(
-            text: loc.receiveNewAddress,
-            uppercase: true,
-            textAlign: TextAlign.end,
-            onTap: () {
-              onNewAddress();
-              _announceNewAddress(context);
-            },
-          ),
-        ],
+        ),
       ),
     );
   }

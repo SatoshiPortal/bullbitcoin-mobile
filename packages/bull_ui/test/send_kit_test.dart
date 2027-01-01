@@ -100,18 +100,20 @@ void main() {
     expect(find.text('Optional'), findsOneWidget);
     expect(
       tester.widget<TextField>(find.byType(TextField)).style?.fontSize,
-      28,
+      tester.element(find.byType(BullAmountInput)).bullType.body.fontSize,
     );
     await tester.enterText(find.byType(TextField), '0');
     await tester.pump();
     expect(find.text('Optional'), findsNothing);
-    expect(find.text('≈ 0.00 CAD'), findsOneWidget);
+    expect(find.text('≈ 0.00 '), findsOneWidget);
+    expect(find.text('CAD'), findsOneWidget);
     controller.clear();
     await tester.pump();
     expect(find.text('Optional'), findsOneWidget);
     await tester.pumpWidget(editor(max: true));
     expect(find.text('Optional'), findsNothing);
-    expect(find.text('≈ 10.00 CAD'), findsOneWidget);
+    expect(find.text('≈ 10.00 '), findsOneWidget);
+    expect(find.text('CAD'), findsOneWidget);
     await tester.tap(find.text('sats'));
     await tester.pump();
     expect(find.text('BTC'), findsOneWidget);
@@ -206,33 +208,40 @@ void main() {
     final controller = TextEditingController(text: '25000');
     addTearDown(controller.dispose);
     await tester.pumpWidget(
-      wrapWithTheme(
-        BullAmountInput(
-          canonicalUnit: BitcoinUnit.sats,
-          amountController: controller,
-          framed: true,
-          error: 'Not enough funds',
+      MaterialApp(
+        theme: testBullThemeData(Brightness.light),
+        localizationsDelegates: bullUiLocalizationsDelegates,
+        supportedLocales: BullUiLocalizations.supportedLocales,
+        home: Scaffold(
+          body: BullAmountInput(
+            canonicalUnit: BitcoinUnit.sats,
+            amountController: controller,
+            framed: true,
+            error: 'Not enough funds',
+          ),
         ),
       ),
     );
-    final value = tester.getRect(find.byType(TextField));
+    final editor = find.byType(EditableText);
+    final value = tester.getRect(editor);
     final error = tester.getRect(find.text('Not enough funds'));
-    final frames = find.descendant(
-      of: find.byType(BullAmountInput),
-      matching: find.byWidgetPredicate(
-        (widget) => widget is Container && widget.decoration is BoxDecoration,
-      ),
+    final frame = InputDecorator.containerOf(tester.element(editor));
+    if (frame == null) throw StateError('Expected a painted amount border');
+    final borderBottom = frame.localToGlobal(
+      frame.size.bottomLeft(Offset.zero),
     );
-    final frame = tester.getRect(frames.first);
-    expect(error.top, greaterThan(frame.bottom));
+    expect(error.top, greaterThan(borderBottom.dy));
     expect(error.top, greaterThan(value.bottom));
     final context = tester.element(find.byType(BullAmountInput));
     final text = tester.widget<Text>(find.text('Not enough funds'));
     expect(text.style?.color, context.bull.error);
-    expect(text.style?.fontSize, context.bullType.label.fontSize);
+    expect(
+      text.style?.fontSize,
+      Theme.of(context).textTheme.bodySmall?.fontSize,
+    );
     expect(
       tester.widget<TextField>(find.byType(TextField)).style?.fontSize,
-      28,
+      context.bullType.body.fontSize,
     );
   });
 

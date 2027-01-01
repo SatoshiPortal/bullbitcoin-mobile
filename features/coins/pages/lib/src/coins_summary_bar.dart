@@ -39,7 +39,7 @@ class CoinsSummaryBar extends StatelessWidget {
               children: [
                 BullStatTile(
                   label: loc.coinsSummaryCoinsCount(data.coinCount),
-                  value: coinsAmountText(data.totalSat, display),
+                  valueWidget: coinsAmountValue(data.totalSat, display),
                 ),
                 if (!display.hideAmounts)
                   CoinsFiatLine(
@@ -60,9 +60,10 @@ class CoinsSummaryBar extends StatelessWidget {
           Expanded(
             child: BullStatTile(
               label: loc.coinsFrozen,
-              value: data.hasFrozen
-                  ? coinsAmountText(data.frozenSat, display)
-                  : '—',
+              value: data.hasFrozen ? null : '—',
+              valueWidget: data.hasFrozen
+                  ? coinsAmountValue(data.frozenSat, display)
+                  : null,
               sub: data.hasFrozen
                   ? '${coinsAmountText(data.totalSat - data.frozenSat, display)} ${loc.coinsSpendable.toLowerCase()}'
                   : loc.coinsNoneFrozen,

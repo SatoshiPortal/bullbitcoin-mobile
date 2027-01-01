@@ -106,28 +106,20 @@ final class _NameSheetState extends State<_NameSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = ViewsLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
+    return BullSheetContent(
+      title: widget.renaming ? l10n.viewRenameTitle : l10n.viewsAdd,
+      namesRoute: true,
+      body: BullInputText(
+        label: l10n.viewsNameLabel,
+        value: _controller.text,
+        controller: _controller,
+        onChanged: (_) {},
+      ),
+      footerSpacing: BullSpacing.md,
+      footer: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(
-            header: true,
-            namesRoute: true,
-            child: Text(
-              widget.renaming ? l10n.viewRenameTitle : l10n.viewsAdd,
-              style: context.bullType.title,
-            ),
-          ),
-          const SizedBox(height: 16),
-          BullLabeledTextInput(
-            label: l10n.viewsNameLabel,
-            value: _controller.text,
-            controller: _controller,
-            onChanged: (_) {},
-          ),
-          const SizedBox(height: 16),
           BullButton.primary(
             label: widget.renaming ? l10n.viewRename : l10n.viewsCreate,
             onPressed: () => Navigator.of(context).pop(_controller.text),
@@ -151,20 +143,15 @@ final class _DeleteSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = ViewsLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
+    return BullSheetContent(
+      title: l10n.viewDelete,
+      namesRoute: true,
+      body: Text(l10n.viewDeleteConfirm(name), style: context.bullType.body),
+      footerSpacing: BullSpacing.md,
+      footer: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(
-            namesRoute: true,
-            child: Text(
-              l10n.viewDeleteConfirm(name),
-              style: context.bullType.body,
-            ),
-          ),
-          const SizedBox(height: 16),
           BullButton.primary(
             label: l10n.viewDelete,
             onPressed: () => Navigator.of(context).pop(true),

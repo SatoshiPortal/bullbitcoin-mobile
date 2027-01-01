@@ -1,11 +1,13 @@
 import 'package:atlas/frames/ark_demo.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullButton, BullFeeSheet, BullIdentifierSheet, BullTopBar;
+    show BullButton, BullFeeSheet, BullTopBar, BullValueLink, BullValueSheet;
 import 'package:ark_pages/ark_pages.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:send_pages/send_pages.dart'
+    show SendAddressInput, SendDestinationError, SendPaymentPage;
 
 import 'ark_frame_checks.dart';
 import 'refresh_frame_checks.dart';
@@ -45,6 +47,7 @@ void main() {
       25000,
       99960,
       100000,
+      demoArkPaymentOverBalance,
       250000,
       300000,
     ]) {
@@ -61,7 +64,11 @@ void main() {
     final clipboard = _mockClipboard(tester);
     final selected = await mountArkVariant(tester, 'ark-receive');
     await tester.pumpAndSettle();
-    await tester.longPress(find.bySemanticsLabel('Address: $demoArkAddress'));
+    await tester.longPress(
+      find.byWidgetPredicate(
+        (widget) => widget is BullValueLink && widget.value == demoArkAddress,
+      ),
+    );
     await tester.pumpAndSettle();
     expect(clipboard(), demoArkAddress);
     expect(find.text('Copied to clipboard'), findsOneWidget);
@@ -79,7 +86,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(selected['ark-receive'], 'lightning-invoice');
     final invoice = demoArkInvoice25000;
-    final request = find.bySemanticsLabel('Invoice: $invoice');
+    final request = find.byWidgetPredicate(
+      (widget) => widget is BullValueLink && widget.value == invoice,
+    );
     await tester.ensureVisible(request);
     await tester.longPress(request);
     await tester.pumpAndSettle();
@@ -194,8 +203,8 @@ void main() {
       expect(selected['ark-board'], 'review');
       expect(find.byType(ArkBoardPage), findsOneWidget);
       expect(find.text('+24,960'), findsOneWidget);
-      expect(find.text('−25,500 sats'), findsOneWidget);
-      await tester.tap(find.text('−540 sats'));
+      expect(find.text('−25,500 SATS', findRichText: true), findsOneWidget);
+      await tester.tap(find.text('−540 SATS', findRichText: true));
       await tester.pumpAndSettle();
       expect(find.byType(BullFeeSheet), findsOneWidget);
       expect(find.text('Ark boarding fee'), findsOneWidget);
@@ -232,7 +241,7 @@ void main() {
     expect(find.text('Insufficient funds, including fees.'), findsOneWidget);
     expect(
       tester.widget<EditableText>(find.byType(EditableText)).controller.text,
-      '300000',
+      '300,000',
     );
     expect(tester.widget<BullButton>(_button('Continue')).disabled, isTrue);
     await tester.enterText(find.byType(EditableText), '25000');
@@ -250,13 +259,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(selected['ark-board'], 'review-large');
     expect(find.text('+99,960'), findsOneWidget);
-    expect(find.text('−100,500 sats'), findsOneWidget);
+    expect(find.text('−100,500 SATS', findRichText: true), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(selected['ark-board'], 'large');
     expect(
       tester.widget<EditableText>(find.byType(EditableText)).controller.text,
-      '100000',
+      '100,000',
     );
   });
 
@@ -285,7 +294,7 @@ void main() {
     await tester.tap(_button('Continue'));
     await tester.pumpAndSettle();
     expect(selected['ark-board'], 'review');
-    expect(find.text('−25,500 sats'), findsOneWidget);
+    expect(find.text('−25,500 SATS', findRichText: true), findsOneWidget);
   });
 
   testWidgets('Ark Board keeps its variant for unregistered input', (
@@ -320,27 +329,35 @@ void main() {
   ) async {
     _mockClipboard(tester, initial: demoArkAddress);
     final selected = await mountArkVariant(tester, 'ark-pay');
-    ArkPaymentPage payment() => tester.widget(find.byType(ArkPaymentPage));
-    expect(payment().data.destination, isEmpty);
+    SendPaymentPage payment() => tester.widget(find.byType(SendPaymentPage));
+    SendAddressInput recipient() =>
+        tester.widget(find.byType(SendAddressInput));
+    expect(recipient().value, isEmpty);
     expect(tester.widget<BullButton>(_button('Continue')).disabled, isTrue);
-    await tester.tap(_button('Paste'));
-    await tester.pumpAndSettle();
+    await _pasteDestination(tester);
     expect(selected['ark-pay'], 'address-filled');
-    expect(payment().data.destination, demoArkAddress);
+    expect(recipient().value, demoArkAddress);
+    expect(recipient().recognised, isTrue);
     await tester.tap(_button('Continue'));
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'amount');
-    expect(payment().data.step, ArkPaymentPageStep.amount);
-    expect(tester.widget<BullButton>(_button('Continue')).disabled, isTrue);
+    expect(payment().recipientReady, isTrue);
+    expect(tester.widget<BullButton>(_button('Next')).disabled, isTrue);
     await tester.enterText(find.byType(EditableText), '25000');
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'amount-ready');
-    expect(find.text('~25.00 USD'), findsOneWidget);
-    await tester.tap(_button('Continue'));
+    expect(find.text('≈ 25.00 USD'), findsOneWidget);
+    await tester.tap(_button('Next'));
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'review');
-    expect(payment().data.destination, demoArkAddress);
-    expect(find.text('−25,040 sats'), findsOneWidget);
+    expect(find.byType(ArkPaymentReviewPage), findsOneWidget);
+    expect(
+      tester
+          .widget<ArkReviewAddressRow>(find.byType(ArkReviewAddressRow))
+          .address,
+      demoArkAddress,
+    );
+    expect(find.text('−25,040 SATS', findRichText: true), findsOneWidget);
   });
 
   testWidgets('Ark payment reviews the amount typed, not a fixed one', (
@@ -354,11 +371,11 @@ void main() {
     await tester.enterText(find.byType(EditableText), '100000');
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'amount-large');
-    expect(find.text('~100.00 USD'), findsOneWidget);
-    await tester.tap(_button('Continue'));
+    expect(find.text('≈ 100.00 USD'), findsOneWidget);
+    await tester.tap(_button('Next'));
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'review-large');
-    expect(find.text('−100,040 sats'), findsOneWidget);
+    expect(find.text('−100,040 SATS', findRichText: true), findsOneWidget);
     expect(find.text('~100.00 USD'), findsOneWidget);
   });
 
@@ -367,14 +384,13 @@ void main() {
   ) async {
     _mockClipboard(tester, initial: demoArkInvoice25000);
     final selected = await mountArkVariant(tester, 'ark-pay');
-    await tester.tap(_button('Paste'));
-    await tester.pumpAndSettle();
+    await _pasteDestination(tester);
     expect(selected['ark-pay'], 'address-invoice');
     await tester.tap(_button('Continue'));
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'review-invoice');
     expect(find.byType(ArkReviewCopyRow), findsOneWidget);
-    expect(find.text('−25,040 sats'), findsOneWidget);
+    expect(find.text('−25,040 SATS', findRichText: true), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'address-invoice');
@@ -383,17 +399,16 @@ void main() {
   testWidgets('Ark payment refuses an unknown destination', (tester) async {
     _mockClipboard(tester, initial: 'not a destination');
     final selected = await mountArkVariant(tester, 'ark-pay');
-    await tester.tap(_button('Paste'));
-    await tester.pumpAndSettle();
+    await _pasteDestination(tester);
     expect(selected['ark-pay'], 'address-invalid');
     expect(
-      tester.widget<ArkPaymentPage>(find.byType(ArkPaymentPage)).data.failure,
-      isNotNull,
+      tester.widget<SendAddressInput>(find.byType(SendAddressInput)).error,
+      SendDestinationError.invalid,
     );
     expect(tester.widget<BullButton>(_button('Continue')).disabled, isTrue);
   });
 
-  testWidgets('Ark payment rejects 329 sats and accepts 330 sats', (
+  testWidgets('Ark payment rejects low or over-balance amounts', (
     tester,
   ) async {
     final selected = await mountArkVariant(
@@ -401,26 +416,33 @@ void main() {
       'ark-pay',
       variant: 'amount',
     );
-    ArkPaymentPage payment() => tester.widget(find.byType(ArkPaymentPage));
+    SendPaymentPage payment() => tester.widget(find.byType(SendPaymentPage));
+    await tester.enterText(
+      find.byType(EditableText),
+      '$demoArkPaymentOverBalance',
+    );
+    await tester.pumpAndSettle();
+    expect(selected['ark-pay'], 'amount-over-balance');
+    expect(payment().externalIssue?.concernsAmount, isTrue);
     await tester.enterText(find.byType(EditableText), '329');
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'amount-rejected');
-    expect(payment().data.input, '329');
-    expect(payment().data.failure, isNotNull);
-    await tester.tap(_button('Continue'));
+    expect(payment().amount.controller.text, '329');
+    expect(payment().externalIssue?.concernsAmount, isTrue);
+    await tester.tap(_button('Next'));
     await tester.pumpAndSettle();
-    expect(payment().data.step, ArkPaymentPageStep.amount);
+    expect(payment().recipientReady, isTrue);
     expect(selected['ark-pay'], 'amount-rejected');
     await tester.enterText(find.byType(EditableText), '330');
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'amount-minimum');
-    expect(payment().data.failure, isNull);
-    expect(find.text('~0.33 USD'), findsOneWidget);
-    await tester.tap(_button('Continue'));
+    expect(payment().externalIssue, isNull);
+    expect(find.text('≈ 0.33 USD'), findsOneWidget);
+    await tester.tap(_button('Next'));
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'review-minimum');
-    expect(payment().data.step, ArkPaymentPageStep.review);
-    expect(find.text('−370 sats'), findsOneWidget);
+    expect(find.byType(ArkPaymentReviewPage), findsOneWidget);
+    expect(find.text('−370 SATS', findRichText: true), findsOneWidget);
   });
 
   testWidgets('Ark payment review confirms in place and goes back', (
@@ -431,23 +453,23 @@ void main() {
       'ark-pay',
       variant: 'review',
     );
-    ArkPaymentPage payment() => tester.widget(find.byType(ArkPaymentPage));
-    expect(payment().data.step, ArkPaymentPageStep.review);
-    expect(find.text('−25,040 sats'), findsOneWidget);
+    SendPaymentPage payment() => tester.widget(find.byType(SendPaymentPage));
+    expect(find.byType(ArkPaymentReviewPage), findsOneWidget);
+    expect(find.text('−25,040 SATS', findRichText: true), findsOneWidget);
     expect(find.byType(ArkReviewAddressRow), findsOneWidget);
     await tester.tap(_button('Confirm'));
     await tester.pumpAndSettle();
-    expect(_path(tester, ArkPaymentPage), '/ark/pay');
-    expect(payment().data.step, ArkPaymentPageStep.review);
+    expect(_path(tester, ArkPaymentReviewPage), '/ark/pay');
+    expect(find.byType(ArkPaymentReviewPage), findsOneWidget);
     expect(find.text('Atlas fixture only'), findsNothing);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'amount-ready');
-    expect(payment().data.step, ArkPaymentPageStep.amount);
+    expect(payment().recipientReady, isTrue);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(selected['ark-pay'], 'address-filled');
-    expect(payment().data.step, ArkPaymentPageStep.address);
+    expect(payment().recipientReady, isFalse);
   });
 
   testWidgets('Ark payment review copies an invoice destination', (
@@ -476,7 +498,7 @@ void main() {
     expect(recipient.address, matches(RegExp(r'^bcrt1q[0-9ac-hj-np-z]{38}$')));
     expect(_polymod(recipient.address), isNot(anyOf(1, 0x2bc830a3)));
     expect(recipient.onExplorer, isNull);
-    expect(find.text('−25,040 sats'), findsOneWidget);
+    expect(find.text('−25,040 SATS', findRichText: true), findsOneWidget);
     await tester.tap(_button('Confirm'));
     await tester.pumpAndSettle();
     expect(_path(tester, ArkOperationReviewPage), '/ark/review');
@@ -495,10 +517,10 @@ void main() {
         claim: BigInt.from(400),
         net: BigInt.from(149600),
       ));
-      expect(find.text('1,200 sats'), findsOneWidget);
-      expect(find.text('800 sats'), findsOneWidget);
-      expect(find.text('400 sats'), findsOneWidget);
-      expect(find.text('149,600 sats'), findsOneWidget);
+      expect(find.text('1,200 SATS', findRichText: true), findsOneWidget);
+      expect(find.text('800 SATS', findRichText: true), findsOneWidget);
+      expect(find.text('400 SATS', findRichText: true), findsOneWidget);
+      expect(find.text('149,600 SATS', findRichText: true), findsOneWidget);
     },
   );
 
@@ -528,7 +550,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(list().rows, hasLength(1));
-    await tester.tap(find.text('150,000 sats').last);
+    await tester.tap(find.text('150,000 SATS', findRichText: true).last);
     await tester.pumpAndSettle();
     expect(selected['ark-vtxos'], 'details');
     final detail = tester
@@ -561,7 +583,10 @@ void main() {
     final summary = tester.widget<ArkVtxosPage>(find.byType(ArkVtxosPage)).data;
     expect(summary.summary?.totalSats, isNull);
     expect(find.textContaining('162,345'), findsNothing);
-    expect(find.textContaining('150,000 sats').first, findsOneWidget);
+    expect(
+      find.textContaining('150,000 SATS', findRichText: true).first,
+      findsOneWidget,
+    );
     // Touching it opens its own details, not those of the first VTXO.
     await tester.tap(label);
     await tester.pumpAndSettle();
@@ -600,26 +625,33 @@ void main() {
   });
 
   testWidgets(
-    'Ark keeps exact identifier truncation and copies the VTXO anchor',
+    'Ark links the exact VTXO identifier and anchor and copies the anchor',
     (tester) async {
       final clipboard = _mockClipboard(tester);
       await mountArkVariant(tester, 'ark-vtxos', variant: 'details');
       expect(find.text('VTXO ID'), findsOneWidget);
       expect(find.text('Anchor point'), findsOneWidget);
-      expect(find.text('9f52dc08…4ef1:0'), findsNWidgets(2));
       const anchor =
           '9f52dc08b371f4336f78a772bcf470ace23ae13404617ddcc0ade751a4074ef1:0';
-      final copyAnchor = find.bySemanticsLabel('Anchor point: 9f52dc08…4ef1:0');
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is BullValueLink && widget.value == anchor,
+        ),
+        findsNWidgets(2),
+      );
+      expect(find.bySemanticsLabel('VTXO ID, $anchor'), findsOneWidget);
+      final copyAnchor = find.bySemanticsLabel('Anchor point, $anchor');
+      expect(copyAnchor, findsOneWidget);
       await tester.ensureVisible(copyAnchor);
       await tester.tap(copyAnchor);
       await tester.pumpAndSettle();
-      final sheet = tester.widget<BullIdentifierSheet>(
-        find.byType(BullIdentifierSheet),
-      );
+      final sheet = tester.widget<BullValueSheet>(find.byType(BullValueSheet));
       expect(sheet.value, anchor);
-      expect(sheet.onShare, isNotNull);
-      expect(sheet.onExplorer, isNotNull);
-      await tester.tap(_button('Copy'));
+      expect(
+        sheet.actions.map((action) => action.label),
+        unorderedEquals(['Share', 'View in explorer']),
+      );
+      await tester.tap(find.text('Copy'));
       expect(clipboard(), anchor);
       await tester.pump();
       expect(find.text('Anchor point copied'), findsOneWidget);
@@ -628,7 +660,14 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
       await mountRefreshFrame(tester, 'ark-info');
       expect(find.text('Server public key'), findsOneWidget);
-      expect(find.text('0279be…f81798'), findsOneWidget);
+      const serverKey =
+          '0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798';
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is BullValueLink && widget.value == serverKey,
+        ),
+        findsOneWidget,
+      );
     },
   );
 
@@ -674,6 +713,16 @@ void main() {
 Finder _button(String label) => find.byWidgetPredicate(
   (widget) => widget is BullButton && widget.label == label,
 );
+
+Future<void> _pasteDestination(WidgetTester tester) async {
+  final editor = find.byType(EditableText);
+  await tester.tap(editor);
+  await tester.pump();
+  await tester
+      .state<EditableTextState>(editor)
+      .pasteText(SelectionChangedCause.toolbar);
+  await tester.pumpAndSettle();
+}
 
 String _path(WidgetTester tester, Type page) =>
     GoRouterState.of(tester.element(find.byType(page))).uri.path;

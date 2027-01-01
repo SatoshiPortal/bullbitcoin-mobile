@@ -1,6 +1,7 @@
 import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:bull_exchange/src/autobuy/presentation/autobuy_flow.dart';
 import 'package:bull_exchange/src/autobuy/autobuy_flow_shell.dart';
+import 'package:bull_ui/bull_ui.dart' show BullCopyValue;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
@@ -33,6 +34,7 @@ AutoBuyFlowState _review({
 Widget _field({
   required BtcNetwork type,
   required String value,
+  required String label,
   required String hint,
   required bool enabled,
   required ValueChanged<String> onChanged,
@@ -104,7 +106,7 @@ void main() {
       [],
     );
     expect(find.text(address), findsNothing);
-    await tester.tap(find.text('bc1qa7j…usc2v2p'));
+    await tester.tap(find.byType(BullCopyValue));
     await tester.pumpAndSettle();
     expect(find.text(address), findsOneWidget);
   });

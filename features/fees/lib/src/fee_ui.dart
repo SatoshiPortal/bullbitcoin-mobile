@@ -6,7 +6,7 @@ class FeeUi {
   final double Function(int, double) satsToFiat;
 
   static const standard = FeeUi(
-    formatSats: FormatAmount.sats,
+    formatSats: FormatAmount.satsMagnitude,
     formatApproximateSats: FormatAmount.satsApprox,
     satsToFiat: ConvertAmount.satsToFiat,
   );

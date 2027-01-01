@@ -1,11 +1,15 @@
 import 'dart:math' as math;
 
 import 'package:bull_ui/generated/l10n/bull_ui_localizations.dart';
+import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
 
 import '../data_display/bull_amount.dart';
 import '../data_display/bull_amount_scope.dart';
+import '../feedback/bull_shimmer.dart';
+import '../layout/known_intrinsic_height.dart';
 import '../theme/bull_shapes.dart';
 import '../theme/bull_theme.dart';
 import '../theme/bull_tokens.dart';
@@ -17,6 +21,35 @@ import '../buttons/bull_flip_button.dart';
 import '../overlays/bull_bottom_sheet.dart';
 import '../overlays/bull_picker_sheet.dart';
 import 'bull_picker_item.dart';
+import 'input_frame.dart';
+
+typedef _QuotedAmount = ({
+  String code,
+  int decimals,
+  String? equivalent,
+  bool reserveEquivalent,
+  bool equivalentLoading,
+  bool error,
+  String? flipLabel,
+  VoidCallback? onFlip,
+  String? codeTooltip,
+  VoidCallback? onCodeTap,
+  FormFieldValidator<String>? validator,
+});
+
+String _groupAmount(String text) {
+  final parts = text.split('.');
+  parts[0] = parts[0].replaceAllMapped(
+    RegExp(r'\B(?=(\d{3})+(?!\d))'),
+    (_) => ',',
+  );
+  return parts.join('.');
+}
+
+String _localeGroupingSeparator(BuildContext context) =>
+    NumberFormat.decimalPattern(Localizations.localeOf(context).toString())
+        .symbols
+        .GROUP_SEP;
 
 /// One amount editor. The controller is canonical; changing its representation never writes rounded fiat digits back into it. The caller owns prices, validation, Max calculation and the conversion record.
 class BullAmountInput extends StatefulWidget {
@@ -24,6 +57,8 @@ class BullAmountInput extends StatefulWidget {
     super.key,
     required this.canonicalUnit,
     required this.amountController,
+    this.label,
+    this.trailingAction,
     this.amountEquivalent = '',
     this.emptyEquivalent,
     this.bitcoinDisplayUnit,
@@ -33,6 +68,7 @@ class BullAmountInput extends StatefulWidget {
     this.initialCurrencyCode,
     this.onEntryChanged,
     this.error,
+    this.hasError = false,
     this.focusNode,
     this.readOnly = false,
     this.isMax = false,
@@ -47,10 +83,75 @@ class BullAmountInput extends StatefulWidget {
     this.showControls = true,
     this.showUnit = true,
     this.compactBorder = true,
-  });
+  }) : _quoted = null,
+       onRawChanged = null;
+
+  /// The caller owns the quote and the exact text in the selected currency.
+  /// No bitcoin conversion, rounding or global display preference is applied.
+  const BullAmountInput.quoted({
+    super.key,
+    required this.amountController,
+    required String code,
+    required int decimals,
+    this.label,
+    this.trailingAction,
+    this.focusNode,
+    this.readOnly = false,
+    this.onRawChanged,
+    String? equivalent,
+    bool reserveEquivalent = false,
+    bool equivalentLoading = false,
+    bool invalid = false,
+    String? flipLabel,
+    VoidCallback? onFlip,
+    String? codeTooltip,
+    VoidCallback? onCodeTap,
+    FormFieldValidator<String>? validator,
+  }) : _quoted = (
+         code: code,
+         decimals: decimals,
+         equivalent: equivalent,
+         reserveEquivalent: reserveEquivalent,
+         equivalentLoading: equivalentLoading,
+         error: invalid,
+         flipLabel: flipLabel,
+         onFlip: onFlip,
+         codeTooltip: codeTooltip,
+         onCodeTap: onCodeTap,
+         validator: validator,
+       ),
+       canonicalUnit = BitcoinUnit.sats,
+       amountEquivalent = '',
+       emptyEquivalent = null,
+       bitcoinDisplayUnit = null,
+       onBitcoinUnitChanged = null,
+       currencies = const [],
+       defaultCurrencyCode = null,
+       initialCurrencyCode = null,
+       onEntryChanged = null,
+       error = null,
+       hasError = false,
+       isMax = false,
+       maxAmountSat = null,
+       maxLoading = false,
+       isLiquid = false,
+       compact = false,
+       inCard = false,
+       framed = true,
+       hero = false,
+       showCurrencyMenu = false,
+       showControls = false,
+       showUnit = true,
+       compactBorder = true,
+       assert(onCodeTap == null || codeTooltip != null),
+       assert(onFlip == null || flipLabel != null);
 
   final BitcoinUnit canonicalUnit;
   final TextEditingController amountController;
+  final String? label;
+  final BullFieldAction? trailingAction;
+  final _QuotedAmount? _quoted;
+  final ValueChanged<String>? onRawChanged;
   final String amountEquivalent;
 
   /// Supporting text for an empty editor (for example a localized “Optional”).
@@ -66,6 +167,10 @@ class BullAmountInput extends StatefulWidget {
   final String? initialCurrencyCode;
   final ValueChanged<BullAmountInputValue>? onEntryChanged;
   final String? error;
+
+  /// Marks the amount's digits in the error colour when the caller renders the
+  /// error message itself instead of passing [error].
+  final bool hasError;
   final FocusNode? focusNode;
   final bool readOnly;
   final bool isMax;
@@ -74,15 +179,13 @@ class BullAmountInput extends StatefulWidget {
   final bool isLiquid;
   final bool compact;
 
-  /// Headline size for a caller-owned card; no reserved empty error line.
+  /// A caller-owned card does not reserve an empty error line.
   final bool inCard;
 
-  /// Draw the shared thin card around the amount, with errors below its border.
-  /// Implies the in-card headline size; do not wrap it in another card.
+  /// Draw the standard body-sized field, with errors below its border.
   final bool framed;
 
-  /// The amount is the screen (prototype `.amt`): a large display number with
-  /// its unit in a smaller muted size, no frame, and errors only when present.
+  /// The bare, display-sized amount on a dedicated amount step.
   final bool hero;
 
   /// False drops the currency button beside the amount (prototype `r-options`
@@ -99,7 +202,191 @@ class BullAmountInput extends StatefulWidget {
   final bool compactBorder;
 
   @override
-  State<BullAmountInput> createState() => _BullAmountInputState();
+  State<BullAmountInput> createState() =>
+      _quoted == null ? _BullAmountInputState() : _QuotedAmountInputState();
+}
+
+final class _QuotedAmountInputState extends State<BullAmountInput> {
+  final _display = TextEditingController();
+  final _localFocus = FocusNode();
+  final _states = WidgetStatesController();
+  FocusNode get _focus => widget.focusNode ?? _localFocus;
+  bool _writing = false;
+  bool _validatorError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_refreshDisplay);
+    _states.addListener(_onStatesChanged);
+    widget.amountController.addListener(_refreshDisplay);
+    _refreshDisplay();
+  }
+
+  void _onStatesChanged() {
+    final next = _states.value.contains(WidgetState.error);
+    if (next == _validatorError) return;
+    _validatorError = next;
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() {});
+      });
+    } else if (mounted) {
+      setState(() {});
+    }
+  }
+
+  @override
+  void didUpdateWidget(BullAmountInput oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.focusNode != widget.focusNode) {
+      (oldWidget.focusNode ?? _localFocus).removeListener(_refreshDisplay);
+      _focus.addListener(_refreshDisplay);
+    }
+    if (oldWidget.amountController != widget.amountController) {
+      oldWidget.amountController.removeListener(_refreshDisplay);
+      widget.amountController.addListener(_refreshDisplay);
+    }
+    _refreshDisplay();
+  }
+
+  @override
+  void dispose() {
+    widget.amountController.removeListener(_refreshDisplay);
+    _states.removeListener(_onStatesChanged);
+    _states.dispose();
+    _focus.removeListener(_refreshDisplay);
+    _localFocus.dispose();
+    _display.dispose();
+    super.dispose();
+  }
+
+  void _refreshDisplay() {
+    if (_writing) return;
+    final raw = widget.amountController.text;
+    final text = _focus.hasFocus ? raw : _groupAmount(raw);
+    if (_display.text == text) return;
+    _display.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  }
+
+  void _onEdit(String text) {
+    _writing = true;
+    try {
+      widget.amountController.value = _display.value;
+      widget.onRawChanged?.call(text);
+    } finally {
+      _writing = false;
+    }
+    _refreshDisplay();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final quote = widget._quoted;
+    if (quote == null) throw StateError('Expected a quoted amount');
+    final copy = BullUiLocalizations.of(context);
+    final label = widget.label ?? copy.amountField;
+    final colors = context.bull;
+    final style = context.bullType.body.copyWith(
+      color: quote.error || _validatorError ? colors.error : colors.text,
+    );
+    final hint = NumberFormat.decimalPatternDigits(
+      decimalDigits: quote.decimals,
+    ).format(0);
+    final controller = widget.amountController;
+    final flipLabel = quote.flipLabel;
+    final flip = quote.onFlip;
+    final equivalent = quote.equivalent;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ListenableBuilder(
+          listenable: _display,
+          builder: (context, _) => KnownIntrinsicHeight(
+            height: BullSizes.input,
+            child: InputFrame.editable(
+              label: label,
+              valueStyle: style,
+              shaded: widget.readOnly,
+              trailing:
+                  widget.trailingAction ??
+                  (flip != null && flipLabel != null
+                      ? BullFieldAction(
+                          label: flipLabel,
+                          icon: Icons.swap_vert,
+                          onPressed: flip,
+                        )
+                      : null),
+              unit: (
+                value: _display.text.isEmpty ? hint : _display.text,
+                text: quote.code,
+                style: inputUnitStyle(context, style, quote.code),
+                actionLabel: quote.codeTooltip,
+                onTap: quote.onCodeTap,
+              ),
+              editor: (context, decoration) => Semantics(
+                label: '$label ${quote.code}',
+                child: TextFormField(
+                  controller: _display,
+                  focusNode: _focus,
+                  statesController: _states,
+                  readOnly: widget.readOnly,
+                  validator: quote.validator == null
+                      ? null
+                      : (_) => quote.validator?.call(controller.text),
+                  onChanged: _onEdit,
+                  keyboardType: TextInputType.numberWithOptions(
+                    decimal: quote.decimals > 0,
+                  ),
+                  inputFormatters: [
+                    BullAmountInputFormatter(
+                      quote.code,
+                      maxDecimals: quote.decimals,
+                      integerGroupingSeparator: _localeGroupingSeparator(
+                        context,
+                      ),
+                    ),
+                  ],
+                  textAlignVertical: TextAlignVertical.top,
+                  style: style,
+                  decoration: decoration.copyWith(
+                    hintText: _display.text.isEmpty ? hint : null,
+                    hintStyle: inputHintStyle(context, valueStyle: style),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (equivalent != null && equivalent.isNotEmpty ||
+            quote.reserveEquivalent ||
+            quote.equivalentLoading) ...[
+          const SizedBox(height: BullSpacing.xxs),
+          Stack(
+            alignment: AlignmentDirectional.centerStart,
+            children: [
+              Text(
+                equivalent == null || equivalent.isEmpty ? ' ' : equivalent,
+                style: context.bullType.caption.copyWith(
+                  color: colors.textMuted,
+                ),
+              ),
+              if ((equivalent == null || equivalent.isEmpty) &&
+                  quote.equivalentLoading)
+                const ExcludeSemantics(
+                  child: BullShimmerLine(width: 96, padding: EdgeInsets.zero),
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
 }
 
 class _BullAmountInputState extends State<BullAmountInput> {
@@ -329,17 +616,8 @@ class _BullAmountInputState extends State<BullAmountInput> {
     if (mounted) setState(() {});
   }
 
-  String _group(String text) {
-    final parts = text.split('.');
-    parts[0] = parts[0].replaceAllMapped(
-      RegExp(r'\B(?=(\d{3})+(?!\d))'),
-      (_) => ',',
-    );
-    return parts.join('.');
-  }
-
   void _showRaw() {
-    final text = _focusNode.hasFocus ? _raw : _group(_raw);
+    final text = _focusNode.hasFocus ? _raw : _groupAmount(_raw);
     _updating = true;
     _display.value = TextEditingValue(
       text: text,
@@ -571,8 +849,13 @@ class _BullAmountInputState extends State<BullAmountInput> {
     }
   }
 
-  Widget _heroEquivalent(BuildContext context, String equivalent) {
-    final style = context.bullType.body.copyWith(color: context.bull.textMuted);
+  Widget _equivalentLine(
+    BuildContext context,
+    String equivalent, {
+    bool boxed = false,
+  }) {
+    final style = (boxed ? context.bullType.caption : context.bullType.body)
+        .copyWith(color: context.bull.textMuted);
     // "≈ $0.00 USD": the code at the end opens the currency choice.
     final split = equivalent.lastIndexOf(' ');
     final hasCode =
@@ -581,7 +864,11 @@ class _BullAmountInputState extends State<BullAmountInput> {
         equivalent.startsWith('≈') &&
         split > 0;
     if (!hasCode) {
-      return Text(equivalent, style: style, textAlign: TextAlign.center);
+      return Text(
+        equivalent,
+        style: style,
+        textAlign: boxed ? TextAlign.start : TextAlign.center,
+      );
     }
     final l10n = BullUiLocalizations.of(context);
     final code = equivalent.substring(split + 1);
@@ -626,9 +913,19 @@ class _BullAmountInputState extends State<BullAmountInput> {
   Widget _flipButton(BuildContext context) {
     final l10n = BullUiLocalizations.of(context);
     final target = _fiatCurrency != null ? l10n.amountBitcoin : _flipTarget;
-    return BullFlipButton(
+    return BullFieldAction(
       label: l10n.amountFlipTo(target ?? _equivalentCode ?? ''),
       onPressed: _canFlip ? _flip : null,
+      icon: Icons.swap_vert,
+    );
+  }
+
+  Widget _heroFlipButton(BuildContext context) {
+    final l10n = BullUiLocalizations.of(context);
+    final target = _fiatCurrency != null ? l10n.amountBitcoin : _flipTarget;
+    return BullFlipButton(
+      label: l10n.amountFlipTo(target ?? _equivalentCode ?? ''),
+      onPressed: !widget.readOnly && _canFlip ? _flip : null,
     );
   }
 
@@ -697,7 +994,7 @@ class _BullAmountInputState extends State<BullAmountInput> {
       if (_missingPrice || sats == null) {
         return '≈ — ${_bitcoinCode(BitcoinUnit.sats)}';
       }
-      return '≈ ${_group(_bitcoinText(sats, unit))} ${_bitcoinCode(unit)}';
+      return '≈ ${_groupAmount(_bitcoinText(sats, unit))} ${_bitcoinCode(unit)}';
     }
     final code = _equivalentCode;
     if (code == null) {
@@ -708,25 +1005,103 @@ class _BullAmountInputState extends State<BullAmountInput> {
     final text = sats == null ? null : _fiatText(sats, _price);
     if (text == null) return '≈ — $code';
     // The symbol and currency code carry the equivalent; there is no action on it.
-    return '≈ ${_group(text)} $code';
+    return '≈ ${_groupAmount(text)} $code';
   }
 
-  Widget _numberRow(BuildContext context, String equivalent) {
+  Widget _framedEditor(
+    BuildContext context,
+    String? error, {
+    required bool hasError,
+  }) {
+    final copy = BullUiLocalizations.of(context);
+    final label = widget.label ?? copy.amountField;
+    final style = context.bullType.body.copyWith(
+      fontWeight: FontWeight.w500,
+      color: hasError ? context.bull.error : context.bull.text,
+    );
+    final bitcoin = _fiatCurrency == null;
+    final canPickUnit = widget.showControls && !widget.readOnly && bitcoin;
+    final nextUnit = _unit == BitcoinUnit.sats
+        ? BitcoinUnit.btc
+        : BitcoinUnit.sats;
+    final switchCode = _bitcoinCode(nextUnit);
+    final actions = [
+      if (widget.showControls &&
+          widget.currencies.isNotEmpty &&
+          widget.showCurrencyMenu)
+        _flipButton(context),
+      ?widget.trailingAction,
+    ];
+    return InputFrame.editable(
+      label: label,
+      valueStyle: style,
+      shaded: widget.readOnly,
+      error: error,
+      trailing: actions.isEmpty
+          ? null
+          : Row(mainAxisSize: MainAxisSize.min, children: actions),
+      unit: !widget.showUnit
+          ? null
+          : (
+              value: _shown,
+              text: _unitCode,
+              style: inputUnitStyle(context, style, _unitCode),
+              actionLabel: canPickUnit ? copy.amountCurrency(switchCode) : null,
+              onTap: canPickUnit && (_canChangeRepresentation || _showMax)
+                  ? _toggleUnit
+                  : null,
+            ),
+      editor: (context, decoration) => Semantics(
+        label: '$label $_unitCode',
+        child: TextField(
+          controller: _display,
+          focusNode: _focusNode,
+          readOnly: widget.readOnly,
+          keyboardType: TextInputType.numberWithOptions(
+            decimal: bitcoin
+                ? _unit == BitcoinUnit.btc
+                : (_price?.decimals ?? 0) > 0,
+          ),
+          inputFormatters: [
+            BullAmountInputFormatter(
+              _unitCode,
+              maxDecimals: bitcoin ? _unit.decimals : _price?.decimals,
+              integerGroupingSeparator: _localeGroupingSeparator(context),
+            ),
+          ],
+          textAlignVertical: TextAlignVertical.top,
+          style: style,
+          decoration: decoration.copyWith(
+            hintText: _display.text.isEmpty ? _shown : null,
+            hintStyle: inputHintStyle(context, valueStyle: style),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _numberRow(
+    BuildContext context,
+    String equivalent, {
+    required bool hasError,
+  }) {
     final l10n = BullUiLocalizations.of(context);
+    final boxed = !widget.hero && widget.compact && widget.compactBorder;
+    final digitColor = hasError ? context.bull.error : context.bull.text;
     final base = widget.hero
-        ? context.bullType.heroAmount.copyWith(color: context.bull.text)
-        : (widget.compact
+        ? context.bullType.heroAmount.copyWith(color: digitColor)
+        : (widget.compact || widget.inCard || boxed
                   ? context.bullType.body
-                  : widget.inCard || widget.framed
-                  ? context.bullType.headline
                   : context.bullType.display)
-              .copyWith(fontWeight: FontWeight.w500, color: context.bull.text);
-    // A hero amount keeps its unit at 42 % of the number, in muted ink.
+              .copyWith(fontWeight: FontWeight.w500, color: digitColor);
     TextStyle unitStyleOf(TextStyle style) => widget.hero
         ? context.bullType
               .heroUnit(style)
               .copyWith(color: context.bull.textMuted)
-        : style;
+        : boxed
+        ? inputUnitStyle(context, style, _unitCode)
+        : style.copyWith(color: context.bull.textMuted);
+    final visibleUnit = boxed ? inputUnitText(context, _unitCode) : _unitCode;
     return LayoutBuilder(
       builder: (context, constraints) {
         Size measure(String text, {TextStyle? textStyle}) {
@@ -745,13 +1120,13 @@ class _BullAmountInputState extends State<BullAmountInput> {
         const cursorWidth = 2.0;
         const caretMargin = 1.0 + cursorWidth;
         final number = _shown;
-        const unitPadding = BullSpacing.xs;
+        final unitPadding = boxed ? measure(' ').width : BullSpacing.xs;
         final available = widget.compact
             ? constraints.maxWidth - BullSpacing.xxs
             : constraints.maxWidth - BullSpacing.xs - caretMargin;
         final numberWidth = measure(number).width;
         final unitWidth = widget.showUnit
-            ? measure(_unitCode, textStyle: unitStyleOf(base)).width
+            ? measure(visibleUnit, textStyle: unitStyleOf(base)).width
             : 0.0;
         final needed = numberWidth + unitWidth;
         var scale = constraints.maxWidth.isFinite && needed > 0
@@ -783,15 +1158,27 @@ class _BullAmountInputState extends State<BullAmountInput> {
             : 0.0;
         final fieldInset = fieldWidth - numberSize.width - hintInset;
         final unitStyle = unitStyleOf(style);
-        final labelWidth = measure(_unitCode, textStyle: unitStyle).width;
+        final hintStyle = widget.hero
+            ? style.copyWith(
+                color: context.bull.textMuted,
+                fontStyle: FontStyle.normal,
+              )
+            : inputHintStyle(context, valueStyle: style);
+        final labelWidth = measure(visibleUnit, textStyle: unitStyle).width;
         final unitInset = math.max(
           BullSpacing.xxs,
           (BullSpacing.xxl - labelWidth) / 2,
         );
-        final centerControls = !widget.compact && widget.showControls;
+        final centerControls = !boxed && !widget.compact && widget.showControls;
         return Row(
           mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: widget.showUnit
+          crossAxisAlignment: boxed
+              ? CrossAxisAlignment.baseline
+              : CrossAxisAlignment.center,
+          textBaseline: TextBaseline.alphabetic,
+          mainAxisAlignment: boxed
+              ? MainAxisAlignment.start
+              : widget.showUnit
               ? MainAxisAlignment.center
               : MainAxisAlignment.end,
           children: [
@@ -802,8 +1189,16 @@ class _BullAmountInputState extends State<BullAmountInput> {
             Flexible(
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  minWidth: widget.compact ? BullSpacing.xxl : fieldWidth,
-                  maxWidth: widget.compact ? double.infinity : fieldWidth,
+                  minWidth: boxed
+                      ? fieldWidth
+                      : widget.compact
+                      ? BullSpacing.xxl
+                      : fieldWidth,
+                  maxWidth: boxed
+                      ? fieldWidth
+                      : widget.compact
+                      ? double.infinity
+                      : fieldWidth,
                   minHeight: BullSpacing.xxl,
                 ),
                 child: IntrinsicWidth(
@@ -823,84 +1218,131 @@ class _BullAmountInputState extends State<BullAmountInput> {
                           maxDecimals: _fiatCurrency == null
                               ? _unit.decimals
                               : _price?.decimals,
+                          integerGroupingSeparator: boxed
+                              ? _localeGroupingSeparator(context)
+                              : null,
                         ),
                       ],
                       readOnly: widget.readOnly,
                       style: style,
                       cursorWidth: cursorWidth,
-                      textAlign: widget.compact && widget.showUnit
+                      textAlign: boxed
+                          ? TextAlign.end
+                          : widget.compact && widget.showUnit
                           ? TextAlign.center
                           : TextAlign.end,
                       decoration: InputDecoration(
                         border: InputBorder.none,
                         // This editor shares its surrounding payment surface.
                         // Avoid the filled decorator's extra horizontal inset.
-                        filled: widget.compact ? null : false,
+                        filled: widget.compact && !boxed ? null : false,
                         // A compact row centres its body line in the 48 dp
                         // target, on the same line as its unit.
-                        contentPadding: widget.compact
+                        contentPadding: boxed
+                            ? EdgeInsets.symmetric(vertical: verticalPadding)
+                            : widget.compact
                             ? const EdgeInsets.symmetric(
                                 vertical: BullSpacing.sm,
                               )
                             : EdgeInsets.symmetric(vertical: verticalPadding),
                         isDense: true,
                         hint: Row(
-                          mainAxisAlignment: widget.compact && widget.showUnit
+                          mainAxisAlignment: boxed
+                              ? MainAxisAlignment.end
+                              : widget.compact && widget.showUnit
                               ? MainAxisAlignment.center
                               : MainAxisAlignment.end,
                           crossAxisAlignment: CrossAxisAlignment.baseline,
                           textBaseline: TextBaseline.alphabetic,
                           children: [
-                            Text(
-                              _showMax &&
-                                      (widget.maxLoading ||
-                                          widget.maxAmountSat == null)
-                                  ? '—'
-                                  : '0',
-                              style: style.copyWith(
-                                color: context.bull.textMuted,
+                            ExcludeSemantics(
+                              child: Text(
+                                _showMax &&
+                                        (widget.maxLoading ||
+                                            widget.maxAmountSat == null)
+                                    ? '—'
+                                    : '0',
+                                style: hintStyle,
                               ),
                             ),
-                            if (!widget.compact) SizedBox(width: hintInset),
+                            if (!widget.compact || boxed)
+                              SizedBox(width: hintInset),
                           ],
                         ),
-                        hintStyle: style.copyWith(
-                          color: context.bull.textMuted,
-                        ),
+                        hintStyle: hintStyle,
                       ),
                     ),
                   ),
                 ),
               ),
             ),
+            if (widget.showUnit && boxed)
+              SizedBox(width: measure(' ', textStyle: style).width),
             if (!widget.showControls && widget.showUnit)
               Text(
-                _unitCode,
-                style: context.bullType.body.copyWith(
-                  color: context.bull.textMuted,
-                ),
+                visibleUnit,
+                semanticsLabel: boxed ? _unitCode : null,
+                style: boxed
+                    ? unitStyle
+                    : context.bullType.body.copyWith(
+                        color: context.bull.textMuted,
+                      ),
               ),
             if (widget.showControls && _fiatCurrency == null) ...[
               BullAmountUnitToggle(
-                text: _unitCode,
+                text: visibleUnit,
                 unit: _unit,
                 semanticValue: '$number $_unitCode $equivalent',
                 onPressed: _canChangeRepresentation || _showMax
                     ? _toggleUnit
                     : null,
                 style: unitStyle,
+                child: boxed
+                    ? ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minWidth: BullSizes.touchTarget,
+                        ),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          widthFactor: 1,
+                          child: Text(visibleUnit, style: unitStyle),
+                        ),
+                      )
+                    : null,
               ),
             ] else if (widget.showControls)
               TextButton(
-                onPressed: () => _openMenu(),
+                onPressed: boxed && widget.readOnly ? null : _openMenu,
                 style: TextButton.styleFrom(
                   minimumSize: const Size(BullSpacing.xxl, BullSpacing.xxl),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: BullSpacing.xxs,
-                  ),
+                  alignment: boxed
+                      ? AlignmentDirectional.centerStart
+                      : Alignment.center,
+                  padding: boxed
+                      ? EdgeInsets.zero
+                      : const EdgeInsets.symmetric(horizontal: BullSpacing.xxs),
                   foregroundColor: context.bull.text,
                 ),
-                child: Text(_unitCode, style: unitStyle),
+                child: boxed && !widget.showCurrencyMenu
+                    ? Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            visibleUnit,
+                            style: unitStyle,
+                            semanticsLabel: _unitCode,
+                          ),
+                          inputChoiceIndicator(
+                            context,
+                            enabled: !widget.readOnly,
+                          ),
+                        ],
+                      )
+                    : Text(
+                        visibleUnit,
+                        style: unitStyle,
+                        semanticsLabel: boxed ? _unitCode : null,
+                      ),
               ),
             // Keep the visible number/unit pair centred without shrinking the
             // editor's 48 dp pointer and semantics target for a short number.
@@ -920,11 +1362,52 @@ class _BullAmountInputState extends State<BullAmountInput> {
     final error = _missingPrice && !_priceLoading
         ? l10n.amountPriceUnavailable
         : widget.error;
+    final inError = error != null || widget.hasError;
+    final boxed =
+        !widget.hero &&
+        (widget.framed || widget.compact && widget.compactBorder);
     final amount = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.compact)
+        if (boxed && widget.framed)
+          KnownIntrinsicHeight(
+            height: BullSizes.input,
+            child: _framedEditor(context, error, hasError: inError),
+          )
+        else if (boxed)
+          ListenableBuilder(
+            listenable: _focusNode,
+            builder: (context, _) => InputFrame(
+              label: l10n.amountField,
+              shaded: widget.readOnly,
+              focused: _focusNode.hasFocus,
+              hasMutedValue: true,
+              error: error,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _numberRow(context, equivalent, hasError: inError),
+                  ),
+                  if (widget.showControls &&
+                      widget.currencies.isNotEmpty &&
+                      widget.showCurrencyMenu)
+                    BullFieldAction(
+                      label: l10n.amountCurrency(
+                        _fiatCurrency ?? l10n.amountBitcoin,
+                      ),
+                      onPressed: widget.readOnly ? null : _openMenu,
+                      decorateChild: false,
+                      child: inputChoiceIndicator(
+                        context,
+                        enabled: !widget.readOnly,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          )
+        else if (widget.compact)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: BullSpacing.xs),
             decoration: widget.compactBorder
@@ -938,7 +1421,9 @@ class _BullAmountInputState extends State<BullAmountInput> {
                 : null,
             child: Row(
               children: [
-                Expanded(child: _numberRow(context, equivalent)),
+                Expanded(
+                  child: _numberRow(context, equivalent, hasError: inError),
+                ),
                 if (widget.showControls && widget.currencies.isNotEmpty)
                   BullFieldAction(
                     label: l10n.amountCurrency(
@@ -951,11 +1436,12 @@ class _BullAmountInputState extends State<BullAmountInput> {
             ),
           )
         else if (widget.hero)
-          // The number keeps the middle; the flip sits on the right edge.
           Row(
             children: [
               const SizedBox(width: BullSpacing.xxl + 4),
-              Expanded(child: _numberRow(context, equivalent)),
+              Expanded(
+                child: _numberRow(context, equivalent, hasError: inError),
+              ),
               const SizedBox(width: BullSpacing.xxl + 4),
             ],
           )
@@ -963,7 +1449,9 @@ class _BullAmountInputState extends State<BullAmountInput> {
           Row(
             children: [
               if (widget.showControls) const SizedBox(width: BullSpacing.xxl),
-              Expanded(child: _numberRow(context, equivalent)),
+              Expanded(
+                child: _numberRow(context, equivalent, hasError: inError),
+              ),
               if (widget.showControls &&
                   (widget.currencies.isEmpty || !widget.showCurrencyMenu))
                 const SizedBox(width: BullSpacing.xxl),
@@ -979,9 +1467,18 @@ class _BullAmountInputState extends State<BullAmountInput> {
                 ),
             ],
           ),
-        if (!widget.compact) const SizedBox(height: BullSpacing.xxs),
-        if (widget.hero || !widget.showCurrencyMenu)
-          Center(child: _heroEquivalent(context, equivalent))
+        if (!widget.compact && (!widget.framed || equivalent.isNotEmpty))
+          const SizedBox(height: BullSpacing.xxs),
+        if (equivalent.isEmpty &&
+            (widget.framed || widget.compact || widget.inCard))
+          const SizedBox.shrink()
+        else if (!widget.hero && (boxed || widget.inCard))
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: _equivalentLine(context, equivalent, boxed: true),
+          )
+        else if (widget.hero || !widget.showCurrencyMenu)
+          Center(child: _equivalentLine(context, equivalent))
         else if (!widget.compact)
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -990,13 +1487,10 @@ class _BullAmountInputState extends State<BullAmountInput> {
               Flexible(
                 child: Text(
                   equivalent,
-                  style:
-                      (widget.hero
-                              ? context.bullType.body
-                              : context.bullType.label.copyWith(
-                                  fontWeight: FontWeight.w500,
-                                ))
-                          .copyWith(color: context.bull.textMuted),
+                  style: context.bullType.label.copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: context.bull.textMuted,
+                  ),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -1034,30 +1528,18 @@ class _BullAmountInputState extends State<BullAmountInput> {
             alignment: Alignment.center,
             children: [
               amount,
-              PositionedDirectional(end: 0, child: _flipButton(context)),
+              PositionedDirectional(end: 0, child: _heroFlipButton(context)),
             ],
-          )
-        : widget.framed
-        ? Container(
-            padding: const EdgeInsets.all(BullSpacing.xs),
-            decoration: BoxDecoration(
-              color: context.bull.cardBackground,
-              border: Border.all(color: context.bull.border),
-              borderRadius: BorderRadius.circular(context.bullShapes.input),
-            ),
-            child: amount,
           )
         : amount;
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      label: l10n.amountField,
-      value: '$_shown $_unitCode $equivalent',
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!widget.framed) ...[
+          if (!boxed) ...[
             if ((!widget.compact && !widget.inCard && !widget.hero) ||
                 error != null)
               ExcludeSemantics(
@@ -1085,19 +1567,6 @@ class _BullAmountInputState extends State<BullAmountInput> {
               const SizedBox(height: BullSpacing.xs),
           ],
           content,
-          if (widget.framed && error != null) ...[
-            const SizedBox(height: BullSpacing.xxs),
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                error,
-                style: context.bullType.label.copyWith(
-                  fontWeight: FontWeight.w400,
-                  color: context.bull.error,
-                ),
-              ),
-            ),
-          ],
         ],
       ),
     );

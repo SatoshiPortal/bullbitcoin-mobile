@@ -1,7 +1,6 @@
-import 'dart:ui' show SemanticsAction;
-
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
@@ -9,7 +8,83 @@ import 'package:primitives/primitives.dart';
 void main() {
   final quotedAt = DateTime.utc(2026, 11, 19, 14, 32);
 
-  testWidgets('the hero currency link is a 48 dp tap target', (tester) async {
+  testWidgets(
+    'a read-only hero changes the displayed unit without editing its amount',
+    (tester) async {
+      final controller = TextEditingController(text: '42');
+      addTearDown(controller.dispose);
+      final written = <BitcoinUnit>[];
+      final entries = <BullAmountInputValue>[];
+      final amountChanges = <String>[];
+      controller.addListener(() => amountChanges.add(controller.text));
+      await tester.pumpWidget(
+        wrapWithTheme(
+          BullAmountScope(
+            snapshot: const BullAmountSnapshot(
+              unit: BitcoinUnit.sats,
+              hideAmounts: false,
+              isReady: true,
+            ),
+            writeUnit: (unit) async {
+              written.add(unit);
+              return true;
+            },
+            child: BullAmountInput(
+              amountController: controller,
+              canonicalUnit: BitcoinUnit.sats,
+              hero: true,
+              readOnly: true,
+              onEntryChanged: entries.add,
+            ),
+          ),
+        ),
+      );
+      final unit = find.byType(BullAmountUnitToggle);
+      final editor = find.byType(EditableText);
+      expect(tester.widget<EditableText>(editor).readOnly, isTrue);
+      expect(tester.widget<EditableText>(editor).controller.text, '42');
+      entries.clear(); // Ignore initial synchronization with the controller.
+      await tester.tap(unit);
+      await tester.pumpAndSettle();
+      expect(written, isEmpty);
+      expect(tester.widget<EditableText>(editor).controller.text, '0.00000042');
+      expect(entries.single.sats, BigInt.from(42));
+      expect(entries.single.isEdit, isFalse);
+      await tester.longPress(unit);
+      await tester.pumpAndSettle();
+      // Long press switches the shared preference to the opposite of the
+      // currently displayed unit.
+      expect(written, [BitcoinUnit.sats]);
+      expect(controller.text, '42');
+      expect(amountChanges, isEmpty);
+      expect(
+        entries.every(
+          (entry) => !entry.isEdit && entry.sats == BigInt.from(42),
+        ),
+        isTrue,
+      );
+    },
+  );
+
+  testWidgets('hero sats still reject a grouped edit', (tester) async {
+    final controller = TextEditingController(text: '42');
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      wrapWithTheme(
+        BullAmountInput(
+          canonicalUnit: BitcoinUnit.sats,
+          amountController: controller,
+          hero: true,
+        ),
+      ),
+    );
+    await tester.enterText(find.byType(EditableText), '12,345');
+    expect(controller.text, '42');
+  });
+
+  testWidgets('the hero amount currency link is a 48 dp tap target', (
+    tester,
+  ) async {
     final canonical = TextEditingController(text: '25000');
     addTearDown(canonical.dispose);
     await tester.pumpWidget(
@@ -76,7 +151,6 @@ void main() {
           amountController: canonical,
           focusNode: focus,
           inCard: true,
-          framed: true,
         ),
       ),
     );
@@ -95,7 +169,7 @@ void main() {
     final before = numberRow();
     final trailingBefore = edgeWidth(before.children.last);
     tester.testTextInput.log.clear();
-    tester.testTextInput.enterText('12');
+    tester.testTextInput.enterText('123456');
     await tester.pump();
     final after = numberRow();
     final leadingAfter = edgeWidth(after.children.first);
@@ -103,7 +177,7 @@ void main() {
 
     expect(trailingBefore, greaterThan(0));
     expect(leadingAfter, greaterThan(0));
-    expect(canonical.text, '12');
+    expect(canonical.text, '123456');
     expect(tester.state<EditableTextState>(editor), same(initialState));
     expect(focus.hasFocus, isTrue);
     expect(tester.testTextInput.hasAnyClients, isTrue);
@@ -564,9 +638,18 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final number = tester.getCenter(find.byType(EditableText));
-    final unit = tester.getCenter(find.text('sats'));
-    expect((number.dy - unit.dy).abs(), lessThan(4));
+    double baseline(RenderBox box) {
+      final offset = box.getDryBaseline(
+        BoxConstraints.tight(box.size),
+        TextBaseline.alphabetic,
+      );
+      if (offset == null) throw StateError('Expected an alphabetic baseline');
+      return box.localToGlobal(Offset(0, offset)).dy;
+    }
+
+    final number = tester.state<EditableTextState>(find.byType(EditableText));
+    final unit = tester.renderObject<RenderBox>(find.text('SATS'));
+    expect(baseline(number.renderEditable), closeTo(baseline(unit), 1));
   });
 
   testWidgets('in a card the error line takes room only with an error', (
@@ -611,6 +694,7 @@ void main() {
               canonicalUnit: BitcoinUnit.sats,
               amountController: canonical,
               compact: true,
+              compactBorder: false,
               showControls: false,
               showUnit: false,
             ),

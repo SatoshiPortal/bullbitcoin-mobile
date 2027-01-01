@@ -1,4 +1,5 @@
-import 'package:bull_ui/bull_ui.dart' show bullUiLocalizationsDelegates;
+import 'package:bull_ui/bull_ui.dart'
+    show BullButton, BullSpacing, bullUiLocalizationsDelegates;
 import 'package:signers_pages/signers_pages.dart';
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,4 +51,34 @@ void main() {
       ]);
     });
   }
+
+  testWidgets('ShowPsbtPage pins primary action at viewport bottom', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 320);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: const [
+          SignersLocalizations.delegate,
+          ...bullUiLocalizationsDelegates,
+        ],
+        theme: testBullThemeData(Brightness.light),
+        home: ShowPsbtPage(
+          onDone: () {},
+          qrBuilder: (_, _) => const SizedBox(height: 400, width: 300),
+          onNfc: () {},
+          onInstructions: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final doneButton = find.byType(BullButton).last;
+    final bottom = tester.getBottomLeft(doneButton).dy;
+    expect(bottom, greaterThanOrEqualTo(320 - BullSpacing.lg - 8));
+    expect(bottom, lessThanOrEqualTo(320));
+  });
 }

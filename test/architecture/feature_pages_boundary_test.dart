@@ -13,6 +13,7 @@ const kAllowedCrossPagesEdges = <String, Set<String>>{
   'backup_metadata_pages': {'transactions_pages'},
   'coins_pages': {'overview_pages'},
   'exchange_pages': {'overview_pages'},
+  'send_pages': {'fees_pages'},
   'silent_pages': {'coins_pages', 'overview_pages', 'transactions_pages'},
   'wallet_import_pages': {'scanning_pages'},
 };

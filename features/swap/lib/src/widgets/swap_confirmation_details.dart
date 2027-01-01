@@ -200,9 +200,7 @@ class SwapConfirmationDetails extends StatelessWidget {
                             constraints: const BoxConstraints(minHeight: 48),
                             child: AddressViewer(
                               externalAddress,
-                              style: context.bullType.body.copyWith(
-                                color: context.appColors.text,
-                              ),
+                              style: context.bullType.body,
                             ),
                           ),
                         ),

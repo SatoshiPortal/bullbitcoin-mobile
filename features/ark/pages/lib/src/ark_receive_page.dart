@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:bull_ui/bull_ui.dart';
+import 'package:flutter/widgets.dart' show KeyedSubtree;
 import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 import 'ark_fiat.dart';
@@ -9,6 +12,7 @@ import 'ark_review_facts.dart';
 class ArkReceiveAmountField extends StatefulWidget {
   final String input;
   final bool readOnly;
+  final bool hasError;
   final ArkFiat? equivalent;
   final ValueChanged<String> onAmountChanged;
 
@@ -16,6 +20,7 @@ class ArkReceiveAmountField extends StatefulWidget {
     super.key,
     required this.input,
     required this.readOnly,
+    this.hasError = false,
     required this.equivalent,
     required this.onAmountChanged,
   });
@@ -45,13 +50,15 @@ class _ArkReceiveAmountFieldState extends State<ArkReceiveAmountField> {
 
   @override
   Widget build(BuildContext context) => BullAmountInput(
+    hero: true,
     canonicalUnit: BitcoinUnit.sats,
     amountController: _controller,
-    framed: true,
     readOnly: widget.readOnly,
-    amountEquivalent: widget.equivalent?.text(context, approximate: true) ?? '',
-    onEntryChanged: (entry) =>
-        widget.onAmountChanged(entry.sats?.toString() ?? ''),
+    hasError: widget.hasError,
+    amountEquivalent: widget.equivalent?.text(context) ?? '',
+    onEntryChanged: (entry) {
+      if (entry.isEdit) widget.onAmountChanged(entry.sats?.toString() ?? '');
+    },
   );
 }
 
@@ -114,8 +121,15 @@ class ArkReceivePage extends StatelessWidget {
     };
     final hasFacts =
         data.feeSats != null || data.netSats != null || data.expiresAt != null;
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final showAmount = data.lightning && destination == null;
+    final input = amountInput;
+    final field = showAmount && input != null
+        ? KeyedSubtree(key: const ValueKey('ark-receive-amount'), child: input)
+        : null;
     return BullScaffold(
       backgroundColor: context.bull.background,
+      resizeToAvoidBottomInset: true,
       body: SafeArea(
         child: Column(
           children: [
@@ -147,131 +161,131 @@ class ArkReceivePage extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  BullSpacing.md,
-                  BullSpacing.lg,
-                  BullSpacing.md,
-                  BullSpacing.md,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // An invoice needs its amount first.
-                    if (data.lightning && data.destination == null) ...[
-                      // The app's Lightning amount: its label, then the
-                      // framed amount input with its fiat equivalent.
-                      Text(loc.arkAmountLabel, style: context.bullType.body),
-                      const Gap(6),
-                      ?amountInput,
-                      const Gap(BullSpacing.md),
-                    ],
-                    // Refused: why, in red, as the app shows it.
-                    if (data.failure case final failure?) ...[
-                      BullText(
-                        failure.text(context),
-                        role: BullTextRole.body,
-                        fontWeight: FontWeight.w500,
-                        color: context.bull.error,
-                        textAlign: TextAlign.center,
-                        maxLines: 5,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final padding = EdgeInsets.fromLTRB(
+                    BullSpacing.md,
+                    keyboard ? BullSpacing.xs : BullSpacing.lg,
+                    BullSpacing.md,
+                    keyboard ? BullSpacing.xs : BullSpacing.md,
+                  );
+                  return SingleChildScrollView(
+                    reverse: keyboard && showAmount,
+                    padding: padding,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight.isFinite
+                            ? math.max(
+                                0,
+                                constraints.maxHeight - padding.vertical,
+                              )
+                            : 0,
                       ),
-                      const Gap(BullSpacing.md),
-                    ],
-                    // The QR, or its shimmer while the request is made.
-                    if (data.destination != null || data.loading)
-                      // The QR spans the content width.
-                      LayoutBuilder(
-                        builder: (context, constraints) {
-                          final side = constraints.maxWidth;
-                          return destination == null
-                              ? BullShimmerBox(width: side, height: side)
-                              : SizedBox.square(
-                                  key: const ValueKey('ark-receive-qr'),
-                                  dimension: side,
-                                  child: BullQrCode(
-                                    data: destination,
-                                    size: side,
-                                    semanticsLabel: qrLabel,
-                                    errorBuilder: (context) => Center(
-                                      child: BullText(
-                                        loc.arkUnavailable,
-                                        role: BullTextRole.body,
-                                        color: context.bull.error,
-                                        textAlign: TextAlign.center,
-                                      ),
-                                    ),
-                                  ),
-                                );
-                        },
-                      ),
-                    if (data.destination case final destination?) ...[
-                      const Gap(BullSpacing.md),
-                      // As Receive: one line under the QR, a tap opens the whole value, a long press copies it.
-                      BullTextLink(
-                        oneLine: true,
-                        textAlign: TextAlign.center,
-                        text: destination,
-                        semanticsLabel: '$destinationLabel: $destination',
-                        copyValue: destination,
-                        copiedMessage: loc.arkCopied,
-                        onLongPressHint: loc.arkCopy,
-                        onTap: () => BullIdentifierSheet.show(
-                          context,
-                          title: destinationLabel,
-                          value: destination,
-                          copyLabel: loc.arkCopy,
-                          copiedMessage: loc.arkCopied,
-                        ),
-                      ),
-                      if (hasFacts) ...[
-                        const Gap(BullSpacing.md),
-                        ArkReviewFacts(
-                          children: [
-                            if (data.feeSats case final fee?)
-                              ArkReviewFact(
-                                label: loc.arkFeeInSats,
-                                value: data.hidden
-                                    ? loc.arkHiddenAmount
-                                    : fee.toString(),
-                              ),
-                            if (data.netSats case final net?)
-                              ArkReviewFact(
-                                label: loc.arkNetInSats,
-                                value: data.hidden
-                                    ? loc.arkHiddenAmount
-                                    : net.toString(),
-                                detail: switch (data.netFiat) {
-                                  final fiat? when !data.hidden => fiat.text(
-                                    context,
-                                    approximate: true,
-                                  ),
-                                  _ => null,
-                                },
-                              ),
-                            if (data.expiresAt case final expiry?)
-                              ArkReviewFact(
-                                label: loc.arkInvoiceExpires,
-                                value: expiry.toLocal().toString(),
-                              ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: showAmount && !data.loading
+                            ? MainAxisAlignment.center
+                            : MainAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // An invoice needs its amount first.
+                          if (!keyboard && field != null) ...[
+                            field,
+                            const Gap(BullSpacing.md),
                           ],
-                        ),
-                      ],
-                    ],
-                  ],
-                ),
+                          // Refused: why, in red, as the app shows it.
+                          if (data.failure case final failure?) ...[
+                            BullText(
+                              failure.text(context),
+                              role: BullTextRole.body,
+                              fontWeight: FontWeight.w500,
+                              color: context.bull.error,
+                              textAlign: TextAlign.center,
+                              maxLines: 5,
+                            ),
+                            const Gap(BullSpacing.md),
+                          ],
+                          // The QR, or its shimmer while the request is made.
+                          if (data.destination != null || data.loading)
+                            // The QR spans the content width.
+                            LayoutBuilder(
+                              builder: (context, constraints) {
+                                final side = constraints.maxWidth;
+                                return destination == null
+                                    ? BullShimmerBox(width: side, height: side)
+                                    : SizedBox.square(
+                                        key: const ValueKey('ark-receive-qr'),
+                                        dimension: side,
+                                        child: BullQrCode(
+                                          data: destination,
+                                          size: side,
+                                          semanticsLabel: qrLabel,
+                                          errorBuilder: (context) => Center(
+                                            child: BullText(
+                                              loc.arkUnavailable,
+                                              role: BullTextRole.body,
+                                              color: context.bull.error,
+                                              textAlign: TextAlign.center,
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                              },
+                            ),
+                          if (data.destination case final destination?) ...[
+                            const Gap(BullSpacing.md),
+                            // As Receive: one line under the QR, a tap opens the whole value, a long press copies it.
+                            BullValueLink(
+                              textAlign: TextAlign.center,
+                              value: destination,
+                              semanticsLabel: destinationLabel,
+                              copiedMessage: loc.arkCopied,
+                              copyLabel: loc.arkCopy,
+                            ),
+                            if (hasFacts) ...[
+                              const Gap(BullSpacing.md),
+                              ArkReviewFacts(
+                                children: [
+                                  if (data.feeSats case final fee?)
+                                    ArkReviewFact(
+                                      label: loc.arkFeeInSats,
+                                      value: data.hidden
+                                          ? loc.arkHiddenAmount
+                                          : fee.toString(),
+                                    ),
+                                  if (data.netSats case final net?)
+                                    ArkReviewFact(
+                                      label: loc.arkNetInSats,
+                                      value: data.hidden
+                                          ? loc.arkHiddenAmount
+                                          : net.toString(),
+                                      detail: switch (data.netFiat) {
+                                        final fiat? when !data.hidden =>
+                                          fiat.text(context, approximate: true),
+                                        _ => null,
+                                      },
+                                    ),
+                                  if (data.expiresAt case final expiry?)
+                                    ArkReviewFact(
+                                      label: loc.arkInvoiceExpires,
+                                      value: expiry.toLocal().toString(),
+                                    ),
+                                ],
+                              ),
+                            ],
+                          ],
+                          if (keyboard && field != null) field,
+                        ],
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
             // Lightning only: the invoice is made once its amount is typed.
-            if (data.lightning && data.destination == null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  BullSpacing.md,
-                  BullSpacing.sm,
-                  BullSpacing.md,
-                  BullSpacing.md,
-                ),
-                child: BullButton.primary(
+            if (showAmount)
+              BullPinnedActions.bar(
+                actions: BullButton.primary(
                   label: loc.arkGenerate,
                   onPressed: onGenerate,
                 ),

@@ -20,7 +20,6 @@ class SwapBalanceRow extends StatelessWidget {
     final maxAmountSat = context.select(
       (TransferBloc bloc) => bloc.state.maxAmountSat,
     );
-
     return SwapAvailableBalance(
       unit: bitcoinUnit,
       sats: fromWallet?.balanceSat?.toInt(),

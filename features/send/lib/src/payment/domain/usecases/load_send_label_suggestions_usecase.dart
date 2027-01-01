@@ -6,7 +6,10 @@ class LoadSendLabelSuggestionsUsecase {
   LoadSendLabelSuggestionsUsecase(this._labels);
 
   Future<Set<String>> execute() async => (await _labels.suggestions()).fold(
-    (suggestions) => suggestions,
+    (suggestions) => {
+      for (final label in suggestions)
+        if (!LabelSystem.isSystemLabel(label)) label,
+    },
     (_) => const <String>{},
   );
 }

@@ -3,10 +3,12 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:bitcoin_price_pages/bitcoin_price_pages.dart'
     show WalletFiatAmount;
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:primitives/primitives.dart' show FormatAmount;
 
 /// Displays a fiat amount with the caller's amount-privacy preference.
 class FiatAmountText extends StatelessWidget {
   final String? formattedAmount;
+  final String? currencyCode;
   final int? _sats;
   final bool hideAmounts;
   final TextStyle? style;
@@ -19,6 +21,7 @@ class FiatAmountText extends StatelessWidget {
   const FiatAmountText({
     super.key,
     required this.formattedAmount,
+    this.currencyCode,
     required this.hideAmounts,
     this.style,
     this.color,
@@ -35,21 +38,36 @@ class FiatAmountText extends StatelessWidget {
     this.textAlign,
     this.amountOnly = false,
   }) : _sats = sats,
-       formattedAmount = null;
+       formattedAmount = null,
+       currencyCode = null;
 
   @override
   Widget build(BuildContext context) {
     final sats = _sats;
-    final amount = sats == null
-        ? formattedAmount
+    final quote = sats == null
+        ? (amount: formattedAmount, currency: currencyCode)
         : context.select(
-            (BitcoinPriceBloc bloc) => bloc.state.calculateFiatPrice(
-              sats,
-              amountOnlyLocale: amountOnly ? bullDateLocale(context) : null,
-            ),
+            (BitcoinPriceBloc bloc) => amountOnly
+                ? (
+                    amount: bloc.state.calculateFiatPrice(
+                      sats,
+                      amountOnlyLocale: bullDateLocale(context),
+                    ),
+                    currency: null,
+                  )
+                : (
+                    amount: FormatAmount.listedFiatMagnitude(
+                      sats,
+                      rate: bloc.state.bitcoinPrice,
+                    ),
+                    currency: bloc.state.currency,
+                  ),
           );
     return WalletFiatAmount(
-      formattedAmount: amount,
+      formattedAmount: !amountOnly && sats != null && quote.currency == null
+          ? null
+          : quote.amount,
+      currencyCode: quote.currency,
       hideAmounts: hideAmounts,
       style: style,
       color: color,

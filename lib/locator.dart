@@ -657,7 +657,7 @@ class AppLocator {
             initialMessage: draft,
           ),
           shareIdentifier: BullIdentifierShare.share,
-          watchFiatAmount: BitcoinPriceFeature.watchFiatAmount,
+          watchFiatQuote: BitcoinPriceFeature.watchFiatQuote,
           accelerateWalletTransaction: (context, transaction) =>
               ReplaceByFee.openForTransaction(
                 context,
@@ -668,7 +668,7 @@ class AppLocator {
                 vsize: transaction.vsize,
               ),
           addressViewer: (address, {required style, required color}) =>
-              AddressViewer(address, style: style, color: color),
+              AddressViewer(address, style: style),
           orderSwapUnderReview: (orderSwap) =>
               OrderSwapUnderReviewCard(orderSwap: orderSwap),
         ),

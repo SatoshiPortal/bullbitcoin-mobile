@@ -90,7 +90,7 @@ void main() {
   testWidgets('a zero fee is shown without a sign', (tester) async {
     await mountArk(tester, _page(miner: 0, ark: 0, debit: 10000));
     expect(find.textContaining('−0'), findsNothing);
-    expect(find.text('0 sats'), findsOneWidget);
+    expect(find.text('0 SATS', findRichText: true), findsOneWidget);
   });
 
   for (final locale in arkAmountLocales) {
@@ -101,7 +101,7 @@ void main() {
         locale: locale,
       );
       final grouped = arkExpectedGrouping(locale, 1235107);
-      expect(find.textContaining(grouped), findsOneWidget);
+      expect(find.textContaining(grouped, findRichText: true), findsOneWidget);
     });
   }
 
@@ -123,7 +123,7 @@ void main() {
       (hero.amount, hero.unit, hero.sign),
       ('10,000', 'sats', BullAmountSign.credit),
     );
-    expect(find.text('−540 sats'), findsOneWidget);
+    expect(find.text('−540 SATS', findRichText: true), findsOneWidget);
     expect(find.bySemanticsLabel('Confirm'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Confirm'));
     expect(actions, 1);

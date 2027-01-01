@@ -70,7 +70,7 @@ void main() {
     var continued = false;
     await tester.pumpWidget(page());
     // Before a recipient there is only To: no amount and no wallet.
-    expect(find.text('TO'), findsOneWidget);
+    expect(find.text('TO'), findsNothing);
     expect(find.text('FROM'), findsNothing);
     final editor = find.byType(BullAmountInput);
     expect(editor, findsNothing);
@@ -83,9 +83,13 @@ void main() {
         summary: 'bc1qaqccyl',
       ),
     );
-    // Prototype `s-amount`: a "To …" line replaces the recipient field.
+    // The checked recipient replaces the editable destination as plain text (R12).
     expect(find.text('Recipient editor'), findsNothing);
+    expect(find.byType(BullCopyField), findsNothing);
     expect(find.text('TO'), findsNothing);
+    final recipient = find.bySemanticsLabel('To bc1qaqccyl');
+    expect(recipient, findsOneWidget);
+    expect(find.text('To bc1qaqccyl', findRichText: true), findsOneWidget);
     expect(editor, findsOneWidget);
     // Max is a link after the balance, under the amount.
     final maxAction = find.ancestor(
@@ -98,11 +102,10 @@ void main() {
       greaterThan(tester.getBottomLeft(editor).dy),
     );
     // To, then the amount, then the paying wallet.
+    expect(find.text('From · Bitcoin'), findsOneWidget);
     expect(
       tester.getTopLeft(editor).dy,
-      greaterThan(
-        tester.getBottomLeft(find.bySemanticsLabel('To bc1qaqccyl')).dy,
-      ),
+      greaterThan(tester.getBottomLeft(recipient).dy),
     );
     expect(
       tester.getTopLeft(find.text('Wallet picker')).dy,

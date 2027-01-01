@@ -59,6 +59,7 @@ void main() {
                 buildField: ({
                   required type,
                   required value,
+                  required label,
                   required hint,
                   required enabled,
                   required onChanged,

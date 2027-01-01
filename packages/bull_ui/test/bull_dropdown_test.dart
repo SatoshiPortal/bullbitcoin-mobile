@@ -268,7 +268,7 @@ void main() {
     );
     final label = tester.getRect(find.text('Secure Bitcoin'));
     final detail = tester.getRect(find.text('10,429 sats'));
-    final chevron = tester.getRect(find.byType(BullFieldAction));
+    final chevron = tester.getRect(find.byIcon(Icons.expand_more));
     expect(detail.left, greaterThan(label.left));
     expect(detail.right, lessThan(chevron.left));
   });

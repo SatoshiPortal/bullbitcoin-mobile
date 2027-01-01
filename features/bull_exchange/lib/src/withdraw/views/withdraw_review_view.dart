@@ -74,7 +74,7 @@ class WithdrawReviewView extends StatelessWidget {
       ConfirmSessionEnded() ||
       ConfirmLeft() => context.loc.withdrawConfirmButton,
     };
-    final amount = FormatAmount.fiat(order.payoutAmount, order.payoutCurrency);
+    final amount = FormatAmount.fiatMagnitude(order.payoutAmount);
     // Prototype `ex-withdraw-review`: the amount to the bank, the account
     // and the action naming the amount.
     return ExchangeWithdrawalReviewPage(

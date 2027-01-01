@@ -511,10 +511,16 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(
-        find.text('Unknown entry "no-such-entry" — showing the default entry.'),
-        findsOneWidget,
+      final note = find.text(
+        'Unknown entry "no-such-entry" — showing the default entry.',
       );
+      expect(note, findsOneWidget);
+      final row = find.ancestor(of: note, matching: find.byType(Row)).first;
+      expect(
+        find.descendant(of: row, matching: find.byIcon(Icons.info_outline)),
+        findsNothing,
+      );
+      expect(tester.getTopLeft(note).dx, tester.getTopLeft(row).dx);
 
       await tester.tap(find.byTooltip('Dismiss'));
       await tester.pump();

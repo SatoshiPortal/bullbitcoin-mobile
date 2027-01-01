@@ -146,13 +146,11 @@ class ArkVtxosPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          BullText(
-            arkObservedSatsText(
-              context,
-              summary.totalSats,
-              hidden: data.hidden,
-            ),
-            role: BullTextRole.display,
+          arkObservedSatsWidget(
+            context,
+            summary.totalSats,
+            hidden: data.hidden,
+            style: context.bullType.display,
           ),
           const Gap(BullSpacing.xxs),
           BullText(
@@ -199,10 +197,13 @@ class ArkVtxosPage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      BullText(
-                        amount,
-                        role: BullTextRole.body,
-                        fontWeight: FontWeight.w600,
+                      arkObservedSatsWidget(
+                        context,
+                        row.sats,
+                        hidden: data.hidden,
+                        style: context.bullType.body.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       const Gap(BullSpacing.xxs),
                       Row(

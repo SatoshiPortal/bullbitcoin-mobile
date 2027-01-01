@@ -123,7 +123,14 @@ void main() {
           tester.getTopLeft(error).dy,
           greaterThan(tester.getBottomLeft(recipient).dy),
         );
-        expect(find.text(loc.sendLightningInvoiceAmount(100)), findsOneWidget);
+        expect(
+          find.text(
+            loc
+                .sendAmountViaNetworkTo(100, loc.transactionNetworkLightning)
+                .toUpperCase(),
+          ),
+          findsOneWidget,
+        );
         expect(tester.getRect(next), initialFooter);
         expect(tester.widget<BullButton>(next).disabled, isTrue);
 
@@ -134,13 +141,27 @@ void main() {
 
         publish(state.copyWith(step: SendStep.address));
         await tester.pumpAndSettle();
-        final clearLabel = tester
-            .widget<BullPaymentDestinationInput>(recipient)
-            .clearLabel;
-        await tester.tap(find.bySemanticsLabel(clearLabel));
+        expect(find.text(loc.silentClearButton), findsNothing);
+        await tester.tap(
+          find.descendant(of: recipient, matching: find.byType(BullValueLink)),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.descendant(
+            of: find.byType(BullValueSheet),
+            matching: find.text(loc.silentClearButton),
+          ),
+        );
         await tester.pumpAndSettle();
         expect(error, findsNothing);
-        expect(find.text(loc.sendLightningInvoiceAmount(100)), findsNothing);
+        expect(
+          find.text(
+            loc
+                .sendAmountViaNetworkTo(100, loc.transactionNetworkLightning)
+                .toUpperCase(),
+          ),
+          findsNothing,
+        );
       });
     }
   }

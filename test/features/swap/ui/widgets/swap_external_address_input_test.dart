@@ -8,37 +8,55 @@ import 'package:address_view/payment_destination.dart';
 import 'package:bb_mobile/localizations.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullButton, bullUiLocalizationsDelegate;
+    show BullValueLink, bullUiLocalizationsDelegate;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:primitives/primitives.dart' show LiquidNetwork;
+import 'package:secrets/secrets.dart' show WalletSigner;
+import 'package:secrets/testing.dart' show walletRegistrationForTesting;
 
 class _Transfer extends MockBloc<TransferEvent, TransferState>
     implements TransferBloc {}
 
-Future<void> _pumpInput(WidgetTester tester, TransferBloc bloc) =>
-    tester.pumpWidget(
-      BlocProvider<TransferBloc>.value(
-        value: bloc,
-        child: MaterialApp(
-          theme: AppTheme.themeData(AppThemeType.light),
-          locale: const Locale('en'),
-          localizationsDelegates: [
-            ...appLocalizationsDelegates,
-            bullUiLocalizationsDelegate,
-          ],
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: const Scaffold(body: SwapExternalAddressInput()),
-        ),
-      ),
-    );
+class _ScannerObserver extends NavigatorObserver {
+  MaterialPageRoute<void>? route;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (previousRoute != null && route is MaterialPageRoute<void>) {
+      this.route = route;
+    }
+  }
+}
+
+Future<void> _pumpInput(
+  WidgetTester tester,
+  TransferBloc bloc, {
+  NavigatorObserver? observer,
+}) => tester.pumpWidget(
+  BlocProvider<TransferBloc>.value(
+    value: bloc,
+    child: MaterialApp(
+      theme: AppTheme.themeData(AppThemeType.light),
+      locale: const Locale('en'),
+      localizationsDelegates: [
+        ...appLocalizationsDelegates,
+        bullUiLocalizationsDelegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      navigatorObservers: [?observer],
+      home: const Scaffold(body: SwapExternalAddressInput()),
+    ),
+  ),
+);
 
 void main() {
   setUpAll(BullSdk.init);
   tearDownAll(BullSdk.dispose);
-  testWidgets('offers named secondary Scan and Paste buttons at 48 dp', (
+  testWidgets('offers a named 48 dp Scan action and no Paste button', (
     tester,
   ) async {
     final bloc = _Transfer();
@@ -49,18 +67,73 @@ void main() {
     );
     await _pumpInput(tester, bloc);
 
-    for (final label in ['Scan', 'Paste']) {
-      final button = find.byWidgetPredicate(
-        (widget) => widget is BullButton && widget.label == label,
-      );
-      expect(button, findsOneWidget, reason: label);
-      expect(tester.getSize(button).height, 48);
-    }
+    final scan = find.byTooltip('Scan');
+    expect(scan, findsOneWidget);
+    expect(tester.getSize(scan).width, greaterThanOrEqualTo(48));
+    expect(tester.getSize(scan).height, greaterThanOrEqualTo(48));
+    expect(find.byTooltip('Paste'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
     await bloc.close();
   });
 
-  testWidgets('Paste puts the clipboard text in the field', (tester) async {
+  testWidgets('a recognised swap destination can still scan a replacement', (
+    tester,
+  ) async {
+    const oldAddress = '1BoatSLRHtKNngkdXEeobR76b53LETtpyT';
+    const replacement = '1BitcoinEaterAddressDontSendf59kuE';
+    final bloc = _Transfer();
+    whenListen(
+      bloc,
+      const Stream<TransferState>.empty(),
+      initialState: TransferState(
+        fromWallet: SwapWallet(
+          walletRegistrationForTesting(
+            id: 'source',
+            network: LiquidNetwork.mainnet,
+            isDefault: false,
+            signer: WalletSigner.local,
+          ),
+          null,
+          false,
+        ),
+        externalAddress: oldAddress,
+      ),
+    );
+    final observer = _ScannerObserver();
+    await _pumpInput(tester, bloc, observer: observer);
+    await tester.pumpAndSettle();
+    expect(find.byType(BullValueLink), findsOneWidget);
+
+    final scan = find.byTooltip('Scan');
+    expect(scan, findsOneWidget);
+    expect(tester.getSize(scan).width, greaterThanOrEqualTo(48));
+    expect(tester.getSize(scan).height, greaterThanOrEqualTo(48));
+    await tester.tap(scan);
+
+    final route = observer.route;
+    expect(route, isNotNull);
+    if (route == null) return;
+    final scanner = route.builder(
+      tester.element(find.byType(PaymentDestinationField)),
+    ) as FullScreenScannerView;
+    scanner.onScannedPaymentRequest(replacement);
+    route.navigator?.pop();
+    await tester.pumpAndSettle();
+
+    verify(
+      () => bloc.add(const TransferEvent.externalAddressChanged(replacement)),
+    ).called(1);
+    expect(
+      tester.widget<BullValueLink>(find.byType(BullValueLink)).value,
+      replacement,
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+    await bloc.close();
+  });
+
+  testWidgets('native paste puts the clipboard text in the field', (
+    tester,
+  ) async {
     const pasted = '1BoatSLRHtKNngkdXEeobR76b53LETtpyT';
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,
@@ -82,14 +155,15 @@ void main() {
     );
     await _pumpInput(tester, bloc);
 
-    await tester.tap(
-      find.byWidgetPredicate(
-        (widget) => widget is BullButton && widget.label == 'Paste',
-      ),
-    );
+    final editor = find.byType(EditableText);
+    await tester.tap(editor);
+    await tester.pump();
+    await tester
+        .state<EditableTextState>(editor)
+        .pasteText(SelectionChangedCause.toolbar);
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('1BoatSLR'), findsWidgets);
+    expect(tester.widget<EditableText>(editor).controller.text, pasted);
     verify(() => bloc.add(const TransferEvent.externalAddressChanged(pasted)))
         .called(1);
     await tester.pumpWidget(const SizedBox.shrink());

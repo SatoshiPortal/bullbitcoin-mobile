@@ -30,7 +30,7 @@ abstract final class LabelsManageSheet {
 
         return BullLabelsSheet(
           title: loc.labelsManageTitle,
-          inputHint: loc.labelsNewLabelHint,
+          inputLabel: loc.labelsNewLabelHint,
           addLabel: loc.labelsAdd,
           doneLabel: loc.labelsDone,
           suggestionsTitle: loc.labelsYourLabels,

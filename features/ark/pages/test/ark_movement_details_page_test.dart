@@ -1,4 +1,5 @@
 import 'package:ark_pages/ark_pages.dart';
+import 'package:bull_ui/bull_ui.dart' show BullValueAction, BullValueLink;
 import 'package:flutter/widgets.dart' show VoidCallback;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
@@ -64,8 +65,18 @@ void main() {
         rows: [
           ArkMovementDateRow(DateTime(2026, 12, 20, 19, 8)),
           ArkMovementTransactionRow(
-            transactionId: '9f52dc08b371f4336f78a772bcf470ace23ae13404617ddcc0ade751a4074ef1',
-            onTap: () => taps.add('txid'),
+            valueLink: BullValueLink(
+              value: '9f52dc08b371f4336f78a772bcf470ace23ae13404617ddcc0ade751a4074ef1',
+              semanticsLabel: 'Transaction ID',
+              copyLabel: 'Copy',
+              copiedMessage: 'Copied',
+              actions: [
+                BullValueAction(
+                  label: 'Share',
+                  onPressed: () => taps.add('txid'),
+                ),
+              ],
+            ),
           ),
           const ArkMovementWalletRow(incoming: true),
           ArkMovementFeeRow(
@@ -84,10 +95,17 @@ void main() {
     );
     expect(find.text('To wallet'), findsOneWidget);
     expect(find.text('Ark'), findsOneWidget);
-    expect(find.text('−1,500 sats'), findsOneWidget);
+    expect(find.text('−1,500 SATS', findRichText: true), findsOneWidget);
     expect(find.text('Outcome unknown'), findsOneWidget);
-    await tester.tap(find.text('9f52dc0…4074ef1'));
-    await tester.tap(find.text('−1,500 sats'));
+    final transaction = find.byWidgetPredicate(
+      (widget) => widget is BullValueLink && widget.value == '9f52dc08b371f4336f78a772bcf470ace23ae13404617ddcc0ade751a4074ef1',
+    );
+    expect(transaction, findsOneWidget);
+    await tester.tap(transaction);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Share'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('−1,500 SATS', findRichText: true));
     expect(taps, ['txid', 'fees']);
   });
 

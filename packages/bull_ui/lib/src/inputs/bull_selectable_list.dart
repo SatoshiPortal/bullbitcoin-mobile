@@ -13,6 +13,7 @@ class BullSelectableListItem {
     required this.title,
     required this.subtitle1,
     required this.subtitle2,
+    this.subtitle2Widget,
     required this.value,
     this.isSubtitle2Loading = false,
   });
@@ -28,6 +29,7 @@ class BullSelectableListItem {
 
   /// Second subtitle line.
   final String subtitle2;
+  final Widget? subtitle2Widget;
 
   /// The value returned via `Navigator.pop` when this row is tapped.
   final String value;
@@ -141,6 +143,11 @@ class _BullSelectableRow extends StatelessWidget {
                             width: 160,
                             height: 12,
                             padding: EdgeInsets.zero,
+                          )
+                        else if (item.subtitle2Widget case final widget?)
+                          DefaultTextStyle.merge(
+                            style: context.bullType.caption,
+                            child: widget,
                           )
                         else
                           BullText(

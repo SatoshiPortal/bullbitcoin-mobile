@@ -88,9 +88,9 @@ class ExchangeAccountInfoPage extends StatelessWidget {
           label: loc.exchangeAccountInfoUserNumberLabel,
           displayWidget: BullCopyValue(
             value: account.userNumber,
+            copyLabel: loc.copyDialogButton,
             textAlign: TextAlign.end,
-            semanticsLabel:
-                '${loc.exchangeAccountInfoUserNumberLabel}: ${account.userNumber}',
+            semanticsLabel: loc.exchangeAccountInfoUserNumberLabel,
             copiedMessage: loc.exchangeAccountInfoUserNumberCopiedMessage,
           ),
         ),

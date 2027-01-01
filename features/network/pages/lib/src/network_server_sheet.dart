@@ -84,35 +84,27 @@ class NetworkServerForm extends StatelessWidget {
     excludeFromSemantics: true,
     behavior: HitTestBehavior.opaque,
     onTap: () => FocusScope.of(context).unfocus(),
-    child: SafeArea(
-      child: Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        child: Padding(
-          padding: const EdgeInsetsDirectional.only(
-            start: BullSpacing.page,
-            end: BullSpacing.page,
-            bottom: BullSpacing.md,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              header,
-              ?introduction,
-              url,
-              ?encryption,
-              for (final child in children) ...[
-                const Gap(BullSpacing.xs),
-                child,
-              ],
-              const Gap(BullSpacing.md),
-              submit,
-            ],
-          ),
-        ),
+    child: BullSheetContent(
+      title: header.title,
+      close: BullSheetCloseAction(
+        tooltip: header.closeLabel,
+        onPressed: header.onClose ?? () => Navigator.of(context).pop(),
       ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ?introduction,
+          url,
+          if (encryption case final option?) ...[
+            const Gap(BullSpacing.md),
+            option,
+          ],
+          for (final child in children) ...[const Gap(BullSpacing.xs), child],
+        ],
+      ),
+      footerSpacing: BullSpacing.md,
+      footer: submit,
     ),
   );
 }
@@ -147,54 +139,25 @@ class NetworkServerUrlField extends StatelessWidget {
     final style = context.bullType.identifier.copyWith(
       fontSize: context.bullType.label.fontSize,
     );
-    OutlineInputBorder border(Color color, [double width = 1]) =>
-        OutlineInputBorder(
-          borderRadius: BorderRadius.circular(context.bullShapes.input),
-          borderSide: BorderSide(color: color, width: width),
-        );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ExcludeSemantics(child: BullSectionHeader(title: label)),
-        Semantics(
-          label: label,
-          child: TextFormField(
-            controller: controller,
-            focusNode: focusNode,
-            autofocus: true,
-            autocorrect: false,
-            enableSuggestions: false,
-            keyboardType: TextInputType.url,
-            textInputAction: TextInputAction.done,
-            inputFormatters: [
-              FilteringTextInputFormatter.deny(RegExp(r'\s')),
-              BullLowerCaseTextFormatter(),
-            ],
-            style: style.copyWith(color: colors.text),
-            decoration: InputDecoration(
-              fillColor: colors.surfaceBright,
-              filled: true,
-              border: border(colors.outline),
-              enabledBorder: border(colors.outline),
-              focusedBorder: border(colors.text, 2),
-              errorBorder: border(colors.error, 2),
-              focusedErrorBorder: border(colors.error, 2),
-              constraints: const BoxConstraints(minHeight: BullSizes.input),
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: BullSpacing.md,
-              ),
-              hintText: hint,
-              hintStyle: style.copyWith(color: colors.textMuted),
-              errorMaxLines: errorMaxLines,
-            ),
-            onFieldSubmitted: (_) => onSubmit(),
-            onChanged: onChanged,
-            forceErrorText: errorText,
-          ),
-        ),
+    return BullTextFormField(
+      labelText: label,
+      controller: controller,
+      focusNode: focusNode,
+      autofocus: true,
+      autocorrect: false,
+      enableSuggestions: false,
+      keyboardType: TextInputType.url,
+      textInputAction: TextInputAction.done,
+      inputFormatters: [
+        FilteringTextInputFormatter.deny(RegExp(r'\s')),
+        BullLowerCaseTextFormatter(),
       ],
+      style: style.copyWith(color: colors.text),
+      hintText: hint,
+      onFieldSubmitted: (_) => onSubmit(),
+      onChanged: onChanged,
+      forceErrorText: errorText,
+      errorMaxLines: errorMaxLines,
     );
   }
 }
@@ -274,58 +237,14 @@ class NetworkServerEncryptionOption extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final muted = context.bullType.caption.copyWith(
-      color: context.bull.textMuted,
-    );
-    final toggle = onChanged;
-    // The row toggles on a tap anywhere; the switch alone carries the name.
-    return InkWell(
-      excludeFromSemantics: true,
-      onTap: toggle == null ? null : () => toggle(!value),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: BullSizes.rowCompact),
-        child: Padding(
-          padding: const EdgeInsets.only(top: BullSpacing.xs),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ExcludeSemantics(
-                      child: Text(
-                        label,
-                        style: context.bullType.body.copyWith(
-                          color: context.bull.text,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    if (autoDetected case final message?) ...[
-                      const Gap(2),
-                      Text(message, style: muted),
-                    ],
-                    if (caption case final note?) ...[
-                      const Gap(2),
-                      Text(note, style: muted),
-                    ],
-                  ],
-                ),
-              ),
-              const Gap(BullSpacing.sm),
-              BullSwitch(
-                semanticLabel: label,
-                value: value,
-                onChanged: onChanged,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => BullSwitchField(
+    label: label,
+    value: value,
+    onChanged: onChanged,
+    helper: autoDetected == null && caption == null
+        ? null
+        : [?autoDetected, ?caption].join('\n'),
+  );
 }
 
 class NetworkServerHelp extends StatelessWidget {

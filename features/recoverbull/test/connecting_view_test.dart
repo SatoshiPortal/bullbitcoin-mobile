@@ -43,7 +43,8 @@ import 'package:bull_ui/bull_ui.dart'
         BullConnectionPose,
         BullConnectionRoute,
         BullConnectionStepState,
-        BullIdentifierSheet,
+        BullValueLink,
+        BullValueSheet,
         BullRecoverBullConnection,
         BullTextFormField;
 import 'package:bull_ui/testing.dart';
@@ -830,7 +831,10 @@ void main() {
         previous = top;
       }
       expect(find.text('Default'), findsOneWidget);
-      expect(find.bySemanticsLabel('URL: 5m7enm5…d.onion'), findsOneWidget);
+      final serverLink = find.bySemanticsLabel(
+        'URL, $recoverBullDefaultServerUrl',
+      );
+      expect(serverLink, findsOneWidget);
       expect(find.text('Using Default Server'), findsNothing);
       expect(
         find.text('We will connect to this server through Tor'),
@@ -851,7 +855,7 @@ void main() {
       );
       expect(find.bySemanticsLabel('Change'), findsOneWidget);
       expect(
-        tester.getSemantics(find.bySemanticsLabel('URL: 5m7enm5…d.onion')),
+        tester.getSemantics(serverLink),
         isSemantics(isButton: true, isEnabled: true),
       );
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
@@ -866,35 +870,23 @@ void main() {
       final handle = tester.ensureSemantics();
       await pumpIntro(tester);
       await tester.pumpAndSettle();
-      expect(find.byType(BullIdentifierSheet), findsNothing);
-      await tester.tap(find.bySemanticsLabel('URL: 5m7enm5…d.onion'));
+      expect(find.byType(BullValueSheet), findsNothing);
+      await tester.tap(find.byType(BullValueLink));
       await tester.pumpAndSettle();
-      expect(find.byType(BullIdentifierSheet), findsOneWidget);
+      expect(find.byType(BullValueSheet), findsOneWidget);
       expect(find.text('Server URL'), findsOneWidget);
-      final sheet = tester.widget<BullIdentifierSheet>(
-        find.byType(BullIdentifierSheet),
-      );
+      final sheet = tester.widget<BullValueSheet>(find.byType(BullValueSheet));
       expect(sheet.value, presentation.cubit.state.settings?.server.toString());
       expect(sheet.value.length, greaterThan('5m7enm5…d.onion'.length));
       expect(
         find.descendant(
-          of: find.byType(BullIdentifierSheet),
+          of: find.byType(BullValueSheet),
           matching: find.text(sheet.value),
         ),
         findsOneWidget,
       );
-      final actions = find.descendant(
-        of: find.byType(BullIdentifierSheet),
-        matching: find.byType(BullButton),
-      );
-      expect(actions, findsOneWidget);
-      expect(
-        find.descendant(
-          of: actions,
-          matching: find.textContaining(RegExp('copy', caseSensitive: false)),
-        ),
-        findsOneWidget,
-      );
+      expect(sheet.actions, isEmpty);
+      expect(find.text(sheet.copyLabel), findsOneWidget);
       expect(
         find.textContaining(RegExp('share', caseSensitive: false)),
         findsNothing,
@@ -974,7 +966,7 @@ void main() {
         expect(find.byType(KeyServerUrlSheet), findsNothing);
         expect(presentation.cubit.state.settings?.server.toString(), customUrl);
         expect(find.text('Custom'), findsOneWidget);
-        expect(find.bySemanticsLabel('URL: customs…4.onion'), findsOneWidget);
+        expect(find.bySemanticsLabel('URL, $customUrl'), findsOneWidget);
         expect(
           find.text(
             'You are using a custom RecoverBull server. Make sure you trust this server.',
@@ -996,7 +988,10 @@ void main() {
           recoverBullDefaultServerUrl,
         );
         expect(find.text('Default'), findsOneWidget);
-        expect(find.bySemanticsLabel('URL: 5m7enm5…d.onion'), findsOneWidget);
+        expect(
+          find.bySemanticsLabel('URL, $recoverBullDefaultServerUrl'),
+          findsOneWidget,
+        );
         handle.dispose();
         await leave(tester);
       },

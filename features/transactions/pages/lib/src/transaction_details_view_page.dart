@@ -135,62 +135,49 @@ Future<void> shareTransactionIdentifier(
 
 final class TransactionDetailsIdentifierRow extends TransactionDetailsRowItem {
   final String value;
-  final bool transactionId;
   final VoidCallback? onShare;
   final VoidCallback? onExplorer;
 
   const TransactionDetailsIdentifierRow({
     required super.label,
     required this.value,
-    required this.transactionId,
     this.onShare,
     this.onExplorer,
   });
 
   Widget _link(BuildContext context, String label) {
     final loc = TransactionsLocalizations.of(context);
-    final short = bullShortIdentifier(value);
-    return BullTextLink(
-      text: short,
+    final share = onShare;
+    final explorer = onExplorer;
+    return BullValueLink(
+      value: value,
       textAlign: TextAlign.end,
-      semanticsLabel: '$label: $short',
-      copyValue: value,
+      semanticsLabel: label,
+      copyLabel: loc.txDetailsCopy,
       copiedMessage: loc.copiedToClipboard,
-      onLongPressHint: loc.txDetailsCopy,
-      onTap: () => BullIdentifierSheet.show(
-        context,
-        title: label,
-        value: value,
-        copyLabel: loc.txDetailsCopy,
-        copiedMessage: loc.copiedToClipboard,
-        splitTransactionId: transactionId,
-        shareLabel: onShare == null ? null : loc.txDetailsShare,
-        onShare: onShare,
-        explorerLabel: onExplorer == null ? null : loc.viewerViewInExplorer,
-        onExplorer: onExplorer,
-      ),
+      actions: [
+        if (explorer != null)
+          BullValueAction(label: loc.viewerViewInExplorer, onPressed: explorer),
+        if (share != null)
+          BullValueAction(label: loc.txDetailsShare, onPressed: share),
+      ],
     );
   }
 }
 
 final class TransactionDetailsCopyRow extends TransactionDetailsRowItem {
   final String value;
-  final bool shorten;
 
-  const TransactionDetailsCopyRow({
-    required super.label,
-    required this.value,
-    this.shorten = true,
-  });
+  const TransactionDetailsCopyRow({required super.label, required this.value});
 
   Widget _copy(BuildContext context, String label) {
-    final text = shorten ? bullShortIdentifier(value) : value;
+    final loc = TransactionsLocalizations.of(context);
     return BullCopyValue(
       value: value,
-      text: text,
-      semanticsLabel: '$label: $text',
+      copyLabel: loc.txDetailsCopy,
+      semanticsLabel: label,
       textAlign: TextAlign.end,
-      copiedMessage: TransactionsLocalizations.of(context).copiedToClipboard,
+      copiedMessage: loc.copiedToClipboard,
     );
   }
 }
@@ -234,10 +221,13 @@ final class TransactionDetailsFeeRow extends TransactionDetailsRowItem {
     BullFeeLine line(TransactionDetailsFeeLine row) => BullFeeLine(
       label: row.label.resolve(context),
       value: row.amount.resolve(context),
+      valueWidget: row.amount.valueWidget(context),
       detail: row.amount.resolveFiat(context),
+      detailWidget: row.amount.fiatWidget(context),
     );
     return BullTextLink(
       text: totalValue,
+      textWidget: total.valueWidget(context),
       semanticsLabel: '$label: $totalValue',
       textAlign: TextAlign.end,
       onTap: () => BullBottomSheet.show<void>(
@@ -252,7 +242,9 @@ final class TransactionDetailsFeeRow extends TransactionDetailsRowItem {
                         : TransactionDetailsLabelKind.totalFees)
                     .resolve(context),
             value: totalValue,
+            valueWidget: total.valueWidget(context),
             detail: totalFiat,
+            detailWidget: total.fiatWidget(context),
           ),
           afterTotal: [for (final row in afterTotal) line(row)],
           explanation: explanation.resolve(context),
@@ -349,9 +341,8 @@ class TransactionDetailsRowsList extends StatelessWidget {
             TransactionDetailsViewRow(
               label: label.resolve(context),
               wideLabel: label.wide,
-              value: Text(
-                amount.resolve(context),
-                textAlign: TextAlign.end,
+              value: amount.valueWidget(
+                context,
                 style: context.bullType.body.copyWith(
                   fontWeight: FontWeight.w600,
                 ),

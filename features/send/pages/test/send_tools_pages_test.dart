@@ -14,6 +14,7 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart' show Intl;
 import 'package:material_ui/material_ui.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 Widget _wrapSendPage(Widget child) => wrapWithTheme(
   child,
@@ -21,6 +22,52 @@ Widget _wrapSendPage(Widget child) => wrapWithTheme(
 );
 
 void main() {
+  testWidgets(
+    'broadcast retains the editor contents when an error rebuilds the page',
+    (tester) async {
+      final reported = <String>[];
+      await tester.pumpWidget(
+        _wrapSendPage(
+          StatefulBuilder(
+            builder: (context, setState) => BroadcastSignedTxPage(
+              forSend: false,
+              onBack: () {},
+              onPaste: (value) => setState(() => reported.add(value)),
+              onCamera: null,
+              onNfc: null,
+              onScanPushTx: null,
+              onDone: () {},
+              error: reported.isEmpty
+                  ? null
+                  : BroadcastSignedTxIssue.invalidTransaction,
+            ),
+          ),
+        ),
+      );
+      final editor = find.byType(EditableText);
+      final box = tester.getRect(find.byType(BullInputText));
+      final label = tester.getRect(find.text('PSBT OR TRANSACTION HEX'));
+      expect(box.contains(label.center), isTrue);
+      expect(label.bottom, lessThan(tester.getRect(editor).top));
+      await tester.enterText(editor, '70736274ff');
+      await tester.pump();
+      expect(
+        tester
+            .widget<BroadcastSignedTxPage>(find.byType(BroadcastSignedTxPage))
+            .error,
+        BroadcastSignedTxIssue.invalidTransaction,
+      );
+      expect(tester.widget<EditableText>(editor).controller.text, '70736274ff');
+      await tester.enterText(editor, '70736274ffaa');
+      await tester.pump();
+      expect(
+        tester.widget<EditableText>(editor).controller.text,
+        '70736274ffaa',
+      );
+      expect(reported, ['70736274ff', '70736274ffaa']);
+    },
+  );
+
   for (final theme in Brightness.values) {
     testWidgets('broadcast input actions work in $theme', (tester) async {
       var cameras = 0;
@@ -45,7 +92,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('PSBT or transaction hex'), findsOneWidget);
+      expect(find.text('PSBT OR TRANSACTION HEX'), findsOneWidget);
       // One row of sources, in reading order, above the Broadcast action.
       final camera = tester.getCenter(find.text('CAMERA'));
       final nfc = tester.getCenter(find.text('NFC'));
@@ -199,8 +246,9 @@ void main() {
     );
     // Off until a signed transaction has been pasted or scanned.
     _expectEnabled(tester, 'Broadcast', false);
-    expect(find.bySemanticsLabel('Paste'), findsOneWidget);
-    expect(find.text('PSBT or transaction hex'), findsOneWidget);
+    expect(find.bySemanticsLabel('Paste'), findsNothing);
+    expect(find.byType(EditableText), findsOneWidget);
+    expect(find.text('PSBT OR TRANSACTION HEX'), findsOneWidget);
     expect(find.bySemanticsLabel('PushTx'), findsOneWidget);
     expect(find.bySemanticsLabel('NFC'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Camera'));
@@ -224,6 +272,78 @@ void main() {
     _expectEnabled(tester, 'Broadcast', true);
     await _expectAccessible(tester);
     semantics.dispose();
+  });
+
+  testWidgets('broadcast input matches standard height and grows downwards', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    // Measure a plain BullInputText with a label in the same harness.
+    await tester.pumpWidget(
+      _wrapSendPage(
+        Scaffold(
+          body: Padding(
+            padding: const EdgeInsets.all(BullSpacing.page),
+            child: BullInputText(
+              value: '',
+              label: 'PSBT or transaction hex',
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    final standardHeight = tester.getSize(find.byType(BullInputText)).height;
+    expect(standardHeight, moreOrLessEquals(BullSizes.input, epsilon: 0.5));
+
+    // Empty BroadcastSignedTxPage input matches standardHeight (BullSizes.input).
+    await tester.pumpWidget(
+      _wrapSendPage(
+        BroadcastSignedTxPage(
+          forSend: false,
+          onBack: () {},
+          onPaste: (_) {},
+          onCamera: () {},
+          onNfc: () {},
+          onScanPushTx: () {},
+          onDone: () {},
+        ),
+      ),
+    );
+    final headingTopBefore = tester
+        .getTopLeft(find.text('Broadcast a signed transaction'))
+        .dy;
+    final emptyHeight = tester.getSize(find.byType(BullInputText)).height;
+    expect(emptyHeight, moreOrLessEquals(BullSizes.input, epsilon: 0.5));
+    expect(emptyHeight, moreOrLessEquals(standardHeight, epsilon: 0.5));
+
+    // Long pasted hex grows downwards up to 4 lines without moving the heading.
+    final longHex = '02000000' * 40;
+    await tester.enterText(find.byType(EditableText), longHex);
+    await tester.pump();
+    final headingTopAfter = tester
+        .getTopLeft(find.text('Broadcast a signed transaction'))
+        .dy;
+    final grownHeight = tester.getSize(find.byType(BullInputText)).height;
+    expect(headingTopAfter, moreOrLessEquals(headingTopBefore, epsilon: 0.5));
+    expect(grownHeight, greaterThan(emptyHeight));
+
+    // Even longer text is capped at the 4-line maximum height.
+    await tester.enterText(find.byType(EditableText), '02000000' * 120);
+    await tester.pump();
+    final cappedHeight = tester.getSize(find.byType(BullInputText)).height;
+    expect(cappedHeight, moreOrLessEquals(grownHeight, epsilon: 0.5));
+
+    // 320x480 with a keyboard inset: no overflow.
+    tester.view
+      ..physicalSize = const Size(320, 480)
+      ..viewInsets = const FakeViewPadding(bottom: 200);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('NFC scanner exposes its heading, scanner and back control', (
@@ -300,8 +420,14 @@ void main() {
         ),
       ),
     );
-    expect(find.text('612,000 sats'), findsWidgets);
-    expect(find.text('1,960 sats'), findsOneWidget);
+    expect(
+      find.ancestor(
+        of: find.byType(BullAmountHero),
+        matching: find.bySemanticsLabel('612,000 sats'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('1,960 SATS', findRichText: true), findsOneWidget);
   });
 
   testWidgets('consolidation distinguishes review, progress and success', (
@@ -329,7 +455,8 @@ void main() {
     expect(find.byTooltip('Back'), findsOneWidget);
     expect(find.text('Outputs'), findsOneWidget);
     expect(find.text('48'), findsOneWidget);
-    expect(find.text('960 sats'), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_forward), findsOneWidget);
+    expect(find.text('960 SATS', findRichText: true), findsOneWidget);
     final submit = find.ancestor(
       of: find.text('CONSOLIDATE'),
       matching: find.byType(BullButton),
@@ -350,17 +477,142 @@ void main() {
       _wrapSendPage(page(ConsolidationPageStatus.broadcasting)),
     );
     expect(find.text('Consolidating…'), findsOneWidget);
-    expect(submit, findsNothing);
+    final busyAction = tester.widget<BullButton>(find.byType(BullButton));
+    expect(busyAction.loading, isTrue);
+    expect(busyAction.disabled, isTrue);
+    expect(find.text('48'), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_forward), findsOneWidget);
+    expect(find.text('960 SATS', findRichText: true), findsOneWidget);
+    expect(submits, 1);
 
     await tester.pumpWidget(
       _wrapSendPage(page(ConsolidationPageStatus.success)),
     );
     expect(find.text('Consolidation started'), findsOneWidget);
+    expect(find.byType(BullSuccessIcon), findsOneWidget);
+    expect(find.byType(BullButton), findsOneWidget);
+    expect(find.text('Outputs'), findsNothing);
+    expect(find.byTooltip('Back'), findsNothing);
     await tester.tap(find.bySemanticsLabel('Done'));
     expect(backs, 1);
     await _expectAccessible(tester);
     semantics.dispose();
   });
+
+  testWidgets('consolidation keeps the fee dash and respects amount settings', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    Widget page({required bool hidden, int? feeSat}) => BullAmountScope(
+      snapshot: BullAmountSnapshot(
+        unit: BitcoinUnit.btc,
+        hideAmounts: hidden,
+        isReady: true,
+      ),
+      writeUnit: (_) async => true,
+      child: ConsolidationPage(
+        status: ConsolidationPageStatus.review,
+        review: (
+          amountSat: 612000,
+          feeSat: feeSat,
+          outputs: 300,
+          transactions: 2,
+        ),
+        onBack: () {},
+        onSubmit: () {},
+      ),
+    );
+    await tester.pumpWidget(_wrapSendPage(page(hidden: false)));
+    expect(find.bySemanticsLabel('0.00612000 BTC'), findsOneWidget);
+    expect(find.text('—'), findsOneWidget);
+    await tester.pumpWidget(_wrapSendPage(page(hidden: false, feeSat: 960)));
+    expect(find.text('960 SATS', findRichText: true), findsOneWidget);
+    await tester.pumpWidget(_wrapSendPage(page(hidden: true, feeSat: 960)));
+    expect(find.text('**'), findsNWidgets(3));
+    expect(find.textContaining('0.00612', findRichText: true), findsNothing);
+    expect(find.textContaining('960 SATS', findRichText: true), findsNothing);
+    expect(
+      find.bySemanticsLabel(RegExp(r'0\.00612|612,000 sats|960 sats')),
+      findsNothing,
+    );
+    expect(find.text('300'), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_forward), findsOneWidget);
+    semantics.dispose();
+  });
+
+  for (final (state, fee) in [
+    (ConsolidationPageStatus.review, 960),
+    (ConsolidationPageStatus.review, null),
+    (ConsolidationPageStatus.failed, null),
+  ]) {
+    testWidgets(
+      'consolidation preserves the plain detail rows ($state, $fee)',
+      (tester) async {
+        await tester.pumpWidget(
+          _wrapSendPage(
+            ConsolidationPage(
+              status: state,
+              review: (
+                amountSat: 612000,
+                feeSat: fee,
+                outputs: 300,
+                transactions: 2,
+              ),
+              onBack: () {},
+              onSubmit: () {},
+            ),
+          ),
+        );
+        final rows = find.byWidgetPredicate(
+          (widget) => widget.runtimeType.toString() == '_InfoRow',
+        );
+        expect(rows, findsNWidgets(4));
+        expect(find.byType(BullDetailsTable), findsNothing);
+        final firstRow = tester.widget(rows.first);
+        final column = find.ancestor(
+          of: rows.first,
+          matching: find.byWidgetPredicate(
+            (widget) => widget is Column && widget.children.contains(firstRow),
+          ),
+        );
+        expect(column, findsOneWidget);
+        final items = tester.widget<Column>(column).children;
+        expect(items, hasLength(7));
+        for (final index in [1, 3, 5]) {
+          expect((items[index] as Container).constraints?.maxHeight, 1);
+        }
+        for (final (i, label, vals) in [
+          (0, 'Outputs', ['300', '2']),
+          (1, 'Amount', ['612,000 SATS']),
+          (2, 'Network fees', [fee == null ? '—' : '960 SATS']),
+          (3, 'Transactions', ['2']),
+        ]) {
+          expect(tester.getTopLeft(rows.at(i)).dx, closeTo(24, 1));
+          expect(
+            find.descendant(of: rows.at(i), matching: find.text(label)),
+            findsOneWidget,
+          );
+          for (final value in vals) {
+            expect(
+              find.descendant(
+                of: rows.at(i),
+                matching: find.text(value, findRichText: true),
+              ),
+              findsOneWidget,
+            );
+          }
+        }
+        expect(
+          find.descendant(
+            of: rows.first,
+            matching: find.byIcon(Icons.arrow_forward),
+          ),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
 
   testWidgets('fee replacement exposes back and the selected fee option', (
     tester,
@@ -379,6 +631,7 @@ void main() {
             onSelectFastest: () => fastest++,
             customFee: (
               initialValue: '3',
+              minimumRate: '3.00',
               selected: !selected,
               focusNode: null,
               previewFor: (input) =>
@@ -392,40 +645,142 @@ void main() {
     await tester.pumpWidget(_wrapSendPage(page(selected: false)));
     expect(find.text('Replace-by-fee'), findsOneWidget);
     expect(find.text('Fee Rate: 2.0 sat/vbyte'), findsOneWidget);
-    expect(find.text('Custom fee'), findsOneWidget);
-    final title = find.text('Custom fee');
-    final rate = find.text('3.0 sat/vB');
-    final field = find.byType(TextField);
-    expect(rate, findsOneWidget);
-    expect(tester.getTopLeft(rate).dy - tester.getBottomLeft(title).dy, 2);
-    expect(tester.getTopLeft(field).dy - tester.getBottomLeft(rate).dy, 8);
+    expect(find.byType(BullSegmented), findsOneWidget);
+    expect(find.text('CUSTOM FEE'), findsOneWidget);
+    final rate = tester.getRect(find.text('FEE RATE'));
+    final field = tester.getRect(find.byType(BullInputText));
+    expect(field.contains(rate.center), isTrue);
+    expect(
+      rate.bottom,
+      lessThan(tester.getTopLeft(find.byType(EditableText)).dy),
+    );
     _expectEnabled(tester, 'Broadcast', false);
-    await tester.tap(find.text('Fastest'));
+    await tester.tap(find.text('FASTEST'));
     expect(fastest, 1);
     await tester.pumpWidget(
       _wrapSendPage(page(selected: true, broadcast: () {})),
     );
     _expectEnabled(tester, 'Broadcast', true);
-    final tile = find.bySemanticsLabel(RegExp('Fastest'));
-    expect(
-      tester.getSemantics(tile),
-      matchesSemantics(
-        label:
-            'Fastest\nEstimated delivery ~ 10 minutes\nFee Rate: 8.5 sat/vbyte',
-        isButton: true,
-        hasCheckedState: true,
-        isChecked: true,
-        isInMutuallyExclusiveGroup: true,
-        isFocusable: true,
-        hasTapAction: true,
-        hasFocusAction: true,
-      ),
+    final segment = find.bySemanticsLabel(
+      RegExp(r'^Fastest$', caseSensitive: false),
     );
+    final semanticsData = tester.getSemantics(segment).getSemanticsData();
+    expect(semanticsData.flagsCollection.isSelected.toBoolOrNull(), isTrue);
+    expect(semanticsData.flagsCollection.isInMutuallyExclusiveGroup, isTrue);
+    expect(find.byType(EditableText), findsNothing);
+    expect(find.text('Fee Rate: 8.5 sat/vbyte'), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     expect(backs, 1);
     await _expectAccessible(tester);
     semantics.dispose();
   });
+
+  testWidgets(
+    'consolidation pins primary action at viewport bottom when content overflows',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.binding.setSurfaceSize(const Size(320, 480));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      var retries = 0;
+      await tester.pumpWidget(
+        _wrapSendPage(
+          ConsolidationPage(
+            status: ConsolidationPageStatus.failed,
+            review: (
+              amountSat: 500000,
+              feeSat: 960,
+              outputs: 48,
+              transactions: 1,
+            ),
+            onBack: () {},
+            onSubmit: () => retries++,
+          ),
+        ),
+      );
+      final submit = find.ancestor(
+        of: find.text('CONSOLIDATE'),
+        matching: find.byType(BullButton),
+      );
+      final loc = SendLocalizations.of(
+        tester.element(find.byType(ConsolidationPage)),
+      );
+      final title = find.text(loc.consolidationScreenTitle);
+      final paragraph = find.text(loc.consolidationScreenDescription);
+      final notice = find.text(loc.consolidationFailedTitle);
+      final amount = find.text('500,000');
+      expect(
+        tester.getSemantics(title),
+        isSemantics(label: loc.consolidationScreenTitle, isHeader: true),
+      );
+      final left = tester.getTopLeft(title).dx;
+      expect(tester.getTopLeft(paragraph).dx, closeTo(left, 1));
+      expect(tester.getTopLeft(amount).dx, closeTo(left, 1));
+      expect(
+        tester.getTopLeft(notice).dy,
+        greaterThan(tester.getTopLeft(paragraph).dy),
+      );
+      expect(
+        tester.getTopLeft(amount).dy,
+        greaterThan(tester.getTopLeft(notice).dy),
+      );
+      final beforeScroll = tester.getBottomLeft(submit).dy;
+      expect(beforeScroll, closeTo(480 - BullSpacing.md, 2));
+      expect(tester.getSize(submit).height, greaterThanOrEqualTo(48));
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -150),
+      );
+      await tester.pump();
+      expect(tester.getBottomLeft(submit).dy, closeTo(beforeScroll, 1));
+      expect(tester.takeException(), isNull);
+      await tester.tap(submit);
+      expect(retries, 1);
+      semantics.dispose();
+    },
+  );
+
+  testWidgets(
+    'replace-by-fee pins primary action at viewport bottom when content overflows',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(390, 420));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        _wrapSendPage(
+          ReplaceByFeePage(
+            originalSatPerVbyte: 2.0,
+            onBack: () {},
+            loading: false,
+            options: (
+              fastestSatPerVbyte: 8.5,
+              fastestSelected: false,
+              onSelectFastest: () {},
+              customFee: (
+                initialValue: '3',
+                minimumRate: '3.00',
+                selected: true,
+                focusNode: null,
+                previewFor: (input) =>
+                    (satPerVbyte: double.parse(input), warning: null),
+                onChanged: (_) {},
+              ),
+            ),
+            onBroadcast: () {},
+          ),
+        ),
+      );
+      final broadcast = find.byType(BullButton);
+      final beforeScroll = tester.getBottomLeft(broadcast).dy;
+      expect(beforeScroll, closeTo(420 - BullSpacing.md, 2));
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -150),
+      );
+      await tester.pump();
+      expect(tester.getBottomLeft(broadcast).dy, closeTo(beforeScroll, 1));
+    },
+  );
 }
 
 void _expectEnabled(WidgetTester tester, String label, bool enabled) {

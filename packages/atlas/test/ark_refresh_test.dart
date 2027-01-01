@@ -75,7 +75,7 @@ void main() {
     tester,
   ) async {
     await mountArkVariant(tester, 'ark-exits');
-    final row = find.text('25,000 sats');
+    final row = find.text('25,000 SATS', findRichText: true);
     await expectFrameRefresh(
       tester,
       first: find.text('FOR EMERGENCY USE ONLY'),

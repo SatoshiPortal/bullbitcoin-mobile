@@ -93,13 +93,16 @@ void main() {
       );
       await pumpFacts(tester, state);
       expect(find.text('Total outputs'), findsOneWidget);
-      expect(find.text('130,000 sats'), findsOneWidget);
-      expect(find.text('≈ −101,240 sats'), findsOneWidget);
+      expect(find.text('130,000 SATS', findRichText: true), findsOneWidget);
+      expect(find.text('≈ −101,240 SATS', findRichText: true), findsOneWidget);
       await pumpFacts(tester, state, hidden: true);
-      expect(find.textContaining(RegExp('≈|−')), findsNothing);
+      expect(
+        find.textContaining(RegExp('≈|−'), findRichText: true),
+        findsNothing,
+      );
       await pumpFacts(tester, state.copyWith(payjoinOptedOut: true));
       expect(find.text('Total outputs'), findsNothing);
-      expect(find.text('−101,240 sats'), findsOneWidget);
+      expect(find.text('−101,240 SATS', findRichText: true), findsOneWidget);
     },
   );
 
@@ -184,9 +187,9 @@ void main() {
       );
       await pumpFacts(tester, state);
       expect(find.text(label), findsOneWidget);
-      await tester.tap(find.text(bullShortIdentifier(reference)));
+      await tester.longPress(find.bySemanticsLabel('$label, $reference'));
       expect(copied, reference);
-      expect(find.byType(BullIdentifierSheet), findsNothing);
+      expect(find.byType(BullValueSheet), findsNothing);
       await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();
     });

@@ -42,7 +42,7 @@ final class ExchangeLimitDetailsFrame extends StatelessWidget {
                 status: waiting ? null : loc.limitOrderStatusCancelled,
                 statusTone: BullStatusTone.neutral,
                 waiting: waiting,
-                targetPrice: '90,000.00 CAD',
+                targetPrice: '90,000.00',
                 amount: FormatAmount.fiat(120, 'CAD'),
                 currency: 'CAD',
                 address: 'tb1qa7jw5vxv0gak4tjwf6m4l9kmc34mr89usc2v2p',

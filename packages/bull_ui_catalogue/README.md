@@ -17,6 +17,8 @@ The wallet-home use case renders the `bull_ui` wallet-home page with fixed balan
 
 The `bull_ui` pages let the catalogue show the real Receive QR composition with fixture data, without loading the wallet feature.
 
+For Ark payment entry, open **Ark → Ark pay** in the Atlas. Its destination and amount states use the same `SendPaymentPage` as Send; the catalogue only previews the underlying kit controls and the Ark payment animation.
+
 Widgetbook's chrome uses the public dark `AppTheme`. The catalogue-local use-case themes in `lib/catalogue_theme.dart` remain independent: the Theme addon starts on Dark and can show a Light preview inside the dark chrome.
 
 The catalogue temporarily copies the app's Bebas Neue and Golos Text fonts into `assets/fonts/` and declares them in its own pubspec. Each Flutter host currently bundles its own fonts. Keep the copies in sync with the app until `bull_ui` can supply the fonts to its hosts.

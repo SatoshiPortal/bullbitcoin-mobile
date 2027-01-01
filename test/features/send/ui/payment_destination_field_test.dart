@@ -1,8 +1,9 @@
 import 'package:address_view/routes.dart' show AddressViewLocalizations;
 import 'package:bull_ui/app_theme.dart';
-import 'package:address_view/address_view.dart';
+import 'package:bull_ui/bull_ui.dart'
+    show BullValueLink, BullValueSheet, bullUiLocalizationsDelegates;
 import 'package:address_view/payment_destination.dart';
-import 'package:bb_mobile/localizations.dart';
+import 'package:silent/localizations.dart' show SilentLocalizations;
 import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,21 +26,23 @@ void main() {
   tearDownAll(BullSdk.dispose);
 
   Widget app({
+    String value = '',
     required Set<PaymentDestinationType> acceptedTypes,
     required ValueChanged<String> onChanged,
     ValueChanged<PaymentDestination?>? onValidated,
     NavigatorObserver? observer,
   }) => MaterialApp(
     theme: AppTheme.themeData(AppThemeType.light),
-    localizationsDelegates: [
-      ...appLocalizationsDelegates,
+    localizationsDelegates: const [
+      ...bullUiLocalizationsDelegates,
       AddressViewLocalizations.delegate,
+      SilentLocalizations.delegate,
     ],
-    supportedLocales: AppLocalizations.supportedLocales,
+    supportedLocales: AddressViewLocalizations.supportedLocales,
     navigatorObservers: [?observer],
     home: Scaffold(
       body: PaymentDestinationField(
-        value: '',
+        value: value,
         hint: 'Destination',
         acceptedTypes: acceptedTypes,
         onChanged: onChanged,
@@ -68,7 +71,13 @@ void main() {
       ),
     );
     await tester.pump();
-    await tester.tap(find.bySemanticsLabel('Paste'));
+    expect(find.bySemanticsLabel('Paste'), findsNothing);
+    final editor = find.byType(EditableText);
+    await tester.tap(editor);
+    await tester.pump();
+    await tester
+        .state<EditableTextState>(editor)
+        .pasteText(SelectionChangedCause.toolbar);
     await tester.pumpAndSettle();
     expect(changed, 'bitcoin:');
     expect(find.text('Enter or scan a valid Bitcoin address.'), findsOneWidget);
@@ -114,6 +123,24 @@ void main() {
     expect(find.byType(TextField), findsOneWidget);
   });
 
+  testWidgets('a recognised address has no separate address-type caption', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(
+        value: address,
+        acceptedTypes: {PaymentDestinationType.bitcoin},
+        onChanged: (_) {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<BullValueLink>(find.byType(BullValueLink)).value,
+      address,
+    );
+    expect(find.text('Bitcoin address'), findsNothing);
+  });
+
   testWidgets('scanned BIP21 keeps its full URI and amount', (tester) async {
     final observer = _RouteObserver();
     var changed = '';
@@ -139,8 +166,12 @@ void main() {
     expect(validated?.raw, uri);
     expect(validated?.address, address);
     expect(validated?.amountSat, 2500);
+    final link = find.byType(BullValueLink);
+    expect(tester.widget<BullValueLink>(link).displayValue, address);
+    await tester.tap(link);
+    await tester.pumpAndSettle();
     expect(
-      tester.widget<AddressViewer>(find.byType(AddressViewer)).clipboardText,
+      tester.widget<BullValueSheet>(find.byType(BullValueSheet)).value,
       uri,
     );
     expect(

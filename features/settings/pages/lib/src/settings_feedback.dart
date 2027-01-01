@@ -40,30 +40,25 @@ Future<bool> confirmSettingsChangeInSheet(
     await BullBottomSheet.show<bool>(
       context: context,
       child: Builder(
-        builder: (context) => SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(BullSpacing.page),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Semantics(
-                  namesRoute: true,
-                  child: BullSectionHeader(title: title),
-                ),
-                BullText(message),
-                const Gap(BullSpacing.lg),
-                BullButton.primary(
-                  label: confirmLabel,
-                  onPressed: () => Navigator.pop(context, true),
-                ),
-                const Gap(BullSpacing.xs),
-                BullButton.secondary(
-                  label: cancelLabel,
-                  onPressed: () => Navigator.pop(context, false),
-                ),
-              ],
-            ),
+        builder: (context) => BullSheetContent(
+          title: title,
+          namesRoute: true,
+          body: BullText(message),
+          footerSpacing: BullSpacing.md,
+          footer: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              BullButton.primary(
+                label: confirmLabel,
+                onPressed: () => Navigator.pop(context, true),
+              ),
+              const Gap(BullSpacing.xs),
+              BullButton.secondary(
+                label: cancelLabel,
+                onPressed: () => Navigator.pop(context, false),
+              ),
+            ],
           ),
         ),
       ),
@@ -123,59 +118,44 @@ class _ErrorReportingConsent extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-    child: Padding(
-      padding: const EdgeInsets.all(24),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 24),
-            Icon(Icons.bug_report, size: 48, color: context.bull.primary),
-            const SizedBox(height: 16),
-            Semantics(
-              header: true,
-              child: BullText(
-                title,
-                style: context.bullType.subtitle.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-                textAlign: TextAlign.center,
-              ),
+  Widget build(BuildContext context) => BullSheetContent(
+    title: title,
+    body: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const SizedBox(height: 8),
+        Icon(Icons.bug_report, size: 48, color: context.bull.primary),
+        const SizedBox(height: 16),
+        for (final (index, paragraph) in paragraphs.indexed) ...[
+          if (index > 0) const SizedBox(height: 8),
+          Text(
+            paragraph.text,
+            style: context.bullType.body.copyWith(
+              color: context.bull.secondary.withValues(alpha: 0.7),
+              fontWeight: paragraph.emphasized ? FontWeight.bold : null,
             ),
-            const SizedBox(height: 16),
-            for (final (index, paragraph) in paragraphs.indexed) ...[
-              if (index > 0) const SizedBox(height: 8),
-              Text(
-                paragraph.text,
-                style: context.bullType.body.copyWith(
-                  color: context.bull.secondary.withValues(alpha: 0.7),
-                  fontWeight: paragraph.emphasized ? FontWeight.bold : null,
-                ),
-                textAlign: TextAlign.justify,
-              ),
-            ],
-            const SizedBox(height: 24),
-            Row(
-              children: [
-                Expanded(
-                  child: BullButton.secondary(
-                    label: cancelLabel,
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: BullButton.primary(
-                    label: acceptLabel,
-                    onPressed: () => Navigator.of(context).pop(true),
-                  ),
-                ),
-              ],
-            ),
-          ],
+            textAlign: TextAlign.justify,
+          ),
+        ],
+      ],
+    ),
+    footerSpacing: BullSpacing.md,
+    footer: Row(
+      children: [
+        Expanded(
+          child: BullButton.secondary(
+            label: cancelLabel,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
         ),
-      ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: BullButton.primary(
+            label: acceptLabel,
+            onPressed: () => Navigator.of(context).pop(true),
+          ),
+        ),
+      ],
     ),
   );
 }

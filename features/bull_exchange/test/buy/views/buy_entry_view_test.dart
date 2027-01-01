@@ -4,7 +4,13 @@ import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:bull_exchange/src/buy/presentation/buy_flow.dart';
 import 'package:bull_exchange/src/buy/views/buy_entry_view.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullAmountScope, BullAmountSnapshot, BullSwitch;
+    show
+        BullAmountScope,
+        BullAmountSnapshot,
+        BullButton,
+        bullUiLocalizationsDelegates,
+        BullSwitch,
+        BullSwitchField;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
@@ -42,12 +48,23 @@ Widget _payoutField({
   required ValueChanged<String?> onValidated,
 }) => const SizedBox.shrink();
 
-Future<void> _pump(WidgetTester tester) async {
+Future<void> _pump(WidgetTester tester, {double textScale = 1}) async {
+  tester.view.physicalSize = const Size(390, 844);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
       theme: ThemeData(extensions: testBullExtensions),
-      localizationsDelegates: ExchangeLocalizations.localizationsDelegates,
+      localizationsDelegates: [
+        ...ExchangeLocalizations.localizationsDelegates,
+        ...bullUiLocalizationsDelegates,
+      ],
       supportedLocales: ExchangeLocalizations.supportedLocales,
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child ?? const SizedBox.shrink(),
+      ),
       home: BuyEntryView(
         entry: _payjoinEntry,
         unit: BitcoinUnit.sats,
@@ -60,6 +77,32 @@ Future<void> _pump(WidgetTester tester) async {
 }
 
 void main() {
+  for (final scale in [1.0, 1.3]) {
+    testWidgets('the buy content clears the pinned review at $scale', (
+      tester,
+    ) async {
+      await _pump(tester, textScale: scale);
+      final labels = ExchangeLocalizations.of(
+        tester.element(find.byType(BuyEntryView)),
+      );
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -500),
+      );
+      await tester.pumpAndSettle();
+      final content = tester.getRect(find.byType(BullSwitchField));
+      final review = tester.getRect(
+        find.widgetWithText(
+          BullButton,
+          labels.exchangeReviewButton.toUpperCase(),
+        ),
+      );
+      expect(content.bottom, lessThanOrEqualTo(review.top));
+      expect(review.bottom, lessThanOrEqualTo(844));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('the payjoin switch names itself and carries its state', (
     tester,
   ) async {
@@ -69,6 +112,8 @@ void main() {
     final labels = ExchangeLocalizations.of(
       tester.element(find.byType(BuyEntryView)),
     );
+    expect(find.byType(BullSwitchField), findsOneWidget);
+    expect(tester.getSize(find.byType(BullSwitchField)).height, 64);
     final node = tester.getSemantics(find.byType(BullSwitch));
     expect(node.label, labels.payjoinUseToggle);
     expect(node.flagsCollection.isToggled, Tristate.isTrue);
@@ -82,7 +127,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(extensions: testBullExtensions),
-        localizationsDelegates: ExchangeLocalizations.localizationsDelegates,
+        localizationsDelegates: [
+          ...ExchangeLocalizations.localizationsDelegates,
+          ...bullUiLocalizationsDelegates,
+        ],
         supportedLocales: ExchangeLocalizations.supportedLocales,
         home: BuyEntryView(
           entry: _payjoinEntry,
@@ -120,7 +168,10 @@ void main() {
     Future<void> pump({required bool hideAmounts}) => tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(extensions: testBullExtensions),
-        localizationsDelegates: ExchangeLocalizations.localizationsDelegates,
+        localizationsDelegates: [
+          ...ExchangeLocalizations.localizationsDelegates,
+          ...bullUiLocalizationsDelegates,
+        ],
         supportedLocales: ExchangeLocalizations.supportedLocales,
         home: BullAmountScope(
           snapshot: BullAmountSnapshot(

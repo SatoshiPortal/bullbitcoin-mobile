@@ -3,6 +3,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullButton,
         BullButtonSize,
         BullDialog,
+        BullInputAction,
         BullSpacing,
         BullTextFormField,
         BullTypographyX,
@@ -100,14 +101,13 @@ class _ExchangeTestnetBasicAuthDialogState
               labelText: context.loc.exchangeTestnetBasicAuthPasswordLabel,
               controller: _passwordController,
               obscureText: _obscurePassword,
+              protectValue: true,
               autocorrect: false,
               enableSuggestions: false,
-              suffix: IconButton(
-                icon: Icon(
-                  _obscurePassword
-                      ? Icons.visibility_outlined
-                      : Icons.visibility_off_outlined,
-                ),
+              action: BullInputAction(
+                icon: _obscurePassword
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
                 tooltip: _obscurePassword
                     ? context.loc.exchangeTestnetBasicAuthShowPasswordTooltip
                     : context.loc.exchangeTestnetBasicAuthHidePasswordTooltip,

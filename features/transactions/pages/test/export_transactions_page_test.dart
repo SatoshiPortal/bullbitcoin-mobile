@@ -48,8 +48,8 @@ void main() {
       );
       expect(find.bySemanticsLabel('Export CSV'), findsOneWidget);
       expect(
-        tester.getTopLeft(find.text('Start date')).dy,
-        lessThan(tester.getTopLeft(find.text('End date')).dy),
+        tester.getTopLeft(find.bySemanticsLabel('Start date')).dy,
+        lessThan(tester.getTopLeft(find.bySemanticsLabel('End date')).dy),
       );
       expect(tester.takeException(), isNull);
       semantics.dispose();
@@ -95,8 +95,8 @@ void main() {
       tester.getSemantics(export),
       isSemantics(label: 'Export CSV', isButton: true, isEnabled: true),
     );
-    await tester.tap(find.text('Start date'));
-    await tester.tap(find.text('End date'));
+    await tester.tap(find.bySemanticsLabel('Start date'));
+    await tester.tap(find.bySemanticsLabel('End date'));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await tester.tap(find.byTooltip('Clear text'));

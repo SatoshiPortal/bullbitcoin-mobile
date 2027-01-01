@@ -11,9 +11,19 @@ import 'package:swaps/swaps.dart'
         SwapsFailure,
         ZeroConfPolicy;
 import 'package:bull_ui/bull_ui.dart'
-    show BullAsyncStatus, BullButton, BullSwitch, bullUiLocalizationsDelegates;
+    show
+        BullAsyncStatus,
+        BullButton,
+        BullInputText,
+        BullSwitch,
+        BullTextFormField,
+        bullUiLocalizationsDelegates;
 import 'package:swap_pages/swap_pages.dart'
-    show SwapLocalizations, SwapServerTestContent, SwapsSettingsPage;
+    show
+        SwapLocalizations,
+        SwapServerEditorContent,
+        SwapServerTestContent,
+        SwapsSettingsPage;
 import 'package:bull_ui/testing.dart' show testBullExtensions;
 
 import 'dart:async';
@@ -152,6 +162,11 @@ void main() {
   for (final developerMode in [false, true]) {
     testWidgets('basic authentication is offered only in developer mode '
         '(developerMode: $developerMode)', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await pump(
         tester,
         SwapSettingsState(
@@ -164,9 +179,72 @@ void main() {
       await tester.pumpAndSettle();
 
       final matcher = developerMode ? findsOneWidget : findsNothing;
-      expect(find.text('Username'), matcher);
-      expect(find.text('Password'), matcher);
+      expect(find.text('USERNAME'), matcher);
+      expect(find.text('PASSWORD'), matcher);
       expect(find.byType(TextField), findsNWidgets(developerMode ? 3 : 1));
+      final semantics = tester.ensureSemantics();
+      try {
+        final dialog = find.byType(SwapServerEditorContent);
+        for (final label in [
+          'Swap server',
+          if (developerMode) ...['Username', 'Password'],
+        ]) {
+          final protected = label == 'Password';
+          final field = find.byWidgetPredicate(
+            (widget) => protected
+                ? widget is BullTextFormField &&
+                      widget.protectValue &&
+                      widget.labelText == label
+                : widget is BullInputText && widget.label == label,
+          );
+          final editor = find.descendant(
+            of: field,
+            matching: find.byType(EditableText),
+          );
+          final caption = find.text(label.toUpperCase());
+          expect(caption, findsOneWidget);
+          expect(
+            find.descendant(of: dialog, matching: find.text(label)),
+            findsNothing,
+          );
+          await tester.ensureVisible(caption);
+          await tester.pumpAndSettle();
+          final Rect bounds;
+          if (protected) {
+            // A protected editor lives inside the frame, not its decoration.
+            bounds = tester.getRect(field);
+          } else {
+            final surface = InputDecorator.containerOf(tester.element(editor));
+            if (surface == null) fail('Expected a painted box for $label');
+            bounds = surface.localToGlobal(Offset.zero) & surface.size;
+          }
+          final captionBounds = tester.getRect(caption);
+          expect(bounds.contains(captionBounds.topLeft), isTrue);
+          expect(bounds.contains(captionBounds.bottomRight), isTrue);
+          expect(
+            captionBounds.bottom,
+            lessThanOrEqualTo(tester.getRect(editor).top),
+          );
+          final node = tester.getSemantics(editor).getSemanticsData();
+          expect(node.label, label);
+          expect(node.flagsCollection.isTextField, isTrue);
+          if (protected) {
+            await tester.enterText(editor, 'synthetic-password');
+            await tester.pumpAndSettle();
+            final password = tester.getSemantics(editor).getSemanticsData();
+            expect(password.label, 'Password');
+            expect(password.flagsCollection.isObscured, isTrue);
+            expect(password.value, isEmpty);
+            expect(
+              tester.widget<SwapServerEditorContent>(dialog).password?.value,
+              'synthetic-password',
+            );
+          }
+        }
+        expect(tester.takeException(), isNull);
+      } finally {
+        semantics.dispose();
+      }
     });
   }
 

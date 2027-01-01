@@ -8,7 +8,7 @@ import 'package:bull_exchange/src/payin/spend_options.dart';
 import 'package:bull_exchange/src/payin/spend_options_runner.dart';
 import 'package:bull_exchange/src/payin/spend_options_section.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullFadingLinearProgress, BullFeeSheet;
+    show BullFadingLinearProgress, BullFeeSheet, BullSwitchField, BullThemeX;
 import 'package:bull_ui/testing.dart';
 import 'package:fees/fees.dart';
 import 'package:fees_feature/fee_ui.dart';
@@ -263,6 +263,8 @@ void main() {
     final events = <SpendOptionsEvent>[];
     final labels = await _pump(tester, _ready, events, payjoin: true);
     expect(find.text(labels.payjoinUseToggle), findsOneWidget);
+    expect(find.byType(BullSwitchField), findsOneWidget);
+    expect(tester.getSize(find.byType(BullSwitchField)).height, 64);
     await tester.tap(find.byType(Switch));
     expect(
       events.single,
@@ -334,11 +336,19 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    final viewer = tester.widget<AddressViewer>(find.byType(AddressViewer));
+    final viewerFinder = find.byType(AddressViewer);
+    final viewer = tester.widget<AddressViewer>(viewerFinder);
     expect(viewer.data, 'tb1qcoin');
     expect(viewer.style, isNotNull);
-    expect(viewer.color, isNotNull);
-    final size = tester.getSize(find.byType(AddressViewer));
+    final address = find.descendant(
+      of: viewerFinder,
+      matching: find.byType(Text),
+    );
+    expect(
+      tester.widget<Text>(address).style?.color,
+      tester.element(address).bull.primaryText,
+    );
+    final size = tester.getSize(viewerFinder);
     expect(size.width, greaterThanOrEqualTo(48));
     expect(size.height, greaterThanOrEqualTo(48));
     await changes.close();

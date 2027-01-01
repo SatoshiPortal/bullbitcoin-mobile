@@ -928,5 +928,6 @@
   "buyClaimScan": "Scannez ce code avec votre portefeuille Lightning ou copiez-le",
   "buyClaimExpires": "Expire le {date}",
   "buyClaimCopy": "Copier le code",
+  "recipientsChooseCountry": "Choisis un pays",
   "exchangeShowAllBalances": "Afficher tous les soldes, {count} de plus"
 }

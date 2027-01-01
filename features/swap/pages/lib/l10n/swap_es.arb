@@ -179,6 +179,7 @@
   "transactionNetworkBitcoin": "Bitcoin",
   "transactionNetworkLightning": "Lightning",
   "transactionNetworkLiquid": "Liquid",
+  "transactionNetworkArk": "Ark",
   "transactionStatusSwapExpired": "Intercambio expirado",
   "transactionStatusSwapFailed": "Intercambio fallido",
   "transactionSwapDescChainExpired": "Este intercambio ha caducado. Sus fondos serán devueltos automáticamente a su billetera.",

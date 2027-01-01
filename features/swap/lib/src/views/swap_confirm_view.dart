@@ -234,8 +234,9 @@ class _SwapConfirmPageState extends State<SwapConfirmView> {
       label: label,
       mutedLabel: true,
       displayWidget: BullTextLink(
-        text: value,
-        semanticsLabel: '$label: $value',
+        text: value.label,
+        textWidget: value.amount,
+        semanticsLabel: '$label: ${value.label}',
         textAlign: .end,
         onTap: () => _openFees(context),
       ),

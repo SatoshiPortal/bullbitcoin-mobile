@@ -86,8 +86,63 @@ final class _LimitOrdersListPage extends StatelessWidget {
       onBack: () => Navigator.of(context).pop(),
       progress: BullFadingLinearProgress(trigger: state is ListRefreshing),
       body: _content(context, state),
+      footer: _footer(context, state),
     );
   }
+
+  Widget? _footer(BuildContext context, LimitOrdersListState state) =>
+      switch (state) {
+        ListLoading() ||
+        ListRefreshing(orders: [], created: true) ||
+        ListFailed() ||
+        ListShown(orders: [], problem: ListRefreshFailed()) ||
+        ListSignedOut() => null,
+        ListShown(
+          :final orders,
+          :final canCreate,
+          :final canCancelAll,
+          :final authorizationUnavailable,
+        ) =>
+          _actions(
+            context,
+            showCancelAll: orders.isNotEmpty || authorizationUnavailable,
+            canCancelAll: canCancelAll,
+            canCreate: canCreate,
+          ),
+        ListRefreshing(:final orders) ||
+        ListCancellingAll(:final orders) => _actions(
+          context,
+          showCancelAll: orders.isNotEmpty,
+          canCancelAll: false,
+          canCreate: false,
+        ),
+      };
+
+  Widget _actions(
+    BuildContext context, {
+    required bool showCancelAll,
+    required bool canCancelAll,
+    required bool canCreate,
+  }) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (showCancelAll) ...[
+        BullButton.secondary(
+          label: context.loc.limitOrdersCancelAll,
+          onPressed: canCancelAll ? () => _confirmCancelAll(context) : null,
+        ),
+        const Gap(BullSpacing.sm),
+      ],
+      BullButton.primary(
+        label: context.loc.limitOrdersCreateNew,
+        iconData: BullIcons.add,
+        iconFirst: true,
+        uppercase: true,
+        onPressed: canCreate ? () => _openCreate(context) : null,
+      ),
+    ],
+  );
 
   Widget _content(BuildContext context, LimitOrdersListState state) {
     final bloc = context.read<LimitOrdersListBloc>();
@@ -130,16 +185,12 @@ final class _LimitOrdersListPage extends StatelessWidget {
       ListShown(
         :final orders,
         :final problem,
-        :final canCreate,
-        :final canCancelAll,
         :final authorizationUnavailable,
       ) =>
         _active(
           context,
           orders,
           problem: problem,
-          canCreate: canCreate,
-          canCancelAll: canCancelAll,
           authorizationUnavailable: authorizationUnavailable,
         ),
       ListRefreshing(:final orders) ||
@@ -151,8 +202,6 @@ final class _LimitOrdersListPage extends StatelessWidget {
     BuildContext context,
     List<LimitOrder> orders, {
     LimitListProblem? problem,
-    bool canCreate = false,
-    bool canCancelAll = false,
     bool authorizationUnavailable = false,
   }) {
     final message = switch (problem) {
@@ -181,9 +230,12 @@ final class _LimitOrdersListPage extends StatelessWidget {
                   title: context.loc.limitOrdersBuyAt(
                     FormatAmount.fiat(order.limitPrice, order.currencyCode),
                   ),
-                  subtitle: FormatAmount.fiat(
-                    order.fiatAmount,
-                    order.currencyCode,
+                  subtitleWidget: BullAmountText(
+                    amount: FormatAmount.fiatMagnitude(
+                      order.fiatAmount,
+                      currencyCode: order.currencyCode,
+                    ),
+                    unit: order.currencyCode,
                   ),
                   trailing: BullBadge(
                     label: limitOrderStatusText(context, order.status),
@@ -242,20 +294,6 @@ final class _LimitOrdersListPage extends StatelessWidget {
           const Gap(BullSpacing.sm),
           Text(message, style: TextStyle(color: context.bull.error)),
         ],
-        const Gap(BullSpacing.sm),
-        if (orders.isNotEmpty || authorizationUnavailable)
-          BullButton.secondary(
-            label: context.loc.limitOrdersCancelAll,
-            onPressed: canCancelAll ? () => _confirmCancelAll(context) : null,
-          ),
-        const Gap(BullSpacing.sm),
-        BullButton.primary(
-          label: context.loc.limitOrdersCreateNew,
-          iconData: BullIcons.add,
-          iconFirst: true,
-          uppercase: true,
-          onPressed: canCreate ? () => _openCreate(context) : null,
-        ),
       ],
     );
   }

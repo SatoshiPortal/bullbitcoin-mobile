@@ -230,6 +230,5 @@
     "description": "Generic retry button label"
   },
   "scanNfcButton": "Scanner NFC",
-  "silentClearButton": "Effacer",
   "silentScan": "Analyser"
 }

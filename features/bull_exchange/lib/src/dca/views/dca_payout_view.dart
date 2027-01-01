@@ -11,11 +11,9 @@ import 'package:bull_ui/bull_ui.dart'
         BullButton,
         BullIcon,
         BullListGroup,
-        BullListRow,
-        BullListRowDensity,
         BullPageShell,
         BullSpacing,
-        BullSwitch,
+        BullSwitchField,
         Gap;
 import 'package:exchange/exchange.dart';
 import 'package:material_ui/material_ui.dart';
@@ -94,7 +92,7 @@ class _DcaPayoutViewState extends State<DcaPayoutView> {
           context,
           isLiquid: wallet.rail == BtcNetwork.liquid,
         ),
-        leading: ExchangeRailMarker(wallet.rail),
+        leading: null,
         selected: switch (_choice) {
           _AppWallet(wallet: final chosen) => chosen == wallet,
           _LightningAddress() || _ExternalBitcoin() || null => false,
@@ -136,7 +134,7 @@ class _DcaPayoutViewState extends State<DcaPayoutView> {
                     final saved? => context.loc.exchangeYourDefault(saved),
                     null => context.loc.dcaWalletLightningSubtitle,
                   },
-                  leading: const ExchangeRailMarker(BtcNetwork.lightning),
+                  leading: null,
                   selected: choice is _LightningAddress,
                   enabled: !resolving,
                   onTap: () => _choose(const _LightningAddress()),
@@ -210,20 +208,16 @@ class _DcaPayoutViewState extends State<DcaPayoutView> {
 
   List<Widget> _lightningFields(BuildContext context, String? saved) => [
     if (saved != null)
-      BullListRow(
-        title: context.loc.dcaUseDefaultLightningAddress,
-        density: BullListRowDensity.compact,
-        trailing: BullSwitch(
-          value: _useDefaultLightning,
-          semanticLabel: context.loc.dcaUseDefaultLightningAddress,
-          onChanged: (value) => setState(() {
-            _useDefaultLightning = value;
-            if (value) {
-              if (_lightningInput != saved) _validatedLightning = null;
-              _lightningInput = saved;
-            }
-          }),
-        ),
+      BullSwitchField(
+        label: context.loc.dcaUseDefaultLightningAddress,
+        value: _useDefaultLightning,
+        onChanged: (value) => setState(() {
+          _useDefaultLightning = value;
+          if (value) {
+            if (_lightningInput != saved) _validatedLightning = null;
+            _lightningInput = saved;
+          }
+        }),
       ),
     const Gap(BullSpacing.sm),
     widget.payoutField(

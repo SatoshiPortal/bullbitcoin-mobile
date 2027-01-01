@@ -12,7 +12,6 @@ import 'package:send_pages/send_pages.dart'
         PaymentReviewWarnings,
         SendFrozenBalance,
         SendPaymentIssue;
-import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:primitives/primitives.dart';
 import 'package:satoshifier/payment_request.dart';
 import 'package:swaps/order_swaps.dart';
@@ -87,10 +86,7 @@ final class SendReview {
 
   SendReview(this.context, this.state) : amounts = state.reviewAmounts;
 
-  PaymentReviewData data({
-    PaymentReviewFeePriority? feePriority,
-    bool showNote = false,
-  }) {
+  PaymentReviewData data({PaymentReviewFeePriority? feePriority}) {
     final wallet = state.selectedWallet;
     final lightning =
         isLightningSwapReview(state) ||
@@ -164,7 +160,7 @@ final class SendReview {
       },
       isSelfTransfer: state.isToSelf == true,
       payjoin: state.isPayjoinAvailable ? state.willAttemptPayjoin : null,
-      note: state.label.isNotEmpty || showNote ? state.label : null,
+      note: state.label.isNotEmpty ? state.label : null,
       selection: state.selectedUtxos.isEmpty
           ? null
           : (
@@ -232,7 +228,7 @@ final class SendReview {
     value: value,
     amountSat: amountSat,
     conversion: _conversion(conversion),
-    onOpen: address ? (title) => _openAddress(title, value, network) : null,
+    actions: address ? _addressActions(value, network) : const [],
   );
 
   PaymentReviewConversion? _conversion(SendAmountConversion? value) =>
@@ -250,15 +246,12 @@ final class SendReview {
         null => null,
       };
 
-  void _openAddress(String title, String address, Network? network) {
+  List<BullValueAction> _addressActions(String address, Network? network) {
     final copy = BullUiLocalizations.of(context);
-    AddressIdentifierSheet.show(
+    return AddressIdentifierSheet.actions(
       context,
-      title: title,
       address: address,
       network: network,
-      copyLabel: MaterialLocalizations.of(context).copyButtonLabel,
-      copiedMessage: copy.copiedToClipboard,
       shareLabel: copy.txDetailsShare,
       explorerLabel: copy.viewerViewInExplorer,
       failureMessage: copy.oopsSomethingWentWrong,

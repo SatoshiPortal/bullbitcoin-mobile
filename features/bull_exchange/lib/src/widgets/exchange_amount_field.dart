@@ -1,8 +1,7 @@
 import 'package:bull_exchange/src/exchange_balance_display.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullSpacing, BullThemeX, BullTypographyX, BullWalletMarker;
-import 'package:exchange/exchange.dart' show BtcNetwork;
+    show BullSpacing, BullThemeX, BullTypographyX;
 import 'package:exchange/steps.dart';
 import 'package:exchange_pages/exchange_pages.dart'
     show ExchangeOrderAmountInput;
@@ -122,27 +121,6 @@ class ExchangeProgressNotice extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// The colour marker of a bitcoin rail, beside a wallet or a rail in a
-/// picker, as in the Send wallet picker.
-class ExchangeRailMarker extends StatelessWidget {
-  const ExchangeRailMarker(this.rail, {super.key});
-
-  final BtcNetwork rail;
-
-  @override
-  Widget build(BuildContext context) =>
-      BullWalletMarker(color: rail.color(context));
-}
-
-extension ExchangeRailColor on BtcNetwork {
-  /// The colour of the rail's marker.
-  Color color(BuildContext context) => switch (this) {
-    BtcNetwork.bitcoin => context.bull.bitcoinOrange,
-    BtcNetwork.liquid => context.bull.liquidTeal,
-    BtcNetwork.lightning => context.bull.text,
-  };
 }
 
 /// A fiat balance as a choice, such as `USD balance · $120.50`.

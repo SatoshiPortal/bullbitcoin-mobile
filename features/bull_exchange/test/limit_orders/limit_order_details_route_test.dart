@@ -3,7 +3,7 @@ import 'package:bull_exchange/src/bull_exchange_feature.dart';
 import 'package:bull_exchange/src/limit_orders/presentation/limit_order_details_flow.dart';
 import 'package:bull_exchange/src/limit_orders/views/limit_order_details_view.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullThemeX, bullUiLocalizationsDelegate;
+    show BullCopyValue, BullThemeX, bullUiLocalizationsDelegate;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/testing.dart';
@@ -281,10 +281,13 @@ void main() {
     final label = tester.widget<Text>(find.text('Estimated buy price'));
     expect(label.maxLines, isNull);
     expect(label.overflow, isNull);
-    expect(find.text(address), findsNothing);
-    await tester.tap(find.text('bc1qa7j…usc2v2p'));
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) => widget is BullCopyValue && widget.value == address,
+      ),
+    );
     await tester.pumpAndSettle();
-    expect(find.text(address), findsOneWidget);
+    expect(find.widgetWithText(SelectableText, address), findsOneWidget);
   });
 
   testWidgets('the mounted details route loads the selected active order', (

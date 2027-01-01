@@ -70,7 +70,7 @@ void main() {
       await tester.pumpAndSettle();
       // Already ready: nothing is requested again on open.
       expect(client.calls, ['receive']);
-      final value = find.bySemanticsLabel('Invoice: ${destination().value}');
+      final value = find.bySemanticsLabel('Invoice, ${destination().value}');
       expect(value, findsOneWidget);
       final qr = tester.widget<BullQrCode>(find.byType(BullQrCode));
       expect(qr.data, destination().value);

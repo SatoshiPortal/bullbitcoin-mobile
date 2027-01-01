@@ -51,14 +51,14 @@ void main() {
       expect(find.text('demo'), findsOneWidget);
       final descriptor = find.byWidgetPredicate(
         (widget) =>
-            widget is BullTextLink &&
-            widget.text == bullShortIdentifier('DEMO_DESCRIPTOR_NOT_VALID'),
+            widget is BullValueLink &&
+            widget.value == 'DEMO_DESCRIPTOR_NOT_VALID',
       );
       expect(descriptor, findsOneWidget);
       expect(
         tester.getSemantics(descriptor),
         isSemantics(
-          label: 'Descriptor: DEMO_DESCRIPTOR_NOT_VALID',
+          label: 'Descriptor, DEMO_DESCRIPTOR_NOT_VALID',
           isButton: true,
           isEnabled: true,
           hasTapAction: true,
@@ -80,21 +80,22 @@ void main() {
       await tester.pump();
       expect(writes, ['DEMO_DESCRIPTOR_NOT_VALID']);
       expect(find.text('Copied'), findsOneWidget);
-      expect(find.byType(BullIdentifierSheet), findsNothing);
+      expect(find.byType(BullValueSheet), findsNothing);
       await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();
 
       await tester.tap(descriptor);
       await tester.pumpAndSettle();
-      expect(find.byType(BullIdentifierSheet), findsOneWidget);
-      expect(find.text('DEMO_DESCRIPTOR_NOT_VALID'), findsOneWidget);
+      expect(find.byType(BullValueSheet), findsOneWidget);
       expect(
-        find.byWidgetPredicate(
-          (widget) => widget is BullButton && widget.label == 'Copy',
+        find.descendant(
+          of: find.byType(BullValueSheet),
+          matching: find.text('DEMO_DESCRIPTOR_NOT_VALID'),
         ),
         findsOneWidget,
       );
-      Navigator.of(tester.element(find.byType(BullIdentifierSheet))).pop();
+      expect(find.text('Copy'), findsOneWidget);
+      Navigator.of(tester.element(find.byType(BullValueSheet))).pop();
       await tester.pumpAndSettle();
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));

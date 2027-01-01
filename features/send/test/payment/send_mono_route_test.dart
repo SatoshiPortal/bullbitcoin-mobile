@@ -30,6 +30,7 @@ import 'package:send/src/payment/domain/send_failure.dart';
 import 'package:send/src/payment/presentation/bloc/send_cubit.dart';
 import 'package:send/src/payment/presentation/bloc/send_state.dart';
 import 'package:send/src/payment/presentation/send_wallet_view.dart';
+import 'package:send/src/payment/widgets/send_note_field.dart';
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/app_theme.dart' show Device;
@@ -44,8 +45,21 @@ import 'package:transactions/transactions.dart'
 import 'package:swaps/order_swaps.dart';
 import 'package:swaps/swaps.dart' show LnSendSwap, Swap, SwapStatus, SwapType;
 import 'package:bull_payjoin/bull_payjoin.dart';
+import 'package:address_view/payment_destination.dart'
+    show FullScreenScannerView;
 
 class _Cubit extends Mock implements SendCubit {}
+
+class _ScannerObserver extends NavigatorObserver {
+  MaterialPageRoute<void>? scanner;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (previousRoute != null && route is MaterialPageRoute<void>) {
+      scanner = route;
+    }
+  }
+}
 
 class _OrderRecord extends Mock implements OrderSwapRecord {}
 
@@ -156,6 +170,7 @@ void main() {
     SendState value, {
     Stream<SendState>? updates,
     GoRouter? router,
+    NavigatorObserver? observer,
     bool animations = true,
     bool silent = false,
     Locale? locale,
@@ -203,6 +218,7 @@ void main() {
           routerConfig:
               router ??
               GoRouter(
+                observers: [?observer],
                 routes: [
                   GoRoute(
                     path: '/',
@@ -293,6 +309,29 @@ void main() {
     },
   );
 
+  testWidgets('the note follows the amount and invalid drafts block Next', (
+    tester,
+  ) async {
+    final updates = StreamController<SendState>.broadcast();
+    addTearDown(updates.close);
+    final initial = state();
+    await pump(tester, initial, updates: updates.stream);
+    final note = find.byType(SendNoteField);
+    expect(note, findsOneWidget);
+    expect(
+      tester.getTopLeft(note).dy,
+      greaterThan(tester.getBottomLeft(find.byType(BullAmountInput)).dy),
+    );
+    final next = find.widgetWithText(BullButton, 'NEXT');
+    expect(tester.widget<BullButton>(next).disabled, isFalse);
+
+    updates.add(initial.copyWith(noteDraft: 'Invalid: note'));
+    await tester.pumpAndSettle();
+    expect(find.text('Note cannot contain the character :'), findsOneWidget);
+    expect(tester.widget<BullButton>(next).disabled, isTrue);
+    expect(find.byType(BottomSheet), findsNothing);
+  });
+
   testWidgets(
     'direct Liquid uses the new amount page and existing MAX action',
     (tester) async {
@@ -310,8 +349,8 @@ void main() {
     await pump(tester, liquidState(step: SendStep.confirm));
     expect(find.byType(PaymentReviewPage), findsOneWidget);
     expect(find.text('Public amount'), findsOneWidget);
-    expect(find.text('−100 sats'), findsOneWidget);
-    expect(find.text('−10,100 sats'), findsOneWidget);
+    expect(find.text('−100 SATS', findRichText: true), findsOneWidget);
+    expect(find.text('−10,100 SATS', findRichText: true), findsOneWidget);
     // Advanced settings live on the amount step, not on the review.
     expect(find.byType(BullAdvancedOptionsLink), findsNothing);
   });
@@ -442,7 +481,7 @@ void main() {
     expect(find.byType(SendPaymentPage), findsOneWidget);
   });
 
-  testWidgets('Continue confirms a recipient kept after Edit', (tester) async {
+  testWidgets('Continue confirms a recognised recipient', (tester) async {
     final cubit = await pump(tester, state(step: SendStep.address));
     when(cubit.continueOnAddressConfirmed).thenAnswer((_) async {});
 
@@ -454,6 +493,103 @@ void main() {
     await tester.tap(button);
     verify(cubit.continueOnAddressConfirmed).called(1);
   });
+
+  for (final classic in [false, true]) {
+    testWidgets(
+      '${classic ? 'Classic' : 'Mono'} replaces a recognised recipient through Clear or Scan, not Edit',
+      (tester) async {
+        const address = '1BoatSLRHtKNngkdXEeobR76b53LETtpyT';
+        const replacement = '1BitcoinEaterAddressDontSendf59kuE';
+        final initial = state(step: SendStep.address).copyWith(
+          copiedRawPaymentRequest: address,
+          paymentRequest: const PaymentRequest.bitcoin(
+            address: address,
+            isTestnet: false,
+          ),
+          selectedWallet: SendWalletBitcoin(
+            classic
+                ? sendSourceFixture(
+                    signerDevice: SignerDevice.ledgerNanoX,
+                    signer: WalletSigner.remote,
+                  )
+                : wallet,
+          ),
+        );
+        final updates = StreamController<SendState>.broadcast(sync: true);
+        addTearDown(updates.close);
+        final observer = _ScannerObserver();
+        final cubit = await pump(
+          tester,
+          initial,
+          updates: updates.stream,
+          observer: observer,
+        );
+        final submitted = <String>[];
+        void submit(String raw) {
+          submitted.add(raw);
+          updates.add(
+            initial.copyWith(
+              copiedRawPaymentRequest: raw,
+              paymentRequest: raw.isEmpty
+                  ? null
+                  : PaymentRequest.bitcoin(address: raw, isTestnet: false),
+            ),
+          );
+        }
+
+        when(() => cubit.onChangedText(any())).thenAnswer(
+          (call) async => submit(call.positionalArguments.single as String),
+        );
+        when(() => cubit.onScannedPaymentRequest(any())).thenAnswer(
+          (call) async => submit(call.positionalArguments.single as String),
+        );
+        final next = find.byWidgetPredicate(
+          (widget) => widget is BullButton && widget.label == 'Continue',
+        );
+        expect(
+          find.byType(classic ? SendAddressView : SendPaymentPage),
+          findsOneWidget,
+        );
+        expect(tester.widget<BullButton>(next).disabled, isFalse);
+        await tester.tap(find.byType(BullValueLink));
+        await tester.pumpAndSettle();
+        expect(find.byType(BullValueSheet), findsOneWidget);
+        expect(find.text('Edit'), findsNothing);
+        expect(
+          find.descendant(
+            of: find.byType(SendAddressInput),
+            matching: find.byType(EditableText),
+          ),
+          findsNothing,
+        );
+        await tester.tap(find.text('Clear'));
+        await tester.pumpAndSettle();
+        expect(submitted, ['']);
+        expect(tester.widget<BullButton>(next).disabled, isTrue);
+        await tester.tap(next, warnIfMissed: false);
+        verifyNever(cubit.continueOnAddressConfirmed);
+
+        // Restore the recognised fixture to check Scan as an independent route.
+        updates.add(initial);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Scan'));
+        final route = observer.scanner;
+        expect(route, isNotNull);
+        if (route == null) return;
+        final scanner = route.builder(
+          tester.element(find.byType(SendAddressInput)),
+        ) as FullScreenScannerView;
+        scanner.onScannedPaymentRequest(replacement);
+        route.navigator?.pop();
+        await tester.pumpAndSettle();
+        expect(submitted, ['', replacement]);
+        expect(
+          tester.widget<BullValueLink>(find.byType(BullValueLink)).value,
+          replacement,
+        );
+      },
+    );
+  }
 
   testWidgets('picking one of my wallets waits for Continue', (tester) async {
     final cubit = await pump(
@@ -650,7 +786,20 @@ void main() {
     );
 
     expect(find.byType(PaymentReviewPage), findsOneWidget);
-    expect(find.text('Note'), findsOneWidget);
+    final note = find.descendant(
+      of: find.byType(PaymentReviewPage),
+      matching: find.byType(SendNoteField),
+    );
+    expect(note, findsOneWidget);
+    final label = find.descendant(of: note, matching: find.text('ADD NOTE'));
+    final editor = find.descendant(
+      of: note,
+      matching: find.byType(EditableText),
+    );
+    expect(
+      tester.getBottomLeft(label).dy,
+      lessThan(tester.getTopLeft(editor).dy),
+    );
     expect(find.byType(SendConfirmView), findsNothing);
   });
 
@@ -1360,7 +1509,13 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.text('Send UTXOs instead'), findsOneWidget);
-      expect(find.textContaining(RegExp(r'\b(?:sats|sat/vB)\b')), findsNothing);
+      expect(
+        find.textContaining(
+          RegExp(r'\b(?:sats|sat/vB)\b', caseSensitive: false),
+          findRichText: true,
+        ),
+        findsNothing,
+      );
 
       await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
@@ -1386,7 +1541,7 @@ void main() {
           .widgetList<Text>(
             find.descendant(of: line, matching: find.byType(Text)),
           )
-          .map((text) => text.data ?? '')
+          .map((text) => text.data ?? text.textSpan?.toPlainText() ?? '')
           .join();
       expect(text, '~10 min · 2 sat/vB · 200 sats');
     },
@@ -1459,7 +1614,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('−300 sats'), findsOneWidget);
+      expect(find.text('−300 SATS', findRichText: true), findsOneWidget);
       expect(find.text('Custom · 2 sat/vB'), findsOneWidget);
       expect(find.textContaining('1 sat/vB'), findsNothing);
     },
@@ -1823,10 +1978,7 @@ void main() {
                   isFalse,
                 );
                 await tester.tap(sendingButton, warnIfMissed: false);
-                await tester.tap(
-                  find.text(loc.transactionNoteHint),
-                  warnIfMissed: false,
-                );
+                expect(find.text(loc.transactionNoteHint), findsNothing);
                 await tester.pump();
                 verify(cubit.onConfirmTransactionClicked).called(1);
                 verifyNever(cubit.fetchDistinctLabels);
@@ -2914,7 +3066,7 @@ void main() {
       ).copyWith(confirmedAmountSat: 999800),
     );
     expect(find.text('−80,000'), findsOneWidget);
-    expect(find.text('−80,200 sats'), findsOneWidget);
+    expect(find.text('−80,200 SATS', findRichText: true), findsOneWidget);
   });
   testWidgets('mono Total uses the real current preset preview size', (
     tester,

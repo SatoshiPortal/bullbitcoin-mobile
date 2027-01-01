@@ -166,20 +166,11 @@ class _Failed extends StatelessWidget {
     final colors = context.bull;
     return BullScaffold(
       backgroundColor: colors.background,
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            BullSpacing.md,
-            BullSpacing.xs,
-            BullSpacing.md,
-            BullSpacing.lg,
-          ),
-          child: BullButton.primary(
-            label: l10n.tryAgain,
-            uppercase: true,
-            onPressed: onRetry,
-          ),
+      bottomNavigationBar: BullPinnedActions.bar(
+        actions: BullButton.primary(
+          label: l10n.tryAgain,
+          uppercase: true,
+          onPressed: onRetry,
         ),
       ),
       body: SafeArea(
@@ -195,9 +186,10 @@ class _Failed extends StatelessWidget {
             ),
             Expanded(
               child: Center(
-                child: Padding(
+                child: SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(
                     horizontal: BullSpacing.xl,
+                    vertical: BullSpacing.md,
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,

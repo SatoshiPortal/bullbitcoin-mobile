@@ -222,10 +222,11 @@ class AccelerateFeeView extends StatelessWidget {
         confirm: context.loc.buyConfirmExpressWithdrawal,
         wait: context.loc.buyWaitForFreeWithdrawal,
       ),
-      feeRate: '${FormatAmount.satsApprox(fee.satPerVbyte)} sat/vB',
+      feeRate: FormatAmount.satsApprox(fee.satPerVbyte),
       networkFee: unit == BitcoinUnit.sats
-          ? FormatAmount.sats(fee.sats)
-          : FormatAmount.btc(ConvertAmount.satsToBtc(fee.sats)),
+          ? FormatAmount.satsMagnitude(fee.sats)
+          : FormatAmount.btcMagnitude(ConvertAmount.satsToBtc(fee.sats)),
+      networkFeeUnit: unit.code,
       networkFeeFiat:
           '≈ ${FormatAmount.fiat(ConvertAmount.satsToFiat(fee.sats, fee.fiatPerBitcoin), quote.order.payinCurrency, simpleFormat: true)}',
       confirmationTime: context.loc.buyConfirmationTimeValue,

@@ -186,8 +186,8 @@ class SendCubit extends Cubit<SendState>
 
   void _applyMonoState(SendState next) => emit(next);
 
-  /// Distinct user-defined labels for the suggestion chips in the label
-  /// bottom sheet. Wraps the label suggestions use case so widgets
+  /// Distinct user-defined labels for the suggestion chips below the note
+  /// input. Wraps the label suggestions use case so widgets
   /// don't need to reach into the locator.
   Future<Set<String>> fetchDistinctLabels() =>
       _loadSendLabelSuggestions.execute();
@@ -472,6 +472,9 @@ class SendCubit extends Cubit<SendState>
     // the network.
     if (state.hasUnknownPayjoinPublication || state.step == SendStep.sending) {
       return;
+    }
+    if (state.step == SendStep.amount || state.step == SendStep.confirm) {
+      noteEditingFinished();
     }
     _lightningInvoiceAttempt++;
     cancelPendingInternalRecipient();
@@ -1598,7 +1601,7 @@ class SendCubit extends Cubit<SendState>
             emit(
               state.copyWith(
                 lnurlPay: (recipient: paymentRequest.address, limits: value),
-                label: state.label.isEmpty
+                label: state.label.isEmpty && state.noteDraft == null
                     ? value.description ?? state.label
                     : state.label,
                 amount: hasExistingLimits ? state.amount : '',
@@ -1816,7 +1819,9 @@ class SendCubit extends Cubit<SendState>
       Bip21PaymentRequest(label: final label) when label.isNotEmpty => label,
       _ => null,
     };
-    if (embeddedLabel != null && state.label.isEmpty) {
+    if (embeddedLabel != null &&
+        state.label.isEmpty &&
+        state.noteDraft == null) {
       emit(state.copyWith(label: embeddedLabel));
     }
   }
@@ -2444,7 +2449,15 @@ class SendCubit extends Cubit<SendState>
     }
   }
 
-  void noteChanged(String note) => emit(state.copyWith(label: note));
+  void noteChanged(String note) => emit(state.copyWith(noteDraft: note));
+
+  void noteEditingFinished() {
+    final draft = state.noteDraft;
+    if (draft != null && state.hasValidNoteDraft) {
+      final note = draft.trim();
+      emit(state.copyWith(noteDraft: note, label: note));
+    }
+  }
 
   SendAmountConversion? _conversionMatching(
     SendAmountConversion? conversion,
@@ -2466,7 +2479,8 @@ class SendCubit extends Cubit<SendState>
   }
 
   Future<void> onAmountConfirmed() async {
-    if (!state.hasValidAmountEntry) return;
+    if (!state.hasValidAmountEntry || !state.hasValidNoteDraft) return;
+    noteEditingFinished();
     _recipientPreviewTimer?.cancel();
     _bitcoinPreviewEpoch++;
     clearFailure();
@@ -2610,7 +2624,10 @@ class SendCubit extends Cubit<SendState>
       emit(
         state.copyWith(
           lightningInvoice: invoice,
-          label: state.label.isEmpty && invoice.description.isNotEmpty
+          label:
+              state.label.isEmpty &&
+                  state.noteDraft == null &&
+                  invoice.description.isNotEmpty
               ? invoice.description
               : state.label,
         ),

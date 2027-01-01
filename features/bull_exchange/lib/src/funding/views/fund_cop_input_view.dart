@@ -93,14 +93,13 @@ class _FundCopInputViewState extends State<FundCopInputView> {
             const Gap(8.0),
             BullCopyValue(
               value: widget.senderName,
-              semanticsLabel:
-                  '${context.loc.fundExchangeCopSenderName}: ${widget.senderName}',
+              copyLabel: context.loc.copyDialogButton,
+              semanticsLabel: context.loc.fundExchangeCopSenderName,
               copiedMessage: BullUiLocalizations.of(context).copiedToClipboard,
             ),
             const Gap(24.0),
-            _label(context, context.loc.fundExchangeCopIssuingBank),
-            const Gap(8.0),
             BullDropdown<FundingInstitution>(
+              label: context.loc.fundExchangeCopIssuingBank,
               value: _institution,
               onChanged: (value) => setState(() => _institution = value),
               validator: (value) => value == null
@@ -119,19 +118,6 @@ class _FundCopInputViewState extends State<FundCopInputView> {
               keyboardType: TextInputType.number,
               textInputAction: TextInputAction.done,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              suffix: IconButton(
-                tooltip: MaterialLocalizations.of(context).pasteButtonLabel,
-                onPressed: () async {
-                  final data = await Clipboard.getData(Clipboard.kTextPlain);
-                  if (data?.text case final text?) {
-                    _amountController.text = text.replaceAll(
-                      RegExp(r'[^0-9]'),
-                      '',
-                    );
-                  }
-                },
-                icon: const Icon(Icons.content_paste, size: 20),
-              ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
                   return context.loc.fundExchangeCopEnterAmountError;

@@ -1,4 +1,6 @@
 import 'package:bull_ui/app_theme.dart';
+import 'package:bull_ui/bull_ui.dart'
+    show BullInputText, BullValueLink, bullUiLocalizationsDelegate;
 import 'package:flutter/rendering.dart' show SemanticsNode;
 import 'package:settings/testing.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
@@ -11,7 +13,10 @@ class _MockSettingsCubit extends Mock implements SettingsCubit {}
 
 Widget _buildPage(SettingsCubit settingsCubit) => MaterialApp(
   theme: AppTheme.themeData(AppThemeType.light),
-  localizationsDelegates: settingsTestLocalizationsDelegates,
+  localizationsDelegates: [
+    bullUiLocalizationsDelegate,
+    ...settingsTestLocalizationsDelegates,
+  ],
   supportedLocales: SettingsLocalizations.supportedLocales,
   home: BlocProvider<SettingsCubit>.value(
     value: settingsCubit,
@@ -81,8 +86,12 @@ void main() {
 
     expect(find.text('1440'), findsOneWidget);
     expect(find.text('10000'), findsOneWidget);
-    expect(find.text('min'), findsOneWidget);
-    expect(find.text('sats'), findsOneWidget);
+    expect(find.text('MIN'), findsOneWidget);
+    expect(find.text('SATS'), findsOneWidget);
+    expect(
+      find.byType(BullValueLink),
+      findsNWidgets(PayjoinConstants.serverUrls.length),
+    );
   });
 
   testWidgets('rejects the same minimum above the ceiling as the atlas', (
@@ -163,6 +172,10 @@ void main() {
       await tester.pump();
 
       _expectFieldLabelled(tester, title: 'Minimum amount', value: '10000');
+      final box = tester.getRect(find.byType(BullInputText).first);
+      final label = tester.getRect(find.text('MINIMUM AMOUNT'));
+      expect(label.top, greaterThanOrEqualTo(box.top));
+      expect(label.bottom, lessThan(box.bottom));
     });
   });
 

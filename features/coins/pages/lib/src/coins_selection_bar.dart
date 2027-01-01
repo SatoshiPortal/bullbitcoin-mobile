@@ -9,9 +9,10 @@ typedef CoinsSelectionActionsData = ({
   bool canUnfreeze,
 });
 
-/// Sticky bottom bar shown in selection mode: Label and Freeze on top, then
-/// Sweep and Send in ink below. Spending needs every selected coin to be
-/// spendable; when every selected coin is frozen, Freeze becomes Unfreeze.
+/// Sticky bottom bar shown in selection mode: Label, Freeze (or Unfreeze),
+/// Sweep, and Send in a horizontal [BullShortcutBar]. Spending needs every
+/// selected coin to be spendable; when every selected coin is frozen, Freeze
+/// becomes Unfreeze.
 class CoinsSelectionBar extends StatelessWidget {
   const CoinsSelectionBar({
     super.key,
@@ -33,43 +34,43 @@ class CoinsSelectionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = CoinsLocalizations.of(context);
-    return BullSelectionActionBar(
-      topActions: [
-        BullButton.secondary(
-          label: loc.coinsLabel,
-          uppercase: true,
-          compact: true,
-          onPressed: data.canLabel ? onLabel : null,
-        ),
-        if (data.canUnfreeze)
-          BullButton.secondary(
-            label: loc.coinsUnfreeze,
-            uppercase: true,
-            compact: true,
-            onPressed: onUnfreeze,
-          )
-        else
-          BullButton.secondary(
-            label: loc.coinsFreeze,
-            uppercase: true,
-            compact: true,
-            onPressed: data.canFreeze ? onFreeze : null,
+    return BullActionBarSurface(
+      onScene: false,
+      child: BullShortcutBar(
+        children: [
+          BullShortcut(
+            label: loc.coinsLabel,
+            icon: BullIcons.sell,
+            disabled: !data.canLabel,
+            onPressed: onLabel,
           ),
-      ],
-      actions: [
-        BullButton.secondary(
-          label: loc.coinsSweep,
-          uppercase: true,
-          compact: true,
-          onPressed: data.canSpend ? onSweep : null,
-        ),
-        BullButton.ink(
-          label: loc.sendTitle,
-          uppercase: true,
-          compact: true,
-          onPressed: data.canSpend ? onSend : null,
-        ),
-      ],
+          if (data.canUnfreeze)
+            BullShortcut(
+              label: loc.coinsUnfreeze,
+              icon: BullIcons.lockOpen,
+              onPressed: onUnfreeze,
+            )
+          else
+            BullShortcut(
+              label: loc.coinsFreeze,
+              icon: BullIcons.acUnit,
+              disabled: !data.canFreeze,
+              onPressed: onFreeze,
+            ),
+          BullShortcut(
+            label: loc.coinsSweep,
+            icon: BullIcons.callMerge,
+            disabled: !data.canSpend,
+            onPressed: onSweep,
+          ),
+          BullShortcut(
+            label: loc.sendTitle,
+            icon: BullIcons.arrowUpward,
+            disabled: !data.canSpend,
+            onPressed: onSend,
+          ),
+        ],
+      ),
     );
   }
 }

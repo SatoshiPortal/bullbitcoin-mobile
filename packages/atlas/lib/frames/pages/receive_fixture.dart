@@ -4,9 +4,6 @@ import 'package:atlas/frames/atlas_payjoin_demo.dart';
 import 'package:atlas/frames/wallet_demo.dart';
 import 'package:atlas/viewer/atlas_amount_preview.dart';
 import 'package:atlas/viewer/atlas_message_preview.dart';
-import 'package:bull_ui/bull_ui.dart' show BullTypographyX;
-import 'package:address_view_pages/address_view_pages.dart'
-    show ReceiveAddressText;
 import 'package:receive_pages/receive_pages.dart'
     show
         ReceiveAddressNumberRow,
@@ -254,6 +251,7 @@ class ReceiveSettingsSheetFixture extends StatelessWidget {
     this.note = '',
     this.noteError,
     this.inline = false,
+    this.amount,
   });
 
   /// Drawn inside the QR page's "More options", as the app does.
@@ -265,6 +263,7 @@ class ReceiveSettingsSheetFixture extends StatelessWidget {
   final VoidCallback onOpenPayjoinSettings;
   final String note;
   final ReceiveNoteError? noteError;
+  final Widget? amount;
 
   @override
   Widget build(BuildContext context) {
@@ -282,6 +281,7 @@ class ReceiveSettingsSheetFixture extends StatelessWidget {
         messageError: noteError,
         onMessageChanged: _inertEntry,
         suggestions: const [],
+        amount: amount,
         payjoin: payjoin == null
             ? null
             : ReceivePayjoinTile(
@@ -292,11 +292,12 @@ class ReceiveSettingsSheetFixture extends StatelessWidget {
                 onLongPress: onOpenPayjoinSettings,
               ),
         newAddress: switch ((address, rotate)) {
-          (final _?, final onTap?) when inline => ReceiveAddressNumberRow(
-            addressIndex: addressIndex,
-            path: "m/84'/0'/0'/0/$addressIndex",
-            onNewAddress: onTap,
-          ),
+          (final _?, final onTap?) when inline || addressIndex > 0 =>
+            ReceiveAddressNumberRow(
+              addressIndex: addressIndex,
+              path: "m/84'/0'/0'/0/$addressIndex",
+              onNewAddress: onTap,
+            ),
           (final value?, final onTap?) => ReceiveNewAddressTile(
             address: value,
             onTap: onTap,
@@ -409,11 +410,11 @@ class ReceiveOnchainFixture extends StatelessWidget {
     void openAddress() => ReceiveAddressSheet.show(
       context,
       // Simulated: the atlas never launches an external app.
-      builder: (sheetContext) => ReceiveAddressSheet(
+      builder: (_) => ReceiveAddressSheet(
         address: address,
         request: payload,
-        onShare: () => Navigator.of(sheetContext).pop(),
-        onExplorer: () => Navigator.of(sheetContext).pop(),
+        onShare: () {},
+        onExplorer: () {},
       ),
     );
     // The page announces it, as in the app. The atlas has two fixed
@@ -437,39 +438,8 @@ class ReceiveOnchainFixture extends StatelessWidget {
         isLightning: false,
         qrPayload: pending ? '' : payload,
         addressText: address,
-        address: ReceiveAddressText(
-          address,
-          style: context.bullType.body.copyWith(decorationThickness: 1.5),
-          onOpen: openAddress,
-          onCopy: copyAddress,
-        ),
         onOpenAddress: openAddress,
         onCopyAddress: copyAddress,
-        amountInput: ReceiveAmountRequestRow(
-          sats: requested ? _requestedSats : null,
-          onTap: () => ReceiveAmountRequestSheet.show(
-            context,
-            child: Builder(
-              builder: (sheetContext) => ReceiveAmountRequestSheet(
-                amountInput: AtlasAmountPreview(
-                  initialSat: requested ? _requestedSats : null,
-                  editable: true,
-                  builder: (controller) => ReceiveAmountField(
-                    controller:
-                        controller ??
-                        (throw StateError('Missing preview controller')),
-                    readOnly: false,
-                    isLiquid: liquid,
-                    defaultCurrencyCode: 'USD',
-                    currencies: receiveQuotes,
-                    onEntryChanged: _inertEntry,
-                  ),
-                ),
-                onDone: () => Navigator.of(sheetContext).pop(),
-              ),
-            ),
-          ),
-        ),
         advancedSettings: ReceiveSettingsSheetFixture(
           inline: true,
           address: address,
@@ -481,6 +451,31 @@ class ReceiveOnchainFixture extends StatelessWidget {
           onOpenPayjoinSettings: () => AtlasLink.follow(
             context,
             AtlasNavigationAction.openReceivePayjoinSettings,
+          ),
+          amount: ReceiveAmountRequestRow(
+            sats: requested ? _requestedSats : null,
+            onTap: () => ReceiveAmountRequestSheet.show(
+              context,
+              child: Builder(
+                builder: (sheetContext) => ReceiveAmountRequestSheet(
+                  amountInput: AtlasAmountPreview(
+                    initialSat: requested ? _requestedSats : null,
+                    editable: true,
+                    builder: (controller) => ReceiveAmountField(
+                      controller:
+                          controller ??
+                          (throw StateError('Missing preview controller')),
+                      readOnly: false,
+                      isLiquid: liquid,
+                      defaultCurrencyCode: 'USD',
+                      currencies: receiveQuotes,
+                      onEntryChanged: _inertEntry,
+                    ),
+                  ),
+                  onDone: () => Navigator.of(sheetContext).pop(),
+                ),
+              ),
+            ),
           ),
         ),
       ),

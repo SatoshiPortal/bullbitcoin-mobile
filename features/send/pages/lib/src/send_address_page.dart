@@ -95,73 +95,105 @@ enum SendDestinationKind {
   lightningAddress,
   lightningInvoice,
   silentPayment,
+  ark,
   psbt,
+}
+
+/// Box label for a recognised destination on the Send (or Ark pay) destination
+/// step, e.g. "Via Lightning to" or "1,000 sats via Lightning to". A PSBT is a
+/// signing request rather than a network, so [SendDestinationKind.psbt] always
+/// returns the plain localized PSBT label with or without an amount.
+String sendDestinationLabel(
+  BuildContext context, {
+  required SendDestinationKind kind,
+  int? amountSat,
+}) {
+  final copy = SendLocalizations.of(context);
+  final network = switch (kind) {
+    .psbt => null,
+    .bitcoin => copy.transactionNetworkBitcoin,
+    .liquid => copy.transactionNetworkLiquid,
+    .lightningAddress || .lightningInvoice => copy.transactionNetworkLightning,
+    .silentPayment => copy.walletSpTitle,
+    .ark => copy.transactionNetworkArk,
+  };
+  if (network == null) return copy.sendPsbtRequest;
+  final amount = amountSat;
+  if (amount != null && amount > 0) {
+    return copy.sendAmountViaNetworkTo(amount, network);
+  }
+  return copy.sendViaNetworkTo(network);
 }
 
 enum SendDestinationError { invalid, unsupportedQr }
 
 class SendAddressInput extends StatelessWidget {
-  final bool showLabel;
   final String value;
   final bool enabled;
   final ValueChanged<String> onInput;
-  final VoidCallback onPaste;
   final VoidCallback onScan;
-  final Widget? validAddress;
+  final bool recognised;
+  final String? recognisedDisplayValue;
+  final List<BullValueAction> valueActions;
   final SendDestinationError? error;
   final SendDestinationKind kind;
   final int? amountSat;
+  final String? uriLabel;
+  final ValueChanged<String>? onDraftChanged;
+  final String? helper;
+  final String? errorMessage;
 
   const SendAddressInput({
     super.key,
-    required this.showLabel,
     required this.value,
     required this.enabled,
     required this.onInput,
-    required this.onPaste,
     required this.onScan,
-    required this.validAddress,
+    required this.recognised,
+    this.recognisedDisplayValue,
+    this.valueActions = const [],
     required this.error,
     required this.kind,
     required this.amountSat,
+    this.uriLabel,
+    this.onDraftChanged,
+    this.helper,
+    this.errorMessage,
   });
 
   @override
   Widget build(BuildContext context) {
     final copy = SendLocalizations.of(context);
-    final kindLabel = switch (kind) {
-      .bitcoin => copy.exchangeDcaAddressLabelBitcoin,
-      .liquid => copy.exchangeDcaAddressLabelLiquid,
-      .lightningAddress => copy.exchangeDcaAddressLabelLightning,
-      .lightningInvoice => copy.sendLightningInvoice,
-      .silentPayment => copy.sendSilentPaymentAddress,
-      .psbt => copy.sendPsbtRequest,
+    final label = recognised
+        ? sendDestinationLabel(context, kind: kind, amountSat: amountSat)
+        : copy.sendRecipientAddress;
+    final caption = switch (uriLabel?.trim()) {
+      final text? when text.isNotEmpty => text,
+      _ => null,
     };
-    final amount = amountSat;
     return BullPaymentDestinationInput(
-      label: showLabel ? copy.sendRecipientAddress : null,
+      label: label,
       value: value,
       enabled: enabled,
       hint: copy.sendPasteAddressOrInvoice,
       onChanged: onInput,
       onCommitted: onInput,
-      pasteLabel: MaterialLocalizations.of(context).pasteButtonLabel,
+      onDraftChanged: onDraftChanged,
       scanLabel: copy.silentScan,
       clearLabel: copy.silentClearButton,
-      onClear: () => onInput(''),
-      onPaste: onPaste,
       onScan: onScan,
-      validAddress: validAddress,
-      error: switch (error) {
-        .invalid => copy.sendErrorInvalidAddressOrInvoice,
-        .unsupportedQr => copy.sendErrorUnsupportedQrCodeFormat,
-        null => null,
-      },
-      kind: amount == null || amount <= 0
-          ? kindLabel
-          : kind == .lightningInvoice
-          ? copy.sendLightningInvoiceAmount(amount)
-          : copy.destinationAmountFromQr(kindLabel, amount),
+      recognised: recognised,
+      recognisedDisplayValue: recognisedDisplayValue,
+      valueActions: valueActions,
+      error:
+          errorMessage ??
+          switch (error) {
+            .invalid => copy.sendErrorInvalidAddressOrInvoice,
+            .unsupportedQr => copy.sendErrorUnsupportedQrCodeFormat,
+            null => null,
+          },
+      kind: caption ?? helper,
+      helper: helper,
     );
   }
 }

@@ -40,7 +40,7 @@ void main() {
                     TransactionHistoryRowData(
                       key: const ValueKey('fiat'),
                       direction: .outgoing,
-                      amountLabel: '250 CAD',
+                      currencyAmount: const (magnitude: '250', code: 'CAD'),
                       networkLabel: 'Exchange',
                       status: const TransactionHistoryStatusData('Today'),
                       onTap: () {},
@@ -53,8 +53,8 @@ void main() {
           ),
         ),
       );
-      expect(find.text('${sign}250 sats'), findsOneWidget);
-      expect(find.text('${sign}250 CAD'), findsOneWidget);
+      expect(find.text('${sign}250 SATS', findRichText: true), findsOneWidget);
+      expect(find.text('${sign}250 CAD', findRichText: true), findsOneWidget);
     });
   }
 
@@ -63,7 +63,7 @@ void main() {
       TransactionHistoryRowData(
         key: const ValueKey('row'),
         direction: TransactionHistoryDirection.exchange,
-        amountLabel: '250.00 CAD',
+        currencyAmount: const (magnitude: '250.00', code: 'CAD'),
         networkLabel: 'Funding',
         status: const TransactionHistoryStatusData('Today'),
         onTap: () {},
@@ -85,7 +85,7 @@ void main() {
     (tester) async {
       await tester.pumpWidget(buildRow());
       expect(find.text('** CAD'), findsOneWidget);
-      expect(find.text('250.00 CAD'), findsNothing);
+      expect(find.text('250.00 CAD', findRichText: true), findsNothing);
     },
   );
 
@@ -106,7 +106,7 @@ void main() {
       ),
     );
     expect(find.text('** CAD'), findsOneWidget);
-    expect(find.text('250.00 CAD'), findsNothing);
+    expect(find.text('250.00 CAD', findRichText: true), findsNothing);
   });
 
   testWidgets('shows fiat amount when hideAmounts is false', (tester) async {
@@ -123,6 +123,6 @@ void main() {
         ),
       ),
     );
-    expect(find.text('250.00 CAD'), findsOneWidget);
+    expect(find.text('250.00 CAD', findRichText: true), findsOneWidget);
   });
 }

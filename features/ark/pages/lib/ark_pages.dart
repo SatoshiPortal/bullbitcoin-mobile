@@ -70,8 +70,7 @@ export 'src/ark_movement_details_page.dart'
         ArkMovementWalletRow;
 export 'src/ark_operation_review_page.dart'
     show ArkOperationReviewData, ArkOperationReviewPage;
-export 'src/ark_payment_page.dart'
-    show ArkPaymentData, ArkPaymentPage, ArkPaymentPageStep;
+export 'src/ark_payment_review_page.dart' show ArkPaymentReviewPage;
 export 'src/ark_receive_page.dart'
     show
         ArkReceiveAmountField,

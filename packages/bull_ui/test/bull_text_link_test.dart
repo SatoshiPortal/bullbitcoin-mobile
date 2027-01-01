@@ -63,6 +63,38 @@ void main() {
     expect(await weightOf(tester, bold: false), isNot(FontWeight.w700));
   });
 
+  testWidgets('value text keeps the theme link color with custom typography', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(
+          extensions: bullUiExtensions(
+            colors: testBullTheme,
+            brightness: Brightness.light,
+          ),
+        ),
+        home: const Scaffold(
+          body: BullValueLink(
+            value: 'public address',
+            semanticsLabel: 'Address',
+            copyLabel: 'Copy',
+            copiedMessage: 'Copied',
+            textStyle: TextStyle(color: Colors.black, fontSize: 19),
+          ),
+        ),
+      ),
+    );
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.descendant(
+        of: find.byType(BullTextLink),
+        matching: find.byType(RichText),
+      ),
+    );
+    expect(paragraph.text.style?.color, testBullTheme.primaryText);
+    expect(paragraph.text.style?.fontSize, 19);
+  });
+
   testWidgets('an uppercase link draws capitals and keeps its spoken name', (
     tester,
   ) async {

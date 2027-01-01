@@ -10,15 +10,16 @@ import 'package:bull_ui/bull_ui.dart'
         BullAmountHero,
         BullAmountSign,
         BullAmount,
+        BullBottomSheet,
         BullButton,
         BullDetailsTable,
         BullDetailsTableItem,
         BullFeeSheet,
-        BullIdentifierSheet,
+        BullValueLink,
+        BullValueSheet,
         Column,
         Navigator,
-        BullScaffold,
-        bullShortIdentifier;
+        BullScaffold;
 import 'package:bull_ark/src/ark_activity_list.dart';
 import 'package:ark_pages/ark_pages.dart'
     show ArkActivityTile, ArkMovementDetailsPage;
@@ -128,7 +129,10 @@ void main() {
         ),
       );
       final tile = find.byType(ArkActivityTile);
-      expect(find.text('${sign}250 sats'), findsNWidgets(2));
+      expect(
+        find.text('${sign}250 SATS', findRichText: true),
+        findsNWidgets(2),
+      );
       await tester.tap(tile);
       await tester.pumpAndSettle();
       final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
@@ -179,9 +183,14 @@ void main() {
         final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
         expect(hero.amount, '7,000');
         expect(hero.sign, BullAmountSign.debit);
-        expect(find.text(bullShortIdentifier(address)), findsOneWidget);
+        expect(
+          find.byWidgetPredicate(
+            (widget) => widget is BullValueLink && widget.value == address,
+          ),
+          findsOneWidget,
+        );
         expect(find.text('Fees'), findsOneWidget);
-        await tester.tap(find.text('−521 sats'));
+        await tester.tap(find.text('−521 SATS', findRichText: true));
         await tester.pumpAndSettle();
         final sheet = tester.widget<BullFeeSheet>(find.byType(BullFeeSheet));
         expect(sheet.rows.single.value, '−521 sats');
@@ -210,70 +219,93 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text(bullShortIdentifier(txid)));
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) => widget is BullValueLink && widget.value == txid,
+      ),
+    );
     await tester.pumpAndSettle();
-    expect(find.byType(BullIdentifierSheet), findsOneWidget);
-    await tester.tap(find.widgetWithText(BullButton, 'SHARE'));
+    expect(find.byType(BullValueSheet), findsOneWidget);
+    await tester.tap(find.text('Share'));
+    await tester.pumpAndSettle();
     expect(shared, [txid]);
   });
 
-  testWidgets('Ark destinations open sheets only for on-chain addresses', (
-    tester,
-  ) async {
-    const mainnet = '1BoatSLRHtKNngkdXEeobR76b53LETtpyT';
-    const local = 'bcrt1qLocalAddressFixture';
-    const invoice = 'lnbc1234567890exampleInvoice';
-    const reference = 'tark1q000exampleReference';
-    final copied = <String>[];
-    final messenger = tester.binding.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-      if (call.arguments case {'text': final String text}
-          when call.method == 'Clipboard.setData') {
-        copied.add(text);
-      }
-      return null;
-    });
-    addTearDown(
-      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
-    );
-    final resolve = ResolveArkMovementAddressUsecase(
-      (value, network) async => switch ((value, network)) {
-        (mainnet, BitcoinNetwork.mainnet) ||
-        (local, BitcoinNetwork.regtest) => const Ok(null),
-        _ => const Err(SyncInvalidAddressFailure()),
-      },
-    );
-    for (final value in [mainnet, local, invoice, reference]) {
-      await tester.pumpWidget(
-        app(
-          ArkMovementDetailsView(
-            movement: ArkMovement(
-              id: 'movement',
-              kind: ArkMovementKind.exit,
-              status: ArkMovementStatus.successful,
-              sentTo: [value],
-            ),
-            resolveAddress: resolve,
-          ),
-        ),
+  testWidgets(
+    'on-chain addresses expose their existing actions; other destinations copy on long press',
+    (tester) async {
+      const mainnet = '1BoatSLRHtKNngkdXEeobR76b53LETtpyT';
+      const local = 'bcrt1qLocalAddressFixture';
+      const invoice = 'lnbc1234567890exampleInvoice';
+      const reference = 'tark1q000exampleReference';
+      final copied = <String>[];
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.arguments case {'text': final String text}
+            when call.method == 'Clipboard.setData') {
+          copied.add(text);
+        }
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
       );
-      await tester.tap(find.text(bullShortIdentifier(value)));
-      await tester.pumpAndSettle();
-      final sheet = find.byType(BullIdentifierSheet);
-      if (value == mainnet || value == local) {
-        final opened = tester.widget<BullIdentifierSheet>(sheet);
-        expect(opened.value, value);
-        expect(opened.onShare, isNotNull);
-        expect(opened.onExplorer != null, value == mainnet);
-        Navigator.of(tester.element(sheet)).pop();
+      final resolve = ResolveArkMovementAddressUsecase(
+        (value, network) async => switch ((value, network)) {
+          (mainnet, BitcoinNetwork.mainnet) ||
+          (local, BitcoinNetwork.regtest) => const Ok(null),
+          _ => const Err(SyncInvalidAddressFailure()),
+        },
+      );
+      for (final value in [mainnet, local, invoice, reference]) {
+        await tester.pumpWidget(
+          app(
+            ArkMovementDetailsView(
+              movement: ArkMovement(
+                id: 'movement',
+                kind: ArkMovementKind.exit,
+                status: ArkMovementStatus.successful,
+                sentTo: [value],
+              ),
+              resolveAddress: resolve,
+            ),
+          ),
+        );
+        final link = find.byWidgetPredicate(
+          (widget) => widget is BullValueLink && widget.value == value,
+        );
+        if (value == mainnet || value == local) {
+          await tester.tap(link);
+        } else {
+          await tester.longPress(link);
+        }
         await tester.pumpAndSettle();
-      } else {
-        expect(sheet, findsNothing);
-        await tester.pump(const Duration(seconds: 4));
+        final sheet = find.byType(BullValueSheet);
+        if (value == mainnet || value == local) {
+          final opened = tester.widget<BullValueSheet>(sheet);
+          expect(opened.value, value);
+          expect(
+            opened.actions.map((action) => action.label),
+            unorderedEquals([
+              'Share',
+              if (value == mainnet) 'View in explorer',
+            ]),
+          );
+          Navigator.of(tester.element(sheet)).pop();
+          await tester.pumpAndSettle();
+        } else {
+          expect(find.byType(BullBottomSheet), findsNothing);
+          await tester.pump(const Duration(seconds: 4));
+          await tester.tap(link);
+          await tester.pumpAndSettle();
+          expect(tester.widget<BullValueSheet>(sheet).actions, isEmpty);
+          Navigator.of(tester.element(sheet)).pop();
+          await tester.pumpAndSettle();
+        }
       }
-    }
-    expect(copied, [invoice, reference]);
-  });
+      expect(copied, [invoice, reference]);
+    },
+  );
 
   testWidgets('rows group by local day and expose kind, status and amount', (
     tester,
@@ -297,7 +329,7 @@ void main() {
     expect(find.byType(ArkActivityTile), findsNWidgets(2));
     expect(find.text('NOVEMBER 4'), findsOneWidget);
     expect(find.text('DATE UNAVAILABLE'), findsOneWidget);
-    expect(find.text('+50,000 sats'), findsOneWidget);
+    expect(find.text('+50,000 SATS', findRichText: true), findsOneWidget);
     expect(find.text('Board'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp(r'\bCompleted\b')), findsOneWidget);
     expect(rows(tester), isEmpty);
@@ -350,13 +382,15 @@ void main() {
           expect(hero.amount, '1,00$i');
           if (i == 0) {
             await tester.tap(
-              find.text(bullShortIdentifier('supplied-public-txid')),
+              find.byWidgetPredicate(
+                (widget) =>
+                    widget is BullValueLink &&
+                    widget.value == 'supplied-public-txid',
+              ),
             );
             await tester.pumpAndSettle();
             expect(
-              tester
-                  .widget<BullIdentifierSheet>(find.byType(BullIdentifierSheet))
-                  .value,
+              tester.widget<BullValueSheet>(find.byType(BullValueSheet)).value,
               'supplied-public-txid',
             );
             tester.state<NavigatorState>(find.byType(Navigator).first).pop();
@@ -549,6 +583,7 @@ void main() {
         },
       );
       expect(current, hasLength(1));
+      expect(find.text('66 SATS', findRichText: true), findsNothing);
       expect(find.text('66 sats'), findsNothing);
       expect(a.isClosed, false);
       expect(b.isClosed, false);
@@ -580,7 +615,7 @@ void main() {
           tester.widget<BullAmountHero>(find.byType(BullAmountHero)).amount,
           '80,000',
         );
-        await tester.tap(find.text('1,048 sats'));
+        await tester.tap(find.text('1,048 SATS', findRichText: true));
         await tester.pumpAndSettle();
         final sheet = tester.widget<BullFeeSheet>(find.byType(BullFeeSheet));
         expect(sheet.afterTotal.single.value, '78,952 sats');
@@ -595,8 +630,10 @@ void main() {
       'Fees',
     ]);
     expect(
-      row.singleWhere((item) => item.label == 'Address').displayValue,
-      bullShortIdentifier('tark1qpendingdestinationaddress00'),
+      (row.singleWhere((item) => item.label == 'Address').displayWidget
+              as BullValueLink)
+          .value,
+      'tark1qpendingdestinationaddress00',
     );
   });
 
@@ -702,9 +739,10 @@ void main() {
     await tester.pumpWidget(app(screen(controller(client), [])));
     await frame(tester);
     expect(find.byType(ArkActivityTile), findsNWidgets(2));
+    expect(find.text('0 SATS', findRichText: true), findsNothing);
     expect(find.text('0 sats'), findsNothing);
-    expect(find.text('+29,670 sats'), findsOneWidget);
+    expect(find.text('+29,670 SATS', findRichText: true), findsOneWidget);
     // A failed Board that moved funds stays visible.
-    expect(find.text('19,670 sats'), findsOneWidget);
+    expect(find.text('19,670 SATS', findRichText: true), findsOneWidget);
   });
 }

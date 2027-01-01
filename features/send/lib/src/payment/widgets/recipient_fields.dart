@@ -12,18 +12,19 @@ import '../presentation/send_wallet_view.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
+        BullBorderedTile,
         BullDropdown,
         BullFieldAction,
         BullPickerItem,
         BullInputText,
         BullPaymentDestinationInput,
-        BullShapesX,
         BullSpacing,
         BullThemeX,
         BullTypographyX,
+        BullUiLocalizations,
+        BullValueLink,
         Gap;
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 
 class RecipientAddressFields extends StatelessWidget {
@@ -74,25 +75,15 @@ class RecipientAddressFields extends StatelessWidget {
           else
             BullPaymentDestinationInput(
               key: ValueKey('send-recipient-address-${recipients[index].id}'),
+              label: context.loc.sendRecipientAddress,
               value: recipients[index].address,
               hint: context.loc.sendPasteAddressOrInvoice,
               onChanged: (value) =>
                   onAddressChanged(recipients[index].id, value),
-              pasteLabel: MaterialLocalizations.of(context).pasteButtonLabel,
               scanLabel: context.silentLoc.silentScan,
-              clearLabel: context.silentLoc.silentClearButton,
-              onClear: () => onAddressChanged(recipients[index].id, ''),
               error: recipients[index].address.isNotEmpty
                   ? context.loc.sendErrorInvalidAddressOrInvoice
                   : null,
-              onPaste: () async {
-                final clipboard = await Clipboard.getData(Clipboard.kTextPlain);
-                if (clipboard == null || !context.mounted) return;
-                await onAddressChanged(
-                  recipients[index].id,
-                  clipboard.text ?? '',
-                );
-              },
               onScan: () => Navigator.of(context).push<void>(
                 MaterialPageRoute(
                   builder: (_) => FullScreenScannerView(
@@ -186,21 +177,17 @@ class _RecipientCard extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Container(
-    constraints: const BoxConstraints(minHeight: 56),
-    alignment: AlignmentDirectional.centerStart,
-    clipBehavior: Clip.antiAlias,
-    decoration: BoxDecoration(
-      color: context.bull.cardBackground,
-      borderRadius: BorderRadius.circular(context.bullShapes.input),
-      border: Border.all(color: context.bull.border),
+  Widget build(BuildContext context) => BullBorderedTile(
+    padding: EdgeInsets.zero,
+    backgroundColor: context.bull.cardBackground,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 64),
+      child: Align(alignment: AlignmentDirectional.centerStart, child: child),
     ),
-    child: child,
   );
 }
 
-/// The destination and its kind: "Bitcoin address", or the wallet's name
-/// with "My wallet · address" below.
+/// The destination, or the wallet's name with "My wallet · address" below.
 class _RecipientDestination extends StatelessWidget {
   const _RecipientDestination({required this.recipient, this.wallet});
 
@@ -214,11 +201,34 @@ class _RecipientDestination extends StatelessWidget {
       fontWeight: FontWeight.w400,
       color: colors.textMuted,
     );
+    final address = recipient.address;
+    final label = context.loc.sendRecipientAddress;
+    final link = BullValueLink(
+      value: address,
+      semanticsLabel: label,
+      copyLabel: BullUiLocalizations.of(context).copyDialogButton,
+      copiedMessage: context.loc.copiedToClipboard,
+      actions: AddressViewer.valueActions(
+        context,
+        address: address,
+        value: address,
+        onChain: true,
+      ),
+    );
     final ownWallet = wallet;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        ExcludeSemantics(
+          child: Text(
+            label.toUpperCase(),
+            style: context.bullType.sectionLabel.copyWith(
+              color: colors.textMuted,
+            ),
+          ),
+        ),
+        const Gap(BullSpacing.xxs),
         if (ownWallet != null) ...[
           Text(
             ownWallet.displayLabel(context),
@@ -229,16 +239,11 @@ class _RecipientDestination extends StatelessWidget {
           Row(
             children: [
               Text('${context.loc.sendMyWallet} · ', style: caption),
-              Expanded(child: AddressViewer(recipient.address, style: caption)),
+              Expanded(child: link),
             ],
           ),
-        ] else ...[
-          AddressViewer(
-            recipient.address,
-            style: context.bullType.body.copyWith(color: colors.text),
-          ),
-          Text(context.loc.exchangeDcaAddressLabelBitcoin, style: caption),
-        ],
+        ] else
+          link,
       ],
     );
   }
@@ -407,7 +412,7 @@ class RecipientAmounts extends StatelessWidget {
                         : preparedAmounts.length > index
                         ? NumberFormat('#,##0').format(preparedAmounts[index])
                         : '…',
-                    hint: context.loc.coreScreensAmountLabel,
+                    label: context.loc.coreScreensAmountLabel,
                     suffixText: recipients[index].receivesRemainder
                         ? context.loc.sendSats
                         : inputCurrency,
@@ -418,33 +423,25 @@ class RecipientAmounts extends StatelessWidget {
                   ),
           ),
         const Gap(BullSpacing.md),
-        _RecipientHeader(label: context.loc.sendRestGoesTo),
-        Row(
-          children: [
-            Expanded(
-              child: BullDropdown<int>(
-                value: remainderId ?? -1,
-                items: [
-                  if (!isSweep)
-                    BullPickerItem(value: -1, label: context.loc.sendRestNone),
-                  for (var index = 0; index < recipients.length; index++)
-                    BullPickerItem(
-                      value: recipients[index].id,
-                      label: context.loc.sendRecipientNumber(index + 1),
-                    ),
-                ],
-                onChanged: (value) {
-                  if (value == -1) {
-                    if (remainderId != null) {
-                      onRemainderChanged(remainderId, false);
-                    }
-                  } else {
-                    onRemainderChanged(value, true);
-                  }
-                },
+        BullDropdown<int>(
+          label: context.loc.sendRestGoesTo,
+          value: remainderId ?? -1,
+          items: [
+            if (!isSweep)
+              BullPickerItem(value: -1, label: context.loc.sendRestNone),
+            for (var index = 0; index < recipients.length; index++)
+              BullPickerItem(
+                value: recipients[index].id,
+                label: context.loc.sendRecipientNumber(index + 1),
               ),
-            ),
           ],
+          onChanged: (value) {
+            if (value == -1) {
+              if (remainderId != null) onRemainderChanged(remainderId, false);
+            } else {
+              onRemainderChanged(value, true);
+            }
+          },
         ),
         // Only when nobody takes the rest does it stay behind as change.
         if (!isSweep && !hasRemainder) ...[

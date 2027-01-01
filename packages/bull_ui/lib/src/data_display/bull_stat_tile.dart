@@ -9,16 +9,18 @@ class BullStatTile extends StatelessWidget {
   const BullStatTile({
     super.key,
     required this.label,
-    required this.value,
+    this.value,
+    this.valueWidget,
     this.sub,
     this.accent,
-  });
+  }) : assert((value == null) != (valueWidget == null));
 
   /// Uppercase caption above the value.
   final String label;
 
   /// The primary value.
-  final String value;
+  final String? value;
+  final Widget? valueWidget;
 
   /// Optional sub-line below the value.
   final String? sub;
@@ -41,13 +43,13 @@ class BullStatTile extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 2),
-        Text(
-          value,
+        DefaultTextStyle.merge(
           style: context.bullType.body.copyWith(
             fontWeight: FontWeight.w700,
             fontFeatures: const [FontFeature.tabularFigures()],
             color: accent ?? colors.text,
           ),
+          child: valueWidget ?? Text(value ?? ''),
         ),
         if (sub != null) ...[
           const SizedBox(height: 2),

@@ -23,8 +23,9 @@ class ExchangeAccelerateFrame extends StatelessWidget {
         confirm: 'Confirm express withdrawal',
         wait: 'Wait for free withdrawal',
       ),
-      feeRate: '12 sat/vB',
-      networkFee: '1,692 sats',
+      feeRate: '12',
+      networkFee: '1,692',
+      networkFeeUnit: 'sats',
       networkFeeFiat: '≈ 1.03 CAD',
       confirmationTime: '~10 minutes',
       onBack: () =>

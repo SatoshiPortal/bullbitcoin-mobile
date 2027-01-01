@@ -29,7 +29,7 @@ void main() {
     expect(buy.map((s) => s.currency), ['CAD', 'USD']);
     expect(buy.first.volume, '8,479.42');
     expect(buy.first.tradeCount, 108);
-    expect(buy.first.averagePrice, contains('134,067.00'));
+    expect(buy.first.averagePrice, (magnitude: '134,067.00', code: 'CAD'));
     expect(buy.last.tradeCount, 18);
     expect(buy.last.averagePrice, isNull);
   });

@@ -11,4 +11,5 @@ The app composes navigation to wallet home and coin management. Consolidation st
 - `secrets` resolves account identity, `sync` publishes balances, revisions and chain operations, and `electrum` selects the connection for chain access.
 - `spend` owns wallet-bound preparation, signing and broadcast. `signers` drives hardware devices, `bull_payjoin` runs Payjoin sessions, `swaps` and `bull_ark` provide swap and Ark payments, and `silent` provides Silent Payments.
 - `coins` supplies coin reads and the selection sheet, and `fees` with `fees_feature` provide fee estimates and editing.
+- `send_pages` uses the published `fees_pages` preset selector and custom-fee input so fee replacement and Send's fee settings use the same controls.
 - `Send.open` reads the active network and quote currency from `preferences` and obtains fiat prices through `bull_pricer`.

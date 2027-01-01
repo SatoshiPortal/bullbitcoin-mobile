@@ -1,14 +1,13 @@
-import '../buttons/bull_field_action.dart';
-
 import 'package:bull_ui/src/theme/bull_typography.dart';
-import 'package:bull_ui/src/layout/gap.dart';
 import 'package:bull_ui/src/theme/bull_icon.dart';
-import 'package:bull_ui/src/theme/bull_shapes.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
+import 'package:bull_ui/src/theme/bull_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The rounded search bar: a filled, borderless card holding a magnifier and
-/// a muted hint, shaped after AOSP's `search_bar.xml`.
+import 'bull_input_action.dart';
+import 'input_frame.dart';
+
+/// A framed search control with a magnifier and a muted hint.
 ///
 /// Two modes share the look:
 /// - [BullSearchBar.button] is an entry point. Its label is static text and
@@ -101,6 +100,10 @@ class _BullSearchBarState extends State<BullSearchBar> {
   Widget build(BuildContext context) {
     final label = widget.label;
     final onTap = widget.onTap;
+    final colors = context.bull;
+    final magnifier = ExcludeSemantics(
+      child: BullIcon(BullIcons.search, color: colors.textMuted),
+    );
     if (label != null && onTap != null) {
       return Semantics(
         button: true,
@@ -109,94 +112,76 @@ class _BullSearchBarState extends State<BullSearchBar> {
         label: label,
         onTap: onTap,
         excludeSemantics: true,
-        child: _Frame(
-          onTap: onTap,
-          trailing: const Gap(16),
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: _hintStyle(context),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            excludeFromSemantics: true,
+            child: InputFrame(
+              leading: magnifier,
+              child: Text(label, style: _hintStyle(context)),
+            ),
           ),
         ),
       );
     }
 
-    final colors = context.bull;
     final textStyle = context.bullType.body.copyWith(
       fontWeight: FontWeight.w500,
     );
-    final hasQuery = (widget.value ?? '').isNotEmpty;
     final onCleared = widget.onCleared;
-    return _Frame(
-      trailing: hasQuery && onCleared != null
-          ? BullFieldAction(
-              icon: BullIcons.close,
-              label:
-                  widget.clearTooltip ??
-                  MaterialLocalizations.of(context).deleteButtonTooltip,
-              onPressed: onCleared,
-            )
-          : const Gap(16),
-      child: TextField(
-        key: widget.fieldKey,
-        controller: _controller,
-        focusNode: widget.focusNode,
-        onChanged: widget.onChanged,
-        textInputAction: TextInputAction.search,
-        style: textStyle.copyWith(color: colors.text),
-        cursorColor: colors.primary,
-        decoration: InputDecoration(
-          hintText: widget.hint,
-          hintStyle: _hintStyle(context),
-          hintMaxLines: 1,
-          border: InputBorder.none,
-          enabledBorder: InputBorder.none,
-          focusedBorder: InputBorder.none,
-          filled: false,
-          isCollapsed: true,
+    final hint = widget.hint;
+    return ListenableBuilder(
+      listenable: _controller,
+      builder: (context, _) => InputFrame.editable(
+        valueStyle: textStyle,
+        leading: Padding(
+          padding: const EdgeInsetsDirectional.only(
+            start: BullSpacing.sm,
+            end: BullSpacing.xs,
+          ),
+          child: magnifier,
+        ),
+        action: _controller.text.isNotEmpty && onCleared != null
+            ? BullInputAction(
+                icon: BullIcons.close,
+                tooltip:
+                    widget.clearTooltip ??
+                    MaterialLocalizations.of(context).deleteButtonTooltip,
+                onPressed: onCleared,
+              )
+            : null,
+        editor: (context, decoration) => Semantics(
+          label: hint,
+          child: TextField(
+            key: widget.fieldKey,
+            controller: _controller,
+            focusNode: widget.focusNode,
+            onChanged: widget.onChanged,
+            textInputAction: TextInputAction.search,
+            textAlignVertical: TextAlignVertical.top,
+            style: textStyle.copyWith(color: colors.text),
+            cursorColor: colors.primary,
+            decoration: decoration.copyWith(
+              hint: hint == null
+                  ? null
+                  : ExcludeSemantics(
+                      child: Text(
+                        hint,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: _hintStyle(context),
+                      ),
+                    ),
+            ),
+          ),
         ),
       ),
     );
   }
 
-  static TextStyle? _hintStyle(BuildContext context) => context.bullType.body
-      .copyWith(fontWeight: FontWeight.w500)
-      .copyWith(color: context.bull.textMuted);
-}
-
-class _Frame extends StatelessWidget {
-  const _Frame({required this.child, required this.trailing, this.onTap});
-
-  final Widget child;
-  final Widget trailing;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.bull;
-    final content = SizedBox(
-      height: 56,
-      child: Padding(
-        padding: const EdgeInsets.only(left: 24, right: 8),
-        child: Row(
-          children: [
-            BullIcon(BullIcons.search, color: colors.onSurface),
-            const Gap(8),
-            Expanded(child: child),
-            trailing,
-          ],
-        ),
-      ),
-    );
-    return Material(
-      color: colors.cardBackground,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(context.bullShapes.input),
-        side: BorderSide(color: colors.border),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: onTap == null ? content : InkWell(onTap: onTap, child: content),
-    );
-  }
+  static TextStyle _hintStyle(BuildContext context) => inputHintStyle(
+    context,
+    valueStyle: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
+  );
 }

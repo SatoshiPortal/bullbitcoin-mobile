@@ -27,25 +27,31 @@ class ArkMovementDetailsView extends StatelessWidget {
     this.shareIdentifier = BullIdentifierShare.share,
   });
 
-  Future<void> _openDestination(BuildContext context, String address) async {
+  Future<List<BullValueAction>> _destinationActions(
+    BuildContext context,
+    String address,
+  ) async {
     final destination = await resolveAddress.execute(address);
-    if (!context.mounted) return;
+    if (!context.mounted || destination == null) return const [];
     final loc = context.loc;
-    if (destination == null) {
-      await copyWithFeedback(context, address, loc.copied);
-      return;
-    }
-    await AddressIdentifierSheet.show(
+    final explorer = AddressIdentifierSheet.explorerAction(
       context,
-      title: loc.movementAddress,
       address: address,
       network: destination.explorer,
-      copyLabel: loc.copy,
-      copiedMessage: loc.copied,
-      shareLabel: loc.detailsShare,
-      explorerLabel: loc.detailsViewInExplorer,
       failureMessage: loc.operationFailed,
     );
+    return [
+      if (explorer != null)
+        BullValueAction(label: loc.detailsViewInExplorer, onPressed: explorer),
+      BullValueAction(
+        label: loc.detailsShare,
+        onPressed: AddressIdentifierSheet.shareAction(
+          context,
+          address: address,
+          failureMessage: loc.operationFailed,
+        ),
+      ),
+    ];
   }
 
   @override
@@ -106,26 +112,26 @@ class ArkMovementDetailsView extends StatelessWidget {
             if (confirmed != null) ArkMovementDateRow(confirmed),
             if (txid != null && txid.trim().isNotEmpty)
               ArkMovementTransactionRow(
-                transactionId: txid,
-                onTap: () => BullBottomSheet.show<void>(
-                  context: context,
-                  child: BullIdentifierSheet(
-                    title: l10n.transactionId,
-                    value: txid,
-                    copyLabel: l10n.copy,
-                    copiedMessage: l10n.copied,
-                    splitTransactionId: true,
-                    shareLabel: l10n.detailsShare,
-                    onShare: () async {
-                      final result = await shareIdentifier(context, txid);
-                      if (result is Err && context.mounted) {
-                        BullSnackBar.show(
-                          context,
-                          message: l10n.operationFailed,
-                        );
-                      }
-                    },
-                  ),
+                valueLink: BullValueLink(
+                  value: txid,
+                  semanticsLabel: l10n.transactionId,
+                  copyLabel: l10n.copy,
+                  copiedMessage: l10n.copied,
+                  textAlign: TextAlign.end,
+                  actions: [
+                    BullValueAction(
+                      label: l10n.detailsShare,
+                      onPressed: () async {
+                        final result = await shareIdentifier(context, txid);
+                        if (result is Err && context.mounted) {
+                          BullSnackBar.show(
+                            context,
+                            message: l10n.operationFailed,
+                          );
+                        }
+                      },
+                    ),
+                  ],
                 ),
               ),
             // As the app's transaction details: money coming in
@@ -134,8 +140,14 @@ class ArkMovementDetailsView extends StatelessWidget {
             ArkMovementWalletRow(incoming: incoming == true),
             if (address != null && address.isNotEmpty)
               ArkMovementAddressRow(
-                address: address,
-                onTap: () => _openDestination(context, address),
+                valueLink: BullValueLink(
+                  value: address,
+                  semanticsLabel: l10n.movementAddress,
+                  copyLabel: l10n.copy,
+                  copiedMessage: l10n.copied,
+                  textAlign: TextAlign.end,
+                  loadActions: () => _destinationActions(context, address),
+                ),
               ),
             if (movement.status != ArkMovementStatus.unknown)
               ArkMovementStatusRow(switch (movement.status) {

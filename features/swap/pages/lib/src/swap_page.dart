@@ -9,7 +9,7 @@ import '../generated/l10n/swap_localizations.dart';
 typedef SwapWalletOption<T> = ({
   T value,
   String name,
-  BullWalletBadgeKind badge,
+  String network,
   int? balanceSats,
 });
 
@@ -56,10 +56,6 @@ class SwapPage extends StatelessWidget {
     BullSpacing.xs,
     BullSpacing.page,
     BullSpacing.md,
-  );
-  static const _inlineFooterPadding = EdgeInsets.only(
-    top: BullSpacing.xs,
-    bottom: BullSpacing.md,
   );
 
   final VoidCallback? onBack;
@@ -124,106 +120,86 @@ class SwapPage extends StatelessWidget {
                   disableScroll: true,
                   child: Form(
                     key: formKey,
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final hasFeeMode = feeMode != null;
-                        final footerHeight =
-                            _pinnedFooterPadding.vertical +
-                            BullSizes.button +
-                            (hasFeeMode
-                                ? BullSizes.touchTarget + BullSpacing.sm
-                                : 0);
-                        final pinActions =
-                            constraints.maxHeight >= footerHeight * 2;
-                        final footer = _footer(context, pinned: pinActions);
-
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Expanded(
-                              child: LayoutBuilder(
-                                builder: (context, bodyConstraints) {
-                                  const padding = EdgeInsets.fromLTRB(
-                                    BullSpacing.page,
-                                    BullSpacing.xs,
-                                    BullSpacing.page,
-                                    BullSpacing.sm,
-                                  );
-                                  final minHeight =
-                                      bodyConstraints.maxHeight.isFinite
-                                      ? bodyConstraints.maxHeight -
-                                            padding.vertical
-                                      : 0.0;
-                                  return SingleChildScrollView(
-                                    padding: padding,
-                                    child: ConstrainedBox(
-                                      constraints: BoxConstraints(
-                                        minHeight: minHeight > 0
-                                            ? minHeight
-                                            : 0,
-                                      ),
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: LayoutBuilder(
+                            builder: (context, bodyConstraints) {
+                              const padding = EdgeInsets.fromLTRB(
+                                BullSpacing.page,
+                                BullSpacing.xs,
+                                BullSpacing.page,
+                                BullSpacing.sm,
+                              );
+                              final minHeight =
+                                  bodyConstraints.maxHeight.isFinite
+                                  ? bodyConstraints.maxHeight - padding.vertical
+                                  : 0.0;
+                              return SingleChildScrollView(
+                                padding: padding,
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    minHeight: minHeight > 0 ? minHeight : 0,
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.stretch,
                                         children: [
-                                          Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.stretch,
-                                            children: [
-                                              _modeSelector(context),
-                                              const Gap(BullSpacing.sm),
-                                              wallets,
-                                            ],
-                                          ),
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: BullSpacing.md,
-                                            ),
-                                            child: initializing
-                                                ? const BullSwapAmountShimmer()
-                                                : Column(
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .stretch,
-                                                    children: [
-                                                      amount,
-                                                      const Gap(BullSpacing.xs),
-                                                      balance,
-                                                    ],
-                                                  ),
-                                          ),
-                                          Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.stretch,
-                                            children: [
-                                              if (!initializing) ...[
-                                                if (consolidation
-                                                    case final notice?) ...[
-                                                  notice,
-                                                  const Gap(BullSpacing.sm),
-                                                ],
-                                                if (error case final err?) ...[
-                                                  err,
-                                                  const Gap(BullSpacing.xs),
-                                                ],
-                                              ],
-                                              if (!pinActions) footer,
-                                            ],
-                                          ),
+                                          _modeSelector(context),
+                                          const Gap(BullSpacing.sm),
+                                          wallets,
                                         ],
                                       ),
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
-                            if (pinActions) footer,
-                          ],
-                        );
-                      },
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: BullSpacing.md,
+                                        ),
+                                        child: initializing
+                                            ? const BullSwapAmountShimmer()
+                                            : Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.stretch,
+                                                children: [
+                                                  amount,
+                                                  const Gap(BullSpacing.xs),
+                                                  balance,
+                                                ],
+                                              ),
+                                      ),
+                                      Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          if (!initializing) ...[
+                                            if (consolidation
+                                                case final notice?) ...[
+                                              notice,
+                                              const Gap(BullSpacing.sm),
+                                            ],
+                                            if (error case final err?) ...[
+                                              err,
+                                              const Gap(BullSpacing.xs),
+                                            ],
+                                          ],
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        _footer(context),
+                      ],
                     ),
                   ),
                 ),
@@ -257,16 +233,16 @@ class SwapPage extends StatelessWidget {
     );
   }
 
-  Widget _footer(BuildContext context, {required bool pinned}) {
+  Widget _footer(BuildContext context) {
     final copy = SwapLocalizations.of(context);
     return Padding(
-      padding: pinned ? _pinnedFooterPadding : _inlineFooterPadding,
+      padding: _pinnedFooterPadding,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (feeMode case final mode?) ...[
-            _SwapToggle(
+            BullSwitchField(
               label: mode.value
                   ? copy.swapReceiveExactAmountLabel
                   : copy.swapSubtractFeesLabel,
@@ -326,6 +302,15 @@ class SwapWalletPairField<T> extends StatelessWidget {
     return null;
   }
 
+  String _swapWalletCaption(
+    BuildContext context,
+    String network,
+    int? balanceSats,
+  ) => switch (balanceSats) {
+    final sats? => '$network · ${_swapBalanceText(context, unit, sats)}',
+    null => network,
+  };
+
   Future<void> _pick(
     BuildContext context, {
     required String title,
@@ -342,11 +327,11 @@ class SwapWalletPairField<T> extends StatelessWidget {
           BullPickerItem<T>(
             value: wallet.value,
             label: wallet.name,
-            subtitle: switch (wallet.balanceSats) {
-              final sats? => _swapBalanceText(context, unit, sats),
-              null => null,
-            },
-            leading: BullWalletBadge(kind: wallet.badge),
+            subtitle: _swapWalletCaption(
+              context,
+              wallet.network,
+              wallet.balanceSats,
+            ),
           ),
       ],
     );
@@ -386,18 +371,20 @@ class SwapWalletPairField<T> extends StatelessWidget {
         return null;
       },
       builder: (field) {
-        final card = BullTransferPairCard(
+        return BullTransferPairCard(
           loading: loading,
-          attachBottom: attached != null,
+          attachedDestination: attached,
           errorText: field.errorText,
           from: BullTransferParty(
             directionLabel: sourceLabel,
             name: fromOption?.name,
-            balance: switch (fromOption?.balanceSats) {
-              final sats? => _swapBalanceText(context, unit, sats),
-              null => null,
-            },
-            badge: fromOption?.badge,
+            balance: fromOption == null
+                ? null
+                : _swapWalletCaption(
+                    context,
+                    fromOption.network,
+                    fromOption.balanceSats,
+                  ),
             placeholder: fromRequiredMessage,
             onTap: fromWallets.isEmpty
                 ? null
@@ -414,11 +401,13 @@ class SwapWalletPairField<T> extends StatelessWidget {
               : BullTransferParty(
                   directionLabel: destinationLabel,
                   name: toOption?.name,
-                  balance: switch (toOption?.balanceSats) {
-                    final sats? => _swapBalanceText(context, unit, sats),
-                    null => null,
-                  },
-                  badge: toOption?.badge,
+                  balance: toOption == null
+                      ? null
+                      : _swapWalletCaption(
+                          context,
+                          toOption.network,
+                          toOption.balanceSats,
+                        ),
                   placeholder: toRequiredMessage,
                   onTap: onDestinationChanged == null || toWallets.isEmpty
                       ? null
@@ -432,32 +421,6 @@ class SwapWalletPairField<T> extends StatelessWidget {
                 ),
           switchTooltip: switchTooltip,
           onSwitch: onSwitch,
-        );
-        if (attached == null) return card;
-        final error = field.errorText;
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            card,
-            attached,
-            if (error != null) ...[
-              const Gap(BullSpacing.xxs),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: BullSpacing.sm),
-                child: Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    error,
-                    style: context.bullType.label.copyWith(
-                      fontWeight: FontWeight.w400,
-                      color: context.bull.error,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ],
         );
       },
     );
@@ -584,7 +547,6 @@ class SwapAvailableBalance extends StatelessWidget {
   final int? sats;
   final bool loading;
   final VoidCallback? onMax;
-
   const SwapAvailableBalance({
     super.key,
     required this.unit,
@@ -630,37 +592,6 @@ class SwapAvailableBalance extends StatelessWidget {
             ),
           ),
         ),
-      ],
-    );
-  }
-}
-
-class _SwapToggle extends StatelessWidget {
-  final String label;
-  final bool value;
-  final ValueChanged<bool>? onChanged;
-
-  const _SwapToggle({required this.label, required this.value, this.onChanged});
-
-  @override
-  Widget build(BuildContext context) {
-    final disabled = onChanged == null;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Expanded(
-          child: ExcludeSemantics(
-            child: Text(
-              label,
-              style: context.bullType.body.copyWith(
-                fontWeight: FontWeight.w500,
-                color: disabled ? context.bull.textMuted : context.bull.text,
-              ),
-            ),
-          ),
-        ),
-        const Gap(BullSpacing.sm),
-        BullSwitch(value: value, semanticLabel: label, onChanged: onChanged),
       ],
     );
   }

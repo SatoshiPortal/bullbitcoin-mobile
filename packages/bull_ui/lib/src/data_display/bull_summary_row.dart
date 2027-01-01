@@ -17,6 +17,7 @@ class BullSummaryRow extends StatelessWidget {
     this.total = false,
     this.divider = true,
     this.onTap,
+    this.reserveChevron = false,
   });
 
   /// Convenience for a plain text value.
@@ -27,6 +28,7 @@ class BullSummaryRow extends StatelessWidget {
     this.total = false,
     this.divider = true,
     this.onTap,
+    this.reserveChevron = false,
     TextStyle? style,
   }) : value = Text(value, textAlign: TextAlign.end, style: style);
 
@@ -37,6 +39,9 @@ class BullSummaryRow extends StatelessWidget {
   /// Draws the hairline under a non-total row.
   final bool divider;
   final VoidCallback? onTap;
+
+  /// Aligns this row with adjacent rows that show a chevron.
+  final bool reserveChevron;
 
   @override
   Widget build(BuildContext context) {
@@ -83,9 +88,16 @@ class BullSummaryRow extends StatelessWidget {
               ),
             ),
           ),
-          if (onTap != null) ...[
+          if (onTap != null || reserveChevron) ...[
             const SizedBox(width: 4),
-            BullIcon(BullIcons.chevronRight, size: 16, color: colors.textMuted),
+            if (onTap != null)
+              BullIcon(
+                BullIcons.chevronRight,
+                size: 16,
+                color: colors.textMuted,
+              )
+            else
+              const SizedBox(width: 16),
           ],
         ],
       ),

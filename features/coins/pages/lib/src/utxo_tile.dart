@@ -1,4 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
+import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 
 import '../generated/l10n/coins_localizations.dart';
 import 'coins_fiat_line.dart';
@@ -25,7 +26,7 @@ typedef CoinRowData = ({
 /// Layout (§14):
 /// - L1: amount (tabular) + keychain badge.
 /// - L2: fiat (when available).
-/// - L3: shortened address, copied by a tap · conf pill.
+/// - L3: shortened address, opened by a tap or copied by a long press · conf pill.
 /// - L4: Frozen pill + label chips.
 /// A frozen tile is dimmed with an info-blue left accent; a selected tile shows
 /// only its ticked box. In selection mode a compact box
@@ -193,8 +194,10 @@ class UtxoTile extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Text(
-            _amountText,
+          child: coinsAmountValue(
+            data.amountSat,
+            display,
+            mask: '••••••',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             // Prototype `.li.tall .l`: semibold, tabular.
@@ -234,9 +237,11 @@ class UtxoTile extends StatelessWidget {
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             child: BullCopyValue(
               value: data.address,
-              text: bullShortIdentifier(data.address),
+              copyLabel: MaterialLocalizations.of(context).copyButtonLabel,
               small: true,
-              semanticsLabel: data.address,
+              semanticsLabel: CoinsLocalizations.of(context).addressLabel
+                  .trim()
+                  .replaceFirst(RegExp(r'\s*[:：]$'), ''),
               copiedMessage: CoinsLocalizations.of(context).coinsAddressCopied,
             ),
           ),

@@ -38,8 +38,16 @@ class AtlasMapPreview extends StatelessWidget {
 }
 
 /// Stands in for the merchant panel, which the app builds from live map state.
-class AtlasMerchantSheetPreview extends StatelessWidget {
+class AtlasMerchantSheetPreview extends StatefulWidget {
   const AtlasMerchantSheetPreview({super.key});
+
+  @override
+  State<AtlasMerchantSheetPreview> createState() =>
+      _AtlasMerchantSheetPreviewState();
+}
+
+class _AtlasMerchantSheetPreviewState extends State<AtlasMerchantSheetPreview> {
+  String _query = '';
 
   @override
   Widget build(BuildContext context) => Align(
@@ -54,12 +62,12 @@ class AtlasMerchantSheetPreview extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
-        child: TextField(
-          enabled: false,
-          decoration: InputDecoration(
-            prefixIcon: const Icon(Icons.search),
-            hintText: BullUiLocalizations.of(context).merchantMapSearchHint,
-          ),
+        child: BullSearchBar(
+          value: _query,
+          hint: BullUiLocalizations.of(context).merchantMapSearchHint,
+          clearTooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
+          onChanged: (value) => setState(() => _query = value),
+          onCleared: () => setState(() => _query = ''),
         ),
       ),
     ),

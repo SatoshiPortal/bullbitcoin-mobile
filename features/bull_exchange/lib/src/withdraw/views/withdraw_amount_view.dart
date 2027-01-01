@@ -90,8 +90,7 @@ class WithdrawAmountView extends StatelessWidget {
       rows: [
         ExchangeOrderBalanceChoice<String>(
           role: ExchangeOrderBalanceRole.from,
-          // The first row: no hairline above (prototype `.list`).
-          topDivider: false,
+          segmentWhenFew: true,
           value: market.currency.code,
           choices: [
             for (final market in markets)

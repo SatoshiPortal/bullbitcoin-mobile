@@ -254,7 +254,6 @@ class LimitDestinationView extends StatelessWidget {
                   description: context.loc.exchangeYourDefault(
                     bullShortIdentifier(option.address),
                   ),
-                  leading: ExchangeRailMarker(option.rail),
                   selected: _selected(option),
                   onTap: () => _choose(option),
                 ),
@@ -275,7 +274,6 @@ class LimitDestinationView extends StatelessWidget {
                       _ => limitRailName(context, option.rail),
                     },
                     description: limitRailName(context, option.rail),
-                    leading: ExchangeRailMarker(option.rail),
                     selected: _selected(option),
                     enabled: !resolving,
                     onTap: () => _choose(option),
@@ -387,6 +385,16 @@ class _LimitAmountViewState extends State<LimitAmountView> {
         focusNode: _focus,
         code: currency.code,
         decimals: currency.decimals,
+        error: switch (problem) {
+          AmountBelowMinimum() ||
+          AmountAboveMaximum() ||
+          AmountInvalid() ||
+          AmountOverBalance() => true,
+          AmountNoRate() ||
+          AmountRefusedByExchange() ||
+          AmountKycNeeded() ||
+          null => false,
+        },
         semanticsLabel: context.loc.limitOrdersFiatAmount,
         equivalent:
             '≈ ${FormatAmount.btc((fiat ?? 0) / state.target.limitPrice)}',

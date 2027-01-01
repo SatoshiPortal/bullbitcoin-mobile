@@ -90,10 +90,17 @@ void main() {
               );
             }
             expect(
-              find.text(identical(screen, accountView) ? '**' : '••••'),
+              find.text(switch (screen) {
+                ArkPaymentView() => '•••• available',
+                _ when identical(screen, accountView) => '**',
+                _ => '••••',
+              }),
               findsWidgets,
               reason: screen.runtimeType.toString(),
             );
+            if (screen is ArkPaymentView) {
+              expect(find.textContaining(RegExp(r'\b1,?234\b')), findsNothing);
+            }
             expect(find.bySemanticsLabel(RegExp(r'\b1,?234\b')), findsNothing);
           }
         } finally {

@@ -83,7 +83,6 @@ class ActivityPendingFrame extends StatelessWidget {
               context,
               const .kind(.transactionId),
               activitySampleTxId,
-              transactionId: true,
               hasExplorer: false,
             ),
             const TransactionDetailsTextRow(
@@ -94,7 +93,6 @@ class ActivityPendingFrame extends StatelessWidget {
               context,
               const .kind(.address),
               activitySampleAddress,
-              transactionId: false,
               hasExplorer: false,
             ),
             TransactionDetailsTextRow(

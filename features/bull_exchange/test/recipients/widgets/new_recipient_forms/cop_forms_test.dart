@@ -1,8 +1,11 @@
+import 'package:bull_ui/bull_ui.dart'
+    show BullDropdown, BullSegmented, BullSwitchField;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
 import 'package:bull_exchange/src/recipients/widgets/new_recipient_forms/bank_account_cop_form.dart';
 import 'package:bull_exchange/src/recipients/widgets/new_recipient_forms/nequi_cop_form.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_bloc.dart';
+import 'package:bull_exchange/src/recipients/presentation/models/cop_bank_account_type.dart';
 import 'package:bull_exchange/src/recipients/presentation/models/recipient_form_data_model.dart';
 import 'package:bull_exchange/src/recipients/public/recipient_filter_criteria.dart';
 import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
@@ -53,9 +56,7 @@ void main() {
         localizationsDelegates: ExchangeLocalizations.localizationsDelegates,
         supportedLocales: ExchangeLocalizations.supportedLocales,
         home: Scaffold(
-          body: SingleChildScrollView(
-            child: BlocProvider<RecipientsBloc>.value(value: bloc, child: form),
-          ),
+          body: BlocProvider<RecipientsBloc>.value(value: bloc, child: form),
         ),
       ),
     );
@@ -85,19 +86,69 @@ void main() {
     ) async {
       final (_, loc) = await pumpForm(tester, form);
 
-      expect(find.text(loc.recipientsFieldFirstName), findsOneWidget);
-      expect(find.text(loc.recipientsFieldLastName), findsOneWidget);
-      expect(find.text(loc.recipientsFieldEmailAddress), findsOneWidget);
-      expect(find.text(loc.recipientsFieldCorporateName), findsNothing);
+      expect(find.byType(BullSwitchField), findsOneWidget);
+      expect(tester.getSize(find.byType(BullSwitchField)).height, 64);
+      final corporate = tester.getRect(find.byType(BullSwitchField));
+      final firstName = tester.getRect(
+        find.byKey(const ValueKey('copFirstName')),
+      );
+      final lastName = tester.getRect(
+        find.byKey(const ValueKey('copLastName')),
+      );
+      expect(firstName.top - corporate.bottom, 12);
+      expect(lastName.top - firstName.bottom, 12);
+      expect(
+        find.text(loc.recipientsFieldFirstName.toUpperCase()),
+        findsOneWidget,
+      );
+      expect(
+        find.text(loc.recipientsFieldLastName.toUpperCase()),
+        findsOneWidget,
+      );
+      expect(
+        find.text(loc.recipientsFieldEmailAddress.toUpperCase()),
+        findsOneWidget,
+      );
+      expect(
+        find.text(loc.recipientsFieldCorporateName.toUpperCase()),
+        findsNothing,
+      );
 
       await tester.tap(find.text(loc.recipientsFieldCorporateAccount));
       await tester.pump();
 
-      expect(find.text(loc.recipientsFieldCorporateName), findsOneWidget);
-      expect(find.text(loc.recipientsFieldLastName), findsNothing);
-      expect(find.text(loc.recipientsFieldEmailAddress), findsOneWidget);
+      expect(
+        find.text(loc.recipientsFieldCorporateName.toUpperCase()),
+        findsOneWidget,
+      );
+      expect(
+        find.text(loc.recipientsFieldLastName.toUpperCase()),
+        findsNothing,
+      );
+      expect(
+        find.text(loc.recipientsFieldEmailAddress.toUpperCase()),
+        findsOneWidget,
+      );
     });
   }
+
+  testWidgets('the bank account type is a segmented choice', (tester) async {
+    final (_, loc) = await pumpForm(tester, const BankAccountCopForm());
+
+    expect(find.byType(BullDropdown<CopBankAccountType>), findsNothing);
+    final accountType = tester.widget<BullSegmented>(
+      find.byType(BullSegmented),
+    );
+    expect(accountType.initialValue, CopBankAccountType.savings.name);
+    await tester.tap(
+      find.text(loc.recipientsAccountTypeChecking.toUpperCase()),
+    );
+    await tester.pump();
+    expect(
+      tester.widget<BullSegmented>(find.byType(BullSegmented)).initialValue,
+      CopBankAccountType.checking.name,
+    );
+  });
 
   testWidgets('Nequi without a last name is not sent', (tester) async {
     final (bloc, loc) = await pumpForm(tester, const NequiCopForm());

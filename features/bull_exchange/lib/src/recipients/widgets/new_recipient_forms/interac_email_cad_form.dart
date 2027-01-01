@@ -1,4 +1,5 @@
 import 'package:bull_exchange/src/exchange_l10n.dart';
+import 'package:bull_exchange/src/recipients/widgets/new_recipient_forms/recipient_form_layout.dart';
 import 'package:bull_exchange/src/recipients/widgets/recipient_form_continue_button.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_bloc.dart';
 import 'package:bull_exchange/src/recipients/presentation/models/recipient_form_data_model.dart';
@@ -12,8 +13,13 @@ import 'package:bull_ui/bull_ui.dart'
     show BullLowerCaseTextFormatter, BullTypographyX, Gap, BullTextFormField;
 
 class InteracEmailCadForm extends StatefulWidget {
-  const InteracEmailCadForm({super.key, this.hookError});
+  const InteracEmailCadForm({
+    super.key,
+    this.header = const [],
+    this.hookError,
+  });
 
+  final List<Widget> header;
   final String? hookError;
 
   @override
@@ -74,124 +80,117 @@ class InteracEmailCadFormState extends State<InteracEmailCadForm> {
 
   @override
   Widget build(BuildContext context) {
-    return Form(
-      key: _formKey,
-      autovalidateMode: AutovalidateMode.disabled,
-      child: Column(
-        crossAxisAlignment: .start,
-        mainAxisSize: .min,
-        children: [
-          BullTextFormField(
-            labelText: context.loc.recipientsFieldEmailAddress,
-            hintText: context.loc.recipientsFieldEmailAddressHint,
-            focusNode: _emailFocusNode,
-            autofocus: true,
-            inputFormatters: [
-              // No whitespace allowed
-              FilteringTextInputFormatter.deny(RegExp(r'\s')),
-              // Force lowercase
-              BullLowerCaseTextFormatter(),
-            ],
-            textInputAction: .next,
-            onFieldSubmitted: (_) => _nameFocusNode.requestFocus(),
-            validator: (v) => (v == null || v.trim().isEmpty)
-                ? context.loc.recipientsValidationFieldRequired
-                : null,
-            onChanged: (value) {
-              setState(() {
-                _email = value;
-              });
-            },
-          ),
-          const Gap(12.0),
-          BullTextFormField(
-            labelText: context.loc.recipientsFieldName,
-            hintText: context.loc.recipientsFieldNameHint,
-            focusNode: _nameFocusNode,
-            textInputAction: .next,
-            onFieldSubmitted: (_) => _securityQuestionFocusNode.requestFocus(),
-            validator: (v) => (v == null || v.trim().isEmpty)
-                ? context.loc.recipientsValidationFieldRequired
-                : null,
-            onChanged: (value) {
-              setState(() {
-                _name = value;
-              });
-            },
-          ),
-          const Gap(12.0),
-          BullTextFormField(
-            labelText: context.loc.recipientsFieldSecurityQuestion,
-            hintText: context.loc.recipientsFieldSecurityQuestionHint,
-            focusNode: _securityQuestionFocusNode,
-            textInputAction: .next,
-            onFieldSubmitted: (_) => _securityAnswerFocusNode.requestFocus(),
-            inputFormatters: [LengthLimitingTextInputFormatter(40)],
-            validator: (v) =>
-                InteracSecurityAnswer.questionProblem(v)?.toTranslated(context),
-            onChanged: (value) {
-              setState(() {
-                _securityQuestion = value;
-              });
-            },
-          ),
-          if (_securityQuestion.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 4.0),
-              child: Text(
-                context.loc.recipientsCharCounter(_securityQuestion.length),
-                style: context.bullType.caption.copyWith(
-                  color:
-                      InteracSecurityAnswer.questionProblem(
-                            _securityQuestion,
-                          ) !=
-                          null
-                      ? context.appColors.error
-                      : context.appColors.onSurface.withValues(alpha: 0.6),
-                ),
+    return RecipientFormLayout(
+      formKey: _formKey,
+      header: widget.header,
+      fields: [
+        BullTextFormField(
+          labelText: context.loc.recipientsFieldEmailAddress,
+          hintText: context.loc.recipientsFieldEmailAddressHint,
+          focusNode: _emailFocusNode,
+          autofocus: true,
+          inputFormatters: [
+            // No whitespace allowed
+            FilteringTextInputFormatter.deny(RegExp(r'\s')),
+            // Force lowercase
+            BullLowerCaseTextFormatter(),
+          ],
+          textInputAction: .next,
+          onFieldSubmitted: (_) => _nameFocusNode.requestFocus(),
+          validator: (v) => (v == null || v.trim().isEmpty)
+              ? context.loc.recipientsValidationFieldRequired
+              : null,
+          onChanged: (value) {
+            setState(() {
+              _email = value;
+            });
+          },
+        ),
+        const Gap(12.0),
+        BullTextFormField(
+          labelText: context.loc.recipientsFieldName,
+          hintText: context.loc.recipientsFieldNameHint,
+          focusNode: _nameFocusNode,
+          textInputAction: .next,
+          onFieldSubmitted: (_) => _securityQuestionFocusNode.requestFocus(),
+          validator: (v) => (v == null || v.trim().isEmpty)
+              ? context.loc.recipientsValidationFieldRequired
+              : null,
+          onChanged: (value) {
+            setState(() {
+              _name = value;
+            });
+          },
+        ),
+        const Gap(12.0),
+        BullTextFormField(
+          labelText: context.loc.recipientsFieldSecurityQuestion,
+          hintText: context.loc.recipientsFieldSecurityQuestionHint,
+          focusNode: _securityQuestionFocusNode,
+          textInputAction: .next,
+          onFieldSubmitted: (_) => _securityAnswerFocusNode.requestFocus(),
+          inputFormatters: [LengthLimitingTextInputFormatter(40)],
+          validator: (v) =>
+              InteracSecurityAnswer.questionProblem(v)?.toTranslated(context),
+          onChanged: (value) {
+            setState(() {
+              _securityQuestion = value;
+            });
+          },
+        ),
+        if (_securityQuestion.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 4.0),
+            child: Text(
+              context.loc.recipientsCharCounter(_securityQuestion.length),
+              style: context.bullType.caption.copyWith(
+                color:
+                    InteracSecurityAnswer.questionProblem(_securityQuestion) !=
+                        null
+                    ? context.appColors.error
+                    : context.appColors.onSurface.withValues(alpha: 0.6),
               ),
             ),
-          const Gap(12.0),
-          BullTextFormField(
-            labelText: context.loc.recipientsFieldSecurityAnswer,
-            hintText: context.loc.recipientsFieldSecurityAnswerHint,
-            focusNode: _securityAnswerFocusNode,
-            textInputAction: .next,
-            onFieldSubmitted: (_) => _labelFocusNode.requestFocus(),
-            validator: (v) =>
-                InteracSecurityAnswer.answerProblem(v)?.toTranslated(context),
-            onChanged: (value) {
-              setState(() {
-                _securityAnswer = value;
-              });
-            },
           ),
-          const Gap(12.0),
-          BullTextFormField(
-            labelText: context.loc.recipientsLabelOptional,
-            hintText: context.loc.recipientsLabelHint,
-            focusNode: _labelFocusNode,
-            textInputAction: .done,
-            onFieldSubmitted: (_) => _submitForm(),
-            validator: null,
-            onChanged: (value) {
-              setState(() {
-                _label = value;
-              });
-            },
-          ),
-          const Gap(16.0),
-          RecipientOwnerChoice(
-            isMine: _isMyAccount,
-            onlyMine: _onlyOwnerPermitted,
-            onChanged: (mine) => setState(() => _isMyAccount = mine),
-          ),
-          const Gap(24.0),
-          RecipientFormContinueButton(
-            onPressed: _submitForm,
-            hookError: widget.hookError,
-          ),
-        ],
+        const Gap(12.0),
+        BullTextFormField(
+          labelText: context.loc.recipientsFieldSecurityAnswer,
+          hintText: context.loc.recipientsFieldSecurityAnswerHint,
+          focusNode: _securityAnswerFocusNode,
+          textInputAction: .next,
+          onFieldSubmitted: (_) => _labelFocusNode.requestFocus(),
+          validator: (v) =>
+              InteracSecurityAnswer.answerProblem(v)?.toTranslated(context),
+          onChanged: (value) {
+            setState(() {
+              _securityAnswer = value;
+            });
+          },
+        ),
+        const Gap(12.0),
+        BullTextFormField(
+          labelText: context.loc.recipientsLabelOptional,
+          hintText: context.loc.recipientsLabelHint,
+          focusNode: _labelFocusNode,
+          textInputAction: .done,
+          onFieldSubmitted: (_) => _submitForm(),
+          validator: null,
+          onChanged: (value) {
+            setState(() {
+              _label = value;
+            });
+          },
+        ),
+        const Gap(16.0),
+        RecipientOwnerChoice(
+          isMine: _isMyAccount,
+          onlyMine: _onlyOwnerPermitted,
+          onChanged: (mine) => setState(() => _isMyAccount = mine),
+        ),
+      ],
+      footer: RecipientFormContinueButton(
+        onPressed: _submitForm,
+        hookError: widget.hookError,
       ),
     );
   }

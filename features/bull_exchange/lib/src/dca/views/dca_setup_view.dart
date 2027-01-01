@@ -9,11 +9,12 @@ import 'package:bull_exchange/src/funding/fund_exchange_router.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/amount_problem_l10n.dart';
 import 'package:bull_exchange/src/widgets/exchange_amount_field.dart';
-import 'package:bull_ui/bull_ui.dart'
-    show BullBottomSheet, BullButton, BullPickerSheet;
+import 'package:bull_ui/bull_ui.dart' show BullButton;
 import 'package:exchange_pages/exchange_pages.dart'
     show
         ExchangeAmountPage,
+        ExchangeOrderBalanceChoice,
+        ExchangeOrderBalanceRole,
         ExchangeRecurringBuyCaption,
         ExchangeUnfundedBuyPage;
 import 'package:exchange/exchange.dart';
@@ -75,27 +76,6 @@ class _DcaSetupViewState extends State<DcaSetupView> {
     super.dispose();
   }
 
-  Future<void> _pickBalance(AmountEditing editing) async {
-    FocusManager.instance.primaryFocus?.unfocus();
-    final markets = amountMarkets(dcaAmountPolicy, editing.context);
-    final picked = await BullBottomSheet.show<Market>(
-      context: context,
-      child: BullPickerSheet<Market>(
-        title: context.loc.exchangePayWith,
-        options: markets,
-        isSelected: (market) =>
-            market.currency == editing.draft.market.currency,
-        label: (market) => exchangeBalanceLabel(
-          context,
-          market.currency.code,
-          editing.context.balanceOf(market.currency),
-        ),
-      ),
-    );
-    if (picked == null || !mounted) return;
-    widget.onEvent(DcaAmountChanged(AmountMarketChosen(picked)));
-  }
-
   @override
   Widget build(BuildContext context) {
     final setup = widget.setup;
@@ -134,20 +114,13 @@ class _DcaSetupViewState extends State<DcaSetupView> {
         controller: _amount,
         focusNode: _focus,
         onFlip: null,
-        // Prototype: tapping the currency switches the balance it is paid
-        // from.
-        onCurrencyTap: () => unawaited(_pickBalance(editing)),
+        onCurrencyTap: null,
         error: error != null,
       ),
       // Prototype `ex-dca-amount`: the balance it is paid from under the
       // amount, then how often, right below it.
       caption: ExchangeRecurringBuyCaption(
         error: error,
-        balance: exchangeBalanceLabel(
-          context,
-          currency.code,
-          editing.context.balanceOf(currency),
-        ),
         frequencies: frequencies,
         selected: setup.frequency.name,
         frequencyLabel: (name) =>
@@ -159,6 +132,35 @@ class _DcaSetupViewState extends State<DcaSetupView> {
           );
         },
       ),
+      rows: [
+        ExchangeOrderBalanceChoice<String>(
+          role: ExchangeOrderBalanceRole.payWith,
+          segmentWhenFew: true,
+          value: currency.code,
+          choices: [
+            for (final market in amountMarkets(
+              dcaAmountPolicy,
+              editing.context,
+            ))
+              (
+                value: market.currency.code,
+                label: exchangeBalanceLabel(
+                  context,
+                  market.currency.code,
+                  editing.context.balanceOf(market.currency),
+                ),
+                subtitle: null,
+                leading: null,
+                dividerBefore: false,
+              ),
+          ],
+          onChanged: (code) {
+            if (ExchangeCatalog.parse(code) case KnownCurrency(:final market)) {
+              widget.onEvent(DcaAmountChanged(AmountMarketChosen(market)));
+            }
+          },
+        ),
+      ],
       notices: [
         if (editing.quote case RateFailed(:final problem))
           ExchangeAmountProblem(problem.toTranslated(context)),

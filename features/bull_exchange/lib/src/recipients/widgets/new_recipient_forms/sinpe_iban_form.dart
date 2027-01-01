@@ -1,5 +1,6 @@
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:exchange/exchange.dart';
+import 'package:bull_exchange/src/recipients/widgets/new_recipient_forms/recipient_form_layout.dart';
 import 'package:bull_exchange/src/recipients/widgets/recipient_form_continue_button.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_bloc.dart';
 import 'package:bull_exchange/src/recipients/presentation/models/recipient_form_data_model.dart';
@@ -8,8 +9,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_ui/bull_ui.dart' show Gap, BullTextFormField;
 
 class SinpeIbanForm extends StatefulWidget {
-  const SinpeIbanForm({super.key, this.recipientType, this.hookError});
+  const SinpeIbanForm({
+    super.key,
+    this.header = const [],
+    this.recipientType,
+    this.hookError,
+  });
 
+  final List<Widget> header;
   final RecipientType? recipientType;
   final String? hookError;
 
@@ -60,65 +67,60 @@ class SinpeIbanFormState extends State<SinpeIbanForm> {
 
   @override
   Widget build(BuildContext context) {
-    return Form(
-      key: _formKey,
-      autovalidateMode: AutovalidateMode.disabled,
-      child: Column(
-        crossAxisAlignment: .start,
-        mainAxisSize: .min,
-        children: [
-          BullTextFormField(
-            labelText: context.loc.recipientsFieldIban,
-            hintText: context.loc.recipientsFieldIbanHint,
-            focusNode: _ibanFocusNode,
-            autofocus: true,
-            textInputAction: .next,
-            onFieldSubmitted: (_) => _ownerNameFocusNode.requestFocus(),
-            validator: (v) => (v == null || v.trim().isEmpty)
-                ? context.loc.recipientsValidationFieldRequired
-                : null,
-            onChanged: (value) {
-              setState(() {
-                _iban = value;
-              });
-            },
-          ),
-          const Gap(12.0),
-          BullTextFormField(
-            labelText: context.loc.recipientsFieldOwnerName,
-            hintText: context.loc.recipientsFieldOwnerNameHint,
-            focusNode: _ownerNameFocusNode,
-            textInputAction: .next,
-            onFieldSubmitted: (_) => _labelFocusNode.requestFocus(),
-            validator: (v) => (v == null || v.trim().isEmpty)
-                ? context.loc.recipientsValidationFieldRequired
-                : null,
-            onChanged: (value) {
-              setState(() {
-                _ownerName = value;
-              });
-            },
-          ),
-          const Gap(12.0),
-          BullTextFormField(
-            labelText: context.loc.recipientsLabelOptional,
-            hintText: context.loc.recipientsLabelHint,
-            focusNode: _labelFocusNode,
-            textInputAction: .done,
-            onFieldSubmitted: (_) => _submitForm(),
-            validator: null,
-            onChanged: (value) {
-              setState(() {
-                _label = value;
-              });
-            },
-          ),
-          const Gap(24.0),
-          RecipientFormContinueButton(
-            onPressed: _submitForm,
-            hookError: widget.hookError,
-          ),
-        ],
+    return RecipientFormLayout(
+      formKey: _formKey,
+      header: widget.header,
+      fields: [
+        BullTextFormField(
+          labelText: context.loc.recipientsFieldIban,
+          hintText: context.loc.recipientsFieldIbanHint,
+          focusNode: _ibanFocusNode,
+          autofocus: true,
+          textInputAction: .next,
+          onFieldSubmitted: (_) => _ownerNameFocusNode.requestFocus(),
+          validator: (v) => (v == null || v.trim().isEmpty)
+              ? context.loc.recipientsValidationFieldRequired
+              : null,
+          onChanged: (value) {
+            setState(() {
+              _iban = value;
+            });
+          },
+        ),
+        const Gap(12.0),
+        BullTextFormField(
+          labelText: context.loc.recipientsFieldOwnerName,
+          hintText: context.loc.recipientsFieldOwnerNameHint,
+          focusNode: _ownerNameFocusNode,
+          textInputAction: .next,
+          onFieldSubmitted: (_) => _labelFocusNode.requestFocus(),
+          validator: (v) => (v == null || v.trim().isEmpty)
+              ? context.loc.recipientsValidationFieldRequired
+              : null,
+          onChanged: (value) {
+            setState(() {
+              _ownerName = value;
+            });
+          },
+        ),
+        const Gap(12.0),
+        BullTextFormField(
+          labelText: context.loc.recipientsLabelOptional,
+          hintText: context.loc.recipientsLabelHint,
+          focusNode: _labelFocusNode,
+          textInputAction: .done,
+          onFieldSubmitted: (_) => _submitForm(),
+          validator: null,
+          onChanged: (value) {
+            setState(() {
+              _label = value;
+            });
+          },
+        ),
+      ],
+      footer: RecipientFormContinueButton(
+        onPressed: _submitForm,
+        hookError: widget.hookError,
       ),
     );
   }

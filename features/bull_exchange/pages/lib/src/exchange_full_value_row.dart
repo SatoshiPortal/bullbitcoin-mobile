@@ -8,28 +8,18 @@ import '../generated/l10n/exchange_localizations.dart';
 BullDetailsTableItem exchangeFullValueRow(
   BuildContext context,
   String label,
-  String value, {
-  bool showLongPressHint = true,
-}) {
+  String value,
+) {
   final loc = ExchangeLocalizations.of(context);
-  final short = bullShortIdentifier(value);
   return BullDetailsTableItem(
     label: label,
     mutedLabel: true,
-    displayWidget: BullTextLink(
-      text: short,
+    displayWidget: BullCopyValue(
+      value: value,
       textAlign: TextAlign.end,
-      semanticsLabel: '$label: $short',
-      copyValue: value,
+      semanticsLabel: label,
+      copyLabel: loc.copyDialogButton,
       copiedMessage: loc.copiedToClipboard,
-      onLongPressHint: showLongPressHint ? loc.copyDialogButton : null,
-      onTap: () => BullIdentifierSheet.show(
-        context,
-        title: label,
-        value: value,
-        copyLabel: loc.copyDialogButton,
-        copiedMessage: loc.copiedToClipboard,
-      ),
     ),
   );
 }
