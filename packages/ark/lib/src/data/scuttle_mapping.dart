@@ -232,6 +232,8 @@ ArkRenewalStatus scuttleRenewalStatus(
 
 /// Renewal reconciliation by round id: the round must be gone from the pending
 /// rounds, every renewed VTXO spent, and a successful round movement recorded.
+/// It failed once the wallet library recorded as failed the movement of these
+/// VTXOs, as it does when the server pays them out at their expiry instead.
 /// Anything less is not a proof.
 ArkOperationStatus? scuttleRenewalOutcome({
   required String? reference,
@@ -243,6 +245,18 @@ ArkOperationStatus? scuttleRenewalOutcome({
   final id = reference == null ? null : int.tryParse(reference);
   if (id == null || actualIds.isEmpty) return null;
   if (rounds.any((round) => round.id == id)) return null;
+  final own = history
+      .where(
+        (m) =>
+            m.subsystem == 'bark.round' &&
+            m.kind == 'refresh' &&
+            actualIds.every(m.inputVtxoIds.contains),
+      )
+      .toList();
+  if (own.isNotEmpty &&
+      own.every((m) => m.status == scuttle.ScuttleMovementStatus.failed)) {
+    return ArkOperationStatus.failed;
+  }
   final states = {for (final v in vtxos) v.id: v.state};
   if (actualIds.every((v) => states[v] == scuttle.ScuttleVtxoState.spent) &&
       history.any(

@@ -658,6 +658,47 @@ void main() {
       );
     });
 
+    test('fails once the library recorded its round as failed', () {
+      ScuttleMovement refresh(
+        ScuttleMovementStatus status, [
+        List<String> inputs = const ['a', 'b'],
+      ]) => _movement(
+        subsystem: 'bark.round',
+        kind: 'refresh',
+        status: status,
+        inputs: inputs,
+      );
+      final failed = refresh(ScuttleMovementStatus.failed);
+
+      for (final state in [
+        ScuttleVtxoState.spent,
+        ScuttleVtxoState.spendable,
+      ]) {
+        expect(
+          outcome(state: state, history: [failed]),
+          ArkOperationStatus.failed,
+        );
+      }
+      expect(
+        outcome(
+          history: [
+            failed,
+            refresh(ScuttleMovementStatus.successful, const ['c']),
+          ],
+        ),
+        ArkOperationStatus.failed,
+        reason: 'the success of another refresh is not its own',
+      );
+      expect(outcome(rounds: [round(7)], history: [failed]), isNull);
+      expect(
+        outcome(
+          history: [failed, refresh(ScuttleMovementStatus.pending)],
+          state: ScuttleVtxoState.spendable,
+        ),
+        isNull,
+      );
+    });
+
     test('needs a round id', () {
       expect(outcome(reference: null), isNull);
       expect(outcome(reference: 'x'), isNull);
