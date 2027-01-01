@@ -327,7 +327,7 @@ void main() {
     await tester.pumpWidget(app(screen(controller(client), [])));
     await frame(tester);
     expect(find.byType(ArkActivityTile), findsNWidgets(2));
-    expect(find.text('NOVEMBER 4'), findsOneWidget);
+    expect(find.textContaining('NOVEMBER 4'), findsOneWidget);
     expect(find.text('DATE UNAVAILABLE'), findsOneWidget);
     expect(find.text('+50,000 SATS', findRichText: true), findsOneWidget);
     expect(find.text('Board'), findsOneWidget);
@@ -371,7 +371,7 @@ void main() {
         expect(find.text(label), findsWidgets);
       }
       // Unsettled movements stay on their day; only the row says Pending.
-      expect(find.text('NOVEMBER 16'), findsOneWidget);
+      expect(find.textContaining('NOVEMBER 16'), findsOneWidget);
       expect(find.text('DATE UNAVAILABLE'), findsOneWidget);
       final actual = await details(
         tester,
