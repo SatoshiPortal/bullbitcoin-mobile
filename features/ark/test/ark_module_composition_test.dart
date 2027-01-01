@@ -331,16 +331,11 @@ void main() {
 
   test('the wallet settings get a Lightning address row only while Ark is '
       'on and a server gives addresses', () async {
-    final port = LightningPort();
-    final rig = Rig()..lightningAddress = port;
-    expect(await rig.feature.lightningAddress(account()), (address: null));
-    port.address = 'alice@pay.example.com';
-    expect(await rig.feature.lightningAddress(account()), (
-      address: 'alice@pay.example.com',
-    ));
+    final rig = Rig()..lightningAddress = LightningPort();
+    expect(await rig.feature.offersLightningAddress(account()), isTrue);
     rig.preferences.enabled = false;
-    expect(await rig.feature.lightningAddress(account()), isNull);
-    expect(await Rig().feature.lightningAddress(account()), isNull);
+    expect(await rig.feature.offersLightningAddress(account()), isFalse);
+    expect(await Rig().feature.offersLightningAddress(account()), isFalse);
   });
 
   testWidgets('dashboard account selector opens only the captured account', (

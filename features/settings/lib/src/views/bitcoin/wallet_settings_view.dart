@@ -18,13 +18,13 @@ import 'package:primitives/primitives.dart' show NetworkEnv;
 class WalletSettingsView extends StatefulWidget {
   final Future<String?> Function(String localeName)? readFeeSourceLabel;
 
-  /// The Lightning address of the Ark wallet: null when there is no row to show, a null address until one is set up.
-  final Future<({String? address})?> Function()? readLightningAddress;
+  /// Whether to show the Lightning address row; null hides it.
+  final Future<bool> Function()? offersLightningAddress;
 
   const WalletSettingsView({
     super.key,
     this.readFeeSourceLabel,
-    this.readLightningAddress,
+    this.offersLightningAddress,
   });
 
   @override
@@ -34,9 +34,7 @@ class WalletSettingsView extends StatefulWidget {
 class _WalletSettingsViewState extends State<WalletSettingsView> {
   (String, NetworkEnv?)? _feeSourceContext;
   Future<String?>? _feeSource;
-  late Future<({String? address})?>? _lightningAddress = widget
-      .readLightningAddress
-      ?.call();
+  late final _offersLightningAddress = widget.offersLightningAddress?.call();
 
   @override
   Widget build(BuildContext context) {
@@ -107,24 +105,14 @@ class _WalletSettingsViewState extends State<WalletSettingsView> {
               else
                 item.buildTile(context),
             FutureBuilder(
-              future: _lightningAddress,
+              future: _offersLightningAddress,
               builder: (context, snapshot) {
-                final entry = snapshot.data;
-                if (entry == null) return const SizedBox.shrink();
-                final ark = arkLocalizationsForLanguage(loc.localeName);
+                if (snapshot.data != true) return const SizedBox.shrink();
                 return SettingsListRow(
                   icon: BullIcons.boltOutlined,
-                  title: entry.address == null
-                      ? ark.arkLightningAddressSetUpTitle
-                      : ark.arkLightningAddressTitle,
-                  onTap: () async {
-                    await ArkNavigation.lightningAddress(context);
-                    if (!mounted) return;
-                    final next = widget.readLightningAddress?.call();
-                    setState(() {
-                      _lightningAddress = next;
-                    });
-                  },
+                  title: arkLocalizationsForLanguage(loc.localeName)
+                      .arkLightningAddressTitle,
+                  onTap: () => ArkNavigation.lightningAddress(context),
                 );
               },
             ),

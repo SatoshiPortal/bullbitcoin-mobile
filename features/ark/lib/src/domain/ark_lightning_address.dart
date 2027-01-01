@@ -46,10 +46,6 @@ abstract interface class ArkLightningAddressPort {
   /// What follows the `@`.
   String get domain;
 
-  /// The address saved on this phone. Asks no server.
-  @useResult
-  Future<Result<String?, ArkFailure>> saved(ArkAccountId account);
-
   /// The saved address or, when this phone has none, the one the server holds for the account, which is how a restored wallet finds its address again. Null when the account has none.
   @useResult
   Future<Result<String?, ArkFailure>> read(ArkAccountId account);

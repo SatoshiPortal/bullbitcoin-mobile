@@ -583,7 +583,6 @@
   "arkAutoswapWalletInfo": "Le portefeuille Bitcoin qui reçoit les fonds transférés.",
   "arkAutoswapSave": "Enregistrer",
   "arkLightningAddressTitle": "Adresse Lightning",
-  "arkLightningAddressSetUpTitle": "Configurer une adresse Lightning",
   "arkLightningAddressIntro": "N’importe qui peut vous payer à cette adresse depuis un portefeuille Lightning. Les paiements arrivent dans votre portefeuille Ark.",
   "arkLightningAddressHandle": "Identifiant",
   "arkLightningAddressRule": "Lettres minuscules, chiffres, points, tirets et tirets bas. 64 caractères au maximum.",

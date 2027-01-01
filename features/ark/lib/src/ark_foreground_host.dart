@@ -276,14 +276,14 @@ final class ArkForegroundHost {
     }
   }
 
-  /// What the wallet settings show for the Lightning address: null when there is no row to show, because no server is configured or Ark is off; otherwise the address saved on this phone, null in it until one is set up.
-  Future<({String? address})?> lightningAddress() async {
-    if (_posUrl == null || _posBrand == null) return null;
+  /// Whether the wallet settings offer a Lightning address: only while Ark is on and a server is configured.
+  Future<bool> offersLightningAddress() async {
+    if (_posUrl == null || _posBrand == null) return false;
     return switch (await current()) {
-      Ok(value: final runtime) => runtime.feature.lightningAddress(
+      Ok(value: final runtime) => runtime.feature.offersLightningAddress(
         runtime.account,
       ),
-      Err() => null,
+      Err() => false,
     };
   }
 

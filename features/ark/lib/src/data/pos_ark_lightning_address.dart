@@ -92,7 +92,7 @@ final class PosArkLightningAddress implements ArkLightningAddressPort {
     path: '${_server.path.replaceFirst(RegExp(r'/+$'), '')}/api/v1/$path',
   );
 
-  @override
+  /// The address kept on this phone; null until one was set up or found here.
   Future<Result<String?, ArkFailure>> saved(ArkAccountId account) async {
     try {
       return Ok(await _preferences.getString(_key(account)));

@@ -24,10 +24,6 @@ class LightningPort implements ArkLightningAddressPort {
   String get domain => 'pay.example.com';
 
   @override
-  Future<Result<String?, ArkFailure>> saved(ArkAccountId account) async =>
-      Ok(address);
-
-  @override
   Future<Result<String?, ArkFailure>> read(ArkAccountId account) async =>
       Ok(address);
 

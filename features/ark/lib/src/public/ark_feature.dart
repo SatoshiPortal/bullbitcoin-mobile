@@ -227,17 +227,13 @@ final class ArkFeature {
     );
   }
 
-  /// What the wallet settings show for the Lightning address of [account]: null when there is no row to show, because no server gives one or Ark is off; otherwise the address saved on this phone, null in it until one is set up.
-  Future<({String? address})?> lightningAddress(ArkAccountId account) async {
-    final port = _lightningAddress;
-    if (!_active || port == null) return null;
-    if (await facade.isEnabled(account) case Ok(value: true)) {
-      return switch (await port.saved(account)) {
-        Ok(:final value) => (address: value),
-        Err() => null,
-      };
-    }
-    return null;
+  /// Whether the wallet settings offer a Lightning address: only while Ark is on and a server gives them.
+  Future<bool> offersLightningAddress(ArkAccountId account) async {
+    if (!_active || _lightningAddress == null) return false;
+    return switch (await facade.isEnabled(account)) {
+      Ok(:final value) => value,
+      Err() => false,
+    };
   }
 
   /// UI invalidation, not revocation of facade references or backend effects.

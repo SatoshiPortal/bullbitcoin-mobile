@@ -158,9 +158,9 @@ void main() {
   );
 
   group('Lightning address row', () {
-    Future<GoRouter> open(
+    Future<void> open(
       WidgetTester tester,
-      Future<({String? address})?> Function()? read,
+      Future<bool> Function()? offers,
     ) async {
       when(() => settingsCubit.state).thenReturn(_settingsState());
       final router = GoRouter(
@@ -169,7 +169,7 @@ void main() {
             path: '/',
             builder: (_, _) => BlocProvider<SettingsCubit>.value(
               value: settingsCubit,
-              child: WalletSettingsView(readLightningAddress: read),
+              child: WalletSettingsView(offersLightningAddress: offers),
             ),
           ),
           GoRoute(
@@ -188,45 +188,28 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      return router;
     }
 
-    testWidgets('is absent without a reader, and when the reader has no row '
-        'to show', (tester) async {
-      for (final read in [null, () async => null]) {
-        await open(tester, read);
+    testWidgets('is absent unless it is offered', (tester) async {
+      for (final offers in [null, () async => false]) {
+        await open(tester, offers);
         expect(find.textContaining('Lightning address'), findsNothing);
         expect(find.text('Swaps'), findsOneWidget);
       }
     });
 
-    testWidgets('offers the set-up after Swaps, then opens the address', (
-      tester,
-    ) async {
-      String? address;
-      final router = await open(tester, () async => (address: address));
-      expect(find.text('Set up a Lightning address'), findsOneWidget);
+    testWidgets('follows Swaps and opens the address page', (tester) async {
+      await open(tester, () async => true);
+      final row = find.text('Lightning address');
+      final top = tester.getTopLeft(row).dy;
+      expect(top, greaterThan(tester.getTopLeft(find.text('Swaps')).dy));
       expect(
-        tester.getTopLeft(find.text('Set up a Lightning address')).dy,
-        greaterThan(tester.getTopLeft(find.text('Swaps')).dy),
-      );
-      expect(
-        tester.getTopLeft(find.text('Set up a Lightning address')).dy,
+        top,
         lessThan(tester.getTopLeft(find.text('Electrum servers')).dy),
       );
-
-      await tester.tap(find.text('Set up a Lightning address'));
+      await tester.tap(row);
       await tester.pumpAndSettle();
       expect(find.text('the Lightning address page'), findsOneWidget);
-
-      // Read again on the way back: the row no longer offers the set-up.
-      address = 'alice@pay.example.com';
-      router.pop();
-      await tester.pumpAndSettle();
-      expect(find.text('Set up a Lightning address'), findsNothing);
-      expect(find.text('Lightning address'), findsOneWidget);
-      // The address itself is on its page only.
-      expect(find.textContaining('alice@'), findsNothing);
     });
   });
 

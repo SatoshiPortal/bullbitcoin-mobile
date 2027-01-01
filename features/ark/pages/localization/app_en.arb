@@ -2090,10 +2090,6 @@
   "@arkLightningAddressTitle": {
     "description": "Wallet settings row once an address is set up, and the title of its page"
   },
-  "arkLightningAddressSetUpTitle": "Set up a Lightning address",
-  "@arkLightningAddressSetUpTitle": {
-    "description": "Wallet settings row while the wallet has no Lightning address"
-  },
   "arkLightningAddressIntro": "Anyone can pay you at this address from a Lightning wallet. Payments arrive in your Ark wallet.",
   "@arkLightningAddressIntro": {
     "description": "Lightning address page: what the address is for"
