@@ -746,4 +746,17 @@ void main() {
       );
     });
   });
+
+  test('a Board under the minimum once its fee is taken is refused', () {
+    ArkValidationFailure? check(int net, {int? minimum = 20000}) =>
+        scuttleBoardBelowMinimum(
+          net: BigInt.from(net),
+          fee: BigInt.from(40),
+          minimum: minimum == null ? null : BigInt.from(minimum),
+        );
+    expect(check(19960)?.reason, ArkFailureReason.belowMinimum);
+    expect(check(19960)?.minimum, Sats.fromInt(20041));
+    expect(check(20000), isNull);
+    expect(check(19960, minimum: null), isNull);
+  });
 }

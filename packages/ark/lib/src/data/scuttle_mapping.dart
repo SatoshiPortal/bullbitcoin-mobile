@@ -269,3 +269,13 @@ ArkOperationStatus? scuttleRenewalOutcome({
   }
   return null;
 }
+
+/// Refuses a Board whose VTXO, what is left of it after [fee], is under the server's [minimum], and names an amount that passes.
+ArkValidationFailure? scuttleBoardBelowMinimum({
+  required BigInt net,
+  required BigInt fee,
+  required BigInt? minimum,
+}) => minimum == null || net >= minimum
+    ? null
+    // The fee of a slightly larger amount can round up by one.
+    : ArkValidationFailure.belowMinimum(Sats(minimum + fee + BigInt.one));

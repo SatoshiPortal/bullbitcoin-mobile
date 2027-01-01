@@ -558,6 +558,12 @@ final class _ScuttleSession
         (observedTip != null && terms.tipHeight < observedTip)) {
       throw const ArkBoundaryException(ArkValidationFailure());
     }
+    final tooLow = scuttleBoardBelowMinimum(
+      net: terms.netSats,
+      fee: terms.feeSats,
+      minimum: snapshot.serverInfo?.minimumBoard?.value,
+    );
+    if (tooLow != null) throw ArkBoundaryException(tooLow);
     return ArkQuote(
       id: id,
       account: snapshot.account,
