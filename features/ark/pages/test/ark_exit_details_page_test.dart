@@ -4,12 +4,17 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'ark_test_app.dart';
 
-ArkExitDetailsPage _page({bool hidden = false}) => ArkExitDetailsPage(
+ArkExitDetailsPage _page({
+  bool hidden = false,
+  bool hasClaimableHeight = false,
+  bool offerStatus = false,
+}) => ArkExitDetailsPage(
   sats: BigInt.from(25000),
   hidden: hidden,
   status: ArkExitDisplayStatus.pending,
-  hasClaimableHeight: false,
-  showSteps: true,
+  hasClaimableHeight: hasClaimableHeight,
+  offerStatus: offerStatus,
+  showSteps: !offerStatus,
   stale: false,
   waitingSats: BigInt.from(150000),
   onBack: () {},
@@ -31,5 +36,20 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('150,000')), findsNothing);
     expect(find.textContaining('Add at least ••••'), findsOneWidget);
     semantics.dispose();
+  });
+
+  testWidgets('says paying cancels an exit only while it can', (tester) async {
+    for (final (confirmed, shown) in [
+      (false, findsOneWidget),
+      (true, findsNothing),
+    ]) {
+      await mountArk(
+        tester,
+        BullScaffold(
+          body: _page(hasClaimableHeight: confirmed, offerStatus: true),
+        ),
+      );
+      expect(find.textContaining('cancels their exit'), shown);
+    }
   });
 }

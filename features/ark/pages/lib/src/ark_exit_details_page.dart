@@ -93,7 +93,11 @@ class _ArkExitDetailsPageState extends State<ArkExitDetailsPage> {
               ?.detail
         : null;
     final explanations = [
-      if (allSteps != null && widget.offerStatus) allSteps.first.detail,
+      // Once its transactions are confirmed, no payment can cancel an exit.
+      if (allSteps case [final started, final unrolling, ...]
+          when widget.offerStatus &&
+              unrolling.state == ArkExitStepState.current)
+        started.detail,
       // The status screen already says what the exit is doing.
       if (!widget.offerStatus) ?current,
       if (failed) loc.arkExitDetailFailed,
