@@ -279,17 +279,6 @@ class _ArkExitStartSheetState extends State<ArkExitStartSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Center(
-              child: Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: colors.border,
-                  borderRadius: BorderRadius.circular(context.bullShapes.dot),
-                ),
-              ),
-            ),
-            const Gap(BullSpacing.md),
             Flexible(
               child: SingleChildScrollView(
                 child: Column(
@@ -439,7 +428,7 @@ class _ArkExitStartSheetState extends State<ArkExitStartSheet> {
                     : () => unawaited(_start()),
               ),
             const Gap(BullSpacing.xs),
-            BullButton.primary(
+            BullButton.secondary(
               label: l10n.exitCancel,
               uppercase: true,
               onPressed: _busy ? null : () => _close(null),
