@@ -3,7 +3,7 @@ import 'package:primitives/primitives.dart';
 
 typedef ArkExitGroup = ({ArkExit exit, List<ArkExit> vtxos});
 
-/// The exits as the user started them: VTXOs exited in one go are one exit, read as their least advanced member, with their total amount.
+/// The exits as the user started them: VTXOs exited in one go are one exit, read as their least advanced member, with their total amount. One that left its exit, spent before it completed, no longer counts.
 List<ArkExitGroup> arkExitGroups(ArkSnapshot snapshot) {
   final starts = [
     for (final op in snapshot.operations)
@@ -20,7 +20,7 @@ List<ArkExitGroup> arkExitGroups(ArkSnapshot snapshot) {
     for (final MapEntry(:key, :value) in members.entries)
       (
         exit: value.length == 1 ? value.single : _combine(key, value),
-        vtxos: value,
+        vtxos: _remaining(value),
       ),
   ];
 }
@@ -33,13 +33,19 @@ const _progress = [
   ArkExitStatus.claimed,
 ];
 
+/// Those still exiting or done; all of them when none is left.
+List<ArkExit> _remaining(List<ArkExit> exits) {
+  final live = exits.where((e) => _progress.contains(e.status)).toList();
+  return live.isEmpty ? exits : live;
+}
+
 /// One exit of several VTXOs: as far along as its slowest member that can
 /// still finish. A member that failed or vanished does not hold it back.
-ArkExit _combine(String id, List<ArkExit> exits) {
-  final live = exits.where((e) => _progress.contains(e.status)).toList();
-  final status = live.isEmpty
+ArkExit _combine(String id, List<ArkExit> all) {
+  final exits = _remaining(all);
+  final status = !_progress.contains(exits.first.status)
       ? exits.first.status
-      : live
+      : exits
             .map((e) => e.status)
             .reduce(
               (a, b) => _progress.indexOf(a) <= _progress.indexOf(b) ? a : b,
@@ -53,7 +59,7 @@ ArkExit _combine(String id, List<ArkExit> exits) {
     }
   }
   final delays = [for (final e in exits) ?e.delayBlocks];
-  final heights = [for (final e in live) e.claimableHeight];
+  final heights = [for (final e in exits) e.claimableHeight];
   return ArkExit(
     id: id,
     amount: Sats(exits.fold(BigInt.zero, (sum, e) => sum + e.amount.value)),

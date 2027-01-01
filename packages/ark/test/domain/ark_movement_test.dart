@@ -114,13 +114,14 @@ void main() {
           status: ArkOperationStatus.succeeded,
           chainSource: Uri.parse('http://esplora.example'),
           configGeneration: 1,
-          actualIds: const ['a', 'b'],
+          actualIds: const ['a', 'b', 'spent'],
         ),
       ],
       movements: [
         movement(kind: ArkMovementKind.payment),
         exit('a', ArkMovementStatus.successful),
         exit('b', ArkMovementStatus.pending),
+        exit('spent', ArkMovementStatus.failed),
         exit('alone', ArkMovementStatus.successful),
       ],
     );
@@ -128,7 +129,7 @@ void main() {
     expect(payment.id, 'm');
     expect(together.id, 'start');
     expect(together.amount, Sats.fromInt(2000));
-    expect(together.inputVtxoIds, ['a', 'b']);
+    expect(together.inputVtxoIds, ['a', 'b', 'spent']);
     expect(together.status, ArkMovementStatus.pending);
     expect(together.completedAt, isNull);
     expect(alone.id, 'exit-alone');

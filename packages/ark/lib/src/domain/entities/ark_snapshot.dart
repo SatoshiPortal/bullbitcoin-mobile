@@ -352,8 +352,12 @@ final class ArkSnapshot {
             m,
       ];
       if (parts.length < 2) continue;
+      // One spent before its exit completed left the exit.
+      final kept = parts
+          .where((m) => m.status != ArkMovementStatus.failed)
+          .toList();
       Sats? sum(Sats? Function(ArkMovement) read) {
-        final values = parts.map(read).toList();
+        final values = (kept.isEmpty ? parts : kept).map(read).toList();
         return values.contains(null)
             ? null
             : Sats(values.nonNulls.fold(BigInt.zero, (a, b) => a + b.value));
