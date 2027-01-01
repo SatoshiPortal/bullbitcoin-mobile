@@ -2544,11 +2544,18 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
                     quoted != null &&
                     quoted > 0;
                 final cooperativeSizeOrError = usesQuote
-                    ? size(
-                        cooperative: true,
-                      ).then<Object>((value) => value, onError: (Object e) => e)
+                    ? size(cooperative: true).then<Object>(
+                        (value) => value,
+                        onError: (Object e, StackTrace stack) => (e, stack),
+                      )
                     : null;
-                final scriptPathSize = await size(cooperative: false);
+                final int scriptPathSize;
+                try {
+                  scriptPathSize = await size(cooperative: false);
+                } catch (_) {
+                  await cooperativeSizeOrError;
+                  rethrow;
+                }
                 final amountSat = _amountSatOrNull(swap);
                 final capBase = amountSat != null && amountSat > 0
                     ? amountSat
@@ -2565,7 +2572,9 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
                 }
                 final cooperativeSize = switch (await cooperativeSizeOrError) {
                   final int measured => measured,
-                  final SwapsFailure failure => throw failure,
+                  (final Object e, final StackTrace stack)
+                      when e is SwapsFailure || e is Error =>
+                    Error.throwWithStackTrace(e, stack),
                   _ => null,
                 };
                 if (cooperativeSize == null) {
