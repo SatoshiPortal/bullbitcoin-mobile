@@ -3097,16 +3097,17 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   ScuttleVtxo dco_decode_scuttle_vtxo(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 7)
-      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    if (arr.length != 8)
+      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
     return ScuttleVtxo(
       id: dco_decode_String(arr[0]),
       amountSats: dco_decode_u_64(arr[1]),
       expiryHeight: dco_decode_u_32(arr[2]),
       state: dco_decode_scuttle_vtxo_state(arr[3]),
       refreshMissed: dco_decode_bool(arr[4]),
-      expiryPayout: dco_decode_opt_box_autoadd_scuttle_expiry_payout(arr[5]),
-      cosigners: dco_decode_opt_box_autoadd_scuttle_cosigner_verdict(arr[6]),
+      exitWeightWu: dco_decode_u_64(arr[5]),
+      expiryPayout: dco_decode_opt_box_autoadd_scuttle_expiry_payout(arr[6]),
+      cosigners: dco_decode_opt_box_autoadd_scuttle_cosigner_verdict(arr[7]),
     );
   }
 
@@ -4111,6 +4112,7 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     var var_expiryHeight = sse_decode_u_32(deserializer);
     var var_state = sse_decode_scuttle_vtxo_state(deserializer);
     var var_refreshMissed = sse_decode_bool(deserializer);
+    var var_exitWeightWu = sse_decode_u_64(deserializer);
     var var_expiryPayout = sse_decode_opt_box_autoadd_scuttle_expiry_payout(
       deserializer,
     );
@@ -4123,6 +4125,7 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
       expiryHeight: var_expiryHeight,
       state: var_state,
       refreshMissed: var_refreshMissed,
+      exitWeightWu: var_exitWeightWu,
       expiryPayout: var_expiryPayout,
       cosigners: var_cosigners,
     );
@@ -5160,6 +5163,7 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     sse_encode_u_32(self.expiryHeight, serializer);
     sse_encode_scuttle_vtxo_state(self.state, serializer);
     sse_encode_bool(self.refreshMissed, serializer);
+    sse_encode_u_64(self.exitWeightWu, serializer);
     sse_encode_opt_box_autoadd_scuttle_expiry_payout(
       self.expiryPayout,
       serializer,

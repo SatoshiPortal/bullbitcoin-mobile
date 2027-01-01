@@ -1371,6 +1371,7 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
     wireObj.expiry_height = cst_encode_u_32(apiObj.expiryHeight);
     wireObj.state = cst_encode_scuttle_vtxo_state(apiObj.state);
     wireObj.refresh_missed = cst_encode_bool(apiObj.refreshMissed);
+    wireObj.exit_weight_wu = cst_encode_u_64(apiObj.exitWeightWu);
     wireObj.expiry_payout = cst_encode_opt_box_autoadd_scuttle_expiry_payout(
       apiObj.expiryPayout,
     );
@@ -4546,6 +4547,9 @@ final class wire_cst_scuttle_vtxo extends ffi.Struct {
   @ffi.Bool()
   external bool refresh_missed;
 
+  @ffi.Uint64()
+  external int exit_weight_wu;
+
   external ffi.Pointer<ffi.Int32> expiry_payout;
 
   external ffi.Pointer<ffi.Int32> cosigners;
@@ -4557,6 +4561,7 @@ final class wire_cst_scuttle_vtxo extends ffi.Struct {
     required int expiry_height,
     required int state,
     required bool refresh_missed,
+    required int exit_weight_wu,
     required ffi.Pointer<ffi.Int32> expiry_payout,
     required ffi.Pointer<ffi.Int32> cosigners,
   }) => $allocator<wire_cst_scuttle_vtxo>()
@@ -4565,6 +4570,7 @@ final class wire_cst_scuttle_vtxo extends ffi.Struct {
     ..ref.expiry_height = expiry_height
     ..ref.state = state
     ..ref.refresh_missed = refresh_missed
+    ..ref.exit_weight_wu = exit_weight_wu
     ..ref.expiry_payout = expiry_payout
     ..ref.cosigners = cosigners;
 }

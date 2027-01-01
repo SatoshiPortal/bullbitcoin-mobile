@@ -58,6 +58,7 @@ Map<String, Object?> vtxoToJson(ArkVtxo v) => {
   'payout': v.payout?.name,
   'payoutAt': v.payoutAt?.toIso8601String(),
   'cosigners': v.cosigners?.name,
+  'exitWeight': v.exitWeight,
 };
 ArkVtxo vtxoFromJson(Map<String, Object?> m) => _decode(
   () => ArkVtxo(
@@ -83,6 +84,7 @@ ArkVtxo vtxoFromJson(Map<String, Object?> m) => _decode(
       final String name => ArkCosignerVerdict.values.byName(name),
       _ => null,
     },
+    exitWeight: m['exitWeight'] as int? ?? 0,
   ),
 );
 Map<String, Object?> movementToJson(ArkMovement v) => {

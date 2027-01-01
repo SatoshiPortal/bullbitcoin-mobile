@@ -541,6 +541,9 @@ class ScuttleVtxo {
   /// Whether the server still has not run this VTXO's scheduled refresh, past the delay the wallet allows it.
   final bool refreshMissed;
 
+  /// Weight of the transactions an emergency exit of this VTXO alone has to broadcast, as the library caches it.
+  final BigInt exitWeightWu;
+
   /// What the server reports of the expiry payout it settled this expired VTXO with, if any.
   final ScuttleExpiryPayout? expiryPayout;
 
@@ -553,6 +556,7 @@ class ScuttleVtxo {
     required this.expiryHeight,
     required this.state,
     required this.refreshMissed,
+    required this.exitWeightWu,
     this.expiryPayout,
     this.cosigners,
   });
@@ -564,6 +568,7 @@ class ScuttleVtxo {
       expiryHeight.hashCode ^
       state.hashCode ^
       refreshMissed.hashCode ^
+      exitWeightWu.hashCode ^
       expiryPayout.hashCode ^
       cosigners.hashCode;
 
@@ -577,6 +582,7 @@ class ScuttleVtxo {
           expiryHeight == other.expiryHeight &&
           state == other.state &&
           refreshMissed == other.refreshMissed &&
+          exitWeightWu == other.exitWeightWu &&
           expiryPayout == other.expiryPayout &&
           cosigners == other.cosigners;
 }

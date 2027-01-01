@@ -70,6 +70,9 @@ final class ArkVtxo {
   /// What the wallet verified of the co-signers of the refresh that made this VTXO; null when there is nothing to verify.
   final ArkCosignerVerdict? cosigners;
 
+  /// Weight units of the transactions an emergency exit of this VTXO alone has to broadcast; 0 when the wallet has not said.
+  final int exitWeight;
+
   ArkVtxo({
     required this.id,
     required this.amount,
@@ -82,8 +85,11 @@ final class ArkVtxo {
     this.payout,
     this.payoutAt,
     this.cosigners,
+    this.exitWeight = 0,
   }) {
-    if (id.isEmpty || expiryHeight < 0) throw ArgumentError('Invalid VTXO');
+    if (id.isEmpty || expiryHeight < 0 || exitWeight < 0) {
+      throw ArgumentError('Invalid VTXO');
+    }
   }
 
   ArkVtxo withRefreshScheduled(bool scheduled) => ArkVtxo(
@@ -98,6 +104,7 @@ final class ArkVtxo {
     payout: payout,
     payoutAt: payoutAt,
     cosigners: cosigners,
+    exitWeight: exitWeight,
   );
 
   ArkVtxo withPayoutAt(DateTime? at) => ArkVtxo(
@@ -112,7 +119,14 @@ final class ArkVtxo {
     payout: payout,
     payoutAt: at,
     cosigners: cosigners,
+    exitWeight: exitWeight,
   );
+
+  /// Whether an emergency exit of this VTXO alone costs more than the VTXO is worth at [feeRate]: the wallet library's own rule, twice the fee of its exit transactions to cover the transactions that pay for them. Never when its weight is not known.
+  bool uneconomicalToExit(FeeRate feeRate) =>
+      exitWeight > 0 &&
+      amount.value <
+          BigInt.from((feeRate.satsPerVbyte * exitWeight / 2).ceil());
 
   /// The server settled this expired VTXO with an expiry payout.
   bool get expiryPayout => payout != null;

@@ -122,6 +122,8 @@ pub struct ScuttleVtxo {
     pub state: ScuttleVtxoState,
     /// Whether the server still has not run this VTXO's scheduled refresh, past the delay the wallet allows it.
     pub refresh_missed: bool,
+    /// Weight of the transactions an emergency exit of this VTXO alone has to broadcast, as the library caches it.
+    pub exit_weight_wu: u64,
     /// What the server reports of the expiry payout it settled this expired VTXO with, if any.
     pub expiry_payout: Option<ScuttleExpiryPayout>,
     /// What the wallet could verify of the cosigners of the refresh that made this VTXO. `None` for a VTXO that no refresh made, or when no cosigners are configured.
@@ -567,6 +569,7 @@ impl ScuttleWallet {
                         VtxoState::Exited => ScuttleVtxoState::Exited,
                     },
                     refresh_missed: missed.contains(&vtxo.id()),
+                    exit_weight_wu: vtxo.exit_tx_weight.to_wu(),
                     expiry_payout: vtxo.expiry_payout_state.map(|state| match state {
                         ExpiryPayoutState::Pending => ScuttleExpiryPayout::Pending,
                         ExpiryPayoutState::Paid => ScuttleExpiryPayout::Paid,

@@ -3810,6 +3810,7 @@ impl SseDecode for crate::api::wallet::ScuttleVtxo {
         let mut var_expiryHeight = <u32>::sse_decode(deserializer);
         let mut var_state = <crate::api::wallet::ScuttleVtxoState>::sse_decode(deserializer);
         let mut var_refreshMissed = <bool>::sse_decode(deserializer);
+        let mut var_exitWeightWu = <u64>::sse_decode(deserializer);
         let mut var_expiryPayout =
             <Option<crate::api::wallet::ScuttleExpiryPayout>>::sse_decode(deserializer);
         let mut var_cosigners =
@@ -3820,6 +3821,7 @@ impl SseDecode for crate::api::wallet::ScuttleVtxo {
             expiry_height: var_expiryHeight,
             state: var_state,
             refresh_missed: var_refreshMissed,
+            exit_weight_wu: var_exitWeightWu,
             expiry_payout: var_expiryPayout,
             cosigners: var_cosigners,
         };
@@ -4812,6 +4814,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::wallet::ScuttleVtxo {
             self.expiry_height.into_into_dart().into_dart(),
             self.state.into_into_dart().into_dart(),
             self.refresh_missed.into_into_dart().into_dart(),
+            self.exit_weight_wu.into_into_dart().into_dart(),
             self.expiry_payout.into_into_dart().into_dart(),
             self.cosigners.into_into_dart().into_dart(),
         ]
@@ -5626,6 +5629,7 @@ impl SseEncode for crate::api::wallet::ScuttleVtxo {
         <u32>::sse_encode(self.expiry_height, serializer);
         <crate::api::wallet::ScuttleVtxoState>::sse_encode(self.state, serializer);
         <bool>::sse_encode(self.refresh_missed, serializer);
+        <u64>::sse_encode(self.exit_weight_wu, serializer);
         <Option<crate::api::wallet::ScuttleExpiryPayout>>::sse_encode(
             self.expiry_payout,
             serializer,
@@ -6278,6 +6282,7 @@ mod io {
                 expiry_height: self.expiry_height.cst_decode(),
                 state: self.state.cst_decode(),
                 refresh_missed: self.refresh_missed.cst_decode(),
+                exit_weight_wu: self.exit_weight_wu.cst_decode(),
                 expiry_payout: self.expiry_payout.cst_decode(),
                 cosigners: self.cosigners.cst_decode(),
             }
@@ -6691,6 +6696,7 @@ mod io {
                 expiry_height: Default::default(),
                 state: Default::default(),
                 refresh_missed: Default::default(),
+                exit_weight_wu: Default::default(),
                 expiry_payout: core::ptr::null_mut(),
                 cosigners: core::ptr::null_mut(),
             }
@@ -7828,6 +7834,7 @@ mod io {
         expiry_height: u32,
         state: i32,
         refresh_missed: bool,
+        exit_weight_wu: u64,
         expiry_payout: *mut i32,
         cosigners: *mut i32,
     }

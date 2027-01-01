@@ -246,6 +246,7 @@ final class _ScuttleSession
               ArkCosignerVerdict.invalid,
             null => null,
           },
+          exitWeight: vtxo.exitWeightWu.toInt(),
         ),
     ], rounds);
     final liveExits = exitDetails.where(
