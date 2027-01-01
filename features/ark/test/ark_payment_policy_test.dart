@@ -81,7 +81,7 @@ void main() {
             value: 'lnbcrt1publicfixture',
             fee: Sats.fromInt(2),
             net: Sats.fromInt(998),
-            expiresAt: DateTime.utc(2027),
+            expiresAt: DateTime.utc(2100),
           ),
         );
       final request = ArkReceiveRequest.bolt11(
@@ -111,7 +111,7 @@ void main() {
       fee: Sats.fromInt(10),
       net: Sats.fromInt(4990),
       observedTip: 100,
-      validUntil: DateTime.utc(2027),
+      validUntil: DateTime.utc(2100),
       chainSource: Uri.parse('https://example.com'),
       configGeneration: 1,
     );

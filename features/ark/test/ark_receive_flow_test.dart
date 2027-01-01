@@ -38,7 +38,7 @@ ArkReceiveDestination destination() => ArkReceiveDestination(
   value: 'lnbcrt1public-test-invoice',
   fee: Sats.fromInt(100),
   net: Sats.fromInt(900),
-  expiresAt: DateTime.utc(2027),
+  expiresAt: DateTime.utc(2100),
 );
 
 ArkReceiveCubit controller(
