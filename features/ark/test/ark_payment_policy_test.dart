@@ -140,6 +140,31 @@ void main() {
     expect((result as Err).failure, isA<ArkInvoiceExpiredFailure>());
     expect(client.calls, isEmpty);
   });
+  test('a Lightning address is paid through the invoice it gives', () async {
+    final client = FakeArkClient()..quoted = const Err(ArkUnavailableFailure());
+    final asked = <(String, Sats)>[];
+    String? invoice = 'lnbcrt1publicfixture';
+    final review = ReviewArkPaymentUsecase(
+      const ParseArkDestinationUsecase(),
+      QuoteArkOperationUsecase(ArkRepositoryImpl(client), Preferences()),
+      resolve: (address, amount, _) async {
+        asked.add((address, amount));
+        return invoice;
+      },
+    );
+    Future<Result<ArkQuote, ArkFailure>> pay() => review.execute(
+      account(),
+      destination: 'someone@pay.example.com',
+      amount: '500',
+    );
+    await pay();
+    expect(asked, [('someone@pay.example.com', Sats.fromInt(500))]);
+    expect(client.calls, isNotEmpty);
+    client.calls.clear();
+    invoice = null;
+    expect((await pay() as Err).failure, isA<ArkInvalidRequestFailure>());
+    expect(client.calls, isEmpty);
+  });
   test('bad UI amount is a typed failure before a protocol quote', () async {
     final client = FakeArkClient();
     final review = ReviewArkPaymentUsecase(
