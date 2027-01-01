@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show LiquidNetwork;
 
 import '../presentation/overview_home_state.dart';
+import 'wallet_card_fiat.dart';
 
 /// Resolves the Home balance and live fiat display from display state.
 WalletHomeTopSection overviewHomeHeader({
@@ -50,6 +51,7 @@ Widget overviewArkCard(
     title: title,
     description: description,
     balanceSat: balanceSat,
+    fiat: walletCardFiat(balanceSat),
     isSyncing: isSyncing,
     onTap: onTap,
   ),
