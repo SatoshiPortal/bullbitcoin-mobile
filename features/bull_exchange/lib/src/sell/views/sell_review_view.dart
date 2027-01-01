@@ -85,8 +85,9 @@ class SellReviewView extends StatelessWidget {
         ),
       ),
       total: (
-        context.loc.exchangeYouSend,
-        '${exchangeDetailsBitcoin(context, order.payinAmount, unit: unit)} ${unit.code}',
+        label: context.loc.exchangeYouSend,
+        value: exchangeDetailsBitcoin(context, order.payinAmount, unit: unit),
+        unit: unit.code,
       ),
       confirmLabel: context.loc.exchangeSendAndSell,
       deadline: order.confirmationDeadline,

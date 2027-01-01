@@ -1,7 +1,7 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart' show IntrinsicWidth;
+import 'package:fees_pages/fees_pages.dart' show CustomFeeInput;
 
-/// Custom fee page (prototype `s-custom`): the fee is the hero, entered with
+/// Custom fee page (prototype `s-custom`): the fee is entered with
 /// the number pad, which opens with the page. [onSubmit] applies the value
 /// from the [useLabel] button, from Done on the iOS keyboard bar (the iOS
 /// number pad has no check key) or from the keyboard check on Android. Null
@@ -71,7 +71,6 @@ class _CustomFeeEditorState extends State<CustomFeeEditor> {
 
   @override
   Widget build(BuildContext context) {
-    final hero = context.bullType.heroAmount;
     final submit = widget.onSubmit;
     final error = widget.error;
     return BullScaffold(
@@ -95,46 +94,24 @@ class _CustomFeeEditorState extends State<CustomFeeEditor> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const Gap(BullSpacing.lg),
-                      // The value is the hero, its unit a muted tick beside it.
-                      Center(
-                        child: IntrinsicWidth(
-                          child: BullInputText(
-                            value: widget.value,
-                            onChanged: widget.onChanged,
-                            focusNode: _focus,
-                            semanticLabel: widget.title,
-                            hint: '0',
-                            hintStyle: hero.copyWith(
-                              color: context.bull.textMuted,
-                            ),
-                            onlyNumbers: true,
-                            digitsOnly: false,
-                            maxLines: 1,
-                            onEditingComplete: submit == null ? () {} : null,
-                            suffixText: ' ${widget.unit.toUpperCase()}',
-                            suffixStyle: context.bullType
-                                .heroUnit(hero)
-                                .copyWith(color: context.bull.textMuted),
-                            style: hero,
-                            hideBorder: true,
-                            filled: false,
-                            textAlign: TextAlign.center,
-                            onDone: submit,
-                          ),
-                        ),
+                      CustomFeeInput(
+                        label: widget.title,
+                        value: widget.value,
+                        unit: widget.unit,
+                        onChanged: widget.onChanged,
+                        focusNode: _focus,
+                        error: error,
+                        onEditingComplete: submit == null ? () {} : null,
+                        onDone: submit,
                       ),
-                      Semantics(
-                        liveRegion: true,
-                        child: Text(
-                          error ?? widget.help,
+                      if (error == null && widget.help.isNotEmpty)
+                        Text(
+                          widget.help,
                           textAlign: TextAlign.center,
                           style: context.bullType.body.copyWith(
-                            color: error == null
-                                ? context.bull.textMuted
-                                : context.bull.error,
+                            color: context.bull.textMuted,
                           ),
                         ),
-                      ),
                       const Gap(BullSpacing.sm),
                       Center(
                         child: BullFlipButton(

@@ -81,11 +81,21 @@ class _InternalTransferFormState extends State<InternalTransferForm> {
   String _format(BigInt value) =>
       NumberFormat.decimalPattern().format(value.toInt());
 
-  BullWalletBadgeKind _badgeFor(TransferWalletKind kind) => switch (kind) {
-    TransferWalletKind.bitcoin => BullWalletBadgeKind.bitcoin,
-    TransferWalletKind.liquid => BullWalletBadgeKind.liquid,
-    TransferWalletKind.ark => BullWalletBadgeKind.ark,
-  };
+  String _networkFor(BuildContext context, TransferWalletKind kind) {
+    final copy = context.swapCopyForLocale;
+    return switch (kind) {
+      TransferWalletKind.bitcoin => copy.transactionNetworkBitcoin,
+      TransferWalletKind.liquid => copy.transactionNetworkLiquid,
+      TransferWalletKind.ark => copy.transactionNetworkArk,
+    };
+  }
+
+  String _walletCaption(
+    BuildContext context,
+    TransferWallet wallet,
+    String unitLabel,
+  ) =>
+      '${_networkFor(context, wallet.kind)} · ${_walletBalance(context, wallet, unitLabel)}';
 
   String? _walletBalance(
     BuildContext context,
@@ -134,8 +144,7 @@ class _InternalTransferFormState extends State<InternalTransferForm> {
           BullPickerItem<String>(
             value: wallet.id,
             label: wallet.label,
-            subtitle: _walletBalance(context, wallet, unitLabel),
-            leading: BullWalletBadge(kind: _badgeFor(wallet.kind)),
+            subtitle: _walletCaption(context, wallet, unitLabel),
           ),
       ],
     );
@@ -184,8 +193,7 @@ class _InternalTransferFormState extends State<InternalTransferForm> {
           rowKey: const ValueKey('transfer-from'),
           directionLabel: copy.swapFromLabel,
           name: from?.label,
-          balance: available,
-          badge: from == null ? null : _badgeFor(from.kind),
+          balance: from == null ? null : _walletCaption(context, from, unit),
           onTap: widget.busy || from == null
               ? null
               : () => _openPicker(
@@ -200,8 +208,7 @@ class _InternalTransferFormState extends State<InternalTransferForm> {
           rowKey: const ValueKey('transfer-to'),
           directionLabel: copy.swapToLabel,
           name: to.label,
-          balance: _walletBalance(context, to, unit),
-          badge: _badgeFor(to.kind),
+          balance: _walletCaption(context, to, unit),
           onTap: widget.busy
               ? null
               : () => _openPicker(
@@ -232,6 +239,7 @@ class _InternalTransferFormState extends State<InternalTransferForm> {
         code: unit.toUpperCase(),
         decimals: 0,
         readOnly: widget.busy,
+        error: showFailure && failure is SwapAmountOutOfBoundsFailure,
         semanticsLabel: copy.swapAmountLabel,
       ),
       balance:

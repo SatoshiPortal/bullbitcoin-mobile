@@ -129,6 +129,15 @@ class VaultScene {
     required this.starts,
     required this.first,
   });
+
+  /// Whether the flow ends on its vault being locked.
+  bool get locks => flow == .create || flow == .test || flow == .verifyWithKey;
+
+  /// When the success lands, in seconds after the end: on the click of the
+  /// lock, if there is one.
+  double get landsAt => locks ? .55 : 0;
+
+  bool get landed => terminal == .success && since >= landsAt;
 }
 
 class _Timing {
@@ -170,7 +179,10 @@ typedef _Goal = ({
 /// The playhead plays at real speed, never jumps, never rewinds and never
 /// passes a gate the owner has not confirmed.
 class VaultTimeline {
-  static const successSettle = .8;
+  static const successSettle = 1.0;
+
+  /// A restore leaves its page by itself: its status needs time to be read.
+  static const restoredSettle = 1.6;
   static const failureSettle = .9;
 
   final BullVaultFlow flow;
@@ -216,6 +228,7 @@ class VaultTimeline {
   double get begin => starts[first];
   double get end => flow == .revealKey ? starts[3] : _timing(flow).end;
   bool get isCreate => flow == .create;
+  bool get isRestore => flow == .recover || flow == .unlockWithKey;
   bool get isTest => flow == .test || flow == .verifyWithKey;
   bool get _hasKeyGate => first == 0 && !isCreate;
   bool get _hasVaultOpened => !isCreate && flow != .revealKey;
@@ -241,7 +254,8 @@ class VaultTimeline {
 
   bool get settled => switch (terminal) {
     VaultTerminal.none => false,
-    VaultTerminal.success => since >= successSettle,
+    VaultTerminal.success =>
+      since >= (isRestore ? restoredSettle : successSettle),
     VaultTerminal.failure => since >= failureSettle,
     VaultTerminal.opened => true,
   };

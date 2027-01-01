@@ -56,7 +56,7 @@ void main() {
       find.byType(ConsolidationPage),
     );
     expect(page.review?.amountSat, 123000);
-    expect(find.text('123,000 sats'), findsWidgets);
+    expect(find.text('123,000 SATS', findRichText: true), findsOneWidget);
     final submit = find.widgetWithText(BullButton, 'CONSOLIDATE');
     await tester.ensureVisible(submit);
     await tester.tap(submit);
@@ -78,14 +78,13 @@ void main() {
           child: BroadcastSignedTxView(
             createReview: () => throw StateError('No transaction to review'),
             onDone: (_) {},
-            successImage: BullBrandAssets.success,
           ),
         ),
       ),
     );
 
     expect(find.byType(BroadcastSignedTxPage), findsOneWidget);
-    expect(find.text('PSBT or transaction hex'), findsOneWidget);
+    expect(find.text('PSBT OR TRANSACTION HEX'), findsOneWidget);
     final messenger = tester.binding.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(
       SystemChannels.platform,
@@ -95,7 +94,13 @@ void main() {
     addTearDown(
       () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
     );
-    await tester.tap(find.byTooltip('Paste'));
+    expect(find.byTooltip('Paste'), findsNothing);
+    final editor = find.byType(EditableText);
+    await tester.tap(editor);
+    await tester.pump();
+    await tester
+        .state<EditableTextState>(editor)
+        .pasteText(SelectionChangedCause.toolbar);
     await tester.pump();
     verify(() => cubit.tryParseTransaction('sample')).called(1);
   });

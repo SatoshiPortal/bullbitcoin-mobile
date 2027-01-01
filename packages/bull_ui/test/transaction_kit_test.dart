@@ -30,10 +30,14 @@ void main() {
     expect(text, '123456💸…901234e\u0301');
     await tester.pumpWidget(
       wrapWithTheme(
-        BullCopyValue(value: value, text: text, copiedMessage: 'Copied'),
+        const BullCopyValue(
+          value: value,
+          copyLabel: 'Copy',
+          copiedMessage: 'Copied',
+        ),
       ),
     );
-    await tester.tap(find.text(text));
+    await tester.longPress(find.byType(BullCopyValue));
     expect(clipboard, [value]);
     await _dismissFeedback(tester);
   });
@@ -72,7 +76,7 @@ void main() {
     expect(toggles, 1);
   });
 
-  testWidgets('text links preserve status tone and expose a named button', (
+  testWidgets('text links use the kit link color and expose a named button', (
     tester,
   ) async {
     var taps = 0;
@@ -82,14 +86,13 @@ void main() {
           child: BullTextLink(
             text: 'Waiting',
             semanticsLabel: 'Open validation status',
-            tone: BullStatusTone.warning,
             onTap: () => taps++,
           ),
         ),
       ),
     );
     final text = tester.widget<Text>(find.text('Waiting'));
-    expect(text.style?.color, testBullTheme.warning);
+    expect(text.style?.color, testBullTheme.primaryText);
     expect(text.style?.decoration, isNot(TextDecoration.underline));
     final render = tester.renderObject<RenderBox>(find.text('Waiting'));
     final baseline = render.getDryBaseline(
@@ -113,7 +116,7 @@ void main() {
         (Canvas canvas) => painter?.paint(canvas, render.size),
         paints..line(
           p1: Offset(0, y + 4),
-          color: testBullTheme.warning,
+          color: testBullTheme.primaryText,
           strokeWidth: 1,
         ),
       );
@@ -144,18 +147,21 @@ void main() {
         const Center(
           child: BullCopyValue(
             value: _id,
-            text: '0123456…3456789',
+            copyLabel: 'Copy',
             copiedMessage: 'Copied to clipboard',
           ),
         ),
       ),
     );
-    final display = find.text('0123456…3456789');
+    final display = find.descendant(
+      of: find.byType(BullCopyValue),
+      matching: find.byType(Text),
+    );
     expect(
       tester.widget<Text>(display).style?.color,
       testBullTheme.primaryText,
     );
-    await tester.tap(display);
+    await tester.longPress(display);
     await tester.pump();
     expect(writes, [_id]);
     expect(find.text('Copied to clipboard'), findsOneWidget);
@@ -211,54 +217,6 @@ void main() {
     );
     expect(tester.getSize(buttons.first).height, greaterThan(54));
     expect(tester.getSize(buttons.at(1)), tester.getSize(buttons.first));
-  });
-
-  testWidgets('identifier sheet wraps and both copy actions use the raw ID', (
-    tester,
-  ) async {
-    final writes = _clipboard(tester);
-    var shares = 0;
-    await _openSheet(
-      tester,
-      BullIdentifierSheet(
-        title: 'Transaction ID',
-        value: _id,
-        copyLabel: 'Copy',
-        copiedMessage: 'Copied to clipboard',
-        shareLabel: 'Share',
-        onShare: () => shares++,
-        splitTransactionId: true,
-      ),
-    );
-    expect(
-      tester.getSemantics(find.text('Transaction ID')),
-      matchesSemantics(label: 'Transaction ID', isHeader: true),
-    );
-    final selectable = tester.widget<SelectableText>(
-      find.byType(SelectableText),
-    );
-    expect(selectable.data, _id);
-    expect(selectable.semanticsLabel, _id);
-    expect(selectable.style?.fontFamily, 'monospace');
-    expect(selectable.textAlign, TextAlign.left);
-    final editable = tester.state<EditableTextState>(find.byType(EditableText));
-    double topAt(int offset) => editable.renderEditable
-        .getLocalRectForCaret(TextPosition(offset: offset))
-        .top;
-    expect(topAt(31), topAt(0));
-    expect(topAt(32), greaterThan(topAt(31)));
-    expect(topAt(63), topAt(32));
-    editable.selectAll(SelectionChangedCause.keyboard);
-    editable.copySelection(SelectionChangedCause.keyboard);
-    expect(writes, [_id]);
-    expect(find.text('VIEW IN EXPLORER'), findsNothing);
-    await _guidelines(tester);
-    await tester.tap(find.text('SHARE'));
-    expect(shares, 1);
-    await tester.tap(find.text('COPY'));
-    await tester.pump();
-    expect(writes, [_id, _id]);
-    await _dismissFeedback(tester);
   });
 
   testWidgets('fee sheet shows a fiat detail under the lines that carry one', (
@@ -436,36 +394,6 @@ void main() {
     await _dismissFeedback(tester);
     await tester.tap(find.byTooltip('Delete invoice note'));
     expect(deletes, 1);
-  });
-
-  testWidgets('note sheet opens empty and saves trimmed nonblank input', (
-    tester,
-  ) async {
-    final saved = <String>[];
-    await _openSheet(
-      tester,
-      BullNoteSheet(
-        title: 'Note',
-        inputLabel: 'New note',
-        saveLabel: 'Save',
-        onSave: saved.add,
-      ),
-    );
-    final field = find.byType(EditableText);
-    expect(tester.widget<EditableText>(field).controller.text, isEmpty);
-    final save = find.descendant(
-      of: find.byType(BullNoteSheet),
-      matching: find.byType(BullButton),
-    );
-    expect(tester.widget<BullButton>(save).disabled, isTrue);
-    await tester.enterText(field, '  ');
-    await tester.pump();
-    expect(tester.widget<BullButton>(save).disabled, isTrue);
-    await tester.enterText(field, '  invoice  ');
-    await tester.pump();
-    await _guidelines(tester);
-    await tester.tap(find.bySemanticsLabel('Save'));
-    expect(saved, ['invoice']);
   });
 
   testWidgets('tinted warning and error use theme containers', (tester) async {

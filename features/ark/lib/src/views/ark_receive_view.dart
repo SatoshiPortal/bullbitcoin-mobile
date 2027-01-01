@@ -76,6 +76,10 @@ class _ArkReceiveViewState extends State<ArkReceiveView> {
     final ready = state is ArkReceiveReady ? state : null;
     final destination = ready?.destination;
     final net = destination?.net;
+    final failure = switch (state) {
+      ArkReceiveEditing(:final failure?) => failure.toRequestFailure(context),
+      _ => null,
+    };
     return ArkReceivePage(
       data: ArkReceiveData(
         hidden: !arkAmountsVisible(context),
@@ -88,12 +92,7 @@ class _ArkReceiveViewState extends State<ArkReceiveView> {
           ArkDestinationKind.bitcoin => ArkReceiveDestinationKind.unknown,
           null => null,
         },
-        failure: switch (state) {
-          ArkReceiveEditing(:final failure?) => failure.toRequestFailure(
-            context,
-          ),
-          _ => null,
-        },
+        failure: failure,
         feeSats: destination?.fee?.value.toInt(),
         netSats: net?.value.toInt(),
         netFiat: net == null
@@ -111,6 +110,7 @@ class _ArkReceiveViewState extends State<ArkReceiveView> {
           ? ArkReceiveAmountField(
               input: _amount,
               readOnly: state is ArkReceiveLoading,
+              hasError: failure?.concernsAmount ?? false,
               equivalent: switch (BigInt.tryParse(_amount)) {
                 final sats? when !sats.isNegative => arkFiat(
                   context,

@@ -1,6 +1,7 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show EditableText, TextField;
+import 'package:material_ui/material_ui.dart'
+    show EditableText, InputDecorator, TextField;
 
 import 'test_app.dart';
 
@@ -19,12 +20,24 @@ void main() {
     );
 
     testWidgets('reports typing and shows the hint', (tester) async {
+      final semantics = tester.ensureSemantics();
       final typed = <String>[];
       await tester.pumpWidget(wrapWithTheme(field(onChanged: typed.add)));
 
       expect(find.text('Search places'), findsOne);
+      final editor = find.byType(EditableText);
+      expect(
+        InputDecorator.containerOf(tester.element(editor))?.size.height,
+        64,
+      );
       await tester.enterText(find.byType(TextField), 'cafe');
+      await tester.pump();
       expect(typed, ['cafe']);
+      expect(
+        tester.getSemantics(find.byType(EditableText)).getSemanticsData().label,
+        'Search places',
+      );
+      semantics.dispose();
     });
 
     testWidgets('offers clearing only while there is a query', (tester) async {

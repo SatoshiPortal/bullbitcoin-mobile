@@ -3885,5 +3885,40 @@
   "dcaConfirmNetworkLiquid": "Liquid",
   "@dcaConfirmNetworkLiquid": {
     "description": "Liquid network label"
+  },
+  "buyClaimTitle": "Claim your bitcoin",
+  "@buyClaimTitle": {
+    "description": "Title of the page a Lightning voucher is claimed from"
+  },
+  "buyClaimScan": "Scan this code with your Lightning wallet, or copy it",
+  "@buyClaimScan": {
+    "description": "Above the QR code of a Lightning voucher"
+  },
+  "buyClaimExpires": "Expires {date}",
+  "@buyClaimExpires": {
+    "description": "When a Lightning voucher can no longer be claimed",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "buyClaimCopy": "Copy code",
+  "@buyClaimCopy": {
+    "description": "Button: copy the code of a Lightning voucher"
+  },
+  "recipientsChooseCountry": "Choose a country",
+  "@recipientsChooseCountry": {
+    "description": "Placeholder shown in the country selector when no country is selected"
+  },
+  "exchangeShowAllBalances": "Show all balances, {count} more",
+  "@exchangeShowAllBalances": {
+    "description": "Exchange home: screen reader name of the +N label under the balance, which opens the list of every balance",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
   }
 }

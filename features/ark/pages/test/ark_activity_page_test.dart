@@ -75,8 +75,8 @@ void main() {
         ),
       ),
     );
-    expect(find.text('+125,000 sats'), findsOneWidget);
-    expect(find.text('-5,000 sats'), findsOneWidget);
+    expect(find.text('+125,000 SATS', findRichText: true), findsOneWidget);
+    expect(find.text('-5,000 SATS', findRichText: true), findsOneWidget);
   });
 
   testWidgets('hidden amounts show the placeholder without a sign', (

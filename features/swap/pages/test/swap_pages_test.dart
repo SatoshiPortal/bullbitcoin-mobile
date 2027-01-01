@@ -1,4 +1,5 @@
-import 'package:bull_ui/testing.dart' show testBullThemeData;
+import 'package:bull_ui/testing.dart'
+    show bullAmountHasLabel, testBullThemeData;
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAmountCurrency,
@@ -7,10 +8,10 @@ import 'package:bull_ui/bull_ui.dart'
         BullAmountSnapshot,
         BullAmountInput,
         BullDetailsSkeleton,
+        BullDropdown,
         BullFeeSheet,
         BullSwapAmountShimmer,
         BullUiLocalizations,
-        BullWalletBadgeKind,
         bullUiLocalizationsDelegates;
 import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter/services.dart';
@@ -20,6 +21,9 @@ import 'package:intl/intl.dart' show NumberFormat;
 import 'package:primitives/primitives.dart'
     show BitcoinUnit, ConvertAmount, FormatAmount, Sats;
 import 'package:swap_pages/swap_pages.dart';
+
+Finder _amount(String label) =>
+    find.byWidgetPredicate((widget) => bullAmountHasLabel(widget, label));
 
 final _delegates = [
   SwapLocalizations.delegate,
@@ -136,6 +140,60 @@ void main() {
       }
     });
   }
+
+  testPage('the swap server password exposes neither value nor length', (
+    tester,
+  ) async {
+    const input = 'synthetic-password';
+    final edits = <String>[];
+    String address = '';
+    String password = '';
+    await tester.pumpWidget(
+      _app(
+        Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => SwapServerEditorContent(
+              defaultHost: 'swap.example',
+              address: (
+                value: address,
+                onChanged: (value) => setState(() {
+                  address = value;
+                  password = '';
+                }),
+              ),
+              invalidAddress: false,
+              username: (value: '', onChanged: (_) {}),
+              password: (
+                value: password,
+                onChanged: (value) => setState(() {
+                  password = value;
+                  edits.add(value);
+                }),
+              ),
+              onSave: null,
+              onReset: null,
+            ),
+          ),
+        ),
+      ),
+    );
+    final editors = find.byType(EditableText);
+    expect(editors, findsNWidgets(3));
+    final editor = editors.last;
+    await tester.enterText(editor, input);
+    await tester.pump();
+    expect(edits, [input]);
+    expect(find.bySemanticsLabel('Password'), findsOneWidget);
+    final data = tester.getSemantics(editor).getSemanticsData();
+    expect(data.label, 'Password');
+    expect(data.flagsCollection.isTextField, isTrue);
+    expect(data.flagsCollection.isObscured, isTrue);
+    expect(data.value, isEmpty);
+    await tester.enterText(editors.first, 'another.example');
+    await tester.pump();
+    expect(tester.widget<EditableText>(editor).controller.text, isEmpty);
+    expect(edits, [input]);
+  });
 
   testPage('swap renders resolved wallets and exposes disabled Continue', (
     tester,
@@ -332,7 +390,7 @@ void main() {
         _app(_internalReview(onConfirm: () => confirmed = true)),
       );
       expect(find.text('+99,549'), findsOneWidget);
-      expect(find.text('−100,017 sats'), findsOneWidget);
+      expect(_amount('−100,017 sats'), findsOneWidget);
       expect(find.text('Instant Payment Wallet'), findsOneWidget);
       expect(find.text('Send Amount'), findsNothing);
       expect(find.text('Receive Amount'), findsNothing);
@@ -342,7 +400,7 @@ void main() {
         tester.getSemantics(find.bySemanticsLabel('Confirm Swap')),
         isSemantics(isHeader: true),
       );
-      final id = find.bySemanticsLabel('Transfer ID: demo-sw…3456789');
+      final id = find.bySemanticsLabel('Transfer ID, demo-swap-id-0123456789');
       final fees = find.bySemanticsLabel('Fees: −468 sats');
       for (final control in [id, fees, find.bySemanticsLabel('Confirm')]) {
         expect(
@@ -351,7 +409,7 @@ void main() {
         );
       }
       await _checkActions(tester);
-      await tester.tap(id);
+      await tester.longPress(id);
       await tester.pumpAndSettle();
       expect(clipboard, [
         {'text': 'demo-swap-id-0123456789'},
@@ -364,15 +422,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(BullFeeSheet), findsOneWidget);
       final total = find.text('Total fees');
-      final settlement = find.text('+99,549 sats');
+      final settlement = _amount('+99,549 sats');
       expect(
         tester.getTopLeft(settlement).dy,
         greaterThan(tester.getTopLeft(total).dy),
       );
-      expect(find.text('−17 sats'), findsOneWidget);
-      expect(find.text('−23 sats'), findsOneWidget);
-      expect(find.text('−178 sats'), findsOneWidget);
-      expect(find.text('−250 sats'), findsOneWidget);
+      expect(_amount('−17 sats'), findsOneWidget);
+      expect(_amount('−23 sats'), findsOneWidget);
+      expect(_amount('−178 sats'), findsOneWidget);
+      expect(_amount('−250 sats'), findsOneWidget);
       Navigator.of(tester.element(settlement)).pop();
       await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('Confirm'));
@@ -555,6 +613,14 @@ void main() {
       ),
     );
     expect(find.text('Amount could not be checked'), findsOneWidget);
+    final walletField = find.byType(BullDropdown<String>);
+    await tester.ensureVisible(walletField);
+    final box = tester.getRect(walletField);
+    final label = tester.getRect(find.text('RESTORE TO WALLET'));
+    final value = tester.getRect(find.text('Liquid wallet'));
+    expect(label.top, greaterThanOrEqualTo(box.top));
+    expect(label.bottom, lessThan(value.top));
+    expect(value.bottom, lessThanOrEqualTo(box.bottom));
     final retry = find.bySemanticsLabel('Check the amount again');
     expect(
       tester.getSemantics(retry),
@@ -563,6 +629,49 @@ void main() {
     await tester.tap(retry);
     expect(retried, isTrue);
     await _checkActions(tester);
+  });
+
+  testPage('autoswap target accepts pasted grouped sats as raw digits', (
+    tester,
+  ) async {
+    final changes = <String>[];
+    await tester.pumpWidget(
+      _app(
+        Scaffold(
+          body: AutoSwapBalanceInput(
+            label: 'Target Instant Wallet Balance',
+            value: '',
+            unit: BitcoinUnit.sats,
+            onChanged: changes.add,
+            onToggleUnit: null,
+          ),
+        ),
+      ),
+    );
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.getData') return {'text': '12,345'};
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    final editor = find.byType(EditableText);
+    await tester.tap(editor);
+    await tester.pump();
+    await tester
+        .state<EditableTextState>(editor)
+        .pasteText(SelectionChangedCause.toolbar);
+    await tester.pump();
+    expect(
+      tester
+          .widget<BullAmountInput>(find.byType(BullAmountInput))
+          .amountController
+          .text,
+      '12345',
+    );
+    expect(changes, ['12345']);
   });
 
   testPage('autoswap thresholds and wallet represent supplied state', (
@@ -588,16 +697,8 @@ void main() {
       wallet: (
         value: 'savings',
         items: const [
-          (
-            value: 'savings',
-            name: 'Bitcoin savings',
-            kind: BullWalletBadgeKind.bitcoin,
-          ),
-          (
-            value: 'reserve',
-            name: 'Bitcoin reserve',
-            kind: BullWalletBadgeKind.bitcoin,
-          ),
+          (value: 'savings', name: 'Bitcoin savings'),
+          (value: 'reserve', name: 'Bitcoin reserve'),
         ],
         onChanged: (value) => walletChanged = value,
       ),
@@ -606,7 +707,12 @@ void main() {
     await tester.pumpWidget(_app(page(false)));
     expect(find.text('Target Instant Wallet Balance'), findsNothing);
     await tester.pumpWidget(_app(page(true)));
-    expect(find.text('Target Instant Wallet Balance'), findsOneWidget);
+    final targetBalanceField = find.byWidgetPredicate(
+      (widget) =>
+          widget is BullAmountInput &&
+          widget.label == 'Target Instant Wallet Balance',
+    );
+    expect(targetBalanceField, findsOneWidget);
     expect(find.text('Bitcoin savings'), findsOneWidget);
     await tester.ensureVisible(find.text('Bitcoin savings'));
     await tester.tap(find.text('Bitcoin savings'));
@@ -614,7 +720,7 @@ void main() {
     await tester.tap(find.text('Bitcoin reserve'));
     await tester.pumpAndSettle();
     expect(walletChanged, 'reserve');
-    await tester.ensureVisible(find.text('Target Instant Wallet Balance'));
+    await tester.ensureVisible(targetBalanceField);
     final unitSwitch = find.bySemanticsLabel('Show this amount in BTC').first;
     expect(
       tester.getSemantics(unitSwitch),
@@ -622,16 +728,6 @@ void main() {
     );
     final bounds = tester.getRect(unitSwitch);
     expect(bounds.size.shortestSide, greaterThanOrEqualTo(48));
-    final badge = find.descendant(
-      of: unitSwitch,
-      matching: find.byWidgetPredicate(
-        (widget) =>
-            widget is Container &&
-            widget.padding ==
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      ),
-    );
-    expect(badge, findsOneWidget);
     await tester.tapAt(bounds.topLeft + const Offset(2, 2));
     expect(unitChanges, 1);
     await tester.tap(find.byTooltip('Back'));
@@ -738,8 +834,8 @@ void main() {
         locale,
       );
       // The former view called these directly, whatever the language.
-      expect(find.text(FormatAmount.sats(1234567)), findsOneWidget);
-      expect(find.text(FormatAmount.sats(100000)), findsOneWidget);
+      expect(_amount(FormatAmount.sats(1234567)), findsOneWidget);
+      expect(_amount(FormatAmount.sats(100000)), findsOneWidget);
       expect(find.text('2026-12-01 04:05'), findsOneWidget);
     });
 
@@ -870,17 +966,17 @@ void main() {
         ),
       ),
     );
-    expect(find.text(fiat(468)), findsNothing);
+    expect(find.text(fiat(468), findRichText: true), findsNothing);
     await tester.tap(find.bySemanticsLabel('Fees: −468 sats'));
     await tester.pumpAndSettle();
     expect(find.text('Swap fee (0.25%)'), findsOneWidget);
     expect(find.text('Swap fee'), findsNothing);
     for (final sats in [17, 23, 178, 250]) {
-      expect(find.text('−$sats sats'), findsOneWidget);
-      expect(find.text(fiat(sats)), findsOneWidget);
+      expect(_amount('−$sats sats'), findsOneWidget);
+      expect(find.text(fiat(sats), findRichText: true), findsOneWidget);
     }
-    expect(find.text(fiat(468)), findsOneWidget);
-    expect(find.text(fiat(99549)), findsOneWidget);
+    expect(find.text(fiat(468), findRichText: true), findsOneWidget);
+    expect(find.text(fiat(99549), findRichText: true), findsOneWidget);
   });
 
   testWidgets('the fee breakdown stays in sats without a rate, a price or '
@@ -890,7 +986,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Swap fee'), findsOneWidget);
     expect(find.textContaining('%'), findsNothing);
-    expect(find.text('−250 sats'), findsOneWidget);
+    expect(_amount('−250 sats'), findsOneWidget);
     expect(find.textContaining('CAD'), findsNothing);
     await tester.tapAt(const Offset(5, 5));
     await tester.pumpAndSettle();
@@ -908,7 +1004,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Swap fee (0.25%)'), findsOneWidget);
     expect(find.textContaining('0.25 CAD'), findsNothing);
-    expect(find.textContaining('250 sats'), findsNothing);
+    expect(_amount('−250 sats'), findsNothing);
+    expect(find.textContaining('250 sats', findRichText: true), findsNothing);
   });
 
   testWidgets('confirmation fiat follows the raw rate and the hide setting', (
@@ -1040,15 +1137,15 @@ void main() {
       final format = NumberFormat.decimalPattern(intlLocale);
       // The app's own formatting, before the page owned it.
       expect(find.textContaining(format.format(1234567)), findsWidgets);
-      expect(find.text('−${format.format(1235500)} sats'), findsOneWidget);
+      expect(_amount('−${format.format(1235500)} sats'), findsOneWidget);
       final fees = find.bySemanticsLabel(
         RegExp('−${RegExp.escape(format.format(100933))} sats'),
       );
       expect(fees, findsWidgets);
-      await tester.tap(find.textContaining('−${format.format(100933)} sats'));
+      await tester.tap(_amount('−${format.format(100933)} sats'));
       await tester.pumpAndSettle();
-      expect(find.text('−${format.format(100400)} sats'), findsOneWidget);
-      expect(find.text('+${format.format(1234567)} sats'), findsOneWidget);
+      expect(_amount('−${format.format(100400)} sats'), findsOneWidget);
+      expect(_amount('+${format.format(1234567)} sats'), findsOneWidget);
     });
   }
 
@@ -1272,7 +1369,7 @@ void main() {
                         (
                           value: 'btc',
                           name: 'Secure Bitcoin',
-                          badge: BullWalletBadgeKind.bitcoin,
+                          network: 'Bitcoin',
                           balanceSats: 340000,
                         ),
                       ],
@@ -1282,7 +1379,7 @@ void main() {
                         (
                           value: 'liquid',
                           name: 'Instant payments',
-                          badge: BullWalletBadgeKind.liquid,
+                          network: 'Liquid',
                           balanceSats: 275000,
                         ),
                       ],
@@ -1304,19 +1401,25 @@ void main() {
           tester.element(find.byType(SwapAvailableBalance)),
         );
         final semantics = _semanticsAmounts(tester, find.byType(Scaffold));
-        for (final sats in [340000, 275000]) {
+        for (final (sats, network) in [
+          (340000, 'Bitcoin'),
+          (275000, 'Liquid'),
+        ]) {
           final amount = unit == BitcoinUnit.sats
               ? FormatAmount.sats(sats)
               : FormatAmount.btc(ConvertAmount.satsToBtc(sats));
-          expect(find.text(amount), visible ? findsWidgets : findsNothing);
+          expect(
+            find.text('$network · $amount'),
+            visible ? findsWidgets : findsNothing,
+          );
           if (visible) {
-            expect(semantics, contains(contains(amount)));
+            expect(semantics, contains(contains('$network · $amount')));
           } else {
             _expectNoAmount(semantics, _bitcoinMagnitudes(sats));
           }
         }
         expect(
-          find.text(copy.amountHidden),
+          find.textContaining(copy.amountHidden),
           visible ? findsNothing : findsWidgets,
         );
         handle.dispose();

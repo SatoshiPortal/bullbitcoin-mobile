@@ -29,6 +29,7 @@ abstract final class BullIcons {
   static const IconData lock = Icons.lock;
   static const IconData lockOpen = Icons.lock_open;
   static const IconData sync = Icons.sync;
+  static const IconData renew = Icons.autorenew;
   static const IconData checkCircle = Icons.check_circle;
   static const IconData schedule = Icons.schedule;
   static const IconData contentCopy = Icons.content_copy;

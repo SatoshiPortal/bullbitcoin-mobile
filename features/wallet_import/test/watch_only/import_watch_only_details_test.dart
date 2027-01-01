@@ -101,7 +101,7 @@ void main() {
     await tester.tap(find.text('ADD WALLET'));
     verify(() => cubit.import()).called(1);
 
-    await tester.tap(find.byTooltip('Clear'));
+    await tester.enterText(find.byType(EditableText).first, '');
     verify(() => cubit.parsePastedInput('')).called(1);
 
     await tester.enterText(find.byType(EditableText).first, 'zpub123');
@@ -148,8 +148,8 @@ void main() {
       tester.widget<TextField>(find.byType(TextField).first).enabled,
       isFalse,
     );
-    await tester.tap(find.byTooltip('Clear'), warnIfMissed: false);
-    await tester.tap(find.bySemanticsLabel('Paste'), warnIfMissed: false);
+    expect(find.byTooltip('Clear'), findsNothing);
+    expect(find.bySemanticsLabel('Paste'), findsNothing);
     await tester.tap(find.bySemanticsLabel('Scan'), warnIfMissed: false);
     verifyNever(() => cubit.parsePastedInput(any()));
   });

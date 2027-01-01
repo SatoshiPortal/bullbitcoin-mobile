@@ -15,10 +15,11 @@ export '../payment_scenes.dart'
 /// An illustration of observed connection stages. It does not start a
 /// connection, measure its deadline, or control navigation.
 class BullRecoverBullConnection extends StatefulWidget {
-  static const finaleDuration = Duration(milliseconds: 2500);
+  static const finaleDuration = Duration(milliseconds: 1900);
   // Leave time to paint the resolved pose before the owner's wall deadline,
   // even though the first ticker callback need not advance the animation.
   static const _finaleSeconds = 2.35;
+  static const _finaleSpeed = 1.35;
 
   final BullConnectionPose pose;
   final BullConnectionRoute route;
@@ -120,7 +121,9 @@ class _BullRecoverBullConnectionState extends State<BullRecoverBullConnection>
     final seconds = (now - (_lastTick ?? now)).inMicroseconds / 1e6;
     _lastTick = now;
     if (widget.pose == .connected) {
-      _frame.terminal = (_frame.terminal + seconds).clamp(0.0, finaleSeconds);
+      _frame.terminal =
+          (_frame.terminal + seconds * BullRecoverBullConnection._finaleSpeed)
+              .clamp(0.0, finaleSeconds);
     } else {
       _frame.search += seconds;
     }

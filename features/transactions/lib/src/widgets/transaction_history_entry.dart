@@ -116,8 +116,8 @@ class TransactionHistoryEntry extends StatelessWidget {
           : _tx.isBitcoin
           ? TransactionHistoryNetwork.bitcoin
           : TransactionHistoryNetwork.liquid,
-      amountLabel: fiat != null
-          ? '${fiat.$1.abs().toStringAsFixed(2)} ${fiat.$2}'
+      currencyAmount: fiat != null
+          ? (magnitude: fiat.$1.abs().toStringAsFixed(2), code: fiat.$2)
           : null,
       signedSats: sats,
       fiat: sats == null ? null : _fiatQuote(sats.abs()),

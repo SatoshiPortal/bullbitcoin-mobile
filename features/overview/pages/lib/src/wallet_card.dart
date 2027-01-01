@@ -10,15 +10,10 @@ import 'package:bull_ui/bull_ui.dart'
         BullSizes,
         BullThemeX,
         BullTypographyX,
-        BullWalletBadge,
-        BullWalletBadgeKind,
         Gap,
         bullDateLocale,
         bullSatsMagnitude;
 import 'package:material_ui/material_ui.dart';
-
-/// Backward-compatible alias for [BullWalletBadgeKind].
-typedef WalletCardKind = BullWalletBadgeKind;
 
 /// The host can provide a fiat quote styled to match the card's second line,
 /// without linking this page package to the price feature.
@@ -36,7 +31,6 @@ typedef WalletCardFiatBuilder = Widget Function(
 class WalletCard extends StatefulWidget {
   const WalletCard({
     super.key,
-    required this.kind,
     required this.title,
     this.description,
     required this.balanceSat,
@@ -47,7 +41,6 @@ class WalletCard extends StatefulWidget {
     this.problem,
   });
 
-  final BullWalletBadgeKind kind;
   final String title;
   final String? description;
   final int? balanceSat;
@@ -128,8 +121,6 @@ class _WalletCardState extends State<WalletCard> {
                     ),
                     child: Row(
                       children: [
-                        _dot(context),
-                        const Gap(12),
                         Expanded(
                           child: _identity(titleStyle, secondaryStyle, balance),
                         ),
@@ -279,6 +270,4 @@ class _WalletCardState extends State<WalletCard> {
       ),
     );
   }
-
-  Widget _dot(BuildContext context) => BullWalletBadge(kind: widget.kind);
 }

@@ -35,7 +35,6 @@ abstract final class SendFeature {
     required Electrum electrum,
     required ActiveEnvironmentReader environment,
     required void Function(BuildContext) goToWalletHome,
-    required ImageProvider broadcastSuccessImage,
     required String missingWalletRedirect,
     required int? Function(BuildContext, String) selectBalanceSat,
     required SendPaymentDependencies Function() payment,
@@ -69,14 +68,12 @@ abstract final class SendFeature {
       openHome: goToWalletHome,
       openCoins: openCoins,
       orderUnderReview: orderUnderReview,
-      successImage: broadcastSuccessImage,
     ),
     broadcastSignedTx: broadcastSignedTxRoute(
       spend: spend,
       electrum: electrum,
       environment: environment,
       goToWalletHome: goToWalletHome,
-      successImage: broadcastSuccessImage,
     ),
     consolidation: consolidationRoute(
       spend: spend,

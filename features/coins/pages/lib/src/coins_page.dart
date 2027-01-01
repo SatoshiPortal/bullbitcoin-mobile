@@ -60,6 +60,29 @@ String coinsAmountText(BigInt sats, CoinsAmountDisplay display) =>
     ? FormatAmount.btc(ConvertAmount.satsToBtc(sats.toInt()))
     : FormatAmount.sats(sats.toInt());
 
+Widget coinsAmountValue(
+  BigInt sats,
+  CoinsAmountDisplay display, {
+  String mask = '••••',
+  TextStyle? style,
+  int? maxLines,
+  TextOverflow? overflow,
+}) {
+  if (display.hideAmounts) {
+    return Text(mask, style: style, maxLines: maxLines, overflow: overflow);
+  }
+  return BullAmountText(
+    amount: display.unit == BitcoinUnit.btc
+        ? FormatAmount.btcMagnitude(ConvertAmount.satsToBtc(sats.toInt()))
+        : FormatAmount.satsMagnitude(sats.toInt()),
+    unit: display.unit.code,
+    style: style,
+    maxLines: maxLines,
+    overflow: overflow,
+    semanticsLabel: coinsAmountText(sats, display),
+  );
+}
+
 /// The Coins list. The host resolves selection, filtering and row actions.
 class CoinsPage extends StatelessWidget {
   final CoinsPageStatus status;

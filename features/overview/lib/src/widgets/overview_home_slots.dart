@@ -1,7 +1,7 @@
 import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:bull_ui/bull_ui.dart' show BullSizes;
 import 'package:overview_pages/overview_pages.dart'
-    show WalletCard, WalletCardKind, WalletHomeTopSection;
+    show WalletCard, WalletHomeTopSection;
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show LiquidNetwork;
 
@@ -46,7 +46,6 @@ Widget overviewArkCard(
     top: BullSizes.homeCardGap,
   ),
   child: WalletCard(
-    kind: WalletCardKind.ark,
     title: title,
     description: description,
     balanceSat: balanceSat,

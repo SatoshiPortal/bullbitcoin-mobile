@@ -9,6 +9,7 @@ import 'package:silent_pages/silent_pages.dart'
         SpNotificationsSheet,
         SpReceivePage,
         SpScanPage,
+        SpScanNudgeCard,
         SpScanStartDisplay,
         SpScanStartSection,
         SpSettingsPage,
@@ -21,6 +22,7 @@ import 'package:silent_pages/silent_pages.dart'
         SpWalletScanStatusDisplay;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
+import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -57,10 +59,46 @@ void _testSemantics(
 }
 
 void main() {
+  testWidgets('the scan note starts at its content edge without an info icon', (
+    tester,
+  ) async {
+    final now = DateTime(2026, 1, 2);
+    var scans = 0;
+    await _pump(
+      tester,
+      Scaffold(
+        body: SpScanNudgeCard(
+          lastScannedAt: now.subtract(const Duration(minutes: 8)),
+          clock: now,
+          onScan: () => scans++,
+        ),
+      ),
+    );
+    final notice = find.byType(BullNotice);
+    final body = tester.widget<BullNotice>(notice).body;
+    final row = find.descendant(of: notice, matching: find.byType(Row)).first;
+    expect(find.byIcon(BullIcons.infoOutline), findsNothing);
+    expect(tester.getTopLeft(find.text(body)).dx, tester.getTopLeft(row).dx);
+    await tester.tap(find.text('Scan'));
+    expect(scans, 1);
+  });
+
   _testSemantics('coin rows show their resolved confirmation status', (
     tester,
   ) async {
     var backs = 0;
+    final copied = <String>[];
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.arguments case {'text': final String value}
+          when call.method == 'Clipboard.setData') {
+        copied.add(value);
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
     const txId =
         '000000000000000000000000000000000000000000000000000000000000dead';
     await _pump(
@@ -79,7 +117,8 @@ void main() {
         onBack: () => backs++,
       ),
     );
-    expect(find.text('42,000 sats'), findsOneWidget);
+    expect(find.text('42,000 SATS', findRichText: true), findsOneWidget);
+    expect(find.bySemanticsLabel('42,000 sats'), findsNothing);
     expect(find.byTooltip('Unspent'), findsOneWidget);
     expect(find.text('No coins yet'), findsNothing);
     final rowAction = find.bySemanticsLabel(
@@ -87,16 +126,21 @@ void main() {
     );
     expect(
       tester.getSemantics(rowAction),
-      isSemantics(isButton: true, hasTapAction: true),
+      isSemantics(isButton: true, hasTapAction: true, hasLongPressAction: true),
     );
     await tester.tap(find.byTooltip('Back'));
     expect(backs, 1);
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    await tester.tap(find.textContaining('· Block 900001'));
+    final coin = find.textContaining('· Block 900001');
+    await tester.longPress(coin);
+    await tester.pump();
+    expect(copied, ['$txId:0']);
+    expect(find.byType(BullValueSheet), findsNothing);
+    await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
-    final sheet = tester.widget<BullIdentifierSheet>(
-      find.byType(BullIdentifierSheet),
-    );
+    await tester.tap(coin);
+    await tester.pumpAndSettle();
+    final sheet = tester.widget<BullValueSheet>(find.byType(BullValueSheet));
     expect(sheet.value, '$txId:0');
   });
 
@@ -145,11 +189,17 @@ void main() {
       );
       expect(find.bySemanticsLabel('QR Code'), findsOneWidget);
       expect(find.byIcon(BullIcons.contentCopy), findsNothing);
-      await tester.tap(find.bySemanticsLabel('sp1qdemo-page-test-invalid'));
+      await tester.tap(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is BullValueLink &&
+              widget.value == 'sp1qdemo-page-test-invalid',
+        ),
+      );
       await tester.pumpAndSettle();
-      final sheet = find.byType(BullIdentifierSheet);
+      final sheet = find.byType(BullValueSheet);
       expect(
-        tester.widget<BullIdentifierSheet>(sheet).value,
+        tester.widget<BullValueSheet>(sheet).value,
         'sp1qdemo-page-test-invalid',
       );
       Navigator.of(tester.element(sheet)).pop();
@@ -213,7 +263,13 @@ void main() {
         onDelete: null,
       ),
     );
-    expect(find.text('500 sats'), findsOneWidget);
+    expect(find.text('500 SATS', findRichText: true), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => bullAmountHasLabel(widget, '500 sats'),
+      ),
+      findsOneWidget,
+    );
     for (final label in [
       'Server settings',
       'Minimum scan amount',
@@ -342,6 +398,50 @@ void main() {
       expect(closed, 1);
     },
   );
+
+  for (final hidden in [false, true]) {
+    _testSemantics('transaction fee keeps its sign and mask ($hidden)', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        SpTransactionPage(
+          direction: SpTransactionDirectionDisplay.send,
+          status: SpTransactionStatusDisplay.unconfirmed,
+          amountSat: 42000,
+          hideAmounts: hidden,
+          txId: '000000000000000000000000000000000000000000000000000000000000dead',
+          feeSat: 150,
+          onClose: () {},
+        ),
+      );
+      final label = hidden ? '**' : '−150 sats';
+      final fee = find.descendant(
+        of: find.byType(BullTextLink),
+        matching: find.bySemanticsLabel(label),
+      );
+      if (!hidden) {
+        expect(find.text('−150 SATS', findRichText: true), findsOneWidget);
+      }
+      await tester.tap(fee);
+      await tester.pumpAndSettle();
+      final sheet = find.byType(BullFeeSheet);
+      expect(sheet, findsOneWidget);
+      final value = find.descendant(
+        of: sheet,
+        matching: find.text(hidden ? '**' : '−150 SATS', findRichText: true),
+      );
+      expect(value, findsOneWidget);
+      expect(
+        find.descendant(of: sheet, matching: find.bySemanticsLabel(label)),
+        findsOneWidget,
+      );
+      if (hidden) {
+        expect(find.textContaining('150', findRichText: true), findsNothing);
+        expect(find.bySemanticsLabel(RegExp('150')), findsNothing);
+      }
+    });
+  }
 
   testWidgets('transaction formats Hinglish amounts with English grouping', (
     tester,

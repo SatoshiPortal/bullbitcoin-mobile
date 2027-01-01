@@ -4,6 +4,15 @@
   "@mempoolServerStatusUnknown": {
     "description": "Status label when mempool server status is unknown"
   },
+  "sendToRecipient": "To {recipient}",
+  "@sendToRecipient": {
+    "description": "Line at the top of the send amount step naming the shortened recipient",
+    "placeholders": {
+      "recipient": {
+        "type": "String"
+      }
+    }
+  },
   "continueButton": "Continue",
   "@continueButton": {
     "description": "Default button text for success state"
@@ -154,6 +163,10 @@
   "@broadcastSignedTxColdcardNfcSheetTitle": {
     "description": "NFC read sheet title for receiving a signed transaction from Coldcard"
   },
+  "broadcastSignedTxSent": "Sent",
+  "@broadcastSignedTxSent": {
+    "description": "Status once a signed transaction was broadcast."
+  },
   "broadcastSignedTxDoneButton": "Done",
   "@broadcastSignedTxDoneButton": {
     "description": "Button to finish after successful broadcast"
@@ -300,7 +313,7 @@
   "@sendReplaceByFeeActivated": {
     "description": "Message indicating that replace-by-fee (RBF) is activated"
   },
-  "sendRecipientAddress": "Recipient's address",
+  "sendRecipientAddress": "To recipient's address",
   "@sendRecipientAddress": {
     "description": "Label for the recipient address field"
   },
@@ -760,18 +773,6 @@
   "@walletTypeWatchSigner": {
     "description": "Subtitle of a wallet card on the home screen: a wallet signed by an external signer"
   },
-  "destinationAmountFromQr": "{type} · {amount} sats from the QR",
-  "@destinationAmountFromQr": {
-    "placeholders": {
-      "type": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "sendRecipients": "Recipients",
   "@sendRecipients": {},
   "sendMultipleRecipients": "Multiple recipients",
@@ -843,8 +844,6 @@
       }
     }
   },
-  "sendSilentPaymentAddress": "Silent payment address",
-  "@sendSilentPaymentAddress": {},
   "sendPsbtRequest": "PSBT",
   "@sendPsbtRequest": {
     "description": "Interpreted type of a partially signed Bitcoin transaction in Send"
@@ -1161,15 +1160,6 @@
       }
     }
   },
-  "sendToRecipient": "To {recipient}",
-  "@sendToRecipient": {
-    "description": "Line at the top of the send amount step naming the shortened recipient",
-    "placeholders": {
-      "recipient": {
-        "type": "String"
-      }
-    }
-  },
   "sendNext": "Next",
   "@sendNext": {
     "description": "Button that leaves the send amount step for the review"
@@ -1238,5 +1228,47 @@
         "type": "String"
       }
     }
+  },
+  "transactionNetworkArk": "Ark",
+  "@transactionNetworkArk": {
+    "description": "Label for Ark network"
+  },
+  "sendViaNetworkTo": "Via {network} to",
+  "@sendViaNetworkTo": {
+    "description": "Box label on the send destination step once a destination without an amount is recognised",
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "sendAmountViaNetworkTo": "{amount} sats via {network} to",
+  "@sendAmountViaNetworkTo": {
+    "description": "Box label on the send destination step once a destination with an amount is recognised",
+    "placeholders": {
+      "amount": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "network": {
+        "type": "String"
+      }
+    }
+  },
+  "sendLnurlDescriptionHashMismatch": "The invoice doesn’t match the Lightning address’s payment details. Ask the recipient for a new invoice.",
+  "@sendLnurlDescriptionHashMismatch": {
+    "description": "Shown when the invoice description hash does not match the Lightning address payment details."
+  },
+  "sendLnurlProviderRejected": "The Lightning address provider refused the request. Ask the recipient for an invoice.",
+  "@sendLnurlProviderRejected": {
+    "description": "Shown when the Lightning address provider refuses an invoice request."
+  },
+  "sendLnurlInvalidInvoice": "Couldn’t get a valid invoice for this Lightning address. Ask the recipient for a new invoice.",
+  "@sendLnurlInvalidInvoice": {
+    "description": "Shown when the invoice or payment endpoint from a Lightning address fails validation."
+  },
+  "sendLnurlUnavailable": "Couldn’t reach the Lightning address provider. Try again.",
+  "@sendLnurlUnavailable": {
+    "description": "Shown when a Lightning address cannot be reached to request an invoice."
   }
 }

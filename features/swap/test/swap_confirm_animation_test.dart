@@ -165,7 +165,7 @@ void main() {
     await pumpConfirm(tester, animations: true, hideAmounts: true);
     await tester.pumpAndSettle();
     expect(find.text('+975'), findsNothing);
-    expect(find.text('−1,017 sats'), findsNothing);
+    expect(find.text('−1,017 SATS', findRichText: true), findsNothing);
     final fees = tester.widget<BullTextLink>(
       find.byWidgetPredicate(
         (widget) => widget is BullTextLink && widget.text.endsWith(' sats'),
@@ -189,7 +189,7 @@ void main() {
     await pumpConfirm(tester, animations: true, sameChain: true);
     await tester.pumpAndSettle();
     expect(find.text('+975'), findsOneWidget);
-    expect(find.text('−992 sats'), findsOneWidget);
+    expect(find.text('−992 SATS', findRichText: true), findsOneWidget);
     expect(
       find.text(swapCopy('en').coreScreensFeePriorityLabel),
       findsOneWidget,
@@ -209,16 +209,18 @@ void main() {
       );
       expect(identifier.value, 'swap');
       await tester.tap(
-        find.text(bullShortIdentifier('liquid-external-destination')),
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is BullValueLink &&
+              widget.value == 'liquid-external-destination',
+        ),
       );
       await tester.pumpAndSettle();
-      expect(find.byType(BullIdentifierSheet), findsOneWidget);
-      final sheet = tester.widget<BullIdentifierSheet>(
-        find.byType(BullIdentifierSheet),
-      );
+      expect(find.byType(BullValueSheet), findsOneWidget);
+      final sheet = tester.widget<BullValueSheet>(find.byType(BullValueSheet));
       expect(sheet.title, 'To');
       expect(sheet.value, 'liquid-external-destination');
-      expect(sheet.onShare, isNotNull);
+      expect(sheet.actions.map((action) => action.label), contains('Share'));
     },
   );
 

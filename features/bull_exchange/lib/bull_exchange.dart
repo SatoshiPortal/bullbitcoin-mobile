@@ -12,6 +12,7 @@ export 'src/dca/dca_router.dart' show DcaRoute;
 export 'src/exchange_failure_l10n.dart' show ExchangeFailureL10n;
 export 'src/pay/pay_router.dart' show PayRoute;
 export 'src/pay/widgets/sinpe_receipt_view.dart' show openSinpeReceipt;
+export 'src/buy/views/voucher_claim_view.dart' show openVoucherClaim;
 export 'src/payin/exchange_payin_host.dart' show ExchangePayinHost;
 export 'src/reopen/reopen_router.dart' show ReopenOrderNavigation;
 export 'src/sell/sell_router.dart' show SellRoute;

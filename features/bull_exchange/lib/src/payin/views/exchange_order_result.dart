@@ -69,7 +69,8 @@ class ExchangeOrderResult extends StatelessWidget {
                   mutedLabel: true,
                   displayWidget: BullCopyValue(
                     value: order.orderId,
-                    text: bullShortIdentifier(order.orderId),
+                    copyLabel: loc.copyDialogButton,
+                    semanticsLabel: loc.detailsOrderId,
                     textAlign: TextAlign.end,
                     copiedMessage: loc.copiedToClipboard,
                   ),

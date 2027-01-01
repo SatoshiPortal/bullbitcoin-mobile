@@ -22,7 +22,7 @@ import 'package:bull_exchange/src/recipients/views/virtual_iban_onboarding_view.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullScrollableColumn, BullSpacing, BullThemeX, BullTypographyX, Gap;
+    show BullSpacing, BullThemeX, BullTypographyX, Gap;
 
 class NewRecipientTab extends StatefulWidget {
   const NewRecipientTab({this.hookError, this.fixedRecipientType, super.key});
@@ -94,81 +94,106 @@ class NewRecipientTabState extends State<NewRecipientTab> {
                 state.failedToLoadConfidentialSepaAvailability != null))) {
       return const SizedBox.shrink();
     }
-    return BullScrollableColumn(
-      // Padding is already handled by the parent widget
-      padding: EdgeInsets.zero,
-      crossAxisAlignment: .start,
-      children: [
-        if (widget.fixedRecipientType == null) ...[
-          JurisdictionsDropdown(
-            caption: context.loc.recipientsCountry,
-            sheetTitle: context.loc.recipientsCountry,
-            topDivider: false,
-            selectedJurisdiction: _selectedJurisdiction,
-            onChanged: (newJurisdiction) {
-              if (newJurisdiction == null) return;
-              if (newJurisdiction != _selectedJurisdiction) {
-                context.read<RecipientsBloc>().add(
-                  const RecipientsEvent.newRecipientFormChanged(),
-                );
-              }
-              setState(() {
-                _selectedJurisdiction = newJurisdiction;
-                // Reset selected type as well since for the possible types
-                // depend on the selected jurisdiction
-                _selectedRecipientType = null;
-              });
-            },
-          ),
-          RecipientTypeSelector(
-            selectedJurisdiction: _selectedJurisdiction,
-            selectedType: _selectedRecipientType,
-            onTypeSelected: _onTypeSelected,
-          ),
-        ],
-        if (selectedType == RecipientType.confidentialSepaEur) ...[
-          const Gap(BullSpacing.xs),
-          Text(
-            context.loc.recipientsTypeConfidentialSepaDescription,
-            style: context.bullType.caption.copyWith(
-              color: context.bull.textMuted,
-            ),
-          ),
-        ],
-        const Gap(BullSpacing.lg),
-        switch (selectedType?.rail) {
-          InteracEmailRail() => InteracEmailCadForm(
-            hookError: widget.hookError,
-          ),
-          BillPaymentRail() => BillPaymentCadForm(hookError: widget.hookError),
-          BankTransferCadRail() => BankTransferCadForm(
-            hookError: widget.hookError,
-          ),
-          SepaRail() => SepaEurForm(hookError: widget.hookError),
-          ConfidentialSepaRail() => SepaEurForm(
-            hookError: widget.hookError,
-            isConfidential: true,
-          ),
-          SpeiClabeRail() => SpeiClabeMxnForm(hookError: widget.hookError),
-          SpeiSmsRail() => SpeiSmsMxnForm(hookError: widget.hookError),
-          SpeiCardRail() => SpeiCardMxnForm(hookError: widget.hookError),
-          SinpeIbanUsdRail() => SinpeIbanForm(
-            recipientType: RecipientType.sinpeIbanUsd,
-            hookError: widget.hookError,
-          ),
-          SinpeIbanCrcRail() => SinpeIbanForm(
-            recipientType: RecipientType.sinpeIbanCrc,
-            hookError: widget.hookError,
-          ),
-          SinpeMovilRail() => SinpeMovilCrcForm(hookError: widget.hookError),
-          ArsBankTransferRail() => BankAccountArgentinaForm(
-            hookError: widget.hookError,
-          ),
-          PseRail() => BankAccountCopForm(hookError: widget.hookError),
-          NequiRail() => NequiCopForm(hookError: widget.hookError),
-          null => const SizedBox.shrink(),
-        },
+    final header = <Widget>[
+      if (widget.fixedRecipientType == null) ...[
+        JurisdictionsDropdown(
+          label: context.loc.recipientsCountry,
+          sheetTitle: context.loc.recipientsCountry,
+          selectedJurisdiction: _selectedJurisdiction,
+          onChanged: (newJurisdiction) {
+            if (newJurisdiction == null) return;
+            if (newJurisdiction != _selectedJurisdiction) {
+              context.read<RecipientsBloc>().add(
+                const RecipientsEvent.newRecipientFormChanged(),
+              );
+            }
+            setState(() {
+              _selectedJurisdiction = newJurisdiction;
+              // Reset selected type as well since for the possible types
+              // depend on the selected jurisdiction
+              _selectedRecipientType = null;
+            });
+          },
+        ),
+        const Gap(12.0),
+        RecipientTypeSelector(
+          selectedJurisdiction: _selectedJurisdiction,
+          selectedType: _selectedRecipientType,
+          onTypeSelected: _onTypeSelected,
+        ),
       ],
-    );
+      if (selectedType == RecipientType.confidentialSepaEur) ...[
+        const Gap(BullSpacing.xs),
+        Text(
+          context.loc.recipientsTypeConfidentialSepaDescription,
+          style: context.bullType.caption.copyWith(
+            color: context.bull.textMuted,
+          ),
+        ),
+      ],
+      const Gap(BullSpacing.lg),
+    ];
+
+    return switch (selectedType?.rail) {
+      InteracEmailRail() => InteracEmailCadForm(
+        header: header,
+        hookError: widget.hookError,
+      ),
+      BillPaymentRail() => BillPaymentCadForm(
+        header: header,
+        hookError: widget.hookError,
+      ),
+      BankTransferCadRail() => BankTransferCadForm(
+        header: header,
+        hookError: widget.hookError,
+      ),
+      SepaRail() => SepaEurForm(header: header, hookError: widget.hookError),
+      ConfidentialSepaRail() => SepaEurForm(
+        header: header,
+        hookError: widget.hookError,
+        isConfidential: true,
+      ),
+      SpeiClabeRail() => SpeiClabeMxnForm(
+        header: header,
+        hookError: widget.hookError,
+      ),
+      SpeiSmsRail() => SpeiSmsMxnForm(
+        header: header,
+        hookError: widget.hookError,
+      ),
+      SpeiCardRail() => SpeiCardMxnForm(
+        header: header,
+        hookError: widget.hookError,
+      ),
+      SinpeIbanUsdRail() => SinpeIbanForm(
+        header: header,
+        recipientType: RecipientType.sinpeIbanUsd,
+        hookError: widget.hookError,
+      ),
+      SinpeIbanCrcRail() => SinpeIbanForm(
+        header: header,
+        recipientType: RecipientType.sinpeIbanCrc,
+        hookError: widget.hookError,
+      ),
+      SinpeMovilRail() => SinpeMovilCrcForm(
+        header: header,
+        hookError: widget.hookError,
+      ),
+      ArsBankTransferRail() => BankAccountArgentinaForm(
+        header: header,
+        hookError: widget.hookError,
+      ),
+      PseRail() => BankAccountCopForm(
+        header: header,
+        hookError: widget.hookError,
+      ),
+      NequiRail() => NequiCopForm(header: header, hookError: widget.hookError),
+      null => SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: header,
+        ),
+      ),
+    };
   }
 }

@@ -2,7 +2,7 @@ import '../generated/l10n/silent_localizations.dart' show SilentLocalizations;
 
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show FormatAmount, StringFormatting;
+import 'package:primitives/primitives.dart' show StringFormatting;
 
 enum SpCoinSourceDisplay { sp, segwit, taproot, other }
 
@@ -119,7 +119,7 @@ class SpCoinsPage extends StatelessWidget {
       tail: 8,
       placeholder: '…',
     );
-    final amount = FormatAmount.sats(coin.amountSat);
+    final amount = BullAmountText.sats(coin.amountSat);
     final subtitle = loc.silentCoinSubtitle(
       truncatedOutpoint,
       coin.blockHeight != null
@@ -129,10 +129,16 @@ class SpCoinsPage extends StatelessWidget {
     return BullListRow(
       leading: SpBadge(label: badgeLabel, color: badgeColor),
       title: subtitle,
-      value: amount,
+      // The tap label already reads the amount along with the outpoint.
+      valueWidget: ExcludeSemantics(child: amount),
       showChevron: false,
-      tapLabel: loc.silentCoinInspectLabel(truncatedOutpoint, amount),
-      onTap: () => BullIdentifierSheet.show(
+      tapLabel: loc.silentCoinInspectLabel(outpoint, amount.label),
+      longPressAction: (
+        label: loc.copyDialogButton,
+        onPressed: () =>
+            copyWithFeedback(context, outpoint, loc.copiedToClipboard),
+      ),
+      onTap: () => BullValueSheet.show(
         context,
         title: loc.coinsTitle,
         value: outpoint,

@@ -3,6 +3,7 @@ import 'package:bloc/bloc.dart';
 import 'package:primitives/primitives.dart';
 
 import '../domain/ark_failure.dart';
+import '../domain/usecases/parse_ark_destination_usecase.dart';
 import '../domain/usecases/review_ark_payment_usecase.dart';
 import '../domain/usecases/read_ark_usecase.dart';
 import '../domain/usecases/confirm_ark_operation_usecase.dart';
@@ -55,6 +56,15 @@ final class ArkPaymentCubit extends Cubit<ArkPaymentState> {
     required this.account,
     this.synchronize,
   }) : super(const ArkPaymentEditing());
+
+  ArkPaymentDestination? classifyDestination(String input) =>
+      switch (const ParseArkDestinationUsecase().execute(
+        input,
+        network: account.network,
+      )) {
+        Ok(:final value) => value,
+        Err() => null,
+      };
 
   void edit() {
     if (state is ArkPaymentSubmitting ||

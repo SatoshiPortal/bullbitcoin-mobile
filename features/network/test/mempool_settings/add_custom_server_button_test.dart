@@ -5,6 +5,7 @@ import 'package:network/src/mempool_settings/widgets/add_custom_server_button.da
 import 'package:network/setup.dart' show NetworkLocalizations;
 import 'package:network_pages/network_pages.dart'
     show NetworkServerEncryptionOption, NetworkServerUrlField;
+import 'package:bull_ui/bull_ui.dart' show BullSpacing;
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,7 +40,10 @@ void main() {
     await tester.pumpAndSettle();
     final url = find.byType(NetworkServerUrlField);
     final ssl = find.byType(NetworkServerEncryptionOption);
-    expect(tester.getTopLeft(ssl).dy, tester.getBottomLeft(url).dy);
+    expect(
+      tester.getTopLeft(ssl).dy,
+      tester.getBottomLeft(url).dy + BullSpacing.md,
+    );
     expect(
       find.descendant(
         of: ssl,

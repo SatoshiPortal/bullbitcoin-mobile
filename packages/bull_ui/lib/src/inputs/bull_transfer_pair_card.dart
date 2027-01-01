@@ -1,14 +1,13 @@
 import 'package:bull_ui/src/buttons/bull_flip_button.dart';
-import 'package:bull_ui/src/data_display/bull_wallet_badge.dart';
-import 'package:bull_ui/src/layout/bull_attached_card.dart';
 import 'package:bull_ui/src/layout/gap.dart';
-import 'package:bull_ui/src/theme/bull_icon.dart';
 import 'package:bull_ui/src/theme/bull_shapes.dart';
 import 'package:bull_ui/src/theme/bull_theme.dart';
 import 'package:bull_ui/src/theme/bull_tokens.dart';
 import 'package:bull_ui/src/theme/bull_typography.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shimmer/shimmer.dart';
+
+import 'input_frame.dart';
 
 /// One wallet endpoint rendered inside [BullTransferPairCard].
 @immutable
@@ -17,7 +16,6 @@ class BullTransferParty {
     required this.directionLabel,
     this.name,
     this.balance,
-    this.badge,
     this.placeholder,
     this.onTap,
     this.rowKey,
@@ -29,11 +27,8 @@ class BullTransferParty {
   /// Selected wallet name; when null, [placeholder] is shown in muted ink.
   final String? name;
 
-  /// Optional formatted balance shown below [name].
+  /// Optional formatted caption (such as network and balance) shown below [name].
   final String? balance;
-
-  /// Shared vector/icon wallet badge from [BullWalletBadge].
-  final BullWalletBadgeKind? badge;
 
   /// Placeholder shown when [name] is null.
   final String? placeholder;
@@ -57,7 +52,7 @@ class BullTransferPairCard extends StatelessWidget {
     this.onSwitch,
     this.loading = false,
     this.errorText,
-    this.attachBottom = false,
+    this.attachedDestination,
   }) : assert(
          onSwitch == null || switchTooltip != null,
          'Supply switchTooltip whenever onSwitch is provided',
@@ -70,47 +65,64 @@ class BullTransferPairCard extends StatelessWidget {
   final bool loading;
   final String? errorText;
 
-  /// Rounds only the top corners and omits the bottom border so an attached
-  /// destination input below shares one continuous compact card frame.
-  final bool attachBottom;
+  /// The adjacent destination editor, configured with its attached top edge.
+  final Widget? attachedDestination;
 
-  static const double _rowMinHeight = BullSizes.row + BullSpacing.xxs;
   static const double _flipEndInset = BullSpacing.xl + BullSpacing.xs;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.bull;
-    final shapes = context.bullShapes;
     final destination = to;
     final reverse = onSwitch;
     final tooltip = switchTooltip;
     final error = errorText;
+    final attached = attachedDestination;
+    final attachBottom = attached != null;
     final showFlip =
         destination != null && reverse != null && tooltip != null && !loading;
-    final borderColor = error != null ? colors.error : colors.border;
+    final outerHeight = InputFrame.transferRowHeight(context);
+    const border = BullSizes.borderHairline;
+    // The top edge belongs to FROM, the middle hairline and the bottom edge
+    // to TO. Deduct them from the minimum content heights, not from the
+    // visible frame, including when a destination editor is attached below.
+    final firstHeight =
+        outerHeight -
+        border -
+        (destination == null && !attachBottom ? border : 0);
+    final secondHeight = outerHeight - border - (attachBottom ? 0 : border);
 
     final cardContent = loading
-        ? _LoadingRows(showSecondRow: destination != null)
+        ? _LoadingRows(
+            firstHeight: firstHeight,
+            secondHeight: destination == null ? null : secondHeight,
+          )
         : Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _PartyRow(party: from, reserveFlipSpace: showFlip),
+              _PartyRow(
+                party: from,
+                reserveFlipSpace: showFlip,
+                minHeight: firstHeight,
+              ),
               if (destination != null) ...[
                 Divider(
                   height: BullSizes.borderHairline,
                   thickness: BullSizes.borderHairline,
                   color: colors.outlineVariant,
                 ),
-                _PartyRow(party: destination, reserveFlipSpace: showFlip),
+                _PartyRow(
+                  party: destination,
+                  reserveFlipSpace: showFlip,
+                  minHeight: secondHeight,
+                ),
               ],
             ],
           );
 
-    final card = BullAttachedCard(
-      backgroundColor: colors.cardBackground,
-      borderColor: borderColor,
-      radius: shapes.card,
+    final card = InputFrame.transferCard(
+      context,
       attachBottom: attachBottom,
       child: showFlip
           ? Stack(
@@ -129,14 +141,30 @@ class BullTransferPairCard extends StatelessWidget {
           : cardContent,
     );
 
-    // Avoid splitting an attached card with an inline error between top & bottom.
-    if (error == null || attachBottom) return card;
+    final group = attached == null
+        ? card
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [card, attached],
+          );
+    if (error == null) return group;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        card,
+        DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(context.bullShapes.input),
+            border: Border.all(
+              color: colors.error,
+              width: BullSizes.inputActiveOutline,
+            ),
+          ),
+          child: group,
+        ),
         const Gap(BullSpacing.xxs),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: BullSpacing.sm),
@@ -157,10 +185,15 @@ class BullTransferPairCard extends StatelessWidget {
 }
 
 class _PartyRow extends StatelessWidget {
-  const _PartyRow({required this.party, required this.reserveFlipSpace});
+  const _PartyRow({
+    required this.party,
+    required this.reserveFlipSpace,
+    required this.minHeight,
+  });
 
   final BullTransferParty party;
   final bool reserveFlipSpace;
+  final double minHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -169,14 +202,11 @@ class _PartyRow extends StatelessWidget {
     final tap = party.onTap;
     final name = party.name;
     final balance = party.balance;
-    final badge = party.badge;
     final displayTitle = name ?? party.placeholder ?? '';
-    final labelWidth = MediaQuery.textScalerOf(context)
-        .scale(BullAttachedCard.directionLabelWidth);
 
     return Semantics(
-      button: tap != null,
-      enabled: tap != null ? true : null,
+      button: true,
+      enabled: tap != null,
       label: party.directionLabel,
       value: balance == null ? displayTitle : '$displayTitle, $balance',
       excludeSemantics: true,
@@ -187,50 +217,41 @@ class _PartyRow extends StatelessWidget {
         child: InkWell(
           onTap: tap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: BullTransferPairCard._rowMinHeight,
-            ),
+            constraints: BoxConstraints(minHeight: minHeight),
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: BullSpacing.md,
-                vertical: BullSpacing.xs,
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                BullSpacing.md - BullSizes.borderHairline,
+                BullSpacing.xs,
+                (BullSizes.touchTarget - BullSizes.buttonIcon) / 2 -
+                    BullSizes.borderHairline,
+                BullSpacing.xs,
               ),
               child: Row(
                 children: [
-                  SizedBox(
-                    width: labelWidth,
-                    child: Text(
-                      party.directionLabel.toUpperCase(),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: type.sectionLabel.copyWith(
-                        color: colors.textMuted,
-                      ),
-                    ),
-                  ),
-                  const Gap(BullSpacing.xs),
-                  if (badge != null) ...[
-                    BullWalletBadge(
-                      kind: badge,
-                      size: BullAttachedCard.walletBadgeSize,
-                    ),
-                    const Gap(BullSpacing.sm),
-                  ],
                   Expanded(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
+                          party.directionLabel.toUpperCase(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: type.sectionLabel.copyWith(
+                            color: colors.textMuted,
+                          ),
+                        ),
+                        const Gap(BullSpacing.xxs),
+                        Text(
                           displayTitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: type.body.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: name == null
-                                ? colors.textMuted
-                                : colors.text,
-                          ),
+                          style: name == null
+                              ? inputHintStyle(context)
+                              : type.body.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: colors.text,
+                                ),
                         ),
                         if (balance != null)
                           Text(
@@ -248,19 +269,8 @@ class _PartyRow extends StatelessWidget {
                     ),
                   ),
                   if (reserveFlipSpace) const Gap(BullSpacing.xxl),
-                  if (tap != null) ...[
-                    const Gap(BullSpacing.xs),
-                    SizedBox.square(
-                      dimension: BullSpacing.lg,
-                      child: Center(
-                        child: BullIcon(
-                          BullIcons.expandMore,
-                          size: BullSizes.buttonIcon,
-                          color: colors.textMuted,
-                        ),
-                      ),
-                    ),
-                  ],
+                  const Gap(BullSpacing.xs),
+                  inputChoiceIndicator(context, enabled: tap != null),
                 ],
               ),
             ),
@@ -272,9 +282,10 @@ class _PartyRow extends StatelessWidget {
 }
 
 class _LoadingRows extends StatelessWidget {
-  const _LoadingRows({required this.showSecondRow});
+  const _LoadingRows({required this.firstHeight, required this.secondHeight});
 
-  final bool showSecondRow;
+  final double firstHeight;
+  final double? secondHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -285,43 +296,33 @@ class _LoadingRows extends StatelessWidget {
       height: height,
       decoration: BoxDecoration(color: colors.surface, borderRadius: radius),
     );
-    Widget row(double nameWidth, double subWidth) => ConstrainedBox(
-      constraints: const BoxConstraints(
-        minHeight: BullTransferPairCard._rowMinHeight,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: BullSpacing.md,
-          vertical: BullSpacing.xs,
-        ),
-        child: Row(
-          children: [
-            box(BullSpacing.xl, BullSpacing.sm),
-            const Gap(BullSpacing.sm),
-            Container(
-              width: BullAttachedCard.walletBadgeSize,
-              height: BullAttachedCard.walletBadgeSize,
-              decoration: BoxDecoration(
-                color: colors.surface,
-                borderRadius: BorderRadius.circular(context.bullShapes.badge),
-              ),
+    Widget row(double nameWidth, double subWidth, double minHeight) =>
+        ConstrainedBox(
+          constraints: BoxConstraints(minHeight: minHeight),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: BullSpacing.md,
+              vertical: BullSpacing.xs,
             ),
-            const Gap(BullSpacing.sm),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  box(nameWidth, BullSpacing.sm + 2),
-                  const Gap(BullSpacing.xxs + 2),
-                  box(subWidth, BullSpacing.sm - 1),
-                ],
-              ),
+            child: Row(
+              children: [
+                box(BullSpacing.xl, BullSpacing.sm),
+                const Gap(BullSpacing.sm),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      box(nameWidth, BullSpacing.sm + 2),
+                      const Gap(BullSpacing.xxs + 2),
+                      box(subWidth, BullSpacing.sm - 1),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
-    );
+          ),
+        );
 
     return ExcludeSemantics(
       child: Shimmer.fromColors(
@@ -332,14 +333,14 @@ class _LoadingRows extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            row(128, 84),
-            if (showSecondRow) ...[
+            row(128, 84, firstHeight),
+            if (secondHeight case final height?) ...[
               Divider(
                 height: BullSizes.borderHairline,
                 thickness: BullSizes.borderHairline,
                 color: colors.outlineVariant,
               ),
-              row(138, 76),
+              row(138, 76, height),
             ],
           ],
         ),

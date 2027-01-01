@@ -28,15 +28,11 @@ import workmanager_apple
     // UIScene lifecycle plugins register later (on scene connection), so the
     // plugin's own re-registration comes too late; workmanager_apple asks
     // scene apps to call this here.
+    // This also restores legacy log-prune handlers on upgrades until Dart cancels them.
     WorkmanagerPlugin.registerLaunchHandlers()
 
-    // A fresh install has no saved tasks, so register the ones Dart schedules on iOS (they must be in Info.plist).
-    for identifier in [
-      "com.bullbitcoin.mobile.wallets-sync-id",
-      "com.bullbitcoin.mobile.logs-prune-id",
-    ] {
-      WorkmanagerPlugin.registerPeriodicTask(withIdentifier: identifier)
-    }
+    // A fresh install has no saved launch handler for the wallet refresh.
+    WorkmanagerPlugin.registerPeriodicTask(withIdentifier: "com.bullbitcoin.mobile.wallets-sync-id")
 
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }

@@ -12,6 +12,7 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullAmount,
         BullAmountHero,
+        BullAmountText,
         BullSuccessScreen,
         BullAmountSign,
         BullAmountSnapshot,
@@ -19,18 +20,34 @@ import 'package:bull_ui/bull_ui.dart'
         BullButton,
         BullDetailsTableItem,
         BullFeeSheet,
-        BullIdentifierSheet,
-        BullInputText,
+        BullValueSheet,
+        BullValueLink,
+        BullAmountInput,
+        BullAmountInputValue,
+        BullAmountUnitToggle,
         BullPaymentTransition,
         BullPaymentDestinationInput,
         BullTopBar,
         BullTextLink,
+        BullThemeX,
         SizedBox,
         ValueChanged,
-        ValueKey,
         VoidCallback;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart'
+    show
+        Builder,
+        ConstrainedBox,
+        EditableText,
+        Localizations,
+        Rect,
+        Size,
+        TextEditingController,
+        TextField,
+        TextEditingValue;
 import 'package:primitives/primitives.dart';
+import 'package:send_pages/send_pages.dart'
+    show SendAddressInput, SendLocalizations, SendPaymentPage;
 
 import 'ark_information_widget_test.dart' show app;
 import 'ark_operations_test.dart' show account;
@@ -47,6 +64,10 @@ Map<String, String> details(WidgetTester tester) => {
   ))
     if (row.displayValue case final value?)
       row.label: value
+    else if (row.displayWidget case BullValueLink(:final value))
+      row.label: value
+    else if (row.displayWidget case final BullAmountText amount)
+      row.label: amount.label
     else if (row.displayWidget case BullTextLink(:final text))
       row.label: text,
   for (final address in tester.widgetList<ArkReviewAddressRow>(
@@ -75,20 +96,35 @@ BullButton action(WidgetTester tester, String label) {
 ) {
   if (index == 0) {
     final field = tester.widget<BullPaymentDestinationInput>(
-      find.byKey(const ValueKey('ark-payment-address')),
+      find.byType(BullPaymentDestinationInput),
     );
-    return (value: field.value, onChanged: field.onChanged);
+    return (
+      value: field.value,
+      onChanged: field.onCommitted ?? field.onChanged,
+    );
   }
-  final field = tester.widget<BullInputText>(
-    find.byKey(const ValueKey('ark-payment-amount')),
+  final field = tester.widget<BullAmountInput>(find.byType(BullAmountInput));
+  return (
+    value: field.amountController.text,
+    onChanged: (value) => field.onEntryChanged?.call(
+      BullAmountInputValue(
+        sats: BigInt.tryParse(value),
+        currencyCode: 'SATS',
+        text: value,
+        price: null,
+        priceAt: null,
+        isValid: true,
+        isEdit: true,
+        isMax: false,
+      ),
+    ),
   );
-  return (value: field.value, onChanged: field.onChanged);
 }
 
 /// The destination field's scan action.
 VoidCallback scanAction(WidgetTester tester) => tester
     .widget<BullPaymentDestinationInput>(
-      find.byKey(const ValueKey('ark-payment-address')),
+      find.byType(BullPaymentDestinationInput),
     )
     .onScan;
 
@@ -117,6 +153,216 @@ ArkPaymentView page(
 );
 
 void main() {
+  for (final ready in [false, true]) {
+    testWidgets(
+      'Ark ${ready ? 'amount' : 'destination'} shares Send geometry',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final r = PaymentRig();
+        await tester.pumpWidget(
+          app(page(r, initial: ready ? destination : '')),
+        );
+        await tester.pumpAndSettle();
+        final payment = tester.widget<SendPaymentPage>(
+          find.byType(SendPaymentPage),
+        );
+        expect(payment.recipientReady, ready);
+        List<Rect> rects(String sourceCaption) => [
+          if (ready) ...[
+            tester.getRect(find.byType(BullAmountInput)),
+            tester.getRect(
+              find
+                  .ancestor(
+                    of: find.text(sourceCaption),
+                    matching: find.byType(ConstrainedBox),
+                  )
+                  .first,
+            ),
+          ] else
+            tester.getRect(find.byType(BullPaymentDestinationInput)),
+          tester.getRect(find.byType(BullButton)),
+        ];
+        final arkRects = rects('From · Ark');
+        if (!ready) {
+          final field = tester.widget<BullPaymentDestinationInput>(
+            find.byType(BullPaymentDestinationInput),
+          );
+          expect(field.label, "To recipient's address");
+          expect(field.hint, 'Paste a payment address or invoice');
+          expect(field.scanLabel, 'Scan');
+        }
+        final controller = TextEditingController();
+        addTearDown(controller.dispose);
+        await tester.pumpWidget(
+          app(
+            Builder(
+              builder: (context) => Localizations.override(
+                context: context,
+                delegates: const [SendLocalizations.delegate],
+                child: SendPaymentPage(
+                  recipient: SendAddressInput(
+                    value: '',
+                    enabled: true,
+                    onInput: (_) {},
+                    onScan: () {},
+                    recognised: false,
+                    error: null,
+                    kind: .bitcoin,
+                    amountSat: null,
+                  ),
+                  amount: (
+                    canonicalUnit: .sats,
+                    controller: controller,
+                    currencyCode: null,
+                    currencies: const [],
+                    isLiquid: false,
+                    fixedByRequest: false,
+                    issue: null,
+                    focusNode: null,
+                    onEntryChanged: null,
+                    isMax: false,
+                    maxLoading: false,
+                    maxAmountSat: null,
+                  ),
+                  balanceSat: null,
+                  balanceText: payment.balanceText,
+                  walletId: 'bitcoin',
+                  wallets: const [
+                    (id: 'bitcoin', label: 'Secure Bitcoin', liquid: false),
+                  ],
+                  unit: .sats,
+                  onUnitChanged: (_) {},
+                  onWalletChanged: (_) {},
+                  onBack: () {},
+                  onSettings: () {},
+                  onMax: () {},
+                  onContinue: null,
+                  recipientReady: ready,
+                  recipientAddress: ready ? destination : null,
+                  isBusy: false,
+                  showMax: true,
+                  showSettings: false,
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final sendRects = rects('From · Bitcoin');
+        for (var i = 0; i < arkRects.length; i++) {
+          expect(arkRects[i].left, closeTo(sendRects[i].left, 0.5));
+          expect(arkRects[i].top, closeTo(sendRects[i].top, 0.5));
+          expect(arkRects[i].right, closeTo(sendRects[i].right, 0.5));
+          expect(arkRects[i].bottom, closeTo(sendRects[i].bottom, 0.5));
+        }
+      },
+    );
+  }
+
+  testWidgets('Ark payment changes digit ink only for amount failures', (
+    tester,
+  ) async {
+    final r = PaymentRig();
+    await tester.pumpWidget(app(page(r)));
+    await frame(tester);
+    input(tester, 1).onChanged('500000');
+    await frame(tester);
+    final field = find.byType(TextField);
+    final colors = tester.element(field).bull;
+    r.cubit.emit(const ArkPaymentEditing(ArkPaymentInsufficientFundsFailure()));
+    await frame(tester);
+    expect(tester.widget<TextField>(field).style?.color, colors.error);
+    expect(
+      find.text(arkLocalizationsOf(tester.element(field)).insufficient),
+      findsOneWidget,
+    );
+    r.cubit.emit(const ArkPaymentEditing(ArkServiceUnavailableFailure()));
+    await frame(tester);
+    expect(tester.widget<TextField>(field).style?.color, colors.text);
+    final issue = tester
+        .widget<SendPaymentPage>(find.byType(SendPaymentPage))
+        .externalIssue;
+    expect(issue?.concernsAmount, isFalse);
+    expect(find.text(issue?.message ?? ''), findsOneWidget);
+  });
+
+  testWidgets(
+    'a scanned destination uses the shared value sheet and Clear action',
+    (tester) async {
+      final r = PaymentRig();
+      await tester.pumpWidget(
+        app(
+          ArkPaymentView(
+            cubit: r.cubit,
+            onReconcile: () {},
+            onScan: () async => destination,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      scanAction(tester)();
+      await tester.pumpAndSettle();
+      final value = find.byType(BullValueLink);
+      expect(tester.widget<BullValueLink>(value).value, destination);
+      expect(find.byType(EditableText), findsNothing);
+      await tester.tap(value);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Clear'));
+      await tester.pumpAndSettle();
+      expect(input(tester, 0).value, isEmpty);
+      expect(action(tester, 'Continue').disabled, isTrue);
+      expect(r.client.calls, isEmpty);
+    },
+  );
+
+  testWidgets(
+    'typing invalidates a late scan and preserves the latest raw destination',
+    (tester) async {
+      final r = PaymentRig();
+      final reply = Completer<String?>();
+      await tester.pumpWidget(
+        app(
+          ArkPaymentView(
+            cubit: r.cubit,
+            onReconcile: () {},
+            onScan: () => reply.future,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      scanAction(tester)();
+      await frame(tester);
+      final editor = find.byType(EditableText);
+      await tester.showKeyboard(editor);
+      for (var count = 1; count <= destination.length; count++) {
+        tester.testTextInput.updateEditingValue(
+          TextEditingValue(text: destination.substring(0, count)),
+        );
+      }
+      reply.complete('lnbcrt1outdatedfixture');
+      await frame(tester);
+      expect(input(tester, 0).value, destination);
+      expect(r.client.calls, isEmpty);
+      tester.widget<EditableText>(editor).focusNode.unfocus();
+      await frame(tester);
+      expect(find.byType(BullValueLink), findsOneWidget);
+      action(tester, 'Continue').onPressed();
+      await frame(tester);
+      input(tester, 1).onChanged('25000');
+      await frame(tester);
+      action(tester, 'Next').onPressed();
+      await frame(tester);
+      final request = switch (r.client.arguments.single) {
+        (_, final ArkPaymentQuoteRequest request) => request,
+        _ => throw StateError('Expected the Ark payment quote request'),
+      };
+      expect(request.destination.value, destination);
+      expect(request.amount, Sats.fromInt(25000));
+    },
+  );
+
   testWidgets('preference read late: Confirm waits, then no transition', (
     tester,
   ) async {
@@ -430,7 +676,7 @@ void main() {
       await frame(tester);
       expect(r.client.calls, isEmpty);
       r.client.quoted = Ok(paymentQuote(r.cubit.account));
-      final review = action(tester, 'Continue').onPressed;
+      final review = action(tester, 'Next').onPressed;
       review();
       review();
       await frame(tester);
@@ -455,7 +701,7 @@ void main() {
       expect(fees.title, 'Fee details');
       expect(fees.rows.single.label, 'Network fees');
       expect((fees.total.label, fees.total.value), ('Total fees', '−100 sats'));
-      expect(find.widgetWithText(BullButton, 'Continue'), findsNothing);
+      expect(find.widgetWithText(BullButton, 'Next'), findsNothing);
       expect(r.ids, 0);
     },
   );
@@ -477,12 +723,9 @@ void main() {
       expect(tester.getSize(addressLink).height, greaterThanOrEqualTo(48));
       await tester.tap(addressLink);
       await tester.pumpAndSettle();
-      final sheet = tester.widget<BullIdentifierSheet>(
-        find.byType(BullIdentifierSheet),
-      );
+      final sheet = tester.widget<BullValueSheet>(find.byType(BullValueSheet));
       expect(sheet.value, destination);
-      expect(sheet.onShare, isNotNull);
-      expect(sheet.onExplorer, isNull);
+      expect(sheet.actions.map((action) => action.label), ['Share']);
       expect(r.client.calls, ['quote']);
     },
   );
@@ -497,17 +740,27 @@ void main() {
       await frame(tester);
       final reply = Completer<Result<ArkQuote, ArkWalletFailure>>();
       r.client.replies.add(reply);
-      action(tester, 'Continue').onPressed();
+      action(tester, 'Next').onPressed();
       await frame(tester);
+      expect(r.cubit.state, isA<ArkPaymentQuoting>());
+      expect(
+        tester.widget<EditableText>(find.byType(EditableText)).readOnly,
+        isTrue,
+      );
+      expect(action(tester, 'Next').disabled, isTrue);
+      await tester.tap(find.byType(BullAmountUnitToggle));
+      await frame(tester);
+      expect(input(tester, 1).value, '1000');
       expect(r.cubit.state, isA<ArkPaymentQuoting>());
       oldField('2000');
       await frame(tester);
       expect(input(tester, 1).value, '2000');
+      expect(find.text('BTC'), findsWidgets);
       reply.complete(Ok(paymentQuote(r.cubit.account)));
       await frame(tester);
       expect(r.cubit.state, isA<ArkPaymentEditing>());
       r.client.quoted = Ok(paymentQuote(r.cubit.account, amount: 2000));
-      action(tester, 'Continue').onPressed();
+      action(tester, 'Next').onPressed();
       await frame(tester);
       oldField('9999');
       await frame(tester);
@@ -566,7 +819,7 @@ void main() {
       await frame(tester);
       expect(r.ids, 1);
       expect(r.client.journal.keys, ['payment-1']);
-      expect(find.widgetWithText(BullButton, 'Continue'), findsNothing);
+      expect(find.widgetWithText(BullButton, 'Next'), findsNothing);
       expect(find.widgetWithText(BullButton, 'Cancel'), findsNothing);
       await tester.pump(const Duration(seconds: 4)); // Snackbar timer.
     },
@@ -580,7 +833,9 @@ void main() {
         await tester.pumpWidget(app(page(a, reconcile: () => oldReconciles++)));
         await frame(tester);
         final oldField = input(tester, 1).onChanged;
-        final oldReview = action(tester, 'Continue').onPressed;
+        oldField('1000');
+        await frame(tester);
+        final oldReview = action(tester, 'Next').onPressed;
         await a.ready();
         await frame(tester);
         final oldConfirm = action(tester, 'Confirm').onPressed;
@@ -597,9 +852,14 @@ void main() {
                   serverIdentity: 'new-server',
                 ),
         );
+        const replacementDestination = 'lnbcrt1replacementfixture';
         await tester.pumpWidget(
           app(
-            page(b, initial: 'new-initial', reconcile: () => newReconciles++),
+            page(
+              b,
+              initial: replacementDestination,
+              reconcile: () => newReconciles++,
+            ),
           ),
         );
         await frame(tester);
@@ -608,7 +868,7 @@ void main() {
         oldConfirm();
         oldCancel();
         await frame(tester);
-        await expectDestination(tester, 'new-initial');
+        await expectDestination(tester, replacementDestination);
         expect(input(tester, 1).value, '');
         expect(b.client.calls, isEmpty);
         expect(a.client.calls, ['quote']);
@@ -617,7 +877,9 @@ void main() {
         expect(oldReconciles, 1);
         expect(a.cubit.isClosed, false);
         final field = input(tester, 1).onChanged;
-        final review = action(tester, 'Continue').onPressed;
+        field('1000');
+        await frame(tester);
+        final review = action(tester, 'Next').onPressed;
         await b.ready();
         await frame(tester);
         final confirm = action(tester, 'Confirm').onPressed;
@@ -646,10 +908,10 @@ void main() {
       final field = input(tester, 1).onChanged;
       field('1000');
       await frame(tester);
-      // A disabled Continue is inert, so capture it once enabled; then edit
+      // A disabled Next is inert, so capture it once enabled; then edit
       // again. Editing may retain its canonical state identity: Review
       // captures CURRENT locals, not the ones from the captured frame.
-      final oldReview = action(tester, 'Continue').onPressed;
+      final oldReview = action(tester, 'Next').onPressed;
       field('2000');
       await frame(tester);
       r.client.quoted = Ok(paymentQuote(r.cubit.account));
@@ -658,7 +920,7 @@ void main() {
       expect(r.client.calls, ['quote']);
       r.cubit.emit(const ArkPaymentEditing(ArkInvalidRequestFailure()));
       await frame(tester);
-      final stale = action(tester, 'Continue').onPressed;
+      final stale = action(tester, 'Next').onPressed;
       r.cubit.edit();
       await frame(tester);
       stale();

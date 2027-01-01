@@ -23,8 +23,8 @@ ArkPaymentReviewSummary _summary({
 void main() {
   testWidgets('a payment review shows signed fees and total', (tester) async {
     await mountArk(tester, BullScaffold(body: _summary()));
-    expect(find.text('−40 sats'), findsOneWidget);
-    expect(find.text('−25,040 sats'), findsOneWidget);
+    expect(find.text('−40 SATS', findRichText: true), findsOneWidget);
+    expect(find.text('−25,040 SATS', findRichText: true), findsOneWidget);
   });
 
   testWidgets('hidden amounts mask the hero, the fees and the total', (

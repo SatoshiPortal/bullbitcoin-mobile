@@ -1,4 +1,5 @@
 import 'package:ark_pages/ark_pages.dart';
+import 'package:bull_ui/bull_ui.dart' show BullIcons, BullNotice, Row;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'ark_test_app.dart';
@@ -59,11 +60,18 @@ void main() {
       }
       expect(actions, enabled ? ['send', 'receive'] : isEmpty);
       if (!enabled) {
-        await tester.tap(
-          find.bySemanticsLabel(
-            'Ark is off for new payments. Existing funds still need renewal and recovery remains available.',
-          ),
+        const copy =
+            'Ark is off for new payments. Existing funds still need renewal and recovery remains available.';
+        final notice = find.byType(BullNotice);
+        expect(find.byIcon(BullIcons.infoOutline), findsNothing);
+        final row = find
+            .descendant(of: notice, matching: find.byType(Row))
+            .first;
+        expect(
+          tester.getTopLeft(find.text(copy)).dx,
+          tester.getTopLeft(row).dx,
         );
+        await tester.tap(find.bySemanticsLabel(copy));
         expect(actions, ['vtxos']);
       }
       await tester.tap(find.byTooltip('Ark settings'));

@@ -318,7 +318,6 @@ class TransactionDetailsRowsBuilder {
             context,
             const TransactionDetailsLabel.kind(.addressNotes),
             displayedLabel(context, label.label),
-            shorten: false,
           ),
       if (payment.feeSummary(pendingFeeSat: pending?.feeSat) case final fees?)
         _feeRow(context, fees),
@@ -462,7 +461,7 @@ class TransactionDetailsRowsBuilder {
     TransactionDetailsAmount amount(int sats) => TransactionDetailsAmount.sats(
       sats,
       sign: sats < 0 ? BullAmountSign.credit : BullAmountSign.debit,
-      fiat: actions.watchFiatAmount?.call(context, sats.abs()),
+      fiat: actions.watchFiatQuote?.call(context, sats.abs()),
     );
     return TransactionDetailsFeeRow(
       fees: [
@@ -551,15 +550,10 @@ class TransactionDetailsRowsBuilder {
   TransactionDetailsRowItem? _copy(
     BuildContext context,
     TransactionDetailsLabel label,
-    String? value, {
-    bool shorten = true,
-  }) {
+    String? value,
+  ) {
     if (value == null || value.trim().isEmpty) return null;
-    return TransactionDetailsCopyRow(
-      label: label,
-      value: value,
-      shorten: shorten,
-    );
+    return TransactionDetailsCopyRow(label: label, value: value);
   }
 
   TransactionDetailsRowItem? _identifier(
@@ -586,7 +580,6 @@ class TransactionDetailsRowsBuilder {
     return TransactionDetailsIdentifierRow(
       label: label,
       value: value,
-      transactionId: transactionId,
       onExplorer: explorer == null
           ? null
           : () async {

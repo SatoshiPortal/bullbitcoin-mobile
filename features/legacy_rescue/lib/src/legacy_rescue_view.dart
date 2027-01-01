@@ -504,87 +504,99 @@ class _BackupViewState extends State<_BackupView> {
     final phrases = backup.phrases;
     final complete = backup.isComplete;
     final mayReinstall = backup.allowsReinstall(phrasesShown: _shown.length);
+    final scrollable = SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        complete ? 24 : 0,
+        16,
+        complete ? 24 : 0,
+        32,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            header: true,
+            child: BullText(
+              loc.rescueTitle,
+              role: BullTextRole.subtitle,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const Gap(8),
+          BullText(
+            loc.rescueIntro,
+            role: BullTextRole.body,
+            color: colors.textMuted,
+          ),
+          const Gap(16),
+          if (!complete)
+            _WarningPanel(
+              title: loc.rescueDoNotUninstallWarningTitle,
+              message: loc.rescueDoNotUninstallWarningMessage,
+            )
+          else if (!mayReinstall)
+            _WarningPanel(
+              title: loc.rescueDoNotUninstallYetTitle,
+              message: loc.rescueDoNotUninstallYetMessage,
+            ),
+          const Gap(20),
+          for (var index = 0; index < phrases.length; index++) ...[
+            if (index > 0) const Gap(12),
+            _WalletPhraseCard(
+              // The session epoch is part of the identity: a card rebuilt
+              // after a lock is a new card, so no phrase and no "shown"
+              // state survives the session that revealed it.
+              key: ValueKey('wallet-${index + 1}-${widget.state.sessionEpoch}'),
+              number: index + 1,
+              phrase: phrases[index],
+              viewer: widget.phraseViewer,
+              ensureProtection: widget.ensureProtection,
+              protectionGranted: widget.protectionGranted,
+              protectionChanges: widget.protectionChanges,
+              onShown: () => setState(() => _shown.add(index)),
+            ),
+          ],
+          for (
+            var number = phrases.length + 1;
+            number <= phrases.length + backup.unreadableWallets;
+            number++
+          ) ...[
+            if (number > 1) const Gap(12),
+            _UnreadableWalletCard(
+              key: ValueKey('unreadable-wallet-$number'),
+              number: number,
+            ),
+          ],
+          if (mayReinstall) ...[
+            const Gap(20),
+            _WarningPanel(
+              key: const Key('legacyRescueReinstallStep'),
+              title: loc.rescueReinstallTitle,
+              message: loc.rescueReinstallMessage,
+            ),
+          ],
+        ],
+      ),
+    );
     return BullScaffold(
       backgroundColor: colors.background,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Semantics(
-                header: true,
-                child: BullText(
-                  loc.rescueTitle,
-                  role: BullTextRole.subtitle,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const Gap(8),
-              BullText(
-                loc.rescueIntro,
-                role: BullTextRole.body,
-                color: colors.textMuted,
-              ),
-              const Gap(16),
-              if (!complete) ...[
-                _WarningPanel(
-                  title: loc.rescueDoNotUninstallWarningTitle,
-                  message: loc.rescueDoNotUninstallWarningMessage,
-                ),
-                const Gap(12),
-                BullSupportButton.big(
-                  label: loc.rescueContactSupport,
-                  icon: BullIcons.openInNew,
-                  bgColor: colors.primary,
-                  textColor: colors.onPrimary,
-                ),
-              ] else if (!mayReinstall)
-                _WarningPanel(
-                  title: loc.rescueDoNotUninstallYetTitle,
-                  message: loc.rescueDoNotUninstallYetMessage,
-                ),
-              const Gap(20),
-              for (var index = 0; index < phrases.length; index++) ...[
-                if (index > 0) const Gap(12),
-                _WalletPhraseCard(
-                  // The session epoch is part of the identity: a card rebuilt
-                  // after a lock is a new card, so no phrase and no "shown"
-                  // state survives the session that revealed it.
-                  key: ValueKey(
-                    'wallet-${index + 1}-${widget.state.sessionEpoch}',
+        bottom: complete,
+        child: complete
+            ? scrollable
+            : Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: BullPinnedActions(
+                  applyHorizontalPadding: false,
+                  child: scrollable,
+                  actions: BullSupportButton.big(
+                    label: loc.rescueContactSupport,
+                    icon: BullIcons.openInNew,
+                    bgColor: colors.primary,
+                    textColor: colors.onPrimary,
                   ),
-                  number: index + 1,
-                  phrase: phrases[index],
-                  viewer: widget.phraseViewer,
-                  ensureProtection: widget.ensureProtection,
-                  protectionGranted: widget.protectionGranted,
-                  protectionChanges: widget.protectionChanges,
-                  onShown: () => setState(() => _shown.add(index)),
                 ),
-              ],
-              for (
-                var number = phrases.length + 1;
-                number <= phrases.length + backup.unreadableWallets;
-                number++
-              ) ...[
-                if (number > 1) const Gap(12),
-                _UnreadableWalletCard(
-                  key: ValueKey('unreadable-wallet-$number'),
-                  number: number,
-                ),
-              ],
-              if (mayReinstall) ...[
-                const Gap(20),
-                _WarningPanel(
-                  key: const Key('legacyRescueReinstallStep'),
-                  title: loc.rescueReinstallTitle,
-                  message: loc.rescueReinstallMessage,
-                ),
-              ],
-            ],
-          ),
-        ),
+              ),
       ),
     );
   }
@@ -828,22 +840,34 @@ class _UnavailableView extends StatelessWidget {
     return BullScaffold(
       backgroundColor: colors.background,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Gap(24),
-              _WarningPanel(
-                title: loc.rescueUnavailableTitle,
-                message: loc.rescueUnavailableMessage,
-                header: true,
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: BullPinnedActions(
+            applyHorizontalPadding: false,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Gap(24),
+                  _WarningPanel(
+                    title: loc.rescueUnavailableTitle,
+                    message: loc.rescueUnavailableMessage,
+                    header: true,
+                  ),
+                ],
               ),
-              const Gap(24),
-              BullButton.primary(label: loc.rescueRetry, onPressed: onRetry),
-              const Gap(12),
-              BullSupportButton.text(label: loc.rescueContactSupport),
-            ],
+            ),
+            actions: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                BullButton.primary(label: loc.rescueRetry, onPressed: onRetry),
+                const Gap(12),
+                BullSupportButton.text(label: loc.rescueContactSupport),
+              ],
+            ),
           ),
         ),
       ),
@@ -902,25 +926,31 @@ class _TerminalView extends StatelessWidget {
     return BullScaffold(
       backgroundColor: colors.background,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Gap(24),
-              _WarningPanel(
-                title: loc.rescueDoNotUninstallWarningTitle,
-                message: loc.rescueDoNotUninstallWarningMessage,
-                header: true,
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: BullPinnedActions(
+            applyHorizontalPadding: false,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Gap(24),
+                  _WarningPanel(
+                    title: loc.rescueDoNotUninstallWarningTitle,
+                    message: loc.rescueDoNotUninstallWarningMessage,
+                    header: true,
+                  ),
+                ],
               ),
-              const Gap(24),
-              BullSupportButton.big(
-                label: loc.rescueContactSupport,
-                icon: BullIcons.openInNew,
-                bgColor: colors.primary,
-                textColor: colors.onPrimary,
-              ),
-            ],
+            ),
+            actions: BullSupportButton.big(
+              label: loc.rescueContactSupport,
+              icon: BullIcons.openInNew,
+              bgColor: colors.primary,
+              textColor: colors.onPrimary,
+            ),
           ),
         ),
       ),

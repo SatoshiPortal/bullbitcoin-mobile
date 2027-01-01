@@ -12,6 +12,7 @@ const _rawReason =
 
 const _everyFailure = <SettingsFailure>[
   SettingsStorageFailure(_rawReason),
+  SettingsScreenCaptureFailure(),
   SettingsConsentFailure(_rawReason),
   SettingsLogsFailure(_rawReason),
   SettingsUnexpectedFailure(_rawReason),
@@ -76,6 +77,16 @@ void main() {
     }
   });
 
+  testWidgets('a saved privacy setting with a platform failure is generic', (
+    tester,
+  ) async {
+    final generic = await _translate(tester, const SettingsUnexpectedFailure());
+    expect(
+      await _translate(tester, const SettingsScreenCaptureFailure()),
+      generic,
+    );
+  });
+
   testWidgets('each mapped failure reads differently from the catch-all', (
     tester,
   ) async {
@@ -83,6 +94,7 @@ void main() {
 
     for (final failure in _everyFailure) {
       if (failure is SettingsUnexpectedFailure ||
+          failure is SettingsScreenCaptureFailure ||
           failure is SettingsNetworkUnavailableFailure) {
         continue;
       }

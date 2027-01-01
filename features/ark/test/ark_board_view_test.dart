@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:ark/ark.dart'
     show ArkOperation, ArkOperationKind, ArkOperationStatus;
-import 'package:ark_pages/ark_pages.dart' show ArkBoardPage, ArkReviewFact;
+import 'package:ark_pages/ark_pages.dart'
+    show ArkBoardAmountPage, ArkBoardPage, ArkReviewFact;
 import 'package:bull_ark/ark_setup.dart'
     show
         ArkBoardBelowMinimumFailure,
@@ -21,6 +22,7 @@ import 'package:bull_pricer/bull_pricer.dart'
 import 'package:bull_ui/bull_ui.dart'
     show
         BullAmount,
+        BullAmountInput,
         BullAmountHero,
         BullAmountSnapshot,
         BullAmountSign,
@@ -31,7 +33,6 @@ import 'package:bull_ui/bull_ui.dart'
         BullFeeSheet,
         BullIcons,
         BullInfoBar,
-        BullInputText,
         BullPaymentTransition,
         BullSuccessScreen,
         BullTopBar,
@@ -40,6 +41,7 @@ import 'package:bull_ui/bull_ui.dart'
         Row,
         SizedBox;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:bull_ui/testing.dart' show bullAmountHasLabel;
 import 'package:primitives/primitives.dart';
 
 import 'ark_board_journey_test.dart' show minimumReader, prepared;
@@ -131,14 +133,17 @@ void main() {
       rig.funding
         ..prepared = Ok(prepared(amount: minimum))
         ..observed = Ok(prepared(amount: minimum));
-      final field = tester.widget<BullInputText>(find.byType(BullInputText));
       // The refused minimum is now checked while typing.
-      field.onChanged('1000');
+      final edit = tester
+          .widget<ArkBoardAmountPage>(find.byType(ArkBoardAmountPage))
+          .onEdit;
+      edit('1000');
       await tester.pump();
       expect(button(tester, 'Continue').disabled, true);
-      tester
-          .widget<BullInputText>(find.byType(BullInputText))
-          .onChanged('$minimum');
+      final editUpdated = tester
+          .widget<ArkBoardAmountPage>(find.byType(ArkBoardAmountPage))
+          .onEdit;
+      editUpdated('$minimum');
       await tester.pump();
       button(tester, 'Continue').onPressed();
       await tester.pumpAndSettle();
@@ -162,7 +167,9 @@ void main() {
       expect(find.byType(ArkBoardPage), findsOneWidget);
       // Laid out like the send confirmation: plain rows, fees in one total.
       Finder row(String label, String value) => find.ancestor(
-        of: find.text(value),
+        of: find.byWidgetPredicate(
+          (widget) => bullAmountHasLabel(widget, value),
+        ),
         matching: find.ancestor(
           of: find.text(label),
           matching: find.byType(Row),
@@ -532,7 +539,10 @@ void main() {
     final gate = rig.funding.gate = Completer<void>();
     await tester.pumpWidget(app(rig.screen));
     await tester.pumpAndSettle();
-    tester.widget<BullInputText>(find.byType(BullInputText)).onChanged('1000');
+    final edit = tester
+        .widget<ArkBoardAmountPage>(find.byType(ArkBoardAmountPage))
+        .onEdit;
+    edit('1000');
     await tester.pump();
     button(tester, 'Continue').onPressed();
     await tester.pump();
@@ -540,7 +550,10 @@ void main() {
     // Still the amount screen with its amount, not a loading page.
     expect(find.byType(ArkBoardAmountView), findsOneWidget);
     expect(
-      tester.widget<BullInputText>(find.byType(BullInputText)).value,
+      tester
+          .widget<BullAmountInput>(find.byType(BullAmountInput))
+          .amountController
+          .text,
       '1000',
     );
     expect(button(tester, 'Continue').disabled, true);

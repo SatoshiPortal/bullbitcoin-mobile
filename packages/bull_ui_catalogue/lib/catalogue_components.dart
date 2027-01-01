@@ -79,7 +79,7 @@ List<Component<Widget, StoryArgs<Widget>>> catalogueComponents() => [
     stories: [CatalogueStory(name: 'Invoice fees', builder: transactionFees)],
   ),
   Component(
-    name: 'BullIdentifierSheet',
+    name: 'BullValueSheet',
     path: 'Transactions',
     stories: [
       CatalogueStory(
@@ -93,13 +93,6 @@ List<Component<Widget, StoryArgs<Widget>>> catalogueComponents() => [
     path: 'Transactions',
     stories: [
       CatalogueStory(name: 'Copy or delete a note', builder: transactionNote),
-    ],
-  ),
-  Component(
-    name: 'BullNoteSheet',
-    path: 'Transactions',
-    stories: [
-      CatalogueStory(name: 'New empty note', builder: transactionAddNote),
     ],
   ),
   Component(
@@ -126,7 +119,7 @@ List<Component<Widget, StoryArgs<Widget>>> catalogueComponents() => [
     name: 'BullTextLink',
     path: 'Transactions',
     stories: [
-      CatalogueStory(name: 'Themed status tones', builder: transactionLinks),
+      CatalogueStory(name: 'Transaction ID', builder: transactionLinks),
     ],
   ),
   Component(
@@ -256,19 +249,19 @@ List<Component<Widget, StoryArgs<Widget>>> catalogueComponents() => [
     ],
   ),
   Component(
+    name: 'BullPinnedActions',
+    path: 'layout',
+    stories: [
+      CatalogueStory(
+        name: 'Scrollable form',
+        builder: bullPinnedActionsUseCase,
+      ),
+    ],
+  ),
+  Component(
     name: 'BullScaffold',
     path: 'chrome',
     stories: [CatalogueStory(name: 'Default', builder: bullScaffoldUseCase)],
-  ),
-  Component(
-    name: 'BullSelectionActionBar',
-    path: 'chrome',
-    stories: [
-      CatalogueStory.withArgs(
-        name: 'Default',
-        preview: bullSelectionActionBarUseCase(),
-      ),
-    ],
   ),
   Component(
     name: 'BullSuccessScreen',
@@ -501,7 +494,10 @@ List<Component<Widget, StoryArgs<Widget>>> catalogueComponents() => [
     name: 'BullCopyField',
     path: 'inputs',
     stories: [
-      CatalogueStory.withArgs(name: 'Default', preview: bullCopyFieldUseCase()),
+      CatalogueStory.withArgs(
+        name: 'Read-only identifier',
+        preview: bullCopyFieldUseCase(),
+      ),
     ],
   ),
   Component(
@@ -522,6 +518,16 @@ List<Component<Widget, StoryArgs<Widget>>> catalogueComponents() => [
       CatalogueStory.withArgs(
         name: 'Default',
         preview: bullFilterChipUseCase(),
+      ),
+    ],
+  ),
+  Component(
+    name: 'BullInputAction',
+    path: 'inputs',
+    stories: [
+      CatalogueStory(
+        name: 'Visibility toggle',
+        builder: bullInputActionUseCase,
       ),
     ],
   ),
@@ -551,15 +557,34 @@ List<Component<Widget, StoryArgs<Widget>>> catalogueComponents() => [
     ],
   ),
   Component(
-    name: 'BullPasteInput',
-    path: 'inputs',
-    stories: [CatalogueStory(name: 'Default', builder: bullPasteInputUseCase)],
-  ),
-  Component(
     name: 'BullPinPad',
     path: 'inputs',
     stories: [
       CatalogueStory.withArgs(name: 'Default', preview: bullPinPadUseCase()),
+    ],
+  ),
+  Component(
+    name: 'BullSelectorField',
+    path: 'inputs',
+    stories: [
+      CatalogueStory(
+        name: 'Currency picker',
+        builder: bullSelectorFieldUseCase,
+      ),
+    ],
+  ),
+  Component(
+    name: 'BullSwitchField',
+    path: 'inputs',
+    stories: [
+      CatalogueStory(name: 'Form toggle', builder: bullSwitchFieldUseCase),
+    ],
+  ),
+  Component(
+    name: 'BullValueLink',
+    path: 'inputs',
+    stories: [
+      CatalogueStory(name: 'Public reference', builder: bullValueLinkUseCase),
     ],
   ),
   Component(
@@ -661,6 +686,9 @@ List<Component<Widget, StoryArgs<Widget>>> catalogueComponents() => [
   Component(
     name: 'Receive',
     path: 'Pages',
-    stories: [CatalogueStory(name: 'Bitcoin receive', builder: bitcoinReceive)],
+    stories: [
+      CatalogueStory(name: 'Bitcoin receive', builder: bitcoinReceive),
+      CatalogueStory(name: 'Grouped options', builder: receiveFieldGroup),
+    ],
   ),
 ];

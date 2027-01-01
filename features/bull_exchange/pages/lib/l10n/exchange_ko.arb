@@ -1119,5 +1119,6 @@
   "payPaymentMethod": "결제 수단",
   "payRecipientLabel": "수취인 라벨",
   "exchangeSeeTradeDetails": "거래 세부정보 보기",
-  "dcaConfirmNetworkBitcoin": "비트 코인"
+  "dcaConfirmNetworkBitcoin": "비트 코인",
+  "exchangeShowAllBalances": "모든 잔액 보기, {count}개 더"
 }

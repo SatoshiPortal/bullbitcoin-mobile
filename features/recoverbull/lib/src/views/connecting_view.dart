@@ -201,37 +201,52 @@ class _ConnectingViewState extends State<ConnectingView> {
               builder: (context, state) => ScreenAwakeScope(
                 // Screen lock would background Tor and stall its bootstrap.
                 enabled: state.keyServer == .connecting,
-                child: ScrollConfiguration(
-                  behavior: ScrollConfiguration.of(context)
-                      .copyWith(scrollbars: false),
-                  child: Scrollbar(
-                    controller: _scroll,
-                    thumbVisibility: true,
-                    child: SingleChildScrollView(
-                      controller: _scroll,
-                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (scope.presentation.monitoring
-                              case final monitoring?)
-                            BackupMonitoringPanel(
-                              cubit: monitoring,
-                              alertsOnly: true,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: ScrollConfiguration(
+                        behavior: ScrollConfiguration.of(context)
+                            .copyWith(scrollbars: false),
+                        child: Scrollbar(
+                          controller: _scroll,
+                          thumbVisibility: true,
+                          child: SingleChildScrollView(
+                            controller: _scroll,
+                            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (scope.presentation.monitoring
+                                    case final monitoring?)
+                                  BackupMonitoringPanel(
+                                    cubit: monitoring,
+                                    alertsOnly: true,
+                                  ),
+                                _ConnectionBody(
+                                  attempt: _attempt,
+                                  settleFinale: _finaleReady,
+                                  state: state,
+                                  evidence: _evidence,
+                                  diagnosticSettled: _diagnosticSettled,
+                                  elapsed: DateTime.now().difference(
+                                    _startedAt,
+                                  ),
+                                  onLeave: _leave,
+                                ),
+                              ],
                             ),
-                          _ConnectionBody(
-                            attempt: _attempt,
-                            settleFinale: _finaleReady,
-                            state: state,
-                            evidence: _evidence,
-                            diagnosticSettled: _diagnosticSettled,
-                            elapsed: DateTime.now().difference(_startedAt),
-                            onLeave: _leave,
                           ),
-                        ],
+                        ),
                       ),
                     ),
-                  ),
+                    _ConnectionActions(
+                      state: state,
+                      evidence: _evidence,
+                      diagnosticSettled: _diagnosticSettled,
+                      onLeave: _leave,
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -271,9 +286,7 @@ class _ConnectionBody extends StatelessWidget {
       diagnosticSettled: diagnosticSettled,
       snowflakeAvailable: cubit.snowflakeAvailable,
     );
-    final busy = state.keyServer == .connecting;
     final scope = RecoverBullFlowScope.of(context);
-    final onSettings = scope.onOpenTorSettings;
     final status = switch (projection.pose) {
       BullConnectionPose.idle ||
       BullConnectionPose.held => loc.recoverbullCheckingConnection,
@@ -359,43 +372,6 @@ class _ConnectionBody extends StatelessWidget {
             },
           ),
         ),
-        if (projection.showActions) ...[
-          const Gap(24),
-          BullButton.primary(
-            label: loc.recoverbullNewRoute,
-            wrapLabel: true,
-            onPressed: busy
-                ? null
-                : () => unawaited(
-                    cubit.connect(
-                      newRoute: true,
-                      restartTor: state.tor is! TorReady,
-                    ),
-                  ),
-          ),
-          if (projection.offerSnowflake) ...[
-            const Gap(12),
-            BullButton.secondary(
-              label: loc.recoverbullUseSnowflake,
-              wrapLabel: true,
-              onPressed: busy
-                  ? null
-                  : () => unawaited(cubit.connect(viaSnowflake: true)),
-            ),
-          ],
-          if (projection.offerSettings && onSettings != null) ...[
-            const Gap(12),
-            BullButton.secondary(
-              label: loc.torSettingsTitle,
-              wrapLabel: true,
-              onPressed: onSettings,
-            ),
-          ],
-          // The key server cannot be reached: the vault key still opens the
-          // vault without it. While connecting, the PIN page offers it.
-          const Gap(16),
-          VaultKeyInsteadButton(onLeave: onLeave),
-        ],
       ],
     );
   }
@@ -451,4 +427,75 @@ class _ConnectionBody extends StatelessWidget {
     null when evidence.probed => context.loc.recoverbullServerUnreachableTorOk,
     null => context.loc.recoverbullConnectionFailed,
   };
+}
+
+class _ConnectionActions extends StatelessWidget {
+  final VaultFlowState state;
+  final RecoverBullConnectionEvidence evidence;
+  final bool diagnosticSettled;
+  final VoidCallback onLeave;
+
+  const _ConnectionActions({
+    required this.state,
+    required this.evidence,
+    required this.diagnosticSettled,
+    required this.onLeave,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<VaultFlowCubit>();
+    final projection = projectRecoverBullConnection(
+      state,
+      evidence,
+      diagnosticSettled: diagnosticSettled,
+      snowflakeAvailable: cubit.snowflakeAvailable,
+    );
+    if (!projection.showActions) return const SizedBox.shrink();
+    final loc = context.loc;
+    final busy = state.keyServer == .connecting;
+    final onSettings = RecoverBullFlowScope.of(context).onOpenTorSettings;
+    return BullPinnedActions.bar(
+      actions: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BullButton.primary(
+            label: loc.recoverbullNewRoute,
+            wrapLabel: true,
+            onPressed: busy
+                ? null
+                : () => unawaited(
+                    cubit.connect(
+                      newRoute: true,
+                      restartTor: state.tor is! TorReady,
+                    ),
+                  ),
+          ),
+          if (projection.offerSnowflake) ...[
+            const Gap(12),
+            BullButton.secondary(
+              label: loc.recoverbullUseSnowflake,
+              wrapLabel: true,
+              onPressed: busy
+                  ? null
+                  : () => unawaited(cubit.connect(viaSnowflake: true)),
+            ),
+          ],
+          if (projection.offerSettings && onSettings != null) ...[
+            const Gap(12),
+            BullButton.secondary(
+              label: loc.torSettingsTitle,
+              wrapLabel: true,
+              onPressed: onSettings,
+            ),
+          ],
+          // The key server cannot be reached: the vault key still opens the
+          // vault without it. While connecting, the PIN page offers it.
+          const Gap(16),
+          VaultKeyInsteadButton(onLeave: onLeave),
+        ],
+      ),
+    );
+  }
 }

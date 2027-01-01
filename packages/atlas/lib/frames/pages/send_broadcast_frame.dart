@@ -89,7 +89,7 @@ class SendBroadcastFrame extends StatelessWidget {
             AtlasLink.follow(context, AtlasNavigationAction.scanBroadcastNfc),
         onDone: () =>
             AtlasLink.follow(context, AtlasNavigationAction.finishSend),
-        successImage: variant == 'success' ? BullBrandAssets.success : null,
+        sent: variant == 'success',
         error: variant == 'invalid'
             ? BroadcastSignedTxIssue.invalidTransaction
             : null,

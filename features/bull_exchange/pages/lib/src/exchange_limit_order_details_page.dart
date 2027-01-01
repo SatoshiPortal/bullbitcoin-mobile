@@ -100,7 +100,11 @@ final class ExchangeLimitOrderDetailsPage extends StatelessWidget {
             ),
           ),
         const Gap(BullSpacing.sm),
-        Text(order.targetPrice, style: type.bigAmount),
+        BullAmountText(
+          amount: order.targetPrice,
+          unit: order.currency,
+          style: type.bigAmount,
+        ),
         const Gap(BullSpacing.lg),
         BullDetailsTable(
           framed: false,
@@ -108,12 +112,7 @@ final class ExchangeLimitOrderDetailsPage extends StatelessWidget {
             row(loc.limitOrdersFiatAmount, order.amount),
             row(loc.exchangePayWith, loc.exchangeBalanceOf(order.currency)),
             if (order.address.trim().isNotEmpty)
-              exchangeFullValueRow(
-                context,
-                loc.exchangeSendTo,
-                order.address,
-                showLongPressHint: false,
-              ),
+              exchangeFullValueRow(context, loc.exchangeSendTo, order.address),
             row(loc.limitOrderDetailsCreated, order.created),
           ],
         ),

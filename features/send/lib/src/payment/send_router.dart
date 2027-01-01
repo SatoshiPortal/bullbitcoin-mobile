@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart' show ImageProvider, Widget, BuildContext;
+import 'package:flutter/widgets.dart' show Widget, BuildContext;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:primitives/primitives.dart' show SendRouteArgs;
@@ -20,7 +20,6 @@ GoRoute paymentRoute({
   required void Function(BuildContext) openHome,
   required void Function(BuildContext, WalletKey) openCoins,
   required Widget Function(OrderSwapRecord) orderUnderReview,
-  required ImageProvider successImage,
   String? Function()? silentRedirect,
 }) => GoRoute(
   name: SendRoute.send.name,
@@ -48,7 +47,6 @@ GoRoute paymentRoute({
         openHome: openHome,
         openCoins: openCoins,
         orderUnderReview: orderUnderReview,
-        successImage: successImage,
         child: SendPsbtHandoff(
           openReader: openSignedTransactionReader,
           child: const SendView(),

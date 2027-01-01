@@ -1,6 +1,16 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart'
-    show Icons, Scaffold, SelectableText;
+    show
+        Center,
+        Icons,
+        MediaQuery,
+        MediaQueryData,
+        Scaffold,
+        SelectableText,
+        SingleChildScrollView,
+        SizedBox,
+        Text,
+        TextScaler;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -27,15 +37,41 @@ void main() {
       await tester.pumpWidget(
         wrapWithTheme(
           Scaffold(
-            body: BullCopyField(
-              text: 'hidden',
-              copiedMessage: 'Copied',
-              onCopy: () => copied = true,
+            body: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+              child: SingleChildScrollView(
+                child: Center(
+                  child: SizedBox(
+                    width: 180,
+                    child: BullCopyField.protected(
+                      text: 'synthetic-${'f' * 120}',
+                      onCopy: () => copied = true,
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ),
       );
-      await tester.tap(find.byIcon(Icons.copy_sharp));
+      final semantics = tester.ensureSemantics();
+      try {
+        final secret = find.text('synthetic-${'f' * 120}');
+        expect(secret, findsOneWidget);
+        expect(tester.widget<Text>(secret).maxLines, isNull);
+        expect(tester.getSize(secret).height, greaterThan(64));
+        expect(
+          tester.getBottomLeft(secret).dy,
+          lessThan(tester.getTopLeft(find.text('Copy')).dy),
+        );
+        expect(find.bySemanticsLabel(RegExp('synthetic-')), findsNothing);
+        expect(find.byType(BullTextLink), findsNothing);
+        expect(find.byType(BullValueLink), findsNothing);
+        await tester.ensureVisible(find.text('Copy'));
+        await tester.tap(find.text('Copy'));
+      } finally {
+        semantics.dispose();
+      }
       await tester.pump();
       expect(copied, isTrue);
       expect(
@@ -73,7 +109,7 @@ void main() {
       );
       expect(find.text('shown'), findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.copy_sharp));
+      await tester.longPress(find.byType(BullValueLink));
       await tester.pump();
 
       final setData = calls.where((c) => c.method == 'Clipboard.setData');
@@ -96,17 +132,9 @@ void main() {
           ),
         ),
       );
-      expect(
-        tester.getSemantics(find.byType(BullFieldAction)),
-        matchesSemantics(
-          label: 'Copy',
-          isButton: true,
-          hasEnabledState: true,
-          isEnabled: true,
-          hasTapAction: true,
-          isFocusable: true,
-        ),
-      );
+      await tester.tap(find.byType(BullValueLink));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(BullListRow, 'Copy'), findsOneWidget);
       semantics.dispose();
     });
 
@@ -123,17 +151,9 @@ void main() {
           ),
         ),
       );
-      expect(
-        tester.getSemantics(find.byType(BullFieldAction)),
-        matchesSemantics(
-          label: 'Copy key',
-          isButton: true,
-          hasEnabledState: true,
-          isEnabled: true,
-          hasTapAction: true,
-          isFocusable: true,
-        ),
-      );
+      await tester.tap(find.byType(BullValueLink));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(BullListRow, 'Copy key'), findsOneWidget);
       semantics.dispose();
     });
 
@@ -160,18 +180,19 @@ void main() {
         await tester.pumpWidget(
           wrapWithTheme(
             const Scaffold(
-              body: BullCopyField.withView(
+              body: BullCopyField(
                 text: 'Full payment address',
                 clipboardText: 'bitcoin:full-payment-address',
-                viewLabel: 'View address',
-                viewTitle: 'Address',
+                label: 'Address',
                 copyLabel: 'Copy address',
                 copiedMessage: 'Copied',
               ),
             ),
           ),
         );
-        final view = find.bySemanticsLabel('View address');
+        final view = find.bySemanticsLabel(
+          'Address, bitcoin:full-payment-address',
+        );
         expect(view, findsOneWidget);
         expect(tester.getSize(view).shortestSide, greaterThanOrEqualTo(48));
         await tester.tap(view);
@@ -179,10 +200,10 @@ void main() {
         expect(find.byType(SelectableText), findsOneWidget);
         expect(
           tester.widget<SelectableText>(find.byType(SelectableText)).data,
-          'Full payment address',
+          'bitcoin:full-payment-address',
         );
 
-        await tester.tap(find.byType(BullViewerActionButton).first);
+        await tester.tap(find.text('Copy address'));
         await tester.pumpAndSettle();
         final copy = messages.singleWhere(
           (call) => call.method == 'Clipboard.setData',

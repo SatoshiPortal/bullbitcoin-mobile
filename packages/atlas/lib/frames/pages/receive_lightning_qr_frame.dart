@@ -82,7 +82,6 @@ class ReceiveLightningQrFrame extends StatelessWidget {
         addressText: payload,
         warningId: '$_reference:${draft.sats}:$totalFee',
         warnings: warnings,
-        address: ReceiveInvoicePreview(data: payload, clipboardText: payload),
         onOpenAddress: () => ReceiveInvoicePreview.showDetail(
           context,
           data: payload,

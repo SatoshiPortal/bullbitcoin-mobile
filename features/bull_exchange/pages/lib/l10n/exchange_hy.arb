@@ -890,5 +890,6 @@
   "payRecipientLabel": "Ստացողի պիտակ",
   "exchangeSeeTradeDetails": "Տեսնել գործարքի մանրամասները",
   "dcaConfirmNetworkBitcoin": "Bitcoin",
-  "dcaConfirmNetworkLiquid": "Liquid"
+  "dcaConfirmNetworkLiquid": "Liquid",
+  "exchangeShowAllBalances": "Ցույց տալ բոլոր մնացորդները, ևս {count}"
 }

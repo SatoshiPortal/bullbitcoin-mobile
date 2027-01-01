@@ -50,7 +50,26 @@ class RecoverBullSettingsPage extends StatefulWidget {
 class _RecoverBullSettingsPageState extends State<RecoverBullSettingsPage> {
   final _urlController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
-  bool _isEditing = false;
+  late String _savedUrl;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _savedUrl = widget.data.url;
+    _urlController.text = _savedUrl;
+  }
+
+  @override
+  void didUpdateWidget(covariant RecoverBullSettingsPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.data.url != oldWidget.data.url) {
+      if (_urlController.text == _savedUrl) {
+        _urlController.text = widget.data.url;
+      }
+      _savedUrl = widget.data.url;
+    }
+  }
 
   @override
   void dispose() {
@@ -59,28 +78,44 @@ class _RecoverBullSettingsPageState extends State<RecoverBullSettingsPage> {
   }
 
   Future<void> _save() async {
+    if (_saving || widget.data.busy) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    final saved = await widget.onSave(_urlController.text.trim());
-    if (mounted && saved) setState(() => _isEditing = false);
+    final value = _urlController.text.trim();
+    setState(() => _saving = true);
+    try {
+      final saved = await widget.onSave(value);
+      if (mounted && saved) {
+        setState(() {
+          _savedUrl = value;
+          _urlController.value = TextEditingValue(
+            text: value,
+            selection: TextSelection.collapsed(offset: value.length),
+          );
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final data = widget.data;
+    final busy = data.busy || _saving;
     final copy = RecoverBullLocalizations.of(context);
     final colors = context.bull;
+    String? validate(String? value) =>
+        widget.validateUrl?.call(value) ??
+        (value == null || value.trim().isEmpty
+            ? copy.recoverbullSettingsUrlRequired
+            : null);
+    final changed = _urlController.text.trim() != _savedUrl;
+    final canSave =
+        data.canEdit &&
+        !busy &&
+        changed &&
+        validate(_urlController.text) == null;
     final listRows = <Widget>[
-      if (data.monitoringEnabled case final enabled?)
-        MergeSemantics(
-          child: BullListRow(
-            icon: Icons.visibility_outlined,
-            title: copy.recoverbullMonitoringTitle,
-            trailing: BullSwitch(
-              value: enabled,
-              onChanged: widget.onMonitoringChanged,
-            ),
-          ),
-        ),
       if (widget.onOpenTorSettings case final openTor?)
         SettingsListRow(
           icon: Icons.vpn_lock,
@@ -113,72 +148,23 @@ class _RecoverBullSettingsPageState extends State<RecoverBullSettingsPage> {
                         panel,
                         const Gap(BullSpacing.md),
                       ],
-                      Row(
-                        mainAxisAlignment: .spaceBetween,
-                        children: [
-                          Expanded(
-                            child: BullSectionHeader(
-                              title: copy.recoverbullSettingsKeyServerUrl,
-                            ),
-                          ),
-                          if (!_isEditing && data.canEdit) ...[
-                            const Gap(BullSpacing.xs),
-                            BullButton.secondary(
-                              label: copy.recoverbullSettingsEdit,
-                              onPressed: data.busy
-                                  ? null
-                                  : () {
-                                      _urlController.text = data.url;
-                                      setState(() => _isEditing = true);
-                                    },
-                              size: BullButtonSize.small,
-                              compact: true,
-                            ),
-                          ],
-                        ],
-                      ),
-                      const Gap(BullSpacing.xs),
-                      if (_isEditing)
-                        Semantics(
-                          label: copy.recoverbullSettingsKeyServerUrl,
-                          child: TextFormField(
-                            controller: _urlController,
-                            validator:
-                                widget.validateUrl ??
-                                (value) => value == null || value.trim().isEmpty
-                                    ? copy.recoverbullSettingsUrlRequired
-                                    : null,
-                            maxLines: null,
-                            autofocus: true,
-                            style: context.bullType.body,
-                            decoration: InputDecoration(
-                              hintText: copy.recoverbullSettingsUrlHint,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(
-                                  context.bullShapes.input,
-                                ),
-                              ),
-                              contentPadding: const EdgeInsets.all(
-                                BullSpacing.md,
-                              ),
-                            ),
-                          ),
+                      if (data.canEdit)
+                        BullTextFormField(
+                          labelText: copy.recoverbullSettingsKeyServerUrl,
+                          controller: _urlController,
+                          validator: validate,
+                          autovalidateMode: AutovalidateMode.onUserInteraction,
+                          disabled: busy,
+                          onChanged: (_) => setState(() {}),
+                          maxLines: null,
+                          hintText: copy.recoverbullSettingsUrlHint,
                         )
                       else
-                        Container(
-                          padding: const EdgeInsets.all(BullSpacing.md),
-                          decoration: BoxDecoration(
-                            color: colors.cardBackground,
-                            borderRadius: BorderRadius.circular(
-                              context.bullShapes.input,
-                            ),
-                            border: Border.all(color: colors.border),
-                          ),
-                          child: BullText(
-                            data.url,
-                            style: context.bullType.body,
-                            color: colors.onSurface,
-                          ),
+                        BullCopyField(
+                          label: copy.recoverbullSettingsKeyServerUrl,
+                          text: data.url,
+                          copiedMessage: BullUiLocalizations.of(context)
+                              .copiedToClipboard,
                         ),
                       if (data.failure case final failure?) ...[
                         const Gap(BullSpacing.sm),
@@ -188,6 +174,14 @@ class _RecoverBullSettingsPageState extends State<RecoverBullSettingsPage> {
                             color: colors.error,
                           ),
                           maxLines: 4,
+                        ),
+                      ],
+                      if (data.monitoringEnabled case final enabled?) ...[
+                        const Gap(BullSpacing.md),
+                        BullSwitchField(
+                          label: copy.recoverbullMonitoringTitle,
+                          value: enabled,
+                          onChanged: widget.onMonitoringChanged,
                         ),
                       ],
                       if (listRows.isNotEmpty) ...[
@@ -208,21 +202,24 @@ class _RecoverBullSettingsPageState extends State<RecoverBullSettingsPage> {
                 child: Column(
                   crossAxisAlignment: .stretch,
                   children: [
-                    if (_isEditing) ...[
+                    if (changed && data.canEdit) ...[
                       Row(
                         children: [
                           Expanded(
                             child: BullButton.secondary(
                               label: copy.recoverbullSettingsCancel,
-                              onPressed: () =>
-                                  setState(() => _isEditing = false),
+                              onPressed: busy
+                                  ? null
+                                  : () => setState(
+                                      () => _urlController.text = _savedUrl,
+                                    ),
                             ),
                           ),
                           const Gap(BullSpacing.xs),
                           Expanded(
                             child: BullButton.primary(
                               label: copy.recoverbullSettingsSave,
-                              onPressed: data.busy ? null : _save,
+                              onPressed: canSave ? _save : null,
                             ),
                           ),
                         ],

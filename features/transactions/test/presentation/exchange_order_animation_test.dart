@@ -517,4 +517,21 @@ void main() {
       ]);
     });
   });
+
+  test('an expired voucher is not asked to be claimed', () {
+    TransactionPaymentText? details(DateTime expiresAt) => _play(
+      _buy(
+        method: OrderPaymentMethod.lnUrl,
+        payout: OrderPayoutStatus.awaitingClaim,
+      ).copyWith(lightningVoucherExpiresAt: expiresAt),
+    ).explanation;
+    expect(
+      details(DateTime.utc(2100)),
+      TransactionPaymentText.text(labels.paymentOrderAwaitingClaimDetails),
+    );
+    expect(
+      details(DateTime.utc(2020)),
+      TransactionPaymentText.text(labels.paymentOrderVoucherExpiredDetails),
+    );
+  });
 }

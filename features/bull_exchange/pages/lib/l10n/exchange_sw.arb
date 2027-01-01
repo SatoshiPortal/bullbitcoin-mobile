@@ -890,5 +890,6 @@
   "payRecipientLabel": "Lebo ya mpokeaji",
   "exchangeSeeTradeDetails": "Angalia maelezo ya biashara",
   "dcaConfirmNetworkBitcoin": "Bitcoin",
-  "dcaConfirmNetworkLiquid": "Liquid"
+  "dcaConfirmNetworkLiquid": "Liquid",
+  "exchangeShowAllBalances": "Onyesha salio zote, {count} zaidi"
 }

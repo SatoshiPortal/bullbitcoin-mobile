@@ -70,7 +70,7 @@
   },
   "testBackupAllWordsSelected": "Vous avez sélectionné tous les mots",
   "testBackupPassphrase": "Passphrase",
-  "testBackupSuccessTitle": "Test réussi !",
+  "testBackupSuccessTitle": "Sauvegarde testée",
   "testBackupSuccessMessage": "Vous êtes capable de récupérer l'accès à un portefeuille Bitcoin perdu",
   "testBackupSuccessButton": "Compris",
   "testBackupErrorIncorrectOrder": "Ordre des mots incorrect. Veuillez réessayer.",

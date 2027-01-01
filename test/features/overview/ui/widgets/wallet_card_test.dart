@@ -1,5 +1,5 @@
 import 'package:overview_pages/overview_pages.dart'
-    show OverviewLocalizations, WalletCard, WalletCardKind;
+    show OverviewLocalizations, WalletCard;
 import 'package:bull_ui/app_theme.dart';
 import 'package:bitcoin_price/testing.dart';
 import 'package:settings/testing.dart';
@@ -59,7 +59,6 @@ Future<void> _pumpCard(
                 ? BullScrollableColumn(
                     children: [
                       WalletCard(
-                        kind: WalletCardKind.bitcoin,
                         title: title,
                         description: description,
                         balanceSat: balanceSat,
@@ -70,7 +69,6 @@ Future<void> _pumpCard(
                 : Column(
                     children: [
                       WalletCard(
-                        kind: WalletCardKind.bitcoin,
                         title: title,
                         description: description,
                         balanceSat: balanceSat,

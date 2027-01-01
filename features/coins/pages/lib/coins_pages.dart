@@ -4,7 +4,11 @@ library;
 export 'generated/l10n/coins_localizations.dart' show CoinsLocalizations;
 export 'src/coins_fiat_line.dart' show CoinsFiatLine;
 export 'src/coin_selection_content.dart'
-    show CoinSelectionCopy, CoinSelectionRowData, CoinSelectionContent;
+    show
+        CoinSelectionAmount,
+        CoinSelectionCopy,
+        CoinSelectionRowData,
+        CoinSelectionContent;
 export 'src/coins_entry_subtitle_text.dart' show CoinsEntrySubtitleText;
 export 'src/coins_entry_card.dart' show CoinsEntryCard;
 export 'src/coins_selection_bar.dart' show CoinsSelectionActionsData;

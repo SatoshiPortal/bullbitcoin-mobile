@@ -20,7 +20,7 @@ TransactionHistoryEntryRow activityWalletRow(
     title: .kind(outgoing ? .sent : .received),
     network: tx.walletId == demoLiquidWalletId ? .liquid : .bitcoin,
     signedSats: tx.sats,
-    amountLabel: null,
+    currencyAmount: null,
     labels: const [],
     status: settledAt == null
         ? const .state(.pending)
@@ -53,7 +53,7 @@ TransactionHistoryEntryRow activityOrderRow(
   title: .kind(buy ? .boughtBitcoin : .soldBitcoin),
   network: .exchange,
   signedSats: sats,
-  amountLabel: null,
+  currencyAmount: null,
   labels: const [],
   status: .settled(.completed, settledAt),
   time: settledAt,

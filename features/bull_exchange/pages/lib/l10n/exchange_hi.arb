@@ -1234,5 +1234,6 @@
   "payRecipientLabel": "प्राप्तकर्ता का लेबल",
   "exchangeSeeTradeDetails": "ट्रेड का विवरण देखें",
   "dcaConfirmNetworkBitcoin": "बिटकॉइन",
-  "dcaConfirmNetworkLiquid": "तरल"
+  "dcaConfirmNetworkLiquid": "तरल",
+  "exchangeShowAllBalances": "सभी बैलेंस दिखाएं, {count} और"
 }

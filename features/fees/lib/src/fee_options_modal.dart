@@ -7,6 +7,7 @@ import 'fee_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
+        BullAmountText,
         BullKeyboardActions,
         BullSelectableList,
         BullSelectableListItem,
@@ -245,6 +246,10 @@ BullSelectableListItem _presetItem({
       title: title,
       subtitle1: description,
       subtitle2: rateLabel,
+      subtitle2Widget: BullAmountText(
+        amount: '${rate.value}',
+        unit: context.feeCopy.sendSatsPerVB,
+      ),
       isSubtitle2Loading: loading,
     );
   }

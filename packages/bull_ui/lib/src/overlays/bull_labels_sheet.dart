@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../buttons/bull_action_stack.dart';
+import '../buttons/bull_field_action.dart';
 import '../data_display/bull_label_chip.dart';
 import '../inputs/bull_input_text.dart';
 import '../inputs/bull_suggestion_chip.dart';
@@ -23,7 +24,7 @@ typedef BullLabelChange = Future<bool> Function(String label);
 /// label; a label's remove control removes it.
 final class BullLabelsSheet extends StatefulWidget {
   final String title;
-  final String inputHint;
+  final String inputLabel;
   final String addLabel;
   final String doneLabel;
   final String suggestionsTitle;
@@ -37,7 +38,7 @@ final class BullLabelsSheet extends StatefulWidget {
   const BullLabelsSheet({
     super.key,
     required this.title,
-    required this.inputHint,
+    required this.inputLabel,
     required this.addLabel,
     required this.doneLabel,
     required this.suggestionsTitle,
@@ -181,25 +182,18 @@ final class _BullLabelsSheetState extends State<BullLabelsSheet> {
               focusNode: _focus,
               value: _controller.text,
               onChanged: (_) {},
-              semanticLabel: widget.inputHint,
-              hint: widget.inputHint,
+              label: widget.inputLabel,
               maxLines: 1,
               onDone: (value) {
                 _add(value);
                 _focus.requestFocus();
               },
-              rightIcon: canAdd
-                  ? Text(
-                      widget.addLabel,
-                      style: context.bullType.label.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: colors.primaryText,
-                      ),
+              trailingAction: canAdd
+                  ? BullFieldAction(
+                      label: widget.addLabel,
+                      onPressed: () => _add(_controller.text),
                     )
                   : null,
-              onRightTap: canAdd ? () => _add(_controller.text) : null,
-              rightActionLabel: canAdd ? widget.addLabel : null,
-              decorateRightAction: false,
             ),
             if (_error case final error?) ...[
               const Gap(BullSpacing.xxs),

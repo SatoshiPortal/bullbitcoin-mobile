@@ -152,25 +152,25 @@ class _PayjoinAdvancedPageState extends State<PayjoinAdvancedPage> {
     );
   }
 
-  /// Prototype `.list.mono > .li.compact`: a read-only host per row.
+  /// A public server host opens its full value and copy action.
   Widget _server(BuildContext context, String server) => ConstrainedBox(
     constraints: const BoxConstraints(minHeight: BullSizes.rowCompact),
     child: Align(
       alignment: AlignmentDirectional.centerStart,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: BullSpacing.sm),
-        child: Text(
-          server,
-          style: context.bullType.identifierCompact.copyWith(
-            color: context.bull.text,
-          ),
+        child: BullValueLink(
+          value: server,
+          semanticsLabel: SettingsLocalizations.of(context)
+              .settingsPayjoinServersTitle,
+          copyLabel: BullUiLocalizations.of(context).copyDialogButton,
+          copiedMessage: BullUiLocalizations.of(context).copiedToClipboard,
         ),
       ),
     ),
   );
 
-  /// Prototype `.li`: title and caption on the left, a compact unit field on
-  /// the right, the range error under the caption.
+  /// An editable threshold with its explanation below the field.
   Widget _threshold(
     BuildContext context,
     _PayjoinThreshold data, {
@@ -183,53 +183,25 @@ class _PayjoinAdvancedPageState extends State<PayjoinAdvancedPage> {
       constraints: const BoxConstraints(minHeight: BullSizes.row),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: BullSpacing.sm),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // The input carries the title as its accessible name.
-                  ExcludeSemantics(
-                    child: Text(
-                      data.title,
-                      style: typography.body.copyWith(
-                        color: colors.text,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  const Gap(2),
-                  Text(
-                    data.description,
-                    style: typography.caption.copyWith(color: colors.textMuted),
-                  ),
-                  if (data.error case final error?) ...[
-                    const Gap(BullSpacing.xxs),
-                    Text(
-                      error,
-                      style: typography.caption.copyWith(color: colors.error),
-                    ),
-                  ],
-                ],
-              ),
+            BullInputText(
+              value: controller.text,
+              controller: controller,
+              focusNode: focusNode,
+              label: data.title,
+              semanticLabel: data.title,
+              digitsOnly: true,
+              suffixText: data.suffix,
+              suffixStyle: typography.body.copyWith(color: colors.textMuted),
+              error: data.error,
+              onChanged: data.onChanged,
             ),
-            const Gap(BullSpacing.md),
-            SizedBox(
-              width: BullSizes.inlineField,
-              child: BullInputText(
-                value: controller.text,
-                controller: controller,
-                focusNode: focusNode,
-                semanticLabel: data.title,
-                digitsOnly: true,
-                suffixText: data.suffix,
-                suffixStyle: typography.caption.copyWith(
-                  color: colors.textMuted,
-                ),
-                onChanged: data.onChanged,
-              ),
+            const Gap(BullSpacing.xxs),
+            Text(
+              data.description,
+              style: typography.caption.copyWith(color: colors.textMuted),
             ),
           ],
         ),

@@ -16,6 +16,7 @@ class WalletFiatAmount extends StatelessWidget {
     this.color,
     this.textAlign,
     this.currencyCode,
+    this.currencyPicker = false,
   });
 
   final String? formattedAmount;
@@ -26,15 +27,33 @@ class WalletFiatAmount extends StatelessWidget {
 
   /// When supplied, [formattedAmount] contains only the amount.
   final String? currencyCode;
+  final bool currencyPicker;
 
   @override
   Widget build(BuildContext context) {
     final amount = formattedAmount;
     if (amount == null) return const SizedBox.shrink();
     if (currencyCode case final code?) {
+      if (!hideAmounts) {
+        return BullAmountText(
+          amount: amount,
+          unit: code,
+          underlineUnit: currencyPicker,
+          style: style,
+          color: color,
+          textAlign: textAlign,
+        );
+      }
+      if (!currencyPicker) {
+        return Text(
+          '** $code',
+          style: style?.copyWith(color: color),
+          textAlign: textAlign,
+        );
+      }
       return Text.rich(
         TextSpan(
-          text: '${hideAmounts ? '**' : amount} ',
+          text: '** ',
           children: [
             TextSpan(
               text: code,
@@ -104,6 +123,7 @@ class WalletFiatBalance extends StatelessWidget {
               ? context.bull.walletHeroMuted
               : context.bull.onPrimary,
           currencyCode: fieldManual ? quoteCurrency ?? currency : null,
+          currencyPicker: fieldManual,
         );
     final border = context.bull.border.withValues(alpha: 0.3);
     final alignQuote = fieldManual && loading == null && frameBuilder == null;

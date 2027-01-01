@@ -12,6 +12,7 @@ import '../theme/bull_theme.dart';
 import '../theme/bull_tokens.dart';
 import 'bull_amount_hero.dart';
 import 'bull_amount_scope.dart';
+import 'bull_amount_text.dart';
 import 'bull_transaction_format.dart';
 
 /// A signed Bitcoin display: magnitude remains a nonnegative domain value.
@@ -27,7 +28,8 @@ class BullAmount extends StatefulWidget {
     this.style,
     this.color,
     this.textAlign,
-  }) : showPositiveSign = false,
+  }) : _inline = false,
+       showPositiveSign = false,
        contentBuilder = null,
        _heroSign = null,
        fiatEquivalent = null,
@@ -45,7 +47,8 @@ class BullAmount extends StatefulWidget {
     this.textAlign,
     this.contentBuilder,
     this.showPositiveSign = false,
-  }) : magnitude = Sats(BigInt.from(sats).abs()),
+  }) : _inline = false,
+       magnitude = Sats(BigInt.from(sats).abs()),
        isNegative = sats.isNegative,
        _heroSign = null,
        fiatEquivalent = null,
@@ -58,7 +61,8 @@ class BullAmount extends StatefulWidget {
     required BullAmountSign sign,
     this.fiatEquivalent,
     this.qualifier,
-  }) : showPositiveSign = false,
+  }) : _inline = false,
+       showPositiveSign = false,
        contentBuilder = null,
        _heroSign = sign,
        isNegative = false,
@@ -69,6 +73,22 @@ class BullAmount extends StatefulWidget {
        color = null,
        textAlign = TextAlign.start;
 
+  /// An amount that is part of a sentence and keeps the sentence's type.
+  const BullAmount.inline({super.key, required this.magnitude, this.style})
+    : _inline = true,
+      interactive = false,
+      isNegative = false,
+      showPositiveSign = false,
+      overrideHideAmounts = false,
+      forceHideAmounts = false,
+      textAlign = null,
+      color = null,
+      contentBuilder = null,
+      _heroSign = null,
+      fiatEquivalent = null,
+      qualifier = null;
+
+  final bool _inline;
   final Sats magnitude;
   final bool isNegative;
   final bool showPositiveSign;
@@ -78,6 +98,7 @@ class BullAmount extends StatefulWidget {
   final TextStyle? style;
   final Color? color;
   final TextAlign? textAlign;
+
   final BullAmountSign? _heroSign;
   final String? fiatEquivalent;
   final String? qualifier;
@@ -192,12 +213,23 @@ class _BullAmountState extends State<BullAmount> {
       locale: locale,
     );
     if (!widget.interactive) {
-      return widget.contentBuilder?.call(context, unit, hidden) ??
-          Text(
-            text,
-            style: widget.style?.copyWith(color: widget.color),
-            textAlign: widget.textAlign,
-          );
+      final content = widget.contentBuilder?.call(context, unit, hidden);
+      if (content != null) return content;
+      if (!hidden && !widget._inline) {
+        return BullAmountText(
+          amount: bullSignedAmount(magnitude, sign, locale: locale),
+          unit: unit.code,
+          style: widget.style,
+          color: widget.color,
+          textAlign: widget.textAlign,
+          semanticsLabel: text,
+        );
+      }
+      return Text(
+        text,
+        style: widget.style?.copyWith(color: widget.color),
+        textAlign: widget.textAlign,
+      );
     }
     return BullAmountUnitToggle(
       text: text,
@@ -207,7 +239,22 @@ class _BullAmountState extends State<BullAmount> {
       color: widget.color,
       textAlign: widget.textAlign,
       onPressed: onUnitTap,
-      child: widget.contentBuilder?.call(context, unit, hidden),
+      child:
+          widget.contentBuilder?.call(context, unit, hidden) ??
+          (hidden
+              ? null
+              : BullAmountText(
+                  amount: bullSignedAmount(magnitude, sign, locale: locale),
+                  unit: unit.code,
+                  style:
+                      widget.style ??
+                      context.bullType.body.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                  color: widget.color,
+                  textAlign: widget.textAlign,
+                  semanticsLabel: text,
+                )),
     );
   }
 }

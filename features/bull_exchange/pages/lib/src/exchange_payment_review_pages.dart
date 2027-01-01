@@ -6,17 +6,19 @@ import 'exchange_review_page.dart';
 
 final class ExchangePaymentReviewAmount extends StatelessWidget {
   final String amount;
+  final String unit;
   final String? caption;
 
   const ExchangePaymentReviewAmount({
     required this.amount,
+    required this.unit,
     this.caption,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) =>
-      BullAmountHero(amount: amount, unit: null, fiat: caption);
+      BullAmountHero(amount: amount, unit: unit, fiat: caption);
 }
 
 final class ExchangeRecurringBuyReviewPage extends StatelessWidget {
@@ -52,7 +54,11 @@ final class ExchangeRecurringBuyReviewPage extends StatelessWidget {
       title: loc.exchangeRecurringBuyTitle,
       onBack: onBack,
       busy: busy,
-      hero: ExchangePaymentReviewAmount(amount: amount, caption: frequency),
+      hero: ExchangePaymentReviewAmount(
+        amount: amount,
+        unit: currency,
+        caption: frequency,
+      ),
       rows: [
         _row(loc.exchangePayWith, loc.exchangeBalanceOf(currency)),
         _row(loc.exchangeSendTo, destination),
@@ -109,6 +115,7 @@ final class ExchangeWithdrawalReviewPage extends StatelessWidget {
       busy: busy,
       hero: ExchangePaymentReviewAmount(
         amount: amount,
+        unit: currency,
         caption: loc.exchangeWithdrawToBank,
       ),
       rows: [
@@ -118,7 +125,7 @@ final class ExchangeWithdrawalReviewPage extends StatelessWidget {
       ],
       below: below,
       action: BullStackAction(
-        label: confirmLabel ?? loc.exchangeWithdrawAmount(amount),
+        label: confirmLabel ?? loc.exchangeWithdrawAmount('$amount $currency'),
         onPressed: onConfirm,
       ),
     );

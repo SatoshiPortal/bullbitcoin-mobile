@@ -155,8 +155,9 @@ final class ExchangeRecipientDetailsContent extends StatelessWidget {
                           // tap or long press copies it, shown whole.
                           displayWidget: BullCopyValue(
                             value: field.value,
+                            copyLabel: loc.copyDialogButton,
                             textAlign: TextAlign.end,
-                            semanticsLabel: '${field.label}: ${field.value}',
+                            semanticsLabel: field.label,
                             copiedMessage: loc.copiedToClipboard,
                           ),
                         ),

@@ -19,8 +19,8 @@ void main() {
           alignment: Alignment.topCenter,
           child: SizedBox(
             width: 390,
-            child: BullHeroAmountField(
-              controller: controller,
+            child: BullAmountInput.quoted(
+              amountController: controller,
               code: 'EUR',
               decimals: 2,
               equivalent: equivalent,
@@ -31,7 +31,7 @@ void main() {
         ),
       ),
     );
-    return tester.getRect(find.byType(BullHeroAmountField));
+    return tester.getRect(find.byType(BullAmountInput));
   }
 
   testWidgets('a reserved equivalent line keeps the field from jumping', (

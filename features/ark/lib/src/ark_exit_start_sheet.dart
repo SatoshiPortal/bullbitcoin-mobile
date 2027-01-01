@@ -459,7 +459,7 @@ class _ArkExitStartSheetState extends State<ArkExitStartSheet> {
                       const Gap(BullSpacing.sm),
                       BullInputText(
                         value: _another,
-                        hint: l10n.exitBitcoinAddress,
+                        label: l10n.exitBitcoinAddress,
                         disabled: _busy || _destinationSaved,
                         autocorrect: false,
                         enableSuggestions: false,

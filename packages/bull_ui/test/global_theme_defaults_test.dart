@@ -39,11 +39,23 @@ void main() {
           ),
         ),
       );
+      if (!compact) {
+        final decoration = tester
+            .widget<TextField>(find.byType(TextField))
+            .decoration;
+        expect(
+          decoration?.enabledBorder?.borderSide,
+          BorderSide(color: colors.border),
+        );
+        expect(decoration?.filled, isTrue);
+        expect(decoration?.fillColor, colors.cardBackground);
+        return;
+      }
       final frames = tester
-          .widgetList<Container>(
+          .widgetList<DecoratedBox>(
             find.descendant(
               of: find.byType(BullAmountInput),
-              matching: find.byType(Container),
+              matching: find.byType(DecoratedBox),
             ),
           )
           .map((widget) => widget.decoration)
@@ -93,7 +105,10 @@ void main() {
       ].whereType<BoxDecoration>().where((d) => d.border != null).toList();
       expect(decorations, isNotEmpty);
       for (final decoration in decorations) {
-        expect(decoration.color, colors.surface);
+        expect(
+          decoration.color,
+          name == 'copy' ? colors.surfaceContainer : colors.surface,
+        );
         expect(decoration.border, Border.all(color: colors.border));
       }
     });
@@ -200,7 +215,7 @@ void main() {
           BullInputText(
             value: '',
             onChanged: (_) {},
-            rightIcon: GestureDetector(
+            rightDecoration: GestureDetector(
               onTap: () => taps++,
               child: const SizedBox(
                 width: 64,
@@ -223,7 +238,7 @@ void main() {
           BullInputText(
             value: '',
             onChanged: (_) {},
-            rightIcon: const Text('Public unit'),
+            rightDecoration: const Text('Public unit'),
           ),
         ),
       );
@@ -233,9 +248,10 @@ void main() {
           BullInputText(
             value: '',
             onChanged: (_) {},
-            rightIcon: const Text('Owned action'),
-            rightActionLabel: 'Edit label',
-            onRightTap: () => taps++,
+            trailingAction: BullFieldAction(
+              label: 'Owned action',
+              onPressed: () => taps++,
+            ),
           ),
         ),
       );
@@ -250,10 +266,8 @@ void main() {
       );
       await tester.tap(find.byType(BullFieldAction));
       expect(
-        DefaultTextStyle.of(tester.element(find.text('Owned action')))
-            .style
-            .color,
-        testBullTheme.textMuted,
+        tester.widget<Text>(find.text('OWNED ACTION')).style?.color,
+        testBullTheme.primaryText,
       );
       expect(taps, 2);
     },

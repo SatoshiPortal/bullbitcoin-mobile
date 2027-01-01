@@ -57,7 +57,6 @@ class ReceiveAmountField extends StatelessWidget {
     ],
     onEntryChanged: onEntryChanged,
     error: error,
-    // As Send draws its amount.
     hero: true,
   );
 }
@@ -79,7 +78,12 @@ class ReceiveAmountRequestRow extends StatelessWidget {
     final loc = ReceiveLocalizations.of(context);
     return BullAmountRequestField(
       sats: sats,
-      addLabel: loc.receiveAddAmount,
+      addLabel: switch (sats) {
+        final value? when value > 0 => BullUiLocalizations.of(
+          context,
+        ).amountField,
+        _ => loc.receiveAddAmount,
+      },
       optionalLabel: loc.receiveOptional,
       editLabel: loc.receiveEdit,
       onTap: onTap,

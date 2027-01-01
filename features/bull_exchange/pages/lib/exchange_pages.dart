@@ -26,7 +26,7 @@ export 'src/exchange_auto_buy_page.dart'
 export 'src/exchange_dashboard_cards.dart'
     show ExchangeDashboardToggleTile, ExchangeLimitOrdersRow;
 export 'src/exchange_dashboard_page.dart'
-    show ExchangeDashboardPage, ExchangeDashboardTop;
+    show ExchangeDashboardBalance, ExchangeDashboardPage, ExchangeDashboardTop;
 export 'src/exchange_default_wallets_page.dart'
     show
         ExchangeDefaultWalletEditPage,
@@ -81,7 +81,8 @@ export 'src/exchange_payment_review_pages.dart'
         ExchangeRecurringBuyReviewPage,
         ExchangeWithdrawalReviewPage;
 export 'src/exchange_referrals_page.dart' show ExchangeReferralsPage;
-export 'src/exchange_quote_review_page.dart' show ExchangeQuoteReviewPage;
+export 'src/exchange_quote_review_page.dart'
+    show ExchangeQuoteReviewPage, ExchangeQuoteReviewValue;
 export 'src/exchange_review_page.dart' show ExchangeReviewPage;
 export 'src/exchange_security_page.dart' show ExchangeSecurityPage;
 export 'src/exchange_secure_file_upload_page.dart'

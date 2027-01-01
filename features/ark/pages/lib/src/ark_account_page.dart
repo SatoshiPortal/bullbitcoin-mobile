@@ -183,7 +183,6 @@ class ArkAccountPage extends StatelessWidget {
                             },
                             tone: BullNoticeTone.warning,
                             tinted: true,
-                            icon: BullIcons.infoOutline,
                             actionHint: loc.arkVtxos,
                             onTap: onVtxos,
                           ),

@@ -42,7 +42,6 @@ class ReceiveQrPage extends StatefulWidget {
     required this.isLightning,
     required this.qrPayload,
     required this.addressText,
-    required this.address,
     required this.onOpenAddress,
     required this.onCopyAddress,
     this.orderReview,
@@ -64,10 +63,6 @@ class ReceiveQrPage extends StatefulWidget {
   final bool isLightning;
   final String qrPayload;
   final String addressText;
-
-  /// Kept for callers that still build a viewer; the redesigned page draws
-  /// the address itself.
-  final Widget address;
 
   /// Opens the full address or invoice viewer (long press on the card).
   final VoidCallback onOpenAddress;
@@ -322,15 +317,17 @@ class _ReceiveQrPageState extends State<ReceiveQrPage> {
 
   Widget _invoiceDetails(BuildContext context, ReceiveInvoiceData invoice) {
     final loc = ReceiveLocalizations.of(context);
+    final hasFeeAction = widget.onShowFees != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Gap(BullSpacing.sm),
-        _RequestedAmount(
-          amount: invoice.amount,
+        BullAmountRequestField(
+          sats: invoice.amount.sats,
+          addLabel: BullUiLocalizations.of(context).amountField,
+          optionalLabel: loc.receiveOptional,
           editLabel: loc.receiveEditAmount,
-          editShortLabel: loc.receiveEdit,
-          onEdit: widget.onEditAmount,
+          onTap: widget.onEditAmount,
         ),
         const Gap(BullSpacing.xxs),
         Semantics(
@@ -346,10 +343,15 @@ class _ReceiveQrPageState extends State<ReceiveQrPage> {
           ),
         ),
         if (invoice.note.isNotEmpty)
-          BullSummaryRow.text(label: loc.receiveMessage, value: invoice.note),
+          BullSummaryRow.text(
+            label: loc.receiveMessage,
+            value: invoice.note,
+            reserveChevron: hasFeeAction,
+          ),
         BullSummaryRow(
           label: loc.receiveYouReceive,
           total: true,
+          reserveChevron: hasFeeAction,
           value: switch (invoice.net) {
             final net? => _ReceiveAmountValue(net),
             null => const BullShimmerLine(width: 90, height: 16),
@@ -391,84 +393,6 @@ class _QrCard extends StatelessWidget {
       fill: true,
     ),
   );
-}
-
-/// The amount the invoice asks for, with its Edit action (prototype
-/// `.reqamt.set`).
-class _RequestedAmount extends StatelessWidget {
-  const _RequestedAmount({
-    required this.amount,
-    required this.editLabel,
-    required this.onEdit,
-    this.editShortLabel,
-  });
-
-  final ReceiveAmountData amount;
-  final String editLabel;
-  final String? editShortLabel;
-  final VoidCallback? onEdit;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.bull;
-    final radius = BorderRadius.circular(context.bullShapes.input);
-    return Material(
-      color: colors.cardBackground,
-      shape: RoundedRectangleBorder(
-        borderRadius: radius,
-        side: BorderSide(color: colors.outline, width: 1.5),
-      ),
-      child: InkWell(
-        borderRadius: radius,
-        // The named Edit action below carries this for assistive technology;
-        // the whole card is only a larger pointer target.
-        excludeFromSemantics: true,
-        onTap: onEdit,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 52),
-          padding: const EdgeInsetsDirectional.only(start: 14, end: 4),
-          child: Row(
-            children: [
-              BullIcon(BullIcons.edit, size: 18, color: colors.text),
-              const Gap(10),
-              Expanded(
-                child: BullAmount.signedSats(
-                  amount.sats,
-                  interactive: false,
-                  style: context.bullType.subtitle.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              Semantics(
-                container: true,
-                button: true,
-                label: editLabel,
-                onTap: onEdit,
-                excludeSemantics: true,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minWidth: 48,
-                    minHeight: 48,
-                  ),
-                  child: Center(
-                    child: Text(
-                      (editShortLabel ?? editLabel).toUpperCase(),
-                      style: context.bullType.sectionLabel.copyWith(
-                        color: colors.primaryText,
-                        decoration: TextDecoration.underline,
-                        decorationColor: colors.primaryText,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 enum ReceiveFeeKind { transfer, sendNetwork, network, serverNetwork }
@@ -565,9 +489,9 @@ class ReceiveFeesSection extends StatelessWidget {
               divider: false,
               value: BullCopyValue(
                 value: reference,
-                oneLine: true,
+                copyLabel: loc.copyDialogButton,
                 textAlign: TextAlign.end,
-                semanticsLabel: '$referenceLabel: $reference',
+                semanticsLabel: referenceLabel,
                 copiedMessage: loc.copiedToClipboard,
               ),
             ),

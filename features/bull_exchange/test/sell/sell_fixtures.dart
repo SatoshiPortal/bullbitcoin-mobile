@@ -93,12 +93,25 @@ SellFlowState applySell(SellFlowState state, List<SellFlowEvent> events) {
 }
 
 final sellLoadingState = sellFlowStart(sellSession).state;
-final sellAmountState = applySell(sellLoadingState, [
-  SellContextLoaded(1, ReadGot(sellContext)),
-  const SellAmountChanged(
-    AmountRateArrived(ExchangeCatalog.cad, ReadGot(50000.0)),
+final sellAmountState = _amountStateFor(sellContext);
+
+/// The amount step of an account that holds 950 CAD.
+final sellFundedAmountState = _amountStateFor(
+  SellContext(
+    sellSummary.copyWith(
+      balances: const [UserBalance(amount: 950, currencyCode: 'CAD')],
+    ),
+    wallets: const [sellWallet],
   ),
-]);
+);
+
+SellFlowState _amountStateFor(SellContext context) =>
+    applySell(sellLoadingState, [
+      SellContextLoaded(1, ReadGot(context)),
+      const SellAmountChanged(
+        AmountRateArrived(ExchangeCatalog.cad, ReadGot(50000.0)),
+      ),
+    ]);
 
 /// Continue on 10 CAD from the app wallet: its funds are being read.
 final sellCheckingFundsState = applySell(sellAmountState, const [

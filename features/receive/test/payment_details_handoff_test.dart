@@ -178,7 +178,7 @@ void main() {
     expect(find.byType(ReceiveScaffoldPage), findsOneWidget);
     expect(find.byType(ReceiveQrPage), findsOneWidget);
     // The amount to request opens from a shared row under "More options"
-    // (prototype `r-btc-more`), after the private label.
+    // (prototype `r-btc-more`), before the private label.
     expect(find.byType(BullMoreOptionsLink), findsOneWidget);
     final page = tester.widget<ReceiveQrPage>(find.byType(ReceiveQrPage));
     expect(page.amountInput, isNull);

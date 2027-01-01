@@ -13,17 +13,21 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
         BullAmountHero,
+        BullAmountText,
         BullAmountSnapshot,
         BullAmountSign,
         BullCopyValue,
         BullDetailsTableItem,
         BullTextLink,
         BullTopBar,
+        BullValueLink,
+        BullValueSheet,
         SingleChildScrollView,
         ValueKey,
         SizedBox;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show KeyedSubtree, Offset, Size;
+import 'package:material_ui/material_ui.dart'
+    show KeyedSubtree, Offset, SelectableText, Size;
 import 'package:primitives/primitives.dart';
 
 import 'ark_information_widget_test.dart' show app;
@@ -120,6 +124,8 @@ Map<String, String?> details(WidgetTester tester) => {
         switch (item.displayWidget) {
           BullCopyValue(:final value) => value,
           BullTextLink(:final text) => text,
+          BullValueLink(:final value) => value,
+          final BullAmountText amount => amount.label,
           _ => null,
         },
 };
@@ -179,11 +185,24 @@ void main() {
     );
     expect(details(tester), {
       'From': 'Ark',
-      'To': 'reviewe…ination',
+      'To': 'reviewed-destination',
       'Fees': '−100 sats',
       'Total sent': '−1,000 sats',
     });
     expect(button(tester, 'Confirm').disabled, false);
+    final link = find.byWidgetPredicate(
+      (widget) =>
+          widget is BullValueLink && widget.value == 'reviewed-destination',
+    );
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byType(BullValueSheet),
+        matching: find.widgetWithText(SelectableText, 'reviewed-destination'),
+      ),
+      findsOneWidget,
+    );
     expect(r.client.calls, ['quote']);
   });
   testWidgets('payment review keeps the Send title while loading and failed', (
@@ -479,7 +498,7 @@ void main() {
       expect(details(tester), {
         'Amount in sats': '1,000 sats',
         'Fees': '−100 sats',
-        'Payment address or BOLT11 invoice': 'reviewe…ination',
+        'Payment address or BOLT11 invoice': 'reviewed-destination',
         'Identifier': 'selected-vtxo',
       });
     },

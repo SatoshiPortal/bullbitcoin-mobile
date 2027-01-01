@@ -1,3 +1,5 @@
+import 'package:bull_ui/bull_ui.dart'
+    show BullButton, BullSpacing, BullSupportButton;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -819,5 +821,78 @@ void main() {
     final widget = legacyRescuePhraseViewer(context, FakeLegacyRescuePhrase());
 
     expect(widget, isA<SizedBox>());
+  });
+
+  testWidgets('pins primary action at the bottom in incomplete backup, '
+      'unavailable and terminal states', (tester) async {
+    tester.view.physicalSize = const Size(360, 360);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    // Incomplete backup state: support button pinned outside scroll view.
+    _grantCaptureProtection();
+    final incompletePort = FakeLegacyRescueRepository(
+      onOpen: () async => Ok(legacyRescueReady(seedCount: 2)),
+      onReveal: (_) async => Ok(<LegacyRescuePhrase>[FakeLegacyRescuePhrase()]),
+    )..unreadableWallets = 1;
+    await _pump(tester, _screen(rescue: incompletePort));
+    final backupSupport = find.byType(BullSupportButton);
+    expect(backupSupport, findsOneWidget);
+    expect(
+      find.ancestor(
+        of: backupSupport,
+        matching: find.byType(SingleChildScrollView),
+      ),
+      findsNothing,
+    );
+    final backupRect = tester.getRect(backupSupport);
+    expect(backupRect.bottom, 360 - BullSpacing.md);
+    expect(backupRect.left, 24);
+    expect(backupRect.right, 360 - 24);
+
+    // Unavailable state: retry + support pinned outside scroll view.
+    await tester.pumpWidget(const SizedBox.shrink());
+    final unavailablePort = FakeLegacyRescueRepository(
+      onOpen: () async => const Err(LegacyRescueStoreUnreadableFailure()),
+    );
+    await _pump(tester, _screen(rescue: unavailablePort));
+    final retryButton = find.ancestor(
+      of: find.text('TRY AGAIN'),
+      matching: find.byType(BullButton),
+    );
+    expect(retryButton, findsOneWidget);
+    expect(
+      find.ancestor(
+        of: retryButton,
+        matching: find.byType(SingleChildScrollView),
+      ),
+      findsNothing,
+    );
+    final retryRect = tester.getRect(retryButton);
+    expect(retryRect.left, 24);
+    expect(retryRect.right, 360 - 24);
+
+    // Terminal state: support button pinned outside scroll view.
+    await tester.pumpWidget(const SizedBox.shrink());
+    final terminalPort = FakeLegacyRescueRepository(
+      onOpen: () async => const Ok(LegacyRescueBlocked()),
+    );
+    await _pump(tester, _screen(rescue: terminalPort));
+    final terminalSupport = find.byType(BullSupportButton);
+    expect(terminalSupport, findsOneWidget);
+    expect(
+      find.ancestor(
+        of: terminalSupport,
+        matching: find.byType(SingleChildScrollView),
+      ),
+      findsNothing,
+    );
+    final terminalRect = tester.getRect(terminalSupport);
+    expect(terminalRect.bottom, 360 - BullSpacing.md);
+    expect(terminalRect.left, 24);
+    expect(terminalRect.right, 360 - 24);
   });
 }

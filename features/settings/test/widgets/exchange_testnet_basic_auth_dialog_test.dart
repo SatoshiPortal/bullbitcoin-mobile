@@ -140,8 +140,26 @@ void main() {
         );
         expect(
           tester.getSemantics(passwordField),
-          isSemantics(isTextField: true, isObscured: true, label: 'Password'),
+          isSemantics(
+            isTextField: true,
+            isObscured: true,
+            label: 'Password',
+            value: '',
+          ),
         );
+        await tester.tap(find.bySemanticsLabel('Show password'));
+        await tester.pump();
+        expect(tester.widget<EditableText>(passwordField).obscureText, isFalse);
+        expect(
+          tester.getSemantics(passwordField),
+          isSemantics(
+            isTextField: true,
+            isObscured: true,
+            label: 'Password',
+            value: '',
+          ),
+        );
+        expect(find.bySemanticsLabel('Hide password'), findsOneWidget);
       } finally {
         handle.dispose();
       }

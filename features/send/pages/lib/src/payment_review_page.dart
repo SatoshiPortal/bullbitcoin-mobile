@@ -16,7 +16,7 @@ typedef PaymentReviewRecipient = ({
   String value,
   int? amountSat,
   PaymentReviewConversion? conversion,
-  void Function(String title)? onOpen,
+  List<BullValueAction> actions,
 });
 
 enum PaymentReviewReferenceKind { swap, order, transfer }
@@ -147,18 +147,22 @@ Widget sendReviewRow(
   String label,
   Widget value, {
   String? detail,
+  Widget? detailWidget,
   bool emphasized = false,
 }) => BullDetailsTableItem(
   label: label,
   mutedLabel: true,
   emphasized: emphasized,
-  displayWidget: detail == null
+  displayWidget: detail == null && detailWidget == null
       ? value
       : Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             value,
-            Text(detail, textAlign: .end),
+            if (detailWidget case final child?)
+              child
+            else if (detail case final text?)
+              Text(text, textAlign: .end),
           ],
         ),
 );
@@ -189,8 +193,10 @@ Widget sendReviewLink(
   VoidCallback onTap, {
   String? copyValue,
   String? copiedMessage,
+  Widget? textWidget,
 }) => BullTextLink(
   text: text,
+  textWidget: textWidget,
   semanticsLabel: semanticsLabel,
   textAlign: .end,
   copyValue: copyValue,
@@ -198,32 +204,12 @@ Widget sendReviewLink(
   onTap: onTap,
 );
 
-BullFeeSheet sendReviewFeeSheet({
-  required String title,
-  required List<({String label, String value, String? fiat})> rows,
-  required ({String label, String value, String? fiat}) total,
-  required String explanation,
-  String? closeLabel,
-}) => BullFeeSheet(
-  title: title,
-  rows: [
-    for (final row in rows)
-      BullFeeLine(label: row.label, value: row.value, detail: row.fiat),
-  ],
-  total: BullFeeLine(
-    label: total.label,
-    value: total.value,
-    detail: total.fiat,
-  ),
-  explanation: explanation,
-  closeLabel: closeLabel,
-);
-
 Widget sendReviewFeeRow(
   BuildContext context, {
   required String label,
   required BullFeeSheet? sheet,
   String? detail,
+  Widget? amountWidget,
   bool approximate = false,
   String? unavailable,
 }) {
@@ -235,6 +221,7 @@ Widget sendReviewFeeRow(
       text,
       '$label: $text',
       () => BullBottomSheet.show<void>(context: context, child: sheet),
+      textWidget: amountWidget,
     ),
     detail: detail,
   );
@@ -247,7 +234,7 @@ class PaymentReviewPage extends StatelessWidget {
   final PaymentReviewData data;
   final BitcoinUnit unit;
   final VoidCallback? onUnitTap;
-  final VoidCallback? onNote;
+  final Widget? note;
   final ValueChanged<bool>? onPayjoin;
   final PaymentReviewError? error;
   final PaymentReviewWarnings warnings;
@@ -262,7 +249,7 @@ class PaymentReviewPage extends StatelessWidget {
     required this.data,
     required this.unit,
     this.onUnitTap,
-    this.onNote,
+    this.note,
     this.onPayjoin,
     required this.onBack,
     required this.footer,
@@ -328,10 +315,14 @@ class PaymentReviewPage extends StatelessWidget {
               ),
             ),
           ],
+          if (note case final field?) ...[const Gap(BullSpacing.md), field],
           const Gap(BullSpacing.lg),
           BullDetailsTable(
             framed: false,
-            items: review.facts(onNote: onNote, onPayjoin: onPayjoin),
+            items: review.facts(
+              showSavedNote: note == null,
+              onPayjoin: onPayjoin,
+            ),
           ),
           // Attached to the total it is about, including the spacing of an empty notice group.
           const Gap(BullSpacing.xs),
@@ -414,7 +405,38 @@ final class _PaymentReviewDisplay {
   );
 
   String money(int sats, {bool debit = false}) =>
-      '${bullSignedAmount(magnitude(sats, BitcoinUnit.sats), visible && debit ? BullAmountSign.debit : BullAmountSign.none)} ${BitcoinUnit.sats.code}';
+      '${_signedMagnitude(sats, debit: debit)} ${BitcoinUnit.sats.code}';
+
+  String _signedMagnitude(int sats, {required bool debit}) => bullSignedAmount(
+    magnitude(sats, BitcoinUnit.sats),
+    visible && debit ? BullAmountSign.debit : BullAmountSign.none,
+  );
+
+  Widget _moneyValue(
+    int sats, {
+    bool debit = false,
+    bool approximate = false,
+    TextStyle? style,
+  }) {
+    final prefix = approximate && visible ? '≈ ' : '';
+    final label = '$prefix${money(sats, debit: debit)}';
+    return visible
+        ? BullAmountText(
+            amount: '$prefix${_signedMagnitude(sats, debit: debit)}',
+            unit: BitcoinUnit.sats.code,
+            semanticsLabel: label,
+            textAlign: TextAlign.end,
+            style: style,
+          )
+        : Text(label, textAlign: TextAlign.end, style: style);
+  }
+
+  BullFeeLine _feeLine(String label, int sats) => BullFeeLine(
+    label: label,
+    value: money(sats, debit: true),
+    valueWidget: _moneyValue(sats, debit: true),
+    detail: fiat(sats),
+  );
 
   String? fiat(int sats) {
     if (data.fiat case (:final currency, :final rate)) {
@@ -447,26 +469,26 @@ final class _PaymentReviewDisplay {
     String value, {
     PaymentReviewRecipient? recipient,
   }) {
-    final shortened = bullShortIdentifier(value);
-    final name = '$label: $shortened';
+    final actions = recipient?.actions ?? const <BullValueAction>[];
+    final copyLabel = MaterialLocalizations.of(context).copyButtonLabel;
     final link = value.isEmpty
         ? Text(copy.coreScreensUnknown, textAlign: .end)
-        : switch (recipient?.onOpen) {
-            final open? => sendReviewLink(
-              shortened,
-              name,
-              () => open(label),
-              copyValue: value,
-              copiedMessage: copy.copiedToClipboard,
-            ),
-            null => BullCopyValue(
-              value: value,
-              text: shortened,
-              textAlign: .end,
-              semanticsLabel: name,
-              copiedMessage: copy.copiedToClipboard,
-            ),
-          };
+        : actions.isEmpty
+        ? BullCopyValue(
+            value: value,
+            copyLabel: copyLabel,
+            textAlign: .end,
+            semanticsLabel: label,
+            copiedMessage: copy.copiedToClipboard,
+          )
+        : BullValueLink(
+            value: value,
+            copyLabel: copyLabel,
+            textAlign: .end,
+            semanticsLabel: label,
+            copiedMessage: BullUiLocalizations.of(context).copiedToClipboard,
+            actions: actions,
+          );
     return sendReviewRow(label, switch (recipient?.amountSat) {
       final sats? => Column(
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -479,7 +501,10 @@ final class _PaymentReviewDisplay {
     }, detail: entered(recipient?.conversion));
   }
 
-  List<Widget> facts({VoidCallback? onNote, ValueChanged<bool>? onPayjoin}) {
+  List<Widget> facts({
+    bool showSavedNote = true,
+    ValueChanged<bool>? onPayjoin,
+  }) {
     final unavailable = data.awaitingAmounts ? null : copy.coreScreensUnknown;
     final approximate = data.estimated && visible;
     final note = data.note ?? '';
@@ -525,24 +550,13 @@ final class _PaymentReviewDisplay {
             ),
           ),
         ),
-      if (onNote != null)
-        sendReviewRow(
-          copy.transactionNoteHint,
-          sendReviewLink(
-            note.isEmpty ? copy.sendEdit : note,
-            note.isEmpty
-                ? '${copy.sendEdit}: ${copy.transactionNoteHint}'
-                : '${copy.sendEdit}: ${copy.transactionNoteHint}, $note',
-            onNote,
-          ),
-        )
-      else if (data.note != null)
+      if (showSavedNote && data.note != null)
         sendReviewText(copy.transactionNoteHint, note),
       if (data.selection case (:final count, :final spendableSat))
-        sendReviewText(
+        sendReviewRow(
           copy.sendCoinControl,
-          copy.coinsSelectedCount(count),
-          detail: money(spendableSat),
+          Text(copy.coinsSelectedCount(count), textAlign: TextAlign.end),
+          detailWidget: _moneyValue(spendableSat),
         ),
       sendReviewFeeRow(
         context,
@@ -552,6 +566,14 @@ final class _PaymentReviewDisplay {
           null => null,
         },
         approximate: approximate,
+        amountWidget: switch (data.feeSat) {
+          final fee? when visible => _moneyValue(
+            fee,
+            debit: true,
+            approximate: approximate,
+          ),
+          _ => null,
+        },
         unavailable: unavailable,
         detail: switch ((_feeDetail, data.feeSat)) {
           (final detail?, _) => detail,
@@ -560,20 +582,24 @@ final class _PaymentReviewDisplay {
         },
       ),
       if (data.estimated)
-        sendReviewText(
-          copy.sendReviewTotalOutputs,
-          switch (data.preparedOutputSat) {
-            final total? => money(total),
-            null => unavailable,
-          },
-        ),
-      sendReviewText(
+        if (data.preparedOutputSat case final total?)
+          sendReviewRow(copy.sendReviewTotalOutputs, _moneyValue(total))
+        else
+          sendReviewText(copy.sendReviewTotalOutputs, unavailable),
+      sendReviewRow(
         data.estimated
             ? copy.sendReviewEstimatedTotalToSend
             : copy.sendReviewTotalToSend,
         debit == null
-            ? unavailable
-            : '${approximate ? '≈ ' : ''}${money(debit, debit: true)}',
+            ? (unavailable == null
+                  ? const BullShimmerLine()
+                  : Text(unavailable, textAlign: TextAlign.end))
+            : _moneyValue(
+                debit,
+                debit: true,
+                approximate: approximate,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
         detail: debit == null ? null : fiat(debit),
         emphasized: true,
       ),
@@ -595,37 +621,32 @@ final class _PaymentReviewDisplay {
       data.providerFeePercent,
       locale: bullDateLocale(context),
     );
-    return sendReviewFeeSheet(
+    return BullFeeSheet(
       title: copy.txDetailsFeeDetails,
       rows: [
         for (final row in data.feeComponents)
-          (
-            label: switch (row.kind) {
-              .network => copy.sendNetworkFees,
-              .lockup => copy.sendReviewSendNetworkFee,
-              .claim => copy.transactionLabelReceiveNetworkFee,
-              .server => copy.transactionLabelServerNetworkFees,
-              .service => switch (providerFeeRate) {
-                final rate? => copy.transactionDetailLabelTransferFeeWithRate(
-                  rate,
-                ),
-                null => copy.transactionDetailLabelTransferFee,
-              },
-              .original => copy.sendReviewOriginalFee,
-              .sender => copy.sendReviewSenderFee,
+          _feeLine(switch (row.kind) {
+            .network => copy.sendNetworkFees,
+            .lockup => copy.sendReviewSendNetworkFee,
+            .claim => copy.transactionLabelReceiveNetworkFee,
+            .server => copy.transactionLabelServerNetworkFees,
+            .service => switch (providerFeeRate) {
+              final rate? => copy.transactionDetailLabelTransferFeeWithRate(
+                rate,
+              ),
+              null => copy.transactionDetailLabelTransferFee,
             },
-            value: money(row.sats, debit: true),
-            fiat: fiat(row.sats),
-          ),
+            .original => copy.sendReviewOriginalFee,
+            .sender => copy.sendReviewSenderFee,
+          }, row.sats),
       ],
-      total: (
-        label: data.estimated
+      total: _feeLine(
+        data.estimated
             ? copy.sendReviewEstimatedFees
             : data.swapFeeSheet
             ? copy.sendReviewTotalFee
             : copy.txDetailsTotalFees,
-        value: money(fee, debit: true),
-        fiat: fiat(fee),
+        fee,
       ),
       explanation: data.estimated
           ? copy.sendReviewPayjoinEstimate

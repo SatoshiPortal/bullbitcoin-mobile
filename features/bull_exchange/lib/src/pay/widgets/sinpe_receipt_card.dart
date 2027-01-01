@@ -49,7 +49,9 @@ class SinpeReceiptCard extends StatelessWidget {
           singleLineLabel: true,
           displayWidget: BullCopyValue(
             value: value,
-            text: bullShortIdentifier(shown ?? value),
+            copyLabel: loc.copyDialogButton,
+            semanticsLabel: label,
+            text: shown,
             copiedMessage: loc.copiedToClipboard,
             textAlign: TextAlign.end,
           ),

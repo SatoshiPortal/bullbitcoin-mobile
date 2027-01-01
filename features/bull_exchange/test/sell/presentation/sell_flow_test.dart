@@ -446,6 +446,22 @@ void main() {
     );
   });
 
+  test('the fiat balance never limits a sale', () {
+    for (final state in [sellAmountState, sellFundedAmountState]) {
+      expect(
+        applySell(state, const [
+          SellAmountChanged(AmountTyped('980')),
+          SellAmountChanged(AmountContinuePressed()),
+        ]),
+        isA<SellAmount>().having(
+          (state) => state.funds,
+          'funds',
+          isA<SellFundsChecking>(),
+        ),
+      );
+    }
+  });
+
   group('the source beside the amount', () {
     SellFlowState opened(List<SellWallet> wallets) =>
         applySell(sellLoadingState, [

@@ -56,10 +56,11 @@ abstract class StatisticsState with _$StatisticsState {
         .map(
           (stat) => FormattedBillerStat(
             displayName: stat.displayName,
-            formattedAmount: FormatAmount.fiat(
+            magnitude: FormatAmount.fiatMagnitude(
               stat.totalAmount,
-              stats.currency,
+              currencyCode: stats.currency,
             ),
+            currency: stats.currency,
             tradeCount: stat.tradeCount,
           ),
         )
@@ -87,9 +88,12 @@ abstract class StatisticsState with _$StatisticsState {
           volume: _number.format(volume.value),
           tradeCount: find(counts, volume.currency)?.value.toInt(),
           averagePrice: switch (find(averages, volume.currency)) {
-            final average? when average.value > 0 => FormatAmount.fiat(
-              average.value,
-              average.currency,
+            final average? when average.value > 0 => (
+              magnitude: FormatAmount.fiatMagnitude(
+                average.value,
+                currencyCode: average.currency,
+              ),
+              code: average.currency,
             ),
             _ => null,
           },
@@ -103,7 +107,7 @@ class CurrencyTradeStat {
   final String currency;
   final String volume;
   final int? tradeCount;
-  final String? averagePrice;
+  final ({String magnitude, String code})? averagePrice;
 
   const CurrencyTradeStat({
     required this.currency,
@@ -116,12 +120,14 @@ class CurrencyTradeStat {
 /// Formatted biller stat for display
 class FormattedBillerStat {
   final String displayName;
-  final String formattedAmount;
+  final String magnitude;
+  final String currency;
   final int tradeCount;
 
   const FormattedBillerStat({
     required this.displayName,
-    required this.formattedAmount,
+    required this.magnitude,
+    required this.currency,
     required this.tradeCount,
   });
 }

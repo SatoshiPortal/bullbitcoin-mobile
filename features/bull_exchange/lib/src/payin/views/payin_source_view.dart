@@ -1,8 +1,6 @@
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/payin/exchange_payin_ui.dart';
 import 'package:bull_exchange/src/widgets/flow_option.dart';
-import 'package:bull_exchange/src/widgets/exchange_amount_field.dart'
-    show ExchangeRailMarker;
 import 'package:bull_ui/bull_ui.dart'
     show
         BullListGroup,
@@ -159,7 +157,6 @@ class _PayinSourceViewState extends State<PayinSourceView> {
                         flowOption(
                           context,
                           title: _railName(context, network),
-                          leading: ExchangeRailMarker(network),
                           onTap: () =>
                               widget.onPicked(PayinFromExternal(network)),
                         ),

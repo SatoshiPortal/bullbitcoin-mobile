@@ -285,40 +285,6 @@ CataloguePreview bullTopBarUseCase() {
   );
 }
 
-CataloguePreview bullSelectionActionBarUseCase() {
-  final summaryArg = StringArg('2 selected', name: 'summary');
-  return (
-    args: [summaryArg],
-    builder: (context) {
-      return _frame(
-        context,
-        m.SizedBox(
-          width: 360,
-          child: BullSelectionActionBar(
-            summary: summaryArg.value,
-            actions: [
-              BullButton.secondary(
-                label: 'Freeze',
-                size: BullButtonSize.small,
-                iconData: BullIcons.acUnit,
-                iconFirst: true,
-                onPressed: () {},
-              ),
-              BullButton.secondary(
-                label: 'Tag',
-                size: BullButtonSize.small,
-                iconData: BullIcons.sell,
-                iconFirst: true,
-                onPressed: () {},
-              ),
-            ],
-          ),
-        ),
-      );
-    },
-  );
-}
-
 // ---------------------------------------------------------------------------
 // Controls
 // ---------------------------------------------------------------------------
@@ -518,6 +484,7 @@ m.Widget bullDropdownClosedUseCase(m.BuildContext context) {
     m.SizedBox(
       width: 320,
       child: BullDropdown<String>(
+        label: 'Network',
         value: 'Mainnet',
         items: const [
           BullPickerItem(value: 'Mainnet', label: 'Mainnet'),
@@ -536,6 +503,7 @@ m.Widget bullDropdownOpenUseCase(m.BuildContext context) {
     m.SizedBox(
       width: 320,
       child: BullDropdown<int>(
+        label: 'Fee priority',
         hint: 'Choose fee priority',
         value: null,
         items: const [
@@ -588,32 +556,25 @@ CataloguePreview bullInputTextUseCase() {
   final valueArg = StringArg('', name: 'value');
   final hintArg = StringArg('Enter label', name: 'hint');
   final disabledArg = BoolArg(false, name: 'disabled');
+  final errorArg = BoolArg(false, name: 'error');
   return (
-    args: [valueArg, hintArg, disabledArg],
+    args: [valueArg, hintArg, disabledArg, errorArg],
     builder: (context) {
       return _frame(
         context,
         m.SizedBox(
           width: 320,
           child: BullInputText(
+            label: 'Label',
             value: valueArg.value,
             hint: hintArg.value,
             disabled: disabledArg.value,
+            error: errorArg.value ? 'Enter a valid label.' : null,
             onChanged: (_) {},
           ),
         ),
       );
     },
-  );
-}
-
-m.Widget bullPasteInputUseCase(m.BuildContext context) {
-  return _frame(
-    context,
-    m.SizedBox(
-      width: 360,
-      child: BullPasteInput(text: '', onChanged: (_) {}),
-    ),
   );
 }
 
@@ -804,12 +765,26 @@ CataloguePreview bullInfoCardUseCase() {
         context,
         m.SizedBox(
           width: 360,
-          child: BullInfoCard(
-            title: titleArg.value,
-            description: 'Your change output stays on the same keychain.',
-            tagColor: context.bull.warning,
-            bgColor: context.bull.warning.withValues(alpha: 0.12),
-            boldDescription: boldDescriptionArg.value,
+          child: m.Column(
+            mainAxisSize: m.MainAxisSize.min,
+            crossAxisAlignment: m.CrossAxisAlignment.stretch,
+            children: [
+              BullInfoCard(
+                title: titleArg.value,
+                description: 'Your change output stays on the same keychain.',
+                tagColor: context.bull.info,
+                bgColor: context.bull.surfaceContainer,
+                boldDescription: boldDescriptionArg.value,
+              ),
+              const Gap(BullSpacing.md),
+              BullInfoCard(
+                description: 'Keep the payment reference for your records.',
+                tagColor: context.bull.info,
+                bgColor: context.bull.surfaceContainer,
+              ),
+              const Gap(BullSpacing.md),
+              const BullNotice(body: 'You can come back to this step later.'),
+            ],
           ),
         ),
       );
@@ -831,13 +806,101 @@ CataloguePreview bullCopyFieldUseCase() {
           width: 360,
           child: BullCopyField(
             text: textArg.value,
+            label: 'Reference',
             copiedMessage: 'Copied to clipboard',
-            maxLines: 1,
-            overflow: m.TextOverflow.ellipsis,
           ),
         ),
       );
     },
+  );
+}
+
+m.Widget bullSwitchFieldUseCase(m.BuildContext context) =>
+    _frame(context, const _SwitchFieldStory());
+
+class _SwitchFieldStory extends m.StatefulWidget {
+  const _SwitchFieldStory();
+
+  @override
+  m.State<_SwitchFieldStory> createState() => _SwitchFieldStoryState();
+}
+
+class _SwitchFieldStoryState extends m.State<_SwitchFieldStory> {
+  bool _enabled = false;
+
+  @override
+  m.Widget build(m.BuildContext context) => BullSwitchField(
+    label: 'Corporate account',
+    value: _enabled,
+    onChanged: (value) => setState(() => _enabled = value),
+  );
+}
+
+m.Widget bullValueLinkUseCase(m.BuildContext context) => _frame(
+  context,
+  const m.SizedBox(
+    width: 280,
+    child: BullValueLink(
+      value: 'transfer-reference-D7P4K8M2X6C9Y3W5J1N0Q3F7',
+      semanticsLabel: 'Transfer reference',
+      copyLabel: 'Copy',
+      copiedMessage: 'Copied to clipboard',
+    ),
+  ),
+);
+
+m.Widget bullInputActionUseCase(m.BuildContext context) {
+  var hidden = true;
+  return _frame(
+    context,
+    m.SizedBox(
+      width: 360,
+      child: m.StatefulBuilder(
+        builder: (context, setState) => BullTextFormField(
+          labelText: 'Passphrase',
+          initialValue: 'Demo passphrase',
+          protectValue: true,
+          obscureText: hidden,
+          action: BullInputAction(
+            icon: hidden ? BullIcons.visibility : BullIcons.visibilityOff,
+            tooltip: hidden ? 'Show passphrase' : 'Hide passphrase',
+            onPressed: () => setState(() => hidden = !hidden),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+m.Widget bullSelectorFieldUseCase(m.BuildContext context) {
+  const options = [
+    BullPickerItem(value: 'USD', label: 'US Dollar'),
+    BullPickerItem(value: 'CAD', label: 'Canadian Dollar'),
+  ];
+  String? selected;
+  return _frame(
+    context,
+    m.SizedBox(
+      width: 360,
+      child: m.StatefulBuilder(
+        builder: (context, setState) => BullSelectorField(
+          label: 'Currency',
+          value: selected,
+          hint: 'Choose a currency',
+          onTap: () async {
+            final index = await showBullPickerItemsSheet(
+              context: context,
+              title: 'Choose a currency',
+              items: options,
+              value: selected,
+            );
+            if (index != null && context.mounted) {
+              setState(() => selected = options[index].value);
+            }
+          },
+        ),
+      ),
+    ),
   );
 }
 
@@ -1148,6 +1211,25 @@ m.Widget bullPageShellUseCase(m.BuildContext context) => BullPageShell(
   footerActions: [BullButton.primary(label: 'Continue', onPressed: () {})],
 );
 
+m.Widget bullPinnedActionsUseCase(m.BuildContext context) => BullScaffold(
+  body: m.SafeArea(
+    bottom: false,
+    child: BullPinnedActions(
+      actions: BullButton.primary(label: 'Continue', onPressed: () {}),
+      child: m.ListView(
+        padding: const m.EdgeInsets.all(BullSpacing.page),
+        children: [
+          for (var i = 1; i <= 24; i++)
+            m.Padding(
+              padding: const m.EdgeInsets.symmetric(vertical: BullSpacing.sm),
+              child: BullText('Recipient detail $i'),
+            ),
+        ],
+      ),
+    ),
+  ),
+);
+
 CataloguePreview bullGuidanceBlockUseCase() {
   final messageArg = StringArg(
     'Keep your backup somewhere safe.',
@@ -1180,9 +1262,7 @@ m.Widget bullSheetContentUseCase(m.BuildContext context) => _frame(
           body: m.Column(
             crossAxisAlignment: m.CrossAxisAlignment.stretch,
             children: [
-              const m.TextField(
-                decoration: m.InputDecoration(labelText: 'Server address'),
-              ),
+              const BullTextFormField(labelText: 'Server address'),
               for (var i = 1; i <= 12; i++)
                 m.Padding(
                   padding: const m.EdgeInsets.all(BullSpacing.sm),

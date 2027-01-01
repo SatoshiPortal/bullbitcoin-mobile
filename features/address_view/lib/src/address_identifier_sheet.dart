@@ -4,16 +4,12 @@ import 'package:mempool/mempool.dart';
 import 'package:primitives/primitives.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Shows an exact on-chain address without exposing a truncated value to
-/// clipboard, sharing or explorer actions. A null network keeps it local.
+/// Actions for an exact on-chain address. A null network keeps it local.
 abstract final class AddressIdentifierSheet {
-  static Future<void> show(
+  static List<BullValueAction> actions(
     BuildContext context, {
-    required String title,
     required String address,
     required Network? network,
-    required String copyLabel,
-    required String copiedMessage,
     required String shareLabel,
     required String explorerLabel,
     required String failureMessage,
@@ -24,21 +20,18 @@ abstract final class AddressIdentifierSheet {
       network: network,
       failureMessage: failureMessage,
     );
-    return BullIdentifierSheet.show(
-      context,
-      title: title,
-      value: address,
-      copyLabel: copyLabel,
-      copiedMessage: copiedMessage,
-      shareLabel: shareLabel,
-      onShare: shareAction(
-        context,
-        address: address,
-        failureMessage: failureMessage,
+    return [
+      if (onExplorer != null)
+        BullValueAction(label: explorerLabel, onPressed: onExplorer),
+      BullValueAction(
+        label: shareLabel,
+        onPressed: shareAction(
+          context,
+          address: address,
+          failureMessage: failureMessage,
+        ),
       ),
-      explorerLabel: onExplorer == null ? null : explorerLabel,
-      onExplorer: onExplorer,
-    );
+    ];
   }
 
   static VoidCallback shareAction(

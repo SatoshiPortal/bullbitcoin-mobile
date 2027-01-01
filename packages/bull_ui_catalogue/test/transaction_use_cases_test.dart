@@ -7,12 +7,11 @@ import 'package:widgetbook/widgetbook.dart' show runWidgetbook;
 void main() {
   final previews = <String, Type>{
     'bullamounthero/signed-with-status': BullAmountHero,
-    'bulltextlink/themed-status-tones': BullTextLink,
+    'bulltextlink/transaction-id': BullTextLink,
     'bullcopyvalue/copy-on-tap': BullCopyValue,
     'bullfeesheet/invoice-fees': BullFeeSheet,
-    'bullidentifiersheet/full-transaction-identifier': BullIdentifierSheet,
+    'bullvaluesheet/full-transaction-identifier': BullValueSheet,
     'bullnoterow/copy-or-delete-a-note': BullNoteRow,
-    'bullnotesheet/new-empty-note': BullNoteSheet,
     'bullactionstack/primary-and-alternatives': BullActionStack,
     'bullnotice/tinted-warning-and-error': BullNotice,
     'bulldetailsskeleton/waiting-for-details': BullDetailsSkeleton,
@@ -30,9 +29,7 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pump(const Duration(milliseconds: 500));
-      if (type == BullFeeSheet ||
-          type == BullIdentifierSheet ||
-          type == BullNoteSheet) {
+      if (type == BullFeeSheet || type == BullValueSheet) {
         await tester.tap(find.byType(BullButton));
         await tester.pumpAndSettle();
       }

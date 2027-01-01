@@ -49,17 +49,12 @@ class SwapServerEditorContent extends StatelessWidget {
         Semantics(
           header: true,
           namesRoute: true,
+          label: copy.swapServerTitle,
           child: BullText(
-            copy.swapServerTitle,
-            style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
-            color: context.bull.text,
+            copy.swapServerSubtitle,
+            style: context.bullType.label.copyWith(fontWeight: FontWeight.w400),
+            color: context.bull.textMuted,
           ),
-        ),
-        const Gap(8),
-        BullText(
-          copy.swapServerSubtitle,
-          style: context.bullType.label.copyWith(fontWeight: FontWeight.w400),
-          color: context.bull.textMuted,
         ),
         const Gap(16),
         _input(address, hint: defaultHost, label: copy.swapServerTitle),
@@ -79,17 +74,11 @@ class SwapServerEditorContent extends StatelessWidget {
             color: context.bull.textMuted,
           ),
           const Gap(8),
-          _input(
-            username,
-            hint: copy.swapServerBasicAuthUsernameHint,
-            label: copy.swapServerBasicAuthUsernameHint,
-          ),
+          _input(username, label: copy.swapServerBasicAuthUsernameHint),
           const Gap(8),
-          _input(
-            password,
-            hint: copy.swapServerBasicAuthPasswordHint,
+          _ServerPasswordField(
+            field: password,
             label: copy.swapServerBasicAuthPasswordHint,
-            obscure: true,
           ),
         ],
         const Gap(24),
@@ -106,17 +95,53 @@ class SwapServerEditorContent extends StatelessWidget {
 
   Widget _input(
     SwapServerEditorField field, {
-    required String hint,
+    String? hint,
     required String label,
-    bool obscure = false,
   }) => BullInputText(
     value: field.value,
     hint: hint,
-    semanticLabel: label,
+    label: label,
     autocorrect: false,
     enableSuggestions: false,
-    obscure: obscure,
     onChanged: field.onChanged,
+  );
+}
+
+final class _ServerPasswordField extends StatefulWidget {
+  final SwapServerEditorField field;
+  final String label;
+
+  const _ServerPasswordField({required this.field, required this.label});
+
+  @override
+  State<_ServerPasswordField> createState() => _ServerPasswordFieldState();
+}
+
+final class _ServerPasswordFieldState extends State<_ServerPasswordField> {
+  late final _controller = TextEditingController(text: widget.field.value);
+
+  @override
+  void didUpdateWidget(_ServerPasswordField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final value = widget.field.value;
+    if (value != oldWidget.field.value && value != _controller.text) {
+      _controller.text = value;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => BullTextFormField(
+    labelText: widget.label,
+    controller: _controller,
+    obscureText: true,
+    protectValue: true,
+    onChanged: widget.field.onChanged,
   );
 }
 

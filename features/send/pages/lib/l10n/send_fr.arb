@@ -26,6 +26,7 @@
   "broadcastSignedTxPasteHint": "Coller un PSBT ou un HEX de transaction",
   "broadcastSignedTxCameraButton": "Caméra",
   "broadcastSignedTxPushTxButton": "PushTx",
+  "broadcastSignedTxSent": "Envoyé",
   "broadcastSignedTxDoneButton": "Terminé",
   "broadcastSignedTxNfcTitle": "NFC",
   "coreScreensAmountLabel": "Montant",
@@ -71,7 +72,7 @@
   "sendDone": "Terminé",
   "sendSelectedUtxosInsufficient": "Les UTXO sélectionnés ne couvrent pas le montant requis",
   "sendReplaceByFeeActivated": "Remplacement par frais activé",
-  "sendRecipientAddress": "Adresse du destinataire",
+  "sendRecipientAddress": "À l'adresse du destinataire",
   "sendInsufficientBalance": "Solde insuffisant",
   "sendCustomFee": "Frais personnalisés",
   "sendSats": "sats",
@@ -198,7 +199,6 @@
   "walletTypeLiquidAndLightning": "Liquid et Lightning",
   "walletTypeWatchOnly": "Lecture seule",
   "walletTypeWatchSigner": "Signataire externe",
-  "destinationAmountFromQr": "{type} · {amount} sats depuis le QR",
   "sendRecipients": "Destinataires",
   "sendMultipleRecipients": "Plusieurs destinataires",
   "sendAdd": "Ajouter",
@@ -220,7 +220,6 @@
   "sendEstimatedNetworkFee": "Frais réseau estimés",
   "sendTotal": "Total",
   "sendLightningInvoiceAmount": "Facture Lightning · {amount} sats",
-  "sendSilentPaymentAddress": "Adresse de paiement silencieux",
   "sendPsbtRequest": "PSBT",
   "amountEnteredAtRate": "Vous avez saisi {amount} {currency} · cours de {time}",
   "sendWholeBalanceTitle": "Envoyer tout votre solde ?",
@@ -317,5 +316,8 @@
   "silentClearButton": "Effacer",
   "silentScan": "Analyser",
   "sendErrorAmountBelowDust": "Le montant est inférieur au minimum autorisé pour cette transaction.",
-  "transactionDetailLabelTransferFeeWithRate": "Frais d'échange ({rate})"
+  "transactionDetailLabelTransferFeeWithRate": "Frais d'échange ({rate})",
+  "transactionNetworkArk": "Ark",
+  "sendViaNetworkTo": "Via {network} à",
+  "sendAmountViaNetworkTo": "{amount} sats via {network} à"
 }

@@ -38,8 +38,8 @@ void main() {
   ) async {
     await pump(tester, start: null, end: null, onChanged: (_, _) {});
     expect(find.text('Transaction History'), findsOneWidget);
-    expect(find.text('Start date'), findsOneWidget);
-    expect(find.text('End date'), findsOneWidget);
+    expect(find.text('START DATE'), findsOneWidget);
+    expect(find.text('END DATE'), findsOneWidget);
     expect(find.text('Any'), findsNWidgets(2));
     expect(find.bySemanticsLabel('Export CSV'), findsOneWidget);
   });
@@ -53,7 +53,7 @@ void main() {
       locale: const Locale('it'),
     );
     expect(find.text('Cronologia transazioni'), findsOneWidget);
-    expect(find.text('Data inizio'), findsOneWidget);
+    expect(find.text('DATA INIZIO'), findsOneWidget);
     expect(find.text('Qualsiasi'), findsNWidgets(2));
     expect(find.bySemanticsLabel('Esporta CSV'), findsOneWidget);
   });
@@ -69,9 +69,9 @@ void main() {
       end: end,
       onChanged: (start, end) => changes.add((start, end)),
     );
-    await tester.tap(find.text('Start date'));
+    await tester.tap(find.bySemanticsLabel('Start date'));
     await tester.pumpAndSettle();
-    expect(find.text('Start date'), findsNWidgets(2));
+    expect(find.text('Start date'), findsOneWidget);
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     expect(changes, hasLength(1));

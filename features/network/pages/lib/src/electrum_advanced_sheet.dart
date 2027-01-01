@@ -1,7 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'network_server_sheet.dart';
 import '../generated/l10n/network_localizations.dart';
 
 typedef ElectrumAdvancedDraft = ({
@@ -21,9 +20,7 @@ typedef _FieldSpec = ({
   int? max,
 });
 
-/// The Electrum options editor (prototype `st-electrum-adv`): one row per
-/// option with its value on the right. Saving and opening Tor belong to the
-/// caller.
+/// The Electrum options editor. Saving and opening Tor belong to the caller.
 class ElectrumAdvancedSheet extends StatefulWidget {
   final ElectrumAdvancedDraft saved;
   final int stopGapMax;
@@ -49,8 +46,6 @@ class ElectrumAdvancedSheet extends StatefulWidget {
 }
 
 class _ElectrumAdvancedSheetState extends State<ElectrumAdvancedSheet> {
-  static const double _fieldWidth = 84;
-
   final _stopGapNode = FocusNode();
   final _timeoutNode = FocusNode();
   final _retryNode = FocusNode();
@@ -163,106 +158,41 @@ class _ElectrumAdvancedSheetState extends State<ElectrumAdvancedSheet> {
     final error = _checked.contains(controller)
         ? _errorOf(copy, controller.text)
         : null;
-    OutlineInputBorder border(Color color, [double width = 1]) =>
-        OutlineInputBorder(
-          borderRadius: BorderRadius.circular(context.bullShapes.input),
-          borderSide: BorderSide(color: color, width: width),
-        );
-    final idle = error == null ? colors.outline : colors.error;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: BullSpacing.xs),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: ExcludeSemantics(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        copy.label,
-                        style: type.body.copyWith(
-                          color: colors.text,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      if (copy.description case final description?) ...[
-                        const Gap(2),
-                        Text(
-                          description,
-                          style: type.caption.copyWith(color: colors.textMuted),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-              const Gap(BullSpacing.sm),
-              SizedBox(
-                width: _fieldWidth,
-                child: Semantics(
-                  label: copy.label,
-                  hint: copy.description,
-                  child: TextField(
-                    controller: controller,
-                    focusNode: focusNode,
-                    textInputAction: next == null
-                        ? TextInputAction.done
-                        : TextInputAction.next,
-                    keyboardType: TextInputType.number,
-                    style: type.body.copyWith(
-                      color: colors.text,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    decoration: InputDecoration(
-                      fillColor: colors.surfaceBright,
-                      filled: true,
-                      border: border(idle),
-                      enabledBorder: border(idle, error == null ? 1 : 2),
-                      focusedBorder: border(
-                        error == null ? colors.text : colors.error,
-                        2,
-                      ),
-                      constraints: const BoxConstraints(
-                        minHeight: BullSizes.touchTarget,
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: BullSpacing.sm,
-                      ),
-                    ),
-                    onChanged: (_) => setState(() => _checked.add(controller)),
-                    onSubmitted: (_) {
-                      if (next == null) {
-                        _confirm();
-                      } else {
-                        next.requestFocus();
-                      }
-                    },
-                  ),
-                ),
-              ),
-            ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        BullTextFormField(
+          labelText: copy.label,
+          controller: controller,
+          focusNode: focusNode,
+          textInputAction: next == null
+              ? TextInputAction.done
+              : TextInputAction.next,
+          keyboardType: TextInputType.number,
+          errorText: error,
+          style: type.body.copyWith(color: colors.text),
+          onChanged: (_) => setState(() => _checked.add(controller)),
+          onFieldSubmitted: (_) {
+            if (next == null) {
+              _confirm();
+            } else {
+              next.requestFocus();
+            }
+          },
+        ),
+        if (copy.description case final description?) ...[
+          const Gap(BullSpacing.xxs),
+          Text(
+            description,
+            style: type.caption.copyWith(color: colors.textMuted),
           ),
-          if (error != null) ...[
-            const Gap(BullSpacing.xxs),
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                error,
-                style: type.caption.copyWith(color: colors.error),
-              ),
-            ),
-          ],
-          if (warning != null) ...[
-            const Gap(BullSpacing.xs),
-            BullNotice(body: warning, tone: BullNoticeTone.warning),
-          ],
         ],
-      ),
+        if (warning != null) ...[
+          const Gap(BullSpacing.xs),
+          BullNotice(body: warning, tone: BullNoticeTone.warning),
+        ],
+      ],
     );
   }
 
@@ -277,106 +207,84 @@ class _ElectrumAdvancedSheetState extends State<ElectrumAdvancedSheet> {
     final recommended = stopGap == null || stopGap <= 20
         ? 5
         : (4 + (2 * stopGap) / 10 * 2).clamp(5.0, 300.0).round();
-    return SafeArea(
-      child: BullKeyboardActions(
-        doneText: copy.doneButton,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.only(
-            start: BullSpacing.page,
-            end: BullSpacing.page,
-            bottom: BullSpacing.md,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              NetworkServerSheetHeader(
-                title: copy.electrumAdvancedOptions,
-                closeLabel: copy.electrumCloseTooltip,
-                onClose: () => Navigator.of(context).pop(),
-              ),
-              const Gap(BullSpacing.xxs),
-              BullListGroup(
-                children: [
-                  _field(
-                    _stopGapSpec,
-                    _stopGap,
-                    _stopGapNode,
-                    next: _timeoutNode,
-                    warning: stopGap != null && stopGap > 1000
-                        ? copy.electrumStopGapHighWarning
-                        : null,
-                  ),
-                  _field(
-                    _timeoutSpec,
-                    _timeout,
-                    _timeoutNode,
-                    next: _retryNode,
-                    warning:
-                        stopGap != null &&
-                            timeout != null &&
-                            timeout < recommended
-                        ? copy.electrumTimeoutWarning(
-                            '$timeout',
-                            '$recommended',
-                          )
-                        : null,
-                  ),
-                  _field(_retrySpec, _retry, _retryNode),
-                  // One control: the row toggles on a tap anywhere and is
-                  // announced once, as the switch with the row's title.
-                  MergeSemantics(
-                    child: BullListRow(
-                      title: copy.electrumValidateDomain,
-                      density: BullListRowDensity.compact,
-                      padding: const EdgeInsets.symmetric(
-                        vertical: BullSpacing.xxs,
-                      ),
-                      onTap: () =>
-                          setState(() => _validateDomain = !_validateDomain),
-                      trailing: BullSwitch(
-                        value: _validateDomain,
-                        onChanged: (value) =>
-                            setState(() => _validateDomain = value),
-                      ),
-                    ),
-                  ),
-                  if (widget.onTor case final openTor?)
-                    BullListRow(
-                      icon: Icons.vpn_lock,
-                      title: copy.torTitle,
-                      density: BullListRowDensity.compact,
-                      onTap: openTor,
-                    ),
-                ],
-              ),
-              if (widget.error case final error?) ...[
-                const Gap(BullSpacing.xs),
-                Text(
-                  error,
-                  style: context.bullType.caption.copyWith(color: colors.error),
-                ),
-              ],
+    return BullKeyboardActions(
+      doneText: copy.doneButton,
+      child: BullSheetContent(
+        title: copy.electrumAdvancedOptions,
+        close: BullSheetCloseAction(
+          tooltip: copy.electrumCloseTooltip,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        body: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Gap(BullSpacing.xxs),
+            _field(
+              _stopGapSpec,
+              _stopGap,
+              _stopGapNode,
+              next: _timeoutNode,
+              warning: stopGap != null && stopGap > 1000
+                  ? copy.electrumStopGapHighWarning
+                  : null,
+            ),
+            const Gap(BullSpacing.md),
+            _field(
+              _timeoutSpec,
+              _timeout,
+              _timeoutNode,
+              next: _retryNode,
+              warning:
+                  stopGap != null && timeout != null && timeout < recommended
+                  ? copy.electrumTimeoutWarning('$timeout', '$recommended')
+                  : null,
+            ),
+            const Gap(BullSpacing.md),
+            _field(_retrySpec, _retry, _retryNode),
+            const Gap(BullSpacing.md),
+            // One control: the row toggles on a tap anywhere and is
+            // announced once, as the switch with the row's title.
+            BullSwitchField(
+              label: copy.electrumValidateDomain,
+              value: _validateDomain,
+              onChanged: (value) => setState(() => _validateDomain = value),
+            ),
+            if (widget.onTor case final openTor?) ...[
               const Gap(BullSpacing.md),
-              Row(
-                children: [
-                  Expanded(
-                    child: BullButton.secondary(
-                      label: copy.electrumReset,
-                      onPressed: widget.saving ? null : _reset,
-                    ),
-                  ),
-                  const Gap(BullSpacing.xs + 2),
-                  Expanded(
-                    child: BullButton.primary(
-                      label: copy.networkServerSave,
-                      onPressed: widget.saving ? null : _confirm,
-                    ),
-                  ),
-                ],
+              BullListRow(
+                icon: Icons.vpn_lock,
+                title: copy.torTitle,
+                density: BullListRowDensity.compact,
+                onTap: openTor,
               ),
             ],
-          ),
+            if (widget.error case final error?) ...[
+              const Gap(BullSpacing.xs),
+              Text(
+                error,
+                style: context.bullType.caption.copyWith(color: colors.error),
+              ),
+            ],
+          ],
+        ),
+        footerSpacing: BullSpacing.md,
+        footer: Row(
+          children: [
+            Expanded(
+              child: BullButton.secondary(
+                label: copy.electrumReset,
+                onPressed: widget.saving ? null : _reset,
+              ),
+            ),
+            const Gap(BullSpacing.xs + 2),
+            Expanded(
+              child: BullButton.primary(
+                label: copy.networkServerSave,
+                onPressed: widget.saving ? null : _confirm,
+              ),
+            ),
+          ],
         ),
       ),
     );

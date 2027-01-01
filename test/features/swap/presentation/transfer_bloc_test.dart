@@ -541,6 +541,36 @@ void main() {
     expect(bloc.state.inputAmountSat, 1);
   });
 
+  for (final route in [SwapRoute.exchange, SwapRoute.boltz]) {
+    test(
+      '$route refuses an empty external recipient without using an own wallet',
+      () async {
+        when(getSwapRoute.execute).thenAnswer((_) async => route);
+        bloc.emit(
+          TransferState(
+            fromWallet: _liquidWallet().copyWith(
+              balanceSat: BigInt.from(100000),
+            ),
+            toWallet: _destinationWallet(),
+            sendToExternal: true,
+            amount: '10000',
+          ),
+        );
+        bloc.add(const TransferEvent.swapCreated('10000'));
+        await pumpEventQueue();
+        verify(getSwapRoute.execute).called(1);
+        verifyZeroInteractions(getReceiveAddress);
+        verifyZeroInteractions(createLiquidToBitcoin);
+        verifyZeroInteractions(orders);
+        expect(bloc.state.swap, isNull);
+        expect(
+          bloc.state.swapCreationException.toString(),
+          contains('destination_address_required'),
+        );
+      },
+    );
+  }
+
   test('a BIP21 amount replaces the previous Max and fiat intent', () async {
     when(
       () => detectBitcoin.execute(

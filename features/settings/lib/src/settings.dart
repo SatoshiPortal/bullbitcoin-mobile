@@ -56,6 +56,7 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:primitives/primitives.dart';
+import 'package:screen_privacy/screen_privacy.dart';
 import 'package:settings/src/domain/settings_failure.dart';
 import 'package:settings/src/domain/usecases/set_payjoin_enabled_usecase.dart';
 import 'package:settings/src/domain/usecases/watch_payjoin_policy_usecase.dart';
@@ -206,7 +207,9 @@ class Settings {
           settingsRepository: preferences,
         ),
         setScreenCaptureProtectionUsecase: SetScreenCaptureProtectionUsecase(
-          settingsRepository: preferences,
+          preferences: preferences,
+          applyScreenCaptureProtection:
+              ScreenCaptureProtection.instance.setEnabledByUser,
         ),
         loadExchangeTestnetBasicAuthUsecase:
             LoadExchangeTestnetBasicAuthUsecase(exchange: exchange),

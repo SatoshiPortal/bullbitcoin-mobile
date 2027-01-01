@@ -522,6 +522,44 @@ void main() {
       await accessible(tester);
       handle.dispose();
     });
+
+    testWidgets(
+      'restore prompt sheet pins actions in footer with edges aligned to body',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 320);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+        await pump(
+          tester,
+          const BackupMetadataRestorePromptSheet(
+            onLookInDrive: _noop,
+            onLookInICloud: _noop,
+            onChooseFile: _noop,
+            onNotNow: _noop,
+          ),
+        );
+        final primaryButton = find.ancestor(
+          of: find.text('LOOK IN GOOGLE DRIVE'),
+          matching: find.byType(BullButton),
+        );
+        expect(primaryButton, findsOneWidget);
+        expect(
+          find.ancestor(
+            of: primaryButton,
+            matching: find.byType(SingleChildScrollView),
+          ),
+          findsNothing,
+        );
+        final sheetRect = tester.getRect(find.byType(BullBottomSheet));
+        final buttonRect = tester.getRect(primaryButton);
+        expect(buttonRect.left, sheetRect.left + BullSpacing.page);
+        expect(buttonRect.right, sheetRect.right - BullSpacing.page);
+        expect(buttonRect.bottom, lessThanOrEqualTo(sheetRect.bottom));
+      },
+    );
   });
 }
 

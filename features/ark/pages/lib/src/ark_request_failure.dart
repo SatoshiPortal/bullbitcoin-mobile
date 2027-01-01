@@ -7,6 +7,11 @@ import 'ark_l10n.dart' show arkLocalizationsOf;
 sealed class ArkRequestFailure {
   const ArkRequestFailure();
 
+  bool get concernsAmount => switch (this) {
+    ArkRequestRejected() => true,
+    ArkRequestFailed(:final isAmountError) => isAmountError,
+  };
+
   String text(BuildContext context);
 }
 
@@ -21,8 +26,9 @@ final class ArkRequestRejected extends ArkRequestFailure {
 /// A failure the host has already translated.
 final class ArkRequestFailed extends ArkRequestFailure {
   final String message;
+  final bool isAmountError;
 
-  const ArkRequestFailed(this.message);
+  const ArkRequestFailed(this.message, {this.isAmountError = false});
 
   @override
   String text(BuildContext context) => message;

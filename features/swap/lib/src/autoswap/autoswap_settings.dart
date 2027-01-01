@@ -6,6 +6,7 @@ import 'package:swap_feature/src/autoswap/presentation/autoswap_failure_l10n.dar
 import 'package:swap_feature/src/autoswap/presentation/autoswap_settings_cubit.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:swap_pages/swap_pages.dart' show AutoSwapBalanceInput;
 import 'package:bull_ui/bull_ui.dart'
     show
         BullKeyboardActions,
@@ -14,13 +15,12 @@ import 'package:bull_ui/bull_ui.dart'
         BullInfoCard,
         BullInputText,
         BullPickerItem,
+        BullPinnedActions,
         BullShapesX,
-        BullSwitch,
+        BullSwitchField,
         BullText,
         Gap,
-        BullTypographyX,
-        BullWalletBadge,
-        BullWalletBadgeKind;
+        BullTypographyX;
 
 class AutoSwapSettingsContent extends StatefulWidget {
   const AutoSwapSettingsContent({super.key});
@@ -126,8 +126,7 @@ class _AutoSwapSettingsContentState extends State<AutoSwapSettingsContent> {
                                             _WalletSelectionDropdown(),
                                             const Gap(16),
                                             _AlwaysBlockToggle(),
-                                            const Gap(32),
-                                            _SaveButton(),
+                                            const Gap(16),
                                           ],
                                         ),
                                         if (!enabled)
@@ -147,6 +146,7 @@ class _AutoSwapSettingsContentState extends State<AutoSwapSettingsContent> {
                       ),
                     ),
                   ),
+                  if (!loading) BullPinnedActions.bar(actions: _SaveButton()),
                 ],
               ),
             ),
@@ -196,33 +196,12 @@ class _EnabledToggle extends StatelessWidget {
       (AutoSwapSettingsCubit cubit) => cubit.state.enabledToggle,
     );
 
-    return Column(
-      crossAxisAlignment: .start,
-      children: [
-        Row(
-          mainAxisAlignment: .spaceBetween,
-          children: [
-            ExcludeSemantics(
-              child: BullText(
-                context.swapCopyForLocale.autoswapEnableToggleLabel,
-                style: context.bullType.body
-                    .copyWith(fontWeight: FontWeight.w500)
-                    .copyWith(color: context.appColors.text),
-              ),
-            ),
-            BullSwitch(
-              value: enabled,
-              semanticLabel:
-                  context.swapCopyForLocale.autoswapEnableToggleLabel,
-              onChanged: (value) {
-                context.read<AutoSwapSettingsCubit>().onEnabledToggleChanged(
-                  value,
-                );
-              },
-            ),
-          ],
-        ),
-      ],
+    return BullSwitchField(
+      label: context.swapCopyForLocale.autoswapEnableToggleLabel,
+      value: enabled,
+      onChanged: (value) {
+        context.read<AutoSwapSettingsCubit>().onEnabledToggleChanged(value);
+      },
     );
   }
 }
@@ -246,42 +225,17 @@ class _AmountThresholdField extends StatelessWidget {
     return Column(
       crossAxisAlignment: .start,
       children: [
-        BullText(
-          context.swapCopyForLocale.autoswapMaxBalanceLabel,
-          style: context.bullType.body
-              .copyWith(fontWeight: FontWeight.w500)
-              .copyWith(color: context.appColors.text),
-        ),
-        const Gap(8),
         Row(
           children: [
             Expanded(
-              child: BullInputText(
+              child: AutoSwapBalanceInput(
                 value: amountThresholdInput ?? '',
+                label: context.swapCopyForLocale.autoswapMaxBalanceLabel,
                 focusNode: focusNode,
-                onlyNumbers: true,
-                rightIcon: GestureDetector(
-                  onTap: () {
-                    context.read<AutoSwapSettingsCubit>().toggleBitcoinUnit();
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: context.appColors.surface,
-                      borderRadius: BorderRadius.circular(
-                        context.bullShapes.badge,
-                      ),
-                      border: Border.all(color: context.appColors.border),
-                    ),
-                    child: BullText(
-                      bitcoinUnit == BitcoinUnit.btc ? 'BTC' : 'sats',
-                      style: context.bullType.body,
-                    ),
-                  ),
-                ),
+                unit: bitcoinUnit ?? BitcoinUnit.sats,
+                invalid: amountThresholdFailure != null,
+                onToggleUnit: () =>
+                    context.read<AutoSwapSettingsCubit>().toggleBitcoinUnit(),
                 onChanged: (value) {
                   context
                       .read<AutoSwapSettingsCubit>()
@@ -332,42 +286,17 @@ class _TriggerBalanceField extends StatelessWidget {
     return Column(
       crossAxisAlignment: .start,
       children: [
-        BullText(
-          context.swapCopyForLocale.autoswapMaximumBalanceLabel,
-          style: context.bullType.body
-              .copyWith(fontWeight: FontWeight.w500)
-              .copyWith(color: context.appColors.text),
-        ),
-        const Gap(8),
         Row(
           children: [
             Expanded(
-              child: BullInputText(
+              child: AutoSwapBalanceInput(
                 value: triggerBalanceSatsInput ?? '',
+                label: context.swapCopyForLocale.autoswapMaximumBalanceLabel,
                 focusNode: focusNode,
-                onlyNumbers: true,
-                rightIcon: GestureDetector(
-                  onTap: () {
-                    context.read<AutoSwapSettingsCubit>().toggleBitcoinUnit();
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: context.appColors.surface,
-                      borderRadius: BorderRadius.circular(
-                        context.bullShapes.badge,
-                      ),
-                      border: Border.all(color: context.appColors.border),
-                    ),
-                    child: BullText(
-                      bitcoinUnit == BitcoinUnit.btc ? 'BTC' : 'sats',
-                      style: context.bullType.body,
-                    ),
-                  ),
-                ),
+                unit: bitcoinUnit ?? BitcoinUnit.sats,
+                invalid: triggerBalanceFailure != null,
+                onToggleUnit: () =>
+                    context.read<AutoSwapSettingsCubit>().toggleBitcoinUnit(),
                 onChanged: (value) {
                   context.read<AutoSwapSettingsCubit>().onTriggerBalanceChanged(
                     value,
@@ -415,34 +344,16 @@ class _FeeThresholdField extends StatelessWidget {
     return Column(
       crossAxisAlignment: .start,
       children: [
-        BullText(
-          context.swapCopyForLocale.autoswapMaxFeeLabel,
-          style: context.bullType.body
-              .copyWith(fontWeight: FontWeight.w500)
-              .copyWith(color: context.appColors.text),
-        ),
-        const Gap(8),
         Row(
           children: [
             Expanded(
               child: BullInputText(
                 value: feeThresholdInput ?? '',
+                label: context.swapCopyForLocale.autoswapMaxFeeLabel,
                 focusNode: focusNode,
                 onlyNumbers: true,
-                rightIcon: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: context.appColors.surface,
-                    borderRadius: BorderRadius.circular(
-                      context.bullShapes.badge,
-                    ),
-                    border: Border.all(color: context.appColors.border),
-                  ),
-                  child: BullText('%', style: context.bullType.body),
-                ),
+                suffixText: '%',
+                error: feeThresholdFailure?.toTranslated(context),
                 onChanged: (value) {
                   context.read<AutoSwapSettingsCubit>().onFeeThresholdChanged(
                     value,
@@ -452,15 +363,6 @@ class _FeeThresholdField extends StatelessWidget {
             ),
           ],
         ),
-        if (feeThresholdFailure != null) ...[
-          const Gap(8),
-          BullText(
-            feeThresholdFailure.toTranslated(context),
-            style: context.bullType.label
-                .copyWith(fontWeight: FontWeight.w400)
-                .copyWith(color: context.appColors.error),
-          ),
-        ],
         const Gap(4),
         BullText(
           context.swapCopyForLocale.autoswapMaxFeeInfoText,
@@ -480,41 +382,15 @@ class _AlwaysBlockToggle extends StatelessWidget {
       (AutoSwapSettingsCubit cubit) => cubit.state.alwaysBlock,
     );
 
-    return Column(
-      crossAxisAlignment: .start,
-      children: [
-        Row(
-          mainAxisAlignment: .spaceBetween,
-          children: [
-            ExcludeSemantics(
-              child: BullText(
-                context.swapCopyForLocale.autoswapAlwaysBlockLabel,
-                style: context.bullType.body
-                    .copyWith(fontWeight: FontWeight.w500)
-                    .copyWith(color: context.appColors.text),
-              ),
-            ),
-            BullSwitch(
-              value: alwaysBlock,
-              semanticLabel: context.swapCopyForLocale.autoswapAlwaysBlockLabel,
-              onChanged: (value) {
-                context
-                    .read<AutoSwapSettingsCubit>()
-                    .onAlwaysBlockToggleChanged(value);
-              },
-            ),
-          ],
-        ),
-        const Gap(4),
-        BullText(
-          alwaysBlock
-              ? context.swapCopyForLocale.autoswapAlwaysBlockInfoEnabled
-              : context.swapCopyForLocale.autoswapAlwaysBlockInfoDisabled,
-          style: context.bullType.caption.copyWith(
-            color: context.appColors.textMuted,
-          ),
-        ),
-      ],
+    return BullSwitchField(
+      label: context.swapCopyForLocale.autoswapAlwaysBlockLabel,
+      value: alwaysBlock,
+      onChanged: (value) {
+        context.read<AutoSwapSettingsCubit>().onAlwaysBlockToggleChanged(value);
+      },
+      helper: alwaysBlock
+          ? context.swapCopyForLocale.autoswapAlwaysBlockInfoEnabled
+          : context.swapCopyForLocale.autoswapAlwaysBlockInfoDisabled,
     );
   }
 }
@@ -539,37 +415,15 @@ class _WalletSelectionDropdown extends StatelessWidget {
     return Column(
       crossAxisAlignment: .start,
       children: [
-        Row(
-          children: [
-            BullText(
-              context.swapCopyForLocale.autoswapRecipientWalletLabel,
-              style: context.bullType.body
-                  .copyWith(fontWeight: FontWeight.w500)
-                  .copyWith(color: context.appColors.text),
-            ),
-            if (enabled) ...[
-              const Gap(4),
-              BullText(
-                context.swapCopyForLocale.autoswapRecipientWalletRequired,
-                style: context.bullType.body
-                    .copyWith(fontWeight: FontWeight.w500)
-                    .copyWith(color: context.appColors.error),
-              ),
-            ],
-          ],
-        ),
-        const Gap(8),
         BullDropdown<SwapWallet>(
+          label: enabled
+              ? '${context.swapCopyForLocale.autoswapRecipientWalletLabel} ${context.swapCopyForLocale.autoswapRecipientWalletRequired}'
+              : context.swapCopyForLocale.autoswapRecipientWalletLabel,
           items: [
             for (final wallet in availableWallets)
               BullPickerItem(
                 value: wallet,
                 label: wallet.swapWalletLabel(context),
-                leading: BullWalletBadge(
-                  kind: wallet.isLiquid
-                      ? BullWalletBadgeKind.liquid
-                      : BullWalletBadgeKind.bitcoin,
-                ),
               ),
           ],
           value: selectedWallet,

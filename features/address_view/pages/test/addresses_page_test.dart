@@ -4,6 +4,7 @@ import 'package:address_view_pages/address_view_pages.dart'
         AddressesPage,
         AddressesTab,
         AddressViewLocalizations;
+import 'package:bull_ui/bull_ui.dart' show BullThemeX;
 import 'package:bull_ui/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,7 +34,7 @@ void main() {
                 usageLabel: 'Used',
                 indexLabel: 'Index: 0',
                 balanceLabel: 'Balance: ',
-                address: Text('Demo address'),
+                address: 'Demo address',
                 balance: Text('1,000 sats'),
               ),
             ),
@@ -48,7 +49,13 @@ void main() {
         tester.getSemantics(receive),
         isSemantics(label: 'Receive', isButton: true, isSelected: true),
       );
-      expect(find.text('Demo address'), findsOneWidget);
+      final address = find.text('Demo address');
+      expect(address, findsOneWidget);
+      final addressContext = tester.element(address);
+      expect(
+        tester.widget<Text>(address).style?.color,
+        addressContext.bull.primaryText,
+      );
       expect(find.text('1,000 sats'), findsOneWidget);
       expect(find.text('Could not load more addresses'), findsOneWidget);
       await tester.tap(change);

@@ -74,8 +74,10 @@ class SpSettingsPage extends StatelessWidget {
     final colors = context.bull;
     final loc = SilentLocalizations.of(context);
     final delete = onDelete;
-    final minScanValue = loc.silentMinScanAmountValue(
-      bullSatsMagnitude(minScanAmountSat, BitcoinUnit.sats, loc.localeName),
+    final minScanMagnitude = bullSatsMagnitude(
+      minScanAmountSat,
+      BitcoinUnit.sats,
+      loc.localeName,
     );
     return BullPageShell(
       title: loc.silentNetworkName,
@@ -103,8 +105,12 @@ class SpSettingsPage extends StatelessWidget {
                     // A short value as trailing text keeps the title on one line
                     // and the chevron in line with the other rows; `value` would
                     // take half the row.
-                    trailing: Text(
-                      minScanValue,
+                    trailing: BullAmountText(
+                      amount: minScanMagnitude,
+                      unit: BitcoinUnit.sats.code,
+                      semanticsLabel: loc.silentMinScanAmountValue(
+                        minScanMagnitude,
+                      ),
                       style: context.bullType.label.copyWith(
                         color: colors.text,
                         fontWeight: FontWeight.w500,
@@ -183,7 +189,6 @@ class SpSettingsPage extends StatelessWidget {
           : BullTextLink(
               text: loc.silentDeleteWalletEntry,
               onTap: delete,
-              tone: BullStatusTone.error,
               textAlign: TextAlign.center,
               bold: true,
             ),
@@ -229,56 +234,31 @@ class _SpMinScanAmountSheetState extends State<SpMinScanAmountSheet> {
         parsed != null &&
         parsed != widget.initialAmount &&
         widget.isValid(parsed);
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-        BullSpacing.page,
-        BullSpacing.xs,
-        BullSpacing.page,
-        BullSpacing.lg,
-      ),
-      child: Column(
+    return BullSheetContent(
+      title: widget.title,
+      body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Semantics(
-            header: true,
-            child: Text(
-              widget.title,
-              style: type.sheetTitle.copyWith(color: colors.text),
-            ),
-          ),
-          const Gap(BullSpacing.md),
-          Row(
-            children: [
-              Expanded(
-                child: Semantics(
-                  label: widget.title,
-                  child: BullInputText(
-                    value: _text,
-                    digitsOnly: true,
-                    maxLines: 1,
-                    onChanged: (value) => setState(() => _text = value),
-                  ),
-                ),
-              ),
-              const Gap(BullSpacing.sm),
-              Text(
-                widget.unitLabel,
-                style: type.caption.copyWith(color: colors.textMuted),
-              ),
-            ],
+          BullInputText(
+            label: widget.title,
+            value: _text,
+            digitsOnly: true,
+            maxLines: 1,
+            suffixText: widget.unitLabel,
+            onChanged: (value) => setState(() => _text = value),
           ),
           for (final note in widget.notes) ...[
             const Gap(BullSpacing.xs),
             Text(note, style: type.caption.copyWith(color: colors.textMuted)),
           ],
-          const Gap(BullSpacing.md),
-          BullButton.primary(
-            label: widget.saveLabel,
-            uppercase: true,
-            onPressed: canSave ? () => widget.onSave(parsed) : null,
-          ),
         ],
+      ),
+      footerSpacing: BullSpacing.md,
+      footer: BullButton.primary(
+        label: widget.saveLabel,
+        uppercase: true,
+        onPressed: canSave ? () => widget.onSave(parsed) : null,
       ),
     );
   }

@@ -312,4 +312,55 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(labels.limitOrderStatusActive), findsOneWidget);
   });
+
+  testWidgets('list page pins Create New and Cancel All in the shell footer', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final bloc = LimitOrdersListBloc(
+      calls: (
+        listCached: () async => Ok([limitOrder()]),
+        listAuthorized: () async => ReadGot(limitSnapshot([limitOrder()])),
+        cancelAll: () async => throw StateError('Unexpected cancel all'),
+      ),
+      notifications: const Stream.empty(),
+    );
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(
+      BlocProvider.value(
+        value: bloc,
+        child: MaterialApp(
+          theme: ThemeData(extensions: testBullExtensions),
+          localizationsDelegates: ExchangeLocalizations.localizationsDelegates,
+          supportedLocales: ExchangeLocalizations.supportedLocales,
+          home: const Scaffold(body: LimitOrdersDashboardCard()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final labels = ExchangeLocalizations.of(
+      tester.element(find.byType(LimitOrdersDashboardCard)),
+    );
+    await tester.tap(find.text(labels.limitOrdersTitle));
+    await tester.pumpAndSettle();
+
+    final createNew = find.text(labels.limitOrdersCreateNew.toUpperCase());
+    final cancelAll = find.bySemanticsLabel(
+      RegExp('^${labels.limitOrdersCancelAll}\$', caseSensitive: false),
+    );
+    expect(createNew, findsOneWidget);
+    expect(cancelAll, findsOneWidget);
+    expect(tester.getBottomLeft(createNew).dy, greaterThan(540));
+    expect(
+      tester.getBottomLeft(cancelAll).dy,
+      lessThan(tester.getTopLeft(createNew).dy),
+    );
+  });
 }

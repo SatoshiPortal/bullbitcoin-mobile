@@ -1,5 +1,6 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 import 'ark_l10n.dart' show arkLocalizationsOf;
 
@@ -31,6 +32,31 @@ String arkObservedSatsText(
   return arkSatsText(context, sats);
 }
 
+/// A standalone observed sats value rendered with [BullAmountText] when known
+/// and visible, or plain [Text] when hidden or unknown.
+Widget arkObservedSatsWidget(
+  BuildContext context,
+  BigInt? sats, {
+  required bool hidden,
+  required TextStyle style,
+  TextAlign? textAlign,
+}) {
+  if (hidden || sats == null) {
+    return Text(
+      arkObservedSatsText(context, sats, hidden: hidden),
+      style: style,
+      textAlign: textAlign,
+    );
+  }
+  return BullAmountText(
+    amount: arkSatsMagnitude(context, sats),
+    unit: BitcoinUnit.sats.code,
+    style: style,
+    textAlign: textAlign,
+    semanticsLabel: arkSatsText(context, sats),
+  );
+}
+
 /// A reviewed amount with its sign: hidden by the privacy setting, and never
 /// signed when it is zero.
 String arkSignedSatsText(
@@ -43,5 +69,30 @@ String arkSignedSatsText(
   return bullSignedAmount(
     arkSatsText(context, sats),
     sats == BigInt.zero ? BullAmountSign.none : sign,
+  );
+}
+
+Widget arkDebitValue(
+  BuildContext context,
+  BigInt sats, {
+  required bool hidden,
+  TextStyle? style,
+}) {
+  final label = arkSignedSatsText(
+    context,
+    sats,
+    BullAmountSign.debit,
+    hidden: hidden,
+  );
+  if (hidden) return Text(label, style: style, textAlign: TextAlign.end);
+  return BullAmountText(
+    amount: bullSignedAmount(
+      arkSatsMagnitude(context, sats),
+      sats == BigInt.zero ? BullAmountSign.none : BullAmountSign.debit,
+    ),
+    unit: BitcoinUnit.sats.code,
+    semanticsLabel: label,
+    style: style,
+    textAlign: TextAlign.end,
   );
 }

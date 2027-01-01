@@ -113,7 +113,13 @@ final class SellContext {
 
   AmountContext get amountContext => AmountContext(
     kycGroups: summary.kycGroups,
-    balances: const {},
+    balances: {
+      for (final balance in summary.balances)
+        if (ExchangeCatalog.parse(balance.currencyCode) case KnownCurrency(
+          :final market,
+        ))
+          market.currency: balance.amount,
+    },
     limits: limits,
   );
 

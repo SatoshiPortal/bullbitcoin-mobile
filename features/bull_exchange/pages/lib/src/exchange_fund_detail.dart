@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import '../generated/l10n/exchange_localizations.dart';
 
 /// One detail to copy into the user's bank (prototype `ex-sepa`): its step
-/// [number], what it is, its value, copied by a tap.
+/// [number], what it is, and its value, copied by a long press.
 class FundExchangeDetail extends StatelessWidget {
   const FundExchangeDetail({
     super.key,
@@ -62,7 +62,9 @@ class FundExchangeDetail extends StatelessWidget {
                 if (value != null)
                   BullCopyValue(
                     value: value,
-                    semanticsLabel: '$label: $value',
+                    copyLabel: ExchangeLocalizations.of(context)
+                        .copyDialogButton,
+                    semanticsLabel: label,
                     copiedMessage: ExchangeLocalizations.of(context)
                         .copiedToClipboard,
                   )

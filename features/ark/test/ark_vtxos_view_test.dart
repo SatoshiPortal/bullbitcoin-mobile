@@ -4,8 +4,8 @@ import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
         BullDetailsTable,
-        BullIdentifierSheet,
-        BullTextLink,
+        BullValueSheet,
+        BullValueLink,
         BullDetailsTableItem,
         BullInfoBar,
         BullTopBar,
@@ -133,7 +133,7 @@ void main() {
     );
     expect(find.textContaining('Total in Ark'), findsOneWidget);
     // The expired VTXO is not counted as funds in Ark.
-    expect(find.text('3,300 sats'), findsOneWidget);
+    expect(find.text('3,300 SATS', findRichText: true), findsOneWidget);
     expect(
       find.textContaining('3 VTXOs · Next expiry in ~3 days'),
       findsOneWidget,
@@ -159,7 +159,8 @@ void main() {
       ),
       [],
     );
-    expect(find.text('2,000 sats'), findsNWidgets(2));
+    expect(find.text('2,000 SATS', findRichText: true), findsNWidgets(2));
+    expect(find.text('19,670 SATS', findRichText: true), findsNothing);
     expect(find.text('19,670 sats'), findsNothing);
     expect(
       find.textContaining('1 VTXO · Next expiry in ~13 days'),
@@ -207,7 +208,7 @@ void main() {
       [],
     );
     expect(find.text('Unavailable'), findsOneWidget);
-    expect(find.text('1,234 sats'), findsNWidgets(2));
+    expect(find.text('1,234 SATS', findRichText: true), findsNWidgets(2));
   });
 
   testWidgets('filters classify against the renewal threshold', (tester) async {
@@ -287,7 +288,7 @@ void main() {
     expect(details(tester), containsPair('Expires', 'Block 500'));
     expect(details(tester), containsPair('Blocks left', '400 (~3 days)'));
     expect(details(tester).keys, isNot(contains('Created')));
-    expect(details(tester), containsPair('VTXO ID', 'a3f9c2e8…71e0:1'));
+    expect(details(tester), containsPair('VTXO ID', id));
     expect(details(tester), containsPair('Anchor point', 'actual-anchor'));
     final idRow = tester
         .widgetList<BullDetailsTableItem>(
@@ -297,7 +298,7 @@ void main() {
           ),
         )
         .singleWhere((item) => item.label == 'VTXO ID');
-    expect((idRow.displayWidget as BullTextLink).text, 'a3f9c2e8…71e0:1');
+    expect((idRow.displayWidget as BullValueLink).value, id);
     expect(
       find.text(
         'Less than 1008 blocks left. Renew now so this VTXO does not expire.',
@@ -333,19 +334,13 @@ void main() {
       await paint(tester, view(values: [coin(id)]), []);
 
       await open(tester, id);
-      await tester.tap(find.bySemanticsLabel('VTXO ID: a3f9c2e8…71e0:1'));
+      await tester.tap(find.bySemanticsLabel('VTXO ID, $id'));
       await tester.pumpAndSettle();
-      final sheet = tester.widget<BullIdentifierSheet>(
-        find.byType(BullIdentifierSheet),
-      );
+      final sheet = tester.widget<BullValueSheet>(find.byType(BullValueSheet));
       expect(sheet.value, id);
       expect(sheet.copyLabel, 'Copy');
-      expect(sheet.onShare, isNotNull);
-      await tester.tap(
-        find.byWidgetPredicate(
-          (widget) => widget is BullButton && widget.label == 'Copy',
-        ),
-      );
+      expect(sheet.actions.map((action) => action.label), contains('Share'));
+      await tester.tap(find.text('Copy'));
       expect(clipboard, [id]);
       await tester.pump(const Duration(seconds: 4));
     },
@@ -359,15 +354,15 @@ void main() {
     await paint(tester, view(values: [coin(id, anchor: anchor)]), []);
 
     await open(tester, id);
-    await tester.tap(find.text('a3f9c2e8…71e0:1'));
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) => widget is BullValueLink && widget.value == anchor,
+      ),
+    );
     await tester.pumpAndSettle();
 
-    final sheet = tester.widget<BullIdentifierSheet>(
-      find.byType(BullIdentifierSheet),
-    );
+    final sheet = tester.widget<BullValueSheet>(find.byType(BullValueSheet));
     expect(sheet.value, anchor);
-    expect(sheet.onExplorer, isNull);
-    expect(sheet.explorerLabel, isNull);
     expect(find.text('View in explorer'), findsNothing);
   });
 
@@ -661,7 +656,7 @@ void main() {
     expect(find.text('Unavailable'), findsNothing);
     expect(find.byType(BullInfoBar), findsNothing);
     expect(find.text('Locked'), findsOneWidget);
-    expect(find.text('2,468 sats'), findsOneWidget);
+    expect(find.text('2,468 SATS', findRichText: true), findsOneWidget);
   });
 
   testWidgets('the empty state sits in the middle of the space under filters', (

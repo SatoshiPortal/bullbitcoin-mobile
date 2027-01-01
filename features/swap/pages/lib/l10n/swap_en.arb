@@ -606,6 +606,10 @@
   "@transactionNetworkLiquid": {
     "description": "Label for Liquid network transactions"
   },
+  "transactionNetworkArk": "Ark",
+  "@transactionNetworkArk": {
+    "description": "Label for Ark network transactions"
+  },
   "transactionStatusSwapExpired": "Swap Expired",
   "@transactionStatusSwapExpired": {
     "description": "Status label for expired swaps"

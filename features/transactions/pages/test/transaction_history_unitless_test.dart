@@ -102,7 +102,7 @@ void main() {
   testWidgets('without a fiat quote the row keeps its unit', (tester) async {
     await tester.pumpWidget(_host(sats: 250000));
 
-    expect(find.text('-250,000 sats'), findsOneWidget);
+    expect(find.text('-250,000 SATS', findRichText: true), findsOneWidget);
     expect(find.text('12.34'), findsNothing);
   });
 }

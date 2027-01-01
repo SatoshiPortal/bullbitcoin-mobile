@@ -32,7 +32,7 @@ void main() {
 
   late _MockBumpFeeUsecase bumpFee;
 
-  Future<ReplaceByFeeCubit> buildCubit() async {
+  Future<ReplaceByFeeCubit> buildCubit({FeeOptions? fees}) async {
     when(
       () => bumpFee.verifyOriginalTransaction(
         walletId: any(named: 'walletId'),
@@ -41,7 +41,7 @@ void main() {
       ),
     ).thenAnswer((_) async => const Ok(null));
     when(() => bumpFee.getNetworkFees(_tx().network))
-        .thenAnswer((_) async => Ok(_fees()));
+        .thenAnswer((_) async => Ok(fees ?? _fees()));
     final cubit = ReplaceByFeeCubit(
       originalTransaction: _tx(),
       bumpFeeUsecase: bumpFee,
@@ -132,9 +132,39 @@ void main() {
       expect(displayed, '2.45');
       expect(reparsed, greaterThanOrEqualTo(minimum));
     });
+
+    test('rounds up above the live relay floor when it is higher', () async {
+      const relayFloor = RelativeFee(1001);
+      final cubit = await buildCubit(
+        fees: _fees().copyWith(minRelay: relayFloor),
+      );
+      final rate = cubit.state.newFeeRate?.feeRate;
+      expect(rate, const RelativeFee(1003));
+      final displayed = rate?.satPerVbyte.toStringAsFixed(2);
+      expect(displayed, '4.01');
+      expect(_tx().feeFloorSatPerKwu(relayFloor), relayFloor.satPerKwu);
+      await cubit.close();
+    });
   });
 
   group('ReplaceByFeeCubit — below-floor selection gate', () {
+    test('broadcast rejects a preset below the replacement floor', () async {
+      final cubit = await buildCubit();
+      cubit.onChangeFee(
+        const FeeEntity(type: FeeType.fastest, feeRate: RelativeFee(25)),
+      );
+      await cubit.broadcast();
+      expect(cubit.state.failure, isA<ReplaceByFeeFeeRateTooLowFailure>());
+      verifyNever(
+        () => bumpFee.execute(
+          walletId: any(named: 'walletId'),
+          txid: any(named: 'txid'),
+          newFeeRate: any(named: 'newFeeRate'),
+          network: BitcoinNetwork.mainnet,
+        ),
+      );
+    });
+
     test('broadcast refuses while the custom field is below floor', () async {
       final cubit = await buildCubit();
       // newFeeRate is seeded above floor by init(); the user then types a
@@ -159,7 +189,7 @@ void main() {
       cubit.markCustomFeeBelowFloor();
       // Re-typing a valid above-floor rate (or tapping Fastest) re-commits.
       cubit.onChangeFee(
-        const FeeEntity(type: FeeType.custom, feeRate: RelativeFee(500)),
+        const FeeEntity(type: FeeType.custom, feeRate: RelativeFee(1000)),
       );
       expect(cubit.state.customFeeBelowFloor, isFalse);
 

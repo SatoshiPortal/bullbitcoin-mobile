@@ -31,7 +31,6 @@ void main() {
                   child: BullAmountInput(
                     canonicalUnit: BitcoinUnit.sats,
                     amountController: canonical,
-                    framed: true,
                   ),
                 ),
               ),
@@ -131,13 +130,18 @@ void main() {
         final target = tester.getRect(find.byType(TextField));
         expect(target.width, greaterThanOrEqualTo(48));
         expect(target.height, greaterThanOrEqualTo(48));
+        expect(find.bySemanticsLabel('Amount'), findsNothing);
+        final editorSemantics = tester
+            .getSemantics(find.byType(EditableText))
+            .getSemanticsData();
+        expect(editorSemantics.label, 'Amount sats\n0');
         await tester.tapAt(Offset(target.left + 1, target.center.dy));
         await tester.pump();
         expect(focus.hasFocus, isTrue);
         expect(tester, meetsGuideline(androidTapTargetGuideline));
         await tester.enterText(find.byType(TextField), '1');
         await tester.pump();
-        await tester.tap(find.text('sats'));
+        await tester.tap(find.text('SATS'));
         await tester.pump();
         expect(canonical.text, '1');
         expect(find.text('BTC'), findsOneWidget);

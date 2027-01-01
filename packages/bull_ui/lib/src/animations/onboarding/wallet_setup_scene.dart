@@ -1,290 +1,335 @@
 part of '../payment_scenes.dart';
 
-void _section(Canvas c, List<Offset> quad, Color ink, double elapsed) {
-  for (var i = 1; i <= 6; i++) {
-    final t = i / 7;
-    final start = Offset.lerp(quad[0], quad[3], t) ?? quad[0];
-    final end = Offset.lerp(quad[1], quad[2], t) ?? quad[1];
-    _trace(
-      c,
-      [start, end],
-      _out(_progress(elapsed, (i - 1) * .035, (i - 1) * .035 + .17)),
-      ink,
-      1,
-    );
+/// When each part of a wallet setup starts to move. The app reports its steps
+/// in bursts; each part still waits for the one before it.
+final class WalletSetupBeats {
+  final _starts = <String, double>{};
+  double _free = double.negativeInfinity;
+
+  void observe(
+    BullWalletSetupScene scene,
+    double time, {
+    required bool finished,
+  }) {
+    if (!scene.secret) {
+      _starts.clear();
+      _free = double.negativeInfinity;
+      return;
+    }
+    void beat(String key, double length) {
+      final start = _starts.putIfAbsent(key, () => math.max(time, _free));
+      _free = math.max(_free, start + length);
+    }
+
+    beat('secret', .45);
+    for (final (i, account) in scene.accounts.indexed) {
+      if (account.state.available) {
+        final count = scene.accounts.length;
+        beat(
+          'ready ${account.id}',
+          _pieceStart(_firstPiece(i + 1, count)) -
+              _pieceStart(_firstPiece(i, count)) +
+              // The success lands with the last piece.
+              (i == count - 1 ? _pieceTravel - setupImpactAt : 0),
+        );
+      }
+    }
+    if (scene.backup == BullSetupBackupState.active ||
+        scene.backup == BullSetupBackupState.done) {
+      beat('last piece', setupImpactAt);
+      beat('light backup', .1);
+    }
+    if (scene.backup == BullSetupBackupState.done) beat('ready backup', 0);
+    if (finished) beat('end', 0);
   }
+
+  double since(String key, double time) => time - (_starts[key] ?? time);
 }
 
-Offset _iso(double x, double y, double z) =>
-    Offset(168 + .8660254 * (y - x), 362 + .5 * (x + y) - z);
+/// The pieces of the cube, three to an edge, in the order it is built: from the
+/// floor up, and from the back to the front.
+final _cubePieces = [
+  for (final z in const [-1, 0, 1])
+    for (var reach = -2; reach <= 2; reach++)
+      for (final x in const [1, 0, -1])
+        if ((reach - x).abs() <= 1) (x, reach - x, z),
+];
 
+/// How long the pieces take to leave, slowly and then faster, and to arrive.
+const _piecesLeave = 1.6, _pieceTravel = .5;
+
+double _pieceStart(int index) =>
+    _piecesLeave *
+    (1 - math.pow(1 - index / _cubePieces.length, 1.6).toDouble());
+
+/// The first of the pieces that belong to account [index] of [count].
+int _firstPiece(int index, int count) =>
+    (index * _cubePieces.length / count).ceil();
+
+const _cubeCorners = [
+  (-1, -1, -1),
+  (1, -1, -1),
+  (-1, 1, -1),
+  (1, 1, -1),
+  (-1, -1, 1),
+  (1, -1, 1),
+  (-1, 1, 1),
+  (1, 1, 1),
+];
+
+/// The wallet as a cube held inside a larger one, built like the arch of the
+/// app setup: its pieces appear along the edges of the outer cube, gray, and
+/// fly in one by one to turn white in their place. The accounts share the
+/// pieces, however many there are, and none is named. The backup check closes
+/// the outer cube.
 void _walletSetup(
   Canvas c,
   BullPaymentPhase phase,
   double e,
   double time,
   PaymentAnimationPalette p,
-  _Steps s,
   BullWalletSetupScene d,
   double tilt,
-  BullSetupScene? previous,
+  WalletSetupBeats? beats,
 ) {
-  final prior = previous is BullWalletSetupScene ? previous : null;
-  final moving =
-      !_still &&
-      phase != BullPaymentPhase.success &&
-      !d.fault &&
-      s.currentState != BullPaymentStepState.held;
-  final entry = moving ? _out(time / .6) : 1.0;
-  final structure = _alpha(p.foreground, .7);
-  Offset wall(int side, double u, double z) =>
-      (side == 0 ? _iso(u, 0, z) : _iso(0, u, z)).translate(-3 * tilt, 0);
-  Offset solid(double x, double y, double z) =>
-      _iso(x, y, z).translate(5 * tilt, -7);
-  final origin = wall(0, 0, 0);
+  const outer = 82.0, inner = 37.0;
   final terminal = phase == BullPaymentPhase.success;
-  final newlyReady =
-      d.wallet && prior != null && !prior.wallet && moving && !terminal;
-  final post = newlyReady ? _ease(_progress(e, 0, .42)) : 1.0;
-  for (var side = 0; side < 2; side++) {
-    _trace(
-      c,
-      [wall(side, 0, 176), wall(side, 124, 176), wall(side, 124, 0)],
-      entry,
-      _alpha(p.foreground, .2),
-      1,
-    );
-    _trace(
-      c,
-      [origin, wall(side, 124, 0)],
-      entry,
-      d.wallet ? structure : _alpha(p.gray, .7),
-      1.4,
-    );
-    for (var u = 12.0; u <= 124 * entry; u += 12) {
-      _line(
+  double since(String key) => beats?.since(key, time) ?? settledSceneElapsed;
+  final entry = _still ? 1.0 : _out(time / .6);
+  final lit = terminal
+      ? _ease(_progress(e, setupImpactAt - .1, setupImpactAt + .1))
+      : 0.0;
+  // The two cubes drift against each other, and come to rest at the end.
+  final drift = _still
+      ? 0.0
+      : math.sin(time * 1.1) *
+            (terminal ? 1 - _ease(_progress(e, 0, setupImpactAt + .3)) : 1);
+  Offset at(double x, double y, double z, double turn) {
+    const pitch = .44, distance = 640.0;
+    final yaw = .93 + turn + tilt * .05;
+    final across = x * math.cos(yaw) - y * math.sin(yaw);
+    final along = x * math.sin(yaw) + y * math.cos(yaw);
+    final near = along * math.cos(pitch) + z * math.sin(pitch);
+    final down = along * math.sin(pitch) - z * math.cos(pitch);
+    return const Offset(168, 316) +
+        Offset(across, down) * (distance / (distance - near));
+  }
+
+  Offset shell((int, int, int) k, [double size = outer]) =>
+      at(k.$1 * size, k.$2 * size, k.$3 * size, -.07 * drift);
+  Offset core(double x, double y, double z) => at(x, y, z, .11 * drift);
+
+  final backup = d.backup;
+  final backupAge =
+      backup == BullSetupBackupState.active ||
+          backup == BullSetupBackupState.done
+      ? since('light backup')
+      : -1.0;
+  final sealed = backup == BullSetupBackupState.done
+      ? _ease(_progress(since('ready backup'), 0, .3))
+      : 0.0;
+
+  void shellEdge(
+    (int, int, int) from,
+    (int, int, int) to,
+    double weight, {
+    // In front of the finished cube.
+    bool faint = false,
+  }) {
+    final line = [shell(from), shell(to)];
+    final middle = Offset.lerp(line[0], line[1], .5) ?? line[0];
+    final half = [
+      for (final end in line) [middle, end],
+    ];
+    final ink = backup == BullSetupBackupState.failed
+        ? p.failure
+        : _mix(
+            _alpha(p.foreground, weight + (faint ? .1 : .5) * sealed),
+            _alpha(p.success, faint ? .25 : .8),
+            lit,
+          );
+    for (final part in half) {
+      _trace(c, part, entry, ink, 1.2 + .4 * sealed);
+    }
+    if (backupAge > 0 && sealed < 1) {
+      final length = _length(line);
+      _dashed(
         c,
-        [wall(side, u, 0), wall(side, u, u % 24 == 0 ? 6 : 3)],
-        _alpha(p.gray, .6),
-        1,
+        line,
+        _still ? 0 : (time * 30) % 12 - 12,
+        length,
+        _alpha(p.foreground, .8 * (1 - sealed)),
+        1.4,
+        5,
+        7,
       );
     }
   }
-  _trace(c, [origin, wall(0, 0, 176)], entry, p.gray, 1.3);
-  if (d.wallet) _trace(c, [origin, wall(0, 0, 176)], post, p.foreground, 1.6);
-  for (var z = 16.0; z < 176 * entry; z += 16) {
-    _line(
-      c,
-      [wall(0, 4, z), wall(0, 0, z), wall(1, 4, z)],
-      _alpha(p.gray, .55),
-      1,
-    );
-  }
-  final crowded =
-      d.accounts.length > 2 || d.accounts.any((a) => a.label.length > 10);
-  for (final (i, account) in d.accounts.indexed) {
-    final side = i % 2;
-    final state = account.state;
-    final before = prior?.accounts
-        .where((a) => a.id == account.id)
-        .firstOrNull
-        ?.state;
-    final ready = state == BullSetupAccountState.ready,
-        creating = state == BullSetupAccountState.creating;
-    final failed = state == BullSetupAccountState.failed;
-    final accent = account.accent.resolve(p);
-    final tier = i ~/ 2;
-    final z = d.accounts.length > 2 ? 145.0 - tier * 71 : 134.0;
-    final h = d.accounts.length > 2 ? 27.0 : 36.0;
-    final view = [
-      wall(side, 82, z + h),
-      wall(side, 60.8, z),
-      wall(side, 82, z - h),
-      wall(side, 103.2, z),
-    ];
-    final top = view[0], bottom = view[2];
-    // Rays leave the near silhouette, never the interior of the sealed solid.
-    final sourceTop = solid(60, 60, 162), sourceBottom = solid(104, 104, 118);
-    if (!failed && (creating || ready) && d.secret) {
-      for (final ray in [
-        [sourceTop, top],
-        [sourceBottom, bottom],
+
+  void shellEdges({required bool back}) {
+    for (final from in _cubeCorners) {
+      for (final to in [
+        (1, from.$2, from.$3),
+        (from.$1, 1, from.$3),
+        (from.$1, from.$2, 1),
       ]) {
-        final distance = _length(ray);
-        const offset = 0.0;
-        for (var start = -offset; start < distance; start += creating ? 7 : 5) {
-          final end = math.min(distance, start + (creating ? 4 : 1));
-          if (end > 0) {
-            _line(
-              c,
-              [_point(ray, math.max(0, start)), _point(ray, end)],
-              _alpha(accent, creating ? 0.85 : .38),
-              1,
-            );
-          }
+        if (to == from) continue;
+        final behind = from == (-1, -1, -1);
+        final before = to == (1, 1, 1);
+        if (behind == back) {
+          shellEdge(from, to, behind || before ? .2 : .5, faint: before);
         }
       }
     }
-    final outline = [...view, top];
-    if (state == BullSetupAccountState.absent) {
-      _dashed(c, outline, 0, _length(outline), _alpha(p.gray, .48), 1, 1, 4);
-    } else {
-      _face(c, view, p.background);
-      final age = ready && before == BullSetupAccountState.creating && moving
-          ? e
-          : 3.0;
+  }
+
+  final secretAge = d.secret ? since('secret') : -1.0;
+  final accounts = d.accounts;
+  final size =
+      inner *
+      (terminal
+          ? 1 +
+                .08 *
+                    math.sin(
+                      math.pi *
+                          _progress(e, setupImpactAt - .05, setupImpactAt + .3),
+                    )
+          : 1);
+  final edge = size * 2 / 3;
+  const wait = outer - inner / 3;
+  final pieces =
+      <
+        ({
+          (double, double, double) at,
+          double shown,
+          double home,
+          double age,
+          bool failed,
+        })
+      >[];
+  if (d.secret && accounts.isNotEmpty) {
+    for (final (i, k) in _cubePieces.indexed) {
+      final at = i * accounts.length ~/ _cubePieces.length;
+      final owner = accounts[at];
+      final failed = owner.state == BullSetupAccountState.failed;
+      final age =
+          (owner.state.available ? since('ready ${owner.id}') : 0.0) -
+          (_pieceStart(i) - _pieceStart(_firstPiece(at, accounts.length)));
+      final home = owner.state.available
+          ? _progress(age, 0, _pieceTravel)
+          : 0.0;
+      // The middle of a side has no edge of its own: it borrows the nearest
+      // one, and appears there as it leaves.
+      final middle = k.$1.abs() + k.$2.abs() + k.$3.abs() < 2;
+      final from = middle
+          ? (k.$1 == 0 ? 1 : k.$1, k.$2 == 0 && k.$1 == 0 ? 1 : k.$2, k.$3)
+          : k;
+      final shown = middle
+          ? owner.state.available
+                ? _progress(age, 0, .15)
+                : 0.0
+          : _progress(secretAge, .05 + i * .009, .25 + i * .009);
+      final way = _ease(home);
+      pieces.add((
+        at: (
+          _lerp(from.$1 * wait, k.$1 * edge, way),
+          _lerp(from.$2 * wait, k.$2 * edge, way),
+          _lerp(from.$3 * wait, k.$3 * edge, way),
+        ),
+        shown: shown,
+        home: home,
+        age: home < 1 ? -1 : age - _pieceTravel,
+        failed: failed,
+      ));
+    }
+    // Back to front.
+    double depth((double, double, double) at) => at.$1 + at.$2 + at.$3;
+    pieces.sort((a, b) => depth(a.at).compareTo(depth(b.at)));
+  }
+
+  void tie((int, int, int) k) {
+    final reach = _ease(_progress(secretAge, .15, .45));
+    if (reach == 0) return;
+    _trace(
+      c,
+      [core(k.$1 * inner, k.$2 * inner, k.$3 * inner), shell(k)],
+      reach,
+      _mix(_alpha(p.gray, .45), _alpha(p.success, .5), lit),
+      1,
+    );
+  }
+
+  shellEdges(back: true);
+  for (final k in _cubeCorners) {
+    if (k != (1, 1, 1)) tie(k);
+  }
+
+  if (d.secretState == BullSetupSecretState.ghost ||
+      d.secretState == BullSetupSecretState.failed) {
+    final ink = d.secretState == BullSetupSecretState.failed
+        ? p.failure
+        : _alpha(p.foreground, .6);
+    for (final from in _cubeCorners) {
+      for (final to in [
+        (1, from.$2, from.$3),
+        (from.$1, 1, from.$3),
+        (from.$1, from.$2, 1),
+      ]) {
+        if (to == from) continue;
+        _dash(c, [
+          core(from.$1 * inner, from.$2 * inner, from.$3 * inner),
+          core(to.$1 * inner, to.$2 * inner, to.$3 * inner),
+        ], ink);
+      }
+    }
+  }
+
+  for (final piece in pieces) {
+    if (piece.shown == 0) continue;
+    final half = edge / 2 * _out(piece.shown);
+    final (x, y, z) = piece.at;
+    // A waiting piece moves with the outer cube, a set one with the inner.
+    final turn = _lerp(-.07, .11, _ease(piece.home)) * drift;
+    Offset v(int i, int j, int l) =>
+        at(x + i * half, y + j * half, z + l * half, turn);
+    // Gray on its way, white once it is set.
+    final white = _ease(_progress(piece.home, .75, 1));
+    final body = _mix(p.gray, _mix(p.foreground, p.success, lit), white);
+    for (final (face, light) in [
+      ([v(-1, -1, 1), v(1, -1, 1), v(1, 1, 1), v(-1, 1, 1)], 1.0),
+      ([v(-1, 1, -1), v(1, 1, -1), v(1, 1, 1), v(-1, 1, 1)], .78),
+      ([v(1, -1, -1), v(1, 1, -1), v(1, 1, 1), v(1, -1, 1)], .55),
+    ]) {
+      final fill = _mix(
+        p.background,
+        body,
+        light * (piece.failed ? .12 : _lerp(.4, 1, white)),
+      );
+      _face(c, face, _alpha(fill, piece.shown));
       _line(
         c,
-        outline,
-        failed
+        [...face, face.first],
+        piece.failed
             ? p.failure
-            : creating
-            ? _alpha(accent, .55)
-            : p.foreground,
-        ready
-            ? 1.5 + 1 - _out(age / .38)
-            : failed
-            ? 1.6
-            : 1,
-      );
-      if (failed) {
-        _cross(c, wall(side, 82, z), p.failure, 5);
-      } else if (!creating) {
-        _section(c, view, _alpha(accent, .75), age);
-      }
-    }
-    final at = Offset(side == 0 ? 42 : 294, crowded ? view.first.dy - 3 : 238);
-    _text(
-      c,
-      crowded ? '${i + 1}' : account.label,
-      at,
-      failed
-          ? p.failure
-          : creating || ready
-          ? accent
-          : p.gray,
-      align: side == 0 ? _Align.left : _Align.right,
-    );
-  }
-  if (crowded) {
-    for (final (i, a) in d.accounts.indexed) {
-      _text(
-        c,
-        '${i + 1} · ${a.label}',
-        Offset(i.isEven ? 100 : 236, 425.0 + (i ~/ 2) * 16),
-        a.state == BullSetupAccountState.failed
-            ? p.failure
-            : a.accent.resolve(p),
-        size: 11,
-        align: _Align.center,
-        width: 120,
+            : _alpha(_mix(p.gray, p.background, white), piece.shown),
+        1.2,
       );
     }
   }
-  if (d.backup != BullSetupBackupState.none) {
-    final floor = [
-      _iso(61, 61, 0),
-      _iso(61, 103, 0),
-      _iso(103, 103, 0),
-      _iso(103, 61, 0),
-    ];
-    final active = d.backup == BullSetupBackupState.active,
-        failed = d.backup == BullSetupBackupState.failed;
-    if (!failed) {
-      final progress = active && moving ? _ease(_progress(e, 0, .35)) : 1.0;
-      for (final ray in [
-        [solid(104, 60, 118), floor[3]],
-        [solid(60, 104, 118), floor[1]],
-      ]) {
-        _dashed(
-          c,
-          ray,
-          0,
-          _length(ray) * progress,
-          _alpha(p.gray, active ? 0.85 : .45),
-          1,
-          active ? 4 : 1,
-          4,
-        );
-      }
-    }
-    _face(c, floor, p.background);
-    _line(
-      c,
-      [...floor, floor.first],
-      failed ? p.failure : _alpha(p.foreground, active ? 0.5 : 1),
-      failed || !active ? 1.5 : 1,
-    );
-    if (failed) {
-      _cross(c, _iso(82, 82, 0), p.failure, 5);
-    } else if (!active) {
-      _section(c, floor, _alpha(p.gray, .7), moving ? e : 3);
-    }
-    _text(c, d.backupLabel, const Offset(211, 452), p.foreground, width: 83);
+  // Each piece glows as it is set, over the ones around it.
+  for (final piece in pieces) {
+    if (_still || piece.age < 0 || piece.age >= .3) continue;
+    final (x, y, z) = piece.at;
+    _setupGlow(c, core(x, y, z), 22, p.foreground, .4 * (1 - piece.age / .3));
   }
-  // All orientations retain the same three planar quadrilaterals. Tilt translates
-  // the solid relative to the walls; it cannot collapse a face to an apex.
-  if (d.secretState != BullSetupSecretState.absent || d.wallet) {
-    const a = 60.0, b = 104.0, lo = 118.0, hi = 162.0;
-    final ghost = !d.secret && !d.wallet;
-    final age = d.secret && prior?.secret == false && moving ? e : 3.0;
-    for (final face in [
-      [solid(a, a, hi), solid(b, a, hi), solid(b, b, hi), solid(a, b, hi)],
-      [solid(b, a, hi), solid(b, b, hi), solid(b, b, lo), solid(b, a, lo)],
-      [solid(a, b, hi), solid(b, b, hi), solid(b, b, lo), solid(a, b, lo)],
-    ]) {
-      _face(c, face, p.background);
-      final outline = [...face, face.first];
-      if (ghost) {
-        _dash(c, outline, p.gray);
-      } else {
-        _line(c, outline, structure, 1.5);
-      }
-    }
-    if (!ghost) {
-      for (var k = 1; k <= 6; k++) {
-        final u = a + (b - a) * k / 7;
-        _trace(
-          c,
-          [solid(b, u, hi - 4), solid(b, u, lo + 4)],
-          _out(_progress(age, .18 + k * .03, .22 + k * .03)),
-          _alpha(p.gray, .62),
-          1,
-        );
-      }
-    }
-    if (d.secretState == BullSetupSecretState.failed) {
-      _cross(c, solid(82, 82, 162), p.failure, 5);
-    }
+  tie((1, 1, 1));
+  shellEdges(back: false);
+
+  const middle = Offset(168, 316);
+  if (terminal) _glint(c, middle, 120, e - setupImpactAt, p);
+  if (d.fault && backup != BullSetupBackupState.failed) {
+    _cross(c, middle, p.failure, 7);
+  } else if (backup == BullSetupBackupState.failed) {
+    _cross(c, shell((1, 1, -1)), p.failure, 6);
   }
-  if (!d.valid) {
-    _cross(c, origin, p.failure, 6);
-    return;
-  }
-  final mark = [
-    origin.translate(0, -8),
-    origin.translate(8, 0),
-    origin.translate(0, 8),
-    origin.translate(-8, 0),
-  ];
-  _face(
-    c,
-    mark,
-    d.wallet
-        ? _mix(
-            p.background,
-            p.foreground,
-            newlyReady ? _out(_progress(e, .42, .54)) : 1,
-          )
-        : p.background,
-  );
-  _line(c, [...mark, mark.first], d.wallet ? p.foreground : p.gray, 1.4);
-  _text(
-    c,
-    d.walletLabel,
-    origin.translate(0, 26),
-    d.wallet ? p.foreground : p.gray,
-    align: _Align.center,
-  );
-  if (terminal) _smallSuccess(c, const Offset(272, 198));
 }

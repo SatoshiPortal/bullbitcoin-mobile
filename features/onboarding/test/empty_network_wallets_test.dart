@@ -3,7 +3,13 @@ import 'dart:async';
 import 'package:bip39_mnemonic/bip39_mnemonic.dart' as bip39;
 import 'package:bull_ui/app_theme.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show BullFadingLinearProgress, BullListGroup, BullListRow, BullNotice;
+    show
+        BullButton,
+        BullFadingLinearProgress,
+        BullListGroup,
+        BullListRow,
+        BullNotice,
+        BullSpacing;
 import 'package:onboarding/onboarding.dart' show OnboardingLocalizations;
 import 'package:primitives/primitives.dart' show Err, NetworkEnv, Ok, Result;
 import 'package:preferences/preferences.dart';
@@ -326,6 +332,60 @@ void main() {
     expect(vaults, 1);
     semantics.dispose();
   });
+
+  testWidgets(
+    'initial-load retry button stays pinned at the bottom with content edges',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 260);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      final settings = _Settings();
+      when(settings.readDeveloperEnvironment)
+          .thenAnswer((_) async => const Err(PreferencesReadFailure()));
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          theme: AppTheme.themeData(AppThemeType.dark),
+          localizationsDelegates:
+              OnboardingLocalizations.localizationsDelegates,
+          supportedLocales: OnboardingLocalizations.supportedLocales,
+          home: Scaffold(
+            body: OnboardingFeature.emptyNetworkWallets(
+              provisioning: () => NetworkWalletProvisioning(
+                settings: settings,
+                inventory: _References(),
+                defaults: _Defaults(),
+              ),
+              refreshing: const Stream.empty(),
+              initiallyRefreshing: false,
+              onMainnet: () {},
+              onImport: () {},
+              onRecoverEncryptedVault: () {},
+              onReady: () {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final retryButton = find.byType(BullButton);
+      expect(retryButton, findsOneWidget);
+      expect(
+        find.ancestor(
+          of: retryButton,
+          matching: find.byType(SingleChildScrollView),
+        ),
+        findsNothing,
+      );
+      final buttonRect = tester.getRect(retryButton);
+      expect(buttonRect.bottom, 260 - BullSpacing.md);
+      expect(buttonRect.left, BullSpacing.page);
+      expect(buttonRect.right, 360 - BullSpacing.page);
+    },
+  );
 }
 
 Iterable<BullListRow> _rows(WidgetTester tester) =>

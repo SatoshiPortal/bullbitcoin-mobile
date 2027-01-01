@@ -122,20 +122,21 @@ class _ViewVaultKeyViewState extends State<ViewVaultKeyView>
               ),
             )
           else ...[
-            Padding(
-              padding: const EdgeInsets.all(BullSpacing.lg),
-              child: ExcludeSemantics(
-                child: BullCopyField(
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(BullSpacing.lg),
+                child: BullCopyField.protected(
                   text: _revealed ? widget.vaultKey.hex : '*' * 64,
-                  copiedMessage: widget.copiedMessage,
                   onCopy: _copy,
                 ),
               ),
             ),
-            BullButton.primary(
-              size: BullButtonSize.small,
-              label: context.loc.recoverbullVaultKey,
-              onPressed: () => setState(() => _revealed = !_revealed),
+            BullPinnedActions.bar(
+              actions: BullButton.primary(
+                size: BullButtonSize.small,
+                label: context.loc.recoverbullVaultKey,
+                onPressed: () => setState(() => _revealed = !_revealed),
+              ),
             ),
           ],
         ],

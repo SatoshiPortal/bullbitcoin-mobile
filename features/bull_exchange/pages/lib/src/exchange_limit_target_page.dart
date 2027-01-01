@@ -4,6 +4,7 @@ import 'package:primitives/primitives.dart' show FormatAmount;
 
 import '../generated/l10n/exchange_localizations.dart';
 import 'exchange_limit_intro_page.dart';
+import 'exchange_order_amount_input.dart';
 
 /// The target price before choosing a destination and order amount.
 final class ExchangeLimitTargetPage<T> extends StatefulWidget {
@@ -85,52 +86,59 @@ final class _ExchangeLimitTargetPageState<T>
           onPressed: widget.busy ? null : widget.onContinue,
         ),
       ],
-      body: BullScrollableColumn(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(
           horizontal: BullSpacing.page,
           vertical: BullSpacing.md,
         ),
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          BullSectionHeader(title: loc.limitOrdersTargetTitle),
-          const Gap(BullSpacing.sm),
-          BullHeroAmountField(
-            controller: _price,
-            focusNode: _focus,
-            code: code,
-            decimals: 2,
-            readOnly: widget.busy || widget.onPriceTyped == null,
-            semanticsLabel: loc.limitOrdersTargetPrice,
-            equivalent: loc.limitOrdersNow(
-              FormatAmount.fiat(widget.indexPrice, code),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BullSectionHeader(title: loc.limitOrdersTargetTitle),
+            const Gap(BullSpacing.sm),
+            BullHeroAmountField(
+              controller: _price,
+              focusNode: _focus,
+              code: code,
+              decimals: 2,
+              readOnly: widget.busy || widget.onPriceTyped == null,
+              semanticsLabel: loc.limitOrdersTargetPrice,
+              equivalent: loc.limitOrdersNow(
+                FormatAmount.fiat(widget.indexPrice, code),
+              ),
             ),
-          ),
-          const Gap(BullSpacing.xl),
-          _DiscountControl(
-            discount: widget.discount,
-            onChanged: widget.busy ? null : widget.onDiscountChanged,
-          ),
-          const Gap(BullSpacing.md),
-          BullDropdown<T>(
-            caption: loc.exchangePayWith,
-            sheetTitle: loc.exchangePayWith,
-            topDivider: false,
-            value: widget.currency,
-            items: [
-              for (final choice in widget.choices)
-                BullPickerItem(value: choice.value, label: choice.label),
-            ],
-            onChanged: widget.busy ? null : widget.onCurrencyChanged,
-          ),
-          ?widget.problem,
-          const Gap(BullSpacing.sm),
-          Text(
-            loc.limitOrdersTargetCaption,
-            style: context.bullType.caption.copyWith(
-              color: context.bull.textMuted,
+            const Gap(BullSpacing.xl),
+            _DiscountControl(
+              discount: widget.discount,
+              onChanged: widget.busy ? null : widget.onDiscountChanged,
             ),
-          ),
-        ],
+            const Gap(BullSpacing.md),
+            ExchangeOrderBalanceChoice<T>(
+              role: ExchangeOrderBalanceRole.payWith,
+              segmentWhenFew: true,
+              value: widget.currency,
+              choices: [
+                for (final choice in widget.choices)
+                  (
+                    value: choice.value,
+                    label: choice.label,
+                    subtitle: null,
+                    leading: null,
+                    dividerBefore: false,
+                  ),
+              ],
+              onChanged: widget.busy ? null : widget.onCurrencyChanged,
+            ),
+            ?widget.problem,
+            const Gap(BullSpacing.sm),
+            Text(
+              loc.limitOrdersTargetCaption,
+              style: context.bullType.caption.copyWith(
+                color: context.bull.textMuted,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

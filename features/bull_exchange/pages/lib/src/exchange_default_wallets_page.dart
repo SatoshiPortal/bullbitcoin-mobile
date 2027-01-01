@@ -36,7 +36,6 @@ class ExchangeDefaultWalletsPage extends StatelessWidget {
 /// One default wallet as the list shows it: its rail, and its address once
 /// set. [onTap] opens its editor.
 typedef ExchangeDefaultWalletRow = ({
-  Color markerColor,
   String title,
   String? address,
   VoidCallback? onTap,
@@ -110,7 +109,6 @@ class ExchangeDefaultWalletsEditor extends StatelessWidget {
       child: Semantics(
         button: row.onTap != null,
         child: BullListRow(
-          leading: BullWalletMarker(color: row.markerColor),
           title: row.title,
           subtitle: subtitle,
           density: BullListRowDensity.tall,

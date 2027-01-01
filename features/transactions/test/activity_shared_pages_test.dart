@@ -341,7 +341,12 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Start date'));
+      await tester.tap(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is BullSelectorField && widget.label == 'Start date',
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.byType(CalendarDatePicker), findsOneWidget);
 

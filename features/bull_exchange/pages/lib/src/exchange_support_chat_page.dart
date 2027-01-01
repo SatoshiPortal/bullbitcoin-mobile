@@ -143,6 +143,7 @@ final class ExchangeSupportChatDraft extends StatelessWidget {
       above: above,
       field: BullInputText(
         value: text,
+        semanticLabel: loc.exchangeSupportChatInputHint,
         hint: hasAttachments && text.trim().isEmpty
             ? loc.exchangeSupportChatMessageRequired
             : loc.exchangeSupportChatInputHint,

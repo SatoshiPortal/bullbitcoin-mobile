@@ -35,6 +35,87 @@ void main() {
     registerFallbackValue(BitcoinNetwork.mainnet);
   });
 
+  const thresholdTx = (
+    walletId: 'w1',
+    txId: 'rounding-threshold',
+    network: BitcoinNetwork.mainnet,
+    feeSat: 106,
+    vsize: 100,
+  );
+
+  Future<_SeededReplaceByFeeCubit> mountThreshold(WidgetTester tester) async {
+    const fastest = FeeEntity(
+      type: FeeType.fastest,
+      feeRate: RelativeFee(1000),
+    );
+    final cubit =
+        _SeededReplaceByFeeCubit(
+          originalTransaction: thresholdTx,
+          bumpFeeUsecase: _MockBumpFeeUsecase(),
+        )..emit(
+          const ReplaceByFeeState(fastestFeeRate: fastest, newFeeRate: fastest),
+        );
+    addTearDown(cubit.close);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.light),
+        localizationsDelegates: [
+          bullUiLocalizationsDelegate,
+          ...SendLocalizations.localizationsDelegates,
+        ],
+        home: BlocProvider<ReplaceByFeeCubit>.value(
+          value: cubit,
+          child: const ReplaceByFeeHomeView(tx: thresholdTx),
+        ),
+      ),
+    );
+    await tester.tap(find.text('CUSTOM FEE'));
+    await tester.pumpAndSettle();
+    return cubit;
+  }
+
+  for (final paste in [false, true]) {
+    testWidgets('RBF accepts a ${paste ? 'pasted' : 'typed'} decimal comma', (
+      tester,
+    ) async {
+      final cubit = await mountThreshold(tester);
+      final editor = find.byType(EditableText);
+      if (paste) {
+        await tester.enterText(editor, '2,50');
+      } else {
+        await tester.enterText(editor, '');
+        for (final text in ['2', '2,', '2,5', '2,50']) {
+          tester.testTextInput.updateEditingValue(
+            TextEditingValue(
+              text: text,
+              selection: TextSelection.collapsed(offset: text.length),
+            ),
+          );
+          await tester.pump();
+        }
+      }
+      await tester.pumpAndSettle();
+      expect(cubit.state.customFeeBelowFloor, isFalse);
+      expect(cubit.state.newFeeRate?.feeRate, const RelativeFee(625));
+    });
+  }
+
+  testWidgets('RBF announces the first accepted two-decimal fee rate', (
+    tester,
+  ) async {
+    final cubit = await mountThreshold(tester);
+    final editor = find.byType(EditableText);
+    await tester.enterText(editor, '2.06');
+    await tester.pumpAndSettle();
+    expect(cubit.state.customFeeBelowFloor, isTrue);
+    expect(find.text('Minimum 2.07 sat/vB.'), findsOneWidget);
+
+    await tester.enterText(editor, '2.07');
+    await tester.pumpAndSettle();
+    expect(cubit.state.customFeeBelowFloor, isFalse);
+    expect(cubit.state.newFeeRate?.feeRate, const RelativeFee(518));
+  });
+
   testWidgets('ReplaceByFeeHomeView mounts shared ReplaceByFeePage', (
     tester,
   ) async {
@@ -77,12 +158,12 @@ void main() {
     );
 
     expect(find.byType(ReplaceByFeePage), findsOneWidget);
-    expect(find.text('12.0 sat/vB'), findsOneWidget);
+    expect(find.text('Fee Rate: 12.0 sat/vbyte'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets(
-    're-tapping custom fee card after invalid input keeps Broadcast refused',
+    'custom fee below the replacement floor keeps Broadcast disabled',
     (tester) async {
       final bump = _MockBumpFeeUsecase();
       when(
@@ -133,13 +214,15 @@ void main() {
         ),
       );
 
+      await tester.tap(find.text('CUSTOM FEE'));
+      await tester.pumpAndSettle();
       // Valid custom input.
       await tester.enterText(find.byType(TextField), '15');
       await tester.pump();
       expect(cubit.state.customFeeBelowFloor, isFalse);
 
-      // Invalid custom input (below minRelay 1 sat/vB).
-      await tester.enterText(find.byType(TextField), '0.05');
+      // This clears minRelay (1 sat/vB), but cannot replace a 5 sat/vB fee.
+      await tester.enterText(find.byType(TextField), '5.5');
       await tester.pump();
       expect(cubit.state.customFeeBelowFloor, isTrue);
 
@@ -148,8 +231,11 @@ void main() {
       await tester.pump();
       expect(cubit.state.customFeeBelowFloor, isTrue);
 
-      await tester.tap(find.text('BROADCAST'));
-      await tester.pump();
+      final broadcast = find.byWidgetPredicate(
+        (widget) => widget is BullButton && widget.label == 'Broadcast',
+      );
+      expect(tester.widget<BullButton>(broadcast).disabled, isTrue);
+      await cubit.broadcast();
 
       expect(cubit.state.failure, isA<ReplaceByFeeFeeRateTooLowFailure>());
       verifyNever(

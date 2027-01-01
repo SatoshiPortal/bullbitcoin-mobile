@@ -30,6 +30,7 @@ void main() {
     accelerateOrder: (_, _) => const SizedBox.shrink(),
     withdrawInstantly: (_, orderId) => calls.add('withdraw $orderId'),
     showReceipt: (_, order) => calls.add('receipt ${order.orderId}'),
+    claimVoucher: (_, order) async => calls.add('claim ${order.orderId}'),
     reviewOrder: (_, order) async => calls.add('review ${order.orderId}'),
     askAboutOrder: (_, draft) => calls.add('ask $draft'),
     accelerateWalletTransaction: (_, _) {},
@@ -92,6 +93,22 @@ void main() {
       await action(tester, batched(_now), ExchangeOrderStage.inBatch),
       isNull,
     );
+  });
+
+  testWidgets('a Lightning voucher can be claimed until it expires', (
+    tester,
+  ) async {
+    BuyOrder voucher(DateTime expiresAt) => buyOrder(
+      payout: OrderPayoutStatus.awaitingClaim,
+      method: OrderPaymentMethod.lnUrl,
+    ).copyWith(lnUrl: 'LNURL1', lightningVoucherExpiresAt: expiresAt);
+    final open = voucher(_now.add(const Duration(days: 1)));
+    Future<TransactionDetailsActionKind?> kind(Order order) async =>
+        (await action(tester, order, ExchangeOrderStage.awaitingClaim))?.kind;
+
+    expect(await kind(open), TransactionDetailsActionKind.claim);
+    expect(await kind(voucher(_now)), isNull);
+    expect(await kind(open.copyWith(lnUrl: null)), isNull);
   });
 
   testWidgets('only a SINPE Móvil payment in colones has a receipt', (

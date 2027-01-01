@@ -18,7 +18,6 @@ final class ExchangeOrderAccountCaption extends StatelessWidget {
 }
 
 final class ExchangeRecurringBuyCaption extends StatelessWidget {
-  final String balance;
   final String? error;
   final Set<String> frequencies;
   final String? selected;
@@ -26,7 +25,6 @@ final class ExchangeRecurringBuyCaption extends StatelessWidget {
   final ValueChanged<String> onFrequency;
 
   const ExchangeRecurringBuyCaption({
-    required this.balance,
     this.error,
     required this.frequencies,
     this.selected,
@@ -41,7 +39,7 @@ final class ExchangeRecurringBuyCaption extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ExchangeAmountCaption(error: error, text: loc.dcaFromBalance(balance)),
+        ExchangeAmountCaption(error: error),
         const Gap(BullSpacing.xl),
         BullSectionHeader(title: loc.exchangeHowOften),
         BullSegmented(
@@ -220,10 +218,6 @@ class ExchangeAmountPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final notice in notices) ...[
-                    notice,
-                    const Gap(BullSpacing.sm),
-                  ],
                   BullButton.primary(
                     label: actionLabel,
                     uppercase: true,
@@ -250,7 +244,7 @@ class ExchangeAmountPage extends StatelessWidget {
       BullSpacing.page,
       BullSpacing.xs,
       BullSpacing.page,
-      BullSpacing.xs,
+      BullSpacing.md,
     );
     final top = header;
     final under = caption;
@@ -282,7 +276,13 @@ class ExchangeAmountPage extends StatelessWidget {
               ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: rows,
+                children: [
+                  ...rows,
+                  for (final notice in notices) ...[
+                    notice,
+                    const Gap(BullSpacing.sm),
+                  ],
+                ],
               ),
             ],
           ),

@@ -165,7 +165,7 @@ void main() {
     expect(find.text('Waiting for confirmation on BitBox…'), findsOneWidget);
   });
 
-  testWidgets('BitBox shows the address to verify in groups of four', (
+  testWidgets('BitBox shows the address to verify in a read-only value link', (
     tester,
   ) async {
     await mountSigner(
@@ -177,8 +177,8 @@ void main() {
         address: 'abcde',
       ),
     );
-    expect(find.text('Address to verify:'), findsOneWidget);
-    expect(find.text('abcd e'), findsOneWidget);
+    expect(find.text('ADDRESS TO VERIFY:'), findsOneWidget);
+    expect(find.text('abcde'), findsOneWidget);
     expect(
       find.text('Please verify this address on your BitBox device'),
       findsOneWidget,

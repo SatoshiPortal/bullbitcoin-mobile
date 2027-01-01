@@ -22,8 +22,4 @@ abstract final class BullBrandAssets {
     'assets/misc/physical_backup.png',
     package: 'bull_ui',
   );
-  static const success = AssetImage(
-    'assets/animations/success_tick.gif',
-    package: 'bull_ui',
-  );
 }

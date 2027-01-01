@@ -7,6 +7,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullAmountScope,
         BullAmountSnapshot,
         BullButton,
+        BullCopyValue,
         BullThemeX,
         BullTopBar;
 import 'package:bull_ui/testing.dart';
@@ -203,14 +204,13 @@ void main() {
     ]);
     expect(live, isA<LimitReview>());
     final labels = await _pump(tester, live, []);
-    const short = 'bc1qa7j…usc2v2p';
     // No network name before it ("Bitcoin · …"): the address alone.
-    expect(find.text(short), findsOneWidget);
+    expect(find.byType(BullCopyValue), findsOneWidget);
     expect(find.text(address), findsNothing);
-    await tester.tap(find.text(short));
+    await tester.tap(find.byType(BullCopyValue));
     await tester.pumpAndSettle();
     expect(find.text(address), findsOneWidget);
-    expect(buttonLabeled(labels.copyDialogButton), findsOneWidget);
+    expect(find.text(labels.copyDialogButton), findsOneWidget);
   });
 
   testWidgets('a target above the index price says so', (tester) async {

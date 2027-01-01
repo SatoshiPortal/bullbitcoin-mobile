@@ -5,6 +5,7 @@ export 'generated/l10n/swap_localizations.dart';
 export 'src/ark_swap_page.dart' show ArkSwapPage;
 export 'src/autoswap_settings_page.dart'
     show
+        AutoSwapBalanceInput,
         AutoSwapMaxFeeFieldData,
         AutoSwapSettingsPage,
         AutoSwapTargetFieldData,

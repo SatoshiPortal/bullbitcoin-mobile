@@ -4,7 +4,6 @@ import 'package:atlas/frames/atlas_links.dart';
 import 'package:atlas/frames/atlas_wallet_session.dart';
 import 'package:atlas/frames/pages/atlas_navigable_frame.dart';
 import 'package:atlas/frames/pages/autoswap_fixture.dart';
-import 'package:bull_ui/bull_ui.dart' show BullWalletBadgeKind;
 import 'package:swap_pages/swap_pages.dart' show AutoSwapSettingsPage;
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit;
@@ -88,16 +87,8 @@ class AutoSwapSettingsFrame extends StatelessWidget {
         wallet: (
           value: form.reserve ? 'reserve' : 'savings',
           items: const [
-            (
-              value: 'savings',
-              name: 'Secure Bitcoin',
-              kind: BullWalletBadgeKind.bitcoin,
-            ),
-            (
-              value: 'reserve',
-              name: 'Bitcoin Reserve',
-              kind: BullWalletBadgeKind.bitcoin,
-            ),
+            (value: 'savings', name: 'Secure Bitcoin'),
+            (value: 'reserve', name: 'Bitcoin Reserve'),
           ],
           onChanged: (value) => pick(
             value == 'reserve' ? form.selectReserve : form.selectSavings,

@@ -1,6 +1,5 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:material_ui/material_ui.dart'
-    show EdgeInsetsDirectional, SelectableText;
+import 'package:material_ui/material_ui.dart' show EdgeInsetsDirectional;
 
 /// Resolved copy for one hardware signer screen.
 final class SignerActionCopy {
@@ -229,7 +228,7 @@ class _SignerStatus extends StatelessWidget {
   }
 }
 
-/// An address to compare with the device screen, grouped in fours.
+/// An address to compare with the device screen, shown in a read-only box.
 class SignerAddressCard extends StatelessWidget {
   final String label;
   final String value;
@@ -246,24 +245,10 @@ class SignerAddressCard extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      BullText(
-        label,
-        style: context.bullType.label,
-        color: context.bull.textMuted,
-      ),
-      const Gap(BullSpacing.xs),
-      Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(BullSpacing.md),
-        decoration: BoxDecoration(
-          color: context.bull.surfaceBright,
-          borderRadius: BorderRadius.circular(context.bullShapes.card),
-          border: Border.all(color: context.bull.outline),
-        ),
-        child: SelectableText(
-          groupSignerAddress(value),
-          style: context.bullType.subtitle,
-        ),
+      BullCopyField(
+        label: label,
+        text: value,
+        copiedMessage: BullUiLocalizations.of(context).copiedToClipboard,
       ),
       if (instruction case final text?) ...[
         const Gap(BullSpacing.xs),
@@ -276,6 +261,3 @@ class SignerAddressCard extends StatelessWidget {
     ],
   );
 }
-
-String groupSignerAddress(String address) =>
-    address.replaceAllMapped(RegExp('.{1,4}'), (m) => '${m.group(0)} ').trim();

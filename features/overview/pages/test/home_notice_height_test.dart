@@ -1,5 +1,5 @@
 import 'package:overview_pages/overview_pages.dart'
-    show OverviewLocalizations, WalletCard, WalletCardKind;
+    show OverviewLocalizations, WalletCard;
 
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/testing.dart';
@@ -38,7 +38,6 @@ Future<void> _pump(WidgetTester tester, double textScale) => tester.pumpWidget(
                 onTap: () {},
               ),
               WalletCard(
-                kind: WalletCardKind.bitcoin,
                 title: 'Secure Bitcoin',
                 description: 'Bitcoin network',
                 balanceSat: 26228,

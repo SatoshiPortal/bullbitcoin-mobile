@@ -1,10 +1,9 @@
-import 'package:bull_ui/bull_ui.dart' show BullSizes, BullWalletBadgeKind, Gap;
+import 'package:bull_ui/bull_ui.dart' show BullSizes, Gap;
 import 'package:material_ui/material_ui.dart';
 
 import 'wallet_card.dart';
 
 typedef WalletCardData = ({
-  BullWalletBadgeKind kind,
   String title,
   String? description,
   int? balanceSat,
@@ -56,7 +55,6 @@ class WalletCardList extends StatelessWidget {
           for (final (index, row) in cards.indexed) ...[
             if (index > 0) const Gap(BullSizes.homeCardGap),
             WalletCard(
-              kind: row.kind,
               title: row.title,
               description: row.description,
               balanceSat: row.balanceSat,

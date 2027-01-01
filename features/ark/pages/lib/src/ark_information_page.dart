@@ -52,26 +52,20 @@ class ArkInformationPage extends StatelessWidget {
     required String label,
     required String displayValue,
     String? copyValue,
+    String? linkText,
   }) {
     if (copyValue == null) {
       return BullDetailsTableItem(label: label, displayValue: displayValue);
     }
     return BullDetailsTableItem(
       label: label,
-      displayWidget: BullTextLink(
-        text: displayValue,
+      displayWidget: BullValueLink(
+        value: copyValue,
+        displayValue: linkText,
         textAlign: TextAlign.end,
-        semanticsLabel: '$label: $displayValue',
-        copyValue: copyValue,
+        semanticsLabel: label,
         copiedMessage: loc.arkCopied,
-        onLongPressHint: loc.arkCopy,
-        onTap: () => BullIdentifierSheet.show(
-          context,
-          title: label,
-          value: copyValue,
-          copyLabel: loc.arkCopy,
-          copiedMessage: loc.arkCopied,
-        ),
+        copyLabel: loc.arkCopy,
       ),
     );
   }
@@ -129,7 +123,8 @@ class ArkInformationPage extends StatelessWidget {
                           loc,
                           label: loc.arkServer,
                           displayValue: data.arkUrl.host,
-                          copyValue: data.arkUrl.toString(),
+                          copyValue: _publicUrl(data.arkUrl),
+                          linkText: data.arkUrl.host,
                         ),
                       ],
                     ),
@@ -144,7 +139,8 @@ class ArkInformationPage extends StatelessWidget {
                           loc,
                           label: loc.arkPrimaryChainSource,
                           displayValue: data.primaryEsploraUrl.host,
-                          copyValue: data.primaryEsploraUrl.toString(),
+                          copyValue: _publicUrl(data.primaryEsploraUrl),
+                          linkText: data.primaryEsploraUrl.host,
                         ),
                         if (data.fallbackEsploraUrl case final fallback?)
                           _item(
@@ -152,7 +148,8 @@ class ArkInformationPage extends StatelessWidget {
                             loc,
                             label: loc.arkFallbackChainSource,
                             displayValue: fallback.host,
-                            copyValue: fallback.toString(),
+                            copyValue: _publicUrl(fallback),
+                            linkText: fallback.host,
                           ),
                       ],
                     ),
@@ -165,7 +162,7 @@ class ArkInformationPage extends StatelessWidget {
                           label: loc.arkInfoServerPublicKey,
                           displayValue: !data.hasServerInfo || publicKey == null
                               ? loc.arkUnknown
-                              : _shortKey(publicKey),
+                              : publicKey,
                           copyValue: data.hasServerInfo ? publicKey : null,
                         ),
                       ],
@@ -239,9 +236,10 @@ class ArkInformationPage extends StatelessWidget {
   }
 }
 
-String _shortKey(String key) => key.length <= 16
-    ? key
-    : '${key.substring(0, 6)}…${key.substring(key.length - 6)}';
+String? _publicUrl(Uri url) =>
+    url.userInfo.isEmpty && !url.hasQuery && !url.hasFragment
+    ? url.toString()
+    : null;
 
 class _SectionTitle extends StatelessWidget {
   final String title;

@@ -1,5 +1,4 @@
 import 'package:bull_ui/bull_ui.dart';
-import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,7 +7,7 @@ import 'test_app.dart';
 void main() {
   for (final scale in [1.0, 2.0]) {
     for (final withTitle in [true, false]) {
-      testWidgets('the icon sits on the first line in a tall card '
+      testWidgets('note text starts at the content edge without an icon '
           '(scale $scale, title $withTitle)', (tester) async {
         await tester.pumpWidget(
           wrapWithTheme(
@@ -26,19 +25,19 @@ void main() {
             ),
           ),
         );
-        final icon = tester.getCenter(find.byIcon(Icons.info_outline_rounded));
-        final first = find.text(
-          withTitle ? 'Unable to connect to Boltz' : 'Tap to configure',
-        );
-        final paragraph = tester.renderObject<RenderParagraph>(first);
-        final firstLine = paragraph
-            .getBoxesForSelection(
-              const TextSelection(baseOffset: 0, extentOffset: 1),
-            )
-            .first
-            .toRect()
-            .shift(paragraph.localToGlobal(Offset.zero));
-        expect(icon.dy, moreOrLessEquals(firstLine.center.dy, epsilon: 1.5));
+        expect(find.byIcon(Icons.info_outline_rounded), findsNothing);
+        final card = find.byType(BullInfoCard);
+        final left = tester.getTopLeft(card).dx + 4 + 8; // Accent and padding.
+        expect(tester.getTopLeft(find.text('Tap to configure')).dx, left);
+        if (withTitle) {
+          final title = find.text('Unable to connect to Boltz');
+          expect(tester.getTopLeft(title).dx, left);
+          expect(
+            tester.getTopLeft(find.text('Tap to configure')).dy -
+                tester.getBottomLeft(title).dy,
+            4,
+          );
+        }
       });
     }
   }

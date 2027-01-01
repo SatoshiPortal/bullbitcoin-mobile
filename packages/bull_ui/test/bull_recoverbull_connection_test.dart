@@ -199,7 +199,7 @@ void main() {
       // The first tick has no elapsed time. Reserve headroom so even a late
       // first tick leaves an actual frame at the resolved pose before handoff.
       await tester.pump(const Duration(milliseconds: 100));
-      await tester.pump(const Duration(milliseconds: 2360));
+      await tester.pump(const Duration(milliseconds: 1760));
       expect(tester.binding.transientCallbackCount, 0);
       final visiblePose = await pixels();
       expect(visiblePose, isNotNull);

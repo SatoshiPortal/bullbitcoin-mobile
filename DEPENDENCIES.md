@@ -284,6 +284,7 @@ Local path crates are shown and their own manifests are inventoried separately. 
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `rustls` | `runtime` | `0.23` |
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `serde` | `runtime` | `1.0.0` |
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `serde_json` | `runtime` | `1.0.0` |
+| [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `url` | `runtime` | `2.5` |
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `zeroize` | `runtime` | `1` |
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `bip39` | `dev` | `3.0.0` |
 | [`boltz`](packages/rust_bindings/rust/crates/boltz/Cargo.toml) | `tokio` | `dev` | `1` |

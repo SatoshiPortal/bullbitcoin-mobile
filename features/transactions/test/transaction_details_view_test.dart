@@ -179,15 +179,17 @@ class _AnimationsOn implements PaymentAnimationPreferencesReader {
 class _MockActions {
   static int homes = 0;
   static int exchanges = 0;
+  static int claims = 0;
 
   /// The addresses shown through the app's address viewer.
   static final viewed = <String>[];
 
   static TransactionUiActions actions({
     BullShareIdentifier? shareIdentifier,
-    String? Function(BuildContext, int)? watchFiatAmount,
+    ({String magnitude, String code})? Function(BuildContext, int)?
+    watchFiatAmount,
   }) => TransactionUiActions(
-    watchFiatAmount: watchFiatAmount,
+    watchFiatQuote: watchFiatAmount,
     openExchange: (_) => exchanges++,
     openWalletHome: (context) {
       homes++;
@@ -199,6 +201,7 @@ class _MockActions {
     accelerateOrder: (_, _) => const SizedBox.shrink(),
     withdrawInstantly: (_, _) {},
     showReceipt: (_, _) {},
+    claimVoucher: (_, _) async => claims++,
     reviewOrder: (_, _) async {},
     shareIdentifier: shareIdentifier,
     accelerateWalletTransaction: (_, _) {},
@@ -253,7 +256,8 @@ void main() {
     TransactionStatusCubit? statusOverride,
     BullShareIdentifier? shareIdentifier,
     MempoolLinks? mempoolLinks,
-    String? Function(BuildContext, int)? watchFiatAmount,
+    ({String magnitude, String code})? Function(BuildContext, int)?
+    watchFiatAmount,
     bool showAmounts = false,
   }) async {
     details = _FakeDetailsCubit(
@@ -267,6 +271,7 @@ void main() {
     polls = [];
     _MockActions.homes = 0;
     _MockActions.exchanges = 0;
+    _MockActions.claims = 0;
     _MockActions.viewed.clear();
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -587,9 +592,9 @@ void main() {
       animationsEnabled: false,
       showAmounts: true,
     );
-    expect(find.text('−50,344 sats'), findsOneWidget);
+    expect(find.text('−50,344 SATS', findRichText: true), findsOneWidget);
     expect(find.text('Fees'), findsOneWidget);
-    await tester.tap(find.text('−20 sats'));
+    await tester.tap(find.text('−20 SATS', findRichText: true));
     await tester.pumpAndSettle();
     final sheet = tester.widget<BullFeeSheet>(find.byType(BullFeeSheet));
     expect(sheet.rows.map((line) => line.value), ['−17 sats', '−3 sats']);
@@ -614,10 +619,10 @@ void main() {
       transaction: Transaction(swap: swap),
       animationsEnabled: false,
       showAmounts: true,
-      watchFiatAmount: (_, sats) => '$sats.00 CAD',
+      watchFiatAmount: (_, sats) => (magnitude: '$sats.00', code: 'CAD'),
     );
     expect(find.text('290.00 CAD'), findsNothing);
-    await tester.tap(find.textContaining('290 sats'));
+    await tester.tap(find.textContaining('290 SATS', findRichText: true));
     await tester.pumpAndSettle();
     final sheet = tester.widget<BullFeeSheet>(find.byType(BullFeeSheet));
     expect(sheet.rows.map((line) => (line.value, line.detail)), [
@@ -665,7 +670,7 @@ void main() {
         '1,000',
       );
       expect(find.text('Fees'), findsOneWidget);
-      await tester.tap(find.text('−61 sats'));
+      await tester.tap(find.text('−61 SATS', findRichText: true));
       await tester.pumpAndSettle();
       final sheet = tester.widget<BullFeeSheet>(find.byType(BullFeeSheet));
       expect(sheet.rows.map((line) => line.value), ['−27 sats', '−34 sats']);
@@ -695,7 +700,7 @@ void main() {
     final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
     expect(hero.sign, BullAmountSign.debit);
     expect(hero.amount, '50,000');
-    expect(find.text('−100 sats'), findsOneWidget);
+    expect(find.text('−100 SATS', findRichText: true), findsOneWidget);
   });
 
   for (final (source, payout, historical, explorer)
@@ -750,14 +755,16 @@ void main() {
         );
         await tester.tap(find.text(record.destination));
         await tester.pumpAndSettle();
-        final sheet = tester.widget<BullIdentifierSheet>(
-          find.byType(BullIdentifierSheet),
+        expect(find.byType(BullSheetContent), findsOneWidget);
+        expect(
+          find.widgetWithText(SelectableText, record.destination),
+          findsOneWidget,
         );
-        expect(sheet.value, record.destination);
+        final explorerAction = find.text('View in explorer');
         if (explorer == null) {
-          expect(sheet.onExplorer, isNull);
+          expect(explorerAction, findsNothing);
         } else {
-          await tester.tap(button('View in explorer'));
+          await tester.tap(explorerAction);
           await tester.pumpAndSettle();
           verify(() => links.address(record.destination, network: explorer))
               .called(1);
@@ -830,10 +837,15 @@ void main() {
         ),
         findsOneWidget,
       );
-      await tester.tap(find.text(bullShortIdentifier(txid)));
+      await tester.tap(
+        find.byWidgetPredicate(
+          (widget) => widget is BullTextLink && widget.text == txid,
+        ),
+      );
       await tester.pumpAndSettle();
-      expect(find.byType(BullIdentifierSheet), findsOneWidget);
-      await tester.tap(find.text('SHARE'));
+      expect(find.byType(BullSheetContent), findsOneWidget);
+      await tester.tap(find.text('Share'));
+      await tester.pumpAndSettle();
       expect(shared, [txid]);
     });
   }
@@ -858,10 +870,15 @@ void main() {
       },
     );
     expect(find.byTooltip('Share'), findsNothing);
-    await tester.tap(find.text(bullShortIdentifier(address)));
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) => widget is BullTextLink && widget.text == address,
+      ),
+    );
     await tester.pumpAndSettle();
-    expect(find.byType(BullIdentifierSheet), findsOneWidget);
-    await tester.tap(find.text('SHARE'));
+    expect(find.byType(BullSheetContent), findsOneWidget);
+    await tester.tap(find.text('Share'));
+    await tester.pumpAndSettle();
     expect(shared, [address]);
   });
 
@@ -923,15 +940,24 @@ void main() {
           extra: extra,
           shareIdentifier: (_, _) async => const Ok(null),
         );
-        expect(find.text(bullShortIdentifier(change)), findsNothing);
-        await tester.tap(find.text(bullShortIdentifier(address)));
-        await tester.pumpAndSettle();
-        final sheet = tester.widget<BullIdentifierSheet>(
-          find.byType(BullIdentifierSheet),
+        expect(
+          find.byWidgetPredicate(
+            (widget) => widget is BullTextLink && widget.text == change,
+          ),
+          findsNothing,
         );
-        expect(sheet.value, address);
+        await tester.tap(
+          find.byWidgetPredicate(
+            (widget) => widget is BullTextLink && widget.text == address,
+          ),
+        );
+        await tester.pumpAndSettle();
+        final sheet = tester.widget<BullSheetContent>(
+          find.byType(BullSheetContent),
+        );
+        expect(find.widgetWithText(SelectableText, address), findsOneWidget);
         expect(sheet.title, extra == null ? 'Non-private address' : 'Address');
-        await tester.tap(find.text('COPY'));
+        await tester.tap(find.text('Copy'));
         // The copy confirmation schedules its own dismissal.
         await tester.pump();
         await tester.pump(const Duration(seconds: 3));
@@ -968,11 +994,11 @@ void main() {
       },
     );
     expect(find.byTooltip('Share'), findsNothing);
-    await tester.tap(find.text(order.orderNumber.toString()));
+    await tester.longPress(find.text(order.orderNumber.toString()));
     await tester.pump();
     expect(copied, [order.orderNumber.toString()]);
     expect(shared, isEmpty);
-    expect(find.byType(BullIdentifierSheet), findsNothing);
+    expect(find.byType(BullSheetContent), findsNothing);
     await tester.pump(const Duration(seconds: 4));
   });
 
@@ -1808,6 +1834,35 @@ void main() {
       pending.confirmed(order, payinTxId: 'payin');
       await tester.pump();
       expect(status(), 'You sold bitcoin');
+    });
+
+    testWidgets('a Lightning voucher is claimed from the status and details', (
+      tester,
+    ) async {
+      for (final query in ['', '?view=details']) {
+        await pump(
+          tester,
+          query: query,
+          detailsState: TransactionDetailsState(
+            transaction: Transaction(
+              order: buyOrder(
+                payout: OrderPayoutStatus.awaitingClaim,
+                method: OrderPaymentMethod.lnUrl,
+              ).copyWith(lnUrl: 'LNURL1'),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(seconds: 1));
+        if (query.isEmpty) {
+          expect(tester.widget<BullButton>(button('Claim')).outlined, isFalse);
+          expect(tester.widget<BullButton>(button('Details')).outlined, isTrue);
+        }
+        await tester.tap(button('Claim'));
+        await tester.pump();
+        expect(_MockActions.claims, 1);
+        expect(details.refreshes, 1);
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
     });
 
     group('an expired order', () {

@@ -7,7 +7,7 @@ import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
 import 'package:mempool/mempool.dart';
 import 'package:bull_ui/app_theme.dart';
 import 'package:address_view/address_view.dart';
-import 'package:bull_ui/bull_ui.dart' show BullIdentifierSheet;
+import 'package:bull_ui/bull_ui.dart' show BullValueSheet;
 import 'package:bb_mobile/localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -66,10 +66,15 @@ void main() {
         );
         await tester.tap(find.byType(AddressViewer));
         await tester.pumpAndSettle();
-        await tester.tap(find.byIcon(Icons.copy_outlined));
-        await tester.pump(const Duration(seconds: 5));
+        await tester.tap(find.text('Copy'));
+        await tester.pumpAndSettle();
+        expect(find.byType(BullValueSheet), findsNothing);
         expect(copied, {'text': address});
-        await tester.tap(find.byIcon(Icons.open_in_new));
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(AddressViewer));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('View in explorer'));
         await tester.pump(const Duration(seconds: 5));
         await tester.pumpAndSettle();
         verify(() => urls.address(address, network: network)).called(1);
@@ -104,14 +109,12 @@ void main() {
       await tester.tap(find.byType(AddressViewer));
       await tester.pumpAndSettle();
       expect(
-        tester
-            .widget<BullIdentifierSheet>(find.byType(BullIdentifierSheet))
-            .value,
+        tester.widget<BullValueSheet>(find.byType(BullValueSheet)).value,
         'bitcoin:$address?amount=1',
       );
-      await tester.tap(find.byIcon(Icons.open_in_new));
+      await tester.tap(find.text('View in explorer'));
       lookup.complete(const Err(MempoolLoadFailure(MempoolServerKind.custom)));
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(find.text('Oops! Something went wrong'), findsOneWidget);
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
@@ -144,7 +147,7 @@ void main() {
       );
       await tester.tap(find.byType(AddressViewer));
       await tester.pumpAndSettle();
-      expect(find.byIcon(Icons.open_in_new), findsNothing);
+      expect(find.text('View in explorer'), findsNothing);
       verifyZeroInteractions(urls);
     });
   }

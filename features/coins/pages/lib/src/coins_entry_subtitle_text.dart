@@ -45,12 +45,7 @@ class CoinsEntrySubtitleText extends StatelessWidget {
           WidgetSpan(
             alignment: PlaceholderAlignment.baseline,
             baseline: TextBaseline.alphabetic,
-            child: BullAmount(
-              magnitude: Sats(frozenSat),
-              interactive: false,
-              style: style,
-              color: style.color,
-            ),
+            child: BullAmount.inline(magnitude: Sats(frozenSat), style: style),
           ),
           if (frozenSuffix.isNotEmpty) TextSpan(text: frozenSuffix),
         ],

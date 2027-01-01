@@ -1,13 +1,13 @@
 import 'package:bull_ui/bull_ui.dart';
 import 'package:exchange/steps.dart';
 import 'package:exchange_pages/exchange_pages.dart'
-    show ExchangeQuoteReviewPage;
+    show ExchangeQuoteReviewPage, ExchangeQuoteReviewValue;
 
 /// Confirmation is enabled only for a live quote with chosen spend options.
 class QuoteReviewView extends StatelessWidget {
   /// The top bar's title; none leaves the bar to its back button.
   final String? title;
-  final List<(String, String)> rows;
+  final List<ExchangeQuoteReviewValue> rows;
   final DateTime? deadline;
   final String? refreshLabel;
   final List<Widget> details;
@@ -25,7 +25,7 @@ class QuoteReviewView extends StatelessWidget {
   final Widget? hero;
   final String? orderReference;
   final String? notice;
-  final (String, String)? total;
+  final ExchangeQuoteReviewValue? total;
 
   /// Rows folded under "See trade details" under how long the price holds, the order
   /// number with them.

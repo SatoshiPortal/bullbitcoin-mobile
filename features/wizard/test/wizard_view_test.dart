@@ -498,6 +498,29 @@ void main() {
     await _pumpView(tester, FakeWizardRepository());
     await _showNetworkPrivacy(tester);
     await _openServerSheet(tester, _setupRow('Custom Electrum server'));
+    final semantics = tester.ensureSemantics();
+    try {
+      final editor = find.byType(EditableText);
+      final caption = find.text('ADDRESS');
+      expect(caption, findsOneWidget);
+      expect(find.text('Address'), findsNothing);
+      final surface = InputDecorator.containerOf(tester.element(editor));
+      if (surface == null) fail('Expected a painted server field');
+      final bounds = surface.localToGlobal(Offset.zero) & surface.size;
+      final captionBounds = tester.getRect(caption);
+      expect(bounds.contains(captionBounds.topLeft), isTrue);
+      expect(bounds.contains(captionBounds.bottomRight), isTrue);
+      expect(
+        captionBounds.bottom,
+        lessThanOrEqualTo(tester.getRect(editor).top),
+      );
+      final node = tester.getSemantics(editor).getSemanticsData();
+      expect(node.label, 'Address');
+      expect(node.hint, 'server.example.com:50002');
+      expect(node.flagsCollection.isTextField, isTrue);
+    } finally {
+      semantics.dispose();
+    }
     await tester.showKeyboard(find.byType(TextField));
     await tester.pumpAndSettle();
 

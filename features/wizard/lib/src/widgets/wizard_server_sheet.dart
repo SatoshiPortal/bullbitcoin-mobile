@@ -178,7 +178,7 @@ class _WizardServerSheetState extends State<WizardServerSheet> {
         children: [
           const Gap(BullSpacing.xs),
           BullInputText(
-            semanticLabel: loc.wizardServerSheetHint,
+            label: loc.wizardServerSheetHint,
             hint: widget.hint,
             value: _value,
             onChanged: _changed,

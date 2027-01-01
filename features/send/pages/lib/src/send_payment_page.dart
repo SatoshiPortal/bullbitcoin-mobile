@@ -1,8 +1,17 @@
+import 'dart:async' show unawaited;
+
 import '../generated/l10n/send_localizations.dart' show SendLocalizations;
 
 import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart'
-    show DefaultTextStyle, FocusScope, WrapAlignment, WrapCrossAlignment;
+    show
+        DecoratedBox,
+        DefaultTextStyle,
+        FocusScope,
+        Scrollable,
+        Tooltip,
+        WrapAlignment,
+        WrapCrossAlignment;
 import 'package:primitives/primitives.dart'
     show BitcoinUnit, FormatAmount, Sats;
 
@@ -80,8 +89,8 @@ Widget sendAmountField({
   bool isMax = false,
   bool maxLoading = false,
   BigInt? maxAmountSat,
+  String amountEquivalent = '',
 }) => BullAmountInput(
-  // Prototype `s-amount`: the amount is the page's hero.
   hero: true,
   canonicalUnit: canonicalUnit,
   amountController: amountController,
@@ -91,6 +100,7 @@ Widget sendAmountField({
   currencies: currencies,
   isLiquid: isLiquid,
   error: error,
+  amountEquivalent: amountEquivalent,
   readOnly: readOnly,
   focusNode: focusNode,
   onEntryChanged: onEntryChanged,
@@ -141,45 +151,97 @@ Widget sendBalanceLine(BuildContext context, String label, Widget balance) =>
       ],
     );
 
-Widget sendBalanceValue(String text, TextStyle style, VoidCallback onTap) =>
-    Semantics(
-      button: true,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Text(
-          text,
-          textAlign: TextAlign.end,
-          style: style.copyWith(
-            fontFeatures: const [FontFeature.tabularFigures()],
+Widget sendBalanceValue(
+  BuildContext context, {
+  required String number,
+  required String unit,
+  required TextStyle style,
+  required VoidCallback onTap,
+}) => Semantics(
+  button: true,
+  child: GestureDetector(
+    onTap: onTap,
+    child: Text.rich(
+      TextSpan(
+        text: number,
+        children: [
+          TextSpan(
+            text: ' $unit',
+            style: TextStyle(color: context.bull.textMuted),
           ),
-        ),
+        ],
       ),
-    );
+      textAlign: TextAlign.end,
+      style: style.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+    ),
+  ),
+);
 
-/// The From row (prototype `s-amount`): a caption above the wallet, each
-/// wallet marked with its coin.
+/// The From row (prototype `s-amount`): a caption above the wallet with its
+/// network in text.
 Widget sendWalletPicker(
   BuildContext context, {
   required String caption,
   required String? value,
   required List<({String id, String label, bool liquid})> wallets,
   required ValueChanged<String>? onChanged,
-}) => BullDropdown<String>(
-  caption: caption,
-  value: value,
-  items: [
-    for (final wallet in wallets)
-      BullPickerItem(
-        value: wallet.id,
-        label: wallet.label,
-        leading: BullWalletBadge(
-          kind: wallet.liquid
-              ? BullWalletBadgeKind.liquid
-              : BullWalletBadgeKind.bitcoin,
+}) {
+  final copy = SendLocalizations.of(context);
+  String network({required bool liquid}) =>
+      liquid ? copy.transactionNetworkLiquid : copy.transactionNetworkBitcoin;
+  final selected = wallets.where((w) => w.id == value).firstOrNull;
+  return BullDropdown<String>(
+    caption: selected == null
+        ? caption
+        : '$caption · ${network(liquid: selected.liquid)}',
+    value: value,
+    items: [
+      for (final wallet in wallets)
+        BullPickerItem(
+          value: wallet.id,
+          label: wallet.label,
+          subtitle: network(liquid: wallet.liquid),
         ),
+    ],
+    onChanged: onChanged,
+  );
+}
+
+Widget _fixedSource(
+  BuildContext context, {
+  required String caption,
+  required String label,
+}) => DecoratedBox(
+  decoration: BoxDecoration(
+    border: Border(top: BorderSide(color: context.bull.outlineVariant)),
+  ),
+  child: ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: 56),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: BullSpacing.xs),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            caption,
+            style: context.bullType.caption.copyWith(
+              color: context.bull.textMuted,
+            ),
+          ),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.bullType.body.copyWith(
+              fontWeight: FontWeight.w600,
+              color: context.bull.text,
+            ),
+          ),
+        ],
       ),
-  ],
-  onChanged: onChanged,
+    ),
+  ),
 );
 
 /// Recipient and amount share a page; the screen owner supplies verified views
@@ -206,6 +268,14 @@ class SendPaymentPage extends StatelessWidget {
     this.onConsolidate,
     this.onMyWallet,
     this.recipientAddress,
+    this.note,
+    this.fixedSource,
+    this.amountReadOnly = false,
+    this.amountEquivalent = '',
+    this.externalIssue,
+    this.maxDisabledHint,
+    this.balanceText,
+    this.keepAmountVisibleWithKeyboard = false,
   });
 
   final Widget recipient;
@@ -225,6 +295,16 @@ class SendPaymentPage extends StatelessWidget {
   final bool showMax;
   final bool showSettings;
   final VoidCallback? onConsolidate;
+  final Widget? note;
+  final ({String label, String network})? fixedSource;
+  final bool amountReadOnly;
+  final String amountEquivalent;
+  final ({String message, bool concernsAmount})? externalIssue;
+  final String? maxDisabledHint;
+
+  /// A resolved balance value, for example a privacy mask.
+  final String? balanceText;
+  final bool keepAmountVisibleWithKeyboard;
 
   /// "Send to one of my wallets", on the recipient step only.
   final VoidCallback? onMyWallet;
@@ -232,19 +312,6 @@ class SendPaymentPage extends StatelessWidget {
   /// "To bcrt1qaq…ccyl" at the top of the amount step (prototype `s-amount`),
   /// in place of the recipient field.
   final String? recipientAddress;
-
-  Widget _section(BuildContext context, String label) => Padding(
-    padding: const EdgeInsets.only(bottom: BullSpacing.xs),
-    child: Semantics(
-      header: true,
-      child: Text(
-        label.toUpperCase(),
-        style: context.bullType.sectionLabel.copyWith(
-          color: context.bull.textMuted,
-        ),
-      ),
-    ),
-  );
 
   @override
   Widget build(BuildContext context) {
@@ -265,31 +332,7 @@ class SendPaymentPage extends StatelessWidget {
                 onTap: () => FocusScope.of(context).unfocus(),
                 child: recipientReady
                     ? _amountStep(context, copy)
-                    : SingleChildScrollView(
-                        padding: const EdgeInsets.fromLTRB(
-                          BullSpacing.page,
-                          BullSpacing.xs,
-                          BullSpacing.page,
-                          BullSpacing.md,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _section(context, copy.sendTo),
-                            recipient,
-                            if (onMyWallet case final open?) ...[
-                              const Gap(BullSpacing.sm),
-                              BullListRow(
-                                title: copy.sendToOneOfMyWallets,
-                                icon: BullIcons.accountBalanceWallet,
-                                density: BullListRowDensity.compact,
-                                enabled: !isBusy,
-                                onTap: open,
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
+                    : _recipientStep(context, copy),
               ),
             ),
             Padding(
@@ -331,6 +374,78 @@ class SendPaymentPage extends StatelessWidget {
 }
 
 extension on SendPaymentPage {
+  Widget _maxControl(BuildContext context, SendLocalizations copy) {
+    final control = BullInlineTextButton(
+      onPressed: onMax,
+      child: Text(
+        copy.swapMax,
+        style: context.bullType.caption.copyWith(
+          fontWeight: FontWeight.w700,
+          color: onMax == null ? context.bull.textMuted : context.bull.primary,
+        ),
+      ),
+    );
+    final hint = maxDisabledHint;
+    if (onMax != null || hint == null) return control;
+    return Semantics(
+      button: true,
+      enabled: false,
+      label: copy.swapMax,
+      hint: hint,
+      excludeSemantics: true,
+      child: Tooltip(message: hint, excludeFromSemantics: true, child: control),
+    );
+  }
+
+  Widget _recipientStep(BuildContext context, SendLocalizations copy) {
+    // Anchor on BullSizes.input (boxed input minimum height); a taller box grows downwards.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final topOffset = constraints.maxHeight.isFinite
+            ? ((constraints.maxHeight - BullSizes.input) / 2).clamp(
+                BullSpacing.xs,
+                double.infinity,
+              )
+            : BullSpacing.xs;
+        final padding = EdgeInsets.fromLTRB(
+          BullSpacing.page,
+          topOffset,
+          BullSpacing.page,
+          BullSpacing.md,
+        );
+        final minHeight = constraints.maxHeight.isFinite
+            ? (constraints.maxHeight - padding.vertical).clamp(
+                0.0,
+                double.infinity,
+              )
+            : 0.0;
+        return SingleChildScrollView(
+          padding: padding,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: minHeight),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                recipient,
+                if (onMyWallet case final open?) ...[
+                  const Gap(BullSpacing.sm),
+                  BullListRow(
+                    title: copy.sendToOneOfMyWallets,
+                    icon: BullIcons.accountBalanceWallet,
+                    density: BullListRowDensity.compact,
+                    enabled: !isBusy,
+                    onTap: open,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   /// Prototype `s-amount`: the recipient on top, the amount in the middle of
   /// the screen, the paying wallet at the bottom.
   Widget _amountStep(BuildContext context, SendLocalizations copy) {
@@ -344,8 +459,12 @@ extension on SendPaymentPage {
       defaultCurrencyCode: amount.currencyCode,
       currencies: amount.currencies,
       isLiquid: amount.isLiquid,
-      error: amount.issue?.localized(copy),
-      readOnly: amount.fixedByRequest,
+      error: switch (externalIssue) {
+        (message: final message, concernsAmount: true) => message,
+        _ => amount.issue?.localized(copy),
+      },
+      readOnly: amount.fixedByRequest || amountReadOnly,
+      amountEquivalent: amountEquivalent,
       focusNode: amount.focusNode,
       onEntryChanged: amount.onEntryChanged,
       isMax: amount.isMax,
@@ -389,16 +508,19 @@ extension on SendPaymentPage {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     // Prototype `.amt`: the amount is the screen.
-                    Semantics(
-                      label: copy.sendAmount,
-                      container: true,
-                      child: amount.fixedByRequest
-                          ? sendFixedAmountField(
-                              context,
-                              field,
-                              copy.sendAmountSetByRequest,
-                            )
-                          : field,
+                    _AmountEditorVisibility(
+                      active: keyboard && keepAmountVisibleWithKeyboard,
+                      child: Semantics(
+                        label: copy.sendAmount,
+                        container: true,
+                        child: amount.fixedByRequest
+                            ? sendFixedAmountField(
+                                context,
+                                field,
+                                copy.sendAmountSetByRequest,
+                              )
+                            : field,
+                      ),
                     ),
                     const Gap(BullSpacing.xs),
                     Wrap(
@@ -409,13 +531,14 @@ extension on SendPaymentPage {
                           style: context.bullType.caption.copyWith(
                             color: context.bull.textMuted,
                           ),
-                          child: Text(switch (balanceSat) {
-                            final sats? => copy.sendAvailableAmount(
+                          child: Text(switch ((balanceText, balanceSat)) {
+                            (final text?, _) => copy.sendAvailableAmount(text),
+                            (_, final sats?) => copy.sendAvailableAmount(
                               unit == BitcoinUnit.sats
                                   ? FormatAmount.sats(sats)
                                   : '${Sats.fromInt(sats).toBitcoinText(unit)} ${unit.code}',
                             ),
-                            null => '',
+                            _ => '',
                           }),
                         ),
                         if (showMax) ...[
@@ -425,21 +548,27 @@ extension on SendPaymentPage {
                               color: context.bull.textMuted,
                             ),
                           ),
-                          BullInlineTextButton(
-                            onPressed: onMax,
-                            child: Text(
-                              copy.swapMax,
-                              style: context.bullType.caption.copyWith(
-                                fontWeight: FontWeight.w700,
-                                color: onMax == null
-                                    ? context.bull.textMuted
-                                    : context.bull.primary,
-                              ),
-                            ),
-                          ),
+                          _maxControl(context, copy),
                         ],
                       ],
                     ),
+                    if (externalIssue case (
+                      message: final message,
+                      concernsAmount: false,
+                    )) ...[
+                      const Gap(BullSpacing.md),
+                      Semantics(
+                        liveRegion: true,
+                        child: BullNotice(
+                          body: message,
+                          tone: BullNoticeTone.error,
+                        ),
+                      ),
+                    ],
+                    if (note case final field?) ...[
+                      const Gap(BullSpacing.md),
+                      field,
+                    ],
                   ],
                 ),
               ),
@@ -454,13 +583,23 @@ extension on SendPaymentPage {
                     ),
                     const Gap(BullSpacing.md),
                   ],
-                  sendWalletPicker(
-                    context,
-                    caption: copy.sendFrom,
-                    value: walletId,
-                    wallets: wallets,
-                    onChanged: onWalletChanged,
-                  ),
+                  if (fixedSource case (
+                    label: final label,
+                    network: final network,
+                  ))
+                    _fixedSource(
+                      context,
+                      caption: '${copy.sendFrom} · $network',
+                      label: label,
+                    )
+                  else
+                    sendWalletPicker(
+                      context,
+                      caption: copy.sendFrom,
+                      value: walletId,
+                      wallets: wallets,
+                      onChanged: onWalletChanged,
+                    ),
                 ],
               ),
             ],
@@ -468,5 +607,23 @@ extension on SendPaymentPage {
         ),
       ),
     );
+  }
+}
+
+final class _AmountEditorVisibility extends StatelessWidget {
+  const _AmountEditorVisibility({required this.active, required this.child});
+
+  final bool active;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (active) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted) return;
+        unawaited(Scrollable.ensureVisible(context, alignment: 0.5));
+      });
+    }
+    return child;
   }
 }

@@ -52,12 +52,7 @@ class ReplaceByFeeCubit extends Cubit<ReplaceByFeeState> {
             ),
             newFeeRate: FeeEntity(
               type: FeeType.custom,
-              feeRate: RelativeFee(
-                NetworkFeeRelayPolicy.replacementPrefillSatPerKwu(
-                  feeSat: originalTransaction.feeSat,
-                  vsize: originalTransaction.vsize,
-                ),
-              ),
+              feeRate: originalTransaction.prefilledFeeRate(value.minRelay),
             ),
             minRelay: value.minRelay,
           ),
@@ -81,7 +76,9 @@ class ReplaceByFeeCubit extends Cubit<ReplaceByFeeState> {
     // The custom field currently shows a below-floor/empty rate. newFeeRate
     // still holds the last valid value, so without this guard broadcast
     // would fire the stale rate the user no longer sees.
-    if (state.customFeeBelowFloor) {
+    if (state.customFeeBelowFloor ||
+        fee.feeRate.satPerKwu <
+            originalTransaction.feeFloorSatPerKwu(state.minRelay)) {
       emit(state.copyWith(failure: const ReplaceByFeeFeeRateTooLowFailure()));
       return;
     }

@@ -12,8 +12,7 @@ class JurisdictionsDropdown extends StatelessWidget {
     required this.selectedJurisdiction,
     required this.onChanged,
     this.includeAllOption = false,
-    this.caption,
-    this.topDivider = true,
+    this.label,
     this.sheetTitle,
   });
 
@@ -21,11 +20,8 @@ class JurisdictionsDropdown extends StatelessWidget {
   final void Function(Jurisdiction?) onChanged;
   final bool includeAllOption;
 
-  /// Shown over the value, as the prototype's list-row pickers.
-  final String? caption;
-
-  /// False for the first row of a list, which has no hairline above.
-  final bool topDivider;
+  /// Shown inside the boxed selector, above its value.
+  final String? label;
 
   /// Opens the countries in a bottom sheet with this title.
   final String? sheetTitle;
@@ -40,9 +36,9 @@ class JurisdictionsDropdown extends StatelessWidget {
         .toSet();
 
     return BullDropdown<Jurisdiction?>(
-      caption: caption,
-      topDivider: topDivider,
+      label: label,
       sheetTitle: sheetTitle,
+      hint: includeAllOption ? null : context.loc.recipientsChooseCountry,
       value: selectedJurisdiction,
       onChanged: onChanged,
       items: [

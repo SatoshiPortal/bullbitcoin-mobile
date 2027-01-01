@@ -266,11 +266,11 @@ void main() {
       expect(find.bySemanticsLabel('Step 0'), findsOneWidget);
       await pumpFor(tester, 5);
       expect(find.text('Step 1'), findsOneWidget);
-      expect(find.text('Outcome'), findsNothing);
+      expect(find.text('OUTCOME'), findsNothing);
       expect(find.text('Retry'), findsNothing);
       await mount(tester, progress: .done, onFinished: () => finished++);
       await pumpFor(tester, 4);
-      expect(find.text('Outcome'), findsNothing);
+      expect(find.text('OUTCOME'), findsNothing);
       expect(find.text('Retry'), findsNothing);
       expect(finished, 0);
       await pumpFor(tester, 4.1);
@@ -278,7 +278,7 @@ void main() {
       expect(find.text('Result text'), findsOneWidget);
       expect(find.text('Retry'), findsOneWidget);
       expect(finished, 0);
-      await pumpFor(tester, 1);
+      await pumpFor(tester, 1.8);
       expect(finished, 1);
       await pumpFor(tester, 3);
       expect(finished, 1);
@@ -313,10 +313,10 @@ void main() {
       );
       await tester.pump();
       expect(tester.binding.transientCallbackCount, 0);
-      expect(find.text('Outcome'), findsOneWidget);
+      expect(find.text('OUTCOME'), findsOneWidget);
       expect(find.text('Retry'), findsOneWidget);
       expect(finished, 0);
-      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump(const Duration(milliseconds: 1700));
       expect(finished, 1);
       await tester.pump(const Duration(seconds: 2));
       expect(finished, 1);

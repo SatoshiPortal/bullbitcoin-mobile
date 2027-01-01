@@ -16,7 +16,6 @@ import 'package:overview_pages/overview_pages.dart'
         HomeWarningCarousel,
         HomeWarningDestination,
         OverviewLocalizations,
-        WalletCardKind,
         WalletCardList,
         WalletHomeAppBar,
         WalletHomePage,
@@ -130,11 +129,6 @@ class WalletHomeFrame extends StatelessWidget {
             rows: [
               for (final wallet in wallets)
                 (
-                  kind: wallet.watchOnly
-                      ? WalletCardKind.device
-                      : wallet.liquid
-                      ? WalletCardKind.liquid
-                      : WalletCardKind.bitcoin,
                   title: wallet.title,
                   description: wallet.description,
                   balanceSat: wallet.sats,

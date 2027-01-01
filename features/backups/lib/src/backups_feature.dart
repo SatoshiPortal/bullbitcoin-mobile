@@ -66,7 +66,6 @@ final class BackupsFeature {
       rb.VaultContext,
     )
     vaultStatus,
-    required ImageProvider successImage,
     required void Function(BuildContext) onTestSucceeded,
     required void Function(BuildContext) onExportTransactions,
     Access access = const Access(),
@@ -152,7 +151,6 @@ final class BackupsFeature {
                     ? TestPhysicalBackupFlow.verify
                     : TestPhysicalBackupFlow.backup,
                 onTestSucceeded: onTestSucceeded,
-                successImage: successImage,
                 access: access,
               ),
             ),

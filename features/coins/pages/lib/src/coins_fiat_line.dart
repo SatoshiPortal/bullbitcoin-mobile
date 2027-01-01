@@ -21,28 +21,26 @@ class CoinsFiatLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final quote = rate;
-    final fiat = quote == null
-        ? null
-        : FormatAmount.listedFiat(
-            sats.toInt(),
-            quote.currency,
-            rate: quote.rate,
-          );
+    if (quote == null) return const SizedBox.shrink();
+    final fiat = FormatAmount.listedFiatMagnitude(
+      sats.toInt(),
+      rate: quote.rate,
+    );
     if (fiat == null) return const SizedBox.shrink();
-    final style = context.bullType.caption.copyWith(
+    final caption = context.bullType.caption.copyWith(
       color: context.bull.textMuted,
     );
+    final style = summary
+        ? caption
+        : caption.copyWith(
+            fontWeight: FontWeight.w500,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          );
     return Padding(
       padding: const EdgeInsets.only(top: 2),
-      child: Text(
-        hidden ? '••••' : fiat,
-        style: summary
-            ? style
-            : style.copyWith(
-                fontWeight: FontWeight.w500,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-      ),
+      child: hidden
+          ? Text('••••', style: style)
+          : BullAmountText(amount: fiat, unit: quote.currency, style: style),
     );
   }
 }

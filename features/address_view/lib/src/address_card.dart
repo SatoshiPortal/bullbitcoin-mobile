@@ -1,6 +1,5 @@
 import 'package:address_view_pages/address_view_pages.dart'
     show AddressDetailBalance, AddressDetailCard;
-import 'package:bull_ui/bull_ui.dart' show BullTypographyX;
 import 'package:label_editor/label_editor.dart';
 import 'package:labels/labels.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,10 +30,9 @@ class AddressCard extends StatelessWidget {
         : context.loc.addressCardUnusedLabel,
     indexLabel: AddressDetailCard.localizedIndex(context, index),
     balanceLabel: context.loc.addressCardBalanceLabel,
-    address: AddressViewer(
-      address,
-      style: context.bullType.body.copyWith(fontWeight: FontWeight.w500),
-    ),
+    address: address,
+    loadAddressActions: () =>
+        AddressViewer.resolveActions(context, data: address, value: address),
     balance: AddressDetailBalance(balanceSat: balanceSat),
     labels: labels.isEmpty ? null : LabelsWidget(labels: labels),
   );

@@ -884,5 +884,6 @@
   "payPaymentMethod": "付款方式",
   "payRecipientLabel": "收款人标签",
   "exchangeSeeTradeDetails": "查看交易详情",
-  "dcaConfirmNetworkLiquid": "流动资金"
+  "dcaConfirmNetworkLiquid": "流动资金",
+  "exchangeShowAllBalances": "显示所有余额，还有 {count} 个"
 }

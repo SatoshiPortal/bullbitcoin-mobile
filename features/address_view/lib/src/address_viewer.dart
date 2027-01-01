@@ -1,7 +1,7 @@
 import 'package:address_view_pages/address_view_pages.dart'
-    show AddressViewLocalizations, ReceiveAddressText;
+    show AddressViewLocalizations, lookupAddressViewLocalizations;
 import 'package:bull_ui/bull_ui.dart'
-    show BullIdentifierSheet, copyWithFeedback;
+    show BullTypographyX, BullValueAction, BullValueLink, BullValueSheet;
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' as primitives show Network;
 import 'package:primitives/primitives.dart' show BitcoinNetwork, LiquidNetwork;
@@ -15,7 +15,6 @@ class AddressViewer extends StatelessWidget {
     this.data, {
     super.key,
     this.style,
-    this.color,
     this.clipboardText,
     this.textAlign,
     this.wrap = false,
@@ -23,7 +22,6 @@ class AddressViewer extends StatelessWidget {
 
   final String data;
   final TextStyle? style;
-  final Color? color;
   final String? clipboardText;
   final TextAlign? textAlign;
 
@@ -31,19 +29,22 @@ class AddressViewer extends StatelessWidget {
   final bool wrap;
 
   @override
-  Widget build(BuildContext context) => ReceiveAddressText(
-    data,
-    style: style,
-    color: color,
-    textAlign: textAlign,
-    wrap: wrap,
-    onOpen: () => showDetail(context, data: data, clipboardText: clipboardText),
-    onCopy: () => copyWithFeedback(
-      context,
-      clipboardText ?? data,
-      AddressViewLocalizations.of(context).copiedToClipboard,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final loc = _localizations(context);
+    final value = clipboardText ?? data;
+    return BullValueLink(
+      value: value,
+      displayValue: data,
+      semanticsLabel: loc.addressViewerTitle,
+      copyLabel: loc.copyDialogButton,
+      copiedMessage: loc.copiedToClipboard,
+      textStyle:
+          style ?? context.bullType.body.copyWith(fontWeight: FontWeight.w500),
+      textAlign: textAlign ?? TextAlign.start,
+      wrap: wrap,
+      loadActions: () => resolveActions(context, data: data, value: value),
+    );
+  }
 
   /// The address and network an explorer can open, or null for anything else.
   static Future<(String, primitives.Network)?> _onChain(String data) async {
@@ -67,6 +68,42 @@ class AddressViewer extends StatelessWidget {
     return address == null || concrete == null ? null : (address, concrete);
   }
 
+  /// Share and explorer actions for a recognised address shown by the kit.
+  /// The caller knows whether the destination is on-chain; the explorer
+  /// resolves its precise network only when invoked.
+  static List<BullValueAction> valueActions(
+    BuildContext context, {
+    required String address,
+    required String value,
+    required bool onChain,
+  }) {
+    final loc = _localizations(context);
+    return [
+      BullValueAction(
+        label: loc.detailsShare,
+        onPressed: AddressIdentifierSheet.shareAction(
+          context,
+          address: value,
+          failureMessage: loc.oopsSomethingWentWrong,
+        ),
+      ),
+      if (onChain)
+        BullValueAction(
+          label: loc.viewerViewInExplorer,
+          onPressed: () async {
+            final parsed = await _onChain(address);
+            if (!context.mounted || parsed == null) return;
+            AddressIdentifierSheet.explorerAction(
+              context,
+              address: parsed.$1,
+              network: parsed.$2,
+              failureMessage: loc.oopsSomethingWentWrong,
+            )?.call();
+          },
+        ),
+    ];
+  }
+
   /// Opens the full value and its actions from any tappable address region.
   ///
   /// The sheet shows and copies [clipboardText] when given, so what is read is what is copied; the explorer always opens the address in [data].
@@ -75,10 +112,29 @@ class AddressViewer extends StatelessWidget {
     required String data,
     String? clipboardText,
   }) async {
-    final onChain = await _onChain(data);
-    if (!context.mounted) return;
-    final loc = AddressViewLocalizations.of(context);
     final value = clipboardText ?? data;
+    final actions = await resolveActions(context, data: data, value: value);
+    if (!context.mounted) return;
+    final loc = _localizations(context);
+    await BullValueSheet.show(
+      context,
+      title: loc.addressViewerTitle,
+      value: value,
+      copyLabel: loc.copyDialogButton,
+      copiedMessage: loc.copiedToClipboard,
+      actions: actions,
+    );
+  }
+
+  /// Resolves the available sheet actions for the displayed address.
+  static Future<List<BullValueAction>> resolveActions(
+    BuildContext context, {
+    required String data,
+    required String value,
+  }) async {
+    final onChain = await _onChain(data);
+    if (!context.mounted) return const [];
+    final loc = _localizations(context);
     final onExplorer = onChain == null
         ? null
         : AddressIdentifierSheet.explorerAction(
@@ -87,20 +143,31 @@ class AddressViewer extends StatelessWidget {
             network: onChain.$2,
             failureMessage: loc.oopsSomethingWentWrong,
           );
-    return BullIdentifierSheet.show(
-      context,
-      title: loc.addressViewerTitle,
-      value: value,
-      copyLabel: loc.copyDialogButton,
-      copiedMessage: loc.copiedToClipboard,
-      shareLabel: loc.detailsShare,
-      onShare: AddressIdentifierSheet.shareAction(
-        context,
-        address: value,
-        failureMessage: loc.oopsSomethingWentWrong,
+    return [
+      if (onExplorer != null)
+        BullValueAction(label: loc.viewerViewInExplorer, onPressed: onExplorer),
+      BullValueAction(
+        label: loc.detailsShare,
+        onPressed: AddressIdentifierSheet.shareAction(
+          context,
+          address: value,
+          failureMessage: loc.oopsSomethingWentWrong,
+        ),
       ),
-      explorerLabel: onExplorer == null ? null : loc.viewerViewInExplorer,
-      onExplorer: onExplorer,
+    ];
+  }
+
+  static AddressViewLocalizations _localizations(BuildContext context) {
+    final inherited = Localizations.of<AddressViewLocalizations>(
+      context,
+      AddressViewLocalizations,
+    );
+    if (inherited != null) return inherited;
+    final locale = Localizations.localeOf(context);
+    return lookupAddressViewLocalizations(
+      AddressViewLocalizations.delegate.isSupported(locale)
+          ? locale
+          : const Locale('en'),
     );
   }
 }

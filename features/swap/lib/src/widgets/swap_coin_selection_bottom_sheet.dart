@@ -97,7 +97,7 @@ class SwapCoinSelectionBottomSheet extends StatelessWidget {
         button: true,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-          child: AddressViewer(address, style: style, color: color),
+          child: AddressViewer(address, style: style),
         ),
       ),
       onDone: (selection) => context.read<TransferBloc>().add(

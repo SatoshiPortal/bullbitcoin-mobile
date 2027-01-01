@@ -5,7 +5,8 @@ import 'package:network/src/electrum_settings/presentation/electrum_advanced_opt
 import 'package:network/src/electrum_settings/presentation/electrum_settings_bloc.dart';
 import 'package:network/src/tor_settings/presentation/tor_settings_cubit.dart';
 import 'package:network_pages/network_pages.dart';
-import 'package:bull_ui/bull_ui.dart' show BullSwitch;
+import 'package:bull_ui/bull_ui.dart'
+    show BullListGroup, BullSwitch, BullSwitchField, BullTextFormField;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -96,6 +97,30 @@ void main() {
 
       final fields = find.byType(TextField);
       expect(fields, findsNWidgets(3));
+      final boxes = find.byType(BullTextFormField);
+      expect(boxes, findsNWidgets(3));
+      for (final (index, label) in [
+        'STOP GAP',
+        'TIMEOUT (SECONDS)',
+        'RETRY COUNT',
+      ].indexed) {
+        final box = tester.getRect(boxes.at(index));
+        final caption = tester.getRect(find.text(label));
+        expect(box.width, greaterThan(250));
+        expect(caption.top, greaterThanOrEqualTo(box.top));
+        expect(caption.bottom, lessThan(box.bottom));
+      }
+      expect(find.byType(BullListGroup), findsNothing);
+      expect(
+        tester.getTopLeft(boxes.at(2)).dy -
+            tester.getBottomLeft(boxes.at(1)).dy,
+        greaterThanOrEqualTo(16),
+      );
+      expect(
+        tester.getTopLeft(find.byType(BullSwitchField)).dy -
+            tester.getBottomLeft(boxes.at(2)).dy,
+        greaterThanOrEqualTo(16),
+      );
       expect(
         tester.getSemantics(fields.at(0)),
         isSemantics(label: 'Stop Gap', value: '20', isTextField: true),
@@ -120,6 +145,12 @@ void main() {
 
       bool value() => tester.widget<BullSwitch>(find.byType(BullSwitch)).value;
       final before = value();
+      expect(find.byType(BullSwitchField), findsOneWidget);
+      expect(
+        tester.getSize(find.byType(BullSwitchField)).height,
+        greaterThanOrEqualTo(64),
+      );
+      await tester.ensureVisible(find.text('Validate Domain'));
       await tester.tap(find.text('Validate Domain'));
       await tester.pump();
 

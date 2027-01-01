@@ -10,6 +10,11 @@ final class SettingsStorageFailure extends SettingsFailure {
   const SettingsStorageFailure([super.logMessage]);
 }
 
+/// The screen privacy preference was saved, but the OS did not confirm it.
+final class SettingsScreenCaptureFailure extends SettingsFailure {
+  const SettingsScreenCaptureFailure();
+}
+
 /// The user declined, or could not be shown, the consent a setting requires.
 final class SettingsConsentFailure extends SettingsFailure {
   const SettingsConsentFailure([super.logMessage]);

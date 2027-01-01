@@ -27,7 +27,7 @@ class DcaReviewView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final problem = this.problem;
-    final amount = FormatAmount.fiat(plan.fiat, plan.currency.code);
+    final amount = FormatAmount.fiatMagnitude(plan.fiat);
     // Prototype `ex-dca-review`: the amount and how often, where it comes
     // from and goes to.
     return ExchangeRecurringBuyReviewPage(

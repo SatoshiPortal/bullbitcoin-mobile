@@ -833,10 +833,6 @@
   "@scanNfcButton": {
     "description": "Button label to initiate NFC scanning"
   },
-  "silentClearButton": "Clear",
-  "@silentClearButton": {
-    "description": "Silent Payments: clear notifications console button"
-  },
   "silentScan": "Scan",
   "@silentScan": {
     "description": "Silent Payments: scan action label, on the scan screen title and the scan buttons"

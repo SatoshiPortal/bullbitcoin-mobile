@@ -1231,5 +1231,6 @@
   "payRecipientLabel": "Alıcı etiketi",
   "exchangeSeeTradeDetails": "İşlem ayrıntılarını gör",
   "dcaConfirmNetworkBitcoin": "Bitcoin",
-  "dcaConfirmNetworkLiquid": "Sıvı"
+  "dcaConfirmNetworkLiquid": "Sıvı",
+  "exchangeShowAllBalances": "Tüm bakiyeleri göster, {count} tane daha"
 }

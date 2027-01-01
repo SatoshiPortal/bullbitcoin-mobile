@@ -22,7 +22,7 @@ class TransactionHistoryRowData {
   final String networkLabel;
   final Widget? amount;
   final int? signedSats;
-  final String? amountLabel;
+  final ({String magnitude, String code})? currencyAmount;
 
   /// Shows [signedSats] as Home does: the number without its unit, with this
   /// fiat quote under it.
@@ -37,12 +37,12 @@ class TransactionHistoryRowData {
     required this.networkLabel,
     this.amount,
     this.signedSats,
-    this.amountLabel,
+    this.currencyAmount,
     this.fiat,
     required this.status,
     required this.onTap,
     this.labels = const [],
-  }) : assert(amount != null || signedSats != null || amountLabel != null);
+  }) : assert(amount != null || signedSats != null || currencyAmount != null);
 }
 
 class TransactionHistoryStatusData {
@@ -85,12 +85,6 @@ class TransactionHistoryRow extends StatelessWidget {
     this.showDivider = true,
     this.onStatusTap,
   });
-
-  static String _maskFiatLabel(String label, String hidden) {
-    final space = label.lastIndexOf(' ');
-    if (space <= 0 || space >= label.length - 1) return hidden;
-    return '$hidden ${label.substring(space + 1)}';
-  }
 
   static Widget _bitcoinAmount(
     BuildContext context,
@@ -159,7 +153,11 @@ class TransactionHistoryRow extends StatelessWidget {
         ? colors.success
         : colors.text;
     final fiat = data.fiat;
-    final amount = switch ((data.amount, data.signedSats, data.amountLabel)) {
+    final amount = switch ((
+      data.amount,
+      data.signedSats,
+      data.currencyAmount,
+    )) {
       (final child?, _, _) => child,
       (_, final sats?, _) => _bitcoinAmount(
         context,
@@ -174,24 +172,27 @@ class TransactionHistoryRow extends StatelessWidget {
         ),
         fiat: fiat,
       ),
-      (_, _, final label?) => Text(
+      (_, _, (:final magnitude, :final code)) =>
         hidden
-            ? _maskFiatLabel(
-                label,
-                TransactionsLocalizations.of(context).amountHidden,
+            ? Text(
+                '${TransactionsLocalizations.of(context).amountHidden} $code',
+                style: style.copyWith(color: amountColor),
+                textAlign: TextAlign.end,
               )
-            : bullSignedAmount(
-                label,
-                incoming
-                    ? BullAmountSign.credit
-                    : outgoing
-                    ? BullAmountSign.debit
-                    : BullAmountSign.none,
-                locale: Localizations.localeOf(context).toString(),
+            : BullAmountText(
+                amount: bullSignedAmount(
+                  magnitude,
+                  incoming
+                      ? BullAmountSign.credit
+                      : outgoing
+                      ? BullAmountSign.debit
+                      : BullAmountSign.none,
+                  locale: Localizations.localeOf(context).toString(),
+                ),
+                unit: code,
+                style: style.copyWith(color: amountColor),
+                textAlign: TextAlign.end,
               ),
-        style: style.copyWith(color: amountColor),
-        textAlign: TextAlign.end,
-      ),
       _ => const SizedBox.shrink(),
     };
     final fittedAmount = data.amount != null

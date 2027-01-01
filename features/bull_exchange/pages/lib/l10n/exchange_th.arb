@@ -1192,5 +1192,6 @@
   "exchangeSeeTradeDetails": "ดูรายละเอียดการซื้อขาย",
   "dcaConfirmNetworkBitcoin": "Bitcoin",
   "dcaConfirmNetworkLiquid": "ของเหลว",
-  "exchangeBitcoinWalletsBitcoinAddressLabel": "ที่อยู่ Bitcoin"
+  "exchangeBitcoinWalletsBitcoinAddressLabel": "ที่อยู่ Bitcoin",
+  "exchangeShowAllBalances": "แสดงยอดคงเหลือทั้งหมด อีก {count} รายการ"
 }

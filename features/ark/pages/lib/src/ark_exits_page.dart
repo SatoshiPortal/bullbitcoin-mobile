@@ -55,27 +55,18 @@ class ArkExitsPage extends StatelessWidget {
     final exit = detail;
     return BullScaffold(
       backgroundColor: context.bull.background,
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            BullSpacing.page,
-            BullSpacing.xs,
-            BullSpacing.page,
-            BullSpacing.lg,
-          ),
-          child: detail == null
-              ? BullButton.primary(
-                  label: loc.arkStartEmergencyExit,
-                  uppercase: true,
-                  onPressed: data.available ? onNewExit : null,
-                )
-              : BullButton.primary(
-                  label: loc.arkExitDone,
-                  uppercase: true,
-                  onPressed: onBack,
-                ),
-        ),
+      bottomNavigationBar: BullPinnedActions.bar(
+        actions: detail == null
+            ? BullButton.primary(
+                label: loc.arkStartEmergencyExit,
+                uppercase: true,
+                onPressed: data.available ? onNewExit : null,
+              )
+            : BullButton.primary(
+                label: loc.arkExitDone,
+                uppercase: true,
+                onPressed: onBack,
+              ),
       ),
       body: SafeArea(
         child: Column(
@@ -182,21 +173,12 @@ class ArkExitsPage extends StatelessWidget {
           items: [
             BullDetailsTableItem(
               label: loc.arkClaimTxid,
-              displayWidget: BullTextLink(
-                text: txid.short,
-                semanticsLabel: '${loc.arkClaimTxid}: ${txid.short}',
+              displayWidget: BullValueLink(
+                value: txid.full,
+                semanticsLabel: loc.arkClaimTxid,
                 textAlign: TextAlign.end,
-                copyValue: txid.full,
                 copiedMessage: loc.arkCopied,
-                onLongPressHint: loc.arkCopy,
-                onTap: () => BullIdentifierSheet.show(
-                  context,
-                  title: loc.arkClaimTxid,
-                  value: txid.full,
-                  copyLabel: loc.arkCopy,
-                  copiedMessage: loc.arkCopied,
-                  splitTransactionId: true,
-                ),
+                copyLabel: loc.arkCopy,
               ),
             ),
           ],
@@ -375,7 +357,12 @@ class _ExitRow extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      BullText(amount, role: BullTextRole.subtitle),
+                      arkObservedSatsWidget(
+                        context,
+                        row.sats,
+                        hidden: hidden,
+                        style: context.bullType.subtitle,
+                      ),
                       BullText(
                         countLabel,
                         role: BullTextRole.caption,

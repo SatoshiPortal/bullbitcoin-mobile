@@ -223,14 +223,6 @@ final class _OnionStatusSheet extends StatelessWidget {
                     onUseDefault: () =>
                         unawaited(_useDefault(context, server.service)),
                   ),
-            if (torFailed || serverFailed) ...[
-              const Gap(BullSpacing.md),
-              BullButton.primary(
-                label: loc.torSettingsRetry,
-                uppercase: true,
-                onPressed: () => unawaited(setup.retry()),
-              ),
-            ],
             if (torFailed) ...[
               const Gap(BullSpacing.sm),
               BullListRow(
@@ -242,6 +234,14 @@ final class _OnionStatusSheet extends StatelessWidget {
             ],
           ],
         ),
+        footerSpacing: BullSpacing.md,
+        footer: (torFailed || serverFailed)
+            ? BullButton.primary(
+                label: loc.torSettingsRetry,
+                uppercase: true,
+                onPressed: () => unawaited(setup.retry()),
+              )
+            : null,
       );
     },
   );
@@ -414,15 +414,14 @@ final class _EditOnionSheetState extends State<_EditOnionSheet> {
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        BullLabeledTextInput(
+        BullInputText(
           label: context.loc.networkServerUrl,
           value: _address,
-          onChanged: _saving
-              ? null
-              : (value) => setState(() {
-                  _address = value;
-                  _failed = false;
-                }),
+          disabled: _saving,
+          onChanged: (value) => setState(() {
+            _address = value;
+            _failed = false;
+          }),
           autocorrect: false,
           enableSuggestions: false,
         ),
@@ -437,12 +436,12 @@ final class _EditOnionSheetState extends State<_EditOnionSheet> {
             ),
           ),
         ],
-        const Gap(BullSpacing.md),
-        BullButton.primary(
-          label: context.loc.save,
-          onPressed: _saving ? null : _save,
-        ),
       ],
+    ),
+    footerSpacing: BullSpacing.md,
+    footer: BullButton.primary(
+      label: context.loc.save,
+      onPressed: _saving ? null : _save,
     ),
   );
 }

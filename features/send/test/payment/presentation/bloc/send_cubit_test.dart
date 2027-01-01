@@ -968,7 +968,6 @@ void main() {
               openHome: (_) => fail('Unexpected navigation'),
               openCoins: (_, _) => fail('Unexpected navigation'),
               orderUnderReview: (_) => fail('Unexpected order'),
-              successImage: const AssetImage('unused-success'),
               child: const SendView(),
             ),
           ),
@@ -7670,6 +7669,33 @@ void main() {
       },
     );
 
+    test(
+      'retains valid notes and never replaces them with an invalid draft',
+      () {
+        final cubit = buildCubit();
+        addTearDown(cubit.close);
+
+        cubit.noteChanged('  For tomorrow  ');
+        expect(cubit.state.noteDraft, '  For tomorrow  ');
+        expect(cubit.state.hasValidNoteDraft, isTrue);
+        expect(cubit.state.label, isEmpty);
+        cubit.noteEditingFinished();
+        expect(cubit.state.noteDraft, 'For tomorrow');
+        expect(cubit.state.label, 'For tomorrow');
+
+        cubit.noteChanged('Invalid: note');
+        cubit.noteEditingFinished();
+        expect(cubit.state.hasValidNoteDraft, isFalse);
+        expect(cubit.state.noteDraft, 'Invalid: note');
+        expect(cubit.state.label, 'For tomorrow');
+
+        cubit.noteChanged('');
+        cubit.noteEditingFinished();
+        expect(cubit.state.noteDraft, isEmpty);
+        expect(cubit.state.label, isEmpty);
+      },
+    );
+
     for (final (typed, expected) in [
       ('', 'Wallet of Satoshi: ishi'),
       ('Rent', 'Rent'),
@@ -7695,7 +7721,10 @@ void main() {
           );
 
           await cubit.onChangedText(recipient);
-          if (typed.isNotEmpty) cubit.noteChanged(typed);
+          if (typed.isNotEmpty) {
+            cubit.noteChanged(typed);
+            cubit.noteEditingFinished();
+          }
           await cubit.continueOnAddressConfirmed();
 
           expect(cubit.state.label, expected);
@@ -7761,6 +7790,49 @@ void main() {
       expect(cubit.state.lnurlPayLimits, isNull);
       expect(cubit.state.step, SendStep.address);
     });
+
+    for (final failure in <SendFailure>[
+      const SendLnurlDescriptionHashMismatchFailure(),
+      const SendLnurlProviderRejectedFailure(),
+      const SendLnurlInvalidInvoiceFailure(),
+      const SendLnurlUnavailableFailure(),
+    ]) {
+      test('${failure.runtimeType} stops before creating a swap', () async {
+        const recipient = 'alice@example.com';
+        final cubit = buildCubit();
+        addTearDown(cubit.close);
+        cubit.setStateForTest(
+          SendState(
+            step: SendStep.amount,
+            selectedWallet: SendWalletBitcoin(_bitcoinLocalWallet()),
+            paymentRequest: const PaymentRequest.lnAddress(address: recipient),
+            lnurlPay: (
+              recipient: recipient,
+              limits: _lnurlLimits(1000, 10000000),
+            ),
+            amount: '5000',
+            inputAmountCurrencyCode: 'sats',
+          ),
+        );
+        when(
+          () => resolveLightningAddressUsecase.execute(
+            lightningAddress: recipient,
+            amountSat: 5000,
+            network: any(named: 'network'),
+          ),
+        ).thenAnswer((_) async => Err(failure));
+
+        await cubit.onAmountConfirmed();
+
+        expect(cubit.state.failure, same(failure));
+        expect(cubit.state.lightningInvoice, isNull);
+        expect(cubit.state.amountConfirmedClicked, isFalse);
+        expect(cubit.state.creatingSwap, isFalse);
+        verifyZeroInteractions(createBoltzSendSwapUsecase);
+        verifyZeroInteractions(getSendSwapQuoteUsecase);
+        verifyZeroInteractions(createSendSwapUsecase);
+      });
+    }
 
     test('ignores an invoice response from a canceled LNURL attempt', () async {
       const recipient = 'user@example.com';

@@ -51,7 +51,6 @@ void main() {
           electrum: electrum,
           environment: environment,
           goToWalletHome: (_) {},
-          successImage: const AssetImage('unused.png'),
         ),
       ],
     );

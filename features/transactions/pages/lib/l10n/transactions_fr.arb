@@ -422,5 +422,7 @@
   "paymentOrderKeep": "Garder la commande",
   "paymentOrderCancelTitle": "Annuler votre commande ?",
   "paymentOrderCancelBuyMessage": "Vous n’avez pas été débité. Cette action est irréversible.",
-  "paymentOrderCancelPayinMessage": "N’annulez pas si vous avez déjà envoyé le bitcoin. Cette action est irréversible."
+  "paymentOrderCancelPayinMessage": "N’annulez pas si vous avez déjà envoyé le bitcoin. Cette action est irréversible.",
+  "paymentOrderClaim": "Réclamer",
+  "paymentOrderVoucherExpiredDetails": "Le code pour réclamer votre bitcoin a expiré. Contactez-nous au sujet de cette commande."
 }

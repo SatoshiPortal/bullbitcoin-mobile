@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:bull_ui/bull_ui.dart'
     show
+        BullButton,
         BullMnemonicWordsShimmer,
         BullSizes,
+        BullSpacing,
         BullText,
         BullThemeX,
         BullTypographyX;
@@ -509,4 +511,40 @@ void main() {
       expect(indexBoxes, isNotEmpty);
     },
   );
+
+  testWidgets('pins the passphrase continue action at the bottom of the '
+      'viewport when content overflows', (tester) async {
+    tester.view.physicalSize = const Size(360, 320);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (_) async => true);
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    await render(tester, protected, <PhysicalBackupProof>[]);
+    final sealed = tester.widget<MnemonicChallenge>(
+      find.byType(MnemonicChallenge),
+    );
+    sealed.onSolved();
+    await tester.pump();
+
+    final continueButton = find.ancestor(
+      of: find.text('CONTINUE'),
+      matching: find.byType(BullButton),
+    );
+    expect(continueButton, findsOneWidget);
+    expect(
+      find.ancestor(
+        of: continueButton,
+        matching: find.byType(SingleChildScrollView),
+      ),
+      findsNothing,
+    );
+    final buttonRect = tester.getRect(continueButton);
+    expect(buttonRect.bottom, 320 - BullSpacing.md);
+    expect(buttonRect.left, BullSpacing.page);
+    expect(buttonRect.right, 360 - BullSpacing.page);
+  });
 }

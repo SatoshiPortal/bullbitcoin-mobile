@@ -18,7 +18,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullAmountSnapshot,
         BullCopyValue,
         BullDetailsSkeleton,
-        bullShortIdentifier;
+        BullValueLink;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
@@ -76,6 +76,11 @@ Widget app(ArkClaimRecoveryCubit cubit, {bool hidden = false}) => MaterialApp(
     child: ArkClaimRecoveryView(cubit: cubit),
   ),
 );
+
+Finder destinationLink(String value) => find.byWidgetPredicate(
+  (widget) => widget is BullValueLink && widget.value == value,
+);
+
 void main() {
   testWidgets('opening displays saved fee and destination without submitting', (
     tester,
@@ -84,15 +89,11 @@ void main() {
     final cubit = controller(client);
     await tester.pumpWidget(app(cubit));
     await tester.pumpAndSettle();
-    expect(find.text(bullShortIdentifier(txid)), findsOneWidget);
     expect(
       tester.widget<BullCopyValue>(find.byType(BullCopyValue)).value,
       txid,
     );
-    expect(
-      find.text(bullShortIdentifier('saved-public-destination')),
-      findsOneWidget,
-    );
+    expect(destinationLink('saved-public-destination'), findsOneWidget);
     final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
     expect((hero.amount, hero.sign), ('900', BullAmountSign.credit));
     expect(find.text('−100 sats'), findsOneWidget);
@@ -219,7 +220,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Review saved claim'));
       await tester.pumpAndSettle();
-      expect(find.text(bullShortIdentifier(txid)), findsOneWidget);
+      expect(
+        tester.widget<BullCopyValue>(find.byType(BullCopyValue)).value,
+        txid,
+      );
       expect(client.calls, ['read']);
       await tester.pumpWidget(const SizedBox.shrink());
       router.dispose();
@@ -297,24 +301,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(originalController.isClosed, true);
       expect(first.arguments, [account(), other]);
-      expect(
-        find.text(bullShortIdentifier('saved-public-destination')),
-        findsNothing,
-      );
-      expect(
-        find.text(bullShortIdentifier('other-account-destination')),
-        findsOneWidget,
-      );
+      expect(destinationLink('saved-public-destination'), findsNothing);
+      expect(destinationLink('other-account-destination'), findsOneWidget);
       first.firstRead.complete(Ok(journal()));
       await tester.pumpAndSettle();
-      expect(
-        find.text(bullShortIdentifier('saved-public-destination')),
-        findsNothing,
-      );
-      expect(
-        find.text(bullShortIdentifier('other-account-destination')),
-        findsOneWidget,
-      );
+      expect(destinationLink('saved-public-destination'), findsNothing);
+      expect(destinationLink('other-account-destination'), findsOneWidget);
       final accountController = tester
           .widget<ArkClaimRecoveryView>(find.byType(ArkClaimRecoveryView))
           .cubit;
@@ -327,14 +319,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(accountController.isClosed, true);
       expect(second.arguments, [other]);
-      expect(
-        find.text(bullShortIdentifier('other-account-destination')),
-        findsNothing,
-      );
-      expect(
-        find.text(bullShortIdentifier('second-client-destination')),
-        findsOneWidget,
-      );
+      expect(destinationLink('other-account-destination'), findsNothing);
+      expect(destinationLink('second-client-destination'), findsOneWidget);
       expect(first.calls, ['read', 'read']);
       expect(second.calls, ['read']);
       expect(first.commands, isEmpty);

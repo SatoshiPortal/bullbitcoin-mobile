@@ -371,13 +371,15 @@ enum TransactionDetailsActionKind {
   refreshingRate,
   reviewOrder,
   viewInvoice,
+  claim,
   cancelOrder,
   askAboutOrder;
 
   /// Whether this is the main action of the status page, filled above an
-  /// outlined Details: reviewing an unpaid order or asking for its new price.
+  /// outlined Details: reviewing an unpaid order, asking for its new price or
+  /// claiming its bitcoin.
   bool get leadsStatus => switch (this) {
-    reviewOrder || refreshRate || refreshingRate => true,
+    reviewOrder || refreshRate || refreshingRate || claim => true,
     _ => false,
   };
 
@@ -399,6 +401,7 @@ enum TransactionDetailsActionKind {
       refreshingRate => loc.paymentOrderRefreshing,
       reviewOrder => loc.paymentOrderReview,
       viewInvoice => loc.paymentOrderViewInvoice,
+      claim => loc.paymentOrderClaim,
       cancelOrder => loc.paymentOrderCancel,
       askAboutOrder => loc.txDetailsAskAboutOrder,
     };
@@ -412,12 +415,12 @@ enum TransactionDetailsActionKind {
 sealed class TransactionDetailsAmount {
   const TransactionDetailsAmount();
 
-  /// Satoshis, shown in sats with their [sign]. [fiat] is the already
-  /// formatted fiat equivalent, when a price is known.
+  /// Satoshis, shown in sats with their [sign]. [fiat] keeps the already
+  /// formatted magnitude separate from its currency code.
   const factory TransactionDetailsAmount.sats(
     int sats, {
     BullAmountSign sign,
-    String? fiat,
+    ({String magnitude, String code})? fiat,
   }) = _SatsAmount;
 
   /// A fiat or exchange-currency amount followed by its [currency] code.
@@ -426,9 +429,43 @@ sealed class TransactionDetailsAmount {
 
   String resolve(BuildContext context);
 
+  Widget valueWidget(
+    BuildContext context, {
+    TextStyle? style,
+    TextAlign textAlign = TextAlign.end,
+  }) {
+    if (_amountsHidden(context)) {
+      return Text(resolve(context), style: style, textAlign: textAlign);
+    }
+    return BullAmountText(
+      amount: magnitude(context),
+      unit: unit,
+      style: style,
+      textAlign: textAlign,
+      semanticsLabel: resolve(context),
+    );
+  }
+
+  String magnitude(BuildContext context);
+  String get unit;
+
   /// The fiat equivalent shown under the amount, or null when there is none
   /// or amounts are hidden.
-  String? resolveFiat(BuildContext context) => null;
+  String? resolveFiat(BuildContext context) => switch (fiatQuote(context)) {
+    (:final magnitude, :final code) => '$magnitude $code',
+    null => null,
+  };
+
+  ({String magnitude, String code})? fiatQuote(BuildContext context) => null;
+
+  Widget? fiatWidget(BuildContext context) => switch (fiatQuote(context)) {
+    (:final magnitude, :final code) => BullAmountText(
+      amount: magnitude,
+      unit: code,
+      textAlign: TextAlign.end,
+    ),
+    null => null,
+  };
 }
 
 bool _amountsHidden(BuildContext context) {
@@ -439,21 +476,29 @@ bool _amountsHidden(BuildContext context) {
 final class _SatsAmount extends TransactionDetailsAmount {
   final int sats;
   final BullAmountSign sign;
-  final String? fiat;
+  final ({String magnitude, String code})? fiat;
 
   const _SatsAmount(this.sats, {this.sign = BullAmountSign.none, this.fiat});
 
   @override
-  String? resolveFiat(BuildContext context) =>
+  ({String magnitude, String code})? fiatQuote(BuildContext context) =>
       _amountsHidden(context) ? null : fiat;
 
   @override
+  String get unit => BitcoinUnit.sats.code;
+
+  @override
+  String magnitude(BuildContext context) => bullSignedAmount(
+    bullSatsMagnitude(sats.abs(), BitcoinUnit.sats, bullDateLocale(context)),
+    sign,
+  );
+
+  @override
   String resolve(BuildContext context) {
-    final unit = BitcoinUnit.sats.code;
     if (_amountsHidden(context)) {
       return '${TransactionsLocalizations.of(context).amountHidden} $unit';
     }
-    return '${bullSignedAmount(bullSatsMagnitude(sats.abs(), BitcoinUnit.sats, bullDateLocale(context)), sign)} $unit';
+    return '${magnitude(context)} $unit';
   }
 }
 
@@ -464,7 +509,14 @@ final class _CurrencyAmount extends TransactionDetailsAmount {
   const _CurrencyAmount(this.amount, this.currency);
 
   @override
+  String get unit => currency;
+
+  @override
+  String magnitude(BuildContext context) =>
+      bullFiatMagnitude(context, amount, currency);
+
+  @override
   String resolve(BuildContext context) => _amountsHidden(context)
       ? '${TransactionsLocalizations.of(context).amountHidden} $currency'
-      : '${bullFiatMagnitude(context, amount, currency)} $currency';
+      : '${magnitude(context)} $currency';
 }

@@ -40,8 +40,8 @@ void main() {
     debitSat: 50200,
     feeSat: 200,
     recipients: [
-      (value: 'External', amountSat: null, conversion: null, onOpen: null),
-      (value: 'My wallet', amountSat: null, conversion: null, onOpen: null),
+      (value: 'External', amountSat: null, conversion: null, actions: []),
+      (value: 'My wallet', amountSat: null, conversion: null, actions: []),
     ],
     estimated: false,
     feeComponents: [(kind: PaymentReviewFeeKind.network, sats: 200)],
@@ -89,7 +89,6 @@ void main() {
   ) async {
     final handle = tester.ensureSemantics();
     try {
-      var notes = 0;
       var confirms = 0;
       await tester.pumpWidget(
         app(
@@ -105,7 +104,6 @@ void main() {
             loading: false,
             working: false,
             onBack: () {},
-            onNote: () => notes++,
             footer: PaymentReviewAction(
               kind: .confirm,
               onPressed: () => confirms++,
@@ -120,16 +118,21 @@ void main() {
       );
       expect(
         tester.getTopLeft(find.text('High fee warning')).dy,
-        greaterThan(tester.getBottomLeft(find.text('−50,200 sats')).dy),
+        greaterThan(
+          tester
+              .getBottomLeft(find.text('−50,200 SATS', findRichText: true))
+              .dy,
+        ),
       );
       expect(
         tester.getSemantics(find.bySemanticsLabel('Send')),
         isSemantics(label: 'Send', isHeader: true),
       );
       expect(find.byTooltip('Back'), findsOneWidget);
-      await tester.tap(find.bySemanticsLabel('Edit: Note, Coffee'));
+      expect(find.text('Coffee'), findsOneWidget);
+      expect(find.bySemanticsLabel('Edit: Note, Coffee'), findsNothing);
       await tester.tap(find.bySemanticsLabel('Confirm'));
-      expect((notes, confirms), (1, 1));
+      expect(confirms, 1);
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     } finally {
@@ -145,7 +148,7 @@ void main() {
     debitSat: 100350,
     feeSat: 350,
     recipients: const [
-      (value: 'lnbc1invoice', amountSat: null, conversion: null, onOpen: null),
+      (value: 'lnbc1invoice', amountSat: null, conversion: null, actions: []),
     ],
     estimated: false,
     feeComponents: const [
@@ -189,8 +192,8 @@ void main() {
         locale: locale,
       ),
     );
-    await tester.ensureVisible(find.text('−350 sats'));
-    await tester.tap(find.text('−350 sats'));
+    await tester.ensureVisible(find.text('−350 SATS', findRichText: true));
+    await tester.tap(find.text('−350 SATS', findRichText: true));
     await tester.pumpAndSettle();
   }
 
@@ -222,9 +225,9 @@ void main() {
     await openFees(tester, data);
     expect(find.text('Swap fee (0.25%)'), findsOneWidget);
     expect(find.text('Swap fee'), findsNothing);
-    expect(find.text('−250 sats'), findsOneWidget);
+    expect(find.text('−250 SATS', findRichText: true), findsOneWidget);
     expect(find.text('≈ 0.25 USD'), findsOneWidget);
-    expect(find.text('−100 sats'), findsOneWidget);
+    expect(find.text('−100 SATS', findRichText: true), findsOneWidget);
     expect(find.text('≈ 0.10 USD'), findsOneWidget);
     expect(find.text('≈ 0.35 USD'), findsNWidgets(2));
   });
@@ -254,7 +257,7 @@ void main() {
     await openFees(tester, swapData());
     expect(find.text('Swap fee'), findsOneWidget);
     expect(find.textContaining('%'), findsNothing);
-    expect(find.text('−250 sats'), findsOneWidget);
+    expect(find.text('−250 SATS', findRichText: true), findsOneWidget);
     expect(find.textContaining('USD'), findsNothing);
     expect(find.textContaining('≈'), findsNothing);
   });

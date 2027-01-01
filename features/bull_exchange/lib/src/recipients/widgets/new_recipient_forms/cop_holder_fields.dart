@@ -2,13 +2,7 @@ import 'package:bull_exchange/src/recipients/widgets/recipient_server_field_erro
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/recipients/presentation/models/recipient_form_data_model.dart';
 import 'package:bull_ui/bull_ui.dart'
-    show
-        BullListRow,
-        BullListRowDensity,
-        BullSwitch,
-        BullLowerCaseTextFormatter,
-        BullTextFormField,
-        Gap;
+    show BullSwitchField, BullLowerCaseTextFormatter, BullTextFormField, Gap;
 import 'package:exchange/exchange.dart' show RecipientField, emailLooksValid;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -75,18 +69,12 @@ class _CopHolderFieldsState extends State<CopHolderFields> {
       crossAxisAlignment: .start,
       mainAxisSize: .min,
       children: [
-        // Prototype `ex-recipient`: a switch row, as the app's other toggles.
-        BullListRow(
-          title: context.loc.recipientsFieldCorporateAccount,
-          density: BullListRowDensity.compact,
-          onTap: () => toggleCorporate(!_isCorporate),
-          trailing: BullSwitch(
-            value: _isCorporate,
-            semanticLabel: context.loc.recipientsFieldCorporateAccount,
-            onChanged: toggleCorporate,
-          ),
+        BullSwitchField(
+          label: context.loc.recipientsFieldCorporateAccount,
+          value: _isCorporate,
+          onChanged: toggleCorporate,
         ),
-        const Gap(4.0),
+        const Gap(12.0),
         if (_isCorporate)
           BullTextFormField(
             key: const ValueKey('copCorporateName'),

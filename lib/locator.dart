@@ -22,7 +22,8 @@ import 'package:bull_exchange/bull_exchange.dart'
         BuyRoute,
         ExchangeSupportChatNavigation,
         ReopenOrderNavigation,
-        openSinpeReceipt;
+        openSinpeReceipt,
+        openVoucherClaim;
 
 import 'package:backups/backups.dart';
 import 'package:notifications/payment_store.dart' show PaymentNotifications;
@@ -650,12 +651,13 @@ class AppLocator {
           showReceipt: openSinpeReceipt,
           reviewOrder: (context, order) =>
               ReopenOrderNavigation.open(context, order.orderId),
+          claimVoucher: openVoucherClaim,
           askAboutOrder: (context, draft) => ExchangeSupportChatNavigation.open(
             context,
             initialMessage: draft,
           ),
           shareIdentifier: BullIdentifierShare.share,
-          watchFiatAmount: BitcoinPriceFeature.watchFiatAmount,
+          watchFiatQuote: BitcoinPriceFeature.watchFiatQuote,
           accelerateWalletTransaction: (context, transaction) =>
               ReplaceByFee.openForTransaction(
                 context,
@@ -666,7 +668,7 @@ class AppLocator {
                 vsize: transaction.vsize,
               ),
           addressViewer: (address, {required style, required color}) =>
-              AddressViewer(address, style: style, color: color),
+              AddressViewer(address, style: style),
           orderSwapUnderReview: (orderSwap) =>
               OrderSwapUnderReviewCard(orderSwap: orderSwap),
         ),

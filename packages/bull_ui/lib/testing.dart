@@ -6,6 +6,11 @@ import 'src/theme/app_theme.dart';
 export 'src/inputs/bull_qr_viewfinder.dart'
     show QrViewfinderPainter, QrViewfinderStaticPainter;
 
+/// A text assertion that checks the spoken amount rather than casing its
+/// visual unit run. Pass this to `find.byWidgetPredicate`.
+bool bullAmountHasLabel(Widget widget, String label) =>
+    widget is Text && (widget.semanticsLabel ?? widget.data) == label;
+
 /// Minimal [BullTheme] for widget tests. A bare `MaterialApp` would crash
 /// `context.bull` (the accessor force-unwraps the extension), so every test
 /// wraps its widget in this.

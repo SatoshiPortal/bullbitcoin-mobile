@@ -25,11 +25,12 @@ import 'package:bull_ui/bull_ui.dart'
         BullDetailsTable,
         BullDetailsTableItem,
         BullFadingLinearProgress,
-        BullIdentifierSheet,
         BullInputText,
         BullQrCard,
         BullQrCode,
+        BullSheetContent,
         BullTextLink,
+        BullValueSheet,
         bullUiLocalizationsDelegate;
 import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
@@ -215,6 +216,12 @@ void main() {
     );
   });
 
+  testWidgets('Get paid in shows the balance of the account', (tester) async {
+    await _pump(tester, sellFundedAmountState, showAmounts: true);
+    expect(find.textContaining(r'$950.00'), findsOneWidget);
+    expect(find.textContaining(r'$0.00'), findsNothing);
+  });
+
   testWidgets('the flip button switches the amount unit', (tester) async {
     final handle = tester.ensureSemantics();
     final events = <SellFlowEvent>[];
@@ -355,9 +362,7 @@ void main() {
     await tester.tap(deposit);
     await tester.pumpAndSettle();
     expect(
-      tester
-          .widget<BullIdentifierSheet>(find.byType(BullIdentifierSheet))
-          .value,
+      tester.widget<BullValueSheet>(find.byType(BullValueSheet)).value,
       'bc1qdeposit',
     );
   });
@@ -489,8 +494,7 @@ void main() {
     expect(find.text(labels.exchangePriceHeldFor), findsOneWidget);
     // What the bitcoin buys, formatted as the review shows it.
     expect(find.text(labels.exchangeReviewFor(r'C$10.00')), findsOneWidget);
-    // As transaction details mark a copyable value: the whole address in
-    // red, never cut short.
+    // The address is a single-line link to the complete value.
     final address = find.byWidgetPredicate(
       (w) => w is BullCopyValue && w.value == 'bc1qdeposit',
     );
@@ -541,10 +545,25 @@ void main() {
     expect(stack.secondary.map((a) => a.label), [
       labels.exchangePaymentSentLeave,
     ]);
-    expect(tester.widget<BullCopyValue>(address).oneLine, isTrue);
+    expect(
+      tester
+          .widget<BullTextLink>(
+            find.descendant(of: address, matching: find.byType(BullTextLink)),
+          )
+          .oneLine,
+      isTrue,
+    );
     await tester.ensureVisible(address);
     await tester.pumpAndSettle();
     await tester.tap(address);
+    await tester.pumpAndSettle();
+    expect(copied, isEmpty);
+    final sheet = find.byType(BullSheetContent);
+    expect(sheet, findsOneWidget);
+    expect(find.widgetWithText(SelectableText, 'bc1qdeposit'), findsOneWidget);
+    Navigator.of(tester.element(sheet)).pop();
+    await tester.pumpAndSettle();
+    await tester.longPress(address);
     await tester.pump();
     await tester.pump(const Duration(seconds: 5));
     await tester.tap(buttonLabeled(labels.exchangeCopyAmount));

@@ -184,13 +184,15 @@ class _VaultArt {
     double scr = 0,
     double k = 0,
     double scan = 0,
+    double lit = 0,
   }) {
     if (a <= 0) return;
+    Color word(int i) => _mix(col, p.success, _progress(lit * 12 - i, 0, 1));
     _at(x, y, z, () {
       _alphaScope(a, () {
         final card = _cut(0, 0, 44, 60, 4);
         c.drawPath(card, _f(p.background));
-        c.drawPath(card, _s(col, 1.2));
+        c.drawPath(card, _s(word(11), 1.2));
         for (var i = 0; i < 12; i++) {
           final colX = i < 6 ? -19.0 : 2.0;
           final ry = -22.5 + (i % 6) * 9;
@@ -210,11 +212,11 @@ class _VaultArt {
               c,
               '${i + 1}',
               Offset(colX + 5, ry + 2.3),
-              _t(col, .7),
+              _t(word(i), .7),
               size: 5,
               right: true,
             );
-            c.drawRect(Rect.fromLTWH(colX + 7, ry - 1.5, len, 3), _f(col));
+            c.drawRect(Rect.fromLTWH(colX + 7, ry - 1.5, len, 3), _f(word(i)));
           }
         }
         if (scan > 0 && scan < 1) {
@@ -555,8 +557,40 @@ class _VaultArt {
     c.restore();
   }
 
-  void _stamp(Offset at, double size, double elapsed, {required bool ok}) {
-    final phase = ok ? BullPaymentPhase.success : BullPaymentPhase.failed;
+  /// How green the finished parts are, from 0 to 1.
+  double get _landed {
+    if (!_done) return 0;
+    if (still) return 1;
+    return _ease(_progress(s.since, s.landsAt, s.landsAt + .2));
+  }
+
+  Color get _doneInk => _mix(_w1, p.success, _landed);
+
+  void _flashOn(Offset at) =>
+      _glint(c, at, 110, s.since - (s.locks ? s.landsAt : .1), p);
+
+  /// The vault shuts in the middle and its dial turns home: the backup is
+  /// locked. In a test the phrase that was checked goes back in.
+  void _lockUp() {
+    final e = still ? 10.0 : s.since;
+    final click = math.sin(_pi * _progress(e, s.landsAt, s.landsAt + .25));
+    _vault(
+      _mx,
+      _sy,
+      _zc * (1 + .07 * click),
+      a: _test ? 1 : _progress(e, 0, .15),
+      col: _doneInk,
+      q: _ease(_progress(e, 0, .25)),
+      dial: _progress(e, .12, .25),
+      rot: _ease(_progress(e, .27, s.landsAt)) * _pi / 2,
+      scr: _test ? _progress(e, .05, .3) : 1,
+      k: 3,
+    );
+    _flashOn(const Offset(_mx, _sy));
+  }
+
+  void _stamp(Offset at, double size, double elapsed) {
+    const phase = BullPaymentPhase.failed;
     _badge(
       c,
       phase,
@@ -635,12 +669,7 @@ class _VaultArt {
     }
     _rail();
     if (_failed && s.failure == BullVaultFailure.other && s.badge) {
-      _stamp(
-        const Offset(_mx - 10, _sy - 6),
-        48,
-        still ? 10 : s.since - .3,
-        ok: false,
-      );
+      _stamp(const Offset(_mx - 10, _sy - 6), 48, still ? 10 : s.since - .3);
     }
   }
 
@@ -655,6 +684,8 @@ class _VaultArt {
     for (var i = 0; i < n; i++) {
       final y = order[i];
       final state = switch (s.nodes[i]) {
+        // As on a payment, the last status turns green.
+        VaultNodeState.done when s.landed && i == n - 1 => _NodeState.settled,
         VaultNodeState.done => _NodeState.done,
         VaultNodeState.current => _NodeState.awaited,
         VaultNodeState.failed => _NodeState.failed,
@@ -703,7 +734,7 @@ class _VaultArt {
       cloudFail
           ? p.failure
           : done
-          ? _w1
+          ? _doneInk
           : up1 || vaultIn
           ? _w8
           : _g6,
@@ -717,7 +748,7 @@ class _VaultArt {
       srvFail
           ? p.failure
           : capIn
-          ? _w1
+          ? _doneInk
           : tc >= st[5]
           ? _w8
           : _g6,
@@ -874,10 +905,10 @@ class _VaultArt {
     }
 
     if (done) {
-      _stamp(const Offset(_mx, _sy), 52, still ? 10 : s.since, ok: true);
+      _lockUp();
     }
     if (srvFail) {
-      _stamp(const Offset(_sx - 14, _sy), 48, still ? 10 : tf - .3, ok: false);
+      _stamp(const Offset(_sx - 14, _sy), 48, still ? 10 : tf - .3);
     }
   }
 
@@ -920,13 +951,25 @@ class _VaultArt {
       reqUp || gateHeld,
     );
     // Each place holds its half until it is fetched.
-    _tile(_clx, _ty, true, t3 >= 0 ? _w1 : _w8, held: t3 < .1);
+    _tile(
+      _clx,
+      _ty,
+      true,
+      done && _test
+          ? _doneInk
+          : t3 >= 0
+          ? _w1
+          : _w8,
+      held: t3 < .1,
+    );
     _tile(
       _svx,
       _ty,
       false,
       pwFail
           ? p.failure
+          : done && _test && s.first == 0
+          ? _doneInk
           : t1 >= 0
           ? _w1
           : _w8,
@@ -974,9 +1017,6 @@ class _VaultArt {
     // from your storage and takes the stage.
     var kSide = _ease(_progress(t3, 0, .5));
     if (s.first == 3) kSide = 1;
-    if (flow == BullVaultFlow.revealKey && _done) {
-      kSide = _ease(_progress(s.since, 0, .5));
-    }
     final pv = _ease(_progress(t3, .1, 1.2));
     const vPath = [
       Offset(_clx, _ty + 8),
@@ -1014,53 +1054,41 @@ class _VaultArt {
     } else if (tc >= st[5] + .1) {
       // Recover: a register locks on the card and it stays: this is your
       // wallet again.
-      // Test: the same register, then the card dissolves: nothing is imported.
+      // Test: the same register, then the card goes back into its vault.
       final t5 = tc - st[5];
+      // The key is gone: the card takes the middle of the dial.
+      final x = _lerp(_sx, _mx, _ease(_progress(t5, .1, .7)));
       final rq = _ease(_progress(t5, .1, .7));
       final match = _progress(t5, .7, 1.0);
-      final dis = _test ? _progress(t5, 1.1, 1.7) : 0.0;
+      final out = done && _test ? 1 - _progress(s.since, 0, .15) : 1.0;
       _phrase(
-        _sx,
+        x,
         _sy,
         _zc,
-        a: 1 - dis,
+        a: done && _test ? 0 : 1,
         col: _w1,
         scan: s.held && live ? (clock * .8) % 1 : 0,
+        lit: _landed,
       );
-      _alphaScope((1 - dis) * rq, () {
+      _alphaScope(out * rq, () {
         _brackets(
-          _sx,
+          x,
           _sy,
           _lerp(124, 88, rq),
           _lerp(150, 114, rq),
           10,
-          _w1,
+          _doneInk,
           1.4 + match * 1.2,
         );
         final ticks = Path();
         for (final (dx, dy) in [(0, -1), (0, 1), (-1, 0), (1, 0)]) {
           final r0 = dx != 0 ? 44.0 : 57.0;
           ticks
-            ..moveTo(_sx + dx * (r0 + 2), _sy + dy * (r0 + 2))
-            ..lineTo(_sx + dx * (r0 + 9), _sy + dy * (r0 + 9));
+            ..moveTo(x + dx * (r0 + 2), _sy + dy * (r0 + 2))
+            ..lineTo(x + dx * (r0 + 9), _sy + dy * (r0 + 9));
         }
-        c.drawPath(ticks, _s(_w1, 1));
+        c.drawPath(ticks, _s(_doneInk, 1));
       });
-      if (dis > 0 && dis < 1 && !still) {
-        for (var i = 0; i < 16; i++) {
-          final r = 10 + dis * 40;
-          final an = i * _pi / 8 + _vaultHash(i, 2);
-          c.drawRect(
-            Rect.fromLTWH(
-              _sx + math.cos(an) * r * .8 - 1.5,
-              _sy + math.sin(an) * r - 1.5,
-              3,
-              3,
-            ),
-            _f(_ink(1 - dis)),
-          );
-        }
-      }
     }
     // The envelope, then the vault key on its own.
     if (t1 >= 1.0 && !pwFail) {
@@ -1082,7 +1110,11 @@ class _VaultArt {
           _lerp(_lerp(_mx, _kx, kSide), _inx, kIn),
           _sy,
           decFail ? 1 : 1 - _progress(t4, .9, 1.25),
-          decFail ? p.failure : _w1,
+          decFail
+              ? p.failure
+              : flow == BullVaultFlow.revealKey
+              ? _doneInk
+              : _w1,
         );
       }
     }
@@ -1113,23 +1145,80 @@ class _VaultArt {
     }
 
     if (done) {
-      final at = _test
-          ? const Offset(_mx, _sy)
-          : flow == BullVaultFlow.revealKey
-          ? const Offset(_sx + 14, _sy)
-          : const Offset(_kx - 22, _sy);
-      _stamp(at, 52, still ? 10 : s.since, ok: true);
+      if (_test) {
+        _lockUp();
+      } else {
+        _flashOn(const Offset(_mx, _sy));
+      }
     }
     if (pwFail && !rlFail) {
-      _stamp(
-        const Offset(_mx - 10, _sy - 6),
-        48,
-        still ? 10 : tf - .3,
-        ok: false,
-      );
+      _stamp(const Offset(_mx - 10, _sy - 6), 48, still ? 10 : tf - .3);
     }
     if (decFail) {
-      _stamp(const Offset(_svx, 284), 48, still ? 10 : tf - .3, ok: false);
+      _stamp(const Offset(_svx, 284), 48, still ? 10 : tf - .3);
     }
   }
+}
+
+/// When the last word of a tested phrase has lit up, in seconds.
+const phraseTestLandsAt = .9;
+
+/// The recovery phrase test, passed: its words turn green in order, then the
+/// frame closes on the card with a flash.
+void paintPhraseTest(
+  Canvas canvas,
+  Size size, {
+  required double elapsed,
+  required bool still,
+  required PaymentAnimationPalette palette,
+}) {
+  if (size.isEmpty) return;
+  _still = still;
+  final scale = math.min(size.width / 336, size.height / 302);
+  canvas.save();
+  canvas.clipRect(Offset.zero & size);
+  canvas.drawColor(palette.background, BlendMode.srcOver);
+  canvas.translate(
+    (size.width - 336 * scale) / 2,
+    (size.height - 302 * scale) / 2 - 169 * scale,
+  );
+  canvas.scale(scale);
+  _chrome(
+    canvas,
+    BullPaymentPhase.success,
+    0,
+    palette,
+    const PaymentSceneText(),
+    alert: false,
+    showLabels: false,
+    framed: true,
+  );
+  final art = _VaultArt(
+    canvas,
+    palette,
+    VaultTimeline(BullVaultFlow.test).scene,
+    still,
+    const [],
+  );
+  const x = 168.0, y = 320.0;
+  final lit = still ? 1.0 : _progress(elapsed, .2, phraseTestLandsAt);
+  final landed = still
+      ? 1.0
+      : _ease(
+          _progress(elapsed, phraseTestLandsAt - .15, phraseTestLandsAt + .1),
+        );
+  final ink = _mix(palette.foreground, palette.success, landed);
+  art._cadran(x, y, .4, .13);
+  art._phrase(x, y, 2.6, col: palette.foreground, lit: lit);
+  art._brackets(
+    x,
+    y,
+    _lerp(190, 146, landed),
+    _lerp(232, 188, landed),
+    14,
+    ink,
+    1.6 + landed,
+  );
+  _glint(canvas, const Offset(x, y), 150, elapsed - phraseTestLandsAt, palette);
+  canvas.restore();
 }

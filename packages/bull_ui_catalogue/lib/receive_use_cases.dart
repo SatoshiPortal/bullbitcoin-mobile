@@ -10,6 +10,30 @@ import 'package:flutter/services.dart';
 
 Widget bitcoinReceive(BuildContext context) => const _BitcoinReceiveStory();
 
+Widget receiveFieldGroup(BuildContext context) => Center(
+  child: SizedBox(
+    width: 350,
+    child: BullFieldGroup(
+      rows: [
+        BullAmountRequestField(
+          sats: null,
+          addLabel: 'Add an amount',
+          editLabel: 'Edit amount',
+          optionalLabel: 'Optional',
+          onTap: () {},
+        ),
+        BullInputText(
+          label: 'Private label',
+          hint: 'Optional',
+          value: '',
+          maxLines: 1,
+          onChanged: (_) {},
+        ),
+      ],
+    ),
+  ),
+);
+
 class _BitcoinReceiveStory extends StatefulWidget {
   const _BitcoinReceiveStory();
 
@@ -46,13 +70,6 @@ class _BitcoinReceiveStoryState extends State<_BitcoinReceiveStory> {
           isLightning: false,
           qrPayload: _address,
           addressText: _address,
-          address: BullInvoiceViewer(
-            _address,
-            title: 'Address',
-            copyLabel: 'Tap to copy',
-            copiedMessage: 'Copied to clipboard',
-            style: context.bullType.body.copyWith(decorationThickness: 1.5),
-          ),
           onOpenAddress: () => BullInvoiceViewer.showDetail(
             context,
             data: _address,

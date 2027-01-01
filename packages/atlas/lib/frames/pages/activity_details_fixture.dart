@@ -35,12 +35,10 @@ TransactionDetailsIdentifierRow activityIdentifier(
   BuildContext context,
   TransactionDetailsLabel label,
   String value, {
-  required bool transactionId,
   required bool hasExplorer,
 }) => TransactionDetailsIdentifierRow(
   label: label,
   value: value,
-  transactionId: transactionId,
   onShare: atlasIdentifierShare(context, value),
   onExplorer: hasExplorer ? atlasIdentifierExplorer : null,
 );

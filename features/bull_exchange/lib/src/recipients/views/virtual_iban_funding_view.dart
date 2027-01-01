@@ -5,6 +5,7 @@ import 'package:bull_exchange/src/recipients/views/virtual_iban_onboarding_view.
 import 'package:bull_exchange/src/recipients/recipients_scope.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Deposit details of the user's virtual IBAN, after creating it when needed.
 /// [onUseRegularSepa] lets the user fund through regular SEPA instead, and
@@ -193,11 +194,14 @@ class _VirtualIbanDetails extends StatelessWidget {
   BullDetailsTableItem _copyRow(String label, String value, String copied) =>
       BullDetailsTableItem(
         label: label,
-        displayWidget: BullCopyValue(
-          value: value,
-          textAlign: TextAlign.end,
-          semanticsLabel: '$label: $value',
-          copiedMessage: copied,
+        displayWidget: Builder(
+          builder: (context) => BullCopyValue(
+            value: value,
+            copyLabel: context.loc.copyDialogButton,
+            textAlign: TextAlign.end,
+            semanticsLabel: label,
+            copiedMessage: copied,
+          ),
         ),
       );
 }

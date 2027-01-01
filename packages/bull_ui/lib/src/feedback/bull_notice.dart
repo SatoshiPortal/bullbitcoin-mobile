@@ -58,7 +58,7 @@ class BullNotice extends StatelessWidget {
   /// Visual and semantic tone.
   final BullNoticeTone tone;
 
-  /// Optional leading icon; shown only when provided.
+  /// Optional severity or state icon, not a decorative icon for a note.
   final IconData? icon;
 
   /// Optional embedded action control placed below [body].
