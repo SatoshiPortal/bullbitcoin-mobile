@@ -64,6 +64,7 @@ import '../views/ark_board_view.dart';
 import '../views/ark_exit_request_view.dart';
 import '../views/ark_exits_view.dart';
 import '../views/ark_information_view.dart';
+import '../views/ark_movement_details_view.dart';
 import '../views/ark_operation_review_view.dart';
 import '../views/ark_payment_view.dart';
 import '../views/ark_receive_view.dart';
@@ -564,6 +565,7 @@ class _ArkViewState extends State<_ArkView> {
                 CreateArkReceiveUsecase(repository, feature._preferences),
               ),
               account: account,
+              read: ReadArkUsecase(repository),
             ),
             _ => ArkCubit(
               ReadArkUsecase(repository),
@@ -781,6 +783,22 @@ class _ArkViewState extends State<_ArkView> {
     onSendOnChain: () => _open(owner, _Kind.payment),
   );
 
+  /// Like the app's Receive: the payment takes the place of its request.
+  void _received(ArkReceiveCubit owner, ArkMovement movement) {
+    if (!_live(owner)) return;
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (context) => ArkMovementDetailsView(
+          movement: movement,
+          onClose: switch (widget.feature._onHome) {
+            final home? => () => home(context),
+            null => null,
+          },
+        ),
+      ),
+    );
+  }
+
   /// The app's home when the host offers one, else just this page closed.
   void _home() {
     if (!mounted) return;
@@ -982,11 +1000,7 @@ class _ArkViewState extends State<_ArkView> {
       ),
       ArkReceiveCubit() => _polled(
         owner,
-        waiting: () => switch (owner.state) {
-          ArkReceiveReady(:final destination) =>
-            destination.kind == ArkDestinationKind.bolt11,
-          _ => false,
-        },
+        waiting: () => owner.state is ArkReceiveReady,
         poll: () => widget.feature.facade.synchronize(
           widget.feature._config.id,
           renew: false,
@@ -995,6 +1009,7 @@ class _ArkViewState extends State<_ArkView> {
           cubit: owner,
           displayData: displayData,
           lightning: widget.entry is ArkLightningReceiveEntry,
+          onReceived: (movement) => _received(owner, movement),
         ),
       ),
       ArkBoardCubit() => ArkBoardView(

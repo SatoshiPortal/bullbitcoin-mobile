@@ -60,9 +60,7 @@ void main() {
     );
   });
 
-  testWidgets('a Lightning request on screen is synchronized until left', (
-    tester,
-  ) async {
+  testWidgets('a request on screen is synchronized until left', (tester) async {
     final rig = Rig();
     rig.client
       ..destination = Ok(
@@ -75,10 +73,12 @@ void main() {
     int syncs() => rig.client.calls.where((c) => c == 'sync').length;
     await accountPage(tester, rig);
     button(tester, 'Receive').onPressed();
+    final opened = syncs();
     await frame(tester);
+    expect(syncs(), opened + 1);
+    await tester.pump(const Duration(seconds: 20));
     final before = syncs();
-    await tester.pump(const Duration(seconds: 25));
-    expect(syncs(), before, reason: 'An Ark address awaits nothing');
+    expect(before, opened + 2, reason: 'An address waits for a payment too');
 
     rig.client.destination = Ok(destination());
     final cubit = page<ArkReceiveView>(tester).cubit;

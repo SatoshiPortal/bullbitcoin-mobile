@@ -944,9 +944,9 @@ void main() {
       r.router.go('/ark/claim-recovery', extra: Object());
       await frame(tester);
       expect(find.byType(ArkUnavailableView), findsOneWidget);
-      // The account reads the stored snapshot; opening Receive asks for its
-      // Ark address once.
-      expect(r.client.calls, ['read', 'receive']);
+      // The account reads the stored snapshot. Receive reads what has arrived
+      // already, asks for its Ark address once, then looks for its payment.
+      expect(r.client.calls, ['read', 'read', 'receive', 'sync']);
     },
   );
   testWidgets(

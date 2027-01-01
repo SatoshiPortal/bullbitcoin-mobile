@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:address_view/address_view.dart' show AddressIdentifierSheet;
-import 'package:ark/ark.dart' show ArkDestinationKind, ArkReceiveDestination;
+import 'package:ark/ark.dart'
+    show ArkDestinationKind, ArkMovement, ArkReceiveDestination;
 import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_pricer/bull_pricer.dart' show BitcoinPrice;
 import 'package:bull_ui/bull_ui.dart';
@@ -21,11 +22,15 @@ class ArkReceiveView extends StatefulWidget {
 
   /// Opens on the invoice side instead of the address.
   final bool lightning;
+
+  /// Shows the payment the address or invoice was waiting for.
+  final void Function(ArkMovement movement)? onReceived;
   const ArkReceiveView({
     super.key,
     required this.cubit,
     this.displayData,
     this.lightning = false,
+    this.onReceived,
   });
   @override
   State<ArkReceiveView> createState() => _ArkReceiveViewState();
@@ -55,6 +60,10 @@ class _ArkReceiveViewState extends State<ArkReceiveView> {
   void _changed(ArkReceiveState state) {
     if (!mounted) return;
     setState(() {});
+    if (state case ArkReceiveReceived(:final movement)) {
+      widget.onReceived?.call(movement);
+      return;
+    }
     // An invoice left unfinished held back the address.
     if (state is ArkReceiveEditing && state.failure == null) _requestAddress();
   }
@@ -116,7 +125,7 @@ class _ArkReceiveViewState extends State<ArkReceiveView> {
     };
     return ArkReceivePage(
       lightning: _lightning,
-      loading: state is ArkReceiveLoading,
+      loading: state is ArkReceiveLoading || state is ArkReceiveReceived,
       onSelect: _select,
       onBack: () => Navigator.pop(context),
       child: !_lightning

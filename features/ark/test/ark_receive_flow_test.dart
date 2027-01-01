@@ -4,6 +4,7 @@ import 'package:ark/ark.dart';
 import 'package:bull_ark/src/data/ark_repository_impl.dart';
 import 'package:bull_ark/src/domain/ark_failure.dart';
 import 'package:bull_ark/src/domain/usecases/create_ark_receive_usecase.dart';
+import 'package:bull_ark/src/domain/usecases/read_ark_usecase.dart';
 import 'package:bull_ark/src/domain/usecases/request_ark_receive_usecase.dart';
 import 'package:bull_ark/src/presentation/ark_receive_cubit.dart';
 import 'package:bull_ark/src/views/ark_receive_view.dart';
@@ -45,6 +46,7 @@ ArkReceiveCubit controller(
   FakeArkClient client, {
   Preferences? preferences,
   ArkAccountId? id,
+  bool watching = false,
 }) => ArkReceiveCubit(
   RequestArkReceiveUsecase(
     CreateArkReceiveUsecase(
@@ -53,7 +55,31 @@ ArkReceiveCubit controller(
     ),
   ),
   account: id ?? account(),
+  read: watching ? ReadArkUsecase(ArkRepositoryImpl(client)) : null,
 );
+
+ArkMovement arrived(
+  String id, {
+  ArkMovementKind kind = ArkMovementKind.lightningReceive,
+  int sats = 900,
+}) => ArkMovement(
+  id: id,
+  kind: kind,
+  status: ArkMovementStatus.successful,
+  direction: ArkMovementDirection.incoming,
+  amount: Sats.fromInt(sats),
+  positiveEffectiveAmount: true,
+);
+
+Result<ArkSnapshot, ArkWalletFailure> history(List<ArkMovement> movements) =>
+    Ok(
+      ArkSnapshot(
+        account: account(),
+        revision: 1,
+        observedAt: DateTime.utc(2026, 11, 25),
+        movements: movements,
+      ),
+    );
 
 final createInvoice = find.widgetWithText(BullButton, 'CREATE INVOICE');
 
@@ -98,6 +124,70 @@ void main() {
     expect(waits, hasLength(2));
     // Asked once: the busy refusals made nothing.
     expect(client.calls, ['receive']);
+  });
+  testWidgets('the payment of the shown invoice opens once it arrives', (
+    tester,
+  ) async {
+    final changes = StreamController<Result<ArkSnapshot, ArkWalletFailure>>();
+    final client = FakeArkClient()
+      ..destination = Ok(destination())
+      ..snapshot = history([arrived('old')])
+      ..changes = changes.stream;
+    final cubit = controller(client, watching: true);
+    addTearDown(changes.close);
+    addTearDown(cubit.close);
+    final opened = <String>[];
+    await tester.pumpWidget(
+      app(
+        ArkReceiveView(
+          cubit: cubit,
+          lightning: true,
+          onReceived: (movement) => opened.add(movement.id),
+        ),
+      ),
+    );
+    await cubit.request(lightning: true, amount: '1000');
+    await tester.pumpAndSettle();
+
+    // Not its own: another amount, and an Ark payment.
+    changes.add(
+      history([
+        arrived('old'),
+        arrived('other', sats: 500),
+        arrived('ark', kind: ArkMovementKind.payment),
+      ]),
+    );
+    await tester.pumpAndSettle();
+    expect(opened, isEmpty);
+    expect(find.byType(ReceiveQrPage), findsOneWidget);
+
+    changes.add(history([arrived('paid'), arrived('old')]));
+    await tester.pump();
+    changes.add(history([arrived('later'), arrived('paid')]));
+    await tester.pump();
+    expect(opened, ['paid'], reason: 'once, whatever follows');
+  });
+  test('an address waits for an Ark payment', () async {
+    final changes = StreamController<Result<ArkSnapshot, ArkWalletFailure>>();
+    final client = FakeArkClient()
+      ..destination = Ok(
+        ArkReceiveDestination(kind: ArkDestinationKind.ark, value: 'tark1test'),
+      )
+      ..snapshot = history([])
+      ..changes = changes.stream;
+    final cubit = controller(client, watching: true);
+    addTearDown(changes.close);
+    addTearDown(cubit.close);
+    await cubit.request(lightning: false, amount: '');
+    changes.add(history([arrived('lightning')]));
+    await pumpEventQueue();
+    expect(cubit.state, isA<ArkReceiveReady>());
+    changes.add(history([arrived('ark', kind: ArkMovementKind.payment)]));
+    await pumpEventQueue();
+    expect(
+      cubit.state,
+      isA<ArkReceiveReceived>().having((s) => s.movement.id, 'id', 'ark'),
+    );
   });
   testWidgets(
     'already-ready Lightning request labels and encodes its actual kind',

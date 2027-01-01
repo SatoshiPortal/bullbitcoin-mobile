@@ -7,18 +7,7 @@ import 'package:crypto/crypto.dart';
 import 'package:notifications/notifications.dart';
 import 'package:primitives/primitives.dart';
 
-/// Native movements that count as a received payment: successful, incoming,
-/// and classified by subsystem and type as an Ark or Lightning receive. Board,
-/// renewal, exit and outgoing movements never qualify. Direction does not
-/// identify a sender, so a self-send is announced like any other reception.
-bool isIncomingPayment(ArkMovement movement) =>
-    movement.status == ArkMovementStatus.successful &&
-    movement.direction == ArkMovementDirection.incoming &&
-    movement.positiveEffectiveAmount &&
-    movement.amount != null &&
-    movement.amount?.value != BigInt.zero &&
-    (movement.kind == ArkMovementKind.payment ||
-        movement.kind == ArkMovementKind.lightningReceive);
+import '../domain/ark_incoming_payment.dart';
 
 /// A history that is not complete and fresh proves nothing about what is new.
 /// A pass that submitted a round marks its snapshot stale for what the round
