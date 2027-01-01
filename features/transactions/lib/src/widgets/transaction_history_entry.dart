@@ -5,7 +5,7 @@ import 'package:swaps/swaps.dart';
 import 'package:bull_ui/bull_ui.dart'
     show BullAmountScope, BullThemeX, BullTypographyX;
 import 'package:label_editor/label_editor.dart';
-import 'package:labels/labels.dart' show Label;
+import 'package:labels/labels.dart' show Label, LabelSystem;
 import 'package:swaps/order_swaps.dart';
 import 'package:transactions/src/domain/entities/transaction.dart';
 import 'package:transactions/src/presentation/order_l10n.dart';
@@ -87,6 +87,8 @@ class TransactionHistoryEntry extends StatelessWidget {
         ? null
         : orderAmount != null
         ? orderAmount.$1.toInt()
+        : _isExitFee(labels)
+        ? _tx.walletTransaction?.feeSat
         : _walletLeg
         ? _tx.walletListAmountSat
         : _tx.swapListAmountSat;
@@ -253,6 +255,10 @@ TransactionHistoryFiatBuilder activityFiatQuote(int sats) =>
       color: style.color,
       amountOnly: true,
     );
+
+/// An exit fee is all its transaction costs: it sends nothing else.
+bool _isExitFee(List<Label> labels) =>
+    labels.any((label) => label.label == LabelSystem.arkExitFee.label);
 
 /// The labels of a transaction, as an Activity row shows them.
 List<Widget> activityLabels(BuildContext context, List<Label> labels) => [

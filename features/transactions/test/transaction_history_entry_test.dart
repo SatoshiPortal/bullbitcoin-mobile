@@ -8,6 +8,7 @@ import 'package:exchange/exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:label_editor/label_editor.dart' show LabelEditorLocalizations;
 import 'package:labels/labels.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart';
@@ -55,6 +56,7 @@ Future<void> _pump(
       localizationsDelegates: const [
         ...TransactionsLocalizations.localizationsDelegates,
         TransactionsLocalizations.delegate,
+        LabelEditorLocalizations.delegate,
         bullUiLocalizationsDelegate,
       ],
       supportedLocales: TransactionsLocalizations.supportedLocales,
@@ -95,6 +97,26 @@ void main() {
         paymentAddress: 'lockup-fixture',
         paymentAmount: amount,
       );
+
+  testWidgets('an emergency exit fee shows the fee it paid', (tester) async {
+    await _pump(
+      tester,
+      Transaction(
+        walletTransaction: _walletTx(
+          txId: 'exit-fee',
+          amountSat: 0,
+          labels: [
+            Label.tx(
+              id: 1,
+              transactionId: 'exit-fee',
+              label: LabelSystem.arkExitFee.label,
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(find.text('-100'), findsOneWidget);
+  });
 
   testWidgets('a failed swap keeps the sign of a real wallet debit', (
     tester,
