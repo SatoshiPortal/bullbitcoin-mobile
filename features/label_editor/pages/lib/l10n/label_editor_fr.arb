@@ -47,6 +47,7 @@
   "systemLabelArkExpiryPayout": "Versement d’expiration Ark",
   "systemLabelArkAutoswap": "Transfert automatique Ark",
   "systemLabelArkExitFee": "Frais de sortie d’urgence",
+  "systemLabelArkExit": "Sortie d’urgence",
   "labelsManageTitle": "Étiquettes",
   "labelsNewLabelHint": "Nouvelle étiquette",
   "labelsAdd": "Ajouter",

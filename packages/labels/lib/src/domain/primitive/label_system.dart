@@ -9,7 +9,8 @@ enum LabelSystem {
   exchangeSell,
   arkExpiryPayout,
   arkAutoswap,
-  arkExitFee;
+  arkExitFee,
+  arkExit;
 
   const LabelSystem();
 
@@ -23,6 +24,7 @@ enum LabelSystem {
     LabelSystem.arkExpiryPayout => arkExpiryPayoutLabelSystem,
     LabelSystem.arkAutoswap => arkAutoswapLabelSystem,
     LabelSystem.arkExitFee => arkExitFeeLabelSystem,
+    LabelSystem.arkExit => arkExitLabelSystem,
   };
 
   static LabelSystem fromLabel(String label) {
@@ -36,6 +38,7 @@ enum LabelSystem {
       arkExpiryPayoutLabelSystem => LabelSystem.arkExpiryPayout,
       arkAutoswapLabelSystem => LabelSystem.arkAutoswap,
       arkExitFeeLabelSystem => LabelSystem.arkExitFee,
+      arkExitLabelSystem => LabelSystem.arkExit,
       _ => throw ArgumentError('Invalid $LabelSystem: $label'),
     };
   }

@@ -20,6 +20,7 @@ extension LabelSystemL10n on LabelSystem {
     LabelSystem.arkExpiryPayout => context.labelLoc.systemLabelArkExpiryPayout,
     LabelSystem.arkAutoswap => context.labelLoc.systemLabelArkAutoswap,
     LabelSystem.arkExitFee => context.labelLoc.systemLabelArkExitFee,
+    LabelSystem.arkExit => context.labelLoc.systemLabelArkExit,
   };
 }
 
