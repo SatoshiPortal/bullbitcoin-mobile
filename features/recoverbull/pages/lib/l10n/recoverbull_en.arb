@@ -241,6 +241,10 @@
   "@recoverbullErrorInvalidCredentials": {
     "description": "Error message when wrong password is entered for vault"
   },
+  "recoverbullErrorServerLogin": "Wrong or missing regtest login. Enter it in Settings > Danger Zone > Regtest credentials.",
+  "@recoverbullErrorServerLogin": {
+    "description": "Error message when the regtest Key Server refuses the HTTP login; names the settings entry exchangeRegtestBasicAuthTitle"
+  },
   "recoverbullGoBackEdit": "<< Go back and edit",
   "@recoverbullGoBackEdit": {
     "description": "Button text to return to previous screen for editing"

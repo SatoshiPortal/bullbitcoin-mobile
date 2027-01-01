@@ -51,7 +51,10 @@ class GetSpSecretUsecase {
 ReadSilentFingerprint readSilentDefaultFromInventory(
   WalletInventory inventory,
 ) => (network) async {
-  if (network != BitcoinNetwork.mainnet && network != BitcoinNetwork.testnet) {
+  if (!NetworkCapabilities.supports(
+    network,
+    NetworkCapability.silentPayments,
+  )) {
     return const Ok(null);
   }
   return switch (await inventory.walletsForNetwork(network)) {

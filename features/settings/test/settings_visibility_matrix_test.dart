@@ -134,7 +134,7 @@ void main() {
                 SettingsItemId.appSettings,
                 SettingsItemId.backup,
                 SettingsItemId.walletSettings,
-                if (publicNetwork) SettingsItemId.exchange,
+                SettingsItemId.exchange,
                 SettingsItemId.servicesStatus,
                 SettingsItemId.about,
                 if (superuser) SettingsItemId.dangerZone,
@@ -161,7 +161,7 @@ void main() {
                   SettingsItemId.importWallet,
                   SettingsItemId.broadcastTransaction,
                   if (!publicNetwork && developer) SettingsItemId.ark,
-                  if (publicNetwork && developer) SettingsItemId.sp,
+                  if (developer) SettingsItemId.sp,
                   SettingsItemId.payjoin,
                   SettingsItemId.swaps,
                   SettingsItemId.electrum,
@@ -191,15 +191,19 @@ void main() {
                     ],
                     if (network == NetworkEnv.testnet)
                       SettingsItemId.testnetCredentials,
+                    if (network == NetworkEnv.regtest)
+                      SettingsItemId.regtestCredentials,
                   ],
                 ]),
               );
 
               for (final websiteOnly in [false, true]) {
                 for (final signedIn in [false, true]) {
-                  final environment = network == NetworkEnv.testnet
-                      ? ExchangeEnvironment.testnet
-                      : ExchangeEnvironment.mainnet;
+                  final environment = switch (network) {
+                    NetworkEnv.testnet => ExchangeEnvironment.testnet,
+                    NetworkEnv.regtest => ExchangeEnvironment.regtest,
+                    _ => ExchangeEnvironment.mainnet,
+                  };
                   final entries = SettingsHubBindings.exchangeSectionEntries(
                     loc,
                     access: signedIn
@@ -216,10 +220,7 @@ void main() {
                     ),
                     websiteOnly: websiteOnly,
                   );
-                  expect(
-                    entries.isNotEmpty,
-                    publicNetwork && signedIn && !websiteOnly,
-                  );
+                  expect(entries.isNotEmpty, signedIn && !websiteOnly);
                   expect(entries.every((entry) => !entry.showOnHome), isTrue);
                 }
               }

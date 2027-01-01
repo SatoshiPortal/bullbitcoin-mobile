@@ -35,6 +35,8 @@ void main() {
           .thenAnswer((_) async => Ok(environment));
 
   setUp(() {
+    NetworkCapabilities.regtestExchange = false;
+    addTearDown(() => NetworkCapabilities.regtestExchange = null);
     lifecycle = _Access();
     preferences = _Preferences();
     access = StreamController<ExchangeAccess>.broadcast();

@@ -129,6 +129,9 @@ final class BbxApiUserRepository {
         return const ExchangeNotAuthenticatedFailure();
       case bbx.BbxCredentialUnavailableFailure():
         return const ExchangeCredentialReadFailure();
+      case bbx.BbxServerLoginFailure():
+        log.warning('Regtest login refused: $operation');
+        return const ExchangeServerLoginFailure();
       case bbx.BbxTimeoutFailure(:final kind):
         final reason = switch (kind) {
           bbx.BbxTimeoutKind.connect => 'connectionTimeout',

@@ -14,28 +14,22 @@ void main() {
       SwapType.lightningToBitcoin,
       SwapType.lightningToLiquid,
     ]) {
-      test(
-        'swap-only ${environment.name} ${type.name} respects explorer policy',
-        () {
-          final swap = Swap.lnReceive(
-            id: 'public-id001',
-            type: type,
-            status: SwapStatus.completed,
-            network: _network(environment, type),
-            keyIndex: 0,
-            creationTime: DateTime.utc(2026),
-            receiveWalletId: 'public-wallet',
-            invoice: 'public-placeholder',
-            receiveTxid: 'public-tx',
-          );
-          final transaction = Transaction(swap: swap);
-          expect(transaction.txId, 'public-tx');
-          expect(
-            transaction.supportsPublicExplorer,
-            environment != NetworkEnv.regtest,
-          );
-        },
-      );
+      test('swap-only ${environment.name} ${type.name} has an explorer', () {
+        final swap = Swap.lnReceive(
+          id: 'public-id001',
+          type: type,
+          status: SwapStatus.completed,
+          network: _network(environment, type),
+          keyIndex: 0,
+          creationTime: DateTime.utc(2026),
+          receiveWalletId: 'public-wallet',
+          invoice: 'public-placeholder',
+          receiveTxid: 'public-tx',
+        );
+        final transaction = Transaction(swap: swap);
+        expect(transaction.txId, 'public-tx');
+        expect(transaction.supportsPublicExplorer, isTrue);
+      });
     }
   }
 }

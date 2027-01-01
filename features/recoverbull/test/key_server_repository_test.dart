@@ -15,6 +15,7 @@ void main() {
   late KeyServerRepositoryImpl repository;
   var status = 200;
   var body = 'not JSON';
+  String? challenge;
   var closed = 0;
   String? storedEnvelope;
   var roundTrip = false;
@@ -22,6 +23,7 @@ void main() {
   setUp(() async {
     status = 200;
     body = 'not JSON';
+    challenge = null;
     closed = 0;
     storedEnvelope = null;
     roundTrip = false;
@@ -54,6 +56,9 @@ void main() {
       }
       request.response.statusCode = status;
       request.response.headers.set('Retry-After', '15');
+      if (challenge case final value?) {
+        request.response.headers.set(HttpHeaders.wwwAuthenticateHeader, value);
+      }
       request.response.write(body);
       await request.response.close();
     });
@@ -68,6 +73,25 @@ void main() {
   tearDown(() async {
     await repository.close();
     await server.close(force: true);
+  });
+
+  test('a refused server login is not a wrong backup password', () async {
+    status = 401;
+    challenge = 'Basic realm="Regtest"';
+    for (final (expected, header) in [
+      (KeyServerFailureKind.login, challenge),
+      (KeyServerFailureKind.credentials, null),
+    ]) {
+      challenge = header;
+      expect(
+        await repository.attempts({'ab' * 32}),
+        isA<Err<Object?, RecoverBullFailure>>().having(
+          (result) => result.failure,
+          'failure',
+          isA<KeyServerFailure>().having((f) => f.kind, 'kind', expected),
+        ),
+      );
+    }
   });
 
   test('malformed info crosses the real client as badResponse', () async {

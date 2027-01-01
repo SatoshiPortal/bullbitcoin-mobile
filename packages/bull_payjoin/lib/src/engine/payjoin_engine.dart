@@ -366,14 +366,10 @@ class PayjoinRepositoryImpl implements PayjoinRepository {
   }
 
   @override
-  Future<bool> checkOhttpRelayHealth() async {
-    // Mainnet and testnet share the production fleet, so one membership asks
-    // the same question; regtest operators are never probed from here.
-    return await _pdkPayjoinDatasource.fetchDirectoryKeys(
-          network: primitives.BitcoinNetwork.mainnet,
-        ) !=
-        null;
-  }
+  Future<bool> checkOhttpRelayHealth({
+    required primitives.BitcoinNetwork network,
+  }) async =>
+      await _pdkPayjoinDatasource.fetchDirectoryKeys(network: network) != null;
 
   @override
   Future<List<({String txId, int vout})>> getUtxosFrozenByOngoingPayjoins({

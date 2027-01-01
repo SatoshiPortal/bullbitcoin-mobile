@@ -27,6 +27,9 @@ final class RecoverBullSettingsAdapter
   /// Test seam for a regtest profile; production reads the build defines.
   final RegtestProfile? Function()? _regtestProfileResolver;
 
+  /// The regtest login's `Authorization` header, or null when none is saved.
+  final Future<Result<String?, RecoverBullFailure>> Function() _regtestLogin;
+
   Future<void>? _warming;
   StreamController<TorConnectionState>? _localStates;
   TorConnectionState _localState = const TorUninitialized();
@@ -44,6 +47,7 @@ final class RecoverBullSettingsAdapter
     this._preferences,
     this._embedded,
     this._tor, {
+    required this._regtestLogin,
     this._regtestProfileResolver,
   });
 
@@ -307,6 +311,13 @@ final class RecoverBullSettingsAdapter
       for (final watcher in _watchers) {
         watcher.useResolvedRoute(endpoint);
       }
+      final RecoverBullAuthorization? authorization;
+      switch (await _authorization(endpoint.server)) {
+        case Ok(:final value):
+          authorization = value;
+        case Err(:final failure):
+          return Err(failure);
+      }
       if (endpoint.usesExternalProxy) {
         final proxy = endpoint.proxy;
         if (proxy == null) {
@@ -321,7 +332,13 @@ final class RecoverBullSettingsAdapter
         if (ready is! TorReady || ready.route.source != TorSource.external) {
           return const Err(ExternalTorProxyUnavailableFailure());
         }
-        return Ok(RecoverBullRoute(ready.route, () async {}));
+        return Ok(
+          RecoverBullRoute(
+            ready.route,
+            () async {},
+            authorization: authorization,
+          ),
+        );
       }
       // New route never restarts the shared engine or another flow's circuit;
       // only Retry after a failed or stalled bootstrap asks for a restart.
@@ -348,12 +365,24 @@ final class RecoverBullSettingsAdapter
             transport: session.transport,
           ),
           session.close,
+          authorization: authorization,
         ),
       );
     } on Exception {
       log.warning('recoverbull.route.open.failed');
       return const Err(KeyServerFailure(KeyServerFailureKind.unavailable));
     }
+  }
+
+  Future<Result<RecoverBullAuthorization?, RecoverBullFailure>> _authorization(
+    Uri server,
+  ) async {
+    if (!RegtestProfile.isBehindLogin(server)) return const Ok(null);
+    return (await _regtestLogin()).map(
+      (header) => header == null
+          ? null
+          : RecoverBullAuthorization(server: server, header: header),
+    );
   }
 
   Future<void> close() async {

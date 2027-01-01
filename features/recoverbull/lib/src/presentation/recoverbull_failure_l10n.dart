@@ -18,6 +18,8 @@ extension RecoverBullFailureL10n on RecoverBullFailure {
       context.loc.recoverbullErrorVaultBelongsToAnotherWallet,
     KeyServerFailure(kind: KeyServerFailureKind.credentials) =>
       context.loc.recoverbullErrorInvalidCredentials,
+    KeyServerFailure(kind: KeyServerFailureKind.login) =>
+      context.loc.recoverbullErrorServerLogin,
     KeyServerFailure(
       kind: KeyServerFailureKind.locked,
       retryAfter: final Duration delay,

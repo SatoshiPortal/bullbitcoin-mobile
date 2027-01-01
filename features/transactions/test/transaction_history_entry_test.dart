@@ -217,7 +217,7 @@ void main() {
         ? OrderPayoutStatus.completed
         : OrderPayoutStatus.notStarted,
     createdAt: DateTime.utc(2026),
-    isTestnet: true,
+    environment: ExchangeEnvironment.testnet,
   );
 
   for (final (type, title) in [
@@ -418,7 +418,7 @@ void main() {
     payinStatus: OrderPayinStatus.completed,
     payoutStatus: OrderPayoutStatus.completed,
     createdAt: DateTime.utc(2026),
-    isTestnet: true,
+    environment: ExchangeEnvironment.testnet,
   );
   for (final (label, transaction, expectedRoute, path, query) in [
     (

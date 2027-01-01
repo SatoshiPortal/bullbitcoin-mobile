@@ -87,6 +87,7 @@
   "recoverbullSettingsUrlInvalid": "L'URL n'est pas valide",
   "recoverbullCheckingConnection": "Vérification de la connexion pour RecoverBull",
   "recoverbullErrorInvalidCredentials": "Mot de passe incorrect pour ce fichier de sauvegarde",
+  "recoverbullErrorServerLogin": "Identifiants regtest incorrects ou manquants. Saisissez-les dans Paramètres > Zone dangereuse > Identifiants regtest.",
   "recoverbullGoBackEdit": "<< Retour pour modifier",
   "recoverbullGoogleDriveExportButton": "Exporter",
   "recoverbullSeeMoreVaults": "Voir plus de coffres-forts",

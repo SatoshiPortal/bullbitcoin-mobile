@@ -21,10 +21,12 @@ abstract final class BullExchangeServices {
     late final Exchange exchange;
     final access = ExchangeAccessLifecycle.open(
       apiKeyRepository: credentials,
-      readEnvironment: () async => ((await preferences.fetch()).fold(
-        (value) => value,
-        (failure) => throw Exception('Preferences read failed'),
-      )).environment.requireHistoricalTestnet(),
+      readEnvironment: () async => exchangeEnvironmentOf(
+        (await preferences.fetch()).fold(
+          (value) => value.environment,
+          (failure) => throw Exception('Preferences read failed'),
+        ),
+      ),
       platformAllowed: () =>
           _platformAllowed(activePlatform, preferences: preferences),
       disconnectNotifications: () async => exchange.disconnectNotifications(),
@@ -42,21 +44,27 @@ abstract final class BullExchangeServices {
       writePreference: (value) async => (await SharedPreferences.getInstance())
           .setString(ExchangeAccessLifecycle.preferenceKey, value),
     );
+    final regtest = RegtestProfile.fromBuildEnvironment()?.exchange;
     exchange = Exchange.open(
       mainnetEndpoint: Uri.parse(ExchangeDefaults.bbApiUrl),
       testnetEndpoint: Uri.parse(ExchangeDefaults.bbApiTestUrl),
+      regtestEndpoint: regtest?.api,
       paymentReturnUrl: Uri.parse(ExchangeDefaults.bbAppUrl),
+      regtestPaymentReturnUrl: regtest?.app,
       access: access,
       credentialStorage: storage,
       sessionPreferences: preferences,
       basicAuth: basicAuth,
+      regtestBasicAuth: ExchangeCredentials.openRegtestBasicAuth(storage),
       webAuthEndpoints: (
         mainnet: Uri.parse(ExchangeDefaults.bbAuthUrl),
         testnet: Uri.parse(ExchangeDefaults.bbAuthTestUrl),
+        regtest: regtest?.accounts,
       ),
       kyc: (
         mainnetUrl: Uri.parse(ExchangeDefaults.bbKycUrl),
         testnetUrl: Uri.parse(ExchangeDefaults.bbKycTestUrl),
+        regtestUrl: regtest?.app.resolve('/kyc'),
       ),
       readSession: () => readLegacyExchangeSession(
         preferences: preferences,
@@ -64,8 +72,8 @@ abstract final class BullExchangeServices {
         readKey: credentials.readActiveApiKey,
       ),
       notifications: (
-        readKey: ({required isTestnet}) =>
-            credentials.readActiveApiKey(isTestnet: isTestnet),
+        readKey: ({required environment}) =>
+            credentials.readActiveApiKey(environment: environment),
       ),
     );
     return exchange;

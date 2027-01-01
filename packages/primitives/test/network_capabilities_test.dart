@@ -5,6 +5,7 @@ void main() {
   const historicalBitcoin = {
     NetworkCapability.softwareWallet,
     NetworkCapability.exchange,
+    NetworkCapability.orderSwaps,
     NetworkCapability.swaps,
     NetworkCapability.automaticSwaps,
     NetworkCapability.payjoin,
@@ -16,6 +17,7 @@ void main() {
   const historicalLiquid = {
     NetworkCapability.softwareWallet,
     NetworkCapability.exchange,
+    NetworkCapability.orderSwaps,
     NetworkCapability.swaps,
     NetworkCapability.automaticSwaps,
     NetworkCapability.hardwareWallet,
@@ -29,13 +31,18 @@ void main() {
     LiquidNetwork.testnet: historicalLiquid,
     BitcoinNetwork.regtest: {
       NetworkCapability.softwareWallet,
+      NetworkCapability.exchange,
       NetworkCapability.ark,
       NetworkCapability.swaps,
       NetworkCapability.payjoin,
+      NetworkCapability.silentPayments,
+      NetworkCapability.publicExplorer,
     },
     BitcoinNetwork.signet: {},
     LiquidNetwork.regtest: {
+      NetworkCapability.publicExplorer,
       NetworkCapability.softwareWallet,
+      NetworkCapability.exchange,
       NetworkCapability.swaps,
     },
   };

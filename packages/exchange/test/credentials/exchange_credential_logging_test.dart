@@ -101,8 +101,10 @@ void main() {
       storage.scripted.add(Exception(_sensitive));
       final orders = testExchange(
         _NoRequest(),
-        isTestnet: true,
-        readApiKey: () => repository.readActiveApiKey(isTestnet: true),
+        environment: ExchangeEnvironment.testnet,
+        readApiKey: () => repository.readActiveApiKey(
+          environment: ExchangeEnvironment.testnet,
+        ),
       ).orders(ExchangeEnvironment.testnet);
       expect(
         await orders.refreshBuyOrder('synthetic-order'),
@@ -162,7 +164,9 @@ void main() {
         }
         for (var attempt = 0; attempt < 3; attempt++) {
           expect(
-            await repository.readActiveApiKey(isTestnet: true),
+            await repository.readActiveApiKey(
+              environment: ExchangeEnvironment.testnet,
+            ),
             isA<Err<String?, ExchangeFailure>>(),
           );
         }
@@ -172,7 +176,9 @@ void main() {
         });
         for (var attempt = 0; attempt < 2; attempt++) {
           expect(
-            await repository.readActiveApiKey(isTestnet: true),
+            await repository.readActiveApiKey(
+              environment: ExchangeEnvironment.testnet,
+            ),
             isA<Ok<String?, ExchangeFailure>>(),
           );
         }
@@ -189,9 +195,14 @@ void main() {
 
   test('read diagnostics remain independent for both environments', () async {
     storage.scripted.addAll(List.filled(4, Exception(_sensitive)));
-    for (final environment in [false, true, false, true]) {
+    for (final environment in [
+      ExchangeEnvironment.mainnet,
+      ExchangeEnvironment.testnet,
+      ExchangeEnvironment.mainnet,
+      ExchangeEnvironment.testnet,
+    ]) {
       expect(
-        await repository.readActiveApiKey(isTestnet: environment),
+        await repository.readActiveApiKey(environment: environment),
         isA<Err<String?, ExchangeFailure>>(),
       );
     }
@@ -205,11 +216,14 @@ void main() {
   test('recoverable write and delete failures persist without invoking the reporter', () async {
     storage.scriptedWrites.addAll(List.filled(2, Exception(_sensitive)));
     expect(
-      await repository.saveApiKey(_credential(), isTestnet: true),
+      await repository.saveApiKey(
+        _credential(),
+        environment: ExchangeEnvironment.testnet,
+      ),
       isA<Err<void, ExchangeFailure>>(),
     );
     expect(
-      await repository.deleteApiKey(isTestnet: true),
+      await repository.deleteApiKey(environment: ExchangeEnvironment.testnet),
       isA<Err<void, ExchangeFailure>>(),
     );
     final rows = (await log.readLogs())

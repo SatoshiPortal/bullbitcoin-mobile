@@ -10,12 +10,13 @@ import 'package:primitives/primitives.dart';
 class FakeHttp implements HttpClientAdapter {
   final int status;
   final Object? body;
+  final Map<String, List<String>> headers;
   final List<RequestOptions> requests = [];
 
   /// The encoded body of each request that had one.
   final List<List<int>> bodies = [];
 
-  FakeHttp({this.status = 200, this.body});
+  FakeHttp({this.status = 200, this.body, this.headers = const {}});
 
   @override
   Future<ResponseBody> fetch(
@@ -32,6 +33,7 @@ class FakeHttp implements HttpClientAdapter {
       status,
       headers: {
         Headers.contentTypeHeader: [Headers.jsonContentType],
+        ...headers,
       },
     );
   }
@@ -53,10 +55,12 @@ Future<Result<String?, BbxFailure>> failedApiKey() async =>
 Bbx bbx(
   HttpClientAdapter http, {
   Future<Result<String?, BbxFailure>> Function()? readActiveApiKey,
+  Future<String?> Function()? readAuthorization,
   BbxTimeouts timeouts = const BbxTimeouts(),
 }) => bbxForTesting(
   endpoint: 'https://api.test',
   adapter: http,
   readActiveApiKey: readActiveApiKey ?? okApiKey,
+  readAuthorization: readAuthorization,
   timeouts: timeouts,
 );

@@ -59,6 +59,9 @@ final class RecoverBullUnexpectedFailure extends RecoverBullFailure {
 
 enum KeyServerFailureKind {
   credentials,
+
+  /// The HTTP authentication in front of the server refused the login.
+  login,
   locked,
   unavailable,
   timeout,

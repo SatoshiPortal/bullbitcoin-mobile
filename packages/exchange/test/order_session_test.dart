@@ -186,11 +186,11 @@ void main() {
               email: 'test@example.invalid',
               securityQuestion: null,
               securityAnswer: null,
-              isTestnet: true,
+              environment: ExchangeEnvironment.testnet,
             )
           : exchange.recipients.checkSinpe(
               phoneNumber: '88888888',
-              isTestnet: true,
+              environment: ExchangeEnvironment.testnet,
             );
       await http.started.future;
       epoch++;
@@ -239,7 +239,7 @@ void main() {
           email: 'test@example.invalid',
           name: 'Test Recipient',
         ),
-        isTestnet: true,
+        environment: ExchangeEnvironment.testnet,
       );
       await http.started.future;
       epoch++;

@@ -30,6 +30,8 @@ void main() {
     );
 
     test('only a network without Exchange redirects entry', () async {
+      NetworkCapabilities.regtestExchange = false;
+      addTearDown(() => NetworkCapabilities.regtestExchange = null);
       final exchange = open();
 
       stubEnvironment(Environment.regtest);
@@ -80,7 +82,7 @@ void main() {
       () async {
         final access = ExchangeAccessLifecycle.open(
           apiKeyRepository: _Credentials(),
-          readEnvironment: () async => false,
+          readEnvironment: () async => ExchangeEnvironment.mainnet,
           platformAllowed: () async => false,
           disconnectNotifications: () async {},
           clearCookies: () async {},

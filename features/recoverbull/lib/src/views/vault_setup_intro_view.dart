@@ -53,7 +53,7 @@ class VaultSetupIntroView extends StatelessWidget {
         final colors = context.bull;
         final server =
             state.settings?.server.toString() ?? recoverBullDefaultServerUrl;
-        final isDefault = server == recoverBullDefaultServerUrl;
+        final isDefault = state.settings?.isDefaultServer ?? true;
         final canEdit = state.settings?.serverEditable ?? false;
         final failure = state.failure;
         final scope = RecoverBullFlowScope.of(context);

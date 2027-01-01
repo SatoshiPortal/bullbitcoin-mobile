@@ -1,3 +1,4 @@
+import 'package:exchange/exchange.dart' show Exchange, ExchangeBasicAuthHeader;
 import 'package:preferences/preferences.dart';
 import 'package:settings/src/data/recoverbull_settings_adapter.dart';
 import 'package:bull_recoverbull/bull_recoverbull.dart';
@@ -20,6 +21,11 @@ final class SettingsRecoverBullBindings {
       locator<RecoverBullPreferences>(),
       locator<Tor>().embedded,
       locator<Tor>(),
+      regtestLogin: () async =>
+          (await locator<Exchange>().readRegtestBasicAuth()).fold(
+            (values) => Ok(values.authorizationHeader),
+            (_) => const Err(VaultStorageFailure()),
+          ),
       regtestProfileResolver: regtestProfileResolver,
     );
     locator.registerSingleton<RecoverBullRoutePort>(

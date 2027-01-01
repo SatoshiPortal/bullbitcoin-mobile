@@ -68,4 +68,27 @@ void main() {
       ),
     );
   });
+
+  test('the regtest login is kept apart from the testnet one', () async {
+    final storage = InMemoryExchangeCredentialStorage();
+    final exchange = exchangeForTesting(
+      basicAuth: ExchangeCredentials.openBasicAuth(storage),
+      regtestBasicAuth: ExchangeCredentials.openRegtestBasicAuth(storage),
+    );
+
+    expect(
+      await SetRegtestBasicAuthUsecase(exchange: exchange)
+          .execute(username: 'user', password: 'password'),
+      isA<Ok<void, SettingsFailure>>(),
+    );
+    expect((storage.username, storage.password), (null, null));
+    expect(
+      await LoadRegtestBasicAuthUsecase(exchange: exchange).execute(),
+      isA<Ok<ExchangeBasicAuthValues, SettingsFailure>>().having(
+        (ok) => ok.value,
+        'values',
+        (username: 'user', password: 'password'),
+      ),
+    );
+  });
 }

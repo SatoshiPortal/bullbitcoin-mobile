@@ -44,6 +44,9 @@ Result<UserSummary, ExchangeFailure> userSummaryResult(
   ReadUnreachable(isNetwork: true, :final reason) => Err(
     ExchangeNetworkFailure('getUserSummary unreachable: $reason'),
   ),
+  ReadUnreachable(isServerLogin: true) => const Err(
+    ExchangeServerLoginFailure(),
+  ),
   ReadUnreachable(isNetwork: false) => const Err(
     ExchangeAccountUnavailableFailure(),
   ),

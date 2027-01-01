@@ -16,7 +16,7 @@ class MempoolServerSettings {
   Future<Result<MempoolServerSelection, MempoolFailure>> fetch({
     required Network network,
   }) async {
-    if (!_supportsExplorer(network)) {
+    if (!_offersChoice(network)) {
       return Err(MempoolUnsupportedNetworkFailure(network));
     }
     return LoadMempoolServerDataUsecase(serverRepository: _repository)
@@ -26,7 +26,7 @@ class MempoolServerSettings {
   /// Validates and replaces the custom server for its network.
   @useResult
   Future<Result<void, MempoolFailure>> store(MempoolServer server) async {
-    if (!_supportsExplorer(server.network)) {
+    if (!_offersChoice(server.network)) {
       return Err(MempoolUnsupportedNetworkFailure(server.network));
     }
     return SetCustomMempoolServerUsecase(
@@ -37,7 +37,7 @@ class MempoolServerSettings {
 
   @useResult
   Future<Result<void, MempoolFailure>> trash({required Network network}) async {
-    if (!_supportsExplorer(network)) {
+    if (!_offersChoice(network)) {
       return Err(MempoolUnsupportedNetworkFailure(network));
     }
     return _repository.deleteCustomServer(network);
@@ -47,7 +47,7 @@ class MempoolServerSettings {
   /// Active selection is custom-only as soon as this write succeeds.
   @useResult
   Future<Result<void, MempoolFailure>> stageOnion(MempoolServer server) async {
-    if (!_supportsExplorer(server.network)) {
+    if (!_offersChoice(server.network)) {
       return Err(MempoolUnsupportedNetworkFailure(server.network));
     }
     if (!server.isCustom ||
@@ -59,7 +59,7 @@ class MempoolServerSettings {
 
   @useResult
   Future<Result<void, MempoolFailure>> validate(MempoolServer server) async {
-    if (!_supportsExplorer(server.network)) {
+    if (!_offersChoice(server.network)) {
       return Err(MempoolUnsupportedNetworkFailure(server.network));
     }
     return _validator.validateServer(
@@ -80,6 +80,10 @@ class MempoolServerSettings {
     };
   }
 
-  static bool _supportsExplorer(Network network) =>
-      NetworkCapabilities.supports(network, NetworkCapability.publicExplorer);
+  /// Regtest's explorers come with the build, so its server is no choice, as
+  /// in the settings.
+  static bool _offersChoice(Network network) => NetworkCapabilities.supports(
+    network,
+    NetworkCapability.publicFeeEstimates,
+  );
 }

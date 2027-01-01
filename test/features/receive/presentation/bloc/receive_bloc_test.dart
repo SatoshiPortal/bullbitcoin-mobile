@@ -687,7 +687,7 @@ void main() {
           expect(
             primitives.NetworkCapabilities.supports(
               primitives.BitcoinNetwork.regtest,
-              primitives.NetworkCapability.exchange,
+              primitives.NetworkCapability.orderSwaps,
             ),
             isFalse,
           );

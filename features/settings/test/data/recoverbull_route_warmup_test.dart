@@ -45,6 +45,7 @@ void main() {
       PreferencesTesting.fromDao(PreferencesDao(database)).recoverBull,
       embedded,
       tor,
+      regtestLogin: () async => const Ok(null),
     );
     addTearDown(value.close);
     final RecoverBullRoutePort route = value;

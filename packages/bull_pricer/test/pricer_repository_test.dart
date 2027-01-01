@@ -121,7 +121,7 @@ void main() {
             fail('A complete failure must not publish a price book');
         }
         final unsupported = await repository.indexPrices(
-          network: BitcoinNetwork.regtest,
+          network: BitcoinNetwork.signet,
         );
         switch (unsupported) {
           case Err(:final failure):
@@ -199,17 +199,17 @@ void main() {
     test(
       'a network without a price service is a failure, never asked',
       () async {
-        for (final network in [BitcoinNetwork.signet, BitcoinNetwork.regtest]) {
-          expect(
-            failure(
-              await atNow(
-                () => repository.indexPrice(network: network, currency: cad),
+        expect(
+          failure(
+            await atNow(
+              () => repository.indexPrice(
+                network: BitcoinNetwork.signet,
+                currency: cad,
               ),
             ),
-            isA<PricerUnsupportedNetworkFailure>(),
-            reason: network.name,
-          );
-        }
+          ),
+          isA<PricerUnsupportedNetworkFailure>(),
+        );
         expect(api.requests, isEmpty);
       },
     );
@@ -558,6 +558,12 @@ void main() {
       api.respond = (_) => (status: 429, body: const <String, Object>{});
 
       expect(await indexFailure(), isA<PricerRateLimitedFailure>());
+    });
+
+    test('HTTP 401 is a refused login', () async {
+      api.respond = (_) => (status: 401, body: const <String, Object>{});
+
+      expect(await indexFailure(), isA<PricerServerLoginFailure>());
     });
 
     test('a server error is a network failure', () async {

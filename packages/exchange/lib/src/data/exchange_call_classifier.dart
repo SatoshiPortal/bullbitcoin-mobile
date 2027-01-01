@@ -45,6 +45,9 @@ Future<ExchangeWrite<T>> exchangeWrite<R, T>(
 ExchangeWrite<T> writeOf<T>(bbx.BbxFailure failure) => switch (failure) {
   bbx.BbxOutcomeUnknownFailure(:final reason) => WriteOutcomeUnknown(reason),
   bbx.BbxHttpFailure(status: 401) => const WriteSessionRejected(),
+  bbx.BbxServerLoginFailure() => const WriteNotSent(
+    ExchangeNotSentReason.unreachable,
+  ),
   bbx.BbxHttpFailure(:final status) => WriteRefused(
     ExchangeRefusal(httpStatus: status),
   ),
@@ -155,9 +158,10 @@ Future<ExchangeRead<T>> exchangeRead<R extends Object, T>(
       log.warning('$operation failed: $failure');
       return switch (_readFailure(failure)) {
         _Rejected(:final why) => ReadSessionRejected(why),
-        _Unreachable(:final isNetwork) => ReadUnreachable(
+        _Unreachable(:final isNetwork, :final isServerLogin) => ReadUnreachable(
           '$failure',
           isNetwork: isNetwork,
+          isServerLogin: isServerLogin,
         ),
         _Malformed() => ReadMalformed('$failure'),
       };
@@ -227,8 +231,9 @@ final class _Rejected extends _ReadFailure {
 
 final class _Unreachable extends _ReadFailure {
   final bool isNetwork;
+  final bool isServerLogin;
 
-  const _Unreachable({required this.isNetwork});
+  const _Unreachable({required this.isNetwork, this.isServerLogin = false});
 }
 
 final class _Malformed extends _ReadFailure {
@@ -247,6 +252,10 @@ _ReadFailure _readFailure(bbx.BbxFailure failure) => switch (failure) {
   ),
   bbx.BbxTimeoutFailure() ||
   bbx.BbxConnectionFailure() => const _Unreachable(isNetwork: true),
+  bbx.BbxServerLoginFailure() => const _Unreachable(
+    isNetwork: false,
+    isServerLogin: true,
+  ),
   bbx.BbxResponseFormatFailure() => const _Malformed(),
   bbx.BbxHttpFailure() ||
   bbx.BbxRpcFailure() ||

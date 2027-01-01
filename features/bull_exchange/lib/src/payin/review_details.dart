@@ -27,13 +27,13 @@ Widget? payinDepositRow(
     context,
     label,
     address,
-    order.isTestnet ? BitcoinNetwork.testnet : BitcoinNetwork.mainnet,
+    order.environment.bitcoin,
   ),
   DepositGiven(target: LiquidDeposit(:final address)) => reviewAddressRow(
     context,
     label,
     address,
-    order.isTestnet ? LiquidNetwork.testnet : LiquidNetwork.mainnet,
+    order.environment.liquid,
   ),
   DepositGiven(target: LightningInvoiceDeposit(:final invoice)) => _copyable(
     context,

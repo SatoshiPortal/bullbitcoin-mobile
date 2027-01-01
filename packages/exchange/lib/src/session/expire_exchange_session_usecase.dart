@@ -8,6 +8,6 @@ class ExpireExchangeSessionUsecase {
   final ExchangeAccessLifecycle _repository;
   Future<Result<void, ExchangeFailure>> execute({
     required int epoch,
-    required bool isTestnet,
-  }) => _repository.expireSession(epoch: epoch, isTestnet: isTestnet);
+    required ExchangeEnvironment environment,
+  }) => _repository.expireSession(epoch: epoch, environment: environment);
 }

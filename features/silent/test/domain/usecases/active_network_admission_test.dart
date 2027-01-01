@@ -223,16 +223,13 @@ void main() {
     },
   );
 
-  test(
-    'storage failure and unsupported active network close availability',
-    () async {
-      config.readShouldFail = true;
-      expect(await admit(allowUnconfigured: true), isFalse);
-      config.readShouldFail = false;
-      active = Environment.regtest;
-      expect(await admit(allowUnconfigured: true), isFalse);
-    },
-  );
+  test('a storage failure closes availability and regtest does not', () async {
+    config.readShouldFail = true;
+    expect(await admit(allowUnconfigured: true), isFalse);
+    config.readShouldFail = false;
+    active = Environment.regtest;
+    expect(await admit(allowUnconfigured: true), isTrue);
+  });
 
   test(
     'captured config does not authorize another config on the same network',

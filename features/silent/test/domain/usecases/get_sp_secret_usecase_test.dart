@@ -9,7 +9,11 @@ import 'package:secrets/testing.dart';
 void main() {
   for (final language in bip39.Language.values) {
     for (final passphrase in ['', 'TREZOR']) {
-      for (final network in [BitcoinNetwork.mainnet, BitcoinNetwork.testnet]) {
+      for (final network in [
+        BitcoinNetwork.mainnet,
+        BitcoinNetwork.testnet,
+        BitcoinNetwork.regtest,
+      ]) {
         test(
           '${language.name} with passphrase ${passphrase.isNotEmpty} uses the $network default',
           () async {
@@ -44,7 +48,7 @@ void main() {
     }
   }
 
-  for (final network in [BitcoinNetwork.signet, BitcoinNetwork.regtest]) {
+  for (final network in [BitcoinNetwork.signet]) {
     test('$network is rejected before looking up wallets', () async {
       FakeSecureStoragePlatform().install();
       final secrets = Secrets(

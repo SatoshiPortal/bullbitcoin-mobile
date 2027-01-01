@@ -5,6 +5,7 @@ import 'package:primitives/primitives.dart';
 import 'package:synchronized/synchronized.dart';
 
 import '../domain/entities/exchange_api_key.dart';
+import '../domain/exchange_environment.dart';
 import '../domain/exchange_failure.dart';
 import '../setup/exchange_credentials.dart';
 import 'exchange_api_key_mapper.dart';
@@ -15,41 +16,39 @@ import 'storage/exchange_credential_storage.dart';
 /// signed-out state.
 class StoredExchangeCredentials implements ExchangeCredentials {
   final ExchangeCredentialStorage _storage;
-  final _mainnetMutationLock = Lock();
-  final _testnetMutationLock = Lock();
-  final _readFailureTypes = <bool, Type>{};
+  final _mutationLocks = <ExchangeEnvironment, Lock>{};
+  final _readFailureTypes = <ExchangeEnvironment, Type>{};
 
   StoredExchangeCredentials({required this._storage});
 
-  Lock _mutationLock(bool isTestnet) =>
-      isTestnet ? _testnetMutationLock : _mainnetMutationLock;
+  Lock _mutationLock(ExchangeEnvironment environment) =>
+      _mutationLocks.putIfAbsent(environment, Lock.new);
 
   @override
   Future<Result<String?, ExchangeFailure>> readActiveApiKey({
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) async {
-    final result = await _readActiveApiKey(isTestnet: isTestnet);
-    final environment = isTestnet ? 'testnet' : 'mainnet';
+    final result = await _readActiveApiKey(environment: environment);
     if (result case Err(:final failure)) {
-      if (_readFailureTypes[isTestnet] != failure.runtimeType) {
-        _readFailureTypes[isTestnet] = failure.runtimeType;
+      if (_readFailureTypes[environment] != failure.runtimeType) {
+        _readFailureTypes[environment] = failure.runtimeType;
         log.warning(
-          'Exchange credential read failed: env=$environment',
+          'Exchange credential read failed: env=${environment.name}',
           error: failure.runtimeType,
         );
       }
-    } else if (_readFailureTypes.remove(isTestnet) != null) {
-      log.fine('Exchange credential read recovered: env=$environment');
+    } else if (_readFailureTypes.remove(environment) != null) {
+      log.fine('Exchange credential read recovered: env=${environment.name}');
     }
     return result;
   }
 
   Future<Result<String?, ExchangeFailure>> _readActiveApiKey({
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) async {
     final String? stored;
     try {
-      stored = await _storage.readApiKeyRecord(isTestnet: isTestnet);
+      stored = await _storage.readApiKeyRecord(environment: environment);
     } on Exception {
       return const Err(ExchangeCredentialReadFailure());
     }
@@ -71,22 +70,20 @@ class StoredExchangeCredentials implements ExchangeCredentials {
   @override
   Future<Result<void, ExchangeFailure>> saveApiKey(
     ExchangeApiKey apiKey, {
-    required bool isTestnet,
-  }) => _mutationLock(isTestnet).synchronized(() async {
+    required ExchangeEnvironment environment,
+  }) => _mutationLock(environment).synchronized(() async {
     try {
       final apiKeyModel = ExchangeApiKeyMapper.toModel(apiKey);
 
       await _storage.writeApiKeyRecord(
         jsonEncode(apiKeyModel.toJson()),
-        isTestnet: isTestnet,
+        environment: environment,
       );
-      log.fine(
-        'Exchange credential stored: env=${isTestnet ? 'testnet' : 'mainnet'}',
-      );
+      log.fine('Exchange credential stored: env=${environment.name}');
       return const Ok(null);
     } on Exception catch (e, st) {
       log.warning(
-        'Exchange credential write failed: env=${isTestnet ? 'testnet' : 'mainnet'}',
+        'Exchange credential write failed: env=${environment.name}',
         error: e.runtimeType,
         trace: st,
       );
@@ -96,17 +93,15 @@ class StoredExchangeCredentials implements ExchangeCredentials {
 
   @override
   Future<Result<void, ExchangeFailure>> deleteApiKey({
-    required bool isTestnet,
-  }) => _mutationLock(isTestnet).synchronized(() async {
+    required ExchangeEnvironment environment,
+  }) => _mutationLock(environment).synchronized(() async {
     try {
-      await _storage.writeApiKeyRecord(null, isTestnet: isTestnet);
-      log.fine(
-        'Exchange credential removed: env=${isTestnet ? 'testnet' : 'mainnet'}',
-      );
+      await _storage.writeApiKeyRecord(null, environment: environment);
+      log.fine('Exchange credential removed: env=${environment.name}');
       return const Ok(null);
     } on Exception catch (e, st) {
       log.warning(
-        'Exchange credential deletion failed: env=${isTestnet ? 'testnet' : 'mainnet'}',
+        'Exchange credential deletion failed: env=${environment.name}',
         error: e.runtimeType,
         trace: st,
       );

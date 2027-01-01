@@ -34,6 +34,7 @@ extension ExchangeFailureL10n on ExchangeFailure {
     ExchangeAccountDeletionRequestFailure() =>
       context.loc.exchangeErrorRequestingAccountDeletion,
     ExchangeNetworkFailure() => context.loc.exchangeErrorNetwork,
+    ExchangeServerLoginFailure() => context.loc.exchangeErrorServerLogin,
     // Never `logMessage`. The legacy `BullException` chain interpolated the
     // raw `'$e'` into its message, so that field can carry anything.
     RecipientsFailure() ||

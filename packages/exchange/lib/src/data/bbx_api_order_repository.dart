@@ -41,7 +41,7 @@ final class BbxApiOrderRepository implements ExchangeOrders {
 
   final RunOrderOperation _read;
   final RunOrderOperation _write;
-  final bool _isTestnet;
+  final ExchangeEnvironment _environment;
   final ExchangeOrderCacheStorage? _cacheStorage;
   final ExchangeOrderCacheCoordinator? _coordinator;
   final ReadOrderCacheSession? _readSession;
@@ -49,14 +49,11 @@ final class BbxApiOrderRepository implements ExchangeOrders {
   BbxApiOrderRepository({
     required this._read,
     required this._write,
-    required this._isTestnet,
+    required this._environment,
     this._cacheStorage,
     this._coordinator,
     this._readSession,
   });
-
-  ExchangeEnvironment get _environment =>
-      _isTestnet ? ExchangeEnvironment.testnet : ExchangeEnvironment.mainnet;
 
   @override
   Future<Result<Order, ExchangeFailure>> getOrder(String orderId) =>
@@ -1196,6 +1193,7 @@ final class BbxApiOrderRepository implements ExchangeOrders {
               case bbx.BbxMissingCredentialFailure() ||
                   bbx.BbxCredentialUnavailableFailure() ||
                   bbx.BbxHttpFailure() ||
+                  bbx.BbxServerLoginFailure() ||
                   bbx.BbxTimeoutFailure() ||
                   bbx.BbxConnectionFailure() ||
                   bbx.BbxBadCertificateFailure() ||
@@ -1717,6 +1715,7 @@ final class BbxApiOrderRepository implements ExchangeOrders {
     bbx.BbxMissingCredentialFailure() ||
     bbx.BbxCredentialUnavailableFailure() ||
     bbx.BbxHttpFailure() ||
+    bbx.BbxServerLoginFailure() ||
     bbx.BbxTimeoutFailure() ||
     bbx.BbxConnectionFailure() ||
     bbx.BbxBadCertificateFailure() ||
@@ -1751,7 +1750,7 @@ final class BbxApiOrderRepository implements ExchangeOrders {
             return reply;
           },
           (summary) =>
-              switch (orderFromBbxApi(summary, isTestnet: _isTestnet)) {
+              switch (orderFromBbxApi(summary, environment: _environment)) {
                 final T order => order,
                 final other => throw _UnexpectedOrderType(other.runtimeType),
               },
@@ -1911,7 +1910,7 @@ final class BbxApiOrderRepository implements ExchangeOrders {
     bbx.OrderSummary summary,
   ) {
     try {
-      final order = orderFromBbxApi(summary, isTestnet: _isTestnet);
+      final order = orderFromBbxApi(summary, environment: _environment);
       if (order is T) return Ok(order);
       return const Err(ExchangeOrderLoadFailure());
     } on FormatException catch (_, trace) {
@@ -2088,6 +2087,7 @@ final class BbxApiOrderRepository implements ExchangeOrders {
     bbx.BbxCredentialUnavailableFailure() =>
       const ExchangeCredentialReadFailure(),
     bbx.BbxHttpFailure(status: 401) => const ExchangeSessionRejectedFailure(),
+    bbx.BbxServerLoginFailure() => const ExchangeServerLoginFailure(),
     bbx.BbxConfidentialSepaInactiveFailure() =>
       const ExchangeConfidentialSepaInactiveFailure(),
     bbx.BbxOrderLimitFailure(:final bound, :final amount, :final currency) =>

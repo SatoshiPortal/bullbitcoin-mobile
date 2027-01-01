@@ -10,6 +10,8 @@ class _Settings extends Mock implements Preferences {}
 
 void main() {
   test('regtest refuses funding before either repository', () async {
+    NetworkCapabilities.regtestExchange = false;
+    addTearDown(() => NetworkCapabilities.regtestExchange = null);
     final settings = _Settings();
     when(() => settings.fetch()).thenAnswer(
       (_) async => Ok(
@@ -24,7 +26,7 @@ void main() {
       readSession: () => readLegacyExchangeSession(
         preferences: settings,
         readSession: () => null,
-        readKey: ({required isTestnet}) async => fail('unexpected key read'),
+        readKey: ({required environment}) async => fail('unexpected key read'),
       ),
       openClient: (_, _) => fail('unexpected HTTP request'),
     );

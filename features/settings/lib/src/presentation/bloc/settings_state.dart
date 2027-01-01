@@ -22,6 +22,8 @@ sealed class SettingsState with _$SettingsState {
     // Held by Exchange, not by the stored settings; null until the read ends.
     String? exchangeTestnetBasicAuthUsername,
     String? exchangeTestnetBasicAuthPassword,
+    String? regtestBasicAuthUsername,
+    String? regtestBasicAuthPassword,
     SettingsFailure? failure,
   }) = _SettingsState;
   const SettingsState._();

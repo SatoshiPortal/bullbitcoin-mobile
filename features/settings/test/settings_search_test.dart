@@ -446,6 +446,26 @@ void main() {
       expect(credentials.isSuperuser, isTrue);
     });
 
+    test('lists regtest credentials in Danger Zone only on Regtest', () {
+      for (final environment in NetworkEnv.values) {
+        final items = _englishItems(
+          isSuperuser: true,
+          environment: environment,
+        );
+        expect(
+          items.any((item) => item.id == SettingsItemId.regtestCredentials),
+          environment == NetworkEnv.regtest,
+        );
+      }
+      expect(
+        searchSettings(
+          _englishItems(isSuperuser: true, environment: NetworkEnv.regtest),
+          'regtest login',
+        ).first.id,
+        SettingsItemId.regtestCredentials,
+      );
+    });
+
     test('matches a French title typed without its accents', () {
       final results = searchSettings(_frenchItems(), 'securite');
 

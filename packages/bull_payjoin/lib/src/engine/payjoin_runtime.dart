@@ -127,6 +127,7 @@ Future<Result<PayjoinLifecycle, PayjoinFailure>> openPayjoinWithStorage({
     final pdk = PdkPayjoinDatasource(
       regtestProfile: regtestProfile,
       hasRegtestFixture: localProfile != null,
+      regtestServers: selected?.payjoin,
       ohttpKeysFetcher: ohttpKeysFetcher,
       dio:
           sessionDio ??
@@ -262,7 +263,9 @@ abstract interface class _PayjoinRuntimeContract {
   Future<Result<PayjoinPolicy, PayjoinFailure>> setSessionLifetime(
     Duration lifetime,
   );
-  Future<Result<PayjoinRelayHealth, PayjoinFailure>> relayHealth();
+  Future<Result<PayjoinRelayHealth, PayjoinFailure>> relayHealth({
+    required BitcoinNetwork network,
+  });
 }
 
 /// What a call revoked before its first signature or publication reports.
@@ -828,10 +831,12 @@ final class _PayjoinRoles implements _PayjoinRuntimeContract {
   }
 
   @override
-  Future<Result<PayjoinRelayHealth, PayjoinFailure>> relayHealth() async {
+  Future<Result<PayjoinRelayHealth, PayjoinFailure>> relayHealth({
+    required BitcoinNetwork network,
+  }) async {
     try {
       return Ok(
-        await _engine.checkOhttpRelayHealth()
+        await _engine.checkOhttpRelayHealth(network: network)
             ? PayjoinRelayHealth.available
             : PayjoinRelayHealth.unavailable,
       );
@@ -999,8 +1004,9 @@ final class _DiagnosticsRole implements PayjoinDiagnostics {
   const _DiagnosticsRole(this._runtime);
 
   @override
-  Future<Result<PayjoinRelayHealth, PayjoinFailure>> relayHealth() =>
-      _runtime.relayHealth();
+  Future<Result<PayjoinRelayHealth, PayjoinFailure>> relayHealth({
+    required BitcoinNetwork network,
+  }) => _runtime.relayHealth(network: network);
 }
 
 PayjoinSession _mapSession(

@@ -14,7 +14,7 @@ import 'package:bull_pricer/bull_pricer.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart'
-    show BitcoinNetwork, NetworkEnv, Result, Err, Failure, Ok;
+    show BitcoinNetwork, NetworkEnv, RegtestProfile, Result, Err, Failure, Ok;
 
 class _MockElectrumServers extends Mock implements ElectrumServers {}
 
@@ -124,6 +124,132 @@ void main() {
     expect((await usecase.execute(network: NetworkEnv.mainnet)).silent, isNull);
   });
 
+  group('on regtest', () {
+    late _MockElectrumServers electrum;
+    late _MockFeesRepository fees;
+    late _MockPayjoinDiagnostics payjoin;
+    late _FakeIndexPriceReader prices;
+
+    Future<AllServicesStatus> check(RegtestProfile? regtest) {
+      final payjoinPolicy = _MockPayjoinPolicyAccess();
+      when(payjoinPolicy.load)
+          .thenAnswer((_) async => Ok(PayjoinPolicy.defaults()));
+      final preferences = _MockSettingsRepository();
+      when(preferences.readTorProxyPreferences)
+          .thenAnswer((_) async => _settings(useTorProxy: false));
+      return CheckAllServiceStatusUsecase(
+        silent: _Silent(),
+        electrumServers: electrum,
+        getIndexPrice: prices.call,
+        payjoinPolicy: payjoinPolicy,
+        payjoinDiagnostics: payjoin,
+        fees: fees,
+        isTorRequired: () async => const Ok(false),
+        checkServerConnection: () async => const Ok(false),
+        preferences: preferences,
+        tor: _MockTor(),
+        regtest: regtest,
+      ).execute(network: NetworkEnv.regtest);
+    }
+
+    void answer(
+      Result<ElectrumServerStatus, ElectrumFailure> server,
+      Result<FeeOptions, FeesFailure> estimate,
+    ) {
+      when(() => electrum.check(network: any(named: 'network')))
+          .thenAnswer((_) async => server);
+      when(() => fees.estimate(any(), source: FeeSource.mempool))
+          .thenAnswer((_) async => estimate);
+    }
+
+    setUp(() {
+      electrum = _MockElectrumServers();
+      fees = _MockFeesRepository();
+      prices = _FakeIndexPriceReader();
+      payjoin = _MockPayjoinDiagnostics();
+      when(() => payjoin.relayHealth(network: any(named: 'network')))
+          .thenAnswer((_) async => const Ok(PayjoinRelayHealth.available));
+    });
+
+    test('the servers of the regtest in use are really checked', () async {
+      final builtIn = RegtestProfile.forRegtest(host: '', defines: const {});
+      answer(
+        const Ok(ElectrumServerStatus.online),
+        const Ok(
+          FeeOptions(
+            fastest: RelativeFee(1000),
+            economic: RelativeFee(750),
+            slow: RelativeFee(500),
+            minRelay: RelativeFee(25),
+          ),
+        ),
+      );
+      final up = await check(builtIn);
+      expect(up.liquidElectrum.status, ServiceStatus.online);
+      expect(up.mempool.status, ServiceStatus.online);
+      expect(up.pricer.status, ServiceStatus.online);
+      expect(up.payjoin.status, ServiceStatus.online);
+      expect(prices.requests.single.network, BitcoinNetwork.regtest);
+      verify(() => payjoin.relayHealth(network: BitcoinNetwork.regtest))
+          .called(1);
+      verify(() => electrum.check(network: ElectrumServerNetwork.liquidRegtest))
+          .called(1);
+      verify(
+        () => fees.estimate(BitcoinNetwork.regtest, source: FeeSource.mempool),
+      ).called(1);
+
+      answer(
+        const Ok(ElectrumServerStatus.offline),
+        const Err(FeeEstimateUnavailableFailure()),
+      );
+      final down = await check(builtIn);
+      expect(down.liquidElectrum.status, ServiceStatus.offline);
+      expect(down.mempool.status, ServiceStatus.unknown);
+    });
+
+    test(
+      'a refused price login is told apart from an unreachable server',
+      () async {
+        final builtIn = RegtestProfile.forRegtest(host: '', defines: const {});
+        answer(
+          const Ok(ElectrumServerStatus.online),
+          const Err(FeeEstimateUnavailableFailure()),
+        );
+
+        prices.failure = const PricerServerLoginFailure();
+        expect(
+          (await check(builtIn)).pricer.status,
+          ServiceStatus.loginRefused,
+        );
+
+        prices.failure = const PricerNetworkFailure();
+        expect((await check(builtIn)).pricer.status, ServiceStatus.offline);
+      },
+    );
+
+    test('a server the regtest does not have stays disabled', () async {
+      answer(
+        const Ok(ElectrumServerStatus.offline),
+        const Err(FeeEstimateUnavailableFailure()),
+      );
+      final local = await check(
+        RegtestProfile.forRegtest(host: '10.0.2.2', defines: const {}),
+      );
+      expect(local.mempool.status, ServiceStatus.disabled);
+      expect(local.pricer.status, ServiceStatus.disabled);
+      expect(prices.requests, isEmpty);
+
+      clearInteractions(electrum);
+      final none = await check(null);
+      expect(none.liquidElectrum.status, ServiceStatus.disabled);
+      expect(none.mempool.status, ServiceStatus.disabled);
+      verifyNever(
+        () => electrum.check(network: ElectrumServerNetwork.liquidRegtest),
+      );
+      verifyNever(() => fees.estimate(any(), source: FeeSource.mempool));
+    });
+  });
+
   test('an offline pricer is dated by the controlled clock', () async {
     final now = DateTime(2026, 10, 21, 12, 30);
     final electrum = _MockElectrumServers();
@@ -222,7 +348,9 @@ void main() {
 
       expect(status.payjoin.status, ServiceStatus.disabled);
       expect(status.payjoin.isOffline, isFalse);
-      verifyNever(payjoinDiagnostics.relayHealth);
+      verifyNever(
+        () => payjoinDiagnostics.relayHealth(network: any(named: 'network')),
+      );
     },
   );
 

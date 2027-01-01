@@ -119,5 +119,5 @@ Order _buyOrder() => Order.buy(
   payinStatus: OrderPayinStatus.completed,
   payoutStatus: OrderPayoutStatus.notStarted,
   createdAt: DateTime(2026, 11, 17, 17, 8),
-  isTestnet: false,
+  environment: ExchangeEnvironment.mainnet,
 );

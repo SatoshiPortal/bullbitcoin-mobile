@@ -67,7 +67,7 @@ class CreateSendSwapUsecase {
           ) ||
           !NetworkCapabilities.supports(
             wallet.network,
-            NetworkCapability.exchange,
+            NetworkCapability.orderSwaps,
           )) {
         return const Err(SendSwapRouteUnavailableFailure());
       }

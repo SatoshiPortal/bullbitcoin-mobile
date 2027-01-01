@@ -24,6 +24,8 @@ RecipientDetailsInput _sepaForm(RecipientType type) => RecipientDetailsInput(
 );
 
 void main() {
+  setUpAll(() => registerFallbackValue(ExchangeEnvironment.mainnet));
+
   late _MockRepository repository;
   late _MockSepaVirtualPayeeRepository virtualPayees;
   late _MockGetRecipientsEnvironmentUsecase environment;
@@ -46,7 +48,10 @@ void main() {
         .thenAnswer((_) async => const Ok(Environment.testnet));
     // The API saves every SEPA recipient as a regular one.
     when(
-      () => repository.saveRecipient(any(), isTestnet: any(named: 'isTestnet')),
+      () => repository.saveRecipient(
+        any(),
+        environment: any(named: 'environment'),
+      ),
     ).thenAnswer(
       (_) async => Ok(
         Recipient.create(
@@ -74,8 +79,12 @@ void main() {
   test(
     'a Confidential SEPA recipient is activated after it is saved',
     () async {
-      when(() => virtualPayees.activate(recipientId: 'r-1', isTestnet: true))
-          .thenAnswer((_) async => const Ok(SepaVirtualPayeeStatus.pending));
+      when(
+        () => virtualPayees.activate(
+          recipientId: 'r-1',
+          environment: ExchangeEnvironment.testnet,
+        ),
+      ).thenAnswer((_) async => const Ok(SepaVirtualPayeeStatus.pending));
 
       final recipient = await add(RecipientType.confidentialSepaEur);
 
@@ -84,13 +93,17 @@ void main() {
           verify(
                 () => repository.saveRecipient(
                   captureAny(),
-                  isTestnet: any(named: 'isTestnet'),
+                  environment: any(named: 'environment'),
                 ),
               ).captured.single
               as SepaEurDetails;
       expect(saved.isConfidential, isTrue);
-      verify(() => virtualPayees.activate(recipientId: 'r-1', isTestnet: true))
-          .called(1);
+      verify(
+        () => virtualPayees.activate(
+          recipientId: 'r-1',
+          environment: ExchangeEnvironment.testnet,
+        ),
+      ).called(1);
     },
   );
 
@@ -98,7 +111,7 @@ void main() {
     when(
       () => virtualPayees.activate(
         recipientId: any(named: 'recipientId'),
-        isTestnet: any(named: 'isTestnet'),
+        environment: any(named: 'environment'),
       ),
     ).thenAnswer((_) async => const Err(RecipientsUnexpectedFailure()));
 

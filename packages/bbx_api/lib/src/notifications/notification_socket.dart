@@ -33,17 +33,26 @@ void _noLog(BbxNotificationLogLevel level, String message, {Type? error}) {}
 BbxNotificationSocket openBbxNotificationSocket({
   required String baseUrl,
   required Future<Result<String?, BbxFailure>> Function() readApiKey,
+  Future<String?> Function()? readAuthorization,
   BbxNotificationLog log = _noLog,
-}) => BbxNotificationSocket._(baseUrl, readApiKey, _ioConnector, log);
+}) => BbxNotificationSocket._(
+  baseUrl,
+  readApiKey,
+  readAuthorization,
+  _ioConnector,
+  log,
+);
 
 BbxNotificationSocket bbxNotificationSocketForTesting({
   required String baseUrl,
   required Future<Result<String?, BbxFailure>> Function() readApiKey,
+  Future<String?> Function()? readAuthorization,
   BbxWebSocketConnector? connector,
   BbxNotificationLog log = _noLog,
 }) => BbxNotificationSocket._(
   baseUrl,
   readApiKey,
+  readAuthorization,
   connector ?? _ioConnector,
   log,
 );
@@ -78,6 +87,7 @@ class BbxNotificationSocket {
 
   final String _baseUrl;
   final Future<Result<String?, BbxFailure>> Function() _readApiKey;
+  final Future<String?> Function()? _readAuthorization;
   final BbxWebSocketConnector _connector;
   final BbxNotificationLog _log;
 
@@ -99,6 +109,7 @@ class BbxNotificationSocket {
   BbxNotificationSocket._(
     this._baseUrl,
     this._readApiKey,
+    this._readAuthorization,
     this._connector,
     this._log,
   );
@@ -164,9 +175,12 @@ class BbxNotificationSocket {
         return const Ok(null);
       }
 
+      final authorization = await _readAuthorization?.call();
+      if (!identical(_attempt, attempt)) return const Ok(null);
+
       final channel = _connector(
         uri,
-        headers: {'X-API-Key': apiKey},
+        headers: {'X-API-Key': apiKey, 'Authorization': ?authorization},
         pingInterval: pingInterval,
       );
       _channel = channel;
@@ -238,7 +252,13 @@ class BbxNotificationSocket {
       }
       if (_refusedUpgrade(error) case (status: final status)) {
         _isManuallyDisconnected = true;
-        return _connectionFailure(BbxHttpFailure(status));
+        // The refusal carries no headers, so behind HTTP authentication a 401
+        // is not proof against the key: the next request tells which it was.
+        return _connectionFailure(
+          _readAuthorization != null && status == 401
+              ? const BbxServerLoginFailure()
+              : BbxHttpFailure(status),
+        );
       }
       return _connectionFailure(const BbxConnectionFailure());
     }

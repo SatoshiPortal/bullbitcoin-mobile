@@ -32,7 +32,7 @@ void main() {
     payinStatus: OrderPayinStatus.completed,
     payoutStatus: OrderPayoutStatus.completed,
     createdAt: DateTime.utc(2026),
-    isTestnet: true,
+    environment: ExchangeEnvironment.testnet,
   );
   for (final (filter, direction) in [
     (TransactionsFilter.receive, WalletTransactionDirection.incoming),
@@ -248,7 +248,7 @@ void main() {
               payinStatus: OrderPayinStatus.completed,
               payoutStatus: OrderPayoutStatus.completed,
               createdAt: timestamp,
-              isTestnet: false,
+              environment: ExchangeEnvironment.mainnet,
             ),
           ),
           Transaction(payjoin: payjoin),

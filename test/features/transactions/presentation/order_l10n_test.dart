@@ -38,7 +38,7 @@ Order _genericOrder(OrderType type, String name) => Order.generic(
   payinStatus: OrderPayinStatus.completed,
   payoutStatus: OrderPayoutStatus.completed,
   createdAt: DateTime(2026),
-  isTestnet: false,
+  environment: ExchangeEnvironment.mainnet,
 );
 
 void main() {

@@ -25,7 +25,7 @@ class MempoolServer {
   }) {
     if (!NetworkCapabilities.supports(
       network,
-      NetworkCapability.publicExplorer,
+      NetworkCapability.publicFeeEstimates,
     )) {
       return Err(MempoolUnsupportedNetworkFailure(network));
     }

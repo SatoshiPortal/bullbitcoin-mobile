@@ -81,7 +81,7 @@ BbxApiOrderRepository _repo({
   return BbxApiOrderRepository(
     read: run,
     write: run,
-    isTestnet: false,
+    environment: ExchangeEnvironment.mainnet,
     cacheStorage: storage,
     coordinator: coordinator,
     readSession: readSession ?? () async => Ok(session),

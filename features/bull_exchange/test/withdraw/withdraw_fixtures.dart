@@ -43,7 +43,7 @@ WithdrawOrder withdrawOrder({
   payinStatus: OrderPayinStatus.notStarted,
   payoutStatus: OrderPayoutStatus.notStarted,
   createdAt: DateTime.utc(2026, 11, 24),
-  isTestnet: false,
+  environment: ExchangeEnvironment.mainnet,
 ) as WithdrawOrder;
 
 final withdrawBankRecipient = recipientFixture(

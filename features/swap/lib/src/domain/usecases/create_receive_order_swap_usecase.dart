@@ -32,7 +32,7 @@ class CreateReceiveOrderSwapUsecase {
         ) ||
         !NetworkCapabilities.supports(
           wallet.network,
-          NetworkCapability.exchange,
+          NetworkCapability.orderSwaps,
         )) {
       log.warning('Capability refused feature=receive_swap reason=unsupported');
       return const Err(ReceiveSwapUnavailableFailure());

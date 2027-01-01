@@ -85,9 +85,12 @@ Map<String, Object?> _list(List<Object?> elements) => {
   'result': {'elements': elements},
 };
 
-ExchangeOrders _repository(FakeBbxHttp http, {bool isTestnet = false}) {
+ExchangeOrders _repository(
+  FakeBbxHttp http, {
+  ExchangeEnvironment environment = ExchangeEnvironment.mainnet,
+}) {
   http.endHistoryAfterFirstPage = true;
-  return testExchangeOrders(http, isTestnet: isTestnet);
+  return testExchangeOrders(http, environment: environment);
 }
 
 ExchangeOrders _signedOut(FakeBbxHttp http) =>
@@ -328,7 +331,10 @@ void main() {
         },
       );
       final order = _valueOf(
-        await _repository(http, isTestnet: true).getOrder('o-9'),
+        await _repository(
+          http,
+          environment: ExchangeEnvironment.testnet,
+        ).getOrder('o-9'),
       );
 
       final request = http.requests.single;
@@ -337,7 +343,7 @@ void main() {
       expect((request.data as Map)['params'], {'orderId': 'o-9'});
       expect(order, isA<BuyOrder>());
       expect(order.orderId, 'o-9');
-      expect(order.isTestnet, isTrue);
+      expect(order.environment, ExchangeEnvironment.testnet);
     });
 
     test(
@@ -714,7 +720,10 @@ void main() {
     test('sends the address and the fiat amount', () async {
       final http = created();
       final order = _createdOf(
-        await _repository(http, isTestnet: true).placeBuyOrder(
+        await _repository(
+          http,
+          environment: ExchangeEnvironment.testnet,
+        ).placeBuyOrder(
           toAddress: 'lq1address',
           orderAmount: const FiatAmount(5),
           currency: FiatCurrency.cad,
@@ -734,7 +743,7 @@ void main() {
         'fiatAmount': 5.0,
       });
       expect(order.orderId, 'order-1');
-      expect(order.isTestnet, isTrue);
+      expect(order.environment, ExchangeEnvironment.testnet);
     });
 
     test('a payjoin buy sends the bip21URI instead of the address', () async {

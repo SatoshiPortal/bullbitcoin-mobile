@@ -1,18 +1,23 @@
-"""Read-only reachability check of the hosted regtest stack.
+"""Read-only reachability check of Bull Bitcoin's regtest.
 
 Usage: python3 tools/regtest/check_hosted.py tools/regtest/hosted.json
 
-Every check only reads: Esplora and Electrum tips, the Boltz version and its
-websocket handshake, the Ark server and, when TOR_SOCKS=host:port names a Tor
-SOCKS proxy, the RecoverBull key server info. Exits non-zero on any failure.
+Every check only reads: Esplora, explorer and Electrum tips, the Boltz version and its
+websocket handshake, the Blindbit index, the Payjoin directory through its relay,
+the Ark server, the exchange's sites when the file names them and, when it names
+one and TOR_SOCKS=host:port a Tor SOCKS proxy, the RecoverBull key server info.
+The exchange and the key server may ask for the regtest login, which this check
+never sends. Exits non-zero on any failure.
 """
 
 import base64
+import http.client
 import json
 import os
 import socket
 import ssl
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -30,6 +35,13 @@ def tip(url):
     height = int(body)
     assert status == 200 and height > 0
     return height
+
+
+def explorer(url):
+    """The web page answers and its API reports a tip."""
+    status, body = get(url)
+    assert status == 200 and b"<html" in body.lower()
+    return tip(url.rstrip("/") + "/api")
 
 
 def electrum_tip(url):
@@ -50,6 +62,13 @@ def boltz(url):
     return json.loads(body)["version"]
 
 
+def blindbit(url):
+    status, body = get(url.rstrip("/") + "/info")
+    info = json.loads(body)
+    assert status == 200 and info["network"] == "regtest"
+    return info["height"]
+
+
 def websocket(url):
     endpoint = urllib.parse.urlsplit(url)
     assert endpoint.scheme == "wss", url
@@ -68,9 +87,58 @@ def websocket(url):
     return status
 
 
+def payjoin(directory, relay):
+    """Reads the directory's OHTTP keys through the relay, as the app does."""
+    target = urllib.parse.urlsplit(directory)
+    proxy = urllib.parse.urlsplit(relay)
+    authority = f"{target.hostname}:{target.port or 443}"
+    connection = http.client.HTTPSConnection(proxy.hostname, proxy.port or 443, timeout=TIMEOUT)
+    connection.connect()
+    connection.sock.sendall(f"CONNECT {authority} HTTP/1.1\r\nHost: {authority}\r\n\r\n".encode())
+    head = b""
+    while b"\r\n\r\n" not in head:
+        chunk = connection.sock.recv(1)
+        assert chunk, "relay closed the connection"
+        head += chunk
+    assert b" 200" in head.splitlines()[0], head.splitlines()[0]
+    tls = ssl.MemoryBIO(), ssl.MemoryBIO()
+    inner = ssl.create_default_context().wrap_bio(*tls, server_hostname=target.hostname)
+
+    def pump(step):
+        while True:
+            try:
+                return step()
+            except ssl.SSLWantReadError:
+                connection.sock.sendall(tls[1].read())
+                data = connection.sock.recv(65536)
+                assert data, "relay closed the tunnel"
+                tls[0].write(data)
+
+    pump(inner.do_handshake)
+    inner.write(
+        f"GET /.well-known/ohttp-gateway HTTP/1.1\r\nHost: {target.hostname}\r\n"
+        "Accept: application/ohttp-keys\r\nConnection: close\r\n\r\n".encode()
+    )
+    connection.sock.sendall(tls[1].read())
+    status = pump(lambda: inner.read(4096)).splitlines()[0].decode()
+    connection.close()
+    assert " 200" in status, status
+    return status
+
+
 def ark(url):
     status, _ = get(url)
     assert status < 400
+    return status
+
+
+def exchange(url):
+    try:
+        status, _ = get(url)
+    except urllib.error.HTTPError as error:
+        status = error.code
+        login = error.headers.get("www-authenticate", "").lower()
+        assert status == 401 and login.startswith("basic"), status
     return status
 
 
@@ -92,8 +160,10 @@ def recoverbull(url, proxy):
         sock.sendall(
             f"GET /info HTTP/1.1\r\nHost: {target.hostname}\r\nConnection: close\r\n\r\n".encode()
         )
-        status = sock.makefile("rb").readline().decode().strip()
-    assert " 200 " in status + " ", status
+        head = sock.makefile("rb").read(4096).decode(errors="replace").lower()
+    status = head.splitlines()[0].strip() if head else "no answer"
+    login = " 401 " in status + " " and "\r\nwww-authenticate: basic" in head
+    assert " 200 " in status + " " or login, status
     return status
 
 
@@ -103,11 +173,28 @@ def main():
     checks = [
         ("Esplora Bitcoin", tip, defines["BULL_REGTEST_ESPLORA_BITCOIN"]),
         ("Esplora Liquid", tip, defines["BULL_REGTEST_ESPLORA_LIQUID"]),
+        ("Bitcoin explorer", explorer, defines["BULL_REGTEST_EXPLORER_BITCOIN"]),
+        ("Liquid explorer", explorer, defines["BULL_REGTEST_EXPLORER_LIQUID"]),
         ("Electrum Bitcoin", electrum_tip, defines["BULL_REGTEST_ELECTRUM_BITCOIN"]),
         ("Electrum Liquid", electrum_tip, defines["BULL_REGTEST_ELECTRUM_LIQUID"]),
         ("Boltz API", boltz, defines["BULL_REGTEST_BOLTZ_API"]),
         ("Boltz websocket", websocket, defines["BULL_REGTEST_BOLTZ_WS"]),
+        ("Blindbit", blindbit, defines["BULL_REGTEST_BLINDBIT"]),
+        (
+            "Payjoin through its relay",
+            lambda directory: payjoin(directory, defines["BULL_REGTEST_PAYJOIN_RELAY"]),
+            defines["BULL_REGTEST_PAYJOIN_DIRECTORY"],
+        ),
         ("Ark server", ark, defines["BULL_ARK_REGTEST_URL"]),
+    ]
+    checks += [
+        (name, exchange, defines[key])
+        for name, key in [
+            ("Exchange API", "BULL_REGTEST_EXCHANGE_API"),
+            ("Exchange sign-in", "BULL_REGTEST_EXCHANGE_ACCOUNTS"),
+            ("Exchange web app", "BULL_REGTEST_EXCHANGE_APP"),
+        ]
+        if defines.get(key)
     ]
     failed = False
     for name, check, url in checks:
@@ -117,8 +204,10 @@ def main():
             failed = True
             print(f"FAIL {name} ({url}): {error}")
     proxy = os.environ.get("TOR_SOCKS")
-    url = defines["BULL_REGTEST_RECOVERBULL"]
-    if proxy:
+    url = defines.get("BULL_REGTEST_RECOVERBULL")
+    if not url:
+        print("skip RecoverBull: this regtest has no key server")
+    elif proxy:
         try:
             print(f"ok   RecoverBull: {recoverbull(url, proxy)}")
         except Exception as error:  # noqa: BLE001

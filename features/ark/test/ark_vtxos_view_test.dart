@@ -346,7 +346,7 @@ void main() {
     },
   );
 
-  testWidgets('a Regtest anchor sheet has no explorer action', (tester) async {
+  testWidgets('a Regtest anchor sheet links to the explorer', (tester) async {
     const id = 'anchored';
     const transactionId =
         'a3f9c2e800000000000000000000000000000000000000000000000071e0';
@@ -363,7 +363,10 @@ void main() {
 
     final sheet = tester.widget<BullValueSheet>(find.byType(BullValueSheet));
     expect(sheet.value, anchor);
-    expect(find.text('View in explorer'), findsNothing);
+    expect(
+      sheet.actions.map((action) => action.label),
+      contains('View in explorer'),
+    );
   });
 
   testWidgets('spent VTXOs are never listed or counted', (tester) async {

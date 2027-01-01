@@ -64,7 +64,7 @@ final class HttpMempoolServerValidator implements MempoolServerValidatorPort {
     }
     if (!NetworkCapabilities.supports(
       network,
-      NetworkCapability.publicExplorer,
+      NetworkCapability.publicFeeEstimates,
     )) {
       return Err(MempoolUnsupportedNetworkFailure(network));
     }
@@ -108,11 +108,11 @@ final class HttpMempoolServerValidator implements MempoolServerValidatorPort {
     required Network network,
     bool enableSsl = true,
   }) async {
-    // Refuse a network with no public explorer before touching the network
+    // Refuse a network whose server is not a choice before touching the network
     // stack: no Tor session, no DNS lookup, no request.
     if (!NetworkCapabilities.supports(
       network,
-      NetworkCapability.publicExplorer,
+      NetworkCapability.publicFeeEstimates,
     )) {
       return Err(MempoolUnsupportedNetworkFailure(network));
     }

@@ -31,10 +31,10 @@ class AddRecipientUsecase {
   Future<Result<AddRecipientResult, RecipientsFailure>> execute(
     AddRecipientParams params,
   ) async {
-    final bool isTestnet;
+    final ExchangeEnvironment environment;
     switch (await _getRecipientsEnvironmentUsecase.execute()) {
       case Ok(:final value):
-        isTestnet = value.requireHistoricalTestnet();
+        environment = exchangeEnvironmentOf(value);
       case Err(:final failure):
         return Err(failure);
     }
@@ -62,7 +62,7 @@ class AddRecipientUsecase {
     final Recipient recipient;
     switch (await _recipientsRepository.saveRecipient(
       details,
-      isTestnet: isTestnet,
+      environment: environment,
     )) {
       case Ok(:final value):
         recipient = value;
@@ -79,7 +79,7 @@ class AddRecipientUsecase {
     // fail the save: the activation screen retries it before any payout.
     final activation = await _sepaVirtualPayeeRepository.activate(
       recipientId: recipient.recipientId,
-      isTestnet: isTestnet,
+      environment: environment,
     );
     if (activation case Err(:final failure)) {
       log.warning(

@@ -48,7 +48,7 @@ class ServerConfirmationView extends StatelessWidget {
       builder: (context, state) {
         final server =
             state.settings?.server.toString() ?? recoverBullDefaultServerUrl;
-        final isDefault = server == recoverBullDefaultServerUrl;
+        final isDefault = state.settings?.isDefaultServer ?? true;
         return Scaffold(
           appBar: AppBar(
             leading: const RecoverBullBackButton(),

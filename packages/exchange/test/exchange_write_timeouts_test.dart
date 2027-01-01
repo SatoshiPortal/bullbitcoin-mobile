@@ -38,7 +38,7 @@ void main() {
           );
         },
       );
-      final isTestnet = environment == Environment.testnet;
+      final exchangeEnvironment = exchangeEnvironmentOf(environment);
       final limitOrder = exchange.limitOrders.create(
         LimitOrderDraft(
           limitPrice: 90000,
@@ -53,14 +53,12 @@ void main() {
             email: 'recipient@example.invalid',
             name: 'Recipient',
           ),
-          isTestnet: isTestnet,
+          environment: exchangeEnvironment,
         ),
-        exchange.virtualIbans.create(
-          isTestnet ? ExchangeEnvironment.testnet : ExchangeEnvironment.mainnet,
-        ),
+        exchange.virtualIbans.create(exchangeEnvironment),
         exchange.recipients.activate(
           recipientId: 'fixture-recipient',
-          isTestnet: isTestnet,
+          environment: exchangeEnvironment,
         ),
       ]);
       expect(results, everyElement(isA<Err<Object?, Failure>>()));

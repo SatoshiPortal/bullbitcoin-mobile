@@ -59,11 +59,7 @@ class GetTransactionsByTxIdUsecase {
             environment.bitcoinNetwork,
             NetworkCapability.exchange,
           )
-          ? _exchange.orders(
-              environment.requireHistoricalTestnet()
-                  ? ExchangeEnvironment.testnet
-                  : ExchangeEnvironment.mainnet,
-            )
+          ? _exchange.orders(exchangeEnvironmentOf(environment))
           : null;
       final capturedSession = exchangeOrders != null
           ? _exchange.currentSession
@@ -85,7 +81,10 @@ class GetTransactionsByTxIdUsecase {
         _payjoinSessions.byTransactionId(txId),
         exchangeOrders?.getOrderByTxId(txId) ??
             Future<Result<Order?, ExchangeFailure>?>.value(null),
-        exchangeOrders != null
+        NetworkCapabilities.supports(
+              environment.bitcoinNetwork,
+              NetworkCapability.orderSwaps,
+            )
             ? _getTransactionOrderSwapsUsecase.execute()
             : Future.value(
                 const Ok<List<OrderSwapRecord>, TransactionFailure>([]),

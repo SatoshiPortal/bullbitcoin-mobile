@@ -123,7 +123,7 @@ Widget _deposit(BtcNetwork rail, String value) => MaterialApp(
               payinStatus: OrderPayinStatus.awaitingPayment,
               payoutStatus: OrderPayoutStatus.notStarted,
               createdAt: DateTime.utc(2026),
-              isTestnet: true,
+              environment: ExchangeEnvironment.testnet,
               bitcoinAddress: rail == BtcNetwork.bitcoin ? value : null,
               liquidAddress: rail == BtcNetwork.liquid ? value : null,
               lightningInvoice: rail == BtcNetwork.lightning ? value : null,

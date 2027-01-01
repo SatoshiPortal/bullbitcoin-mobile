@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:bull_recoverbull/src/data/key_server_session_repository_impl.dart';
 import 'package:bull_recoverbull/src/domain/recoverbull_failure.dart';
 import 'package:bull_recoverbull/src/domain/recoverbull_route_port.dart';
@@ -37,6 +40,36 @@ void main() {
     );
   });
 
+  test('a login is sent to its own server only', () async {
+    final proxy = await _SocksKeyServer.start();
+    addTearDown(proxy.close);
+    final sessions = KeyServerSessionRepositoryImpl(
+      _Routes(
+        TorTransport.direct,
+        port: proxy.port,
+        authorization: RecoverBullAuthorization(
+          server: Uri.parse('http://server.onion'),
+          header: 'Basic login',
+        ),
+      ),
+      const TorHttpClientFactory(),
+    );
+    for (final url in ['http://server.onion', 'http://other.onion']) {
+      switch (await sessions.open(Uri.parse(url))) {
+        case Ok(:final value):
+          final _ = await value.probe();
+          await value.close();
+        case Err(:final failure):
+          fail('$failure');
+      }
+    }
+    expect(proxy.requests, hasLength(2));
+    expect(proxy.requests.first, contains('host: server.onion'));
+    expect(proxy.requests.first, contains('authorization: basic login'));
+    expect(proxy.requests.last, contains('host: other.onion'));
+    expect(proxy.requests.last, isNot(contains('authorization')));
+  });
+
   test(
     'loopback and clearnet servers are rejected before opening a route',
     () async {
@@ -53,11 +86,55 @@ void main() {
   );
 }
 
+/// A SOCKS5 proxy that answers every request itself with 503.
+final class _SocksKeyServer {
+  final ServerSocket _server;
+  final requests = <String>[];
+
+  _SocksKeyServer._(this._server) {
+    _server.listen(_serve);
+  }
+
+  static Future<_SocksKeyServer> start() async =>
+      _SocksKeyServer._(await ServerSocket.bind('127.0.0.1', 0));
+
+  int get port => _server.port;
+
+  Future<void> close() => _server.close();
+
+  void _serve(Socket socket) {
+    var step = 0;
+    final request = StringBuffer();
+    socket.listen((bytes) {
+      switch (step) {
+        case 0:
+          step = 1;
+          socket.add([5, 0]);
+        case 1:
+          step = 2;
+          socket.add([5, 0, 0, 1, 0, 0, 0, 0, 0, 0]);
+        default:
+          request.write(String.fromCharCodes(bytes));
+          if (!request.toString().contains('\r\n\r\n')) return;
+          requests.add(request.toString().toLowerCase());
+          socket.write(
+            'HTTP/1.1 503 Unavailable\r\n'
+            'Content-Length: 0\r\nConnection: close\r\n\r\n',
+          );
+          unawaited(socket.flush().then((_) => socket.close()));
+      }
+    }, onError: (Object _) {});
+  }
+}
+
 final class _Routes implements RecoverBullRoutePort {
   final TorTransport transport;
   int opens = 0;
 
-  _Routes(this.transport);
+  final int port;
+  final RecoverBullAuthorization? authorization;
+
+  _Routes(this.transport, {this.port = 9050, this.authorization});
 
   @override
   Future<Result<RecoverBullRoute, RecoverBullFailure>> open({
@@ -69,11 +146,12 @@ final class _Routes implements RecoverBullRoutePort {
       RecoverBullRoute(
         TorRoute(
           source: TorSource.embedded,
-          endpoint: TorProxyEndpoint(host: '127.0.0.1', port: 9050),
+          endpoint: TorProxyEndpoint(host: '127.0.0.1', port: port),
           evidence: TorReadinessEvidence.embeddedBootstrap,
           transport: transport,
         ),
         () async {},
+        authorization: authorization,
       ),
     );
   }

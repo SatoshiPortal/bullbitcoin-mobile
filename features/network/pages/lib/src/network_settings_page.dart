@@ -108,7 +108,7 @@ enum ServiceStatusKind {
   recoverBull,
 }
 
-enum ServiceAvailability { online, offline, unknown, disabled }
+enum ServiceAvailability { online, offline, unknown, disabled, loginRefused }
 
 /// The localized presentation shared by the service status route and atlas.
 class ServiceStatusPage extends StatelessWidget {
@@ -144,6 +144,9 @@ class ServiceStatusPage extends StatelessWidget {
         indicatorKey: indicatorKey,
         onRefresh: onRefresh,
         error: error,
+        loginMessage: services.containsValue(ServiceAvailability.loginRefused)
+            ? copy.statusCheckServerLogin
+            : null,
         items: [
           for (final entry in services.entries)
             (
@@ -162,14 +165,17 @@ class ServiceStatusPage extends StatelessWidget {
               },
               status: switch (entry.value) {
                 ServiceAvailability.online => copy.statusCheckOnline,
-                ServiceAvailability.offline => copy.statusCheckOffline,
+                ServiceAvailability.offline ||
+                ServiceAvailability.loginRefused => copy.statusCheckOffline,
                 ServiceAvailability.unknown => copy.statusCheckUnknown,
                 ServiceAvailability.disabled => copy.statusCheckDisabled,
               },
               indicator: switch (entry.value) {
                 ServiceAvailability.online => ServiceIndicator.online,
-                ServiceAvailability.offline => ServiceIndicator.offline,
-                _ => ServiceIndicator.muted,
+                ServiceAvailability.offline ||
+                ServiceAvailability.loginRefused => ServiceIndicator.offline,
+                ServiceAvailability.unknown ||
+                ServiceAvailability.disabled => ServiceIndicator.muted,
               },
             ),
         ],
@@ -201,6 +207,7 @@ class ServiceStatusBody extends StatelessWidget {
   final Future<void> Function() onRefresh;
   final List<ServiceStatusItemData> items;
   final String? error;
+  final String? loginMessage;
   final String? lastChecked;
   final String? outdatedMessage;
   final Widget? footer;
@@ -211,6 +218,7 @@ class ServiceStatusBody extends StatelessWidget {
     required this.items,
     this.indicatorKey,
     this.error,
+    this.loginMessage,
     this.lastChecked,
     this.outdatedMessage,
     this.footer,
@@ -228,7 +236,7 @@ class ServiceStatusBody extends StatelessWidget {
         ),
         sliver: SliverList.list(
           children: [
-            if (error case final message?) ...[
+            for (final message in [?error, ?loginMessage]) ...[
               BullNotice(
                 body: message,
                 tone: BullNoticeTone.error,

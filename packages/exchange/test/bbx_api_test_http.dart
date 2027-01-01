@@ -14,7 +14,7 @@ typedef ReadExchangeApiKey =
 
 Exchange testExchange(
   HttpClientAdapter adapter, {
-  bool isTestnet = false,
+  ExchangeEnvironment environment = ExchangeEnvironment.mainnet,
   ReadExchangeApiKey? readApiKey,
 }) => exchangeWithTransportForTesting(
   readSession: () async {
@@ -24,13 +24,7 @@ Exchange testExchange(
               const Ok<String?, ExchangeFailure>(anonymousTestApiKey),
             ));
     return credential.map(
-      (apiKey) => (
-        environment: isTestnet
-            ? ExchangeEnvironment.testnet
-            : ExchangeEnvironment.mainnet,
-        epoch: 0,
-        apiKey: apiKey,
-      ),
+      (apiKey) => (environment: environment, epoch: 0, apiKey: apiKey),
     );
   },
   openClient: (endpoint, readKey) => bbxForTesting(
@@ -42,13 +36,13 @@ Exchange testExchange(
 
 ExchangeOrders testExchangeOrders(
   HttpClientAdapter adapter, {
-  bool isTestnet = false,
+  ExchangeEnvironment environment = ExchangeEnvironment.mainnet,
   ReadExchangeApiKey? readApiKey,
 }) => testExchange(
   adapter,
-  isTestnet: isTestnet,
+  environment: environment,
   readApiKey: readApiKey,
-).orders(isTestnet ? ExchangeEnvironment.testnet : ExchangeEnvironment.mainnet);
+).orders(environment);
 
 /// The endpoint a test client posts to. Its adapter answers the request, so
 /// the host is never resolved.
@@ -82,6 +76,7 @@ Future<Result<String?, BbxFailure>> Function() bbxCredentialRead(
 class FakeBbxHttp implements HttpClientAdapter {
   final int status;
   final Object? body;
+  final Map<String, List<String>> headers;
   final DioExceptionType? error;
   final Object? Function(RequestOptions)? respond;
   final List<RequestOptions> requests = [];
@@ -89,7 +84,13 @@ class FakeBbxHttp implements HttpClientAdapter {
   /// When set, history pages after the first answer an empty page.
   bool endHistoryAfterFirstPage = false;
 
-  FakeBbxHttp({this.status = 200, this.body, this.error, this.respond});
+  FakeBbxHttp({
+    this.status = 200,
+    this.body,
+    this.headers = const {},
+    this.error,
+    this.respond,
+  });
 
   bool _pastFirstHistoryPage(RequestOptions options) {
     if (!endHistoryAfterFirstPage) return false;
@@ -122,6 +123,7 @@ class FakeBbxHttp implements HttpClientAdapter {
       status,
       headers: {
         Headers.contentTypeHeader: [Headers.jsonContentType],
+        ...headers,
       },
     );
   }

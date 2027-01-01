@@ -151,6 +151,7 @@ bool _probeCause(RecoverBullFailure? failure) => switch (failure) {
   },
   KeyServerFailure(:final kind) => switch (kind) {
     KeyServerFailureKind.credentials ||
+    KeyServerFailureKind.login ||
     KeyServerFailureKind.timeout ||
     KeyServerFailureKind.badResponse ||
     KeyServerFailureKind.rejected => true,

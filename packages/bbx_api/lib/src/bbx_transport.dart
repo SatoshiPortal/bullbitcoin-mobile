@@ -18,7 +18,15 @@ final class BbxTransport {
   final Dio http;
   final Future<Result<String?, BbxFailure>> Function() readActiveApiKey;
 
-  BbxTransport({required this.http, required this.readActiveApiKey});
+  /// Reads the `Authorization` header of a server behind HTTP authentication;
+  /// null for any other server.
+  final Future<String?> Function()? readAuthorization;
+
+  BbxTransport({
+    required this.http,
+    required this.readActiveApiKey,
+    this.readAuthorization,
+  });
 
   bool _sessionRejected = false;
 
@@ -31,10 +39,12 @@ final class BbxTransport {
   factory BbxTransport.open({
     required String endpoint,
     required Future<Result<String?, BbxFailure>> Function() readActiveApiKey,
+    Future<String?> Function()? readAuthorization,
     BbxTimeouts timeouts = const BbxTimeouts(),
   }) => BbxTransport(
     http: dio(endpoint: endpoint, timeouts: timeouts),
     readActiveApiKey: readActiveApiKey,
+    readAuthorization: readAuthorization,
   );
 
   /// A transport for the API at [endpoint] over [adapter]. Test seam.
@@ -42,11 +52,13 @@ final class BbxTransport {
     required String endpoint,
     required HttpClientAdapter adapter,
     required Future<Result<String?, BbxFailure>> Function() readActiveApiKey,
+    Future<String?> Function()? readAuthorization,
     BbxTimeouts timeouts = const BbxTimeouts(),
   }) => BbxTransport(
     http: dio(endpoint: endpoint, timeouts: timeouts)
       ..httpClientAdapter = adapter,
     readActiveApiKey: readActiveApiKey,
+    readAuthorization: readAuthorization,
   );
 
   /// The HTTP client for [endpoint]: the caller's timeouts and nothing else.
@@ -193,13 +205,17 @@ final class BbxTransport {
     BbxProgress? onUploadProgress,
     Duration? receiveTimeout,
   }) async {
+    final readAuthorization = this.readAuthorization;
     final Response<Object?> response;
     try {
+      final authorization = await readAuthorization?.call();
       response = await http.post<Object?>(
         path,
         data: data,
         options: Options(
-          headers: headers,
+          headers: {...headers, 'Authorization': ?authorization},
+          // A login never follows a redirect to another server.
+          followRedirects: readAuthorization == null,
           contentType: contentType,
           sendTimeout: onUploadProgress == null ? null : uploadSendTimeout,
           receiveTimeout: receiveTimeout,
@@ -209,6 +225,9 @@ final class BbxTransport {
     } on DioException catch (e) {
       if (e.error case final Error bug) {
         Error.throwWithStackTrace(bug, e.stackTrace);
+      }
+      if (readAuthorization != null && _isLoginChallenge(e.response)) {
+        return Err(BbxServerLoginFailure(origin: e.stackTrace));
       }
       if (e.response?.statusCode == 401) _sessionRejected = true;
       return Err(transportFailure(e));
@@ -227,6 +246,12 @@ final class BbxTransport {
       return Err(BbxResponseFormatFailure(e.reason, origin: st));
     }
   }
+
+  /// The API answers a refused key without a challenge; only the HTTP
+  /// authentication in front of it names one.
+  static bool _isLoginChallenge(Response<Object?>? response) =>
+      response?.statusCode == 401 &&
+      response?.headers.value('www-authenticate') != null;
 
   /// The API key of this request, or the failure that stops it before the
   /// network. An [Error] from the credential read propagates unchanged.
@@ -271,6 +296,7 @@ BbxFailure _withOrigin(
   BbxMissingCredentialFailure() => const BbxMissingCredentialFailure(),
   BbxCredentialUnavailableFailure() => const BbxCredentialUnavailableFailure(),
   BbxHttpFailure(:final status) => BbxHttpFailure(status, origin: origin),
+  BbxServerLoginFailure() => BbxServerLoginFailure(origin: origin),
   BbxRpcFailure(
     :final code,
     :final message,
@@ -366,6 +392,7 @@ BbxFailure writeFailure(BbxFailure failure) => switch (failure) {
   BbxResponseFormatFailure(:final reason, :final origin) =>
     BbxOutcomeUnknownFailure(reason, origin: origin),
   BbxHttpFailure() ||
+  BbxServerLoginFailure() ||
   BbxMissingCredentialFailure() ||
   BbxCredentialUnavailableFailure() ||
   BbxRpcFailure() ||

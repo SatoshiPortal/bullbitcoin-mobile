@@ -12,9 +12,11 @@ import 'package:bbx_api/bbx_api.dart' as bbx;
 import 'package:bull_logger/bull_logger.dart';
 import 'package:primitives/primitives.dart';
 
+import '../../domain/exchange_environment.dart';
+
 /// [RecipientsRepository] for one environment on the `bbx_api` package.
 ///
-/// The `isTestnet` arguments are ignored: the [bbx.Bbx] is bound to
+/// The `environment` arguments are ignored: the [bbx.Bbx] is bound to
 /// one environment.
 class BbxApiRecipientsRepository implements RecipientsRepository {
   final bbx.Bbx _api;
@@ -28,7 +30,7 @@ class BbxApiRecipientsRepository implements RecipientsRepository {
   Future<Result<Recipient, RecipientsFailure>> saveRecipient(
     RecipientDetails recipientDetails, {
     bool isFiatRecipient = true,
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) async {
     final bbx.NewFiatRecipient request;
     try {
@@ -67,7 +69,7 @@ class BbxApiRecipientsRepository implements RecipientsRepository {
     required String email,
     required String? securityQuestion,
     required String? securityAnswer,
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) => _guard(
     'update Interac security details',
     RecipientsUnexpectedFailure.new,
@@ -97,7 +99,7 @@ class BbxApiRecipientsRepository implements RecipientsRepository {
   >
   listRecipients({
     bool fiatOnly = true,
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
     int page = 1,
     int pageSize = 50,
     List<RecipientType>? recipientTypes,
@@ -132,7 +134,7 @@ class BbxApiRecipientsRepository implements RecipientsRepository {
   @override
   Future<Result<String, RecipientsFailure>> checkSinpe({
     required String phoneNumber,
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) => _guard(
     'check SINPE',
     RecipientsSinpeLookupFailure.new,
@@ -149,7 +151,7 @@ class BbxApiRecipientsRepository implements RecipientsRepository {
   @override
   Future<Result<List<CadBiller>, RecipientsFailure>> listCadBillers({
     required String searchTerm,
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) => _guard(
     'list CAD billers',
     RecipientsCadBillerSearchFailure.new,

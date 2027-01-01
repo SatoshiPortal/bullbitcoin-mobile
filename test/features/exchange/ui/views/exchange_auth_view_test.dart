@@ -73,10 +73,16 @@ class _Controller extends FakePlatformWebViewController {
 
 class _Delegate extends FakePlatformNavigationDelegate {
   UrlChangeCallback? changed;
+  HttpAuthRequestCallback? asked;
   _Delegate(super.params);
   @override
   Future<void> setOnUrlChange(UrlChangeCallback onUrlChange) async {
     changed = onUrlChange;
+  }
+
+  @override
+  Future<void> setOnHttpAuthRequest(HttpAuthRequestCallback onRequest) async {
+    asked = onRequest;
   }
 }
 
@@ -102,12 +108,14 @@ void main() {
             loadConfiguration: () async =>
                 const Err(ExchangeUnexpectedFailure()),
             authenticate:
-                (_, _, {required isTestnet, required isCurrent}) async => fail(
-                  'the WebView should not authenticate after a configuration failure',
-                ),
+                (_, _, {required environment, required isCurrent}) async =>
+                    fail(
+                      'the WebView should not authenticate after a configuration failure',
+                    ),
             failureMessage: (_, _) => copy,
             mainnetSignInUrl: url,
             testnetSignInUrl: url,
+            regtest: null,
             returnUrl: url,
             testnetKycUrl: url,
             currentAccess: () => const ExchangeAccessDisabled(),
@@ -129,6 +137,70 @@ void main() {
     expect(find.widgetWithText(BullButton, 'RETRY'), findsOneWidget);
   });
 
+  testWidgets('the regtest login is given to its sites only, and a refused one '
+      'ends with a message', (tester) async {
+    final platform = _Platform();
+    WebViewPlatform.instance = platform;
+    final url = Uri.https('example.invalid');
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.themeData(AppThemeType.light),
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: ExchangeAuthView(
+          onExit: () {},
+          onDone: () {},
+          host: (
+            loadConfiguration: () async => const Ok((
+              environment: Environment.regtest,
+              basicAuth: (username: 'reg', password: 'secret'),
+            )),
+            authenticate: (
+              _,
+              _, {
+              required environment,
+              required isCurrent,
+            }) async => fail('nobody signed in'),
+            failureMessage: (_, failure) => '${failure.runtimeType}',
+            mainnetSignInUrl: url,
+            testnetSignInUrl: url,
+            regtest: RegtestProfile.fromBuildEnvironment()?.exchange,
+            returnUrl: url,
+            testnetKycUrl: url,
+            currentAccess: () => const ExchangeAccessDisabled(),
+            watchAccess: () => const Stream.empty(),
+            retryAccess: (_) async {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    final answers = <String>[];
+    void ask(String host) => platform.delegate?.asked?.call(
+      HttpAuthRequest(
+        host: host,
+        realm: 'regtest',
+        onProceed: (login) => answers.add('${login.user}:${login.password}'),
+        onCancel: () => answers.add('none'),
+      ),
+    );
+
+    ask('accounts.bullbitcoin.com');
+    ask('accounts.regtest.bull-wallet.com');
+    expect(answers, ['none', 'reg:secret']);
+    await tester.pump();
+    expect(find.text('ExchangeServerLoginFailure'), findsNothing);
+
+    for (var i = 0; i < 3; i++) {
+      ask('accounts.regtest.bull-wallet.com');
+    }
+    expect(answers.last, 'none');
+    await tester.pump();
+    expect(find.text('ExchangeServerLoginFailure'), findsOneWidget);
+  });
+
   for (final scenario in [
     'deferred',
     'acknowledge',
@@ -146,12 +218,13 @@ void main() {
       final settings = _Settings();
       final keys = _Keys();
       SharedPreferences.setMockInitialValues({});
-      when(() => keys.readActiveApiKey(isTestnet: true))
-          .thenAnswer((_) async => const Ok(null));
+      when(
+        () => keys.readActiveApiKey(environment: ExchangeEnvironment.testnet),
+      ).thenAnswer((_) async => const Ok(null));
       Object? storedAccess;
       final access = ExchangeAccessLifecycle.open(
         apiKeyRepository: keys,
-        readEnvironment: () async => true,
+        readEnvironment: () async => ExchangeEnvironment.testnet,
         platformAllowed: () async => true,
         disconnectNotifications: () async {},
         clearCookies: () async {},
@@ -194,6 +267,7 @@ void main() {
         webAuthEndpoints: (
           mainnet: Uri.parse(ExchangeDefaults.bbAuthUrl),
           testnet: Uri.parse(ExchangeDefaults.bbAuthTestUrl),
+          regtest: null,
         ),
       );
       locator.registerSingleton<Exchange>(
@@ -255,7 +329,9 @@ void main() {
         isFalse,
       );
       expect(platform.controller?.reloadCount, scenario == 'retry' ? 1 : 0);
-      verify(() => keys.readActiveApiKey(isTestnet: true)).called(1);
+      verify(
+        () => keys.readActiveApiKey(environment: ExchangeEnvironment.testnet),
+      ).called(1);
       verifyNoMoreInteractions(keys);
     });
   }

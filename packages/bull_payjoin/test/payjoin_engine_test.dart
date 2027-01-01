@@ -1212,6 +1212,18 @@ void main() {
     expect(logs.withCode(PayjoinLogCode.storageFailure), isNotEmpty);
   });
 
+  test('relay health asks the servers of the given network', () async {
+    when(() => pdk.fetchDirectoryKeys(network: BitcoinNetwork.regtest))
+        .thenAnswer((_) async => null);
+
+    expect(
+      await engine.checkOhttpRelayHealth(network: BitcoinNetwork.regtest),
+      isFalse,
+    );
+    verify(() => pdk.fetchDirectoryKeys(network: BitcoinNetwork.regtest))
+        .called(1);
+  });
+
   group('receiver directory discovery', () {
     test('a receiver the policy does not permit discovers nothing', () async {
       // defaults(): receiving from users off.

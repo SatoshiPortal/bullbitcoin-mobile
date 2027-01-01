@@ -6,11 +6,14 @@ import 'package:bbx_api/bbx_api.dart' as bbx;
 import 'package:bull_logger/bull_logger.dart';
 import 'package:primitives/primitives.dart';
 
+import '../../domain/exchange_environment.dart';
+
 /// [SepaVirtualPayeeRepository] on the `bbx_api` package.
 final class BbxApiSepaVirtualPayeeRepository
     implements SepaVirtualPayeeRepository {
   final bbx.Bbx _mainnet;
   final bbx.Bbx _testnet;
+  final bbx.Bbx _regtest;
 
   static const _pageSize = 50;
   static const _maxPages = 20;
@@ -18,15 +21,16 @@ final class BbxApiSepaVirtualPayeeRepository
   const BbxApiSepaVirtualPayeeRepository({
     required this._mainnet,
     required this._testnet,
+    required this._regtest,
   });
 
   @override
   Future<Result<SepaVirtualPayeeStatus, RecipientsFailure>> activate({
     required String recipientId,
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) async {
     try {
-      return (await _api(isTestnet).recipients
+      return (await _api(environment).recipients
               .activateSepaVirtualPayee(recipientId))
           .map(_status)
           .mapErr(
@@ -51,10 +55,10 @@ final class BbxApiSepaVirtualPayeeRepository
   @override
   Future<Result<SepaVirtualPayeeStatus?, RecipientsFailure>> findStatus({
     required String recipientId,
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) async {
     try {
-      final recipients = _api(isTestnet).recipients;
+      final recipients = _api(environment).recipients;
       for (var page = 1; page <= _maxPages; page++) {
         final result = await recipients.listSepaVirtualPayees(
           page: page,
@@ -110,7 +114,11 @@ final class BbxApiSepaVirtualPayeeRepository
     }
   }
 
-  bbx.Bbx _api(bool isTestnet) => isTestnet ? _testnet : _mainnet;
+  bbx.Bbx _api(ExchangeEnvironment environment) => switch (environment) {
+    ExchangeEnvironment.mainnet => _mainnet,
+    ExchangeEnvironment.testnet => _testnet,
+    ExchangeEnvironment.regtest => _regtest,
+  };
 
   static SepaVirtualPayeeStatus _status(bbx.SepaVirtualPayee payee) =>
       sepaVirtualPayeeStatusFromApi(payee.virtualPayeeStatus);

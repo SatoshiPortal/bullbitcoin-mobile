@@ -17,7 +17,7 @@ import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:bull_pricer/bull_pricer.dart';
 import 'package:bull_tor/tor.dart';
 import 'package:primitives/primitives.dart'
-    show BitcoinNetwork, NetworkEnv, Err, Failure, Ok, Result;
+    show BitcoinNetwork, NetworkEnv, Err, Failure, Ok, RegtestProfile, Result;
 
 class CheckAllServiceStatusUsecase {
   /// Ceiling for the two Tor-backed rows, which can otherwise start a bootstrap
@@ -38,6 +38,9 @@ class CheckAllServiceStatusUsecase {
   final Tor _tor;
   final Silent _silent;
 
+  /// The regtest in use, or null when the build has none.
+  final RegtestProfile? _regtest;
+
   CheckAllServiceStatusUsecase({
     required this._electrumServers,
     required this._getIndexPrice,
@@ -49,6 +52,7 @@ class CheckAllServiceStatusUsecase {
     required this._preferences,
     required this._tor,
     required this._silent,
+    this._regtest,
   });
 
   Future<AllServicesStatus> execute({
@@ -110,12 +114,12 @@ class CheckAllServiceStatusUsecase {
           serviceName: 'Liquid Electrum',
         ),
         publish(
-          _checkPayjoinService(),
+          _checkPayjoinService(network),
           (status, result) => status.copyWith(payjoin: result),
           serviceName: 'Payjoin',
         ),
         publish(
-          _checkPricerService(),
+          _checkPricerService(network),
           (status, result) => status.copyWith(pricer: result),
           serviceName: 'Pricer',
         ),
@@ -147,10 +151,11 @@ class CheckAllServiceStatusUsecase {
     }
   }
 
+  static BitcoinNetwork _bitcoinNetworkOf(NetworkEnv network) =>
+      BitcoinNetwork.values.firstWhere((value) => value.env == network);
+
   Future<ServiceStatusInfo?> _checkSilent(NetworkEnv network) async {
-    final bitcoinNetwork = BitcoinNetwork.values.firstWhere(
-      (value) => value.env == network,
-    );
+    final bitcoinNetwork = _bitcoinNetworkOf(network);
     final result = await _silent.checkServerStatus(bitcoinNetwork);
     return switch (result) {
       Ok(value: SilentServerStatus.online) => ServiceStatusInfo(
@@ -169,7 +174,9 @@ class CheckAllServiceStatusUsecase {
     NetworkEnv network, {
     required bool isLiquid,
   }) async {
-    if (isLiquid && network == NetworkEnv.regtest) {
+    if (isLiquid &&
+        network == NetworkEnv.regtest &&
+        _regtest?.electrumLiquid == null) {
       return ServiceStatusInfo(
         status: ServiceStatus.disabled,
         lastChecked: DateTime.now(),
@@ -190,7 +197,7 @@ class CheckAllServiceStatusUsecase {
     );
   }
 
-  Future<ServiceStatusInfo> _checkPayjoinService() async {
+  Future<ServiceStatusInfo> _checkPayjoinService(NetworkEnv network) async {
     // When every payjoin switch is off the OHTTP relay is not in use, so
     //  report `disabled` (not `offline`/red) — probing a relay the user isn't
     //  relying on and painting the whole status page red for it is
@@ -215,7 +222,9 @@ class CheckAllServiceStatusUsecase {
       );
     }
 
-    final healthResult = await _payjoinDiagnostics.relayHealth();
+    final healthResult = await _payjoinDiagnostics.relayHealth(
+      network: _bitcoinNetworkOf(network),
+    );
     final isHealthy = switch (healthResult) {
       Ok(:final value) => value == PayjoinRelayHealth.available,
       Err() => false,
@@ -228,9 +237,18 @@ class CheckAllServiceStatusUsecase {
     );
   }
 
-  Future<ServiceStatusInfo> _checkPricerService() async {
+  Future<ServiceStatusInfo> _checkPricerService(NetworkEnv network) async {
+    // A regtest's prices come from its exchange.
+    if (network == NetworkEnv.regtest && _regtest?.exchange == null) {
+      return ServiceStatusInfo(
+        status: ServiceStatus.disabled,
+        lastChecked: clock.now(),
+      );
+    }
     final price = await _getIndexPrice(
-      network: BitcoinNetwork.mainnet,
+      network: network == NetworkEnv.regtest
+          ? BitcoinNetwork.regtest
+          : BitcoinNetwork.mainnet,
       currency: SupportedCurrency.usd,
     );
 
@@ -243,8 +261,10 @@ class CheckAllServiceStatusUsecase {
 
         lastChecked: value.fetchedAt.toLocal(),
       ),
-      Err() => ServiceStatusInfo(
-        status: ServiceStatus.offline,
+      Err(:final failure) => ServiceStatusInfo(
+        status: failure is PricerServerLoginFailure
+            ? ServiceStatus.loginRefused
+            : ServiceStatus.offline,
 
         lastChecked: clock.now(),
       ),
@@ -252,7 +272,7 @@ class CheckAllServiceStatusUsecase {
   }
 
   Future<ServiceStatusInfo> _checkMempoolService(NetworkEnv network) async {
-    if (network == NetworkEnv.regtest) {
+    if (network == NetworkEnv.regtest && _regtest?.explorerBitcoin == null) {
       return ServiceStatusInfo(
         status: ServiceStatus.disabled,
 
@@ -261,12 +281,7 @@ class CheckAllServiceStatusUsecase {
     }
     // NOTE: Mempool is a Bitcoin only service
     // Liquid fees are hardcoded it will always return connected!
-    final bitcoinNetwork = switch (network) {
-      NetworkEnv.mainnet => BitcoinNetwork.mainnet,
-      NetworkEnv.testnet => BitcoinNetwork.testnet,
-      NetworkEnv.signet => BitcoinNetwork.signet,
-      NetworkEnv.regtest => BitcoinNetwork.regtest,
-    };
+    final bitcoinNetwork = _bitcoinNetworkOf(network);
     final estimate = await _fees.estimate(
       bitcoinNetwork,
       source: FeeSource.mempool,

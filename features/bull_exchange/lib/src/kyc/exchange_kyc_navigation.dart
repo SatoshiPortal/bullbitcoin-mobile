@@ -1,3 +1,5 @@
+import 'package:primitives/primitives.dart' show RegtestProfile;
+
 /// Navigation policy for the authenticated Bull KYC flow.
 class ExchangeKycNavigation {
   final Uri base;
@@ -27,6 +29,10 @@ class ExchangeKycNavigation {
       (uri.host == 'incodesmile.com' || uri.host.endsWith('.incodesmile.com'));
 
   // HttpAuthRequest exposes a host, but no scheme or port.
+  // The regtest web app also calls its other sites, behind the same login.
   bool allowsAuthentication(String host) =>
-      base.scheme == 'https' && host == base.host;
+      base.scheme == 'https' &&
+      (host == base.host ||
+          RegtestProfile.isBehindLogin(base) &&
+              RegtestProfile.isBehindLogin(Uri(scheme: 'https', host: host)));
 }

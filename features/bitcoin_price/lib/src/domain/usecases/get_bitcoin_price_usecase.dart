@@ -59,7 +59,9 @@ class GetBitcoinPriceUsecase {
             PricerNetworkFailure() => BitcoinPriceNetworkFailure(
               failure.logMessage,
             ),
-            PricerRateLimitedFailure() || PricerUnsupportedNetworkFailure() =>
+            PricerRateLimitedFailure() ||
+            PricerServerLoginFailure() ||
+            PricerUnsupportedNetworkFailure() =>
               BitcoinPriceRateUnavailableFailure(failure.logMessage),
             PricerUnexpectedFailure() => BitcoinPriceUnexpectedFailure(
               failure.logMessage,

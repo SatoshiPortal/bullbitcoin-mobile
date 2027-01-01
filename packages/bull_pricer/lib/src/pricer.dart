@@ -1,3 +1,4 @@
+import 'package:bull_pricer/src/data/datasources/pricer_api_datasource.dart';
 import 'package:bull_pricer/src/data/datasources/pricer_cache_datasource.dart';
 import 'package:bull_pricer/src/data/pricer_database.dart';
 import 'package:bull_pricer/src/data/pricer_repository.dart';
@@ -11,13 +12,21 @@ import 'package:primitives/primitives.dart';
 abstract final class Pricer {
   static PricerRepository? _repository;
 
-  static Future<void> init({required String databasePath}) async {
+  /// [readRegtestLogin] reads the login of Bull Bitcoin's regtest servers, as
+  /// the value of an `Authorization` header.
+  static Future<void> init({
+    required String databasePath,
+    Future<String?> Function()? readRegtestLogin,
+  }) async {
     if (_repository != null) return;
 
     final database = PricerDatabase.open(databasePath);
 
     _repository = PricerRepository(
       pricerCacheDatasource: PricerCacheDatasource(database),
+      pricerApiDatasource: PricerApiDatasource(
+        readRegtestLogin: readRegtestLogin,
+      ),
     );
   }
 

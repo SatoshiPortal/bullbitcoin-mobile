@@ -11,6 +11,8 @@ import 'bbx_api_test_http.dart';
 class _MockAccess extends Mock implements ExchangeAccessLifecycle {}
 
 void main() {
+  setUpAll(() => registerFallbackValue(ExchangeEnvironment.mainnet));
+
   late _MockAccess access;
 
   setUp(() {
@@ -18,7 +20,7 @@ void main() {
     when(
       () => access.expireSession(
         epoch: any(named: 'epoch'),
-        isTestnet: any(named: 'isTestnet'),
+        environment: any(named: 'environment'),
       ),
     ).thenAnswer((_) async => const Ok(null));
   });
@@ -44,7 +46,12 @@ void main() {
     final _ = await exchange.getOrderStats();
     await pumpEventQueue();
 
-    verify(() => access.expireSession(epoch: 7, isTestnet: true)).called(1);
+    verify(
+      () => access.expireSession(
+        epoch: 7,
+        environment: ExchangeEnvironment.testnet,
+      ),
+    ).called(1);
   });
 
   test('a 401 to a write expires it too', () async {
@@ -55,7 +62,12 @@ void main() {
         .confirmBuyOrder('order-1');
     await pumpEventQueue();
 
-    verify(() => access.expireSession(epoch: 7, isTestnet: true)).called(1);
+    verify(
+      () => access.expireSession(
+        epoch: 7,
+        environment: ExchangeEnvironment.testnet,
+      ),
+    ).called(1);
   });
 
   test('another failure does not expire the session', () async {
@@ -67,7 +79,53 @@ void main() {
     verifyNever(
       () => access.expireSession(
         epoch: any(named: 'epoch'),
-        isTestnet: any(named: 'isTestnet'),
+        environment: any(named: 'environment'),
+      ),
+    );
+  });
+
+  test('regtest calls go to its own server; a refused login keeps the '
+      'session', () async {
+    final hosts = <String>[];
+    final exchange = exchangeWithTransportForTesting(
+      readSession: () async => const Ok((
+        environment: ExchangeEnvironment.regtest,
+        epoch: 7,
+        apiKey: 'synthetic-key',
+      )),
+      openClient: (endpoint, readKey) {
+        hosts.add(endpoint.host);
+        return bbxForTesting(
+          endpoint: endpoint.toString(),
+          adapter: FakeBbxHttp(
+            status: 401,
+            body: const {},
+            headers: const {
+              'www-authenticate': ['Basic realm="regtest"'],
+            },
+          ),
+          readActiveApiKey: readKey,
+          readAuthorization: () async => 'Basic wrong',
+        );
+      },
+      access: access,
+    );
+
+    expect(
+      await exchange.getUserSummary(ExchangeEnvironment.regtest),
+      isA<Err<UserSummary, ExchangeFailure>>().having(
+        (err) => err.failure,
+        'failure',
+        isA<ExchangeServerLoginFailure>(),
+      ),
+    );
+    await pumpEventQueue();
+
+    expect(hosts, ['regtest.example.invalid']);
+    verifyNever(
+      () => access.expireSession(
+        epoch: any(named: 'epoch'),
+        environment: any(named: 'environment'),
       ),
     );
   });

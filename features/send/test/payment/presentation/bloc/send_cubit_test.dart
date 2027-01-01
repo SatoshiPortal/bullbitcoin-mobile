@@ -8323,6 +8323,49 @@ void main() {
     });
   });
 
+  group('SP recipient', () {
+    for (final network in [
+      BitcoinNetwork.mainnet,
+      BitcoinNetwork.testnet,
+      BitcoinNetwork.regtest,
+    ]) {
+      test('only $network decides whether it is a test payment', () async {
+        final validate = _MockValidateSpRecipientForSendUsecase();
+        when(
+          () => validate.execute(
+            input: any(named: 'input'),
+            amountSat: any(named: 'amountSat'),
+            isMax: any(named: 'isMax'),
+          ),
+        ).thenAnswer(
+          (_) async => Ok(
+            SilentRecipientSp(
+              address: SilentAddress('sp1qexample'),
+              amountSat: Sats.fromInt(0),
+              isMax: false,
+            ),
+          ),
+        );
+        final cubit = buildCubit(
+          isSpMode: true,
+          getSpNetworkForSendUsecase: _spNetworkStub(network),
+          validateSpRecipientForSendUsecase: validate,
+        );
+
+        await cubit.onChangedText('sp1qexample');
+
+        expect(cubit.state.failure, isNull);
+        expect(
+          cubit.state.paymentRequest,
+          PaymentRequest.bitcoin(
+            address: 'sp1qexample',
+            isTestnet: network != BitcoinNetwork.mainnet,
+          ),
+        );
+      });
+    }
+  });
+
   group('SP amount gate', () {
     late _MockValidateSpAmountForSendUsecase validateSpAmount;
 
