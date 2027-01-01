@@ -227,6 +227,20 @@ void main() {
         op('start', ArkOperationKind.emergencyExit),
         op('claim', ArkOperationKind.claim),
       ],
+      movements: [
+        for (final (i, id) in ['first', 'second'].indexed)
+          ArkMovement(
+            id: '$i',
+            kind: ArkMovementKind.exit,
+            status: ArkMovementStatus.successful,
+            direction: ArkMovementDirection.unknown,
+            amount: Sats.fromInt(1000),
+            fee: Sats.zero,
+            createdAt: DateTime(2026, 11, 14, 9),
+            completedAt: DateTime(2026, 11, 15, 10, i),
+            inputVtxoIds: [id],
+          ),
+      ],
     );
     await tester.pumpWidget(app(Harness(snapshot).screen));
     expect(find.text('No emergency exits'), findsNothing);
@@ -235,6 +249,10 @@ void main() {
     expect(find.text('2,000 sats'), findsOneWidget);
     await openDetail(tester);
     expect(find.textContaining(claimTxid.substring(0, 6)), findsWidgets);
+    expect(find.text('Amount received'), findsOneWidget);
+    expect(find.text('1,900 sats'), findsOneWidget);
+    expect(find.text('Completed'), findsOneWidget);
+    expect(find.textContaining('10:01'), findsOneWidget);
   });
 
   testWidgets('an exit waiting for fees says how much to add', (tester) async {

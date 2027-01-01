@@ -19,13 +19,13 @@ List<TransactionDetailsRowItem> arkExitFacts(
   final l10n = arkLocalizationsOf(context);
   final (:exit, :vtxos) = group;
   final ids = {for (final vtxo in vtxos) vtxo.id};
-  final started = snapshot.movements
-      .where(
-        (m) =>
-            m.kind == ArkMovementKind.exit && m.inputVtxoIds.any(ids.contains),
-      )
-      .map((m) => m.createdAt)
-      .nonNulls;
+  final movements = snapshot.movements.where(
+    (m) => m.kind == ArkMovementKind.exit && m.inputVtxoIds.any(ids.contains),
+  );
+  final started = movements.map((m) => m.createdAt).nonNulls;
+  final completed = exit.status == ArkExitStatus.claimed
+      ? movements.map((m) => m.completedAt).nonNulls
+      : const <DateTime>[];
   final expiries = [
     for (final vtxo in snapshot.vtxos)
       if (ids.contains(vtxo.id)) vtxo.expiryHeight,
@@ -55,6 +55,14 @@ List<TransactionDetailsRowItem> arkExitFacts(
         bullDateAndTime(
           context,
           started.reduce((a, b) => a.isBefore(b) ? a : b).toLocal(),
+        ),
+      ),
+    if (completed.isNotEmpty)
+      text(
+        l10n.operationCompleted,
+        bullDateAndTime(
+          context,
+          completed.reduce((a, b) => a.isAfter(b) ? a : b).toLocal(),
         ),
       ),
     TransactionDetailsLinkRow(
@@ -112,6 +120,8 @@ List<TransactionDetailsRowItem> arkExitFacts(
     ],
     if (claim != null) ...[
       amount(l10n.exitClaimFee, claim.fee),
+      if (exit.status == ArkExitStatus.claimed)
+        amount(l10n.movementAmountReceived, claim.net),
       TransactionDetailsCopyRow(
         label: label(l10n.exitBitcoinAddress),
         value: claim.destination,
