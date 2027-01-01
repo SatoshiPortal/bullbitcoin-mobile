@@ -192,6 +192,7 @@ class ArkFrame extends StatelessWidget {
     'ark-exit-request' => _exitRequest(context),
     'ark-exits' => _exits(context),
     'ark-info' => _info(context),
+    'ark-lightning-address' => _lightningAddress(context),
     'ark-pay' => _pay(context),
     'ark-review' => _review(context),
     'ark-vtxos' => _vtxos(context),
@@ -214,6 +215,23 @@ class ArkFrame extends StatelessWidget {
     onBack: () => AtlasLink.back(context),
     onWallet: (_) {},
     onSave: () => AtlasLink.back(context),
+  );
+
+  Widget _lightningAddress(BuildContext context) => ArkLightningAddressPage(
+    data: const ArkLightningAddressPageData(
+      loading: false,
+      saving: false,
+      failure: null,
+      address: null,
+      form: true,
+      domain: 'pay.example.com',
+      handle: 'alice',
+      error: null,
+    ),
+    onBack: () => AtlasLink.back(context),
+    onHandle: (_) {},
+    onSetUp: () {},
+    onCopy: () {},
   );
 
   Widget _settings(BuildContext context) => ArkSettingsPage(

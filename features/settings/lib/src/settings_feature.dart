@@ -76,6 +76,7 @@ final class SettingsFeature {
     Widget Function(Widget child)? menuScope,
     ValueListenable<bool>? dataBackupAvailable,
     Future<String?> Function(String localeName)? readFeeSourceLabel,
+    Future<({String? address})?> Function()? readLightningAddress,
   }) {
     Widget scoped(Widget child) {
       final availability = dataBackupAvailable;
@@ -120,7 +121,10 @@ final class SettingsFeature {
             ),
           ),
           if (settings != null) ...[
-            ...Settings.walletRoutes(readFeeSourceLabel: readFeeSourceLabel),
+            ...Settings.walletRoutes(
+              readFeeSourceLabel: readFeeSourceLabel,
+              readLightningAddress: readLightningAddress,
+            ),
             Settings.appSettingsRoute(appSettingsRoutes, settings: settings),
             GoRoute(
               name: SettingsRoute.about.routeName,

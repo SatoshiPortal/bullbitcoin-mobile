@@ -100,4 +100,15 @@ final class _ConfinedArkClient implements ArkClient {
   Future<Result<DateTime, ArkWalletFailure>> nextRound(
     ArkAccountId account,
   ) async => const Err(_refused);
+
+  @override
+  Future<Result<ArkIdentity, ArkWalletFailure>> identity(
+    ArkAccountId account,
+  ) async => const Err(_refused);
+
+  @override
+  Future<Result<String, ArkWalletFailure>> signMessage(
+    ArkAccountId account,
+    String message,
+  ) async => const Err(_refused);
 }

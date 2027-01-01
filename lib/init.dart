@@ -527,6 +527,12 @@ const _arkEsploraUrl = String.fromEnvironment('BULL_ARK_REGTEST_ESPLORA_URL');
 const _arkInitializeNew = bool.fromEnvironment(
   'BULL_ARK_REGTEST_INITIALIZE_NEW',
 );
+
+/// The point-of-sale server that gives the Ark wallet a Lightning address, and
+/// the brand it is registered under there. Without both, the wallet settings
+/// offer no Lightning address.
+const _arkPosUrl = String.fromEnvironment('BULL_ARK_REGTEST_POS_URL');
+const _arkPosBrand = String.fromEnvironment('BULL_ARK_REGTEST_POS_BRAND');
 final _arkEndpoint = _arkProfileEndpoint(_arkUrl);
 final _arkEsploraEndpoint = _arkProfileEndpoint(_arkEsploraUrl);
 bool get _arkProfileAdmitted =>
@@ -593,6 +599,8 @@ Future<void> _setupArkRegtestProfile() async {
     arkUrl: arkUrl,
     primaryEsploraUrl: esploraUrl,
     initializeNew: _arkInitializeNew,
+    posUrl: _arkPosBrand.isEmpty ? null : _arkProfileEndpoint(_arkPosUrl),
+    posBrand: _arkPosBrand.isEmpty ? null : _arkPosBrand,
     dispatcher: backgroundTasksHandler,
     services: arkWalletAppServices(
       locator,

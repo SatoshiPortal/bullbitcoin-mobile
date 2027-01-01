@@ -145,6 +145,7 @@ pub struct ScuttleServerInfo {
 pub struct ScuttleWallet {
     pub(super) wallet: Mutex<Option<ScuttleSession>>,
     pub(super) account_id: String,
+    identity_descriptor: String,
 }
 
 #[frb(ignore)]
@@ -172,6 +173,12 @@ impl std::ops::Deref for ScuttleSession {
     fn deref(&self) -> &Wallet {
         &self.wallet
     }
+}
+
+/// What a wallet registers under with a service that pays it: its first Ark address, whose key signs for it, and the public descriptor of an on-chain account that the wallet itself never uses.
+pub struct ScuttleIdentity {
+    pub ark_address: String,
+    pub onchain_descriptor: String,
 }
 
 /// The caller must durably store the complete token before funding the address.
@@ -234,6 +241,7 @@ impl ScuttleWallet {
             ScuttleNetwork::Regtest => Network::Regtest,
         };
         let account_id = child_account_id(network, &seed_bytes)?;
+        let identity_descriptor = identity_descriptor(network, &seed_bytes)?;
         let seed = WalletSeed::new_from_seed(network, &seed_bytes);
         let payout_keypair = first_reserve_keypair(network, &seed_bytes)?;
         drop(child_mnemonic);
@@ -354,6 +362,7 @@ impl ScuttleWallet {
                 recovery_status,
             })),
             account_id,
+            identity_descriptor,
         })
     }
 
@@ -799,6 +808,30 @@ impl ScuttleWallet {
             .map_err(|_| "Cannot create Ark address".into())
     }
 
+    /// The first Ark address, derived now if the wallet never showed one, and the descriptor of the account kept for a service that pays this wallet.
+    pub async fn identity(&self) -> Result<ScuttleIdentity, String> {
+        let guard = self.wallet.lock().await;
+        let wallet = guard.as_ref().ok_or("Wallet closed")?;
+        Ok(ScuttleIdentity {
+            ark_address: first_address(wallet).await?.to_string(),
+            onchain_descriptor: self.identity_descriptor.clone(),
+        })
+    }
+
+    /// Signs `message` with the key of the first Ark address. The signature is hex, and `ark::message` verifies it against that address.
+    pub async fn sign_message(&self, message: String) -> Result<String, String> {
+        let guard = self.wallet.lock().await;
+        let wallet = guard.as_ref().ok_or("Wallet closed")?;
+        let address = first_address(wallet).await?;
+        wallet
+            .sign_message(message.as_bytes(), &address)
+            .await
+            .ok()
+            .flatten()
+            .map(|signature| signature.to_string())
+            .ok_or_else(|| "Cannot sign message".into())
+    }
+
     /// A failure after native admission must be treated as an unknown outcome, not retried.
     pub async fn send_ark(&self, address: String, amount_sats: u64) -> Result<u32, String> {
         if amount_sats == 0 {
@@ -906,6 +939,40 @@ fn first_reserve_keypair(network: Network, seed: &[u8; 64]) -> Result<Keypair, S
         .and_then(|master| master.derive_priv(&secp, &path))
         .map(|key| key.to_keypair(&secp))
         .map_err(|_| "Invalid child seed".into())
+}
+
+/// The public descriptor of `m/86'/coin'/1'` of the child seed. The reserve is account 0; nothing in the wallet uses account 1.
+#[frb(ignore)]
+fn identity_descriptor(network: Network, seed: &[u8; 64]) -> Result<String, String> {
+    let secp = Secp256k1::new();
+    let coin = if network == Network::Bitcoin { 0 } else { 1 };
+    let path: DerivationPath = format!("m/86'/{coin}'/1'")
+        .parse()
+        .map_err(|_| "Invalid child seed")?;
+    let master = Xpriv::new_master(network, seed).map_err(|_| "Invalid child seed")?;
+    let account = master
+        .derive_priv(&secp, &path)
+        .map_err(|_| "Invalid child seed")?;
+    Ok(format!(
+        "tr([{}/86'/{coin}'/1']{}/0/*)",
+        master.fingerprint(&secp),
+        Xpub::from_priv(&secp, &account),
+    ))
+}
+
+#[frb(ignore)]
+async fn first_address(wallet: &Wallet) -> Result<bark::ark::Address, String> {
+    if wallet.peek_keypair(0).await.is_err() {
+        // No address was shown yet: the next key is the first.
+        wallet
+            .derive_store_next_keypair()
+            .await
+            .map_err(|_| "Cannot create Ark address")?;
+    }
+    wallet
+        .peek_address(0)
+        .await
+        .map_err(|_| "Cannot read Ark address".into())
 }
 
 #[frb(ignore)]
@@ -1123,6 +1190,7 @@ mod tests {
         let wallet = Arc::new(ScuttleWallet {
             wallet: Mutex::new(None),
             account_id: "account-a".into(),
+            identity_descriptor: String::new(),
         });
         let admitted = wallet.wallet.lock().await;
         let closing = {
@@ -1167,6 +1235,42 @@ mod tests {
                     .peek_address(KeychainKind::External, 0)
                     .address
                     .script_pubkey(),
+            );
+        }
+    }
+
+    #[test]
+    fn identity_descriptor_is_a_public_account_apart_from_the_reserve() {
+        for network in [Network::Regtest, Network::Bitcoin] {
+            let seed = [7u8; 64];
+            let secp = Secp256k1::new();
+            let coin = if network == Network::Bitcoin { 0 } else { 1 };
+            let first = Xpriv::new_master(network, &seed)
+                .unwrap()
+                .derive_priv(
+                    &secp,
+                    &format!("m/86'/{coin}'/1'/0/0")
+                        .parse::<DerivationPath>()
+                        .unwrap(),
+                )
+                .unwrap()
+                .to_keypair(&secp);
+            let account = bark::onchain::bdk_wallet::Wallet::create_single(
+                identity_descriptor(network, &seed).unwrap(),
+            )
+            .network(network)
+            .create_wallet_no_persist()
+            .unwrap();
+            assert_eq!(
+                account
+                    .peek_address(KeychainKind::External, 0)
+                    .address
+                    .script_pubkey(),
+                first_reserve_script(&first),
+            );
+            assert_ne!(
+                first_reserve_script(&first),
+                first_reserve_script(&first_reserve_keypair(network, &seed).unwrap()),
             );
         }
     }

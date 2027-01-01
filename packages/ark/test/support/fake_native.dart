@@ -535,8 +535,17 @@ final class FakeOffboardSession extends FakeSession
 }
 
 final class FakeExpiryPayoutSession extends FakeSession
-    implements ArkNativeExpiryPayoutSession {
+    implements ArkNativeExpiryPayoutSession, ArkNativeIdentitySession {
   FakeExpiryPayoutSession(super.owner, super.config, super.stages);
+
+  @override
+  Future<ArkIdentity> identity() async => const ArkIdentity(
+    arkAddress: 'tark1first',
+    onchainDescriptor: "tr([00000000/86'/1'/1']tpub/0/*)",
+  );
+
+  @override
+  Future<String> signMessage(String message) async => 'signed:$message';
 
   @override
   Future<bool> hasPaidExpiryPayout() async => owner.paidPayout;

@@ -12,6 +12,12 @@ class FakeArkClient implements ArkClient {
   late Result<ArkQuote, ArkWalletFailure> quoted;
   late Result<ArkOperation, ArkWalletFailure> submitted;
   late Result<ArkReceiveDestination, ArkWalletFailure> destination;
+  Result<ArkIdentity, ArkWalletFailure> walletIdentity = const Err(
+    ArkUnavailableFailure(),
+  );
+  Result<String, ArkWalletFailure> signature = const Err(
+    ArkUnavailableFailure(),
+  );
   Result<DateTime, ArkWalletFailure> nextRoundStart = const Err(
     ArkUnavailableFailure(),
   );
@@ -147,6 +153,25 @@ class FakeArkClient implements ArkClient {
     calls.add('next-round');
     arguments.add(account);
     return nextRoundStart;
+  }
+
+  @override
+  Future<Result<ArkIdentity, ArkWalletFailure>> identity(
+    ArkAccountId account,
+  ) async {
+    calls.add('identity');
+    arguments.add(account);
+    return walletIdentity;
+  }
+
+  @override
+  Future<Result<String, ArkWalletFailure>> signMessage(
+    ArkAccountId account,
+    String message,
+  ) async {
+    calls.add('sign-message');
+    arguments.add((account, message));
+    return signature;
   }
 
   @override

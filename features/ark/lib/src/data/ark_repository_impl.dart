@@ -120,6 +120,14 @@ final class ArkRepositoryImpl implements ArkRepository {
   @override
   Future<Result<DateTime, ArkFailure>> nextRound(ArkAccountId account) =>
       _run(() => _client.nextRound(account));
+  @override
+  Future<Result<ArkIdentity, ArkFailure>> identity(ArkAccountId account) =>
+      _run(() => _client.identity(account));
+  @override
+  Future<Result<String, ArkFailure>> signMessage(
+    ArkAccountId account,
+    String message,
+  ) => _run(() => _client.signMessage(account, message));
 
   static ArkFailure _map(ArkWalletFailure failure) => switch (failure) {
     ArkUnavailableFailure() => const ArkServiceUnavailableFailure(),

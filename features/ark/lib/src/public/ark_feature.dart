@@ -26,6 +26,7 @@ import '../domain/ark_exit_funding.dart';
 import '../domain/ark_provisioning_port.dart';
 import '../domain/repositories/ark_account_registry_repository.dart';
 import '../domain/ark_autoswap_settings.dart' show ArkAutoswapWallet;
+import '../domain/ark_lightning_address.dart';
 import '../domain/repositories/ark_autoswap_repository.dart';
 import '../domain/usecases/confirm_ark_board_usecase.dart';
 import '../domain/usecases/confirm_ark_operation_usecase.dart';
@@ -45,6 +46,7 @@ import '../domain/usecases/request_ark_receive_usecase.dart';
 import '../domain/usecases/review_ark_payment_usecase.dart';
 import '../domain/usecases/set_ark_enabled_usecase.dart';
 import '../presentation/ark_autoswap_cubit.dart';
+import '../presentation/ark_lightning_address_cubit.dart';
 import '../presentation/ark_board_cubit.dart';
 import '../presentation/ark_cubit.dart';
 import '../presentation/ark_display_data_cubit.dart';
@@ -55,6 +57,7 @@ import '../presentation/ark_receive_cubit.dart';
 import '../presentation/ark_settings_cubit.dart';
 import '../views/ark_account_view.dart';
 import '../views/ark_autoswap_view.dart';
+import '../views/ark_lightning_address_view.dart';
 import '../views/ark_board_view.dart';
 import '../views/ark_exit_request_view.dart';
 import '../views/ark_exits_view.dart';
@@ -82,6 +85,7 @@ enum _Kind {
   board,
   exitRequest,
   autoswap,
+  lightningAddress,
 }
 
 const _paths = {
@@ -96,6 +100,7 @@ const _paths = {
   _Kind.board: '/ark/board',
   _Kind.exitRequest: '/ark/exit-request',
   _Kind.autoswap: '/ark/autoswap',
+  _Kind.lightningAddress: '/ark/lightning-address',
 };
 Object _configuration(ArkAccountConfig c) => (
   c.id,
@@ -133,6 +138,7 @@ final class ArkFeature {
   final ArkAutoswapRepository? _autoswap;
   final Future<Result<List<ArkAutoswapWallet>, ArkFailure>> Function()?
   _autoswapWallets;
+  final ArkLightningAddressPort? _lightningAddress;
 
   /// Returns to the app's home; without it, a finished flow just closes.
   final void Function(BuildContext context)? _onHome;
@@ -179,6 +185,7 @@ final class ArkFeature {
     this._exitFunding,
     this._autoswap,
     this._autoswapWallets,
+    this._lightningAddress,
     PaymentAnimationPreferencesReader? paymentAnimations,
   }) : _readPaymentAnimations = paymentAnimations == null
            ? null
@@ -218,6 +225,19 @@ final class ArkFeature {
         boardSourceWalletId: sourceWalletId,
       ),
     );
+  }
+
+  /// What the wallet settings show for the Lightning address of [account]: null when there is no row to show, because no server gives one or Ark is off; otherwise the address saved on this phone, null in it until one is set up.
+  Future<({String? address})?> lightningAddress(ArkAccountId account) async {
+    final port = _lightningAddress;
+    if (!_active || port == null) return null;
+    if (await facade.isEnabled(account) case Ok(value: true)) {
+      return switch (await port.saved(account)) {
+        Ok(:final value) => (address: value),
+        Err() => null,
+      };
+    }
+    return null;
   }
 
   /// UI invalidation, not revocation of facade references or backend effects.
@@ -321,7 +341,10 @@ class _ArkViewState extends State<_ArkView> {
   bool _validEntry() =>
       widget.feature._active &&
       switch (widget.entry) {
-        null => widget.kind == _Kind.settings,
+        // Root entries: opened from the app's settings, with no origin.
+        null =>
+          widget.kind == _Kind.settings ||
+              widget.kind == _Kind.lightningAddress,
         final ArkTransferPaymentEntry entry =>
           widget.kind == _Kind.review &&
               entry.account == widget.feature._config.id &&
@@ -440,6 +463,11 @@ class _ArkViewState extends State<_ArkView> {
       _autoswapOwner = _autoswapCubit(feature);
     } else if (widget.kind == _Kind.autoswap) {
       _owner = _autoswapCubit(feature);
+    } else if (widget.kind == _Kind.lightningAddress) {
+      _owner = switch (feature._lightningAddress) {
+        final port? => ArkLightningAddressCubit(port, account: account)..load(),
+        null => null,
+      };
     } else if (widget.kind == _Kind.review) {
       final entry = widget.entry;
       final ArkQuoteRequest request;
@@ -896,6 +924,7 @@ class _ArkViewState extends State<_ArkView> {
         ),
       ),
       ArkAutoswapCubit() => ArkAutoswapView(cubit: owner),
+      ArkLightningAddressCubit() => ArkLightningAddressView(cubit: owner),
       ArkPaymentCubit() => _polled(
         owner,
         waiting: () => switch (owner.state) {

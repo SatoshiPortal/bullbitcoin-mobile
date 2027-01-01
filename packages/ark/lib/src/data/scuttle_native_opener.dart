@@ -118,7 +118,8 @@ final class _ScuttleSession
     implements
         ArkNativeLiveBoardSession,
         ArkNativeOffboardSession,
-        ArkNativeExpiryPayoutSession {
+        ArkNativeExpiryPayoutSession,
+        ArkNativeIdentitySession {
   final scuttle.ScuttleWallet _wallet;
   final ArkStageRunner _stages;
   final ArkAccountConfig _config;
@@ -327,6 +328,21 @@ final class _ScuttleSession
       recovery: previousRecovery,
     );
   }
+
+  @override
+  Future<ArkIdentity> identity() async {
+    final identity = await _stages.run('scuttle-identity', _wallet.identity);
+    return ArkIdentity(
+      arkAddress: identity.arkAddress,
+      onchainDescriptor: identity.onchainDescriptor,
+    );
+  }
+
+  @override
+  Future<String> signMessage(String message) => _stages.run(
+    'scuttle-sign-message',
+    () => _wallet.signMessage(message: message),
+  );
 
   @override
   Future<bool> hasPaidExpiryPayout() =>

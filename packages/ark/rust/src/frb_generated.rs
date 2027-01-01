@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueNom,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 686246032;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1190927042;
 
 // Section: executor
 
@@ -909,6 +909,50 @@ fn wire__crate__api__wallet__ScuttleWallet_history_impl(
                         let api_that_guard = api_that_guard.unwrap();
                         let output_ok =
                             crate::api::wallet::ScuttleWallet::history(&*api_that_guard).await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__wallet__ScuttleWallet_identity_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    that: impl CstDecode<
+        RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ScuttleWallet>>,
+    >,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::DcoCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ScuttleWallet_identity",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let api_that = that.cst_decode();
+            move |context| async move {
+                transform_result_dco::<_, _, String>(
+                    (move || async move {
+                        let mut api_that_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_that, 0, false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_that_guard =
+                                        Some(api_that.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_that_guard = api_that_guard.unwrap();
+                        let output_ok =
+                            crate::api::wallet::ScuttleWallet::identity(&*api_that_guard).await?;
                         std::result::Result::Ok(output_ok)
                     })()
                     .await,
@@ -2217,6 +2261,55 @@ fn wire__crate__api__wallet__ScuttleWallet_send_onchain_impl(
         },
     )
 }
+fn wire__crate__api__wallet__ScuttleWallet_sign_message_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    that: impl CstDecode<
+        RustOpaqueNom<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<ScuttleWallet>>,
+    >,
+    message: impl CstDecode<String>,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::DcoCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ScuttleWallet_sign_message",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let api_that = that.cst_decode();
+            let api_message = message.cst_decode();
+            move |context| async move {
+                transform_result_dco::<_, _, String>(
+                    (move || async move {
+                        let mut api_that_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_that, 0, false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_that_guard =
+                                        Some(api_that.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_that_guard = api_that_guard.unwrap();
+                        let output_ok = crate::api::wallet::ScuttleWallet::sign_message(
+                            &*api_that_guard,
+                            api_message,
+                        )
+                        .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__wallet__ScuttleWallet_start_exit_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     that: impl CstDecode<
@@ -3333,6 +3426,18 @@ impl SseDecode for crate::api::payments::ScuttleFeeEstimate {
     }
 }
 
+impl SseDecode for crate::api::wallet::ScuttleIdentity {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_arkAddress = <String>::sse_decode(deserializer);
+        let mut var_onchainDescriptor = <String>::sse_decode(deserializer);
+        return crate::api::wallet::ScuttleIdentity {
+            ark_address: var_arkAddress,
+            onchain_descriptor: var_onchainDescriptor,
+        };
+    }
+}
+
 impl SseDecode for crate::api::payments::ScuttleLightningInvoice {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -4139,6 +4244,27 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::payments::ScuttleFeeEstimate>
     for crate::api::payments::ScuttleFeeEstimate
 {
     fn into_into_dart(self) -> crate::api::payments::ScuttleFeeEstimate {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::wallet::ScuttleIdentity {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.ark_address.into_into_dart().into_dart(),
+            self.onchain_descriptor.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::wallet::ScuttleIdentity
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::wallet::ScuttleIdentity>
+    for crate::api::wallet::ScuttleIdentity
+{
+    fn into_into_dart(self) -> crate::api::wallet::ScuttleIdentity {
         self
     }
 }
@@ -5087,6 +5213,14 @@ impl SseEncode for crate::api::payments::ScuttleFeeEstimate {
     }
 }
 
+impl SseEncode for crate::api::wallet::ScuttleIdentity {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.ark_address, serializer);
+        <String>::sse_encode(self.onchain_descriptor, serializer);
+    }
+}
+
 impl SseEncode for crate::api::payments::ScuttleLightningInvoice {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -5816,6 +5950,15 @@ mod io {
             }
         }
     }
+    impl CstDecode<crate::api::wallet::ScuttleIdentity> for wire_cst_scuttle_identity {
+        // Codec=Cst (C-struct based), see doc to use other codecs
+        fn cst_decode(self) -> crate::api::wallet::ScuttleIdentity {
+            crate::api::wallet::ScuttleIdentity {
+                ark_address: self.ark_address.cst_decode(),
+                onchain_descriptor: self.onchain_descriptor.cst_decode(),
+            }
+        }
+    }
     impl CstDecode<crate::api::payments::ScuttleLightningInvoice>
         for wire_cst_scuttle_lightning_invoice
     {
@@ -6155,6 +6298,19 @@ mod io {
         }
     }
     impl Default for wire_cst_scuttle_fee_estimate {
+        fn default() -> Self {
+            Self::new_with_null_ptr()
+        }
+    }
+    impl NewWithNullPtr for wire_cst_scuttle_identity {
+        fn new_with_null_ptr() -> Self {
+            Self {
+                ark_address: core::ptr::null_mut(),
+                onchain_descriptor: core::ptr::null_mut(),
+            }
+        }
+    }
+    impl Default for wire_cst_scuttle_identity {
         fn default() -> Self {
             Self::new_with_null_ptr()
         }
@@ -6543,6 +6699,14 @@ mod io {
     }
 
     #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_ark_wire__crate__api__wallet__ScuttleWallet_identity(
+        port_: i64,
+        that: usize,
+    ) {
+        wire__crate__api__wallet__ScuttleWallet_identity_impl(port_, that)
+    }
+
+    #[unsafe(no_mangle)]
     pub extern "C" fn frbgen_ark_wire__crate__api__wallet__ScuttleWallet_initial_scan(
         port_: i64,
         that: usize,
@@ -6818,6 +6982,15 @@ mod io {
         amount_sats: u64,
     ) {
         wire__crate__api__wallet__ScuttleWallet_send_onchain_impl(port_, that, address, amount_sats)
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_ark_wire__crate__api__wallet__ScuttleWallet_sign_message(
+        port_: i64,
+        that: usize,
+        message: *mut wire_cst_list_prim_u_8_strict,
+    ) {
+        wire__crate__api__wallet__ScuttleWallet_sign_message_impl(port_, that, message)
     }
 
     #[unsafe(no_mangle)]
@@ -7318,6 +7491,12 @@ mod io {
         fee_sats: u64,
         net_sats: u64,
         vtxo_ids: *mut wire_cst_list_String,
+    }
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    pub struct wire_cst_scuttle_identity {
+        ark_address: *mut wire_cst_list_prim_u_8_strict,
+        onchain_descriptor: *mut wire_cst_list_prim_u_8_strict,
     }
     #[repr(C)]
     #[derive(Clone, Copy)]

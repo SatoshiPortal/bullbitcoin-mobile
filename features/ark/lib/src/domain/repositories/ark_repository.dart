@@ -69,4 +69,11 @@ abstract interface class ArkRepository {
   );
   @useResult
   Future<Result<DateTime, ArkFailure>> nextRound(ArkAccountId account);
+  @useResult
+  Future<Result<ArkIdentity, ArkFailure>> identity(ArkAccountId account);
+  @useResult
+  Future<Result<String, ArkFailure>> signMessage(
+    ArkAccountId account,
+    String message,
+  );
 }

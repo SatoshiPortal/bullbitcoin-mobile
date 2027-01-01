@@ -157,6 +157,78 @@ void main() {
     },
   );
 
+  group('Lightning address row', () {
+    Future<GoRouter> open(
+      WidgetTester tester,
+      Future<({String? address})?> Function()? read,
+    ) async {
+      when(() => settingsCubit.state).thenReturn(_settingsState());
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => BlocProvider<SettingsCubit>.value(
+              value: settingsCubit,
+              child: WalletSettingsView(readLightningAddress: read),
+            ),
+          ),
+          GoRoute(
+            path: '/ark/lightning-address',
+            builder: (_, _) => const Text('the Lightning address page'),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        MaterialApp.router(
+          routerConfig: router,
+          theme: AppTheme.themeData(AppThemeType.light),
+          localizationsDelegates: settingsTestLocalizationsDelegates,
+          supportedLocales: SettingsLocalizations.supportedLocales,
+        ),
+      );
+      await tester.pumpAndSettle();
+      return router;
+    }
+
+    testWidgets('is absent without a reader, and when the reader has no row '
+        'to show', (tester) async {
+      for (final read in [null, () async => null]) {
+        await open(tester, read);
+        expect(find.textContaining('Lightning address'), findsNothing);
+        expect(find.text('Swaps'), findsOneWidget);
+      }
+    });
+
+    testWidgets('offers the set-up after Swaps, then shows the address', (
+      tester,
+    ) async {
+      String? address;
+      final router = await open(tester, () async => (address: address));
+      expect(find.text('Set up a Lightning address'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Set up a Lightning address')).dy,
+        greaterThan(tester.getTopLeft(find.text('Swaps')).dy),
+      );
+      expect(
+        tester.getTopLeft(find.text('Set up a Lightning address')).dy,
+        lessThan(tester.getTopLeft(find.text('Electrum servers')).dy),
+      );
+
+      await tester.tap(find.text('Set up a Lightning address'));
+      await tester.pumpAndSettle();
+      expect(find.text('the Lightning address page'), findsOneWidget);
+
+      // Read again on the way back: the row now shows what was set up.
+      address = 'alice@pay.example.com';
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(find.text('Set up a Lightning address'), findsNothing);
+      expect(find.text('Lightning address'), findsOneWidget);
+      expect(find.text('alice@pay.example.com'), findsOneWidget);
+    });
+  });
+
   for (final label in ['Mempool', 'Electrum', null]) {
     testWidgets('Wallet displays the effective fee value: $label', (
       tester,

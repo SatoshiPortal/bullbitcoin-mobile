@@ -82,5 +82,17 @@ abstract interface class ArkClient {
   /// server request and nothing in the background needs it.
   @useResult
   Future<Result<DateTime, ArkWalletFailure>> nextRound(ArkAccountId account);
+
+  /// What a service that pays [account] registers it under. Foreground only.
+  @useResult
+  Future<Result<ArkIdentity, ArkWalletFailure>> identity(ArkAccountId account);
+
+  /// [message] signed with the key of the Ark address of [identity], in hex.
+  /// Foreground only.
+  @useResult
+  Future<Result<String, ArkWalletFailure>> signMessage(
+    ArkAccountId account,
+    String message,
+  );
   Future<void> close();
 }

@@ -60,6 +60,8 @@ export 'src/ark_exits_page.dart'
 export 'src/ark_fiat.dart' show ArkFiat;
 export 'src/ark_information_page.dart'
     show ArkInformationData, ArkInformationPage;
+export 'src/ark_lightning_address_page.dart'
+    show ArkLightningAddressPage, ArkLightningAddressPageData;
 export 'src/ark_movement_details_page.dart'
     show
         ArkMovementAddressRow,

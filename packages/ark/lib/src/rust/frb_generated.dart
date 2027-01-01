@@ -73,7 +73,7 @@ class ScuttleCore
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 686246032;
+  int get rustContentHash => 1190927042;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -169,6 +169,10 @@ abstract class ScuttleCoreApi extends BaseApi {
   });
 
   Future<List<ScuttleMovement>> crateApiWalletScuttleWalletHistory({
+    required ScuttleWallet that,
+  });
+
+  Future<ScuttleIdentity> crateApiWalletScuttleWalletIdentity({
     required ScuttleWallet that,
   });
 
@@ -307,6 +311,11 @@ abstract class ScuttleCoreApi extends BaseApi {
     required ScuttleWallet that,
     required String address,
     required BigInt amountSats,
+  });
+
+  Future<String> crateApiWalletScuttleWalletSignMessage({
+    required ScuttleWallet that,
+    required String message,
   });
 
   Future<void> crateApiWalletScuttleWalletStartExit({
@@ -1007,6 +1016,39 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   TaskConstMeta get kCrateApiWalletScuttleWalletHistoryConstMeta =>
       const TaskConstMeta(
         debugName: "ScuttleWallet_history",
+        argNames: ["that"],
+      );
+
+  @override
+  Future<ScuttleIdentity> crateApiWalletScuttleWalletIdentity({
+    required ScuttleWallet that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          var arg0 =
+              cst_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerScuttleWallet(
+                that,
+              );
+          return wire.wire__crate__api__wallet__ScuttleWallet_identity(
+            port_,
+            arg0,
+          );
+        },
+        codec: DcoCodec(
+          decodeSuccessData: dco_decode_scuttle_identity,
+          decodeErrorData: dco_decode_String,
+        ),
+        constMeta: kCrateApiWalletScuttleWalletIdentityConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiWalletScuttleWalletIdentityConstMeta =>
+      const TaskConstMeta(
+        debugName: "ScuttleWallet_identity",
         argNames: ["that"],
       );
 
@@ -2031,6 +2073,42 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
       );
 
   @override
+  Future<String> crateApiWalletScuttleWalletSignMessage({
+    required ScuttleWallet that,
+    required String message,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          var arg0 =
+              cst_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerScuttleWallet(
+                that,
+              );
+          var arg1 = cst_encode_String(message);
+          return wire.wire__crate__api__wallet__ScuttleWallet_sign_message(
+            port_,
+            arg0,
+            arg1,
+          );
+        },
+        codec: DcoCodec(
+          decodeSuccessData: dco_decode_String,
+          decodeErrorData: dco_decode_String,
+        ),
+        constMeta: kCrateApiWalletScuttleWalletSignMessageConstMeta,
+        argValues: [that, message],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiWalletScuttleWalletSignMessageConstMeta =>
+      const TaskConstMeta(
+        debugName: "ScuttleWallet_sign_message",
+        argNames: ["that", "message"],
+      );
+
+  @override
   Future<void> crateApiWalletScuttleWalletStartExit({
     required ScuttleWallet that,
     required List<String> vtxoIds,
@@ -2756,6 +2834,18 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
       feeSats: dco_decode_u_64(arr[1]),
       netSats: dco_decode_u_64(arr[2]),
       vtxoIds: dco_decode_list_String(arr[3]),
+    );
+  }
+
+  @protected
+  ScuttleIdentity dco_decode_scuttle_identity(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return ScuttleIdentity(
+      arkAddress: dco_decode_String(arr[0]),
+      onchainDescriptor: dco_decode_String(arr[1]),
     );
   }
 
@@ -3661,6 +3751,17 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
       feeSats: var_feeSats,
       netSats: var_netSats,
       vtxoIds: var_vtxoIds,
+    );
+  }
+
+  @protected
+  ScuttleIdentity sse_decode_scuttle_identity(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_arkAddress = sse_decode_String(deserializer);
+    var var_onchainDescriptor = sse_decode_String(deserializer);
+    return ScuttleIdentity(
+      arkAddress: var_arkAddress,
+      onchainDescriptor: var_onchainDescriptor,
     );
   }
 
@@ -4714,6 +4815,16 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   }
 
   @protected
+  void sse_encode_scuttle_identity(
+    ScuttleIdentity self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.arkAddress, serializer);
+    sse_encode_String(self.onchainDescriptor, serializer);
+  }
+
+  @protected
   void sse_encode_scuttle_lightning_invoice(
     ScuttleLightningInvoice self,
     SseSerializer serializer,
@@ -5121,6 +5232,10 @@ class ScuttleWalletImpl extends RustOpaque implements ScuttleWallet {
   Future<List<ScuttleMovement>> history() =>
       ScuttleCore.instance.api.crateApiWalletScuttleWalletHistory(that: this);
 
+  /// The first Ark address, derived now if the wallet never showed one, and the descriptor of the account kept for a service that pays this wallet.
+  Future<ScuttleIdentity> identity() =>
+      ScuttleCore.instance.api.crateApiWalletScuttleWalletIdentity(that: this);
+
   /// Performs the native initial scan, which can also rebroadcast stored transactions.
   Future<void> initialScan() => ScuttleCore.instance.api
       .crateApiWalletScuttleWalletInitialScan(that: this);
@@ -5287,6 +5402,12 @@ class ScuttleWalletImpl extends RustOpaque implements ScuttleWallet {
     address: address,
     amountSats: amountSats,
   );
+
+  /// Signs `message` with the key of the first Ark address. The signature is hex, and `ark::message` verifies it against that address.
+  Future<String> signMessage({required String message}) => ScuttleCore
+      .instance
+      .api
+      .crateApiWalletScuttleWalletSignMessage(that: this, message: message);
 
   /// Starts only the selected currently spendable VTXOs; an error after admission is unknown.
   Future<void> startExit({required List<String> vtxoIds}) => ScuttleCore

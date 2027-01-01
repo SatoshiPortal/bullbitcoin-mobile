@@ -63,3 +63,13 @@ final class ArkAccountConfig {
     }
   }
 }
+
+/// What a service that pays an account registers it under: its first Ark address, whose key signs for it, and the public descriptor of an on-chain account that the wallet itself never uses.
+final class ArkIdentity {
+  final String arkAddress;
+  final String onchainDescriptor;
+  const ArkIdentity({
+    required this.arkAddress,
+    required this.onchainDescriptor,
+  });
+}

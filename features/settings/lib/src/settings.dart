@@ -337,12 +337,15 @@ class Settings {
 
   static List<RouteBase> walletRoutes({
     Future<String?> Function(String localeName)? readFeeSourceLabel,
+    Future<({String? address})?> Function()? readLightningAddress,
   }) => [
     GoRoute(
       name: SettingsRoute.walletSettings.routeName,
       path: SettingsRoute.walletSettings.path,
-      builder: (_, _) =>
-          WalletSettingsView(readFeeSourceLabel: readFeeSourceLabel),
+      builder: (_, _) => WalletSettingsView(
+        readFeeSourceLabel: readFeeSourceLabel,
+        readLightningAddress: readLightningAddress,
+      ),
     ),
     GoRoute(
       name: SettingsRoute.payjoinSettings.routeName,

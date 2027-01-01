@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    'ddfc94775a99fb082d182044b5bb39cf318c412dc1a9b96a5cf29f6813bc58d2';
+    'a8a164b081194695a0a90833c6fe4a2b56da60efa147558a9c978f9a64efb872';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -832,6 +832,16 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     path: '/ark/info',
     source: 'features/ark/lib/src/ark_foreground_host.dart:430',
+    status: 'covered',
+    note: 'Fixture for the admitted regtest Ark screen. In the app, ArkForegroundHost requires a configured profile and the feature can reject unauthorised entries.',
+  ),
+  AtlasEntry(
+    id: 'ark-lightning-address',
+    flow: 'ark',
+    title: 'Ark Lightning address',
+    kind: 'route',
+    path: '/ark/lightning-address',
+    source: 'features/ark/lib/src/ark_foreground_host.dart:495',
     status: 'covered',
     note: 'Fixture for the admitted regtest Ark screen. In the app, ArkForegroundHost requires a configured profile and the feature can reject unauthorised entries.',
   ),

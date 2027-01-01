@@ -551,6 +551,10 @@ class AppRouter {
           exchange: locator.call<Exchange>,
           settings: locator.call<Settings>,
           readFeeSourceLabel: locator<FeesFeature>().selectedSourceLabel,
+          readLightningAddress: () async =>
+              locator.isRegistered<ArkForegroundHost>()
+              ? locator<ArkForegroundHost>().lightningAddress()
+              : null,
           dataBackupAvailable: locator.isRegistered<BackupMetadataFeature>()
               ? locator<BackupMetadataFeature>().availability
               : null,

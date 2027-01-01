@@ -122,6 +122,7 @@ final Map<String, AtlasFrameBuilder> atlasPageFrames = {
   'ark-exit-request': (entry) => ArkFrame(entry: entry),
   'ark-exits': (entry) => ArkFrame(entry: entry),
   'ark-info': (entry) => ArkFrame(entry: entry),
+  'ark-lightning-address': (entry) => ArkFrame(entry: entry),
   'ark-pay': (entry) => ArkFrame(entry: entry),
   'ark-receive': (entry) => ArkReceiveFrame(entry: entry),
   'ark-review': (entry) => ArkFrame(entry: entry),

@@ -11,7 +11,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'payments.dart';
 import 'payouts.dart';
 
-// These functions are ignored because they are not marked as `pub`: `child_account_id`, `cosigner_policy`, `decode_funding`, `encode_funding`, `first_reserve_keypair`, `first_reserve_script`, `map_recovery`, `overdue_refresh_inputs`, `unconfirmed_boards`, `validate_unsigned_board`, `wallet_config`
+// These functions are ignored because they are not marked as `pub`: `child_account_id`, `cosigner_policy`, `decode_funding`, `encode_funding`, `first_address`, `first_reserve_keypair`, `first_reserve_script`, `identity_descriptor`, `map_recovery`, `overdue_refresh_inputs`, `unconfirmed_boards`, `validate_unsigned_board`, `wallet_config`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `ScuttleSession`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `deref`, `eq`, `eq`, `fmt`, `fmt`
 
@@ -87,6 +87,9 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
 
   /// Movements ordered from newest to oldest, from the local database.
   Future<List<ScuttleMovement>> history();
+
+  /// The first Ark address, derived now if the wallet never showed one, and the descriptor of the account kept for a service that pays this wallet.
+  Future<ScuttleIdentity> identity();
 
   /// Performs the native initial scan, which can also rebroadcast stored transactions.
   Future<void> initialScan();
@@ -210,6 +213,9 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
     required String address,
     required BigInt amountSats,
   });
+
+  /// Signs `message` with the key of the first Ark address. The signature is hex, and `ark::message` verifies it against that address.
+  Future<String> signMessage({required String message});
 
   /// Starts only the selected currently spendable VTXOs; an error after admission is unknown.
   Future<void> startExit({required List<String> vtxoIds});
@@ -371,6 +377,28 @@ enum ScuttleExpiryPayout {
 
   /// The VTXO was worth no more than the payout fee, so the server pays nothing.
   forfeited,
+}
+
+/// What a wallet registers under with a service that pays it: its first Ark address, whose key signs for it, and the public descriptor of an on-chain account that the wallet itself never uses.
+class ScuttleIdentity {
+  final String arkAddress;
+  final String onchainDescriptor;
+
+  const ScuttleIdentity({
+    required this.arkAddress,
+    required this.onchainDescriptor,
+  });
+
+  @override
+  int get hashCode => arkAddress.hashCode ^ onchainDescriptor.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScuttleIdentity &&
+          runtimeType == other.runtimeType &&
+          arkAddress == other.arkAddress &&
+          onchainDescriptor == other.onchainDescriptor;
 }
 
 enum ScuttleNetwork { bitcoin, testnet, signet, regtest }

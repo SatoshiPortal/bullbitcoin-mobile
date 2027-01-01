@@ -29,6 +29,8 @@ import 'package:material_ui/material_ui.dart' show WidgetsBinding;
 import 'ark_app_services.dart';
 import 'data/ark_board_funding.dart';
 import 'data/ark_exit_notification_setup.dart';
+import 'data/ark_repository_impl.dart';
+import 'data/pos_ark_lightning_address.dart';
 import 'data/shared_preferences_ark_autoswap_repository.dart';
 
 /// Constructs the wallet-owned Board actor over the runtime's single client.
@@ -265,6 +267,8 @@ Future<Result<ArkForegroundRuntime, ArkFailure>> openArkForeground(
   BackgroundTaskDispatcher? dispatcher,
   ArkScanner? scanner,
   ArkAppServices services = const ArkAppServices(),
+  Uri? posUrl,
+  String? posBrand,
 }) async {
   try {
     final selection = _WalletArkSelection(
@@ -449,6 +453,21 @@ Future<Result<ArkForegroundRuntime, ArkFailure>> openArkForeground(
         preferences: arkPreferences,
         autoswap: autoswap?.autoswap,
         autoswapWallets: services.bitcoinWallets,
+        lightningAddress: posUrl == null || posBrand == null
+            ? null
+            : PosArkLightningAddress(
+                ArkRepositoryImpl(client),
+                server: posUrl,
+                brand: posBrand,
+                currency: () async =>
+                    (await locator<RuntimeDisplayPreferencesReader>()
+                            .readCurrency())
+                        .fold(
+                          (value) => value,
+                          (failure) =>
+                              throw Exception('Preferences read failed'),
+                        ),
+              ),
         paymentAnimations: locator.isRegistered<Preferences>()
             ? locator<Preferences>()
             : null,

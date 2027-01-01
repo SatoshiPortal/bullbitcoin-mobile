@@ -41,6 +41,7 @@ const arkHostPaths = [
   '/ark/board',
   '/ark/exit-request',
   '/ark/autoswap',
+  '/ark/lightning-address',
 ];
 
 /// Root composition of the foreground Ark runtime for an admitted profile.
@@ -58,6 +59,10 @@ final class ArkForegroundHost {
 
   /// What only the app can give Ark, passed to each runtime it opens.
   final ArkAppServices _services;
+
+  /// The point-of-sale server that gives Lightning addresses, and its brand there. Without both, there is no Lightning address.
+  final Uri? _posUrl;
+  final String? _posBrand;
   final BackgroundTaskDispatcher? dispatcher;
   final ArkBoardFundingBinding Function() _boardFunding;
   final WalletInventory _inventory;
@@ -121,6 +126,8 @@ final class ArkForegroundHost {
     ArkAvailability? availability,
     this.dispatcher,
     this._services = const ArkAppServices(),
+    this._posUrl,
+    this._posBrand,
   }) : _ark = arkUrl,
        _esplora = primaryEsploraUrl,
        _initialize = initializeNew,
@@ -145,6 +152,8 @@ final class ArkForegroundHost {
     ArkScanner? scanner,
     ArkAvailability? availability,
     ArkAppServices services = const ArkAppServices(),
+    Uri? posUrl,
+    String? posBrand,
   }) async {
     final host = ArkForegroundHost(
       locator,
@@ -158,6 +167,8 @@ final class ArkForegroundHost {
       boardFunding: boardFunding,
       inventory: inventory,
       dispatcher: dispatcher,
+      posUrl: posUrl,
+      posBrand: posBrand,
     );
     locator.registerSingleton<ArkForegroundHost>(
       host,
@@ -263,6 +274,17 @@ final class ArkForegroundHost {
     if (isAvailable && !_closed && !_suspended && runtime != null) {
       await runtime.refresh();
     }
+  }
+
+  /// What the wallet settings show for the Lightning address: null when there is no row to show, because no server is configured or Ark is off; otherwise the address saved on this phone, null in it until one is set up.
+  Future<({String? address})?> lightningAddress() async {
+    if (_posUrl == null || _posBrand == null) return null;
+    return switch (await current()) {
+      Ok(value: final runtime) => runtime.feature.lightningAddress(
+        runtime.account,
+      ),
+      Err() => null,
+    };
   }
 
   /// Read only an already-open account. Home never initializes a runtime.
@@ -393,6 +415,8 @@ final class ArkForegroundHost {
       dispatcher: dispatcher,
       scanner: _scanner,
       services: _services,
+      posUrl: _posUrl,
+      posBrand: _posBrand,
     );
     if (opened case Ok(:final value)) {
       if (_closed || _suspended || generation != _generation) {

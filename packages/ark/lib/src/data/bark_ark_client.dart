@@ -2255,6 +2255,35 @@ final class BarkArkClient implements ArkClient {
           (session, source, stages) async => Ok(await session.nextRoundStart()),
         );
       });
+
+  @override
+  Future<Result<ArkIdentity, ArkWalletFailure>> identity(
+    ArkAccountId account,
+  ) => _identitySession(account, (session) => session.identity());
+
+  @override
+  Future<Result<String, ArkWalletFailure>> signMessage(
+    ArkAccountId account,
+    String message,
+  ) => _identitySession(account, (session) => session.signMessage(message));
+
+  Future<Result<T, ArkWalletFailure>> _identitySession<T>(
+    ArkAccountId account,
+    Future<T> Function(ArkNativeIdentitySession session) action,
+  ) => _exclusive(account, (store, path) async {
+    if (executionMode != ArkExecutionMode.foreground) {
+      return const Err(ArkUnavailableFailure());
+    }
+    return _session(
+      store,
+      path,
+      account,
+      (session, source, stages) async => session is ArkNativeIdentitySession
+          ? Ok(await action(session))
+          : const Err(ArkUnavailableFailure()),
+    );
+  });
+
   static ArkOperation _operation(
     ArkQuote quote,
     String id,

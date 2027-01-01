@@ -8,6 +8,7 @@ import 'package:bull_ark/ark_ui_setup.dart';
 import 'package:bull_ark/src/ark_exit_start_sheet.dart';
 import 'package:bull_ark/src/ark_renew_sheet.dart';
 import 'package:bull_ark/src/domain/ark_failure.dart';
+import 'package:bull_ark/src/domain/ark_lightning_address.dart';
 import 'package:bull_ark/src/domain/repositories/ark_account_registry_repository.dart';
 import 'package:bull_ark/src/presentation/ark_cubit.dart';
 import 'package:bull_ark/src/presentation/ark_next_round_cubit.dart';
@@ -15,6 +16,7 @@ import 'package:bull_ark/src/presentation/ark_payment_cubit.dart';
 import 'package:bull_ark/src/presentation/ark_receive_cubit.dart';
 import 'package:bull_ark/src/views/ark_account_view.dart';
 import 'package:bull_ark/src/views/ark_exit_request_view.dart';
+import 'package:bull_ark/src/views/ark_lightning_address_view.dart';
 import 'package:bull_ark/src/views/ark_operation_review_view.dart';
 import 'package:bull_ark/src/views/ark_payment_view.dart';
 import 'package:bull_ark/src/views/ark_receive_view.dart';
@@ -41,6 +43,7 @@ import 'package:transactions_pages/transactions_pages.dart'
 
 import 'ark_account_view_test.dart' as account_test;
 import 'ark_exit_request_view_test.dart' as exit_input;
+import 'ark_lightning_address_view_test.dart' show LightningPort;
 import 'ark_operation_review_view_test.dart' show reviewed;
 import 'ark_operations_test.dart' show account, Provisioner;
 import 'ark_settings_flow_test.dart' show config, Selection, Preferences;
@@ -148,6 +151,9 @@ class Rig {
   final selection = Selection();
   final preferences = Preferences()..enabled = true;
   final client = Client();
+
+  /// Set before [feature] is first used.
+  ArkLightningAddressPort? lightningAddress;
   late final feature = make(config(), client);
   late final routing = ValueNotifier(RoutingConfig(routes: routes(feature)));
   late final router = GoRouter.routingConfig(
@@ -170,6 +176,7 @@ class Rig {
     provisioning: Provisioner(),
     registry: Registry(),
     onBoard: (_) => boards++,
+    lightningAddress: lightningAddress,
   );
   List<RouteBase> routes(ArkFeature feature) => [
     for (final route in [
@@ -303,6 +310,39 @@ void main() {
       Bloc.observer = previous;
     });
   });
+  testWidgets('the Lightning address page opens from outside Ark, and only '
+      'when a server gives addresses', (tester) async {
+    final rig = Rig()..lightningAddress = LightningPort();
+    await tester.pumpWidget(rig.app());
+    await frame(tester);
+    unawaited(rig.router.push('/ark/lightning-address'));
+    await frame(tester);
+    expect(page<ArkLightningAddressView>(tester).cubit.account, account());
+    expect(find.text('SET UP'), findsOneWidget);
+
+    final without = Rig();
+    await tester.pumpWidget(without.app());
+    await frame(tester);
+    unawaited(without.router.push('/ark/lightning-address'));
+    await frame(tester);
+    expect(find.byType(ArkLightningAddressView), findsNothing);
+    expect(find.byType(ArkUnavailableView), findsOneWidget);
+  });
+
+  test('the wallet settings get a Lightning address row only while Ark is '
+      'on and a server gives addresses', () async {
+    final port = LightningPort();
+    final rig = Rig()..lightningAddress = port;
+    expect(await rig.feature.lightningAddress(account()), (address: null));
+    port.address = 'alice@pay.example.com';
+    expect(await rig.feature.lightningAddress(account()), (
+      address: 'alice@pay.example.com',
+    ));
+    rig.preferences.enabled = false;
+    expect(await rig.feature.lightningAddress(account()), isNull);
+    expect(await Rig().feature.lightningAddress(account()), isNull);
+  });
+
   testWidgets('dashboard account selector opens only the captured account', (
     tester,
   ) async {

@@ -34,6 +34,10 @@ final class ArkClaimRecoveryEntry {
 
 abstract final class ArkNavigation {
   static void open(BuildContext context) => context.push('/ark');
+
+  /// The page that sets up the wallet's Lightning address, then shows it.
+  static Future<void> lightningAddress(BuildContext context) =>
+      context.push<void>('/ark/lightning-address');
   static void account(BuildContext context, ArkAccountId account) =>
       context.push('/ark/account', extra: ArkAccountEntry(account));
   static void exits(BuildContext context, ArkAccountId account) =>

@@ -224,6 +224,9 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   ScuttleFeeEstimate dco_decode_scuttle_fee_estimate(dynamic raw);
 
   @protected
+  ScuttleIdentity dco_decode_scuttle_identity(dynamic raw);
+
+  @protected
   ScuttleLightningInvoice dco_decode_scuttle_lightning_invoice(dynamic raw);
 
   @protected
@@ -537,6 +540,9 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   ScuttleFeeEstimate sse_decode_scuttle_fee_estimate(
     SseDeserializer deserializer,
   );
+
+  @protected
+  ScuttleIdentity sse_decode_scuttle_identity(SseDeserializer deserializer);
 
   @protected
   ScuttleLightningInvoice sse_decode_scuttle_lightning_invoice(
@@ -1150,6 +1156,15 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   }
 
   @protected
+  void cst_api_fill_to_wire_scuttle_identity(
+    ScuttleIdentity apiObj,
+    wire_cst_scuttle_identity wireObj,
+  ) {
+    wireObj.ark_address = cst_encode_String(apiObj.arkAddress);
+    wireObj.onchain_descriptor = cst_encode_String(apiObj.onchainDescriptor);
+  }
+
+  @protected
   void cst_api_fill_to_wire_scuttle_lightning_invoice(
     ScuttleLightningInvoice apiObj,
     wire_cst_scuttle_lightning_invoice wireObj,
@@ -1670,6 +1685,12 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   @protected
   void sse_encode_scuttle_fee_estimate(
     ScuttleFeeEstimate self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_scuttle_identity(
+    ScuttleIdentity self,
     SseSerializer serializer,
   );
 
@@ -2640,6 +2661,18 @@ class ScuttleCoreWire implements BaseWire {
       _wire__crate__api__wallet__ScuttleWallet_historyPtr
           .asFunction<void Function(int, int)>();
 
+  void wire__crate__api__wallet__ScuttleWallet_identity(int port_, int that) {
+    return _wire__crate__api__wallet__ScuttleWallet_identity(port_, that);
+  }
+
+  late final _wire__crate__api__wallet__ScuttleWallet_identityPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Int64, ffi.UintPtr)>>(
+        'frbgen_ark_wire__crate__api__wallet__ScuttleWallet_identity',
+      );
+  late final _wire__crate__api__wallet__ScuttleWallet_identity =
+      _wire__crate__api__wallet__ScuttleWallet_identityPtr
+          .asFunction<void Function(int, int)>();
+
   void wire__crate__api__wallet__ScuttleWallet_initial_scan(
     int port_,
     int that,
@@ -3328,6 +3361,34 @@ class ScuttleCoreWire implements BaseWire {
             )
           >();
 
+  void wire__crate__api__wallet__ScuttleWallet_sign_message(
+    int port_,
+    int that,
+    ffi.Pointer<wire_cst_list_prim_u_8_strict> message,
+  ) {
+    return _wire__crate__api__wallet__ScuttleWallet_sign_message(
+      port_,
+      that,
+      message,
+    );
+  }
+
+  late final _wire__crate__api__wallet__ScuttleWallet_sign_messagePtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Void Function(
+            ffi.Int64,
+            ffi.UintPtr,
+            ffi.Pointer<wire_cst_list_prim_u_8_strict>,
+          )
+        >
+      >('frbgen_ark_wire__crate__api__wallet__ScuttleWallet_sign_message');
+  late final _wire__crate__api__wallet__ScuttleWallet_sign_message =
+      _wire__crate__api__wallet__ScuttleWallet_sign_messagePtr
+          .asFunction<
+            void Function(int, int, ffi.Pointer<wire_cst_list_prim_u_8_strict>)
+          >();
+
   void wire__crate__api__wallet__ScuttleWallet_start_exit(
     int port_,
     int that,
@@ -3996,6 +4057,20 @@ final class wire_cst_scuttle_fee_estimate extends ffi.Struct {
     ..ref.fee_sats = fee_sats
     ..ref.net_sats = net_sats
     ..ref.vtxo_ids = vtxo_ids;
+}
+
+final class wire_cst_scuttle_identity extends ffi.Struct {
+  external ffi.Pointer<wire_cst_list_prim_u_8_strict> ark_address;
+
+  external ffi.Pointer<wire_cst_list_prim_u_8_strict> onchain_descriptor;
+
+  static ffi.Pointer<wire_cst_scuttle_identity> $allocate(
+    ffi.Allocator $allocator, {
+    required ffi.Pointer<wire_cst_list_prim_u_8_strict> ark_address,
+    required ffi.Pointer<wire_cst_list_prim_u_8_strict> onchain_descriptor,
+  }) => $allocator<wire_cst_scuttle_identity>()
+    ..ref.ark_address = ark_address
+    ..ref.onchain_descriptor = onchain_descriptor;
 }
 
 final class wire_cst_scuttle_lightning_invoice extends ffi.Struct {

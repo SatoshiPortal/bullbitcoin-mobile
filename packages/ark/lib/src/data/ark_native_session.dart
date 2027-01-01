@@ -96,6 +96,15 @@ abstract interface class ArkNativeOffboardSession implements ArkNativeSession {}
 abstract interface class ArkNativeLiveBoardSession
     implements ArkNativeSession {}
 
+/// Native backend that can register its wallet with a service that pays it.
+abstract interface class ArkNativeIdentitySession implements ArkNativeSession {
+  /// The first Ark address, derived now if none was shown yet, and the public descriptor of the on-chain account kept for such a service.
+  Future<ArkIdentity> identity();
+
+  /// [message] signed with the key of that Ark address, in hex.
+  Future<String> signMessage(String message);
+}
+
 typedef ArkExpiryPayoutSweep = ({String txid, String raw, List<String> inputs});
 
 /// Native backend whose server pays expired VTXOs to an on-chain address of its own.

@@ -2086,6 +2086,50 @@
   "@arkAutoswapSave": {
     "description": "Ark autoswap settings: button"
   },
+  "arkLightningAddressTitle": "Lightning address",
+  "@arkLightningAddressTitle": {
+    "description": "Wallet settings row once an address is set up, and the title of its page"
+  },
+  "arkLightningAddressSetUpTitle": "Set up a Lightning address",
+  "@arkLightningAddressSetUpTitle": {
+    "description": "Wallet settings row while the wallet has no Lightning address"
+  },
+  "arkLightningAddressIntro": "Anyone can pay you at this address from a Lightning wallet. Payments arrive in your Ark wallet.",
+  "@arkLightningAddressIntro": {
+    "description": "Lightning address page: what the address is for"
+  },
+  "arkLightningAddressHandle": "Handle",
+  "@arkLightningAddressHandle": {
+    "description": "Lightning address page: label of the field for the part before the @"
+  },
+  "arkLightningAddressRule": "Lowercase letters, numbers, dots, dashes and underscores. Up to 64 characters.",
+  "@arkLightningAddressRule": {
+    "description": "Lightning address page: which handles are allowed"
+  },
+  "arkLightningAddressPermanent": "Choose carefully: it cannot be changed later.",
+  "@arkLightningAddressPermanent": {
+    "description": "Lightning address page: the handle is permanent"
+  },
+  "arkLightningAddressSetUp": "Set up",
+  "@arkLightningAddressSetUp": {
+    "description": "Lightning address page: button that registers the handle"
+  },
+  "arkLightningAddressYours": "Your Lightning address",
+  "@arkLightningAddressYours": {
+    "description": "Lightning address page: label above the address once set up"
+  },
+  "arkLightningAddressTaken": "That Lightning address is taken.",
+  "@arkLightningAddressTaken": {
+    "description": "Lightning address page: the handle belongs to someone else"
+  },
+  "arkLightningAddressReserved": "That Lightning address is reserved.",
+  "@arkLightningAddressReserved": {
+    "description": "Lightning address page: the operator keeps the handle back"
+  },
+  "arkLightningAddressClock": "The clock of this phone is off. Set the right time and try again.",
+  "@arkLightningAddressClock": {
+    "description": "Lightning address page: the server refused the request because of the phone time"
+  },
   "arkAutoswapTriggerTooLow": "The limit must be at least twice the amount kept on Ark.",
   "@arkAutoswapTriggerTooLow": {
     "description": "Ark autoswap settings: field error"

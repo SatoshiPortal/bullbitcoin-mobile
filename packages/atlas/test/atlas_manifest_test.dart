@@ -96,11 +96,11 @@ void main() {
         .where((route) => route.generatedBy?.contains(marker) ?? false)
         .length;
 
-    expect(generated('arkHostPaths'), 13);
+    expect(generated('arkHostPaths'), 14);
     expect(generated('QrImportDevice.values'), 6);
     expect(generated('LedgerRoute'), 3);
     expect(generated('BitBoxRoute'), 3);
-    expect(generated('_paths.entries'), 11);
+    expect(generated('_paths.entries'), 12);
   });
 
   test('the scanner reads the app roots only, never packages/', () {
