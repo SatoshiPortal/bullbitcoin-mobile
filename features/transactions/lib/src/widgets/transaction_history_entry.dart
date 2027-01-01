@@ -8,6 +8,7 @@ import 'package:label_editor/label_editor.dart';
 import 'package:labels/labels.dart' show Label, LabelSystem;
 import 'package:swaps/order_swaps.dart';
 import 'package:transactions/src/domain/entities/transaction.dart';
+import 'package:transactions/src/domain/entities/wallet_transaction.dart';
 import 'package:transactions/src/presentation/order_l10n.dart';
 
 import '../transactions_navigation.dart';
@@ -88,7 +89,7 @@ class TransactionHistoryEntry extends StatelessWidget {
         : orderAmount != null
         ? orderAmount.$1.toInt()
         : _isExitFee(labels)
-        ? _tx.walletTransaction?.feeSat
+        ? _exitFeeSats(_tx.walletTransaction)
         : _walletLeg
         ? _tx.walletListAmountSat
         : _tx.swapListAmountSat;
@@ -256,9 +257,16 @@ TransactionHistoryFiatBuilder activityFiatQuote(int sats) =>
       amountOnly: true,
     );
 
-/// An exit fee is all its transaction costs: it sends nothing else.
+/// An exit fee transaction pays nothing but its own fee.
 bool _isExitFee(List<Label> labels) =>
     labels.any((label) => label.label == LabelSystem.arkExitFee.label);
+
+/// What an exit fee changed in the wallet. The exit's own fee output pays part of the fee, all of it, or more: then the wallet receives the rest.
+int? _exitFeeSats(WalletTransaction? tx) => tx == null
+    ? null
+    : tx.isOutgoing
+    ? tx.amountSat + tx.feeSat
+    : tx.amountSat;
 
 /// The labels of a transaction, as an Activity row shows them.
 List<Widget> activityLabels(BuildContext context, List<Label> labels) => [

@@ -118,6 +118,35 @@ void main() {
     expect(find.text('-100'), findsOneWidget);
   });
 
+  for (final (direction, amount, shown) in [
+    // The exit's own fee output paid 10 of the 100.
+    (WalletTransactionDirection.outgoing, -10, '-90'),
+    // It held 16 more than the fee.
+    (WalletTransactionDirection.incoming, 16, '+16'),
+  ]) {
+    testWidgets('an emergency exit fee shows what changed in the wallet: '
+        '$shown', (tester) async {
+      await _pump(
+        tester,
+        Transaction(
+          walletTransaction: _walletTx(
+            txId: 'exit-fee',
+            amountSat: amount,
+            direction: direction,
+            labels: [
+              Label.tx(
+                id: 1,
+                transactionId: 'exit-fee',
+                label: LabelSystem.arkExitFee.label,
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(find.text(shown), findsOneWidget);
+    });
+  }
+
   testWidgets('a failed swap keeps the sign of a real wallet debit', (
     tester,
   ) async {
