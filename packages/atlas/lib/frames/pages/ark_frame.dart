@@ -392,9 +392,19 @@ class ArkFrame extends StatelessWidget {
                   broadcast: demoArkExitBroadcastFee,
                   claim: demoArkExitClaimFee,
                   net: demoArkExitNet,
+                  after: demoArkVtxoSats - demoArkExitFee,
                 )
               : null,
         ),
+        economy: selectedOnly
+            ? null
+            : ArkExitEconomyData(
+                only: true,
+                total: 1,
+                leftOutCount: 0,
+                leftOutSats: BigInt.zero,
+                extraFeeSats: null,
+              ),
       ),
       onBack: () => AtlasLink.back(context),
       // Starting an emergency exit opens a native-quote-backed sheet in the

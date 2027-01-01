@@ -645,5 +645,16 @@
   "exitFactExpiryBlock": "Expiration des VTXO au bloc",
   "exitFactTransactionWaiting": "En attente",
   "exitFactTransactionBroadcast": "Diffusée",
-  "exitFactTransactionConfirmed": "Confirmée"
+  "exitFactTransactionConfirmed": "Confirmée",
+  "arkExitEconomicalOnly": "VTXO économiques seulement",
+  "arkExitEconomicalOnlyNote": "Laisse de côté les VTXO dont la sortie coûte plus cher que leur valeur.",
+  "arkExitVtxosToExit": "VTXO à sortir",
+  "arkExitCountOf": "{count} sur {total}",
+  "arkExitValue": "Valeur",
+  "arkExitLeftOut": "{count, plural, =1{1 VTXO laissé de côté : {amount}. Il reste dans votre portefeuille Ark.} other{{count} VTXO laissés de côté : {amount}. Ils restent dans votre portefeuille Ark.}}",
+  "arkExitNoneEconomical": "Aucun de vos VTXO ne vaut plus que ses frais de sortie. Désactivez « VTXO économiques seulement » pour les sortir quand même.",
+  "arkExitUneconomicalTitle": "{count, plural, =1{La sortie de 1 VTXO coûte plus cher que sa valeur} other{La sortie de {count} VTXO coûte plus cher que leur valeur}}",
+  "arkExitUneconomicalBody": "{count, plural, =1{Le VTXO de {amount} ajoute environ {fees} de frais.} other{Ces VTXO valent {amount} et ajoutent environ {fees} de frais.}}",
+  "arkExitUneconomicalWorth": "{count, plural, =1{Il vaut {amount}.} other{Ensemble, ils valent {amount}.}}",
+  "exitAfterAllFees": "Reste après tous les frais"
 }

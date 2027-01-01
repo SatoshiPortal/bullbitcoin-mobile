@@ -54,6 +54,15 @@ class _ArkExitRequestViewState extends State<ArkExitRequestView> {
   StreamSubscription<ArkOperationState>? _estimateChanges;
   String? _estimatedFor;
 
+  /// Leaves out the VTXOs that cost more to exit than they are worth.
+  bool _economicalOnly = true;
+
+  /// The fee rate of the latest estimate, which decides which VTXOs those are.
+  FeeRate? _rate;
+
+  /// The latest total fees estimated for a choice of VTXOs.
+  final Map<String, BigInt> _totals = {};
+
   @override
   void initState() {
     super.initState();
@@ -87,10 +96,59 @@ class _ArkExitRequestViewState extends State<ArkExitRequestView> {
     if (ids.isEmpty) return;
     final cubit = quote(ArkQuoteRequest.emergencyExit(ids: ids));
     _estimate = cubit;
-    _estimateChanges = cubit.stream.listen((_) {
-      if (mounted) setState(() {});
+    _estimateChanges = cubit.stream.listen((state) {
+      if (!mounted) return;
+      setState(() => _learn(state));
+      // The fee rate says which VTXOs are worth exiting: the choice may have changed with it.
+      _reestimate();
     });
     unawaited(cubit.load());
+  }
+
+  void _learn(ArkOperationState state) {
+    if (state case ArkOperationReview(:final quote)
+        when quote.kind == ArkOperationKind.emergencyExit) {
+      _rate = quote.feeRate ?? _rate;
+      _totals[_choice(quote.selectedIds)] =
+          quote.fee.value + (quote.claimFee?.value ?? BigInt.zero);
+    }
+  }
+
+  String _choice(Iterable<String> ids) => (ids.toList()..sort()).join(',');
+
+  /// The VTXOs an exit can take that cost more to exit than they are worth, at the fee rate of the latest estimate. None before a first estimate.
+  Set<String> get _uneconomical {
+    final rate = _rate;
+    if (rate == null || widget.claimIds != null) return const {};
+    return {
+      for (final vtxo in arkExitCandidates(widget.snapshot))
+        if (vtxo.uneconomicalToExit(rate)) vtxo.id,
+    };
+  }
+
+  ArkExitEconomyData? _economy(List<ArkVtxo> eligible) {
+    if (widget.claimIds != null || _selectedOnly) return null;
+    final uneconomical = _uneconomical;
+    final leftOut = eligible.where((vtxo) => uneconomical.contains(vtxo.id));
+    final all = _totals[_choice(eligible.map((vtxo) => vtxo.id))];
+    final economical =
+        _totals[_choice(
+          eligible
+              .where((vtxo) => !uneconomical.contains(vtxo.id))
+              .map((vtxo) => vtxo.id),
+        )];
+    return ArkExitEconomyData(
+      only: _economicalOnly,
+      total: eligible.length,
+      leftOutCount: leftOut.length,
+      leftOutSats: leftOut.fold(
+        BigInt.zero,
+        (sum, vtxo) => sum + vtxo.amount.value,
+      ),
+      extraFeeSats: all != null && economical != null && all > economical
+          ? all - economical
+          : null,
+    );
   }
 
   /// The estimate for exactly the VTXOs now chosen on this account.
@@ -115,12 +173,20 @@ class _ArkExitRequestViewState extends State<ArkExitRequestView> {
         : null;
   }
 
-  List<String> get _ids =>
-      widget.claimIds ??
-      [
-        for (final vtxo in arkExitCandidates(widget.snapshot))
-          if (!_selectedOnly || _selected.contains(vtxo.id)) vtxo.id,
-      ];
+  List<String> get _ids {
+    final claim = widget.claimIds;
+    if (claim != null) return claim;
+    final leftOut = _economicalOnly && !_selectedOnly
+        ? _uneconomical
+        : const <String>{};
+    return [
+      for (final vtxo in arkExitCandidates(widget.snapshot))
+        if (_selectedOnly
+            ? _selected.contains(vtxo.id)
+            : !leftOut.contains(vtxo.id))
+          vtxo.id,
+    ];
+  }
 
   bool _current(ArkExitRequestView rendered, int revision) =>
       mounted &&
@@ -190,7 +256,9 @@ class _ArkExitRequestViewState extends State<ArkExitRequestView> {
       context,
       account: rendered.snapshot.account,
       ids: _ids,
-      allEligible: !_selectedOnly,
+      allEligible:
+          !_selectedOnly &&
+          _ids.length == arkExitCandidates(rendered.snapshot).length,
       estimate: estimate,
       quote: quote,
       secureBitcoinAddress: rendered.secureBitcoinAddress,
@@ -221,6 +289,9 @@ class _ArkExitRequestViewState extends State<ArkExitRequestView> {
     if (oldWidget.snapshot.account != widget.snapshot.account) {
       _destination = _maximum = '';
       _selectedOnly = false;
+      _economicalOnly = true;
+      _rate = null;
+      _totals.clear();
       _selected.clear();
       ++_revision;
     }
@@ -239,6 +310,7 @@ class _ArkExitRequestViewState extends State<ArkExitRequestView> {
     final tip = rendered.snapshot.stale ? null : rendered.snapshot.tipHeight;
     final quote = _estimated;
     final claimFee = quote?.claimFee;
+    final value = _value();
     final estimateState = _estimate?.state;
     return ArkExitRequestPage(
       data: ArkExitRequestData(
@@ -247,7 +319,7 @@ class _ArkExitRequestViewState extends State<ArkExitRequestView> {
         selectedOnly: _selectedOnly,
         consumed: _consumed,
         ids: ids,
-        valueSats: _value()?.value,
+        valueSats: value?.value,
         hidden: !arkAmountsVisible(context),
         destination: _destination,
         maximum: _maximum,
@@ -276,8 +348,13 @@ class _ArkExitRequestViewState extends State<ArkExitRequestView> {
                   broadcast: quote.fee.value,
                   claim: claimFee?.value,
                   net: quote.net.value,
+                  after:
+                      (value?.value ?? quote.amount.value) -
+                      quote.fee.value -
+                      (claimFee?.value ?? BigInt.zero),
                 ),
         ),
+        economy: _economy(eligible),
       ),
       onBack: () => Navigator.pop(context),
       onContinue: () => claim
@@ -285,6 +362,8 @@ class _ArkExitRequestViewState extends State<ArkExitRequestView> {
           : unawaited(_openStart(rendered, revision)),
       onSelectMode: (selected) =>
           _edit(rendered, revision, () => _selectedOnly = selected),
+      onEconomicalOnly: (only) =>
+          _edit(rendered, revision, () => _economicalOnly = only),
       onSelectAll: (selected) => _edit(rendered, revision, () {
         if (selected) {
           _selected.addAll(eligible.map((v) => v.id));

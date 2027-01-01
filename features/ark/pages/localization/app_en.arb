@@ -2298,5 +2298,72 @@
   "exitFactTransactionBroadcast": "Broadcast",
   "@exitFactTransactionBroadcast": {},
   "exitFactTransactionConfirmed": "Confirmed",
-  "@exitFactTransactionConfirmed": {}
+  "@exitFactTransactionConfirmed": {},
+  "arkExitEconomicalOnly": "Only economical VTXOs",
+  "@arkExitEconomicalOnly": {},
+  "arkExitEconomicalOnlyNote": "Leaves out VTXOs that cost more to exit than they’re worth.",
+  "@arkExitEconomicalOnlyNote": {},
+  "arkExitVtxosToExit": "VTXOs to exit",
+  "@arkExitVtxosToExit": {},
+  "arkExitCountOf": "{count} of {total}",
+  "@arkExitCountOf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "arkExitValue": "Value",
+  "@arkExitValue": {},
+  "arkExitLeftOut": "{count, plural, =1{1 VTXO left out: {amount}. It stays in your Ark wallet.} other{{count} VTXOs left out: {amount}. They stay in your Ark wallet.}}",
+  "@arkExitLeftOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "arkExitNoneEconomical": "None of your VTXOs is worth more than its exit fees. Turn off “Only economical VTXOs” to exit them anyway.",
+  "@arkExitNoneEconomical": {},
+  "arkExitUneconomicalTitle": "{count, plural, =1{1 VTXO costs more to exit than it’s worth} other{{count} VTXOs cost more to exit than they’re worth}}",
+  "@arkExitUneconomicalTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "arkExitUneconomicalBody": "{count, plural, =1{The {amount} VTXO adds about {fees} in fees.} other{These VTXOs are worth {amount} and add about {fees} in fees.}}",
+  "@arkExitUneconomicalBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "fees": {
+        "type": "String"
+      }
+    }
+  },
+  "arkExitUneconomicalWorth": "{count, plural, =1{It is worth {amount}.} other{Together they are worth {amount}.}}",
+  "@arkExitUneconomicalWorth": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "exitAfterAllFees": "Left after all fees",
+  "@exitAfterAllFees": {}
 }

@@ -29,6 +29,15 @@ String formatArkObservedSats(
   return withUnit ? formatArkSats(context, amount) : amount.value.toString();
 }
 
+/// An amount that may be below zero, with its sign.
+String formatArkSignedSats(BuildContext context, BigInt sats) =>
+    arkAmountsVisible(context)
+    ? bullSignedAmount(
+        formatArkSats(context, Sats(sats.abs())),
+        sats.isNegative ? BullAmountSign.debit : BullAmountSign.none,
+      )
+    : context.loc.hiddenAmount;
+
 String arkDetailsDebit(BuildContext context, Sats amount) =>
     arkAmountsVisible(context)
     ? bullSignedAmount(formatArkSats(context, amount), BullAmountSign.debit)

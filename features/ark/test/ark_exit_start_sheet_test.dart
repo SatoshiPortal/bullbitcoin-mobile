@@ -75,7 +75,7 @@ void main() {
             reason: amount,
           );
         }
-        if (hidden) expect(find.text('••••'), findsNWidgets(4));
+        if (hidden) expect(find.text('••••'), findsNWidgets(5));
       },
     );
   }

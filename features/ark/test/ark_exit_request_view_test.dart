@@ -14,6 +14,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullInputText,
         BullPickerRow,
         BullSegmented,
+        BullSwitch,
         SizedBox;
 import 'package:flutter/semantics.dart' show SemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
@@ -28,6 +29,7 @@ ArkSnapshot inventory({
   bool complete = true,
   List<ArkOperation> operations = const [],
   ArkExitStatus? exiting,
+  List<ArkVtxo> more = const [],
 }) => ArkSnapshot(
   account: account(),
   revision: 1,
@@ -53,6 +55,7 @@ ArkSnapshot inventory({
       expiryHeight: 200,
       state: ArkVtxoState.locked,
     ),
+    ...more,
   ],
   exitDetails: [
     ArkExit(
@@ -76,6 +79,9 @@ class ExitClient extends FakeArkClient {
 
   /// The confirmed fee reserve each quote observes; null observes none.
   int? reserve;
+
+  /// What each VTXO after the first adds to the broadcast fee.
+  int feePerMore = 0;
 
   ExitClient() {
     quoted = const Err(ArkUnavailableFailure());
@@ -112,7 +118,7 @@ class ExitClient extends FakeArkClient {
         configGeneration: 1,
         kind: ArkOperationKind.emergencyExit,
         amount: Sats.fromInt(amount),
-        fee: Sats.fromInt(300),
+        fee: Sats.fromInt(300 + feePerMore * (request.ids.length - 1)),
         net: Sats.fromInt(amount - 40),
         claimFee: Sats.fromInt(40),
         selectedIds: request.ids,
@@ -203,7 +209,81 @@ Future<void> fill(WidgetTester tester) async {
   await edit(tester, 'Maximum claim fee (sats)', '500');
 }
 
+/// Worth 1,000 sats and 2,500 to exit alone at the quoted 5 sat/vB.
+ArkVtxo costly() => ArkVtxo(
+  id: 'costly',
+  amount: Sats.fromInt(1000),
+  expiryHeight: 200,
+  state: ArkVtxoState.spendable,
+  exitWeight: 1000,
+);
+
 void main() {
+  testWidgets('a VTXO that costs more to exit than its worth is left out', (
+    tester,
+  ) async {
+    final client = ExitClient()..feePerMore = 200;
+    await tester.pumpWidget(
+      app(exitScreen(client, snapshot: inventory(more: [costly()]))),
+    );
+    await tester.pumpAndSettle();
+    // The first estimate gives the fee rate; the exit is then priced without it.
+    expect(client.requests.map((request) => request.ids), [
+      ['selected', 'costly'],
+      ['selected'],
+    ]);
+    expect(find.text('1 of 2'), findsOneWidget);
+    expect(
+      find.text('1 VTXO left out: 1,000 sats. It stays in your Ark wallet.'),
+      findsOneWidget,
+    );
+    expect(find.text('340 sats'), findsOneWidget);
+    expect(find.text('660 sats'), findsOneWidget);
+    await openSheet(tester);
+    expect(find.text('Selected · 1 VTXO'), findsOneWidget);
+  });
+
+  testWidgets('turning the switch off exits it too and says what it adds', (
+    tester,
+  ) async {
+    final client = ExitClient()..feePerMore = 200;
+    await tester.pumpWidget(
+      app(exitScreen(client, snapshot: inventory(more: [costly()]))),
+    );
+    await tester.pumpAndSettle();
+    final toggle = tester.widget<BullSwitch>(find.byType(BullSwitch));
+    expect(toggle.value, true);
+    toggle.onChanged?.call(false);
+    await tester.pumpAndSettle();
+    expect(client.requests.last.ids, ['selected', 'costly']);
+    expect(find.text('2 of 2'), findsOneWidget);
+    expect(
+      find.text('1 VTXO costs more to exit than it’s worth'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('The 1,000 sats VTXO adds about 200 sats in fees.'),
+      findsOneWidget,
+    );
+    await openSheet(tester);
+    expect(find.text('All eligible · 2 VTXOs'), findsOneWidget);
+  });
+
+  testWidgets('with nothing worth exiting the switch says how to go on', (
+    tester,
+  ) async {
+    final client = ExitClient();
+    final snapshot = inventory(
+      exiting: ArkExitStatus.pending,
+      more: [costly()],
+    );
+    await tester.pumpWidget(app(exitScreen(client, snapshot: snapshot)));
+    await tester.pumpAndSettle();
+    expect(find.text('0 of 1'), findsOneWidget);
+    expect(find.textContaining('Turn off “Only economical VTXOs”'), findsOne);
+    expect(review(tester).disabled, true);
+  });
+
   testWidgets('a VTXO already exiting is not offered again', (tester) async {
     final client = ExitClient();
     for (final exiting in [

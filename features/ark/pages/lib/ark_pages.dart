@@ -40,6 +40,7 @@ export 'src/ark_exit_details_page.dart' show ArkExitDetailsPage;
 export 'src/ark_exit_request_page.dart'
     show
         ArkExitChoiceData,
+        ArkExitEconomyData,
         ArkExitEstimateData,
         ArkExitRequestData,
         ArkExitRequestPage;

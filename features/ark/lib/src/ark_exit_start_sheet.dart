@@ -320,6 +320,15 @@ class _ArkExitStartSheetState extends State<ArkExitStartSheet> {
                           label: l10n.exitEstimatedToReceive,
                           value: formatArkObservedSats(context, shown.net),
                         ),
+                        (
+                          label: l10n.exitAfterAllFees,
+                          value: formatArkSignedSats(
+                            context,
+                            shown.amount.value -
+                                shown.fee.value -
+                                (shown.claimFee?.value ?? BigInt.zero),
+                          ),
+                        ),
                       ],
                     ),
                     const Gap(BullSpacing.md),

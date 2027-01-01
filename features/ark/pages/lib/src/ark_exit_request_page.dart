@@ -17,6 +17,9 @@ final class ArkExitRequestData {
   final List<ArkExitChoiceData> eligible;
   final ArkExitEstimateData fees;
 
+  /// The choice to leave out the VTXOs that cost more to exit than they are worth; null where it is not offered.
+  final ArkExitEconomyData? economy;
+
   const ArkExitRequestData({
     required this.claim,
     required this.ready,
@@ -29,6 +32,7 @@ final class ArkExitRequestData {
     required this.maximum,
     required this.eligible,
     required this.fees,
+    this.economy,
   });
 }
 
@@ -39,6 +43,7 @@ class ArkExitRequestPage extends StatelessWidget {
   final ValueChanged<bool> onSelectMode;
   final ValueChanged<bool> onSelectAll;
   final void Function(String, bool) onSelectVtxo;
+  final ValueChanged<bool>? onEconomicalOnly;
   final ValueChanged<String> onDestination;
   final ValueChanged<String> onMaximum;
 
@@ -50,6 +55,7 @@ class ArkExitRequestPage extends StatelessWidget {
     required this.onSelectMode,
     required this.onSelectAll,
     required this.onSelectVtxo,
+    this.onEconomicalOnly,
     required this.onDestination,
     required this.onMaximum,
   });
@@ -60,13 +66,18 @@ class ArkExitRequestPage extends StatelessWidget {
     final title = data.claim ? loc.arkExitClaimTitle : loc.arkNewEmergencyExit;
     final intro = data.claim ? loc.arkExitClaimBody : loc.arkExitChooseBody;
     final confirm = data.claim ? loc.arkExitReviewClaim : loc.arkExitReviewExit;
+    final economy = data.economy;
     final countLabel = data.claim
         ? loc.arkExitClaimCount
         : data.selectedOnly
         ? loc.arkExitSelected
+        : economy != null
+        ? loc.arkExitVtxosToExit
         : loc.arkExitAvailableVtxos;
     final valueLabel = data.selectedOnly
         ? loc.arkExitSelectedValue
+        : economy != null
+        ? loc.arkExitValue
         : loc.arkExitAvailableValue;
     return BullScaffold(
       backgroundColor: context.bull.background,
@@ -143,13 +154,18 @@ class ArkExitRequestPage extends StatelessWidget {
                 if (data.selectedOnly) ...[
                   _chooser(context, loc),
                   const Gap(BullSpacing.md),
+                ] else if (economy != null) ...[
+                  _economySwitch(context, loc, economy),
+                  const Gap(BullSpacing.md),
                 ],
               ],
               BullDetailsTable(
                 items: [
                   BullDetailsTableItem(
                     label: countLabel,
-                    displayValue: data.ids.length.toString(),
+                    displayValue: economy != null && !data.selectedOnly
+                        ? loc.arkExitCountOf(data.ids.length, economy.total)
+                        : data.ids.length.toString(),
                   ),
                   BullDetailsTableItem(
                     label: valueLabel,
@@ -214,6 +230,10 @@ class ArkExitRequestPage extends StatelessWidget {
                   ),
                 ]),
               ] else ...[
+                if (economy != null && economy.leftOutCount > 0) ...[
+                  const Gap(BullSpacing.md),
+                  _economyNotice(context, loc, economy),
+                ],
                 const Gap(BullSpacing.md),
                 _fees(context, loc),
               ],
@@ -221,6 +241,80 @@ class ArkExitRequestPage extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _economySwitch(
+    BuildContext context,
+    ArkLocalizations loc,
+    ArkExitEconomyData economy,
+  ) => Container(
+    padding: const EdgeInsets.symmetric(
+      horizontal: BullSpacing.md,
+      vertical: BullSpacing.sm,
+    ),
+    decoration: BoxDecoration(
+      color: context.bull.surface,
+      borderRadius: BorderRadius.circular(context.bullShapes.card),
+    ),
+    child: Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              BullText(
+                loc.arkExitEconomicalOnly,
+                role: BullTextRole.body,
+                fontWeight: FontWeight.w600,
+              ),
+              BullText(
+                loc.arkExitEconomicalOnlyNote,
+                role: BullTextRole.caption,
+                color: context.bull.textMuted,
+              ),
+            ],
+          ),
+        ),
+        const Gap(BullSpacing.sm),
+        BullSwitch(
+          value: economy.only,
+          semanticLabel: loc.arkExitEconomicalOnly,
+          onChanged: data.consumed ? null : onEconomicalOnly,
+        ),
+      ],
+    ),
+  );
+
+  /// Left out: said calmly. Included: a warning with what they add in fees, once both totals are known.
+  Widget _economyNotice(
+    BuildContext context,
+    ArkLocalizations loc,
+    ArkExitEconomyData economy,
+  ) {
+    final amount = arkObservedSatsText(
+      context,
+      economy.leftOutSats,
+      hidden: data.hidden,
+    );
+    if (economy.only) {
+      return BullNotice(
+        body: data.ids.isEmpty
+            ? loc.arkExitNoneEconomical
+            : loc.arkExitLeftOut(economy.leftOutCount, amount),
+      );
+    }
+    return BullNotice(
+      title: loc.arkExitUneconomicalTitle(economy.leftOutCount),
+      body: switch (economy.extraFeeSats) {
+        final extra? => loc.arkExitUneconomicalBody(
+          economy.leftOutCount,
+          amount,
+          arkObservedSatsText(context, extra, hidden: data.hidden),
+        ),
+        null => loc.arkExitUneconomicalWorth(economy.leftOutCount, amount),
+      },
+      tone: BullNoticeTone.warning,
     );
   }
 
@@ -427,6 +521,19 @@ class ArkExitRequestPage extends StatelessWidget {
                 hidden: data.hidden,
               ),
             ),
+            const Gap(BullSpacing.sm),
+            _FeeLine(
+              label: loc.exitAfterAllFees,
+              value: arkSignedSatsText(
+                context,
+                breakdown.after.abs(),
+                breakdown.after.isNegative
+                    ? BullAmountSign.debit
+                    : BullAmountSign.none,
+                hidden: data.hidden,
+              ),
+              strong: true,
+            ),
           ],
           const Gap(BullSpacing.xs),
           BullText(
@@ -458,7 +565,10 @@ final class ArkExitEstimateData {
   final bool loading;
   final BigInt? totalSats;
   final String? failure;
-  final ({BigInt broadcast, BigInt? claim, BigInt net})? breakdown;
+
+  /// `after` is the value less every fee, below zero when the exit costs more than it recovers.
+  final ({BigInt broadcast, BigInt? claim, BigInt net, BigInt after})?
+  breakdown;
 
   const ArkExitEstimateData({
     required this.loading,
@@ -468,12 +578,40 @@ final class ArkExitEstimateData {
   });
 }
 
+/// What leaving out the VTXOs that cost more to exit than they are worth changes.
+final class ArkExitEconomyData {
+  /// Whether they are left out.
+  final bool only;
+
+  /// The VTXOs an exit can take, those included.
+  final int total;
+  final int leftOutCount;
+  final BigInt leftOutSats;
+
+  /// What including them adds in fees; null until both totals are known.
+  final BigInt? extraFeeSats;
+
+  const ArkExitEconomyData({
+    required this.only,
+    required this.total,
+    required this.leftOutCount,
+    required this.leftOutSats,
+    required this.extraFeeSats,
+  });
+}
+
 class _FeeLine extends StatelessWidget {
   final String label;
   final String? note;
   final String value;
+  final bool strong;
 
-  const _FeeLine({required this.label, required this.value, this.note});
+  const _FeeLine({
+    required this.label,
+    required this.value,
+    this.note,
+    this.strong = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -487,14 +625,15 @@ class _FeeLine extends StatelessWidget {
               child: BullText(
                 label,
                 role: BullTextRole.body,
-                color: context.bull.textMuted,
+                fontWeight: strong ? FontWeight.w700 : null,
+                color: strong ? null : context.bull.textMuted,
               ),
             ),
             const Gap(BullSpacing.sm),
             BullText(
               value,
               role: BullTextRole.body,
-              fontWeight: FontWeight.w600,
+              fontWeight: strong ? FontWeight.w700 : FontWeight.w600,
             ),
           ],
         ),

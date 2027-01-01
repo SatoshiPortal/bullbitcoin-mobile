@@ -92,6 +92,7 @@ void main() {
               broadcast: BigInt.from(800),
               claim: BigInt.from(400),
               net: BigInt.from(198800),
+              after: BigInt.from(198000),
             ),
           ),
         ),
@@ -109,7 +110,7 @@ void main() {
     expect(find.textContaining('800'), findsNothing);
     expect(find.textContaining('400'), findsNothing);
     expect(find.textContaining('198,800'), findsNothing);
-    // The value, the total, the broadcast fee, the claim fee and the net.
-    expect(find.text('••••'), findsNWidgets(5));
+    // The value, the total, the broadcast fee, the claim fee, the net and what is left after all fees.
+    expect(find.text('••••'), findsNWidgets(6));
   });
 }
