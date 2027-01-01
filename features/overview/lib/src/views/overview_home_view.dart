@@ -47,6 +47,9 @@ class OverviewHomeView extends StatelessWidget {
 
   /// Supplied by the caller while an Ark emergency exit needs the user.
   final Widget? exitWarning;
+
+  /// Supplied by the caller for the Ark emergency exits under way.
+  final List<Widget> exitNotices;
   final Widget Function(int refresh, String arkScope) ark;
   final Widget bottomActions;
 
@@ -70,6 +73,7 @@ class OverviewHomeView extends StatelessWidget {
     required this.empty,
     required this.backupWarning,
     this.exitWarning,
+    this.exitNotices = const [],
     required this.ark,
     required this.bottomActions,
     required this.walletPickerCopy,
@@ -107,7 +111,8 @@ class OverviewHomeView extends StatelessWidget {
             swapServerUnreachable: state.swapServerUnreachable,
             loadFailure: state.loadFailure,
             copy: warningsCopy,
-            swaps: [
+            activity: [
+              ...exitNotices,
               for (final swap in state.ongoingSwaps)
                 HomeSwapNotice(key: ValueKey(swap.id), swap: swap),
             ],

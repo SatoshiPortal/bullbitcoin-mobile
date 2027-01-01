@@ -9,14 +9,20 @@ import 'package:primitives/primitives.dart';
 
 import '../ark_amount.dart';
 import '../ark_exit_animation_policy.dart';
+import '../ark_exit_facts.dart';
 import '../ark_exit_fees_sheet.dart';
 import '../domain/ark_display_data_port.dart';
 import '../domain/ark_exit_candidates.dart';
+import '../domain/ark_exit_groups.dart';
 import '../domain/ark_failure.dart';
+import '../presentation/ark_exit_l10n.dart';
 
 /// Observation and navigation only. Foreground reviews recheck spending rules.
 class ArkExitsView extends StatefulWidget {
   final ArkSnapshot snapshot;
+
+  /// The exit to open on, by its id in [arkExitGroups].
+  final String? initialExit;
   final VoidCallback onReviewExit;
   final VoidCallback? onRefresh;
   final VoidCallback? onSendOnChain;
@@ -29,6 +35,9 @@ class ArkExitsView extends StatefulWidget {
   /// The fees started exits wait for the user to accept; null when they do
   /// not wait for it.
   final ArkExitFees? feesToApprove;
+
+  /// What the exits under way were last seen to cost.
+  final ArkExitFees? fees;
 
   /// Accepts this total as the fees of the started exits.
   final Future<Result<void, ArkFailure>> Function(Sats total)? onApproveFees;
@@ -45,12 +54,14 @@ class ArkExitsView extends StatefulWidget {
   const ArkExitsView({
     super.key,
     required this.snapshot,
+    this.initialExit,
     required this.onReviewExit,
     this.onRefresh,
     this.onSendOnChain,
     this.displayData,
     this.waitingForFunds,
     this.feesToApprove,
+    this.fees,
     this.onApproveFees,
     this.stuck = false,
     this.unreached = false,
@@ -62,7 +73,7 @@ class ArkExitsView extends StatefulWidget {
 }
 
 class _ArkExitsViewState extends State<ArkExitsView> {
-  String? _selected;
+  late String? _selected = widget.initialExit;
 
   // Null until the preference is read: the details show meanwhile, so the
   // animation never flashes against a stored "off".
@@ -120,113 +131,10 @@ class _ArkExitsViewState extends State<ArkExitsView> {
 
   /// How many VTXOs each shown exit holds, by its id.
   Map<String, int> get _counts => {
-    for (final group in _groups) group.exit.id: group.count,
+    for (final group in _groups) group.exit.id: group.vtxos.length,
   };
 
-  List<({ArkExit exit, int count})> get _groups {
-    final starts = [
-      for (final op in widget.snapshot.operations)
-        if (op.kind == ArkOperationKind.emergencyExit &&
-            op.actualIds.isNotEmpty)
-          op,
-    ];
-    final members = <String, List<ArkExit>>{};
-    for (final exit in _vtxoExits) {
-      final start = starts.where((op) => op.actualIds.contains(exit.id));
-      final key = start.isEmpty ? exit.id : start.first.id;
-      (members[key] ??= []).add(exit);
-    }
-    return [
-      for (final MapEntry(:key, :value) in members.entries)
-        (
-          exit: value.length == 1 ? value.single : _combine(key, value),
-          count: value.length,
-        ),
-    ];
-  }
-
-  static const _progress = [
-    ArkExitStatus.unknown,
-    ArkExitStatus.pending,
-    ArkExitStatus.claimable,
-    ArkExitStatus.submitted,
-    ArkExitStatus.claimed,
-  ];
-
-  /// One exit of several VTXOs: as far along as its slowest member that can
-  /// still finish. A member that failed or vanished does not hold it back.
-  static ArkExit _combine(String id, List<ArkExit> exits) {
-    final live = exits.where((e) => _progress.contains(e.status)).toList();
-    final status = live.isEmpty
-        ? exits.first.status
-        : live
-              .map((e) => e.status)
-              .reduce(
-                (a, b) => _progress.indexOf(a) <= _progress.indexOf(b) ? a : b,
-              );
-    final heights = [for (final e in live) e.claimableHeight];
-    return ArkExit(
-      id: id,
-      amount: Sats(exits.fold(BigInt.zero, (sum, e) => sum + e.amount.value)),
-      status: status,
-      // Claimable when the last of them is; unknown while any is unrolling.
-      claimableHeight: heights.isEmpty || heights.contains(null)
-          ? null
-          : heights.nonNulls.reduce((a, b) => a > b ? a : b),
-      claimTxid: exits.map((e) => e.claimTxid).nonNulls.firstOrNull,
-    );
-  }
-
-  /// Each VTXO's exit as the user should read it. A claimable one whose
-  /// claim the app already sent is Claiming, before Bark sees it confirm.
-  List<ArkExit> get _vtxoExits => [
-    for (final exit in widget.snapshot.exitDetails)
-      if (exit.status == ArkExitStatus.claimable &&
-          widget.snapshot.operations.any(
-            (op) =>
-                op.kind == ArkOperationKind.claim &&
-                (op.status == ArkOperationStatus.admitted ||
-                    op.status == ArkOperationStatus.pending ||
-                    op.status == ArkOperationStatus.succeeded) &&
-                op.actualIds.contains(exit.id),
-          ))
-        ArkExit(
-          id: exit.id,
-          amount: exit.amount,
-          status: ArkExitStatus.submitted,
-          claimableHeight: exit.claimableHeight,
-          claimTxid: exit.claimTxid,
-        )
-      else
-        exit,
-    ..._claimed,
-  ];
-
-  /// Exits that finished: Bark forgets an exit once it is claimed, but the
-  /// app keeps each claim it made, so they stay listed as history.
-  List<ArkExit> get _claimed {
-    final snapshot = widget.snapshot;
-    final live = {for (final exit in snapshot.exitDetails) exit.id};
-    return [
-      for (final op in snapshot.operations.reversed)
-        if (op.kind == ArkOperationKind.claim &&
-            op.status == ArkOperationStatus.succeeded)
-          if (op.claimRecovery case final recovery?)
-            for (final id in op.actualIds)
-              if (!live.contains(id))
-                ArkExit(
-                  id: id,
-                  amount: switch (snapshot.vtxos.where((v) => v.id == id)) {
-                    final found when found.isNotEmpty => found.first.amount,
-                    // Only the claim's own total is known for this VTXO.
-                    _ when op.actualIds.length == 1 => recovery.net,
-                    _ => Sats.zero,
-                  },
-                  status: ArkExitStatus.claimed,
-                  claimTxid: recovery.txid,
-                ),
-    ];
-  }
+  List<ArkExitGroup> get _groups => arkExitGroups(widget.snapshot);
 
   void _details(ArkAccountId account, String id) {
     if (!mounted ||
@@ -373,31 +281,32 @@ class _ArkExitsViewState extends State<ArkExitsView> {
 
   Widget _status(BuildContext context, ArkExit exit, BullPaymentPhase phase) {
     final l10n = arkLocalizationsOf(context);
-    final label = arkExitStatusLabel(l10n, exit.status);
+    final left = _delayBlocksLeft(exit);
+    final now = arkExitNow(
+      l10n,
+      exit,
+      delayBlocksLeft: left,
+      hold: _hold,
+      missing: widget.waitingForFunds,
+      formatSats: (sats) => formatArkObservedSats(context, sats),
+    );
     return BullPaymentTransition(
       network: BullPaymentNetwork.arkExit,
       phase: phase,
       progress: arkExitAnimationProgress(
         exit,
-        steps: [
-          l10n.exitProgressUnrolling,
-          l10n.exitStepDelay,
-          l10n.exitStatusClaimable,
-          l10n.exitProgressClaimBroadcast,
-          l10n.exitProgressConfirmed,
-        ],
+        delayBlocksLeft: left,
+        steps: arkExitSteps(l10n, exit, delayBlocksLeft: left),
       ),
-      status: phase == BullPaymentPhase.success
-          ? l10n.exitProgressConfirmed
-          : label,
-      statusTag: label,
+      status: now?.title ?? arkExitStatusLabel(l10n, exit.status),
+      statusLine: now?.line,
       useStatusCaption: true,
       // Claimed VTXOs without individual observations contribute no known value.
       amount: exit.amount == Sats.zero
           ? null
           : BullAmount.statusHero(
               magnitude: exit.amount,
-              sign: BullAmountSign.debit,
+              sign: BullAmountSign.none,
               fiatEquivalent: arkFiatText(
                 context,
                 exit.amount,
@@ -405,10 +314,7 @@ class _ArkExitsViewState extends State<ArkExitsView> {
                 approximate: true,
               ),
             ),
-      explanation: _steps(context, exit)
-          ?.where((step) => step.state == ArkExitStepState.current)
-          .firstOrNull
-          ?.detail,
+      explanation: now?.text,
       onBack: _closeDetails,
       onDone: () {},
     );
@@ -472,6 +378,20 @@ class _ArkExitsViewState extends State<ArkExitsView> {
       feesTooHigh: widget.feesToApprove != null,
       stuck: widget.stuck,
       offerStatus: offerStatus,
+      facts: arkExitFacts(
+        context,
+        snapshot: widget.snapshot,
+        group: _groups.firstWhere((group) => group.exit.id == exit.id),
+        // These are totals over every exit under way.
+        fees:
+            _groups
+                    .where((g) => g.exit.status == ArkExitStatus.pending)
+                    .length ==
+                1
+            ? widget.fees
+            : null,
+        delayBlocksLeft: delayBlocksLeft,
+      ),
       onStatus: offerStatus ? () => setState(() => _showDetails = false) : null,
       onBack: _closeDetails,
       onRefresh: widget.onRefresh == null
@@ -492,13 +412,13 @@ class _ArkExitsViewState extends State<ArkExitsView> {
         : null;
   }
 
-  List<ArkExitStep>? _steps(BuildContext context, ArkExit exit) =>
-      arkExitStepsFor(
-        arkLocalizationsOf(context),
-        status: _displayStatus(exit.status),
-        hasClaimableHeight: exit.claimableHeight != null,
-        delayBlocksLeft: _delayBlocksLeft(exit),
-      );
+  ArkExitHold? get _hold => widget.feesToApprove != null
+      ? ArkExitHold.fees
+      : widget.waitingForFunds != null
+      ? ArkExitHold.funds
+      : widget.stuck
+      ? ArkExitHold.stuck
+      : null;
 }
 
 String arkExitStatusLabel(ArkLocalizations l10n, ArkExitStatus status) =>

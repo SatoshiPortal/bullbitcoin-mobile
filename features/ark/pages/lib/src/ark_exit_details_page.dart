@@ -2,10 +2,11 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart' show SliverToBoxAdapter;
 import 'package:primitives/primitives.dart' show BitcoinUnit;
 
+import 'package:transactions_pages/transactions_pages.dart';
+
 import 'ark_amount_text.dart';
 import 'ark_exit_steps.dart';
 import 'ark_l10n.dart' show arkLocalizationsOf;
-import 'ark_review_facts.dart';
 
 /// The facts surface for an observed exit, separate from its animated status.
 class ArkExitDetailsPage extends StatefulWidget {
@@ -21,6 +22,9 @@ class ArkExitDetailsPage extends StatefulWidget {
   final bool feesTooHigh;
   final bool stuck;
   final bool offerStatus;
+
+  /// The facts of the exit, as the app's other transaction details list theirs.
+  final List<TransactionDetailsRowItem> facts;
   final VoidCallback? onStatus;
   final VoidCallback onBack;
   final Future<void> Function()? onRefresh;
@@ -39,6 +43,7 @@ class ArkExitDetailsPage extends StatefulWidget {
     this.feesTooHigh = false,
     this.stuck = false,
     this.offerStatus = false,
+    this.facts = const [],
     this.onStatus,
     required this.onBack,
     required this.onRefresh,
@@ -89,7 +94,8 @@ class _ArkExitDetailsPageState extends State<ArkExitDetailsPage> {
         : null;
     final explanations = [
       if (allSteps != null && widget.offerStatus) allSteps.first.detail,
-      ?current,
+      // The status screen already says what the exit is doing.
+      if (!widget.offerStatus) ?current,
       if (failed) loc.arkExitDetailFailed,
       if (widget.status == ArkExitDisplayStatus.unknown)
         loc.arkExitDetailUnknown,
@@ -106,38 +112,24 @@ class _ArkExitDetailsPageState extends State<ArkExitDetailsPage> {
     ];
     final explanation = explanations.isEmpty ? null : explanations.join('\n\n');
     final rows = [
-      if (widget.claimTxid case final txid? when txid.isNotEmpty)
-        BullDetailsTableItem(
-          label: loc.arkClaimTxid,
-          mutedLabel: true,
-          displayWidget: BullTextLink(
-            text: bullShortIdentifier(txid),
-            textAlign: TextAlign.end,
-            copyValue: txid,
-            copiedMessage: loc.arkCopied,
-            onLongPressHint: loc.arkCopy,
-            onTap: () => BullBottomSheet.show<void>(
-              context: context,
-              child: BullIdentifierSheet(
-                title: loc.arkClaimTxid,
-                value: txid,
-                copyLabel: loc.arkCopy,
-                copiedMessage: loc.arkCopied,
-                splitTransactionId: true,
-              ),
-            ),
-          ),
-        ),
       if (widget.status != ArkExitDisplayStatus.unknown)
-        ArkReviewRow(
-          label: loc.arkMovementStatus,
+        TransactionDetailsTextRow(
+          label: TransactionDetailsLabel.text(loc.arkMovementStatus),
           value: arkExitDisplayStatusLabel(loc, widget.status),
+        ),
+      ...widget.facts,
+      if (widget.claimTxid case final txid? when txid.isNotEmpty)
+        TransactionDetailsIdentifierRow(
+          label: TransactionDetailsLabel.text(loc.arkClaimTxid),
+          value: txid,
+          transactionId: true,
+          onShare: () => shareTransactionIdentifier(context, txid),
         ),
     ];
     final details = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        BullDetailsTable(framed: false, items: rows),
+        TransactionDetailsRowsList(items: rows),
         if (explanation case final text?) ...[
           const Gap(BullSpacing.md),
           BullNotice(

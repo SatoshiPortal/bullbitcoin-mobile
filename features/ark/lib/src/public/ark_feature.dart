@@ -750,9 +750,14 @@ class _ArkViewState extends State<_ArkView> {
     ArkExitFunding? funding,
   ) => ArkExitsView(
     snapshot: snapshot,
+    initialExit: switch (widget.entry) {
+      ArkExitsEntry(:final exit) => exit,
+      _ => null,
+    },
     displayData: _displayData(snapshot),
     waitingForFunds: funding?.needed,
     feesToApprove: funding?.toApprove,
+    fees: funding?.fees,
     onApproveFees: (total) async {
       final approved = await waitWhileArkBusy(
         () =>

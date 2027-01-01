@@ -2,7 +2,7 @@ import 'dart:io' show File;
 
 import 'package:background_tasks/background_tasks.dart';
 import 'package:transactions/transactions.dart' show Transactions;
-import 'package:bull_ark/ark_ui.dart' show ArkNavigation;
+import 'package:bull_ark/ark_ui.dart' show ArkNavigation, ArkOtherActivity;
 import 'package:bull_ark/bull_ark.dart' show ArkTransferFacade;
 import 'package:bull_ui/bull_ui.dart' show BullIdentifierShare;
 import 'package:sync/setup.dart'
@@ -672,6 +672,10 @@ class AppLocator {
               AddressViewer(address, style: style, color: color),
           orderSwapUnderReview: (orderSwap) =>
               OrderSwapUnderReviewCard(orderSwap: orderSwap),
+          otherActivity: (builder) => ArkOtherActivity(
+            host: locator.maybeGet<ArkForegroundHost>(),
+            builder: builder,
+          ),
         ),
         scope: (child) => ActiveNetworkScope(child: child),
       ),

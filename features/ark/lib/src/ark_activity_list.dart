@@ -3,6 +3,7 @@ import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 
 import 'ark_amount.dart';
+import 'domain/ark_exit_groups.dart';
 import 'domain/ark_movement_direction.dart';
 import 'views/ark_movement_details_view.dart';
 
@@ -18,10 +19,14 @@ class ArkActivityList extends StatelessWidget {
   /// Refreshes Ark and returns the movement with this id as it is now.
   final Future<ArkMovement?> Function(String id)? onRefresh;
 
+  /// Opens an emergency exit, by its id in [arkExitGroups].
+  final void Function(String exit)? onOpenExit;
+
   ArkActivityList({
     super.key,
     required List<ArkMovement> movements,
     this.onRefresh,
+    this.onOpenExit,
   })
     // A Board left before funding moved nothing, so it is not activity.
     : movements = movements.where((m) => !m.isUnfundedBoard).toList();
@@ -63,17 +68,22 @@ class ArkActivityList extends StatelessWidget {
             ),
         ],
       ),
-      onOpen: (index) => Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => ArkMovementDetailsView(
-            movement: movements[index],
-            onRefresh: switch (onRefresh) {
-              final refresh? => () => refresh(movements[index].id),
-              null => null,
-            },
+      onOpen: (index) {
+        final exit = arkExitOf(movements[index]);
+        final openExit = onOpenExit;
+        if (exit != null && openExit != null) return openExit(exit);
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => ArkMovementDetailsView(
+              movement: movements[index],
+              onRefresh: switch (onRefresh) {
+                final refresh? => () => refresh(movements[index].id),
+                null => null,
+              },
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

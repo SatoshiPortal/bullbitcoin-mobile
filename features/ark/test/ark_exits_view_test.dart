@@ -14,6 +14,7 @@ import 'package:bull_ui/bull_ui.dart'
         BullPaymentTransition,
         BullPullableBody,
         BullRefreshIndicator,
+        BullTextLink,
         SizedBox,
         ValueKey,
         VoidCallback,
@@ -356,18 +357,13 @@ void main() {
     expect(h.untouched, true);
     await openDetail(tester);
     expect(find.text('−1,234'), findsOneWidget);
-    expect(
-      items(tester).where((i) => i.label == 'Claim transaction'),
-      hasLength(1),
-    );
+    expect(find.text('Claim transaction'), findsOneWidget);
     expect(find.text('Ready to claim'), findsWidgets);
-    await tester.tap(find.text('observed-txid'));
-    await tester.pumpAndSettle();
     expect(
       tester
-          .widget<BullIdentifierSheet>(find.byType(BullIdentifierSheet))
-          .value,
-      'observed-txid',
+          .widgetList<BullTextLink>(find.byType(BullTextLink))
+          .map((link) => link.copyValue),
+      contains('observed-txid'),
     );
     expect(h.untouched, true);
   });
@@ -783,15 +779,15 @@ void main() {
           expect(transition.phase, BullPaymentPhase.success);
           expect(transition.fiat, isNull);
           expect(
-            find.descendant(of: scene, matching: find.text('−0')),
+            find.descendant(of: scene, matching: find.text('0')),
             findsNothing,
           );
           expect(
-            find.descendant(of: scene, matching: find.text('−1,900')),
+            find.descendant(of: scene, matching: find.text('1,900')),
             findsNothing,
           );
           expect(
-            find.descendant(of: scene, matching: find.text('−2,000')),
+            find.descendant(of: scene, matching: find.text('2,000')),
             amountsKnown ? findsOneWidget : findsNothing,
           );
           expect(

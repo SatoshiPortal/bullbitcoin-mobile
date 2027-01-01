@@ -5,6 +5,7 @@ import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 
 import '../ark_activity_list.dart';
+import '../public/ark_navigation.dart';
 import '../ark_amount.dart';
 import '../ark_attention_message.dart';
 import '../domain/ark_display_data_port.dart';
@@ -159,6 +160,8 @@ class _ArkAccountViewState extends State<ArkAccountView> {
           : ArkActivityList(
               movements: snapshot.shownMovements,
               onRefresh: (id) => _refreshMovement(owner, account, id),
+              onOpenExit: (exit) =>
+                  ArkNavigation.exits(context, account, exit: exit),
             ),
       onBack: () => Navigator.pop(context),
       onSend: () => _open(owner, account, _AccountAction.send),

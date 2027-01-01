@@ -10,6 +10,9 @@ final class ArkExitFunding {
   ArkExitFees? _toApprove;
   int _failures = 0;
 
+  /// What the exits under way were last seen to cost; null until the app checked them.
+  ArkExitFees? fees;
+
   /// Missing from Secure Bitcoin for the exits to continue; null when
   /// nothing is missing.
   Sats? get needed => _needed;

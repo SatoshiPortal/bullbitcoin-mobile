@@ -15,13 +15,13 @@ typedef HomeNetworkWarning = ({
 });
 
 /// Home's notices, one at a time and swipeable, in priority order: an
-/// emergency exit that needs the user, service errors, swaps in progress, then the backup reminder.
+/// emergency exit that needs the user, service errors, exits and swaps in progress, then the backup reminder.
 class HomeWarningCarousel extends StatelessWidget {
   final Widget? exit;
   final List<HomeNetworkWarning> network;
   final HomeWarningCopy? swap;
   final HomeWarningCopy? load;
-  final List<Widget> swaps;
+  final List<Widget> activity;
   final Widget? backup;
   final ValueChanged<HomeWarningDestination> onOpen;
 
@@ -31,7 +31,7 @@ class HomeWarningCarousel extends StatelessWidget {
     required this.network,
     required this.swap,
     required this.load,
-    this.swaps = const [],
+    this.activity = const [],
     required this.backup,
     required this.onOpen,
   });
@@ -71,7 +71,7 @@ class HomeWarningCarousel extends StatelessWidget {
       if (swap case final warning?)
         _card(context, warning, HomeWarningDestination.swap),
       if (load case final warning?) _card(context, warning),
-      for (final notice in swaps) _sized(notice),
+      for (final notice in activity) _sized(notice),
       if (backup case final card?) _sized(card),
     ];
     if (cards.isEmpty) return const SizedBox.shrink();

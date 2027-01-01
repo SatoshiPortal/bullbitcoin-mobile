@@ -34,6 +34,7 @@ final class PayArkExitFeesUsecase {
     ArkAccountId account,
     ArkExitFees fees,
   ) async {
+    _funding.fees = fees;
     if (fees.due.isEmpty) {
       _funding.proceeds();
       return const Ok(null);

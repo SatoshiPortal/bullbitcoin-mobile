@@ -25,7 +25,9 @@ class OverviewHomeWarnings extends StatelessWidget {
   final bool swapServerUnreachable;
   final OverviewLoadFailure? loadFailure;
   final HomeWarningsCopy copy;
-  final List<Widget> swaps;
+
+  /// What is in progress: emergency exits, then swaps.
+  final List<Widget> activity;
   final Widget? backup;
   final Widget? exit;
   final ValueChanged<HomeWarningDestination> onOpen;
@@ -36,7 +38,7 @@ class OverviewHomeWarnings extends StatelessWidget {
     required this.swapServerUnreachable,
     required this.loadFailure,
     required this.copy,
-    this.swaps = const [],
+    this.activity = const [],
     required this.backup,
     this.exit,
     required this.onOpen,
@@ -67,7 +69,7 @@ class OverviewHomeWarnings extends StatelessWidget {
       ],
       swap: swapServerUnreachable ? copy.swap : null,
       load: _loadWarning(context, failure),
-      swaps: swaps,
+      activity: activity,
       backup: backup,
       onOpen: onOpen,
     );

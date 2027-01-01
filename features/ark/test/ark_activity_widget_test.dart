@@ -100,10 +100,12 @@ String? value(List<Fact> row, String label) =>
 Future<List<List<Fact>>> details(
   WidgetTester tester, {
   Future<void> Function(int index)? inspect,
+  int? skip,
 }) async {
   final result = <List<Fact>>[];
   final count = find.byType(ArkActivityTile).evaluate().length;
   for (var i = 0; i < count; i++) {
+    if (i == skip) continue;
     final tile = find.byType(ArkActivityTile).at(i);
     await tester.ensureVisible(tile);
     await tester.tap(tile);
@@ -433,8 +435,12 @@ void main() {
       // Unsettled movements stay on their day; only the row says Pending.
       expect(find.text('NOVEMBER 16'), findsOneWidget);
       expect(find.text('DATE UNAVAILABLE'), findsOneWidget);
+      // An exit opens its own page instead.
+      const exit = 3;
+      expect(data[exit].kind, ArkMovementKind.exit);
       final actual = await details(
         tester,
+        skip: exit,
         inspect: (i) async {
           final hero = tester.widget<BullAmountHero>(
             find.byType(BullAmountHero),
@@ -460,6 +466,7 @@ void main() {
           }
         },
       );
+      data.removeAt(exit);
       expect(actual, hasLength(data.length));
       for (var i = 0; i < data.length; i++) {
         final row = actual[i];
@@ -474,7 +481,12 @@ void main() {
         final feeShown =
             board || (!incoming && data[i].kind != ArkMovementKind.exit);
         expect(row.any((item) => item.label == 'Fees'), feeShown);
-        if (feeShown) expect(value(row, 'Fees'), '${board ? '−' : ''}1$i sats');
+        if (feeShown) {
+          expect(
+            value(row, 'Fees'),
+            '${board ? '−' : ''}${data[i].fee!.value} sats',
+          );
+        }
         if (board) expect(value(row, 'From wallet'), 'Secure Bitcoin');
         expect(value(row, incoming ? 'To wallet' : 'From wallet'), 'Ark');
         final txid = row.where((item) => item.label == 'Transaction ID');

@@ -5,13 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 
 void main() {
-  const steps = [
-    'Unrolling',
-    'Delay',
-    'Ready to claim',
-    'Broadcast',
-    'Confirmed',
-  ];
+  const steps = ['Started', 'Exit transactions', 'Exit delay', 'Claim'];
   ArkExit exit(ArkExitStatus status, {int? height, String? txid}) => ArkExit(
     id: 'exit',
     amount: Sats.fromInt(1234),
@@ -42,9 +36,9 @@ void main() {
   test('each observed exit status is one progress status', () {
     expect(progress(ArkExitStatus.unknown), isNull);
     expect(progress(ArkExitStatus.none), isNull);
-    expect(progress(ArkExitStatus.pending)?.completed, 0);
-    expect(progress(ArkExitStatus.pending, height: 100)?.completed, 1);
-    expect(progress(ArkExitStatus.claimable, height: 100)?.completed, 2);
+    expect(progress(ArkExitStatus.pending)?.completed, 1);
+    expect(progress(ArkExitStatus.pending, height: 100)?.completed, 2);
+    expect(progress(ArkExitStatus.claimable, height: 100)?.completed, 3);
     final submitted = progress(ArkExitStatus.submitted, height: 100);
     expect(submitted?.completed, 3);
     expect(submitted?.currentState, BullPaymentStepState.broadcast);
@@ -66,8 +60,44 @@ void main() {
     expect(progress(ArkExitStatus.failed, height: 100)?.failedAt, 2);
     expect(
       progress(ArkExitStatus.failed, height: 100, txid: 'claim')?.failedAt,
-      4,
+      3,
     );
     expect(progress(ArkExitStatus.failed)?.completed, 1);
+  });
+
+  test('the fraction is what was observed of the current stage', () {
+    ArkExitTransaction transaction(int i, ArkExitTransactionStatus status) =>
+        ArkExitTransaction(txid: '$i' * 64, status: status);
+    final unrolling = ArkExit(
+      id: 'exit',
+      amount: Sats.fromInt(1),
+      status: ArkExitStatus.pending,
+      delayBlocks: 144,
+      transactions: [
+        transaction(1, ArkExitTransactionStatus.confirmed),
+        transaction(2, ArkExitTransactionStatus.broadcast),
+        transaction(3, ArkExitTransactionStatus.waiting),
+        transaction(4, ArkExitTransactionStatus.waiting),
+      ],
+    );
+    expect(
+      arkExitAnimationProgress(unrolling, steps: steps)?.currentFraction,
+      0.25,
+    );
+    final waiting = ArkExit(
+      id: 'exit',
+      amount: Sats.fromInt(1),
+      status: ArkExitStatus.pending,
+      claimableHeight: 200,
+      delayBlocks: 144,
+    );
+    expect(
+      arkExitAnimationProgress(
+        waiting,
+        steps: steps,
+        delayBlocksLeft: 36,
+      )?.currentFraction,
+      0.75,
+    );
   });
 }

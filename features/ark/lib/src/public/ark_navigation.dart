@@ -19,7 +19,10 @@ final class ArkAccountEntry {
 /// Opens the emergency exits of [account], read-only like [ArkAccountEntry].
 final class ArkExitsEntry {
   final ArkAccountId account;
-  const ArkExitsEntry(this.account);
+
+  /// The exit to open on; null opens the list.
+  final String? exit;
+  const ArkExitsEntry(this.account, {this.exit});
 }
 
 /// Explicit Ark entry. General Receive and payment-route preferences are not
@@ -73,8 +76,11 @@ abstract final class ArkNavigation {
 
   static void account(BuildContext context, ArkAccountId account) =>
       context.push('/ark/account', extra: ArkAccountEntry(account));
-  static void exits(BuildContext context, ArkAccountId account) =>
-      context.push('/ark/exits', extra: ArkExitsEntry(account));
+  static void exits(
+    BuildContext context,
+    ArkAccountId account, {
+    String? exit,
+  }) => context.push('/ark/exits', extra: ArkExitsEntry(account, exit: exit));
   static void reviewClaimRecovery(
     BuildContext context,
     ArkAccountId account,

@@ -1,7 +1,7 @@
 import 'package:backups/backups.dart';
 import 'package:bitcoin_price/bitcoin_price.dart';
 import 'package:bull_ark/ark_foreground_setup.dart';
-import 'package:bull_ark/ark_ui.dart' show ArkHomeCard, ArkHomeExitAttention;
+import 'package:bull_ark/ark_ui.dart' show ArkHomeCard, ArkHomeExits;
 import 'package:overview_pages/overview_pages.dart'
     show HomeWarningDestination, WalletLiquidDisclosure;
 import 'package:shortcuts/shortcuts.dart';
@@ -45,9 +45,9 @@ abstract final class OverviewRouter {
     path: WalletRoute.walletHome.path,
     pageBuilder: (context, state) => NoTransitionPage(
       key: state.pageKey,
-      child: ArkHomeExitAttention(
+      child: ArkHomeExits(
         host: arkHost,
-        builder: (context, exitWarning) {
+        builder: (context, exitWarning, exitNotices) {
           final home = locator<OverviewHomeController>();
           return OverviewHomeView(
             controller: home,
@@ -88,6 +88,7 @@ abstract final class OverviewRouter {
               onTap: () => BackupsNavigation.start(context),
             ),
             exitWarning: exitWarning,
+            exitNotices: exitNotices,
             walletPickerCopy: _pickerCopy(context),
             warningsCopy: _warningsCopy(context),
             onOpenWallet: (selection) => context.pushNamed(

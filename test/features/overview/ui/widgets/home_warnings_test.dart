@@ -42,7 +42,7 @@ Future<void> _pump(
   List<WalletWarning> network = const [],
   OverviewLoadFailure? failure,
   bool swapDown = false,
-  List<Widget> swaps = const [],
+  List<Widget> activity = const [],
   Widget? exit,
   VoidCallback? onBackup,
   ValueChanged<HomeWarningDestination>? onOpen,
@@ -59,7 +59,7 @@ Future<void> _pump(
             swapServerUnreachable: swapDown,
             loadFailure: failure,
             copy: _copy(context),
-            swaps: swaps,
+            activity: activity,
             exit: exit,
             backup: onBackup == null
                 ? null
@@ -264,7 +264,7 @@ void main() {
     await _pump(
       tester,
       network: [_bitcoinDown],
-      swaps: const [Text('swap one'), Text('swap two')],
+      activity: const [Text('swap one'), Text('swap two')],
       onBackup: () {},
     );
 
