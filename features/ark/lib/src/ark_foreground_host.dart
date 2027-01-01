@@ -306,6 +306,15 @@ final class ArkForegroundHost {
     };
   }
 
+  /// What [homeObservation] last read of the runtime that is still open, so a page that opens does not start from nothing.
+  ArkSnapshot? get lastHomeObservation => switch (_homeSeen) {
+    (final runtime, final snapshot)
+        when identical(runtime, _runtime) && isAvailable && !_closed =>
+      snapshot,
+    _ => null,
+  };
+  (ArkForegroundRuntime, ArkSnapshot)? _homeSeen;
+
   /// Read only an already-open account. Home never initializes a runtime.
   Future<ArkSnapshot?> homeObservation() async {
     final runtime = _runtime;
@@ -320,10 +329,12 @@ final class ArkForegroundHost {
     if (!live() || !await runtime.isCurrent() || !live()) return null;
     // An out-of-date observation of this account is still its balance, as
     // other wallets show theirs while they sync; the card marks it so.
-    return switch (result) {
+    final seen = switch (result) {
       Ok(:final value) when value.account == runtime.account => value,
       _ => null,
     };
+    _homeSeen = seen == null ? null : (runtime, seen);
+    return seen;
   }
 
   static const _homeBalanceKey = 'ark_home_balance';

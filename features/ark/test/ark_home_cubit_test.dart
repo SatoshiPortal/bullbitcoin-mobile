@@ -62,6 +62,19 @@ void main() {
     },
   );
 
+  test('home opens with what it last saw while it reads again', () async {
+    final seen = observation('seen', 21);
+    final reply = Completer<ArkSnapshot?>();
+    final cubit = ArkHomeCubit(() => reply.future, seen: seen);
+    final loading = cubit.load(keep: true);
+    expect(cubit.state, same(seen));
+    final next = observation('next', 42);
+    reply.complete(next);
+    await loading;
+    expect(cubit.state, same(next));
+    await cubit.close();
+  });
+
   test(
     'a refresh of the same account keeps its balance until it is read',
     () async {

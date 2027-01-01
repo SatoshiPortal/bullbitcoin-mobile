@@ -4,7 +4,9 @@ import 'package:bloc/bloc.dart';
 final class ArkHomeCubit extends Cubit<ArkSnapshot?> {
   final Future<ArkSnapshot?> Function() _read;
   int _generation = 0;
-  ArkHomeCubit(this._read) : super(null);
+
+  /// Starts from [seen], what home last observed of the same open account.
+  ArkHomeCubit(this._read, {ArkSnapshot? seen}) : super(seen);
 
   /// Reads home's observation again. By default the previous one is
   /// cleared first, so another account's balance is never shown meanwhile.

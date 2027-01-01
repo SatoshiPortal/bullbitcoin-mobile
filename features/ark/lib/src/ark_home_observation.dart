@@ -26,7 +26,8 @@ class _ArkHomeObservationState extends State<ArkHomeObservation> {
   late StreamSubscription<void> _changes;
 
   void _listen() {
-    final owner = ArkHomeCubit(widget.host.homeObservation);
+    final seen = widget.host.lastHomeObservation;
+    final owner = ArkHomeCubit(widget.host.homeObservation, seen: seen);
     _owner = owner;
     _states = owner.stream.listen((_) {
       if (mounted) setState(() {});
@@ -34,7 +35,7 @@ class _ArkHomeObservationState extends State<ArkHomeObservation> {
     _changes = widget.host.homeChanges.listen(
       (_) => unawaited(owner.load(keep: true)),
     );
-    unawaited(owner.load());
+    unawaited(owner.load(keep: seen != null));
   }
 
   void _stop() {
