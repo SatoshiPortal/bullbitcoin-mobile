@@ -602,6 +602,24 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     });
 
+    testWidgets('waits while Ark is busy, without calling it unavailable', (
+      tester,
+    ) async {
+      final f = Fixture();
+      f.preferences.enabled = true;
+      f.client.nextRoundStart = const Err(ArkWriterBusyFailure());
+      addTearDown(f.cubit.close);
+      await tester.pumpWidget(f.app());
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Unavailable'), findsNothing);
+      f.client.nextRoundStart = Ok(f.clock.add(const Duration(minutes: 3)));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+      expect(find.text('in 3 min.'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
     testWidgets('while off, never asks the server', (tester) async {
       final f = Fixture();
       addTearDown(f.cubit.close);
