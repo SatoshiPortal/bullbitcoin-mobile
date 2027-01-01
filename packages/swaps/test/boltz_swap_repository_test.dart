@@ -1089,25 +1089,39 @@ void main() {
         );
       });
 
-      void broadcasts({bool refuseLockup = false}) =>
-          when(
-            () => boltz.broadcastLbtcLnSwap(
-              swapId: any(named: 'swapId'),
-              signedTxHex: any(named: 'signedTxHex'),
-              broadcastViaBoltz: any(named: 'broadcastViaBoltz'),
-              electrum: any(named: 'electrum'),
-            ),
-          ).thenAnswer((invocation) async {
-            final hex = invocation.namedArguments[#signedTxHex] as String;
-            final viaProvider =
-                invocation.namedArguments[#broadcastViaBoltz] as bool;
-            calls.add(viaProvider ? 'provider:$hex' : 'own:$hex');
-            if (hex == 'lockup-hex') {
-              if (refuseLockup) throw Exception('refused');
-              return 'lockup-txid';
-            }
-            return 'claim-txid';
-          });
+      void broadcasts({bool refuseLockup = false, Object? lockupError}) {
+        when(
+          () => boltz.relayServerLockup(
+            swapId: any(named: 'swapId'),
+            lockupHex: any(named: 'lockupHex'),
+            electrum: any(named: 'electrum'),
+          ),
+        ).thenAnswer((invocation) async {
+          calls.add('own:${invocation.namedArguments[#lockupHex]}');
+          if (lockupError != null) throw lockupError;
+          if (refuseLockup) {
+            throw BoltzApiException(
+              kind: 'LockupMismatch',
+              message: 'The reported transaction does not pay this swap',
+            );
+          }
+          return 'lockup-txid';
+        });
+        when(
+          () => boltz.broadcastLbtcLnSwap(
+            swapId: any(named: 'swapId'),
+            signedTxHex: any(named: 'signedTxHex'),
+            broadcastViaBoltz: any(named: 'broadcastViaBoltz'),
+            electrum: any(named: 'electrum'),
+          ),
+        ).thenAnswer((invocation) async {
+          final hex = invocation.namedArguments[#signedTxHex] as String;
+          final viaProvider =
+              invocation.namedArguments[#broadcastViaBoltz] as bool;
+          calls.add(viaProvider ? 'provider:$hex' : 'own:$hex');
+          return 'claim-txid';
+        });
+      }
 
       test('is handed to the user\'s own server before the claim', () async {
         when(() => boltz.serverLockupHex('receive-l')).thenReturn('lockup-hex');
@@ -1129,6 +1143,22 @@ void main() {
 
         expect(result, isA<Ok<String, SwapsFailure>>());
         expect(calls.last, 'own:claim-hex');
+      });
+
+      test('a server that cannot be reached fails the attempt', () async {
+        when(() => boltz.serverLockupHex('receive-l')).thenReturn('lockup-hex');
+        broadcasts(
+          lockupError: BoltzApiException(
+            kind: 'Electrum',
+            message: 'connection refused',
+          ),
+        );
+
+        await expectLater(
+          repo().claim(liquidReceive().toEntity()),
+          throwsA(isA<SwapsException>()),
+        );
+        expect(calls, isNot(contains('own:claim-hex')));
       });
 
       test('without one, only the claim is broadcast', () async {

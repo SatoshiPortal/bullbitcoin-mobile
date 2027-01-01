@@ -2436,6 +2436,20 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     bool scriptPathOnly = false,
     bool replaceRefused = false,
   }) async {
+    final result = await _claim(
+      swap,
+      scriptPathOnly: scriptPathOnly,
+      replaceRefused: replaceRefused,
+    );
+    if (result is Ok) _boltz.forgetServerLockup(swap.id);
+    return result;
+  }
+
+  Future<Result<String, SwapsFailure>> _claim(
+    Swap swap, {
+    required bool scriptPathOnly,
+    required bool replaceRefused,
+  }) async {
     final clock = Stopwatch()..start();
     final stored = await getSwap(swapId: swap.id);
     final existing = switch (stored) {
@@ -2660,7 +2674,6 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
             rethrow;
           }
           await _recordClaimed(swap, claim, txid);
-          _boltz.forgetServerLockup(swap.id);
           final totalMs = clock.elapsedMilliseconds;
           swapsLog.fine(
             'SWAPS: claim succeeded connect_ms=$connectedMs '
@@ -3346,7 +3359,9 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
   /// Hands the lockup Boltz reported to the user's own chain server, so the
   /// claim need not wait for that server to hear of it. Best effort: the
   /// claim still finds and checks the lockup on that server as before, and a
-  /// transaction the server refuses or already holds changes nothing.
+  /// transaction the server refuses or already holds changes nothing. A
+  /// server that cannot be reached fails the attempt here, so the next
+  /// server is tried without waiting out a second timeout.
   Future<void> _sendServerLockup(
     String swapId,
     ElectrumConnection connection,
@@ -3354,13 +3369,14 @@ class BoltzSwapRepository implements SwapResolver, BoltzSwaps {
     final hex = _boltz.serverLockupHex(swapId);
     if (hex == null) return;
     try {
-      await _boltz.broadcastLbtcLnSwap(
+      await _boltz.relayServerLockup(
         swapId: swapId,
-        signedTxHex: hex,
-        broadcastViaBoltz: false,
+        lockupHex: hex,
         electrum: connection,
       );
     } catch (e) {
+      if (e is Error || e is SwapsFailure) rethrow;
+      if (!_isBroadcastRejected(e) && _isServerFailure(e)) rethrow;
       if (!_isAlreadyBroadcast(e)) {
         swapsLog.fine(
           'SWAPS: server lockup not sent op=send_server_lockup '

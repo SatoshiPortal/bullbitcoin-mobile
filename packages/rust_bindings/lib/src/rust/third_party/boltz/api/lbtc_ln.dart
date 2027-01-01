@@ -66,6 +66,19 @@ class LbtcLnSwap {
     electrumSettings: electrumSettings,
   );
 
+  /// Relays, through the user's own server, the lockup transaction Boltz
+  /// reported for this reverse swap. Only a transaction paying this swap's
+  /// lockup script is relayed: the user's server never carries a
+  /// transaction the provider chose for any other purpose.
+  Future<String> broadcastServerLockup({
+    required String lockupHex,
+    ElectrumSettings? electrumSettings,
+  }) => BullSdk.instance.api.boltzApiLbtcLnLbtcLnSwapBroadcastServerLockup(
+    that: this,
+    lockupHex: lockupHex,
+    electrumSettings: electrumSettings,
+  );
+
   /// Used to claim a reverse swap. Boltz's lockup is verified to hold the
   /// stored expected amount first; it may still be unconfirmed. A
   /// cooperative claim that fails after the preimage went to Boltz is

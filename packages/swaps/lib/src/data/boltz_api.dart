@@ -179,6 +179,10 @@ class BoltzDatasource {
   final Map<String, Future<void>> _eventChains = {};
   final Map<String, String> _serverLockups = {};
 
+  /// A swap lockup is a few kilobytes even with confidential outputs; a
+  /// reported transaction larger than this is not relayed.
+  static const _serverLockupHexLimit = 200000;
+
   /// The lockup transaction Boltz reported for a reverse swap, as it sent it:
   /// unverified, for the claim to hand to the user's own chain server, which
   /// then checks it like any lockup it found itself.
@@ -188,9 +192,12 @@ class BoltzDatasource {
 
   void _keepServerLockup(String swapId, SwapStatus status, String? hex) {
     if (status != SwapStatus.txnMempool && status != SwapStatus.txnConfirmed) {
+      _serverLockups.remove(swapId);
       return;
     }
-    if (hex == null || hex.isEmpty) return;
+    if (hex == null || hex.isEmpty || hex.length > _serverLockupHexLimit) {
+      return;
+    }
     _serverLockups[swapId] = hex;
   }
 
@@ -957,6 +964,24 @@ class BoltzDatasource {
               signedHex: signedTxHex,
               electrumSettings: _electrumOverride(electrum),
             ));
+    } on BoltzError catch (e) {
+      throw boltzApiException(e);
+    }
+  }
+
+  /// Relays the lockup Boltz reported for reverse swap [swapId] to the
+  /// user's own server, refused unless it pays that swap's lockup script.
+  Future<String> relayServerLockup({
+    required String swapId,
+    required String lockupHex,
+    required ElectrumConnection electrum,
+  }) async {
+    try {
+      final lbtcLnSwap = await fetchLbtcLnSwap(swapId);
+      return await lbtcLnSwap.broadcastServerLockup(
+        lockupHex: lockupHex,
+        electrumSettings: _electrumOverride(electrum),
+      );
     } on BoltzError catch (e) {
       throw boltzApiException(e);
     }
@@ -1811,7 +1836,9 @@ class BoltzDatasource {
         swapsLog.fine(
           '[Boltz] event status=${event.status.name} op=websocket_event',
         );
-        _keepServerLockup(event.id, event.status, event.transaction?.hex);
+        if (_subscribedSwapIds.contains(event.id)) {
+          _keepServerLockup(event.id, event.status, event.transaction?.hex);
+        }
         _enqueueEvent(event.id, event.status, event.transaction?.id);
       },
       onError: (error) {
