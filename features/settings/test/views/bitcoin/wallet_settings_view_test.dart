@@ -200,7 +200,7 @@ void main() {
       }
     });
 
-    testWidgets('offers the set-up after Swaps, then shows the address', (
+    testWidgets('offers the set-up after Swaps, then opens the address', (
       tester,
     ) async {
       String? address;
@@ -219,13 +219,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('the Lightning address page'), findsOneWidget);
 
-      // Read again on the way back: the row now shows what was set up.
+      // Read again on the way back: the row no longer offers the set-up.
       address = 'alice@pay.example.com';
       router.pop();
       await tester.pumpAndSettle();
       expect(find.text('Set up a Lightning address'), findsNothing);
       expect(find.text('Lightning address'), findsOneWidget);
-      expect(find.text('alice@pay.example.com'), findsOneWidget);
+      // The address itself is on its page only.
+      expect(find.textContaining('alice@'), findsNothing);
     });
   });
 

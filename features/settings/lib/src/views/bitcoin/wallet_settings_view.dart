@@ -117,7 +117,6 @@ class _WalletSettingsViewState extends State<WalletSettingsView> {
                   title: entry.address == null
                       ? ark.arkLightningAddressSetUpTitle
                       : ark.arkLightningAddressTitle,
-                  status: entry.address,
                   onTap: () async {
                     await ArkNavigation.lightningAddress(context);
                     if (!mounted) return;
