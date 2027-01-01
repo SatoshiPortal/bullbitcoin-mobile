@@ -158,7 +158,9 @@ class ReceiveAdvancedSettingsSheet extends StatelessWidget {
       maxLines: 1,
       disabled: messageReadOnly,
       label: messageLabel,
-      hint: loc.receiveOptional,
+      hint: publicDescription
+          ? loc.receiveInvoiceDescriptionHint
+          : loc.receiveOptional,
       error: messageError,
     );
     final fields = Column(

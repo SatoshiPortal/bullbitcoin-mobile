@@ -178,6 +178,39 @@ void main() {
     );
   }
 
+  for (final (publicDescription, label, hint) in [
+    (true, 'Description', 'Optional, shown to the payer'),
+    (false, 'Private label', 'Optional'),
+  ]) {
+    testWidgets('a ${publicDescription ? 'Lightning' : 'address'} note reads '
+        '$label', (tester) async {
+      final controller = TextEditingController();
+      final focus = FocusNode();
+      addTearDown(controller.dispose);
+      addTearDown(focus.dispose);
+      await _pump(
+        tester,
+        Scaffold(
+          body: ReceiveAdvancedSettingsSheet(
+            onClose: _noop,
+            message: controller,
+            messageFocus: focus,
+            messageReadOnly: false,
+            publicDescription: publicDescription,
+            onMessageChanged: (_) {},
+            suggestions: const [],
+          ),
+        ),
+      );
+
+      expect(find.text(label.toUpperCase()), findsOneWidget);
+      expect(find.text(hint), findsOneWidget);
+      if (publicDescription) {
+        expect(find.textContaining('PRIVATE LABEL'), findsNothing);
+      }
+    });
+  }
+
   _testSemantics(
     'grouped note error remains accessible at 320 dp and 1.3 scale',
     (tester) async {
