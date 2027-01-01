@@ -380,7 +380,7 @@ void main() {
             kind: ArkMovementKind.board,
             status: ArkMovementStatus.successful,
             amount: Sats.fromInt(50000),
-            time: DateTime(2026, 11, 4, 12),
+            time: DateTime(2025, 11, 4, 12),
           ),
           movement(id: 'undated', amount: Sats.fromInt(5000)),
         ]),
@@ -388,7 +388,7 @@ void main() {
     await tester.pumpWidget(app(screen(controller(client), [])));
     await frame(tester);
     expect(find.byType(ArkActivityTile), findsNWidgets(2));
-    expect(find.text('NOVEMBER 4'), findsOneWidget);
+    expect(find.text('NOVEMBER 4, 2025'), findsOneWidget);
     expect(find.text('DATE UNAVAILABLE'), findsOneWidget);
     expect(find.text('+50,000 sats'), findsOneWidget);
     expect(find.text('Board'), findsOneWidget);
@@ -409,7 +409,7 @@ void main() {
             fee: Sats.fromInt(10 + i),
             txid: i == 0 ? 'supplied-public-txid' : null,
             time: i == 0
-                ? DateTime.parse('2026-11-16T16:00:00+02:00')
+                ? DateTime.parse('2025-11-16T16:00:00+02:00')
                 : i == 1
                 ? DateTime.utc(2020)
                 : null,
@@ -433,7 +433,7 @@ void main() {
         expect(find.text(label), findsWidgets);
       }
       // Unsettled movements stay on their day; only the row says Pending.
-      expect(find.text('NOVEMBER 16'), findsOneWidget);
+      expect(find.text('NOVEMBER 16, 2025'), findsOneWidget);
       expect(find.text('DATE UNAVAILABLE'), findsOneWidget);
       // An exit opens its own page instead.
       const exit = 3;
