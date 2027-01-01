@@ -21,9 +21,11 @@ bool isIncomingPayment(ArkMovement movement) =>
         movement.kind == ArkMovementKind.lightningReceive);
 
 /// A history that is not complete and fresh proves nothing about what is new.
+/// A pass that submitted a round marks its snapshot stale for what the round
+/// changes, but only submits one after reading a fresh history.
 bool hasFreshPaymentHistory(ArkPassOutcome pass) {
   final snapshot = pass.snapshot;
-  return !snapshot.stale &&
+  return (!snapshot.stale || pass.submittedRounds.isNotEmpty) &&
       snapshot.recovery == ArkRecoveryStatus.complete &&
       pass.failedStages.isEmpty &&
       pass.failedStageKinds.isEmpty &&

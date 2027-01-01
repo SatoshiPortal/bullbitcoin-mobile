@@ -70,6 +70,7 @@ ArkPassOutcome pass(
   ArkRecoveryStatus recovery = ArkRecoveryStatus.complete,
   Set<ArkStage> completed = const {ArkStage.ark},
   List<String> failed = const [],
+  List<String> rounds = const [],
 }) => ArkPassOutcome(
   snapshot: ArkSnapshot(
     account: account,
@@ -81,6 +82,7 @@ ArkPassOutcome pass(
   ),
   completedStages: completed,
   failedStages: failed,
+  submittedRounds: rounds,
 );
 
 void main() {
@@ -168,6 +170,24 @@ void main() {
     }
     expect(gateway.shown, isEmpty);
     await background.observe(pass([movement('e')]));
+    expect(gateway.shown, hasLength(1));
+  });
+
+  test('a payment renewed on the pass that received it is announced', () async {
+    await observer(foreground: true).observe(pass([]));
+    final background = observer(foreground: false);
+    await background.observe(
+      pass(
+        [movement('a')],
+        stale: true,
+        rounds: const ['1'],
+        failed: const ['renewal'],
+      ),
+    );
+    expect(gateway.shown, isEmpty);
+    await background.observe(
+      pass([movement('a')], stale: true, rounds: const ['1']),
+    );
     expect(gateway.shown, hasLength(1));
   });
 
