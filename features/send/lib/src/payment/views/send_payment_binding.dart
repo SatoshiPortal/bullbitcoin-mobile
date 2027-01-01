@@ -263,6 +263,7 @@ final class _SendPaymentSession {
                       onInput: input,
                       onScanned: scan,
                       showLabel: false,
+                      paidByArk: ark is! SendArkHidden,
                     ),
                     if (fixedInvoice &&
                         state.failure != null &&

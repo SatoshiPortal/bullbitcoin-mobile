@@ -866,11 +866,15 @@ class AddressField extends StatelessWidget {
     this.onInput,
     this.onScanned,
     this.showLabel = true,
+    this.paidByArk = false,
   });
 
   final Future<void> Function(String)? onInput;
   final Future<void> Function(String)? onScanned;
   final bool showLabel;
+
+  /// The recipient is an Ark address, which only Ark can read.
+  final bool paidByArk;
 
   @override
   Widget build(BuildContext context) {
@@ -919,6 +923,7 @@ class AddressField extends StatelessWidget {
               style: context.bullType.body,
             ),
       error: switch (state.failure) {
+        _ when paidByArk => null,
         SendInvalidPaymentRequestFailure(isUnsupportedQr: true) =>
           SendDestinationError.unsupportedQr,
         SendInvalidPaymentRequestFailure() => SendDestinationError.invalid,

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:ark/ark.dart';
+import 'package:send/src/payment/domain/send_failure.dart';
 import 'package:send/src/payment/domain/usecases/recognize_ark_address_usecase.dart';
 import 'package:send/src/payment/presentation/bloc/send_cubit.dart';
 import 'package:send/src/payment/presentation/bloc/send_state.dart';
@@ -189,6 +190,7 @@ void main() {
         // No wallet is chosen yet on the recipient step.
         state = SendState(
           copiedRawPaymentRequest: address,
+          failure: const SendInvalidPaymentRequestFailure(),
           wallets: [sendSourceFixture(network: BitcoinNetwork.regtest)],
         );
         when(send.readShowPaymentAnimations).thenAnswer((_) async => true);
@@ -224,6 +226,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        expect(find.textContaining('Invalid'), findsNothing);
         await tester.tap(find.text('CONTINUE'));
         await tester.pumpAndSettle();
         expect(captured?.destination, opens ? address : null);
