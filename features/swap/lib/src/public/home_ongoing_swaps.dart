@@ -1,6 +1,7 @@
 import 'package:bull_ui/bull_ui.dart'
     show BuildContext, BullAmount, BullHomeNotice, StatelessWidget, Widget;
 import 'package:material_ui/material_ui.dart' show Icons;
+import 'package:primitives/primitives.dart' show Sats;
 import 'package:swaps/swaps.dart';
 import 'package:transactions/routes.dart';
 import 'package:transactions/transactions.dart' show swapPaymentTitle;
@@ -23,7 +24,7 @@ class HomeSwapNotice extends StatelessWidget {
         LnSendSwap() => Icons.arrow_upward,
         ChainSwap() => Icons.swap_vert_rounded,
       },
-      headline: BullAmount.signedSats(swap.amountSat, interactive: false),
+      headline: BullAmount.inline(magnitude: Sats(BigInt.from(swap.amountSat))),
       status: swapPaymentTitle(context, swap),
       detail: switch (swap.type) {
         SwapType.bitcoinToLiquid => copy.swapHomeBitcoinToLiquid,
