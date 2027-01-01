@@ -7,6 +7,7 @@ import 'package:bull_exchange/src/payin/views/payin_view.dart';
 import 'package:bull_exchange/src/payin/views/quote_review_view.dart';
 import 'package:bull_exchange/src/payout/payout_requirement_view.dart'
     show InteracSubmittingView;
+import 'package:bull_exchange/src/payin/payin_funds.dart';
 import 'package:bull_exchange/src/sell/presentation/sell_flow.dart';
 import 'package:bull_exchange/src/sell/views/sell_amount_view.dart';
 import 'package:bull_exchange/src/sell/views/sell_payout_view.dart';
@@ -274,11 +275,17 @@ void main() {
         amount.amount,
         amount.source,
         false,
-        const SellFundsShort(12345),
+        const PayinFundsShort(12345),
       ),
       showAmounts: true,
     );
-    expect(find.text(labels.sellNotEnoughFunds('12,345 sats')), findsOneWidget);
+    final error = find.text(labels.sellNotEnoughFunds('12,345 sats'));
+    expect(error, findsOneWidget);
+    // With the amount, not with the choices under it.
+    expect(
+      tester.getBottomLeft(error).dy,
+      lessThan(tester.getTopLeft(find.text(labels.sellBitcoinOnChain)).dy),
+    );
   });
 
   testWidgets('with no max to name it never says "up to 0"', (tester) async {
@@ -290,7 +297,7 @@ void main() {
         amount.amount,
         amount.source,
         false,
-        const SellFundsShort(null),
+        const PayinFundsShort(null),
       ),
       showAmounts: true,
     );

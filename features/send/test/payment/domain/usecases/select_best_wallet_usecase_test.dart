@@ -227,6 +227,26 @@ void main() {
         expect((result as Ok<SendSource, SendFailure>).value.network, bitcoin);
       });
 
+      test('a $name invoice Liquid cannot cover is paid from the default '
+          'Bitcoin wallet', () {
+        final result = usecase.execute(
+          wallets: [
+            _wallet(id: 'a-other', balanceSat: 100000, network: bitcoin),
+            _wallet(id: 'liquid', balanceSat: 1000, network: liquid),
+            _wallet(
+              id: 'z-default',
+              balanceSat: 100000,
+              isDefault: true,
+              network: bitcoin,
+            ),
+          ],
+          request: invoice(isTestnet: isTestnet),
+          amountSat: 50000,
+        );
+
+        expect((result as Ok<SendSource, SendFailure>).value.id, 'z-default');
+      });
+
       test('a $name Bitcoin address is paid from Bitcoin', () {
         final result = usecase.execute(
           wallets: [

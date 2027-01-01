@@ -11,6 +11,7 @@ import 'package:bull_exchange/src/payin/views/payin_step_view.dart';
 import 'package:bull_exchange/src/payout/payout_requirement_view.dart';
 import 'package:bull_exchange/src/recipients/presentation/recipients_failure_l10n.dart';
 import 'package:bull_exchange/src/recipients/public/recipient_pick_view.dart';
+import 'package:bull_exchange/src/payin/payin_funds.dart';
 import 'package:bull_exchange/src/sell/presentation/sell_flow.dart';
 import 'package:bull_exchange/src/sell/presentation/sell_flow_bloc.dart';
 import 'package:bull_exchange/src/sell/views/sell_amount_view.dart';
@@ -234,7 +235,7 @@ List<Page<void>> sellPagesFor(
     AmountEntryState amount,
     PayinSource? source, {
     bool maxUnavailable = false,
-    SellFunds funds = const SellFundsNotChecked(),
+    PayinFunds funds = const PayinFundsNotChecked(),
   }) => switch (amount) {
     final AmountEditing editing => [
       page(

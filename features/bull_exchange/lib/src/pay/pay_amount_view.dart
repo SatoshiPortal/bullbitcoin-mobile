@@ -1,30 +1,42 @@
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/pay/presentation/pay_flow.dart';
+import 'package:bull_exchange/src/payin/payin_funds.dart';
+import 'package:bull_exchange/src/payin/views/payin_source_row.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/amount_problem_l10n.dart';
 import 'package:bull_exchange/src/widgets/exchange_amount_field.dart';
 import 'package:bull_exchange/src/recipients/presentation/payout_rail_l10n.dart';
 import 'package:bull_ui/bull_ui.dart' show BullButton, BullInputText;
 import 'package:exchange_pages/exchange_pages.dart'
-    show ExchangeAmountPage, ExchangeOrderAccountCaption;
+    show ExchangeAmountCaption, ExchangeAmountPage, ExchangeOrderAccountCaption;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 /// The amount step of the pay flow while it is editing: the recipient's
-/// currency and a description. The step checks it on Continue.
+/// currency, the wallet or outside rail that pays, and a description. The
+/// step checks the amount on Continue.
 class PayAmountView extends StatefulWidget {
   const PayAmountView({
     super.key,
+    required this.open,
     required this.recipient,
     required this.editing,
+    required this.source,
+    this.funds = const PayinFundsNotChecked(),
     required this.onEvent,
   });
+
+  final PayOpen open;
 
   /// Who is paid: the title names them, the caption their rail and account.
   final ReadyRecipient recipient;
   final AmountEditing editing;
+  final PayinSource? source;
+
+  /// The picked wallet's funds, checked on Continue.
+  final PayinFunds funds;
   final void Function(PayFlowEvent event) onEvent;
 
   @override
@@ -96,6 +108,10 @@ class _PayAmountViewState extends State<PayAmountView> {
       if (onRail.accountRows case [final row, ...] when row.value.isNotEmpty)
         row.value,
     ].join(' · ');
+    // As in Buy: why the amount is refused goes under it, and it turns red.
+    final error = widget.funds is PayinFundsShort
+        ? context.loc.exchangePayinNoFunds
+        : problem?.toTranslated(context, market.currency.code);
     return ExchangeAmountPage(
       title: payTitle(context, widget.recipient),
       header: ExchangeOrderAccountCaption(account: account),
@@ -107,8 +123,16 @@ class _PayAmountViewState extends State<PayAmountView> {
         controller: _amount,
         focusNode: _focus,
         onFlip: null,
+        error: error != null,
       ),
+      caption: error == null ? null : ExchangeAmountCaption(error: error),
       rows: [
+        PayinSourceRow(
+          wallets: widget.open.context.wallets,
+          source: widget.source,
+          hint: context.loc.exchangePayWith,
+          onPicked: (source) => widget.onEvent(PaySourcePicked(source)),
+        ),
         BullInputText(
           controller: _description,
           value: _description.text,
@@ -121,16 +145,15 @@ class _PayAmountViewState extends State<PayAmountView> {
         ),
       ],
       notices: [
-        if (problem != null)
-          ExchangeAmountProblem(
-            problem.toTranslated(context, market.currency.code),
-          ),
         if (quote case RateFailed(:final problem))
           ExchangeAmountProblem(problem.toTranslated(context)),
       ],
       actionLabel: context.loc.payNext,
-      onAction: () =>
-          widget.onEvent(const PayAmountChanged(AmountContinuePressed())),
+      actionLoading: widget.funds is PayinFundsChecking,
+      onAction: widget.source == null
+          ? null
+          : () =>
+                widget.onEvent(const PayAmountChanged(AmountContinuePressed())),
       secondaryActions: [
         if (quote is RateFailed)
           BullButton.secondary(

@@ -1,6 +1,8 @@
 import 'package:bull_exchange/src/payin/payin_runner.dart';
 import 'package:bull_exchange/src/payin/spend_options.dart';
-import 'package:bull_exchange/src/sell/domain/sell_wallet_funds.dart';
+import 'package:bull_exchange/src/payin/app_wallet.dart';
+import 'package:bull_exchange/src/payin/app_wallet_funds.dart';
+import 'package:bull_exchange/src/payin/payin_funds.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:meta/meta.dart';
@@ -38,38 +40,6 @@ bool _listEquals(List<Object?> a, List<Object?> b) {
   return true;
 }
 
-/// An app wallet a sale can pay in from: one this device signs for.
-@immutable
-final class SellWallet {
-  final String walletId;
-  final BtcNetwork rail;
-  final String? label;
-
-  /// One of the app's wallets created at setup.
-  final bool isDefault;
-
-  const SellWallet({
-    required this.walletId,
-    required this.rail,
-    this.label,
-    this.isDefault = false,
-  });
-
-  PayinFromAppWallet get source =>
-      PayinFromAppWallet(walletId, rail, label: label, isDefault: isDefault);
-
-  @override
-  bool operator ==(Object other) =>
-      other is SellWallet &&
-      other.walletId == walletId &&
-      other.rail == rail &&
-      other.label == label &&
-      other.isDefault == isDefault;
-
-  @override
-  int get hashCode => Object.hash(walletId, rail, label, isDefault);
-}
-
 /// The account and the wallets a sale can pay in from.
 @immutable
 final class SellContext {
@@ -79,37 +49,13 @@ final class SellContext {
   /// the amount step checks them before the next order.
   final Map<FiatCurrency, AmountLimits> limits;
 
-  final List<SellWallet> wallets;
+  final List<AppWallet> wallets;
 
   const SellContext(
     this.summary, {
     this.limits = const {},
     this.wallets = const [],
   });
-
-  SellWallet? walletOf(PayinSource? source) {
-    if (source case PayinFromAppWallet(:final walletId, :final rail)) {
-      for (final wallet in wallets) {
-        if (wallet.walletId == walletId && wallet.rail == rail) return wallet;
-      }
-    }
-    return null;
-  }
-
-  /// The source picked when the flow opens: the one Liquid wallet created
-  /// at setup, else the first wallet; none when several Liquid setup
-  /// wallets conflict, or there is no wallet.
-  PayinSource? get initialSource {
-    final liquidDefaults = [
-      for (final wallet in wallets)
-        if (wallet.isDefault && wallet.rail == BtcNetwork.liquid) wallet,
-    ];
-    return switch (liquidDefaults) {
-      [final wallet] => wallet.source,
-      [] => wallets.isEmpty ? null : wallets.first.source,
-      [_, _, ...] => null,
-    };
-  }
 
   AmountContext get amountContext => AmountContext(
     kycGroups: summary.kycGroups,
@@ -158,14 +104,20 @@ final class SellOpen {
   final ExchangeSession session;
   final SellContext context;
 
-  const SellOpen(this.session, this.context);
+  /// The user picked the source: the amount no longer changes it.
+  final bool sourcePicked;
+
+  const SellOpen(this.session, this.context, {this.sourcePicked = false});
 
   @override
   bool operator ==(Object other) =>
-      other is SellOpen && other.session == session && other.context == context;
+      other is SellOpen &&
+      other.session == session &&
+      other.context == context &&
+      other.sourcePicked == sourcePicked;
 
   @override
-  int get hashCode => Object.hash(session, context);
+  int get hashCode => Object.hash(session, context, sourcePicked);
 }
 
 /// Where the sale's fiat goes.
@@ -274,13 +226,6 @@ const sellPayinPolicy = PayinPolicy(
 RecipientFilter sellRecipientFilter(Market market) =>
     RecipientFilter(rails: market.payoutRails, owner: RecipientOwnership.own);
 
-/// Whether [source] can pay in: an app wallet on a rail the app can spend
-/// from, or any rail that can be paid from outside.
-bool sellSourceAllowed(PayinSource source) => switch (source) {
-  PayinFromAppWallet(:final rail) => rail.rail.canBeAppWallet,
-  PayinFromExternal(:final rail) => rail.rail.canBeExternalPayin,
-};
-
 typedef SellOrderState = OrderStepState<SellRequest, Order>;
 typedef SellOrderEvent = OrderStepEvent<SellRequest, Order>;
 typedef SellPayinState = PayinState<PayinSpend>;
@@ -312,66 +257,18 @@ final class SellAmount extends SellFlowState {
   final bool maxUnavailable;
 
   /// The picked app wallet's funds, checked against the amount on Continue.
-  final SellFunds funds;
+  final PayinFunds funds;
 
   const SellAmount(
     this.open,
     this.amount, [
     this.source,
     this.maxUnavailable = false,
-    this.funds = const SellFundsNotChecked(),
+    this.funds = const PayinFundsNotChecked(),
   ]);
 
   @override
   List<Object?> get _props => [open, amount, source, maxUnavailable, funds];
-}
-
-/// What the amount step knows of the picked app wallet's funds: Continue
-/// reads them before the order, so a sale the wallet cannot pay is caught
-/// on the amount and not after the order is placed.
-@immutable
-sealed class SellFunds {
-  const SellFunds();
-}
-
-final class SellFundsNotChecked extends SellFunds {
-  const SellFundsNotChecked();
-
-  @override
-  bool operator ==(Object other) => other is SellFundsNotChecked;
-
-  @override
-  int get hashCode => (SellFundsNotChecked).hashCode;
-}
-
-/// Continue was pressed with [amount]: the wallet is being read.
-final class SellFundsChecking extends SellFunds {
-  final EnteredAmount amount;
-
-  const SellFundsChecking(this.amount);
-
-  @override
-  bool operator ==(Object other) =>
-      other is SellFundsChecking && other.amount == amount;
-
-  @override
-  int get hashCode => Object.hash(SellFundsChecking, amount);
-}
-
-/// The wallet can't pay the amount and a fee: Max would sell
-/// [availableSats]; null when no max can be named (the fee reserve takes
-/// everything, or the fee rate is unknown).
-final class SellFundsShort extends SellFunds {
-  final int? availableSats;
-
-  const SellFundsShort(this.availableSats);
-
-  @override
-  bool operator ==(Object other) =>
-      other is SellFundsShort && other.availableSats == availableSats;
-
-  @override
-  int get hashCode => Object.hash(SellFundsShort, availableSats);
 }
 
 /// The fiat balance or a recipient.
@@ -542,7 +439,7 @@ final class SellMaxRead extends SellFlowEvent {
 final class SellFundsRead extends SellFlowEvent {
   final PayinFromAppWallet source;
   final EnteredAmount amount;
-  final SellWalletFunds funds;
+  final AppWalletFunds funds;
 
   const SellFundsRead(this.source, this.amount, this.funds);
 }
@@ -842,7 +739,7 @@ SellFlowNext _loading(SellLoading state, SellFlowEvent event) {
         context.amountContext,
         preferred: context.preferredMarket,
       ),
-      context.initialSource,
+      context.wallets.initialSource,
     ),
     ContextSessionRejected() => _ended,
     ContextLoading() || ContextFailed() => SellFlowNext(
@@ -897,7 +794,7 @@ SellFlowNext _amount(SellAmount state, SellFlowEvent event) => switch (event) {
   // An edit while the funds are read makes their answer stale; a second
   // Continue waits for it.
   SellAmountChanged(event: AmountContinuePressed())
-      when state.funds is SellFundsChecking =>
+      when state.funds is PayinFundsChecking =>
     SellFlowNext.stay(state),
   SellAmountChanged(:final event) => _stepped(
     state,
@@ -912,7 +809,7 @@ SellFlowNext _amount(SellAmount state, SellFlowEvent event) => switch (event) {
             state.amount,
             source,
             false,
-            SellFundsChecking(amount),
+            PayinFundsChecking(amount),
           ),
           [SellCheckFunds(source, amount)],
         ),
@@ -925,23 +822,32 @@ SellFlowNext _amount(SellAmount state, SellFlowEvent event) => switch (event) {
             AmountFundingDetour() ||
             AmountSessionRejected(),
         PayinFromAppWallet() || PayinFromExternal() || null,
-      ) => _amountNext(state.open, next, state.source),
+      ) => _amountNext(
+        state.open,
+        next,
+        state.open.context.wallets.sourceFor(
+          next.state,
+          current: state.source,
+          picked: state.open.sourcePicked,
+        ),
+      ),
     },
   ),
   // Only the answer for the Continue being checked lands: an edit, another
   // wallet or Back since then made it stale.
   SellFundsRead(:final source, :final amount, :final funds)
-      when source == state.source && state.funds == SellFundsChecking(amount) =>
+      when source == state.source &&
+          state.funds == PayinFundsChecking(amount) =>
     switch (funds) {
       // A wallet that could not be read does not hold the sale up: the
       // payin says so later, as before this check.
-      SellWalletUnreadable() => SellFlowNext(
+      AppWalletUnreadable() => SellFlowNext(
         SellPayoutPick(state.open, amount, source),
       ),
-      final SellWalletBalance balance when balance.canPay(amount.sats) =>
+      final AppWalletBalance balance when balance.canPay(amount.sats) =>
         SellFlowNext(SellPayoutPick(state.open, amount, source)),
       // The wallet can't pay it: it says what Max would sell, when it can.
-      SellWalletBalance(:final maxSats) => SellFlowNext(
+      AppWalletBalance(:final maxSats) => SellFlowNext(
         SellAmount(
           state.open,
           state.amount,
@@ -949,12 +855,13 @@ SellFlowNext _amount(SellAmount state, SellFlowEvent event) => switch (event) {
           false,
           // No max to name when the reserve takes everything or the fee
           // rate is unknown: never "up to 0".
-          SellFundsShort(maxSats == null || maxSats <= 0 ? null : maxSats),
+          PayinFundsShort(maxSats == null || maxSats <= 0 ? null : maxSats),
         ),
       ),
     },
   SellSourcePicked(:final source) =>
-    sellSourceAllowed(source) && source != state.source
+    payinSourceAllowed(source) &&
+            (source != state.source || !state.open.sourcePicked)
         ? _sourceChanged(state, source)
         : SellFlowNext.stay(state),
   SellMaxPressed() => switch ((state.source, state.amount)) {
@@ -1023,7 +930,13 @@ SellFlowNext _amount(SellAmount state, SellFlowEvent event) => switch (event) {
 /// Another source: the amount typed stays, as the user meant it; whether
 /// the new wallet can pay it is checked on Continue.
 SellFlowNext _sourceChanged(SellAmount state, PayinSource source) =>
-    SellFlowNext(SellAmount(state.open, state.amount, source));
+    SellFlowNext(
+      SellAmount(
+        SellOpen(state.open.session, state.open.context, sourcePicked: true),
+        state.amount,
+        source,
+      ),
+    );
 
 /// The draft being edited, if [amount] is editing one.
 AmountDraft? _editing(AmountEntryState amount) =>
@@ -1035,11 +948,16 @@ AmountDraft? _editing(AmountEntryState amount) =>
 SellFlowNext _detourReturned(SellAmount state, SellContext context) {
   final reopened = state.open.context.withAccount(context);
   final source = state.source;
-  final kept = source is PayinFromAppWallet && reopened.walletOf(source) == null
-      ? reopened.initialSource
+  final kept =
+      source is PayinFromAppWallet && reopened.wallets.of(source) == null
+      ? reopened.wallets.initialSource
       : source;
   return _amountNext(
-    SellOpen(state.open.session, reopened),
+    SellOpen(
+      state.open.session,
+      reopened,
+      sourcePicked: state.open.sourcePicked,
+    ),
     transitionAmountEntry(
       sellAmountPolicy,
       state.amount,
@@ -1054,10 +972,10 @@ SellFlowNext _detourReturned(SellAmount state, SellContext context) {
 /// down, so it never asks for more than the wallet holds at that rate; with
 /// no rate yet it falls back to bitcoin.
 SellFlowNext _enterMax(SellAmount state, int sats) {
-  var next = SellFlowNext(SellAmount(state.open, state.amount, state.source));
-  final effects = <SellFlowEffect>[];
+  var next = AmountEntryNext(state.amount);
+  final effects = <AmountEntryEffect>[];
   void apply(AmountEntryEvent event) {
-    final stepped = transitionSellFlow(next.state, SellAmountChanged(event));
+    final stepped = transitionAmountEntry(sellAmountPolicy, next.state, event);
     effects.addAll(stepped.effects);
     next = stepped;
   }
@@ -1077,7 +995,13 @@ SellFlowNext _enterMax(SellAmount state, int sats) {
   } else {
     apply(AmountTyped(_bitcoinText(sats)));
   }
-  return SellFlowNext(next.state, effects);
+  // Max is this wallet's: its amount goes to the step itself, so it never
+  // picks another one.
+  return _amountNext(
+    state.open,
+    AmountEntryNext(next.state, effects),
+    state.source,
+  );
 }
 
 /// [sats] at [fiatPerBitcoin], rounded down to [market]'s decimals.
@@ -1104,7 +1028,11 @@ SellFlowNext _amountRefused(
   SellRequest request,
   ExchangeOrderLimit limit,
 ) {
-  final learned = SellOpen(open.session, open.context.withExchangeLimit(limit));
+  final learned = SellOpen(
+    open.session,
+    open.context.withExchangeLimit(limit),
+    sourcePicked: open.sourcePicked,
+  );
   return _amountNext(
     learned,
     transitionAmountEntry(

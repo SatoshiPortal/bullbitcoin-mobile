@@ -1,6 +1,9 @@
 import 'package:bull_exchange/src/payin/spend_options.dart';
 import 'package:fees/fees.dart';
 import 'package:bull_exchange/src/pay/presentation/pay_flow.dart';
+import 'package:bull_exchange/src/payin/app_wallet.dart';
+import 'package:bull_exchange/src/payin/app_wallet_funds.dart';
+import 'package:bull_exchange/src/payin/payin_funds.dart';
 import 'package:bull_exchange/src/payin/payin_runner.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
@@ -13,7 +16,6 @@ final _states = <String, PayFlowState>{
   'recipient': payRecipientState,
   'requirements': payRequirementsState,
   'amount': payAmountState,
-  'source': paySourceState,
   'ordering': payOrderingState,
   'review': payReviewState,
   'paying': payPayingState,
@@ -34,6 +36,7 @@ final _events = <String, PayFlowEvent>{
   'kycReturned': const PayKycReturned(),
   'detourLoaded': PayDetourLoaded(ReadGot(payContext)),
   'source': const PaySourcePicked(payAppWallet),
+  'external': const PaySourcePicked(PayinFromExternal(BtcNetwork.liquid)),
   'order': PayOrderChanged(
     OrderCreateAnswered(1, GateAdmitted(WriteDone<Order>(payOrder()))),
   ),
@@ -78,17 +81,17 @@ const _moves = <(String, String), Type>{
   ('requirements', 'back'): PayRecipient,
   ('requirements', 'session'): PaySessionEnded,
   ('amount', 'amount'): PayAmount,
+  // Picking the preselected wallet keeps it whatever the amount.
+  ('amount', 'source'): PayAmount,
+  ('amount', 'external'): PayAmount,
   ('amount', 'back'): PayRecipient,
   ('amount', 'session'): PaySessionEnded,
-  ('source', 'source'): PayOrdering,
-  ('source', 'back'): PayAmount,
-  ('source', 'session'): PaySessionEnded,
   ('ordering', 'order'): PayOrdering,
   ('ordering', 'spendFees'): PayOrdering,
   ('ordering', 'session'): PaySessionEnded,
   ('review', 'confirm'): PayPaying,
   ('review', 'spendRbf'): PayOrdering,
-  ('review', 'back'): PaySource,
+  ('review', 'back'): PayAmount,
   ('review', 'session'): PaySessionEnded,
   ('paying', 'payin'): PayPaying,
   ('paying', 'back'): PayOrdering,
@@ -113,7 +116,11 @@ void main() {
       (payAmountState as PayAmount).amount,
       isA<AmountEditing>().having((s) => s.quote, 'quote', isA<RateReady>()),
     );
-    expect(paySourceState, isA<PaySource>());
+    expect((payAmountState as PayAmount).source, payAppWallet);
+    expect(
+      (payCheckingFundsState as PayAmount).funds,
+      isA<PayinFundsChecking>(),
+    );
     expect(
       (payOrderingState as PayOrdering).order,
       isA<OrderCreating<PayRequest, Order>>(),
@@ -159,7 +166,6 @@ void main() {
       PayRecipient,
       PayRequirements,
       PayAmount,
-      PaySource,
       PayOrdering,
       PayPaying,
       PayDone,
@@ -246,6 +252,115 @@ void main() {
       (next.state as PayDone).latest.payoutStatus,
       OrderPayoutStatus.completed,
     );
+  });
+
+  group('the source beside the amount', () {
+    const liquid = AppWallet(
+      walletId: 'l-1',
+      rail: BtcNetwork.liquid,
+      isDefault: true,
+      balanceSats: 30000,
+    );
+    const bitcoin = AppWallet(
+      walletId: 'b-1',
+      rail: BtcNetwork.bitcoin,
+      isDefault: true,
+      balanceSats: 500000,
+    );
+    const rate = PayAmountChanged(
+      AmountRateArrived(ExchangeCatalog.cad, ReadGot(50000.0)),
+    );
+    PayFlowState opened(List<AppWallet> wallets) => applyPay(payLoadingState, [
+      PayContextLoaded(1, ReadGot(PayContext(paySummary, wallets: wallets))),
+      PayRecipientPicked(payBankRecipient),
+      rate,
+    ]);
+    // 10 CAD is 20 000 sats at 50 000 CAD/BTC.
+    final start = opened(const [bitcoin, liquid]);
+    PayinSource? sourceOf(PayFlowState state) => (state as PayAmount).source;
+    PayFlowState typed(PayFlowState state, String text) =>
+        applyPay(state, [PayAmountChanged(AmountTyped(text))]);
+
+    test('Liquid while it covers, else Bitcoin, and back', () {
+      expect(sourceOf(start), liquid.source);
+      final over = typed(start, '100');
+      expect(sourceOf(over), bitcoin.source);
+      expect(sourceOf(typed(over, '10')), liquid.source);
+      expect(sourceOf(typed(over, '1000')), bitcoin.source);
+    });
+
+    test('a wallet the user picked stays, until another recipient', () {
+      final picked = applyPay(start, [PaySourcePicked(bitcoin.source)]);
+      expect(sourceOf(typed(picked, '10')), bitcoin.source);
+      final again = applyPay(picked, [
+        const PayBackPressed(),
+        PayRecipientPicked(payBankRecipient),
+      ]);
+      expect(sourceOf(again), liquid.source);
+      expect((again as PayAmount).open.sourcePicked, isFalse);
+    });
+
+    test('Continue reads the wallet, then creates the order', () {
+      final checking = transitionPayFlow(
+        typed(payAmountState, '10'),
+        const PayAmountChanged(AmountContinuePressed()),
+      );
+      expect(checking.effects, [PayCheckFunds(payAppWallet, payCheckedAmount)]);
+      expect((payOrderingState as PayOrdering).request.source, payAppWallet);
+    });
+
+    test('a wallet short of the amount stays on it', () {
+      final short = applyPay(payCheckingFundsState, [
+        PayFundsRead(
+          payAppWallet,
+          payCheckedAmount,
+          AppWalletBalance(balanceSats: payCheckedAmount.sats, maxSats: null),
+        ),
+      ]);
+      expect((short as PayAmount).funds, isA<PayinFundsShort>());
+      expect(
+        (typed(short, '5') as PayAmount).funds,
+        const PayinFundsNotChecked(),
+      );
+    });
+
+    test('a wallet that cannot be read does not hold the payment up', () {
+      expect(
+        applyPay(payCheckingFundsState, [
+          PayFundsRead(
+            payAppWallet,
+            payCheckedAmount,
+            const AppWalletUnreadable(),
+          ),
+        ]),
+        isA<PayOrdering>(),
+      );
+    });
+
+    test('an outside wallet is not read', () {
+      const external = PayinFromExternal(BtcNetwork.bitcoin);
+      final ordering = applyPay(typed(payAmountState, '10'), const [
+        PaySourcePicked(external),
+        PayAmountChanged(AmountContinuePressed()),
+      ]);
+      expect((ordering as PayOrdering).request.source, external);
+    });
+
+    test('without a wallet Continue waits for a pick', () {
+      final none = typed(opened(const []), '10');
+      expect(sourceOf(none), isNull);
+      final next = transitionPayFlow(
+        none,
+        const PayAmountChanged(AmountContinuePressed()),
+      );
+      expect(identical(next.state, none), isTrue);
+    });
+
+    test('Back from the review keeps the amount and the source', () {
+      final back = applyPay(payReviewState, const [PayBackPressed()]);
+      expect(sourceOf(back), payAppWallet);
+      expect(((back as PayAmount).amount as AmountEditing).draft.text, '10');
+    });
   });
 
   group('spend options', () {
@@ -335,7 +450,11 @@ void main() {
         PayAmountChanged(AmountTyped('25')),
         PayAmountChanged(AmountContinuePressed()),
       ]),
-      isA<PaySource>(),
+      isA<PayAmount>().having(
+        (state) => state.funds,
+        'funds',
+        isA<PayinFundsChecking>(),
+      ),
     );
   });
 }

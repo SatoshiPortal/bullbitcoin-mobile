@@ -1,4 +1,4 @@
-import 'package:bull_exchange/src/sell/domain/sell_max_amount.dart';
+import 'package:bull_exchange/src/payin/app_wallet_max.dart';
 import 'package:exchange/exchange.dart' show BtcNetwork;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart' show ScriptType;
@@ -9,7 +9,7 @@ void main() {
     BtcNetwork rail = BtcNetwork.bitcoin,
     ScriptType scriptType = ScriptType.bip84,
     double rate = 10,
-  }) => sellMaxSat(
+  }) => appWalletMaxSat(
     spendable: [for (final sats in coins) BigInt.from(sats)],
     rail: rail,
     scriptType: scriptType,

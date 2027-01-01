@@ -4,7 +4,8 @@ import 'package:clock/clock.dart';
 import 'package:fees/fees.dart';
 import 'package:bull_exchange/src/payin/payin_runner.dart';
 import 'package:bull_exchange/src/payout/payout_requirements_runner.dart';
-import 'package:bull_exchange/src/sell/domain/sell_wallet_funds.dart';
+import 'package:bull_exchange/src/payin/app_wallet_funds.dart';
+import 'package:bull_exchange/src/payin/payin_funds.dart';
 import 'package:bull_exchange/src/sell/presentation/sell_flow.dart';
 import 'package:bull_exchange/src/sell/presentation/sell_flow_bloc.dart';
 import 'package:exchange/exchange.dart';
@@ -20,8 +21,8 @@ final class _Calls {
   bool maxThrows = false;
 
   /// What Continue's funds read answers; null never answers.
-  Future<SellWalletFunds>? Function() funds = () async =>
-      const SellWalletBalance(balanceSats: 150000, maxSats: 150000);
+  Future<AppWalletFunds>? Function() funds = () async =>
+      const AppWalletBalance(balanceSats: 150000, maxSats: 150000);
 
   PayoutRequirementsCalls get requirements => (
     loadVirtualIban: () => throw StateError('no virtual IBAN in this test'),
@@ -55,7 +56,7 @@ final class _Calls {
     },
     funds: (source) {
       log.add('funds ${source.walletId}');
-      return funds() ?? Completer<SellWalletFunds>().future;
+      return funds() ?? Completer<AppWalletFunds>().future;
     },
     rate: (market) async {
       log.add('rate ${market.currency.code}');
@@ -213,7 +214,7 @@ void main() {
   // A failed read reached Continue as an empty wallet ("up to 0 sats") and
   // held a funded wallet on the amount: it goes on to the payout instead.
   test('Continue on a wallet that cannot be read goes on', () async {
-    final calls = _Calls()..funds = () async => const SellWalletUnreadable();
+    final calls = _Calls()..funds = () async => const AppWalletUnreadable();
     final bloc = SellFlowBloc(
       calls: calls.of,
       session: sellSession,
@@ -241,9 +242,9 @@ void main() {
         ..add(const SellAmountChanged(AmountTyped('10')))
         ..add(const SellAmountChanged(AmountContinuePressed()));
       async.flushMicrotasks();
-      expect((bloc.state as SellAmount).funds, isA<SellFundsChecking>());
+      expect((bloc.state as SellAmount).funds, isA<PayinFundsChecking>());
       async
-        ..elapse(sellFundsTimeout)
+        ..elapse(payinFundsTimeout)
         ..flushMicrotasks();
       expect(bloc.state, isA<SellPayoutPick>());
       unawaited(bloc.close());

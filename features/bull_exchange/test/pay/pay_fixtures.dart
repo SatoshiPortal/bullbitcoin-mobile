@@ -1,6 +1,9 @@
 import 'package:bull_exchange/src/payin/spend_options.dart';
 import 'package:fees/fees.dart';
 import 'package:bull_exchange/src/pay/presentation/pay_flow.dart';
+import 'package:bull_exchange/src/payin/app_wallet.dart';
+import 'package:bull_exchange/src/payin/app_wallet_funds.dart';
+import 'package:bull_exchange/src/payin/payin_funds.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 
@@ -33,8 +36,11 @@ final paySummary = UserSummary(
   ),
 );
 
-final payContext = PayContext(paySummary);
+const payWallet = AppWallet(walletId: 'w-1', rail: BtcNetwork.bitcoin);
 
+final payContext = PayContext(paySummary, wallets: const [payWallet]);
+
+/// The fixture's one wallet, preselected when the amount step opens.
 const payAppWallet = PayinFromAppWallet('w-1', BtcNetwork.bitcoin);
 
 FiatPaymentOrder payOrder({
@@ -96,12 +102,25 @@ final payAmountState = applyPay(payRecipientState, [
     AmountRateArrived(ExchangeCatalog.cad, ReadGot(50000.0)),
   ),
 ]);
-final paySourceState = applyPay(payAmountState, const [
+
+/// Continue on 10 CAD from the app wallet: its funds are being read.
+final payCheckingFundsState = applyPay(payAmountState, const [
   PayAmountChanged(AmountTyped('10')),
   PayAmountChanged(AmountContinuePressed()),
 ]);
-final payOrderingState = applyPay(paySourceState, const [
-  PaySourcePicked(payAppWallet),
+
+/// The amount [payCheckingFundsState] checks the wallet's funds for.
+EnteredAmount get payCheckedAmount => switch (payCheckingFundsState) {
+  PayAmount(funds: PayinFundsChecking(:final amount)) => amount,
+  _ => throw StateError('not checking funds'),
+};
+
+final payOrderingState = applyPay(payCheckingFundsState, [
+  PayFundsRead(
+    payAppWallet,
+    payCheckedAmount,
+    const AppWalletBalance(balanceSats: 150000, maxSats: 140000),
+  ),
 ]);
 const payFees = FeeOptions(
   fastest: RelativeFee(2500),

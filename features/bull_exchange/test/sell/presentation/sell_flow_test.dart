@@ -1,7 +1,9 @@
 import 'package:bull_exchange/src/payin/spend_options.dart';
 import 'package:fees/fees.dart';
 import 'package:bull_exchange/src/payin/payin_runner.dart';
-import 'package:bull_exchange/src/sell/domain/sell_wallet_funds.dart';
+import 'package:bull_exchange/src/payin/app_wallet_funds.dart';
+import 'package:bull_exchange/src/payin/app_wallet.dart';
+import 'package:bull_exchange/src/payin/payin_funds.dart';
 import 'package:bull_exchange/src/sell/presentation/sell_flow.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
@@ -70,6 +72,8 @@ const _moves = <(String, String), Type>{
   ('amount', 'amount'): SellAmount,
   ('amount', 'back'): SellClosed,
   ('amount', 'session'): SellSessionEnded,
+  // Picking the preselected wallet keeps it whatever the amount.
+  ('amount', 'source'): SellAmount,
   ('amount', 'external'): SellAmount,
   ('amount', 'max'): SellAmount,
   ('amount', 'maxRead'): SellAmount,
@@ -441,7 +445,7 @@ void main() {
       isA<SellAmount>().having(
         (state) => state.funds,
         'funds',
-        isA<SellFundsChecking>(),
+        isA<PayinFundsChecking>(),
       ),
     );
   });
@@ -456,14 +460,14 @@ void main() {
         isA<SellAmount>().having(
           (state) => state.funds,
           'funds',
-          isA<SellFundsChecking>(),
+          isA<PayinFundsChecking>(),
         ),
       );
     }
   });
 
   group('the source beside the amount', () {
-    SellFlowState opened(List<SellWallet> wallets) =>
+    SellFlowState opened(List<AppWallet> wallets) =>
         applySell(sellLoadingState, [
           SellContextLoaded(
             1,
@@ -472,7 +476,7 @@ void main() {
         ]);
 
     test('the one Liquid setup wallet is preselected', () {
-      const liquid = SellWallet(
+      const liquid = AppWallet(
         walletId: 'l-1',
         rail: BtcNetwork.liquid,
         isDefault: true,
@@ -484,7 +488,7 @@ void main() {
     });
 
     test('a wallet gone after the KYC detour gives way to a listed one', () {
-      const other = SellWallet(walletId: 'w-2', rail: BtcNetwork.bitcoin);
+      const other = AppWallet(walletId: 'w-2', rail: BtcNetwork.bitcoin);
       const draft = AmountDraft(market: ExchangeCatalog.cad, text: '100');
       const quote = RateReady(MarketRate(ExchangeCatalog.cad, 50000));
       final detour = SellAmount(
@@ -522,6 +526,81 @@ void main() {
         (picked as SellPayoutPick).source,
         const PayinFromExternal(BtcNetwork.bitcoin),
       );
+    });
+
+    group('follows the amount', () {
+      const liquid = AppWallet(
+        walletId: 'l-1',
+        rail: BtcNetwork.liquid,
+        isDefault: true,
+        balanceSats: 30000,
+      );
+      const bitcoin = AppWallet(
+        walletId: 'b-1',
+        rail: BtcNetwork.bitcoin,
+        isDefault: true,
+        balanceSats: 500000,
+      );
+      // 10 CAD is 20 000 sats at 50 000 CAD/BTC.
+      final start = applySell(opened(const [bitcoin, liquid]), const [
+        SellAmountChanged(
+          AmountRateArrived(ExchangeCatalog.cad, ReadGot(50000.0)),
+        ),
+      ]);
+      PayinSource? sourceOf(SellFlowState state) =>
+          (state as SellAmount).source;
+      SellFlowState typed(SellFlowState state, String text) =>
+          applySell(state, [SellAmountChanged(AmountTyped(text))]);
+
+      test('Liquid while it covers, else Bitcoin, and back', () {
+        expect(sourceOf(start), liquid.source);
+        expect(sourceOf(typed(start, '10')), liquid.source);
+        final over = typed(start, '100');
+        expect(sourceOf(over), bitcoin.source);
+        expect(sourceOf(typed(over, '10')), liquid.source);
+      });
+
+      test('an amount no wallet covers keeps the source', () {
+        expect(sourceOf(typed(start, '1000')), liquid.source);
+        expect(sourceOf(typed(typed(start, '100'), '1000')), bitcoin.source);
+      });
+
+      test('a wallet the user picked stays, the preselected one too', () {
+        for (final wallet in const [bitcoin, liquid]) {
+          final picked = applySell(start, [SellSourcePicked(wallet.source)]);
+          expect(sourceOf(typed(picked, '10')), wallet.source);
+          expect(sourceOf(typed(picked, '100')), wallet.source);
+        }
+        const external = PayinFromExternal(BtcNetwork.bitcoin);
+        final outside = applySell(start, const [SellSourcePicked(external)]);
+        expect(sourceOf(typed(outside, '10')), external);
+      });
+
+      test('it stays after going on and Back', () {
+        final checking = applySell(typed(start, '10'), [
+          SellSourcePicked(bitcoin.source),
+          const SellAmountChanged(AmountContinuePressed()),
+        ]) as SellAmount;
+        final back = applySell(checking, [
+          SellFundsRead(
+            bitcoin.source,
+            (checking.funds as PayinFundsChecking).amount,
+            const AppWalletBalance(balanceSats: 500000, maxSats: 490000),
+          ),
+          const SellBackPressed(),
+        ]);
+        expect(sourceOf(typed(back, '5')), bitcoin.source);
+      });
+
+      test('Max keeps the wallet it was read for', () {
+        final onBitcoin = typed(start, '100') as SellAmount;
+        final draft = (onBitcoin.amount as AmountEditing).draft;
+        final maxed = applySell(onBitcoin, [
+          const SellMaxPressed(),
+          SellMaxRead(bitcoin.source, draft, 20000),
+        ]);
+        expect(sourceOf(maxed), bitcoin.source);
+      });
     });
 
     AmountDraft draftOf(SellFlowState state) =>
@@ -619,7 +698,7 @@ void main() {
 
       test('it reads the wallet, then goes on when it can', () {
         final checking = sellCheckingFundsState as SellAmount;
-        expect(checking.funds, SellFundsChecking(amount));
+        expect(checking.funds, PayinFundsChecking(amount));
         expect(
           transitionSellFlow(
             sellAmountState,
@@ -641,7 +720,7 @@ void main() {
             SellFundsRead(
               sellAppWallet,
               amount,
-              SellWalletBalance(
+              AppWalletBalance(
                 balanceSats: amount.sats + 5000,
                 maxSats: amount.sats + 1000,
               ),
@@ -656,31 +735,31 @@ void main() {
           SellFundsRead(
             sellAppWallet,
             amount,
-            SellWalletBalance(
+            AppWalletBalance(
               balanceSats: amount.sats - 1,
               maxSats: amount.sats - 900,
             ),
           ),
         ]);
-        expect((short as SellAmount).funds, SellFundsShort(amount.sats - 900));
+        expect((short as SellAmount).funds, PayinFundsShort(amount.sats - 900));
         expect((short.amount as AmountEditing).draft.text, '10');
         // No max to name, never "up to 0": the reserve takes everything, or
         // the fee rate is unknown.
         for (final funds in [
-          const SellWalletBalance(balanceSats: 300, maxSats: null),
-          const SellWalletBalance(balanceSats: 300, maxSats: 0),
-          SellWalletBalance(balanceSats: amount.sats - 1, maxSats: null),
+          const AppWalletBalance(balanceSats: 300, maxSats: null),
+          const AppWalletBalance(balanceSats: 300, maxSats: 0),
+          AppWalletBalance(balanceSats: amount.sats - 1, maxSats: null),
         ]) {
           final noMax = applySell(sellCheckingFundsState, [
             SellFundsRead(sellAppWallet, amount, funds),
           ]);
-          expect((noMax as SellAmount).funds, const SellFundsShort(null));
+          expect((noMax as SellAmount).funds, const PayinFundsShort(null));
         }
         // An edit clears it.
         final edited = applySell(short, const [
           SellAmountChanged(AmountTyped('5')),
         ]);
-        expect((edited as SellAmount).funds, const SellFundsNotChecked());
+        expect((edited as SellAmount).funds, const PayinFundsNotChecked());
       });
 
       test('within the balance but above Max goes on', () {
@@ -691,7 +770,7 @@ void main() {
             SellFundsRead(
               sellAppWallet,
               amount,
-              SellWalletBalance(
+              AppWalletBalance(
                 balanceSats: amount.sats + 1,
                 maxSats: amount.sats - 1,
               ),
@@ -705,7 +784,7 @@ void main() {
             SellFundsRead(
               sellAppWallet,
               amount,
-              SellWalletBalance(
+              AppWalletBalance(
                 balanceSats: amount.sats,
                 maxSats: amount.sats - 1,
               ),
@@ -718,7 +797,7 @@ void main() {
       test('a wallet that cannot be read does not hold the sale up', () {
         expect(
           applySell(sellCheckingFundsState, [
-            SellFundsRead(sellAppWallet, amount, const SellWalletUnreadable()),
+            SellFundsRead(sellAppWallet, amount, const AppWalletUnreadable()),
           ]),
           isA<SellPayoutPick>(),
         );
@@ -733,7 +812,7 @@ void main() {
             SellFundsRead(
               sellAppWallet,
               amount,
-              SellWalletBalance(balanceSats: amount.sats, maxSats: amount.sats),
+              AppWalletBalance(balanceSats: amount.sats, maxSats: amount.sats),
             ),
           ]),
           edited,

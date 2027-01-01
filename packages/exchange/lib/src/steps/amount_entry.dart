@@ -523,6 +523,24 @@ _Parsed? _fromBitcoin(String text, FiatCurrency currency, MarketRate rate) {
       : (fiat: fiat, sats: (value * _satsPerBitcoin).round());
 }
 
+/// What [draft] asks for in sats, whatever the checks say of it. Null when it
+/// is not a positive number, or is in fiat and its market's rate is not known.
+int? amountDraftSats(AmountDraft draft, RateQuote quote) =>
+    switch (draft.unit) {
+      AmountUnit.bitcoin => switch (parseAmountText(draft.text, 8)) {
+        final value? => (value * _satsPerBitcoin).round(),
+        null => null,
+      },
+      AmountUnit.fiat => switch (quote) {
+        RateReady(:final rate) when rate.market == draft.market => _fromFiat(
+          draft.text,
+          draft.market.currency,
+          rate,
+        )?.sats,
+        RateReady() || RateLoading() || RateFailed() => null,
+      },
+    };
+
 /// The pure check behind Continue: the rate, the number, the limits, the
 /// market's KYC policy, then the balance. BTC entry is checked on its fiat
 /// value like fiat entry.
