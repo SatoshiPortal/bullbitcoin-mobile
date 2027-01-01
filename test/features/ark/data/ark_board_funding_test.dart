@@ -40,6 +40,11 @@ void main() {
     network: BitcoinNetwork.regtest,
     serverIdentity: 'public-server',
   );
+  setUpAll(
+    () => registerFallbackValue(
+      ArkSubmission.boardFunding(operationId: 'operation', quoteId: 'quote'),
+    ),
+  );
   late FundingFixture fixture;
   late _Client client;
   late _Metadata metadata;
@@ -357,6 +362,8 @@ void main() {
       when(catalog.list).thenAnswer((_) async => const Ok([]));
       when(() => catalog.find(source))
           .thenAnswer((_) async => const Err(SyncStorageFailure()));
+      when(() => fees.estimate(BitcoinNetwork.regtest))
+          .thenAnswer((_) async => const Err(FeeEstimateUnavailableFailure()));
       final result = await actor.prepare(config(account), Sats.fromInt(20000));
       expect(synced, [source]);
       verify(() => catalog.find(source)).called(1);
@@ -369,9 +376,30 @@ void main() {
         ),
       );
       expect(keystore.reads, 0);
-      verifyZeroInteractions(client);
+      verifyNever(() => client.submit(account, any()));
     },
   );
+  test('a wallet short of funds says so, not that Ark is down', () async {
+    syncSource = (_) async => const Ok(null);
+    when(() => metadata.readWallet(fundingWalletId))
+        .thenAnswer((_) async => Ok(registration()));
+    when(catalog.list).thenAnswer((_) async => const Ok([]));
+    when(
+      () => catalog.find(
+        WalletKey(id: fundingWalletId, network: BitcoinNetwork.regtest),
+      ),
+    ).thenAnswer((_) async => const Err(SyncInsufficientFundsFailure()));
+    when(() => fees.estimate(BitcoinNetwork.regtest))
+        .thenAnswer((_) async => const Err(FeeEstimateUnavailableFailure()));
+    expect(
+      await actor.prepare(config(account), Sats.fromInt(20000)),
+      isA<Err<ArkBoardPreparation, ArkFailure>>().having(
+        (r) => r.failure,
+        'failure',
+        isA<ArkPaymentInsufficientFundsFailure>(),
+      ),
+    );
+  });
   test(
     'a failed source sync refuses reconcile and leaves the operation pending',
     () async {

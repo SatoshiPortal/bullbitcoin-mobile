@@ -71,6 +71,7 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
   }) => _track(() async {
     if (!_preparing.add(config.id)) return const Err(ArkOperationBusyFailure());
     final id = _id();
+    final clock = Stopwatch()..start();
     bool journalAttempted = false;
     try {
       _require(
@@ -98,6 +99,11 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
       final parent = metadata.secretFingerprint;
       if (parent == null) throw const _HostFailure(ArkAccountRecoveryFailure());
       _require(parent == config.id.parent);
+      // None of these three needs another: together they take as long as the slowest.
+      final estimating = _fees.estimate(metadata.network)..ignore();
+      final quoting = _whenFree(
+        () => _client.quote(config.id, ArkQuoteRequest.board(amount: amount)),
+      )..ignore();
       await _refreshSource(metadata);
       final handle = _sync(
         await _runtime.wallet(
@@ -105,16 +111,25 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
         ),
       );
       _sync(await handle.load());
-      final fastest = switch (await _fees.estimate(metadata.network)) {
+      final coins = handle.snapshot?.coins?.spendable;
+      if (coins != null &&
+          coins.whereType<sync.BitcoinCoin>().fold(
+                BigInt.zero,
+                (sum, coin) => sum + coin.amountSat,
+              ) <
+              amount.value) {
+        throw const _HostFailure(ArkPaymentInsufficientFundsFailure());
+      }
+      final synced = clock.elapsedMilliseconds;
+      final fastest = switch (await estimating) {
         Ok(:final value) => value.fastest,
         Err() => throw const _HostFailure(ArkNetworkUnavailableFailure()),
       };
       if (fastest is! RelativeFee || fastest.satPerKwu <= 0) {
         throw const _HostFailure(ArkNetworkUnavailableFailure());
       }
-      final quote = await _whenFree(
-        () => _client.quote(config.id, ArkQuoteRequest.board(amount: amount)),
-      );
+      final quote = await quoting;
+      final quoted = clock.elapsedMilliseconds;
       _require(
         quote.account == config.id &&
             (quote.chainSource == config.primaryEsploraUrl ||
@@ -189,6 +204,7 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
           (funding.scuttleToken != null) != (evidence != null)) {
         throw const _HostFailure(ArkServiceUnavailableFailure());
       }
+      final addressed = clock.elapsedMilliseconds;
       final built = _sync(
         await handle.tx.prepareFunding(
           sync.BitcoinSpendRequest(
@@ -263,6 +279,9 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
               pass.snapshot.account == config.id,
         );
       }
+      log.fine(
+        'Ark board prepared synced_ms=$synced quoted_ms=$quoted addressed_ms=$addressed elapsed_ms=${clock.elapsedMilliseconds}',
+      );
       return switch (await _read(config.id, id)) {
         Ok(:final value) => Ok(value),
         Err() => Err(ArkSubmissionUncertainFailure(id)),
@@ -890,6 +909,11 @@ final class WalletArkBoardFunding implements ArkTransferBoardFundingPort {
     Err(failure: sync.SyncStorageFailure()) => throw const _HostFailure(
       ArkFeatureStorageFailure(),
     ),
+    Err(
+      failure: sync.SyncInsufficientFundsFailure() ||
+          sync.SyncNoSpendableInputsFailure(),
+    ) =>
+      throw const _HostFailure(ArkPaymentInsufficientFundsFailure()),
     Err() => throw const _HostFailure(ArkServiceUnavailableFailure()),
   };
 
