@@ -207,6 +207,26 @@ void main() {
       expect(down.mempool.status, ServiceStatus.unknown);
     });
 
+    test(
+      'a refused price login is told apart from an unreachable server',
+      () async {
+        final builtIn = RegtestProfile.forRegtest(host: '', defines: const {});
+        answer(
+          const Ok(ElectrumServerStatus.online),
+          const Err(FeeEstimateUnavailableFailure()),
+        );
+
+        prices.failure = const PricerServerLoginFailure();
+        expect(
+          (await check(builtIn)).pricer.status,
+          ServiceStatus.loginRefused,
+        );
+
+        prices.failure = const PricerNetworkFailure();
+        expect((await check(builtIn)).pricer.status, ServiceStatus.offline);
+      },
+    );
+
     test('a server the regtest does not have stays disabled', () async {
       answer(
         const Ok(ElectrumServerStatus.offline),

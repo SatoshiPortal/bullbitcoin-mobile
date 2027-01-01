@@ -5,7 +5,8 @@ part 'service_status.freezed.dart';
 /// [disabled]: the service is intentionally turned off by the user (e.g.
 /// payjoin off in settings), so it is neither reachable-checked nor a
 /// problem — distinct from [unknown] (not checked / indeterminate).
-enum ServiceStatus { online, offline, unknown, disabled }
+/// [loginRefused]: the server answered, but refused the login it was sent.
+enum ServiceStatus { online, offline, unknown, disabled, loginRefused }
 
 @freezed
 sealed class ServiceStatusInfo with _$ServiceStatusInfo {

@@ -675,6 +675,10 @@
   "@statusCheckNoDefaultWalletError": {
     "description": "Error shown when service status cannot be checked because no default wallet is configured"
   },
+  "statusCheckServerLogin": "Wrong or missing regtest login. Enter it in Settings > Danger Zone > Regtest credentials.",
+  "@statusCheckServerLogin": {
+    "description": "Error on the service status page when a regtest server refuses the HTTP login; names the settings entry exchangeRegtestBasicAuthTitle"
+  },
   "statusCheckResultsMayBeOutdated": "Results may be outdated",
   "@statusCheckResultsMayBeOutdated": {
     "description": "Short warning shown next to the last-checked time when the most recent service status refresh failed"

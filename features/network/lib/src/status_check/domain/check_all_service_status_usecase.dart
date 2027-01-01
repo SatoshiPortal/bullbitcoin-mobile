@@ -261,8 +261,10 @@ class CheckAllServiceStatusUsecase {
 
         lastChecked: value.fetchedAt.toLocal(),
       ),
-      Err() => ServiceStatusInfo(
-        status: ServiceStatus.offline,
+      Err(:final failure) => ServiceStatusInfo(
+        status: failure is PricerServerLoginFailure
+            ? ServiceStatus.loginRefused
+            : ServiceStatus.offline,
 
         lastChecked: clock.now(),
       ),

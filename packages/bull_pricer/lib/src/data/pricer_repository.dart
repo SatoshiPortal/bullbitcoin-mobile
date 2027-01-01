@@ -257,6 +257,7 @@ final class PricerRepository {
       );
     } on DioException catch (e) {
       return Err(switch (e.response?.statusCode) {
+        401 => PricerServerLoginFailure(e.message),
         429 => PricerRateLimitedFailure(e.message),
         null || >= 500 => PricerNetworkFailure(e.message),
         final status => PricerUnexpectedFailure('HTTP $status'),

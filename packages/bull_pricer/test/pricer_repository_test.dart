@@ -560,6 +560,12 @@ void main() {
       expect(await indexFailure(), isA<PricerRateLimitedFailure>());
     });
 
+    test('HTTP 401 is a refused login', () async {
+      api.respond = (_) => (status: 401, body: const <String, Object>{});
+
+      expect(await indexFailure(), isA<PricerServerLoginFailure>());
+    });
+
     test('a server error is a network failure', () async {
       api.respond = (_) => (status: 503, body: const <String, Object>{});
 
