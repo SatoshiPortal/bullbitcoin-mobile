@@ -658,7 +658,7 @@
   "@exitStepStarted": {
     "description": "Ark emergency exit flow"
   },
-  "exitStepStartedDetail": "These VTXOs can no longer be used for Ark payments.",
+  "exitStepStartedDetail": "Paying with these VTXOs before the exit transactions are completed cancels their exit.",
   "@exitStepStartedDetail": {
     "description": "Ark emergency exit flow"
   },
@@ -1863,7 +1863,7 @@
   "@arkExitStepStarted": {
     "description": "Ark emergency exit flow"
   },
-  "arkExitStepStartedDetail": "These VTXOs can no longer be used for Ark payments.",
+  "arkExitStepStartedDetail": "Paying with these VTXOs before the exit transactions are completed cancels their exit.",
   "@arkExitStepStartedDetail": {
     "description": "Ark emergency exit flow"
   },
