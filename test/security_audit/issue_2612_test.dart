@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 // Finding: iOS registers disabled background tasks before Dart can cancel them after initialization.
 // Under the UIScene lifecycle a fresh install must register its launch handlers natively, or iOS aborts when Dart submits the first request.
 // A launch handler schedules nothing: Dart still submits or cancels each task, and the background runner refuses work when the rollout gate is off or the user chose no interval.
-// So AppDelegate registers exactly the tasks Dart schedules on iOS, and never the legacy ones.
+// AppDelegate explicitly registers only the fresh-install wallet refresh; the plugin restores saved handlers on upgrade.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -19,11 +19,8 @@ void main() {
         .map((match) => match.group(1))
         .toSet();
 
-    test('registers exactly the tasks Dart schedules on iOS', () {
-      expect(registered, {
-        BackgroundTask.walletsSync.id,
-        BackgroundTask.logsPrune.id,
-      });
+    test('registers only wallet sync on a fresh iOS install', () {
+      expect(registered, {BackgroundTask.walletsSync.id});
     });
 
     test('never registers legacy or Android-only tasks natively', () {
@@ -37,9 +34,15 @@ void main() {
       }
     });
 
-    test('every registered task is permitted in Info.plist', () {
-      for (final id in registered) {
-        expect(infoPlist, contains('<string>$id</string>'), reason: id);
+    test('wallet sync and legacy log pruning are permitted in Info.plist', () {
+      final permitted = RegExp(
+        r'<key>BGTaskSchedulerPermittedIdentifiers</key>\s*<array>([\s\S]*?)</array>',
+      ).firstMatch(infoPlist)?.group(1);
+      for (final task in [
+        BackgroundTask.walletsSync,
+        BackgroundTask.logsPrune,
+      ]) {
+        expect(permitted, contains('<string>${task.id}</string>'));
       }
     });
 

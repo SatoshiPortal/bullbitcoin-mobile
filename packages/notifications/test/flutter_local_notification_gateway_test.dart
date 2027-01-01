@@ -12,6 +12,14 @@ class _Android extends AndroidFlutterLocalNotificationsPlugin {
   List<AndroidNotificationChannel>? channels = const [];
 
   @override
+  Future<bool> initialize({
+    required AndroidInitializationSettings settings,
+    DidReceiveNotificationResponseCallback? onDidReceiveNotificationResponse,
+    DidReceiveBackgroundNotificationResponseCallback?
+    onDidReceiveBackgroundNotificationResponse,
+  }) async => false;
+
+  @override
   Future<bool?> areNotificationsEnabled() async {
     final error = failure;
     if (error != null) throw error;
@@ -24,6 +32,41 @@ class _Android extends AndroidFlutterLocalNotificationsPlugin {
 
   @override
   Future<bool?> requestNotificationsPermission() async => granted;
+}
+
+class _IOS extends IOSFlutterLocalNotificationsPlugin {
+  final bool? initialized;
+  final Exception? failure;
+
+  _IOS(this.initialized, {this.failure});
+
+  @override
+  Future<bool?> initialize({
+    required DarwinInitializationSettings settings,
+    DidReceiveNotificationResponseCallback? onDidReceiveNotificationResponse,
+    DidReceiveBackgroundNotificationResponseCallback?
+    onDidReceiveBackgroundNotificationResponse,
+  }) async {
+    expect(settings.requestAlertPermission, isFalse);
+    expect(settings.requestBadgePermission, isFalse);
+    expect(settings.requestSoundPermission, isFalse);
+    final error = failure;
+    if (error != null) throw error;
+    return initialized;
+  }
+}
+
+class _MacOS extends MacOSFlutterLocalNotificationsPlugin {
+  @override
+  Future<bool?> initialize({
+    required DarwinInitializationSettings settings,
+    DidReceiveNotificationResponseCallback? onDidReceiveNotificationResponse,
+  }) async {
+    expect(settings.requestAlertPermission, isFalse);
+    expect(settings.requestBadgePermission, isFalse);
+    expect(settings.requestSoundPermission, isFalse);
+    return false;
+  }
 }
 
 Matcher _ok(bool value) => isA<Ok<bool, NotificationsFailure>>().having(
@@ -47,6 +90,54 @@ void main() {
   });
 
   tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+  final initialized = isA<Ok<void, NotificationsFailure>>().having(
+    (r) => r.value,
+    'value',
+    isNull,
+  );
+  final gatewayFailure = isA<Err<void, NotificationsFailure>>().having(
+    (r) => r.failure,
+    'failure',
+    isA<NotificationsGatewayFailure>(),
+  );
+
+  test(
+    'iOS initializes when it returns false without requesting permissions',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      FlutterLocalNotificationsPlatform.instance = _IOS(false);
+      expect(await gateway.initialize(), initialized);
+    },
+  );
+
+  test('iOS initialization returning null is a gateway failure', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    FlutterLocalNotificationsPlatform.instance = _IOS(null);
+    expect(await gateway.initialize(), gatewayFailure);
+  });
+
+  test(
+    'iOS initialization throwing an exception is a gateway failure',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      FlutterLocalNotificationsPlatform.instance = _IOS(
+        null,
+        failure: Exception('native initialization failed'),
+      );
+      expect(await gateway.initialize(), gatewayFailure);
+    },
+  );
+
+  test('macOS initializes without requesting permissions', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    FlutterLocalNotificationsPlatform.instance = _MacOS();
+    expect(await gateway.initialize(), initialized);
+  });
+
+  test('Android initialization returning false is a gateway failure', () async {
+    expect(await gateway.initialize(), gatewayFailure);
+  });
 
   test('a blocked payment channel reports notifications as hidden', () async {
     android.channels = const [

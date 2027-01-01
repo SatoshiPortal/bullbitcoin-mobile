@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:bull_logger/bull_logger.dart' show log;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:workmanager/workmanager.dart';
 
 import '../background_rollout.dart';
@@ -72,8 +74,10 @@ Future<void> applyBackgroundTaskSchedule({
   BackgroundTaskSchedulerPort? scheduler,
 }) async {
   final generation = ++_scheduleGeneration;
-  final mobile = Platform.isAndroid || Platform.isIOS;
-  if (scheduler == null && !mobile) return;
+  final target = defaultTargetPlatform;
+  final isIOS = target == TargetPlatform.iOS;
+  final isAndroid = target == TargetPlatform.android;
+  if (scheduler == null && !isAndroid && !isIOS) return;
   final platform = scheduler ?? WorkmanagerScheduler();
   await platform.initialize(dispatcher);
   await _serializeSchedule(() async {
@@ -95,7 +99,12 @@ Future<void> applyBackgroundTaskSchedule({
     final frequency = interval.frequency;
     if (frequency == null) {
       await platform.cancelByUniqueName(BackgroundTask.walletsSync.id);
-    } else {
+    }
+    if (isIOS) {
+      // Clear any legacy refresh request before submitting the wallet refresh.
+      await platform.cancelByUniqueName(BackgroundTask.logsPrune.id);
+    }
+    if (frequency != null) {
       await platform.registerPeriodic(
         uniqueName: BackgroundTask.walletsSync.id,
         taskName: BackgroundTask.walletsSync.name,
@@ -103,10 +112,10 @@ Future<void> applyBackgroundTaskSchedule({
         frequency: frequency,
         // iOS ignores the frequency: the delay is its "not before" hint, saved by the plugin (workmanager_apple 0.9.11) on each submit.
         // A background run reschedules with the delay registered at launch: the one saved last session, or none on a fresh install.
-        initialDelay: Platform.isIOS ? frequency : null,
+        initialDelay: isIOS ? frequency : null,
       );
     }
-    if (mobile) {
+    if (isAndroid) {
       await platform.registerPeriodic(
         uniqueName: BackgroundTask.logsPrune.id,
         taskName: BackgroundTask.logsPrune.name,

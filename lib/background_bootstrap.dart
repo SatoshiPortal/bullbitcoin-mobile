@@ -92,6 +92,7 @@ Future<BackgroundTaskRunner> bootstrapAdmittedBackgroundRunner(
     task: task,
     logger: logger,
     intervals: intervals,
+    pruneLogsAfterWalletSync: logger.prune,
     tasks: {
       BackgroundTask.arkRenewal: (resources) => setupArkBackgroundTask(
         resources,
