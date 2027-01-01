@@ -369,7 +369,7 @@ class _ArkViewState extends State<_ArkView> {
           widget.kind == _Kind.settings ||
               widget.kind == _Kind.lightningAddress,
         final ArkTransferPaymentEntry entry =>
-          widget.kind == _Kind.review &&
+          widget.kind == _Kind.payment &&
               entry.account == widget.feature._config.id &&
               entry.destination.isNotEmpty &&
               entry.amount.value > BigInt.zero &&
@@ -498,15 +498,6 @@ class _ArkViewState extends State<_ArkView> {
       final entry = widget.entry;
       final ArkQuoteRequest request;
       switch (entry) {
-        case ArkTransferPaymentEntry() when !entry.consumed:
-          entry.consumed = true;
-          request = ArkQuoteRequest.payment(
-            destination: ArkPaymentDestination(
-              kind: ArkDestinationKind.bitcoin,
-              value: entry.destination,
-            ),
-            amount: entry.amount,
-          );
         case _Entry() when !entry.consumed:
           final original = entry.request;
           if (original == null) return;
@@ -525,9 +516,16 @@ class _ArkViewState extends State<_ArkView> {
       _owner = cubit;
       unawaited(cubit.load()); // Parent load BEFORE passive A child mounts.
     } else {
-      if (widget.entry case ArkTransferBoardEntry entry) {
-        if (entry.consumed) return;
-        entry.consumed = true;
+      switch (widget.entry) {
+        case ArkTransferBoardEntry(consumed: true) ||
+            ArkTransferPaymentEntry(consumed: true):
+          return;
+        case final ArkTransferBoardEntry entry:
+          entry.consumed = true;
+        case final ArkTransferPaymentEntry entry:
+          entry.consumed = true;
+        default:
+          break;
       }
       _loading = true;
       final result = await feature._load.execute();
@@ -583,6 +581,13 @@ class _ArkViewState extends State<_ArkView> {
           owner.prepare(
             entry.amount,
             expectedSourceWalletId: entry.sourceWalletId,
+          ),
+        );
+      case (ArkPaymentCubit owner, ArkTransferPaymentEntry entry):
+        unawaited(
+          owner.review(
+            destination: entry.destination,
+            amount: '${entry.amount.value}',
           ),
         );
       default:
@@ -988,8 +993,17 @@ class _ArkViewState extends State<_ArkView> {
           observedSpendable: _observedSpendable(),
           onScan: widget.feature._scanner == null ? null : _scanPayment,
           initialDestination: switch (widget.entry) {
-            ArkPaymentEntry(:final destination) => destination,
+            ArkPaymentEntry(:final destination) ||
+            ArkTransferPaymentEntry(:final destination) => destination,
             _ => '',
+          },
+          transferAmount: switch (widget.entry) {
+            ArkTransferPaymentEntry(:final amount) => amount,
+            _ => null,
+          },
+          transferWallet: switch (widget.entry) {
+            ArkTransferPaymentEntry(:final walletName) => walletName,
+            _ => null,
           },
           onReconcile: () => _open(owner, _Kind.vtxos),
           // A finished payment returns home, wherever it was started from.

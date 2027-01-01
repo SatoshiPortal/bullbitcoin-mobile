@@ -108,6 +108,7 @@ List<Widget> arkPaymentReview(
   ArkQuote quote,
   BitcoinPrice? price, {
   ArkDestinationKind? destinationKind,
+  String? toWallet,
 }) {
   final loc = context.loc;
   final visible = arkAmountsVisible(context);
@@ -126,6 +127,7 @@ List<Widget> arkPaymentReview(
       netSats: quote.net.value,
       fiat: arkFiat(context, quote.net, price),
       destination: destination,
+      toWallet: toWallet,
       isInvoice: kind == ArkDestinationKind.bolt11,
       feeSats: quote.fee.value,
       totalDebitSats: quote.amount.value,

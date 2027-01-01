@@ -71,7 +71,7 @@ void main() {
         ),
       );
       if (result case Ok(:final value)) {
-        expect(value.path, '/ark/review');
+        expect(value.path, '/ark/pay');
         final entry = value.entry as ArkTransferPaymentEntry;
         expect(entry.destination, 'bcrt1publicfixture');
         expect(entry.amount, Sats.fromInt(1000));

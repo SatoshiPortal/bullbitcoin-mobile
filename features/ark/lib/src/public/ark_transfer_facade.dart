@@ -43,11 +43,15 @@ final class ArkTransferBoardEntry {
 final class ArkTransferPaymentEntry {
   final ArkAccountId account;
   final String destination;
+
+  /// The wallet [destination] belongs to, as the user knows it.
+  final String walletName;
   final Sats amount;
   bool consumed = false;
   ArkTransferPaymentEntry({
     required this.account,
     required this.destination,
+    required this.walletName,
     required this.amount,
   });
 }

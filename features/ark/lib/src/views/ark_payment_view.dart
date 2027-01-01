@@ -14,6 +14,7 @@ import '../ark_review.dart';
 import '../domain/ark_display_data_port.dart';
 import '../domain/ark_fee_breakdown.dart';
 import '../domain/ark_invoice_amount.dart';
+import '../domain/ark_failure.dart';
 import '../presentation/ark_failure_l10n.dart';
 import '../presentation/ark_operation_status_l10n.dart';
 import '../presentation/ark_payment_cubit.dart';
@@ -23,6 +24,12 @@ import '../presentation/ark_payment_cubit.dart';
 class ArkPaymentView extends StatefulWidget {
   final ArkPaymentCubit cubit;
   final String initialDestination;
+
+  /// A transfer whose amount was entered elsewhere: the page starts on its review, and leaves to where it was entered when it cannot be sent.
+  final Sats? transferAmount;
+
+  /// The name of the user's own wallet a transfer pays.
+  final String? transferWallet;
   final VoidCallback onReconcile;
   final ArkDisplayData? displayData;
   final Sats? observedSpendable;
@@ -42,6 +49,8 @@ class ArkPaymentView extends StatefulWidget {
     required this.cubit,
     required this.onReconcile,
     this.initialDestination = '',
+    this.transferAmount,
+    this.transferWallet,
     this.displayData,
     this.observedSpendable,
     this.onScan,
@@ -90,6 +99,8 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
     final account = owner.account;
     // A new owner is a new payment: it may leave once of its own.
     _left = false;
+    // A transfer may have been refused before this page was there to hear it.
+    if (widget.transferAmount != null) _leaveIfUnsettled(owner.state);
     _subscription = owner.stream.listen((next) {
       if (_owns(owner, account)) {
         setState(() {
@@ -118,6 +129,10 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
   /// A payment whose outcome the app cannot tell yet has no screen of its
   /// own: the flow closes to home, Ark is refreshed, and a snackbar says so.
   void _leaveIfUnsettled(ArkPaymentState state) {
+    if (state case ArkPaymentEditing(:final failure?)
+        when widget.transferAmount != null) {
+      return _leaveRefused(failure);
+    }
     final message = switch (state) {
       ArkPaymentUncertain() => context.loc.paymentUncertain,
       ArkPaymentSubmitted(:final operation)
@@ -137,6 +152,18 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
       BullSnackBar.show(context, message: message);
       widget.onReconcile();
       _home();
+    });
+  }
+
+  /// A transfer refused with nothing sent: back to where its amount was entered, saying why.
+  void _leaveRefused(ArkFailure failure) {
+    if (_left) return;
+    _left = true;
+    final owner = widget.cubit;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !identical(owner, widget.cubit)) return;
+      BullSnackBar.show(context, message: failure.toTranslated(context));
+      if (Navigator.canPop(context)) Navigator.pop(context);
     });
   }
 
@@ -375,7 +402,9 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
   ) {
     if (!_current(owner, account, state) || phase != _phase) return;
     _scanIntent = null;
-    if (state is ArkPaymentReview &&
+    if (widget.transferAmount != null) {
+      Navigator.pop(context);
+    } else if (state is ArkPaymentReview &&
         state.quote.account == account &&
         state.quote.kind == ArkOperationKind.payment) {
       _confirm(owner, account, state, cancel: true);
@@ -579,8 +608,10 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
             _started(operation.status)) {
       return _views(_success(account, operation), operation);
     }
+    final transfer = widget.transferAmount != null;
     final localBack =
-        (state is ArkPaymentEditing && _amountStep) || review != null;
+        !transfer &&
+        ((state is ArkPaymentEditing && _amountStep) || review != null);
     final scanner = widget.onScan;
     void setAddress(String value) {
       final current = owner.state;
@@ -589,7 +620,9 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
       }
     }
 
-    final step = editing
+    final step = editing && transfer
+        ? ArkPaymentPageStep.submitting
+        : editing
         ? (_amountStep ? ArkPaymentPageStep.amount : ArkPaymentPageStep.address)
         : state is ArkPaymentSubmitting ||
               state is ArkPaymentSubmitted ||
@@ -636,7 +669,12 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
         ),
         review: review == null
             ? const []
-            : arkPaymentReview(context, review.quote, price),
+            : arkPaymentReview(
+                context,
+                review.quote,
+                price,
+                toWallet: widget.transferWallet,
+              ),
         onBack: () => _back(owner, account, state, phase),
         onRetry: owner.edit,
         onAddress: setAddress,

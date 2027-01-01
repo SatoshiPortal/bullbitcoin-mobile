@@ -8,6 +8,9 @@ class ArkPaymentReviewSummary extends StatelessWidget {
   final BigInt netSats;
   final ArkFiat? fiat;
   final String? destination;
+
+  /// The user's own wallet that [destination] belongs to, shown instead of it.
+  final String? toWallet;
   final bool isInvoice;
   final BigInt feeSats;
   final BigInt totalDebitSats;
@@ -20,6 +23,7 @@ class ArkPaymentReviewSummary extends StatelessWidget {
     required this.netSats,
     required this.fiat,
     required this.destination,
+    this.toWallet,
     required this.isInvoice,
     required this.feeSats,
     required this.totalDebitSats,
@@ -52,7 +56,9 @@ class ArkPaymentReviewSummary extends StatelessWidget {
         ArkReviewTable(
           items: [
             ArkReviewRow(label: loc.arkFromLabel, value: loc.arkTitle),
-            if (destination case final value?)
+            if (toWallet case final wallet?)
+              ArkReviewRow(label: loc.arkToLabel, value: wallet)
+            else if (destination case final value?)
               if (isInvoice)
                 ArkReviewCopyRow(
                   label: loc.arkToLabel,

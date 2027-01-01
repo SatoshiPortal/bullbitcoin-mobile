@@ -86,10 +86,11 @@ final class ReviewInternalArkTransferUsecase {
     return switch (address) {
       Ok(:final value) when value.isNotEmpty && value.trim() == value => Ok(
         InternalArkTransferHandoff(
-          '/ark/review',
+          '/ark/pay',
           ArkTransferPaymentEntry(
             account: account,
             destination: value,
+            walletName: transfer.to.label,
             amount: amount,
           ),
         ),
