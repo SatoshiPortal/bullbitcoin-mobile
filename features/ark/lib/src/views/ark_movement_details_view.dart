@@ -45,6 +45,9 @@ class ArkMovementDetailsView extends StatefulWidget {
   /// with its details one tap away, as the app's other payments do.
   final bool statusFirst;
 
+  /// Returns to the status view of the flow this page is part of.
+  final VoidCallback? onViewStatus;
+
   /// The payment animation preference; unread or off, the details show alone.
   final Future<bool> Function()? readPaymentAnimations;
 
@@ -56,6 +59,7 @@ class ArkMovementDetailsView extends StatefulWidget {
     this.onRefresh,
     this.price,
     this.statusFirst = false,
+    this.onViewStatus,
     this.readPaymentAnimations,
     this.resolveAddress = const ResolveArkMovementAddressUsecase(),
     this.shareIdentifier = BullIdentifierShare.share,
@@ -311,7 +315,7 @@ class _ArkMovementDetailsViewState extends State<ArkMovementDetailsView> {
         onClose: close ?? () => Navigator.pop(context),
         onRefresh: _refresh,
         onViewStatus: received == null
-            ? null
+            ? widget.onViewStatus
             : () => setState(() => _showDetails = false),
       ),
     );

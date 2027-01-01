@@ -18,6 +18,7 @@ import '../domain/ark_failure.dart';
 import '../presentation/ark_failure_l10n.dart';
 import '../presentation/ark_operation_status_l10n.dart';
 import '../presentation/ark_payment_cubit.dart';
+import 'ark_movement_details_view.dart';
 
 /// The caller replaces the owner for a full config or request replacement.
 /// Local navigation and scanning never request a quote or submit a payment.
@@ -481,6 +482,14 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
     if (_animations != true) return status;
     final l10n = context.loc;
     final amount = _confirmed?.net;
+    final movement = switch (widget.cubit.state) {
+      ArkPaymentSubmitted(:final movement) => movement,
+      _ => null,
+    };
+    void showStatus() {
+      if (mounted) setState(() => _showDetails = false);
+    }
+
     return ArkPaymentViews(
       title: operation?.status == ArkOperationStatus.succeeded
           ? l10n.detailsPaymentSent
@@ -489,11 +498,17 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
       onShowingStatus: (status) {
         if (mounted) setState(() => _showDetails = !status);
       },
-      detailsBack: () {
-        if (mounted) setState(() => _showDetails = false);
-      },
+      detailsBack: showStatus,
       onClose: _showTransition ? _home : null,
       details: _details(operation),
+      detailsPage: movement == null
+          ? null
+          : ArkMovementDetailsView(
+              movement: movement,
+              price: widget.displayData?.price,
+              onClose: _home,
+              onViewStatus: showStatus,
+            ),
       hero: amount == null
           ? null
           : ArkDetailsAmount(

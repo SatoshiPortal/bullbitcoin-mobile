@@ -440,6 +440,28 @@ final class ArkSnapshot {
     );
   }
 
+  /// The wallet's record of the sent payment [operation], matched on the reference it was given: the record's id, or the payment hash over Lightning. An invoice tried again has one record per try; the last one counts.
+  ArkMovement? paymentMovement(ArkOperation operation) {
+    final reference = operation.nativeReference;
+    if (reference == null || operation.kind != ArkOperationKind.payment) {
+      return null;
+    }
+    return movements
+        .where(
+          (m) =>
+              m.kind == ArkMovementKind.payment &&
+              (m.id == reference || m.paymentHash == reference),
+        )
+        .fold<ArkMovement?>(
+          null,
+          (last, m) =>
+              last == null ||
+                  (int.tryParse(m.id) ?? 0) > (int.tryParse(last.id) ?? 0)
+              ? m
+              : last,
+        );
+  }
+
   /// The confirmations of the pending Board funded by [txid], out of those the server asks for.
   ArkConfirmations? boardConfirmations(String? txid) {
     final required = serverInfo?.boardConfirmations;

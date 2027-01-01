@@ -107,6 +107,48 @@ class PaymentRig {
 }
 
 void main() {
+  test('a sent payment finds its own record, by id or payment hash', () {
+    final hash = 'ab' * 32;
+    ArkMovement record(String id, {String? paymentHash}) => ArkMovement(
+      id: id,
+      kind: ArkMovementKind.payment,
+      direction: ArkMovementDirection.outgoing,
+      status: ArkMovementStatus.successful,
+      paymentHash: paymentHash,
+    );
+    final snapshot = ArkSnapshot(
+      account: PaymentRig().cubit.account,
+      revision: 1,
+      observedAt: DateTime.utc(2027),
+      movements: [
+        record('7'),
+        record('10', paymentHash: hash),
+        record('9', paymentHash: hash),
+      ],
+    );
+    String? found(
+      String? reference, [
+      ArkOperationKind kind = ArkOperationKind.payment,
+    ]) => snapshot
+        .paymentMovement(
+          ArkOperation(
+            id: 'operation',
+            kind: kind,
+            status: ArkOperationStatus.succeeded,
+            chainSource: Uri.parse('http://localhost:3000'),
+            configGeneration: 1,
+            nativeReference: reference,
+          ),
+        )
+        ?.id;
+    expect(found('7'), '7');
+    // The invoice was tried twice: the last try is the payment.
+    expect(found(hash), '10');
+    expect(found('8'), isNull);
+    expect(found(null), isNull);
+    expect(found('7', ArkOperationKind.renewal), isNull);
+  });
+
   test('reconcile keeps the original payment and never resubmits', () async {
     final r = PaymentRig(reconciliation: true);
     await r.ready();

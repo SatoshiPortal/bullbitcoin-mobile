@@ -32,7 +32,10 @@ final class ArkPaymentSubmitting extends ArkPaymentState {
 
 final class ArkPaymentSubmitted extends ArkPaymentState {
   final ArkOperation operation;
-  const ArkPaymentSubmitted(this.operation);
+
+  /// The wallet's own record of the payment; null until it is read.
+  final ArkMovement? movement;
+  const ArkPaymentSubmitted(this.operation, [this.movement]);
 }
 
 final class ArkPaymentUncertain extends ArkPaymentState {
@@ -123,7 +126,15 @@ final class ArkPaymentCubit extends Cubit<ArkPaymentState> {
           (operation) =>
               operation.id == id && operation.kind == ArkOperationKind.payment,
         );
-        if (matches.length == 1) emit(ArkPaymentSubmitted(matches.single));
+        if (matches.length == 1) {
+          final operation = matches.single;
+          emit(
+            ArkPaymentSubmitted(
+              operation,
+              value.snapshot.paymentMovement(operation),
+            ),
+          );
+        }
       }
     } finally {
       _reconciling = false;

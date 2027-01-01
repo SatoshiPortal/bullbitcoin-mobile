@@ -17,6 +17,7 @@ class ArkPaymentViews extends StatelessWidget {
     required this.details,
     required this.status,
     this.hero,
+    this.detailsPage,
   });
 
   final String title;
@@ -36,6 +37,9 @@ class ArkPaymentViews extends StatelessWidget {
   final Widget status;
   final Widget? hero;
 
+  /// The payment's own details page, instead of [details] in this frame. It answers back itself.
+  final Widget? detailsPage;
+
   @override
   Widget build(BuildContext context) {
     final l10n = arkLocalizationsOf(context);
@@ -43,7 +47,8 @@ class ArkPaymentViews extends StatelessWidget {
     return PopScope(
       canPop: showingStatus && close == null,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) (showingStatus ? close : detailsBack)?.call();
+        if (didPop || (!showingStatus && detailsPage != null)) return;
+        (showingStatus ? close : detailsBack)?.call();
       },
       child: IndexedStack(
         sizing: StackFit.expand,
@@ -76,7 +81,14 @@ class ArkPaymentViews extends StatelessWidget {
               ],
             ),
           ),
-          TickerMode(enabled: !showingStatus, child: _details(context)),
+          TickerMode(
+            enabled: !showingStatus,
+            child: switch (detailsPage) {
+              // Hidden, it must not answer back.
+              final page? => showingStatus ? const SizedBox.shrink() : page,
+              null => _details(context),
+            },
+          ),
         ],
       ),
     );

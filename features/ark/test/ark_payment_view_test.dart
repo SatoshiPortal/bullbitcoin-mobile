@@ -737,6 +737,54 @@ void main() {
       await tester.pump(const Duration(seconds: 4)); // Snackbar timer.
     },
   );
+  testWidgets('the details of a sent payment are its full record once read', (
+    tester,
+  ) async {
+    final r = PaymentRig();
+    final hash = 'ab' * 32;
+    r.cubit.emit(
+      ArkPaymentSubmitted(
+        ArkOperation(
+          id: 'sent',
+          kind: ArkOperationKind.payment,
+          status: ArkOperationStatus.succeeded,
+          chainSource: Uri.parse('http://localhost:3000'),
+          configGeneration: 1,
+          nativeReference: hash,
+        ),
+        ArkMovement(
+          id: '12',
+          kind: ArkMovementKind.payment,
+          direction: ArkMovementDirection.outgoing,
+          status: ArkMovementStatus.successful,
+          amount: Sats.fromInt(3317),
+          fee: Sats.fromInt(17),
+          sentTo: const ['lnbcrt33u1p4n0p0jsp5p3n2p7vwmqjch2c9'],
+          paymentHash: hash,
+          paymentPreimage: 'cd' * 32,
+          completedAt: DateTime.utc(2027, 1, 1, 18),
+        ),
+      ),
+    );
+    await tester.pumpWidget(app(page(r)));
+    await frame(tester);
+    await tester.tap(find.text('DETAILS'));
+    await frame(tester);
+    for (final label in [
+      'Date',
+      'Lightning invoice',
+      'Payment hash',
+      'Preimage',
+      'Fees',
+    ]) {
+      expect(find.text(label), findsOneWidget);
+    }
+    await tester.tap(find.text('STATUS'));
+    await frame(tester);
+    expect(find.text('Payment hash'), findsNothing);
+    expect(find.text('Payment sent'), findsOneWidget);
+    expect(r.client.calls, isEmpty);
+  });
   testWidgets(
     'backend status and original ID remain non-rearm, including failed/conflicted',
     (tester) async {
