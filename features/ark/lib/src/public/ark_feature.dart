@@ -805,8 +805,8 @@ class _ArkViewState extends State<_ArkView> {
     final home = widget.feature._onHome;
     if (home != null) {
       home(context);
-    } else {
-      Navigator.of(context).maybePop();
+    } else if (Navigator.canPop(context)) {
+      Navigator.pop(context);
     }
   }
 

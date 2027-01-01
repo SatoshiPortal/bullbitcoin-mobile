@@ -65,6 +65,15 @@ class _ArkBoardViewState extends State<ArkBoardView> {
 
   bool _left = false;
 
+  void _close() {
+    final close = widget.onClose;
+    if (close != null) {
+      close();
+    } else if (Navigator.canPop(context)) {
+      Navigator.pop(context);
+    }
+  }
+
   /// A Board whose outcome the app cannot tell yet has no screen of its
   /// own: the flow closes, Ark is refreshed, and a snackbar says so. The
   /// app's own check then completes or releases that Board.
@@ -312,7 +321,7 @@ class _ArkBoardViewState extends State<ArkBoardView> {
           ],
         ],
       ),
-      onClose: widget.onClose ?? () => Navigator.pop(context),
+      onClose: _close,
     );
   }
 
@@ -331,6 +340,7 @@ class _ArkBoardViewState extends State<ArkBoardView> {
       detailsBack: () {
         if (mounted) setState(() => _showDetails = false);
       },
+      onClose: _showTransition ? _close : null,
       details: [
         if (confirmed != null) ...[
           ArkReviewFact(
@@ -421,13 +431,11 @@ class _ArkBoardViewState extends State<ArkBoardView> {
         steps: [fundingStatus, l10n.operationCompleted],
       );
       final amount = _confirmed?.net;
-      final funded =
-          operation?.status == ArkOperationStatus.pending ||
-          operation?.status == ArkOperationStatus.succeeded;
       return _views(
         BullPaymentTransition(
           network: BullPaymentNetwork.ark,
           phase: phase,
+          title: l10n.boardToArk,
           statusTag: operation?.status.toTranslated(context),
           progress: progress,
           status: phase == BullPaymentPhase.success
@@ -439,7 +447,7 @@ class _ArkBoardViewState extends State<ArkBoardView> {
               ? null
               : BullAmount.statusHero(
                   magnitude: amount,
-                  sign: funded ? BullAmountSign.credit : BullAmountSign.none,
+                  sign: BullAmountSign.none,
                   fiatEquivalent: arkFiatText(
                     context,
                     amount,
@@ -451,6 +459,7 @@ class _ArkBoardViewState extends State<ArkBoardView> {
                       : l10n.operationEstimatedNet,
                 ),
           onBackdropTap: dismiss,
+          onBack: _close,
           onDone: dismiss,
         ),
         operation,

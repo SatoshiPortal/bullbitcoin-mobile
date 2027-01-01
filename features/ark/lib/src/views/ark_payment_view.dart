@@ -144,8 +144,8 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
     final home = widget.onHome;
     if (home != null) {
       home();
-    } else {
-      unawaited(Navigator.maybePop(context));
+    } else if (Navigator.canPop(context)) {
+      Navigator.pop(context);
     }
   }
 
@@ -463,6 +463,7 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
       detailsBack: () {
         if (mounted) setState(() => _showDetails = false);
       },
+      onClose: _showTransition ? _home : null,
       details: _details(operation),
       hero: amount == null
           ? null
@@ -537,9 +538,6 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
         steps: [l10n.operationPending, l10n.operationCompleted],
       );
       final amount = _confirmed?.net;
-      final funded =
-          operation?.status == ArkOperationStatus.pending ||
-          operation?.status == ArkOperationStatus.succeeded;
       return _views(
         BullPaymentTransition(
           network: BullPaymentNetwork.ark,
@@ -554,7 +552,7 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
               ? null
               : BullAmount.statusHero(
                   magnitude: amount,
-                  sign: funded ? BullAmountSign.debit : BullAmountSign.none,
+                  sign: BullAmountSign.none,
                   fiatEquivalent: arkFiatText(
                     context,
                     amount,
@@ -563,6 +561,7 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
                   ),
                 ),
           onBackdropTap: dismiss,
+          onBack: _home,
           onDone: dismiss,
         ),
         operation,

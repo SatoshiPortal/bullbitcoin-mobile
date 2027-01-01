@@ -13,6 +13,7 @@ class ArkPaymentViews extends StatelessWidget {
     required this.showingStatus,
     required this.onShowingStatus,
     required this.detailsBack,
+    this.onClose,
     required this.details,
     required this.status,
     this.hero,
@@ -27,6 +28,9 @@ class ArkPaymentViews extends StatelessWidget {
   /// The details page's back: returns to the status, never closes the flow.
   final VoidCallback detailsBack;
 
+  /// Leaves the whole flow on back from the status: the form behind it would send the same again. Without it the status answers back itself, as the finished screen does.
+  final VoidCallback? onClose;
+
   /// The rows of the details, as the review's own.
   final List<Widget> details;
   final Widget status;
@@ -35,10 +39,11 @@ class ArkPaymentViews extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = arkLocalizationsOf(context);
+    final close = onClose;
     return PopScope(
-      canPop: showingStatus,
+      canPop: showingStatus && close == null,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) detailsBack();
+        if (!didPop) (showingStatus ? close : detailsBack)?.call();
       },
       child: IndexedStack(
         sizing: StackFit.expand,
@@ -53,7 +58,10 @@ class ArkPaymentViews extends StatelessWidget {
                   child: MediaQuery.removePadding(
                     context: context,
                     removeBottom: true,
-                    child: status,
+                    // Hidden, it must not answer back too.
+                    child: showingStatus || close != null
+                        ? status
+                        : const SizedBox.shrink(),
                   ),
                 ),
                 BullActionBarSurface(
