@@ -154,13 +154,21 @@ class _ArkExitsViewState extends State<ArkExitsView> {
     });
   }
 
+  /// The page was opened on this exit, from Activity or the home card: Back
+  /// returns there rather than to the list of exits.
+  bool get _leavesOnBack =>
+      widget.initialExit != null && _selected == widget.initialExit;
+
   void _closeDetails() {
-    if (mounted) {
-      setState(() {
-        _selected = null;
-        _showDetails = false;
-      });
+    if (!mounted) return;
+    if (_leavesOnBack) {
+      Navigator.pop(context);
+      return;
     }
+    setState(() {
+      _selected = null;
+      _showDetails = false;
+    });
   }
 
   // A stale wallet can only open review for an individually priced board.
@@ -304,7 +312,7 @@ class _ArkExitsViewState extends State<ArkExitsView> {
     }
     // The one back handler, for both views.
     return PopScope(
-      canPop: detail == null,
+      canPop: detail == null || _leavesOnBack,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _closeDetails();
       },

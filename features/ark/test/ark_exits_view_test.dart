@@ -21,7 +21,15 @@ import 'package:bull_ui/bull_ui.dart'
         bullShortIdentifier;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show CustomScrollView, Offset;
+import 'package:material_ui/material_ui.dart'
+    show
+        Builder,
+        CustomScrollView,
+        GestureDetector,
+        MaterialPageRoute,
+        Navigator,
+        Offset,
+        Text;
 import 'package:primitives/primitives.dart';
 
 import 'ark_information_widget_test.dart' show app;
@@ -146,6 +154,45 @@ VoidCallback pullToRefresh(WidgetTester tester) {
 }
 
 void main() {
+  for (final (name, initial) in [
+    ('opened on an exit from outside, Back leaves the page', 'shared'),
+    ('opened on the list, Back from an exit returns to the list', null),
+  ]) {
+    testWidgets(name, (tester) async {
+      await tester.pumpWidget(
+        app(
+          Builder(
+            builder: (context) => GestureDetector(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => ArkExitsView(
+                    snapshot: view(),
+                    initialExit: initial,
+                    onReviewExit: () {},
+                    readPaymentAnimations: Harness._off,
+                  ),
+                ),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      if (initial == null) await openDetail(tester);
+      await tester.pumpAndSettle();
+      expect(exitRows(), findsNothing);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(
+        find.byType(ArkExitsView),
+        initial == null ? findsOneWidget : findsNothing,
+      );
+      if (initial == null) expect(exitRows(), findsOneWidget);
+    });
+  }
+
   testWidgets('exit details keep the refresh button and the parallax pull', (
     tester,
   ) async {
