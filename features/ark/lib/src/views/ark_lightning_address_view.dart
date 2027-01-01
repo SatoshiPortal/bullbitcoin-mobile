@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
-import 'package:flutter/widgets.dart' show StreamBuilder;
+import 'package:flutter/widgets.dart' show Image, StreamBuilder;
 import 'package:receive_pages/receive_pages.dart';
 
 import '../domain/ark_lightning_address.dart';
@@ -44,6 +44,10 @@ class _ArkLightningAddressViewState extends State<ArkLightningAddressView> {
                 setState(() => _submitted = _handle);
                 unawaited(widget.cubit.register(_handle));
               },
+        qrLogo: Image(
+          image: BullBrandAssets.mark,
+          color: context.bull.onSurfaceFixed,
+        ),
         onCopy: () {
           if (address == null) return;
           Clipboard.setData(ClipboardData(text: address));

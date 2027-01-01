@@ -42,6 +42,9 @@ class ArkLightningAddressPage extends StatelessWidget {
   final VoidCallback? onSetUp;
   final VoidCallback onCopy;
 
+  /// The mark in the middle of the address's QR code.
+  final Widget? qrLogo;
+
   const ArkLightningAddressPage({
     super.key,
     required this.data,
@@ -49,6 +52,7 @@ class ArkLightningAddressPage extends StatelessWidget {
     required this.onHandle,
     required this.onSetUp,
     required this.onCopy,
+    this.qrLogo,
   });
 
   @override
@@ -106,6 +110,15 @@ class ArkLightningAddressPage extends StatelessWidget {
         ),
       ),
       const Gap(BullSpacing.xs),
+      LayoutBuilder(
+        builder: (context, constraints) => BullQrCard(
+          data: address,
+          size: constraints.maxWidth,
+          logo: qrLogo,
+          semanticsLabel: address,
+        ),
+      ),
+      const Gap(BullSpacing.md),
       BullText(
         address,
         style: context.bullType.subtitle.copyWith(color: context.bull.text),

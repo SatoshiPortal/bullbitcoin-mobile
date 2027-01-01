@@ -189,6 +189,7 @@ void main() {
     );
     await open(tester);
     expect(find.byType(EditableText), findsNothing);
+    await tester.ensureVisible(find.text('COPY'));
     await tester.tap(find.text('COPY'));
     await tester.pump();
     expect(copied, 'alice@pay.example.com');

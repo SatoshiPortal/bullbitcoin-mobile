@@ -1,4 +1,5 @@
 import 'package:ark_pages/ark_pages.dart';
+import 'package:bull_ui/bull_ui.dart' show BullQrCard;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show EditableText, Locale;
 
@@ -109,8 +110,13 @@ void main() {
       ),
     );
     expect(find.text('YOUR LIGHTNING ADDRESS'), findsOneWidget);
+    expect(
+      tester.widget<BullQrCard>(find.byType(BullQrCard)).data,
+      'alice@pay.example.com',
+    );
     expect(find.text('alice@pay.example.com'), findsOneWidget);
     expect(find.text(_intro), findsOneWidget);
+    await tester.ensureVisible(find.text('COPY'));
     await tester.tap(find.text('COPY'));
     expect(copied, 1);
     expect(find.byType(EditableText), findsNothing);
