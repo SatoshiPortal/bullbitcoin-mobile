@@ -18,6 +18,8 @@ ScuttleMovement _movement({
   int? completedAt,
   String? offboardTxid,
   String? offboardAddress,
+  String? boardTxid,
+  int? boardNetworkFee,
   List<String> inputs = const [],
   List<String> outputs = const [],
 }) => ScuttleMovement(
@@ -33,6 +35,10 @@ ScuttleMovement _movement({
   completedAt: completedAt,
   offboardTxid: offboardTxid,
   offboardAddress: offboardAddress,
+  boardTxid: boardTxid,
+  boardNetworkFeeSats: boardNetworkFee == null
+      ? null
+      : BigInt.from(boardNetworkFee),
   inputVtxoIds: inputs,
   outputVtxoIds: outputs,
 );
@@ -264,6 +270,29 @@ void main() {
     expect(movement.kind, ArkMovementKind.payment);
     expect(movement.transactionId, txid);
     expect(projectScuttleMovement(_movement()).transactionId, isNull);
+  });
+
+  test('a Board keeps its funding transaction and both fees', () {
+    final movement = projectScuttleMovement(
+      _movement(
+        subsystem: 'bark.board',
+        kind: 'board',
+        effective: 59880,
+        fee: 120,
+        boardTxid: 'cd' * 32,
+        boardNetworkFee: 17,
+      ),
+    );
+    expect(movement.kind, ArkMovementKind.board);
+    expect(movement.transactionId, 'cd' * 32);
+    expect(movement.networkFee, Sats.fromInt(17));
+    expect(movement.boardTotal, Sats.fromInt(60017));
+    // The saved history keeps them.
+    final saved = movementFromJson(movementToJson(movement));
+    expect(saved.boardTotal, Sats.fromInt(60017));
+    expect(saved.transactionId, 'cd' * 32);
+    expect(projectScuttleMovement(_movement()).networkFee, isNull);
+    expect(projectScuttleMovement(_movement()).boardTotal, isNull);
   });
 
   test('payment reconciliation never turns a failed movement into failed', () {

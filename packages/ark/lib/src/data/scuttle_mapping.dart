@@ -25,14 +25,14 @@ ArkMovementStatus scuttleMovementStatus(scuttle.ScuttleMovementStatus status) =>
       scuttle.ScuttleMovementStatus.canceled => ArkMovementStatus.failed,
     };
 
-/// Includes the native Bitcoin transaction ID and destination for offboards.
+/// Includes the native Bitcoin transaction ID for boards and offboards, and the destination for offboards.
 ArkMovement projectScuttleMovement(scuttle.ScuttleMovement movement) {
   final isOnchainSend =
       movement.subsystem == 'bark.offboard' && movement.kind == 'send_onchain';
   final recipient = movement.offboardAddress;
   return ArkMovement(
     id: movement.id.toString(),
-    transactionId: movement.offboardTxid,
+    transactionId: movement.offboardTxid ?? movement.boardTxid,
     kind: scuttleMovementKind(movement.subsystem),
     status: scuttleMovementStatus(movement.status),
     direction: switch ((movement.subsystem, movement.kind)) {
@@ -56,6 +56,10 @@ ArkMovement projectScuttleMovement(scuttle.ScuttleMovement movement) {
     outputVtxoIds: movement.outputVtxoIds,
     positiveEffectiveAmount: movement.effectiveSats > 0,
     fee: Sats(movement.feeSats),
+    networkFee: switch (movement.boardNetworkFeeSats) {
+      final sats? => Sats(sats),
+      null => null,
+    },
     createdAt: _seconds(movement.createdAt),
     completedAt: switch (movement.completedAt) {
       final at? => _seconds(at),

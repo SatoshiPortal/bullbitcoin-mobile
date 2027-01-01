@@ -94,6 +94,7 @@ Map<String, Object?> movementToJson(ArkMovement v) => {
   'isOnchainSend': v.isOnchainSend,
   'positiveEffectiveAmount': v.positiveEffectiveAmount,
   'fee': v.fee?.toString(),
+  'networkFee': v.networkFee?.toString(),
   'createdAt': v.createdAt?.toIso8601String(),
   'txid': v.transactionId,
   'sentTo': v.sentTo,
@@ -114,6 +115,7 @@ ArkMovement movementFromJson(Map<String, Object?> m) => _decode(
     isOnchainSend: m['isOnchainSend'] as bool? ?? false,
     positiveEffectiveAmount: m['positiveEffectiveAmount'] as bool? ?? false,
     fee: nullableSats(m['fee']),
+    networkFee: nullableSats(m['networkFee']),
     createdAt: m['createdAt'] == null
         ? null
         : DateTime.parse(m['createdAt'] as String),

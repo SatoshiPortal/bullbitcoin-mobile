@@ -274,7 +274,19 @@ class ArkFrame extends StatelessWidget {
                 hidden: AtlasWalletScope.of(context).hideAmounts,
                 unfundedBoard: false,
                 status: ArkMovementDisplayStatus.successful,
-                rows: const [ArkMovementWalletRow(incoming: true)],
+                rows: [
+                  ArkMovementTransactionRow(
+                    transactionId: '9f52dc08b371f4336f78a772bcf470ace23ae13404617ddcc0ade751a4074ef1',
+                    onShare: () {},
+                  ),
+                  const ArkMovementWalletRow(incoming: true),
+                  ArkMovementSourceRow(sats: BigInt.from(150320)),
+                  ArkMovementFeeRow(
+                    sats: BigInt.from(320),
+                    debit: true,
+                    onTap: () {},
+                  ),
+                ],
               ),
               onClose: close,
               onRefresh: simulateAtlasRefresh,

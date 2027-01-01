@@ -210,6 +210,80 @@ void main() {
     },
   );
 
+  testWidgets('a Board shows its transaction, source, address and both fees', (
+    tester,
+  ) async {
+    const txid =
+        'f14516bf27a8f63b25d704eb32197af99f5ef7ee89de815654bdea80e0e643d8';
+    const address = 'bcrt1pksuhdsqqmy2eejwndvg8eugyxfakvp53ne29alr5';
+    for (final status in [
+      ArkMovementStatus.pending,
+      ArkMovementStatus.successful,
+    ]) {
+      await tester.pumpWidget(
+        app(
+          ArkMovementDetailsView(
+            movement: ArkMovement(
+              id: 'board',
+              kind: ArkMovementKind.board,
+              status: status,
+              amount: Sats.fromInt(59880),
+              fee: Sats.fromInt(120),
+              networkFee: Sats.fromInt(17),
+              transactionId: txid,
+              receivedOn: [address],
+            ),
+          ),
+        ),
+      );
+      final hero = tester.widget<BullAmountHero>(find.byType(BullAmountHero));
+      expect(hero.amount, '59,880');
+      expect(hero.sign, BullAmountSign.credit);
+      expect(find.text(bullShortIdentifier(txid)), findsOneWidget);
+      expect(find.text('To wallet'), findsOneWidget);
+      expect(find.text('From Secure Bitcoin'), findsOneWidget);
+      expect(find.text('−60,017 sats'), findsOneWidget);
+      expect(find.text(bullShortIdentifier(address)), findsOneWidget);
+      await tester.tap(find.text('−137 sats'));
+      await tester.pumpAndSettle();
+      final sheet = tester.widget<BullFeeSheet>(find.byType(BullFeeSheet));
+      expect(
+        [for (final row in sheet.rows) row.value],
+        ['−17 sats', '−120 sats'],
+      );
+      expect(sheet.total.value, '−137 sats');
+      expect(
+        [for (final row in sheet.afterTotal) row.value],
+        ['−60,017 sats', '59,880 sats'],
+      );
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await tester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('a Board that was never funded shows no transaction or fee', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(
+        ArkMovementDetailsView(
+          movement: ArkMovement(
+            id: 'board',
+            kind: ArkMovementKind.board,
+            status: ArkMovementStatus.failed,
+            amount: Sats.fromInt(0),
+            fee: Sats.fromInt(120),
+            networkFee: Sats.fromInt(17),
+            transactionId: 'unsent-transaction',
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Fees'), findsNothing);
+    expect(find.textContaining('Secure Bitcoin'), findsNothing);
+    expect(find.text('Transaction ID'), findsNothing);
+  });
+
   testWidgets('Ark txids share the full value from their sheet', (
     tester,
   ) async {
@@ -395,9 +469,13 @@ void main() {
         };
         expect(row.any((item) => item.label.startsWith('Amount ')), isFalse);
         // Exits pay on-chain, which Bark does not record as a movement fee.
-        final feeShown = !incoming && data[i].kind != ArkMovementKind.exit;
+        // A Board arrives in Ark, but the user paid its fees.
+        final board = data[i].kind == ArkMovementKind.board;
+        final feeShown =
+            board || (!incoming && data[i].kind != ArkMovementKind.exit);
         expect(row.any((item) => item.label == 'Fees'), feeShown);
-        if (feeShown) expect(value(row, 'Fees'), '1$i sats');
+        if (feeShown) expect(value(row, 'Fees'), '${board ? '−' : ''}1$i sats');
+        if (board) expect(value(row, 'From wallet'), 'Secure Bitcoin');
         expect(value(row, incoming ? 'To wallet' : 'From wallet'), 'Ark');
         final txid = row.where((item) => item.label == 'Transaction ID');
         expect(txid, i == 0 ? hasLength(1) : isEmpty);
@@ -670,6 +748,7 @@ void main() {
       'Date',
       'Transaction ID',
       'To wallet',
+      'From wallet',
       'Address',
     ]);
   });

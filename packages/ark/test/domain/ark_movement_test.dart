@@ -43,6 +43,50 @@ void main() {
     );
     expect(snapshot.shownMovements.map((m) => m.id), ['funded', 'other']);
   });
+  test('a Board shows the address its funding went to', () {
+    final snapshot = ArkSnapshot(
+      account: ArkAccountId(
+        parent: Fingerprint('12345678'),
+        network: BitcoinNetwork.regtest,
+        serverIdentity: 'test-server',
+      ),
+      revision: 1,
+      observedAt: DateTime.utc(2026, 11, 16),
+      operations: [
+        ArkOperation(
+          id: 'board',
+          kind: ArkOperationKind.board,
+          status: ArkOperationStatus.succeeded,
+          chainSource: Uri.parse('http://esplora.example'),
+          configGeneration: 1,
+          nativeReference: 'funding',
+          boardFunding: ArkBoardFundingDetails(
+            address: 'bcrt1pfunding',
+            keypairIndex: 1,
+            expiryHeight: 200,
+          ),
+        ),
+      ],
+      movements: [
+        for (final txid in ['funding', 'another-phone', null])
+          ArkMovement(
+            id: '$txid',
+            kind: ArkMovementKind.board,
+            status: ArkMovementStatus.successful,
+            amount: Sats.fromInt(59880),
+            fee: Sats.fromInt(120),
+            networkFee: Sats.fromInt(17),
+            transactionId: txid,
+          ),
+      ],
+    );
+    final [mine, restored, unknown] = snapshot.shownMovements;
+    expect(mine.receivedOn, ['bcrt1pfunding']);
+    expect(mine.boardTotal, Sats.fromInt(60017));
+    expect(mine.transactionId, 'funding');
+    expect(restored.receivedOn, isEmpty);
+    expect(unknown.receivedOn, isEmpty);
+  });
   test('a VTXO the server paid out is shown where it expired', () {
     final observedAt = DateTime.utc(2026, 11, 16, 12);
     ArkVtxo vtxo(String id, ArkExpiryPayout? payout, [Duration? ago]) =>

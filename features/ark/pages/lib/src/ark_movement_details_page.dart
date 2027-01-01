@@ -159,6 +159,21 @@ class ArkMovementDetailsPage extends StatelessWidget {
         label: TransactionDetailsLabel.kind(incoming ? .toWallet : .fromWallet),
         value: loc.arkTitle,
       ),
+      ArkMovementSourceRow(:final sats) => switch (sats) {
+        final sats? => TransactionDetailsAmountRow(
+          label: TransactionDetailsLabel.fromNamedWallet(
+            loc.arkDefaultBitcoinWalletLabel,
+          ),
+          amount: TransactionDetailsAmount.sats(
+            sats.toInt(),
+            sign: BullAmountSign.debit,
+          ),
+        ),
+        null => TransactionDetailsTextRow(
+          label: const TransactionDetailsLabel.kind(.fromWallet),
+          value: loc.arkDefaultBitcoinWalletLabel,
+        ),
+      },
       ArkMovementAddressRow(:final address, :final onTap) =>
         TransactionDetailsLinkRow(
           label: const TransactionDetailsLabel.kind(.address),
@@ -206,6 +221,13 @@ final class ArkMovementWalletRow extends ArkMovementDetailRowData {
   final bool incoming;
 
   const ArkMovementWalletRow({required this.incoming});
+}
+
+/// The Secure Bitcoin wallet a Board came from, with the amount that left it when known.
+final class ArkMovementSourceRow extends ArkMovementDetailRowData {
+  final BigInt? sats;
+
+  const ArkMovementSourceRow({this.sats});
 }
 
 final class ArkMovementAddressRow extends ArkMovementDetailRowData {

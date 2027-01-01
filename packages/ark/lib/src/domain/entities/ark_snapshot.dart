@@ -140,6 +140,9 @@ final class ArkMovement {
   /// True only when the native signed effective balance was positive.
   final bool positiveEffectiveAmount;
   final Sats? fee;
+
+  /// What the bitcoin transaction that funded a Board paid, beside [fee].
+  final Sats? networkFee;
   final DateTime? createdAt;
   final List<String> inputVtxoIds;
   final List<String> outputVtxoIds;
@@ -162,6 +165,7 @@ final class ArkMovement {
     this.isOnchainSend = false,
     this.positiveEffectiveAmount = false,
     this.fee,
+    this.networkFee,
     this.createdAt,
     List<String> inputVtxoIds = const [],
     List<String> outputVtxoIds = const [],
@@ -174,6 +178,25 @@ final class ArkMovement {
        sentTo = List.unmodifiable(sentTo),
        receivedOn = List.unmodifiable(receivedOn);
 
+  ArkMovement _receivedOn(String address) => ArkMovement(
+    id: id,
+    kind: kind,
+    status: status,
+    direction: direction,
+    amount: amount,
+    isOnchainSend: isOnchainSend,
+    positiveEffectiveAmount: positiveEffectiveAmount,
+    fee: fee,
+    networkFee: networkFee,
+    createdAt: createdAt,
+    inputVtxoIds: inputVtxoIds,
+    outputVtxoIds: outputVtxoIds,
+    transactionId: transactionId,
+    sentTo: sentTo,
+    receivedOn: [address],
+    completedAt: completedAt,
+  );
+
   /// A Board that failed with nothing reaching Ark: its review was left
   /// before funding was signed, so no funds moved. An unknown amount, or any
   /// amount that did reach Ark, is never treated as unfunded.
@@ -181,6 +204,19 @@ final class ArkMovement {
       kind == ArkMovementKind.board &&
       status == ArkMovementStatus.failed &&
       amount?.value == BigInt.zero;
+
+  /// What a Board took out of the Bitcoin wallet, with both its fees.
+  Sats? get boardTotal {
+    final (received, cost, network) = (amount, fee, networkFee);
+    if (kind != ArkMovementKind.board ||
+        isUnfundedBoard ||
+        received == null ||
+        cost == null ||
+        network == null) {
+      return null;
+    }
+    return Sats(received.value + cost.value + network.value);
+  }
 
   /// Only a pending movement can show a quoted net alongside its fee.
   Sats? get pendingRecipientAmount {
@@ -291,7 +327,7 @@ final class ArkSnapshot {
         if (m.kind != ArkMovementKind.board ||
             m.outputVtxoIds.isEmpty ||
             !m.outputVtxoIds.every(abandoned.contains))
-          m,
+          _withFundingAddress(m),
     ];
     for (final payout in _expiryPayouts) {
       final at = payout.createdAt;
@@ -301,6 +337,17 @@ final class ArkSnapshot {
       shown.insert(older < 0 ? shown.length : older, payout);
     }
     return shown;
+  }
+
+  /// Bark's history names the transaction of a Board but not its address, which this phone kept with the operation.
+  ArkMovement _withFundingAddress(ArkMovement m) {
+    if (m.kind != ArkMovementKind.board || m.transactionId == null) return m;
+    final address = operations
+        .where((operation) => operation.nativeReference == m.transactionId)
+        .firstOrNull
+        ?.boardFunding
+        ?.address;
+    return address == null ? m : m._receivedOn(address);
   }
 
   Iterable<ArkMovement> get _expiryPayouts sync* {

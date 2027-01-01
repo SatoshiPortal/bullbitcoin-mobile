@@ -65,6 +65,7 @@ export 'src/ark_lightning_address_page.dart'
 export 'src/ark_movement_details_page.dart'
     show
         ArkMovementAddressRow,
+        ArkMovementSourceRow,
         ArkMovementDateRow,
         ArkMovementDetailRowData,
         ArkMovementDetailsData,

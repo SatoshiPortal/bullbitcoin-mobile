@@ -135,6 +135,9 @@ pub struct ScuttleMovement {
     pub completed_at: Option<i64>,
     pub offboard_txid: Option<String>,
     pub offboard_address: Option<String>,
+    /// The bitcoin transaction that funded a board, and the network fee it paid.
+    pub board_txid: Option<String>,
+    pub board_network_fee_sats: Option<u64>,
     /// The VTXOs the movement consumed, with the VTXOs a Lightning or bitcoin payment made on its way. The app accepts a VTXO as spent only from the movement that names it.
     pub input_vtxo_ids: Vec<String>,
     /// The VTXOs the movement gave the wallet, change included.
@@ -719,6 +722,16 @@ fn project_movement(movement: &Movement) -> ScuttleMovement {
             }
             _ => None,
         },
+        board_txid: movement
+            .metadata
+            .get("chain_anchor")
+            .and_then(|value| value.as_str())
+            .and_then(|outpoint| bitcoin::OutPoint::from_str(outpoint).ok())
+            .map(|outpoint| outpoint.txid.to_string()),
+        board_network_fee_sats: movement
+            .metadata
+            .get("onchain_fee_sat")
+            .and_then(|value| value.as_u64()),
         input_vtxo_ids: movement
             .input_vtxos
             .iter()
@@ -914,5 +927,40 @@ mod tests {
             ]
         );
         assert_eq!(projected.output_vtxo_ids, [format!("{}:1", "2".repeat(64))]);
+        assert_eq!((projected.board_txid, projected.board_network_fee_sats), (None, None));
+    }
+
+    #[test]
+    fn a_board_keeps_its_funding_transaction_and_network_fee() {
+        let txid = "5".repeat(64);
+        let movement: Movement = serde_json::from_value(serde_json::json!({
+            "id": 8,
+            "status": MovementStatus::Successful.as_str(),
+            "subsystem": { "name": "bark.board", "kind": "board" },
+            "metadata": {
+                "chain_anchor": serde_json::to_value(
+                    bitcoin::OutPoint::from_str(&format!("{txid}:1")).unwrap()
+                ).unwrap(),
+                "onchain_fee_sat": 17
+            },
+            "intended_balance": 59_880,
+            "effective_balance": 59_880,
+            "offchain_fee": 120,
+            "sent_to": [],
+            "received_on": [],
+            "input_vtxos": [],
+            "output_vtxos": [],
+            "exited_vtxos": [],
+            "time": {
+                "created_at": "2026-01-01T00:00:00+00:00",
+                "updated_at": "2026-01-01T00:00:10+00:00",
+                "completed_at": null
+            }
+        }))
+        .expect("movement json");
+        let projected = project_movement(&movement);
+        assert_eq!(projected.board_txid, Some(txid));
+        assert_eq!(projected.board_network_fee_sats, Some(17));
+        assert_eq!(projected.offboard_txid, None);
     }
 }

@@ -19,6 +19,15 @@ final class ArkFeeBreakdown {
     required bool incoming,
   }) {
     final fee = movement.fee;
+    if (movement.kind == ArkMovementKind.board) {
+      if (movement.isUnfundedBoard || fee == null) return null;
+      final breakdown = ArkFeeBreakdown([
+        if (movement.networkFee case final network?)
+          (kind: ArkFeeKind.network, amount: network),
+        (kind: ArkFeeKind.boarding, amount: fee),
+      ]);
+      return breakdown.components.isEmpty ? null : breakdown;
+    }
     if (incoming ||
         movement.kind == ArkMovementKind.exit ||
         fee == null ||

@@ -1211,6 +1211,10 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
     wireObj.completed_at = cst_encode_opt_box_autoadd_i_64(apiObj.completedAt);
     wireObj.offboard_txid = cst_encode_opt_String(apiObj.offboardTxid);
     wireObj.offboard_address = cst_encode_opt_String(apiObj.offboardAddress);
+    wireObj.board_txid = cst_encode_opt_String(apiObj.boardTxid);
+    wireObj.board_network_fee_sats = cst_encode_opt_box_autoadd_u_64(
+      apiObj.boardNetworkFeeSats,
+    );
     wireObj.input_vtxo_ids = cst_encode_list_String(apiObj.inputVtxoIds);
     wireObj.output_vtxo_ids = cst_encode_list_String(apiObj.outputVtxoIds);
   }
@@ -4162,6 +4166,10 @@ final class wire_cst_scuttle_movement extends ffi.Struct {
 
   external ffi.Pointer<wire_cst_list_prim_u_8_strict> offboard_address;
 
+  external ffi.Pointer<wire_cst_list_prim_u_8_strict> board_txid;
+
+  external ffi.Pointer<ffi.Uint64> board_network_fee_sats;
+
   external ffi.Pointer<wire_cst_list_String> input_vtxo_ids;
 
   external ffi.Pointer<wire_cst_list_String> output_vtxo_ids;
@@ -4180,6 +4188,8 @@ final class wire_cst_scuttle_movement extends ffi.Struct {
     required ffi.Pointer<ffi.Int64> completed_at,
     required ffi.Pointer<wire_cst_list_prim_u_8_strict> offboard_txid,
     required ffi.Pointer<wire_cst_list_prim_u_8_strict> offboard_address,
+    required ffi.Pointer<wire_cst_list_prim_u_8_strict> board_txid,
+    required ffi.Pointer<ffi.Uint64> board_network_fee_sats,
     required ffi.Pointer<wire_cst_list_String> input_vtxo_ids,
     required ffi.Pointer<wire_cst_list_String> output_vtxo_ids,
   }) => $allocator<wire_cst_scuttle_movement>()
@@ -4195,6 +4205,8 @@ final class wire_cst_scuttle_movement extends ffi.Struct {
     ..ref.completed_at = completed_at
     ..ref.offboard_txid = offboard_txid
     ..ref.offboard_address = offboard_address
+    ..ref.board_txid = board_txid
+    ..ref.board_network_fee_sats = board_network_fee_sats
     ..ref.input_vtxo_ids = input_vtxo_ids
     ..ref.output_vtxo_ids = output_vtxo_ids;
 }

@@ -84,7 +84,10 @@ class _ArkMovementDetailsViewState extends State<ArkMovementDetailsView> {
       ArkMovementDirection.outgoing => false,
       ArkMovementDirection.unknown => null,
     };
-    final txid = movement.transactionId;
+    final board = movement.kind == ArkMovementKind.board;
+    final boardTotal = movement.boardTotal;
+    // The transaction of a Board left before funding was never sent.
+    final txid = movement.isUnfundedBoard ? null : movement.transactionId;
     final fees = ArkFeeBreakdown.forMovement(
       movement,
       incoming: incoming == true,
@@ -98,8 +101,11 @@ class _ArkMovementDetailsViewState extends State<ArkMovementDetailsView> {
     final confirmed = movement.status == ArkMovementStatus.successful
         ? movement.completedAt
         : null;
-    final quotedRecipient = movement.pendingRecipientAmount;
-    String formatFee(Sats fee) => incoming == false
+    // The amount of a Board is already what arrives, its fees taken.
+    final quotedRecipient = board ? amount : movement.pendingRecipientAmount;
+    // A Board arrives in Ark, but the user paid for it.
+    final paid = incoming == false || board;
+    String formatFee(Sats fee) => paid
         ? arkDetailsDebit(context, fee)
         : formatArkObservedSats(context, fee);
     final close = widget.onClose;
@@ -161,6 +167,8 @@ class _ArkMovementDetailsViewState extends State<ArkMovementDetailsView> {
             // names the wallet it reached, anything else the
             // wallet it left.
             ArkMovementWalletRow(incoming: incoming == true),
+            if (board && !movement.isUnfundedBoard)
+              ArkMovementSourceRow(sats: boardTotal?.value),
             if (address != null && address.isNotEmpty)
               ArkMovementAddressRow(
                 address: address,
@@ -169,12 +177,17 @@ class _ArkMovementDetailsViewState extends State<ArkMovementDetailsView> {
             if (fees != null)
               ArkMovementFeeRow(
                 sats: fees.total.value,
-                debit: incoming == false,
+                debit: paid,
                 onTap: () => showArkDetailsFees(
                   context,
                   fees,
                   formatFee: formatFee,
                   afterTotal: [
+                    if (boardTotal != null)
+                      BullFeeLine(
+                        label: l10n.boardTotalDebit,
+                        value: formatFee(boardTotal),
+                      ),
                     if (quotedRecipient != null)
                       BullFeeLine(
                         label: l10n.movementAmountReceived,

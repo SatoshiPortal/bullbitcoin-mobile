@@ -169,6 +169,10 @@ class ScuttleMovement {
   final String? offboardTxid;
   final String? offboardAddress;
 
+  /// The bitcoin transaction that funded a board, and the network fee it paid.
+  final String? boardTxid;
+  final BigInt? boardNetworkFeeSats;
+
   /// The VTXOs the movement consumed, with the VTXOs a Lightning or bitcoin payment made on its way. The app accepts a VTXO as spent only from the movement that names it.
   final List<String> inputVtxoIds;
 
@@ -188,6 +192,8 @@ class ScuttleMovement {
     this.completedAt,
     this.offboardTxid,
     this.offboardAddress,
+    this.boardTxid,
+    this.boardNetworkFeeSats,
     required this.inputVtxoIds,
     required this.outputVtxoIds,
   });
@@ -206,6 +212,8 @@ class ScuttleMovement {
       completedAt.hashCode ^
       offboardTxid.hashCode ^
       offboardAddress.hashCode ^
+      boardTxid.hashCode ^
+      boardNetworkFeeSats.hashCode ^
       inputVtxoIds.hashCode ^
       outputVtxoIds.hashCode;
 
@@ -226,6 +234,8 @@ class ScuttleMovement {
           completedAt == other.completedAt &&
           offboardTxid == other.offboardTxid &&
           offboardAddress == other.offboardAddress &&
+          boardTxid == other.boardTxid &&
+          boardNetworkFeeSats == other.boardNetworkFeeSats &&
           inputVtxoIds == other.inputVtxoIds &&
           outputVtxoIds == other.outputVtxoIds;
 }
