@@ -169,6 +169,11 @@ Map<String, Object?> snapshotToJson(ArkSnapshot v) => {
           'status': e.status.name,
           'claimableHeight': e.claimableHeight,
           'claimTxid': e.claimTxid,
+          'delayBlocks': ?e.delayBlocks,
+          if (e.transactions.isNotEmpty)
+            'transactions': {
+              for (final t in e.transactions) t.txid: t.status.name,
+            },
         },
       )
       .toList(),
@@ -219,6 +224,19 @@ ArkSnapshot snapshotFromJson(Map<String, Object?> m) => _decode(
             status: ArkExitStatus.values.byName(e['status'] as String),
             claimableHeight: e['claimableHeight'] as int?,
             claimTxid: e['claimTxid'] as String?,
+            delayBlocks: e['delayBlocks'] as int?,
+            transactions: [
+              if (e['transactions'] case final Object transactions)
+                for (final MapEntry(:key, :value) in mapValue(
+                  transactions,
+                ).entries)
+                  ArkExitTransaction(
+                    txid: key,
+                    status: ArkExitTransactionStatus.values.byName(
+                      value as String,
+                    ),
+                  ),
+            ],
           ),
         )
         .toList(),

@@ -3,8 +3,8 @@ use std::str::FromStr;
 use std::sync::{LazyLock, Mutex};
 
 use bark::ark::VtxoId;
-use bark::exit::{ExitState, RbfRequirement};
-use bark::onchain::{MakeCpfpFees, DEFAULT_INCREMENTAL_RELAY_FEE};
+use bark::exit::{ExitState, ExitTxStatus, RbfRequirement};
+use bark::onchain::{DEFAULT_INCREMENTAL_RELAY_FEE, MakeCpfpFees};
 use bitcoin::address::NetworkUnchecked;
 use bitcoin::consensus::{deserialize, serialize};
 use bitcoin::{Address, FeeRate, Network, OutPoint, Psbt, Transaction, TxOut, Txid, Weight};
@@ -33,6 +33,23 @@ pub struct ScuttleExit {
     pub tip_height: u32,
     pub claimable_height: Option<u32>,
     pub claim_txid: Option<String>,
+    /// Blocks its owner waits after the last exit transaction confirms.
+    pub exit_delta: u32,
+    /// From the transaction nearest to the chain to the one that creates the VTXO.
+    pub transactions: Vec<ScuttleExitTransaction>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ScuttleExitTransactionState {
+    Waiting,
+    Broadcast,
+    Confirmed,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ScuttleExitTransaction {
+    pub txid: String,
+    pub state: ScuttleExitTransactionState,
 }
 
 /// An exit transaction that waits for a fee: it only confirms with a child that spends its anchor and pays for both.
@@ -185,11 +202,7 @@ impl ScuttleWallet {
     }
 
     /// Broadcasts an exit transaction together with the signed child that pays for it. False when a coin of the child was already spent: nothing was kept, and another child can pay.
-    pub async fn pay_exit_fee(
-        &self,
-        exit_txid: String,
-        child: Vec<u8>,
-    ) -> Result<bool, String> {
+    pub async fn pay_exit_fee(&self, exit_txid: String, child: Vec<u8>) -> Result<bool, String> {
         let exit_txid = Txid::from_str(&exit_txid).map_err(|_| "Invalid exit transaction")?;
         let child: Transaction = deserialize(&child).map_err(|_| "Invalid fee transaction")?;
         let guard = self.wallet.lock().await;
@@ -212,7 +225,11 @@ impl ScuttleWallet {
         let request = request.ok_or("Exit fee is not due")?;
         let (vout, _) = fee_anchor(&request.exit_tx).ok_or("Exit has no fee anchor")?;
         let anchor = OutPoint::new(exit_txid, vout);
-        if !child.input.iter().any(|input| input.previous_output == anchor) {
+        if !child
+            .input
+            .iter()
+            .any(|input| input.previous_output == anchor)
+        {
             return Err("Invalid fee transaction".into());
         }
         set_exit_checks(&self.account_id, ExitChecks::default());
@@ -259,7 +276,7 @@ impl ScuttleWallet {
         }
         let statuses = wallet
             .exit_mgr()
-            .list_all(false, false)
+            .list_all(false, true)
             .await
             .map_err(|_| "Cannot observe exits")?;
         let mut result = Vec::with_capacity(statuses.len());
@@ -271,7 +288,13 @@ impl ScuttleWallet {
             result.push(project_exit(
                 status.vtxo_id.to_string(),
                 vtxo.amount().to_sat(),
+                vtxo.exit_delta().to_u32(),
                 &status.state,
+                status
+                    .transactions
+                    .iter()
+                    .map(|package| package.exit.txid)
+                    .collect(),
             ));
         }
         Ok(result)
@@ -544,7 +567,6 @@ fn exit_fee(exit: &Transaction, fees: &MakeCpfpFees) -> Result<ScuttleExitFee, S
     })
 }
 
-
 /// Verify the specific reviewed inputs on-chain without syncing the native
 /// wallet (which may rebroadcast unrelated transactions).
 #[frb(ignore)]
@@ -644,7 +666,13 @@ pub(super) fn parse_destination(address: &str, network: Network) -> Result<Addre
 }
 
 #[frb(ignore)]
-fn project_exit(vtxo_id: String, amount_sats: u64, state: &ExitState) -> ScuttleExit {
+fn project_exit(
+    vtxo_id: String,
+    amount_sats: u64,
+    exit_delta: u32,
+    state: &ExitState,
+    txids: Vec<Txid>,
+) -> ScuttleExit {
     let (kind, tip, txid) = match state {
         ExitState::Start(s) => (ScuttleExitState::Start, s.tip_height, None),
         ExitState::Processing(s) => (ScuttleExitState::Processing, s.tip_height, None),
@@ -671,6 +699,34 @@ fn project_exit(vtxo_id: String, amount_sats: u64, state: &ExitState) -> Scuttle
         tip_height: tip.to_u32(),
         claimable_height: state.claimable_height().map(|height| height.to_u32()),
         claim_txid: txid,
+        exit_delta,
+        transactions: txids
+            .into_iter()
+            .map(|txid| ScuttleExitTransaction {
+                txid: txid.to_string(),
+                state: transaction_state(state, txid),
+            })
+            .collect(),
+    }
+}
+
+/// Every exit transaction has confirmed once its exit waits for the delay.
+#[frb(ignore)]
+fn transaction_state(state: &ExitState, txid: Txid) -> ScuttleExitTransactionState {
+    match state {
+        ExitState::Processing(s) => s.transactions.iter().find(|tx| tx.txid == txid).map_or(
+            ScuttleExitTransactionState::Waiting,
+            |tx| match tx.status {
+                ExitTxStatus::AwaitingConfirmation { .. } => ScuttleExitTransactionState::Broadcast,
+                ExitTxStatus::Confirmed { .. } => ScuttleExitTransactionState::Confirmed,
+                _ => ScuttleExitTransactionState::Waiting,
+            },
+        ),
+        ExitState::AwaitingDelta(_)
+        | ExitState::Claimable(_)
+        | ExitState::ClaimInProgress(_)
+        | ExitState::Claimed(_) => ScuttleExitTransactionState::Confirmed,
+        _ => ScuttleExitTransactionState::Waiting,
     }
 }
 
@@ -823,8 +879,8 @@ mod tests {
             serde_json::from_value(serde_json::json!({"type":"start","tip_height":12})).unwrap();
         let canceled: ExitState =
             serde_json::from_value(serde_json::json!({"type":"canceled","tip_height":13})).unwrap();
-        let start = project_exit("id".into(), 500, &start);
-        let canceled = project_exit("id".into(), 500, &canceled);
+        let start = project_exit("id".into(), 500, 144, &start, vec![]);
+        let canceled = project_exit("id".into(), 500, 144, &canceled, vec![]);
         assert_eq!(start.state, ScuttleExitState::Start);
         assert_eq!(start.tip_height, 12);
         assert_eq!(start.claimable_height, None);

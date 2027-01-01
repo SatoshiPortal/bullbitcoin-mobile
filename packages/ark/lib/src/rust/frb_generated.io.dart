@@ -110,6 +110,11 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   List<ScuttleExitFee> dco_decode_list_scuttle_exit_fee(dynamic raw);
 
   @protected
+  List<ScuttleExitTransaction> dco_decode_list_scuttle_exit_transaction(
+    dynamic raw,
+  );
+
+  @protected
   List<ScuttleLightningReceive> dco_decode_list_scuttle_lightning_receive(
     dynamic raw,
   );
@@ -213,6 +218,14 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
 
   @protected
   ScuttleExitState dco_decode_scuttle_exit_state(dynamic raw);
+
+  @protected
+  ScuttleExitTransaction dco_decode_scuttle_exit_transaction(dynamic raw);
+
+  @protected
+  ScuttleExitTransactionState dco_decode_scuttle_exit_transaction_state(
+    dynamic raw,
+  );
 
   @protected
   ScuttleExpiryPayout dco_decode_scuttle_expiry_payout(dynamic raw);
@@ -398,6 +411,11 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   );
 
   @protected
+  List<ScuttleExitTransaction> sse_decode_list_scuttle_exit_transaction(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<ScuttleLightningReceive> sse_decode_list_scuttle_lightning_receive(
     SseDeserializer deserializer,
   );
@@ -525,6 +543,16 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
 
   @protected
   ScuttleExitState sse_decode_scuttle_exit_state(SseDeserializer deserializer);
+
+  @protected
+  ScuttleExitTransaction sse_decode_scuttle_exit_transaction(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ScuttleExitTransactionState sse_decode_scuttle_exit_transaction_state(
+    SseDeserializer deserializer,
+  );
 
   @protected
   ScuttleExpiryPayout sse_decode_scuttle_expiry_payout(
@@ -807,6 +835,17 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   }
 
   @protected
+  ffi.Pointer<wire_cst_list_scuttle_exit_transaction>
+  cst_encode_list_scuttle_exit_transaction(List<ScuttleExitTransaction> raw) {
+    // Codec=Cst (C-struct based), see doc to use other codecs
+    final ans = wire.cst_new_list_scuttle_exit_transaction(raw.length);
+    for (var i = 0; i < raw.length; ++i) {
+      cst_api_fill_to_wire_scuttle_exit_transaction(raw[i], ans.ref.ptr[i]);
+    }
+    return ans;
+  }
+
+  @protected
   ffi.Pointer<wire_cst_list_scuttle_lightning_receive>
   cst_encode_list_scuttle_lightning_receive(List<ScuttleLightningReceive> raw) {
     // Codec=Cst (C-struct based), see doc to use other codecs
@@ -1064,6 +1103,10 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
       apiObj.claimableHeight,
     );
     wireObj.claim_txid = cst_encode_opt_String(apiObj.claimTxid);
+    wireObj.exit_delta = cst_encode_u_32(apiObj.exitDelta);
+    wireObj.transactions = cst_encode_list_scuttle_exit_transaction(
+      apiObj.transactions,
+    );
   }
 
   @protected
@@ -1128,6 +1171,15 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
     wireObj.due = cst_encode_list_scuttle_exit_fee(apiObj.due);
     wireObj.remaining_sats = cst_encode_u_64(apiObj.remainingSats);
     wireObj.outstanding_sats = cst_encode_u_64(apiObj.outstandingSats);
+  }
+
+  @protected
+  void cst_api_fill_to_wire_scuttle_exit_transaction(
+    ScuttleExitTransaction apiObj,
+    wire_cst_scuttle_exit_transaction wireObj,
+  ) {
+    wireObj.txid = cst_encode_String(apiObj.txid);
+    wireObj.state = cst_encode_scuttle_exit_transaction_state(apiObj.state);
   }
 
   @protected
@@ -1358,6 +1410,11 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   int cst_encode_scuttle_exit_state(ScuttleExitState raw);
 
   @protected
+  int cst_encode_scuttle_exit_transaction_state(
+    ScuttleExitTransactionState raw,
+  );
+
+  @protected
   int cst_encode_scuttle_expiry_payout(ScuttleExpiryPayout raw);
 
   @protected
@@ -1506,6 +1563,12 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   @protected
   void sse_encode_list_scuttle_exit_fee(
     List<ScuttleExitFee> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_scuttle_exit_transaction(
+    List<ScuttleExitTransaction> self,
     SseSerializer serializer,
   );
 
@@ -1671,6 +1734,18 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
   @protected
   void sse_encode_scuttle_exit_state(
     ScuttleExitState self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_scuttle_exit_transaction(
+    ScuttleExitTransaction self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_scuttle_exit_transaction_state(
+    ScuttleExitTransactionState self,
     SseSerializer serializer,
   );
 
@@ -2068,6 +2143,25 @@ class ScuttleCoreWire implements BaseWire {
       >('frbgen_ark_cst_new_list_scuttle_exit_fee');
   late final _cst_new_list_scuttle_exit_fee = _cst_new_list_scuttle_exit_feePtr
       .asFunction<ffi.Pointer<wire_cst_list_scuttle_exit_fee> Function(int)>();
+
+  ffi.Pointer<wire_cst_list_scuttle_exit_transaction>
+  cst_new_list_scuttle_exit_transaction(int len) {
+    return _cst_new_list_scuttle_exit_transaction(len);
+  }
+
+  late final _cst_new_list_scuttle_exit_transactionPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Pointer<wire_cst_list_scuttle_exit_transaction> Function(
+            ffi.Int32,
+          )
+        >
+      >('frbgen_ark_cst_new_list_scuttle_exit_transaction');
+  late final _cst_new_list_scuttle_exit_transaction =
+      _cst_new_list_scuttle_exit_transactionPtr
+          .asFunction<
+            ffi.Pointer<wire_cst_list_scuttle_exit_transaction> Function(int)
+          >();
 
   ffi.Pointer<wire_cst_list_scuttle_lightning_receive>
   cst_new_list_scuttle_lightning_receive(int len) {
@@ -3642,6 +3736,21 @@ final class wire_cst_list_scuttle_exit_fee extends ffi.Struct {
     ..ref.len = len;
 }
 
+final class wire_cst_list_scuttle_exit_transaction extends ffi.Struct {
+  external ffi.Pointer<wire_cst_scuttle_exit_transaction> ptr;
+
+  @ffi.Int32()
+  external int len;
+
+  static ffi.Pointer<wire_cst_list_scuttle_exit_transaction> $allocate(
+    ffi.Allocator $allocator, {
+    required ffi.Pointer<wire_cst_scuttle_exit_transaction> ptr,
+    required int len,
+  }) => $allocator<wire_cst_list_scuttle_exit_transaction>()
+    ..ref.ptr = ptr
+    ..ref.len = len;
+}
+
 final class wire_cst_list_scuttle_lightning_receive extends ffi.Struct {
   external ffi.Pointer<wire_cst_scuttle_lightning_receive> ptr;
 
@@ -3876,6 +3985,11 @@ final class wire_cst_scuttle_exit extends ffi.Struct {
 
   external ffi.Pointer<wire_cst_list_prim_u_8_strict> claim_txid;
 
+  @ffi.Uint32()
+  external int exit_delta;
+
+  external ffi.Pointer<wire_cst_list_scuttle_exit_transaction> transactions;
+
   static ffi.Pointer<wire_cst_scuttle_exit> $allocate(
     ffi.Allocator $allocator, {
     required ffi.Pointer<wire_cst_list_prim_u_8_strict> vtxo_id,
@@ -3884,13 +3998,17 @@ final class wire_cst_scuttle_exit extends ffi.Struct {
     required int tip_height,
     required ffi.Pointer<ffi.Uint32> claimable_height,
     required ffi.Pointer<wire_cst_list_prim_u_8_strict> claim_txid,
+    required int exit_delta,
+    required ffi.Pointer<wire_cst_list_scuttle_exit_transaction> transactions,
   }) => $allocator<wire_cst_scuttle_exit>()
     ..ref.vtxo_id = vtxo_id
     ..ref.amount_sats = amount_sats
     ..ref.state = state
     ..ref.tip_height = tip_height
     ..ref.claimable_height = claimable_height
-    ..ref.claim_txid = claim_txid;
+    ..ref.claim_txid = claim_txid
+    ..ref.exit_delta = exit_delta
+    ..ref.transactions = transactions;
 }
 
 final class wire_cst_scuttle_exit_claim extends ffi.Struct {
@@ -4008,6 +4126,21 @@ final class wire_cst_scuttle_exit_fees extends ffi.Struct {
     ..ref.due = due
     ..ref.remaining_sats = remaining_sats
     ..ref.outstanding_sats = outstanding_sats;
+}
+
+final class wire_cst_scuttle_exit_transaction extends ffi.Struct {
+  external ffi.Pointer<wire_cst_list_prim_u_8_strict> txid;
+
+  @ffi.Int32()
+  external int state;
+
+  static ffi.Pointer<wire_cst_scuttle_exit_transaction> $allocate(
+    ffi.Allocator $allocator, {
+    required ffi.Pointer<wire_cst_list_prim_u_8_strict> txid,
+    required int state,
+  }) => $allocator<wire_cst_scuttle_exit_transaction>()
+    ..ref.txid = txid
+    ..ref.state = state;
 }
 
 final class wire_cst_scuttle_expiry_payout_sweep extends ffi.Struct {

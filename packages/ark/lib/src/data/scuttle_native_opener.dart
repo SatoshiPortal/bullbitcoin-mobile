@@ -1077,4 +1077,19 @@ ArkExit _projectExit(exit.ScuttleExit item) => ArkExit(
   },
   claimableHeight: item.claimableHeight,
   claimTxid: item.claimTxid,
+  delayBlocks: item.exitDelta,
+  transactions: [
+    for (final transaction in item.transactions)
+      ArkExitTransaction(
+        txid: transaction.txid,
+        status: switch (transaction.state) {
+          exit.ScuttleExitTransactionState.waiting =>
+            ArkExitTransactionStatus.waiting,
+          exit.ScuttleExitTransactionState.broadcast =>
+            ArkExitTransactionStatus.broadcast,
+          exit.ScuttleExitTransactionState.confirmed =>
+            ArkExitTransactionStatus.confirmed,
+        },
+      ),
+  ],
 );

@@ -170,6 +170,17 @@ void main() {
               amount: Sats.fromInt(1000),
               status: ArkExitStatus.claimable,
               claimableHeight: 200,
+              delayBlocks: 144,
+              transactions: const [
+                ArkExitTransaction(
+                  txid: 'parent',
+                  status: ArkExitTransactionStatus.confirmed,
+                ),
+                ArkExitTransaction(
+                  txid: 'child',
+                  status: ArkExitTransactionStatus.broadcast,
+                ),
+              ],
             ),
           ],
           pendingBoards: [
@@ -186,6 +197,17 @@ void main() {
       expect(result?.spendable, isNull);
       expect(result?.vtxoInventoryComplete, isTrue);
       expect(result?.exitDetails.single.claimableHeight, 200);
+      expect(result?.exitDetails.single.delayBlocks, 144);
+      expect(
+        {
+          for (final t in result?.exitDetails.single.transactions ?? [])
+            t.txid: t.status,
+        },
+        {
+          'parent': ArkExitTransactionStatus.confirmed,
+          'child': ArkExitTransactionStatus.broadcast,
+        },
+      );
       expect(result?.pendingBoards.single.expiryHeight, 500);
       expect(result?.operations.single.id, 'claim');
       store.close();

@@ -2,6 +2,7 @@ import 'package:primitives/primitives.dart';
 
 import 'ark_account.dart';
 import 'ark_operation.dart';
+import 'ark_quote.dart';
 
 /// The server refreshes a VTXO this many blocks before it expires, about a day. The native wallet is opened with the same number.
 const arkRefreshBlocksBeforeExpiry = 144;
@@ -329,6 +330,7 @@ final class ArkSnapshot {
             !m.outputVtxoIds.every(abandoned.contains))
           _withFundingAddress(m),
     ];
+    _joinExits(shown);
     for (final payout in _expiryPayouts) {
       final at = payout.createdAt;
       final older = at == null
@@ -337,6 +339,50 @@ final class ArkSnapshot {
       shown.insert(older < 0 ? shown.length : older, payout);
     }
     return shown;
+  }
+
+  /// Bark records one exit for each VTXO. Those started together are one exit, under the id of the operation that started it and as settled as its least settled VTXO.
+  void _joinExits(List<ArkMovement> shown) {
+    for (final operation in operations) {
+      if (operation.kind != ArkOperationKind.emergencyExit) continue;
+      final parts = [
+        for (final m in shown)
+          if (m.kind == ArkMovementKind.exit &&
+              m.inputVtxoIds.any(operation.actualIds.contains))
+            m,
+      ];
+      if (parts.length < 2) continue;
+      Sats? sum(Sats? Function(ArkMovement) read) {
+        final values = parts.map(read).toList();
+        return values.contains(null)
+            ? null
+            : Sats(values.nonNulls.fold(BigInt.zero, (a, b) => a + b.value));
+      }
+
+      final at = shown.indexOf(parts.first);
+      shown.removeWhere(parts.contains);
+      shown.insert(
+        at,
+        ArkMovement(
+          id: operation.id,
+          kind: ArkMovementKind.exit,
+          status: const [
+            ArkMovementStatus.pending,
+            ArkMovementStatus.unknown,
+            ArkMovementStatus.successful,
+            ArkMovementStatus.failed,
+          ].firstWhere((status) => parts.any((m) => m.status == status)),
+          direction: parts.first.direction,
+          amount: sum((m) => m.amount),
+          fee: sum((m) => m.fee),
+          createdAt: parts.last.createdAt,
+          completedAt: parts.any((m) => m.completedAt == null)
+              ? null
+              : parts.first.completedAt,
+          inputVtxoIds: [for (final m in parts) ...m.inputVtxoIds],
+        ),
+      );
+    }
   }
 
   /// Bark's history names the transaction of a Board but not its address, which this phone kept with the operation.
@@ -438,18 +484,35 @@ enum ArkStage {
 
 enum ArkSectionCompleteness { unknown, complete, incomplete }
 
+enum ArkExitTransactionStatus { waiting, broadcast, confirmed }
+
+/// One bitcoin transaction an exit needs confirmed.
+final class ArkExitTransaction {
+  final String txid;
+  final ArkExitTransactionStatus status;
+  const ArkExitTransaction({required this.txid, required this.status});
+}
+
 final class ArkExit {
   final String id;
   final Sats amount;
   final ArkExitStatus status;
   final int? claimableHeight;
   final String? claimTxid;
+
+  /// Blocks to wait once the last of [transactions] confirms.
+  final int? delayBlocks;
+
+  /// In the order they confirm. Empty when the wallet did not report them.
+  final List<ArkExitTransaction> transactions;
   const ArkExit({
     required this.id,
     required this.amount,
     required this.status,
     this.claimableHeight,
     this.claimTxid,
+    this.delayBlocks,
+    this.transactions = const [],
   });
 }
 

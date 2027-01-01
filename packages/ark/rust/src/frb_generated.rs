@@ -2692,6 +2692,17 @@ impl CstDecode<crate::api::exit::ScuttleExitState> for i32 {
         }
     }
 }
+impl CstDecode<crate::api::exit::ScuttleExitTransactionState> for i32 {
+    // Codec=Cst (C-struct based), see doc to use other codecs
+    fn cst_decode(self) -> crate::api::exit::ScuttleExitTransactionState {
+        match self {
+            0 => crate::api::exit::ScuttleExitTransactionState::Waiting,
+            1 => crate::api::exit::ScuttleExitTransactionState::Broadcast,
+            2 => crate::api::exit::ScuttleExitTransactionState::Confirmed,
+            _ => unreachable!("Invalid variant for ScuttleExitTransactionState: {}", self),
+        }
+    }
+}
 impl CstDecode<crate::api::wallet::ScuttleExpiryPayout> for i32 {
     // Codec=Cst (C-struct based), see doc to use other codecs
     fn cst_decode(self) -> crate::api::wallet::ScuttleExpiryPayout {
@@ -2949,6 +2960,20 @@ impl SseDecode for Vec<crate::api::exit::ScuttleExitFee> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::api::exit::ScuttleExitFee>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::exit::ScuttleExitTransaction> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::exit::ScuttleExitTransaction>::sse_decode(
+                deserializer,
+            ));
         }
         return ans_;
     }
@@ -3270,6 +3295,9 @@ impl SseDecode for crate::api::exit::ScuttleExit {
         let mut var_tipHeight = <u32>::sse_decode(deserializer);
         let mut var_claimableHeight = <Option<u32>>::sse_decode(deserializer);
         let mut var_claimTxid = <Option<String>>::sse_decode(deserializer);
+        let mut var_exitDelta = <u32>::sse_decode(deserializer);
+        let mut var_transactions =
+            <Vec<crate::api::exit::ScuttleExitTransaction>>::sse_decode(deserializer);
         return crate::api::exit::ScuttleExit {
             vtxo_id: var_vtxoId,
             amount_sats: var_amountSats,
@@ -3277,6 +3305,8 @@ impl SseDecode for crate::api::exit::ScuttleExit {
             tip_height: var_tipHeight,
             claimable_height: var_claimableHeight,
             claim_txid: var_claimTxid,
+            exit_delta: var_exitDelta,
+            transactions: var_transactions,
         };
     }
 }
@@ -3375,6 +3405,32 @@ impl SseDecode for crate::api::exit::ScuttleExitState {
             7 => crate::api::exit::ScuttleExitState::VtxoSwept,
             8 => crate::api::exit::ScuttleExitState::Canceled,
             _ => unreachable!("Invalid variant for ScuttleExitState: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::exit::ScuttleExitTransaction {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_txid = <String>::sse_decode(deserializer);
+        let mut var_state =
+            <crate::api::exit::ScuttleExitTransactionState>::sse_decode(deserializer);
+        return crate::api::exit::ScuttleExitTransaction {
+            txid: var_txid,
+            state: var_state,
+        };
+    }
+}
+
+impl SseDecode for crate::api::exit::ScuttleExitTransactionState {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::exit::ScuttleExitTransactionState::Waiting,
+            1 => crate::api::exit::ScuttleExitTransactionState::Broadcast,
+            2 => crate::api::exit::ScuttleExitTransactionState::Confirmed,
+            _ => unreachable!("Invalid variant for ScuttleExitTransactionState: {}", inner),
         };
     }
 }
@@ -4028,6 +4084,8 @@ impl flutter_rust_bridge::IntoDart for crate::api::exit::ScuttleExit {
             self.tip_height.into_into_dart().into_dart(),
             self.claimable_height.into_into_dart().into_dart(),
             self.claim_txid.into_into_dart().into_dart(),
+            self.exit_delta.into_into_dart().into_dart(),
+            self.transactions.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -4179,6 +4237,49 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::exit::ScuttleExitState>
     for crate::api::exit::ScuttleExitState
 {
     fn into_into_dart(self) -> crate::api::exit::ScuttleExitState {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::exit::ScuttleExitTransaction {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.txid.into_into_dart().into_dart(),
+            self.state.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::exit::ScuttleExitTransaction
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::exit::ScuttleExitTransaction>
+    for crate::api::exit::ScuttleExitTransaction
+{
+    fn into_into_dart(self) -> crate::api::exit::ScuttleExitTransaction {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::exit::ScuttleExitTransactionState {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Waiting => 0.into_dart(),
+            Self::Broadcast => 1.into_dart(),
+            Self::Confirmed => 2.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::exit::ScuttleExitTransactionState
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::exit::ScuttleExitTransactionState>
+    for crate::api::exit::ScuttleExitTransactionState
+{
+    fn into_into_dart(self) -> crate::api::exit::ScuttleExitTransactionState {
         self
     }
 }
@@ -4855,6 +4956,16 @@ impl SseEncode for Vec<crate::api::exit::ScuttleExitFee> {
     }
 }
 
+impl SseEncode for Vec<crate::api::exit::ScuttleExitTransaction> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::exit::ScuttleExitTransaction>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::payments::ScuttleLightningReceive> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -5106,6 +5217,8 @@ impl SseEncode for crate::api::exit::ScuttleExit {
         <u32>::sse_encode(self.tip_height, serializer);
         <Option<u32>>::sse_encode(self.claimable_height, serializer);
         <Option<String>>::sse_encode(self.claim_txid, serializer);
+        <u32>::sse_encode(self.exit_delta, serializer);
+        <Vec<crate::api::exit::ScuttleExitTransaction>>::sse_encode(self.transactions, serializer);
     }
 }
 
@@ -5172,6 +5285,31 @@ impl SseEncode for crate::api::exit::ScuttleExitState {
                 crate::api::exit::ScuttleExitState::VtxoAlreadySpent => 6,
                 crate::api::exit::ScuttleExitState::VtxoSwept => 7,
                 crate::api::exit::ScuttleExitState::Canceled => 8,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::exit::ScuttleExitTransaction {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.txid, serializer);
+        <crate::api::exit::ScuttleExitTransactionState>::sse_encode(self.state, serializer);
+    }
+}
+
+impl SseEncode for crate::api::exit::ScuttleExitTransactionState {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::exit::ScuttleExitTransactionState::Waiting => 0,
+                crate::api::exit::ScuttleExitTransactionState::Broadcast => 1,
+                crate::api::exit::ScuttleExitTransactionState::Confirmed => 2,
                 _ => {
                     unimplemented!("");
                 }
@@ -5733,6 +5871,18 @@ mod io {
             vec.into_iter().map(CstDecode::cst_decode).collect()
         }
     }
+    impl CstDecode<Vec<crate::api::exit::ScuttleExitTransaction>>
+        for *mut wire_cst_list_scuttle_exit_transaction
+    {
+        // Codec=Cst (C-struct based), see doc to use other codecs
+        fn cst_decode(self) -> Vec<crate::api::exit::ScuttleExitTransaction> {
+            let vec = unsafe {
+                let wrap = flutter_rust_bridge::for_generated::box_from_leak_ptr(self);
+                flutter_rust_bridge::for_generated::vec_from_leak_ptr(wrap.ptr, wrap.len)
+            };
+            vec.into_iter().map(CstDecode::cst_decode).collect()
+        }
+    }
     impl CstDecode<Vec<crate::api::payments::ScuttleLightningReceive>>
         for *mut wire_cst_list_scuttle_lightning_receive
     {
@@ -5876,6 +6026,8 @@ mod io {
                 tip_height: self.tip_height.cst_decode(),
                 claimable_height: self.claimable_height.cst_decode(),
                 claim_txid: self.claim_txid.cst_decode(),
+                exit_delta: self.exit_delta.cst_decode(),
+                transactions: self.transactions.cst_decode(),
             }
         }
     }
@@ -5930,6 +6082,15 @@ mod io {
                 due: self.due.cst_decode(),
                 remaining_sats: self.remaining_sats.cst_decode(),
                 outstanding_sats: self.outstanding_sats.cst_decode(),
+            }
+        }
+    }
+    impl CstDecode<crate::api::exit::ScuttleExitTransaction> for wire_cst_scuttle_exit_transaction {
+        // Codec=Cst (C-struct based), see doc to use other codecs
+        fn cst_decode(self) -> crate::api::exit::ScuttleExitTransaction {
+            crate::api::exit::ScuttleExitTransaction {
+                txid: self.txid.cst_decode(),
+                state: self.state.cst_decode(),
             }
         }
     }
@@ -6199,6 +6360,8 @@ mod io {
                 tip_height: Default::default(),
                 claimable_height: core::ptr::null_mut(),
                 claim_txid: core::ptr::null_mut(),
+                exit_delta: Default::default(),
+                transactions: core::ptr::null_mut(),
             }
         }
     }
@@ -6277,6 +6440,19 @@ mod io {
         }
     }
     impl Default for wire_cst_scuttle_exit_fees {
+        fn default() -> Self {
+            Self::new_with_null_ptr()
+        }
+    }
+    impl NewWithNullPtr for wire_cst_scuttle_exit_transaction {
+        fn new_with_null_ptr() -> Self {
+            Self {
+                txid: core::ptr::null_mut(),
+                state: Default::default(),
+            }
+        }
+    }
+    impl Default for wire_cst_scuttle_exit_transaction {
         fn default() -> Self {
             Self::new_with_null_ptr()
         }
@@ -7219,6 +7395,20 @@ mod io {
     }
 
     #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_ark_cst_new_list_scuttle_exit_transaction(
+        len: i32,
+    ) -> *mut wire_cst_list_scuttle_exit_transaction {
+        let wrap = wire_cst_list_scuttle_exit_transaction {
+            ptr: flutter_rust_bridge::for_generated::new_leak_vec_ptr(
+                <wire_cst_scuttle_exit_transaction>::new_with_null_ptr(),
+                len,
+            ),
+            len,
+        };
+        flutter_rust_bridge::for_generated::new_leak_box_ptr(wrap)
+    }
+
+    #[unsafe(no_mangle)]
     pub extern "C" fn frbgen_ark_cst_new_list_scuttle_lightning_receive(
         len: i32,
     ) -> *mut wire_cst_list_scuttle_lightning_receive {
@@ -7360,6 +7550,12 @@ mod io {
     }
     #[repr(C)]
     #[derive(Clone, Copy)]
+    pub struct wire_cst_list_scuttle_exit_transaction {
+        ptr: *mut wire_cst_scuttle_exit_transaction,
+        len: i32,
+    }
+    #[repr(C)]
+    #[derive(Clone, Copy)]
     pub struct wire_cst_list_scuttle_lightning_receive {
         ptr: *mut wire_cst_scuttle_lightning_receive,
         len: i32,
@@ -7447,6 +7643,8 @@ mod io {
         tip_height: u32,
         claimable_height: *mut u32,
         claim_txid: *mut wire_cst_list_prim_u_8_strict,
+        exit_delta: u32,
+        transactions: *mut wire_cst_list_scuttle_exit_transaction,
     }
     #[repr(C)]
     #[derive(Clone, Copy)]
@@ -7486,6 +7684,12 @@ mod io {
         due: *mut wire_cst_list_scuttle_exit_fee,
         remaining_sats: u64,
         outstanding_sats: u64,
+    }
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    pub struct wire_cst_scuttle_exit_transaction {
+        txid: *mut wire_cst_list_prim_u_8_strict,
+        state: i32,
     }
     #[repr(C)]
     #[derive(Clone, Copy)]

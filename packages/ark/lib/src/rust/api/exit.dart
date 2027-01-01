@@ -7,9 +7,9 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `broadcast_fee`, `exit_checks`, `exit_fee`, `exit_states`, `exit_tip`, `exits`, `fee_anchor`, `parse_destination`, `parse_rate`, `parse_selection`, `project_exit`, `replacement_fees`, `set_exit_checks`, `update_fee_rates`, `validate_claim_transaction_stage`, `validate_claim_transaction`, `validate_claim`, `verify_confirmed_inputs`
+// These functions are ignored because they are not marked as `pub`: `broadcast_fee`, `exit_checks`, `exit_fee`, `exit_states`, `exit_tip`, `exits`, `fee_anchor`, `parse_destination`, `parse_rate`, `parse_selection`, `project_exit`, `replacement_fees`, `set_exit_checks`, `transaction_state`, `update_fee_rates`, `validate_claim_transaction_stage`, `validate_claim_transaction`, `validate_claim`, `verify_confirmed_inputs`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `ExitChecks`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 // These functions are ignored (category: IgnoreBecauseOwnerTyShouldIgnore): `default`
 
 class ScuttleExit {
@@ -20,6 +20,12 @@ class ScuttleExit {
   final int? claimableHeight;
   final String? claimTxid;
 
+  /// Blocks its owner waits after the last exit transaction confirms.
+  final int exitDelta;
+
+  /// From the transaction nearest to the chain to the one that creates the VTXO.
+  final List<ScuttleExitTransaction> transactions;
+
   const ScuttleExit({
     required this.vtxoId,
     required this.amountSats,
@@ -27,6 +33,8 @@ class ScuttleExit {
     required this.tipHeight,
     this.claimableHeight,
     this.claimTxid,
+    required this.exitDelta,
+    required this.transactions,
   });
 
   @override
@@ -36,7 +44,9 @@ class ScuttleExit {
       state.hashCode ^
       tipHeight.hashCode ^
       claimableHeight.hashCode ^
-      claimTxid.hashCode;
+      claimTxid.hashCode ^
+      exitDelta.hashCode ^
+      transactions.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -48,7 +58,9 @@ class ScuttleExit {
           state == other.state &&
           tipHeight == other.tipHeight &&
           claimableHeight == other.claimableHeight &&
-          claimTxid == other.claimTxid;
+          claimTxid == other.claimTxid &&
+          exitDelta == other.exitDelta &&
+          transactions == other.transactions;
 }
 
 class ScuttleExitClaim {
@@ -215,3 +227,23 @@ enum ScuttleExitState {
   vtxoSwept,
   canceled,
 }
+
+class ScuttleExitTransaction {
+  final String txid;
+  final ScuttleExitTransactionState state;
+
+  const ScuttleExitTransaction({required this.txid, required this.state});
+
+  @override
+  int get hashCode => txid.hashCode ^ state.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScuttleExitTransaction &&
+          runtimeType == other.runtimeType &&
+          txid == other.txid &&
+          state == other.state;
+}
+
+enum ScuttleExitTransactionState { waiting, broadcast, confirmed }

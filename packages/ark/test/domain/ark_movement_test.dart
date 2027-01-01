@@ -87,6 +87,52 @@ void main() {
     expect(restored.receivedOn, isEmpty);
     expect(unknown.receivedOn, isEmpty);
   });
+  test('VTXOs exited together are one exit in the history', () {
+    ArkMovement exit(String vtxo, ArkMovementStatus status) => ArkMovement(
+      id: 'exit-$vtxo',
+      kind: ArkMovementKind.exit,
+      status: status,
+      amount: Sats.fromInt(1000),
+      createdAt: DateTime.utc(2026, 11, 16),
+      completedAt: status == ArkMovementStatus.successful
+          ? DateTime.utc(2026, 11, 17)
+          : null,
+      inputVtxoIds: [vtxo],
+    );
+    final snapshot = ArkSnapshot(
+      account: ArkAccountId(
+        parent: Fingerprint('12345678'),
+        network: BitcoinNetwork.regtest,
+        serverIdentity: 'test-server',
+      ),
+      revision: 1,
+      observedAt: DateTime.utc(2026, 11, 18),
+      operations: [
+        ArkOperation(
+          id: 'start',
+          kind: ArkOperationKind.emergencyExit,
+          status: ArkOperationStatus.succeeded,
+          chainSource: Uri.parse('http://esplora.example'),
+          configGeneration: 1,
+          actualIds: const ['a', 'b'],
+        ),
+      ],
+      movements: [
+        movement(kind: ArkMovementKind.payment),
+        exit('a', ArkMovementStatus.successful),
+        exit('b', ArkMovementStatus.pending),
+        exit('alone', ArkMovementStatus.successful),
+      ],
+    );
+    final [payment, together, alone] = snapshot.shownMovements;
+    expect(payment.id, 'm');
+    expect(together.id, 'start');
+    expect(together.amount, Sats.fromInt(2000));
+    expect(together.inputVtxoIds, ['a', 'b']);
+    expect(together.status, ArkMovementStatus.pending);
+    expect(together.completedAt, isNull);
+    expect(alone.id, 'exit-alone');
+  });
   test('a VTXO the server paid out is shown where it expired', () {
     final observedAt = DateTime.utc(2026, 11, 16, 12);
     ArkVtxo vtxo(String id, ArkExpiryPayout? payout, [Duration? ago]) =>

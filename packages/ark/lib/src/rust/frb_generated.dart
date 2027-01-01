@@ -2505,6 +2505,16 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   }
 
   @protected
+  List<ScuttleExitTransaction> dco_decode_list_scuttle_exit_transaction(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_scuttle_exit_transaction)
+        .toList();
+  }
+
+  @protected
   List<ScuttleLightningReceive> dco_decode_list_scuttle_lightning_receive(
     dynamic raw,
   ) {
@@ -2715,8 +2725,8 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   ScuttleExit dco_decode_scuttle_exit(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 6)
-      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    if (arr.length != 8)
+      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
     return ScuttleExit(
       vtxoId: dco_decode_String(arr[0]),
       amountSats: dco_decode_u_64(arr[1]),
@@ -2724,6 +2734,8 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
       tipHeight: dco_decode_u_32(arr[3]),
       claimableHeight: dco_decode_opt_box_autoadd_u_32(arr[4]),
       claimTxid: dco_decode_opt_String(arr[5]),
+      exitDelta: dco_decode_u_32(arr[6]),
+      transactions: dco_decode_list_scuttle_exit_transaction(arr[7]),
     );
   }
 
@@ -2800,6 +2812,26 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   ScuttleExitState dco_decode_scuttle_exit_state(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return ScuttleExitState.values[raw as int];
+  }
+
+  @protected
+  ScuttleExitTransaction dco_decode_scuttle_exit_transaction(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return ScuttleExitTransaction(
+      txid: dco_decode_String(arr[0]),
+      state: dco_decode_scuttle_exit_transaction_state(arr[1]),
+    );
+  }
+
+  @protected
+  ScuttleExitTransactionState dco_decode_scuttle_exit_transaction_state(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return ScuttleExitTransactionState.values[raw as int];
   }
 
   @protected
@@ -3312,6 +3344,20 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   }
 
   @protected
+  List<ScuttleExitTransaction> sse_decode_list_scuttle_exit_transaction(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ScuttleExitTransaction>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_scuttle_exit_transaction(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<ScuttleLightningReceive> sse_decode_list_scuttle_lightning_receive(
     SseDeserializer deserializer,
   ) {
@@ -3617,6 +3663,10 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     var var_tipHeight = sse_decode_u_32(deserializer);
     var var_claimableHeight = sse_decode_opt_box_autoadd_u_32(deserializer);
     var var_claimTxid = sse_decode_opt_String(deserializer);
+    var var_exitDelta = sse_decode_u_32(deserializer);
+    var var_transactions = sse_decode_list_scuttle_exit_transaction(
+      deserializer,
+    );
     return ScuttleExit(
       vtxoId: var_vtxoId,
       amountSats: var_amountSats,
@@ -3624,6 +3674,8 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
       tipHeight: var_tipHeight,
       claimableHeight: var_claimableHeight,
       claimTxid: var_claimTxid,
+      exitDelta: var_exitDelta,
+      transactions: var_transactions,
     );
   }
 
@@ -3709,6 +3761,25 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_i_32(deserializer);
     return ScuttleExitState.values[inner];
+  }
+
+  @protected
+  ScuttleExitTransaction sse_decode_scuttle_exit_transaction(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_txid = sse_decode_String(deserializer);
+    var var_state = sse_decode_scuttle_exit_transaction_state(deserializer);
+    return ScuttleExitTransaction(txid: var_txid, state: var_state);
+  }
+
+  @protected
+  ScuttleExitTransactionState sse_decode_scuttle_exit_transaction_state(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return ScuttleExitTransactionState.values[inner];
   }
 
   @protected
@@ -4157,6 +4228,14 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   }
 
   @protected
+  int cst_encode_scuttle_exit_transaction_state(
+    ScuttleExitTransactionState raw,
+  ) {
+    // Codec=Cst (C-struct based), see doc to use other codecs
+    return cst_encode_i_32(raw.index);
+  }
+
+  @protected
   int cst_encode_scuttle_expiry_payout(ScuttleExpiryPayout raw) {
     // Codec=Cst (C-struct based), see doc to use other codecs
     return cst_encode_i_32(raw.index);
@@ -4443,6 +4522,18 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   }
 
   @protected
+  void sse_encode_list_scuttle_exit_transaction(
+    List<ScuttleExitTransaction> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_scuttle_exit_transaction(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_scuttle_lightning_receive(
     List<ScuttleLightningReceive> self,
     SseSerializer serializer,
@@ -4716,6 +4807,8 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     sse_encode_u_32(self.tipHeight, serializer);
     sse_encode_opt_box_autoadd_u_32(self.claimableHeight, serializer);
     sse_encode_opt_String(self.claimTxid, serializer);
+    sse_encode_u_32(self.exitDelta, serializer);
+    sse_encode_list_scuttle_exit_transaction(self.transactions, serializer);
   }
 
   @protected
@@ -4780,6 +4873,25 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   @protected
   void sse_encode_scuttle_exit_state(
     ScuttleExitState self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_scuttle_exit_transaction(
+    ScuttleExitTransaction self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.txid, serializer);
+    sse_encode_scuttle_exit_transaction_state(self.state, serializer);
+  }
+
+  @protected
+  void sse_encode_scuttle_exit_transaction_state(
+    ScuttleExitTransactionState self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
