@@ -176,12 +176,19 @@ final class ArkForegroundHost {
       dispose: (value) => value.close(),
     );
     locator.registerSingleton<ArkTransferFacade>(
-      ArkTransferFacade(() async {
-        return switch (await host.current()) {
-          Err(:final failure) => Err(failure),
-          Ok(:final value) => value.transferContext(),
-        };
-      }),
+      ArkTransferFacade(
+        () async {
+          return switch (await host.current()) {
+            Err(:final failure) => Err(failure),
+            Ok(:final value) => value.transferContext(),
+          };
+        },
+        changes: () async* {
+          if (await host.current() case Ok(value: final runtime)) {
+            yield* runtime.feature.facade.watch(runtime.account);
+          }
+        },
+      ),
     );
     locator.registerSingleton<ArkAccountsFacade>(
       ArkAccountsFacade((network) async {

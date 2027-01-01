@@ -21,7 +21,11 @@ final class ArkTransferContext {
 /// The foreground host resolves the current runtime on every request.
 final class ArkTransferFacade {
   final Future<Result<ArkTransferContext, ArkFailure>> Function() _load;
-  const ArkTransferFacade(this._load);
+  final Stream<void> Function()? _changes;
+  const ArkTransferFacade(this._load, {this._changes});
+
+  /// Each new snapshot of Ark, to load again on.
+  Stream<void> changes() => _changes?.call() ?? const Stream.empty();
   @useResult
   Future<Result<ArkTransferContext, ArkFailure>> load() => _load();
 }

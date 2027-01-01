@@ -49,6 +49,30 @@ void main() {
     },
   );
 
+  test('the form follows Ark until its last payment settles', () async {
+    final changes = StreamController<void>();
+    addTearDown(changes.close);
+    var context = transferContext(stale: true);
+    final loader = LoadInternalArkTransferUsecase(
+      () => ArkTransferFacade(
+        () async => Ok(context),
+        changes: () => changes.stream,
+      ),
+    );
+    final cubit = InternalArkTransferCubit(
+      loader,
+      ReviewInternalArkTransferUsecase(loader, _Receive()),
+    );
+    await cubit.load();
+    expect(cubit.state.context?.snapshot.stale, isTrue);
+    context = transferContext();
+    changes.add(null);
+    await pumpEventQueue();
+    expect(cubit.state.context?.snapshot.stale, isFalse);
+    await cubit.close();
+    expect(changes.hasListener, isFalse);
+  });
+
   test('a closed page discards an in-flight publication', () async {
     final pending = Completer<Result<ArkTransferContext, ArkFailure>>();
     final loader = LoadInternalArkTransferUsecase(
