@@ -184,6 +184,7 @@ Map<String, Object?> snapshotToJson(ArkSnapshot v) => {
           'txid': b.fundingTxid,
           'amount': b.amount.toString(),
           'expiry': b.expiryHeight,
+          'confirmations': b.confirmations,
         },
       )
       .toList(),
@@ -247,6 +248,7 @@ ArkSnapshot snapshotFromJson(Map<String, Object?> m) => _decode(
             fundingTxid: b['txid'] as String,
             amount: sats(b['amount']),
             expiryHeight: b['expiry'] as int?,
+            confirmations: b['confirmations'] as int?,
           ),
         )
         .toList(),

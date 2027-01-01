@@ -11,7 +11,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'payments.dart';
 import 'payouts.dart';
 
-// These functions are ignored because they are not marked as `pub`: `child_account_id`, `cosigner_policy`, `decode_funding`, `encode_funding`, `first_address`, `first_reserve_keypair`, `first_reserve_script`, `identity_descriptor`, `map_recovery`, `overdue_refresh_inputs`, `unconfirmed_boards`, `validate_unsigned_board`, `wallet_config`
+// These functions are ignored because they are not marked as `pub`: `board_confirmations`, `child_account_id`, `cosigner_policy`, `decode_funding`, `encode_funding`, `first_address`, `first_reserve_keypair`, `first_reserve_script`, `identity_descriptor`, `map_recovery`, `overdue_refresh_inputs`, `unconfirmed_boards`, `validate_unsigned_board`, `wallet_config`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `ScuttleSession`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `deref`, `eq`, `eq`, `fmt`, `fmt`
 
@@ -462,15 +462,22 @@ class ScuttlePendingBoard {
   final String fundingTxid;
   final BigInt amountSats;
 
+  /// Confirmations of the funding; absent when they could not be read.
+  final int? confirmations;
+
   const ScuttlePendingBoard({
     required this.vtxoId,
     required this.fundingTxid,
     required this.amountSats,
+    this.confirmations,
   });
 
   @override
   int get hashCode =>
-      vtxoId.hashCode ^ fundingTxid.hashCode ^ amountSats.hashCode;
+      vtxoId.hashCode ^
+      fundingTxid.hashCode ^
+      amountSats.hashCode ^
+      confirmations.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -479,7 +486,8 @@ class ScuttlePendingBoard {
           runtimeType == other.runtimeType &&
           vtxoId == other.vtxoId &&
           fundingTxid == other.fundingTxid &&
-          amountSats == other.amountSats;
+          amountSats == other.amountSats &&
+          confirmations == other.confirmations;
 }
 
 /// Outcome reported by this open only, not a durable recovery receipt.

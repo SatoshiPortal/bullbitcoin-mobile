@@ -129,6 +129,8 @@ final class ArkVtxo {
       eligibleAt(tipHeight) && expiryHeight - tipHeight < threshold;
 }
 
+typedef ArkConfirmations = ({int current, int required});
+
 final class ArkMovement {
   final String id;
   final ArkMovementKind kind;
@@ -160,6 +162,9 @@ final class ArkMovement {
 
   /// When the movement settled; null while it is pending.
   final DateTime? completedAt;
+
+  /// How far a Board's funding is from what the server asks; null for anything else, or when unknown.
+  final ArkConfirmations? confirmations;
   ArkMovement({
     required this.id,
     required this.kind,
@@ -177,29 +182,32 @@ final class ArkMovement {
     List<String> sentTo = const [],
     List<String> receivedOn = const [],
     this.completedAt,
+    this.confirmations,
   }) : inputVtxoIds = List.unmodifiable(inputVtxoIds),
        outputVtxoIds = List.unmodifiable(outputVtxoIds),
        sentTo = List.unmodifiable(sentTo),
        receivedOn = List.unmodifiable(receivedOn);
 
-  ArkMovement _receivedOn(String address) => ArkMovement(
-    id: id,
-    kind: kind,
-    status: status,
-    direction: direction,
-    amount: amount,
-    isOnchainSend: isOnchainSend,
-    positiveEffectiveAmount: positiveEffectiveAmount,
-    fee: fee,
-    networkFee: networkFee,
-    createdAt: createdAt,
-    inputVtxoIds: inputVtxoIds,
-    outputVtxoIds: outputVtxoIds,
-    transactionId: transactionId,
-    sentTo: sentTo,
-    receivedOn: [address],
-    completedAt: completedAt,
-  );
+  ArkMovement _funded({String? address, ArkConfirmations? confirmations}) =>
+      ArkMovement(
+        id: id,
+        kind: kind,
+        status: status,
+        direction: direction,
+        amount: amount,
+        isOnchainSend: isOnchainSend,
+        positiveEffectiveAmount: positiveEffectiveAmount,
+        fee: fee,
+        networkFee: networkFee,
+        createdAt: createdAt,
+        inputVtxoIds: inputVtxoIds,
+        outputVtxoIds: outputVtxoIds,
+        transactionId: transactionId,
+        sentTo: sentTo,
+        receivedOn: address == null ? receivedOn : [address],
+        completedAt: completedAt,
+        confirmations: confirmations,
+      );
 
   /// A Board that failed with nothing reaching Ark: its review was left
   /// before funding was signed, so no funds moved. An unknown amount, or any
@@ -331,7 +339,7 @@ final class ArkSnapshot {
         if (m.kind != ArkMovementKind.board ||
             m.outputVtxoIds.isEmpty ||
             !m.outputVtxoIds.every(abandoned.contains))
-          _withFundingAddress(m),
+          _withFunding(m),
     ];
     _joinExits(shown);
     for (final payout in _expiryPayouts) {
@@ -392,15 +400,34 @@ final class ArkSnapshot {
     }
   }
 
-  /// Bark's history names the transaction of a Board but not its address, which this phone kept with the operation.
-  ArkMovement _withFundingAddress(ArkMovement m) {
-    if (m.kind != ArkMovementKind.board || m.transactionId == null) return m;
-    final address = operations
-        .where((operation) => operation.nativeReference == m.transactionId)
+  /// Bark's history names the transaction of a Board but neither its address, which this phone kept with the operation, nor its confirmations.
+  ArkMovement _withFunding(ArkMovement m) {
+    final txid = m.transactionId;
+    if (m.kind != ArkMovementKind.board || txid == null) return m;
+    return m._funded(
+      address: operations
+          .where((operation) => operation.nativeReference == txid)
+          .firstOrNull
+          ?.boardFunding
+          ?.address,
+      confirmations: m.status == ArkMovementStatus.pending
+          ? boardConfirmations(txid)
+          : null,
+    );
+  }
+
+  /// The confirmations of the pending Board funded by [txid], out of those the server asks for.
+  ArkConfirmations? boardConfirmations(String? txid) {
+    final required = serverInfo?.boardConfirmations;
+    final current = pendingBoards
+        .where((board) => board.fundingTxid == txid)
         .firstOrNull
-        ?.boardFunding
-        ?.address;
-    return address == null ? m : m._receivedOn(address);
+        ?.confirmations;
+    if (required == null || required < 1 || current == null) return null;
+    return (
+      current: current < required ? current : required,
+      required: required,
+    );
   }
 
   Iterable<ArkMovement> get _expiryPayouts sync* {
@@ -540,11 +567,15 @@ final class ArkPendingBoard {
   final String fundingTxid;
   final Sats amount;
   final int? expiryHeight;
+
+  /// Confirmations of the funding, when they could be read.
+  final int? confirmations;
   const ArkPendingBoard({
     required this.vtxoId,
     required this.fundingTxid,
     required this.amount,
     this.expiryHeight,
+    this.confirmations,
   });
 }
 

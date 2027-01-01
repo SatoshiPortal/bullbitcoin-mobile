@@ -3039,12 +3039,13 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   ScuttlePendingBoard dco_decode_scuttle_pending_board(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return ScuttlePendingBoard(
       vtxoId: dco_decode_String(arr[0]),
       fundingTxid: dco_decode_String(arr[1]),
       amountSats: dco_decode_u_64(arr[2]),
+      confirmations: dco_decode_opt_box_autoadd_u_32(arr[3]),
     );
   }
 
@@ -4035,10 +4036,12 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     var var_vtxoId = sse_decode_String(deserializer);
     var var_fundingTxid = sse_decode_String(deserializer);
     var var_amountSats = sse_decode_u_64(deserializer);
+    var var_confirmations = sse_decode_opt_box_autoadd_u_32(deserializer);
     return ScuttlePendingBoard(
       vtxoId: var_vtxoId,
       fundingTxid: var_fundingTxid,
       amountSats: var_amountSats,
+      confirmations: var_confirmations,
     );
   }
 
@@ -5100,6 +5103,7 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     sse_encode_String(self.vtxoId, serializer);
     sse_encode_String(self.fundingTxid, serializer);
     sse_encode_u_64(self.amountSats, serializer);
+    sse_encode_opt_box_autoadd_u_32(self.confirmations, serializer);
   }
 
   @protected

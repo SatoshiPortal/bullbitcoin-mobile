@@ -549,6 +549,7 @@ class _ArkViewState extends State<_ArkView> {
                 feature._preferences,
               ),
               config: feature._config,
+              synchronize: SynchronizeArkUsecase(repository),
             ),
             _Kind.payment => ArkPaymentCubit(
               ReviewArkPaymentUsecase(
@@ -1028,13 +1029,23 @@ class _ArkViewState extends State<_ArkView> {
           onReceived: (movement) => _received(owner, movement),
         ),
       ),
-      ArkBoardCubit() => ArkBoardView(
-        cubit: owner,
-        displayData: displayData,
-        onReconcile: () => _open(owner, _Kind.vtxos),
-        onClose: _home,
-        confirmIcon: widget.feature._confirmIcon,
-        readPaymentAnimations: widget.feature._readPaymentAnimations?.execute,
+      ArkBoardCubit() => _polled(
+        owner,
+        waiting: () => switch (owner.state) {
+          ArkBoardSubmitted(:final operation) => arkPaymentUnsettled(
+            operation.status,
+          ),
+          _ => false,
+        },
+        poll: owner.follow,
+        child: ArkBoardView(
+          cubit: owner,
+          displayData: displayData,
+          onReconcile: () => _open(owner, _Kind.vtxos),
+          onClose: _home,
+          confirmIcon: widget.feature._confirmIcon,
+          readPaymentAnimations: widget.feature._readPaymentAnimations?.execute,
+        ),
       ),
       ArkOperationCubit() => ArkOperationReviewView(
         cubit: owner,

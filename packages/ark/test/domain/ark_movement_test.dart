@@ -87,6 +87,57 @@ void main() {
     expect(restored.receivedOn, isEmpty);
     expect(unknown.receivedOn, isEmpty);
   });
+  test('a pending Board says how many confirmations it has', () {
+    ArkSnapshot snapshot({required int? confirmations, int? required = 6}) =>
+        ArkSnapshot(
+          account: ArkAccountId(
+            parent: Fingerprint('12345678'),
+            network: BitcoinNetwork.regtest,
+            serverIdentity: 'test-server',
+          ),
+          revision: 1,
+          observedAt: DateTime.utc(2026, 11, 16),
+          serverInfo: ArkServerInfo(
+            publicKey: 'test-server',
+            minimumBoard: Sats.fromInt(20000),
+            boardConfirmations: required,
+          ),
+          pendingBoards: [
+            ArkPendingBoard(
+              vtxoId: 'vtxo',
+              fundingTxid: 'funding',
+              amount: Sats.fromInt(1000),
+              confirmations: confirmations,
+            ),
+          ],
+          movements: [
+            for (final (id, status) in [
+              ('funding', ArkMovementStatus.pending),
+              ('done', ArkMovementStatus.successful),
+            ])
+              ArkMovement(
+                id: id,
+                kind: ArkMovementKind.board,
+                status: status,
+                transactionId: id,
+              ),
+          ],
+        );
+    final [pending, done] = snapshot(confirmations: 2).shownMovements;
+    expect(pending.confirmations, (current: 2, required: 6));
+    expect(done.confirmations, isNull);
+    expect(snapshot(confirmations: 9).shownMovements.first.confirmations, (
+      current: 6,
+      required: 6,
+    ));
+    for (final unknown in [
+      snapshot(confirmations: null),
+      snapshot(confirmations: 2, required: null),
+      snapshot(confirmations: 0, required: 0),
+    ]) {
+      expect(unknown.shownMovements.first.confirmations, isNull);
+    }
+  });
   test('VTXOs exited together are one exit in the history', () {
     ArkMovement exit(String vtxo, ArkMovementStatus status) => ArkMovement(
       id: 'exit-$vtxo',

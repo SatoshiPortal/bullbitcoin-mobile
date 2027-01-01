@@ -271,6 +271,7 @@ final class _ScuttleSession
             vtxoId: board.vtxoId,
             fundingTxid: board.fundingTxid,
             amount: Sats(board.amountSats),
+            confirmations: board.confirmations,
           ),
       ],
       confirmedReserve: Sats(native.confirmedReserveSats),

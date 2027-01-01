@@ -22,15 +22,19 @@ use zeroize::Zeroizing;
 
 use super::exit::{exit_checks, exit_tip, set_exit_checks, ExitChecks};
 
-/// The board fundings each account found short of confirmations, and the block height they were looked up at. Kept for the process, because a wallet is opened for each operation.
-static UNCONFIRMED_BOARDS: LazyLock<std::sync::Mutex<HashMap<String, (u32, HashSet<Txid>)>>> =
+/// The board fundings each account found short of confirmations with how many they had, and the block height they were looked up at. Kept for the process, because a wallet is opened for each operation.
+static UNCONFIRMED_BOARDS: LazyLock<std::sync::Mutex<HashMap<String, (u32, HashMap<Txid, u32>)>>> =
     LazyLock::new(Default::default);
 
-/// Adds `found` to the fundings `account` found unconfirmed at `tip`, and returns them all.
+/// Adds `found` to the fundings `account` found short of confirmations at `tip`, and returns them all.
 #[frb(ignore)]
-fn unconfirmed_boards(account: &str, tip: u32, found: Option<Txid>) -> HashSet<Txid> {
+fn unconfirmed_boards(
+    account: &str,
+    tip: u32,
+    found: Option<(Txid, u32)>,
+) -> HashMap<Txid, u32> {
     let Ok(mut all) = UNCONFIRMED_BOARDS.lock() else {
-        return HashSet::new();
+        return HashMap::new();
     };
     let (height, fundings) = all.entry(account.to_owned()).or_default();
     if *height != tip {
@@ -41,6 +45,27 @@ fn unconfirmed_boards(account: &str, tip: u32, found: Option<Txid>) -> HashSet<T
     fundings.clone()
 }
 
+/// Confirmations of a board's funding, asked from the chain once per block while it is short of `required`.
+#[frb(ignore)]
+async fn board_confirmations(
+    wallet: &Wallet,
+    account: &str,
+    tip: u32,
+    funding: Txid,
+    required: Option<u32>,
+) -> Option<u32> {
+    if let Some(known) = unconfirmed_boards(account, tip, None).get(&funding) {
+        return Some(*known);
+    }
+    let confirmations = match wallet.chain().tx_confirmed(funding).await.ok()? {
+        Some(height) => (tip + 1).checked_sub(height.into())?,
+        None => 0,
+    };
+    if required.is_some_and(|required| confirmations < required) {
+        unconfirmed_boards(account, tip, Some((funding, confirmations)));
+    }
+    Some(confirmations)
+}
 
 /// About 30 days, the longest a server allows by default. The library's own default is only three days on mainnet, shorter than the seven the app calls near expiry.
 const BOARD_LIFETIME_BLOCKS: u16 = 4320;
@@ -130,6 +155,8 @@ pub struct ScuttlePendingBoard {
     pub vtxo_id: String,
     pub funding_txid: String,
     pub amount_sats: u64,
+    /// Confirmations of the funding; absent when they could not be read.
+    pub confirmations: Option<u32>,
 }
 
 pub struct ScuttleServerInfo {
@@ -460,25 +487,38 @@ impl ScuttleWallet {
             .balance()
             .await
             .map_err(|_| "Cannot observe wallet balance")?;
-        let pending_boards = session
+        let required_confirmations = session
+            .wallet
+            .ark_info()
+            .await
+            .ok()
+            .flatten()
+            .map(|info| info.required_board_confirmations as u32);
+        let mut pending_boards = Vec::new();
+        for board in session
             .wallet
             .pending_boards()
             .await
             .map_err(|_| "Cannot observe pending boards")?
-            .into_iter()
-            .flat_map(|board| {
-                let funding_txid = board.funding_tx.compute_txid().to_string();
-                let amount_sats = board.amount.to_sat();
-                board
-                    .vtxos
-                    .into_iter()
-                    .map(move |vtxo_id| ScuttlePendingBoard {
-                        vtxo_id: vtxo_id.to_string(),
-                        funding_txid: funding_txid.clone(),
-                        amount_sats,
-                    })
-            })
-            .collect();
+        {
+            let funding = board.funding_tx.compute_txid();
+            let confirmations = board_confirmations(
+                &session.wallet,
+                &self.account_id,
+                tip.into(),
+                funding,
+                required_confirmations,
+            )
+            .await;
+            for vtxo_id in board.vtxos {
+                pending_boards.push(ScuttlePendingBoard {
+                    vtxo_id: vtxo_id.to_string(),
+                    funding_txid: funding.to_string(),
+                    amount_sats: board.amount.to_sat(),
+                    confirmations,
+                });
+            }
+        }
         let missed = overdue_refresh_inputs(&session.wallet).await?;
         let ids: Vec<_> = vtxos.iter().map(|vtxo| vtxo.id()).collect();
         let mut verdicts = if session.wallet.config().refresh_cosigners.is_some() {
@@ -680,7 +720,7 @@ impl ScuttleWallet {
         }
         // Nothing changes until a new block, and a board that is never funded stays pending for good.
         let height = exit_tip(&wallet.wallet).await?;
-        if unconfirmed_boards(&self.account_id, height, None).contains(&txid) {
+        if unconfirmed_boards(&self.account_id, height, None).contains_key(&txid) {
             return Ok(None);
         }
         wallet.chain().invalidate_caches().await;
@@ -695,7 +735,7 @@ impl ScuttleWallet {
             .await
             .map_err(|_| "Cannot read board funding confirmation")?
         else {
-            unconfirmed_boards(&self.account_id, tip.into(), Some(txid));
+            unconfirmed_boards(&self.account_id, tip.into(), Some((txid, 0)));
             return Ok(None);
         };
         wallet
@@ -711,7 +751,7 @@ impl ScuttleWallet {
             .ok_or("Board confirmation ahead of chain tip")?
             .saturating_add(1);
         if (confirmations as usize) < info.required_board_confirmations {
-            unconfirmed_boards(&self.account_id, tip.into(), Some(txid));
+            unconfirmed_boards(&self.account_id, tip.into(), Some((txid, confirmations)));
             return Ok(None);
         }
 
@@ -1068,8 +1108,8 @@ mod tests {
     fn an_unconfirmed_board_is_looked_up_again_at_the_next_block() {
         let funding = Txid::all_zeros();
         assert!(unconfirmed_boards("boards", 7, None).is_empty());
-        unconfirmed_boards("boards", 7, Some(funding));
-        assert!(unconfirmed_boards("boards", 7, None).contains(&funding));
+        unconfirmed_boards("boards", 7, Some((funding, 2)));
+        assert_eq!(unconfirmed_boards("boards", 7, None).get(&funding), Some(&2));
         assert!(unconfirmed_boards("another", 7, None).is_empty());
         assert!(unconfirmed_boards("boards", 8, None).is_empty());
     }

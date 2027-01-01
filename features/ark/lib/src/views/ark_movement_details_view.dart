@@ -141,6 +141,7 @@ class _ArkMovementDetailsViewState extends State<ArkMovementDetailsView> {
           sats: amount?.value,
           hidden: !arkAmountsVisible(context),
           unfundedBoard: movement.isUnfundedBoard,
+          confirmations: movement.confirmations,
           status: switch (movement.status) {
             ArkMovementStatus.pending => ArkMovementDisplayStatus.pending,
             ArkMovementStatus.successful => ArkMovementDisplayStatus.successful,

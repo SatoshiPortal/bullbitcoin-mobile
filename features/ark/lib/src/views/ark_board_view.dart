@@ -430,6 +430,12 @@ class _ArkBoardViewState extends State<ArkBoardView> {
         pendingState: BullPaymentStepState.broadcast,
         steps: [fundingStatus, l10n.operationCompleted],
       );
+      final confirmations = switch (state) {
+        ArkBoardSubmitted(:final confirmations)
+            when operation?.status == ArkOperationStatus.pending =>
+          confirmations,
+        _ => null,
+      };
       final amount = _confirmed?.net;
       return _views(
         BullPaymentTransition(
@@ -440,8 +446,16 @@ class _ArkBoardViewState extends State<ArkBoardView> {
           progress: progress,
           status: phase == BullPaymentPhase.success
               ? l10n.operationCompleted
+              : confirmations != null
+              ? l10n.boardWaitingForConfirmations
               : operation?.status.toTranslated(context) ?? fundingStatus,
-          explanation: fundingStatus,
+          statusLine: confirmations == null
+              ? null
+              : l10n.boardConfirmationCount(
+                  confirmations.current,
+                  confirmations.required,
+                ),
+          explanation: confirmations == null ? fundingStatus : null,
           useStatusCaption: true,
           amount: amount == null
               ? null

@@ -1,7 +1,14 @@
 import 'dart:async';
 
 import 'package:ark/ark.dart'
-    show ArkOperation, ArkOperationKind, ArkOperationStatus;
+    show
+        ArkOperation,
+        ArkOperationKind,
+        ArkOperationStatus,
+        ArkPassOutcome,
+        ArkPendingBoard,
+        ArkServerInfo,
+        ArkSnapshot;
 import 'package:ark_pages/ark_pages.dart' show ArkBoardPage, ArkReviewFact;
 import 'package:bull_ark/ark_setup.dart'
     show
@@ -9,10 +16,12 @@ import 'package:bull_ark/ark_setup.dart'
         ArkOperationBusyFailure,
         ArkReviewExpiredFailure,
         ArkSubmissionUncertainFailure;
+import 'package:bull_ark/src/data/ark_repository_impl.dart';
 import 'package:bull_ark/src/domain/ark_display_data_port.dart';
 import 'package:bull_ark/src/domain/usecases/confirm_ark_board_usecase.dart';
 import 'package:bull_ark/src/domain/usecases/prepare_ark_board_usecase.dart';
 import 'package:bull_ark/src/domain/usecases/read_ark_board_usecase.dart';
+import 'package:bull_ark/src/domain/usecases/read_ark_usecase.dart';
 import 'package:bull_ark/src/presentation/ark_board_cubit.dart';
 import 'package:bull_ark/src/views/ark_board_view.dart';
 import 'package:bull_pricer/bull_pricer.dart'
@@ -44,11 +53,13 @@ import 'ark_board_journey_test.dart' show prepared;
 import 'ark_information_widget_test.dart' show app, config;
 import 'ark_operations_test.dart' show Preferences;
 import 'fake_ark_board_funding.dart';
+import 'fake_ark_client.dart';
 
 class Rig {
   final funding = FakeArkBoardFunding()
     ..prepared = Ok(prepared())
     ..observed = Ok(prepared());
+  final client = FakeArkClient();
   late final ArkBoardCubit cubit;
   int refreshes = 0;
   int closes = 0;
@@ -60,6 +71,7 @@ class Rig {
       ReadArkBoardUsecase(funding),
       ConfirmArkBoardUsecase(funding, preferences),
       config: config(),
+      synchronize: SynchronizeArkUsecase(ArkRepositoryImpl(client)),
     );
     addTearDown(cubit.close);
   }
@@ -389,6 +401,71 @@ void main() {
       await tester.pump(const Duration(seconds: 4));
     });
   }
+
+  testWidgets('a sent Board counts its confirmations, then completes', (
+    tester,
+  ) async {
+    final rig = Rig();
+    ArkOperation funded(ArkOperationStatus status) => ArkOperation(
+      id: 'original-operation',
+      kind: ArkOperationKind.board,
+      status: status,
+      chainSource: Uri.parse('http://localhost:3000'),
+      configGeneration: 1,
+      nativeReference: 'funding',
+    );
+    void observed(ArkOperationStatus status, int? confirmations) =>
+        rig.client.pass = Ok(
+          ArkPassOutcome(
+            snapshot: ArkSnapshot(
+              account: rig.cubit.config.id,
+              revision: 1,
+              observedAt: DateTime.utc(2026),
+              serverInfo: ArkServerInfo(
+                publicKey: 'server',
+                minimumBoard: Sats.fromInt(1000),
+                boardConfirmations: 6,
+              ),
+              pendingBoards: [
+                if (confirmations != null)
+                  ArkPendingBoard(
+                    vtxoId: 'vtxo',
+                    fundingTxid: 'funding',
+                    amount: Sats.fromInt(990),
+                    confirmations: confirmations,
+                  ),
+              ],
+              operations: [funded(status)],
+            ),
+            completedStages: const {},
+          ),
+        );
+    rig.funding.confirmed = Ok(funded(ArkOperationStatus.pending));
+    await review(tester, rig);
+    button(tester, 'Confirm').onPressed();
+    await tester.pump();
+    await tester.pump();
+
+    observed(ArkOperationStatus.pending, 2);
+    await rig.cubit.follow();
+    await tester.pump();
+    final shown = tester.widget<BullPaymentTransition>(
+      find.byType(BullPaymentTransition),
+    );
+    expect(shown.status, 'Waiting for confirmations');
+    expect(shown.statusLine, '2 of 6');
+
+    observed(ArkOperationStatus.succeeded, null);
+    await rig.cubit.follow();
+    await tester.pump();
+    expect(
+      tester
+          .widget<BullPaymentTransition>(find.byType(BullPaymentTransition))
+          .status,
+      'Completed',
+    );
+    await tester.pump(const Duration(seconds: 4));
+  });
 
   for (final (hasPrice, hideAmounts) in [
     (true, false),

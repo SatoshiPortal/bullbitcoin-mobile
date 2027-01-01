@@ -208,6 +208,22 @@
   "@operationPending": {},
   "operationCompleted": "Completed",
   "@operationCompleted": {},
+  "confirmations": "Confirmations",
+  "@confirmations": {},
+  "boardWaitingForConfirmations": "Waiting for confirmations",
+  "@boardWaitingForConfirmations": {},
+  "boardConfirmationCount": "{current} of {required}",
+  "@boardConfirmationCount": {
+    "description": "Confirmations the funding transaction has, out of those the server asks for",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "required": {
+        "type": "int"
+      }
+    }
+  },
   "operationFundingSent": "Sent",
   "@operationFundingSent": {},
   "operationSendingFunding": "Sending",

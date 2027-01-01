@@ -3721,10 +3721,12 @@ impl SseDecode for crate::api::wallet::ScuttlePendingBoard {
         let mut var_vtxoId = <String>::sse_decode(deserializer);
         let mut var_fundingTxid = <String>::sse_decode(deserializer);
         let mut var_amountSats = <u64>::sse_decode(deserializer);
+        let mut var_confirmations = <Option<u32>>::sse_decode(deserializer);
         return crate::api::wallet::ScuttlePendingBoard {
             vtxo_id: var_vtxoId,
             funding_txid: var_fundingTxid,
             amount_sats: var_amountSats,
+            confirmations: var_confirmations,
         };
     }
 }
@@ -4686,6 +4688,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::wallet::ScuttlePendingBoard {
             self.vtxo_id.into_into_dart().into_dart(),
             self.funding_txid.into_into_dart().into_dart(),
             self.amount_sats.into_into_dart().into_dart(),
+            self.confirmations.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -5548,6 +5551,7 @@ impl SseEncode for crate::api::wallet::ScuttlePendingBoard {
         <String>::sse_encode(self.vtxo_id, serializer);
         <String>::sse_encode(self.funding_txid, serializer);
         <u64>::sse_encode(self.amount_sats, serializer);
+        <Option<u32>>::sse_encode(self.confirmations, serializer);
     }
 }
 
@@ -6235,6 +6239,7 @@ mod io {
                 vtxo_id: self.vtxo_id.cst_decode(),
                 funding_txid: self.funding_txid.cst_decode(),
                 amount_sats: self.amount_sats.cst_decode(),
+                confirmations: self.confirmations.cst_decode(),
             }
         }
     }
@@ -6635,6 +6640,7 @@ mod io {
                 vtxo_id: core::ptr::null_mut(),
                 funding_txid: core::ptr::null_mut(),
                 amount_sats: Default::default(),
+                confirmations: core::ptr::null_mut(),
             }
         }
     }
@@ -7792,6 +7798,7 @@ mod io {
         vtxo_id: *mut wire_cst_list_prim_u_8_strict,
         funding_txid: *mut wire_cst_list_prim_u_8_strict,
         amount_sats: u64,
+        confirmations: *mut u32,
     }
     #[repr(C)]
     #[derive(Clone, Copy)]

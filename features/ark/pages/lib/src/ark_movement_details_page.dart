@@ -28,6 +28,9 @@ final class ArkMovementDetailsData {
   final bool unfundedBoard;
   final ArkMovementDisplayStatus status;
   final ArkMovementDetailsNotice? notice;
+
+  /// Of a pending Board: what it has, out of what it needs.
+  final ({int current, int required})? confirmations;
   final List<ArkMovementDetailRowData> rows;
 
   const ArkMovementDetailsData({
@@ -38,6 +41,7 @@ final class ArkMovementDetailsData {
     required this.unfundedBoard,
     required this.status,
     this.notice,
+    this.confirmations,
     required this.rows,
   });
 }
@@ -70,7 +74,9 @@ class ArkMovementDetailsPage extends StatelessWidget {
     };
     final (status, tone) = switch (data.status) {
       ArkMovementDisplayStatus.pending => (
-        loc.arkOperationPending,
+        data.confirmations == null
+            ? loc.arkOperationPending
+            : loc.boardWaitingForConfirmations,
         BullStatusTone.warning,
       ),
       ArkMovementDisplayStatus.successful => (
@@ -123,6 +129,11 @@ class ArkMovementDetailsPage extends StatelessWidget {
             label: const TransactionDetailsLabel.kind(.status),
             value: status,
             tone: tone,
+          ),
+        if (data.confirmations case (:final current, :final required)?)
+          TransactionDetailsTextRow(
+            label: TransactionDetailsLabel.text(loc.confirmations),
+            value: loc.boardConfirmationCount(current, required),
           ),
         for (final row in data.rows) _row(context, row),
       ],

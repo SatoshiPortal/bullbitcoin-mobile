@@ -7,6 +7,7 @@ import '../domain/ark_failure.dart';
 import '../domain/usecases/prepare_ark_board_usecase.dart';
 import '../domain/usecases/read_ark_board_usecase.dart';
 import '../domain/usecases/confirm_ark_board_usecase.dart';
+import '../domain/usecases/read_ark_usecase.dart';
 
 sealed class ArkBoardState {
   const ArkBoardState();
@@ -38,7 +39,10 @@ final class ArkBoardPending extends ArkBoardState {
 
 final class ArkBoardSubmitted extends ArkBoardState {
   final ArkOperation operation;
-  const ArkBoardSubmitted(this.operation);
+
+  /// Of its funding, once Ark was read again.
+  final ArkConfirmations? confirmations;
+  const ArkBoardSubmitted(this.operation, [this.confirmations]);
 }
 
 final class ArkBoardCubit extends Cubit<ArkBoardState> {
@@ -46,6 +50,8 @@ final class ArkBoardCubit extends Cubit<ArkBoardState> {
   final PrepareArkBoardUsecase _prepare;
   final ReadArkBoardUsecase _read;
   final ConfirmArkBoardUsecase _confirm;
+  final SynchronizeArkUsecase? _synchronize;
+  bool _following = false;
   String? _operationId;
 
   /// The source the user asked to board from, kept for a re-quote.
@@ -55,6 +61,7 @@ final class ArkBoardCubit extends Cubit<ArkBoardState> {
     this._read,
     this._confirm, {
     required this.config,
+    this._synchronize,
   }) : super(const ArkBoardEditing());
 
   Future<void> prepare(Sats amount, {String? expectedSourceWalletId}) async {
@@ -105,6 +112,37 @@ final class ArkBoardCubit extends Cubit<ArkBoardState> {
     await _readOriginal(
       id,
     ); // Host must refuse non-reviewable/unknown journal rows.
+  }
+
+  /// Reads how far the submitted Board is.
+  Future<void> follow() async {
+    final current = state;
+    final synchronize = _synchronize;
+    if (isClosed ||
+        _following ||
+        synchronize == null ||
+        current is! ArkBoardSubmitted) {
+      return;
+    }
+    _following = true;
+    try {
+      final result = await synchronize.execute(config.id, renew: false);
+      if (isClosed || !identical(state, current)) return;
+      if (result case Ok(:final value)) {
+        final operation = value.snapshot.operations
+            .where((operation) => operation.id == current.operation.id)
+            .firstOrNull;
+        if (operation == null) return;
+        emit(
+          ArkBoardSubmitted(
+            operation,
+            value.snapshot.boardConfirmations(operation.nativeReference),
+          ),
+        );
+      }
+    } finally {
+      _following = false;
+    }
   }
 
   Future<void> confirm() async {

@@ -1328,6 +1328,9 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
     wireObj.vtxo_id = cst_encode_String(apiObj.vtxoId);
     wireObj.funding_txid = cst_encode_String(apiObj.fundingTxid);
     wireObj.amount_sats = cst_encode_u_64(apiObj.amountSats);
+    wireObj.confirmations = cst_encode_opt_box_autoadd_u_32(
+      apiObj.confirmations,
+    );
   }
 
   @protected
@@ -4445,15 +4448,19 @@ final class wire_cst_scuttle_pending_board extends ffi.Struct {
   @ffi.Uint64()
   external int amount_sats;
 
+  external ffi.Pointer<ffi.Uint32> confirmations;
+
   static ffi.Pointer<wire_cst_scuttle_pending_board> $allocate(
     ffi.Allocator $allocator, {
     required ffi.Pointer<wire_cst_list_prim_u_8_strict> vtxo_id,
     required ffi.Pointer<wire_cst_list_prim_u_8_strict> funding_txid,
     required int amount_sats,
+    required ffi.Pointer<ffi.Uint32> confirmations,
   }) => $allocator<wire_cst_scuttle_pending_board>()
     ..ref.vtxo_id = vtxo_id
     ..ref.funding_txid = funding_txid
-    ..ref.amount_sats = amount_sats;
+    ..ref.amount_sats = amount_sats
+    ..ref.confirmations = confirmations;
 }
 
 final class wire_cst_scuttle_round_state extends ffi.Struct {
