@@ -7,6 +7,7 @@ import 'package:flutter/services.dart' show Clipboard;
 import 'package:primitives/primitives.dart' show BitcoinUnit, Sats;
 
 import '../ark_amount.dart';
+import '../ark_exit_spend_sheet.dart';
 import '../ark_payment_progress_policy.dart';
 import '../ark_payment_views.dart';
 import '../ark_review.dart';
@@ -323,6 +324,19 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
       return;
     }
     unawaited(owner.review(destination: _destination, amount: _amount.text));
+  }
+
+  /// Asks first when the payment cancels an exit.
+  Future<void> _send(
+    ArkPaymentCubit owner,
+    ArkAccountId account,
+    ArkPaymentReview review,
+  ) async {
+    if (review.quote.cancelsExit) {
+      if (!_current(owner, account, review)) return;
+      if (!await ArkExitSpendSheet.confirm(context) || !mounted) return;
+    }
+    _confirm(owner, account, review);
   }
 
   void _confirm(
@@ -658,7 +672,7 @@ class _ArkPaymentViewState extends State<ArkPaymentView> {
           ArkPaymentPageStep.review =>
             review == null || _animations == null
                 ? null
-                : () => _confirm(owner, account, review),
+                : () => unawaited(_send(owner, account, review)),
           ArkPaymentPageStep.amount =>
             state is ArkPaymentQuoting || !_hasAmount
                 ? null

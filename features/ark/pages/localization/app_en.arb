@@ -1171,9 +1171,11 @@
   "arkExitStuck": "Your emergency exit could not continue. Check your internet connection and keep BULL open: it tries again on its own.",
   "exitAttentionTitle": "Emergency exit needs you",
   "exitAttentionBody": "Tap to see what to do so it can continue.",
+  "paymentCancelsExitTitle": "This payment cancels your emergency exit",
+  "paymentSendAnyway": "Send anyway",
   "paymentCancelsExit": "This payment uses coins that are in an emergency exit. Sending it cancels their exit.",
   "@paymentCancelsExit": {
-    "description": "Payment review: warning shown when the payment spends VTXOs that are being exited"
+    "description": "Sheet opened by Confirm when the payment spends VTXOs that are being exited"
   },
   "uncertainChecking": "We couldn’t confirm the outcome. Ark is checking it and will update by itself.",
   "receiveTabArk": "Ark",

@@ -419,26 +419,40 @@ void main() {
     expect(r.client.calls.where((c) => c == 'submit'), isEmpty);
     await tester.pump(const Duration(seconds: 4)); // Snackbar timer.
   });
-  for (final cancels in [true, false]) {
-    testWidgets('the review ${cancels ? 'warns' : 'says nothing'} when the '
-        'payment ${cancels ? 'cancels' : 'leaves'} exits', (tester) async {
-      final r = PaymentRig();
-      r.client.quoted = Ok(paymentQuote(r.cubit.account, cancelsExit: cancels));
-      await tester.pumpWidget(app(page(r, initial: '')));
-      await frame(tester);
-      input(tester, 0).onChanged(invoiceOf17000);
-      await frame(tester);
-      action(tester, 'Continue').onPressed();
-      await frame(tester);
-      expect(
-        find.textContaining(
-          'Sending it cancels their exit. Use an emergency exit only if',
-        ),
-        cancels ? findsOneWidget : findsNothing,
-      );
-      expect(action(tester, 'Confirm').onPressed, isNotNull);
-    });
-  }
+  testWidgets('a payment that cancels an exit is sent only once agreed', (
+    tester,
+  ) async {
+    final r = PaymentRig();
+    r.client.quoted = Ok(paymentQuote(r.cubit.account, cancelsExit: true));
+    int submits() => r.client.calls.where((c) => c == 'submit').length;
+    await tester.pumpWidget(app(page(r, initial: '')));
+    await frame(tester);
+    input(tester, 0).onChanged(invoiceOf17000);
+    await frame(tester);
+    action(tester, 'Continue').onPressed();
+    await frame(tester);
+    final warning = find.textContaining('Sending it cancels their exit');
+    expect(warning, findsNothing);
+
+    action(tester, 'Confirm').onPressed();
+    await tester.pumpAndSettle();
+    expect(warning, findsOneWidget);
+    expect(
+      find.textContaining('only if the Ark server is down'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('CANCEL'));
+    await tester.pumpAndSettle();
+    expect(warning, findsNothing);
+    expect(submits(), 0);
+
+    action(tester, 'Confirm').onPressed();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('SEND ANYWAY'));
+    await frame(tester);
+    await frame(tester);
+    expect(submits(), 1);
+  });
 
   testWidgets('an invoice that names its amount goes straight to its review', (
     tester,

@@ -5,6 +5,7 @@ import 'package:ark_pages/ark_pages.dart';
 import 'package:bull_ui/bull_ui.dart';
 
 import '../ark_amount.dart';
+import '../ark_exit_spend_sheet.dart';
 import '../ark_review.dart';
 import '../domain/ark_display_data_port.dart';
 import '../domain/ark_operation_review_amounts.dart';
@@ -132,12 +133,18 @@ class _ArkOperationReviewViewState extends State<ArkOperationReviewView> {
             quote.confirmedReserveExposure != null);
   }
 
-  void _confirm(
+  Future<void> _confirm(
     ArkOperationCubit owner,
     ArkAccountId account,
     ArkOperationReview rendered,
-  ) {
+  ) async {
     if (!_current(owner, account, rendered)) return;
+    if (rendered.quote.cancelsExit &&
+        (!await ArkExitSpendSheet.confirm(context) ||
+            !mounted ||
+            !_current(owner, account, rendered))) {
+      return;
+    }
     final current = widget.cubit.state;
     if (current is! ArkOperationReview ||
         !identical(current.quote, rendered.quote) ||
