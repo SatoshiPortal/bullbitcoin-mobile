@@ -67,16 +67,21 @@ fn liquid_pool() -> MutexGuard<'static, Option<HashMap<String, PooledLiquid>>> {
 /// any call on it failed.
 pub(crate) struct SharedLiquidClient {
     key: String,
-    server: String,
     inner: Arc<ElectrumLiquidClient>,
 }
 
-static LIQUID_GENESIS: Mutex<Option<HashMap<String, elements::BlockHash>>> = Mutex::new(None);
-
-fn liquid_genesis() -> MutexGuard<'static, Option<HashMap<String, elements::BlockHash>>> {
-    LIQUID_GENESIS
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner())
+/// The genesis block hash a public Liquid network is defined by, as Elements
+/// `chainparams.cpp` fixes it; a regtest chain has none.
+fn known_liquid_genesis(chain: LiquidChain) -> Option<&'static str> {
+    match chain {
+        LiquidChain::Liquid => {
+            Some("1466275836220db2944ca059a3a10ef6fd2ea684b0688d2c379296888a206003")
+        }
+        LiquidChain::LiquidTestnet => {
+            Some("a771da8e52ee6ad581ed1e9a99825e5b3b7992225534eaa2ae23244fe26ab1c1")
+        }
+        LiquidChain::LiquidRegtest => None,
+    }
 }
 
 impl SharedLiquidClient {
@@ -118,17 +123,12 @@ impl LiquidClient for SharedLiquidClient {
     }
 
     async fn get_genesis_hash(&self) -> Result<elements::BlockHash, Error> {
-        let known = liquid_genesis()
-            .as_ref()
-            .and_then(|map| map.get(&self.server).copied());
-        if let Some(hash) = known {
-            return Ok(hash);
+        match known_liquid_genesis(self.inner.network()) {
+            Some(hash) => hash
+                .parse::<elements::BlockHash>()
+                .map_err(|e| Error::Protocol(e.to_string())),
+            None => self.checked(self.inner.get_genesis_hash().await),
         }
-        let hash = self.checked(self.inner.get_genesis_hash().await)?;
-        liquid_genesis()
-            .get_or_insert_with(HashMap::new)
-            .insert(self.server.clone(), hash);
-        Ok(hash)
     }
 
     async fn get_tip_height(&self) -> Result<u32, Error> {
@@ -170,8 +170,7 @@ pub(crate) fn liquid_client(
 ) -> Result<SharedLiquidClient, BoltzError> {
     let (url, tls, validate_domain, timeout) =
         get_electrum_configs(electrum_settings, default_electrum_url);
-    let server = format!("{chain:?}|{url}");
-    let key = format!("{server}|{tls}|{validate_domain}|{timeout}");
+    let key = format!("{chain:?}|{url}|{tls}|{validate_domain}|{timeout}");
     let now = Instant::now();
     {
         let mut pool = liquid_pool();
@@ -182,14 +181,12 @@ pub(crate) fn liquid_client(
                 pooled.used = now;
                 return Ok(SharedLiquidClient {
                     key,
-                    server,
                     inner: Arc::clone(&pooled.client),
                 });
             }
             Some(_) => {
                 return Ok(SharedLiquidClient {
                     key,
-                    server,
                     inner: Arc::new(ElectrumLiquidClient::new(
                         chain,
                         &url,
@@ -217,11 +214,7 @@ pub(crate) fn liquid_client(
             used: now,
         },
     );
-    Ok(SharedLiquidClient {
-        key,
-        server,
-        inner: client,
-    })
+    Ok(SharedLiquidClient { key, inner: client })
 }
 
 pub(crate) fn bitcoin_chain_client(
@@ -338,6 +331,15 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn public_liquid_networks_sign_with_their_consensus_genesis() {
+        for chain in [LiquidChain::Liquid, LiquidChain::LiquidTestnet] {
+            let hash = known_liquid_genesis(chain).map(str::parse::<elements::BlockHash>);
+            assert!(matches!(hash, Some(Ok(_))));
+        }
+        assert_eq!(known_liquid_genesis(LiquidChain::LiquidRegtest), None);
+    }
 
     #[test]
     fn a_liquid_connection_is_reused_only_while_recent() {
