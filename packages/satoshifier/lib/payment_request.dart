@@ -61,22 +61,11 @@ sealed class PaymentRequest with _$PaymentRequest {
   /// Reads [data] with [Satoshifier] and keeps what this type can express.
   static Future<PaymentRequest> parse(String data) async {
     final parsed = await Satoshifier.tryParse(data);
-    final request = _from(parsed is Bip21 ? await _payable(parsed) : parsed);
+    final request = _from(parsed is Bip21 ? await parsed.payable() : parsed);
     if (request != null) return request;
     const failure = 'Invalid payment request';
     log.warning(failure);
     throw failure;
-  }
-
-  /// A link without an address is paid by its Lightning part, unless the two
-  /// ask for different amounts. [link] itself when it has an address.
-  static Future<Satoshifier?> _payable(Bip21 link) async {
-    if (link.address != null) return link;
-    final lightning = await Satoshifier.tryParse(link.lightning);
-    return switch (lightning) {
-      Bolt11(:final sats) when link.sats != 0 && link.sats != sats => null,
-      _ => lightning,
-    };
   }
 
   /// Null for keys and descriptors, and for the networks [isTestnet] cannot

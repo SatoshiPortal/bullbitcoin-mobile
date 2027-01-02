@@ -14,7 +14,7 @@ export 'parsers/watch_only_descriptor_parser.dart'
 export 'watch_only_descriptor_extension.dart' show WatchOnlyDescriptorExtension;
 export 'parsers/ark_address_parser.dart' show ArkAddressParser;
 export 'parsers/bitcoin_address_parser.dart' show BitcoinAddressParser;
-export 'parsers/bip21_parser.dart' show Bip21Parser;
+export 'parsers/bip21_parser.dart' show Bip21Parser, PayableLink;
 export 'parsers/bolt11_parser.dart' show Bolt11Parser;
 export 'parsers/liquid_address_parser.dart' show LiquidAddressParser;
 export 'parsers/psbt_parser.dart' show PsbtParser;

@@ -212,3 +212,17 @@ class Bip21Parser {
     }
   }
 }
+
+extension PayableLink on Bip21 {
+  /// What pays a link for wallets without Ark: the link itself when it has an
+  /// address, otherwise its Lightning part. Null when it has neither, or when
+  /// the link and its invoice ask for different amounts.
+  Future<Satoshifier?> payable() async {
+    if (address != null) return this;
+    final payment = await Satoshifier.tryParse(lightning);
+    return switch (payment) {
+      Bolt11(sats: final invoiced) when sats != 0 && sats != invoiced => null,
+      _ => payment,
+    };
+  }
+}
