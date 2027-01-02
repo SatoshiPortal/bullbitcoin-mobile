@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart' show Widget, BuildContext;
+import 'package:flutter/widgets.dart' show BuildContext, Builder, Widget;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:primitives/primitives.dart' show SendRouteArgs;
@@ -20,6 +20,8 @@ GoRoute paymentRoute({
   required void Function(BuildContext) openHome,
   required void Function(BuildContext, WalletKey) openCoins,
   required Widget Function(OrderSwapRecord) orderUnderReview,
+  required List<SendFiatBalance> Function(BuildContext) watchBalances,
+  required OpenBalancePayment openBalancePayment,
   String? Function()? silentRedirect,
 }) => GoRoute(
   name: SendRoute.send.name,
@@ -43,13 +45,17 @@ GoRoute paymentRoute({
           )..loadWalletWithRatesAndFees(),
         ),
       ],
-      child: SendPaymentUi(
-        openHome: openHome,
-        openCoins: openCoins,
-        orderUnderReview: orderUnderReview,
-        child: SendPsbtHandoff(
-          openReader: openSignedTransactionReader,
-          child: const SendView(),
+      child: Builder(
+        builder: (context) => SendPaymentUi(
+          openHome: openHome,
+          openCoins: openCoins,
+          orderUnderReview: orderUnderReview,
+          balances: watchBalances(context),
+          openBalancePayment: openBalancePayment,
+          child: SendPsbtHandoff(
+            openReader: openSignedTransactionReader,
+            child: const SendView(),
+          ),
         ),
       ),
     );

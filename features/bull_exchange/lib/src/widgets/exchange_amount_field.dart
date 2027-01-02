@@ -20,6 +20,7 @@ class ExchangeAmountField extends StatelessWidget {
     required this.focusNode,
     required this.onFlip,
     this.error = false,
+    this.readOnly = false,
     this.onCurrencyTap,
   });
 
@@ -28,11 +29,14 @@ class ExchangeAmountField extends StatelessWidget {
   final TextEditingController controller;
   final FocusNode focusNode;
 
-  /// Null for an amount typed only in fiat.
+  /// Null for an amount that stays in its unit.
   final VoidCallback? onFlip;
 
   /// Turns the amount red while the step refuses it.
   final bool error;
+
+  /// Shows an amount that something else sets.
+  final bool readOnly;
 
   /// Makes the currency a button, such as one that opens the balances.
   final VoidCallback? onCurrencyTap;
@@ -55,6 +59,7 @@ class ExchangeAmountField extends StatelessWidget {
       equivalentLoading: editing.quote is RateLoading,
       onFlip: onFlip,
       error: error,
+      readOnly: readOnly,
       onCurrencyTap: onCurrencyTap,
     );
   }

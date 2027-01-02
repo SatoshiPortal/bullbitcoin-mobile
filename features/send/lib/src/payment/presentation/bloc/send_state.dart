@@ -765,8 +765,8 @@ abstract class SendState with _$SendState {
   };
 
   bool get isChainSwap =>
-      (sendType == SendType.liquid && !selectedWallet!.isLiquid) ||
-      sendType == SendType.bitcoin && selectedWallet!.isLiquid;
+      (sendType == SendType.liquid && selectedWallet?.isLiquid == false) ||
+      sendType == SendType.bitcoin && selectedWallet?.isLiquid == true;
 
   FeeOptions? get feeOptions => selectedWallet == null
       ? null

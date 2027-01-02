@@ -88,10 +88,7 @@ class _DcaPayoutViewState extends State<DcaPayoutView> {
       flowOption(
         context,
         title: wallet.displayLabel(context),
-        description: buyPayoutMethodLabel(
-          context,
-          isLiquid: wallet.rail == BtcNetwork.liquid,
-        ),
+        description: buyPayoutMethodLabel(context, wallet.rail),
         leading: null,
         selected: switch (_choice) {
           _AppWallet(wallet: final chosen) => chosen == wallet,

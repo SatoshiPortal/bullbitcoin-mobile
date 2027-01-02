@@ -567,10 +567,6 @@
   "@buyMax": {
     "description": "Button to fill maximum amount"
   },
-  "buyBitcoinAddressHint": "BC1QYL7J673H...6Y6ALV70M0",
-  "@buyBitcoinAddressHint": {
-    "description": "Placeholder hint for bitcoin address input"
-  },
   "buyNetworkFees": "Такси за мрежата",
   "@buyNetworkFees": {
     "description": "Label for network fees amount"
@@ -616,10 +612,6 @@
   "globalDefaultLiquidWalletLabel": "Моментални плащания",
   "@globalDefaultLiquidWalletLabel": {
     "description": "Default label for Liquid/instant payments wallets when used as the default wallet"
-  },
-  "buyEnterBitcoinAddress": "Въведете адрес на биткойн",
-  "@buyEnterBitcoinAddress": {
-    "description": "Label for bitcoin address input field"
   },
   "dcaWalletTypeLightning": "Lightning",
   "@dcaWalletTypeLightning": {

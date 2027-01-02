@@ -17,6 +17,12 @@ void main() {
       expect(Utils.btcToSats('0.1'), 10000000);
     });
 
+    test('reads an amount with one side of the point empty', () {
+      expect(Utils.btcToSats('.5'), 50000000);
+      expect(Utils.btcToSats('1.'), 100000000);
+      expect(() => Utils.btcToSats('.'), throwsFormatException);
+    });
+
     test('pads decimals to 8 digits', () {
       expect(Utils.btcToSats('0.1'), 10000000);
       expect(Utils.btcToSats('0.10000000'), 10000000);
@@ -47,7 +53,6 @@ void main() {
 
     test('rejects malformed but previously accepted amounts', () {
       expect(() => Utils.btcToSats('+5'), throwsFormatException);
-      expect(() => Utils.btcToSats('1.'), throwsFormatException);
       expect(() => Utils.btcToSats(' 1'), throwsFormatException);
       expect(() => Utils.btcToSats('1 '), throwsFormatException);
     });

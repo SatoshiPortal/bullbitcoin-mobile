@@ -21,6 +21,7 @@ import 'package:bull_exchange/bull_exchange.dart'
         BullExchangeNavigation,
         BuyRoute,
         ExchangeSupportChatNavigation,
+        PayoutChangeNavigation,
         ReopenOrderNavigation,
         openSinpeReceipt,
         openVoucherClaim;
@@ -652,6 +653,8 @@ class AppLocator {
           reviewOrder: (context, order) =>
               ReopenOrderNavigation.open(context, order.orderId),
           claimVoucher: openVoucherClaim,
+          changePayout: (context, order) =>
+              PayoutChangeNavigation.open(context, order.orderId),
           askAboutOrder: (context, draft) => ExchangeSupportChatNavigation.open(
             context,
             initialMessage: draft,

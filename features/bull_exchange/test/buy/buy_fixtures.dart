@@ -136,3 +136,14 @@ final buyDoneState = applyBuy(buyConfirmingState, [
     ConfirmAnswered(1, buyDone(buyOrder(status: OrderStatus.inProgress))),
   ),
 ]).state;
+
+/// The entry with [destination] typed and accepted.
+BuyEntry buyExternalEntry(Destination destination) =>
+    applyBuy(buyEntryState, [
+          const BuyDestinationPicked(null),
+          BuyAddressTyped(destination.address),
+          BuyDestinationChanged(
+            PickValidated(destination.address, Ok(destination)),
+          ),
+        ]).state
+        as BuyEntry;

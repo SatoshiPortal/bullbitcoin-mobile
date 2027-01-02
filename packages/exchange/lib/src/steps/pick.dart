@@ -607,6 +607,33 @@ final class DestinationAddress extends Destination {
   int get hashCode => Object.hash(DestinationAddress, rail, address);
 }
 
+/// A Lightning invoice, paid once: [amountSat] is what it asks for, null when
+/// it leaves the amount open.
+final class DestinationInvoice extends Destination {
+  final String invoice;
+  final int? amountSat;
+  final DateTime? expiresAt;
+
+  const DestinationInvoice(this.invoice, {this.amountSat, this.expiresAt});
+
+  @override
+  BtcNetwork get rail => BtcNetwork.lightning;
+
+  @override
+  String get address => invoice;
+
+  @override
+  bool operator ==(Object other) =>
+      other is DestinationInvoice &&
+      other.invoice == invoice &&
+      other.amountSat == amountSat &&
+      other.expiresAt == expiresAt;
+
+  @override
+  int get hashCode =>
+      Object.hash(DestinationInvoice, invoice, amountSat, expiresAt);
+}
+
 PickResolution<Destination> destinationResolution(DestinationOption option) =>
     switch (option) {
       DestinationOptionAppWallet() => const PickNeedsLookup(),

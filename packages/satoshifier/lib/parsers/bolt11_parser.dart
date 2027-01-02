@@ -3,27 +3,21 @@ import 'package:satoshifier/satoshifier.dart';
 
 class Bolt11Parser {
   static Future<Satoshifier> parse(String data) async {
-    try {
-      final input = Utils.isUppercaseAlphanumeric(data)
-          ? data.toLowerCase()
-          : data;
+    // The checksum covers the lowercase form, so an invoice from an uppercase
+    // QR code reads the same as the text it encodes.
+    final input = Utils.withoutLightningScheme(data).toLowerCase();
+    final invoice = await boltz.DecodedInvoice.fromString(s: input);
+    final msats = invoice.msats.toInt();
 
-      final invoice = await boltz.DecodedInvoice.fromString(s: input);
-      final msats = invoice.msats.toInt();
-      final sats = Utils.msatsToSats(msats);
-
-      return Satoshifier.bolt11(
-        invoice: data,
-        sats: sats,
-        msats: msats,
-        paymentHash: invoice.preimageHash,
-        description: invoice.description,
-        expiresAt: invoice.expiresAt.toInt(),
-        isTestnet: invoice.network != 'bitcoin',
-      );
-    } catch (e) {
-      rethrow;
-    }
+    return Satoshifier.bolt11(
+      invoice: input,
+      sats: Utils.msatsToSats(msats),
+      msats: msats,
+      paymentHash: invoice.preimageHash,
+      description: Utils.sanitizePaymentLabel(invoice.description),
+      expiresAt: invoice.expiresAt.toInt(),
+      isTestnet: invoice.network != 'bitcoin',
+    );
   }
 
   static Future<Satoshifier?> tryParse(String data) async {

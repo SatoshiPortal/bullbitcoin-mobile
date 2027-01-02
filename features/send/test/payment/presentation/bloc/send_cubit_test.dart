@@ -967,6 +967,8 @@ void main() {
             child: SendPaymentUi(
               openHome: (_) => fail('Unexpected navigation'),
               openCoins: (_, _) => fail('Unexpected navigation'),
+              balances: const [],
+              openBalancePayment: (_, _) {},
               orderUnderReview: (_) => fail('Unexpected order'),
               child: const SendView(),
             ),
@@ -5673,6 +5675,93 @@ void main() {
       expect(cubit.state.sendType, SendType.lightning);
       expect(cubit.state.step, SendStep.amount);
     });
+
+    for (final wallets in [
+      <SendSource>[],
+      <SendSource>[_bitcoinLocalWallet()],
+    ]) {
+      test('asks what pays an invoice a balance covers, with '
+          '${wallets.length} wallets that can', () async {
+        final request = PaymentRequest.bolt11(
+          invoice: 'lnbc1invoice',
+          amountSat: 50000,
+          paymentHash: 'hash',
+          expiresAt: DateTime(2030).millisecondsSinceEpoch ~/ 1000,
+          isTestnet: false,
+        );
+        when(
+          () => bestWalletUsecase.execute(
+            wallets: wallets,
+            request: request,
+            amountSat: 50000,
+          ),
+        ).thenReturn(
+          wallets.isEmpty
+              ? const Err(SendInsufficientBalanceFailure())
+              : Ok(wallets.single),
+        );
+        for (final wallet in wallets) {
+          stubSweepLoad(wallet: wallet, utxos: []);
+        }
+        final cubit = buildCubit();
+        addTearDown(cubit.close);
+        cubit.setStateForTest(
+          SendState(wallets: wallets, paymentRequest: request),
+        );
+
+        await cubit.continueOnAddressConfirmed(balanceCanPay: true);
+
+        expect(cubit.state.failure, isNull);
+        expect(cubit.state.step, SendStep.amount);
+        expect(cubit.state.loadingBestWallet, isFalse);
+        expect(cubit.state.selectedWallet?.id, wallets.firstOrNull?.id);
+        verifyNever(
+          () => createSendSwapUsecase.execute(
+            walletId: any(named: 'walletId'),
+            invoice: any(named: 'invoice'),
+            amountSat: any(named: 'amountSat'),
+            quote: any(named: 'quote'),
+            note: any(named: 'note'),
+          ),
+        );
+      });
+
+      test('asks what pays a link a balance covers, with '
+          '${wallets.length} wallets that can', () async {
+        const request = PaymentRequest.bip21(
+          network: BitcoinNetwork.mainnet,
+          uri: 'bitcoin:bc1qlink?amount=0.0005',
+          address: 'bc1qlink',
+          amountSat: 50000,
+        );
+        when(
+          () => bestWalletUsecase.execute(
+            wallets: wallets,
+            request: request,
+            amountSat: 50000,
+          ),
+        ).thenReturn(
+          wallets.isEmpty
+              ? const Err(SendInsufficientBalanceFailure())
+              : Ok(wallets.single),
+        );
+        for (final wallet in wallets) {
+          stubSweepLoad(wallet: wallet, utxos: []);
+        }
+        final cubit = buildCubit();
+        addTearDown(cubit.close);
+        cubit.setStateForTest(
+          SendState(wallets: wallets, paymentRequest: request),
+        );
+
+        await cubit.continueOnAddressConfirmed(balanceCanPay: true);
+
+        expect(cubit.state.failure, isNull);
+        expect(cubit.state.step, SendStep.amount);
+        expect(cubit.state.loadingBestWallet, isFalse);
+        expect(cubit.state.selectedWallet?.id, wallets.firstOrNull?.id);
+      });
+    }
 
     test(
       'lets the user choose the source of an invoice two wallets can pay',

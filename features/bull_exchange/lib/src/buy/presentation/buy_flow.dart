@@ -1,7 +1,7 @@
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:meta/meta.dart';
-import 'package:primitives/primitives.dart' show Failure;
+import 'package:primitives/primitives.dart' show ConvertAmount, Failure;
 
 /// The buy flow (composition §5, Buy column): session → account and wallets
 /// → amount from a funded balance (KYC and funding detours come back to the
@@ -80,10 +80,65 @@ final class BuyReceiveAddressUnavailable extends Failure {
   const BuyReceiveAddressUnavailable();
 }
 
-/// The typed text is not a bitcoin address a buy can pay out to.
+/// The typed text is not a destination a buy can pay out to.
 final class BuyAddressInvalid extends Failure {
   const BuyAddressInvalid();
 }
+
+/// The typed text is an LNURL code; the exchange pays Lightning addresses.
+final class BuyLnurlUnsupported extends Failure {
+  const BuyLnurlUnsupported();
+}
+
+/// The typed Lightning invoice can no longer be paid.
+final class BuyInvoiceExpired extends Failure {
+  const BuyInvoiceExpired();
+}
+
+/// The typed Lightning invoice asks for a fraction of a sat.
+final class BuyInvoiceFraction extends Failure {
+  const BuyInvoiceFraction();
+}
+
+/// Who receives a payout sent to a typed address: the user, or the person
+/// the exchange has to be told the [name] of.
+@immutable
+final class BuyPayoutOwner {
+  final bool isUser;
+  final String name;
+
+  const BuyPayoutOwner({this.isUser = true, this.name = ''});
+
+  /// The exchange takes a first and a last name.
+  bool get isComplete => isUser || _words.length > 1;
+
+  /// What the order carries; null for the user.
+  String? get fullName => isUser ? null : _words.join(' ');
+
+  List<String> get _words => [
+    for (final word in name.split(RegExp(r'\s+')))
+      if (word.isNotEmpty) word,
+  ];
+
+  @override
+  bool operator ==(Object other) =>
+      other is BuyPayoutOwner && other.isUser == isUser && other.name == name;
+
+  @override
+  int get hashCode => Object.hash(isUser, name);
+}
+
+/// Whether [destination] is a typed address the exchange asks the owner of.
+bool asksPayoutOwner(Destination destination) => switch (destination) {
+  DestinationAddress(:final rail) => rail != BtcNetwork.lightning,
+  DestinationAppWallet() ||
+  DestinationDefaultWallet() ||
+  DestinationInvoice() => false,
+};
+
+/// What Buy opens filled in with: the destination is an address or a Lightning
+/// invoice. The user can still change it, and it is checked like a typed one.
+typedef BuyPayment = ({String destination, int amountSat, String currencyCode});
 
 /// What the flow loads before the amount: the account, the wallets it can
 /// pay out to, and whether payjoin may be offered.
@@ -126,7 +181,7 @@ final class BuyContext {
     limits: amountContext.withExchangeLimit(limit).limits,
   );
 
-  Market? get preferredMarket => switch (summary.currency) {
+  Market? marketOf(String? code) => switch (code) {
     final code? => switch (ExchangeCatalog.parse(code)) {
       KnownCurrency(:final market) => market,
       UnknownCurrency() => null,
@@ -217,12 +272,21 @@ final class BuyRequest {
   /// payout.
   final String? payjoinWalletId;
 
+  /// The owner as entered, kept for going back to the entry.
+  final BuyPayoutOwner owner;
+
   const BuyRequest({
     required this.amount,
     required this.destination,
     required this.payjoinChosen,
     this.payjoinWalletId,
+    this.owner = const BuyPayoutOwner(),
   });
+
+  /// Who receives the payout: only an address whose owner was asked can be
+  /// someone else's.
+  BuyPayoutOwner get payee =>
+      asksPayoutOwner(destination) ? owner : const BuyPayoutOwner();
 
   OrderAmount get orderAmount => switch (amount.enteredIn) {
     AmountUnit.fiat => FiatAmount(amount.fiat),
@@ -236,7 +300,9 @@ final class BuyRequest {
   /// The app wallet the payout goes to; null for a typed address.
   String? get walletId => switch (destination) {
     DestinationAppWallet(:final walletId) => walletId,
-    DestinationDefaultWallet() || DestinationAddress() => null,
+    DestinationDefaultWallet() ||
+    DestinationAddress() ||
+    DestinationInvoice() => null,
   };
 
   /// What the create sent, to find it after an unknown outcome.
@@ -252,11 +318,12 @@ final class BuyRequest {
       other.amount == amount &&
       other.destination == destination &&
       other.payjoinChosen == payjoinChosen &&
-      other.payjoinWalletId == payjoinWalletId;
+      other.payjoinWalletId == payjoinWalletId &&
+      other.owner == owner;
 
   @override
   int get hashCode =>
-      Object.hash(amount, destination, payjoinChosen, payjoinWalletId);
+      Object.hash(amount, destination, payjoinChosen, payjoinWalletId, owner);
 }
 
 /// The quoted order the server confirm confirms.
@@ -286,7 +353,8 @@ const buyAmountPolicy = AmountPolicy(
 );
 
 /// The destination pick: an app wallet (its receive address read when
-/// picked) or a typed external bitcoin address.
+/// picked) or a typed external destination: a Bitcoin, Liquid or Lightning
+/// address, or a Lightning invoice.
 final buyDestinationPolicy = destinationPolicy(acceptsTyped: true);
 
 String _buyOrderId(BuyOrder order) => order.orderId;
@@ -410,6 +478,41 @@ final class BuyConfirmGateRefused extends BuyReviewNotice {
   int get hashCode => Object.hash(BuyConfirmGateRefused, refusal);
 }
 
+/// The Lightning invoice cannot take the payout: nothing was sent, and only
+/// another destination helps.
+final class BuyInvoiceUnpayable extends BuyReviewNotice {
+  final BuyInvoiceProblem problem;
+
+  const BuyInvoiceUnpayable(this.problem);
+
+  @override
+  bool operator ==(Object other) =>
+      other is BuyInvoiceUnpayable && other.problem == problem;
+
+  @override
+  int get hashCode => Object.hash(BuyInvoiceUnpayable, problem);
+}
+
+enum BuyInvoiceProblem { expired, amountDiffers }
+
+/// Why [destination] cannot take the payout of [order] at [at]: an invoice is
+/// paid only in time, and only its exact amount.
+BuyInvoiceProblem? buyInvoiceProblem(
+  Destination? destination,
+  BuyOrder order,
+  DateTime at,
+) {
+  if (destination is! DestinationInvoice) return null;
+  final DestinationInvoice(:amountSat, :expiresAt) = destination;
+  if (expiresAt != null && !at.isBefore(expiresAt)) {
+    return BuyInvoiceProblem.expired;
+  }
+  return amountSat != null &&
+          amountSat != ConvertAmount.btcToSats(order.payoutAmount)
+      ? BuyInvoiceProblem.amountDiffers
+      : null;
+}
+
 /// Reading the account and the wallets. Its failure has a Retry.
 final class BuyLoading extends BuyFlowState {
   final ExchangeSession session;
@@ -417,10 +520,13 @@ final class BuyLoading extends BuyFlowState {
   /// [ContextLoading] or [ContextFailed].
   final ContextLoadState<BuyContext> load;
 
-  const BuyLoading(this.session, this.load);
+  /// What the entry opens filled in with.
+  final BuyPayment? payment;
+
+  const BuyLoading(this.session, this.load, {this.payment});
 
   @override
-  List<Object?> get _props => [session, load];
+  List<Object?> get _props => [session, load, payment];
 }
 
 /// The amount and, beside it, where the bitcoin goes.
@@ -434,7 +540,40 @@ final class BuyEntry extends BuyFlowState {
   /// The user's payjoin switch (shown only where payjoin can be offered).
   final bool payjoin;
 
-  const BuyEntry(this.open, this.amount, this.destination, this.payjoin);
+  /// Who a typed address belongs to ([asksOwner]).
+  final BuyPayoutOwner owner;
+
+  const BuyEntry(
+    this.open,
+    this.amount,
+    this.destination,
+    this.payjoin, {
+    this.owner = const BuyPayoutOwner(),
+  });
+
+  /// The exchange has to know whose Bitcoin or Liquid address it pays. It asks
+  /// nothing about a Lightning address or invoice.
+  bool get asksOwner => switch (destination) {
+    PickChosen(value: final chosen) when asksPayoutOwner(chosen) => true,
+    PickChosen() ||
+    PickChoosing() ||
+    PickResolving() ||
+    PickValidating() => false,
+  };
+
+  /// The destination is complete: Continue can check the amount.
+  bool get hasDestination =>
+      destination is PickChosen<DestinationOption, Destination> &&
+      (!asksOwner || owner.isComplete);
+
+  /// The amount the Lightning invoice asks for: it is the amount bought.
+  int? get invoiceAmountSat => switch (destination) {
+    PickChosen(value: DestinationInvoice(:final amountSat)) => amountSat,
+    PickChosen() ||
+    PickChoosing() ||
+    PickResolving() ||
+    PickValidating() => null,
+  };
 
   /// The wallet the destination names, picked or being resolved.
   BuyPayoutWallet? get selectedWallet => switch (destination) {
@@ -456,7 +595,7 @@ final class BuyEntry extends BuyFlowState {
       open.context.offersPayjoin && (selectedWallet?.canPayjoin ?? false);
 
   @override
-  List<Object?> get _props => [open, amount, destination, payjoin];
+  List<Object?> get _props => [open, amount, destination, payjoin, owner];
 }
 
 /// Creating the buy order through the write gate.
@@ -533,15 +672,19 @@ final class BuyDone extends BuyFlowState {
   List<Object?> get _props => [open, request, watch];
 }
 
-/// The session the flow opened with ended. The only exit is Close.
+/// The session the flow opened with ended. The only exit is Close. [bought] as
+/// in [BuyClosed].
 final class BuySessionEnded extends BuyFlowState {
-  const BuySessionEnded();
+  final bool bought;
+
+  const BuySessionEnded({this.bought = false});
 
   @override
-  List<Object?> get _props => const [];
+  List<Object?> get _props => [bought];
 }
 
-/// The user left the flow; [bought] after a confirmed order.
+/// The user left the flow; [bought] after an order that was confirmed, or may
+/// have been.
 final class BuyClosed extends BuyFlowState {
   final bool bought;
 
@@ -601,6 +744,13 @@ final class BuyPayjoinToggled extends BuyFlowEvent {
   final bool enabled;
 
   const BuyPayjoinToggled(this.enabled);
+}
+
+/// The own-wallet switch or the recipient's name changed.
+final class BuyOwnerChanged extends BuyFlowEvent {
+  final BuyPayoutOwner owner;
+
+  const BuyOwnerChanged(this.owner);
 }
 
 final class BuyContinuePressed extends BuyFlowEvent {
@@ -791,18 +941,23 @@ const _ended = BuyFlowNext(BuySessionEnded());
 const _closed = BuyFlowNext(BuyClosed());
 
 /// The flow for [session]; without a signed-in session it has ended.
-BuyFlowNext buyFlowStart(ExchangeSession? session) => switch (session) {
-  final session? => BuyFlowNext(BuyLoading(session, const ContextLoading(1)), [
-    const BuyLoadContext(1),
-  ]),
-  null => _ended,
-};
+BuyFlowNext buyFlowStart(ExchangeSession? session, {BuyPayment? payment}) =>
+    switch (session) {
+      final session? => BuyFlowNext(
+        BuyLoading(session, const ContextLoading(1), payment: payment),
+        const [BuyLoadContext(1)],
+      ),
+      null => _ended,
+    };
 
 BuyFlowNext transitionBuyFlow(BuyFlowState state, BuyFlowEvent event) {
   if (event case BuySessionChanged(:final session)) {
     final current = _sessionOf(state);
     return current != null && current != session
-        ? BuyFlowNext(const BuySessionEnded(), _stopsOf(state))
+        ? BuyFlowNext(
+            BuySessionEnded(bought: state is BuyConfirming || state is BuyDone),
+            _stopsOf(state),
+          )
         : BuyFlowNext.stay(state);
   }
   return switch (state) {
@@ -868,6 +1023,7 @@ BuyFlowNext _loading(BuyLoading state, BuyFlowEvent event) {
         BuyAddressTyped() ||
         BuyDestinationChanged() ||
         BuyPayjoinToggled() ||
+        BuyOwnerChanged() ||
         BuyContinuePressed() ||
         BuyKycReturned() ||
         BuyFundingReturned() ||
@@ -883,10 +1039,13 @@ BuyFlowNext _loading(BuyLoading state, BuyFlowEvent event) {
   final next = transitionContextLoad(state.load, loadEvent);
   if (identical(next.state, state.load)) return BuyFlowNext.stay(state);
   return switch (next.state) {
-    ContextReady(:final context) => _opened(BuyOpen(state.session, context)),
+    ContextReady(:final context) => _opened(
+      BuyOpen(state.session, context),
+      state.payment,
+    ),
     ContextSessionRejected() => _ended,
     ContextLoading() || ContextFailed() => BuyFlowNext(
-      BuyLoading(state.session, next.state),
+      BuyLoading(state.session, next.state, payment: state.payment),
       [
         for (final effect in next.effects)
           switch (effect) {
@@ -898,26 +1057,34 @@ BuyFlowNext _loading(BuyLoading state, BuyFlowEvent event) {
 }
 
 /// The entry as the flow opens: the preferred market's rate loading, and
-/// the initial wallet's receive address being read.
-BuyFlowNext _opened(BuyOpen open) {
+/// the initial wallet's receive address being read, or [payment] filled in
+/// and its destination being checked like a typed one.
+BuyFlowNext _opened(BuyOpen open, BuyPayment? payment) {
   final start = pickStart<DestinationOption, Destination>(open.context.options);
   final initial = open.context.initialWallet;
-  final destination = initial == null
-      ? start
-      : transitionPick(
-          buyDestinationPolicy,
-          start.state,
-          PickChose<DestinationOption, Destination>(initial.option),
-        );
+  final destination = switch ((payment, initial)) {
+    ((:final destination, amountSat: _, currencyCode: _), _) => _pick(
+      start.state,
+      PickTyped(destination),
+    ),
+    (null, final wallet?) => _pick(start.state, PickChose(wallet.option)),
+    (null, null) => start,
+  };
+  final amount = amountEntryStart(
+    buyAmountPolicy,
+    open.context.amountContext,
+    preferred: open.context.marketOf(
+      payment?.currencyCode ?? open.context.summary.currency,
+    ),
+  );
   return _entryOf(
     open,
-    amountEntryStart(
-      buyAmountPolicy,
-      open.context.amountContext,
-      preferred: open.context.preferredMarket,
-    ),
+    payment == null
+        ? amount
+        : StepNext(_buying(amount.state, payment.amountSat), amount.effects),
     destination,
-    true,
+    payjoin: true,
+    owner: const BuyPayoutOwner(),
   );
 }
 
@@ -927,9 +1094,10 @@ BuyFlowNext _opened(BuyOpen open) {
 BuyFlowNext _entryOf(
   BuyOpen open,
   AmountEntryNext amount,
-  PickNext<DestinationOption, Destination> destination,
-  bool payjoin,
-) {
+  PickNext<DestinationOption, Destination> destination, {
+  required bool payjoin,
+  required BuyPayoutOwner owner,
+}) {
   final destinationEffects = [
     for (final effect in destination.effects) BuyDestinationEffect(effect),
   ];
@@ -945,6 +1113,7 @@ BuyFlowNext _entryOf(
         ),
         destination.state,
         payjoin,
+        owner: owner,
       ),
       destinationEffects,
     ),
@@ -952,7 +1121,9 @@ BuyFlowNext _entryOf(
     AmountEditing() ||
     AmountKycDetour() ||
     AmountFundingDetour() => BuyFlowNext(
-      BuyEntry(open, amount.state, destination.state, payjoin),
+      _invoiceAmount(
+        BuyEntry(open, amount.state, destination.state, payjoin, owner: owner),
+      ),
       [
         for (final effect in amount.effects)
           ...switch (effect) {
@@ -966,6 +1137,42 @@ BuyFlowNext _entryOf(
       ],
     ),
   };
+}
+
+/// [entry] buying what its Lightning invoice asks for: any other amount would
+/// leave the invoice unpaid.
+BuyEntry _invoiceAmount(BuyEntry entry) {
+  final sats = entry.invoiceAmountSat;
+  if (sats == null) return entry;
+  final amount = _buying(entry.amount, sats);
+  return identical(amount, entry.amount)
+      ? entry
+      : BuyEntry(
+          entry.open,
+          amount,
+          entry.destination,
+          entry.payjoin,
+          owner: entry.owner,
+        );
+}
+
+/// [amount] with exactly [sats] entered, in bitcoin; the same instance when
+/// they already are, or when no amount is being edited.
+AmountEntryState _buying(AmountEntryState amount, int sats) {
+  if (amount is! AmountEditing) return amount;
+  final draft = amount.draft.copyWith(
+    text: ConvertAmount.satsToBtc(sats)
+        .toStringAsFixed(8)
+        .replaceFirst(RegExp(r'\.?0+$'), ''),
+    unit: AmountUnit.bitcoin,
+  );
+  return draft == amount.draft
+      ? amount
+      : AmountEditing(
+          draft: draft,
+          quote: amount.quote,
+          context: amount.context,
+        );
 }
 
 BuyFlowNext _entryAmount(BuyEntry state, AmountEntryNext next) =>
@@ -988,13 +1195,14 @@ BuyFlowNext _entryAmount(BuyEntry state, AmountEntryNext next) =>
         state.open,
         next,
         PickNext<DestinationOption, Destination>(state.destination),
-        state.payjoin,
+        payjoin: state.payjoin,
+        owner: state.owner,
       ),
     };
 
 /// Continue: the amount is checked only once a destination is chosen.
 BuyFlowNext _continue(BuyEntry state) => switch (state.destination) {
-  PickChosen() => _stepped(
+  PickChosen() when state.hasDestination => _stepped(
     state,
     transitionAmountEntry(
       buyAmountPolicy,
@@ -1004,6 +1212,7 @@ BuyFlowNext _continue(BuyEntry state) => switch (state.destination) {
     state.amount,
     (next) => _entryAmount(state, next),
   ),
+  PickChosen() ||
   PickChoosing() ||
   PickResolving() ||
   PickValidating() => BuyFlowNext.stay(state),
@@ -1018,7 +1227,9 @@ BuyFlowNext _toOrder(
     DestinationAppWallet(:final walletId) => state.open.context.walletOf(
       walletId,
     ),
-    DestinationDefaultWallet() || DestinationAddress() => null,
+    DestinationDefaultWallet() ||
+    DestinationAddress() ||
+    DestinationInvoice() => null,
   };
   final usesPayjoin =
       state.payjoin &&
@@ -1031,6 +1242,7 @@ BuyFlowNext _toOrder(
     destination: destination,
     payjoinChosen: state.payjoin,
     payjoinWalletId: usesPayjoin ? wallet.walletId : null,
+    owner: state.owner,
   );
   return _orderNext(
     state.open,
@@ -1079,10 +1291,16 @@ PickNext<DestinationOption, Destination>? _addressTyped(
   BuyDestinationState state,
   String text,
 ) => switch (state) {
-  PickChosen(value: DestinationAddress(:final address))
+  PickChosen(
+    value: DestinationAddress(:final address) ||
+        DestinationInvoice(:final address),
+  )
       when address == text.trim() =>
     null,
-  PickChosen(value: DestinationAddress()) => _repick(state, PickTyped(text)),
+  PickChosen(value: DestinationAddress() || DestinationInvoice()) => _repick(
+    state,
+    PickTyped(text),
+  ),
   PickChoosing(problem: PickResolveFailed()) ||
   PickChosen() ||
   PickResolving() => null,
@@ -1097,13 +1315,24 @@ BuyFlowNext _withDestination(
         (identical(next.state, state.destination) && next.effects.isEmpty)
     ? BuyFlowNext.stay(state)
     : BuyFlowNext(
-        BuyEntry(state.open, state.amount, next.state, state.payjoin),
+        _invoiceAmount(
+          BuyEntry(
+            state.open,
+            state.amount,
+            next.state,
+            state.payjoin,
+            owner: state.owner,
+          ),
+        ),
         [for (final effect in next.effects) BuyDestinationEffect(effect)],
       );
 
 BuyFlowNext _entry(BuyEntry state, BuyFlowEvent event) => switch (event) {
   BuyAmountChanged(event: AmountContinuePressed()) ||
   BuyContinuePressed() => _continue(state),
+  BuyAmountChanged(event: AmountTyped() || AmountUnitToggled())
+      when state.invoiceAmountSat != null =>
+    BuyFlowNext.stay(state),
   BuyAmountChanged(:final event) => _stepped(
     state,
     transitionAmountEntry(buyAmountPolicy, state.amount, event),
@@ -1126,7 +1355,25 @@ BuyFlowNext _entry(BuyEntry state, BuyFlowEvent event) => switch (event) {
     enabled == state.payjoin
         ? BuyFlowNext.stay(state)
         : BuyFlowNext(
-            BuyEntry(state.open, state.amount, state.destination, enabled),
+            BuyEntry(
+              state.open,
+              state.amount,
+              state.destination,
+              enabled,
+              owner: state.owner,
+            ),
+          ),
+  BuyOwnerChanged(:final owner) =>
+    owner == state.owner
+        ? BuyFlowNext.stay(state)
+        : BuyFlowNext(
+            BuyEntry(
+              state.open,
+              state.amount,
+              state.destination,
+              state.payjoin,
+              owner: owner,
+            ),
           ),
   BuyKycReturned() => switch (state.amount) {
     AmountKycDetour() => _reload(state),
@@ -1183,7 +1430,13 @@ BuyFlowNext _entry(BuyEntry state, BuyFlowEvent event) => switch (event) {
 
 /// The same entry, with the account read again.
 BuyFlowNext _reload(BuyEntry state) => BuyFlowNext(
-  BuyEntry(state.open, state.amount, state.destination, state.payjoin),
+  BuyEntry(
+    state.open,
+    state.amount,
+    state.destination,
+    state.payjoin,
+    owner: state.owner,
+  ),
   const [BuyReloadForDetour()],
 );
 
@@ -1195,7 +1448,8 @@ BuyFlowNext _detourReturned(BuyEntry state, BuyOpen open) => _entryOf(
     AmountDetourReturned(open.context.amountContext),
   ),
   PickNext<DestinationOption, Destination>(state.destination),
-  state.payjoin,
+  payjoin: state.payjoin,
+  owner: state.owner,
 );
 
 /// [flow] with [effects] run before its own.
@@ -1231,7 +1485,8 @@ BuyFlowNext _amountRefused(
         request.destination,
       ),
     ),
-    request.payjoinChosen,
+    payjoin: request.payjoinChosen,
+    owner: request.owner,
   );
 }
 
@@ -1248,7 +1503,8 @@ BuyFlowNext _editEntry(BuyOpen open, BuyRequest request) => _entryOf(
       request.destination,
     ),
   ),
-  request.payjoinChosen,
+  payjoin: request.payjoinChosen,
+  owner: request.owner,
 );
 
 BuyFlowNext _orderNext(
@@ -1314,6 +1570,7 @@ BuyFlowNext _ordering(BuyOrdering state, BuyFlowEvent event) {
         BuyAddressTyped() ||
         BuyDestinationChanged() ||
         BuyPayjoinToggled() ||
+        BuyOwnerChanged() ||
         BuyContinuePressed() ||
         BuyKycReturned() ||
         BuyFundingReturned() ||
@@ -1347,10 +1604,24 @@ BuyFlowNext _review(BuyReview state, BuyFlowEvent event) {
     case BuyConfirmPressed(:final at):
       final deadline = state.order.confirmationDeadline;
       final lapsed = deadline != null && !at.isBefore(deadline);
+      final invoice = buyInvoiceProblem(
+        state.request.destination,
+        state.order,
+        at,
+      );
       switch (state.quote.status) {
         case QuoteLive() when lapsed:
           stepEvent = OrderLockDue(state.quote.quoted.id);
           notice = const BuyQuoteLapsed();
+        case QuoteLive() when invoice != null:
+          return BuyFlowNext(
+            BuyReview(
+              state.open,
+              state.request,
+              state.quote,
+              notice: BuyInvoiceUnpayable(invoice),
+            ),
+          );
         case QuoteLive():
           stepEvent = const OrderCommitPressed();
           notice = null;
@@ -1363,6 +1634,7 @@ BuyFlowNext _review(BuyReview state, BuyFlowEvent event) {
         BuyAddressTyped() ||
         BuyDestinationChanged() ||
         BuyPayjoinToggled() ||
+        BuyOwnerChanged() ||
         BuyContinuePressed() ||
         BuyKycReturned() ||
         BuyFundingReturned() ||
@@ -1425,10 +1697,12 @@ BuyFlowNext _confirmNext(
     ConfirmWriteRefused(:final refusal) => led(
       _reviewAgain(open, request, order, BuyConfirmGateRefused(refusal)),
     ),
-    ConfirmSessionEnded() => led(_ended),
+    ConfirmSessionEnded() => led(
+      const BuyFlowNext(BuySessionEnded(bought: true)),
+    ),
     // Only an unverified confirm is left, and it may have gone through:
     // the flow ends instead of offering the confirm again.
-    ConfirmLeft() => led(_closed),
+    ConfirmLeft() => led(const BuyFlowNext(BuyClosed(bought: true))),
     ConfirmConfirming() ||
     ConfirmVerifying() ||
     ConfirmUnverified() => BuyFlowNext(
@@ -1453,6 +1727,7 @@ BuyFlowNext _confirming(BuyConfirming state, BuyFlowEvent event) {
         BuyAddressTyped() ||
         BuyDestinationChanged() ||
         BuyPayjoinToggled() ||
+        BuyOwnerChanged() ||
         BuyContinuePressed() ||
         BuyKycReturned() ||
         BuyFundingReturned() ||
@@ -1492,7 +1767,10 @@ BuyFlowNext _watchNext(
 }) {
   final effects = [for (final effect in next.effects) BuyWatchEffect(effect)];
   return switch (next.state) {
-    WatchSessionEnded() => BuyFlowNext(const BuySessionEnded(), effects),
+    WatchSessionEnded() => BuyFlowNext(
+      const BuySessionEnded(bought: true),
+      effects,
+    ),
     WatchLeft() => BuyFlowNext(const BuyClosed(bought: true), effects),
     WatchDone(:final order) || WatchReceipt(:final order) => BuyFlowNext(
       BuyDone(open, request, next.state),
@@ -1528,6 +1806,7 @@ BuyFlowNext _done(BuyDone state, BuyFlowEvent event) {
         BuyAddressTyped() ||
         BuyDestinationChanged() ||
         BuyPayjoinToggled() ||
+        BuyOwnerChanged() ||
         BuyContinuePressed() ||
         BuyKycReturned() ||
         BuyFundingReturned() ||
@@ -1553,7 +1832,8 @@ BuyFlowNext _done(BuyDone state, BuyFlowEvent event) {
 
 BuyFlowNext _sessionEnded(BuySessionEnded state, BuyFlowEvent event) =>
     switch (event) {
-      BuyDonePressed() || BuyBackPressed() => _closed,
+      BuyDonePressed() ||
+      BuyBackPressed() => BuyFlowNext(BuyClosed(bought: state.bought)),
       BuyContextLoaded() ||
       BuyRetryPressed() ||
       BuyAmountChanged() ||
@@ -1561,6 +1841,7 @@ BuyFlowNext _sessionEnded(BuySessionEnded state, BuyFlowEvent event) =>
       BuyAddressTyped() ||
       BuyDestinationChanged() ||
       BuyPayjoinToggled() ||
+      BuyOwnerChanged() ||
       BuyContinuePressed() ||
       BuyKycReturned() ||
       BuyFundingReturned() ||

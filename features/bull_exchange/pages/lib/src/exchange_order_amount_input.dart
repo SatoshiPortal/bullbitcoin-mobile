@@ -26,6 +26,9 @@ final class ExchangeOrderAmountInput extends StatefulWidget {
   final ValueChanged<String>? onTyped;
   final bool error;
 
+  /// Shows the amount without letting it be typed.
+  final bool readOnly;
+
   const ExchangeOrderAmountInput({
     this.controller,
     this.focusNode,
@@ -40,6 +43,7 @@ final class ExchangeOrderAmountInput extends StatefulWidget {
     this.onCurrencyTap,
     this.onTyped,
     this.error = false,
+    this.readOnly = false,
     super.key,
   });
 
@@ -114,7 +118,8 @@ final class _ExchangeOrderAmountInputState
       onFlip: widget.onFlip,
       semanticsLabel: loc.buyEnterAmount,
       error: widget.error,
-      readOnly: controller == null && widget.onTyped == null,
+      readOnly:
+          widget.readOnly || (controller == null && widget.onTyped == null),
       onCodeTap: currencyTap,
       codeTooltip: currencyTap == null ? null : loc.dcaChooseCurrency,
     );

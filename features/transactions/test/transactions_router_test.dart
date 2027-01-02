@@ -100,6 +100,7 @@ final _actions = TransactionUiActions(
   withdrawInstantly: (_, _) {},
   showReceipt: (_, _) {},
   claimVoucher: (_, _) async {},
+  changePayout: (_, _) async {},
   reviewOrder: (_, _) async {},
   accelerateWalletTransaction: (_, _) {},
   orderSwapUnderReview: (_) => const SizedBox.shrink(),

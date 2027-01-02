@@ -26,5 +26,6 @@
   "comingSoonTitle": "Fonctionnalité bientôt disponible",
   "sendTo": "À",
   "copyDialogButton": "Copier",
-  "detailsShare": "Partager"
+  "detailsShare": "Partager",
+  "destinationLightningInvoice": "Facture Lightning"
 }

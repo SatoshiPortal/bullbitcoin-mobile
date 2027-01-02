@@ -112,6 +112,8 @@ class _PaymentDestinationFieldState extends State<PaymentDestinationField> {
     PaymentDestinationType.liquid => context.loc.exchangeDcaAddressLabelLiquid,
     PaymentDestinationType.lightningAddress =>
       context.loc.exchangeDcaAddressLabelLightning,
+    PaymentDestinationType.lightningInvoice =>
+      context.loc.destinationLightningInvoice,
   };
 
   @override
@@ -153,10 +155,16 @@ class _PaymentDestinationFieldState extends State<PaymentDestinationField> {
               context,
               address: destination.address,
               value: destination.raw,
-              onChain:
-                  destination.type != PaymentDestinationType.lightningAddress,
+              onChain: switch (destination.type) {
+                PaymentDestinationType.bitcoin ||
+                PaymentDestinationType.liquid => true,
+                PaymentDestinationType.lightningAddress ||
+                PaymentDestinationType.lightningInvoice => false,
+              },
             ),
-      kind: destination?.amountSat != null
+      kind:
+          destination?.amountSat != null &&
+              destination?.type != PaymentDestinationType.lightningInvoice
           ? context.loc.destinationAmountFromQr(
               kind ?? '',
               destination?.amountSat ?? 0,

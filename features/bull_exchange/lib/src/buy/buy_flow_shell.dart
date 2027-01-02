@@ -9,7 +9,6 @@ import 'package:bull_exchange/src/buy/views/buy_review_view.dart';
 import 'package:bull_exchange/src/buy/buy_payout_method_label.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
 import 'package:bull_exchange/src/exchange_landing_navigation.dart';
-import 'package:bull_exchange/src/exchange_payout_field.dart';
 import 'package:bull_exchange/src/funding/fund_exchange_router.dart';
 import 'package:bull_exchange/src/session/exchange_session_scope.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
@@ -26,7 +25,6 @@ import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 /// What the buy pages need from the host.
 typedef BuyFlowUi = ({
-  ExchangePayoutField payoutField,
   String bitcoinAsset,
   void Function(BuildContext context, Order order) openOrder,
 });
@@ -113,9 +111,9 @@ class _BuyFlowShellState extends State<BuyFlowShell> {
         switch (state) {
           case BuyDone():
             unawaited(ExchangeSessionScope.refresh(context));
-          case BuyClosed():
+          case BuyClosed(:final bought):
             if (context.canPop()) {
-              context.pop();
+              context.pop(bought);
             } else {
               BullExchangeNavigation.goToDashboard(context);
             }
@@ -135,7 +133,6 @@ class _BuyFlowShellState extends State<BuyFlowShell> {
           state,
           // Details opened on Confirm already follow the payout.
           ui: (
-            payoutField: ui.payoutField,
             bitcoinAsset: ui.bitcoinAsset,
             openOrder: (context, order) {
               if (!_handoff.isOpen) ui.openOrder(context, order);
@@ -208,15 +205,8 @@ List<Page<void>> buyPagesFor(
   FlowAction retry(BuildContext context) =>
       FlowAction(context.loc.retry, () => onEvent(const BuyRetryPressed()));
 
-  Page<void> entryPage(BuyEntry entry) => page(
-    _entryKey,
-    BuyEntryView(
-      entry: entry,
-      unit: unit,
-      payoutField: ui.payoutField,
-      onEvent: onEvent,
-    ),
-  );
+  Page<void> entryPage(BuyEntry entry) =>
+      page(_entryKey, BuyEntryView(entry: entry, unit: unit, onEvent: onEvent));
 
   List<Page<void>> entryPages(BuyEntry entry) => [
     entryPage(entry),
@@ -282,11 +272,17 @@ List<Page<void>> buyPagesFor(
         unit: unit,
         sendTo: _sendTo(context, open, request),
         address: switch (request.destination) {
-          DestinationAddress(:final rail, :final address)
-              when rail != BtcNetwork.lightning =>
-            (rail: rail, address: address),
-          _ => null,
+          DestinationAddress(:final rail, :final address) => (
+            rail: rail,
+            address: address,
+          ),
+          DestinationInvoice(:final rail, :final invoice) => (
+            rail: rail,
+            address: invoice,
+          ),
+          DestinationAppWallet() || DestinationDefaultWallet() => null,
         },
+        payee: request.payee.fullName,
         confirming: confirming,
         onConfirm: () => onEvent(BuyConfirmPressed(now())),
         onRetry: () => onEvent(const BuyRetryPressed()),
@@ -448,11 +444,8 @@ String _sendTo(BuildContext context, BuyOpen open, BuyRequest request) {
           context.loc.globalDefaultLiquidWalletLabel,
         DestinationDefaultWallet() =>
           context.loc.globalDefaultBitcoinWalletLabel,
-        _ => context.loc.buyConfirmExternalWallet,
+        _ => context.loc.buyExternalWallet,
       };
-  final method = buyPayoutMethodLabel(
-    context,
-    isLiquid: request.network == BtcNetwork.liquid,
-  );
+  final method = buyPayoutMethodLabel(context, request.network);
   return '$destination ($method)';
 }

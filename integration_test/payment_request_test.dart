@@ -3,6 +3,7 @@ import 'package:primitives/primitives.dart' show BitcoinNetwork;
 import 'initialization_result.dart';
 
 import 'package:satoshifier/liquid_address.dart';
+import 'package:satoshifier/_test_value.dart';
 import 'package:satoshifier/payment_request.dart';
 import 'package:bb_mobile/init.dart';
 import 'package:rust_bindings/lwk.dart' as lwk;
@@ -21,10 +22,7 @@ Future<void> main({bool isInitialized = false}) async {
       'mkvv34x5ekzd3ev56nyd3hxqurzepexejxxepnxscrvwfnv9nxzcn9xq6xyefhvgcxxcmyxy'
       'mnserxfq5fns';
 
-  const bolt11Invoice =
-      'lnbc2500u1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypq'
-      'dq5xysxxatsyp3k7enxv4jsxqzpuaztrnwngzn3kdzw5hydlzf03qdgm2hdq27cqv3agm2aw'
-      'hz5se903vruatfhq77w3ls4evs3ch9zw97j25emudupq63nyw24cg27h2rspfj9srp';
+  final bolt11Invoice = TestValue.bolt11Lowercase;
 
   group('PaymentRequest.parse', () {
     test('BIP21 with LNURL lightning param, label, and message', () async {

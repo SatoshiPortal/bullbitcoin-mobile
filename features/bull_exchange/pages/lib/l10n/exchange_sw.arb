@@ -527,8 +527,6 @@
   "buyPayoutMethodBitcoin": "BTC kwenye chaini ya Bitcoin",
   "buyEnterAmount": "Weka kiasi",
   "buyMax": "Kiwango cha Juu",
-  "buyEnterBitcoinAddress": "Weka anwani ya bitcoin",
-  "buyBitcoinAddressHint": "BC1QYL7J673H...6Y6ALV70M0",
   "buyPayoutWillBeSentIn": "Malipo yako yatatumwa baada ya ",
   "buyAccelerateTransaction": "Harakisha Muamala",
   "buyAccelerateHeadline": "Pata haraka zaidi",

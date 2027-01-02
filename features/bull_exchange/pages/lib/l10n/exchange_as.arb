@@ -525,8 +525,6 @@
   "deleteAccountSuccessClose": "Close",
   "buyEnterAmount": "পৰিমাণ দিয়ক",
   "buyMax": "সৰ্বোচ্চ",
-  "buyEnterBitcoinAddress": "Bitcoin ঠিকনা দিয়ক",
-  "buyBitcoinAddressHint": "BC1QYL7J673H...6Y6ALV70M0",
   "buyPayoutWillBeSentIn": "আপোনাৰ পেআউট পঠোৱা হ'ব ",
   "buyAccelerateTransaction": "লেনদেন ত্বৰান্বিত কৰক",
   "buyAccelerateHeadline": "সোনকালে পাওক",

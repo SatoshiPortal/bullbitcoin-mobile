@@ -212,13 +212,19 @@ _Caption _buyCaption(
     case ExchangeOrderStage.preparing:
       return payingOut(labels.paymentOrderPreparingDetails);
     case ExchangeOrderStage.sendingLightning:
-      return payingOut(labels.paymentOrderSendingLightning);
+      return payingOut(
+        order.canChangePayout
+            ? labels.paymentOrderLightningNotSentChange
+            : labels.paymentOrderSendingLightning,
+      );
     case ExchangeOrderStage.awaitingClaim:
       return _caption(
         labels.paymentOrderBought,
         line: labels.coreSwapsStatusAwaitingClaim,
         details: voucherExpired
-            ? labels.paymentOrderVoucherExpiredDetails
+            ? order.canChangePayout
+                  ? labels.paymentOrderVoucherExpiredChange
+                  : labels.paymentOrderVoucherExpiredDetails
             : labels.paymentOrderAwaitingClaimDetails,
       );
     case ExchangeOrderStage.payjoinSetup:
@@ -228,10 +234,14 @@ _Caption _buyCaption(
     case ExchangeOrderStage.payjoinFailed:
       return payingOut(labels.paymentOrderPayjoinFailed);
     case ExchangeOrderStage.done when lightning:
+      // Only a claimed voucher is known to be in the user's own wallet.
+      final claimed = order.payoutMethod == OrderPaymentMethod.lnUrl;
       return _caption(
         labels.paymentOrderBought,
-        line: labels.paymentOrderBitcoinReceived,
-        details: labels.paymentOrderBitcoinReceivedDetails,
+        line: claimed
+            ? labels.paymentOrderBitcoinReceived
+            : labels.paymentOrderBitcoinSent,
+        details: claimed ? labels.paymentOrderBitcoinReceivedDetails : null,
       );
     case ExchangeOrderStage.done:
       final network = _network(status, labels);
@@ -249,7 +259,9 @@ _Caption _buyCaption(
       return _caption(
         labels.paymentOrderPayoutFailed,
         details: lightning
-            ? labels.paymentOrderLightningPayoutFailedDetails
+            ? order.canChangePayout
+                  ? labels.paymentOrderLightningPayoutFailedChange
+                  : labels.paymentOrderLightningPayoutFailedDetails
             : labels.paymentOrderBuyPayoutFailedDetails,
       );
     case ExchangeOrderStage.paymentFailed:

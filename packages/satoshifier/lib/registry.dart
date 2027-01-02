@@ -11,6 +11,7 @@ class Registry {
     (PsbtParser, PsbtParser.parse),
     (Bolt11Parser, Bolt11Parser.parse),
     (LiquidAddressParser, LiquidAddressParser.parse),
+    (ArkAddressParser, ArkAddressParser.parse),
     (WatchOnlyXpubParser, WatchOnlyXpubParser.parse),
     (WatchOnlyDescriptorParser, WatchOnlyDescriptorParser.parse),
     (LnurlParser, LnurlParser.parse),
@@ -23,7 +24,12 @@ class Registry {
     // BullSdk.init() here would re-init flutter_rust_bridge and throw.
     final trimmed = data.trim();
 
-    for (final (_, parser) in _parsers) {
+    // A payment link is read as one or refused: with a bad address, no part of
+    // it may pass for another kind of payment.
+    final isLink = Bip21Parser.isPaymentLink(trimmed);
+
+    for (final (type, parser) in _parsers) {
+      if (isLink && type != Bip21Parser) continue;
       try {
         return await parser(trimmed);
       } catch (e) {

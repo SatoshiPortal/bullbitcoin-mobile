@@ -2315,14 +2315,6 @@
   "@buyMax": {
     "description": "Button to fill maximum amount"
   },
-  "buyEnterBitcoinAddress": "Enter bitcoin address",
-  "@buyEnterBitcoinAddress": {
-    "description": "Label for bitcoin address input field"
-  },
-  "buyBitcoinAddressHint": "BC1QYL7J673H…6Y6ALV70M0",
-  "@buyBitcoinAddressHint": {
-    "description": "Placeholder hint for bitcoin address input"
-  },
   "buyPayoutWillBeSentIn": "Your payout will be sent in ",
   "@buyPayoutWillBeSentIn": {
     "description": "Text before countdown timer for payout"
@@ -3918,6 +3910,112 @@
       "count": {
         "type": "int",
         "example": "2"
+      }
+    }
+  },
+  "buyPayoutMethodLightning": "BTC on Lightning",
+  "@buyPayoutMethodLightning": {
+    "description": "Network a purchase pays out over: Lightning"
+  },
+  "buyExternalWallet": "External wallet",
+  "@buyExternalWallet": {
+    "description": "Buy: the choice to send the bitcoin to a wallet outside the app, on any network"
+  },
+  "buyExternalNetworks": "Bitcoin, Lightning or Liquid",
+  "@buyExternalNetworks": {
+    "description": "Buy: the networks a wallet outside the app can be paid on, under its choice and over its field"
+  },
+  "buyExternalHint": "Paste or scan an address or invoice",
+  "@buyExternalHint": {
+    "description": "Buy: placeholder of the external wallet field"
+  },
+  "buyExternalInvalid": "Enter a Bitcoin, Lightning or Liquid address, or a Lightning invoice.",
+  "@buyExternalInvalid": {
+    "description": "Buy: the external wallet field holds nothing it can pay"
+  },
+  "buyLnurlUnsupported": "LNURL codes aren't supported here. Use a Lightning address, like name@domain.com.",
+  "@buyLnurlUnsupported": {
+    "description": "Buy: the external wallet field holds an LNURL code"
+  },
+  "buyLightningInvoice": "Lightning invoice",
+  "@buyLightningInvoice": {
+    "description": "Buy review: the row with the invoice the purchase pays"
+  },
+  "buyAmountSetByInvoice": "Amount set by the invoice",
+  "@buyAmountSetByInvoice": {
+    "description": "Buy: under the amount, which cannot be changed while a Lightning invoice asks for it"
+  },
+  "buyInvoiceFraction": "This invoice asks for a fraction of a satoshi, which can’t be paid. Ask for one in whole satoshis.",
+  "@buyInvoiceFraction": {
+    "description": "The Lightning invoice entered asks for a fraction of a satoshi"
+  },
+  "buyInvoiceExpired": "This invoice has expired.",
+  "@buyInvoiceExpired": {
+    "description": "Buy: the Lightning invoice can no longer be paid"
+  },
+  "buyInvoiceAmountDiffers": "This invoice asks for a different amount than this order. Go back and use another invoice.",
+  "@buyInvoiceAmountDiffers": {
+    "description": "Buy review: the order's amount is not the one the Lightning invoice asks for"
+  },
+  "buyLightningAddressRefused": "This Lightning address can't receive this amount right now. Check the address or use another one.",
+  "@buyLightningAddressRefused": {
+    "description": "Buy: the Lightning address gave no invoice for the order's amount"
+  },
+  "buyOwnWallet": "This is my own wallet",
+  "@buyOwnWallet": {
+    "description": "Buy: switch saying the address belongs to the user"
+  },
+  "buyOwnerFullName": "Recipient's full name",
+  "@buyOwnerFullName": {
+    "description": "Buy: the first and last name of the person the address belongs to"
+  },
+  "payoutChangeTitle": "Enter payout destination",
+  "@payoutChangeTitle": {
+    "description": "Title of the page that sends bought bitcoin to another destination"
+  },
+  "payoutChangeOther": "Send it somewhere else",
+  "@payoutChangeOther": {
+    "description": "Button on the voucher page: send the bitcoin somewhere else instead"
+  },
+  "payoutChangeInvoiceAmount": "This invoice must be for {amount}, or have no amount.",
+  "@payoutChangeInvoiceAmount": {
+    "description": "The invoice asks for another amount than the order pays",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payoutChangeConfirmTitle": "Send your bitcoin?",
+  "@payoutChangeConfirmTitle": {
+    "description": "Asked before the bitcoin goes to the new destination"
+  },
+  "payoutChangeConfirmMessage": "{amount} will be sent to {destination}. This can’t be undone.",
+  "@payoutChangeConfirmMessage": {
+    "description": "Asked before the bitcoin goes to the new destination",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "payoutChangeConfirm": "Send",
+  "@payoutChangeConfirm": {
+    "description": "Button: send the bitcoin to the new destination"
+  },
+  "payoutChangeUnavailable": "The payout destination of this order can no longer be changed.",
+  "@payoutChangeUnavailable": {
+    "description": "The order was claimed or paid out already"
+  },
+  "payoutChangeConfirmInvoice": "{amount} will be sent to this Lightning invoice. This can’t be undone.",
+  "@payoutChangeConfirmInvoice": {
+    "description": "Asked before the bitcoin goes to a Lightning invoice, which the page shows whole",
+    "placeholders": {
+      "amount": {
+        "type": "String"
       }
     }
   }

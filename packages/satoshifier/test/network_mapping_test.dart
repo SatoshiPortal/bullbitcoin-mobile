@@ -1,8 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rust_bindings/bdk.dart' as bdk;
-import 'package:rust_bindings/lwk.dart' as lwk;
 import 'package:satoshifier/satoshifier.dart';
-import 'package:primitives/primitives.dart' show XpubType;
+import 'package:primitives/primitives.dart'
+    show BitcoinNetwork, LiquidNetwork, XpubType;
 
 void main() {
   group('Network', () {
@@ -56,88 +55,20 @@ void main() {
     });
   });
 
-  group('toBdk', () {
-    test('maps the four Bitcoin values one to one', () {
-      expect(Network.bitcoinMainnet.toBdk, bdk.Network.bitcoin);
-      expect(Network.bitcoinTestnet.toBdk, bdk.Network.testnet);
-      expect(Network.bitcoinSignet.toBdk, bdk.Network.signet);
-      expect(Network.bitcoinRegtest.toBdk, bdk.Network.regtest);
-    });
-
-    test('refuses Liquid values with a plain String throw', () {
-      for (final network in [
-        Network.liquidMainnet,
-        Network.liquidTestnet,
-        Network.liquidRegtest,
-      ]) {
-        // Frozen on purpose: this path throws a String, not an Exception.
-        expect(
-          () => network.toBdk,
-          throwsA(isA<String>()),
-          reason: network.name,
-        );
-      }
-    });
-  });
-
-  group('fromBdkNetwork', () {
-    test('collapses testnet3 and testnet4 onto one Bitcoin testnet value', () {
+  test('the app names the same chain and environment', () {
+    for (final network in Network.values) {
+      final app = network.toPrimitives;
+      expect(app is BitcoinNetwork, network.isBitcoin, reason: network.name);
+      expect(app.isMainnet, network.isMainnet, reason: network.name);
       expect(
-        Network.fromBdkNetwork(bdk.Network.bitcoin),
-        Network.bitcoinMainnet,
+        network.name.toLowerCase(),
+        endsWith(app.env.name),
+        reason: network.name,
       );
-      expect(
-        Network.fromBdkNetwork(bdk.Network.testnet),
-        Network.bitcoinTestnet,
-      );
-      expect(
-        Network.fromBdkNetwork(bdk.Network.testnet4),
-        Network.bitcoinTestnet,
-        reason: 'testnet4 has no dedicated value',
-      );
-      expect(Network.fromBdkNetwork(bdk.Network.signet), Network.bitcoinSignet);
-      expect(
-        Network.fromBdkNetwork(bdk.Network.regtest),
-        Network.bitcoinRegtest,
-      );
-    });
-
-    test('never yields a Liquid value', () {
-      for (final network in bdk.Network.values) {
-        expect(
-          Network.fromBdkNetwork(network).isBitcoin,
-          isTrue,
-          reason: '$network',
-        );
-      }
-    });
-  });
-
-  group('fromLwkNetwork', () {
-    test('maps the three Liquid values one to one', () {
-      expect(
-        Network.fromLwkNetwork(lwk.LiquidNetwork.mainnet),
-        Network.liquidMainnet,
-      );
-      expect(
-        Network.fromLwkNetwork(lwk.LiquidNetwork.testnet),
-        Network.liquidTestnet,
-      );
-      expect(
-        Network.fromLwkNetwork(lwk.LiquidNetwork.regtest),
-        Network.liquidRegtest,
-      );
-    });
-
-    test('never yields a Bitcoin value', () {
-      for (final network in lwk.LiquidNetwork.values) {
-        expect(
-          Network.fromLwkNetwork(network).isLiquid,
-          isTrue,
-          reason: '$network',
-        );
-      }
-    });
+    }
+    for (final network in LiquidNetwork.values) {
+      expect(Network.fromLiquidNetwork(network).toPrimitives, network);
+    }
   });
 
   group('fromXpubType', () {

@@ -35,11 +35,8 @@ Widget? payinDepositRow(
     address,
     order.isTestnet ? LiquidNetwork.testnet : LiquidNetwork.mainnet,
   ),
-  DepositGiven(target: LightningInvoiceDeposit(:final invoice)) => _copyable(
-    context,
-    label,
-    invoice,
-  ),
+  DepositGiven(target: LightningInvoiceDeposit(:final invoice)) =>
+    reviewLightningRow(context, label, invoice),
   DepositNotGiven() || DepositOnOtherRail() => null,
 };
 
@@ -85,7 +82,9 @@ BullDetailsTableItem reviewAddressRow(
   );
 }
 
-BullDetailsTableItem _copyable(
+/// A Lightning invoice, shortened, or a Lightning address, whole; a tap
+/// copies it.
+BullDetailsTableItem reviewLightningRow(
   BuildContext context,
   String label,
   String value,

@@ -92,6 +92,28 @@ TransactionPaymentText? _text(String? text) =>
     text == null ? null : TransactionPaymentText.text(text);
 
 void main() {
+  test('only a claimed voucher says the bitcoin is in the wallet', () {
+    for (final (method, line, details) in [
+      (
+        OrderPaymentMethod.lnUrl,
+        labels.paymentOrderBitcoinReceived,
+        labels.paymentOrderBitcoinReceivedDetails,
+      ),
+      (OrderPaymentMethod.lnInvoice, labels.paymentOrderBitcoinSent, null),
+      (OrderPaymentMethod.lnAddress, labels.paymentOrderBitcoinSent, null),
+    ]) {
+      final a = _play(
+        _buy(
+          status: OrderStatus.completed,
+          payout: OrderPayoutStatus.completed,
+          method: method,
+        ),
+      );
+      expect(a.statusLine, _text(line));
+      expect(a.explanation, _text(details));
+    }
+  });
+
   const bitcoinBuy = ['Bought', 'Preparing', 'In batch', 'Sent'];
   const onChainSell = ['Sending', 'Sent', 'Confirmed', 'In your balance'];
   const onChainPay = ['Sending', 'Sent', 'Payout in progress', 'Payout sent'];

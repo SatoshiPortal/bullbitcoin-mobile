@@ -1,5 +1,7 @@
 import 'dart:ui' show Tristate;
 
+import 'package:address_view/payment_destination.dart'
+    show PaymentDestinationField;
 import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:bull_exchange/src/buy/presentation/buy_flow.dart';
 import 'package:bull_exchange/src/buy/views/buy_entry_view.dart';
@@ -16,9 +18,11 @@ import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:primitives/primitives.dart' show BitcoinUnit, FormatAmount, Ok;
+import 'package:primitives/primitives.dart'
+    show BitcoinUnit, Err, FormatAmount, Ok;
 
 import '../buy_fixtures.dart';
+import '../../payout_field_localizations.dart';
 
 /// The fixture's default payout wallet is Liquid, which offers no payjoin; the
 /// payjoin row shows once the bitcoin wallet is the destination.
@@ -38,15 +42,30 @@ final _payjoinEntry =
         ]).state
         as BuyEntry;
 
-Widget _payoutField({
-  required BtcNetwork type,
-  required String value,
-  required String label,
-  required String hint,
-  required bool enabled,
-  required ValueChanged<String> onChanged,
-  required ValueChanged<String?> onValidated,
-}) => const SizedBox.shrink();
+/// The field parses its text for real, and without the native libraries only a
+/// Bitcoin address parses.
+const _bitcoinAddress = 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4';
+
+Future<List<BuyFlowEvent>> _pumpEntry(
+  WidgetTester tester,
+  BuyEntry entry,
+) async {
+  final events = <BuyFlowEvent>[];
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: ThemeData(extensions: testBullExtensions),
+      localizationsDelegates: payoutFieldLocalizationsDelegates,
+      supportedLocales: ExchangeLocalizations.supportedLocales,
+      home: BuyEntryView(
+        entry: entry,
+        unit: BitcoinUnit.sats,
+        onEvent: events.add,
+      ),
+    ),
+  );
+  await tester.pump();
+  return events;
+}
 
 Future<void> _pump(WidgetTester tester, {double textScale = 1}) async {
   tester.view.physicalSize = const Size(390, 844);
@@ -68,7 +87,6 @@ Future<void> _pump(WidgetTester tester, {double textScale = 1}) async {
       home: BuyEntryView(
         entry: _payjoinEntry,
         unit: BitcoinUnit.sats,
-        payoutField: _payoutField,
         onEvent: (_) {},
       ),
     ),
@@ -103,6 +121,103 @@ void main() {
     });
   }
 
+  testWidgets('an external wallet names the networks it can be on', (
+    tester,
+  ) async {
+    await _pumpEntry(
+      tester,
+      applyBuy(buyEntryState, const [BuyDestinationPicked(null)]).state
+          as BuyEntry,
+    );
+    expect(find.text('External wallet'), findsOneWidget);
+    expect(find.text('BITCOIN, LIGHTNING OR LIQUID'), findsOneWidget);
+    expect(find.text('This is my own wallet'), findsNothing);
+  });
+
+  for (final (failure, message) in const [
+    (
+      BuyAddressInvalid(),
+      'Enter a Bitcoin, Lightning or Liquid address, or a Lightning invoice.',
+    ),
+    (
+      BuyLnurlUnsupported(),
+      "LNURL codes aren't supported here. Use a Lightning address, like "
+          'name@domain.com.',
+    ),
+    (BuyInvoiceExpired(), 'This invoice has expired.'),
+    (
+      BuyInvoiceFraction(),
+      'This invoice asks for a fraction of a satoshi, which can’t be paid. Ask '
+          'for one in whole satoshis.',
+    ),
+  ]) {
+    testWidgets('${failure.runtimeType} says why under the field', (
+      tester,
+    ) async {
+      await _pumpEntry(
+        tester,
+        applyBuy(buyEntryState, [
+              const BuyDestinationPicked(null),
+              const BuyAddressTyped('typed'),
+              BuyDestinationChanged(PickValidated('typed', Err(failure))),
+            ]).state
+            as BuyEntry,
+      );
+      expect(find.text(message), findsOneWidget);
+    });
+  }
+
+  testWidgets('an address still being checked as the page opens stays shown', (
+    tester,
+  ) async {
+    final checking = applyBuy(buyEntryState, const [
+      BuyDestinationPicked(null),
+      BuyAddressTyped(_bitcoinAddress),
+    ]).state;
+    await _pumpEntry(tester, checking as BuyEntry);
+
+    expect(
+      tester
+          .widget<PaymentDestinationField>(find.byType(PaymentDestinationField))
+          .value,
+      _bitcoinAddress,
+    );
+  });
+
+  testWidgets("someone else's address asks for their full name", (
+    tester,
+  ) async {
+    final entry = buyExternalEntry(
+      const DestinationAddress(BtcNetwork.bitcoin, _bitcoinAddress),
+    );
+    final events = await _pumpEntry(tester, entry);
+    expect(find.text("RECIPIENT'S FULL NAME"), findsNothing);
+    await tester.tap(find.bySemanticsLabel('This is my own wallet').last);
+    expect(
+      (events.single as BuyOwnerChanged).owner,
+      const BuyPayoutOwner(isUser: false),
+    );
+    await _pumpEntry(tester, applyBuy(entry, events).state as BuyEntry);
+    expect(find.text("RECIPIENT'S FULL NAME"), findsOneWidget);
+  });
+
+  testWidgets('an invoice sets the amount: no typing, flip or Max', (
+    tester,
+  ) async {
+    await _pumpEntry(
+      tester,
+      buyExternalEntry(
+        const DestinationInvoice(_bitcoinAddress, amountSat: 20000),
+      ),
+    );
+    final amount = tester.widget<EditableText>(find.byType(EditableText).first);
+    expect(amount.controller.text, '20000');
+    expect(amount.readOnly, isTrue);
+    expect(find.text('Amount set by the invoice'), findsOneWidget);
+    expect(find.text('MAX'), findsNothing);
+    expect(find.text('This is my own wallet'), findsNothing);
+  });
+
   testWidgets('the payjoin switch names itself and carries its state', (
     tester,
   ) async {
@@ -135,7 +250,6 @@ void main() {
         home: BuyEntryView(
           entry: _payjoinEntry,
           unit: BitcoinUnit.sats,
-          payoutField: _payoutField,
           onEvent: events.add,
         ),
       ),
@@ -183,7 +297,6 @@ void main() {
           child: BuyEntryView(
             entry: over,
             unit: BitcoinUnit.sats,
-            payoutField: _payoutField,
             onEvent: (_) {},
           ),
         ),

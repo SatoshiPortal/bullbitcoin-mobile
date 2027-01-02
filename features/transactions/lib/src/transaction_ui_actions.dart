@@ -23,6 +23,10 @@ final class TransactionUiActions {
   /// Opens the page a Lightning voucher is claimed from, and completes once the
   /// user is back.
   final Future<void> Function(BuildContext, BuyOrder) claimVoucher;
+
+  /// Opens the page a bought order's bitcoin is sent somewhere else from, and
+  /// completes once the user is back.
+  final Future<void> Function(BuildContext, BuyOrder) changePayout;
   final void Function(BuildContext, String draft)? askAboutOrder;
   final BullShareIdentifier? shareIdentifier;
   final ({String magnitude, String code})? Function(BuildContext, int)?
@@ -50,6 +54,7 @@ final class TransactionUiActions {
     required this.showReceipt,
     required this.reviewOrder,
     required this.claimVoucher,
+    required this.changePayout,
     this.askAboutOrder,
     this.shareIdentifier,
     this.watchFiatQuote,

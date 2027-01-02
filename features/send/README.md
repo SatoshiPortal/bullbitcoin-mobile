@@ -4,6 +4,8 @@
 
 The app composes navigation to wallet home and coin management. Consolidation still receives the balance displayed by the legacy wallet-detail route. The app supplies the existing order review card to avoid a dependency cycle with Swap, which opens Send's consolidation route.
 
+The app also supplies the signed-in account's fiat balances. The From list offers those that cover the amount; choosing one opens the purchase that pays the recipient, and Send creates nothing itself.
+
 ## Dependencies
 
 - `satoshifier` parses payment requests and assembles BBQR from signed-transaction scans. `scanning` provides QR and NFC acquisition, and `address_view` renders addresses for review.

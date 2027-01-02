@@ -63,7 +63,10 @@ TransactionDetailsAction? exchangeOrderAction(
           ? _reviewAction(context, order, actions)
           : null;
     case ExchangeOrderStage.awaitingClaim:
-      return claimVoucherAction(context, model, actions);
+      return claimVoucherAction(context, model, actions) ??
+          changePayoutAction(context, model, actions);
+    case ExchangeOrderStage.payoutFailed || ExchangeOrderStage.sendingLightning:
+      return changePayoutAction(context, model, actions);
     case ExchangeOrderStage.expired:
       if (model.state.failure is TransactionOrderNotRefreshableFailure) {
         return cancelOrderAction(context, model);
@@ -73,12 +76,10 @@ TransactionDetailsAction? exchangeOrderAction(
           : null;
     case null ||
         ExchangeOrderStage.payoutDelayed ||
-        ExchangeOrderStage.payoutFailed ||
         ExchangeOrderStage.paymentFailed ||
         ExchangeOrderStage.cancelled ||
         ExchangeOrderStage.buying ||
         ExchangeOrderStage.preparing ||
-        ExchangeOrderStage.sendingLightning ||
         ExchangeOrderStage.sending ||
         ExchangeOrderStage.payjoinSetup ||
         ExchangeOrderStage.payjoinReady ||
@@ -159,6 +160,29 @@ TransactionDetailsAction? claimVoucherAction(
     onPressed: () async {
       final cubit = context.read<TransactionDetailsCubit>();
       await actions.claimVoucher(context, order);
+      if (!cubit.isClosed) await cubit.refresh();
+    },
+  );
+}
+
+/// Sends the bitcoin somewhere else, when its voucher expired or Lightning
+/// failed. A voucher that can be claimed offers this from its own page.
+TransactionDetailsAction? changePayoutAction(
+  BuildContext context,
+  TransactionDetailsModel model,
+  TransactionUiActions actions,
+) {
+  final order = model.transaction?.order;
+  if (order is! BuyOrder ||
+      !order.canChangePayout ||
+      model.payment.canClaimVoucher) {
+    return null;
+  }
+  return (
+    kind: .payoutDestination,
+    onPressed: () async {
+      final cubit = context.read<TransactionDetailsCubit>();
+      await actions.changePayout(context, order);
       if (!cubit.isClosed) await cubit.refresh();
     },
   );

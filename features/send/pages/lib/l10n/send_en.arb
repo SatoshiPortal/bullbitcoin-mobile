@@ -1270,5 +1270,9 @@
   "sendLnurlUnavailable": "Couldn’t reach the Lightning address provider. Try again.",
   "@sendLnurlUnavailable": {
     "description": "Shown when a Lightning address cannot be reached to request an invoice."
+  },
+  "sendBuyAndSend": "Buy and send",
+  "@sendBuyAndSend": {
+    "description": "Send, in the From list under a fiat balance: choosing it buys the bitcoin and sends it to the recipient"
   }
 }

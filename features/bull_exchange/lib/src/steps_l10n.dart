@@ -39,7 +39,9 @@ extension ExchangeRefusalL10n on ExchangeRefusal {
     ) =>
       context.loc.exchangeOrderAboveMaximum(amount.toString(), currency),
     null =>
-      payeeInactive
+      lightningAddressRefused
+          ? context.loc.buyLightningAddressRefused
+          : payeeInactive
           ? context.loc.exchangePayeeInactive
           : context.loc.exchangeStepWriteRefused,
   };

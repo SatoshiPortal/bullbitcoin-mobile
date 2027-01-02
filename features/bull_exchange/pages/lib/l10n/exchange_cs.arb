@@ -557,10 +557,6 @@
   "@buyInputKycPending": {
     "description": "KYC pending info card title"
   },
-  "buyBitcoinAddressHint": "BC1QYL7J673H ...6Y6ALV70M0",
-  "@buyBitcoinAddressHint": {
-    "description": "Placeholder hint for bitcoin address input"
-  },
   "buyInputKycMessage": "Musíte dokončit ověření totožnosti nejprve",
   "@buyInputKycMessage": {
     "description": "KYC pending info card message"
@@ -651,10 +647,6 @@
   "dcaSetupFundAccount": "Fond vašeho účtu",
   "@dcaSetupFundAccount": {
     "description": "Button to fund account"
-  },
-  "buyEnterBitcoinAddress": "Zadejte adresu Bitcoin",
-  "@buyEnterBitcoinAddress": {
-    "description": "Label for bitcoin address input field"
   },
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"

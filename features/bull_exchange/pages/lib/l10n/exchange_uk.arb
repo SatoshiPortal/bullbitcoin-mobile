@@ -505,7 +505,6 @@
   "buyInputFundAccount": "Оберіть Ваш рахунок",
   "buyEnterAmount": "Введіть номер",
   "buyMax": "Макс",
-  "buyBitcoinAddressHint": "BC1QYL7J673H ...6Y6ALV70M0",
   "buyNetworkFeeExplanation": "Плата мережі Біткойн буде відхилена від суми, яку ви отримуєте і зібрані на Майнерах Біткойн",
   "buyNetworkFees": "Мережеві збори",
   "buyConfirmationTime": "Термін підтвердження",

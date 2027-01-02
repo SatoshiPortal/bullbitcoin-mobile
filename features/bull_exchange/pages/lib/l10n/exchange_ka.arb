@@ -527,8 +527,6 @@
   "buyPayoutMethodBitcoin": "BTC Bitcoin-ის ჯაჭვზე",
   "buyEnterAmount": "შეიყვანეთ თანხა",
   "buyMax": "მაქს.",
-  "buyEnterBitcoinAddress": "შეიყვანეთ bitcoin მისამართი",
-  "buyBitcoinAddressHint": "BC1QYL7J673H...6Y6ALV70M0",
   "buyPayoutWillBeSentIn": "თქვენი თანხა გამოგეგზავნებათ ",
   "buyAccelerateTransaction": "ტრანზაქციის დაჩქარება",
   "buyAccelerateHeadline": "მიიღე უფრო სწრაფად",

@@ -26,6 +26,7 @@ import 'package:bull_exchange/bull_exchange.dart'
     show
         BullExchangeFeature,
         BullExchangeNavigation,
+        BuyNavigation,
         BuyRoute,
         ExchangeGuardedPaths,
         ExchangeSettingsHost,
@@ -402,6 +403,11 @@ class AppRouter {
         locator<SilentFeature>().experimental?.effective.value ?? false,
     openCoins: CoinsNavigation.replace,
     orderUnderReview: (order) => OrderSwapUnderReviewCard(orderSwap: order),
+    watchBalances: (context) => BuyNavigation.watchBalances(
+      context,
+      isSuperuser: Settings.isSuperuserOf(context),
+    ),
+    openBalancePayment: BuyNavigation.openPayment,
   );
 
   static GoRouter get router {

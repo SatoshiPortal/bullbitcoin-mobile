@@ -708,6 +708,44 @@ void main() {
     });
   });
 
+  group('canReceiveAtLightningAddress', () {
+    Future<Result<bool, ExchangeFailure>> ask(FakeBbxHttp http) => _repository(
+      http,
+    ).canReceiveAtLightningAddress('alan@example.com', orderId: 'order-1');
+
+    test('is what the exchange answers', () async {
+      final http = FakeBbxHttp(
+        body: {
+          'result': {
+            'result': {'isValid': true},
+          },
+        },
+      );
+      expect(await ask(http), const Ok<bool, ExchangeFailure>(true));
+      expect(_params(http), {
+        'lnPayAddress': 'alan@example.com',
+        'orderId': 'order-1',
+      });
+      expect(
+        await ask(
+          FakeBbxHttp(
+            body: {
+              'error': {'code': -1, 'message': 'Invalid lnurlp address'},
+            },
+          ),
+        ),
+        const Ok<bool, ExchangeFailure>(false),
+      );
+    });
+
+    test('is unknown when the exchange cannot be reached', () async {
+      expect(
+        await ask(FakeBbxHttp(status: 500, body: '')),
+        isA<Err<bool, ExchangeFailure>>(),
+      );
+    });
+  });
+
   group('placeBuyOrder', () {
     FakeBbxHttp created() => FakeBbxHttp(body: {'result': orderJsonFixture()});
 
@@ -755,6 +793,27 @@ void main() {
         'network': 'bitcoin',
         'isOwner': false,
         'bip21URI': 'bitcoin:bc1address?pj=https://payjo.in/s',
+        'bitcoinAmount': 0.001,
+      });
+    });
+
+    test('an invoice is sent as the invoice, never as the address', () async {
+      final http = created();
+      _createdOf(
+        await _repository(http).placeBuyOrder(
+          toAddress: 'lnbc1invoice',
+          toInvoice: true,
+          orderAmount: const BitcoinAmount(0.001),
+          currency: FiatCurrency.cad,
+          network: BtcNetwork.lightning,
+          isOwner: true,
+        ),
+      );
+      expect(_params(http), {
+        'fiatCurrency': 'CAD',
+        'network': 'lightning',
+        'isOwner': true,
+        'invoice': 'lnbc1invoice',
         'bitcoinAmount': 0.001,
       });
     });
@@ -1329,6 +1388,39 @@ void main() {
       expect(_params(http), {'orderId': 'order-1'});
     });
 
+    test(
+      'changeBuyPayout pays an invoice, or an address of its owner',
+      () async {
+        final http = FakeBbxHttp(body: {'result': orderJsonFixture()});
+        final _ = await _repository(http).changeBuyPayout(
+          'order-1',
+          network: BtcNetwork.lightning,
+          destination: 'lnbc1',
+          isInvoice: true,
+        );
+        expect(_params(http), {
+          'orderId': 'order-1',
+          'network': 'lightning',
+          'isOwner': true,
+          'invoice': 'lnbc1',
+        });
+        final other = FakeBbxHttp(body: {'result': orderJsonFixture()});
+        final _ = await _repository(other).changeBuyPayout(
+          'order-1',
+          network: BtcNetwork.bitcoin,
+          destination: 'bc1q',
+          ownerName: 'Ana Mora',
+        );
+        expect(_params(other), {
+          'orderId': 'order-1',
+          'network': 'bitcoin',
+          'isOwner': false,
+          'address': 'bc1q',
+          'ownerFullName': 'Ana Mora',
+        });
+      },
+    );
+
     test('another order type is an unknown outcome, not a failure', () async {
       final http = FakeBbxHttp(body: {'result': orderJsonFixture()});
       expect(
@@ -1343,6 +1435,11 @@ void main() {
           'confirmWithdrawOrder': (r) => r.confirmWithdrawOrder('o'),
           'accelerateBuyOrder': (r) => r.accelerateBuyOrder('o'),
           'cancelOrder': (r) => r.cancelOrder('o'),
+          'changeBuyPayout': (r) => r.changeBuyPayout(
+            'o',
+            network: BtcNetwork.liquid,
+            destination: 'lq1',
+          ),
         };
 
     for (final MapEntry(key: name, value: call) in calls.entries) {

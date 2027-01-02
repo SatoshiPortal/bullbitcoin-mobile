@@ -25,7 +25,11 @@ void main() {
       test('parses $address', () async {
         final result = await Satoshifier.parse(address);
         expect(result, isA<BitcoinAddress>());
-        expect((result as BitcoinAddress).address, address);
+        // Bech32 reads the same in either case and comes back lowercase.
+        final canonical = address == TestValue.mainnetBech32Uppercase
+            ? TestValue.mainnetBech32
+            : address;
+        expect((result as BitcoinAddress).address, canonical);
         if (mainnetAddresses.contains(address)) {
           expect((result).network, Network.bitcoinMainnet);
         } else if (testnetAddresses.contains(address)) {

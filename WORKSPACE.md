@@ -59,6 +59,7 @@ flowchart TD
   pkg_bull_exchange --> pkg_address_view
   pkg_bull_exchange --> pkg_coins
   pkg_bull_exchange --> pkg_fees_feature
+  pkg_bull_exchange --> pkg_silent
   pkg_bull_exchange --> pkg_transactions
   pkg_bull_recoverbull --> pkg_backup_metadata
   pkg_coins --> pkg_address_view

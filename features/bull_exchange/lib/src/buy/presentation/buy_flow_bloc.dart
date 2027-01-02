@@ -25,7 +25,11 @@ typedef BuyWalletServices = ({
   PayjoinPolicyAccess payjoinPolicy,
   Future<void> Function(String walletId) pollWallet,
   Future<void> Function(List<Order> orders) labelOrders,
-  Future<String?> Function(String raw) validateBitcoinAddress,
+  Future<Result<Destination, Failure>> Function(
+    String raw, {
+    required bool isTestnet,
+  })
+  validateDestination,
 });
 
 /// The calls of the buy flow, bound to one session.
@@ -88,6 +92,34 @@ BuyFlowCalls buyFlowCallsOf(
     ReadMalformed(:final reason) => ReadMalformed(reason),
   };
 
+  /// [answer], refused when the payout's Lightning address cannot receive the
+  /// created order's amount. The order is then left unconfirmed, as by Back.
+  Future<OrderCreateAnswered<BuyRequest, BuyOrder>> payableAtAddress(
+    BuyRequest request,
+    OrderCreateAnswered<BuyRequest, BuyOrder> answer,
+  ) async {
+    if (request.destination case DestinationAddress(
+      rail: BtcNetwork.lightning,
+      :final address,
+    )) {
+      if (answer.answer case GateAdmitted(result: WriteDone(:final value))) {
+        final payable = await orders.canReceiveAtLightningAddress(
+          address,
+          orderId: value.orderId,
+        );
+        if (payable case Ok(value: false)) {
+          return OrderCreateAnswered(
+            answer.attempt,
+            const GateAdmitted(
+              WriteRefused(ExchangeRefusal(lightningAddressRefused: true)),
+            ),
+          );
+        }
+      }
+    }
+    return answer;
+  }
+
   Future<List<BuyPayoutWallet>?> wallets() async {
     final choices = await listExchangePayoutWallets(
       services.payouts,
@@ -144,11 +176,10 @@ BuyFlowCalls buyFlowCallsOf(
           ? const Err(BuyReceiveAddressUnavailable())
           : Ok(DestinationAppWallet(option.walletId, option.rail, address));
     },
-    validateAddress: (text) async =>
-        switch (await services.validateBitcoinAddress(text)) {
-          final address? => Ok(DestinationAddress(BtcNetwork.bitcoin, address)),
-          null => const Err(BuyAddressInvalid()),
-        },
+    validateAddress: (text) => services.validateDestination(
+      text,
+      isTestnet: session.environment != ExchangeEnvironment.mainnet,
+    ),
     create: (effect) async {
       BuyPayjoinReceiver? receiver;
       final answer = await runOrderCreate<BuyRequest, BuyOrder>(
@@ -171,13 +202,15 @@ BuyFlowCalls buyFlowCallsOf(
             orderAmount: request.orderAmount,
             currency: request.currency,
             network: request.network,
-            isOwner: true,
+            isOwner: request.payee.isUser,
+            ownerFullName: request.payee.fullName,
+            toInvoice: request.destination is DestinationInvoice,
             payjoinBip21: receiver?.bip21,
           );
         },
       );
       final attached = receiver;
-      if (attached == null) return answer;
+      if (attached == null) return payableAtAddress(effect.request, answer);
       switch (answer.answer) {
         case GateAdmitted(result: WriteDone(:final value)):
           bip21ByOrder[value.orderId] = attached.bip21;
@@ -256,11 +289,12 @@ class BuyFlowBloc extends Bloc<BuyFlowEvent, BuyFlowState> {
     required BuyFlowCalls Function(ExchangeSession session) calls,
     required ExchangeSession? session,
     required Stream<ExchangeAccess> accessChanges,
+    BuyPayment? payment,
     Duration refreshRetryAfter = const Duration(seconds: 5),
   }) : this._(
          session == null ? null : calls(session),
          accessChanges,
-         buyFlowStart(session),
+         buyFlowStart(session, payment: payment),
          refreshRetryAfter,
        );
 

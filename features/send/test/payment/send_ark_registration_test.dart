@@ -49,6 +49,8 @@ void main() {
       selectBalanceSat: (_, _) => 0,
       payment: () => throw StateError('Unexpected Bitcoin payment setup'),
       openCoins: (_, _) {},
+      watchBalances: (_) => const [],
+      openBalancePayment: (_, _) {},
       orderUnderReview: (_) => const SizedBox.shrink(),
       arkAccounts: () => accounts,
     );

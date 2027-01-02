@@ -31,6 +31,7 @@ void main() {
     withdrawInstantly: (_, orderId) => calls.add('withdraw $orderId'),
     showReceipt: (_, order) => calls.add('receipt ${order.orderId}'),
     claimVoucher: (_, order) async => calls.add('claim ${order.orderId}'),
+    changePayout: (_, order) async => calls.add('change ${order.orderId}'),
     reviewOrder: (_, order) async => calls.add('review ${order.orderId}'),
     askAboutOrder: (_, draft) => calls.add('ask $draft'),
     accelerateWalletTransaction: (_, _) {},
@@ -109,6 +110,74 @@ void main() {
     expect(await kind(open), TransactionDetailsActionKind.claim);
     expect(await kind(voucher(_now)), isNull);
     expect(await kind(open.copyWith(lnUrl: null)), isNull);
+  });
+
+  testWidgets('bought bitcoin can go elsewhere once Lightning did not work', (
+    tester,
+  ) async {
+    BuyOrder lightning(OrderPayoutStatus payout, {bool? updatable = true}) =>
+        buyOrder(payout: payout, method: OrderPaymentMethod.lnUrl).copyWith(
+          lnUrl: 'LNURL1',
+          lightningVoucherExpiresAt: _now,
+          isPPBitcoinOutUpdatable: updatable,
+        );
+    Future<TransactionDetailsActionKind?> kind(
+      Order order,
+      ExchangeOrderStage stage,
+    ) async => (await action(tester, order, stage))?.kind;
+    const claim = ExchangeOrderStage.awaitingClaim;
+    const failed = ExchangeOrderStage.payoutFailed;
+    final expired = lightning(OrderPayoutStatus.awaitingClaim);
+    final broken = lightning(OrderPayoutStatus.failed);
+
+    expect(
+      await kind(expired, claim),
+      TransactionDetailsActionKind.payoutDestination,
+    );
+    expect(
+      await kind(broken, failed),
+      TransactionDetailsActionKind.payoutDestination,
+    );
+    // A payment that fails stays in progress on the exchange.
+    final stuck = lightning(OrderPayoutStatus.inProgress);
+    const sending = ExchangeOrderStage.sendingLightning;
+    expect(
+      await kind(stuck, sending),
+      TransactionDetailsActionKind.payoutDestination,
+    );
+    expect(
+      await kind(
+        lightning(OrderPayoutStatus.inProgress, updatable: false),
+        sending,
+      ),
+      isNull,
+    );
+    // Its own page offers it while the code works.
+    expect(
+      await kind(
+        expired.copyWith(
+          lightningVoucherExpiresAt: _now.add(const Duration(days: 1)),
+        ),
+        claim,
+      ),
+      TransactionDetailsActionKind.claim,
+    );
+    for (final updatable in [false, null]) {
+      expect(
+        await kind(
+          lightning(OrderPayoutStatus.failed, updatable: updatable),
+          failed,
+        ),
+        isNull,
+      );
+    }
+    expect(
+      await kind(
+        broken.copyWith(payoutMethod: OrderPaymentMethod.bitcoin),
+        failed,
+      ),
+      isNull,
+    );
   });
 
   testWidgets('only a SINPE Móvil payment in colones has a receipt', (

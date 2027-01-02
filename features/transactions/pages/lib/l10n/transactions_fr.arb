@@ -424,5 +424,9 @@
   "paymentOrderCancelBuyMessage": "Vous n’avez pas été débité. Cette action est irréversible.",
   "paymentOrderCancelPayinMessage": "N’annulez pas si vous avez déjà envoyé le bitcoin. Cette action est irréversible.",
   "paymentOrderClaim": "Réclamer",
-  "paymentOrderVoucherExpiredDetails": "Le code pour réclamer votre bitcoin a expiré. Contactez-nous au sujet de cette commande."
+  "paymentOrderVoucherExpiredDetails": "Le code pour réclamer votre bitcoin a expiré. Contactez-nous au sujet de cette commande.",
+  "paymentOrderPayoutDestination": "Entrer la destination du paiement",
+  "paymentOrderVoucherExpiredChange": "Le code pour réclamer votre bitcoin a expiré. Entrez une destination du paiement pour le recevoir.",
+  "paymentOrderLightningPayoutFailedChange": "Vous avez acheté du bitcoin, mais il n’a pas pu être envoyé par Lightning. Entrez une destination du paiement pour le recevoir.",
+  "paymentOrderLightningNotSentChange": "Vos bitcoins n’ont pas encore été envoyés sur Lightning. Vous pouvez entrer une autre destination du paiement."
 }

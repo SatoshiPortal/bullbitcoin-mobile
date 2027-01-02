@@ -595,10 +595,6 @@
   "@buyInputKycMessage": {
     "description": "KYC pending info card message"
   },
-  "buyBitcoinAddressHint": "BC1QYL7J673H...6Y6ALV70M0",
-  "@buyBitcoinAddressHint": {
-    "description": "Placeholder hint for bitcoin address input"
-  },
   "dcaConfirmNetworkLightning": "Luz",
   "@dcaConfirmNetworkLightning": {
     "description": "Lightning network label"
@@ -696,10 +692,6 @@
   "dcaConfirmFrequencyWeekly": "Semanal",
   "@dcaConfirmFrequencyWeekly": {
     "description": "Weekly frequency label"
-  },
-  "buyEnterBitcoinAddress": "Digite o endereço bitcoin",
-  "@buyEnterBitcoinAddress": {
-    "description": "Label for bitcoin address input field"
   },
   "dcaUseDefaultLightningAddress": "Use o meu endereço de Lightning padrão.",
   "@dcaUseDefaultLightningAddress": {
