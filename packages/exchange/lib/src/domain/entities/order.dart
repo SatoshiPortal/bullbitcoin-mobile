@@ -632,6 +632,27 @@ sealed class Order with _$Order {
   /// than an external recipient.
   bool get isBalancePayout => payoutMethod.isBalance;
 
+  /// Whether bitcoin bought over Lightning and not paid out yet can go
+  /// somewhere else. A payment that could not be tried stays in progress: the
+  /// exchange then says it can be changed, never while one is on its way.
+  bool get canChangePayout => switch (this) {
+    BuyOrder(
+      isPPBitcoinOutUpdatable: true,
+      :final payoutMethod,
+      :final payoutStatus,
+    ) =>
+      switch (payoutMethod) {
+            OrderPaymentMethod.lnAddress ||
+            OrderPaymentMethod.lnInvoice ||
+            OrderPaymentMethod.lnUrl => true,
+            _ => false,
+          } &&
+          (payoutStatus == OrderPayoutStatus.awaitingClaim ||
+              payoutStatus == OrderPayoutStatus.inProgress ||
+              payoutStatus == OrderPayoutStatus.failed),
+    _ => false,
+  };
+
   bool isCompleted() => orderStatus == OrderStatus.completed;
   bool isProcessing() => orderStatus == OrderStatus.inProgress;
   bool isCancelled() => orderStatus == OrderStatus.canceled;

@@ -127,6 +127,18 @@ abstract interface class ExchangeOrders {
   Future<ExchangeWrite<Order>> cancelOrder(String orderId);
   @useResult
   Future<ExchangeWrite<BuyOrder>> accelerateBuyOrder(String orderId);
+
+  /// Pays a bought order's bitcoin to another destination. On Lightning,
+  /// [destination] is an invoice when [isInvoice]. [ownerName] is whose wallet
+  /// it is, null for the user's own.
+  @useResult
+  Future<ExchangeWrite<BuyOrder>> changeBuyPayout(
+    String orderId, {
+    required BtcNetwork network,
+    required String destination,
+    bool isInvoice = false,
+    String? ownerName,
+  });
   @useResult
   Future<Result<Order, ExchangeFailure>> getOrder(String orderId);
 

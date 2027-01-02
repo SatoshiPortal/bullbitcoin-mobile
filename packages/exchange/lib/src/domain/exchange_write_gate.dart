@@ -11,6 +11,7 @@ enum FinancialWriteKind {
   orderCancel,
   payin,
   accelerate,
+  payoutChange,
   dcaCreate,
   limitOrderCreate,
   limitOrderCancel,

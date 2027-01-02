@@ -1388,6 +1388,39 @@ void main() {
       expect(_params(http), {'orderId': 'order-1'});
     });
 
+    test(
+      'changeBuyPayout pays an invoice, or an address of its owner',
+      () async {
+        final http = FakeBbxHttp(body: {'result': orderJsonFixture()});
+        final _ = await _repository(http).changeBuyPayout(
+          'order-1',
+          network: BtcNetwork.lightning,
+          destination: 'lnbc1',
+          isInvoice: true,
+        );
+        expect(_params(http), {
+          'orderId': 'order-1',
+          'network': 'lightning',
+          'isOwner': true,
+          'invoice': 'lnbc1',
+        });
+        final other = FakeBbxHttp(body: {'result': orderJsonFixture()});
+        final _ = await _repository(other).changeBuyPayout(
+          'order-1',
+          network: BtcNetwork.bitcoin,
+          destination: 'bc1q',
+          ownerName: 'Ana Mora',
+        );
+        expect(_params(other), {
+          'orderId': 'order-1',
+          'network': 'bitcoin',
+          'isOwner': false,
+          'address': 'bc1q',
+          'ownerFullName': 'Ana Mora',
+        });
+      },
+    );
+
     test('another order type is an unknown outcome, not a failure', () async {
       final http = FakeBbxHttp(body: {'result': orderJsonFixture()});
       expect(
@@ -1402,6 +1435,11 @@ void main() {
           'confirmWithdrawOrder': (r) => r.confirmWithdrawOrder('o'),
           'accelerateBuyOrder': (r) => r.accelerateBuyOrder('o'),
           'cancelOrder': (r) => r.cancelOrder('o'),
+          'changeBuyPayout': (r) => r.changeBuyPayout(
+            'o',
+            network: BtcNetwork.liquid,
+            destination: 'lq1',
+          ),
         };
 
     for (final MapEntry(key: name, value: call) in calls.entries) {

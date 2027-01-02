@@ -250,6 +250,25 @@ final class BbxApiOrderRepository implements ExchangeOrders {
       );
 
   @override
+  Future<ExchangeWrite<BuyOrder>> changeBuyPayout(
+    String orderId, {
+    required BtcNetwork network,
+    required String destination,
+    bool isInvoice = false,
+    String? ownerName,
+  }) => _orderWrite<BuyOrder>(
+    'changeBuyPayout',
+    (api) => api.orders.updateBitcoinPayoutMethod(
+      orderId: orderId,
+      network: BtcNetworkWire.orderNetwork(network),
+      isOwner: ownerName == null,
+      address: isInvoice ? null : destination,
+      invoice: isInvoice ? destination : null,
+      ownerFullName: ownerName,
+    ),
+  );
+
+  @override
   Future<ExchangeWrite<BuyOrder>> placeBuyOrder({
     required String toAddress,
     required OrderAmount orderAmount,

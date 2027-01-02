@@ -1793,5 +1793,21 @@
   "paymentOrderVoucherExpiredDetails": "The code to claim your bitcoin has expired. Ask us about this order.",
   "@paymentOrderVoucherExpiredDetails": {
     "description": "Under Awaiting claim, once the Lightning voucher expired"
+  },
+  "paymentOrderPayoutDestination": "Enter payout destination",
+  "@paymentOrderPayoutDestination": {
+    "description": "Button: send bought bitcoin somewhere else"
+  },
+  "paymentOrderVoucherExpiredChange": "The code to claim your bitcoin has expired. Enter a payout destination to receive it.",
+  "@paymentOrderVoucherExpiredChange": {
+    "description": "Under Awaiting claim, once the voucher expired and the bitcoin can go elsewhere"
+  },
+  "paymentOrderLightningPayoutFailedChange": "You bought bitcoin, but it couldn’t be sent over Lightning. Enter a payout destination to receive it.",
+  "@paymentOrderLightningPayoutFailedChange": {
+    "description": "Under Payout failed for a Lightning payout that can go elsewhere"
+  },
+  "paymentOrderLightningNotSentChange": "Your bitcoin hasn’t been sent over Lightning yet. You can enter another payout destination.",
+  "@paymentOrderLightningNotSentChange": {
+    "description": "Under You bought bitcoin, for a Lightning payout that did not go through and can go elsewhere"
   }
 }

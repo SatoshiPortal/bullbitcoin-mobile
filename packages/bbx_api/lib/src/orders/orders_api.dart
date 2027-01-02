@@ -277,6 +277,34 @@ final class OrdersApi {
     String orderId,
   ) => _orderCall('unbatchAndExpressOrder', {'orderId': orderId});
 
+  /// Pays the bought bitcoin of [orderId] to another destination on [network]:
+  /// an [address], or on Lightning an [invoice] instead.
+  ///
+  /// [ownerFullName] names whose wallet it is when [isOwner] is false.
+  Future<Result<OrderSummary, BbxFailure>> updateBitcoinPayoutMethod({
+    required String orderId,
+    required String network,
+    required bool isOwner,
+    String? address,
+    String? invoice,
+    String? ownerFullName,
+  }) async {
+    if ((address == null) == (invoice == null)) {
+      throw ArgumentError(
+        'updateBitcoinPayoutMethod takes an address or an invoice, never both '
+        'and never neither',
+      );
+    }
+    return _orderCall('updateBitcoinPayoutMethod', {
+      'orderId': orderId,
+      'network': network,
+      'isOwner': isOwner,
+      'address': ?address,
+      'invoice': ?invoice,
+      'ownerFullName': ?ownerFullName,
+    });
+  }
+
   Future<Result<OrderSummary, BbxFailure>> _createOrder(
     String method,
     Map<String, Object?> params,

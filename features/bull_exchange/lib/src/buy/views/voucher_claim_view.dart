@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:address_view/address_view.dart' show AddressViewer;
 import 'package:bull_exchange/src/exchange_l10n.dart';
+import 'package:bull_exchange/src/payout_change/payout_change_router.dart';
 import 'package:bull_exchange/src/widgets/exchange_bitcoin_hero.dart';
 import 'package:bull_ui/bull_ui.dart';
 import 'package:exchange/exchange.dart';
@@ -22,6 +23,12 @@ class VoucherClaimView extends StatelessWidget {
   const VoucherClaimView({super.key, required this.order});
 
   final BuyOrder order;
+
+  /// The code no longer pays once the bitcoin goes elsewhere.
+  Future<void> _changePayout(BuildContext context) async {
+    final changed = await PayoutChangeNavigation.open(context, order.orderId);
+    if (changed && context.mounted) Navigator.of(context).pop();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -70,10 +77,18 @@ class VoucherClaimView extends StatelessWidget {
         ],
       ),
       footer: BullActionStack(
+        primaryLast: true,
         primary: BullStackAction(
           label: context.loc.buyClaimCopy,
           onPressed: copy,
         ),
+        secondary: [
+          if (order.canChangePayout)
+            BullStackAction(
+              label: context.loc.payoutChangeOther,
+              onPressed: () => unawaited(_changePayout(context)),
+            ),
+        ],
       ),
     );
   }

@@ -6,12 +6,14 @@ import 'package:bull_exchange/src/buy/buy_router.dart';
 import 'package:bull_exchange/src/exchange_bitcoin_units.dart';
 import 'package:bull_exchange/src/exchange_payout_wallets.dart';
 import 'package:bull_exchange/src/exchange_purchase_routes.dart';
+import 'package:bull_exchange/src/payout_change/mount_payout_change.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 /// The buy flow's route and the accelerate route, over the host.
 List<RouteBase> mountBuy(ExchangePurchaseHost host) => [
+  mountPayoutChange(host),
   GoRoute(
     name: BuyRoute.buy.name,
     path: BuyRoute.buy.path,

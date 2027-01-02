@@ -3968,5 +3968,55 @@
   "buyOwnerFullName": "Recipient's full name",
   "@buyOwnerFullName": {
     "description": "Buy: the first and last name of the person the address belongs to"
+  },
+  "payoutChangeTitle": "Enter payout destination",
+  "@payoutChangeTitle": {
+    "description": "Title of the page that sends bought bitcoin to another destination"
+  },
+  "payoutChangeOther": "Send it somewhere else",
+  "@payoutChangeOther": {
+    "description": "Button on the voucher page: send the bitcoin somewhere else instead"
+  },
+  "payoutChangeInvoiceAmount": "This invoice must be for {amount}, or have no amount.",
+  "@payoutChangeInvoiceAmount": {
+    "description": "The invoice asks for another amount than the order pays",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payoutChangeConfirmTitle": "Send your bitcoin?",
+  "@payoutChangeConfirmTitle": {
+    "description": "Asked before the bitcoin goes to the new destination"
+  },
+  "payoutChangeConfirmMessage": "{amount} will be sent to {destination}. This can’t be undone.",
+  "@payoutChangeConfirmMessage": {
+    "description": "Asked before the bitcoin goes to the new destination",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "payoutChangeConfirm": "Send",
+  "@payoutChangeConfirm": {
+    "description": "Button: send the bitcoin to the new destination"
+  },
+  "payoutChangeUnavailable": "The payout destination of this order can no longer be changed.",
+  "@payoutChangeUnavailable": {
+    "description": "The order was claimed or paid out already"
+  },
+  "payoutChangeConfirmInvoice": "{amount} will be sent to this Lightning invoice. This can’t be undone.",
+  "@payoutChangeConfirmInvoice": {
+    "description": "Asked before the bitcoin goes to a Lightning invoice, which the page shows whole",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

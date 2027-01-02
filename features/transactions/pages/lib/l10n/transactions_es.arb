@@ -424,5 +424,9 @@
   "paymentOrderCancelBuyMessage": "No se te ha cobrado. Esto no se puede deshacer.",
   "paymentOrderCancelPayinMessage": "No canceles si ya enviaste el bitcoin. Esto no se puede deshacer.",
   "paymentOrderClaim": "Reclamar",
-  "paymentOrderVoucherExpiredDetails": "El código para reclamar tu bitcoin venció. Pregúntanos por esta orden."
+  "paymentOrderVoucherExpiredDetails": "El código para reclamar tu bitcoin venció. Pregúntanos por esta orden.",
+  "paymentOrderPayoutDestination": "Ingresar destino del pago",
+  "paymentOrderVoucherExpiredChange": "El código para reclamar tu bitcoin venció. Ingresa un destino del pago para recibirlo.",
+  "paymentOrderLightningPayoutFailedChange": "Compraste bitcoin, pero no se pudo enviar por Lightning. Ingresa un destino del pago para recibirlo.",
+  "paymentOrderLightningNotSentChange": "Tu bitcoin aún no se ha enviado por Lightning. Puedes ingresar otro destino del pago."
 }

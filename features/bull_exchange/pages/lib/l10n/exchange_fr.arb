@@ -941,5 +941,13 @@
   "buyInvoiceAmountDiffers": "Cette facture demande un montant différent de celui de cette commande. Revenez en arrière et utilisez une autre facture.",
   "buyLightningAddressRefused": "Cette adresse Lightning ne peut pas recevoir ce montant pour le moment. Vérifiez l’adresse ou utilisez-en une autre.",
   "buyOwnWallet": "C’est mon propre portefeuille",
-  "buyOwnerFullName": "Nom complet du destinataire"
+  "buyOwnerFullName": "Nom complet du destinataire",
+  "payoutChangeTitle": "Entrez la destination du paiement",
+  "payoutChangeOther": "L’envoyer ailleurs",
+  "payoutChangeInvoiceAmount": "Cette facture doit être de {amount}, ou sans montant.",
+  "payoutChangeConfirmTitle": "Envoyer votre bitcoin ?",
+  "payoutChangeConfirmMessage": "{amount} seront envoyés à {destination}. Cette action est irréversible.",
+  "payoutChangeConfirm": "Envoyer",
+  "payoutChangeUnavailable": "La destination du paiement de cette commande ne peut plus être modifiée.",
+  "payoutChangeConfirmInvoice": "{amount} seront envoyés à cette facture Lightning. Cette action est irréversible."
 }

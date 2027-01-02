@@ -202,6 +202,7 @@ class _MockActions {
     withdrawInstantly: (_, _) {},
     showReceipt: (_, _) {},
     claimVoucher: (_, _) async => claims++,
+    changePayout: (_, _) async {},
     reviewOrder: (_, _) async {},
     shareIdentifier: shareIdentifier,
     accelerateWalletTransaction: (_, _) {},

@@ -372,6 +372,7 @@ enum TransactionDetailsActionKind {
   reviewOrder,
   viewInvoice,
   claim,
+  payoutDestination,
   cancelOrder,
   askAboutOrder;
 
@@ -402,6 +403,7 @@ enum TransactionDetailsActionKind {
       reviewOrder => loc.paymentOrderReview,
       viewInvoice => loc.paymentOrderViewInvoice,
       claim => loc.paymentOrderClaim,
+      payoutDestination => loc.paymentOrderPayoutDestination,
       cancelOrder => loc.paymentOrderCancel,
       askAboutOrder => loc.txDetailsAskAboutOrder,
     };

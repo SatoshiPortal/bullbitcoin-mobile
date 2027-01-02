@@ -14,6 +14,8 @@ export 'src/pay/pay_router.dart' show PayRoute;
 export 'src/pay/widgets/sinpe_receipt_view.dart' show openSinpeReceipt;
 export 'src/buy/views/voucher_claim_view.dart' show openVoucherClaim;
 export 'src/payin/exchange_payin_host.dart' show ExchangePayinHost;
+export 'src/payout_change/payout_change_router.dart'
+    show PayoutChangeNavigation;
 export 'src/reopen/reopen_router.dart' show ReopenOrderNavigation;
 export 'src/sell/sell_router.dart' show SellRoute;
 export 'src/dashboard/exchange_home_view.dart' show ExchangeDashboardState;

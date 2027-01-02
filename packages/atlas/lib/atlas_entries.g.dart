@@ -8,7 +8,7 @@ import 'package:atlas/atlas_entry.dart';
 
 /// SHA-256 of `packages/atlas/manifest.yaml` when this registry was generated.
 const String atlasGeneratedFrom =
-    'f39f2518f457694592ea3391e0eaea3b60338d0c57b33b3387e9990215403e8c';
+    'b5209ecb8813e82150c8b5b0ada5fa19d522d545d8d26a34dd2610bc4938c504';
 
 /// Every entry of `packages/atlas/manifest.yaml`, in manifest order.
 const List<AtlasEntry> atlasEntries = <AtlasEntry>[
@@ -1035,7 +1035,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'buy',
     path: '/buy',
-    source: 'features/bull_exchange/lib/src/buy/mount_buy.dart:15',
+    source: 'features/bull_exchange/lib/src/buy/mount_buy.dart:17',
     status: 'covered',
     note: 'The preview uses fixture balances, payout wallets and a quote; it does not create an Exchange order.',
   ),
@@ -1046,7 +1046,7 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     kind: 'route',
     name: 'buyAccelerate',
     path: '/buy/:orderId/accelerate',
-    source: 'features/bull_exchange/lib/src/buy/mount_buy.dart:46',
+    source: 'features/bull_exchange/lib/src/buy/mount_buy.dart:48',
     status: 'covered',
   ),
   AtlasEntry(
@@ -1157,6 +1157,17 @@ const List<AtlasEntry> atlasEntries = <AtlasEntry>[
     source: 'features/bull_exchange/lib/src/pay/mount_pay.dart:11',
     status: 'covered',
     note: 'The preview uses fixture recipients and quote data; it does not create an Exchange order.',
+  ),
+  AtlasEntry(
+    id: 'exchange-payout-destination',
+    flow: 'exchange',
+    title: 'Enter payout destination',
+    kind: 'route',
+    name: 'payoutChange',
+    path: '/payout-destination/:orderId',
+    source: 'features/bull_exchange/lib/src/payout_change/mount_payout_change.dart:13',
+    status: 'placeholder',
+    note: 'Sends the bitcoin of a bought Lightning order somewhere else; it needs an order the exchange lets change.',
   ),
   AtlasEntry(
     id: 'exchange-reopen-order',

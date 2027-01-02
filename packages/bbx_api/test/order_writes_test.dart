@@ -413,6 +413,46 @@ void main() {
     }
   });
 
+  group('updateBitcoinPayoutMethod', () {
+    test('sends an address with whose wallet it is', () async {
+      final order = valueOf(
+        await orders.updateBitcoinPayoutMethod(
+          orderId: 'o-1',
+          network: 'liquid',
+          address: 'lq1',
+          isOwner: false,
+          ownerFullName: 'Ana Mora',
+        ),
+      );
+      expect(
+        _sent(http),
+        _rpc('updateBitcoinPayoutMethod', {
+          'orderId': 'o-1',
+          'network': 'liquid',
+          'isOwner': false,
+          'address': 'lq1',
+          'ownerFullName': 'Ana Mora',
+        }),
+      );
+      expect(order.orderId, 'o-1');
+    });
+
+    test('takes an address or an invoice, never both or neither', () {
+      for (final value in [null, 'x']) {
+        expect(
+          () => orders.updateBitcoinPayoutMethod(
+            orderId: 'o-1',
+            network: 'lightning',
+            isOwner: true,
+            address: value,
+            invoice: value,
+          ),
+          throwsArgumentError,
+        );
+      }
+    });
+  });
+
   group('order rejections', () {
     Future<Result<OrderSummary, BbxFailure>> sell() => orders.sellToBalance(
       fiatCurrency: 'CAD',
