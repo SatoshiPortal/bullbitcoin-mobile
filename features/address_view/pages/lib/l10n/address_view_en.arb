@@ -122,5 +122,9 @@
   "detailsShare": "Share",
   "@detailsShare": {
     "description": "Address sheet action"
+  },
+  "destinationLightningInvoice": "Lightning invoice",
+  "@destinationLightningInvoice": {
+    "description": "Kind of destination: a Lightning invoice"
   }
 }

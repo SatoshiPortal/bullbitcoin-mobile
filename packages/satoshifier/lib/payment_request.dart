@@ -26,6 +26,9 @@ sealed class PaymentRequest with _$PaymentRequest {
   const factory PaymentRequest.bolt11({
     required String invoice,
     required int amountSat,
+
+    /// The amount as encoded: [amountSat] rounds a fraction of a sat up.
+    @Default(0) int msats,
     required String paymentHash,
     @Default('') String description,
     required int expiresAt,
@@ -94,6 +97,7 @@ sealed class PaymentRequest with _$PaymentRequest {
         return PaymentRequest.bolt11(
           invoice: bolt11.invoice,
           amountSat: bolt11.sats,
+          msats: bolt11.msats,
           paymentHash: bolt11.paymentHash,
           description: bolt11.description,
           expiresAt: bolt11.expiresAt,

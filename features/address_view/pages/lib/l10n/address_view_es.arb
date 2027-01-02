@@ -26,5 +26,6 @@
   "destinationAmountFromQr": "{type} · {amount} sats del QR",
   "sendTo": "A",
   "copyDialogButton": "Copiar",
-  "detailsShare": "Compartir"
+  "detailsShare": "Compartir",
+  "destinationLightningInvoice": "Factura Lightning"
 }

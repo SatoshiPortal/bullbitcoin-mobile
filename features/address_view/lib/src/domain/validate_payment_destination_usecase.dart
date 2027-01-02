@@ -1,13 +1,12 @@
-import 'package:primitives/primitives.dart' show BitcoinNetwork;
-import 'package:satoshifier/payment_request.dart';
+import 'package:satoshifier/satoshifier.dart';
 
 import 'payment_destination.dart';
 
-/// Adapts the legacy parser to the destination capabilities of a form.
+/// Narrows what Satoshifier reads to the destination capabilities of a form.
 final class ValidatePaymentDestinationUsecase {
-  final Future<PaymentRequest> Function(String) _parse;
+  final Future<Satoshifier> Function(String) _parse;
 
-  const ValidatePaymentDestinationUsecase({this._parse = PaymentRequest.parse});
+  const ValidatePaymentDestinationUsecase({this._parse = Satoshifier.parse});
 
   Future<PaymentDestination?> execute(
     String raw, {
@@ -16,32 +15,57 @@ final class ValidatePaymentDestinationUsecase {
   }) async {
     if (raw.trim().isEmpty) return null;
     try {
-      final request = await _parse(raw);
-      final destination = switch (request) {
-        BitcoinPaymentRequest(:final address) => PaymentDestination(
+      final parsed = await _parse(raw);
+      final payment = parsed is Bip21 ? await parsed.payable() : parsed;
+      final destination = switch (payment) {
+        BitcoinAddress(:final address, :final network) => PaymentDestination(
           raw: raw,
           address: address,
           type: PaymentDestinationType.bitcoin,
+          isTestnet: network.isTestnet,
         ),
-        LiquidPaymentRequest(:final address) => PaymentDestination(
+        LiquidAddress(:final address, :final network) => PaymentDestination(
           raw: raw,
           address: address,
           type: PaymentDestinationType.liquid,
+          isTestnet: network.isTestnet,
         ),
-        LnAddressPaymentRequest(:final address) => PaymentDestination(
+        Lnurl(:final address) => PaymentDestination(
           raw: raw,
           address: address,
           type: PaymentDestinationType.lightningAddress,
           isLnurl: !address.contains('@'),
         ),
-        Bip21PaymentRequest(:final address, :final network, :final amountSat) =>
+        Bolt11(
+          :final invoice,
+          :final sats,
+          :final msats,
+          :final expiresAt,
+          :final isTestnet,
+        ) =>
+          PaymentDestination(
+            raw: raw,
+            address: invoice,
+            type: PaymentDestinationType.lightningInvoice,
+            // An invoice without an amount decodes to zero.
+            amountSat: sats == 0 ? null : sats,
+            isTestnet: isTestnet,
+            hasFraction: msats % 1000 != 0,
+            expiresAt: DateTime.fromMillisecondsSinceEpoch(
+              expiresAt * 1000,
+              isUtc: true,
+            ),
+          ),
+        Bip21(:final address?, :final network?, :final sats) =>
           PaymentDestination(
             raw: raw,
             address: address,
-            type: network is BitcoinNetwork
+            type: network.isBitcoin
                 ? PaymentDestinationType.bitcoin
                 : PaymentDestinationType.liquid,
-            amountSat: amountSat,
+            // A link without an amount reads as zero.
+            amountSat: sats == 0 ? null : sats,
+            isTestnet: network.isTestnet,
           ),
         _ => null,
       };
