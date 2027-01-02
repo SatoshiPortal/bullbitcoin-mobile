@@ -4,10 +4,8 @@ import 'package:satoshifier/satoshifier.dart';
 class LnurlParser {
   static Future<Satoshifier> parse(String input) async {
     try {
-      final normalized = input.trim().replaceFirst(
-        RegExp(r'^lightning:', caseSensitive: false),
-        '',
-      );
+      final normalized = Utils.withoutLightningScheme(input.trim())
+          .replaceFirst('%40', '@');
       final isEmail = normalized.contains('@');
       final isPrefixed = normalized.toLowerCase().startsWith('lnurl');
 

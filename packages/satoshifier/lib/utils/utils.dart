@@ -1,7 +1,8 @@
 import 'package:primitives/primitives.dart' as primitives show msatsToSats;
 
 class Utils {
-  /// A BTC amount: digits, optionally a fraction of at most eight digits.
+  /// A BTC amount: digits, optionally a fraction of at most eight digits. BIP
+  /// 321 lets either side of the point be empty, as in `.5` and `1.`.
   ///
   /// Anchored and deliberately narrow. The previous implementation split on
   /// '.' and parsed each part on its own, which accepted several inputs it
@@ -12,8 +13,8 @@ class Utils {
   ///    rejected `sats < 0`, so the flipped positive value passed;
   ///  - a fraction longer than eight digits was truncated, so a request for
   ///    1.999999999 BTC was paid as 1.99999999 BTC — silently less than asked;
-  ///  - '+5' and '1.' parsed, the latter padding an empty fraction to zeros.
-  static final RegExp _btcAmount = RegExp(r'^[0-9]+(\.[0-9]{1,8})?$');
+  ///  - '+5' parsed.
+  static final RegExp _btcAmount = RegExp(r'^([0-9]+\.?|[0-9]*\.[0-9]{1,8})$');
 
   /// Whole BTC above this cannot exist, and multiplying it would overflow
   /// 64-bit arithmetic and could wrap into a value [_checkSatsBounds] accepts.
@@ -24,7 +25,7 @@ class Utils {
       throw FormatException('Invalid BTC amount format');
     }
     final parts = bitcoins.split('.');
-    final wholeBtc = int.parse(parts[0]);
+    final wholeBtc = int.parse('0${parts[0]}');
     if (wholeBtc > _maxWholeBtc) {
       throw FormatException('BTC amount above the supply cap');
     }
@@ -58,6 +59,17 @@ class Utils {
     if (sats < 0 || sats > twoPointOneQuadrillion) {
       throw FormatException('Invalid sats amount');
     }
+  }
+
+  /// [data] without the one `lightning:` scheme it may carry, in any case.
+  static String withoutLightningScheme(String data) =>
+      data.replaceFirst(RegExp('^lightning:', caseSensitive: false), '');
+
+  /// Normalizes untrusted payment metadata before it reaches presentation or
+  /// transaction labeling. Keep this boundary shared by all payment parsers.
+  static String sanitizePaymentLabel(String value) {
+    final clean = value.replaceAll(RegExp(r'[\x00-\x1F\x7F]'), '').trim();
+    return clean.length > 256 ? clean.substring(0, 256) : clean;
   }
 
   static String trimLastQuoteOrH(String string) {
