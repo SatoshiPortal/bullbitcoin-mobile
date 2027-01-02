@@ -1,5 +1,6 @@
 import 'package:preferences/preferences.dart';
 import 'package:satoshifier/payment_request.dart';
+import 'package:satoshifier/satoshifier.dart' show Utils;
 import 'package:bip21_uri/bip21_uri.dart';
 import 'package:bull_payjoin/bull_payjoin.dart' show PayjoinRegtestProfile;
 import 'package:primitives/primitives.dart' as primitives;
@@ -97,8 +98,8 @@ class DetectBitcoinStringUsecase {
         }
         try {
           final decoded = bip21.decode(input);
-          label = PaymentRequest.sanitizePaymentLabel(decoded.label ?? '');
-          message = PaymentRequest.sanitizePaymentLabel(decoded.message ?? '');
+          label = Utils.sanitizePaymentLabel(decoded.label ?? '');
+          message = Utils.sanitizePaymentLabel(decoded.message ?? '');
         } on String {
           throw const FormatException('Invalid payment URI');
         }

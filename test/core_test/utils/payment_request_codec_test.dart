@@ -42,7 +42,7 @@ void main() {
     );
     await expectLater(
       PaymentRequest.parse('bitcoin:$corrupted'),
-      throwsA('Invalid payment URI'),
+      throwsA('Invalid payment request'),
     );
   });
 

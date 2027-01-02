@@ -1,20 +1,10 @@
-import 'package:bip21_uri/bip21_uri.dart';
 import 'package:bull_logger/bull_logger.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:primitives/primitives.dart'
-    show
-        BitcoinNetwork,
-        ConvertAmount,
-        Err,
-        LiquidNetwork,
-        Network,
-        NetworkEnv,
-        Ok,
-        UnsupportedNetworkException,
-        msatsToSats;
-import 'package:rust_bindings/boltz.dart' as boltz;
-import 'package:sync/sync.dart'
-    show canonicalBitcoinPsbt, liquidAddressNetwork, parseBitcoinAddress;
+    show Network, NetworkEnv, UnsupportedNetworkException;
+
+import 'satoshifier.dart' hide Network;
+import 'satoshifier.dart' as sat show Network;
 
 part 'payment_request.freezed.dart';
 
@@ -68,275 +58,66 @@ sealed class PaymentRequest with _$PaymentRequest {
     PsbtPaymentRequest() => null,
   };
 
+  /// Reads [data] with [Satoshifier] and keeps what this type can express.
   static Future<PaymentRequest> parse(String data) async {
-    try {
-      final String trimmed = data.trim();
-
-      if (trimmed.toLowerCase().startsWith('bitcoin:') ||
-          trimmed.toLowerCase().startsWith('liquidnetwork:') ||
-          trimmed.toLowerCase().startsWith('liquidtestnet:')) {
-        final result = await _tryParseBip21(trimmed);
-        if (result != null) return result;
-        // A recognized payment URI must not be reclassified as another
-        // payment type when its address or parameters fail validation.
-        throw 'Invalid payment URI';
-      }
-
-      final re = RegExp(r'^lnurl[0-9a-z]+$', caseSensitive: false);
-      final m = re.firstMatch(trimmed);
-
-      if (m != null) {
-        final result = await _tryParseLnAddress(m.group(0)!);
-        if (result != null) return result;
-      }
-
-      final lnAddressRe = RegExp(
-        r'^[a-zA-Z0-9._%+\-]+(?:@|%40)[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$',
-      );
-      final lnAddressMatch = lnAddressRe.firstMatch(trimmed);
-
-      if (lnAddressMatch != null) {
-        final decoded = Uri.decodeComponent(lnAddressMatch.group(0)!);
-        final result = await _tryParseLnAddress(decoded);
-        if (result != null) return result;
-      }
-
-      if (trimmed.toLowerCase().startsWith('lnbc') ||
-          trimmed.toLowerCase().startsWith('lntb') ||
-          trimmed.toLowerCase().startsWith('lightning:')) {
-        if (trimmed.toLowerCase().startsWith('lightning:')) {
-          final withoutPrefix = trimmed.substring('lightning:'.length);
-          if (withoutPrefix.toLowerCase().startsWith('lnurl') ||
-              withoutPrefix.contains('@')) {
-            final result = await _tryParseLnAddress(withoutPrefix);
-            if (result != null) return result;
-          } else {
-            final result = await _tryParseBolt11(withoutPrefix.toLowerCase());
-            if (result != null) return result;
-          }
-        } else {
-          final result = await _tryParseBolt11(trimmed.toLowerCase());
-          if (result != null) return result;
-        }
-      }
-
-      if (trimmed.toLowerCase().startsWith('lnurl') || trimmed.contains('@')) {
-        final result = await _tryParseLnAddress(trimmed);
-        if (result != null) return result;
-      }
-
-      if (trimmed.startsWith('1') ||
-          trimmed.startsWith('3') ||
-          trimmed.toLowerCase().startsWith('bc1') ||
-          trimmed.startsWith('2') ||
-          trimmed.startsWith('m') ||
-          trimmed.startsWith('n') ||
-          trimmed.toLowerCase().startsWith('tb1')) {
-        final result = await _tryParseBitcoinAddress(trimmed);
-        if (result != null) return result;
-      }
-
-      final liquid = await _tryParseLiquidAddress(trimmed);
-      if (liquid != null) return liquid;
-
-      final psbt = await _tryParsePsbt(data);
-      if (psbt != null) return psbt;
-
-      throw 'Invalid payment request';
-    } catch (e) {
-      log.warning('Invalid payment request', error: e);
-      rethrow;
-    }
+    final request = _from(await Satoshifier.tryParse(data));
+    if (request != null) return request;
+    const failure = 'Invalid payment request';
+    log.warning(failure);
+    throw failure;
   }
 
-  static Future<PaymentRequest?> _tryParseBitcoinAddress(String data) async {
-    final bool tryTestnetFirst =
-        data.startsWith('2') ||
-        data.startsWith('m') ||
-        data.startsWith('n') ||
-        data.startsWith('tb1');
-
-    if (!tryTestnetFirst) {
-      if (parseBitcoinAddress(data, BitcoinNetwork.mainnet) case Ok(
-        :final value,
-      )) {
-        return PaymentRequest.bitcoin(address: value, isTestnet: false);
-      }
-    }
-
-    if (parseBitcoinAddress(data, BitcoinNetwork.testnet) case Ok(
-      :final value,
-    )) {
-      return PaymentRequest.bitcoin(address: value, isTestnet: true);
-    }
-
-    return null;
-  }
-
-  static Future<PaymentRequest?> _tryParseBip21(String data) async {
-    if (!data.startsWith('bitcoin:') &&
-        !data.startsWith('liquidnetwork:') &&
-        !data.startsWith('liquidtestnet:')) {
-      return null;
-    }
-
-    try {
-      final uri = bip21.decode(data);
-      final address = uri.address;
-      Network network;
-
-      if (uri.scheme == 'bitcoin') {
-        if (address.startsWith('1') ||
-            address.startsWith('3') ||
-            address.startsWith('bc1')) {
-          network = BitcoinNetwork.mainnet;
-          _requireBitcoinAddress(address, BitcoinNetwork.mainnet);
-        } else if (address.startsWith('2') ||
-            address.startsWith('m') ||
-            address.startsWith('n') ||
-            address.startsWith('tb1')) {
-          network = BitcoinNetwork.testnet;
-          _requireBitcoinAddress(address, BitcoinNetwork.testnet);
-        } else {
-          network = await _validateBitcoinAddress(address);
-        }
-      } else if (uri.scheme == 'liquidnetwork' || uri.scheme == 'liquid') {
-        network = LiquidNetwork.mainnet;
-        if (await liquidAddressNetwork(address)
-            case Ok(value: != LiquidNetwork.mainnet) || Err()) {
-          throw 'Invalid liquid mainnet address';
-        }
-      } else if (uri.scheme == 'liquidtestnet') {
-        network = LiquidNetwork.testnet;
-        if (await liquidAddressNetwork(address)
-            case Ok(value: != LiquidNetwork.testnet) || Err()) {
-          throw 'Invalid liquid testnet address';
-        }
-      } else {
-        throw 'unhandled network';
-      }
-
-      final amount = uri.amount;
-      // TODO: The following line is a workaround for the issue with spaces in the 'pj' field.
-      // It can be removed once PDK returns the pj field as an encoded uri string.
-      uri.options['pj'] = uri.options['pj']?.replaceAll(' ', '+');
-
-      return PaymentRequest.bip21(
-        network: network,
-        address: address,
-        uri: uri.toString(),
-        label: sanitizePaymentLabel(uri.label ?? ''),
-        message: sanitizePaymentLabel(uri.message ?? ''),
-        amountSat: amount != null ? ConvertAmount.btcToSats(amount) : null,
-        lightning: uri.options['lightning'] as String? ?? '',
-        pj: uri.options['pj'] as String? ?? '',
-        pjos: uri.options['pjos'] as String? ?? '',
-      );
-    } catch (_) {}
-
-    return null;
-  }
-
-  static Future<Network> _validateBitcoinAddress(String address) async {
-    if (parseBitcoinAddress(address, BitcoinNetwork.mainnet) is Ok) {
-      return BitcoinNetwork.mainnet;
-    }
-    if (parseBitcoinAddress(address, BitcoinNetwork.testnet) is Ok) {
-      return BitcoinNetwork.testnet;
-    }
-    throw 'Invalid bitcoin address';
-  }
-
-  static void _requireBitcoinAddress(String address, BitcoinNetwork network) {
-    if (parseBitcoinAddress(address, network) is! Ok) {
-      throw 'Invalid bitcoin address';
-    }
-  }
-
-  static Future<PaymentRequest?> _tryParseLiquidAddress(String data) async {
-    // The historical parser handles mainnet and testnet only. The caller
-    // validates regtest addresses against its active environment.
-    final network = await liquidAddressNetwork(data);
-    if (network case Err(:final failure)) {
-      log.warning('Not a Liquid address category=${failure.logCode}');
-    }
-    return switch (network) {
-      Ok(value: LiquidNetwork.mainnet) => PaymentRequest.liquid(
-        address: data,
-        isTestnet: false,
-      ),
-      Ok(value: LiquidNetwork.testnet) => PaymentRequest.liquid(
-        address: data,
-        isTestnet: true,
-      ),
-      Ok(value: LiquidNetwork.regtest) || Err() => null,
-    };
-  }
-
-  static Future<PaymentRequest?> _tryParseBolt11(String data) async {
-    if (!data.toLowerCase().startsWith('lnbc') &&
-        !data.toLowerCase().startsWith('lntb')) {
-      return null;
-    }
-
-    try {
-      final invoice = await boltz.DecodedInvoice.fromString(s: data);
-      final sats = msatsToSats(invoice.msats.toInt());
-
-      return PaymentRequest.bolt11(
-        invoice: data,
-        amountSat: sats,
-        paymentHash: invoice.preimageHash,
-        description: sanitizePaymentLabel(invoice.description),
-        expiresAt: invoice.expiresAt.toInt(),
-        isTestnet: invoice.network != 'bitcoin',
-      );
-    } catch (e) {
-      log.warning(e.toString());
-    }
-
-    return null;
-  }
-
-  /// Normalizes untrusted payment metadata before it reaches presentation or
-  /// transaction labeling. Keep this boundary shared by all payment parsers.
-  static String sanitizePaymentLabel(String value) =>
-      value.replaceAll(RegExp(r'[\x00-\x1F\x7F]'), '').trim().length > 256
-      ? value
-            .replaceAll(RegExp(r'[\x00-\x1F\x7F]'), '')
-            .trim()
-            .substring(0, 256)
-      : value.replaceAll(RegExp(r'[\x00-\x1F\x7F]'), '').trim();
-
-  static Future<PaymentRequest?> _tryParseLnAddress(String data) async {
-    final bool isEmailStyle = data.contains('@');
-    final bool isLnurlPrefix = data.toLowerCase().startsWith('lnurl');
-
-    if (!isEmailStyle && !isLnurlPrefix) {
-      return null;
-    }
-
-    try {
-      final lnurl = boltz.Lnurl(value: data);
-      final valid = await lnurl.validate();
-      if (!valid) {
-        throw 'Invalid lnurl';
-      }
-
-      return PaymentRequest.lnAddress(address: data);
-    } catch (e) {
-      log.warning(e.toString());
-    }
-
-    return null;
-  }
-
-  static Future<PaymentRequest?> _tryParsePsbt(String psbtBase64) async {
-    switch (canonicalBitcoinPsbt(psbtBase64)) {
-      case Ok(:final value):
-        return PaymentRequest.psbt(psbt: value);
-      case Err(:final failure):
-        log.warning('Not a PSBT category=${failure.logCode}');
+  /// Null for keys and descriptors, and for the networks [isTestnet] cannot
+  /// name: the caller validates a regtest address against its environment.
+  static PaymentRequest? _from(Satoshifier? parsed) {
+    switch (parsed) {
+      case BitcoinAddress(network: sat.Network.bitcoinRegtest) ||
+          LiquidAddress(network: sat.Network.liquidRegtest) ||
+          Bip21(
+            network: sat.Network.bitcoinRegtest || sat.Network.liquidRegtest,
+          ):
+        return null;
+      case BitcoinAddress(:final address, :final network):
+        return PaymentRequest.bitcoin(
+          address: address,
+          isTestnet: network.isTestnet,
+        );
+      case LiquidAddress(:final address, :final network):
+        return PaymentRequest.liquid(
+          address: address,
+          isTestnet: network.isTestnet,
+        );
+      case Lnurl(:final address):
+        return PaymentRequest.lnAddress(address: address);
+      case final Bolt11 bolt11:
+        return PaymentRequest.bolt11(
+          invoice: bolt11.invoice,
+          amountSat: bolt11.sats,
+          paymentHash: bolt11.paymentHash,
+          description: bolt11.description,
+          expiresAt: bolt11.expiresAt,
+          isTestnet: bolt11.isTestnet,
+        );
+      case final Bip21 bip21:
+        return PaymentRequest.bip21(
+          network: bip21.network.toPrimitives,
+          uri: bip21.uri,
+          address: bip21.address,
+          label: bip21.label,
+          message: bip21.message,
+          // Satoshifier reports a link without an amount as zero.
+          amountSat: bip21.sats == 0 ? null : bip21.sats,
+          lightning: bip21.lightning,
+          pj: bip21.pj,
+          pjos: bip21.pjos,
+        );
+      case Psbt(:final psbt):
+        return PaymentRequest.psbt(psbt: psbt);
+      case LightningInvoice() ||
+          WatchOnly() ||
+          WatchOnlyXpub() ||
+          WatchOnlyDescriptor() ||
+          null:
         return null;
     }
   }
