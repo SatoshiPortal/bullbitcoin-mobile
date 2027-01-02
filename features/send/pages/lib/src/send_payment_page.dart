@@ -19,6 +19,8 @@ import 'send_payment_issue.dart';
 
 typedef SendPaymentWalletChoice = ({String id, String label, bool liquid});
 
+typedef SendPaymentBalanceChoice = ({String currencyCode, String label});
+
 typedef SendPaymentAmountData = ({
   BitcoinUnit canonicalUnit,
   TextEditingController controller,
@@ -183,8 +185,10 @@ Widget sendWalletPicker(
   BuildContext context, {
   required String caption,
   required String? value,
-  required List<({String id, String label, bool liquid})> wallets,
+  required List<SendPaymentWalletChoice> wallets,
   required ValueChanged<String>? onChanged,
+  List<SendPaymentBalanceChoice> balances = const [],
+  ValueChanged<String>? onBalanceChosen,
 }) {
   final copy = SendLocalizations.of(context);
   String network({required bool liquid}) =>
@@ -202,8 +206,18 @@ Widget sendWalletPicker(
           label: wallet.label,
           subtitle: network(liquid: wallet.liquid),
         ),
+      for (final balance in balances)
+        BullPickerItem(
+          value: balance.currencyCode,
+          label: balance.label,
+          subtitle: copy.sendBuyAndSend,
+        ),
     ],
-    onChanged: onChanged,
+    onChanged: onChanged == null
+        ? null
+        : (chosen) => balances.any((balance) => balance.currencyCode == chosen)
+              ? onBalanceChosen?.call(chosen)
+              : onChanged(chosen),
   );
 }
 
@@ -276,6 +290,8 @@ class SendPaymentPage extends StatelessWidget {
     this.maxDisabledHint,
     this.balanceText,
     this.keepAmountVisibleWithKeyboard = false,
+    this.balances = const [],
+    this.onBalanceChosen,
   });
 
   final Widget recipient;
@@ -286,6 +302,11 @@ class SendPaymentPage extends StatelessWidget {
   final BitcoinUnit unit;
   final ValueChanged<BitcoinUnit> onUnitChanged;
   final ValueChanged<String>? onWalletChanged;
+
+  /// Fiat balances that can pay instead, offered after the wallets. Choosing
+  /// one leaves the page for its purchase, so none is ever the selected row.
+  final List<SendPaymentBalanceChoice> balances;
+  final ValueChanged<String>? onBalanceChosen;
   final VoidCallback onBack;
   final VoidCallback onSettings;
   final VoidCallback? onMax;
@@ -598,7 +619,9 @@ extension on SendPaymentPage {
                       caption: copy.sendFrom,
                       value: walletId,
                       wallets: wallets,
+                      balances: balances,
                       onChanged: onWalletChanged,
+                      onBalanceChosen: onBalanceChosen,
                     ),
                 ],
               ),

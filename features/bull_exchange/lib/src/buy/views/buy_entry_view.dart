@@ -84,6 +84,9 @@ class _BuyEntryViewState extends State<BuyEntryView> {
             DestinationInvoice(:final address),
       ) =>
         address,
+      // An address filled in by Send can still be on its way through the check.
+      PickValidating(:final text) ||
+      PickChoosing(problem: PickTextInvalid(:final text)) => text,
       _ => '',
     };
   }

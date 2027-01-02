@@ -1432,7 +1432,9 @@ class SendCubit extends Cubit<SendState>
     clearBitcoinFeePreviews();
   }
 
-  Future<void> continueOnAddressConfirmed() async {
+  /// [balanceCanPay] when a fiat balance covers the request's own amount: the
+  /// user then chooses what pays it, even where one wallet or none could.
+  Future<void> continueOnAddressConfirmed({bool balanceCanPay = false}) async {
     if (state.selectedInputsUnavailable || state.addingInternalRecipient) {
       return;
     }
@@ -1669,6 +1671,11 @@ class SendCubit extends Cubit<SendState>
               // Hardware wallets can fund a direct request even though the
               // automatic selector normally prefers a local signer.
               wallet = directWallets.first;
+            } else if (balanceCanPay) {
+              emit(
+                state.copyWith(step: SendStep.amount, loadingBestWallet: false),
+              );
+              return;
             } else {
               emit(
                 state.copyWith(
@@ -1706,16 +1713,18 @@ class SendCubit extends Cubit<SendState>
         return;
       }
 
+      final hasFixedSource =
+          presetWallet != null || state.usesSelectedInputsOnly;
       if (paymentRequest is Bolt11PaymentRequest) {
         final invoice = paymentRequest;
         // Several wallets can fund the swap: let the user pick the source
         // before a swap is created, since Boltz holds one swap per invoice.
         if (invoice.amountSat == 0 ||
+            (balanceCanPay && !hasFixedSource) ||
             const FixedAmountWalletChoicePolicy().requiresChoice(
               request: invoice,
               wallets: state.wallets,
-              hasFixedSource:
-                  presetWallet != null || state.usesSelectedInputsOnly,
+              hasFixedSource: hasFixedSource,
             )) {
           emit(state.copyWith(step: SendStep.amount, loadingBestWallet: false));
           return;
@@ -1776,7 +1785,9 @@ class SendCubit extends Cubit<SendState>
               wallets: state.wallets,
               hasFixedSource: state.usesSelectedInputsOnly,
             );
-        if (paymentRequest.amountSat == null || needsWalletChoice) {
+        if (paymentRequest.amountSat == null ||
+            (balanceCanPay && !hasFixedSource) ||
+            needsWalletChoice) {
           emit(state.copyWith(step: SendStep.amount, loadingBestWallet: false));
         } else {
           if (!await handleChainSwap(inputGeneration: inputGeneration) ||

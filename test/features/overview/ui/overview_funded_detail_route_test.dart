@@ -291,6 +291,8 @@ void main() {
         selectBalanceSat: (_, _) => null,
         payment: () => throw StateError('Send flow must not start'),
         openCoins: (_, _) {},
+        watchBalances: (_) => const [],
+        openBalancePayment: (_, _) {},
         orderUnderReview: (_) => const SizedBox.shrink(),
       ).payment;
       final router = GoRouter(

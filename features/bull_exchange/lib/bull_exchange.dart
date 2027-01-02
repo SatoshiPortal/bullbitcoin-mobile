@@ -5,6 +5,7 @@ export 'src/autobuy/autobuy_mount.dart'
     show AutoBuyNavigation, ExchangeAutoBuyCard;
 export 'src/bull_exchange_feature.dart'
     show BullExchangeFeature, ExchangePurchaseServices;
+export 'src/buy/buy_navigation.dart' show BuyNavigation;
 export 'src/buy/buy_router.dart' show BuyRoute;
 export 'src/buy/accelerate_transaction_list_tile.dart'
     show AccelerateTransactionListTile;

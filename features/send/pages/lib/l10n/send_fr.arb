@@ -319,5 +319,6 @@
   "transactionDetailLabelTransferFeeWithRate": "Frais d'échange ({rate})",
   "transactionNetworkArk": "Ark",
   "sendViaNetworkTo": "Via {network} à",
-  "sendAmountViaNetworkTo": "{amount} sats via {network} à"
+  "sendAmountViaNetworkTo": "{amount} sats via {network} à",
+  "sendBuyAndSend": "Acheter et envoyer"
 }

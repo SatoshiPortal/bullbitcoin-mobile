@@ -1,5 +1,7 @@
 import 'dart:ui' show Tristate;
 
+import 'package:address_view/payment_destination.dart'
+    show PaymentDestinationField;
 import 'package:bull_exchange/bull_exchange.dart' show ExchangeLocalizations;
 import 'package:bull_exchange/src/buy/presentation/buy_flow.dart';
 import 'package:bull_exchange/src/buy/views/buy_entry_view.dart';
@@ -164,6 +166,23 @@ void main() {
       expect(find.text(message), findsOneWidget);
     });
   }
+
+  testWidgets('an address still being checked as the page opens stays shown', (
+    tester,
+  ) async {
+    final checking = applyBuy(buyEntryState, const [
+      BuyDestinationPicked(null),
+      BuyAddressTyped(_bitcoinAddress),
+    ]).state;
+    await _pumpEntry(tester, checking as BuyEntry);
+
+    expect(
+      tester
+          .widget<PaymentDestinationField>(find.byType(PaymentDestinationField))
+          .value,
+      _bitcoinAddress,
+    );
+  });
 
   testWidgets("someone else's address asks for their full name", (
     tester,

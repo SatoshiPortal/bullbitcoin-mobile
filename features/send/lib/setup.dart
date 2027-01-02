@@ -12,6 +12,8 @@ import 'package:sync/sync.dart' show WalletKey;
 import 'src/broadcast_signed_tx/router.dart';
 import 'src/payment/send_payment_dependencies.dart';
 import 'src/payment/payment_composition.dart';
+import 'src/payment/send_payment_ui.dart'
+    show OpenBalancePayment, SendFiatBalance;
 import 'src/payment/send_router.dart';
 import 'src/replace_by_fee/router.dart';
 import 'src/consolidation/consolidation_router.dart';
@@ -40,6 +42,8 @@ abstract final class SendFeature {
     required SendPaymentDependencies Function() payment,
     required void Function(BuildContext, WalletKey) openCoins,
     required Widget Function(OrderSwapRecord) orderUnderReview,
+    required List<SendFiatBalance> Function(BuildContext) watchBalances,
+    required OpenBalancePayment openBalancePayment,
     ArkAccountsFacade? Function()? arkAccounts,
     ValueListenable<bool>? Function()? arkAvailability,
     bool Function()? allowSilentPayments,
@@ -68,6 +72,8 @@ abstract final class SendFeature {
       openHome: goToWalletHome,
       openCoins: openCoins,
       orderUnderReview: orderUnderReview,
+      watchBalances: watchBalances,
+      openBalancePayment: openBalancePayment,
     ),
     broadcastSignedTx: broadcastSignedTxRoute(
       spend: spend,

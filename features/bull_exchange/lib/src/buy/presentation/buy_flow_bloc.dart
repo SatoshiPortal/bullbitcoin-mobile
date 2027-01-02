@@ -289,11 +289,12 @@ class BuyFlowBloc extends Bloc<BuyFlowEvent, BuyFlowState> {
     required BuyFlowCalls Function(ExchangeSession session) calls,
     required ExchangeSession? session,
     required Stream<ExchangeAccess> accessChanges,
+    BuyPayment? payment,
     Duration refreshRetryAfter = const Duration(seconds: 5),
   }) : this._(
          session == null ? null : calls(session),
          accessChanges,
-         buyFlowStart(session),
+         buyFlowStart(session, payment: payment),
          refreshRetryAfter,
        );
 

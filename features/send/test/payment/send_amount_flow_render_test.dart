@@ -148,6 +148,8 @@ void main() {
             home: SendPaymentUi(
               openHome: (_) {},
               openCoins: (_, _) {},
+              balances: const [],
+              openBalancePayment: (_, _) {},
               orderUnderReview: (_) => const SizedBox.shrink(),
               child: BlocProvider<SendCubit>.value(
                 value: send,

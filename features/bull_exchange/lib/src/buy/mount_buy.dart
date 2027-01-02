@@ -2,6 +2,8 @@ import 'package:bull_exchange/src/buy/presentation/buy_accelerate_bloc.dart';
 import 'package:bull_exchange/src/buy/presentation/buy_flow_bloc.dart';
 import 'package:bull_exchange/src/buy/buy_accelerate_shell.dart';
 import 'package:bull_exchange/src/buy/buy_flow_shell.dart';
+import 'package:bull_exchange/src/buy/presentation/buy_flow.dart'
+    show BuyPayment;
 import 'package:bull_exchange/src/buy/buy_router.dart';
 import 'package:bull_exchange/src/exchange_bitcoin_units.dart';
 import 'package:bull_exchange/src/exchange_payout_wallets.dart';
@@ -33,6 +35,10 @@ List<RouteBase> mountBuy(ExchangePurchaseHost host) => [
           calls: (session) => buyFlowCallsOf(exchange, session, services),
           session: exchange.currentSession,
           accessChanges: exchange.watchAccess(),
+          payment: switch (state.extra) {
+            final BuyPayment payment => payment,
+            _ => null,
+          },
         );
       },
       child: BuyFlowShell(

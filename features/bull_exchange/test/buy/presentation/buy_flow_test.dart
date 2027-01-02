@@ -303,6 +303,84 @@ void main() {
       expect(request.payee, const BuyPayoutOwner());
     });
 
+    group('opened with a payment', () {
+      const payment = (
+        destination: 'bc1qexternal',
+        amountSat: 150000,
+        currencyCode: 'EUR',
+      );
+      final context = buyContextWith(
+        summary: buySummaryWith(
+          balances: const [
+            UserBalance(amount: 100, currencyCode: 'CAD'),
+            UserBalance(amount: 500, currencyCode: 'EUR'),
+          ],
+        ),
+      );
+      final opened = applyBuy(
+        buyFlowStart(buySession, payment: payment).state,
+        [BuyContextLoaded(1, ReadGot(context))],
+      );
+
+      test('enters its amount, balance and destination', () {
+        final entry = opened.state as BuyEntry;
+        final draft = (entry.amount as AmountEditing).draft;
+        expect(draft.text, '0.0015');
+        expect(draft.unit, AmountUnit.bitcoin);
+        expect(draft.market, ExchangeCatalog.eur);
+        expect(entry.selectedWallet, isNull);
+        expect(entry.owner, const BuyPayoutOwner());
+        expect(
+          opened.effects,
+          contains(const BuyFetchRate(ExchangeCatalog.eur)),
+        );
+      });
+
+      test('checks the destination before anything can be ordered', () {
+        expect(
+          transitionBuyFlow(opened.state, const BuyContinuePressed()).state,
+          isA<BuyEntry>(),
+        );
+        final ordering = applyBuy(opened.state, const [
+          BuyAmountChanged(
+            AmountRateArrived(ExchangeCatalog.eur, ReadGot(50000.0)),
+          ),
+          BuyDestinationChanged(
+            PickValidated(
+              'bc1qexternal',
+              Ok(DestinationAddress(BtcNetwork.bitcoin, 'bc1qexternal')),
+            ),
+          ),
+          BuyContinuePressed(),
+        ]).state;
+        final request = (ordering as BuyOrdering).request;
+        expect(request.destination.address, 'bc1qexternal');
+        expect(
+          request.orderAmount,
+          isA<BitcoinAmount>().having((a) => a.amount, 'amount', 0.0015),
+        );
+        expect(request.currency, FiatCurrency.eur);
+      });
+
+      test('keeps the payment through a failed account read', () {
+        final entry = applyBuy(
+          buyFlowStart(buySession, payment: payment).state,
+          [
+            const BuyContextLoaded(
+              1,
+              ReadUnreachable('offline', isNetwork: true),
+            ),
+            const BuyRetryPressed(),
+            BuyContextLoaded(2, ReadGot(context)),
+          ],
+        ).state;
+        expect(
+          ((entry as BuyEntry).amount as AmountEditing).draft.text,
+          '0.0015',
+        );
+      });
+    });
+
     test('a wallet picked after a named address is paid as the user', () {
       final request =
           (applyBuy(
@@ -705,6 +783,21 @@ void main() {
         transitionBuyFlow(unverified, const BuyBackPressed()).state,
         const BuyClosed(bought: true),
       );
+    });
+
+    test('a session that ends once the order may be paid closes as bought', () {
+      for (final (state, bought) in [
+        (buyReviewState, false),
+        (buyConfirmingState, true),
+        (buyDoneState, true),
+      ]) {
+        final ended = transitionBuyFlow(state, const BuySessionChanged(null));
+        expect(ended.state, BuySessionEnded(bought: bought));
+        expect(
+          transitionBuyFlow(ended.state, const BuyBackPressed()).state,
+          BuyClosed(bought: bought),
+        );
+      }
     });
 
     test('a refused confirm is the review again, refreshed, with why', () {

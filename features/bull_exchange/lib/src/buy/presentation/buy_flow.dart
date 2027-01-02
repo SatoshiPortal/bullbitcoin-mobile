@@ -136,6 +136,10 @@ bool asksPayoutOwner(Destination destination) => switch (destination) {
   DestinationInvoice() => false,
 };
 
+/// What Buy opens filled in with: the destination is an address or a Lightning
+/// invoice. The user can still change it, and it is checked like a typed one.
+typedef BuyPayment = ({String destination, int amountSat, String currencyCode});
+
 /// What the flow loads before the amount: the account, the wallets it can
 /// pay out to, and whether payjoin may be offered.
 @immutable
@@ -177,7 +181,7 @@ final class BuyContext {
     limits: amountContext.withExchangeLimit(limit).limits,
   );
 
-  Market? get preferredMarket => switch (summary.currency) {
+  Market? marketOf(String? code) => switch (code) {
     final code? => switch (ExchangeCatalog.parse(code)) {
       KnownCurrency(:final market) => market,
       UnknownCurrency() => null,
@@ -516,10 +520,13 @@ final class BuyLoading extends BuyFlowState {
   /// [ContextLoading] or [ContextFailed].
   final ContextLoadState<BuyContext> load;
 
-  const BuyLoading(this.session, this.load);
+  /// What the entry opens filled in with.
+  final BuyPayment? payment;
+
+  const BuyLoading(this.session, this.load, {this.payment});
 
   @override
-  List<Object?> get _props => [session, load];
+  List<Object?> get _props => [session, load, payment];
 }
 
 /// The amount and, beside it, where the bitcoin goes.
@@ -665,15 +672,19 @@ final class BuyDone extends BuyFlowState {
   List<Object?> get _props => [open, request, watch];
 }
 
-/// The session the flow opened with ended. The only exit is Close.
+/// The session the flow opened with ended. The only exit is Close. [bought] as
+/// in [BuyClosed].
 final class BuySessionEnded extends BuyFlowState {
-  const BuySessionEnded();
+  final bool bought;
+
+  const BuySessionEnded({this.bought = false});
 
   @override
-  List<Object?> get _props => const [];
+  List<Object?> get _props => [bought];
 }
 
-/// The user left the flow; [bought] after a confirmed order.
+/// The user left the flow; [bought] after an order that was confirmed, or may
+/// have been.
 final class BuyClosed extends BuyFlowState {
   final bool bought;
 
@@ -930,19 +941,23 @@ const _ended = BuyFlowNext(BuySessionEnded());
 const _closed = BuyFlowNext(BuyClosed());
 
 /// The flow for [session]; without a signed-in session it has ended.
-BuyFlowNext buyFlowStart(ExchangeSession? session) => switch (session) {
-  final session? => BuyFlowNext(
-    BuyLoading(session, const ContextLoading(1)),
-    const [BuyLoadContext(1)],
-  ),
-  null => _ended,
-};
+BuyFlowNext buyFlowStart(ExchangeSession? session, {BuyPayment? payment}) =>
+    switch (session) {
+      final session? => BuyFlowNext(
+        BuyLoading(session, const ContextLoading(1), payment: payment),
+        const [BuyLoadContext(1)],
+      ),
+      null => _ended,
+    };
 
 BuyFlowNext transitionBuyFlow(BuyFlowState state, BuyFlowEvent event) {
   if (event case BuySessionChanged(:final session)) {
     final current = _sessionOf(state);
     return current != null && current != session
-        ? BuyFlowNext(const BuySessionEnded(), _stopsOf(state))
+        ? BuyFlowNext(
+            BuySessionEnded(bought: state is BuyConfirming || state is BuyDone),
+            _stopsOf(state),
+          )
         : BuyFlowNext.stay(state);
   }
   return switch (state) {
@@ -1024,10 +1039,13 @@ BuyFlowNext _loading(BuyLoading state, BuyFlowEvent event) {
   final next = transitionContextLoad(state.load, loadEvent);
   if (identical(next.state, state.load)) return BuyFlowNext.stay(state);
   return switch (next.state) {
-    ContextReady(:final context) => _opened(BuyOpen(state.session, context)),
+    ContextReady(:final context) => _opened(
+      BuyOpen(state.session, context),
+      state.payment,
+    ),
     ContextSessionRejected() => _ended,
     ContextLoading() || ContextFailed() => BuyFlowNext(
-      BuyLoading(state.session, next.state),
+      BuyLoading(state.session, next.state, payment: state.payment),
       [
         for (final effect in next.effects)
           switch (effect) {
@@ -1039,18 +1057,32 @@ BuyFlowNext _loading(BuyLoading state, BuyFlowEvent event) {
 }
 
 /// The entry as the flow opens: the preferred market's rate loading, and
-/// the initial wallet's receive address being read.
-BuyFlowNext _opened(BuyOpen open) {
+/// the initial wallet's receive address being read, or [payment] filled in
+/// and its destination being checked like a typed one.
+BuyFlowNext _opened(BuyOpen open, BuyPayment? payment) {
   final start = pickStart<DestinationOption, Destination>(open.context.options);
   final initial = open.context.initialWallet;
+  final destination = switch ((payment, initial)) {
+    ((:final destination, amountSat: _, currencyCode: _), _) => _pick(
+      start.state,
+      PickTyped(destination),
+    ),
+    (null, final wallet?) => _pick(start.state, PickChose(wallet.option)),
+    (null, null) => start,
+  };
+  final amount = amountEntryStart(
+    buyAmountPolicy,
+    open.context.amountContext,
+    preferred: open.context.marketOf(
+      payment?.currencyCode ?? open.context.summary.currency,
+    ),
+  );
   return _entryOf(
     open,
-    amountEntryStart(
-      buyAmountPolicy,
-      open.context.amountContext,
-      preferred: open.context.preferredMarket,
-    ),
-    initial == null ? start : _pick(start.state, PickChose(initial.option)),
+    payment == null
+        ? amount
+        : StepNext(_buying(amount.state, payment.amountSat), amount.effects),
+    destination,
     payjoin: true,
     owner: const BuyPayoutOwner(),
   );
@@ -1665,7 +1697,9 @@ BuyFlowNext _confirmNext(
     ConfirmWriteRefused(:final refusal) => led(
       _reviewAgain(open, request, order, BuyConfirmGateRefused(refusal)),
     ),
-    ConfirmSessionEnded() => led(const BuyFlowNext(BuySessionEnded())),
+    ConfirmSessionEnded() => led(
+      const BuyFlowNext(BuySessionEnded(bought: true)),
+    ),
     // Only an unverified confirm is left, and it may have gone through:
     // the flow ends instead of offering the confirm again.
     ConfirmLeft() => led(const BuyFlowNext(BuyClosed(bought: true))),
@@ -1733,7 +1767,10 @@ BuyFlowNext _watchNext(
 }) {
   final effects = [for (final effect in next.effects) BuyWatchEffect(effect)];
   return switch (next.state) {
-    WatchSessionEnded() => BuyFlowNext(const BuySessionEnded(), effects),
+    WatchSessionEnded() => BuyFlowNext(
+      const BuySessionEnded(bought: true),
+      effects,
+    ),
     WatchLeft() => BuyFlowNext(const BuyClosed(bought: true), effects),
     WatchDone(:final order) || WatchReceipt(:final order) => BuyFlowNext(
       BuyDone(open, request, next.state),
@@ -1795,7 +1832,8 @@ BuyFlowNext _done(BuyDone state, BuyFlowEvent event) {
 
 BuyFlowNext _sessionEnded(BuySessionEnded state, BuyFlowEvent event) =>
     switch (event) {
-      BuyDonePressed() || BuyBackPressed() => _closed,
+      BuyDonePressed() ||
+      BuyBackPressed() => BuyFlowNext(BuyClosed(bought: state.bought)),
       BuyContextLoaded() ||
       BuyRetryPressed() ||
       BuyAmountChanged() ||

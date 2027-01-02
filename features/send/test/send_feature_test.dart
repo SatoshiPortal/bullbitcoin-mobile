@@ -39,6 +39,8 @@ void main() {
       selectBalanceSat: (_, _) => 0,
       payment: () => throw StateError('payment not opened'),
       openCoins: (_, _) {},
+      watchBalances: (_) => const [],
+      openBalancePayment: (_, _) {},
       orderUnderReview: (_) => const SizedBox.shrink(),
     );
     final router = GoRouter(

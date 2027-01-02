@@ -111,9 +111,9 @@ class _BuyFlowShellState extends State<BuyFlowShell> {
         switch (state) {
           case BuyDone():
             unawaited(ExchangeSessionScope.refresh(context));
-          case BuyClosed():
+          case BuyClosed(:final bought):
             if (context.canPop()) {
-              context.pop();
+              context.pop(bought);
             } else {
               BullExchangeNavigation.goToDashboard(context);
             }

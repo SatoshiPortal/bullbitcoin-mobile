@@ -62,7 +62,9 @@ import 'package:satoshifier/payment_request.dart'
         BitcoinPaymentRequest,
         Bolt11PaymentRequest,
         LiquidPaymentRequest,
-        PaymentRequest;
+        LnAddressPaymentRequest,
+        PaymentRequest,
+        PsbtPaymentRequest;
 import 'package:bull_logger/bull_logger.dart';
 
 import 'package:send/src/payment/presentation/bloc/send_cubit.dart';
@@ -853,7 +855,9 @@ class SendContinueWithAddressButton extends StatelessWidget {
               state.creatingSwap ||
               state.selectedInputsUnavailable)
           ? null
-          : () => context.read<SendCubit>().continueOnAddressConfirmed(),
+          : () => context.read<SendCubit>().continueOnAddressConfirmed(
+              balanceCanPay: _balanceChoices(context, state).isNotEmpty,
+            ),
     );
   }
 }
@@ -1364,7 +1368,7 @@ class _SendAmountViewState extends State<SendAmountView> {
                     const _SendError(),
                     const Gap(BullSpacing.sm),
                   ],
-                  if (selected != null) _sendFromRow(context, state),
+                  _sendFromRow(context, state),
                 ],
               ),
             ],
@@ -1473,7 +1477,7 @@ class _SendAmountViewState extends State<SendAmountView> {
                       (SendCubit cubit) => cubit.state.hasBuildFailure,
                     );
                     final selectedWallet = context.select(
-                      (SendCubit cubit) => cubit.state.selectedWallet!,
+                      (SendCubit cubit) => cubit.state.selectedWallet,
                     );
                     // Only a real wallet can be swapped for another one. Silent
                     // payments has exactly one and nothing to pick from.
@@ -1901,7 +1905,7 @@ class _SendAmountViewState extends State<SendAmountView> {
                                         onTap: () => context.pushNamed(
                                           ConsolidationRoute.consolidation.name,
                                           pathParameters: {
-                                            'walletId': selectedWallet.id,
+                                            'walletId': selectedWallet!.id,
                                           },
                                         ),
                                       ),
@@ -2005,6 +2009,7 @@ class SendAmountConfirmButton extends StatelessWidget {
               amountBelowDust ||
               !context.select(
                 (SendCubit cubit) =>
+                    cubit.state.selectedWallet != null &&
                     cubit.state.hasValidAmountEntry &&
                     cubit.state.hasValidNoteDraft,
               ) ||
@@ -2733,26 +2738,74 @@ class _RecipientKitAmountState extends State<_RecipientKitAmount> {
   );
 }
 
+/// The fiat balances that cover the amount at the current price, offered beside
+/// the wallets. The purchase checks the amount again at its own price.
+List<SendFiatBalance> _balanceChoices(BuildContext context, SendState state) {
+  final sats = state.effectiveAmountSat;
+  final payable = switch (state.paymentRequest) {
+    // The exchange pays Lightning addresses, not LNURL codes.
+    LnAddressPaymentRequest(:final address) => address.contains('@'),
+    // It pays whole sats only.
+    Bolt11PaymentRequest(:final msats) => msats % 1000 == 0,
+    BitcoinPaymentRequest() ||
+    LiquidPaymentRequest() ||
+    Bip21PaymentRequest() => true,
+    PsbtPaymentRequest() || null => false,
+  };
+  if (!payable ||
+      sats <= 0 ||
+      !state.hasValidAmountEntry ||
+      state.isMaxSend ||
+      state.isSweep ||
+      state.usesSelectedInputsOnly ||
+      state.hasMultipleRecipients ||
+      context.read<SendCubit>().isSpMode) {
+    return const [];
+  }
+  return [
+    for (final balance in SendPaymentUi.maybeOf(context)?.balances ?? const [])
+      if (SupportedCurrency.tryFromCode(balance.currencyCode)
+          case final currency?)
+        if (state.amountQuotes[currency] case final price?
+            when price.fiatValueOf(BigInt.from(sats)) <= balance.amount)
+          balance,
+  ];
+}
+
+void _payFromBalance(BuildContext context, String currencyCode) {
+  final state = context.read<SendCubit>().state;
+  SendPaymentUi.of(context).openBalancePayment(context, (
+    destination: state.paymentRequestAddress,
+    amountSat: state.effectiveAmountSat,
+    currencyCode: currencyCode,
+  ));
+}
+
 /// The From row of the amount step (prototype `#s-amount`): a caption row
 /// with the wallet's coin, shared by one and several recipients. Selected
 /// coins or a wallet that cannot be swapped keep it read-only.
 Widget _sendFromRow(BuildContext context, SendState state, {Widget? trailing}) {
   final cubit = context.read<SendCubit>();
   final selected = state.selectedWallet;
-  if (selected == null) return const SizedBox.shrink();
   final locked =
-      state.usesSelectedInputsOnly || state.selectedBitcoinWallet == null;
+      state.usesSelectedInputsOnly ||
+      (selected != null && state.selectedBitcoinWallet == null);
   String network({required bool isLiquid}) => isLiquid
       ? context.loc.transactionNetworkLiquid
       : context.loc.transactionNetworkBitcoin;
   final wallets = state.selectableWallets;
+  final balances = locked
+      ? const <SendFiatBalance>[]
+      : _balanceChoices(context, state);
+  if (selected == null && balances.isEmpty) return const SizedBox.shrink();
   return BullDropdown<String>(
-    caption:
-        '${context.loc.sendFrom} · ${network(isLiquid: selected.isLiquid)}',
-    value: selected.id,
+    caption: selected == null
+        ? context.loc.sendFrom
+        : '${context.loc.sendFrom} · ${network(isLiquid: selected.isLiquid)}',
+    value: selected?.id,
     trailing: trailing,
     items: [
-      if (locked)
+      if (locked && selected != null)
         BullPickerItem(
           value: selected.id,
           label: selected.displayLabel(context),
@@ -2765,11 +2818,19 @@ Widget _sendFromRow(BuildContext context, SendState state, {Widget? trailing}) {
             label: wallet.displayLabel(context),
             subtitle: network(isLiquid: wallet.isLiquid),
           ),
+      for (final balance in balances)
+        BullPickerItem(
+          value: balance.currencyCode,
+          label: balance.label,
+          subtitle: context.loc.sendBuyAndSend,
+        ),
     ],
     onChanged: locked
         ? null
-        : (id) => cubit.updateSelectedWallet(
-            wallets.firstWhere((wallet) => wallet.id == id),
-          ),
+        : (chosen) => balances.any((balance) => balance.currencyCode == chosen)
+              ? _payFromBalance(context, chosen)
+              : cubit.updateSelectedWallet(
+                  wallets.firstWhere((wallet) => wallet.id == chosen),
+                ),
   );
 }

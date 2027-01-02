@@ -50,6 +50,7 @@ export 'src/send_payment_page.dart'
     show
         SendPaymentAmountData,
         SendPaymentPage,
+        SendPaymentBalanceChoice,
         SendPaymentWalletChoice,
         sendAmountField,
         sendBalanceLine,

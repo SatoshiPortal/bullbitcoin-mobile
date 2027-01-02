@@ -13,6 +13,7 @@ import 'package:send/src/payment/domain/send_failure.dart';
 import 'package:send/src/payment/presentation/bloc/send_cubit.dart';
 import 'package:send/src/payment/presentation/bloc/send_state.dart';
 import 'package:send/src/payment/presentation/send_wallet_view.dart';
+import 'package:send/src/payment/send_payment_ui.dart';
 import 'package:send/src/payment/views/send_view.dart';
 
 import 'testing/send_source_fixture.dart';
@@ -92,7 +93,14 @@ void main() {
             localizationsDelegates: sendTestLocalizationsDelegates,
             home: BlocProvider<SendCubit>.value(
               value: cubit,
-              child: const SendView(),
+              child: SendPaymentUi(
+                openHome: (_) {},
+                openCoins: (_, _) {},
+                orderUnderReview: (_) => const SizedBox.shrink(),
+                balances: const [],
+                openBalancePayment: (_, _) {},
+                child: const SendView(),
+              ),
             ),
           ),
         );

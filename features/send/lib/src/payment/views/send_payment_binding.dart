@@ -120,10 +120,11 @@ final class _SendPaymentSession {
   }
 
   /// Confirms the recipient entered on the recipient step.
-  Future<void> confirmRecipient() => _toAmount(++_inputRevision);
+  Future<void> confirmRecipient({required bool balanceCanPay}) =>
+      _toAmount(++_inputRevision, balanceCanPay: balanceCanPay);
 
-  Future<void> _toAmount(int revision) async {
-    await cubit.continueOnAddressConfirmed();
+  Future<void> _toAmount(int revision, {required bool balanceCanPay}) async {
+    await cubit.continueOnAddressConfirmed(balanceCanPay: balanceCanPay);
     if (_disposed ||
         revision != _inputRevision ||
         cubit.state.step != SendStep.amount) {
@@ -242,6 +243,7 @@ final class _SendPaymentSession {
               .where((source) => !source.isHardwareWallet)
               .toList()
         : <SendSource>[];
+    final balances = _balanceChoices(context, state);
     final wallet = state.selectedWallet;
     final canonical =
         BitcoinUnit.values
@@ -315,10 +317,19 @@ final class _SendPaymentSession {
               liquid: source.isLiquid,
             ),
         ],
+        balances: [
+          for (final balance in balances)
+            (currencyCode: balance.currencyCode, label: balance.label),
+        ],
+        onBalanceChosen: (currencyCode) {
+          amountFocus.unfocus();
+          _payFromBalance(context, currencyCode);
+        },
         onWalletChanged:
             ready &&
                 !busy &&
                 (!fixedInvoice ||
+                    balances.isNotEmpty ||
                     eligible.length > 1 ||
                     (eligible.length == 1 && eligible.single.id != wallet?.id))
             ? selectWallet
@@ -359,7 +370,7 @@ final class _SendPaymentSession {
             : null,
         onContinue: !ready
             ? (state.hasValidPaymentRequest && state.failure == null && !busy
-                  ? confirmRecipient
+                  ? () => confirmRecipient(balanceCanPay: balances.isNotEmpty)
                   : null)
             : state.effectiveAmountSat > 0 &&
                   state.hasValidAmountEntry &&

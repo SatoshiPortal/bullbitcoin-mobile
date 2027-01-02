@@ -32,6 +32,8 @@ import 'package:send/src/payment/presentation/bloc/send_state.dart';
 import 'package:send/src/payment/presentation/send_wallet_view.dart';
 import 'package:send/src/payment/widgets/send_note_field.dart';
 import 'package:flutter/foundation.dart' show SynchronousFuture;
+import 'package:bull_pricer/bull_pricer.dart'
+    show BitcoinPrice, SupportedCurrency;
 import 'package:bull_ui/bull_ui.dart';
 import 'package:bull_ui/app_theme.dart' show Device;
 import 'package:bull_ui/testing.dart';
@@ -174,6 +176,9 @@ void main() {
     bool animations = true,
     bool silent = false,
     Locale? locale,
+    List<SendFiatBalance> balances = const [],
+    void Function(({String destination, int amountSat, String currencyCode}))?
+    onBalancePayment,
     LocalizationsDelegate<SendLocalizations>? localizationOverride,
     // The loader loops: it never settles.
     bool settle = true,
@@ -204,6 +209,8 @@ void main() {
             openCoins: (context, wallet) =>
                 GoRouter.of(context)
                     .pushReplacementNamed('coins', extra: wallet),
+            balances: balances,
+            openBalancePayment: (_, payment) => onBalancePayment?.call(payment),
             orderUnderReview: (_) => const SizedBox.shrink(),
             child: BullAmountScope(
               snapshot: BullAmountSnapshot(
@@ -1259,6 +1266,168 @@ void main() {
           .onChanged,
       isNotNull,
     );
+  });
+
+  group('a fiat balance', () {
+    const cad = (
+      currencyCode: 'CAD',
+      amount: 500.0,
+      label: r'CAD balance · $500.00',
+    );
+    final quotes = {
+      SupportedCurrency.cad: BitcoinPrice(
+        currency: SupportedCurrency.cad,
+        fiatAmount: 95000,
+        fetchedAt: DateTime(2026),
+      ),
+    };
+    final row = find.byType(BullDropdown<String>);
+    List<String> offered(WidgetTester tester) => [
+      for (final item in tester.widget<BullDropdown<String>>(row).items)
+        item.value,
+    ];
+
+    testWidgets('that covers the amount pays the recipient', (tester) async {
+      final payments = <Object>[];
+      await pump(
+        tester,
+        state().copyWith(wallets: [wallet], amountQuotes: quotes),
+        balances: const [cad],
+        onBalancePayment: payments.add,
+      );
+      expect(tester.widget<BullDropdown<String>>(row).value, wallet.id);
+
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(find.text('Buy and send'), findsOneWidget);
+      await tester.tap(find.text(cad.label));
+      await tester.pumpAndSettle();
+
+      expect(payments, [
+        (destination: 'bc1qfixture', amountSat: 10000, currencyCode: 'CAD'),
+      ]);
+      expect(tester.widget<BullDropdown<String>>(row).value, wallet.id);
+    });
+
+    for (final (reason, balance, value) in [
+      (
+        'too small',
+        (currencyCode: 'CAD', amount: 9.49, label: 'CAD'),
+        state().copyWith(amountQuotes: quotes),
+      ),
+      ('without a price', cad, state()),
+      (
+        'for the whole wallet',
+        cad,
+        state(max: true).copyWith(amountQuotes: quotes),
+      ),
+      (
+        'for an LNURL code',
+        cad,
+        state(request: const PaymentRequest.lnAddress(address: 'lnurl1code'))
+            .copyWith(amountQuotes: quotes),
+      ),
+      (
+        'for an invoice with a fraction of a sat',
+        cad,
+        state(
+          request: const PaymentRequest.bolt11(
+            invoice: 'lnbc1invoice',
+            amountSat: 10000,
+            msats: 9999500,
+            paymentHash: 'hash',
+            expiresAt: 0,
+            isTestnet: false,
+          ),
+        ).copyWith(amountQuotes: quotes),
+      ),
+      (
+        'with no amount yet',
+        cad,
+        state().copyWith(amountQuotes: quotes, amount: ''),
+      ),
+    ]) {
+      testWidgets('$reason is not offered', (tester) async {
+        await pump(
+          tester,
+          value.copyWith(wallets: [wallet]),
+          balances: [balance],
+        );
+        expect(offered(tester), [wallet.id]);
+      });
+    }
+
+    for (final liquid in [
+      null,
+      sendSourceFixture(
+        id: 'liquid',
+        network: LiquidNetwork.mainnet,
+        balanceSat: BigInt.from(100000),
+      ),
+    ]) {
+      testWidgets('can pay a link that sets its amount, with '
+          '${liquid == null ? 'no wallet' : 'a wallet'} that can', (
+        tester,
+      ) async {
+        final payments = <Object>[];
+        await pump(
+          tester,
+          SendState(
+            step: SendStep.amount,
+            sendType: SendType.bitcoin,
+            amountQuotes: quotes,
+            wallets: [?liquid],
+            selectedWallet: liquid == null ? null : SendWalletBitcoin(liquid),
+            paymentRequest: const PaymentRequest.bip21(
+              network: BitcoinNetwork.mainnet,
+              uri: 'bitcoin:bc1qfixture?amount=0.0001',
+              address: 'bc1qfixture',
+              amountSat: 10000,
+            ),
+          ),
+          balances: const [cad],
+          onBalancePayment: payments.add,
+        );
+        expect(find.byType(SendAmountView), findsOneWidget);
+        expect(offered(tester), [?liquid?.id, 'CAD']);
+        final next = tester
+            .widgetList<BullButton>(find.byType(BullButton))
+            .singleWhere((button) => button.label == 'Next');
+        expect(next.disabled, liquid == null);
+
+        await tester.tap(row);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(cad.label));
+        await tester.pumpAndSettle();
+        expect(payments, [
+          (destination: 'bc1qfixture', amountSat: 10000, currencyCode: 'CAD'),
+        ]);
+      });
+    }
+
+    testWidgets('can pay an invoice no wallet can', (tester) async {
+      await pump(
+        tester,
+        SendState(
+          step: SendStep.amount,
+          amountQuotes: quotes,
+          paymentRequest: const PaymentRequest.bolt11(
+            invoice: 'lnbc1invoice',
+            amountSat: 50000,
+            paymentHash: 'hash',
+            expiresAt: 0,
+            isTestnet: false,
+          ),
+        ),
+        balances: const [cad],
+      );
+      expect(offered(tester), ['CAD']);
+      expect(tester.widget<BullDropdown<String>>(row).onChanged, isNotNull);
+      expect(
+        tester.widget<SendPaymentPage>(find.byType(SendPaymentPage)).onContinue,
+        isNull,
+      );
+    });
   });
 
   testWidgets('identical fee labels keep distinct preset actions', (
