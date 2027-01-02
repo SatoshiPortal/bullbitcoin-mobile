@@ -18,7 +18,9 @@ ArkExitNow? arkExitNow(
   String Function(Sats sats)? formatSats,
   Sats? missing,
 }) {
-  final pending = exit.status == ArkExitStatus.pending;
+  // Once its transactions are confirmed, nothing holds an exit but its delay.
+  final pending =
+      exit.status == ArkExitStatus.pending && exit.claimableHeight == null;
   return switch (exit.status) {
     ArkExitStatus.unknown ||
     ArkExitStatus.none ||

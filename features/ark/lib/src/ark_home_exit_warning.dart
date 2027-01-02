@@ -35,7 +35,7 @@ class ArkHomeExits extends StatelessWidget {
                 context,
                 ArkHomeExitWarning(
                   attention: attention,
-                  exit: _pendingExit(snapshot),
+                  exit: arkExitToContinue(snapshot),
                 ),
                 const [],
               )
@@ -49,11 +49,15 @@ class ArkHomeExits extends StatelessWidget {
   }
 }
 
-/// The exit the warning is about; the first when several wait.
-String? _pendingExit(ArkSnapshot? snapshot) => snapshot == null
+/// The exit the warning is about: one with transactions left to confirm, the first when several wait.
+String? arkExitToContinue(ArkSnapshot? snapshot) => snapshot == null
     ? null
     : arkExitGroups(snapshot)
-          .where((group) => group.exit.status == ArkExitStatus.pending)
+          .where(
+            (group) =>
+                group.exit.status == ArkExitStatus.pending &&
+                group.exit.claimableHeight == null,
+          )
           .firstOrNull
           ?.exit
           .id;

@@ -313,7 +313,7 @@ void main() {
   testWidgets('opened on an exit with new fees to accept, it asks at once', (
     tester,
   ) async {
-    final row = exitRow(status: ArkExitStatus.pending);
+    final row = exitRow(status: ArkExitStatus.pending, height: null);
     final h = Harness(
       view(rows: [row]),
       initialExit: row.id,
@@ -335,7 +335,7 @@ void main() {
 
   testWidgets('an exit waiting for fees says how much to add', (tester) async {
     final h = Harness(
-      view(rows: [exitRow(status: ArkExitStatus.pending)]),
+      view(rows: [exitRow(status: ArkExitStatus.pending, height: null)]),
       waitingForFunds: Sats.fromInt(4000),
     );
     await tester.pumpWidget(app(h.screen));
@@ -347,7 +347,7 @@ void main() {
 
   testWidgets('fees that went up are reviewed and approved', (tester) async {
     final h = Harness(
-      view(rows: [exitRow(status: ArkExitStatus.pending)]),
+      view(rows: [exitRow(status: ArkExitStatus.pending, height: null)]),
       feesToApprove: ArkExitFees(
         due: const [],
         remaining: Sats.fromInt(8975),
@@ -378,7 +378,7 @@ void main() {
 
   testWidgets('an exit that keeps failing says what to check', (tester) async {
     final h = Harness(
-      view(rows: [exitRow(status: ArkExitStatus.pending)]),
+      view(rows: [exitRow(status: ArkExitStatus.pending, height: null)]),
       stuck: true,
     );
     await tester.pumpWidget(app(h.screen));

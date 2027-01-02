@@ -86,6 +86,9 @@ class _ArkExitDetailsPageState extends State<ArkExitDetailsPage> {
     );
     final steps = widget.showSteps ? allSteps : null;
     final failed = widget.status == ArkExitDisplayStatus.failed;
+    final confirming =
+        widget.status == ArkExitDisplayStatus.pending &&
+        !widget.hasClaimableHeight;
     final current = widget.offerStatus
         ? allSteps
               ?.where((step) => step.state == ArkExitStepState.current)
@@ -106,15 +109,12 @@ class _ArkExitDetailsPageState extends State<ArkExitDetailsPage> {
       if (widget.status == ArkExitDisplayStatus.unknown)
         loc.arkExitDetailUnknown,
       if (widget.stale) loc.arkStale,
-      if (widget.waitingSats case final sats?
-          when widget.status == ArkExitDisplayStatus.pending)
+      if (widget.waitingSats case final sats? when confirming)
         loc.arkExitWaitingForFunds(
           arkObservedSatsText(context, sats, hidden: widget.hidden),
         ),
-      if (widget.feesTooHigh && widget.status == ArkExitDisplayStatus.pending)
-        loc.arkExitFeesTooHigh,
-      if (widget.stuck && widget.status == ArkExitDisplayStatus.pending)
-        loc.arkExitStuck,
+      if (widget.feesTooHigh && confirming) loc.arkExitFeesTooHigh,
+      if (widget.stuck && confirming) loc.arkExitStuck,
     ];
     final explanation = explanations.isEmpty ? null : explanations.join('\n\n');
     final rows = [

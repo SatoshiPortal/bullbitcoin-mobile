@@ -2,6 +2,7 @@ import 'package:ark/ark.dart';
 import 'package:bitcoin_price/testing.dart';
 import 'package:bull_ark/src/ark_home_exit_warning.dart';
 import 'package:bull_ark/src/ark_other_activity.dart';
+import 'package:bull_ark/src/domain/ark_exit_groups.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -136,6 +137,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ArkHomeExitNotice), findsOneWidget);
     expect(find.textContaining('2,000'), findsOneWidget);
+  });
+
+  test('the warning opens the exit that still has to confirm', () {
+    ArkExit part(String id, {int? height}) => ArkExit(
+      id: id,
+      amount: Sats.fromInt(1000),
+      status: ArkExitStatus.pending,
+      claimableHeight: height,
+    );
+    final snapshot = _snapshot(
+      exits: [part('delay', height: 120), part('fees')],
+    );
+    expect(
+      arkExitGroups(snapshot).length,
+      2,
+      reason: 'two exits, not one group',
+    );
+    expect(arkExitToContinue(snapshot), 'fees');
   });
 
   testWidgets('home says what an exit needs from the user', (tester) async {
