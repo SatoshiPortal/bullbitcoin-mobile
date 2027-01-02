@@ -61,20 +61,14 @@ class BwkSpAccountRepository
   // this same instance.
   final SpAccountFilesDatasource _files;
 
-  // Whether the scanner should be running: the feature is enabled, scanning
-  // is on and the app is in front. Read live, never cached.
+  // The feature is enabled, scanning is on and the app is in front.
   final bool Function() _isScannerWanted;
 
-  // Turns scanning off. Called when a start the app decided on its own turns
-  // out to be one only the user may ask for. Required: without it such a
-  // start would be stopped, then asked for again, without end.
+  // Called when the app's own start needs a start height from the user.
   final Future<void> Function() _turnScanningOff;
 
-  // The feature gate, checked on every start, the user's included.
   final bool Function()? _allowScan;
 
-  // Whether the app is in front, whatever the scanning switch says. Read
-  // live, never cached.
   final bool Function() _isForeground;
 
   BwkSpAccountRepository({
@@ -96,15 +90,12 @@ class BwkSpAccountRepository
   // origin the progress bar measures from, and a subscriber that joins mid-sync
   // would otherwise only ever see a Progress.
   dom.SpHeaderProgressStarted? _latestHeaderStarted;
-  // What the scanner is doing, kept from bwk's notifications and handed to
-  // every new listener first: a screen that opens mid-scan shows where the
-  // scan is. The controller lives for the app, like [_updates].
+  // Kept from bwk's notifications; every new listener gets it first.
   SpScanStatus _scanStatus = SpScanStatus.idle;
   final StreamController<SpScanStatus> _scanStatusController =
       StreamController<SpScanStatus>.broadcast();
   int? _latestHeaderTip;
-  // The scanner is alive: in a pass, or caught up and watching for the next
-  // block.
+  // The scanner is alive: in a pass, or watching for the next block.
   bool _following = false;
   // Set while a stop that was asked for is ending that scanner.
   Completer<void>? _followingEnded;
@@ -119,14 +110,10 @@ class BwkSpAccountRepository
   final StreamController<SilentUpdate> _updates =
       StreamController<SilentUpdate>.broadcast();
 
-  // Whether a scan pass is running, tracked from notifications (no FFI):
-  // per-event reads and dispose wait for the pass to end.
   bool _scanning = false;
-  // Where the pending-scan marker lives, and what it says: the user started a
-  // catch-up, from that height if they chose one. Only a start the user asked
-  // for writes it (one the app decided adopts the marker it found); it is
-  // deleted when the scanner catches up, when the user turns scanning off and
-  // when the cursor is cleared.
+  // The catch-up the user started, and its start height if they chose one.
+  // Written only for a start the user asked for; deleted when the scanner
+  // catches up, scanning is turned off or the cursor is cleared.
   String? _sessionDataDir;
   ({int? startHeight})? _pendingScan;
   // A scan launch and a scan control (stop/clear) may not overlap; each future
@@ -286,9 +273,7 @@ class BwkSpAccountRepository
     _pendingScan = null;
     _sessionDataDir = null;
     _clearReadCaches();
-    // Account data from before the current storage format cannot be opened by
-    // this bwk. It is dropped here, so the wallet opens unscanned and the user
-    // chooses where to scan from again.
+    // This bwk cannot open older data: the wallet then opens unscanned.
     try {
       if (await _files.discardOutdatedAccountData()) {
         log.warning('SpAccountRepository: outdated account data discarded');
@@ -327,8 +312,8 @@ class BwkSpAccountRepository
       // Fixed text on purpose: see the note above.
       return const Err(SilentUnexpected('SP account create failed'));
     }
-    // Marked only after bwk has created the account. A failed write is not
-    // fatal to this session; the next open then takes the data for outdated.
+    // Only once bwk has created the account. Without the mark, the next open
+    // takes the data for outdated.
     try {
       await _files.markStorageFormat();
     } catch (e) {
@@ -379,8 +364,6 @@ class BwkSpAccountRepository
     return SilentWallet(
       spAddress: _ffi.spAddress(),
       balance: SpBalanceMapper.toDomain(balance),
-      // Tracked in Dart from notifications, so a snapshot needs no FFI read
-      // for it.
       isScanning: _scanning,
       hasPendingScan: _pendingScan != null,
       lastScannedHeight: balance.lastScannedHeight,
@@ -432,15 +415,11 @@ class BwkSpAccountRepository
     int? startHeight,
     SpAutomaticScanAdmission? automatic,
   }) async {
-    // A Stop or Clear that is still finishing is joined rather than refused,
-    // so a start tapped right behind a Stop starts instead of being dropped.
-    // An automatic launch admitted before that control is still refused below.
+    // Joined rather than refused, so a start right behind a Stop is not lost.
     final control = _scanControl;
     if (control != null) await control;
-    // A start the user asks for also waits out a launch the app has in
-    // flight, rather than lose to it. The app's may be the one that turns
-    // scanning off for a wallet that was never scanned; the user's is the one
-    // that says where to start.
+    // The user's start waits for the app's, which may be turning scanning off
+    // for a wallet that was never scanned.
     if (automatic == null) {
       final launch = _scanLaunch;
       if (launch != null) await launch;
@@ -473,9 +452,7 @@ class BwkSpAccountRepository
     int? startHeight,
     SpAutomaticScanAdmission? admission,
   ) async {
-    // Only a start the user asked for owns the marker. One the app decided
-    // adopts what it found and leaves it in place, so a process death
-    // mid-resume still leaves the same thing to resume next time.
+    // The app's own start adopts the marker and leaves it in place.
     final byUser = admission == null;
     var automatic = admission;
     ({int? startHeight})? previous;
@@ -488,26 +465,22 @@ class BwkSpAccountRepository
       if (teardownInProgress || _pendingDispose != null) {
         return const Err(SilentSessionBusy('SP session is closing'));
       }
-      // A scanner that was asked to stop has to end before the next starts:
-      // the app came back to the front, or the user turned scanning back on,
-      // before it had.
+      // The previous scanner has to end first.
       if (_followingEnded != null) {
         await _stopFollowing();
         if (_following) {
           return const Err(SilentScanBusy('SP scanner is still stopping'));
         }
-        // Its end moved the revision, as this launch expected. Nothing else
-        // can have: a clear, a stop and a dispose all wait for the launch.
+        // Its end moved the revision. Nothing else can have: a clear, a stop
+        // and a dispose all wait for the launch.
         if (automatic != null) {
           if (!_scannerWanted) return const Ok(null);
           automatic = (revision: _scanRevision);
         }
       }
-      // Already running, which is all a start asks for.
       if (_following) return const Ok(null);
       previous = _pendingScan;
-      // What the app may start unasked ends here. A wallet that was never
-      // scanned needs a start height, which only the user can give.
+      // A never-scanned wallet needs a start height, which only the user gives.
       if (automatic != null &&
           previous == null &&
           _ffi.lastScannedHeight() == null) {
@@ -537,14 +510,11 @@ class BwkSpAccountRepository
         if (changedMarker) await _savePendingScan(previous);
         return const Ok(null);
       }
-      // Asked for as the app left the front: not launched. The scanner would
-      // catch up and then ask the server every two seconds in the background.
-      // The marker keeps what the user chose, and the next sync starts from
-      // it once the app is back.
+      // The app left: the marker keeps the choice, and the next sync in front
+      // starts from it.
       if (!_isForeground()) return const Ok(null);
       _following = true;
-      // Shown as starting from here on; bwk confirms it a moment later. A
-      // retry keeps showing as one until the scanner has reached the server.
+      // A retry keeps showing as one until the scanner has reached the server.
       if (_scanStatus.activity != SpScanActivity.retrying) {
         showedStarting = true;
         _setScanStatus(const SpScanStatus(activity: SpScanActivity.starting));
@@ -554,8 +524,7 @@ class BwkSpAccountRepository
     } catch (e) {
       _following = false;
       if (showedStarting) _setScanStatus(SpScanStatus.idle);
-      // The scanner did not start, so the marker must not claim it did:
-      // restore the one this launch replaced (or drop the one it wrote).
+      // The scanner did not start: put back the marker this launch replaced.
       if (changedMarker) await _savePendingScan(previous);
       return Err(_mapFfiError(e));
     }
@@ -601,16 +570,13 @@ class BwkSpAccountRepository
   Future<Result<void, SilentFailure>> stopScan() => _controlScan(() async {
     await _scanLaunch;
     await _pendingScanWrite;
-    // Scanning is being turned off: a catch-up the user started is no longer
-    // one to resume. Deleted even when none was read, so a marker that could
-    // not be read at open does not come back as a go-ahead later.
+    // Deleted even when none was read: an unreadable marker must not come back
+    // as a go-ahead later.
     await _savePendingScan(null);
     if (!_following) {
-      // Nothing runs. A scanner that failed was waiting for its retry.
       _setScanStatus(SpScanStatus.idle);
       return const Ok(null);
     }
-    // Returns once bwk has the request; the scanner reports its own end.
     await _requestStop();
     return const Ok(null);
   });
@@ -627,7 +593,6 @@ class BwkSpAccountRepository
       // height must not be what the next scan resumes from.
       final previous = _pendingScan;
       await _setPendingScan(null);
-      // Awaited: bwk refuses while a scanner is alive, and says so here.
       final result = await _guardAsync(_ffi.clearScanState);
       if (result case Err() when previous != null) {
         await _savePendingScan(previous);
@@ -669,9 +634,8 @@ class BwkSpAccountRepository
     return write;
   }
 
-  /// Starting or stopping the scanner must never fail because the advisory
-  /// marker could not be written: log it and keep going. The in-memory marker
-  /// is left untouched by a failed write.
+  /// Best effort: the scanner must start or stop even if the marker cannot be
+  /// written. A failed write leaves the in-memory marker as it was.
   Future<void> _savePendingScan(({int? startHeight})? pending) async {
     try {
       await _setPendingScan(pending);
@@ -852,8 +816,6 @@ class BwkSpAccountRepository
   @override
   int get scanRevision => _scanRevision;
 
-  /// True while the scanner is alive: in a pass, watching for the next block,
-  /// or ending after a stop was asked for.
   @visibleForTesting
   bool get isFollowingChain => _following;
 
@@ -862,22 +824,18 @@ class BwkSpAccountRepository
 
   @override
   Future<void> stopFollowingWhenIdle() async {
-    // A scanner that failed was waiting for a retry that is not coming now.
     if (_scanStatus.activity == SpScanActivity.retrying) {
       _setScanStatus(SpScanStatus.idle);
     }
-    // A pass in flight is left to finish: the scanner stops when it has
-    // caught up, unless the app is back in front by then.
+    // A pass in flight finishes first; the scanner stops once caught up.
     if (_scanning || _scanLaunch != null) return;
     await _stopFollowing();
   }
 
-  /// Asks the scanner to stop, without waiting for it to end. Throws what
-  /// bwk throws.
+  /// Asks the scanner to stop, without waiting for it to end.
   Future<void> _requestStop() async {
     if (!_following) return;
     await _ffi.stopScan();
-    // The scanner may have ended while the request was on its way.
     if (!_following) return;
     _followingEnded ??= Completer<void>();
     final status = _scanStatus;
@@ -893,8 +851,7 @@ class BwkSpAccountRepository
     );
   }
 
-  /// Ends the scanner and waits for it to end. Scanning stays on: the next
-  /// sync tick starts the scanner again once the app is back in front.
+  /// Ends the scanner and waits for it. Scanning stays on.
   Future<void> _stopFollowing() async {
     if (!_following) return;
     try {
@@ -992,7 +949,6 @@ class BwkSpAccountRepository
       },
       onError: controller.addError,
       onDone: () {
-        // The session's stream ended: no scanner is left to report its stop.
         _forgetFollowing();
         _setScanStatus(SpScanStatus.idle);
         if (!controller.isClosed) unawaited(controller.close());
@@ -1045,17 +1001,14 @@ class BwkSpAccountRepository
       if (n is dom.SpHeaderProgressStarted) _latestHeaderStarted = n;
       _advanceChainTip(n.headerTip);
     }
-    // A run that ends, or a connection that comes back, may not have named
-    // the tip: the store was already current, or one block arrived.
+    // These may not have named the tip.
     if (n is dom.SpHeaderProgressCompleted || n is dom.SpElectrumConnected) {
       unawaited(refreshChainTip());
     }
     _scanning = n.scanRunningAfter ?? _scanning;
     // Every scan-state event invalidates a decision queued before it.
     if (n.scanRunningAfter != null) _scanRevision++;
-    // A failure or a stop ends the scanner.
     if (n is dom.SpScanFailed || n is dom.SpScanStopped) _forgetFollowing();
-    // Logged here, not by a screen: the scanner fails with or without one.
     if (n case dom.SpScanFailed(:final failure)) {
       log.warning('SpAccountRepository: scan failed: ${failure.runtimeType}');
     }
@@ -1063,14 +1016,10 @@ class BwkSpAccountRepository
       _scanStatus.after(n, now: DateTime.now(), stillWanted: _scannerWanted),
     );
     if (n is dom.SpScanCompleted || n is dom.SpScanWaiting) {
-      // The scanner caught up while the app is not in front: it stops here
-      // instead of asking the server for blocks every two seconds. Asked
-      // every time, not remembered from the moment the app left.
+      // Caught up while the app is not in front: stop instead of polling.
       if (_following && _followingEnded == null && !_isForeground()) {
         unawaited(_stopFollowing());
       }
-      // A catch-up the user started has reached its target, so the marker
-      // that let a restart resume it has served.
       if (_pendingScan != null) {
         _pendingScan = null;
         unawaited(_savePendingScan(null));

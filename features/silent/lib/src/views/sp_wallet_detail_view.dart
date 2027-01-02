@@ -72,7 +72,6 @@ class SpWalletDetailView extends StatelessWidget {
             )
           : null,
       status: _heroStatus(state),
-      // Only while scanning is off: on, the scanner catches up by itself.
       scanNudge:
           scannedHeight != null &&
               !state.isAutoScanEnabled &&
@@ -169,8 +168,6 @@ SpWalletHeroStatus? _heroStatus(SpState state) {
     return const SpWalletHeroScanStatus(SpWalletScanStatusDisplay.scanning);
   }
   if (!scanKnown) return null;
-  // Synced only says something while scanning is on: off, the wallet falls
-  // behind with the next block.
   if (!state.isAutoScanEnabled) {
     return const SpWalletHeroScanStatus(SpWalletScanStatusDisplay.off);
   }
@@ -224,7 +221,6 @@ class _SpScanNudgeCardState extends State<_SpScanNudgeCard> {
     return SpScanNudgeCard(
       lastScannedAt: estimate ?? now,
       clock: now,
-      // Scanning from here turns scanning on.
       onScan: () => unawaited(
         context.read<SpCubit>().setAutoScanEnabled(isEnabled: true),
       ),

@@ -82,12 +82,10 @@ class _SpSettingsViewState extends State<SpSettingsView> {
             },
             minScanAmountSat: state.minScanAmountSat,
             autoScanEnabled: spState.isAutoScanEnabled,
-            // Usable while a scan runs: turning scanning off is how it stops.
             onAutoScanChanged: spState.isLoading || state.isSaving
                 ? null
                 : (value) {
-                    // A wallet that was never scanned is asked where to start
-                    // first, on the Scan screen.
+                    // The Scan screen asks for the start height first.
                     if (value && !spState.hasScannedBefore) {
                       unawaited(context.pushNamed(SpRoute.spScan.name));
                       return;

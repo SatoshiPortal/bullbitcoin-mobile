@@ -48,7 +48,6 @@ sealed class SpState with _$SpState {
     @Default([]) List<SpCoin> coins,
     BitcoinNetwork? network,
 
-    // What the scanner is doing, as the repository reports it.
     @Default(SpScanStatus.idle) SpScanStatus scan,
     // Estimated seconds remaining (null until the estimator warms up).
     int? scanEtaSecs,
@@ -58,12 +57,8 @@ sealed class SpState with _$SpState {
     // Chain tip + earliest scannable height; bound the start-height chooser.
     int? chainTip,
     int? minBirthdayHeight,
-    // The wallet's recorded birthday; the chooser starts there when known.
     int? birthdayHeight,
-    // The Blindbit tip the scanner last reported, against the header tip at
-    // that moment; null until it reports one.
     SpBlindbitLag? blindbitLag,
-    // Whether scanning is on: the scanner runs whenever the app is in front.
     @Default(true) bool isAutoScanEnabled,
     @Default(SpHeaderValidationStatus.idle)
     SpHeaderValidationStatus headerValidationStatus,
@@ -76,12 +71,8 @@ sealed class SpState with _$SpState {
 
   Sats get totalBalance => balance?.totalUnifiedSat ?? Sats.zero;
 
-  /// True while the wallet is catching up: a pass runs, or is being retried or
-  /// stopped. The screens then show its progress and nothing else.
-  ///
-  /// A scanner that starts, stops or watches on a wallet already at the tip is
-  /// not that: there is nothing to catch up on, and the app starts and stops
-  /// it every time it comes to the front or leaves it.
+  /// True while the wallet is catching up, including a retry or a stop under
+  /// way. A scanner that starts, stops or watches at the tip is not.
   bool get isScanning => switch (scan.activity) {
     SpScanActivity.scanning || SpScanActivity.retrying => true,
     SpScanActivity.starting ||
@@ -89,7 +80,6 @@ sealed class SpState with _$SpState {
     SpScanActivity.idle || SpScanActivity.watching => false,
   };
 
-  /// The scanner ended on a failure and is started again shortly.
   bool get isRetryingScan => scan.activity == SpScanActivity.retrying;
   bool get isStoppingScan => scan.activity == SpScanActivity.stopping;
 

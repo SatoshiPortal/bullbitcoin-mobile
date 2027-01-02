@@ -97,10 +97,8 @@ abstract interface class SpAccountRepository {
   /// or null if unknown.
   int? chainTip();
 
-  /// Read the tip from the header store. bwk reports it only while catching
-  /// up two or more blocks, not after a restart or reconnect with a current
-  /// store, nor for each new block. Raises `SilentChainTipChanged` when it
-  /// moved up; does nothing without a session.
+  /// Read the tip from the header store: bwk does not report every new block.
+  /// Raises `SilentChainTipChanged` when it moved up.
   Future<void> refreshChainTip();
 
   /// Monotonic revision of the session and scan state. An automatic scan reads
@@ -109,22 +107,14 @@ abstract interface class SpAccountRepository {
   /// longer the one in front of it.
   int get scanRevision;
 
-  /// True while a scanner is alive and has not been asked to stop: in a pass,
-  /// watching for the next block, or started and not yet heard from. Not the
-  /// same as the scan status, which keeps showing a retry until the scanner
-  /// that was started for it has reached the server.
+  /// True while a scanner is alive and has not been asked to stop.
   bool get isScannerRunning;
 
-  /// The app left the foreground, so the scanner may no longer follow the
-  /// chain: it does not end at the tip, it keeps watching for the next block.
-  /// Ends it when it is only waiting for a block; a pass in flight finishes
-  /// first, then ends it. Scanning stays on: the next sync tick in the
-  /// foreground starts the scanner again.
+  /// The app left the foreground. Ends a scanner that only waits for a block; a
+  /// pass in flight finishes first. Scanning stays on.
   Future<void> stopFollowingWhenIdle();
 
-  /// What the scanner is doing. A new listener gets the current value first,
-  /// then every change, for as long as the app runs: the stream outlives the
-  /// session.
+  /// The current value first, then every change. Outlives the session.
   Stream<SpScanStatus> get scanStatus;
 
   SpScanStatus get scanStatusNow;

@@ -208,8 +208,6 @@ class CreateSpWalletUsecase {
       if (await _configRepository.save(config) case Err(:final failure)) {
         return Err(failure);
       }
-      // Only a default for the first scan's start, so a failed write does not
-      // fail the restore.
       if (recovery?.birthdayHeight case final height?) {
         final kept = await _configRepository.recordBirthdayHeight(height);
         if (kept case Err(:final failure)) {
@@ -289,9 +287,7 @@ class CreateSpWalletUsecase {
   Err<void, SilentFailure> _preferencesReadFailure() =>
       const Err(SilentUnexpected('SP wallet create failed'));
 
-  /// Turn scanning on from the tip. A failure leaves the wallet unscanned,
-  /// which just means the user starts the first scan by hand, so it must not
-  /// fail a setup whose wallet and config already exist.
+  /// A failure leaves the wallet unscanned and must not fail a finished setup.
   Future<void> _scanFromTip() async {
     try {
       final int tip;

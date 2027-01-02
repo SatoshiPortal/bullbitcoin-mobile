@@ -22,9 +22,7 @@ class SilentSetupChanged extends SilentUpdate {
   const SilentSetupChanged();
 }
 
-/// The chain tip became known, or moved. The screens measure how far behind
-/// the wallet is against it, and the tip watcher takes it as a moment to make
-/// sure the scanner runs.
+/// The chain tip became known, or moved.
 class SilentChainTipChanged extends SilentUpdate {
   final int tip;
 

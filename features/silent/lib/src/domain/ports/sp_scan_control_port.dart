@@ -9,19 +9,16 @@ import 'package:meta/meta.dart';
 /// Deliberately separate from [SpScanPort]: these have several consumers, and
 /// none of them may reach `startScan`.
 abstract interface class SpScanControlPort {
-  /// Stop the scanner because scanning was turned off, whatever it is doing.
-  /// Returns once the request is made: the scanner ends on its own thread and
-  /// the scan status reports it. A catch-up the user had started is no longer
-  /// resumed after a restart.
+  /// Scanning was turned off. Returns once the request is made; the scan status
+  /// reports the end.
   @useResult
   Future<Result<void, SilentFailure>> stopScan();
 
   @useResult
   Future<Result<void, SilentFailure>> clearScanState();
 
-  /// Whether a scan pass is running, tracked in Dart from notifications (no
-  /// FFI). Callers defer their refreshes until it ends and never dispose the
-  /// session under it.
+  /// Whether a scan pass is running. Callers defer their refreshes until it
+  /// ends and never dispose the session under it.
   bool get isScanningCached;
 
   /// Restart the electrum listener in place (reconnect + re-subscribe +

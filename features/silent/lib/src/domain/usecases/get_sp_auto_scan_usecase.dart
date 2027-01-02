@@ -14,7 +14,6 @@ class GetSpAutoScanUsecase {
 
   bool execute() => _repository.isEnabledNow;
 
-  /// Every change, including the sync path turning scanning off by itself.
   Stream<bool> watch() => _repository.changes;
 
   /// The persisted choice, or false when it cannot be read: starting the

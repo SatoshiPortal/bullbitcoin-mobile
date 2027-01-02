@@ -17,8 +17,7 @@ class SilentWallet {
   final SilentBalance balance;
   final bool isScanning;
 
-  /// True while a catch-up the user started has not reached the tip. It is
-  /// recorded on disk, so a restart resumes it however far behind it is.
+  /// A catch-up the user started has not reached the tip; kept across restarts.
   final bool hasPendingScan;
   final int? lastScannedHeight;
 

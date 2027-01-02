@@ -159,8 +159,6 @@ abstract final class SilentGraph {
         files: locator<SpAccountFilesDatasource>(),
         allowScan: () =>
             locator.maybeGet<SilentExperimental>()?.effective.value ?? true,
-        // The feature gate is part of it: a scanner of a feature that was
-        // switched off is not wanted either.
         isScannerWanted: () =>
             (locator.maybeGet<SilentExperimental>()?.effective.value ?? true) &&
             _isForegroundNow() &&

@@ -10,9 +10,8 @@ import 'package:primitives/primitives.dart';
 /// block but not proven yet, and unconfirmed. This is the balance the wallet
 /// displays.
 ///
-/// [spendableSat] is what a transaction can spend now, so it is the ceiling of
-/// the send amount check. bwk does not select a silent payment coin before it
-/// is proven, so this can sit below [totalUnifiedSat].
+/// [spendableSat] is what a transaction can spend now. bwk does not select a
+/// silent payment coin before it is proven.
 ///
 /// Nothing cross-checks them: the balance is built inside every session
 /// snapshot and refusing one would take the whole SP session down.

@@ -14,11 +14,8 @@ import 'package:silent/src/domain/usecases/get_sp_feature_gate_usecase.dart';
 import 'package:silent/src/domain/usecases/get_sp_secret_usecase.dart';
 import 'package:silent/src/domain/usecases/get_sp_wallet_usecase.dart';
 
-/// What a backup keeps of the account, like any other wallet: where its keys
-/// sit and when it was born. [origin] is the seed fingerprint and the account's
-/// derivation path, written like a descriptor's key origin; it is null only in
-/// a backup written before it was kept. [birthdayHeight] is the lowest block a
-/// scan of the wallet was asked to start from, null when none was recorded.
+/// What a backup keeps of the account. [origin] is written like a descriptor's
+/// key origin; null only in a backup from before it was kept.
 typedef SilentRecoveryAccount = ({
   String address,
   String? origin,
@@ -128,8 +125,7 @@ final class SilentMetadata {
     if (derived case Ok(:final value) when value != account.address) {
       return const Err(_unavailable);
     }
-    // Like a regular wallet's descriptor, the archived path has to be the one
-    // this seed's wallet is derived at. A backup without one predates it.
+    // The archived path has to be this seed's; an older backup has none.
     final origin = account.origin;
     if (origin != null && origin != SpConfig.keyOrigin(parent, network)) {
       return const Err(_unavailable);
@@ -146,9 +142,7 @@ final class SilentMetadata {
         if (live.address != account.address || !current()) {
           return const Err(_unavailable);
         }
-        // Like a regular wallet, the account that is already here takes the
-        // archived birthday; a lower one is the older record of the same keys.
-        // It only sets a default, so a failed write does not fail the restore.
+        // Only a default: a failed write does not fail the restore.
         if (account.birthdayHeight case final height?) {
           final kept = await _config.recordBirthdayHeight(height);
           if (kept case Err(:final failure)) {
@@ -168,9 +162,8 @@ final class SilentMetadata {
         defaults = value;
     }
     if (!current()) return const Err(_unavailable);
-    // A restored account starts with no cursor and scans nothing by itself.
-    // The archived birthday only pre-selects where the first scan starts: the
-    // owner can still pick any earlier block, down to the protocol floor.
+    // The birthday only pre-selects where the first scan starts: the user can
+    // still pick an earlier block.
     return _create.execute(
       network: network,
       blindbitUrl: defaults.blindbitUrl,

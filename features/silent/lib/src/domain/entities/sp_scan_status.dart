@@ -25,16 +25,12 @@ enum SpScanActivity {
   stopping,
 }
 
-/// What the scanner is doing, as one value.
-///
-/// The repository keeps it from bwk's scan notifications and hands the current
-/// value to every new listener, so a screen that opens mid-scan shows the same
-/// thing as one that was open all along.
+/// What the scanner is doing, as one value. A new listener gets the current
+/// one, so a screen that opens mid-scan shows the scan under way.
 final class SpScanStatus {
   final SpScanActivity activity;
 
-  /// The phase of the pass, and the blocks it covers. Kept while the scanner
-  /// retries or stops, so the progress shown does not drop to nothing.
+  /// Kept while the scanner retries or stops, so the progress does not drop.
   final SpScanPhase? phase;
   final int? from;
   final int? to;
@@ -58,20 +54,15 @@ final class SpScanStatus {
 
   static const idle = SpScanStatus(activity: SpScanActivity.idle);
 
-  /// The status once the scanner has reported [notification], or this one when
-  /// the notification says nothing about the scan.
-  ///
-  /// [stillWanted] is whether the scanner should be running: scanning is on and
-  /// the app is in front. A scanner that fails while it is wanted is retried;
-  /// one that fails otherwise has simply ended.
+  /// The status once the scanner has reported [notification]. A failure while
+  /// the scanner is [stillWanted] is retried; otherwise the scanner has ended.
   SpScanStatus after(
     SpNotification notification, {
     required DateTime now,
     required bool stillWanted,
   }) => switch (notification) {
-    // A retry that has not reached the server yet still shows as retrying,
-    // with the progress of the pass that failed. A stop asked for within the
-    // moment of the start is not undone by bwk confirming that start.
+    // A retry shows as one until it reaches the server, and a stop asked for
+    // during the start is not undone.
     SpScanStarting() =>
       activity == SpScanActivity.retrying || activity == SpScanActivity.stopping
           ? this
@@ -85,8 +76,7 @@ final class SpScanStatus {
       current: current,
       startedAt: startedAt,
     ),
-    // The spend pass has its own range: its bar starts again from the first
-    // block it reports.
+    // The spend pass has its own range.
     SpScanSpendProgress(:final current, :final end) => SpScanStatus(
       activity: _whileRunning,
       phase: SpScanPhase.spend,
@@ -127,7 +117,6 @@ final class SpScanStatus {
     SpHeaderProgressFailed() => this,
   };
 
-  // A requested stop stays visible until the scanner reports that it ended.
   SpScanActivity get _whileRunning => activity == SpScanActivity.stopping
       ? SpScanActivity.stopping
       : SpScanActivity.scanning;
@@ -136,8 +125,7 @@ final class SpScanStatus {
       ? SpScanActivity.stopping
       : SpScanActivity.watching;
 
-  /// A pass that follows a failure resumes where the failed one stopped: it is
-  /// the same catch-up, so the range and the start time carry on.
+  /// After a failure the same catch-up resumes: range and start time carry on.
   SpScanStatus _passStarted(int from, int to, DateTime now) {
     final previousFrom = this.from;
     final resumes =

@@ -46,16 +46,11 @@ class SpCubit extends Cubit<SpState> {
   StreamSubscription<bool>? _autoScanSub;
   final SpSyncEstimator _etaEstimator = SpSyncEstimator();
 
-  // Turning scanning on or off takes a few awaits; a second tap in between
-  // must not run it twice.
   bool _switchInFlight = false;
-  // The first status is what the scanner was already doing when this screen
-  // opened, not something that just happened.
+  // The first status is what was already under way when the screen opened.
   bool _hasScanStatus = false;
 
-  /// How long a pass must have taken for the screens to say so. Shorter than
-  /// this it was the next block or a few of them, which the scanner picks up
-  /// all day: "Scanned in 0s" under every status says nothing.
+  /// A shorter pass is just the next block: not worth a "Scanned in".
   static const int _minReportedScanSecs = 5;
 
   // The retry policy (attempts + backoff) lives in the watcher; the cubit only
@@ -102,9 +97,7 @@ class SpCubit extends Cubit<SpState> {
             isAutoScanEnabled: _getSpAutoScanUsecase.execute(),
           ),
         );
-        // What the scanner is doing is never taken from this read: the scan
-        // status hands over its current value and then follows it live, so a
-        // read that raced the end of a scan cannot leave it "running".
+        // The scan status is never taken from this read: it arrives live.
         // A genuinely revoked wallet returns Err (below) and does not
         // re-subscribe, so the self-heal onDone cannot loop.
         _subscribeToNotifications();
@@ -169,8 +162,6 @@ class SpCubit extends Cubit<SpState> {
   }
 
   void _subscribeToNotifications() {
-    // A tip read from the header store arrives as an update, not a
-    // notification: bwk did not report it.
     _updateSub ??= _watchSpUpdatesUsecase.execute().listen((update) {
       if (isClosed || update is! SilentChainTipChanged) return;
       emit(state.copyWith(chainTip: max(update.tip, state.chainTip ?? 0)));
@@ -178,8 +169,6 @@ class SpCubit extends Cubit<SpState> {
     _scanStatusSub ??= _watchSpScanStatusUsecase.execute().listen(
       _onScanStatus,
     );
-    // Scanning is also turned off without the user, for a wallet that was
-    // never scanned.
     _autoScanSub ??= _getSpAutoScanUsecase.watch().listen((isEnabled) {
       if (!isClosed) emit(state.copyWith(isAutoScanEnabled: isEnabled));
     });
@@ -195,8 +184,7 @@ class SpCubit extends Cubit<SpState> {
   void _onNotification(SpNotification n) {
     if (isClosed) return;
     switch (n) {
-      // The scan status says what the scanner is doing. These only mark the
-      // moments the wallet data may have changed: a pass ended, whichever way.
+      // A pass ended, so the wallet data may have changed.
       case SpScanCompleted():
       case SpScanStopped():
       case SpScanFailed():
@@ -211,8 +199,7 @@ class SpCubit extends Cubit<SpState> {
       case SpOutputSpent():
       case SpElectrumTx():
       case SpBroadcasted():
-        // Defer per-coin refreshes during a pass to avoid churn; the wallet
-        // is refreshed once when the pass ends.
+        // During a pass, the wallet is refreshed once when it ends.
         if (state.scan.activity != SpScanActivity.scanning) {
           unawaited(_refreshWalletData());
         }
@@ -222,7 +209,6 @@ class SpCubit extends Cubit<SpState> {
       case SpReorg():
         unawaited(_refreshWalletData());
       case SpValidationFailed(:final kind):
-        // The payment and the coin now read as failed; reload so they show it.
         log.warning('SpCubit: a server report was refused: ${kind.name}');
         unawaited(_refreshWalletData());
       case SpElectrumDisconnected():
@@ -272,10 +258,8 @@ class SpCubit extends Cubit<SpState> {
         previous.activity == SpScanActivity.scanning &&
         status.activity == SpScanActivity.watching;
     final chainTip = state.chainTip;
-    // The scanner names the Blindbit tip when a pass starts and when it has
-    // caught up. Both are judged against the header tip of that moment:
-    // comparing an old Blindbit tip with a header tip that kept moving would
-    // warn every time a block lands.
+    // Judged against the header tip of that moment: a later one would warn
+    // every time a block lands.
     final reportsServerTip =
         target != null &&
         (status.activity == SpScanActivity.watching ||
@@ -290,9 +274,7 @@ class SpCubit extends Cubit<SpState> {
         blindbitLag: reportsServerTip && chainTip != null
             ? SpBlindbitLag(blindbitTip: target, chainTip: chainTip)
             : state.blindbitLag,
-        // A scanner that starts leaves an earlier failed start behind. Any
-        // other error on screen stays until it is dismissed, and so does one
-        // that was there when this screen opened onto a running scan.
+        // Only clears the error of an earlier failed start.
         error:
             !isHandedOver &&
                 (status.activity == SpScanActivity.starting ||
@@ -392,11 +374,8 @@ class SpCubit extends Cubit<SpState> {
 
   void _resetHeaderRetry() => _headerRetryWatcher.reset();
 
-  /// Turn scanning on or off: what the Scan screen's button and the settings
-  /// switch both do. On, the scanner starts now and runs whenever the app is
-  /// in front; off, it stops and nothing scans.
-  ///
-  /// [startHeight] is where a wallet that was never scanned begins.
+  /// Turn scanning on or off. [startHeight] is where a wallet that was never
+  /// scanned begins.
   Future<void> setAutoScanEnabled({
     required bool isEnabled,
     int? startHeight,
@@ -451,8 +430,8 @@ class SpCubit extends Cubit<SpState> {
   /// spend feedback.
   Future<void> refresh() => _refreshWalletData();
 
-  /// Forget how far the wallet was scanned. The next scan starts from a
-  /// height the user picks, so scanning is off until they have picked it.
+  /// The next scan starts from a height the user picks; scanning is off until
+  /// then.
   Future<bool> clearScanState() async {
     if (isClosed || state.isScanning) return false;
     final result = await _clearSpScanStateUsecase.execute();

@@ -10,12 +10,10 @@ import 'package:silent/src/domain/silent_failure.dart';
 /// of the value: [isEnabledNow] is the cached view of what [save] last wrote
 /// and what [warmUp] read back at startup.
 abstract interface class SpAutoScanRepository {
-  /// The cached choice. On until it is turned off, so a read before [warmUp]
-  /// reports on rather than guessing.
+  /// The cached choice; on before [warmUp].
   bool get isEnabledNow;
 
-  /// Every change of [isEnabledNow], whoever made it: the user, or the scan
-  /// port turning scanning off for a wallet that was never scanned.
+  /// Every change of [isEnabledNow], by the user or by the scan port.
   Stream<bool> get changes;
 
   /// Seed the cache from storage. Called once at startup.

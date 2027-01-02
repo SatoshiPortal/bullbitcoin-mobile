@@ -15,28 +15,16 @@ import 'package:bull_logger/bull_logger.dart';
 /// re-runs the SP sync when a session opens, when the chain tip lands, when the
 /// app returns to the foreground, and after the scanner failed or was stopped.
 ///
-/// The scanner the sync starts keeps watching for new blocks by itself. It
-/// asks the server every two seconds while it waits, so it is stopped when the
-/// app leaves the foreground and started again by the sync on return.
-///
-/// The sync does nothing when the scanner already runs, so running it again
-/// costs little, and each of these moments is one where it may not.
-///
-/// bwk's scanner ends on its first failure, so this starts it again, with a
-/// growing delay, for as long as the app stays in front. A scan that lost the
-/// server is retried every few seconds, since it picks up as soon as the
-/// network returns; any other failure backs off to about a minute, since it
-/// may well fail the same way again.
+/// A waiting scanner polls the server every two seconds, so it is stopped when
+/// the app leaves the foreground. bwk ends its scanner on the first failure, so
+/// it is started again here with a growing delay.
 class SpTipWatcher {
-  /// The delay doubles from 2 s. A lost server stops at 8 s: a retry costs the
-  /// server one small request. Any other failure stops at 64 s.
+  /// Doubles from 2 s, up to 8 s for a lost server and 64 s otherwise.
   static const int _maxDelayDoublingsUnreachable = 2;
   static const int _maxDelayDoublings = 5;
 
-  /// A sync that fails before it starts any scanner (the wallet cannot be
-  /// read, the old scanner is still ending) is tried again this many times in
-  /// a row. Past that it is something waiting will not fix: the next session,
-  /// tip or return to the app tries again.
+  /// Retries of a sync that fails before it starts any scanner. Past that, the
+  /// next session, tip or return to the app tries again.
   static const int _maxSyncRetries = 5;
 
   final WatchSpUpdatesUsecase _watchSpUpdatesUsecase;
@@ -75,12 +63,10 @@ class SpTipWatcher {
               _scheduleRetry(
                 isUnreachable: failure is SilentBackendUnreachable,
               );
-            // The scanner got through: nothing to retry.
             case SpScanCompleted() || SpScanWaiting():
               _resetRetry();
-            // The scanner was stopped. When the user turned scanning off the
-            // sync does nothing. When the app had stopped it on leaving the
-            // foreground and is already back, nothing else starts it again.
+            // The app may have stopped it on leaving and already be back. When
+            // the user turned scanning off, the sync does nothing.
             case SpScanStopped():
               _resetRetry();
               if (_foreground) unawaited(_sync());
@@ -98,8 +84,7 @@ class SpTipWatcher {
       ?_foregroundSubscription?.cancel(),
       ?_subscription?.cancel(),
     ];
-    // Cleared before the cancels are awaited: a sync that returns meanwhile
-    // must already find the watcher stopped.
+    // Cleared first: a sync that returns meanwhile must find it stopped.
     _notificationSubscription = null;
     _foregroundSubscription = null;
     _subscription = null;
@@ -109,14 +94,12 @@ class SpTipWatcher {
 
   void _onUpdate(SilentUpdate update) {
     switch (update) {
-      // A new session has no scanner yet, and announces the tip the last one
-      // already announced: forget that one, so it is not taken for a repeat.
+      // A new session announces the same tip again: not a repeat.
       case SilentSetupChanged():
         _lastHandledTip = null;
         if (_foreground) unawaited(_sync());
       case SilentChainTipChanged(:final tip):
-        // One sync per height: header progress reports the same tip
-        // repeatedly while it works through a batch.
+        // Header progress reports the same tip repeatedly.
         if (!_foreground || tip == _lastHandledTip) return;
         _lastHandledTip = tip;
         unawaited(_sync());
@@ -158,15 +141,12 @@ class SpTipWatcher {
 
   Future<void> _sync() async {
     final result = await _syncSpWalletUsecase.execute();
-    // Disposed while the sync was in flight: nothing more is scheduled.
     if (_subscription == null) return;
     switch (result) {
       case Ok():
         _syncFailures = 0;
       case Err(:final failure):
         log.warning('SpTipWatcher: sync failed: ${failure.runtimeType}');
-        // The scanner was not started, so no failure of its own will ask for
-        // the next attempt.
         if (++_syncFailures > _maxSyncRetries) return;
         _scheduleRetry(isUnreachable: failure is SilentBackendUnreachable);
     }

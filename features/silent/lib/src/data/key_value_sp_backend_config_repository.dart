@@ -15,8 +15,7 @@ class KeyValueSpBackendConfigRepository implements SpBackendConfigRepository {
 
   final SilentPaymentKeychain _storage;
 
-  // The config and the birthday share one stored record, so its writes run
-  // one at a time: neither can be lost to the other.
+  // The config and the birthday share one record: writes run one at a time.
   Future<void> _lastWrite = Future.value();
 
   // Cached view of "is set up" for the GoRouter redirect, which cannot await.
@@ -34,8 +33,7 @@ class KeyValueSpBackendConfigRepository implements SpBackendConfigRepository {
   Future<Result<void, SilentFailure>> save(SpBackendConfig config) =>
       _inTurn(() async {
         try {
-          // The birthday belongs to the wallet, not to one config: a changed
-          // config keeps it.
+          // A changed config keeps the birthday.
           final int? birthday;
           switch (await _record('SP backend config save')) {
             case Err(:final failure):
@@ -162,7 +160,6 @@ class KeyValueSpBackendConfigRepository implements SpBackendConfigRepository {
     }
   });
 
-  /// Runs [write] after the writes already asked for.
   Future<Result<void, SilentFailure>> _inTurn(
     Future<Result<void, SilentFailure>> Function() write,
   ) {
@@ -174,9 +171,7 @@ class KeyValueSpBackendConfigRepository implements SpBackendConfigRepository {
     return result;
   }
 
-  /// The stored record, or `Ok(null)` when there is none or it is not a JSON
-  /// object ([fetch] reports that case). A failed read is reported as the
-  /// failure of [operation].
+  /// `Ok(null)` when there is none or it is not a JSON object.
   Future<Result<Map<String, dynamic>?, SilentFailure>> _record(
     String operation,
   ) async {

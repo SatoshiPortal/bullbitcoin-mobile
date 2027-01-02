@@ -13,9 +13,8 @@ abstract final class SpNotificationMapper {
     bwk.HeaderProgressPhase.initialSync => SpHeaderValidationPhase.initialSync,
   };
 
-  /// bwk reports every scan failure as text. Its Blindbit client prefixes a
-  /// failed request (no network, timeout, error status) or a dropped response
-  /// with these, so those read as the server being out of reach.
+  /// bwk reports scan failures as text; its Blindbit client starts an
+  /// unreachable server with these.
   static SilentFailure _scanFailure(String message) =>
       message.startsWith('HTTP GET failed:') ||
           message.startsWith('failed to read response body:')

@@ -42,8 +42,7 @@ abstract interface class SpBackendConfigRepository {
   /// from. `Ok(null)` when none was recorded or no config is stored.
   ///
   /// Kept beside the config, not in it: [SpBackendConfig] equality is how
-  /// callers notice a setup swapped under them, and a first scan must not
-  /// look like one. [save] keeps it and [delete] removes it.
+  /// callers notice a setup swapped under them.
   @useResult
   Future<Result<int?, SilentFailure>> birthdayHeight();
 
