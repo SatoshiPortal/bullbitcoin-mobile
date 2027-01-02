@@ -138,6 +138,8 @@ final class ArkMaintenance {
       budget,
       destination,
     ).execute(account);
+    // The wallet it arrives in does not look for payments by itself while the app stays open.
+    if (swept case Ok(value: _?)) await _exitFees?.synchronize(account);
     return switch (swept) {
       Ok() => const Ok(null),
       Err(:final failure) => Err(failure),
@@ -169,6 +171,7 @@ final class ArkMaintenance {
           await _labelClaim?.call(account, claim.txid);
         }
       }
+      if (value.isNotEmpty) await _exitFees?.synchronize(account);
     }
     if (progress case Err(:final failure)) return Err(failure);
     return switch (claims) {

@@ -4,6 +4,7 @@ import 'package:bull_ark/ark_maintenance_setup.dart';
 import 'package:bull_ark/ark_wallet_setup.dart'
     show WalletArkBitcoinDestination;
 import 'package:bull_ark/src/data/ark_repository_impl.dart';
+import 'package:bull_ark/src/domain/ark_exit_fee_port.dart';
 import 'package:bull_ark/src/domain/ark_failure.dart';
 import 'package:bull_ark/src/domain/repositories/ark_account_registry_repository.dart';
 import 'package:bull_ark/src/domain/usecases/sweep_ark_expiry_payouts_usecase.dart';
@@ -37,6 +38,13 @@ class _Wallet {
       return labelled;
     },
   );
+}
+
+/// The Secure Bitcoin wallet, asked to look for payments.
+class _SecureBitcoin extends Fake implements ArkExitFeePort {
+  int looked = 0;
+  @override
+  Future<void> synchronize(ArkAccountId account) async => looked++;
 }
 
 class _Accounts implements ArkAccountRegistryRepository {
@@ -143,7 +151,9 @@ void main() {
     ArkMaintenance maintenance({
       WalletArkBitcoinDestination? payouts,
       Future<void> Function(ArkAccountId account, String txid)? labelClaim,
+      ArkExitFeePort? secureBitcoin,
     }) => ArkMaintenance(
+      exitFees: secureBitcoin,
       client: client,
       reminders: Reminders(),
       accounts: _Accounts(),
@@ -163,6 +173,30 @@ void main() {
         isA<Ok<void, ArkFailure>>(),
       );
       expect(named, [(account(), claim.claimRecovery!.txid)]);
+    });
+
+    test('Secure Bitcoin looks for what a claim or a payout sends '
+        'it', () async {
+      final secureBitcoin = _SecureBitcoin();
+      final open = maintenance(
+        payouts: wallet.destination,
+        secureBitcoin: secureBitcoin,
+      );
+      client
+        ..claimed = const Ok([])
+        ..swept = const Ok(null);
+      await open.runForeground(account());
+      expect(secureBitcoin.looked, 0);
+
+      client.claimed = Ok([saved(status: ArkOperationStatus.pending)]);
+      await open.runExits(account());
+      expect(secureBitcoin.looked, 1);
+
+      client
+        ..claimed = const Ok([])
+        ..swept = const Ok(txid);
+      await open.runForeground(account());
+      expect(secureBitcoin.looked, 2);
     });
 
     test('the foreground sweeps last, after the pass that records '
