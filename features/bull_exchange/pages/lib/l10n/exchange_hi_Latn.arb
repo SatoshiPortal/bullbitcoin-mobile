@@ -534,14 +534,6 @@
   "@buyMax": {
     "description": "Button to fill maximum amount"
   },
-  "buyEnterBitcoinAddress": "Bitcoin pata daalo",
-  "@buyEnterBitcoinAddress": {
-    "description": "Label for bitcoin address input field"
-  },
-  "buyBitcoinAddressHint": "BC1QYL7J673H...6Y6ALV70M0",
-  "@buyBitcoinAddressHint": {
-    "description": "Placeholder hint for bitcoin address input"
-  },
   "buyPayoutWillBeSentIn": "Aapka payout bheja jayega ",
   "@buyPayoutWillBeSentIn": {
     "description": "Text before countdown timer for payout"

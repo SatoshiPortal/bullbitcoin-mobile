@@ -36,6 +36,9 @@ abstract interface class ExchangeOrders {
   /// pays through payjoin, extracting the payout address from the URI. The two
   /// are mutually exclusive and cannot be swapped after the order exists.
   ///
+  /// [toInvoice] says [toAddress] is a BOLT11 invoice. [ownerFullName] names who
+  /// receives the payout, required by the exchange when [isOwner] is false.
+  ///
   /// A create that may have reached the server is [WriteOutcomeUnknown] (the
   /// order may exist), never a failure that invites a second create.
   @useResult
@@ -45,7 +48,17 @@ abstract interface class ExchangeOrders {
     required FiatCurrency currency,
     required BtcNetwork network,
     required bool isOwner,
+    String? ownerFullName,
+    bool toInvoice = false,
     String? payjoinBip21,
+  });
+
+  /// Whether the Lightning address [address] can receive the payout of the
+  /// order [orderId]: the exchange asks it for an invoice of that amount.
+  @useResult
+  Future<Result<bool, ExchangeFailure>> canReceiveAtLightningAddress(
+    String address, {
+    required String orderId,
   });
 
   /// [usePayjoin] asks the exchange to receive the payin through payjoin, which

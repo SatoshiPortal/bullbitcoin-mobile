@@ -527,8 +527,6 @@
   "buyPayoutMethodBitcoin": "BTC Bitcoin-ի շղթայում",
   "buyEnterAmount": "Մուտքագրեք գումարը",
   "buyMax": "Առավելագույն",
-  "buyEnterBitcoinAddress": "Մուտքագրեք bitcoin հասցեն",
-  "buyBitcoinAddressHint": "BC1QYL7J673H...6Y6ALV70M0",
   "buyPayoutWillBeSentIn": "Ձեր վճարումն կուղարկվի ",
   "buyAccelerateTransaction": "Արագացնել գործարքը",
   "buyAccelerateHeadline": "Ստացիր ավելի արագ",

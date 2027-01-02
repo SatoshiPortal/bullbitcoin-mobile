@@ -160,7 +160,7 @@ final class BullExchangeFeature {
               pollWallet: purchases.pollWallet,
               labelOrders: (orders) =>
                   purchases.transactions().labelCompletedExchangeOrders(orders),
-              validateBitcoinAddress: validateExchangeBitcoinAddress,
+              validateDestination: validateExchangeDestination,
               payoutField: exchangePurchasePayoutField,
               bitcoinAsset: purchases.bitcoinAsset,
               onClose: purchases.onClose,

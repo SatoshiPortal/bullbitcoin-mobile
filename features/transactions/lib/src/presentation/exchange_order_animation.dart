@@ -228,10 +228,14 @@ _Caption _buyCaption(
     case ExchangeOrderStage.payjoinFailed:
       return payingOut(labels.paymentOrderPayjoinFailed);
     case ExchangeOrderStage.done when lightning:
+      // Only a claimed voucher is known to be in the user's own wallet.
+      final claimed = order.payoutMethod == OrderPaymentMethod.lnUrl;
       return _caption(
         labels.paymentOrderBought,
-        line: labels.paymentOrderBitcoinReceived,
-        details: labels.paymentOrderBitcoinReceivedDetails,
+        line: claimed
+            ? labels.paymentOrderBitcoinReceived
+            : labels.paymentOrderBitcoinSent,
+        details: claimed ? labels.paymentOrderBitcoinReceivedDetails : null,
       );
     case ExchangeOrderStage.done:
       final network = _network(status, labels);

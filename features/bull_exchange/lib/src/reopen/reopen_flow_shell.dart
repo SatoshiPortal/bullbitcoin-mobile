@@ -360,16 +360,20 @@ Page<void> _buyReview(
       if (order is! BuyOrder) return const SizedBox.shrink();
       final liquid = order.liquidAddress;
       final bitcoin = order.bitcoinAddress;
+      final lightning = order.lightningAddress ?? order.lightningInvoice;
       return BuyReviewView(
         order: order,
         status: state.quote.status,
         notice: state.notice,
         unit: unit,
         // The order keeps its address, not the wallet it belongs to.
-        sendTo: buyPayoutMethodLabel(
-          context,
-          isLiquid: order.payoutMethod == OrderPaymentMethod.liquid,
-        ),
+        sendTo: buyPayoutMethodLabel(context, switch (order.payoutMethod) {
+          OrderPaymentMethod.liquid => BtcNetwork.liquid,
+          OrderPaymentMethod.lnAddress ||
+          OrderPaymentMethod.lnInvoice ||
+          OrderPaymentMethod.lnUrl => BtcNetwork.lightning,
+          _ => BtcNetwork.bitcoin,
+        }),
         address: switch (order.payoutMethod) {
           OrderPaymentMethod.liquid when liquid != null => (
             rail: BtcNetwork.liquid,
@@ -379,6 +383,9 @@ Page<void> _buyReview(
             rail: BtcNetwork.bitcoin,
             address: bitcoin,
           ),
+          OrderPaymentMethod.lnAddress || OrderPaymentMethod.lnInvoice
+              when lightning != null =>
+            (rail: BtcNetwork.lightning, address: lightning),
           _ => null,
         },
         onConfirm: () => onEvent(ReopenConfirmPressed(now())),

@@ -125,8 +125,11 @@ final class OrdersApi {
 
   /// Creates a buy order paid out to [network].
   ///
-  /// Exactly one of [address] and [bip21URI] must be given: the server takes
-  /// the payout address from the URI, and a payjoin buy has to send the URI.
+  /// Exactly one of [address], [bip21URI] and [invoice] must be given: the
+  /// server takes the payout address from the URI, and a payjoin buy has to
+  /// send the URI. On `lightning`, [address] is a Lightning address and
+  /// [invoice] a BOLT11 invoice. [ownerFullName] names who receives the payout
+  /// when [isOwner] is false.
   /// Fails with a [BbxOrderLimitFailure] when the amount is outside a limit.
   Future<Result<OrderSummary, BbxFailure>> createOrderBuy({
     required String fiatCurrency,
@@ -134,23 +137,41 @@ final class OrdersApi {
     required bool isOwner,
     String? address,
     String? bip21URI,
+    String? invoice,
+    String? ownerFullName,
     double? fiatAmount,
     double? bitcoinAmount,
   }) async {
-    if ((address == null) == (bip21URI == null)) {
+    if ([address, bip21URI, invoice].nonNulls.length != 1) {
       throw ArgumentError(
-        'createOrderBuy takes an address or a bip21URI, never both and never '
-        'neither',
+        'createOrderBuy takes exactly one of an address, a bip21URI and an '
+        'invoice',
       );
     }
     return _createOrder('createOrderBuy', {
       'fiatCurrency': fiatCurrency,
       'network': network,
       'isOwner': isOwner,
-      if (bip21URI != null) 'bip21URI': bip21URI else 'address': address,
+      'ownerFullName': ?ownerFullName,
+      'address': ?address,
+      'bip21URI': ?bip21URI,
+      'invoice': ?invoice,
       ..._amount(fiatAmount: fiatAmount, bitcoinAmount: bitcoinAmount),
     });
   }
+
+  /// Asks the Lightning address [lnPayAddress] for an invoice of the order
+  /// [orderId]'s payout amount, without paying it. A refusal means it gave
+  /// none.
+  Future<Result<void, BbxFailure>> validateLNPayAddress({
+    required String lnPayAddress,
+    required String orderId,
+  }) => _transport.request(
+    endpoint,
+    'validateLNPayAddress',
+    params: {'lnPayAddress': lnPayAddress, 'orderId': orderId},
+    read: (_) {},
+  );
 
   /// Creates a sell order paid out to the user's fiat balance.
   ///

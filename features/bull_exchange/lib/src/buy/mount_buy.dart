@@ -25,7 +25,7 @@ List<RouteBase> mountBuy(ExchangePurchaseHost host) => [
           payjoinPolicy: host.payjoinPolicy(),
           pollWallet: host.pollWallet,
           labelOrders: host.labelOrders,
-          validateBitcoinAddress: host.validateBitcoinAddress,
+          validateDestination: host.validateDestination,
         );
         return BuyFlowBloc(
           calls: (session) => buyFlowCallsOf(exchange, session, services),
@@ -35,11 +35,7 @@ List<RouteBase> mountBuy(ExchangePurchaseHost host) => [
       },
       child: BuyFlowShell(
         unit: exchangeBitcoinUnits(host.displayPreferences()),
-        ui: (
-          payoutField: host.payoutField,
-          bitcoinAsset: host.bitcoinAsset,
-          openOrder: host.openOrder,
-        ),
+        ui: (bitcoinAsset: host.bitcoinAsset, openOrder: host.openOrder),
       ),
     ),
   ),

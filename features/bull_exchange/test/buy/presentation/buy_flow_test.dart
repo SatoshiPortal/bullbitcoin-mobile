@@ -27,6 +27,9 @@ final _events = <String, BuyFlowEvent>{
     PickResolved(buyLiquidWallet.option, const Ok(buyLiquidDestination)),
   ),
   'payjoin': const BuyPayjoinToggled(false),
+  'owner': const BuyOwnerChanged(
+    BuyPayoutOwner(isUser: false, name: 'Alan Turing'),
+  ),
   'continue': const BuyContinuePressed(),
   'kycReturned': const BuyKycReturned(),
   'fundingReturned': const BuyFundingReturned(),
@@ -63,6 +66,7 @@ const _moves = <(String, String), Type>{
   ('entry', 'amount'): BuyEntry,
   ('entry', 'picked'): BuyEntry,
   ('entry', 'payjoin'): BuyEntry,
+  ('entry', 'owner'): BuyEntry,
   ('entry', 'continue'): BuyEntry,
   ('entry', 'back'): BuyClosed,
   ('entry', 'session'): BuySessionEnded,
@@ -259,6 +263,179 @@ void main() {
       expect(ordering.request.network, BtcNetwork.bitcoin);
       expect(ordering.request.walletId, isNull);
       expect(ordering.request.payjoinWalletId, isNull);
+    });
+
+    test("someone else's address needs their first and last name", () {
+      const address = DestinationAddress(BtcNetwork.bitcoin, 'bc1qexternal');
+      BuyFlowState named(String name) => applyBuy(buyExternalEntry(address), [
+        const BuyAmountChanged(AmountTyped('10')),
+        BuyOwnerChanged(BuyPayoutOwner(isUser: false, name: name)),
+        const BuyContinuePressed(),
+      ]).state;
+
+      expect(named(''), isA<BuyEntry>());
+      expect(named('Alan '), isA<BuyEntry>());
+      final request = (named(' Alan  Turing ') as BuyOrdering).request;
+      expect(request.payee.isUser, isFalse);
+      expect(request.payee.fullName, 'Alan Turing');
+      // Back keeps what was entered.
+      expect(
+        buyEntryUnder(BuyOpen(buySession, buyContext), request).owner,
+        const BuyPayoutOwner(isUser: false, name: ' Alan  Turing '),
+      );
+    });
+
+    test('a Lightning address is never asked whose it is', () {
+      const address = DestinationAddress(BtcNetwork.lightning, 'a@example.com');
+      final entry = buyExternalEntry(address);
+      expect(entry.asksOwner, isFalse);
+      // A name left from an address typed before it is not sent either.
+      final request =
+          (applyBuy(entry, const [
+                    BuyOwnerChanged(
+                      BuyPayoutOwner(isUser: false, name: 'Alan Turing'),
+                    ),
+                    BuyAmountChanged(AmountTyped('10')),
+                    BuyContinuePressed(),
+                  ]).state
+                  as BuyOrdering)
+              .request;
+      expect(request.payee, const BuyPayoutOwner());
+    });
+
+    test('a wallet picked after a named address is paid as the user', () {
+      final request =
+          (applyBuy(
+                    buyExternalEntry(
+                      const DestinationAddress(BtcNetwork.liquid, 'lq1other'),
+                    ),
+                    [
+                      const BuyOwnerChanged(
+                        BuyPayoutOwner(isUser: false, name: 'Alan Turing'),
+                      ),
+                      BuyDestinationPicked(buyLiquidWallet.option),
+                      BuyDestinationChanged(
+                        PickResolved(
+                          buyLiquidWallet.option,
+                          const Ok(buyLiquidDestination),
+                        ),
+                      ),
+                      const BuyAmountChanged(AmountTyped('10')),
+                      const BuyContinuePressed(),
+                    ],
+                  ).state
+                  as BuyOrdering)
+              .request;
+      expect(request.payee.isUser, isTrue);
+      expect(request.payee.fullName, isNull);
+    });
+
+    group('a Lightning invoice', () {
+      const invoice = DestinationInvoice('lnbc1invoice', amountSat: 20000);
+      AmountDraft draftOf(BuyFlowState state) =>
+          (_entryOf(state).amount as AmountEditing).draft;
+
+      test('sets the amount in bitcoin and keeps it from changing', () {
+        final entry = buyExternalEntry(invoice);
+        expect(draftOf(entry).unit, AmountUnit.bitcoin);
+        expect(draftOf(entry).text, '0.0002');
+        expect(entry.asksOwner, isFalse);
+        for (final event in const [
+          BuyAmountChanged(AmountTyped('1')),
+          BuyAmountChanged(AmountUnitToggled()),
+        ]) {
+          expect(identical(transitionBuyFlow(entry, event).state, entry), true);
+        }
+        final request =
+            (transitionBuyFlow(entry, const BuyContinuePressed()).state
+                    as BuyOrdering)
+                .request;
+        expect(
+          request.orderAmount,
+          isA<BitcoinAmount>().having((a) => a.amount, 'amount', 0.0002),
+        );
+        expect(request.payee.isUser, isTrue);
+      });
+
+      test('keeps its amount in another balance', () {
+        final entry = applyBuy(buyFlowStart(buySession).state, [
+          BuyContextLoaded(
+            1,
+            ReadGot(
+              buyContextWith(
+                summary: buySummaryWith(
+                  balances: const [
+                    UserBalance(amount: 100, currencyCode: 'CAD'),
+                    UserBalance(amount: 100, currencyCode: 'EUR'),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const BuyDestinationPicked(null),
+          BuyAddressTyped(invoice.address),
+          BuyDestinationChanged(
+            PickValidated(invoice.address, const Ok(invoice)),
+          ),
+          const BuyAmountChanged(AmountMarketChosen(ExchangeCatalog.eur)),
+        ]).state;
+        expect(draftOf(entry).market, ExchangeCatalog.eur);
+        expect(draftOf(entry).text, '0.0002');
+      });
+
+      test('without an amount leaves it to the user', () {
+        final entry = applyBuy(
+          buyExternalEntry(const DestinationInvoice('lnbc1open')),
+          const [BuyAmountChanged(AmountTyped('10'))],
+        ).state;
+        expect(draftOf(entry).text, '10');
+      });
+
+      BuyReview review(DestinationInvoice invoice) =>
+          applyBuy(buyExternalEntry(invoice), [
+                const BuyContinuePressed(),
+                BuyOrderChanged(OrderCreateAnswered(1, buyDone(buyOrder()))),
+              ]).state
+              as BuyReview;
+
+      for (final (name, invoice, problem) in [
+        (
+          'expired by Confirm',
+          DestinationInvoice(
+            'lnbc1invoice',
+            amountSat: 20000,
+            expiresAt: buyBeforeDeadline,
+          ),
+          BuyInvoiceProblem.expired,
+        ),
+        (
+          "asking for another amount than the order's",
+          const DestinationInvoice('lnbc1invoice', amountSat: 19999),
+          BuyInvoiceProblem.amountDiffers,
+        ),
+      ]) {
+        test('$name is never confirmed', () {
+          final next = transitionBuyFlow(
+            review(invoice),
+            BuyConfirmPressed(buyBeforeDeadline),
+          );
+          expect(next.effects, isEmpty);
+          expect(
+            (next.state as BuyReview).notice,
+            BuyInvoiceUnpayable(problem),
+          );
+        });
+      }
+
+      test('that can be paid is confirmed', () {
+        expect(
+          transitionBuyFlow(
+            review(invoice),
+            BuyConfirmPressed(buyBeforeDeadline),
+          ).state,
+          isA<BuyConfirming>(),
+        );
+      });
     });
 
     test('a late validation of an older text is a stay', () {
@@ -526,7 +703,7 @@ void main() {
       ]);
       expect(
         transitionBuyFlow(unverified, const BuyBackPressed()).state,
-        const BuyClosed(),
+        const BuyClosed(bought: true),
       );
     });
 

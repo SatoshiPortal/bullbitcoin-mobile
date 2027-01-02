@@ -583,10 +583,6 @@
   "@buyInputKycPending": {
     "description": "KYC pending info card title"
   },
-  "buyBitcoinAddressHint": "BC1QYL7J673H ...6Y6ALV70M0",
-  "@buyBitcoinAddressHint": {
-    "description": "Placeholder hint for bitcoin address input"
-  },
   "buyInputKycMessage": "Πρέπει να ολοκληρώσετε την επαλήθευση ταυτότητας πρώτα",
   "@buyInputKycMessage": {
     "description": "KYC pending info card message"
@@ -669,10 +665,6 @@
   "dcaSetupFundAccount": "Χρηματοδότηση του λογαριασμού σας",
   "@dcaSetupFundAccount": {
     "description": "Button to fund account"
-  },
-  "buyEnterBitcoinAddress": "Εισάγετε διεύθυνση bitcoin",
-  "@buyEnterBitcoinAddress": {
-    "description": "Label for bitcoin address input field"
   },
   "dcaSetupInsufficientBalanceMessage": "Δεν έχετε αρκετή ισορροπία για να δημιουργήσετε αυτή την παραγγελία.",
   "@dcaSetupInsufficientBalanceMessage": {

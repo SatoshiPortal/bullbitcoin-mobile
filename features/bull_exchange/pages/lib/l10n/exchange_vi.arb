@@ -527,8 +527,6 @@
   "buyPayoutMethodBitcoin": "BTC trên chuỗi Bitcoin",
   "buyEnterAmount": "Nhập số tiền",
   "buyMax": "Tối đa",
-  "buyEnterBitcoinAddress": "Nhập địa chỉ bitcoin",
-  "buyBitcoinAddressHint": "BC1QYL7J673H...6Y6ALV70M0",
   "buyPayoutWillBeSentIn": "Khoản chi trả của bạn sẽ được gửi trong ",
   "buyAccelerateTransaction": "Tăng tốc giao dịch",
   "buyAccelerateHeadline": "Nhận nhanh hơn",

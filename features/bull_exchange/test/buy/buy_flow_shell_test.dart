@@ -8,35 +8,13 @@ import 'package:bull_ui/testing.dart';
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:material_ui/material_ui.dart'
-    show
-        MaterialApp,
-        MaterialPage,
-        Navigator,
-        SizedBox,
-        ThemeData,
-        ValueChanged,
-        ValueKey,
-        Widget;
+    show MaterialApp, MaterialPage, Navigator, ThemeData, ValueKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart' show BitcoinUnit;
 
 import 'buy_fixtures.dart';
 
-Widget _field({
-  required BtcNetwork type,
-  required String value,
-  required String label,
-  required String hint,
-  required bool enabled,
-  required ValueChanged<String> onChanged,
-  required ValueChanged<String?> onValidated,
-}) => const SizedBox.shrink();
-
-final BuyFlowUi _ui = (
-  payoutField: _field,
-  bitcoinAsset: '',
-  openOrder: (_, _) {},
-);
+final BuyFlowUi _ui = (bitcoinAsset: '', openOrder: (_, _) {});
 
 List<String> _keys(BuyFlowState state) => [
   for (final page in buyPagesFor(
@@ -89,6 +67,94 @@ void main() {
         buyBeforeDeadline,
       ),
     );
+  });
+
+  group('the review of an external payout', () {
+    Future<void> pump(WidgetTester tester, BuyReview state) =>
+        tester.pumpWidget(
+          MaterialApp(
+            theme: ThemeData(extensions: testBullExtensions),
+            localizationsDelegates:
+                ExchangeLocalizations.localizationsDelegates,
+            supportedLocales: ExchangeLocalizations.supportedLocales,
+            home: Navigator(
+              pages: [
+                buyPagesFor(
+                  state,
+                  ui: _ui,
+                  unit: BitcoinUnit.sats,
+                  onEvent: (_) {},
+                  now: () => buyBeforeDeadline,
+                ).last,
+              ],
+              onDidRemovePage: (_) {},
+            ),
+          ),
+        );
+
+    BuyReview reviewOf(Destination destination, List<BuyFlowEvent> events) =>
+        applyBuy(buyExternalEntry(destination), [
+              ...events,
+              const BuyAmountChanged(AmountTyped('10')),
+              const BuyContinuePressed(),
+              BuyOrderChanged(OrderCreateAnswered(1, buyDone(buyOrder()))),
+            ]).state
+            as BuyReview;
+
+    testWidgets('names Lightning and the whole address', (tester) async {
+      await pump(
+        tester,
+        reviewOf(
+          const DestinationAddress(BtcNetwork.lightning, 'alan@example.com'),
+          const [],
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('External wallet (BTC on Lightning)'), findsOneWidget);
+      expect(find.text('Lightning address'), findsOneWidget);
+      expect(find.text('alan@example.com'), findsOneWidget);
+    });
+
+    testWidgets("names who receives a payout to someone else's address", (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        reviewOf(
+          const DestinationAddress(BtcNetwork.bitcoin, 'bc1qexternal'),
+          const [
+            BuyOwnerChanged(
+              BuyPayoutOwner(isUser: false, name: 'Alan  Turing '),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Alan Turing'), findsOneWidget);
+    });
+
+    testWidgets('names an invoice and says why it cannot be paid', (
+      tester,
+    ) async {
+      final review = reviewOf(
+        DestinationInvoice(
+          'lnbc200u1invoiceinvoiceinvoiceinvoice',
+          amountSat: 20000,
+          expiresAt: buyBeforeDeadline.add(const Duration(minutes: 5)),
+        ),
+        const [],
+      );
+      await pump(tester, review);
+      await tester.pumpAndSettle();
+      expect(find.text('Lightning invoice'), findsOneWidget);
+
+      final late = applyBuy(review, [
+        BuyConfirmPressed(buyBeforeDeadline.add(const Duration(minutes: 5))),
+      ]).state;
+      await pump(tester, late as BuyReview);
+      await tester.pumpAndSettle();
+      expect(find.text('This invoice has expired.'), findsOneWidget);
+    });
   });
 
   test('each state is its own page stack, with the entry under an order', () {

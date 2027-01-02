@@ -122,11 +122,58 @@ void main() {
       );
     });
 
-    for (final (name, address, uri) in [
-      ('neither', null, null),
-      ('both', 'bc1q', 'bitcoin:bc1q?pj=x'),
+    test('sends an invoice instead of an address', () async {
+      valueOf(
+        await orders.createOrderBuy(
+          fiatCurrency: 'CAD',
+          network: 'lightning',
+          isOwner: true,
+          invoice: 'lnbc1invoice',
+          bitcoinAmount: 0.001,
+        ),
+      );
+      expect(
+        _sent(http),
+        _rpc('createOrderBuy', {
+          'fiatCurrency': 'CAD',
+          'network': 'lightning',
+          'isOwner': true,
+          'invoice': 'lnbc1invoice',
+          'bitcoinAmount': 0.001,
+        }),
+      );
+    });
+
+    test('names who receives the payout when it is not the user', () async {
+      valueOf(
+        await orders.createOrderBuy(
+          fiatCurrency: 'CAD',
+          network: 'lightning',
+          isOwner: false,
+          ownerFullName: 'Alan Turing',
+          address: 'alan@example.com',
+          fiatAmount: 5,
+        ),
+      );
+      expect(
+        _sent(http),
+        _rpc('createOrderBuy', {
+          'fiatCurrency': 'CAD',
+          'network': 'lightning',
+          'isOwner': false,
+          'ownerFullName': 'Alan Turing',
+          'address': 'alan@example.com',
+          'fiatAmount': 5.0,
+        }),
+      );
+    });
+
+    for (final (name, address, uri, invoice) in [
+      ('no destination', null, null, null),
+      ('an address and a URI', 'bc1q', 'bitcoin:bc1q?pj=x', null),
+      ('an address and an invoice', 'a@b.com', null, 'lnbc1invoice'),
     ]) {
-      test('$name address and bip21URI is an argument error', () async {
+      test('$name is an argument error', () async {
         await expectLater(
           orders.createOrderBuy(
             fiatCurrency: 'CAD',
@@ -134,12 +181,35 @@ void main() {
             isOwner: true,
             address: address,
             bip21URI: uri,
+            invoice: invoice,
           ),
           throwsArgumentError,
         );
         expect(http.requests, isEmpty);
       });
     }
+  });
+
+  test('validateLNPayAddress names the address and the order', () async {
+    answer({
+      'result': {
+        'result': {'isValid': true},
+      },
+    });
+    expect(
+      await orders.validateLNPayAddress(
+        lnPayAddress: 'alan@example.com',
+        orderId: 'o-1',
+      ),
+      isA<Ok<void, BbxFailure>>(),
+    );
+    expect(
+      _sent(http),
+      _rpc('validateLNPayAddress', {
+        'lnPayAddress': 'alan@example.com',
+        'orderId': 'o-1',
+      }),
+    );
   });
 
   group('sellToBalance', () {

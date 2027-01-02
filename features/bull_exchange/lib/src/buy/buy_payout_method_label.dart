@@ -6,8 +6,7 @@ import 'package:flutter/widgets.dart';
 extension BuyWalletLabel on BuyPayoutWallet {
   String displayLabel(BuildContext context) {
     if (!isDefault) {
-      return label ??
-          buyPayoutMethodLabel(context, isLiquid: rail == BtcNetwork.liquid);
+      return label ?? buyPayoutMethodLabel(context, rail);
     }
     return rail == BtcNetwork.liquid
         ? context.loc.globalDefaultLiquidWalletLabel
@@ -17,8 +16,9 @@ extension BuyWalletLabel on BuyPayoutWallet {
 
 /// The network a buy pays out over, worded for the user. Shared by the wallet
 /// dropdown and the review so that the two cannot drift.
-String buyPayoutMethodLabel(BuildContext context, {required bool isLiquid}) {
-  return isLiquid
-      ? context.loc.buyPayoutMethodLiquid
-      : context.loc.buyPayoutMethodBitcoin;
-}
+String buyPayoutMethodLabel(BuildContext context, BtcNetwork network) =>
+    switch (network) {
+      BtcNetwork.bitcoin => context.loc.buyPayoutMethodBitcoin,
+      BtcNetwork.liquid => context.loc.buyPayoutMethodLiquid,
+      BtcNetwork.lightning => context.loc.buyPayoutMethodLightning,
+    };

@@ -1,25 +1,21 @@
 import 'dart:async';
 
 import 'package:bull_exchange/src/buy/presentation/buy_flow.dart';
-import 'package:bull_exchange/src/buy/buy_payout_method_label.dart';
 import 'package:bull_exchange/src/exchange_amount_text.dart';
 import 'package:bull_exchange/src/exchange_balance_display.dart';
 import 'package:bull_exchange/src/exchange_l10n.dart';
-import 'package:bull_exchange/src/exchange_payout_field.dart';
 import 'package:bull_exchange/src/funding/fund_exchange_router.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/amount_problem_l10n.dart';
 import 'package:bull_exchange/src/widgets/exchange_amount_field.dart';
+import 'package:bull_exchange/src/widgets/payout_destination_fields.dart';
 import 'package:bull_ui/bull_ui.dart'
     show
         BullButton,
-        BullIcon,
         BullNotice,
         BullNoticeTone,
         BullShimmerLine,
-        BullSpacing,
-        BullSwitchField,
-        Gap;
+        BullSwitchField;
 import 'package:exchange_pages/exchange_pages.dart'
     show
         ExchangeAmountCaption,
@@ -42,13 +38,11 @@ class BuyEntryView extends StatefulWidget {
     super.key,
     required this.entry,
     required this.unit,
-    required this.payoutField,
     required this.onEvent,
   });
 
   final BuyEntry entry;
   final BitcoinUnit unit;
-  final ExchangePayoutField payoutField;
   final void Function(BuyFlowEvent event) onEvent;
 
   @override
@@ -84,11 +78,14 @@ class _BuyEntryViewState extends State<BuyEntryView> {
   void initState() {
     super.initState();
     _amount.addListener(_typed);
-    if (widget.entry.destination case PickChosen(
-      value: DestinationAddress(:final address),
-    )) {
-      _address = address;
-    }
+    _address = switch (widget.entry.destination) {
+      PickChosen(
+        value: DestinationAddress(:final address) ||
+            DestinationInvoice(:final address),
+      ) =>
+        address,
+      _ => '',
+    };
   }
 
   @override
@@ -139,7 +136,8 @@ class _BuyEntryViewState extends State<BuyEntryView> {
       editing.quote,
       editing.context,
     );
-    final chosen = entry.destination is PickChosen;
+    final chosen = entry.hasDestination;
+    final fixedAmount = entry.invoiceAmountSat != null;
     // Prototype `ex-buy`: why the amount cannot go on sits in red under it,
     // and the amount turns red.
     final error = switch ((editing.problem, check)) {
@@ -159,26 +157,33 @@ class _BuyEntryViewState extends State<BuyEntryView> {
         unit: widget.unit,
         controller: _amount,
         focusNode: _focus,
-        onFlip: () =>
-            widget.onEvent(const BuyAmountChanged(AmountUnitToggled())),
+        onFlip: fixedAmount
+            ? null
+            : () => widget.onEvent(const BuyAmountChanged(AmountUnitToggled())),
         error: error != null,
+        readOnly: fixedAmount,
       ),
       caption: ExchangeAmountCaption(
         error: error,
+        text: fixedAmount ? context.loc.buyAmountSetByInvoice : null,
         maxLabel: context.loc.buyMax,
         // The balance in the unit being typed in; in bitcoin before the rate
         // is known, the balance in fiat.
-        onMax: () {
-          final max = maxDraftText(balance, editing.draft, editing.quote);
-          if (max == null) {
-            widget.onEvent(const BuyAmountChanged(AmountUnitToggled()));
-          }
-          widget.onEvent(
-            BuyAmountChanged(
-              AmountTyped(max ?? balance.toStringAsFixed(currency.decimals)),
-            ),
-          );
-        },
+        onMax: fixedAmount
+            ? null
+            : () {
+                final max = maxDraftText(balance, editing.draft, editing.quote);
+                if (max == null) {
+                  widget.onEvent(const BuyAmountChanged(AmountUnitToggled()));
+                }
+                widget.onEvent(
+                  BuyAmountChanged(
+                    AmountTyped(
+                      max ?? balance.toStringAsFixed(currency.decimals),
+                    ),
+                  ),
+                );
+              },
       ),
       rows: [
         _paymentMethod(context, editing),
@@ -265,58 +270,32 @@ class _BuyEntryViewState extends State<BuyEntryView> {
     final selected = entry.selectedWallet;
     final destination = entry.destination;
     return [
-      ExchangeOrderBalanceChoice<String?>(
-        role: ExchangeOrderBalanceRole.sendTo,
-        value: selected?.walletId,
-        choices: [
-          for (final wallet in wallets)
-            (
-              value: wallet.walletId,
-              label: wallet.displayLabel(context),
-              subtitle: buyPayoutMethodLabel(
-                context,
-                isLiquid: wallet.rail == BtcNetwork.liquid,
-              ),
-              leading: null,
-              dividerBefore: false,
-            ),
-          (
-            value: null,
-            label: context.loc.buyConfirmExternalWallet,
-            subtitle: null,
-            leading: const BullIcon(Icons.content_paste),
-            dividerBefore: true,
-          ),
-        ],
-        onChanged: (walletId) => widget.onEvent(
+      PayoutDestinationFields(
+        wallets: wallets,
+        selected: selected,
+        text: _address,
+        owner: entry.asksOwner ? entry.owner : null,
+        refusal: switch (destination) {
+          PickChoosing(problem: PickTextInvalid(:final failure)) => failure,
+          _ => null,
+        },
+        onWallet: (wallet) => widget.onEvent(
           BuyDestinationPicked(
-            walletId == null
+            wallet == null
                 ? null
-                : entry.open.context.walletOf(walletId)?.option,
+                : entry.open.context.walletOf(wallet.walletId)?.option,
           ),
         ),
+        onText: (value) {
+          setState(() => _address = value);
+          widget.onEvent(BuyAddressTyped(value));
+        },
+        onOwner: (owner) => widget.onEvent(BuyOwnerChanged(owner)),
       ),
       if (destination case PickChoosing(problem: PickResolveFailed()))
         ExchangeAmountProblem(context.loc.buyPayoutAddressUnavailable),
       if (destination is PickResolving<DestinationOption, Destination>)
         const BullShimmerLine(height: 14, width: 160),
-      if (selected == null) ...[
-        const Gap(BullSpacing.xs),
-        widget.payoutField(
-          value: _address,
-          label: context.loc.buyEnterBitcoinAddress,
-          hint: context.loc.buyBitcoinAddressHint,
-          type: BtcNetwork.bitcoin,
-          enabled: true,
-          onChanged: (value) {
-            setState(() => _address = value);
-            widget.onEvent(BuyAddressTyped(value));
-          },
-          onValidated: (address) {
-            if (address != null) widget.onEvent(BuyAddressTyped(address));
-          },
-        ),
-      ],
     ];
   }
 }

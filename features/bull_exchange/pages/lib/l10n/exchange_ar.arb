@@ -587,10 +587,6 @@
   "@buyInputKycPending": {
     "description": "KYC pending info card title"
   },
-  "buyBitcoinAddressHint": "BC1QYL7J673H...6Y6ALV70M0",
-  "@buyBitcoinAddressHint": {
-    "description": "Placeholder hint for bitcoin address input"
-  },
   "buyInputKycMessage": "يجب أن تكمل التحقق من الهوية أولا",
   "@buyInputKycMessage": {
     "description": "KYC pending info card message"
@@ -688,10 +684,6 @@
   "dcaSetupFundAccount": "صندوق حسابك",
   "@dcaSetupFundAccount": {
     "description": "Button to fund account"
-  },
-  "buyEnterBitcoinAddress": "العنوان المرير",
-  "@buyEnterBitcoinAddress": {
-    "description": "Label for bitcoin address input field"
   },
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"

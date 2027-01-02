@@ -572,10 +572,6 @@
   "@buyInputKycPending": {
     "description": "KYC pending info card title"
   },
-  "buyBitcoinAddressHint": "BC1QYL7J673H ...6YAL70M0",
-  "@buyBitcoinAddressHint": {
-    "description": "Placeholder hint for bitcoin address input"
-  },
   "buyInputKycMessage": "คุณต้องตรวจสอบรหัส",
   "@buyInputKycMessage": {
     "description": "KYC pending info card message"
@@ -662,10 +658,6 @@
   "dcaSetupFundAccount": "บัญชีบัญชีของคุณ",
   "@dcaSetupFundAccount": {
     "description": "Button to fund account"
-  },
-  "buyEnterBitcoinAddress": "ใส่หมายเลข Bitcoin",
-  "@buyEnterBitcoinAddress": {
-    "description": "Label for bitcoin address input field"
   },
   "@oopsSomethingWentWrong": {
     "description": "Error title when something goes wrong"

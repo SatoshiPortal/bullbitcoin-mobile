@@ -19,6 +19,9 @@ final class ExchangeRefusal {
   /// virtual payee is not active.
   final bool payeeInactive;
 
+  /// The payout's Lightning address gave no invoice for the order's amount.
+  final bool lightningAddressRefused;
+
   /// The request fields the exchange's validation refused: each field path
   /// to its `ERR_VALIDATION_` code. Never a value.
   final Map<String, String> fieldErrors;
@@ -29,6 +32,7 @@ final class ExchangeRefusal {
     this.httpStatus,
     this.orderLimit,
     this.payeeInactive = false,
+    this.lightningAddressRefused = false,
     this.fieldErrors = const {},
   });
 
@@ -40,6 +44,7 @@ final class ExchangeRefusal {
       other.httpStatus == httpStatus &&
       other.orderLimit == orderLimit &&
       other.payeeInactive == payeeInactive &&
+      other.lightningAddressRefused == lightningAddressRefused &&
       other.fieldErrors.length == fieldErrors.length &&
       fieldErrors.entries.every((e) => other.fieldErrors[e.key] == e.value);
 
@@ -50,6 +55,7 @@ final class ExchangeRefusal {
     httpStatus,
     orderLimit,
     payeeInactive,
+    lightningAddressRefused,
     Object.hashAllUnordered(
       fieldErrors.entries.map((e) => Object.hash(e.key, e.value)),
     ),
@@ -59,7 +65,8 @@ final class ExchangeRefusal {
   String toString() =>
       'ExchangeRefusal(rpcCode: $rpcCode, apiCode: $apiCode, '
       'httpStatus: $httpStatus, orderLimit: $orderLimit, '
-      'payeeInactive: $payeeInactive'
+      'payeeInactive: $payeeInactive, '
+      'lightningAddressRefused: $lightningAddressRefused'
       '${fieldErrors.isEmpty ? '' : ', fields: ${fieldErrors.keys.toList()}'})';
 }
 

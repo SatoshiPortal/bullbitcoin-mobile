@@ -525,8 +525,6 @@
   "deleteAccountSuccessClose": "Close",
   "buyEnterAmount": "Syötä määrä",
   "buyMax": "Maksimi",
-  "buyEnterBitcoinAddress": "Syötä Bitcoin-osoite",
-  "buyBitcoinAddressHint": "BC1QYL7J673H...6Y6ALV70M0",
   "buyPayoutWillBeSentIn": "Maksusi lähetetään ",
   "buyAccelerateTransaction": "Kiihdytä transaktiota",
   "buyAccelerateHeadline": "Saat sen nopeammin",

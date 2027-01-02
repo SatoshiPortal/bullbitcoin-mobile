@@ -256,6 +256,8 @@ final class BbxApiOrderRepository implements ExchangeOrders {
     required FiatCurrency currency,
     required BtcNetwork network,
     required bool isOwner,
+    String? ownerFullName,
+    bool toInvoice = false,
     String? payjoinBip21,
   }) => _orderCreate(
     'placeBuyOrder',
@@ -263,12 +265,30 @@ final class BbxApiOrderRepository implements ExchangeOrders {
       fiatCurrency: currency.code,
       network: BtcNetworkWire.orderNetwork(network),
       isOwner: isOwner,
-      address: payjoinBip21 == null ? toAddress : null,
+      ownerFullName: ownerFullName,
+      address: payjoinBip21 == null && !toInvoice ? toAddress : null,
       bip21URI: payjoinBip21,
+      invoice: toInvoice ? toAddress : null,
       fiatAmount: orderAmount.isFiat ? orderAmount.amount : null,
       bitcoinAmount: orderAmount.isBitcoin ? orderAmount.amount : null,
     ),
   );
+
+  @override
+  Future<Result<bool, ExchangeFailure>> canReceiveAtLightningAddress(
+    String address, {
+    required String orderId,
+  }) => _read((api) async {
+    final reply = await api.orders.validateLNPayAddress(
+      lnPayAddress: address,
+      orderId: orderId,
+    );
+    return switch (reply) {
+      Ok() => const Ok(true),
+      Err(failure: bbx.BbxRpcFailure()) => const Ok(false),
+      Err(:final failure) => Err(_mapFailure(failure)),
+    };
+  });
 
   @override
   Future<ExchangeWrite<SellOrder>> placeSellOrder({

@@ -4,6 +4,7 @@ import 'package:bull_exchange/src/payin/review_details.dart';
 import 'package:bull_exchange/src/payin/views/quote_review_view.dart';
 import 'package:bull_exchange/src/steps_l10n.dart';
 import 'package:bull_exchange/src/widgets/exchange_bitcoin_hero.dart';
+import 'package:bull_ui/bull_ui.dart' show BullDetailsTableItem;
 import 'package:exchange/exchange.dart';
 import 'package:exchange/steps.dart';
 import 'package:exchange_pages/exchange_pages.dart'
@@ -23,6 +24,9 @@ class BuyReviewView extends StatelessWidget {
 
   /// The payout address, when it is shown.
   final ({BtcNetwork rail, String address})? address;
+
+  /// The recipient's name, when the payout is not to the user's own wallet.
+  final String? payee;
   final bool confirming;
   final VoidCallback onConfirm;
   final VoidCallback onRetry;
@@ -39,6 +43,7 @@ class BuyReviewView extends StatelessWidget {
     required this.onBack,
     this.notice,
     this.address,
+    this.payee,
     this.confirming = false,
   });
 
@@ -67,9 +72,27 @@ class BuyReviewView extends StatelessWidget {
       BuyQuoteLapsed() => context.loc.buyQuoteExpiredError,
       BuyConfirmNotApplied(:final problem) => problem.toTranslated(context),
       BuyConfirmGateRefused(:final refusal) => refusal.toTranslated(context),
+      BuyInvoiceUnpayable(problem: BuyInvoiceProblem.expired) =>
+        context.loc.buyInvoiceExpired,
+      BuyInvoiceUnpayable(problem: BuyInvoiceProblem.amountDiffers) =>
+        context.loc.buyInvoiceAmountDiffers,
     },
     details: [
-      if (address case (:final rail, :final address))
+      if (payee case final name?)
+        BullDetailsTableItem(
+          label: context.loc.payRecipientName,
+          displayValue: name,
+          mutedLabel: true,
+        ),
+      if (address case (rail: BtcNetwork.lightning, :final address))
+        reviewLightningRow(
+          context,
+          address.contains('@')
+              ? context.loc.exchangeDcaAddressLabelLightning
+              : context.loc.buyLightningInvoice,
+          address,
+        )
+      else if (address case (:final rail, :final address))
         reviewAddressRow(
           context,
           rail == BtcNetwork.liquid
