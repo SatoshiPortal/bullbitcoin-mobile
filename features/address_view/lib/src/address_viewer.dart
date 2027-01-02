@@ -48,15 +48,15 @@ class AddressViewer extends StatelessWidget {
   /// The address and network an explorer can open, or null for anything else.
   static Future<(String, primitives.Network)?> _onChain(String data) async {
     final parsed = await Satoshifier.tryParse(data);
-    final (address, network) = switch (parsed) {
+    return switch (parsed) {
       BitcoinAddress(:final address, :final network) ||
       LiquidAddress(:final address, :final network) ||
-      Bip21(:final address, :final network) => (address, network),
-      _ => (null, null),
+      Bip21(
+        :final address?,
+        :final network?,
+      ) => (address, network.toPrimitives),
+      _ => null,
     };
-    return address == null || network == null
-        ? null
-        : (address, network.toPrimitives);
   }
 
   /// Share and explorer actions for a recognised address shown by the kit.

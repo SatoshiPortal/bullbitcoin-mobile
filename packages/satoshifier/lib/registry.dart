@@ -11,6 +11,7 @@ class Registry {
     (PsbtParser, PsbtParser.parse),
     (Bolt11Parser, Bolt11Parser.parse),
     (LiquidAddressParser, LiquidAddressParser.parse),
+    (ArkAddressParser, ArkAddressParser.parse),
     (WatchOnlyXpubParser, WatchOnlyXpubParser.parse),
     (WatchOnlyDescriptorParser, WatchOnlyDescriptorParser.parse),
     (LnurlParser, LnurlParser.parse),

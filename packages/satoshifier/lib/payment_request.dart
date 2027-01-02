@@ -60,11 +60,23 @@ sealed class PaymentRequest with _$PaymentRequest {
 
   /// Reads [data] with [Satoshifier] and keeps what this type can express.
   static Future<PaymentRequest> parse(String data) async {
-    final request = _from(await Satoshifier.tryParse(data));
+    final parsed = await Satoshifier.tryParse(data);
+    final request = _from(parsed is Bip21 ? await _payable(parsed) : parsed);
     if (request != null) return request;
     const failure = 'Invalid payment request';
     log.warning(failure);
     throw failure;
+  }
+
+  /// A link without an address is paid by its Lightning part, unless the two
+  /// ask for different amounts. [link] itself when it has an address.
+  static Future<Satoshifier?> _payable(Bip21 link) async {
+    if (link.address != null) return link;
+    final lightning = await Satoshifier.tryParse(link.lightning);
+    return switch (lightning) {
+      Bolt11(:final sats) when link.sats != 0 && link.sats != sats => null,
+      _ => lightning,
+    };
   }
 
   /// Null for keys and descriptors, and for the networks [isTestnet] cannot
@@ -98,11 +110,11 @@ sealed class PaymentRequest with _$PaymentRequest {
           expiresAt: bolt11.expiresAt,
           isTestnet: bolt11.isTestnet,
         );
-      case final Bip21 bip21:
+      case Bip21(:final address?, :final network?) && final bip21:
         return PaymentRequest.bip21(
-          network: bip21.network.toPrimitives,
+          network: network.toPrimitives,
           uri: bip21.uri,
-          address: bip21.address,
+          address: address,
           label: bip21.label,
           message: bip21.message,
           // Satoshifier reports a link without an amount as zero.
@@ -113,7 +125,10 @@ sealed class PaymentRequest with _$PaymentRequest {
         );
       case Psbt(:final psbt):
         return PaymentRequest.psbt(psbt: psbt);
-      case LightningInvoice() ||
+      // Send recognises an Ark address itself.
+      case ArkAddress() ||
+          Bip21() ||
+          LightningInvoice() ||
           WatchOnly() ||
           WatchOnlyXpub() ||
           WatchOnlyDescriptor() ||

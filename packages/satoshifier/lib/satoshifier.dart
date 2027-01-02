@@ -1,6 +1,7 @@
 library;
 
 // exports
+export 'enums/ark_protocol.dart' show ArkProtocol;
 export 'enums/network.dart' show Network;
 export 'enums/coin_type.dart' show CoinType;
 export 'enums/derivation.dart' show Derivation;
@@ -11,6 +12,7 @@ export 'parsers/watch_only_xpub_parser.dart' show WatchOnlyXpubParser;
 export 'parsers/watch_only_descriptor_parser.dart'
     show WatchOnlyDescriptorParser;
 export 'watch_only_descriptor_extension.dart' show WatchOnlyDescriptorExtension;
+export 'parsers/ark_address_parser.dart' show ArkAddressParser;
 export 'parsers/bitcoin_address_parser.dart' show BitcoinAddressParser;
 export 'parsers/bip21_parser.dart' show Bip21Parser;
 export 'parsers/bolt11_parser.dart' show Bolt11Parser;
@@ -24,6 +26,7 @@ export 'utils/bip32_utils.dart' show Bip32Utils;
 // imports
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:satoshifier/descriptor.dart';
+import 'package:satoshifier/enums/ark_protocol.dart';
 import 'package:satoshifier/enums/network.dart';
 import 'package:satoshifier/extended_pubkey.dart';
 import 'package:satoshifier/registry.dart';
@@ -41,6 +44,12 @@ sealed class Satoshifier with _$Satoshifier {
     required String address,
     required Network network,
   }) = LiquidAddress;
+
+  const factory Satoshifier.arkAddress({
+    required String address,
+    required ArkProtocol protocol,
+    required bool isTestnet,
+  }) = ArkAddress;
 
   const factory Satoshifier.lightningInvoice({required String invoice}) =
       LightningInvoice;
@@ -65,15 +74,18 @@ sealed class Satoshifier with _$Satoshifier {
   const factory Satoshifier.watchOnly({required Descriptor descriptor}) =
       WatchOnly;
 
+  /// A payment link. [address] and [network] are null when the link only asks
+  /// for [lightning] or [ark], and at least one of the three is present.
   const factory Satoshifier.bip21({
     required String scheme,
     required String uri,
-    required String address,
-    required Network network,
+    required String? address,
+    required Network? network,
     @Default(0) int sats,
     @Default('') String label,
     @Default('') String message,
     @Default('') String lightning,
+    @Default([]) List<ArkAddress> ark,
     @Default('') String pj,
     @Default('') String pjos,
   }) = Bip21;

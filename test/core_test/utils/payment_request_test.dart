@@ -4,6 +4,8 @@ import 'package:primitives/primitives.dart' show BitcoinNetwork;
 // The HTTPS/LNAddress test (needs boltz FFI + network) lives in
 // integration_test/payment_request_test.dart.
 
+import 'package:rust_bindings/rust_bindings.dart' show BullSdk;
+import 'package:satoshifier/_test_value.dart';
 import 'package:satoshifier/payment_request.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -15,10 +17,9 @@ void main() {
       'mkvv34x5ekzd3ev56nyd3hxqurzepexejxxepnxscrvwfnv9nxzcn9xq6xyefhvgcxxcmyxy'
       'mnserxfq5fns';
 
-  const bolt11Invoice =
-      'lnbc2500u1pvjluezpp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypq'
-      'dq5xysxxatsyp3k7enxv4jsxqzpuaztrnwngzn3kdzw5hydlzf03qdgm2hdq27cqv3agm2aw'
-      'hz5se903vruatfhq77w3ls4evs3ch9zw97j25emudupq63nyw24cg27h2rspfj9srp';
+  final bolt11Invoice = TestValue.bolt11Lowercase;
+
+  setUpAll(BullSdk.init);
 
   group('PaymentRequest.parse', () {
     // bitcoin: URI whose lightning param is a LNURL with extra query params
@@ -37,8 +38,7 @@ void main() {
       expect(bip21.network, BitcoinNetwork.mainnet);
     });
 
-    // bitcoin: URI whose lightning param is a standard Bolt11 invoice
-    // (2500u = 0.0025 BTC = 250 000 sats).
+    // bitcoin: URI whose lightning param is a standard Bolt11 invoice.
     test('BIP21 with Bolt11 lightning param', () async {
       final input = 'bitcoin:$btcAddress?lightning=$bolt11Invoice';
       final result = await PaymentRequest.parse(input);

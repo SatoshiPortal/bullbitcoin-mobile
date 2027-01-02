@@ -539,7 +539,7 @@ Each member declares `resolution: workspace` and is listed under the `workspace:
 
 **BBQR scanning.** `satoshifier` assembles scanned BBQR fragments, delegates native joining to `rust_bindings`, and uses `sync` to decode transactions. The signing and broadcasting flows consume the resulting scanned transaction without importing the native joiner.
 
-**Payments and scanning.** `satoshifier` owns `PaymentRequest`, Liquid address classification and public extended-key conversion. It uses the shared chain-typed network for BIP21 and delegates address and PSBT validation to `sync`. The scanning feature owns NFC record decoding, while app localization owns `context.loc`.
+**Payments and scanning.** `satoshifier` owns `PaymentRequest`, Liquid address classification and public extended-key conversion. It uses the shared chain-typed network for BIP21 and delegates address and PSBT validation to `sync`. It reads payment links as BIP 321 defines them and tells Bark addresses from Arkade ones; the Ark package still decides whether an address can be paid. Both use the Bech32m decoder in `primitives`. The scanning feature owns NFC record decoding, while app localization owns `context.loc`.
 
 **Configuration ownership.** Electrum and swap endpoints come from their respective package setup libraries. Mempool and RecoverBull publish the defaults needed by historical migrations. Exchange, settings and support links stay with their app features; reporting receives its DSN at composition.
 
