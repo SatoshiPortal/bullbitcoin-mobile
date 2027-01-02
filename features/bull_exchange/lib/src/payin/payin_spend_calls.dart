@@ -77,9 +77,7 @@ SpendOptionsCalls spendOptionsCallsOf(
   ExchangeSession session,
   PayinWalletServices services,
 ) {
-  final bitcoin = session.environment == ExchangeEnvironment.testnet
-      ? BitcoinNetwork.testnet
-      : BitcoinNetwork.mainnet;
+  final bitcoin = session.environment.bitcoin;
   final previews = SpendFeePreview();
   List<BitcoinTransactionRecipient> recipients(SpendPreviewShape shape) => [
     BitcoinTransactionRecipient.fixed(
@@ -141,8 +139,7 @@ PayinCalls payinCallsOf(
   ExchangeSession session,
   PayinWalletServices services,
 ) {
-  final testnet = session.environment == ExchangeEnvironment.testnet;
-  final bitcoin = testnet ? BitcoinNetwork.testnet : BitcoinNetwork.mainnet;
+  final bitcoin = session.environment.bitcoin;
   final orders = exchange.orders(session.environment);
 
   Future<void> label(String txid, String walletId) async {

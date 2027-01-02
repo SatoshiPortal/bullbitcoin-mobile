@@ -156,6 +156,8 @@ void main() {
     );
     when(() => configRepository.save(any()))
         .thenAnswer((_) async => const Ok(null));
+    when(() => configRepository.birthdayHeight())
+        .thenAnswer((_) async => const Ok(null));
 
     ensureSpSessionUsecase = EnsureSpSessionUsecase(
       getSpFeatureGateUsecase: FakeSpFeatureGateUsecase(),
@@ -166,6 +168,7 @@ void main() {
     );
     loadSpWalletDataUsecase = LoadSpWalletDataUsecase(
       repository: repository,
+      configRepository: configRepository,
       ensureSpSessionUsecase: ensureSpSessionUsecase,
     );
     recreateSpWalletUsecase = RecreateSpWalletUsecase(
@@ -185,6 +188,10 @@ void main() {
     );
 
     harness = SpCubitHarness();
+    when(() => harness.updatesUsecase.execute())
+        .thenAnswer((_) => harness.updates.stream);
+    when(() => harness.scanStatusUsecase.execute())
+        .thenAnswer((_) => const Stream.empty());
     when(() => harness.watchUsecase.execute())
         .thenAnswer((_) => repository.notifications);
     cubit = SpCubit(
@@ -195,8 +202,6 @@ void main() {
         watchSpNotificationsUsecase: harness.watchUsecase,
         ensureSpSessionUsecase: ensureSpSessionUsecase,
       ),
-      scanSpWalletUsecase: harness.scanUsecase,
-      stopSpScanUsecase: harness.stopUsecase,
       clearSpScanStateUsecase: ClearSpScanStateUsecase(repository: repository),
       revokeSpWalletUsecase: harness.revokeUsecase,
       generateTaprootAddressUsecase: harness.generateUsecase,
@@ -205,6 +210,8 @@ void main() {
       ),
       setSpAutoScanUsecase: harness.autoScanUsecase,
       getSpAutoScanUsecase: harness.getAutoScanUsecase,
+      watchSpUpdatesUsecase: harness.updatesUsecase,
+      watchSpScanStatusUsecase: harness.scanStatusUsecase,
     );
   });
 

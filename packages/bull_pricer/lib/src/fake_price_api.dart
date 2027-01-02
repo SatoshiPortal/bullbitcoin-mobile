@@ -16,11 +16,15 @@ final class FakePriceRequest {
   /// The `X-API-Key` header, or null when none was sent.
   final String? apiKey;
 
+  /// The `Authorization` header, or null when none was sent.
+  final String? authorization;
+
   const FakePriceRequest({
     required this.host,
     required this.method,
     required this.params,
     required this.apiKey,
+    required this.authorization,
   });
 }
 
@@ -125,6 +129,7 @@ final class FakePriceApi {
       method: rpc['method'] as String,
       params: ((rpc['params'] as Map)['element'] as Map).cast(),
       apiKey: httpRequest.headers.value('X-API-Key'),
+      authorization: httpRequest.headers.value('Authorization'),
     );
     requests.add(request);
     onRequest?.call(request);

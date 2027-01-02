@@ -7,7 +7,7 @@ import '../domain/exchange_kyc_configuration.dart';
 
 import 'package:preferences/preferences.dart' show Environment;
 
-typedef ExchangeKycSetup = ({Uri mainnetUrl, Uri testnetUrl});
+typedef ExchangeKycSetup = ({Uri mainnetUrl, Uri testnetUrl, Uri? regtestUrl});
 
 final class ExchangeKycConfigurationRepository {
   final ExchangeKycSetup _setup;
@@ -28,15 +28,19 @@ final class ExchangeKycConfigurationRepository {
           );
           return Err(failure);
         case Ok(:final value):
-          final isTestnet = value.environment == Environment.testnet;
-          final username = value.exchangeTestnetBasicAuthUsername;
-          final password = value.exchangeTestnetBasicAuthPassword;
-          return Ok((
-            url: isTestnet ? _setup.testnetUrl : _setup.mainnetUrl,
-            basicAuth: isTestnet && username != null && password != null
-                ? (username: username, password: password)
-                : null,
-          ));
+          final url = switch (value.environment) {
+            Environment.mainnet => _setup.mainnetUrl,
+            Environment.testnet => _setup.testnetUrl,
+            Environment.regtest => _setup.regtestUrl,
+          };
+          if (url == null) {
+            return const Err(ExchangeUnsupportedNetworkFailure());
+          }
+          // The regtest login belongs to Bull Bitcoin's servers only.
+          final ours =
+              value.environment != Environment.regtest ||
+              RegtestProfile.isBehindLogin(url);
+          return Ok((url: url, basicAuth: ours ? value.basicAuth : null));
       }
     } on Exception catch (exception, trace) {
       log.warning(

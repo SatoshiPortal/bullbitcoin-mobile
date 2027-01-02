@@ -6,6 +6,8 @@ import 'package:silent/src/domain/entities/sp_notification.dart';
 extension SpNotificationConsoleText on SpNotification {
   String get consoleText {
     switch (this) {
+      case SpScanStarting():
+        return 'ScanStarting';
       case SpScanStarted(:final from, :final to):
         return 'ScanStarted $from -> $to';
       case SpScanReceiveProgress(:final current, :final end):
@@ -14,6 +16,8 @@ extension SpNotificationConsoleText on SpNotification {
         return 'ScanSpendProgress $current / $end';
       case SpScanCompleted():
         return 'ScanCompleted';
+      case SpScanWaiting(:final tip):
+        return 'ScanWaiting at $tip';
       case SpScanStopped():
         return 'ScanStopped';
       case SpScanFailed(:final failure):
@@ -42,6 +46,8 @@ extension SpNotificationConsoleText on SpNotification {
         return 'HeaderCheckpointMismatch';
       case SpElectrumConnected():
         return 'ElectrumConnected';
+      case SpValidationFailed(:final kind, :final subject):
+        return 'ValidationFailed ${kind.name} $subject';
       case SpPaymentHistoryUpdated():
         return 'PaymentHistoryUpdated';
       case SpHeaderProgressStarted(:final phase, :final start, :final end):

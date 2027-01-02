@@ -8,7 +8,7 @@ import '../../../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
 
 enum CoinSource { sp, segwit, taproot, other }
 
@@ -50,13 +50,22 @@ class RegtestDefaults {
 }
 
 class SpBalanceView {
+  /// Proven in a block.
   final BigInt confirmedSat;
+
+  /// Everything the wallet holds: proven, reported in a block but not proven
+  /// yet, and unconfirmed.
   final BigInt totalUnifiedSat;
+
+  /// What a transaction can spend now. A silent payment coin counts once it
+  /// is proven.
+  final BigInt spendableSat;
   final int? lastScannedHeight;
 
   const SpBalanceView({
     required this.confirmedSat,
     required this.totalUnifiedSat,
+    required this.spendableSat,
     this.lastScannedHeight,
   });
 
@@ -64,6 +73,7 @@ class SpBalanceView {
   int get hashCode =>
       confirmedSat.hashCode ^
       totalUnifiedSat.hashCode ^
+      spendableSat.hashCode ^
       lastScannedHeight.hashCode;
 
   @override
@@ -73,6 +83,7 @@ class SpBalanceView {
           runtimeType == other.runtimeType &&
           confirmedSat == other.confirmedSat &&
           totalUnifiedSat == other.totalUnifiedSat &&
+          spendableSat == other.spendableSat &&
           lastScannedHeight == other.lastScannedHeight;
 }
 
@@ -194,6 +205,19 @@ class SpPaymentView {
 
 enum SpRecipientAddressKind { sp, standard }
 
+/// What a server reported and the wallet's own check refused.
+enum SpValidationFailureKind {
+  /// A transaction is not in the block it was reported in.
+  merkleProof,
+
+  /// The funding transaction does not hold the silent payment output as
+  /// reported.
+  spOutput,
+
+  /// Nothing spends the silent payment output reported spent.
+  spSpend,
+}
+
 class TxSimulation {
   final List<UnifiedCoinView> inputs;
   final List<RecipientView> outputs;
@@ -232,7 +256,19 @@ class TxSimulation {
           changeDustThreshold == other.changeDustThreshold;
 }
 
-enum UnifiedCoinStatus { unconfirmed, unspent, spent }
+enum UnifiedCoinStatus {
+  unconfirmed,
+
+  /// Reported in a block, not proven yet.
+  confirmedUnverified,
+
+  /// Proven in a block.
+  unspent,
+
+  /// Its proof did not verify against the header chain.
+  verifyFailed,
+  spent,
+}
 
 class UnifiedCoinView {
   final CoinSource source;

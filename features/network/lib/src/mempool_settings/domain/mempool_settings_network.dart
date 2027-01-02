@@ -20,12 +20,12 @@ Future<Result<T, MempoolFailure>> withMempoolSettingsNetwork<T>(
     case Err(:final failure):
       return Err(MempoolUnexpectedFailure(failure.logMessage));
     case Ok(:final value):
-      // The selection must itself be a network Mempool can reach. Only mainnet
+      // The selection must itself be a network whose server is a choice. Only mainnet
       // and testnet are; a signet or regtest selection is never reinterpreted
       // onto the active environment.
       if (!NetworkCapabilities.supports(
         network,
-        NetworkCapability.publicExplorer,
+        NetworkCapability.publicFeeEstimates,
       )) {
         return Err(MempoolUnsupportedNetworkFailure(network));
       }
@@ -44,7 +44,7 @@ Future<Result<T, MempoolFailure>> withMempoolSettingsNetwork<T>(
       if (selectionNamesAnotherEnvironment ||
           !NetworkCapabilities.supports(
             resolved,
-            NetworkCapability.publicExplorer,
+            NetworkCapability.publicFeeEstimates,
           )) {
         return Err(
           MempoolUnsupportedNetworkFailure(

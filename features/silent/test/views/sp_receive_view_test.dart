@@ -89,13 +89,14 @@ void main() {
     expect(_caseless('Segwit'), findsNothing);
   });
 
-  testWidgets('shows manual scan callout on SP tab', (tester) async {
-    await cubit.setAutoScanEnabled(isEnabled: false);
+  testWidgets('says that scanning is off on the SP tab', (tester) async {
+    await harness.autoScanRepo.save(isEnabled: false);
     await cubit.load();
     await tester.pumpWidget(_buildPage(cubit));
     await tester.pump();
 
-    expect(find.text('Manual scan required'), findsOneWidget);
+    expect(find.text('Scanning is off'), findsOneWidget);
+    expect(find.text('Scanning is on'), findsNothing);
     expect(
       find.text(
         'This address is reusable. Incoming payments appear after they confirm and are scanned.',

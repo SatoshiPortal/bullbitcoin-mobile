@@ -21,7 +21,11 @@ void main() {
   Exchange open(
     Result<Environment, PreferencesFailure> environment, {
     InMemoryExchangeCredentialStorage? storage,
+    Uri? regtest,
   }) {
+    storage ??= InMemoryExchangeCredentialStorage()
+      ..username = 'test-user'
+      ..password = 'test-password';
     final preferences = _Preferences();
     when(preferences.readActiveEnvironment)
         .thenAnswer((_) async => environment);
@@ -30,13 +34,9 @@ void main() {
       testnetEndpoint: testnet,
       readSession: () async => fail('KYC must not read a session key'),
       sessionPreferences: preferences,
-      basicAuth: ExchangeCredentials.openBasicAuth(
-        storage ??
-            (InMemoryExchangeCredentialStorage()
-              ..username = 'test-user'
-              ..password = 'test-password'),
-      ),
-      kyc: (mainnetUrl: mainnet, testnetUrl: testnet),
+      basicAuth: ExchangeCredentials.openBasicAuth(storage),
+      regtestBasicAuth: ExchangeCredentials.openRegtestBasicAuth(storage),
+      kyc: (mainnetUrl: mainnet, testnetUrl: testnet, regtestUrl: regtest),
     );
     addTearDown(exchange.close);
     return exchange;
@@ -84,8 +84,48 @@ void main() {
     );
   });
 
-  test('regtest cannot load a verification web view', () async {
-    final result = await open(const Ok(Environment.regtest)).loadKyc();
+  test('regtest carries its own login, never the testnet one', () async {
+    final regtest = Uri.parse('https://app.regtest.bull-wallet.com/kyc');
+    final storage = InMemoryExchangeCredentialStorage()
+      ..username = 'test-user'
+      ..password = 'test-password';
+    Future<Object> load() async => (await open(
+      const Ok(Environment.regtest),
+      storage: storage,
+      regtest: regtest,
+    ).loadKyc()).fold((value) => value, (failure) => failure);
+
+    expect(await load(), isA<ExchangeServerLoginFailure>());
+
+    await storage.writeRegtestBasicAuth(username: 'reg', password: 'secret');
+    expect(await load(), (
+      url: regtest,
+      basicAuth: (username: 'reg', password: 'secret'),
+    ));
+  });
+
+  test('another regtest exchange never gets the saved login', () async {
+    final other = Uri.parse('https://exchange.example.invalid/kyc');
+    final result = await open(
+      const Ok(Environment.regtest),
+      storage: InMemoryExchangeCredentialStorage()
+        ..regtestUsername = 'reg'
+        ..regtestPassword = 'secret',
+      regtest: other,
+    ).loadKyc();
+    expect(result.fold((value) => value, (failure) => failure), (
+      url: other,
+      basicAuth: null,
+    ));
+  });
+
+  test('a regtest without an exchange has no verification page', () async {
+    final result = await open(
+      const Ok(Environment.regtest),
+      storage: InMemoryExchangeCredentialStorage()
+        ..regtestUsername = 'reg'
+        ..regtestPassword = 'secret',
+    ).loadKyc();
     expect(
       result,
       isA<Err<ExchangeKycConfiguration, ExchangeFailure>>().having(

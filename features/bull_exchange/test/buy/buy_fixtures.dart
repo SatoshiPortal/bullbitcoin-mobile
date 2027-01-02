@@ -97,7 +97,7 @@ BuyOrder buyOrder({
   createdAt: DateTime.utc(2026, 11, 24, 10),
   liquidAddress: 'lq1qreceive',
   bip21URI: bip21,
-  isTestnet: false,
+  environment: ExchangeEnvironment.mainnet,
 ) as BuyOrder;
 
 GateAdmitted<ExchangeWrite<T>> buyDone<T>(T value) =>

@@ -44,10 +44,10 @@ class GetRecipientsUsecase {
   Future<Result<GetRecipientsResult, RecipientsFailure>> execute(
     GetRecipientsParams params,
   ) async {
-    final bool isTestnet;
+    final ExchangeEnvironment environment;
     switch (await _getRecipientsEnvironmentUsecase.execute()) {
       case Ok(:final value):
-        isTestnet = value.requireHistoricalTestnet();
+        environment = exchangeEnvironmentOf(value);
       case Err(:final failure):
         return Err(failure);
     }
@@ -55,7 +55,7 @@ class GetRecipientsUsecase {
     // Orchestration only: the repository already mapped its own failure, so
     // this forwards it untouched rather than re-wrapping it.
     return (await _recipientsRepository.listRecipients(
-      isTestnet: isTestnet,
+      environment: environment,
       fiatOnly: params.fiatOnly,
       page: params.page,
       pageSize: params.pageSize,

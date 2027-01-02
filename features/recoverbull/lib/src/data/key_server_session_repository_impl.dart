@@ -42,6 +42,10 @@ final class KeyServerSessionRepositoryImpl
           return Ok(
             KeyServerRepositoryImpl(
               server: server,
+              authorization: switch (value.authorization) {
+                final login? when login.server == server => login.header,
+                _ => null,
+              },
               transport: client,
               releaseRoute: value.close,
               operationTimeout: keyServerOperationTimeout(

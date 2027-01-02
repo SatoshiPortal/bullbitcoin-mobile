@@ -46,22 +46,29 @@ final class Bbx {
   /// The API at [endpoint], authenticated with the key [readActiveApiKey]
   /// returns for each request.
   ///
+  /// [readAuthorization] is given only for an endpoint behind HTTP
+  /// authentication: its value is sent as the `Authorization` header of every
+  /// request and handshake, and a refused login is [BbxServerLoginFailure].
+  ///
   /// [timeouts] bounds each request phase; the default waits with no timeout,
   /// and [BbxTimeouts.standard] applies the app's 30 seconds.
   static Bbx open({
     required String endpoint,
     required Future<Result<String?, BbxFailure>> Function() readActiveApiKey,
+    Future<String?> Function()? readAuthorization,
     BbxTimeouts timeouts = const BbxTimeouts(),
     BbxNotificationLog notificationLog = _ignoreNotificationLog,
   }) => Bbx.fromTransport(
     BbxTransport.open(
       endpoint: endpoint,
       readActiveApiKey: readActiveApiKey,
+      readAuthorization: readAuthorization,
       timeouts: timeouts,
     ),
     notifications: openBbxNotificationSocket(
       baseUrl: endpoint,
       readApiKey: readActiveApiKey,
+      readAuthorization: readAuthorization,
       log: notificationLog,
     ),
   );

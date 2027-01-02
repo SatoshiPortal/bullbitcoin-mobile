@@ -1,6 +1,7 @@
 import 'package:bbx_api/bbx_api.dart' as bbx;
 
 import '../domain/entities/order.dart';
+import '../domain/exchange_environment.dart';
 import 'order_status_wire.dart';
 
 /// Whether [s] settled through [txId].
@@ -19,7 +20,10 @@ bool orderSummaryMatchesTxId(bbx.OrderSummary s, String txId) =>
 /// are empty and unparseable optional dates are null.
 ///
 /// Throws a [FormatException] when `createdAt` is not a date.
-Order orderFromBbxApi(bbx.OrderSummary s, {required bool isTestnet}) {
+Order orderFromBbxApi(
+  bbx.OrderSummary s, {
+  required ExchangeEnvironment environment,
+}) {
   final orderMsg = OrderMessage(
     code: s.message?.code ?? '',
     message: s.message?.message ?? '',
@@ -96,7 +100,7 @@ Order orderFromBbxApi(bbx.OrderSummary s, {required bool isTestnet}) {
         unbatchedBuyOnchainFees: s.unbatchedBuyOnchainFees,
         bip21URI: s.bip21URI,
         payjoinDetails: payjoinDetailsObj,
-        isTestnet: isTestnet,
+        environment: environment,
       );
     case OrderType.sell:
       return Order.sell(
@@ -142,7 +146,7 @@ Order orderFromBbxApi(bbx.OrderSummary s, {required bool isTestnet}) {
         lightningVoucherExpiresAt: lightningVoucherExpiresAtDt,
         bip21URI: s.bip21URI,
         payjoinDetails: payjoinDetailsObj,
-        isTestnet: isTestnet,
+        environment: environment,
         claveDeRastreo: s.claveDeRastreo,
         cepLink: s.cepLink,
       );
@@ -188,7 +192,7 @@ Order orderFromBbxApi(bbx.OrderSummary s, {required bool isTestnet}) {
         indexRateCurrency: s.indexRateCurrency,
         bip21URI: s.bip21URI,
         payjoinDetails: payjoinDetailsObj,
-        isTestnet: isTestnet,
+        environment: environment,
         referenceNumber: s.referenceNumber,
         originName: s.originName,
         originCedula: s.originCedula,
@@ -224,7 +228,7 @@ Order orderFromBbxApi(bbx.OrderSummary s, {required bool isTestnet}) {
         completedAt: completedAtDt,
         sentAt: sentAtDt,
         payinAmountChanged: payinAmountChangedObj,
-        isTestnet: isTestnet,
+        environment: environment,
       );
     case OrderType.withdraw:
       return Order.withdraw(
@@ -256,7 +260,7 @@ Order orderFromBbxApi(bbx.OrderSummary s, {required bool isTestnet}) {
         paymentDescription: s.paymentDescription,
         completedAt: completedAtDt,
         sentAt: sentAtDt,
-        isTestnet: isTestnet,
+        environment: environment,
         claveDeRastreo: s.claveDeRastreo,
         cepLink: s.cepLink,
       );
@@ -302,7 +306,7 @@ Order orderFromBbxApi(bbx.OrderSummary s, {required bool isTestnet}) {
         indexRateAmount: s.indexRateAmount,
         indexRateCurrency: s.indexRateCurrency,
         lightningVoucherExpiresAt: lightningVoucherExpiresAtDt,
-        isTestnet: isTestnet,
+        environment: environment,
       );
     case OrderType.refund:
       return Order.refund(
@@ -334,7 +338,7 @@ Order orderFromBbxApi(bbx.OrderSummary s, {required bool isTestnet}) {
         paymentDescription: s.paymentDescription,
         completedAt: completedAtDt,
         sentAt: sentAtDt,
-        isTestnet: isTestnet,
+        environment: environment,
       );
     case OrderType.balanceAdjustment:
       return Order.balanceAdjustment(
@@ -364,7 +368,7 @@ Order orderFromBbxApi(bbx.OrderSummary s, {required bool isTestnet}) {
         paymentDescription: s.paymentDescription,
         completedAt: completedAtDt,
         sentAt: sentAtDt,
-        isTestnet: isTestnet,
+        environment: environment,
       );
     case OrderType.sellUsdt:
     case OrderType.unknown:
@@ -392,7 +396,7 @@ Order orderFromBbxApi(bbx.OrderSummary s, {required bool isTestnet}) {
         paymentDescription: s.paymentDescription,
         completedAt: completedAtDt,
         sentAt: sentAtDt,
-        isTestnet: isTestnet,
+        environment: environment,
       );
   }
 }

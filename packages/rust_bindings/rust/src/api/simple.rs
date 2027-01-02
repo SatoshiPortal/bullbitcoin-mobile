@@ -42,6 +42,7 @@ pub enum SpNotification {
     },
     ScanFailed {
         message: String,
+        no_validated_header: bool,
     },
     NewOutput {
         outpoint: String,
@@ -89,6 +90,14 @@ pub enum SpNotification {
     },
     HeaderCheckpointMismatch,
     ElectrumConnected,
+    ValidationFailed {
+        kind: dart_bwk::api::types::SpValidationFailureKind,
+        subject: String,
+    },
+    ScanStarting,
+    ScanWaiting {
+        tip_height: u32,
+    },
 }
 
 impl From<dart_bwk::api::types::SpNotification> for SpNotification {
@@ -111,9 +120,13 @@ impl From<dart_bwk::api::types::SpNotification> for SpNotification {
                 last_scanned,
                 last_spend,
             },
-            dart_bwk::api::types::SpNotification::ScanFailed { message } => {
-                SpNotification::ScanFailed { message }
-            }
+            dart_bwk::api::types::SpNotification::ScanFailed {
+                message,
+                no_validated_header,
+            } => SpNotification::ScanFailed {
+                message,
+                no_validated_header,
+            },
             dart_bwk::api::types::SpNotification::NewOutput {
                 outpoint,
                 amount_sat,
@@ -174,6 +187,13 @@ impl From<dart_bwk::api::types::SpNotification> for SpNotification {
             dart_bwk::api::types::SpNotification::ElectrumConnected => {
                 SpNotification::ElectrumConnected
             }
+            dart_bwk::api::types::SpNotification::ValidationFailed { kind, subject } => {
+                SpNotification::ValidationFailed { kind, subject }
+            }
+            dart_bwk::api::types::SpNotification::ScanStarting => SpNotification::ScanStarting,
+            dart_bwk::api::types::SpNotification::ScanWaiting { tip_height } => {
+                SpNotification::ScanWaiting { tip_height }
+            }
         }
     }
 }
@@ -198,9 +218,13 @@ impl From<SpNotification> for dart_bwk::api::types::SpNotification {
                 last_scanned,
                 last_spend,
             },
-            SpNotification::ScanFailed { message } => {
-                dart_bwk::api::types::SpNotification::ScanFailed { message }
-            }
+            SpNotification::ScanFailed {
+                message,
+                no_validated_header,
+            } => dart_bwk::api::types::SpNotification::ScanFailed {
+                message,
+                no_validated_header,
+            },
             SpNotification::NewOutput {
                 outpoint,
                 amount_sat,
@@ -260,6 +284,13 @@ impl From<SpNotification> for dart_bwk::api::types::SpNotification {
             }
             SpNotification::ElectrumConnected => {
                 dart_bwk::api::types::SpNotification::ElectrumConnected
+            }
+            SpNotification::ValidationFailed { kind, subject } => {
+                dart_bwk::api::types::SpNotification::ValidationFailed { kind, subject }
+            }
+            SpNotification::ScanStarting => dart_bwk::api::types::SpNotification::ScanStarting,
+            SpNotification::ScanWaiting { tip_height } => {
+                dart_bwk::api::types::SpNotification::ScanWaiting { tip_height }
             }
         }
     }

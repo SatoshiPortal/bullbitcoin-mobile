@@ -1,15 +1,14 @@
 import 'package:primitives/primitives.dart';
 
-/// Default Silent Payments backends for the build-selected local regtest stack.
+/// Default Silent Payments backends for the regtest of this build.
 ///
-/// A local stack serves its Blindbit index and plaintext Electrum on fixed
-/// ports of the host `BULL_REGTEST_HOST` names. A profile without a host does
-/// not provide Blindbit; this feature keeps resolving its defaults at runtime.
+/// A profile without Blindbit leaves this feature resolving its defaults at
+/// runtime.
 final class RegtestSilentPaymentsProfile {
-  /// Blindbit BIP352 index, as an `http://host:port` URL.
+  /// Blindbit BIP352 index URL.
   final String blindbitUrl;
 
-  /// The bwk Electrum backend, as a `tcp://host:port` URL.
+  /// The bwk Electrum backend, as a `tcp` or `ssl` URL with a port.
   final String electrumUrl;
 
   const RegtestSilentPaymentsProfile._({
@@ -17,7 +16,7 @@ final class RegtestSilentPaymentsProfile {
     required this.electrumUrl,
   });
 
-  /// The defaults for a regtest profile with a local fixture host.
+  /// The defaults for a regtest profile with a Blindbit index.
   static RegtestSilentPaymentsProfile? forNetwork(
     NetworkEnv environment, {
     RegtestProfile? Function()? resolveProfile,
@@ -26,9 +25,9 @@ final class RegtestSilentPaymentsProfile {
     try {
       final profile =
           (resolveProfile ?? () => RegtestProfile.forNetwork(environment))();
-      if (profile case RegtestProfile(host: final host?)) {
+      if (profile case RegtestProfile(blindbit: final blindbit?)) {
         return RegtestSilentPaymentsProfile._(
-          blindbitUrl: Uri(scheme: 'http', host: host, port: 8000).toString(),
+          blindbitUrl: blindbit.toString(),
           electrumUrl: profile.electrumBitcoin.toString(),
         );
       }

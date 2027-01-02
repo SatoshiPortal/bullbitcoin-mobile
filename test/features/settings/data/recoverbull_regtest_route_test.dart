@@ -77,6 +77,8 @@ void main() {
   late _Tor tor;
   late PreferencesDatabase database;
   late SettingsEntity selected;
+  late Result<String?, RecoverBullFailure> login;
+  late int loginReads;
   final adapters = <RecoverBullSettingsAdapter>[];
   setUp(() async {
     settings = _Settings();
@@ -85,6 +87,8 @@ void main() {
     tor = _Tor();
     database = await createPreferencesDatabase();
     selected = _selected(Environment.mainnet);
+    login = const Ok('Basic login');
+    loginReads = 0;
     when(settings.fetch).thenAnswer((_) async => Ok(selected));
     when(() => settings.environmentChangeStream).thenAnswer(
       (_) => const Stream<Result<Environment, PreferencesFailure>>.empty(),
@@ -114,6 +118,10 @@ void main() {
       PreferencesTesting.fromDao(PreferencesDao(database)).recoverBull,
       embedded,
       tor,
+      regtestLogin: () async {
+        loginReads++;
+        return login;
+      },
       regtestProfileResolver: () => RegtestProfile.forNetwork(
         NetworkEnv.regtest,
         host: regtestHost ?? '',
@@ -217,6 +225,72 @@ void main() {
     expect(endpoint.port, 59051);
     expect(value.snowflakeAvailable, isFalse);
     verifyZeroInteractions(embedded);
+  });
+
+  group('regtest login', () {
+    setUp(() {
+      final sessions = _Sessions();
+      final endpoint = TorProxyEndpoint(host: '127.0.0.1', port: 9151);
+      when(sessions.open).thenAnswer(
+        (_) async => TorSession(endpoint, TorTransport.direct, () async {}),
+      );
+      when(() => embedded.sessions).thenReturn(sessions);
+      when(() => embedded.ensureReady()).thenAnswer(
+        (_) async => TorReady(
+          TorRoute(
+            source: TorSource.embedded,
+            endpoint: endpoint,
+            evidence: TorReadinessEvidence.embeddedBootstrap,
+          ),
+        ),
+      );
+    });
+
+    Future<RecoverBullRoute> open(RecoverBullSettingsAdapter value) async =>
+        switch (await value.open()) {
+          Ok(:final value) => value,
+          Err(:final failure) => fail('open failed: $failure'),
+        };
+
+    test('goes to the built-in key server only', () async {
+      selected = _selected(Environment.regtest, useProxy: false);
+      final authorization = (await open(adapter(regtestDefines: const {})))
+          .authorization;
+      expect(authorization?.header, 'Basic login');
+      expect(
+        authorization?.server,
+        RegtestProfile.forRegtest(host: '', defines: const {}).recoverBull,
+      );
+      loginReads = 0;
+
+      expect((await open(adapter())).authorization, isNull);
+      for (final other in [Environment.mainnet, Environment.testnet]) {
+        selected = _selected(other, useProxy: false);
+        expect(
+          (await open(adapter(regtestDefines: const {}))).authorization,
+          isNull,
+        );
+      }
+      expect(loginReads, 0);
+    });
+
+    test('is optional, but an unreadable one opens no route', () async {
+      selected = _selected(Environment.regtest, useProxy: false);
+      login = const Ok(null);
+      final value = adapter(regtestDefines: const {});
+      expect((await open(value)).authorization, isNull);
+
+      login = const Err(VaultStorageFailure());
+      expect(
+        await value.open(),
+        isA<Err<RecoverBullRoute, RecoverBullFailure>>().having(
+          (result) => result.failure,
+          'failure',
+          isA<VaultStorageFailure>(),
+        ),
+      );
+      verify(() => embedded.ensureReady()).called(1);
+    });
   });
 
   group('explicit regtest key server', () {

@@ -33,10 +33,23 @@ abstract interface class SpBackendConfigRepository {
   @useResult
   Future<Result<SpBackendConfig?, SilentFailure>> fetch();
 
-  /// Drop the stored config. This is a try/catch boundary; a storage delete
-  /// failure is `Err`, never a throw.
+  /// Drop the stored config, and the birthday kept with it. This is a
+  /// try/catch boundary; a storage delete failure is `Err`, never a throw.
   @useResult
   Future<Result<void, SilentFailure>> delete();
+
+  /// The wallet's birthday: the lowest block a scan of it was asked to start
+  /// from. `Ok(null)` when none was recorded or no config is stored.
+  ///
+  /// Kept beside the config, not in it: [SpBackendConfig] equality is how
+  /// callers notice a setup swapped under them.
+  @useResult
+  Future<Result<int?, SilentFailure>> birthdayHeight();
+
+  /// Record [height] as the birthday unless a lower one is already recorded.
+  /// Nothing is written when no config is stored.
+  @useResult
+  Future<Result<void, SilentFailure>> recordBirthdayHeight(int height);
 }
 
 extension SpBackendConfigRepositoryX on SpBackendConfigRepository {

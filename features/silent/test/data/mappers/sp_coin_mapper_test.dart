@@ -88,6 +88,33 @@ void main() {
       expect(coin.amountSat, Sats.zero);
     });
 
+    test('maps a coin reported in a block and not proven yet', () {
+      final coin = SpCoinMapper.toDomain(
+        bwk.UnifiedCoinView(
+          source: bwk.CoinSource.sp,
+          outpoint: 'abcdef:0',
+          amountSat: BigInt.from(1),
+          height: 800000,
+          status: bwk.UnifiedCoinStatus.confirmedUnverified,
+        ),
+      );
+
+      expect(coin.status, SpCoinStatus.confirmedUnverified);
+    });
+
+    test('maps a coin whose proof failed apart from a spent one', () {
+      final coin = SpCoinMapper.toDomain(
+        bwk.UnifiedCoinView(
+          source: bwk.CoinSource.sp,
+          outpoint: 'abcdef:0',
+          amountSat: BigInt.from(1),
+          status: bwk.UnifiedCoinStatus.verifyFailed,
+        ),
+      );
+
+      expect(coin.status, SpCoinStatus.verifyFailed);
+    });
+
     test('maps a spent coin', () {
       final coin = SpCoinMapper.toDomain(
         bwk.UnifiedCoinView(

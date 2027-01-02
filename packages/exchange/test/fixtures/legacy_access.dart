@@ -4,7 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 ExchangeAccessLifecycle legacyAccessForTesting({
   required ExchangeCredentials apiKeyRepository,
-  required Future<bool> Function() readEnvironment,
+  required Future<ExchangeEnvironment> Function() readEnvironment,
   required Future<bool> Function() platformAllowed,
   required Future<void> Function() disconnectNotifications,
   required Future<void> Function() clearCookies,

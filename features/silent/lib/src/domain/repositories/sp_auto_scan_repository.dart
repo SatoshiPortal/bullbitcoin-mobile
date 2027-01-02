@@ -1,16 +1,20 @@
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/domain/silent_failure.dart';
 
-/// Persists whether the wallet may resume scanning on its own, and caches the
-/// value so the sync path and the UI can read it without an await.
+/// Persists whether scanning is on, and caches the value so the sync path and
+/// the UI can read it without an await.
+///
+/// On, the scanner runs whenever the app is in front. Off, nothing scans.
 ///
 /// The cache lives here rather than in a separate holder so there is one owner
 /// of the value: [isEnabledNow] is the cached view of what [save] last wrote
 /// and what [warmUp] read back at startup.
 abstract interface class SpAutoScanRepository {
-  /// The cached choice. Enabled until the user turns it off, so a read before
-  /// [warmUp] reports enabled rather than guessing.
+  /// The cached choice; on before [warmUp].
   bool get isEnabledNow;
+
+  /// Every change of [isEnabledNow], by the user or by the scan port.
+  Stream<bool> get changes;
 
   /// Seed the cache from storage. Called once at startup.
   Future<Result<void, SilentFailure>> warmUp();

@@ -165,3 +165,9 @@ class KeyServerCapacityException extends KeyServerException {
 class KeyServerUnavailableException extends KeyServerException {
   KeyServerUnavailableException({super.code, super.message, super.retryAfter});
 }
+
+/// `401` from the HTTP authentication in front of the server, which refused
+/// `KeyServer.authorization`. No backup password was judged.
+class KeyServerAuthorizationException extends KeyServerException {
+  KeyServerAuthorizationException() : super(code: 401);
+}

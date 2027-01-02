@@ -19,7 +19,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:primitives/primitives.dart' show NetworkEnv, Ok;
+import 'package:primitives/primitives.dart'
+    show NetworkCapabilities, NetworkEnv, Ok;
 import 'package:novlang/novlang.dart';
 
 const _testSession = ExchangeSession(
@@ -156,6 +157,8 @@ void main() {
   testWidgets(
     'injected network refusal redirects before exchange presentation',
     (tester) async {
+      NetworkCapabilities.regtestExchange = false;
+      addTearDown(() => NetworkCapabilities.regtestExchange = null);
       final preferences = _Preferences();
       when(preferences.readActiveEnvironment)
           .thenAnswer((_) async => const Ok(Environment.regtest));

@@ -13,18 +13,17 @@ import 'bbx_api_notification_datasource.dart';
 /// and exposes them as a stream for the application to consume.
 ///
 /// This service listens to WebSocket events from the exchange API and routes
-/// them based on the current environment (mainnet/testnet).
+/// them based on the current environment.
 class ExchangeNotificationService {
-  final BbxApiNotificationDatasource _mainnetDatasource;
-  final BbxApiNotificationDatasource _testnetDatasource;
+  final Map<ExchangeEnvironment, BbxApiNotificationDatasource> _datasources;
 
   final _messageController =
       StreamController<
         Result<NotificationMessage, ExchangeFailure>
       >.broadcast();
 
-  StreamSubscription<Result<BbxNotification, BbxFailure>>? _mainnetSubscription;
-  StreamSubscription<Result<BbxNotification, BbxFailure>>? _testnetSubscription;
+  final _subscriptions =
+      <StreamSubscription<Result<BbxNotification, BbxFailure>>>[];
 
   /// The environment of the socket the caller asked for; only [connect] and
   /// [disconnect] change it, never a read.
@@ -32,21 +31,23 @@ class ExchangeNotificationService {
   int _generation = 0;
 
   ExchangeNotificationService({
-    required this._mainnetDatasource,
-    required this._testnetDatasource,
-  }) {
-    _setupInternalListeners();
-  }
-
-  void _setupInternalListeners() {
+    required BbxApiNotificationDatasource mainnetDatasource,
+    required BbxApiNotificationDatasource testnetDatasource,
+    BbxApiNotificationDatasource? regtestDatasource,
+  }) : _datasources = {
+         ExchangeEnvironment.mainnet: mainnetDatasource,
+         ExchangeEnvironment.testnet: testnetDatasource,
+         ExchangeEnvironment.regtest: ?regtestDatasource,
+       } {
     // Forward a socket's events only while it is the one asked for.
-    _mainnetSubscription = _mainnetDatasource.events.listen((event) {
-      if (_connected == ExchangeEnvironment.mainnet) _forward(event);
-    });
-
-    _testnetSubscription = _testnetDatasource.events.listen((event) {
-      if (_connected == ExchangeEnvironment.testnet) _forward(event);
-    });
+    for (final MapEntry(key: environment, value: datasource)
+        in _datasources.entries) {
+      _subscriptions.add(
+        datasource.events.listen((event) {
+          if (_connected == environment) _forward(event);
+        }),
+      );
+    }
   }
 
   /// Forwards an owned message or a recoverable failure.
@@ -97,21 +98,19 @@ class ExchangeNotificationService {
       };
 
   /// Connects the socket of [environment] (the session's) and closes the
-  /// other one, without holding the access queue during the handshake.
+  /// others, without holding the access queue during the handshake.
   Future<Result<void, ExchangeFailure>> connect(
     ExchangeEnvironment environment,
   ) async {
     final generation = ++_generation;
     _connected = environment;
-    final datasource = switch (environment) {
-      ExchangeEnvironment.mainnet => _mainnetDatasource,
-      ExchangeEnvironment.testnet => _testnetDatasource,
-    };
-    final other = switch (environment) {
-      ExchangeEnvironment.mainnet => _testnetDatasource,
-      ExchangeEnvironment.testnet => _mainnetDatasource,
-    };
-    other.disconnect();
+    for (final MapEntry(:key, :value) in _datasources.entries) {
+      if (key != environment) value.disconnect();
+    }
+    final datasource = _datasources[environment];
+    if (datasource == null) {
+      return const Err(ExchangeUnsupportedNetworkFailure());
+    }
     final result = await datasource.connect();
     if (generation != _generation) {
       return const Err(ExchangeOperationStaleFailure());
@@ -121,25 +120,22 @@ class ExchangeNotificationService {
     );
   }
 
-  /// Disconnect from both mainnet and testnet WebSockets
+  /// Disconnects every environment's socket.
   void disconnect() {
     _generation++;
     _connected = null;
-    _mainnetDatasource.disconnect();
-    _testnetDatasource.disconnect();
+    for (final datasource in _datasources.values) {
+      datasource.disconnect();
+    }
   }
 
   /// Single stream of notification messages from the active network
   Stream<Result<NotificationMessage, ExchangeFailure>> get messageStream =>
       _messageController.stream;
 
-  bool get isConnected => switch (_connected) {
-    ExchangeEnvironment.mainnet => _mainnetDatasource.isConnected,
-    ExchangeEnvironment.testnet => _testnetDatasource.isConnected,
-    null => false,
-  };
+  bool get isConnected => _datasources[_connected]?.isConnected ?? false;
 
-  /// Closes both sockets and opens the one of [environment] again, as after
+  /// Closes the sockets and opens the one of [environment] again, as after
   /// the platform dropped it.
   Future<Result<void, ExchangeFailure>> reconnect(
     ExchangeEnvironment environment,
@@ -155,10 +151,12 @@ class ExchangeNotificationService {
 
   Future<void> dispose() async {
     disconnect();
-    await _mainnetSubscription?.cancel();
-    await _testnetSubscription?.cancel();
-    _mainnetDatasource.dispose();
-    _testnetDatasource.dispose();
+    for (final subscription in _subscriptions) {
+      await subscription.cancel();
+    }
+    for (final datasource in _datasources.values) {
+      datasource.dispose();
+    }
     await _messageController.close();
   }
 }

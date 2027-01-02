@@ -3,7 +3,7 @@ import 'package:exchange/exchange.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final _config = ExchangeAuthConfig(
-  isTestnet: true,
+  environment: ExchangeEnvironment.testnet,
   signInUrl: Uri.https('accounts.example.invalid'),
 );
 const _failure = ExchangeNetworkFailure();
@@ -28,6 +28,18 @@ final _states = <String, ExchangeAuthState>{
 
 /// Per event, the next state from each entry of [_states], in order.
 final _table = <String, (ExchangeAuthEvent, List<ExchangeAuthState>)>{
+  'server login refused': (
+    const AuthServerLoginRefused(),
+    [
+      _loading,
+      _configFailed,
+      const AuthConfigFailed(ExchangeServerLoginFailure()),
+      _generating,
+      _keyFailed,
+      _done,
+      _closing,
+    ],
+  ),
   'config loaded': (
     AuthConfigLoaded(_config),
     [

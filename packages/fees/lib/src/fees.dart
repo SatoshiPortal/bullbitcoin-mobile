@@ -123,14 +123,18 @@ class Fees {
     }
   }
 
-  /// Liquid uses its relay floor and regtest always uses local Electrum.
+  /// Liquid uses its relay floor. Regtest uses Electrum whatever source is
+  /// saved, and its Mempool server only when [source] names it.
   @useResult
   Future<Result<FeeOptions, FeesFailure>> estimate(
     Network network, {
     FeeSource? source,
   }) => switch (network) {
     LiquidNetwork() => Future.value(const Ok(_liquidFees)),
-    BitcoinNetwork.regtest => _electrum.estimate(BitcoinNetwork.regtest),
+    BitcoinNetwork.regtest => switch (source) {
+      FeeSource.mempool => _estimateMempool(BitcoinNetwork.regtest, null),
+      FeeSource.electrum || null => _electrum.estimate(BitcoinNetwork.regtest),
+    },
     BitcoinNetwork.signet => Future.value(
       const Err(FeeEstimateUnavailableFailure()),
     ),

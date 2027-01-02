@@ -17,6 +17,7 @@ import 'package:silent/src/presentation/sp_cubit.dart';
 import 'package:silent/src/views/sp_wallet_detail_view.dart';
 import 'package:silent/src/domain/entities/sp_coin.dart';
 import 'package:silent/src/domain/entities/sp_notification.dart';
+import 'package:silent/src/domain/entities/sp_scan_status.dart';
 import 'package:silent/src/domain/entities/sp_payment.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -165,10 +166,7 @@ void main() {
     await pumpPage(tester);
     await tester.pump();
 
-    expect(
-      find.text('Tap Scan to look for incoming silent payments'),
-      findsOneWidget,
-    );
+    expect(find.text('No transactions yet.'), findsOneWidget);
   });
 
   testWidgets('shows payment tiles when history is non-empty', (tester) async {
@@ -367,8 +365,11 @@ void main() {
     await cubit.load();
     await pumpPage(tester);
 
-    notifications.add(const SpScanStarted(957218, 968876));
-    notifications.add(const SpScanCompleted());
+    // The scanner has caught up with a server whose tip is 968876.
+    harness.scan(
+      const SpScanStatus(activity: SpScanActivity.watching, to: 968876),
+    );
+    await tester.pump();
     await tester.pump();
 
     expect(
@@ -467,15 +468,63 @@ void main() {
     await tester.pump();
 
     expect(find.text('Header verification failed'), findsOneWidget);
-    expect(find.text('Scan up to date'), findsNothing);
+    expect(find.text('Synced'), findsNothing);
+  });
+
+  group('the scan status', () {
+    Future<void> loadAt(WidgetTester tester, {required int scanned}) async {
+      when(() => loadUsecase.execute()).thenAnswer(
+        (_) async => Ok<SpWalletData, SilentFailure>(
+          _walletData(lastScannedHeight: scanned, chainTip: 900000),
+        ),
+      );
+      await cubit.load();
+      await pumpPage(tester);
+      await tester.pump();
+    }
+
+    testWidgets('of a wallet at the tip is Synced while scanning is on', (
+      tester,
+    ) async {
+      await loadAt(tester, scanned: 900000);
+
+      expect(find.text('Synced'), findsOneWidget);
+      expect(find.text('Scanning is off'), findsNothing);
+    });
+
+    // Off, the wallet falls behind with the next block: Synced would not
+    // hold for long, and would hide that nothing is scanning.
+    testWidgets('of a wallet at the tip is off while scanning is off', (
+      tester,
+    ) async {
+      await harness.autoScanUsecase.execute(isEnabled: false);
+
+      await loadAt(tester, scanned: 900000);
+
+      expect(find.text('Scanning is off'), findsOneWidget);
+      expect(find.text('Synced'), findsNothing);
+    });
+
+    testWidgets('of a wallet behind is off, with the card that scans', (
+      tester,
+    ) async {
+      await harness.autoScanUsecase.execute(isEnabled: false);
+
+      await loadAt(tester, scanned: 899990);
+
+      expect(find.text('Scanning is off'), findsOneWidget);
+      expect(find.text('Scan behind'), findsNothing);
+      expect(find.textContaining('Last scanned'), findsOneWidget);
+    });
   });
 
   testWidgets('shows scan strip when scanning', (tester) async {
     when(() => loadUsecase.execute()).thenAnswer(
       (_) async => Ok<SpWalletData, SilentFailure>(
-        _walletData(isScanning: true, lastScannedHeight: 800000),
+        _walletData(lastScannedHeight: 800000),
       ),
     );
+    harness.scan(const SpScanStatus(activity: SpScanActivity.scanning));
     await cubit.load();
     await pumpPage(tester);
     await tester.pump();
@@ -493,12 +542,20 @@ void main() {
         .thenAnswer((_) => notifications.stream);
     when(() => loadUsecase.execute()).thenAnswer(
       (_) async => Ok<SpWalletData, SilentFailure>(
-        _walletData(isScanning: true, lastScannedHeight: 800000),
+        _walletData(lastScannedHeight: 800000),
       ),
     );
     await cubit.load();
     await pumpPage(tester);
-    notifications.add(const SpScanStarted(800000, 801000));
+    harness.scan(
+      const SpScanStatus(
+        activity: SpScanActivity.scanning,
+        phase: SpScanPhase.receive,
+        from: 800000,
+        to: 801000,
+        current: 800000,
+      ),
+    );
     notifications.add(
       const SpHeaderProgressStarted(
         phase: SpHeaderValidationPhase.initialSync,

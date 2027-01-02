@@ -60,6 +60,8 @@ void main() {
 
   group('SyncExchangeCurrencyUsecase', () {
     test('regtest skips optional exchange currency sync', () async {
+      NetworkCapabilities.regtestExchange = false;
+      addTearDown(() => NetworkCapabilities.regtestExchange = null);
       when(settings.fetch).thenAnswer(
         (_) async =>
             Ok(mainnetSettings.copyWith(environment: Environment.regtest)),

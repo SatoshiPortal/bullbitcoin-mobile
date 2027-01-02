@@ -1,3 +1,4 @@
+import 'package:exchange/exchange.dart' show ExchangeEnvironment;
 import 'package:exchange/setup.dart';
 import 'package:exchange/testing.dart';
 
@@ -17,13 +18,14 @@ void main() {
   late Logger previousLogger;
   late ExchangeCredentials repository;
 
-  Future<String?> readKey() async =>
-      switch (await repository.readActiveApiKey(isTestnet: true)) {
-        Ok(:final value) => value,
-        Err(:final failure) => fail(
-          'Unexpected credential failure: ${failure.runtimeType}',
-        ),
-      };
+  Future<String?> readKey() async => switch (await repository.readActiveApiKey(
+    environment: ExchangeEnvironment.testnet,
+  )) {
+    Ok(:final value) => value,
+    Err(:final failure) => fail(
+      'Unexpected credential failure: ${failure.runtimeType}',
+    ),
+  };
 
   setUp(() {
     storage = InMemoryExchangeCredentialStorage();

@@ -180,10 +180,12 @@ class SettingsDangerZoneFrame extends StatelessWidget {
                     ),
                   ),
                 ),
-              if (network == 'testnet')
+              if (network == 'testnet' || network == 'regtest')
                 SettingsListRow(
                   icon: Icons.lock_outline,
-                  title: copy.exchangeTestnetBasicAuthTitle,
+                  title: network == 'regtest'
+                      ? copy.exchangeRegtestBasicAuthTitle
+                      : copy.exchangeTestnetBasicAuthTitle,
                   onTap: () => showAtlasNotice(
                     context,
                     'Credentials are not used in the atlas.',

@@ -23,9 +23,7 @@ void main() {
     testWidgets('default payouts use the settings slot ($environment)', (
       tester,
     ) async {
-      final isAvailable =
-          environment == Environment.mainnet ||
-          environment == Environment.testnet;
+      final isAvailable = environment != null;
       var loads = 0;
       final exchange = exchangeForTesting(
         access: fixedAccessForTesting(

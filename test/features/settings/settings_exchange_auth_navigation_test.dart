@@ -13,7 +13,8 @@ import 'package:webview_flutter_platform_interface/webview_flutter_platform_inte
 import 'dart:async';
 
 import 'package:bull_ui/app_theme.dart';
-import 'package:exchange/setup.dart' show ExchangeAccessLifecycle;
+import 'package:exchange/setup.dart'
+    show ExchangeAccessLifecycle, ExchangeBasicAuthStore;
 import 'package:exchange/testing.dart' show exchangeForTesting;
 import 'package:exchange/exchange.dart';
 import 'package:settings/testing.dart';
@@ -34,6 +35,8 @@ const _testSession = ExchangeSession(
 );
 
 class _Exchange extends Mock implements ExchangeAccessLifecycle {}
+
+class _BasicAuth extends Mock implements ExchangeBasicAuthStore {}
 
 class _Settings extends MockCubit<SettingsState> implements SettingsCubit {}
 
@@ -338,6 +341,89 @@ void main() {
     await settings.close();
   });
 
+  for (final (environment, password, answer) in [
+    (Environment.regtest, 'secret', 'reg:secret'),
+    (Environment.regtest, null, null),
+    (Environment.mainnet, 'secret', null),
+  ]) {
+    testWidgets('security gives the regtest login on $environment with '
+        'password $password: $answer', (tester) async {
+      final previous = WebViewPlatform.instance;
+      WebViewPlatform.instance = FakeWebViewPlatform();
+      addTearDown(() {
+        if (previous != null) WebViewPlatform.instance = previous;
+        FakeWebViewPlatform.lastController = null;
+        FakeWebViewPlatform.lastNavigationDelegate = null;
+      });
+      final settings = _Settings();
+      when(() => settings.state).thenReturn(_settingsState(environment));
+      final login = _BasicAuth();
+      when(login.read)
+          .thenAnswer((_) async => Ok((username: 'reg', password: password)));
+      final router = GoRouter(
+        initialLocation: '/settings/exchange-security',
+        routes: [
+          GoRoute(
+            path: '/settings',
+            builder: (_, _) => const SizedBox.shrink(),
+            routes: _mountSettings(exchangeForTesting(regtestBasicAuth: login)),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        BlocProvider<SettingsCubit>.value(
+          value: settings,
+          child: MaterialApp.router(
+            routerConfig: router,
+            theme: AppTheme.themeData(AppThemeType.light),
+            locale: const Locale('en'),
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final answers = <String?>[];
+      Future<void> ask(String host) async {
+        FakeWebViewPlatform.lastNavigationDelegate?.httpAuthRequestCallback
+            ?.call(
+              HttpAuthRequest(
+                host: host,
+                realm: 'regtest',
+                onProceed: (login) =>
+                    answers.add('${login.user}:${login.password}'),
+                onCancel: () => answers.add(null),
+              ),
+            );
+        await tester.pump();
+      }
+
+      const wrongLogin =
+          'Wrong or missing regtest login. Enter it in Settings > Danger Zone > '
+          'Regtest credentials.';
+      await ask('accounts.bullbitcoin.com');
+      expect(answers, [null]);
+      expect(find.text(wrongLogin), findsNothing);
+
+      await ask('accounts.regtest.bull-wallet.com');
+      expect(answers.last, answer);
+      final missing = environment == Environment.regtest && password == null;
+      expect(find.text(wrongLogin), missing ? findsOneWidget : findsNothing);
+
+      if (answer != null) {
+        for (var i = 0; i < 3; i++) {
+          await ask('accounts.regtest.bull-wallet.com');
+        }
+        expect(answers.last, isNull);
+        expect(find.text(wrongLogin), findsOneWidget);
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+      await settings.close();
+    });
+  }
+
   testWidgets('security uses the live Settings environment and its real URL', (
     tester,
   ) async {
@@ -401,7 +487,10 @@ void main() {
         _settingsState(Environment.testnet),
         'https://accounts05.bullbitcoin.dev/settings',
       ),
-      (_settingsState(Environment.regtest), null),
+      (
+        _settingsState(Environment.regtest),
+        'https://accounts.regtest.bull-wallet.com/settings',
+      ),
       (const SettingsState(), null),
     ]) {
       changes.add(state);

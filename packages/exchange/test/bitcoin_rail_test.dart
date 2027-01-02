@@ -27,7 +27,7 @@ Order _sell({
   bitcoinAddress: bitcoinAddress,
   liquidAddress: liquidAddress,
   lightningInvoice: lightningInvoice,
-  isTestnet: true,
+  environment: ExchangeEnvironment.testnet,
 );
 
 void main() {

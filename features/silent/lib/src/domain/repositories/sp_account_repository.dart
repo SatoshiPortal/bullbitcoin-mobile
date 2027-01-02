@@ -4,6 +4,7 @@ import 'package:silent/src/domain/entities/sp_coin.dart';
 import 'package:silent/src/domain/entities/sp_notif_log.dart';
 import 'package:silent/src/domain/entities/sp_notification.dart';
 import 'package:silent/src/domain/entities/sp_payment.dart';
+import 'package:silent/src/domain/entities/sp_scan_status.dart';
 import 'package:silent/src/domain/entities/sp_update.dart';
 import 'package:silent/src/domain/entities/sp_wallet.dart';
 import 'package:silent/src/domain/sp_config.dart';
@@ -92,8 +93,13 @@ abstract interface class SpAccountRepository {
   @useResult
   Result<BitcoinNetwork?, SilentFailure> network();
 
-  /// Latest header-store tip seen from header progress, or null if unknown.
+  /// Latest header-store tip seen from header progress or [refreshChainTip],
+  /// or null if unknown.
   int? chainTip();
+
+  /// Read the tip from the header store: bwk does not report every new block.
+  /// Raises `SilentChainTipChanged` when it moved up.
+  Future<void> refreshChainTip();
 
   /// Monotonic revision of the session and scan state. An automatic scan reads
   /// it before deciding, and the repository refuses to launch when the state
@@ -101,9 +107,17 @@ abstract interface class SpAccountRepository {
   /// longer the one in front of it.
   int get scanRevision;
 
-  /// A failed automatic scan in this session may be retried without granting
-  /// automatic resumption across account reopen or process restart.
-  bool get canRetryAutomaticScan;
+  /// True while a scanner is alive and has not been asked to stop.
+  bool get isScannerRunning;
+
+  /// The app left the foreground. Ends a scanner that only waits for a block; a
+  /// pass in flight finishes first. Scanning stays on.
+  Future<void> stopFollowingWhenIdle();
+
+  /// The current value first, then every change. Outlives the session.
+  Stream<SpScanStatus> get scanStatus;
+
+  SpScanStatus get scanStatusNow;
 
   /// Latest block available from the live session's Blindbit server. Async: the
   /// tip is read over HTTP, not from the account's electrum cursor, which lags

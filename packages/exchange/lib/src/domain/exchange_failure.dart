@@ -22,6 +22,12 @@ final class ExchangeSessionRejectedFailure extends ExchangeFailure {
   const ExchangeSessionRejectedFailure([super.logMessage]);
 }
 
+/// The regtest servers refused their shared login, or none is saved. The
+/// session is untouched: the login has to be corrected in Settings.
+final class ExchangeServerLoginFailure extends ExchangeFailure {
+  const ExchangeServerLoginFailure([super.logMessage]);
+}
+
 /// The signed-in account could not be read, so balances, KYC level and
 /// preferences are all unknown.
 final class ExchangeAccountUnavailableFailure extends ExchangeFailure {

@@ -29,10 +29,15 @@ final class KeyServerRepositoryImpl implements KeyServerRepository {
   KeyServerRepositoryImpl({
     required Uri server,
     required HttpClient transport,
+    String? authorization,
     required this._releaseRoute,
     this._takeConnectFailure,
     required this.operationTimeout,
-  }) : _server = client.KeyServer(address: server, client: transport),
+  }) : _server = client.KeyServer(
+         address: server,
+         client: transport,
+         authorization: authorization,
+       ),
        _transport = transport;
 
   @override
@@ -136,6 +141,10 @@ final class KeyServerRepositoryImpl implements KeyServerRepository {
       final value = await operation().timeout(operationTimeout);
       log.fine('recoverbull.server.operation.completed');
       return Ok(value);
+    } on client.KeyServerAuthorizationException {
+      const failure = KeyServerFailure(KeyServerFailureKind.login);
+      _logFailure(failure);
+      return const Err(failure);
     } on client.KeyServerException catch (error) {
       // infos() wraps parsing and transport exceptions in a code-less client
       // exception. Preserve the SOCKS cause first, then classify a received

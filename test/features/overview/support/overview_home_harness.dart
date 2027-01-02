@@ -229,6 +229,7 @@ SilentWallet silentWallet(
   balance: SilentBalance(
     confirmedSat: Sats.fromInt(balanceSat),
     totalUnifiedSat: Sats.fromInt(balanceSat),
+    spendableSat: Sats.fromInt(balanceSat),
   ),
   isScanning: false,
 );

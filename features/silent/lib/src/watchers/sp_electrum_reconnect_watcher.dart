@@ -28,11 +28,12 @@ class SpElectrumReconnectWatcher {
   final WatchSpNotificationLogUsecase _watchSpNotificationLogUsecase;
   final ResyncSpListenerUsecase _resyncSpListenerUsecase;
   final Stream<AppLifecycleState> _lifecycleStates;
+  final AppLifecycleState Function() _lifecycleState;
 
   StreamSubscription<SpNotifLogLine>? _subscription;
   StreamSubscription<AppLifecycleState>? _lifecycleSubscription;
   Timer? _timer;
-  bool _isResumed;
+  bool _isResumed = true;
   // Set by a drop, cleared when the listener connects.
   bool _isDown = false;
   int _attempts = 0;
@@ -45,11 +46,13 @@ class SpElectrumReconnectWatcher {
     required this._watchSpNotificationLogUsecase,
     required this._resyncSpListenerUsecase,
     required this._lifecycleStates,
-    required AppLifecycleState initialLifecycleState,
-  }) : _isResumed = _isForeground(initialLifecycleState) ?? true;
+    required this._lifecycleState,
+  });
 
   void start() {
     if (_subscription != null) return;
+    // Read on every start: a stopped watcher does not hear the app come back.
+    _isResumed = _isForeground(_lifecycleState()) ?? true;
     _lifecycleSubscription = _lifecycleStates.listen(_onLifecycleChange);
     // The log stream outlives session recycles, unlike the session's own
     // notification stream.

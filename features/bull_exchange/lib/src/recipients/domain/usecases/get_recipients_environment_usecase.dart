@@ -14,7 +14,7 @@ class GetRecipientsEnvironmentUsecase {
     try {
       return switch (await _settingsRepository.fetch()) {
         Ok(value: final settings)
-            when settings.environment != Environment.regtest =>
+            when exchangeNetworkAvailable(settings.environment) =>
           Ok(settings.environment),
         Ok() => const Err(RecipientsUnsupportedNetworkFailure()),
         Err() => const Err(RecipientsUnexpectedFailure()),

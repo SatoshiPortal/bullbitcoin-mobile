@@ -250,7 +250,7 @@ class _ExternalPayin extends StatelessWidget {
     LiquidDeposit(:final address) => ExchangeLiquidAsset.paymentUri(
       address: address,
       amountBtc: order.payinAmount,
-      isTestnet: order.isTestnet,
+      environment: order.environment,
     ),
     LightningInvoiceDeposit(:final invoice) => invoice,
   };

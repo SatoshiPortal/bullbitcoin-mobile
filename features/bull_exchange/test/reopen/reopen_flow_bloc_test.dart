@@ -91,6 +91,49 @@ void main() {
     verify(() => orders.refreshBuyOrder('b-1')).called(1);
   });
 
+  test('on regtest, the order is read and confirmed on regtest', () async {
+    const session = ExchangeSession(
+      environment: ExchangeEnvironment.regtest,
+      epoch: 1,
+      sessionId: 'a',
+    );
+    final asked = <ExchangeEnvironment>[];
+    final exchange = exchangeForTesting(
+      orders: (environment) {
+        asked.add(environment);
+        return orders;
+      },
+      access: fixedAccessForTesting(const ExchangeAccessSignedIn(session)),
+    );
+    final order = reopenBuy(environment: ExchangeEnvironment.regtest);
+    when(() => orders.getOrder('b-1')).thenAnswer((_) async => Ok(order));
+    when(() => orders.confirmBuyOrder('b-1'))
+        .thenAnswer((_) async => WriteDone(order));
+
+    await withClock(Clock.fixed(sellNow), () async {
+      final flow = ReopenFlowBloc(
+        calls: (session) =>
+            reopenFlowCallsOf(exchange, session, _wallets, orderId: 'b-1'),
+        session: session,
+        accessChanges: exchange.watchAccess(),
+      );
+      addTearDown(flow.close);
+      final review = await flow.stream
+          .firstWhere((state) => state is ReopenReview)
+          .timeout(const Duration(seconds: 5));
+      expect(
+        (review as ReopenReview).order.environment,
+        ExchangeEnvironment.regtest,
+      );
+      flow.add(ReopenConfirmPressed(sellNow));
+      await flow.stream
+          .firstWhere((state) => state is ReopenBought)
+          .timeout(const Duration(seconds: 5));
+    });
+    verify(() => orders.confirmBuyOrder('b-1')).called(1);
+    expect(asked, everyElement(ExchangeEnvironment.regtest));
+  });
+
   testWidgets('the screen opens the review, and Back returns to the order', (
     tester,
   ) async {

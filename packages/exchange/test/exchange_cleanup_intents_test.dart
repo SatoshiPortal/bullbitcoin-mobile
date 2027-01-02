@@ -6,11 +6,19 @@ import 'package:exchange/setup.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
 
-enum _Boundary { journal, notifications, mainnet, testnet, cookies, complete }
+enum _Boundary {
+  journal,
+  notifications,
+  mainnet,
+  testnet,
+  regtest,
+  cookies,
+  complete,
+}
 
 class _Store implements ExchangeCredentials {
-  final List<bool> deletions = [];
-  final Set<bool> remaining = {false, true};
+  final List<ExchangeEnvironment> deletions = [];
+  final Set<ExchangeEnvironment> remaining = {...ExchangeEnvironment.values};
   String? preference;
   _Boundary? failure;
   bool environmentFails = false;
@@ -26,7 +34,7 @@ class _Store implements ExchangeCredentials {
     apiKeyRepository: this,
     readEnvironment: () async {
       if (environmentFails) throw const _FixtureFailure();
-      return true;
+      return ExchangeEnvironment.testnet;
     },
     platformAllowed: () async => true,
     disconnectNotifications: () async {
@@ -55,24 +63,29 @@ class _Store implements ExchangeCredentials {
 
   @override
   Future<Result<String?, ExchangeFailure>> readActiveApiKey({
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) async => const Ok(null);
 
   @override
   Future<Result<void, ExchangeFailure>> saveApiKey(
     ExchangeApiKey apiKey, {
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) async => throw StateError('Unexpected credential write');
 
   @override
   Future<Result<void, ExchangeFailure>> deleteApiKey({
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) async {
-    deletions.add(isTestnet);
-    if (failure == (isTestnet ? _Boundary.testnet : _Boundary.mainnet)) {
+    deletions.add(environment);
+    if (failure ==
+        switch (environment) {
+          ExchangeEnvironment.mainnet => _Boundary.mainnet,
+          ExchangeEnvironment.testnet => _Boundary.testnet,
+          ExchangeEnvironment.regtest => _Boundary.regtest,
+        }) {
       return const Err(ExchangeApiKeyDeleteFailure());
     }
-    remaining.remove(isTestnet);
+    remaining.remove(environment);
     return const Ok(null);
   }
 }
@@ -113,7 +126,7 @@ void main() {
         final logout = lifecycle.signOut();
         expect(lifecycle.current, isA<ExchangeAccessSignOutIncomplete>());
         expect(await logout, isA<Ok>());
-        expect(store.deletions, [false, true]);
+        expect(store.deletions, ExchangeEnvironment.values);
         expect(store.remaining, isEmpty);
         expect(lifecycle.current, const ExchangeAccessDisabled());
         expect(store.saved, {'enabled': false, 'signOutPending': false});
@@ -170,7 +183,7 @@ void main() {
             : lifecycle.disableAccess());
         expect(outcome, isA<Err>());
         expect(lifecycle.current, ExchangeAccessSignOutIncomplete(target));
-        expect(store.deletions, [false, true]);
+        expect(store.deletions, ExchangeEnvironment.values);
         store.failure = null;
         if (boundary == _Boundary.journal) {
           // No durable intent was acknowledged; in-process retry retains it.

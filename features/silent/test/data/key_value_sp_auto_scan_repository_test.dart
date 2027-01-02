@@ -66,6 +66,39 @@ void main() {
       expect(repo.isEnabledNow, isTrue);
     });
 
+    // A screen opened before the stored choice was read shows the default;
+    // the read has to correct it.
+    test('warmUp announces a stored opt-out', () async {
+      final storage = FakeSecureStoragePlatform();
+      storage.entries[_storageKey] = 'false';
+      final repo = KeyValueSpAutoScanRepository(storage: spKeychain(storage));
+      final changes = <bool>[];
+      final sub = repo.changes.listen(changes.add);
+
+      await repo.warmUp();
+      await pumpEventQueue();
+
+      expect(changes, [false]);
+      await sub.cancel();
+    });
+
+    test('every change is announced once, a repeat is not', () async {
+      final repo = KeyValueSpAutoScanRepository(
+        storage: spKeychain(FakeSecureStoragePlatform()),
+      );
+      final changes = <bool>[];
+      final sub = repo.changes.listen(changes.add);
+
+      await repo.save(isEnabled: true);
+      await repo.save(isEnabled: false);
+      await repo.save(isEnabled: false);
+      await repo.save(isEnabled: true);
+      await pumpEventQueue();
+
+      expect(changes, [false, true]);
+      await sub.cancel();
+    });
+
     test('warmUp treats an empty stored value as no choice', () async {
       final storage = FakeSecureStoragePlatform();
       storage.entries[_storageKey] = '';

@@ -62,6 +62,7 @@ class _ServiceStatusViewState extends State<ServiceStatusView> {
               ServiceStatus.offline => ServiceAvailability.offline,
               ServiceStatus.unknown => ServiceAvailability.unknown,
               ServiceStatus.disabled => ServiceAvailability.disabled,
+              ServiceStatus.loginRefused => ServiceAvailability.loginRefused,
             };
         final lastChecked = services.lastChecked;
         return ServiceStatusPage(

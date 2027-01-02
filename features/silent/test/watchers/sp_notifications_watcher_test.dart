@@ -19,7 +19,11 @@ class _MockEnsureSpSessionUsecase extends Mock
 
 SilentWallet _wallet() => SilentWallet(
   spAddress: 'sp1qtest',
-  balance: SilentBalance(confirmedSat: Sats.zero, totalUnifiedSat: Sats.zero),
+  balance: SilentBalance(
+    confirmedSat: Sats.zero,
+    totalUnifiedSat: Sats.zero,
+    spendableSat: Sats.zero,
+  ),
   isScanning: false,
 );
 

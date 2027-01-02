@@ -21,26 +21,26 @@ import 'sp_header_validation_page.dart';
 import 'sp_transaction_page.dart';
 
 enum SpWalletScanStatusDisplay {
-  resumeInterrupted,
   scanRequired,
   scanning,
   upToDate,
   behind,
-  unknown;
+  unknown,
+  off;
 
   String label(SilentLocalizations loc) => switch (this) {
-    resumeInterrupted => loc.silentScanResumeInterrupted,
     scanRequired => loc.silentWalletScanRequired,
     scanning => loc.silentScanScanning,
     upToDate => loc.silentWalletScanUpToDate,
     behind => loc.silentWalletScanBehind,
     unknown => loc.silentWalletScanUnknown,
+    off => loc.silentScanOff,
   };
 
   BullStatusTone get tone => switch (this) {
-    resumeInterrupted || scanRequired || behind => BullStatusTone.warning,
+    scanRequired || behind => BullStatusTone.warning,
     upToDate => BullStatusTone.success,
-    scanning || unknown => BullStatusTone.neutral,
+    scanning || unknown || off => BullStatusTone.neutral,
   };
 }
 
@@ -213,7 +213,7 @@ class SpWalletDetailPage extends StatelessWidget {
                           ),
                           const Gap(8),
                           Text(
-                            loc.silentActivityEmpty,
+                            loc.silentActivityNoTransactions,
                             style: context.bullType.body.copyWith(
                               color: context.bull.textMuted,
                             ),
@@ -239,7 +239,7 @@ class SpWalletDetailPage extends StatelessWidget {
                   pendingLabel: loc.transactionListPending,
                   todayLabel: loc.transactionListToday,
                   yesterdayLabel: loc.transactionListYesterday,
-                  emptyMessage: loc.silentActivityEmpty,
+                  emptyMessage: loc.silentActivityNoTransactions,
                 ),
             ],
           ),

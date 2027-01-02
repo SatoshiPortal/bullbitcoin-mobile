@@ -12,6 +12,111 @@ import 'package:primitives/primitives.dart';
 import '../sp_fakes.dart';
 
 void main() {
+  group('wallet birthday', () {
+    late FakeSecureStoragePlatform storage;
+    late KeyValueSpBackendConfigRepository repository;
+
+    SpBackendConfig config({String blindbitUrl = 'http://blindbit.example'}) =>
+        SpBackendConfig(
+          network: BitcoinNetwork.regtest,
+          blindbitUrl: blindbitUrl,
+          electrumUrl: 'tcp://electrum.example:50001',
+        );
+
+    Future<int?> birthday() async => (await repository.birthdayHeight()).fold(
+      (height) => height,
+      (failure) => fail('${failure.runtimeType}'),
+    );
+
+    Future<SpBackendConfig?> stored() async => (await repository.fetch()).fold(
+      (value) => value,
+      (failure) => fail('${failure.runtimeType}'),
+    );
+
+    setUp(() {
+      storage = FakeSecureStoragePlatform();
+      repository = KeyValueSpBackendConfigRepository(
+        storage: spKeychain(storage),
+      );
+    });
+
+    test('is unknown until one is recorded', () async {
+      expect(await birthday(), isNull);
+      await repository.save(config());
+      expect(await birthday(), isNull);
+    });
+
+    test('only a lower block replaces a recorded one', () async {
+      await repository.save(config());
+
+      expect(await repository.recordBirthdayHeight(900000), isA<Ok>());
+      expect(await birthday(), 900000);
+      await repository.recordBirthdayHeight(950000);
+      expect(await birthday(), 900000);
+      await repository.recordBirthdayHeight(850000);
+      expect(await birthday(), 850000);
+    });
+
+    test('recording it leaves the config equal to what was saved', () async {
+      // Callers compare the stored config with their own copy to notice a
+      // swapped setup: a first scan must not look like one.
+      await repository.save(config());
+      await repository.recordBirthdayHeight(900000);
+
+      expect(await stored(), config());
+    });
+
+    test('a changed config keeps it', () async {
+      await repository.save(config());
+      await repository.recordBirthdayHeight(900000);
+
+      await repository.save(config(blindbitUrl: 'http://blindbit.new'));
+
+      expect((await stored())?.blindbitUrl, 'http://blindbit.new');
+      expect(await birthday(), 900000);
+    });
+
+    test('is removed with the config', () async {
+      await repository.save(config());
+      await repository.recordBirthdayHeight(900000);
+
+      await repository.delete();
+      await repository.save(config());
+
+      expect(await birthday(), isNull);
+    });
+
+    test('is not written when no config is stored', () async {
+      expect(await repository.recordBirthdayHeight(900000), isA<Ok>());
+
+      expect(storage.entries, isEmpty);
+      expect(await birthday(), isNull);
+    });
+
+    test('a save and a record asked for together both land', () async {
+      await repository.save(config());
+
+      await Future.wait([
+        repository.save(config(blindbitUrl: 'http://blindbit.new')),
+        repository.recordBirthdayHeight(900000),
+      ]);
+
+      expect((await stored())?.blindbitUrl, 'http://blindbit.new');
+      expect(await birthday(), 900000);
+    });
+
+    test('a locked store is a failure, never a guess', () async {
+      final locked = KeyValueSpBackendConfigRepository(
+        storage: spKeychain(
+          FakeSecureStoragePlatform(locked: true, writesFail: true),
+        ),
+      );
+
+      expect(await locked.birthdayHeight(), isA<Err>());
+      expect(await locked.recordBirthdayHeight(900000), isA<Err>());
+    });
+  });
+
   group('KeyValueSpBackendConfigRepository storage boundary', () {
     KeyValueSpBackendConfigRepository build(
       FakeSecureStoragePlatform storage,

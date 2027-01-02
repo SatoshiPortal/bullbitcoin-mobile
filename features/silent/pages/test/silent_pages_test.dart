@@ -12,6 +12,7 @@ import 'package:silent_pages/silent_pages.dart'
         SpScanNudgeCard,
         SpScanStartDisplay,
         SpScanStartSection,
+        SpScanStatusSection,
         SpSettingsPage,
         SpSetupPage,
         SpTransactionDirectionDisplay,
@@ -219,6 +220,45 @@ void main() {
     },
   );
 
+  _testSemantics('scan ruler starts at a known birthday, within its range', (
+    tester,
+  ) async {
+    int? height;
+    await _pump(
+      tester,
+      SpScanPage(
+        autoScanEnabled: false,
+        content: SpScanStartSection(
+          minBirthday: 895000,
+          tip: 900000,
+          initialHeight: 897000,
+          onStart: (selected) => height = selected,
+        ),
+      ),
+    );
+    // Every earlier block stays selectable: the birthday is only the default.
+    expect(find.bySemanticsLabel('Earliest'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Start scan from 897000'));
+    expect(height, 897000);
+
+    for (final (initial, shown) in [(1, 895000), (999999, 900000)]) {
+      await _pump(
+        tester,
+        SpScanPage(
+          autoScanEnabled: false,
+          content: SpScanStartSection(
+            key: ValueKey(initial),
+            minBirthday: 895000,
+            tip: 900000,
+            initialHeight: initial,
+            onStart: (_) {},
+          ),
+        ),
+      );
+      expect(find.bySemanticsLabel('Start scan from $shown'), findsOneWidget);
+    }
+  });
+
   _testSemantics('scan ruler updates the height sent to the existing action', (
     tester,
   ) async {
@@ -240,6 +280,32 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Start scan from 898992'));
     expect(height, 898992);
   });
+
+  _testSemantics(
+    'the scan action stops while scanning is on, starts while off',
+    (tester) async {
+      final tapped = <String>[];
+      Widget page({required bool isOn}) => SpScanPage(
+        autoScanEnabled: isOn,
+        content: SpScanStatusSection.resume(
+          blocksBehind: 12,
+          isAutoScanEnabled: isOn,
+          onScan: () => tapped.add('start'),
+          onStop: () => tapped.add('stop'),
+        ),
+      );
+      await _pump(tester, page(isOn: true));
+      expect(find.text('Scanning is on'), findsOneWidget);
+      expect(find.bySemanticsLabel('Start scan'), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Stop'));
+
+      await _pump(tester, page(isOn: false));
+      expect(find.text('Scanning is off'), findsOneWidget);
+      expect(find.bySemanticsLabel('Stop'), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Start scan'));
+      expect(tapped, ['stop', 'start']);
+    },
+  );
 
   _testSemantics('settings rows dispatch and a disabled delete stays inert', (
     tester,
@@ -490,10 +556,7 @@ void main() {
           onSend: () => sent++,
         ),
       );
-      expect(
-        find.text('Tap Scan to look for incoming silent payments'),
-        findsOneWidget,
-      );
+      expect(find.text('No transactions yet.'), findsOneWidget);
       await tester.tap(find.byTooltip('Silent Payments Wallet Settings'));
       await tester.tap(find.bySemanticsLabel('Scan behind'));
       await tester.tap(find.text('Coins'));

@@ -1,3 +1,5 @@
+import '../../domain/exchange_environment.dart';
+
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Variable;
@@ -44,14 +46,22 @@ abstract interface class ExchangeCredentialStorage {
   );
 
   /// The stored record exactly as written, or null when none is stored.
-  Future<String?> readApiKeyRecord({required bool isTestnet});
+  Future<String?> readApiKeyRecord({required ExchangeEnvironment environment});
 
   /// Replaces the record, or removes it when [record] is null.
-  Future<void> writeApiKeyRecord(String? record, {required bool isTestnet});
+  Future<void> writeApiKeyRecord(
+    String? record, {
+    required ExchangeEnvironment environment,
+  });
 
   Future<ExchangeBasicAuthValues> readBasicAuth();
 
   Future<void> writeBasicAuth({String? username, String? password});
+
+  /// Basic Auth of Bull Bitcoin's regtest servers, both null when none is set.
+  Future<ExchangeBasicAuthValues> readRegtestBasicAuth();
+
+  Future<void> writeRegtestBasicAuth({String? username, String? password});
 
   /// Confirms the native close or throws, leaving the admission to retain it.
   Future<void> close();
@@ -99,12 +109,17 @@ final class _StoredCredentialStorage
   ExchangeDatabase get _db => _store.database;
 
   @override
-  Future<String?> readApiKeyRecord({required bool isTestnet}) async {
+  Future<String?> readApiKeyRecord({
+    required ExchangeEnvironment environment,
+  }) async {
+    if (environment == ExchangeEnvironment.regtest) {
+      return _readRegtest(_regtestApiKey);
+    }
     final row = await _db
         .customSelect(
           'SELECT encoded_record FROM exchange_api_credentials '
           'WHERE environment = ?',
-          variables: [Variable<String>(_environment(isTestnet))],
+          variables: [Variable<String>(environment.name)],
         )
         .getSingleOrNull();
     if (row == null) throw const ExchangeStoreInvariantException();
@@ -114,16 +129,24 @@ final class _StoredCredentialStorage
   @override
   Future<void> writeApiKeyRecord(
     String? record, {
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) async {
-    final env = _environment(isTestnet);
+    final env = environment.name;
     await _db.transaction(() async {
-      final changed = await _db.customUpdate(
-        'UPDATE exchange_api_credentials SET encoded_record = ? '
-        'WHERE environment = ?',
-        variables: [Variable<String>(record), Variable<String>(env)],
-      );
-      if (changed != 1) throw const ExchangeStoreInvariantException();
+      if (environment == ExchangeEnvironment.regtest) {
+        // Most installs never use regtest: signing out leaves no trace of it.
+        if (record == null && await _readRegtest(_regtestApiKey) == null) {
+          return;
+        }
+        await _writeRegtest(_regtestApiKey, record);
+      } else {
+        final changed = await _db.customUpdate(
+          'UPDATE exchange_api_credentials SET encoded_record = ? '
+          'WHERE environment = ?',
+          variables: [Variable<String>(record), Variable<String>(env)],
+        );
+        if (changed != 1) throw const ExchangeStoreInvariantException();
+      }
 
       final existingCacheTables = await _existingCacheTables();
       if (existingCacheTables.isEmpty) {
@@ -209,11 +232,60 @@ final class _StoredCredentialStorage
     if (changed != 1) throw const ExchangeStoreInvariantException();
   }
 
+  static const _regtestApiKey = 'api_key';
+  static const _regtestUsername = 'username';
+  static const _regtestPassword = 'password';
+
+  @override
+  Future<ExchangeBasicAuthValues> readRegtestBasicAuth() async => (
+    username: await _readRegtest(_regtestUsername),
+    password: await _readRegtest(_regtestPassword),
+  );
+
+  @override
+  Future<void> writeRegtestBasicAuth({String? username, String? password}) =>
+      _db.transaction(() async {
+        await _writeRegtest(_regtestUsername, username);
+        await _writeRegtest(_regtestPassword, password);
+      });
+
+  /// Outside the published schema, so an earlier app keeps opening this store.
+  static const _createRegtestAccess =
+      'CREATE TABLE IF NOT EXISTS exchange_regtest_access '
+      '(name TEXT NOT NULL PRIMARY KEY, value TEXT NOT NULL)';
+
+  Future<String?> _readRegtest(String name) async {
+    final table = await _db
+        .customSelect(
+          "SELECT 1 FROM sqlite_master WHERE type = 'table' "
+          "AND name = 'exchange_regtest_access'",
+        )
+        .getSingleOrNull();
+    if (table == null) return null;
+    final row = await _db
+        .customSelect(
+          'SELECT value FROM exchange_regtest_access WHERE name = ?',
+          variables: [Variable<String>(name)],
+        )
+        .getSingleOrNull();
+    return row?.read<String>('value');
+  }
+
+  Future<void> _writeRegtest(String name, String? value) async {
+    await _db.customStatement(_createRegtestAccess);
+    await _db.customStatement(
+      'DELETE FROM exchange_regtest_access WHERE name = ?',
+      [name],
+    );
+    if (value == null) return;
+    await _db.customStatement(
+      'INSERT INTO exchange_regtest_access (name, value) VALUES (?, ?)',
+      [name, value],
+    );
+  }
+
   @override
   Future<void> close() => _store.handle.close();
-
-  static String _environment(bool isTestnet) =>
-      isTestnet ? 'testnet' : 'mainnet';
 }
 
 /// The store lacks a row that admission guarantees.

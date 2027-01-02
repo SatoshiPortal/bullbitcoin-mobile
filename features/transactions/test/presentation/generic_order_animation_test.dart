@@ -30,7 +30,7 @@ Order _withdraw({
   payinStatus: payinStatus,
   payoutStatus: payoutStatus,
   createdAt: DateTime.utc(2026),
-  isTestnet: true,
+  environment: ExchangeEnvironment.testnet,
 );
 
 TransactionPaymentAnimation? _animation(Order order) =>

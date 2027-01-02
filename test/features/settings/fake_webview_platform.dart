@@ -90,6 +90,7 @@ class FakePlatformNavigationDelegate extends PlatformNavigationDelegate {
 
   WebResourceErrorCallback? webResourceErrorCallback;
   PageEventCallback? pageFinishedCallback;
+  HttpAuthRequestCallback? httpAuthRequestCallback;
 
   @override
   Future<void> setOnPageFinished(PageEventCallback onPageFinished) async {
@@ -120,7 +121,9 @@ class FakePlatformNavigationDelegate extends PlatformNavigationDelegate {
   @override
   Future<void> setOnHttpAuthRequest(
     HttpAuthRequestCallback onHttpAuthRequest,
-  ) async {}
+  ) async {
+    httpAuthRequestCallback = onHttpAuthRequest;
+  }
 
   @override
   Future<void> setOnHttpError(HttpResponseErrorCallback onHttpError) async {}

@@ -55,7 +55,7 @@ void main() {
       watchSpNotificationLogUsecase: log,
       resyncSpListenerUsecase: resync,
       lifecycleStates: lifecycle.stream,
-      initialLifecycleState: AppLifecycleState.resumed,
+      lifecycleState: () => AppLifecycleState.resumed,
     );
   });
 
@@ -202,6 +202,26 @@ void main() {
 
       setLifecycle(async, AppLifecycleState.resumed);
       async.elapse(firstBackoff);
+      expect(resync.calls, 1);
+
+      unawaited(watcher.dispose());
+      async.flushMicrotasks();
+    });
+  });
+
+  test('one stopped in the background restarts the listener once started in '
+      'front', () {
+    fakeAsync((async) {
+      watcher.start();
+      setLifecycle(async, AppLifecycleState.paused);
+      unawaited(watcher.dispose());
+      async.flushMicrotasks();
+      setLifecycle(async, AppLifecycleState.resumed);
+
+      watcher.start();
+      emit(async, drop);
+      async.elapse(firstBackoff);
+
       expect(resync.calls, 1);
 
       unawaited(watcher.dispose());

@@ -1,5 +1,9 @@
-//! Regtest integration tests for scan_once() and stop_scan().
+//! Regtest integration tests for the scanner and stop_scan().
 //! Requires: SP_NETWORK_TESTS=1 and a live minta.pythcoiner.dev regtest instance.
+
+mod common;
+
+use common::{block_on, scan_to_tip};
 
 fn should_run() -> bool {
     std::env::var("SP_NETWORK_TESTS").as_deref() == Ok("1")
@@ -11,7 +15,7 @@ const MINTA_BASE: &str = "http://minta.pythcoiner.dev";
 
 #[test]
 #[ignore] // run with: SP_NETWORK_TESTS=1 cargo test -- --ignored
-fn scan_once_receives_payment() {
+fn scan_receives_payment() {
     if !should_run() {
         eprintln!("[skip] set SP_NETWORK_TESTS=1 to run regtest integration tests");
         return;
@@ -63,16 +67,11 @@ fn scan_once_receives_payment() {
         mine_resp.status()
     );
 
-    // OneShot scan is synchronous: scan_once() blocks until the scan completes.
     assert!(
         !account.is_scanning().expect("is_scanning"),
-        "not scanning before scan_once"
+        "not scanning before the scanner starts"
     );
-    account.scan_once(None).expect("scan_once failed");
-    assert!(
-        !account.is_scanning().expect("is_scanning"),
-        "not scanning after oneshot completes"
-    );
+    scan_to_tip(&account, &defaults.blindbit_url);
 
     assert!(
         account.confirmed_balance().expect("confirmed_balance") > 0,
@@ -119,33 +118,9 @@ fn stop_scan_no_panic() {
     assert!(!account.is_scanning().expect("is_scanning"));
 }
 
-/// Minimal noop-waker block_on for the few async helpers exercised by the
-/// regtest harness. We don't pull tokio into the test crate just for this.
-fn block_on<F: std::future::Future>(mut fut: F) -> F::Output {
-    use std::pin::Pin;
-    use std::task::{Context, Poll, RawWaker, RawWakerVTable, Waker};
-    fn clone(_: *const ()) -> RawWaker {
-        RawWaker::new(std::ptr::null(), &VTABLE)
-    }
-    fn noop(_: *const ()) {}
-    static VTABLE: RawWakerVTable = RawWakerVTable::new(clone, noop, noop, noop);
-    let raw = RawWaker::new(std::ptr::null(), &VTABLE);
-    // SAFETY: vtable is all no-ops; data pointer never dereferenced.
-    let waker = unsafe { Waker::from_raw(raw) };
-    let mut cx = Context::from_waker(&waker);
-    // SAFETY: fut owned by this function, not moved across polls.
-    let mut fut = unsafe { Pin::new_unchecked(&mut fut) };
-    loop {
-        match fut.as_mut().poll(&mut cx) {
-            Poll::Ready(v) => return v,
-            Poll::Pending => std::thread::sleep(std::time::Duration::from_millis(1)),
-        }
-    }
-}
-
 #[test]
 #[ignore] // run with: SP_NETWORK_TESTS=1 cargo test -- --ignored
-fn electrum_tx_push_no_scan_once() {
+fn electrum_tx_push_without_a_scan() {
     if !should_run() {
         eprintln!("[skip] set SP_NETWORK_TESTS=1 to run regtest integration tests");
         return;
@@ -204,7 +179,7 @@ fn electrum_tx_push_no_scan_once() {
         mine_resp.status()
     );
 
-    // Poll unified_balance (no scan_once call!) until it shows > 0 or 30s pass.
+    // Poll unified_balance (no scanner started!) until it shows > 0 or 30s pass.
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
     loop {
         let bal = account.unified_balance().expect("unified_balance");
@@ -222,7 +197,7 @@ fn electrum_tx_push_no_scan_once() {
         }
         assert!(
             std::time::Instant::now() < deadline,
-            "timeout: unified_balance still 0 after 30 s (no scan_once called)"
+            "timeout: unified_balance still 0 after 30 s (no scanner started)"
         );
         std::thread::sleep(std::time::Duration::from_millis(500));
     }

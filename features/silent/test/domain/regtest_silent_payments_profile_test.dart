@@ -65,7 +65,7 @@ void main() {
     );
   });
 
-  test('returns null for explicit services without a Blindbit fixture', () {
+  test('returns null for explicit services without Blindbit', () {
     expect(
       RegtestSilentPaymentsProfile.forNetwork(
         NetworkEnv.regtest,
@@ -87,13 +87,15 @@ void main() {
     );
   });
 
-  test('returns null without any configuration', () {
+  test('uses the built-in regtest without any configuration', () {
+    final profile = RegtestSilentPaymentsProfile.forNetwork(
+      NetworkEnv.regtest,
+      resolveProfile: () => _fixture(''),
+    );
+    expect(profile?.blindbitUrl, 'https://blindbit.regtest.bull-wallet.com');
     expect(
-      RegtestSilentPaymentsProfile.forNetwork(
-        NetworkEnv.regtest,
-        resolveProfile: () => _fixture(''),
-      ),
-      isNull,
+      profile?.electrumUrl,
+      'ssl://electrum-btc.regtest.bull-wallet.com:50002',
     );
   });
 

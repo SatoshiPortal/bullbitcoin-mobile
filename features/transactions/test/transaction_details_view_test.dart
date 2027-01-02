@@ -721,7 +721,7 @@ void main() {
           OrderSwapNetwork.bitcoin,
           OrderSwapNetwork.liquid,
           BitcoinNetwork.regtest,
-          null,
+          LiquidNetwork.regtest,
         ),
       ]) {
     testWidgets(
@@ -2058,7 +2058,7 @@ void main() {
                     ? OrderPayoutStatus.completed
                     : OrderPayoutStatus.inProgress,
                 createdAt: DateTime.utc(2026),
-                isTestnet: true,
+                environment: ExchangeEnvironment.testnet,
               ),
             ),
           );

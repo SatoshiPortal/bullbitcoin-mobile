@@ -4,26 +4,28 @@ import 'package:exchange/exchange.dart';
 
 import '../sell/sell_fixtures.dart';
 
-BuyOrder reopenBuy({OrderStatus status = OrderStatus.awaitingConfirmation}) =>
-    Order.buy(
-      orderId: 'b-1',
-      orderType: OrderType.buy,
-      message: OrderMessage(code: '', message: ''),
-      orderNumber: 2,
-      payinAmount: 100,
-      payinCurrency: 'CAD',
-      payoutAmount: 0.001,
-      payoutCurrency: 'BTC',
-      payinMethod: OrderPaymentMethod.cadBalance,
-      payoutMethod: OrderPaymentMethod.bitcoin,
-      orderStatus: status,
-      payinStatus: OrderPayinStatus.notStarted,
-      payoutStatus: OrderPayoutStatus.notStarted,
-      confirmationDeadline: DateTime.utc(2026, 11, 24, 12),
-      createdAt: DateTime.utc(2026, 11, 24, 10),
-      bitcoinAddress: 'bc1qbuyer',
-      isTestnet: false,
-    ) as BuyOrder;
+BuyOrder reopenBuy({
+  OrderStatus status = OrderStatus.awaitingConfirmation,
+  ExchangeEnvironment environment = ExchangeEnvironment.mainnet,
+}) => Order.buy(
+  orderId: 'b-1',
+  orderType: OrderType.buy,
+  message: OrderMessage(code: '', message: ''),
+  orderNumber: 2,
+  payinAmount: 100,
+  payinCurrency: 'CAD',
+  payoutAmount: 0.001,
+  payoutCurrency: 'BTC',
+  payinMethod: OrderPaymentMethod.cadBalance,
+  payoutMethod: OrderPaymentMethod.bitcoin,
+  orderStatus: status,
+  payinStatus: OrderPayinStatus.notStarted,
+  payoutStatus: OrderPayoutStatus.notStarted,
+  confirmationDeadline: DateTime.utc(2026, 11, 24, 12),
+  createdAt: DateTime.utc(2026, 11, 24, 10),
+  bitcoinAddress: 'bc1qbuyer',
+  environment: environment,
+) as BuyOrder;
 
 final reopenLightning = sellOrder().copyWith(
   payinMethod: OrderPaymentMethod.lnInvoice,
@@ -68,5 +70,5 @@ Order reopenPay() => Order.fiatPayment(
   bitcoinAddress: 'bc1qdeposit',
   beneficiaryName: 'Marie Curie',
   beneficiaryAccountNumber: 'FR7630006000011234567890189',
-  isTestnet: false,
+  environment: ExchangeEnvironment.mainnet,
 );

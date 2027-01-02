@@ -32,7 +32,7 @@ class GetExchangeAccountUsecase {
     if (result case Err(failure: ExchangeSessionRejectedFailure())) {
       final expired = await _expire.execute(
         epoch: session.epoch,
-        isTestnet: session.environment == ExchangeEnvironment.testnet,
+        environment: session.environment,
       );
       if (expired case Err(:final failure)) return Err(failure);
     }

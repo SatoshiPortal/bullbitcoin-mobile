@@ -1,6 +1,7 @@
 import 'package:silent/src/data/mappers/sp_notification_mapper.dart';
 import 'package:silent/src/domain/entities/sp_coin.dart';
 import 'package:silent/src/domain/entities/sp_notification.dart';
+import 'package:silent/src/domain/silent_failure.dart';
 import 'package:rust_bindings/bwk.dart' as bwk;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:primitives/primitives.dart';
@@ -51,14 +52,58 @@ void main() {
 
     test('scanFailed keeps the upstream message', () {
       final mapped = SpNotificationMapper.toDomain(
-        const bwk.SpNotification.scanFailed(message: 'blindbit unreachable'),
+        const bwk.SpNotification.scanFailed(
+          message: 'blindbit unreachable',
+          noValidatedHeader: false,
+        ),
       );
 
       expect(mapped, isA<SpScanFailed>());
-      expect(
-        (mapped as SpScanFailed).failure.logMessage,
-        'blindbit unreachable',
+      final failure = (mapped as SpScanFailed).failure;
+      expect(failure, isA<SilentUnexpected>());
+      expect(failure.logMessage, 'blindbit unreachable');
+    });
+
+    test('a scan with no validated header could not reach its backend', () {
+      final mapped = SpNotificationMapper.toDomain(
+        const bwk.SpNotification.scanFailed(
+          message: 'no block header validated yet',
+          noValidatedHeader: true,
+        ),
       );
+
+      final failure = (mapped as SpScanFailed).failure;
+      expect(failure, isA<SilentBackendUnreachable>());
+      expect(failure.logMessage, 'no block header validated yet');
+    });
+
+    test('scanFailed reads a failed Blindbit request as unreachable', () {
+      for (final message in [
+        'HTTP GET failed: io: Network is unreachable (os error 101)',
+        'HTTP GET failed: timeout: global',
+        'failed to read response body: io: Connection reset by peer',
+      ]) {
+        final mapped = SpNotificationMapper.toDomain(
+          bwk.SpNotification.scanFailed(
+            message: message,
+            noValidatedHeader: false,
+          ),
+        );
+        final failure = (mapped as SpScanFailed).failure;
+        expect(failure, isA<SilentBackendUnreachable>(), reason: message);
+        expect(failure.logMessage, message);
+      }
+    });
+
+    test('scanFailed keeps any other failure unexpected', () {
+      final mapped = SpNotificationMapper.toDomain(
+        const bwk.SpNotification.scanFailed(
+          message: 'invalid height range',
+          noValidatedHeader: false,
+        ),
+      );
+
+      expect((mapped as SpScanFailed).failure, isA<SilentUnexpected>());
     });
   });
 
@@ -148,6 +193,26 @@ void main() {
         ),
         isA<SpElectrumConnected>(),
       );
+    });
+
+    test('validationFailed carries what was refused', () {
+      const kinds = {
+        bwk.SpValidationFailureKind.merkleProof:
+            SpValidationFailureKind.merkleProof,
+        bwk.SpValidationFailureKind.spOutput: SpValidationFailureKind.spOutput,
+        bwk.SpValidationFailureKind.spSpend: SpValidationFailureKind.spSpend,
+      };
+      for (final MapEntry(:key, :value) in kinds.entries) {
+        final mapped = SpNotificationMapper.toDomain(
+          bwk.SpNotification.validationFailed(kind: key, subject: 'abcdef:1'),
+        );
+
+        expect(mapped, isA<SpValidationFailed>());
+        expect((mapped as SpValidationFailed).kind, value);
+        expect(mapped.subject, 'abcdef:1');
+        // A refused coin leaves the balance.
+        expect(mapped.affectsBalance, isTrue);
+      }
     });
   });
 

@@ -3,7 +3,8 @@ import 'package:primitives/primitives.dart'
     as chains
     show BitcoinNetwork, LiquidNetwork;
 import 'package:silent/localizations.dart';
-import 'package:silent/silent.dart' show SilentNavigation, spBroadcastPayment;
+import 'package:silent/silent.dart'
+    show SilentAddress, SilentNavigation, spBroadcastPayment;
 import 'package:address_view/address_view.dart' show AddressViewer;
 import 'package:signers/signers.dart';
 import 'package:send/src/payment/public/send_psbt_handoff.dart';
@@ -871,11 +872,17 @@ class AddressField extends StatelessWidget {
     final request = state.paymentRequest;
     final value = state.paymentRequestValue;
     final address = state.paymentRequestAddress;
+    // The SP wallet pays regular Bitcoin addresses too. The address was already
+    // accepted when there is a request.
+    final isSilentPayment =
+        cubit.isSpMode &&
+        request != null &&
+        SilentAddress(address).isSilentPayment;
     final isBitcoinRequest = switch (request) {
       Bip21PaymentRequest(:final network) => network is chains.BitcoinNetwork,
       _ => request?.isBitcoinAddress == true,
     };
-    final kind = cubit.isSpMode
+    final kind = isSilentPayment
         ? SendDestinationKind.silentPayment
         : request?.isPsbt == true
         ? SendDestinationKind.psbt

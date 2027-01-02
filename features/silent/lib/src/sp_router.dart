@@ -68,7 +68,7 @@ enum SpRoute {
   spCoins('/sp-coins'),
   spTransactionDetails('/sp-transaction-details'),
   spReceive('/sp-receive'),
-  spScan('/sp-scan'),
+  spScan('/sp-wallet-detail/scan'),
   spHeaderValidation('/sp-header-validation');
 
   final String path;
@@ -124,6 +124,14 @@ class SpRouter {
           balanceBuilder: balanceBuilder,
           onSend: () => openSend(context),
         ),
+        routes: [
+          // Nested, so going to it puts the wallet underneath.
+          GoRoute(
+            name: SpRoute.spScan.name,
+            path: 'scan',
+            builder: (context, state) => const SpScanView(),
+          ),
+        ],
       ),
       GoRoute(
         name: SpRoute.spSettings.name,
@@ -156,11 +164,6 @@ class SpRouter {
         path: SpRoute.spReceive.path,
         builder: (context, state) =>
             SpReceiveView(shareIdentifier: shareIdentifier),
-      ),
-      GoRoute(
-        name: SpRoute.spScan.name,
-        path: SpRoute.spScan.path,
-        builder: (context, state) => const SpScanView(),
       ),
       GoRoute(
         name: SpRoute.spHeaderValidation.name,

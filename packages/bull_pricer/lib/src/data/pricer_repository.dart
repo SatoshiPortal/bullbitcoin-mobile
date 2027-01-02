@@ -20,12 +20,15 @@ typedef _PriceKey = (BitcoinNetwork, SupportedCurrency);
 final class PricerRepository {
   static const _maxAge = Duration(seconds: 60);
 
-  final PricerApiDatasource _pricerApiDatasource = const PricerApiDatasource();
+  final PricerApiDatasource _pricerApiDatasource;
   final PricerCacheDatasource _pricerCacheDatasource;
   final Map<_PriceKey, Future<Result<BitcoinPrice, PricerFailure>>> _lookups =
       {};
 
-  PricerRepository({required this._pricerCacheDatasource});
+  PricerRepository({
+    required this._pricerCacheDatasource,
+    this._pricerApiDatasource = const PricerApiDatasource(),
+  });
 
   @useResult
   Future<Result<BitcoinPrice, PricerFailure>> indexPrice({
@@ -254,6 +257,7 @@ final class PricerRepository {
       );
     } on DioException catch (e) {
       return Err(switch (e.response?.statusCode) {
+        401 => PricerServerLoginFailure(e.message),
         429 => PricerRateLimitedFailure(e.message),
         null || >= 500 => PricerNetworkFailure(e.message),
         final status => PricerUnexpectedFailure('HTTP $status'),

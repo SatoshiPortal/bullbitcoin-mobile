@@ -46,20 +46,14 @@ class _Repository {
       );
 
   Future<Result<VirtualIban?, ExchangeFailure>> find({
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) {
-    final environment = isTestnet
-        ? ExchangeEnvironment.testnet
-        : ExchangeEnvironment.mainnet;
     return _exchange(environment).virtualIbans.find(environment);
   }
 
   Future<Result<VirtualIban, ExchangeFailure>> create({
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) {
-    final environment = isTestnet
-        ? ExchangeEnvironment.testnet
-        : ExchangeEnvironment.mainnet;
     return _exchange(environment).virtualIbans.create(environment);
   }
 }
@@ -92,7 +86,10 @@ void main() {
       final mainnet = FakeBbxHttp();
       final testnet = FakeBbxHttp(body: _list([]));
 
-      final result = await _repository(mainnet, testnet).find(isTestnet: true);
+      final result = await _repository(
+        mainnet,
+        testnet,
+      ).find(environment: ExchangeEnvironment.testnet);
 
       expect(_valueOf(result), isNull);
       expect(mainnet.requests, isEmpty);
@@ -108,7 +105,7 @@ void main() {
 
     test('a missing result means no virtual IBAN', () async {
       final result = await _repository(FakeBbxHttp(body: {'result': null}))
-          .find(isTestnet: false);
+          .find(environment: ExchangeEnvironment.mainnet);
 
       expect(_valueOf(result), isNull);
     });
@@ -116,7 +113,7 @@ void main() {
     test('returns an active virtual IBAN', () async {
       final iban = _valueOf(
         await _repository(FakeBbxHttp(body: _list([_activeElement])))
-            .find(isTestnet: false),
+            .find(environment: ExchangeEnvironment.mainnet),
       );
 
       expect(
@@ -141,7 +138,7 @@ void main() {
               {'recipientId': 'viban-1'},
             ]),
           ),
-        ).find(isTestnet: false),
+        ).find(environment: ExchangeEnvironment.mainnet),
       );
 
       expect(iban, isA<PendingVirtualIban>());
@@ -150,7 +147,7 @@ void main() {
     test('a refused funding option means no virtual IBAN yet', () async {
       final result = await _repository(
         FakeBbxHttp(body: _apiError('ERR_RCP_PO404')),
-      ).find(isTestnet: false);
+      ).find(environment: ExchangeEnvironment.mainnet);
 
       expect(_valueOf(result), isNull);
     });
@@ -158,7 +155,7 @@ void main() {
     test('another refusal is unexpected', () async {
       final failure = _failureOf(
         await _repository(FakeBbxHttp(body: _apiError('ERR_RCP_500')))
-            .find(isTestnet: false),
+            .find(environment: ExchangeEnvironment.mainnet),
       );
 
       expect(failure, isA<ExchangeUnexpectedFailure>());
@@ -175,14 +172,14 @@ void main() {
             {'iban': 42},
           ]),
         ),
-      ).find(isTestnet: false);
+      ).find(environment: ExchangeEnvironment.mainnet);
 
       expect(_failureOf(result), isA<ExchangeUnexpectedFailure>());
     });
 
     test('a status other than 200 is unexpected', () async {
       final result = await _repository(FakeBbxHttp(status: 204))
-          .find(isTestnet: false);
+          .find(environment: ExchangeEnvironment.mainnet);
 
       expect(_failureOf(result), isA<ExchangeUnexpectedFailure>());
     });
@@ -195,7 +192,9 @@ void main() {
       );
 
       expect(
-        _failureOf(await repository.find(isTestnet: false)),
+        _failureOf(
+          await repository.find(environment: ExchangeEnvironment.mainnet),
+        ),
         isA<ExchangeNotAuthenticatedFailure>(),
       );
       expect(http.requests, isEmpty);
@@ -209,7 +208,9 @@ void main() {
         testnet: FakeBbxHttp().client(),
       );
 
-      final failure = _failureOf(await repository.find(isTestnet: false));
+      final failure = _failureOf(
+        await repository.find(environment: ExchangeEnvironment.mainnet),
+      );
 
       expect(failure, isA<ExchangeCredentialReadFailure>());
       expect(failure.logMessage, isNull);
@@ -223,7 +224,8 @@ void main() {
       };
       final http = FakeBbxHttp(body: body);
 
-      final result = await _repository(http).create(isTestnet: false);
+      final result = await _repository(http)
+          .create(environment: ExchangeEnvironment.mainnet);
 
       expect(_valueOf(result), isA<ActiveVirtualIban>());
       expect(_sent(http).single, (
@@ -243,7 +245,7 @@ void main() {
     for (final MapEntry(key: code, value: failure) in refusals.entries) {
       test('$code is mapped like before', () async {
         final result = await _repository(FakeBbxHttp(body: _apiError(code)))
-            .create(isTestnet: false);
+            .create(environment: ExchangeEnvironment.mainnet);
 
         expect(_failureOf(result), failure);
       });
@@ -252,7 +254,7 @@ void main() {
     test('an unreachable API is a network failure', () async {
       final result = await _repository(
         FakeBbxHttp(error: DioExceptionType.connectionTimeout),
-      ).create(isTestnet: false);
+      ).create(environment: ExchangeEnvironment.mainnet);
 
       expect(_failureOf(result), isA<ExchangeNetworkFailure>());
     });
@@ -260,7 +262,7 @@ void main() {
     test('a result without an element is unexpected', () async {
       final result = await _repository(
         FakeBbxHttp(body: {'result': <String, Object?>{}}),
-      ).create(isTestnet: false);
+      ).create(environment: ExchangeEnvironment.mainnet);
 
       expect(_failureOf(result), isA<ExchangeUnexpectedFailure>());
     });

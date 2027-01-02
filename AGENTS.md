@@ -82,7 +82,7 @@ Sources of truth: [`logger.dart`](packages/bull_logger/lib/src/logger.dart), [`l
 
 ## Regtest development
 
-Regtest is developer-mode only and requires a build-selected profile; read the [Regtest profile](README.md#regtest-profile). Use `make regtest-up` for the disposable [local stack](tools/regtest/README.md), [`tools/local_regtest_integration.sh`](tools/local_regtest_integration.sh) for namespaced integration tests, and `make regtest-hosted-check` for the optional example's read-only reachability check. Never invent endpoints, ports or host profiles or restore a former stack. Scuttle is our Bark fork used by Ark, not a regtest deployment. Verify both checked-out SHA and effective APK configuration: a regtest URL alone does not prove the revision.
+Regtest is developer-mode only. Builds use Bull Bitcoin's regtest unless a define selects another; read the [Regtest profile](README.md#regtest-profile). Use `make regtest-up` for the disposable [local stack](tools/regtest/README.md), [`tools/local_regtest_integration.sh`](tools/local_regtest_integration.sh) for namespaced integration tests, and `make regtest-hosted-check` for the built-in regtest's read-only reachability check. Never invent endpoints, ports or host profiles or restore a former stack. Scuttle is our Bark fork used by Ark, not a regtest deployment. Verify both checked-out SHA and effective APK configuration: a regtest URL alone does not prove the revision.
 
 ## Monorepo / melos
 

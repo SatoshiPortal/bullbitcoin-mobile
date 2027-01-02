@@ -2,6 +2,8 @@ import 'package:preferences/preferences.dart';
 import 'package:silent/src/domain/silent_failure.dart';
 import 'package:silent/src/domain/usecases/create_sp_wallet_usecase.dart';
 import 'package:silent/src/domain/usecases/scan_sp_wallet_usecase.dart';
+import 'package:silent/src/domain/usecases/set_sp_auto_scan_usecase.dart';
+import 'package:silent/src/domain/usecases/stop_sp_scan_usecase.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
@@ -43,9 +45,14 @@ void main() {
           repository: account,
           files: account,
           configRepository: config,
-          scanSpWalletUsecase: ScanSpWalletUsecase(
-            getSpFeatureGateUsecase: FakeSpFeatureGateUsecase(),
-            repository: account,
+          setSpAutoScanUsecase: SetSpAutoScanUsecase(
+            repository: FakeSpAutoScanRepository(),
+            scanSpWalletUsecase: ScanSpWalletUsecase(
+              getSpFeatureGateUsecase: FakeSpFeatureGateUsecase(),
+              repository: account,
+              configRepository: config,
+            ),
+            stopSpScanUsecase: StopSpScanUsecase(repository: account),
           ),
         );
 

@@ -231,6 +231,7 @@
   "torSettingsProxyAttemptPort": "Port testé : {port}",
   "torSettingsProxyAttemptWithActivePort": "Port testé : {attemptedPort} · Port actif : {activePort}",
   "statusCheckNoDefaultWalletError": "Aucun portefeuille Bitcoin par défaut trouvé. Veuillez définir un portefeuille par défaut et réessayer.",
+  "statusCheckServerLogin": "Identifiants regtest incorrects ou manquants. Saisissez-les dans Paramètres > Zone dangereuse > Identifiants regtest.",
   "statusCheckResultsMayBeOutdated": "Les résultats peuvent être obsolètes",
   "electrumRegtest": "Regtest",
   "torSettingsStatusNoInternetOrBlocked": "Pas d’internet ou réseau censuré",

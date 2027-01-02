@@ -82,13 +82,20 @@ class _SpSettingsViewState extends State<SpSettingsView> {
             },
             minScanAmountSat: state.minScanAmountSat,
             autoScanEnabled: spState.isAutoScanEnabled,
-            onAutoScanChanged: disabled
+            onAutoScanChanged: spState.isLoading || state.isSaving
                 ? null
-                : (value) => unawaited(
-                    context.read<SpCubit>().setAutoScanEnabled(
-                      isEnabled: value,
-                    ),
-                  ),
+                : (value) {
+                    // The Scan screen asks for the start height first.
+                    if (value && !spState.hasScannedBefore) {
+                      unawaited(context.pushNamed(SpRoute.spScan.name));
+                      return;
+                    }
+                    unawaited(
+                      context.read<SpCubit>().setAutoScanEnabled(
+                        isEnabled: value,
+                      ),
+                    );
+                  },
             headerValidationStatus: switch (spState.headerValidationStatus) {
               SpHeaderValidationStatus.idle => SpHeaderValidationDisplay.idle,
               SpHeaderValidationStatus.validating =>

@@ -177,9 +177,16 @@ final class ReadMissing<T> extends ExchangeRead<T> {
 /// [reason] is log-safe.
 final class ReadUnreachable<T> extends ExchangeRead<T> {
   final bool isNetwork;
+
+  /// The regtest servers refused their shared login.
+  final bool isServerLogin;
   final String reason;
 
-  const ReadUnreachable(this.reason, {required this.isNetwork});
+  const ReadUnreachable(
+    this.reason, {
+    required this.isNetwork,
+    this.isServerLogin = false,
+  });
 }
 
 final class ReadSessionRejected<T> extends ExchangeRead<T> {

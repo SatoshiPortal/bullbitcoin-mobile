@@ -2,6 +2,7 @@ import 'package:exchange_pages/exchange_pages.dart'
     show ExchangeAuthLoginFailureDialog, ExchangeAuthPage;
 
 import 'exchange_auth_machine.dart';
+import 'regtest_login_answers.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -22,13 +23,16 @@ typedef ExchangeAuthHost = ({
   Future<Result<void, ExchangeFailure>> Function(
     BuildContext,
     Future<Object> Function(String), {
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
     required bool Function() isCurrent,
   })
   authenticate,
   String Function(BuildContext, ExchangeFailure) failureMessage,
   Uri mainnetSignInUrl,
   Uri testnetSignInUrl,
+
+  /// The regtest exchange's sites; null in a build without one.
+  ({Uri api, Uri accounts, Uri app})? regtest,
   Uri returnUrl,
   Uri testnetKycUrl,
   ExchangeAccess Function() currentAccess,
@@ -56,6 +60,8 @@ class ExchangeAuthView extends StatefulWidget {
 
 class _ExchangeAuthViewState extends State<ExchangeAuthView> {
   late final WebViewController _controller = WebViewController();
+
+  final _regtestLogin = RegtestLoginAnswers();
   late final WebViewCookieManager _cookieManager = WebViewCookieManager();
   ExchangeAuthState _state = const AuthLoadingConfig();
   bool _webViewConfigured = false;
@@ -92,32 +98,30 @@ class _ExchangeAuthViewState extends State<ExchangeAuthView> {
   }
 
   Future<void> _loadConfiguration() async {
+    _regtestLogin.pageLoaded();
     final result = await widget.host.loadConfiguration();
     _add(switch (result) {
-      Ok(:final value) => AuthConfigLoaded(
-        ExchangeAuthConfig(
-          isTestnet: value.environment == Environment.testnet,
-          signInUrl: value.environment == Environment.testnet
-              ? widget.host.testnetSignInUrl
-              : widget.host.mainnetSignInUrl,
-          basicAuth: _testnetBasicAuth(value),
-        ),
-      ),
+      Ok(:final value) => _configured(value),
       Err(:final failure) => AuthConfigUnavailable(failure),
     });
   }
 
-  static ({String username, String password})? _testnetBasicAuth(
-    ExchangeWebPreferences preferences,
-  ) {
-    final username = preferences.exchangeTestnetBasicAuthUsername;
-    final password = preferences.exchangeTestnetBasicAuthPassword;
-    if (preferences.environment != Environment.testnet ||
-        username == null ||
-        password == null) {
-      return null;
+  ExchangeAuthEvent _configured(ExchangeWebPreferences preferences) {
+    final signInUrl = switch (preferences.environment) {
+      Environment.mainnet => widget.host.mainnetSignInUrl,
+      Environment.testnet => widget.host.testnetSignInUrl,
+      Environment.regtest => widget.host.regtest?.accounts,
+    };
+    if (signInUrl == null) {
+      return const AuthConfigUnavailable(ExchangeUnsupportedNetworkFailure());
     }
-    return (username: username, password: password);
+    return AuthConfigLoaded(
+      ExchangeAuthConfig(
+        environment: exchangeEnvironmentOf(preferences.environment),
+        signInUrl: signInUrl,
+        basicAuth: preferences.basicAuth,
+      ),
+    );
   }
 
   Future<void> _generateKey(ExchangeAuthConfig config) async {
@@ -126,7 +130,7 @@ class _ExchangeAuthViewState extends State<ExchangeAuthView> {
       final result = await widget.host.authenticate(
         context,
         _controller.runJavaScriptReturningResult,
-        isTestnet: config.isTestnet,
+        environment: config.environment,
         isCurrent: () => mounted && _state is AuthGeneratingKey,
       );
       outcome = switch (result) {
@@ -150,11 +154,14 @@ class _ExchangeAuthViewState extends State<ExchangeAuthView> {
   }
 
   void _configureWebView(ExchangeAuthConfig config) {
-    final isTestnet = config.isTestnet;
     // Hosts of the Bull web app the site links back to.
     final appHosts = {
       widget.host.returnUrl.host,
-      if (isTestnet) widget.host.testnetKycUrl.host,
+      ...switch (config.environment) {
+        ExchangeEnvironment.mainnet => const <String>[],
+        ExchangeEnvironment.testnet => [widget.host.testnetKycUrl.host],
+        ExchangeEnvironment.regtest => [?widget.host.regtest?.app.host],
+      },
     }.toList();
 
     _controller
@@ -168,6 +175,7 @@ class _ExchangeAuthViewState extends State<ExchangeAuthView> {
       ..setNavigationDelegate(
         NavigationDelegate(
           onPageFinished: (String url) {
+            _regtestLogin.pageLoaded();
             // The site's "Back to App" control is a link to the Bull web app,
             // which this WebView never loads: a tap on it leaves the screen
             // like the back gesture does. Redirects to that host stay
@@ -244,6 +252,19 @@ class _ExchangeAuthViewState extends State<ExchangeAuthView> {
             if (auth == null) {
               request.onCancel();
               return;
+            }
+            if (config.environment == ExchangeEnvironment.regtest) {
+              switch (_regtestLogin.answer(request.host)) {
+                case RegtestLoginAnswer.give:
+                  break;
+                case RegtestLoginAnswer.notOurs:
+                  request.onCancel();
+                  return;
+                case RegtestLoginAnswer.refused:
+                  request.onCancel();
+                  _add(const AuthServerLoginRefused());
+                  return;
+              }
             }
             request.onProceed(
               WebViewCredential(user: auth.username, password: auth.password),

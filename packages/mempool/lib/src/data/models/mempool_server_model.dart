@@ -29,7 +29,7 @@ class MempoolServerModel {
     if (network == null ||
         !NetworkCapabilities.supports(
           network,
-          NetworkCapability.publicExplorer,
+          NetworkCapability.publicFeeEstimates,
         )) {
       return null;
     }

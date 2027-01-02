@@ -28,8 +28,7 @@ void main() {
       LiquidNetwork.regtest,
     ]) {
       for (final capability in [
-        NetworkCapability.exchange,
-        NetworkCapability.publicExplorer,
+        NetworkCapability.orderSwaps,
         NetworkCapability.publicFeeEstimates,
         NetworkCapability.hardwareWallet,
       ]) {

@@ -18,10 +18,13 @@ sealed class SpNotification {
     SpOutputSpent() ||
     SpElectrumTx() ||
     SpReorg() ||
+    SpValidationFailed() ||
     SpScanCompleted() => true,
+    SpScanStarting() ||
     SpScanStarted() ||
     SpScanReceiveProgress() ||
     SpScanSpendProgress() ||
+    SpScanWaiting() ||
     SpScanStopped() ||
     SpScanFailed() ||
     SpBroadcasted() ||
@@ -43,10 +46,12 @@ sealed class SpNotification {
     SpHeaderProgress() ||
     SpHeaderProgressCompleted() ||
     SpHeaderProgressFailed() => true,
+    SpScanStarting() ||
     SpScanStarted() ||
     SpScanReceiveProgress() ||
     SpScanSpendProgress() ||
     SpScanCompleted() ||
+    SpScanWaiting() ||
     SpScanStopped() ||
     SpScanFailed() ||
     SpNewOutput() ||
@@ -58,6 +63,7 @@ sealed class SpNotification {
     SpElectrumConnected() ||
     SpReorg() ||
     SpHeaderCheckpointMismatch() ||
+    SpValidationFailed() ||
     SpPaymentHistoryUpdated() => false,
   };
 
@@ -67,10 +73,12 @@ sealed class SpNotification {
     SpHeaderProgressStarted(:final end) || SpHeaderProgress(:final end) => end,
     SpHeaderProgressCompleted() ||
     SpHeaderProgressFailed() ||
+    SpScanStarting() ||
     SpScanStarted() ||
     SpScanReceiveProgress() ||
     SpScanSpendProgress() ||
     SpScanCompleted() ||
+    SpScanWaiting() ||
     SpScanStopped() ||
     SpScanFailed() ||
     SpNewOutput() ||
@@ -82,6 +90,7 @@ sealed class SpNotification {
     SpElectrumConnected() ||
     SpReorg() ||
     SpHeaderCheckpointMismatch() ||
+    SpValidationFailed() ||
     SpPaymentHistoryUpdated() => null,
   };
 
@@ -89,7 +98,11 @@ sealed class SpNotification {
   /// event says nothing about it, so the caller keeps what it had.
   bool? get scanRunningAfter => switch (this) {
     SpScanStarted() => true,
-    SpScanCompleted() || SpScanStopped() || SpScanFailed() => false,
+    SpScanCompleted() ||
+    SpScanWaiting() ||
+    SpScanStopped() ||
+    SpScanFailed() => false,
+    SpScanStarting() ||
     SpScanReceiveProgress() ||
     SpScanSpendProgress() ||
     SpNewOutput() ||
@@ -101,12 +114,32 @@ sealed class SpNotification {
     SpElectrumConnected() ||
     SpReorg() ||
     SpHeaderCheckpointMismatch() ||
+    SpValidationFailed() ||
     SpPaymentHistoryUpdated() ||
     SpHeaderProgressStarted() ||
     SpHeaderProgress() ||
     SpHeaderProgressCompleted() ||
     SpHeaderProgressFailed() => null,
   };
+}
+
+/// What a server reported and the wallet's own check refused.
+enum SpValidationFailureKind {
+  /// A transaction is not in the block it was reported in.
+  merkleProof,
+
+  /// The funding transaction does not hold the silent payment output as
+  /// reported.
+  spOutput,
+
+  /// Nothing spends the silent payment output reported spent.
+  spSpend,
+}
+
+/// bwk started the scanner. It reports [SpScanStarted] once it knows the range
+/// of its first pass, or [SpScanWaiting] when there is nothing to scan.
+final class SpScanStarting extends SpNotification {
+  const SpScanStarting();
 }
 
 final class SpScanStarted extends SpNotification {
@@ -129,6 +162,13 @@ final class SpScanSpendProgress extends SpNotification {
 
 final class SpScanCompleted extends SpNotification {
   const SpScanCompleted();
+}
+
+/// The scanner has caught up with the Blindbit server, whose tip is [tip], and
+/// watches for the next block. It scans it by itself when it arrives.
+final class SpScanWaiting extends SpNotification {
+  final int tip;
+  const SpScanWaiting(this.tip);
 }
 
 final class SpScanStopped extends SpNotification {
@@ -189,6 +229,14 @@ final class SpHeaderCheckpointMismatch extends SpNotification {
 
 final class SpElectrumConnected extends SpNotification {
   const SpElectrumConnected();
+}
+
+/// A server reported something the wallet's own check refused. [subject] is
+/// the txid for a merkle proof and the outpoint for an output or a spend.
+final class SpValidationFailed extends SpNotification {
+  final SpValidationFailureKind kind;
+  final String subject;
+  const SpValidationFailed(this.kind, this.subject);
 }
 
 final class SpPaymentHistoryUpdated extends SpNotification {

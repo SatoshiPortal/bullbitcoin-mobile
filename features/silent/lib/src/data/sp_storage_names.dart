@@ -31,9 +31,17 @@ abstract class SpStorageNames {
   /// Every advisory lock the repository clears before reopening an account.
   static const List<String> lockFiles = [lockFile, headerLockFile];
 
-  /// Pending-scan marker inside the account dir. Written before a manual scan
-  /// starts so a restart can resume it, flipped to paused when the user stops
-  /// it, and deleted when the scan completes or the cursor is cleared. Not a
-  /// bwk file: the app owns its name and format.
+  /// Marks a catch-up the user started, so a restart resumes it. Not a bwk
+  /// file: the app owns its name and format.
   static const String pendingScanFile = '.pending-scan';
+
+  /// Holds [storageFormat]. Data without the current marker is from an older
+  /// format.
+  static const String storageFormatFile = '.storage-format';
+
+  /// The format this bwk reads and writes. Raised when a bwk upgrade can no
+  /// longer open older data, which is then deleted and rescanned.
+  ///
+  /// 2: silent payment coins and transactions hold their proof state.
+  static const int storageFormat = 2;
 }

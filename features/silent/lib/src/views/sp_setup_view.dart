@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:bull_ui/bull_ui.dart' show BullBottomSheet;
 import 'package:silent_pages/silent_pages.dart'
     show
@@ -36,13 +34,8 @@ class SpSetupView extends StatelessWidget {
           return;
         }
         // An imported wallet still has to pick a start height, so it lands on
-        // the scan screen. Go to the wallet first and push the scan screen on
-        // top: the scan screen's back button and its post-scan pop both need
-        // the wallet underneath them. Hold the router, since `go` takes this
-        // listener's context out of the tree.
-        final router = GoRouter.of(context);
-        router.go(SpRoute.spWalletDetail.path);
-        unawaited(router.push(SpRoute.spScan.path));
+        // the scan screen, whose route puts the wallet underneath it for Back.
+        context.go(SpRoute.spScan.path);
       },
       builder: (context, state) {
         final cubit = context.read<SpSetupCubit>();

@@ -29,17 +29,17 @@ class ListCadBillersUsecase {
   Future<Result<ListCadBillersResult, RecipientsFailure>> execute(
     ListCadBillersParams params,
   ) async {
-    final bool isTestnet;
+    final ExchangeEnvironment environment;
     switch (await _getRecipientsEnvironmentUsecase.execute()) {
       case Ok(:final value):
-        isTestnet = value.requireHistoricalTestnet();
+        environment = exchangeEnvironmentOf(value);
       case Err(:final failure):
         return Err(failure);
     }
 
     return (await _recipientsRepository.listCadBillers(
       searchTerm: params.searchTerm,
-      isTestnet: isTestnet,
+      environment: environment,
     )).map(
       (billers) => ListCadBillersResult(
         billers: billers.map((e) => CadBillerSummary.fromDomain(e)).toList(),

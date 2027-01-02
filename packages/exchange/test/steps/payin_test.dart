@@ -37,7 +37,7 @@ Order _order({
   createdAt: DateTime.utc(2026, 11, 24, 10),
   bitcoinAddress: address,
   lightningInvoice: invoice,
-  isTestnet: true,
+  environment: ExchangeEnvironment.testnet,
 );
 
 final _o = _order();

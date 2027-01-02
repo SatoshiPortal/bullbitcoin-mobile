@@ -4,6 +4,8 @@ import 'package:exchange/exchange.dart';
 import 'package:exchange/setup.dart';
 import 'package:exchange/src/data/storage/exchange_credential_import.dart'
     show exchangeCredentialImportForTesting;
+import 'package:exchange/src/data/storage/exchange_credential_storage.dart'
+    show ExchangeStoreCarrier;
 import 'package:exchange/src/data/storage/exchange_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:legacy_storage/coordination.dart';
@@ -96,6 +98,93 @@ void main() {
     }
   });
 
+  test('the regtest key is kept apart, and signing out leaves no trace '
+      'where regtest was never used', () async {
+    await provision();
+    final admission = await runtime();
+    addTearDown(admission.close);
+    final storage = await open(admission);
+    Future<int> tables() async =>
+        (await (storage as ExchangeStoreCarrier).exchangeStore.database
+                .customSelect(
+                  "SELECT name FROM sqlite_master "
+                  "WHERE name = 'exchange_regtest_access'",
+                )
+                .get())
+            .length;
+    Future<String?> key(ExchangeEnvironment environment) =>
+        storage.readApiKeyRecord(environment: environment);
+
+    await storage.writeApiKeyRecord(
+      null,
+      environment: ExchangeEnvironment.regtest,
+    );
+    expect(await tables(), 0);
+
+    await storage.writeApiKeyRecord(
+      'main',
+      environment: ExchangeEnvironment.mainnet,
+    );
+    await storage.writeApiKeyRecord(
+      'regtest',
+      environment: ExchangeEnvironment.regtest,
+    );
+    expect(await key(ExchangeEnvironment.mainnet), 'main');
+    expect(await key(ExchangeEnvironment.testnet), isNull);
+    expect(await key(ExchangeEnvironment.regtest), 'regtest');
+
+    await storage.writeApiKeyRecord(
+      null,
+      environment: ExchangeEnvironment.regtest,
+    );
+    expect(await key(ExchangeEnvironment.regtest), isNull);
+    expect(await key(ExchangeEnvironment.mainnet), 'main');
+    await storage.close();
+  });
+
+  test(
+    'the regtest Basic Auth is kept apart, and in stores made before it',
+    () async {
+      await provision();
+      final admission = await runtime();
+      try {
+        final storage = await open(admission);
+        expect(await storage.readRegtestBasicAuth(), (
+          username: null,
+          password: null,
+        ));
+        await storage.writeBasicAuth(username: 'testnet', password: 'one');
+        await storage.writeRegtestBasicAuth(
+          username: 'regtest',
+          password: 'two',
+        );
+        expect(await storage.readBasicAuth(), (
+          username: 'testnet',
+          password: 'one',
+        ));
+        await storage.close();
+
+        final reopened = await open(admission);
+        expect(await reopened.readRegtestBasicAuth(), (
+          username: 'regtest',
+          password: 'two',
+        ));
+        await reopened.writeRegtestBasicAuth();
+        expect(await reopened.readRegtestBasicAuth(), (
+          username: null,
+          password: null,
+        ));
+        expect(await reopened.readBasicAuth(), (
+          username: 'testnet',
+          password: 'one',
+        ));
+        await reopened.close();
+      } finally {
+        await admission.close();
+      }
+    },
+  );
+
   test('a store without a committed receipt is refused', () async {
     final exclusive = await gate.acquire(
       exclusive: true,
@@ -138,13 +227,39 @@ void main() {
     final admission = await runtime();
     try {
       final storage = await open(admission);
-      expect(await storage.readApiKeyRecord(isTestnet: false), isNull);
+      expect(
+        await storage.readApiKeyRecord(
+          environment: ExchangeEnvironment.mainnet,
+        ),
+        isNull,
+      );
       const record = '{ "key" :"verbatim",  "isActive":true }';
-      await storage.writeApiKeyRecord(record, isTestnet: true);
-      expect(await storage.readApiKeyRecord(isTestnet: true), record);
-      expect(await storage.readApiKeyRecord(isTestnet: false), isNull);
-      await storage.writeApiKeyRecord(null, isTestnet: true);
-      expect(await storage.readApiKeyRecord(isTestnet: true), isNull);
+      await storage.writeApiKeyRecord(
+        record,
+        environment: ExchangeEnvironment.testnet,
+      );
+      expect(
+        await storage.readApiKeyRecord(
+          environment: ExchangeEnvironment.testnet,
+        ),
+        record,
+      );
+      expect(
+        await storage.readApiKeyRecord(
+          environment: ExchangeEnvironment.mainnet,
+        ),
+        isNull,
+      );
+      await storage.writeApiKeyRecord(
+        null,
+        environment: ExchangeEnvironment.testnet,
+      );
+      expect(
+        await storage.readApiKeyRecord(
+          environment: ExchangeEnvironment.testnet,
+        ),
+        isNull,
+      );
 
       await storage.writeBasicAuth(username: 'user', password: 'password');
       expect(await storage.readBasicAuth(), (
@@ -166,14 +281,22 @@ void main() {
     await provision();
     var admission = await runtime();
     var storage = await open(admission);
-    await storage.writeApiKeyRecord('stored', isTestnet: false);
+    await storage.writeApiKeyRecord(
+      'stored',
+      environment: ExchangeEnvironment.mainnet,
+    );
     await storage.close();
     await admission.close();
 
     admission = await runtime();
     try {
       storage = await open(admission);
-      expect(await storage.readApiKeyRecord(isTestnet: false), 'stored');
+      expect(
+        await storage.readApiKeyRecord(
+          environment: ExchangeEnvironment.mainnet,
+        ),
+        'stored',
+      );
       await storage.close();
     } finally {
       await admission.close();
@@ -186,7 +309,7 @@ void main() {
       await provision();
       final admission = await runtime();
       final storage = await open(admission);
-      await storage.readApiKeyRecord(isTestnet: false);
+      await storage.readApiKeyRecord(environment: ExchangeEnvironment.mainnet);
       await storage.close();
       await admission.close();
       final next = await gate.acquire(exclusive: true, timeout: Duration.zero);
@@ -201,7 +324,9 @@ void main() {
       final storage = await open(admission);
       final credentials = ExchangeCredentials.open(storage);
       expect(
-        await credentials.readActiveApiKey(isTestnet: true),
+        await credentials.readActiveApiKey(
+          environment: ExchangeEnvironment.testnet,
+        ),
         isA<Ok<String?, ExchangeFailure>>().having(
           (ok) => ok.value,
           'signed out',
@@ -210,10 +335,12 @@ void main() {
       );
       await storage.writeApiKeyRecord(
         '{"key":"session-key","isActive":true}',
-        isTestnet: true,
+        environment: ExchangeEnvironment.testnet,
       );
       expect(
-        await credentials.readActiveApiKey(isTestnet: true),
+        await credentials.readActiveApiKey(
+          environment: ExchangeEnvironment.testnet,
+        ),
         isA<Ok<String?, ExchangeFailure>>().having(
           (ok) => ok.value,
           'key',

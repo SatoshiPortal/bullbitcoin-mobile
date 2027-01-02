@@ -47,7 +47,7 @@ Transaction _buyOrder({required String id, required DateTime timestamp}) =>
         payinStatus: OrderPayinStatus.completed,
         payoutStatus: OrderPayoutStatus.completed,
         createdAt: timestamp,
-        isTestnet: false,
+        environment: ExchangeEnvironment.mainnet,
       ),
     );
 
@@ -68,7 +68,7 @@ Transaction _sellOrder({required String id, required DateTime timestamp}) =>
         payinStatus: OrderPayinStatus.completed,
         payoutStatus: OrderPayoutStatus.completed,
         createdAt: timestamp,
-        isTestnet: false,
+        environment: ExchangeEnvironment.mainnet,
       ),
     );
 

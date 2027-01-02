@@ -116,5 +116,7 @@ abstract interface class PayjoinPolicyAccess {
 
 abstract interface class PayjoinDiagnostics {
   @useResult
-  Future<Result<PayjoinRelayHealth, PayjoinFailure>> relayHealth();
+  Future<Result<PayjoinRelayHealth, PayjoinFailure>> relayHealth({
+    required BitcoinNetwork network,
+  });
 }

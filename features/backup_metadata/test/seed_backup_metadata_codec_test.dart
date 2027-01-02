@@ -213,18 +213,45 @@ void main() {
         derivations: source.derivations,
         silentAccount: const BackupSilentAccount(
           address: address,
-          scanFloor: 100,
+          origin: '[d34db33f/352h/1h/0h]',
+          birthdayHeight: 100,
         ),
       ),
     );
     final document = _document(bytes);
     final bull = (document['proprietary'] as Map)['bull'] as Map;
-    expect(bull['v'], 4);
-    expect(bull['silent'], {'address': address, 'scan_floor': 100});
+    expect(bull['v'], 5);
+    expect(bull['silent'], {
+      'address': address,
+      'origin': '[d34db33f/352h/1h/0h]',
+      'birthday_height': 100,
+    });
     expect(_decode(_group(), bytes)?.silentAccount?.address, address);
-    expect(_decode(_group(), bytes)?.silentAccount?.scanFloor, 100);
+    expect(_decode(_group(), bytes)?.silentAccount?.birthdayHeight, 100);
     (bull['silent'] as Map)['scan_key'] = 'not allowed';
     expect(_codec.decode(_group(), _frame(document)), isA<Err>());
+  });
+
+  test('a regtest silent account is archived only for regtest', () async {
+    const address =
+        'sprt1qqfsqvnrfh5l5r2j5u20mtl468lev0ylxm8sjv6v6st9cjh925gftyqkc4nxfdzsf7fjfy2stwzr2uc06ju6m9dzf3qp9klmau5kmngdz6qhk32cg';
+    final content = BackupContent(
+      labels: LabelsSnapshot(
+        records: [],
+        unattributedCount: 0,
+        skippedCount: 0,
+      ),
+      wallets: _content().wallets,
+      derivations: [],
+      silentAccount: const BackupSilentAccount(
+        address: address,
+        origin: '[d34db33f/352h/1h/0h]',
+      ),
+    );
+    final regtest = _group(network: BitcoinNetwork.regtest);
+    final bytes = await _prepare(regtest, content);
+    expect(_decode(regtest, bytes)?.silentAccount?.address, address);
+    expect(await _codec.prepare(_group(), content), isA<Err>());
   });
 
   test('mainnet uses the BIP139 bitcoin network name', () async {

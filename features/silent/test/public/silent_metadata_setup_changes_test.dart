@@ -3,6 +3,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
 import 'package:silent/metadata.dart';
 import 'package:silent/src/domain/usecases/create_sp_wallet_usecase.dart';
+import 'package:silent/src/domain/usecases/get_sp_backend_defaults_usecase.dart';
 import 'package:silent/src/domain/usecases/get_sp_secret_usecase.dart';
 import 'package:silent/src/domain/usecases/get_sp_wallet_usecase.dart';
 
@@ -24,7 +25,9 @@ void main() {
       secret: _Secret(),
       wallet: _Wallet(),
       account: account,
+      config: FakeSpBackendConfigRepository(),
       create: _Create(),
+      backendDefaults: GetSpBackendDefaultsUsecase(probe: FakeSpBackendProbe()),
     );
     final events = <void>[];
     final subscription = metadata.setupChanges.listen((_) => events.add(null));

@@ -5,6 +5,7 @@ import 'package:settings/src/presentation/bloc/settings_cubit.dart';
 import 'package:bull_payjoin/bull_payjoin.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:primitives/primitives.dart' show NetworkEnv, RegtestProfile;
 
 /// Payjoin advanced settings, on their own page (product decision
 /// 2026-07-26 — not an expand/collapse section): the minimum-receive-amount
@@ -88,6 +89,18 @@ class _PayjoinAdvancedSettingsViewState
     });
   }
 
+  static List<Uri> _servers(BuildContext context) {
+    final environment = context.select(
+      (SettingsCubit cubit) => cubit.state.environment,
+    );
+    final regtest = environment?.networkEnv == NetworkEnv.regtest
+        ? RegtestProfile.fromBuildEnvironment()?.payjoin
+        : null;
+    return regtest == null
+        ? PayjoinConstants.serverUrls
+        : [regtest.directory, regtest.relay];
+  }
+
   @override
   Widget build(BuildContext context) => PayjoinAdvancedPage(
     onBack: ModalRoute.of(context)?.impliesAppBarDismissal == true
@@ -107,7 +120,7 @@ class _PayjoinAdvancedSettingsViewState
     ),
     // Authority keeps a non-default port; the path follows when a server has one.
     servers: [
-      for (final server in PayjoinConstants.serverUrls)
+      for (final server in _servers(context))
         '${server.authority}${server.path == '/' ? '' : server.path}',
     ],
   );

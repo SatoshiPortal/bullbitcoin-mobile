@@ -58,6 +58,19 @@ class _MockSetExchangeTestnetBasicAuthUsecase extends Mock
 class _MockLoadExchangeTestnetBasicAuthUsecase extends Mock
     implements LoadExchangeTestnetBasicAuthUsecase {}
 
+class _MockSetRegtestBasicAuthUsecase extends Mock
+    implements SetRegtestBasicAuthUsecase {}
+
+class _MockLoadRegtestBasicAuthUsecase extends Mock
+    implements LoadRegtestBasicAuthUsecase {}
+
+LoadRegtestBasicAuthUsecase _loadRegtestBasicAuth() {
+  final usecase = _MockLoadRegtestBasicAuthUsecase();
+  when(usecase.execute)
+      .thenAnswer((_) async => const Ok((username: null, password: null)));
+  return usecase;
+}
+
 LoadExchangeTestnetBasicAuthUsecase _loadBasicAuth() {
   final usecase = _MockLoadExchangeTestnetBasicAuthUsecase();
   when(usecase.execute)
@@ -99,6 +112,8 @@ class _TestSettingsCubit extends SettingsCubit {
     required super.loadExchangeTestnetBasicAuthUsecase,
     required super.setShowPaymentAnimationsUsecase,
     required super.setExchangeTestnetBasicAuthUsecase,
+    required super.loadRegtestBasicAuthUsecase,
+    required super.setRegtestBasicAuthUsecase,
     required super.setPayjoinEnabledUsecase,
     required super.watchPayjoinPolicyUsecase,
     required super.setPayjoinMinAmountUsecase,
@@ -118,6 +133,7 @@ void main() {
   late _MockSetBitcoinUnitUsecase setBitcoinUnit;
   late _MockSetScreenCaptureProtectionUsecase setScreenCapture;
   late _MockSetExchangeTestnetBasicAuthUsecase setBasicAuth;
+  late _MockSetRegtestBasicAuthUsecase setRegtestBasicAuth;
   late _MockSetShowPaymentAnimationsUsecase setShowPaymentAnimations;
   late _TestSettingsCubit cubit;
 
@@ -127,6 +143,7 @@ void main() {
     setBitcoinUnit = _MockSetBitcoinUnitUsecase();
     setScreenCapture = _MockSetScreenCaptureProtectionUsecase();
     setBasicAuth = _MockSetExchangeTestnetBasicAuthUsecase();
+    setRegtestBasicAuth = _MockSetRegtestBasicAuthUsecase();
     setShowPaymentAnimations = _MockSetShowPaymentAnimationsUsecase();
     final watchChanges = _MockWatchPayjoinPolicyUsecase();
     when(() => watchChanges.execute()).thenAnswer((_) => changes.stream);
@@ -147,6 +164,8 @@ void main() {
       setErrorReportingUsecase: _MockSetErrorReportingUsecase(),
       setScreenCaptureProtectionUsecase: setScreenCapture,
       loadExchangeTestnetBasicAuthUsecase: _loadBasicAuth(),
+      loadRegtestBasicAuthUsecase: _loadRegtestBasicAuth(),
+      setRegtestBasicAuthUsecase: setRegtestBasicAuth,
       setShowPaymentAnimationsUsecase: setShowPaymentAnimations,
       setExchangeTestnetBasicAuthUsecase: setBasicAuth,
       setPayjoinEnabledUsecase: setPayjoinEnabled,

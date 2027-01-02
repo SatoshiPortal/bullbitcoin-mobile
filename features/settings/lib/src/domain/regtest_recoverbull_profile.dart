@@ -15,8 +15,10 @@ final class RegtestRecoverBullProfile {
 
   factory RegtestRecoverBullProfile(RegtestProfile profile) {
     final host = profile.host;
+    final server = profile.recoverBull;
+    if (server == null) throw ArgumentError('This regtest has no key server');
     return RegtestRecoverBullProfile._(
-      profile.recoverBull,
+      server,
       host != null && profile.recoverBullUsesLocalFixture
           ? TorProxyEndpoint(host: host, port: 59051)
           : null,

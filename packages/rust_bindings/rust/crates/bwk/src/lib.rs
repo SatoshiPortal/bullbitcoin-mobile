@@ -58,7 +58,7 @@ mod frb_generated {
     // indices/field order MUST match the mirror in bull_sdk's `simple.rs`.
     impl IntoDart for SpNotification {
         fn into_dart(self) -> DartAbi {
-            use crate::api::types::CoinSource;
+            use crate::api::types::{CoinSource, SpValidationFailureKind};
             fn header_phase_idx(phase: crate::api::types::HeaderProgressPhase) -> i32 {
                 match phase {
                     crate::api::types::HeaderProgressPhase::Replay => 0,
@@ -82,9 +82,15 @@ mod frb_generated {
                     last_spend.into_dart(),
                 ]
                 .into_dart(),
-                SpNotification::ScanFailed { message } => {
-                    vec![4.into_dart(), message.into_dart()].into_dart()
-                }
+                SpNotification::ScanFailed {
+                    message,
+                    no_validated_header,
+                } => vec![
+                    4.into_dart(),
+                    message.into_dart(),
+                    no_validated_header.into_dart(),
+                ]
+                .into_dart(),
                 SpNotification::NewOutput {
                     outpoint,
                     amount_sat,
@@ -153,6 +159,18 @@ mod frb_generated {
                 }
                 SpNotification::HeaderCheckpointMismatch => vec![18.into_dart()].into_dart(),
                 SpNotification::ElectrumConnected => vec![19.into_dart()].into_dart(),
+                SpNotification::ValidationFailed { kind, subject } => {
+                    let kind_idx: i32 = match kind {
+                        SpValidationFailureKind::MerkleProof => 0,
+                        SpValidationFailureKind::SpOutput => 1,
+                        SpValidationFailureKind::SpSpend => 2,
+                    };
+                    vec![20.into_dart(), kind_idx.into_dart(), subject.into_dart()].into_dart()
+                }
+                SpNotification::ScanStarting => vec![21.into_dart()].into_dart(),
+                SpNotification::ScanWaiting { tip_height } => {
+                    vec![22.into_dart(), tip_height.into_dart()].into_dart()
+                }
             }
         }
     }

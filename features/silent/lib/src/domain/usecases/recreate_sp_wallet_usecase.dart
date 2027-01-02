@@ -153,6 +153,9 @@ class RecreateSpWalletUsecase {
         return const Ok(null);
       } finally {
         _repository.endTeardown();
+        // The session opened inside the bracket, where a sync tick is turned
+        // away. Nothing else says that the bracket has ended.
+        _repository.notifySetupChanged();
       }
     } on Exception catch (_) {
       // Fixed text: this block opens the account from the secret, so the

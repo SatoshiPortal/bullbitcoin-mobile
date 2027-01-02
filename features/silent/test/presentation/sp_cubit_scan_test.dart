@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:bull_logger/bull_logger.dart';
 
 import 'package:silent/src/domain/entities/sp_balance.dart';
+import 'package:silent/src/domain/entities/sp_scan_status.dart';
 import 'package:silent/src/domain/silent_failure.dart';
 import 'package:silent/src/domain/entities/sp_wallet.dart';
 import 'package:silent/src/presentation/sp_cubit.dart';
@@ -11,6 +12,7 @@ import 'package:silent/src/presentation/sp_state.dart';
 import 'package:silent/src/domain/entities/sp_coin.dart';
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/domain/entities/sp_notification.dart';
+import 'package:silent/src/domain/entities/sp_update.dart';
 import 'package:silent/src/domain/entities/sp_payment.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -31,6 +33,7 @@ void main() {
   final fakeBalance = SilentBalance(
     confirmedSat: Sats.fromInt(5000),
     totalUnifiedSat: Sats.fromInt(5000),
+    spendableSat: Sats.fromInt(5000),
   );
 
   SpWalletData buildData() => SpWalletData(
@@ -44,6 +47,35 @@ void main() {
     coins: const [],
     network: BitcoinNetwork.regtest,
   );
+
+  SpScanStatus pass({
+    int from = 800000,
+    int to = 850000,
+    int? current,
+    SpScanPhase phase = SpScanPhase.receive,
+    DateTime? startedAt,
+  }) => SpScanStatus(
+    activity: SpScanActivity.scanning,
+    phase: phase,
+    from: from,
+    to: to,
+    current: current ?? from,
+    startedAt: startedAt ?? DateTime(2026, 12, 2, 12),
+  );
+
+  SpScanStatus watching(int tip) =>
+      SpScanStatus(activity: SpScanActivity.watching, to: tip);
+
+  /// Load a wallet scanned up to [lastScannedHeight] with the header tip at
+  /// [chainTip].
+  Future<void> loadWith({int? lastScannedHeight, int? chainTip}) async {
+    when(() => loadUsecase.execute()).thenAnswer(
+      (_) async => Ok<SpWalletData, SilentFailure>(
+        spWalletData(lastScannedHeight: lastScannedHeight, chainTip: chainTip),
+      ),
+    );
+    await cubit.load();
+  }
 
   setUp(() {
     harness = SpCubitHarness();
@@ -59,6 +91,8 @@ void main() {
         .thenAnswer((_) => notifController.stream);
     when(() => scanUsecase.execute(startHeight: any(named: 'startHeight')))
         .thenAnswer((_) async => const Ok<void, SilentFailure>(null));
+    when(() => stopUsecase.execute())
+        .thenAnswer((_) async => const Ok<void, SilentFailure>(null));
 
     cubit = harness.build();
   });
@@ -68,224 +102,263 @@ void main() {
     await notifController.close();
   });
 
-  test('retry after BWK started resumes the native checkpoint', () async {
-    await cubit.load();
-    await cubit.scan(startHeight: 800000);
-    notifController.add(const SpScanStarted(800000, 850000));
-    notifController.add(const SpScanFailed(SilentBackendUnreachable()));
-    await Future<void>.delayed(Duration.zero);
-
-    await cubit.retryScan();
-
-    verifyInOrder([
-      () => scanUsecase.execute(startHeight: 800000),
-      () => scanUsecase.execute(),
-    ]);
-  });
-
-  test('a resumed scan clears the error from the previous attempt', () async {
-    await cubit.load();
-    notifController.add(const SpScanFailed(SilentBackendUnreachable()));
-    await Future<void>.delayed(Duration.zero);
-    expect(cubit.state.error, isA<SilentBackendUnreachable>());
-
-    notifController.add(const SpScanStarted(810000, 850000));
-    notifController.add(const SpScanCompleted());
-    await Future<void>.delayed(Duration.zero);
-
-    expect(cubit.state.error, isNull);
-  });
-
-  test(
-    'ScanStarted notification sets isScanning=true and scan bounds',
-    () async {
+  group('scan status', () {
+    test('a pass shows as scanning, with its range and start time', () async {
       await cubit.load();
+      final startedAt = DateTime(2026, 12, 2, 9);
 
-      notifController.add(const SpScanStarted(800000, 850000));
-      await Future.delayed(Duration.zero);
+      harness.scan(pass(current: 810000, startedAt: startedAt));
+      await pumpEventQueue();
 
-      expect(cubit.state.isScanning, true);
+      expect(cubit.state.isScanning, isTrue);
+      expect(cubit.state.scanPhase, SpScanPhase.receive);
       expect(cubit.state.scanFrom, 800000);
+      expect(cubit.state.scanCurrent, 810000);
       expect(cubit.state.scanTo, 850000);
-      expect(cubit.state.scanCurrent, 800000);
-      expect(cubit.state.scanStartTime, isNotNull);
-    },
-  );
-
-  group('Blindbit lag', () {
-    Future<void> loadWithChainTip(int? chainTip) async {
-      when(() => loadUsecase.execute()).thenAnswer(
-        (_) async =>
-            Ok<SpWalletData, SilentFailure>(spWalletData(chainTip: chainTip)),
-      );
-      await cubit.load();
-    }
-
-    test('a scan ending well below the header tip flags the server', () async {
-      await loadWithChainTip(970180);
-
-      notifController.add(const SpScanStarted(957218, 968876));
-      await Future.delayed(Duration.zero);
-
-      expect(cubit.state.blindbitLag?.blindbitTip, 968876);
-      expect(cubit.state.blindbitLag?.chainTip, 970180);
-      expect(cubit.state.isBlindbitBehind, isTrue);
+      expect(cubit.state.scanStartTime, startedAt);
+      expect(cubit.state.scanProgress, closeTo(0.2, 0.001));
     });
 
-    test('a later scan that reaches the tip clears it', () async {
-      await loadWithChainTip(970180);
-      notifController.add(const SpScanStarted(957218, 968876));
-      await Future.delayed(Duration.zero);
-      notifController.add(const SpScanCompleted());
-      await Future.delayed(Duration.zero);
+    test('a wallet behind the tip shows the scanner as starting', () async {
+      await loadWith(lastScannedHeight: 90, chainTip: 100);
 
-      notifController.add(const SpScanStarted(968877, 970180));
-      await Future.delayed(Duration.zero);
+      harness.scan(const SpScanStatus(activity: SpScanActivity.starting));
+      await pumpEventQueue();
+
+      expect(cubit.state.isScanning, isTrue);
+      expect(cubit.state.scanPhase, isNull);
+      expect(cubit.state.hasScanProgress, isFalse);
+    });
+
+    // The scanner is started on every return to the app. On a synced wallet
+    // that must not flash a scan that has nothing to do.
+    test('a wallet at the tip stays synced while the scanner starts', () async {
+      await loadWith(lastScannedHeight: 100, chainTip: 100);
+
+      harness.scan(const SpScanStatus(activity: SpScanActivity.starting));
+      await pumpEventQueue();
+
+      expect(cubit.state.isCaughtUp, isTrue);
+      expect(cubit.state.isScanning, isFalse);
+    });
+
+    test('a scanner that watches for blocks is not a scan under way', () async {
+      await loadWith(lastScannedHeight: 100, chainTip: 100);
+
+      harness.scan(watching(100));
+      await pumpEventQueue();
+
+      expect(cubit.state.isScanning, isFalse);
+      expect(cubit.state.isCaughtUp, isTrue);
+    });
+
+    test('a cubit that opens mid-scan shows the scan under way', () async {
+      harness.scan(pass(current: 820000));
+
+      await cubit.load();
+      await pumpEventQueue();
+
+      expect(cubit.state.isScanning, isTrue);
+      expect(cubit.state.scanCurrent, 820000);
+      expect(cubit.state.scanProgress, closeTo(0.4, 0.001));
+    });
+
+    test('a completed pass records how long it took', () async {
+      await cubit.load();
+      harness.scan(
+        pass(startedAt: DateTime.now().subtract(const Duration(seconds: 90))),
+      );
+      await pumpEventQueue();
+
+      harness.scan(watching(850000));
+      await pumpEventQueue();
+
+      expect(cubit.state.isScanning, isFalse);
+      expect(cubit.state.scanLastDurationSecs, inInclusiveRange(90, 95));
+
+      cubit.dismissScanCaughtUp();
+      expect(cubit.state.scanLastDurationSecs, isNull);
+    });
+
+    // The scanner picks up each new block within a second or two. That is not
+    // a scan to report the length of.
+    test('a pass of a second or two is not reported', () async {
+      await cubit.load();
+      harness.scan(
+        pass(startedAt: DateTime.now().subtract(const Duration(seconds: 1))),
+      );
+      await pumpEventQueue();
+
+      harness.scan(watching(850000));
+      await pumpEventQueue();
+
+      expect(cubit.state.scanLastDurationSecs, isNull);
+    });
+
+    test('a retry shows as a scan under way, with why it retries', () async {
+      await cubit.load();
+      const failure = SilentBackendUnreachable('HTTP GET failed: timeout');
+
+      harness.scan(
+        const SpScanStatus(
+          activity: SpScanActivity.retrying,
+          phase: SpScanPhase.receive,
+          from: 800000,
+          to: 850000,
+          current: 812000,
+          failure: failure,
+        ),
+      );
+      await pumpEventQueue();
+
+      expect(cubit.state.isScanning, isTrue);
+      expect(cubit.state.isRetryingScan, isTrue);
+      expect(cubit.state.scan.failure, failure);
+      // The progress the failed pass had reached is still shown.
+      expect(cubit.state.scanCurrent, 812000);
+      // No rate to estimate from while nothing runs.
+      expect(cubit.state.scanEtaSecs, isNull);
+      // A retry is not an error for the user to act on.
+      expect(cubit.state.error, isNull);
+    });
+
+    test('a stop that was asked for shows as stopping', () async {
+      await cubit.load();
+
+      harness.scan(const SpScanStatus(activity: SpScanActivity.stopping));
+      await pumpEventQueue();
+
+      expect(cubit.state.isScanning, isTrue);
+      expect(cubit.state.isStoppingScan, isTrue);
+
+      harness.scan(SpScanStatus.idle);
+      await pumpEventQueue();
+
+      expect(cubit.state.isScanning, isFalse);
+      expect(cubit.state.isStoppingScan, isFalse);
+    });
+
+    test('a scanner that runs clears the error of a failed start', () async {
+      when(() => scanUsecase.execute(startHeight: any(named: 'startHeight')))
+          .thenAnswer((_) async => const Err(SilentScanBusy('busy')));
+      await cubit.load();
+      await cubit.setAutoScanEnabled(isEnabled: true);
+      expect(cubit.state.error, isA<SilentScanBusy>());
+
+      harness.scan(pass());
+      await pumpEventQueue();
+
+      expect(cubit.state.error, isNull);
+    });
+
+    // The screen opens onto a scan already under way and its own load fails:
+    // the failure is the screen's, and the scan did not just start.
+    test(
+      'a scan found running on opening does not hide a failed load',
+      () async {
+        when(
+          () => loadUsecase.execute(),
+        ).thenAnswer((_) async => const Err(SilentUnexpected('read failed')));
+        harness.scan(pass(current: 820000));
+
+        await cubit.load();
+        await pumpEventQueue();
+
+        expect(cubit.state.isScanning, isTrue);
+        expect(cubit.state.error, isA<SilentUnexpected>());
+
+        // A pass that starts after that is news, and does clear it.
+        harness.scan(SpScanStatus.idle);
+        harness.scan(pass());
+        await pumpEventQueue();
+        expect(cubit.state.error, isNull);
+      },
+    );
+
+    test('a status arriving after close() does not throw or emit', () async {
+      await cubit.load();
+      final emitted = <Object?>[];
+      final sub = cubit.stream.listen(emitted.add);
+
+      await cubit.close();
+      harness.scan(pass());
+      notifController.add(const SpScanStarted(1, 2));
+      await pumpEventQueue();
+
+      await sub.cancel();
+      expect(emitted, isEmpty);
+    });
+
+    test('scanProgress is 0 before the scanner reports a range', () {
+      expect(const SpState().scanProgress, 0.0);
+    });
+  });
+
+  group('Blindbit lag', () {
+    test('a pass ending well below the header tip flags the server', () async {
+      await loadWith(lastScannedHeight: 900, chainTip: 1000);
+
+      harness.scan(pass(from: 901, to: 990));
+      await pumpEventQueue();
+
+      expect(cubit.state.isBlindbitBehind, isTrue);
+      expect(cubit.state.blindbitLag?.blocksBehind, 10);
+    });
+
+    test('a scanner that catches up with the tip clears it', () async {
+      await loadWith(lastScannedHeight: 900, chainTip: 1000);
+      harness.scan(pass(from: 901, to: 990));
+      await pumpEventQueue();
+
+      harness.scan(watching(1000));
+      await pumpEventQueue();
 
       expect(cubit.state.isBlindbitBehind, isFalse);
     });
 
-    test('a few blocks behind is not flagged', () async {
-      await loadWithChainTip(970180);
+    // After a restart the scanner starts caught up and never runs a pass: what
+    // it watches from is all that says where the server is.
+    test('a scanner that only watches reports where the server is', () async {
+      await loadWith(lastScannedHeight: 980, chainTip: 1000);
 
-      notifController.add(const SpScanStarted(957218, 970177));
-      await Future.delayed(Duration.zero);
+      harness.scan(watching(980));
+      await pumpEventQueue();
+
+      expect(cubit.state.isBlindbitBehind, isTrue);
+      expect(cubit.state.isCaughtUp, isFalse);
+    });
+
+    test('a few blocks behind is not flagged', () async {
+      await loadWith(lastScannedHeight: 900, chainTip: 1000);
+
+      harness.scan(pass(from: 901, to: 998));
+      await pumpEventQueue();
 
       expect(cubit.state.isBlindbitBehind, isFalse);
     });
 
     test('nothing is judged without a header tip', () async {
-      await loadWithChainTip(null);
+      await loadWith(lastScannedHeight: 900);
 
-      notifController.add(const SpScanStarted(957218, 968876));
-      await Future.delayed(Duration.zero);
+      harness.scan(pass(from: 901, to: 990));
+      await pumpEventQueue();
 
       expect(cubit.state.blindbitLag, isNull);
       expect(cubit.state.isBlindbitBehind, isFalse);
     });
   });
 
-  test(
-    'ScanReceiveProgress updates scanCurrent/scanTo, phase=receive',
-    () async {
+  group('turning scanning on and off', () {
+    test('loading the wallet does not start the scanner', () async {
       await cubit.load();
-
-      notifController.add(const SpScanStarted(800000, 850000));
-      await Future.delayed(Duration.zero);
-
-      notifController.add(const SpScanReceiveProgress(810000, 850000));
-      await Future.delayed(Duration.zero);
-
-      expect(cubit.state.scanCurrent, 810000);
-      expect(cubit.state.scanTo, 850000);
-      expect(cubit.state.scanPhase, SpScanPhase.receive);
-      expect(cubit.state.isScanning, true);
-    },
-  );
-
-  test('ScanSpendProgress switches to step 2 and rebases the bar', () async {
-    await cubit.load();
-
-    notifController.add(const SpScanStarted(800000, 850000));
-    await Future.delayed(Duration.zero);
-    notifController.add(const SpScanReceiveProgress(850000, 850000));
-    await Future.delayed(Duration.zero);
-
-    // First spend update: phase flips, scanFrom rebases to the spend start so
-    // progress restarts near 0 (not negative against the receive baseline).
-    notifController.add(const SpScanSpendProgress(800000, 850000));
-    await Future.delayed(Duration.zero);
-
-    expect(cubit.state.scanPhase, SpScanPhase.spend);
-    expect(cubit.state.scanFrom, 800000);
-    expect(cubit.state.scanCurrent, 800000);
-    expect(cubit.state.scanTo, 850000);
-    // Inclusive: the first block of the rebased range already counts, so a
-    // just-entered phase reads just above zero rather than flat 0.
-    expect(cubit.state.scanProgress, closeTo(0.0, 0.001));
-    expect(cubit.state.scanProgress, greaterThan(0));
-
-    notifController.add(const SpScanSpendProgress(825000, 850000));
-    await Future.delayed(Duration.zero);
-    expect(cubit.state.scanProgress, closeTo(0.5, 0.001));
-  });
-
-  test(
-    'ScanCompleted notification sets isScanning=false and reloads data',
-    () async {
-      await cubit.load();
-      clearInteractions(loadUsecase);
-
-      notifController.add(const SpScanStarted(800000, 850000));
-      await Future.delayed(Duration.zero);
-
-      notifController.add(const SpScanCompleted());
-      await Future.delayed(Duration.zero);
-
-      expect(cubit.state.isScanning, false);
-      // Total scan duration is captured for the post-scan view.
-      expect(cubit.state.scanLastDurationSecs, isNotNull);
-      // The one-shot scan runs on a background thread, so ScanCompleted is the
-      // done signal that drives the wallet-data reload.
-      verify(() => loadUsecase.execute()).called(1);
-    },
-  );
-
-  test(
-    'ScanStopped notification sets isScanning=false and reloads data',
-    () async {
-      await cubit.load();
-      clearInteractions(loadUsecase);
-
-      notifController.add(const SpScanStarted(800000, 850000));
-      await Future.delayed(Duration.zero);
-
-      notifController.add(const SpScanStopped());
-      await Future.delayed(Duration.zero);
-
-      expect(cubit.state.isScanning, false);
-      // Reload so lastScannedHeight reflects where the scan stopped (the next
-      // scan resumes from there).
-      verify(() => loadUsecase.execute()).called(1);
-    },
-  );
-
-  test(
-    'ScanFailed notification sets isScanning=false, sets error, reloads data',
-    () async {
-      await cubit.load();
-      clearInteractions(loadUsecase);
-
-      notifController.add(
-        const SpScanFailed(SilentUnexpected('network error')),
-      );
-      await Future.delayed(Duration.zero);
-
-      expect(cubit.state.isScanning, false);
-      expect(
-        cubit.state.error,
-        isA<SilentUnexpected>().having(
-          (failure) => failure.logMessage,
-          'logMessage',
-          contains('network error'),
-        ),
-      );
-      // A partial scan may have updated the stores; refresh once (like Completed).
-      verify(() => loadUsecase.execute()).called(1);
-    },
-  );
-
-  group('no auto-scan on init', () {
-    test('SpCubit.load() does not trigger scan', () async {
-      await cubit.load();
-      await Future.delayed(Duration.zero);
+      await pumpEventQueue();
 
       verifyNever(
         () => scanUsecase.execute(startHeight: any(named: 'startHeight')),
       );
     });
 
-    test('Electrum balance push does not trigger scan', () async {
+    test('an Electrum balance push does not start the scanner', () async {
       await cubit.load();
 
       notifController.add(
@@ -295,103 +368,205 @@ void main() {
           amountSat: Sats.fromInt(1000),
         ),
       );
-      await Future.delayed(Duration.zero);
+      await pumpEventQueue();
 
       verifyNever(
         () => scanUsecase.execute(startHeight: any(named: 'startHeight')),
       );
     });
+
+    test('turning it on starts the scanner, as the user asking', () async {
+      await harness.autoScanRepo.save(isEnabled: false);
+      await cubit.load();
+      expect(cubit.state.isAutoScanEnabled, isFalse);
+
+      await cubit.setAutoScanEnabled(isEnabled: true);
+
+      expect(cubit.state.isAutoScanEnabled, isTrue);
+      expect(harness.autoScanRepo.stored, isTrue);
+      // No `automatic` admission: the start is the user's.
+      verify(() => scanUsecase.execute()).called(1);
+      verifyNever(() => stopUsecase.execute());
+    });
+
+    test('the first scan starts from the height the user chose', () async {
+      await cubit.load();
+
+      await cubit.setAutoScanEnabled(isEnabled: true, startHeight: 800000);
+
+      verify(() => scanUsecase.execute(startHeight: 800000)).called(1);
+    });
+
+    test('turning it off stops the scanner', () async {
+      await cubit.load();
+      expect(cubit.state.isAutoScanEnabled, isTrue);
+
+      await cubit.setAutoScanEnabled(isEnabled: false);
+
+      expect(cubit.state.isAutoScanEnabled, isFalse);
+      expect(harness.autoScanRepo.stored, isFalse);
+      verify(() => stopUsecase.execute()).called(1);
+      verifyNever(
+        () => scanUsecase.execute(startHeight: any(named: 'startHeight')),
+      );
+    });
+
+    test('a start that fails is shown', () async {
+      when(() => scanUsecase.execute(startHeight: any(named: 'startHeight')))
+          .thenAnswer((_) async => const Err(SilentSessionBusy('closing')));
+      await cubit.load();
+
+      await cubit.setAutoScanEnabled(isEnabled: true);
+
+      expect(cubit.state.error, isA<SilentSessionBusy>());
+    });
+
+    test(
+      'a stop that fails is shown, and scanning is off all the same',
+      () async {
+        when(() => stopUsecase.execute())
+            .thenAnswer((_) async => const Err(SilentScanBusy('busy')));
+        await cubit.load();
+
+        await cubit.setAutoScanEnabled(isEnabled: false);
+
+        expect(cubit.state.error, isA<SilentScanBusy>());
+        expect(cubit.state.isAutoScanEnabled, isFalse);
+      },
+    );
+
+    test('a second tap while the first is in flight does nothing', () async {
+      final started = Completer<Result<void, SilentFailure>>();
+      when(() => scanUsecase.execute(startHeight: any(named: 'startHeight')))
+          .thenAnswer((_) => started.future);
+      await cubit.load();
+
+      final first = cubit.setAutoScanEnabled(isEnabled: true);
+      final second = cubit.setAutoScanEnabled(isEnabled: true);
+      await pumpEventQueue();
+      started.complete(const Ok(null));
+      await Future.wait([first, second]);
+
+      verify(() => scanUsecase.execute()).called(1);
+    });
+
+    // The scan port turns scanning off for a wallet that was never scanned: no
+    // screen did it, and every screen has to show it.
+    test('scanning turned off elsewhere reaches the state', () async {
+      await cubit.load();
+      expect(cubit.state.isAutoScanEnabled, isTrue);
+
+      await harness.autoScanRepo.save(isEnabled: false);
+      await pumpEventQueue();
+
+      expect(cubit.state.isAutoScanEnabled, isFalse);
+    });
   });
 
-  test(
-    'coin notification during scan defers reload to ScanCompleted',
-    () async {
-      await cubit.load();
-      notifController.add(const SpScanStarted(1, 10));
-      await Future.delayed(Duration.zero);
+  group('wallet data', () {
+    for (final (name, ended) in <(String, SpNotification)>[
+      ('completes', const SpScanCompleted()),
+      ('is stopped', const SpScanStopped()),
+      ('fails', const SpScanFailed(SilentUnexpected('boom'))),
+    ]) {
+      test('is reloaded when a pass $name', () async {
+        await cubit.load();
+        clearInteractions(loadUsecase);
 
+        notifController.add(ended);
+        await pumpEventQueue();
+
+        verify(() => loadUsecase.execute()).called(1);
+      });
+    }
+
+    test('a coin found during a pass is loaded when the pass ends', () async {
+      await cubit.load();
+      harness.scan(pass(from: 1, to: 10));
+      await pumpEventQueue();
       // Ignore the initial load() call; assert only what happens during scan.
       clearInteractions(loadUsecase);
 
       notifController.add(SpNewOutput('o:0', Sats.fromInt(1)));
-      await Future.delayed(Duration.zero);
-      // Still scanning: defer the reload (avoid churn during the background scan).
+      await pumpEventQueue();
+      // Still scanning: defer the reload (avoid churn during the pass).
       verifyNever(() => loadUsecase.execute());
 
+      harness.scan(watching(10));
       notifController.add(const SpScanCompleted());
-      await Future.delayed(Duration.zero);
-      // ScanCompleted reloads exactly once.
+      await pumpEventQueue();
       verify(() => loadUsecase.execute()).called(1);
-    },
-  );
+    });
 
-  test(
-    'scan() invokes ScanSpWalletUsecase.execute once while a scan is active',
-    () async {
+    test('a coin found while the scanner watches is loaded at once', () async {
       await cubit.load();
+      harness.scan(watching(10));
+      await pumpEventQueue();
+      clearInteractions(loadUsecase);
 
-      await cubit.scan();
-      verify(() => scanUsecase.execute(startHeight: null)).called(1);
+      notifController.add(SpNewOutput('o:0', Sats.fromInt(1)));
+      await pumpEventQueue();
 
-      await cubit.scan();
-      verifyNever(() => scanUsecase.execute(startHeight: null));
-    },
-  );
+      verify(() => loadUsecase.execute()).called(1);
+    });
 
-  test('scan() only goes through ScanSpWalletUsecase', () async {
-    // scan() must only go through ScanSpWalletUsecase, never directly to FFI.
-    await cubit.load();
-    await cubit.scan();
-
-    verify(() => scanUsecase.execute(startHeight: null)).called(1);
-  });
-
-  test('scan(startHeight) forwards the chosen height to the usecase', () async {
-    when(() => scanUsecase.execute(startHeight: any(named: 'startHeight')))
-        .thenAnswer((_) async => const Ok<void, SilentFailure>(null));
-    await cubit.load();
-
-    await cubit.scan(startHeight: 800000);
-
-    verify(() => scanUsecase.execute(startHeight: 800000)).called(1);
-  });
-
-  test(
-    'scan() sets error and leaves isScanning false when execute throws',
-    () async {
-      when(() => scanUsecase.execute(startHeight: any(named: 'startHeight')))
-          .thenAnswer(
-            (_) async => const Err<void, SilentFailure>(
-              SilentUnexpected('scan start failed'),
-            ),
-          );
+    test('a tip read from the header store reaches the status', () async {
       await cubit.load();
+      expect(cubit.state.chainTip, isNull);
 
-      await cubit.scan();
+      harness.updates.add(const SilentChainTipChanged(978377));
+      await pumpEventQueue();
 
-      expect(cubit.state.isScanning, false);
-      expect(
-        cubit.state.error,
-        isA<SilentUnexpected>().having(
-          (failure) => failure.logMessage,
-          'logMessage',
-          contains('scan start failed'),
-        ),
-      );
-    },
-  );
+      expect(cubit.state.chainTip, 978377);
+    });
+  });
 
-  test('stopScan() invokes StopSpScanUsecase.execute', () async {
-    when(() => stopUsecase.execute()).thenAnswer((_) async => const Ok(null));
-    await cubit.load();
+  group('clearing the scan state', () {
+    setUp(() {
+      when(() => harness.clearScanStateUsecase.execute())
+          .thenAnswer((_) async => const Ok<void, SilentFailure>(null));
+    });
 
-    await cubit.stopScan();
+    // Nothing is left to resume from, and the next scan starts where the user
+    // chooses: until they have chosen, nothing may scan.
+    test('turns scanning off', () async {
+      await loadWith(lastScannedHeight: 100, chainTip: 100);
 
-    verify(() => stopUsecase.execute()).called(1);
+      final cleared = await cubit.clearScanState();
+
+      expect(cleared, isTrue);
+      expect(cubit.state.lastScannedHeight, isNull);
+      expect(cubit.state.hasScannedBefore, isFalse);
+      expect(cubit.state.isAutoScanEnabled, isFalse);
+      verify(() => stopUsecase.execute()).called(1);
+    });
+
+    test('is refused while a pass runs', () async {
+      await cubit.load();
+      harness.scan(pass());
+      await pumpEventQueue();
+
+      expect(await cubit.clearScanState(), isFalse);
+
+      verifyNever(() => harness.clearScanStateUsecase.execute());
+    });
+
+    test('a failure is shown and scanning stays as it was', () async {
+      when(() => harness.clearScanStateUsecase.execute())
+          .thenAnswer((_) async => const Err(SilentScanBusy('running')));
+      await loadWith(lastScannedHeight: 100, chainTip: 100);
+
+      expect(await cubit.clearScanState(), isFalse);
+
+      expect(cubit.state.error, isA<SilentScanBusy>());
+      expect(cubit.state.lastScannedHeight, 100);
+      expect(cubit.state.isAutoScanEnabled, isTrue);
+      verifyNever(() => stopUsecase.execute());
+    });
   });
 
   test(
-    'stopScan() keeps a failure message out of the persisted logs',
+    'turning scanning off keeps a failure message out of the persisted logs',
     () async {
       final directory = await Directory.systemTemp.createTemp('sp-stop-log-');
       addTearDown(() async {
@@ -406,55 +581,15 @@ void main() {
       );
       await cubit.load();
 
-      await cubit.stopScan();
+      await cubit.setAutoScanEnabled(isEnabled: false);
 
       final lines = await log.readLogs();
       expect(
-        lines.where((line) => line.contains('SpCubit.stopScan: ')),
+        lines.where((line) => line.contains('SpCubit.setAutoScanEnabled: ')),
         isNotEmpty,
       );
       for (final line in lines) {
         expect(line, isNot(contains('abc123')));
-      }
-    },
-  );
-
-  test(
-    'a scan-failed notification keeps its text out of the persisted logs',
-    () async {
-      final directory = await Directory.systemTemp.createTemp(
-        'sp-scanfail-log-',
-      );
-      addTearDown(() async {
-        await log.flush();
-        log = Logger.replace(directory: Directory.current);
-        await directory.delete(recursive: true);
-      });
-      log = Logger.replace(directory: directory);
-      await cubit.load();
-
-      notifController.add(
-        const SpScanFailed(
-          SilentUnexpected('failed https://sentinel-blindbit.example'),
-        ),
-      );
-      await Future<void>.delayed(Duration.zero);
-
-      expect(
-        cubit.state.error,
-        isA<SilentUnexpected>().having(
-          (failure) => failure.logMessage,
-          'logMessage',
-          contains('sentinel-blindbit'),
-        ),
-      );
-      final lines = await log.readLogs();
-      expect(
-        lines.where((line) => line.contains('SpCubit.scan: scan failed: ')),
-        isNotEmpty,
-      );
-      for (final line in lines) {
-        expect(line, isNot(contains('sentinel-blindbit')));
       }
     },
   );
@@ -481,133 +616,10 @@ void main() {
     }
   });
 
-  test('scanProgress getter returns 0.0 when scan bounds are null', () {
-    expect(cubit.state.scanProgress, 0.0);
-  });
-
-  test('scanProgress getter returns correct fraction', () async {
-    await cubit.load();
-
-    notifController.add(const SpScanStarted(0, 100));
-    await Future.delayed(Duration.zero);
-
-    notifController.add(const SpScanReceiveProgress(50, 100));
-    await Future.delayed(Duration.zero);
-
-    // Inclusive range [0, 100]: block 50 is the 51st of 101.
-    expect(cubit.state.scanProgress, closeTo(51 / 101, 0.001));
-  });
-
-  group('async edge cases', () {
-    test('two synchronous scan() taps invoke the usecase once (double-tap '
-        'guard)', () async {
-      // Hold the first scan open so the second tap lands inside the window
-      // before ScanStarted would flip state.isScanning.
-      final gate = Completer<Result<void, SilentFailure>>();
-      when(() => scanUsecase.execute(startHeight: any(named: 'startHeight')))
-          .thenAnswer((_) => gate.future);
-      await cubit.load();
-
-      final first = cubit.scan();
-      final second = cubit.scan();
-      gate.complete(const Ok(null));
-      await Future.wait([first, second]);
-
-      verify(() => scanUsecase.execute(startHeight: null)).called(1);
-    });
-
-    test('a scanner-already-running error does not clear isScanning', () async {
-      // The scan really starts (ScanStarted sets isScanning=true) while the
-      // execute future is still pending, then reports busy. The catch must not
-      // flip isScanning off and wedge the Stop button.
-      when(() => scanUsecase.execute(startHeight: any(named: 'startHeight')))
-          .thenAnswer((_) async {
-            notifController.add(const SpScanStarted(1, 10));
-            await Future.delayed(Duration.zero);
-            return const Err<void, SilentFailure>(
-              SilentScanBusy('scanner already running'),
-            );
-          });
-      await cubit.load();
-
-      await cubit.scan();
-      await Future.delayed(Duration.zero);
-
-      expect(cubit.state.isScanning, true);
-      expect(cubit.state.error, isNotNull);
-    });
-
-    test('a non-busy scan error still clears isScanning', () async {
-      when(() => scanUsecase.execute(startHeight: any(named: 'startHeight')))
-          .thenAnswer((_) async {
-            notifController.add(const SpScanStarted(1, 10));
-            await Future.delayed(Duration.zero);
-            return const Err<void, SilentFailure>(
-              SilentUnexpected('backend unreachable'),
-            );
-          });
-      await cubit.load();
-
-      await cubit.scan();
-      await Future.delayed(Duration.zero);
-
-      expect(cubit.state.isScanning, false);
-      expect(cubit.state.error, isNotNull);
-    });
-
-    test('stopScan() is idempotent across repeated calls', () async {
-      when(() => stopUsecase.execute()).thenAnswer((_) async => const Ok(null));
-      await cubit.load();
-
-      await cubit.stopScan();
-      await cubit.stopScan();
-
-      verify(() => stopUsecase.execute()).called(2);
-      expect(cubit.state.error, isNull);
-    });
-
-    test('stopScan() exposes a failure so the user can retry Stop', () async {
-      when(() => stopUsecase.execute()).thenAnswer(
-        (_) async =>
-            const Err<void, SilentFailure>(SilentUnexpected('stop failed')),
-      );
-      await cubit.load();
-
-      await cubit.stopScan();
-
-      expect(cubit.state.error, isA<SilentUnexpected>());
-    });
-
-    test(
-      'stopScan() lets a thrown bug propagate instead of hiding it',
-      () async {
-        when(() => stopUsecase.execute()).thenThrow(StateError('stop failed'));
-        await cubit.load();
-
-        await expectLater(cubit.stopScan(), throwsStateError);
-        expect(cubit.state.error, isNull);
-      },
-    );
-
-    test(
-      'a notification arriving after close() does not throw or emit',
-      () async {
-        await cubit.load();
-        final emitted = <Object?>[];
-        final sub = cubit.stream.listen(emitted.add);
-
-        await cubit.close();
-        // Late notification on the still-open controller must be ignored.
-        notifController.add(const SpScanStarted(1, 2));
-        await Future.delayed(Duration.zero);
-
-        await sub.cancel();
-        expect(emitted, isEmpty);
-      },
-    );
-
-    test('self-heals when its notification stream closes: the watcher '
-        're-establishes and the cubit reloads (session-recycle regression)', () async {
+  test(
+    'self-heals when its notification stream closes: the watcher '
+    're-establishes and the cubit reloads (session-recycle regression)',
+    () async {
       // A re-establish finds a live wallet, so the watcher re-subscribes and
       // signals reconnect (which reloads the wallet data).
       when(() => harness.ensureUsecase.execute())
@@ -643,6 +655,6 @@ void main() {
       // firing repeatedly fails here instead of passing.
       verify(() => loadUsecase.execute()).called(2);
       verify(() => watchUsecase.execute()).called(2);
-    });
-  });
+    },
+  );
 }

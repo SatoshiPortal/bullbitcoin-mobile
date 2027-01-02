@@ -13,7 +13,19 @@ abstract final class SpNotificationMapper {
     bwk.HeaderProgressPhase.initialSync => SpHeaderValidationPhase.initialSync,
   };
 
+  /// bwk reports scan failures as text; its Blindbit client starts an
+  /// unreachable server with these.
+  static SilentFailure _scanFailure(String message) =>
+      message.startsWith('HTTP GET failed:') ||
+          message.startsWith('failed to read response body:')
+      ? SilentBackendUnreachable(message)
+      : SilentUnexpected(message);
+
   static SpNotification toDomain(bwk.SpNotification n) => switch (n) {
+    bwk.SpNotification_ScanStarting() => const SpScanStarting(),
+    bwk.SpNotification_ScanWaiting(:final tipHeight) => SpScanWaiting(
+      tipHeight,
+    ),
     bwk.SpNotification_ScanStarted(:final from, :final to) => SpScanStarted(
       from,
       to,
@@ -24,9 +36,14 @@ abstract final class SpNotificationMapper {
       SpScanSpendProgress(current, end),
     bwk.SpNotification_ScanCompleted() => const SpScanCompleted(),
     bwk.SpNotification_ScanStopped() => const SpScanStopped(),
-    bwk.SpNotification_ScanFailed(:final message) => SpScanFailed(
-      SilentUnexpected(message),
-    ),
+    bwk.SpNotification_ScanFailed(:final message, :final noValidatedHeader) =>
+      SpScanFailed(
+        // The header chain comes from electrum, so a scan that found no
+        // validated header could not reach it.
+        noValidatedHeader
+            ? SilentBackendUnreachable(message)
+            : _scanFailure(message),
+      ),
     bwk.SpNotification_NewOutput(:final outpoint, :final amountSat) =>
       SpNewOutput(outpoint, Sats(amountSat)),
     bwk.SpNotification_OutputSpent(:final outpoint) => SpOutputSpent(outpoint),
@@ -77,5 +94,13 @@ abstract final class SpNotificationMapper {
     bwk.SpNotification_HeaderCheckpointMismatch() =>
       const SpHeaderCheckpointMismatch(),
     bwk.SpNotification_ElectrumConnected() => const SpElectrumConnected(),
+    bwk.SpNotification_ValidationFailed(:final kind, :final subject) =>
+      SpValidationFailed(switch (kind) {
+        bwk.SpValidationFailureKind.merkleProof =>
+          SpValidationFailureKind.merkleProof,
+        bwk.SpValidationFailureKind.spOutput =>
+          SpValidationFailureKind.spOutput,
+        bwk.SpValidationFailureKind.spSpend => SpValidationFailureKind.spSpend,
+      }, subject),
   };
 }

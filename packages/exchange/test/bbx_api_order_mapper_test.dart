@@ -70,8 +70,10 @@ const _orderTypes = [
   'Buy Gold Bars',
 ];
 
-Order _new(Map<String, dynamic> json, {bool isTestnet = false}) =>
-    orderFromBbxApi(orderSummaryForTesting(json), isTestnet: isTestnet);
+Order _new(
+  Map<String, dynamic> json, {
+  ExchangeEnvironment environment = ExchangeEnvironment.mainnet,
+}) => orderFromBbxApi(orderSummaryForTesting(json), environment: environment);
 
 /// The entity's fields, including the nested objects that have no `==`.
 String _snapshot(Order order) {
@@ -126,14 +128,18 @@ void main() {
             },
           ),
         ]) {
-          for (final isTestnet in [false, true]) {
+          for (final environment in [
+            ExchangeEnvironment.mainnet,
+            ExchangeEnvironment.testnet,
+          ]) {
+            final isTestnet = environment == ExchangeEnvironment.testnet;
             test('$orderType, $name, testnet: $isTestnet', () {
               final json = orderJsonFixture(
                 orderType: orderType,
                 overrides: overrides,
               );
               expect(
-                _snapshot(_new(json, isTestnet: isTestnet)),
+                _snapshot(_new(json, environment: environment)),
                 oldParserSnapshots['$orderType, $name, testnet: $isTestnet'],
               );
             });

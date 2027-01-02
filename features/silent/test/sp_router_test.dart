@@ -25,17 +25,14 @@ void main() {
     gateClosedRedirectPath: walletHome,
   );
 
-  test(
-    'regtest gates established and setup routes without deleting the account',
-    () {
-      for (final path in [
-        ...SpRoute.values.map((r) => r.path),
-        SpSetupRoute.spSetup.path,
-      ]) {
-        expect(redirect(path, environment: NetworkEnv.regtest), walletHome);
-      }
-    },
-  );
+  test('regtest opens the SP routes like the other networks', () {
+    for (final path in [
+      ...SpRoute.values.map((r) => r.path),
+      SpSetupRoute.spSetup.path,
+    ]) {
+      expect(redirect(path, environment: NetworkEnv.regtest), redirect(path));
+    }
+  });
 
   group('non-SP paths are always allowed', () {
     test('a wallet-home path is never redirected, even with the gate off', () {

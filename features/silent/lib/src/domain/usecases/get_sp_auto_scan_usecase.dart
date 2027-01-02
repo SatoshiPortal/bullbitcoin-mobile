@@ -1,7 +1,7 @@
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/domain/repositories/sp_auto_scan_repository.dart';
 
-/// Whether the wallet may resume scanning on its own.
+/// Whether scanning is on.
 ///
 /// [execute] is the synchronous read the UI and the in-flight checks use.
 /// [read] is for the sync tick, which can await: it loads the persisted choice
@@ -14,8 +14,10 @@ class GetSpAutoScanUsecase {
 
   bool execute() => _repository.isEnabledNow;
 
-  /// The persisted choice, or false when it cannot be read: an automatic scan
-  /// is never worth guessing about.
+  Stream<bool> watch() => _repository.changes;
+
+  /// The persisted choice, or false when it cannot be read: starting the
+  /// scanner is never worth guessing about.
   Future<bool> read() async {
     try {
       return switch (await _repository.warmUp()) {

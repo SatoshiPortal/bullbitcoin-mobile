@@ -8,6 +8,7 @@ import 'package:silent/src/domain/entities/sp_backend_defaults.dart';
 import 'package:silent/src/domain/entities/sp_coin.dart';
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/domain/entities/sp_notification.dart';
+import 'package:silent/src/domain/entities/sp_scan_status.dart';
 import 'package:silent/src/domain/entities/sp_payment.dart';
 import 'package:silent/src/domain/entities/sp_recipient.dart';
 import 'package:silent/src/domain/entities/sp_tx_draft.dart';
@@ -76,12 +77,12 @@ SilentWallet spWallet({
   Sats? totalUnifiedSat,
   bool isScanning = false,
   bool hasPendingScan = false,
-  bool isPendingScanPaused = false,
   int? lastScannedHeight,
 }) {
   final balance = SilentBalance(
     confirmedSat: confirmedSat ?? Sats.fromInt(10),
     totalUnifiedSat: totalUnifiedSat ?? Sats.fromInt(20),
+    spendableSat: totalUnifiedSat ?? Sats.fromInt(20),
   );
   // The exact regression suite also runs against the pre-provenance API.
   try {
@@ -91,7 +92,6 @@ SilentWallet spWallet({
       #balance: balance,
       #isScanning: isScanning,
       #hasPendingScan: hasPendingScan,
-      #isPendingScanPaused: isPendingScanPaused,
       #lastScannedHeight: lastScannedHeight,
     }) as SilentWallet;
   } on NoSuchMethodError {
@@ -106,7 +106,7 @@ SilentWallet spWallet({
 
 /// In-memory fake of [SpAccountRepository]. The repo-rule prefers fakes over
 /// mocks for a datasource/repository: this behaves like a set-up, non-revoked
-/// session and, crucially, counts every [scanOnce] call so a test can assert
+/// session and, crucially, counts every [startScan] call so a test can assert
 /// exactly when a scan is and is not triggered.
 ///
 /// Toggle [hasSessionValue] / [sentinel] to model a fresh, revoked, or
@@ -131,6 +131,7 @@ class FakeSpAccountRepository
              balance: SilentBalance(
                confirmedSat: Sats.zero,
                totalUnifiedSat: Sats.zero,
+               spendableSat: Sats.zero,
              ),
              isScanning: false,
            );
@@ -143,7 +144,7 @@ class FakeSpAccountRepository
 
   /// How many times the Rust scan was reached. Stays 0 unless the user
   /// explicitly triggers a scan.
-  int scanOnceCount = 0;
+  int startScanCount = 0;
 
   /// Start height of the most recent scan, so a test can assert where it began.
   int? lastScanStartHeight;
@@ -168,13 +169,51 @@ class FakeSpAccountRepository
   final _notifications = StreamController<SpNotification>.broadcast();
   final _updates = StreamController<SilentUpdate>.broadcast();
   final _notifLog = StreamController<SpNotifLogLine>.broadcast();
+  final _scanStatus = StreamController<SpScanStatus>.broadcast();
 
   void emitNotification(SpNotification n) => _notifications.add(n);
+
+  /// What the scanner reports doing; a new listener gets it first, as with the
+  /// live repository.
+  SpScanStatus scanStatusValue = SpScanStatus.idle;
+
+  void emitScanStatus(SpScanStatus status) {
+    scanStatusValue = status;
+    _scanStatus.add(status);
+  }
+
+  @override
+  SpScanStatus get scanStatusNow => scanStatusValue;
+
+  /// Follows the status, unless a test says otherwise: the live repository
+  /// also counts a scanner started for a retry, whose status still reads
+  /// retrying.
+  bool? isScannerRunningValue;
+
+  @override
+  bool get isScannerRunning =>
+      isScannerRunningValue ??
+      switch (scanStatusValue.activity) {
+        SpScanActivity.starting ||
+        SpScanActivity.scanning ||
+        SpScanActivity.watching => true,
+        SpScanActivity.idle ||
+        SpScanActivity.retrying ||
+        SpScanActivity.stopping => false,
+      };
+
+  @override
+  Stream<SpScanStatus> get scanStatus => Stream.multi((observer) {
+    final live = _scanStatus.stream.listen(observer.add);
+    observer.onCancel = live.cancel;
+    observer.add(scanStatusValue);
+  });
 
   Future<void> disposeStreams() async {
     await _notifications.close();
     await _updates.close();
     await _notifLog.close();
+    await _scanStatus.close();
   }
 
   @override
@@ -295,7 +334,7 @@ class FakeSpAccountRepository
   /// Admissions refused because the state moved on since they were decided.
   int automaticRefusals = 0;
 
-  /// Runs at the top of [scanOnce], before the admission check: models a
+  /// Runs at the top of [startScan], before the admission check: models a
   /// session recycle or a scan-state change landing between the caller's
   /// decision and its launch.
   void Function()? beforeScanOnce;
@@ -303,36 +342,61 @@ class FakeSpAccountRepository
   @override
   int get scanRevision => scanRevisionValue;
 
-  @override
-  bool canRetryAutomaticScan = false;
-
   void setScanSnapshot(SilentWallet wallet) => _wallet = wallet;
 
+  /// Whether the most recent start was one the app decided on its own (true)
+  /// or one the user asked for (false); null before any start.
+  bool? lastScanWasAutomatic;
+
+  /// How many times the scanner was told to stop because scanning was turned
+  /// off.
+  int stopScanCount = 0;
+
+  /// Starts the app asked for that only the user may ask for.
+  int unaskedRefusals = 0;
+
+  /// What the live repository is given to turn scanning off with.
+  Future<void> Function()? turnScanningOff;
+
   @override
-  Future<Result<void, SilentFailure>> scanOnce({
+  Future<Result<void, SilentFailure>> startScan({
     int? startHeight,
     SpAutomaticScanAdmission? automatic,
   }) async {
     beforeScanOnce?.call();
     // Same admission the live repository applies, so a test that moves the
     // state must see the scan refused rather than merely unrecorded.
-    if (automatic != null &&
-        (automatic.revision != scanRevisionValue ||
-            _wallet.isPendingScanPaused)) {
+    if (automatic != null && automatic.revision != scanRevisionValue) {
       automaticRefusals++;
       return const Ok<void, SilentFailure>(null);
     }
-    scanOnceCount++;
+    // The live repository turns scanning off rather than start, unasked, a
+    // wallet that was never scanned.
+    if (automatic != null &&
+        !_wallet.hasPendingScan &&
+        _wallet.lastScannedHeight == null) {
+      unaskedRefusals++;
+      await turnScanningOff?.call();
+      return const Ok<void, SilentFailure>(null);
+    }
+    startScanCount++;
     lastScanStartHeight = startHeight;
+    lastScanWasAutomatic = automatic != null;
+    // A scanner that was started shows as starting, as with the live one.
+    scanStatusValue = const SpScanStatus(activity: SpScanActivity.starting);
     return const Ok<void, SilentFailure>(null);
   }
 
   @override
-  Future<Result<void, SilentFailure>> stopScan() async => const Ok(null);
+  Future<Result<void, SilentFailure>> stopScan() async {
+    stopScanCount++;
+    scanStatusValue = SpScanStatus.idle;
+    return const Ok(null);
+  }
 
   @override
   Future<Result<void, SilentFailure>> clearScanState() async {
-    _wallet = _withWallet(hasPendingScan: false, isPendingScanPaused: false);
+    _wallet = _withWallet(hasPendingScan: false);
     return const Ok<void, SilentFailure>(null);
   }
 
@@ -350,19 +414,15 @@ class FakeSpAccountRepository
 
   // Keeps every field this helper does not override: a test that flips the
   // scanning flag must not silently drop the pending-scan marker.
-  SilentWallet _withWallet({
-    bool? isScanning,
-    bool? hasPendingScan,
-    bool? isPendingScanPaused,
-  }) => SilentWallet(
-    network: _wallet.network,
-    spAddress: _wallet.spAddress,
-    balance: _wallet.balance,
-    isScanning: isScanning ?? _wallet.isScanning,
-    hasPendingScan: hasPendingScan ?? _wallet.hasPendingScan,
-    isPendingScanPaused: isPendingScanPaused ?? _wallet.isPendingScanPaused,
-    lastScannedHeight: _wallet.lastScannedHeight,
-  );
+  SilentWallet _withWallet({bool? isScanning, bool? hasPendingScan}) =>
+      SilentWallet(
+        network: _wallet.network,
+        spAddress: _wallet.spAddress,
+        balance: _wallet.balance,
+        isScanning: isScanning ?? _wallet.isScanning,
+        hasPendingScan: hasPendingScan ?? _wallet.hasPendingScan,
+        lastScannedHeight: _wallet.lastScannedHeight,
+      );
 
   /// Model a scan already in flight, which owns the session.
   void setScanningForTest(bool isScanning) {
@@ -395,6 +455,25 @@ class FakeSpAccountRepository
 
   @override
   int? chainTip() => chainTipValue;
+
+  int stopFollowingCalls = 0;
+
+  @override
+  Future<void> stopFollowingWhenIdle() async {
+    stopFollowingCalls++;
+    scanStatusValue = SpScanStatus.idle;
+  }
+
+  /// Tip only the header store knows (bwk did not report it); a refresh reads
+  /// it into [chainTipValue].
+  int? storeTipValue;
+  int refreshChainTipCalls = 0;
+
+  @override
+  Future<void> refreshChainTip() async {
+    refreshChainTipCalls++;
+    if (storeTipValue case final tip?) chainTipValue = tip;
+  }
 
   @override
   Future<Result<int, SilentFailure>> currentBlockHeight() async {
@@ -443,6 +522,12 @@ class FakeSpBackendConfigRepository implements SpBackendConfigRepository {
 
   SpBackendConfig? _config;
 
+  /// The birthday kept beside the config.
+  int? birthday;
+
+  /// Model a birthday write that fails on disk.
+  bool birthdaySaveShouldFail = false;
+
   /// Model a corrupt stored config: callers fold this to "not configured".
   bool failFetch = false;
 
@@ -480,6 +565,25 @@ class FakeSpBackendConfigRepository implements SpBackendConfigRepository {
   @override
   Future<Result<void, SilentFailure>> delete() async {
     _config = null;
+    birthday = null;
+    return const Ok(null);
+  }
+
+  @override
+  Future<Result<int?, SilentFailure>> birthdayHeight() async {
+    if (readShouldFail) {
+      return const Err(SilentUnexpected('birthday read failed'));
+    }
+    return Ok(_config == null ? null : birthday);
+  }
+
+  @override
+  Future<Result<void, SilentFailure>> recordBirthdayHeight(int height) async {
+    if (birthdaySaveShouldFail) {
+      return const Err(SilentUnexpected('birthday save failed on disk'));
+    }
+    final known = birthday;
+    if (_config != null && (known == null || height < known)) birthday = height;
     return const Ok(null);
   }
 }
@@ -524,19 +628,40 @@ SilentPaymentKeychain spKeychain(FakeSecureStoragePlatform platform) {
 class FakeSpAutoScanRepository implements SpAutoScanRepository {
   bool? stored;
   bool _isEnabled = true;
+  final _changes = StreamController<bool>.broadcast();
+
+  /// Model a keystore write that fails; the choice still holds in memory.
+  bool saveShouldFail = false;
+
+  // As in the live store: an explicit off holds for the session, whatever the
+  // stored value reads back as.
+  bool _sessionOptOut = false;
 
   @override
   bool get isEnabledNow => _isEnabled;
 
   @override
+  Stream<bool> get changes => _changes.stream;
+
+  void _set(bool isEnabled) {
+    if (isEnabled == _isEnabled) return;
+    _isEnabled = isEnabled;
+    _changes.add(isEnabled);
+  }
+
+  @override
   Future<Result<void, SilentFailure>> warmUp() async {
-    _isEnabled = stored ?? true;
+    if (!_sessionOptOut) _set(stored ?? true);
     return const Ok(null);
   }
 
   @override
   Future<Result<void, SilentFailure>> save({required bool isEnabled}) async {
-    _isEnabled = isEnabled;
+    _sessionOptOut = !isEnabled;
+    _set(isEnabled);
+    if (saveShouldFail) {
+      return const Err(SilentUnexpected('Silent auto-scan write failed'));
+    }
     stored = isEnabled;
     return const Ok(null);
   }

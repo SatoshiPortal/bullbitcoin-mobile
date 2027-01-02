@@ -129,15 +129,30 @@ void main() {
     expect(connections.networks, [network]);
   });
 
-  test('regtest stays on Electrum even with a Mempool override', () async {
+  test('regtest stays on Electrum even with Mempool saved', () async {
+    preferredSource = FeeSource.mempool;
     expect(
-      await fees.estimate(BitcoinNetwork.regtest, source: FeeSource.mempool),
+      await fees.estimate(BitcoinNetwork.regtest),
       isA<Err<FeeOptions, FeesFailure>>(),
     );
     expect(connections.networks, [BitcoinNetwork.regtest]);
     expect(bases, isEmpty);
     verifyZeroInteractions(servers);
   });
+
+  test(
+    'a named Mempool source on regtest asks Mempool, not Electrum',
+    () async {
+      when(() => servers.activeBase(network: BitcoinNetwork.regtest))
+          .thenAnswer((_) async => Ok(Uri.parse('https://regtest.example')));
+      expect(
+        await fees.estimate(BitcoinNetwork.regtest, source: FeeSource.mempool),
+        isA<Ok<FeeOptions, FeesFailure>>(),
+      );
+      expect(bases, ['https://regtest.example']);
+      expect(connections.networks, isEmpty);
+    },
+  );
 
   test('Liquid uses its relay floor and signet is unavailable', () async {
     expect(

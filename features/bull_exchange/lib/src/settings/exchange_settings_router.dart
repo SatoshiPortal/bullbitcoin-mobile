@@ -103,8 +103,15 @@ class ExchangeSettingsRouter {
             NetworkEnv.testnet => Uri.parse(
               ExchangeDefaults.bbAccountSecurityTestUrl,
             ),
-            null || NetworkEnv.regtest || NetworkEnv.signet => null,
+            NetworkEnv.regtest =>
+              RegtestProfile.fromBuildEnvironment()?.exchange?.accounts.resolve(
+                'settings',
+              ),
+            null || NetworkEnv.signet => null,
           },
+          readRegtestLogin: config.networkOf(context) == NetworkEnv.regtest
+              ? () => exchange().readRegtestBasicAuth()
+              : null,
         ),
       ),
     ),

@@ -25,6 +25,8 @@ class _Account extends Mock implements _AccountReader {}
 class _Expire extends Mock implements ExpireExchangeSessionUsecase {}
 
 void main() {
+  setUpAll(() => registerFallbackValue(ExchangeEnvironment.mainnet));
+
   late _Access access;
   late _Account mainnet;
   late _Account testnet;
@@ -51,7 +53,7 @@ void main() {
     when(
       () => expire.execute(
         epoch: any(named: 'epoch'),
-        isTestnet: any(named: 'isTestnet'),
+        environment: any(named: 'environment'),
       ),
     ).thenAnswer((_) async => const Ok(null));
     usecase = GetExchangeAccountUsecase(
@@ -72,7 +74,9 @@ void main() {
       await usecase.execute(_testSession),
       isA<Err<UserSummary, ExchangeFailure>>(),
     );
-    verify(() => expire.execute(epoch: 1, isTestnet: false)).called(1);
+    verify(
+      () => expire.execute(epoch: 1, environment: ExchangeEnvironment.mainnet),
+    ).called(1);
   });
 
   test('old server rejection cannot expire a newer session', () async {
@@ -86,7 +90,7 @@ void main() {
     verifyNever(
       () => expire.execute(
         epoch: any(named: 'epoch'),
-        isTestnet: any(named: 'isTestnet'),
+        environment: any(named: 'environment'),
       ),
     );
   });
@@ -105,7 +109,7 @@ void main() {
       verifyNever(
         () => expire.execute(
           epoch: any(named: 'epoch'),
-          isTestnet: any(named: 'isTestnet'),
+          environment: any(named: 'environment'),
         ),
       );
     });
@@ -125,7 +129,7 @@ void main() {
       verifyNever(
         () => expire.execute(
           epoch: any(named: 'epoch'),
-          isTestnet: any(named: 'isTestnet'),
+          environment: any(named: 'environment'),
         ),
       );
     },
@@ -152,6 +156,8 @@ void main() {
     await usecase.execute(session);
     verify(testnet.getAccount).called(1);
     verifyZeroInteractions(mainnet);
-    verify(() => expire.execute(epoch: 1, isTestnet: true)).called(1);
+    verify(
+      () => expire.execute(epoch: 1, environment: ExchangeEnvironment.testnet),
+    ).called(1);
   });
 }

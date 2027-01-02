@@ -132,6 +132,45 @@ void main() {
     expect(find.text('Silent Payments'), findsNothing);
   });
 
+  testWidgets('a refused regtest login says where to enter it', (tester) async {
+    registerFallbackValue(const AllServicesStatus());
+    registerFallbackValue((AllServicesStatus _) {});
+    final check = _StatusCheck();
+    when(
+      () => check.execute(
+        initialStatus: any(named: 'initialStatus'),
+        onUpdate: any(named: 'onUpdate'),
+      ),
+    ).thenAnswer(
+      (_) async => const Ok(
+        AllServicesStatus(
+          pricer: ServiceStatusInfo(status: ServiceStatus.loginRefused),
+        ),
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: networkTestLocalizationsDelegates,
+        theme: networkTestTheme(),
+        home: ServiceStatusView(status: buildNetworkStatus(() => check)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Wrong or missing regtest login. '
+        'Enter it in Settings > Danger Zone > Regtest credentials.',
+      ),
+      findsOneWidget,
+    );
+    final prices = tester
+        .widgetList<ServiceStatusRow>(find.byType(ServiceStatusRow))
+        .singleWhere((row) => row.label == 'Exchange rates');
+    expect(prices.status, 'Offline');
+  });
+
   testWidgets('a localized refresh action checks service status again', (
     tester,
   ) async {

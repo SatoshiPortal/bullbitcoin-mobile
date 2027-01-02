@@ -125,6 +125,9 @@ class UpdateSpBackendConfigUsecase {
           return result;
         } finally {
           _account.endTeardown();
+          // The session opened inside the bracket, where a sync tick is turned
+          // away. Nothing else says that the bracket has ended.
+          _account.notifySetupChanged();
         }
     }
   }

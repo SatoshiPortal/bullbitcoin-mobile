@@ -63,7 +63,7 @@ SellOrder sellOrder({
   createdAt: DateTime.utc(2026, 11, 24, 10),
   bitcoinAddress: 'bc1qdeposit',
   bip21URI: bip21URI,
-  isTestnet: false,
+  environment: ExchangeEnvironment.mainnet,
 ) as SellOrder;
 
 final sellBankRecipient = recipientFixture(

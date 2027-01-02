@@ -67,6 +67,19 @@ class _MockSetExchangeTestnetBasicAuthUsecase extends Mock
 class _MockLoadExchangeTestnetBasicAuthUsecase extends Mock
     implements LoadExchangeTestnetBasicAuthUsecase {}
 
+class _MockSetRegtestBasicAuthUsecase extends Mock
+    implements SetRegtestBasicAuthUsecase {}
+
+class _MockLoadRegtestBasicAuthUsecase extends Mock
+    implements LoadRegtestBasicAuthUsecase {}
+
+LoadRegtestBasicAuthUsecase _loadRegtestBasicAuth() {
+  final usecase = _MockLoadRegtestBasicAuthUsecase();
+  when(usecase.execute)
+      .thenAnswer((_) async => const Ok((username: null, password: null)));
+  return usecase;
+}
+
 LoadExchangeTestnetBasicAuthUsecase _loadBasicAuth() {
   final usecase = _MockLoadExchangeTestnetBasicAuthUsecase();
   when(usecase.execute)
@@ -141,6 +154,8 @@ void main() {
       setScreenCaptureProtectionUsecase:
           _MockSetScreenCaptureProtectionUsecase(),
       loadExchangeTestnetBasicAuthUsecase: _loadBasicAuth(),
+      loadRegtestBasicAuthUsecase: _loadRegtestBasicAuth(),
+      setRegtestBasicAuthUsecase: _MockSetRegtestBasicAuthUsecase(),
       setShowPaymentAnimationsUsecase: _MockSetShowPaymentAnimationsUsecase(),
       setExchangeTestnetBasicAuthUsecase:
           _MockSetExchangeTestnetBasicAuthUsecase(),

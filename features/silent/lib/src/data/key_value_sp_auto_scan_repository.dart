@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:secrets/secrets.dart';
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/domain/repositories/sp_auto_scan_repository.dart';
@@ -14,11 +16,21 @@ class KeyValueSpAutoScanRepository implements SpAutoScanRepository {
   bool _sessionOptOut = false;
   int _writeRevision = 0;
   Future<void> _pendingWrite = Future.value();
+  final StreamController<bool> _changes = StreamController<bool>.broadcast();
 
   KeyValueSpAutoScanRepository({required this._storage});
 
   @override
   bool get isEnabledNow => _isEnabled;
+
+  @override
+  Stream<bool> get changes => _changes.stream;
+
+  void _set(bool isEnabled) {
+    if (isEnabled == _isEnabled) return;
+    _isEnabled = isEnabled;
+    _changes.add(isEnabled);
+  }
 
   @override
   Future<Result<void, SilentFailure>> warmUp() async {
@@ -30,7 +42,7 @@ class KeyValueSpAutoScanRepository implements SpAutoScanRepository {
         return const Err(SilentUnexpected('Silent auto-scan read failed'));
       case Ok(value: final stored):
         if (revision == _writeRevision) {
-          _isEnabled = stored == null || stored.isEmpty || stored == 'true';
+          _set(stored == null || stored.isEmpty || stored == 'true');
         }
         return const Ok(null);
     }
@@ -40,7 +52,7 @@ class KeyValueSpAutoScanRepository implements SpAutoScanRepository {
   Future<Result<void, SilentFailure>> save({required bool isEnabled}) {
     _writeRevision++;
     _sessionOptOut = !isEnabled;
-    _isEnabled = isEnabled;
+    _set(isEnabled);
     final write = _pendingWrite.then((_) async {
       return (await _storage.writeAutoScan(
         '$isEnabled',

@@ -156,4 +156,36 @@ void main() {
       expect(() => allowedRelays(vinteumUri, servers: [vinteum]), refuses);
     });
   });
+
+  group('a regtest with its own relay', () {
+    final directory = Uri.parse('https://payjoin.regtest.bull-wallet.com');
+    final relay = Uri.parse(
+      'https://payjoin-relay.regtest.bull-wallet.com:8041',
+    );
+
+    test('uses it for its own directory', () {
+      expect(
+        allowedRelays(
+          uriWith('$directory/abc'),
+          servers: [directory],
+          relay: relay,
+        ),
+        [relay],
+      );
+    });
+
+    test('refuses every other directory', () {
+      for (final pj in [
+        '$bull/abc',
+        'https://payjoin.regtest.bull-wallet.com:8443/abc',
+        'http://payjoin.regtest.bull-wallet.com/abc',
+      ]) {
+        expect(
+          () => allowedRelays(uriWith(pj), servers: [directory], relay: relay),
+          refuses,
+          reason: pj,
+        );
+      }
+    });
+  });
 }

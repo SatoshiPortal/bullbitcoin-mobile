@@ -56,6 +56,12 @@ final class BbxHttpFailure extends BbxFailure {
   String toString() => 'BbxHttpFailure(status: $status)';
 }
 
+/// The HTTP authentication in front of the server refused the login sent, or
+/// got none. The API key was not judged, so the session is still valid.
+final class BbxServerLoginFailure extends BbxFailure {
+  const BbxServerLoginFailure({StackTrace? origin}) : super(origin);
+}
+
 /// The server returned a JSON-RPC error.
 ///
 /// [code] is the JSON-RPC code. [message] is the server's text, which can

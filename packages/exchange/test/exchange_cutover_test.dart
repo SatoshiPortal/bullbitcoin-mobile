@@ -104,8 +104,14 @@ void main() {
       Err() => fail('the admitted store must open'),
     };
     // Records are kept verbatim: the store never reinterprets them.
-    expect(await storage.readApiKeyRecord(isTestnet: false), _mainnetRecord);
-    expect(await storage.readApiKeyRecord(isTestnet: true), _testnetRecord);
+    expect(
+      await storage.readApiKeyRecord(environment: ExchangeEnvironment.mainnet),
+      _mainnetRecord,
+    );
+    expect(
+      await storage.readApiKeyRecord(environment: ExchangeEnvironment.testnet),
+      _testnetRecord,
+    );
     final basicAuth = await storage.readBasicAuth();
     expect(basicAuth.username, 'legacy-user');
     expect(basicAuth.password, 'legacy-password');
@@ -379,8 +385,18 @@ void main() {
           Ok(:final value) => value,
           Err() => fail('the admitted store must open'),
         };
-        expect(await storage.readApiKeyRecord(isTestnet: false), isNull);
-        expect(await storage.readApiKeyRecord(isTestnet: true), isNull);
+        expect(
+          await storage.readApiKeyRecord(
+            environment: ExchangeEnvironment.mainnet,
+          ),
+          isNull,
+        );
+        expect(
+          await storage.readApiKeyRecord(
+            environment: ExchangeEnvironment.testnet,
+          ),
+          isNull,
+        );
         expect(await storage.readBasicAuth(), (username: null, password: null));
         await storage.close();
       } finally {
@@ -451,8 +467,18 @@ void main() {
           final basicAuth = await storage.readBasicAuth();
           expect(basicAuth.username, 'written-user', reason: 'launch $launch');
           expect(basicAuth.password, 'written-password');
-          expect(await storage.readApiKeyRecord(isTestnet: false), isNull);
-          expect(await storage.readApiKeyRecord(isTestnet: true), isNull);
+          expect(
+            await storage.readApiKeyRecord(
+              environment: ExchangeEnvironment.mainnet,
+            ),
+            isNull,
+          );
+          expect(
+            await storage.readApiKeyRecord(
+              environment: ExchangeEnvironment.testnet,
+            ),
+            isNull,
+          );
           await storage.close();
         } finally {
           await admission.close();
@@ -484,7 +510,12 @@ void main() {
         Ok(:final value) => value,
         Err() => fail('the admitted store must open'),
       };
-      expect(await storage.readApiKeyRecord(isTestnet: false), isNull);
+      expect(
+        await storage.readApiKeyRecord(
+          environment: ExchangeEnvironment.mainnet,
+        ),
+        isNull,
+      );
       await storage.close();
     } finally {
       await admission.close();

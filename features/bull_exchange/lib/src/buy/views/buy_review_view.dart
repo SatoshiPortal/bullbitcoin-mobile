@@ -77,12 +77,8 @@ class BuyReviewView extends StatelessWidget {
               : context.loc.exchangeDcaAddressLabelBitcoin,
           address,
           rail == BtcNetwork.liquid
-              ? (order.isTestnet
-                    ? LiquidNetwork.testnet
-                    : LiquidNetwork.mainnet)
-              : (order.isTestnet
-                    ? BitcoinNetwork.testnet
-                    : BitcoinNetwork.mainnet),
+              ? order.environment.liquid
+              : order.environment.bitcoin,
         ),
     ],
     status: status,

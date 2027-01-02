@@ -276,7 +276,7 @@ void main() {
     final sheet = tester.widget<BullValueSheet>(find.byType(BullValueSheet));
     expect(sheet.value, incomingPayment.txid);
   });
-  for (final network in [null, BitcoinNetwork.regtest, BitcoinNetwork.signet]) {
+  for (final network in [null, BitcoinNetwork.signet]) {
     testWidgets('unknown or unsupported $network has no explorer', (
       tester,
     ) async {
@@ -294,7 +294,11 @@ void main() {
       expect(find.text('View in explorer'), findsNothing);
     });
   }
-  for (final network in [BitcoinNetwork.mainnet, BitcoinNetwork.testnet]) {
+  for (final network in [
+    BitcoinNetwork.mainnet,
+    BitcoinNetwork.testnet,
+    BitcoinNetwork.regtest,
+  ]) {
     testWidgets('copy and explorer keep the captured payment $network', (
       tester,
     ) async {

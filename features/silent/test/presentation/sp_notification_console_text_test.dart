@@ -44,6 +44,13 @@ void main() {
         'HeaderCheckpointMismatch',
       );
       expect(const SpElectrumConnected().consoleText, 'ElectrumConnected');
+      expect(
+        const SpValidationFailed(
+          SpValidationFailureKind.spOutput,
+          'abcdef:1',
+        ).consoleText,
+        'ValidationFailed spOutput abcdef:1',
+      );
     });
 
     test('electrum tx shows kind, txid, amount and height', () {

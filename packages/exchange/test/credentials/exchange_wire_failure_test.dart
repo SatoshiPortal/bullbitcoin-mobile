@@ -134,7 +134,10 @@ void main() {
       ).client(),
     );
     expect(
-      await repository.checkSinpe(phoneNumber: 'synthetic', isTestnet: true),
+      await repository.checkSinpe(
+        phoneNumber: 'synthetic',
+        environment: ExchangeEnvironment.testnet,
+      ),
       isA<Err<String, RecipientsFailure>>().having(
         (r) => r.failure,
         'failure',

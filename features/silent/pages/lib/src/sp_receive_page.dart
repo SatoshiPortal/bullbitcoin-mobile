@@ -81,7 +81,7 @@ class _SpReceivePageState extends State<SpReceivePage> {
           child: Text(
             widget.isAutoScanEnabled
                 ? loc.silentScanAutoScanOn
-                : loc.silentReceiveManualScanRequired,
+                : loc.silentScanOff,
             style: context.bullType.caption.copyWith(
               color: context.bull.textMuted,
             ),

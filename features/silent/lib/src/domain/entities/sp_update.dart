@@ -22,9 +22,7 @@ class SilentSetupChanged extends SilentUpdate {
   const SilentSetupChanged();
 }
 
-/// The chain tip became known, or moved. Observers that decide something from
-/// the tip (the scan policy) must re-evaluate: at app start a sync tick usually
-/// runs before the header store has reported any tip at all.
+/// The chain tip became known, or moved.
 class SilentChainTipChanged extends SilentUpdate {
   final int tip;
 

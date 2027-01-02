@@ -20,10 +20,20 @@ class PrepareSpPaymentForSendUsecase {
         ),
       );
     }
-    return (await _silent.preparePayment(
+    final prepared = await _silent.preparePayment(
       recipients: recipients,
       feerateSatVb: _feerateSatVb(fee),
-    )).mapErr(
+    );
+    // Read off the draft, which also holds the amount a MAX send ends up with.
+    // Nodes refuse such a payment, so it must not reach the broadcast.
+    if (prepared case Ok(value: final draft)
+        when draft.outputs.any(
+          (output) =>
+              output.amountSat.value < BigInt.from(output.address.dustLimitSat),
+        )) {
+      return const Err(SendAmountBelowDustFailure());
+    }
+    return prepared.mapErr(
       (failure) =>
           failure.toSendFailure() ??
           SendTransactionBuildFailure(failure.logMessage),

@@ -30,6 +30,39 @@ void main() {
     verifyZeroInteractions(sp);
   });
 
+  for (final (amount, refused) in [(329, true), (330, false)]) {
+    test('a $amount sat silent payment is refused: $refused', () async {
+      final sp = _Sp();
+      final recipient = SilentRecipientSp(
+        address: SilentAddress('sp1qexample'),
+        amountSat: Sats.fromInt(amount),
+        isMax: false,
+      );
+      when(
+        () => sp.preparePayment(
+          recipients: [recipient],
+          feerateSatVb: BigInt.one,
+        ),
+      ).thenAnswer(
+        (_) async => Ok(
+          SilentTxDraft(
+            id: 'draft',
+            inputs: const [],
+            outputs: [recipient],
+            feeSat: Sats.fromInt(150),
+            changeSat: Sats.zero,
+          ),
+        ),
+      );
+      final result = await PrepareSpPaymentForSendUsecase(sp)
+          .execute(recipients: [recipient], fee: null);
+      expect(
+        result.fold((_) => null, (failure) => failure),
+        refused ? isA<SendAmountBelowDustFailure>() : isNull,
+      );
+    });
+  }
+
   for (final fee in [
     null,
     const NetworkFee.relativeSatPerKwu(1),

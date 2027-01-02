@@ -3,8 +3,10 @@ import 'package:exchange/src/data/bbx_api_order_mapper.dart';
 import 'package:bbx_api/bbx_api_testing.dart';
 import 'package:test/test.dart';
 
-Order _parse(Map<String, dynamic> json) =>
-    orderFromBbxApi(orderSummaryForTesting(json), isTestnet: true);
+Order _parse(Map<String, dynamic> json) => orderFromBbxApi(
+  orderSummaryForTesting(json),
+  environment: ExchangeEnvironment.testnet,
+);
 
 /// The exchange reports a payjoin on an order through two fields: `bip21URI`,
 /// the customer endpoint, and `payjoinDetails`, whose `txid` names the

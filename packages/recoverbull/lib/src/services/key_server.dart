@@ -27,7 +27,12 @@ class KeyServer {
   static const defaultMaxSnapshotBytes = 32 * 1024 * 1024;
 
   // constructor
-  KeyServer({required this.address, required this.client}) {
+  /// Sent as the `Authorization` header of every request, for a server behind
+  /// HTTP authentication. Redirects are then refused, so it reaches no other
+  /// server.
+  final String? authorization;
+
+  KeyServer({required this.address, required this.client, this.authorization}) {
     _validateAddress(address);
   }
 
@@ -438,11 +443,21 @@ class KeyServer {
       }
       request.headers.contentType = ContentType.json;
       request.headers.add('Host', address.host);
+      if (authorization case final value?) {
+        request.followRedirects = false;
+        request.headers.set(HttpHeaders.authorizationHeader, value);
+      }
       headers?.forEach((name, value) => request.headers.add(name, value));
 
       if (body != null) request.write(body);
 
       final response = await request.close();
+      // The key server's own 401 judges a backup password and names no scheme.
+      if (response.statusCode == HttpStatus.unauthorized &&
+          response.headers.value(HttpHeaders.wwwAuthenticateHeader) != null) {
+        await response.drain<void>();
+        throw KeyServerAuthorizationException();
+      }
       return response;
     } catch (e) {
       rethrow;

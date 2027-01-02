@@ -10,6 +10,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
 import 'package:silent/localizations.dart';
 import 'package:silent/src/domain/entities/sp_notification.dart';
+import 'package:silent/src/domain/entities/sp_scan_status.dart';
 import 'package:silent/src/domain/entities/sp_wallet_data.dart';
 import 'package:silent/src/domain/silent_failure.dart';
 import 'package:silent/src/sp_router.dart';
@@ -28,7 +29,7 @@ void main() {
         .thenAnswer((_) => notifications.stream);
     when(() => harness.loadUsecase.execute()).thenAnswer(
       (_) async => Ok<SpWalletData, SilentFailure>(
-        spWalletData(isScanning: true, lastScannedHeight: 894800),
+        spWalletData(lastScannedHeight: 894800),
       ),
     );
     final cubit = harness.build();
@@ -66,7 +67,15 @@ void main() {
         supportedLocales: SilentLocalizations.supportedLocales,
       ),
     );
-    notifications.add(const SpScanStarted(894800, 895300));
+    harness.scan(
+      const SpScanStatus(
+        activity: SpScanActivity.scanning,
+        phase: SpScanPhase.receive,
+        from: 894800,
+        to: 895300,
+        current: 894800,
+      ),
+    );
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 

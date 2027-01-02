@@ -37,7 +37,7 @@ Order _order() => Order.buy(
   payinStatus: OrderPayinStatus.completed,
   payoutStatus: OrderPayoutStatus.completed,
   createdAt: DateTime.utc(2026, 8, 19),
-  isTestnet: false,
+  environment: ExchangeEnvironment.mainnet,
 );
 
 void main() {

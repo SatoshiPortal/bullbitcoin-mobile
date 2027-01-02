@@ -185,6 +185,8 @@ void main() {
   });
 
   test('local regtest history reports exchange is not offered', () async {
+    NetworkCapabilities.regtestExchange = false;
+    addTearDown(() => NetworkCapabilities.regtestExchange = null);
     when(settingsRepository.fetch).thenAnswer(
       (_) async => const Ok(
         SettingsEntity(
@@ -207,6 +209,8 @@ void main() {
   test(
     'regtest history keeps wallet swaps without reading Exchange order swaps',
     () async {
+      NetworkCapabilities.regtestExchange = false;
+      addTearDown(() => NetworkCapabilities.regtestExchange = null);
       when(settingsRepository.fetch).thenAnswer(
         (_) async => Ok(
           const SettingsEntity(
@@ -254,7 +258,7 @@ void main() {
       expect(rows.map((row) => row.orderSwap?.localId), everyElement(isNull));
       expect(rows.single.walletTransaction, walletTx);
       expect(rows.single.swap, same(swap));
-      expect(rows.single.supportsPublicExplorer, false);
+      expect(rows.single.supportsPublicExplorer, true);
       expect(exchangeOrdersRequests, isEmpty);
       verifyZeroInteractions(mainnetOrderRepository);
       verifyZeroInteractions(testnetOrderRepository);
@@ -1268,7 +1272,7 @@ Order _buyOrder({
   payjoinDetails: payjoinTxid == null
       ? null
       : OrderPayjoinDetails(txid: payjoinTxid),
-  isTestnet: false,
+  environment: ExchangeEnvironment.mainnet,
 );
 
 OrderSwapRecord _receiveOrderSwap({
@@ -1313,7 +1317,7 @@ Order _sellOrder(String txId, {double payinAmount = 0}) => Order.sell(
   payoutStatus: OrderPayoutStatus.completed,
   createdAt: DateTime.utc(2026),
   bitcoinTransactionId: txId,
-  isTestnet: false,
+  environment: ExchangeEnvironment.mainnet,
 );
 
 OrderSwapRecord _chainOrderSwap() => OrderSwapRecord(

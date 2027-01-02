@@ -30,7 +30,7 @@ final _order = Order.sell(
   confirmationDeadline: DateTime.now().add(const Duration(hours: 1)),
   createdAt: DateTime.utc(2026, 11, 24),
   bitcoinAddress: 'tb1q',
-  isTestnet: true,
+  environment: ExchangeEnvironment.testnet,
 ) as SellOrder;
 
 const _target = OnchainDeposit('tb1q');

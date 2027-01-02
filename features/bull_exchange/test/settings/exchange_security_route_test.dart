@@ -11,9 +11,9 @@ import 'package:primitives/primitives.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 void main() {
-  // Mainnet and Testnet load the web settings: the app's settings navigation
+  // The other networks load the web settings: the app's settings navigation
   // test covers their addresses with a fake web view.
-  for (final network in [null, NetworkEnv.regtest, NetworkEnv.signet]) {
+  for (final network in [null, NetworkEnv.signet]) {
     testWidgets('security opens no web page for $network', (tester) async {
       final exchange = exchangeForTesting();
       final routes = ExchangeSettingsRouter.routes(

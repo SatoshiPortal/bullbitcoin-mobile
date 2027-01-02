@@ -8,25 +8,33 @@ import 'package:primitives/primitives.dart';
 import '../bbx_api_test_http.dart';
 
 void main() {
-  for (final isTestnet in [false, true]) {
+  for (final environment in [
+    ExchangeEnvironment.mainnet,
+    ExchangeEnvironment.testnet,
+  ]) {
+    final isTestnet = environment == ExchangeEnvironment.testnet;
+    final other = isTestnet
+        ? ExchangeEnvironment.mainnet
+        : ExchangeEnvironment.testnet;
     test('updates Interac details on testnet=$isTestnet only', () async {
       final http = FakeBbxHttp(error: DioExceptionType.connectionError);
-      final exchange = testExchange(http, isTestnet: isTestnet);
+      final exchange = testExchange(http, environment: environment);
       addTearDown(exchange.close);
 
-      Future<Result<void, RecipientsFailure>> update(bool testnet) =>
-          exchange.recipients.updateInteracSecurityDetails(
-            recipientId: 'recipient-1',
-            email: 'person@example.invalid',
-            securityQuestion: 'Favourite city?',
-            securityAnswer: 'Montreal',
-            isTestnet: testnet,
-          );
+      Future<Result<void, RecipientsFailure>> update(
+        ExchangeEnvironment environment,
+      ) => exchange.recipients.updateInteracSecurityDetails(
+        recipientId: 'recipient-1',
+        email: 'person@example.invalid',
+        securityQuestion: 'Favourite city?',
+        securityAnswer: 'Montreal',
+        environment: environment,
+      );
 
-      expect(await update(!isTestnet), isA<Err<void, RecipientsFailure>>());
+      expect(await update(other), isA<Err<void, RecipientsFailure>>());
       expect(http.requests, isEmpty);
 
-      switch (await update(isTestnet)) {
+      switch (await update(environment)) {
         case Ok():
           fail('a failed transport must not be reported as an update');
         case Err(:final failure):
@@ -54,7 +62,7 @@ void main() {
         email: 'person@example.invalid',
         securityQuestion: null,
         securityAnswer: null,
-        isTestnet: false,
+        environment: ExchangeEnvironment.mainnet,
       ),
       isA<Err<void, RecipientsFailure>>().having(
         (result) => result.failure,
@@ -86,7 +94,7 @@ void main() {
       email: 'person@example.invalid',
       securityQuestion: null,
       securityAnswer: null,
-      isTestnet: false,
+      environment: ExchangeEnvironment.mainnet,
     );
 
     expect(

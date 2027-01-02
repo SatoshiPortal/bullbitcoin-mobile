@@ -75,9 +75,7 @@ class DetectBitcoinStringUsecase {
         final pj = uri.queryParameters['pj'];
         final pjos = uri.queryParameters['pjos'];
         if ((pj != null &&
-                !PayjoinRegtestProfile.allowsLogicalEndpoint(
-                  Uri.parse(pj).removeFragment(),
-                )) ||
+                !_isRegtestPayjoin(Uri.parse(pj).removeFragment())) ||
             (pjos != null && (pj == null || (pjos != '0' && pjos != '1')))) {
           throw const FormatException('Unsupported Payjoin endpoint');
         }
@@ -142,5 +140,17 @@ class DetectBitcoinStringUsecase {
       }
     }
     return request;
+  }
+
+  /// Whether [endpoint] is on a Payjoin directory this build uses on regtest.
+  static bool _isRegtestPayjoin(Uri endpoint) {
+    if (PayjoinRegtestProfile.allowsLogicalEndpoint(endpoint)) return true;
+    final directory =
+        primitives.RegtestProfile.fromBuildEnvironment()?.payjoin?.directory;
+    return directory != null &&
+        endpoint.scheme == directory.scheme &&
+        endpoint.host == directory.host &&
+        endpoint.port == directory.port &&
+        endpoint.userInfo.isEmpty;
   }
 }

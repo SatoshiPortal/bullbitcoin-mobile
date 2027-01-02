@@ -28,7 +28,7 @@ Order _order({
   payoutStatus: OrderPayoutStatus.notStarted,
   createdAt: createdAt ?? _sentAt,
   bitcoinAddress: 'tb1qbuy',
-  isTestnet: true,
+  environment: ExchangeEnvironment.testnet,
 );
 
 Order _created({

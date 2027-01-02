@@ -1,6 +1,8 @@
 import 'package:silent/src/domain/usecases/create_sp_wallet_usecase.dart';
 import 'package:silent/src/domain/usecases/recreate_sp_wallet_usecase.dart';
 import 'package:silent/src/domain/usecases/scan_sp_wallet_usecase.dart';
+import 'package:silent/src/domain/usecases/set_sp_auto_scan_usecase.dart';
+import 'package:silent/src/domain/usecases/stop_sp_scan_usecase.dart';
 import 'package:silent/src/domain/sp_session_guard.dart';
 
 import 'dart:async';
@@ -223,16 +225,13 @@ void main() {
     },
   );
 
-  test(
-    'storage failure and unsupported active network close availability',
-    () async {
-      config.readShouldFail = true;
-      expect(await admit(allowUnconfigured: true), isFalse);
-      config.readShouldFail = false;
-      active = Environment.regtest;
-      expect(await admit(allowUnconfigured: true), isFalse);
-    },
-  );
+  test('a storage failure closes availability and regtest does not', () async {
+    config.readShouldFail = true;
+    expect(await admit(allowUnconfigured: true), isFalse);
+    config.readShouldFail = false;
+    active = Environment.regtest;
+    expect(await admit(allowUnconfigured: true), isTrue);
+  });
 
   test(
     'captured config does not authorize another config on the same network',
@@ -333,9 +332,14 @@ void main() {
         repository: account,
         files: account,
         configRepository: config,
-        scanSpWalletUsecase: ScanSpWalletUsecase(
-          getSpFeatureGateUsecase: gate,
-          repository: account,
+        setSpAutoScanUsecase: SetSpAutoScanUsecase(
+          repository: FakeSpAutoScanRepository(),
+          scanSpWalletUsecase: ScanSpWalletUsecase(
+            getSpFeatureGateUsecase: gate,
+            repository: account,
+            configRepository: config,
+          ),
+          stopSpScanUsecase: StopSpScanUsecase(repository: account),
         ),
       );
       final result = await create.execute(

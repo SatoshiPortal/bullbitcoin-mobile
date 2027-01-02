@@ -9,6 +9,7 @@ export 'src/domain/pricer_failure.dart'
     show
         PricerFailure,
         PricerNetworkFailure,
+        PricerServerLoginFailure,
         PricerUnsupportedNetworkFailure,
         PricerRateLimitedFailure,
         PricerUnexpectedFailure;

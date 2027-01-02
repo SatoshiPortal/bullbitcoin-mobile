@@ -34,9 +34,7 @@ class WatchVirtualIbanUsecase {
     final ExchangeEnvironment environment;
     switch (await _getRecipientsEnvironmentUsecase.execute()) {
       case Ok(:final value):
-        environment = value.requireHistoricalTestnet()
-            ? ExchangeEnvironment.testnet
-            : ExchangeEnvironment.mainnet;
+        environment = exchangeEnvironmentOf(value);
       case Err(:final failure):
         yield Err(failure);
         return;

@@ -20,6 +20,7 @@ use bwk::{
     bwk_electrum::{
         checkpoint::Checkpoint,
         coin_store, header_store, notification,
+        tx_store::Inclusion,
         url::{parse_electrum_url, ElectrumScheme},
     },
     persist::config_store::{ConfigStore, FileConfigStore},
@@ -27,13 +28,14 @@ use bwk::{
 use bwk_sp::account::config::Config as SpConfig;
 use bwk_sp::account::recipient::{SpRecipientAddress, TxBuilderSpExt};
 use bwk_sp::account::{self as sp_account, Account as SpAccountInner};
-use bwk_sp::receiver::RecipientAddress;
+use bwk_sp::receiver::{OutputSpendStatus, RecipientAddress};
 use bwk_sp::scan::{state::ScanState, ScanRuntimeConfig, DEFAULT_FETCH_CONCURRENCY_FACTOR};
 
 use crate::api::types::{
     CoinSource, HeaderProgressPhase, RecipientView, SpBalanceView, SpCoinView, SpError,
     SpHeaderCheckpoint, SpNetwork, SpNotification, SpPaymentDirection, SpPaymentStatus,
-    SpPaymentView, SpRecipientAddressKind, TxSimulation, UnifiedCoinStatus, UnifiedCoinView,
+    SpPaymentView, SpRecipientAddressKind, SpValidationFailureKind, TxSimulation,
+    UnifiedCoinStatus, UnifiedCoinView,
 };
 use crate::frb_generated::StreamSink;
 
@@ -45,13 +47,6 @@ use crate::frb_generated::StreamSink;
 // has an inherent `add()`, so the trait is not imported there.
 #[cfg(feature = "bull_sdk")]
 use crate::frb_generated::SpStreamSinkExt as _;
-
-// Prevent anyone from enabling continuous-scan mode across the FRB boundary.
-#[cfg(feature = "continuous-scan")]
-compile_error!(
-    "ScanMode::Continuous is intentionally not exposed across FRB. \
-     Removing this guard requires a deliberate design change."
-);
 
 // First mainnet block served by BlindBit's Silent Payments filters.
 const MAINNET_SCAN_MINIMUM: u32 = 709_656;
@@ -124,7 +119,7 @@ pub struct SpAccount {
     shutdown: Arc<AtomicBool>,
     notif_handle: Mutex<Option<JoinHandle<()>>>,
 
-    // Cancel signal for an in-flight `scan_once`. This is a clone of the
+    // Cancel signal for the scanner. This is a clone of the
     // bwk_sp::Account's internal `scanner_stop`. Flipping it to `true`
     // causes spdk-core's `process_blocks` to bail at the next per-block
     // checkpoint, releasing the inner mutex without us ever needing to
@@ -777,24 +772,23 @@ impl SpAccount {
     /// Arc may outlive the Dart-side handle for a finalizer cycle, leaking
     /// an open sqlite connection in the meantime.
     ///
-    /// If a `scan_once` is in flight when `dispose()` is called, the
-    /// scan still holds the inner mutex via `&mut self`. Flipping
-    /// `scan_cancel` causes spdk-core's `process_blocks` to bail at the
-    /// next per-block checkpoint, the scan returns, and the inner Account
-    /// becomes free to drop. Without this signal, the next
-    /// `SpAccount::load` would open `account.sqlite` while the previous
-    /// scan was still writing — the exact double-handle race we are
-    /// trying to prevent.
+    /// If the scanner is running when `dispose()` is called, flipping
+    /// `scan_cancel` asks it to stop: a pass in flight notices at its next
+    /// block, a scanner that waits within its two-second sleep. The scanner
+    /// runs on bwk's own thread and does not hold the inner mutex, so
+    /// `dispose()` does not wait for it to end. [release] does: dropping the
+    /// account joins the scanner thread before the sqlite handle closes, so
+    /// the next `SpAccount::load` does not open `account.sqlite` while the
+    /// previous scanner is still writing.
     ///
-    /// Not `#[frb(sync)]`: dispose() now waits for an in-flight
-    /// scan to release the lock, which can take up to ~30 seconds (the
-    /// `update_time` checkpoint cadence in spdk-core's `process_blocks`)
-    /// in the worst case. Running that on the Dart UI isolate would freeze
-    /// the UI. FRB dispatches `async` methods on a worker isolate.
+    /// Not `#[frb(sync)]`: `dispose()` waits up to five seconds for a call
+    /// that holds the inner mutex, and joins the notification thread.
+    /// Running that on the Dart UI isolate would freeze the UI. FRB
+    /// dispatches `async` methods on a worker isolate.
     ///
     /// Return contract: returns `Ok(())` when the inner mutex
     /// became reacquirable within the bounded budget (i.e. the previous
-    /// holder of the lock — a scan, a long `unified_history`/
+    /// holder of the lock — a long `unified_history`/
     /// `unified_coins`, an `prepare_psbt`/`finalize_psbt`/`sign_psbt`
     /// invocation — actually released it). Returns `Err("dispose timed
     /// out: inner lock still held; retry or restart")` when the budget
@@ -810,37 +804,27 @@ impl SpAccount {
     /// subsequent dispose() call observes a clean state. Only the
     /// inner-lock contract is violated.
     pub async fn dispose(&self) -> Result<(), SpError> {
-        // 1. Signal any in-flight scan to bail at the next block checkpoint.
-        //    This must happen BEFORE we attempt to take the inner mutex —
-        //    the scan call frame holds the mutex via `&mut self`, so we
-        //    cannot acquire it until the scan returns.
+        // 1. Ask the scanner to stop. It runs on bwk's own thread and ends
+        //    at its next block, or within its two-second sleep when it
+        //    waits. Nothing here waits for it: dropping the account in
+        //    `release` joins that thread.
         self.scan_cancel.store(true, Ordering::Relaxed);
 
         // 2. Flip the notification-thread shutdown flag.
         self.shutdown.store(true, Ordering::Release);
 
-        // 3. Wait for the inner mutex to be free (i.e. the scan has
-        //    bailed). We don't actually need to hold it — we just need to
+        // 3. Wait for the inner mutex to be free: a call that holds it
+        //    (`prepare_psbt`, `finalize_psbt`, `sign_psbt`,
+        //    `unified_history`, `unified_coins`) is still using the
+        //    account. We don't actually need to hold it — we just need to
         //    confirm it is reacquirable so the next `SpAccount::load`
         //    won't race the sqlite handle.
         //
-        //    Bounded poll: spdk-core's `process_blocks` checks the cancel
-        //    flag before every block, plus has a 30-second `update_time`
-        //    persistence cycle. A 5-second budget covers the common case
-        //    (per-block check fires within ms) without making the worst
-        //    case (a long blindbit RPC blocking inside `process_block`)
-        //    hang the UI indefinitely.
-        //
-        //    If we exceed the budget we surface that to the caller
-        //    as an `Err` so `WalletBloc._onRefreshSpWallet` declines to
-        //    open `account.sqlite` while the previous handle is still
-        //    writing. `scan_once`'s per-block checkpoint observes our
-        //    cancel flag, but the other lock-holding methods
-        //    (`prepare_psbt`, `finalize_psbt`, `sign_psbt`,
-        //    `unified_history`, `unified_coins`) run to completion with
-        //    no cancellation hook today — see follow-up Change C in the
-        //    R6 report. The caller can retry the refresh once the
-        //    in-flight method finishes.
+        //    Those calls run to completion, with no cancellation hook, so
+        //    the wait is bounded at five seconds. Past that we surface an
+        //    `Err`, so the caller declines to open `account.sqlite` while
+        //    the previous handle is still in use, and can retry once the
+        //    in-flight call has finished.
         let deadline = std::time::Instant::now() + Duration::from_secs(5);
         let mut lock_freed = false;
         while std::time::Instant::now() < deadline {
@@ -890,7 +874,7 @@ impl SpAccount {
 
     #[frb(sync)]
     pub fn confirmed_balance(&self) -> Result<u64, String> {
-        Ok(lock_inner(&self.inner)?.balance())
+        Ok(lock_inner(&self.inner)?.spendable_coins().confirmed_balance)
     }
 
     #[frb(sync)]
@@ -920,24 +904,23 @@ impl SpAccount {
             .map_err(|e| e.to_string())
     }
 
-    /// Starts a one-shot scan. The Dart ScanSpWalletUsecase accepts manual starts
-    /// and foreground starts admitted by its wallet sync policy.
+    /// Starts the scanner. It scans up to the tip, then keeps asking the
+    /// Blindbit server for new blocks and scans each one as it arrives, until
+    /// `stop_scan` or a failure ends it. `start_height` applies to the first
+    /// pass only (`None` resumes from the last scanned position).
     ///
-    /// The Rust bridge dispatches this off the Dart UI isolate. BWK owns the
-    /// scanner worker and publishes progress and terminal notifications.
+    /// Returns as soon as bwk has spawned its scanner thread. The thread
+    /// reports through the notification stream: `ScanStarting`, then for every
+    /// pass `ScanStarted` .. `ScanCompleted`, and `ScanWaiting` whenever it has
+    /// caught up with the server. A failure (`ScanFailed`) ends the scanner; it
+    /// does not restart by itself.
     ///
-    /// Cancellation: `stop_scan` flips `self.scan_cancel` (a clone of the
-    /// bwk_sp::Account's internal `scanner_stop`), which causes the scan
-    /// to bail at the next per-block checkpoint inside spdk-core's
-    /// `process_blocks`. bwk_sp resets the cancel flag at the start of
-    /// every OneShot run, so a stale `true` from a previous cancel does
-    /// not affect subsequent scans.
-    pub fn scan_once(&self, start_height: Option<u32>) -> Result<(), SpError> {
-        // Explicitly clear the cancel flag here too, even though bwk_sp's
-        // scan_oneshot resets it: this guards against the edge case where
-        // a previous `dispose()` flipped the flag and a brand-new
-        // SpAccount is being scanned. Cheap relaxed store.
-        self.scan_cancel.store(false, Ordering::Relaxed);
+    /// This is the only way a scan starts. The app runs the scanner while
+    /// scanning is on and the app is in front, and stops it in the background:
+    /// a scanner that waits still asks the server every two seconds.
+    pub fn scan_continuous(&self, start_height: Option<u32>) -> Result<(), SpError> {
+        // The cancel flag is not cleared here: bwk clears it once it accepts
+        // the start, so a refused start leaves a pending stop in place.
         let mut g = lock_inner(&self.inner)?;
         // A legacy account may have a persisted birthday below the filter
         // range. Retain native resume behavior for cursors already in range.
@@ -950,7 +933,7 @@ impl SpAccount {
             },
             (None, height) => height,
         };
-        g.start_scan(sp_account::ScanMode::OneShot, start_height)
+        g.start_scan(sp_account::ScanMode::Continuous, start_height)
             .map_err(|e| match e {
                 // Preserved as a variant: callers skip a redundant start
                 // instead of matching on the message.
@@ -961,18 +944,11 @@ impl SpAccount {
             })
     }
 
-    /// Cooperatively cancel an in-flight `scan_once`. Returns immediately
-    /// without touching the inner mutex (which the scan call still holds
-    /// via `&mut self` for its full duration); spdk-core's `process_blocks`
-    /// observes `scan_cancel` between blocks and returns `Ok(())` after
-    /// persisting state. The scan handler then emits `ScanStopped` with the
-    /// persisted frontiers and the cubit's `_onNotification` transitions out
-    /// of `isScanning`.
-    ///
-    /// Was `#[frb(sync)]`: that meant Dart's Stop button ran on the
-    /// UI isolate and blocked waiting for the inner mutex held by the
-    /// scan, freezing the UI for the rest of the scan. The new
-    /// signature is async + non-locking; the Stop button never deadlocks.
+    /// Ask the scanner to stop. Returns at once, without taking the inner
+    /// mutex: it flips bwk's cancel flag (`Account::cancel_flag`). A pass in
+    /// flight notices at its next block, a scanner that waits within its
+    /// two-second sleep; either way the scanner persists its state and reports
+    /// `ScanStopped`.
     ///
     /// Idempotent: re-flipping an already-`true` flag is a no-op.
     pub async fn stop_scan(&self) -> Result<(), String> {
@@ -993,6 +969,17 @@ impl SpAccount {
                 label: None,
             })
             .collect())
+    }
+
+    /// Height of the newest header the header store holds, `None` before it
+    /// holds one or without a header scanner. A local read, unlike
+    /// [`Self::block_height`]: bwk reports this tip only while it catches up
+    /// two or more blocks, so the app reads it. Not sync: a listener restart
+    /// holds the account lock across a blocking connect.
+    pub fn header_tip(&self) -> Result<Option<u32>, String> {
+        Ok(lock_inner(&self.inner)?
+            .header_store()
+            .and_then(|store| store.tip()))
     }
 
     #[frb(sync)]
@@ -1041,7 +1028,7 @@ impl SpAccount {
     /// getter.
     ///
     /// Store-only / pure-descriptor: it never contacts Electrum or Blindbit,
-    /// so it does not violate the no-chain-query-outside-`scan_once` invariant.
+    /// so it does not violate the no-chain-query-outside-the-scanner invariant.
     ///
     /// New SP wallets only register a taproot sub-account. Legacy wallets that
     /// were persisted with both a segwit and a taproot sub-account keep both
@@ -1058,17 +1045,49 @@ impl SpAccount {
     #[frb(sync)]
     pub fn unified_balance(&self) -> Result<SpBalanceView, String> {
         let inner = lock_inner(&self.inner)?;
+        let balances = inner.balances();
+        let total =
+            balances.confirmed_balance + balances.unverified_balance + balances.unconfirmed_balance;
         Ok(SpBalanceView {
-            confirmed_sat: inner.all_spendable_coins().confirmed_balance.to_sat(),
-            total_unified_sat: inner.total_balance(),
+            confirmed_sat: balances.confirmed_balance.to_sat(),
+            total_unified_sat: total.to_sat(),
+            spendable_sat: inner.spendable_balance().to_sat(),
             last_scanned_height: inner.last_scanned_height(),
         })
     }
 
     /// Aggregated coins across SP + all sub-accounts, each tagged with its source.
     pub fn unified_coins(&self) -> Result<Vec<UnifiedCoinView>, String> {
-        let coins = lock_inner(&self.inner)?.all_coins();
-        Ok(coins.into_values().map(unified_coin_view).collect())
+        let inner = lock_inner(&self.inner)?;
+        // bwk's unified coin holds no proof state, so it is read from the
+        // stores: the coin itself for a silent payment one, the transaction
+        // that created it for a sub-account one.
+        let sp_coins = inner.coins();
+        let sub_account_txs: std::collections::BTreeMap<_, _> = inner
+            .scanners()
+            .flat_map(|scanner| scanner.tx_history())
+            .map(|tx| (tx.txid(), tx.inclusion().clone()))
+            .collect();
+        Ok(inner
+            .all_coins()
+            .into_values()
+            .map(|coin| {
+                let (spent, inclusion) = match sp_coins.get(&coin.outpoint) {
+                    Some(entry) => (
+                        !matches!(entry.status(), OutputSpendStatus::Unspent),
+                        entry.inclusion().clone(),
+                    ),
+                    None => (
+                        !coin.spendable,
+                        sub_account_txs
+                            .get(&coin.outpoint.txid)
+                            .cloned()
+                            .unwrap_or(Inclusion::Unconfirmed),
+                    ),
+                };
+                unified_coin_view(coin, spent, &inclusion)
+            })
+            .collect())
     }
 
     /// Aggregated payment history across SP + all sub-accounts.
@@ -1383,11 +1402,9 @@ impl Drop for SpAccount {
         // sink lock if it would deadlock the runtime; instead we open-code
         // the minimum-needed shutdown.
         //
-        // Also flip the scan-cancel flag so an in-flight `scan_once`
-        // bails promptly. Without this, dropping an `SpAccount` while a
-        // scan is in progress leaves the bwk_sp::Account pinned through
-        // the scan's `&mut self` call frame, holding the sqlite handle
-        // open past the FRB-side drop.
+        // Also flip the scan-cancel flag, so a running scanner starts
+        // winding down now: dropping the inner Account joins bwk's
+        // scanner thread before the sqlite handle closes.
         self.scan_cancel.store(true, Ordering::Relaxed);
         self.shutdown.store(true, Ordering::Release);
         if let Some(h) = self.notif_handle.get_mut().ok().and_then(|s| s.take()) {
@@ -1412,11 +1429,17 @@ fn coin_source(origin: notification::CoinOrigin) -> CoinSource {
     }
 }
 
-fn unified_coin_view(coin: sp_account::unified::UnifiedCoin) -> UnifiedCoinView {
-    let status = match (coin.spendable, coin.height) {
-        (false, _) => UnifiedCoinStatus::Spent,
-        (true, None) => UnifiedCoinStatus::Unconfirmed,
-        (true, Some(_)) => UnifiedCoinStatus::Unspent,
+fn unified_coin_view(
+    coin: sp_account::unified::UnifiedCoin,
+    spent: bool,
+    inclusion: &Inclusion,
+) -> UnifiedCoinView {
+    let status = match (spent, inclusion) {
+        (true, _) => UnifiedCoinStatus::Spent,
+        (false, Inclusion::Unconfirmed) => UnifiedCoinStatus::Unconfirmed,
+        (false, Inclusion::ConfirmedUnverified { .. }) => UnifiedCoinStatus::ConfirmedUnverified,
+        (false, Inclusion::Verified { .. }) => UnifiedCoinStatus::Unspent,
+        (false, Inclusion::VerifyFailed { .. }) => UnifiedCoinStatus::VerifyFailed,
     };
     UnifiedCoinView {
         source: coin_source(coin.origin),
@@ -1458,9 +1481,8 @@ fn map_notification(
         notification::Notification::ValidationFailed(
             notification::ValidationFailure::HeaderStore(header_store::InvalidCause::Checkpoint),
         ) => vec![SpNotification::HeaderCheckpointMismatch],
-        notification::Notification::ValidationFailed(e) => {
-            log::warn!("SpAccount::map_notification: validation failed: {e:?}");
-            vec![]
+        notification::Notification::ValidationFailed(failure) => {
+            validation_failed(failure).into_iter().collect()
         }
         notification::Notification::AddressTipChanged => {
             log::trace!("SpAccount::map_notification: AddressTipChanged");
@@ -1531,6 +1553,36 @@ fn map_header_progress(event: header_store::HeaderProgressEvent) -> SpNotificati
     }
 }
 
+fn validation_failed(failure: notification::ValidationFailure) -> Option<SpNotification> {
+    use notification::ValidationFailure;
+    let (kind, subject) = match failure {
+        ValidationFailure::MerkleProof { txid, .. } => {
+            (SpValidationFailureKind::MerkleProof, txid.to_string())
+        }
+        ValidationFailure::SpOutput(outpoint) => {
+            (SpValidationFailureKind::SpOutput, outpoint.to_string())
+        }
+        ValidationFailure::SpSpend(outpoint) => {
+            (SpValidationFailureKind::SpSpend, outpoint.to_string())
+        }
+        ValidationFailure::HeaderStore(cause) => {
+            log::warn!("SpAccount::map_notification: header validation failed: {cause:?}");
+            return None;
+        }
+    };
+    Some(SpNotification::ValidationFailed { kind, subject })
+}
+
+fn scan_failed(message: String) -> SpNotification {
+    // bwk reports a scan failure as text only. Compared against the text of
+    // its own error, so a reworded message cannot be mistaken for another.
+    let no_validated_header = message == bwk_sp::receiver::error::Error::NoHeader.to_string();
+    SpNotification::ScanFailed {
+        message,
+        no_validated_header,
+    }
+}
+
 fn electrum_tx(
     origin: notification::CoinOrigin,
     outpoint: bitcoin::OutPoint,
@@ -1550,22 +1602,17 @@ fn map_sp_notification(
     inner: &Arc<Mutex<SpAccountInner>>,
 ) -> Option<SpNotification> {
     match sp {
-        notification::SpNotification::StartingScan => {
-            log::trace!("SpAccount: StartingScan (skipped)");
-            None
-        }
+        notification::SpNotification::StartingScan => Some(SpNotification::ScanStarting),
         notification::SpNotification::ScanStarted { start, end } => {
             Some(SpNotification::ScanStarted {
                 from: start,
                 to: end,
             })
         }
-        notification::SpNotification::FailStartScanning { message } => {
-            Some(SpNotification::ScanFailed { message })
-        }
-        notification::SpNotification::FailScan { message } => {
-            Some(SpNotification::ScanFailed { message })
-        }
+        notification::SpNotification::FailStartScanning { message } => Some(scan_failed(message)),
+        notification::SpNotification::FailScan { message } => Some(scan_failed(message)),
+        // bwk sends it from `Account::stop_scan`, which this crate does not
+        // call: `stop_scan` here flips the cancel flag instead.
         notification::SpNotification::StoppingScan => {
             log::trace!("SpAccount: StoppingScan (skipped)");
             None
@@ -1606,12 +1653,12 @@ fn map_sp_notification(
         notification::SpNotification::FailBroadcast { message } => {
             Some(SpNotification::BroadcastFailed { message })
         }
-        notification::SpNotification::WaitingForBlocks { .. } => {
-            log::trace!("SpAccount: WaitingForBlocks (continuous-mode, skipped)");
-            None
+        notification::SpNotification::WaitingForBlocks { tip_height } => {
+            Some(SpNotification::ScanWaiting { tip_height })
         }
+        // The pass it announces reports itself with `ScanStarted` right after.
         notification::SpNotification::NewBlocksDetected { .. } => {
-            log::trace!("SpAccount: NewBlocksDetected (continuous-mode, skipped)");
+            log::trace!("SpAccount: NewBlocksDetected (skipped)");
             None
         }
         notification::SpNotification::Reorg { fork_height } => {
@@ -1633,6 +1680,7 @@ fn map_sp_notification(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bitcoin::hashes::Hash as _;
     use bitcoin::secp256k1::{PublicKey, Secp256k1, SecretKey};
     use std::{
         io::{BufRead, BufReader, ErrorKind, Write},
@@ -2063,6 +2111,7 @@ mod tests {
         let bal = acc.unified_balance().unwrap();
         assert_eq!(bal.confirmed_sat, 0);
         assert_eq!(bal.total_unified_sat, 0);
+        assert_eq!(bal.spendable_sat, 0);
         assert!(bal.last_scanned_height.is_none());
 
         assert!(acc.unified_coins().unwrap().is_empty());
@@ -2229,49 +2278,123 @@ mod tests {
         notification::CoinOrigin::SubAccount { index: 0, kind }
     }
 
+    fn verified() -> Inclusion {
+        Inclusion::Verified {
+            height: 100,
+            block_hash: BlockHash::from_byte_array([0; 32]),
+        }
+    }
+
     #[test]
     fn unified_coin_view_maps_origin() {
-        let sp = unified_coin_view(unified_coin(notification::CoinOrigin::Sp, Some(100), true));
+        let view =
+            |origin| unified_coin_view(unified_coin(origin, Some(100), true), false, &verified());
+        let sp = view(notification::CoinOrigin::Sp);
         assert!(matches!(sp.source, CoinSource::Sp));
         assert_eq!(sp.amount_sat, 1_000);
         assert_eq!(sp.height, Some(100));
 
-        let segwit = unified_coin_view(unified_coin(
-            sub_account(notification::SubAccountKind::Segwit),
-            Some(100),
-            true,
-        ));
+        let segwit = view(sub_account(notification::SubAccountKind::Segwit));
         assert!(matches!(segwit.source, CoinSource::Segwit));
 
-        let taproot = unified_coin_view(unified_coin(
-            sub_account(notification::SubAccountKind::Taproot),
-            Some(100),
-            true,
-        ));
+        let taproot = view(sub_account(notification::SubAccountKind::Taproot));
         assert!(matches!(taproot.source, CoinSource::Taproot));
 
-        let other = unified_coin_view(unified_coin(
-            sub_account(notification::SubAccountKind::Other),
-            Some(100),
-            true,
-        ));
+        let other = view(sub_account(notification::SubAccountKind::Other));
         assert!(matches!(other.source, CoinSource::Other));
     }
 
     #[test]
     fn unified_coin_view_maps_status() {
-        let status = |height, spendable| {
-            unified_coin_view(unified_coin(
-                notification::CoinOrigin::Sp,
-                height,
-                spendable,
-            ))
+        let block_hash = BlockHash::from_byte_array([0; 32]);
+        let unverified = Inclusion::ConfirmedUnverified {
+            height: 100,
+            block_hash,
+        };
+        let failed = Inclusion::VerifyFailed {
+            height: 100,
+            block_hash,
+        };
+        let status = |spent, inclusion: &Inclusion| {
+            unified_coin_view(
+                unified_coin(notification::CoinOrigin::Sp, inclusion.height(), !spent),
+                spent,
+                inclusion,
+            )
             .status
         };
-        assert_eq!(status(Some(100), true), UnifiedCoinStatus::Unspent);
-        assert_eq!(status(None, true), UnifiedCoinStatus::Unconfirmed);
-        assert_eq!(status(Some(100), false), UnifiedCoinStatus::Spent);
-        assert_eq!(status(None, false), UnifiedCoinStatus::Spent);
+        assert_eq!(status(false, &verified()), UnifiedCoinStatus::Unspent);
+        assert_eq!(
+            status(false, &Inclusion::Unconfirmed),
+            UnifiedCoinStatus::Unconfirmed
+        );
+        // Reported in a block is not proven in it.
+        assert_eq!(
+            status(false, &unverified),
+            UnifiedCoinStatus::ConfirmedUnverified
+        );
+        // A refused coin is not a spent one.
+        assert_eq!(status(false, &failed), UnifiedCoinStatus::VerifyFailed);
+        for inclusion in [&verified(), &Inclusion::Unconfirmed, &unverified, &failed] {
+            assert_eq!(status(true, inclusion), UnifiedCoinStatus::Spent);
+        }
+    }
+
+    #[test]
+    fn scan_failed_names_a_missing_header() {
+        let no_header = bwk_sp::receiver::error::Error::NoHeader.to_string();
+        assert!(matches!(
+            scan_failed(no_header),
+            SpNotification::ScanFailed {
+                no_validated_header: true,
+                ..
+            }
+        ));
+        assert!(matches!(
+            scan_failed("HTTP GET failed: http status: 500".to_string()),
+            SpNotification::ScanFailed {
+                no_validated_header: false,
+                ..
+            }
+        ));
+    }
+
+    #[test]
+    fn refused_reports_reach_the_app() {
+        let (_dir, acc) = test_account("sp_refused_reports");
+        let outpoint = bitcoin::OutPoint::null();
+        let txid = outpoint.txid;
+        let cases = [
+            (
+                notification::ValidationFailure::MerkleProof { txid, height: 100 },
+                SpValidationFailureKind::MerkleProof,
+                txid.to_string(),
+            ),
+            (
+                notification::ValidationFailure::SpOutput(outpoint),
+                SpValidationFailureKind::SpOutput,
+                outpoint.to_string(),
+            ),
+            (
+                notification::ValidationFailure::SpSpend(outpoint),
+                SpValidationFailureKind::SpSpend,
+                outpoint.to_string(),
+            ),
+        ];
+        for (failure, expected_kind, expected_subject) in cases {
+            let mapped = map_notification(
+                notification::Notification::ValidationFailed(failure),
+                &acc.inner,
+            );
+            assert!(
+                matches!(
+                    mapped.as_slice(),
+                    [SpNotification::ValidationFailed { kind, subject }]
+                        if *kind == expected_kind && *subject == expected_subject
+                ),
+                "got {mapped:?}"
+            );
+        }
     }
 
     fn test_account(name: &str) -> (tempfile::TempDir, SpAccount) {
@@ -2445,6 +2568,58 @@ mod tests {
                 last_scanned: Some(200),
                 last_spend: None,
             })
+        ));
+    }
+
+    #[test]
+    fn a_refused_start_keeps_a_pending_stop() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let (_dir, account) = test_account("pending-stop");
+        account
+            .set_blindbit_url(format!("http://{}", listener.local_addr().unwrap()))
+            .unwrap();
+        account.scan_continuous(None).unwrap();
+
+        // Keep /info pending so the same worker is alive for both requests.
+        listener.set_nonblocking(true).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(5);
+        let socket = loop {
+            match listener.accept() {
+                Ok((socket, _)) => break socket,
+                Err(e) if e.kind() == ErrorKind::WouldBlock && Instant::now() < deadline => {
+                    std::thread::sleep(Duration::from_millis(5));
+                }
+                Err(e) => panic!("missing local /info request: {e}"),
+            }
+        };
+        futures_lite_block_on(account.stop_scan()).unwrap();
+        assert!(account.scan_cancel.load(Ordering::Relaxed));
+        let next = account.scan_continuous(None);
+        let still_cancelled = account.scan_cancel.load(Ordering::Relaxed);
+        futures_lite_block_on(account.stop_scan()).unwrap();
+        drop(socket);
+        drop(listener);
+        assert!(matches!(next, Err(SpError::ScannerAlreadyRunning)));
+        assert!(
+            still_cancelled,
+            "a refused start cleared the first scanner's stop"
+        );
+    }
+
+    #[test]
+    fn scanner_start_and_caught_up_are_forwarded() {
+        let (_dir, acc) = test_account("scan-starting-waiting");
+
+        let starting = map_sp_notification(notification::SpNotification::StartingScan, &acc.inner);
+        assert!(matches!(starting, Some(SpNotification::ScanStarting)));
+
+        let waiting = map_sp_notification(
+            notification::SpNotification::WaitingForBlocks { tip_height: 321 },
+            &acc.inner,
+        );
+        assert!(matches!(
+            waiting,
+            Some(SpNotification::ScanWaiting { tip_height: 321 })
         ));
     }
 

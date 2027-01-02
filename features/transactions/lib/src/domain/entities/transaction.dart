@@ -48,14 +48,10 @@ sealed class Transaction with _$Transaction {
     final exchange = order;
     if (exchange != null) {
       if (exchange.isBitcoin) {
-        return exchange.isTestnet
-            ? primitives.BitcoinNetwork.testnet
-            : primitives.BitcoinNetwork.mainnet;
+        return exchange.environment.bitcoin;
       }
       if (exchange.isLiquid) {
-        return exchange.isTestnet
-            ? primitives.LiquidNetwork.testnet
-            : primitives.LiquidNetwork.mainnet;
+        return exchange.environment.liquid;
       }
     }
     return null;

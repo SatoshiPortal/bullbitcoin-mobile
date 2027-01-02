@@ -2020,7 +2020,7 @@ Order _buyOrder({String? bitcoinTransactionId, String? payjoinTxId}) =>
       payjoinDetails: payjoinTxId == null
           ? null
           : OrderPayjoinDetails(txid: payjoinTxId),
-      isTestnet: false,
+      environment: ExchangeEnvironment.mainnet,
     );
 
 OrderSwapRecord _receiveOrderSwap() {

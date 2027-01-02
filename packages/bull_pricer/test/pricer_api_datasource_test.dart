@@ -17,6 +17,8 @@ final _getRateAnswer = element({
   'createdAt': '2026-10-22T16:31:08.709Z',
 });
 
+Future<String?> _login() async => 'Basic login';
+
 void main() {
   late FakePriceApi api;
   const datasource = PricerApiDatasource();
@@ -40,6 +42,28 @@ void main() {
       expect(request.params, {'fromCurrency': 'BTC', 'toCurrency': 'CAD'});
       expect(request.apiKey, isNull);
     });
+  });
+
+  group('regtest', () {
+    test('asks its own server, with the regtest login', () async {
+      const regtest = PricerApiDatasource(readRegtestLogin: _login);
+
+      await regtest.indexPrice(BitcoinNetwork.regtest, SupportedCurrency.cad);
+
+      final request = api.requests.single;
+      expect(request.host, 'api.regtest.bull-wallet.com');
+      expect(request.authorization, 'Basic login');
+    });
+
+    for (final network in [BitcoinNetwork.mainnet, BitcoinNetwork.testnet]) {
+      test('its login never goes to ${network.name}', () async {
+        const regtest = PricerApiDatasource(readRegtestLogin: _login);
+
+        await regtest.indexPrice(network, SupportedCurrency.cad);
+
+        expect(api.requests.single.authorization, isNull);
+      });
+    }
   });
 
   group('price history', () {
@@ -124,13 +148,10 @@ void main() {
     });
 
     test('a network without a price service is never asked', () async {
-      for (final network in [BitcoinNetwork.signet, BitcoinNetwork.regtest]) {
-        await expectLater(
-          datasource.indexPrice(network, SupportedCurrency.cad),
-          throwsA(isA<PricerUnsupportedNetworkException>()),
-          reason: network.name,
-        );
-      }
+      await expectLater(
+        datasource.indexPrice(BitcoinNetwork.signet, SupportedCurrency.cad),
+        throwsA(isA<PricerUnsupportedNetworkException>()),
+      );
       expect(api.requests, isEmpty);
     });
   });

@@ -29,6 +29,12 @@ abstract class SpConfig {
   /// networks that mine on demand.
   static const int minutesPerBlock = 10;
 
+  /// Where the wallet's keys sit under the seed: the BIP352 account, written
+  /// like the key origin of a descriptor. The account is always 0, the only
+  /// one the wallet library is asked to open.
+  static String keyOrigin(Fingerprint seed, BitcoinNetwork network) =>
+      '[${seed.hex}/352h/${network == BitcoinNetwork.mainnet ? 0 : 1}h/0h]';
+
   /// How long to wait for the broadcast notification. Long enough for a slow
   /// electrum round trip, short enough that the send screen is not stuck for
   /// good when the notification never arrives.

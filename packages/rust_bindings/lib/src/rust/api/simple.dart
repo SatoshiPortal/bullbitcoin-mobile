@@ -55,8 +55,10 @@ sealed class SpNotification with _$SpNotification {
   const factory SpNotification.scanCompleted() = SpNotification_ScanCompleted;
   const factory SpNotification.scanStopped({int? lastScanned, int? lastSpend}) =
       SpNotification_ScanStopped;
-  const factory SpNotification.scanFailed({required String message}) =
-      SpNotification_ScanFailed;
+  const factory SpNotification.scanFailed({
+    required String message,
+    required bool noValidatedHeader,
+  }) = SpNotification_ScanFailed;
   const factory SpNotification.newOutput({
     required String outpoint,
     required BigInt amountSat,
@@ -103,6 +105,13 @@ sealed class SpNotification with _$SpNotification {
       SpNotification_HeaderCheckpointMismatch;
   const factory SpNotification.electrumConnected() =
       SpNotification_ElectrumConnected;
+  const factory SpNotification.validationFailed({
+    required SpValidationFailureKind kind,
+    required String subject,
+  }) = SpNotification_ValidationFailed;
+  const factory SpNotification.scanStarting() = SpNotification_ScanStarting;
+  const factory SpNotification.scanWaiting({required int tipHeight}) =
+      SpNotification_ScanWaiting;
 }
 
 @freezed

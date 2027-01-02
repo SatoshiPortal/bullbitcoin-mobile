@@ -10,7 +10,7 @@ final class PricerNetworkFailure extends PricerFailure {
   const PricerNetworkFailure([super.logMessage]);
 }
 
-/// The price service only exists for mainnet and testnet.
+/// This network has no price service.
 final class PricerUnsupportedNetworkFailure extends PricerFailure {
   const PricerUnsupportedNetworkFailure([super.logMessage]);
 }
@@ -18,6 +18,11 @@ final class PricerUnsupportedNetworkFailure extends PricerFailure {
 /// The price service refused the request because too many were sent.
 final class PricerRateLimitedFailure extends PricerFailure {
   const PricerRateLimitedFailure([super.logMessage]);
+}
+
+/// The price service refused the request for a wrong or missing login.
+final class PricerServerLoginFailure extends PricerFailure {
+  const PricerServerLoginFailure([super.logMessage]);
 }
 
 /// The price service answered with something that is not a usable price.

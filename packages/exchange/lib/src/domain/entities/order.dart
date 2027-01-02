@@ -1,6 +1,8 @@
 import 'package:primitives/primitives.dart' show ConvertAmount;
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import '../exchange_environment.dart';
+
 part 'order.freezed.dart';
 
 enum FiatCurrency {
@@ -322,7 +324,7 @@ sealed class Order with _$Order {
     double? unbatchedBuyOnchainFees,
     String? bip21URI,
     OrderPayjoinDetails? payjoinDetails,
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) = BuyOrder;
 
   const factory Order.sell({
@@ -368,7 +370,7 @@ sealed class Order with _$Order {
     DateTime? lightningVoucherExpiresAt,
     String? bip21URI,
     OrderPayjoinDetails? payjoinDetails,
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
     String? claveDeRastreo,
     String? cepLink,
   }) = SellOrder;
@@ -414,7 +416,7 @@ sealed class Order with _$Order {
     String? indexRateCurrency,
     String? bip21URI,
     OrderPayjoinDetails? payjoinDetails,
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
     String? referenceNumber,
     String? originName,
     String? originCedula,
@@ -450,7 +452,7 @@ sealed class Order with _$Order {
     DateTime? completedAt,
     DateTime? sentAt,
     PayinAmountChanged? payinAmountChanged,
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) = FundingOrder;
 
   const factory Order.withdraw({
@@ -482,7 +484,7 @@ sealed class Order with _$Order {
     String? paymentDescription,
     DateTime? completedAt,
     DateTime? sentAt,
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
     String? claveDeRastreo,
     String? cepLink,
   }) = WithdrawOrder;
@@ -528,7 +530,7 @@ sealed class Order with _$Order {
     double? indexRateAmount,
     String? indexRateCurrency,
     DateTime? lightningVoucherExpiresAt,
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) = RewardOrder;
 
   const factory Order.refund({
@@ -560,7 +562,7 @@ sealed class Order with _$Order {
     String? paymentDescription,
     DateTime? completedAt,
     DateTime? sentAt,
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) = RefundOrder;
 
   const factory Order.balanceAdjustment({
@@ -590,7 +592,7 @@ sealed class Order with _$Order {
     String? paymentDescription,
     DateTime? completedAt,
     DateTime? sentAt,
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) = BalanceAdjustmentOrder;
 
   /// Order types that have no dedicated flow in the app: ones we know of but
@@ -622,7 +624,7 @@ sealed class Order with _$Order {
     String? paymentDescription,
     DateTime? completedAt,
     DateTime? sentAt,
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
   }) = GenericOrder;
 
   bool get isPayinCompleted => payinStatus == OrderPayinStatus.completed;

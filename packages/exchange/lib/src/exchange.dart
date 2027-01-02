@@ -114,7 +114,10 @@ typedef ExchangeChatOperations = ({
 });
 
 typedef ExchangeNotificationBindings = ({
-  Future<Result<String?, Failure>> Function({required bool isTestnet}) readKey,
+  Future<Result<String?, Failure>> Function({
+    required ExchangeEnvironment environment,
+  })
+  readKey,
 });
 
 typedef ExchangeNotificationOperations = ({
@@ -125,7 +128,7 @@ typedef ExchangeNotificationOperations = ({
   Future<void> Function() close,
 });
 
-typedef ExchangeWebAuthEndpoints = ({Uri mainnet, Uri testnet});
+typedef ExchangeWebAuthEndpoints = ({Uri mainnet, Uri testnet, Uri? regtest});
 
 enum _CompletionCheck { none, read, write }
 
@@ -168,6 +171,7 @@ final class Exchange {
   final Preferences? _sessionPreferences;
   final ExchangeWebAuthEndpoints? _webAuthEndpoints;
   final ExchangeBasicAuthStore? _basicAuth;
+  final ExchangeBasicAuthStore? _regtestBasicAuth;
   final ExchangeRecipients recipients;
 
   /// One financial write at a time per account, shared by every flow.
@@ -196,6 +200,7 @@ final class Exchange {
     this._sessionPreferences,
     this._webAuthEndpoints,
     this._basicAuth,
+    this._regtestBasicAuth,
     this.writeGate,
   );
 
@@ -206,30 +211,37 @@ final class Exchange {
   static Exchange open({
     required Uri mainnetEndpoint,
     required Uri testnetEndpoint,
+    Uri? regtestEndpoint,
     required ExchangeSessionReader readSession,
     ExchangeNotificationBindings? notifications,
     Uri? paymentReturnUrl,
+    Uri? regtestPaymentReturnUrl,
     ExchangeKycSetup? kyc,
     ExchangeAccessLifecycle? access,
     ExchangeCredentialStorage? credentialStorage,
     Preferences? sessionPreferences,
     ExchangeWebAuthEndpoints? webAuthEndpoints,
     ExchangeBasicAuthStore? basicAuth,
+    ExchangeBasicAuthStore? regtestBasicAuth,
   }) => _open(
     mainnetEndpoint: mainnetEndpoint,
     testnetEndpoint: testnetEndpoint,
+    regtestEndpoint: regtestEndpoint,
     readSession: readSession,
     notifications: notifications,
     paymentReturnUrl: paymentReturnUrl,
+    regtestPaymentReturnUrl: regtestPaymentReturnUrl,
     kyc: kyc,
     access: access,
     credentialStorage: credentialStorage,
     sessionPreferences: sessionPreferences,
     webAuthEndpoints: webAuthEndpoints,
     basicAuth: basicAuth,
+    regtestBasicAuth: regtestBasicAuth,
     openClient: (endpoint, readKey) => Bbx.open(
       endpoint: endpoint.toString(),
       readActiveApiKey: readKey,
+      readAuthorization: _regtestLogin(endpoint, regtestBasicAuth),
       timeouts: BbxTimeouts.standard,
     ),
   );
@@ -237,16 +249,19 @@ final class Exchange {
   static Exchange _open({
     required Uri mainnetEndpoint,
     required Uri testnetEndpoint,
+    Uri? regtestEndpoint,
     required ExchangeSessionReader readSession,
     required OpenInventoryClient openClient,
     ExchangeNotificationBindings? notifications,
     Uri? paymentReturnUrl,
+    Uri? regtestPaymentReturnUrl,
     ExchangeKycSetup? kyc,
     ExchangeAccessLifecycle? access,
     ExchangeCredentialStorage? credentialStorage,
     Preferences? sessionPreferences,
     ExchangeWebAuthEndpoints? webAuthEndpoints,
     ExchangeBasicAuthStore? basicAuth,
+    ExchangeBasicAuthStore? regtestBasicAuth,
   }) {
     final ExchangeOrderCacheStorage? orderCacheStorage =
         switch (credentialStorage) {
@@ -264,18 +279,27 @@ final class Exchange {
             }
           });
 
-    Future<Result<InventorySession, ExchangeFailure>> sessionSnapshot() async =>
-        (await readSession()).map(
-          (session) => (
-            endpoint: switch (session.environment) {
-              ExchangeEnvironment.mainnet => mainnetEndpoint,
-              ExchangeEnvironment.testnet => testnetEndpoint,
-            },
+    Future<Result<InventorySession, ExchangeFailure>> sessionSnapshot() async {
+      switch (await readSession()) {
+        case Err(:final failure):
+          return Err(failure);
+        case Ok(value: final session):
+          final endpoint = switch (session.environment) {
+            ExchangeEnvironment.mainnet => mainnetEndpoint,
+            ExchangeEnvironment.testnet => testnetEndpoint,
+            ExchangeEnvironment.regtest => regtestEndpoint,
+          };
+          if (endpoint == null) {
+            return const Err(ExchangeUnsupportedNetworkFailure());
+          }
+          return Ok((
+            endpoint: endpoint,
             environment: session.environment,
             epoch: session.epoch,
             apiKey: session.apiKey,
-          ),
-        );
+          ));
+      }
+    }
 
     CacheSessionKey? cacheSessionKeyOf(InventorySession s) {
       final key = s.apiKey;
@@ -377,10 +401,9 @@ final class Exchange {
             // lifecycle ignores an epoch that has already ended.
             if (access != null && client.sessionRejected) {
               unawaited(
-                ExpireExchangeSessionUsecase(access).execute(
-                  epoch: value.epoch,
-                  isTestnet: value.environment == ExchangeEnvironment.testnet,
-                ),
+                ExpireExchangeSessionUsecase(
+                  access,
+                ).execute(epoch: value.epoch, environment: value.environment),
               );
             }
             client.dispose();
@@ -444,15 +467,24 @@ final class Exchange {
 
     final fundingReturnUrl =
         paymentReturnUrl ?? Uri.parse('https://app.bullbitcoin.com');
+    BbxApiFundingRails fundingRails(
+      Bbx client,
+      ExchangeEnvironment environment,
+    ) => BbxApiFundingRails(
+      client,
+      paymentReturnUrl: switch (environment) {
+        ExchangeEnvironment.regtest =>
+          regtestPaymentReturnUrl ?? fundingReturnUrl,
+        ExchangeEnvironment.mainnet ||
+        ExchangeEnvironment.testnet => fundingReturnUrl,
+      },
+    );
     Future<ExchangeRead<T>> fundRead<T>(
       ExchangeSession session,
       Future<ExchangeRead<T>> Function(BbxApiFundingRails) call,
     ) async => switch (await withClient<ExchangeRead<T>>(
-      (client) async => Ok(
-        await call(
-          BbxApiFundingRails(client, paymentReturnUrl: fundingReturnUrl),
-        ),
-      ),
+      (client) async =>
+          Ok(await call(fundingRails(client, session.environment))),
       environment: session.environment,
       completionCheck: _CompletionCheck.read,
     )) {
@@ -463,42 +495,55 @@ final class Exchange {
     bool closed = false;
     ExchangeNotificationService service() {
       if (closed) throw StateError('Exchange has closed');
-      Future<Result<String?, Failure>> readKey(bool isTestnet) async {
+      Future<Result<String?, Failure>> readKey(
+        ExchangeEnvironment environment,
+      ) async {
         if (notifications case final bindings?) {
-          return bindings.readKey(isTestnet: isTestnet);
+          return bindings.readKey(environment: environment);
         }
         return (await readSession()).map(
           (session) =>
-              (session.environment == ExchangeEnvironment.testnet) == isTestnet
-              ? session.apiKey
-              : null,
+              session.environment == environment ? session.apiKey : null,
         );
       }
 
       // The epoch is read before each key read, so a refused handshake
       // expires only the session whose key it carried.
-      BbxApiNotificationDatasource datasource(Uri endpoint, bool isTestnet) {
+      BbxApiNotificationDatasource datasource(
+        Uri endpoint,
+        ExchangeEnvironment environment,
+      ) {
         int? keyEpoch;
         return BbxApiNotificationDatasource(
           baseUrl: endpoint.toString(),
+          readAuthorization: _regtestLogin(endpoint, regtestBasicAuth),
           readApiKey: () {
             keyEpoch = access?.session?.epoch;
-            return readKey(isTestnet);
+            return readKey(environment);
           },
           onSessionRejected: () {
             final epoch = keyEpoch;
             if (access == null || epoch == null) return;
             unawaited(
               ExpireExchangeSessionUsecase(access)
-                  .execute(epoch: epoch, isTestnet: isTestnet),
+                  .execute(epoch: epoch, environment: environment),
             );
           },
         );
       }
 
       return notificationService ??= ExchangeNotificationService(
-        mainnetDatasource: datasource(mainnetEndpoint, false),
-        testnetDatasource: datasource(testnetEndpoint, true),
+        mainnetDatasource: datasource(
+          mainnetEndpoint,
+          ExchangeEnvironment.mainnet,
+        ),
+        testnetDatasource: datasource(
+          testnetEndpoint,
+          ExchangeEnvironment.testnet,
+        ),
+        regtestDatasource: regtestEndpoint == null
+            ? null
+            : datasource(regtestEndpoint, ExchangeEnvironment.regtest),
       );
     }
 
@@ -592,7 +637,7 @@ final class Exchange {
             },
       ),
       (environment) => BbxApiOrderRepository(
-        isTestnet: environment == ExchangeEnvironment.testnet,
+        environment: environment,
         cacheStorage: orderCacheStorage,
         coordinator: orderCacheCoordinator,
         readSession: cacheSession,
@@ -743,12 +788,8 @@ final class Exchange {
             fundRead(session, (rails) => rails.institutions(jurisdiction)),
         consent: (session) async =>
             switch (await withClient<ExchangeWrite<void>>(
-              (client) async => Ok(
-                await BbxApiFundingRails(
-                  client,
-                  paymentReturnUrl: fundingReturnUrl,
-                ).consent(),
-              ),
+              (client) async =>
+                  Ok(await fundingRails(client, session.environment).consent()),
               environment: session.environment,
               completionCheck: _CompletionCheck.write,
             )) {
@@ -772,7 +813,11 @@ final class Exchange {
           ? null
           : ExchangeKycConfigurationRepository(
               kyc,
-              () => _loadWebPreferences(sessionPreferences, basicAuth),
+              () => _loadWebPreferences(
+                sessionPreferences,
+                basicAuth,
+                regtestBasicAuth,
+              ),
             ),
       () => withClient((client) async {
         switch (await BbxApiUserRepository(api: client).getUserSummary()) {
@@ -805,6 +850,7 @@ final class Exchange {
       sessionPreferences,
       webAuthEndpoints,
       basicAuth,
+      regtestBasicAuth,
       ExchangeWriteGate(),
     );
   }
@@ -852,12 +898,14 @@ final class Exchange {
 
   @useResult
   Future<Result<ExchangeWebPreferences, ExchangeFailure>>
-  loadWebPreferences() => _loadWebPreferences(_sessionPreferences, _basicAuth);
+  loadWebPreferences() =>
+      _loadWebPreferences(_sessionPreferences, _basicAuth, _regtestBasicAuth);
 
   static Future<Result<ExchangeWebPreferences, ExchangeFailure>>
   _loadWebPreferences(
     ActiveEnvironmentReader? environment,
     ExchangeBasicAuthStore? basicAuth,
+    ExchangeBasicAuthStore? regtestBasicAuth,
   ) async {
     if (environment == null || basicAuth == null) {
       return const Err(ExchangeUnexpectedFailure());
@@ -865,8 +913,22 @@ final class Exchange {
     return GetExchangeWebSettingsUsecase(
       environment: environment,
       basicAuth: basicAuth,
+      regtestBasicAuth: regtestBasicAuth,
     ).execute();
   }
+
+  /// Reads the regtest login for [endpoint], or null when [endpoint] is not one
+  /// of the servers it belongs to. An unreadable login is sent as none, which
+  /// those servers refuse.
+  static Future<String?> Function()? _regtestLogin(
+    Uri endpoint,
+    ExchangeBasicAuthStore? store,
+  ) => store == null || !RegtestProfile.isBehindLogin(endpoint)
+      ? null
+      : () async => (await store.read()).fold(
+          (values) => values.authorizationHeader,
+          (_) => null,
+        );
 
   /// The sandbox's Basic Auth as stored. A failed read is not an empty value.
   @useResult
@@ -881,6 +943,22 @@ final class Exchange {
     String? password,
   }) async =>
       await _basicAuth?.save(username: username, password: password) ??
+      const Err(ExchangeBasicAuthSaveFailure());
+
+  /// The Basic Auth of Bull Bitcoin's regtest servers.
+  @useResult
+  Future<Result<ExchangeBasicAuthValues, ExchangeFailure>>
+  readRegtestBasicAuth() async =>
+      await _regtestBasicAuth?.read() ??
+      const Err(ExchangeCredentialReadFailure());
+
+  /// Replaces the regtest Basic Auth; a null field clears it.
+  @useResult
+  Future<Result<void, ExchangeFailure>> saveRegtestBasicAuth({
+    String? username,
+    String? password,
+  }) async =>
+      await _regtestBasicAuth?.save(username: username, password: password) ??
       const Err(ExchangeBasicAuthSaveFailure());
 
   /// Whether the active network has no Exchange service.
@@ -912,7 +990,7 @@ final class Exchange {
   /// active environment and the view lifetime before saving a credential.
   @useResult
   Future<Result<void, ExchangeFailure>> authenticateWebSession({
-    required bool isTestnet,
+    required ExchangeEnvironment environment,
     required bool Function() isCurrent,
     required Future<Object> Function(String) evaluateJavaScript,
   }) async {
@@ -921,16 +999,24 @@ final class Exchange {
     if (access == null || endpoints == null) {
       return const Err(ExchangeAuthenticationFailure());
     }
+    final signInUrl = switch (environment) {
+      ExchangeEnvironment.mainnet => endpoints.mainnet,
+      ExchangeEnvironment.testnet => endpoints.testnet,
+      ExchangeEnvironment.regtest => endpoints.regtest,
+    };
+    if (signInUrl == null) {
+      return const Err(ExchangeUnsupportedNetworkFailure());
+    }
     return CompleteExchangeAuthenticationUsecase(
       authRepository: ExchangeAuthRepositoryImpl(
         datasource: ExchangeWebAuthDatasource(
-          signInUrl: isTestnet ? endpoints.testnet : endpoints.mainnet,
+          signInUrl: signInUrl,
           evaluateJavaScript: evaluateJavaScript,
           isOpen: isCurrent,
         ),
       ),
       access: access,
-      isTestnet: isTestnet,
+      environment: environment,
     ).execute(isCurrent: isCurrent);
   }
 
@@ -1320,6 +1406,7 @@ Exchange exchangeForTesting({
   ExchangeAccessLifecycle? access,
   Preferences? sessionPreferences,
   ExchangeBasicAuthStore? basicAuth,
+  ExchangeBasicAuthStore? regtestBasicAuth,
   ExchangeWriteGate? writeGate,
 }) => Exchange._(
   hasPendingOrders ?? () => throw StateError('Unexpected inventory request'),
@@ -1418,6 +1505,7 @@ Exchange exchangeForTesting({
   sessionPreferences,
   null,
   basicAuth,
+  regtestBasicAuth,
   writeGate ?? ExchangeWriteGate(),
 );
 
@@ -1428,6 +1516,8 @@ Exchange exchangeWithTransportForTesting({
 }) => Exchange._open(
   mainnetEndpoint: Uri.parse('https://mainnet.example.invalid'),
   testnetEndpoint: Uri.parse('https://testnet.example.invalid'),
+  regtestEndpoint: Uri.parse('https://regtest.example.invalid'),
+  regtestPaymentReturnUrl: Uri.parse('https://app-regtest.example.invalid'),
   readSession: readSession,
   openClient: openClient,
   access: access,

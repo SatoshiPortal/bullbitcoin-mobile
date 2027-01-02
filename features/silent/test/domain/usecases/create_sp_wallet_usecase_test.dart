@@ -7,6 +7,8 @@ import 'package:silent/src/domain/entities/sp_backend_config.dart';
 import 'package:silent/src/domain/silent_failure.dart';
 import 'package:silent/src/domain/usecases/create_sp_wallet_usecase.dart';
 import 'package:silent/src/domain/usecases/scan_sp_wallet_usecase.dart';
+import 'package:silent/src/domain/usecases/set_sp_auto_scan_usecase.dart';
+import 'package:silent/src/domain/usecases/stop_sp_scan_usecase.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -29,6 +31,7 @@ void main() {
   late _MockSettingsRepository settingsRepo;
   late FakeSpAccountRepository accountRepo;
   late FakeSpBackendConfigRepository configRepo;
+  late FakeSpAutoScanRepository autoScanRepo;
   late CreateSpWalletUsecase usecase;
 
   CreateSpWalletUsecase build() => CreateSpWalletUsecase(
@@ -37,9 +40,14 @@ void main() {
     repository: accountRepo,
     files: accountRepo,
     configRepository: configRepo,
-    scanSpWalletUsecase: ScanSpWalletUsecase(
-      getSpFeatureGateUsecase: FakeSpFeatureGateUsecase(),
-      repository: accountRepo,
+    setSpAutoScanUsecase: SetSpAutoScanUsecase(
+      repository: autoScanRepo,
+      scanSpWalletUsecase: ScanSpWalletUsecase(
+        getSpFeatureGateUsecase: FakeSpFeatureGateUsecase(),
+        repository: accountRepo,
+        configRepository: configRepo,
+      ),
+      stopSpScanUsecase: StopSpScanUsecase(repository: accountRepo),
     ),
   );
 
@@ -60,6 +68,7 @@ void main() {
     // hasSessionValue false so create actually reaches createFromSecret.
     accountRepo = FakeSpAccountRepository(hasSessionValue: false);
     configRepo = FakeSpBackendConfigRepository();
+    autoScanRepo = FakeSpAutoScanRepository();
 
     when(() => settingsRepo.fetch()).thenAnswer((_) async => Ok(_settings()));
     when(() => secretUsecase.execute(any()))
@@ -79,7 +88,7 @@ void main() {
         blindbitUrl: 'http://blindbit.example',
         electrumUrl: 'tcp://electrum.example:50001',
         scanFromNow: false,
-        recovery: (parent: parent, current: () => live),
+        recovery: (parent: parent, current: () => live, birthdayHeight: null),
       );
 
       accountRepo.accountDir = false;
@@ -96,12 +105,35 @@ void main() {
       accountRepo.accountDir = false;
       expect(await recover(secret.id, true), isA<Ok>());
       expect(accountRepo.createCount, 1);
-      expect(accountRepo.scanOnceCount, 0);
+      expect(accountRepo.startScanCount, 0);
       final saved = await configRepo.fetch();
       expect(saved, isA<Ok<SpBackendConfig?, SilentFailure>>());
       if (saved case Ok(:final value)) expect(value?.minScanAmountSat, 0);
     },
   );
+
+  test('a recovery keeps the birthday its backup recorded', () async {
+    final secret = await spSecret();
+    accountRepo.accountDir = false;
+    accountRepo.currentBlockHeightValue = 912345;
+
+    final result = await usecase.execute(
+      network: BitcoinNetwork.testnet,
+      blindbitUrl: 'http://blindbit.example',
+      electrumUrl: 'tcp://electrum.example:50001',
+      scanFromNow: false,
+      recovery: (
+        parent: secret.id,
+        current: () => true,
+        birthdayHeight: 850000,
+      ),
+    );
+
+    expect(result, isA<Ok<void, SilentFailure>>());
+    // Kept for the start chooser; nothing is scanned by the restore itself.
+    expect(accountRepo.startScanCount, 0);
+    expect(configRepo.birthday, 850000);
+  });
 
   group('CreateSpWalletUsecase gates', () {
     test(
@@ -381,15 +413,44 @@ void main() {
     });
   });
 
-  group('CreateSpWalletUsecase scan cursor seeding', () {
-    test('scanFromNow seeds the cursor at the live tip', () async {
+  group('CreateSpWalletUsecase scanning from now', () {
+    test('scanFromNow starts the scanner at the live tip', () async {
       accountRepo.currentBlockHeightValue = 912345;
 
       final result = await run(scanFromNow: true);
 
       expect(result, isA<Ok<void, SilentFailure>>());
-      expect(accountRepo.scanOnceCount, 1);
+      expect(accountRepo.startScanCount, 1);
       expect(accountRepo.lastScanStartHeight, 912345);
+      // The user's own start, so it is recorded and resumes after a restart.
+      expect(accountRepo.lastScanWasAutomatic, isFalse);
+    });
+
+    // A wallet deleted with scanning off must not come back as one that never
+    // scans.
+    test('scanFromNow turns scanning back on', () async {
+      await autoScanRepo.save(isEnabled: false);
+
+      await run(scanFromNow: true);
+
+      expect(autoScanRepo.isEnabledNow, isTrue);
+      expect(autoScanRepo.stored, isTrue);
+    });
+
+    test('scanFromNow records the tip as the wallet birthday', () async {
+      accountRepo.currentBlockHeightValue = 912345;
+
+      await run(scanFromNow: true);
+
+      expect(configRepo.birthday, 912345);
+    });
+
+    test('without scanFromNow no birthday is recorded', () async {
+      accountRepo.currentBlockHeightValue = 912345;
+
+      await run();
+
+      expect(configRepo.birthday, isNull);
     });
 
     test('without scanFromNow nothing is scanned', () async {
@@ -398,7 +459,7 @@ void main() {
       final result = await run();
 
       expect(result, isA<Ok<void, SilentFailure>>());
-      expect(accountRepo.scanOnceCount, 0);
+      expect(accountRepo.startScanCount, 0);
       expect(accountRepo.lastScanStartHeight, isNull);
     });
 
@@ -409,7 +470,7 @@ void main() {
 
       expect(result, isA<Ok<void, SilentFailure>>());
       expect(accountRepo.createCount, 1);
-      expect(accountRepo.scanOnceCount, 0);
+      expect(accountRepo.startScanCount, 0);
     });
   });
 }

@@ -332,10 +332,10 @@ Refs are taken from the manifests. Cargo patches are source redirects, not addit
 | `Dart: signers / ur (runtime)` | `https://github.com/bukata-sa/bc-ur-dart.git` | `5738f70d0ec3d50977ac3dd01fed62939600238b` | — |
 | `Dart: swaps / bolt11_decoder (runtime)` | `https://github.com/SatoshiPortal/dart_bolt11_decoder` | `109aefa203909b9b9274020f4b7b7e368eb7c3d0` | — |
 | `Rust: dart_bbqr / bbqr (runtime)` | `https://github.com/SatoshiPortal/bbqr-rust.git` | `b1b3a7f7b9901b1ec320542bfd84411a4860033e` | — |
-| `Rust: dart_bwk / bwk (runtime)` | `https://github.com/SatoshiPortal/bwk` | `22e9a796d890e4949fb038d52feacbf61b23fd80` | — |
-| `Rust: dart_bwk / bwk-address (runtime)` | `https://github.com/SatoshiPortal/bwk` | `22e9a796d890e4949fb038d52feacbf61b23fd80` | — |
-| `Rust: dart_bwk / bwk-sp (runtime)` | `https://github.com/SatoshiPortal/bwk` | `22e9a796d890e4949fb038d52feacbf61b23fd80` | — |
-| `Rust: dart_bwk / bwk-tx (runtime)` | `https://github.com/SatoshiPortal/bwk` | `22e9a796d890e4949fb038d52feacbf61b23fd80` | — |
+| `Rust: dart_bwk / bwk (runtime)` | `https://github.com/SatoshiPortal/bwk` | `10b36d8e04b895894d6a78d18402376e3dce708f` | — |
+| `Rust: dart_bwk / bwk-address (runtime)` | `https://github.com/SatoshiPortal/bwk` | `10b36d8e04b895894d6a78d18402376e3dce708f` | — |
+| `Rust: dart_bwk / bwk-sp (runtime)` | `https://github.com/SatoshiPortal/bwk` | `10b36d8e04b895894d6a78d18402376e3dce708f` | — |
+| `Rust: dart_bwk / bwk-tx (runtime)` | `https://github.com/SatoshiPortal/bwk` | `10b36d8e04b895894d6a78d18402376e3dce708f` | — |
 | `Rust: lwk / lwk_common (patch crates-io)` | `https://github.com/SatoshiPortal/lwk` | `c90c2723cd54e20ea19d6147eb5095dfe0fdd337` | — |
 | `Rust: lwk / lwk_common (runtime)` | `https://github.com/SatoshiPortal/lwk` | `c90c2723cd54e20ea19d6147eb5095dfe0fdd337` | — |
 | `Rust: lwk / lwk_jade (patch crates-io)` | `https://github.com/SatoshiPortal/lwk` | `c90c2723cd54e20ea19d6147eb5095dfe0fdd337` | — |

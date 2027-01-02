@@ -4,12 +4,12 @@ import 'package:meta/meta.dart';
 /// What the sign-in WebView needs once the web settings are read.
 @immutable
 final class ExchangeAuthConfig {
-  final bool isTestnet;
+  final ExchangeEnvironment environment;
   final Uri signInUrl;
   final ({String username, String password})? basicAuth;
 
   const ExchangeAuthConfig({
-    required this.isTestnet,
+    required this.environment,
     required this.signInUrl,
     this.basicAuth,
   });
@@ -17,12 +17,12 @@ final class ExchangeAuthConfig {
   @override
   bool operator ==(Object other) =>
       other is ExchangeAuthConfig &&
-      other.isTestnet == isTestnet &&
+      other.environment == environment &&
       other.signInUrl == signInUrl &&
       other.basicAuth == basicAuth;
 
   @override
-  int get hashCode => Object.hash(isTestnet, signInUrl, basicAuth);
+  int get hashCode => Object.hash(environment, signInUrl, basicAuth);
 }
 
 @immutable
@@ -135,6 +135,11 @@ final class AuthConfigUnavailable extends ExchangeAuthEvent {
   const AuthConfigUnavailable(this.failure);
 }
 
+/// The site's HTTP authentication refused the regtest login.
+final class AuthServerLoginRefused extends ExchangeAuthEvent {
+  const AuthServerLoginRefused();
+}
+
 final class AuthRetryRequested extends ExchangeAuthEvent {
   const AuthRetryRequested();
 }
@@ -176,6 +181,7 @@ ExchangeAuthState transitionAuth(
     AuthDone() || AuthClosing(),
     AuthConfigLoaded() ||
         AuthConfigUnavailable() ||
+        AuthServerLoginRefused() ||
         AuthRetryRequested() ||
         AuthWebSessionSeen() ||
         AuthKeyStored() ||
@@ -200,6 +206,9 @@ ExchangeAuthState transitionAuth(
   ),
   (AuthLoadingConfig(), AuthConfigUnavailable(:final failure)) =>
     AuthConfigFailed(failure),
+  (AuthBrowsing(), AuthServerLoginRefused()) => const AuthConfigFailed(
+    ExchangeServerLoginFailure(),
+  ),
   (AuthConfigFailed(), AuthRetryRequested()) => const AuthLoadingConfig(),
   (AuthBrowsing(:final config), AuthWebSessionSeen()) => AuthGeneratingKey(
     config,
@@ -220,6 +229,7 @@ ExchangeAuthState transitionAuth(
         AuthKeyFailed(),
     AuthConfigLoaded() ||
         AuthConfigUnavailable() ||
+        AuthServerLoginRefused() ||
         AuthRetryRequested() ||
         AuthWebSessionSeen() ||
         AuthKeyStored() ||

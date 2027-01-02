@@ -134,9 +134,7 @@ class SpScanPage extends StatelessWidget {
                   const Gap(BullSpacing.xs),
                   Expanded(
                     child: Text(
-                      isEnabled
-                          ? loc.silentScanAutoScanOn
-                          : loc.silentScanCaughtUpManualDetail,
+                      isEnabled ? loc.silentScanAutoScanOn : loc.silentScanOff,
                       style: context.bullType.caption.copyWith(
                         color: context.bull.textMuted,
                       ),
@@ -165,7 +163,7 @@ class SpScanPage extends StatelessWidget {
   }
 }
 
-enum SpScanStatusKind { error, caughtUp, resume }
+enum SpScanStatusKind { error, caughtUp, resume, retrying }
 
 enum SpScanPhaseDisplay { receiving, checkingSpends }
 
@@ -176,12 +174,15 @@ class SpScanStatusSection extends StatelessWidget {
   final String? errorMessage;
   final bool isTipUnavailable;
   final bool isAutoScanEnabled;
-  final bool isInterrupted;
   final int? blocksBehind;
   final int blocksPerDay;
   final int? lastDurationSecs;
   final VoidCallback? onAction;
   final VoidCallback? onDismiss;
+
+  /// Turns scanning off. While scanning is on, the bottom action is Stop when
+  /// this is given, and absent otherwise.
+  final VoidCallback? onStop;
 
   const SpScanStatusSection.error({
     super.key,
@@ -191,12 +192,12 @@ class SpScanStatusSection extends StatelessWidget {
        errorMessage = message,
        isTipUnavailable = false,
        isAutoScanEnabled = false,
-       isInterrupted = false,
        blocksBehind = null,
        blocksPerDay = 144,
        lastDurationSecs = null,
        onAction = onRetry,
-       onDismiss = null;
+       onDismiss = null,
+       onStop = null;
 
   const SpScanStatusSection.tipUnavailable({
     super.key,
@@ -205,12 +206,12 @@ class SpScanStatusSection extends StatelessWidget {
        errorMessage = null,
        isTipUnavailable = true,
        isAutoScanEnabled = false,
-       isInterrupted = false,
        blocksBehind = null,
        blocksPerDay = 144,
        lastDurationSecs = null,
        onAction = onRetry,
-       onDismiss = null;
+       onDismiss = null,
+       onStop = null;
 
   const SpScanStatusSection.caughtUp({
     super.key,
@@ -218,26 +219,42 @@ class SpScanStatusSection extends StatelessWidget {
     required this.lastDurationSecs,
     required VoidCallback this.onDismiss,
     required VoidCallback onScan,
+    this.onStop,
   }) : kind = SpScanStatusKind.caughtUp,
        errorMessage = null,
        isTipUnavailable = false,
-       isInterrupted = false,
        blocksBehind = null,
        blocksPerDay = 144,
        onAction = onScan;
 
   const SpScanStatusSection.resume({
     super.key,
-    required this.isInterrupted,
     required this.blocksBehind,
     this.blocksPerDay = 144,
     this.lastDurationSecs,
+    this.isAutoScanEnabled = false,
     required VoidCallback onScan,
+    this.onStop,
   }) : kind = SpScanStatusKind.resume,
        errorMessage = null,
        isTipUnavailable = false,
-       isAutoScanEnabled = false,
        onAction = onScan,
+       onDismiss = null;
+
+  /// The scanner lost its server with no pass under way and is started again
+  /// by itself: there is no progress to show, only [message] and Stop.
+  const SpScanStatusSection.retrying({
+    super.key,
+    required String message,
+    required VoidCallback this.onStop,
+  }) : kind = SpScanStatusKind.retrying,
+       errorMessage = message,
+       isTipUnavailable = false,
+       isAutoScanEnabled = true,
+       blocksBehind = null,
+       blocksPerDay = 144,
+       lastDurationSecs = null,
+       onAction = null,
        onDismiss = null;
 
   @override
@@ -249,6 +266,7 @@ class SpScanStatusSection extends StatelessWidget {
       SpScanStatusKind.error => BullStatusTone.error,
       SpScanStatusKind.caughtUp => BullStatusTone.success,
       SpScanStatusKind.resume => BullStatusTone.neutral,
+      SpScanStatusKind.retrying => BullStatusTone.warning,
     };
     final title = switch (kind) {
       SpScanStatusKind.error =>
@@ -260,14 +278,13 @@ class SpScanStatusSection extends StatelessWidget {
             ? loc.silentScanSyncedAutoOn
             : loc.silentScanSyncedManual,
       SpScanStatusKind.resume =>
-        isInterrupted
-            ? loc.silentScanResumeInterrupted
-            : blocksBehind != null
+        blocksBehind != null
             ? loc.silentScanBlocksBehind(blocksBehind ?? 0)
             : loc.silentWalletScanUnknown,
+      SpScanStatusKind.retrying => errorMessage ?? loc.silentScanRetrying,
     };
     final detail = switch (kind) {
-      SpScanStatusKind.resume when !isInterrupted && blocksBehind != null =>
+      SpScanStatusKind.resume when blocksBehind != null =>
         loc.silentScanApproxDuration(
           spBlocksToApproxDuration(
             loc,
@@ -280,12 +297,15 @@ class SpScanStatusSection extends StatelessWidget {
     final duration = lastDurationSecs == null
         ? null
         : loc.silentScanScannedIn(spFormatDuration(loc, lastDurationSecs ?? 0));
+    // While scanning is on there is nothing to start: the action turns it off.
+    final stops = isAutoScanEnabled && kind != SpScanStatusKind.error;
     final actionLabel = switch (kind) {
+      _ when stops => onStop == null ? null : loc.silentScanStopButton,
       SpScanStatusKind.error => loc.retry,
-      SpScanStatusKind.caughtUp =>
-        isAutoScanEnabled ? null : loc.silentScanStartButton,
-      SpScanStatusKind.resume =>
-        isInterrupted ? loc.silentScanResumeButton : loc.silentScanStartButton,
+      SpScanStatusKind.caughtUp ||
+      SpScanStatusKind.resume => loc.silentScanStartButton,
+      // Always on, so the action above already is Stop.
+      SpScanStatusKind.retrying => null,
     };
     final muted = type.body.copyWith(color: colors.textMuted);
     final summary = SingleChildScrollView(
@@ -355,7 +375,11 @@ class SpScanStatusSection extends StatelessWidget {
           },
         ),
         if (actionLabel case final label?)
-          _BottomAction(label: label, onPressed: onAction, primary: true),
+          _BottomAction(
+            label: label,
+            onPressed: stops ? onStop : onAction,
+            primary: !stops,
+          ),
       ],
     );
   }
@@ -366,6 +390,10 @@ class SpScanStatusSection extends StatelessWidget {
 class SpScanStartSection extends StatefulWidget {
   final int minBirthday;
   final int tip;
+
+  /// The height selected at first, kept within the slider's range. Null
+  /// selects the earliest.
+  final int? initialHeight;
   final int blocksPerDay;
   final ValueChanged<int> onStart;
 
@@ -373,6 +401,7 @@ class SpScanStartSection extends StatefulWidget {
     super.key,
     required this.minBirthday,
     required this.tip,
+    this.initialHeight,
     this.blocksPerDay = 144,
     required this.onStart,
   });
@@ -382,7 +411,10 @@ class SpScanStartSection extends StatefulWidget {
 }
 
 class _SpScanStartSectionState extends State<SpScanStartSection> {
-  late int _height = widget.minBirthday;
+  late int _height = (widget.initialHeight ?? widget.minBirthday).clamp(
+    widget.minBirthday,
+    widget.tip,
+  );
   late final _controller = TextEditingController(text: '$_height');
 
   @override

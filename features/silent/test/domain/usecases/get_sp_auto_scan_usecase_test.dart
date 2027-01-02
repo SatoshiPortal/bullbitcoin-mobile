@@ -17,6 +17,9 @@ class _AutoScanRepository implements SpAutoScanRepository {
   bool _isEnabled = true;
 
   @override
+  Stream<bool> get changes => const Stream.empty();
+
+  @override
   Future<Result<void, SilentFailure>> warmUp() async {
     warmUps++;
     if (failWarmUp) return const Err(SilentUnexpected('keystore locked'));

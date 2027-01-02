@@ -21,7 +21,6 @@ class SpScanFrame extends StatelessWidget {
         autoScanEnabled: demo.silentAutoScan,
         content: demo.silentHasScanned
             ? SpScanStatusSection.resume(
-                isInterrupted: false,
                 blocksBehind: spDemoBlocksBehind,
                 onScan: () {},
               )

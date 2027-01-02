@@ -105,6 +105,7 @@ final class BbxApiExchangeRecipientRepository {
           const ExchangeApiKeyStorageFailure(),
         bbx.BbxHttpFailure(status: 401) =>
           const ExchangeSessionRejectedFailure(),
+        bbx.BbxServerLoginFailure() => const ExchangeServerLoginFailure(),
         bbx.BbxTimeoutFailure() ||
         bbx.BbxConnectionFailure() => const ExchangeNetworkFailure(),
         _ => ExchangeUnexpectedFailure(

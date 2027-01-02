@@ -8,9 +8,12 @@ import 'package:silent_pages/silent_pages.dart'
         SpScanPhaseDisplay,
         SpScanProgressSection,
         SpScanStartSection,
-        SpScanStatusSection;
+        SpScanStatusSection,
+        SilentLocalizations;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:silent/src/domain/entities/sp_scan_status.dart';
+import 'package:silent/src/domain/silent_failure.dart';
 import 'package:silent/src/domain/sp_config.dart';
 import 'package:silent/src/presentation/sp_cubit.dart';
 import 'package:silent/src/presentation/sp_failure_l10n.dart';
@@ -23,7 +26,25 @@ class SpScanView extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context.watch<SpCubit>();
     final state = cubit.state;
+    void turnOn() => unawaited(cubit.setAutoScanEnabled(isEnabled: true));
+    void turnOff() => unawaited(cubit.setAutoScanEnabled(isEnabled: false));
     if (state.isScanning) {
+      final loc = SilentLocalizations.of(context);
+      // The scanner restarts by itself: say that, not the failure.
+      final retrying = !state.isRetryingScan
+          ? null
+          : state.scan.failure is SilentBackendUnreachable
+          ? loc.silentScanReconnecting
+          : loc.silentScanRetrying;
+      // No pass under way: there is no progress to show.
+      if (retrying != null && state.scanPhase == null) {
+        return SpScanPage(
+          content: SpScanStatusSection.retrying(
+            message: retrying,
+            onStop: turnOff,
+          ),
+        );
+      }
       return SpScanPage(
         content: SpScanProgressSection(
           phase: switch (state.scanPhase) {
@@ -36,8 +57,8 @@ class SpScanView extends StatelessWidget {
           targetBlock: state.scanTo,
           startTime: state.scanStartTime,
           etaSecs: state.scanEtaSecs,
-          error: state.error?.toTranslated(context),
-          onStop: () => unawaited(cubit.stopScan()),
+          error: retrying ?? state.error?.toTranslated(context),
+          onStop: turnOff,
         ),
       );
     }
@@ -45,9 +66,7 @@ class SpScanView extends StatelessWidget {
       return SpScanPage(
         content: SpScanStatusSection.error(
           message: error.toTranslated(context),
-          onRetry: state.minBirthdayHeight == null
-              ? cubit.load
-              : cubit.retryScan,
+          onRetry: state.minBirthdayHeight == null ? cubit.load : turnOn,
         ),
       );
     }
@@ -59,7 +78,8 @@ class SpScanView extends StatelessWidget {
           isAutoScanEnabled: state.isAutoScanEnabled,
           lastDurationSecs: state.scanLastDurationSecs,
           onDismiss: cubit.dismissScanCaughtUp,
-          onScan: () => cubit.scan(),
+          onScan: turnOn,
+          onStop: turnOff,
         ),
       );
     }
@@ -73,13 +93,16 @@ class SpScanView extends StatelessWidget {
       blindbitBlocksBehind: lag != null && lag.isBehind
           ? lag.blocksBehind
           : null,
-      content: state.hasScannedBefore || state.hasPendingScan
+      // A wallet that was never scanned is asked where to start, whether
+      // scanning is on or not.
+      content: state.hasScannedBefore
           ? SpScanStatusSection.resume(
-              isInterrupted: state.hasPendingScan,
               blocksBehind: state.isChainTipReliable ? gap : null,
               blocksPerDay: SpConfig.blocksPerDay,
               lastDurationSecs: state.scanLastDurationSecs,
-              onScan: () => cubit.scan(),
+              isAutoScanEnabled: state.isAutoScanEnabled,
+              onScan: turnOn,
+              onStop: turnOff,
             )
           : _FirstScanView(state: state),
     );
@@ -135,7 +158,13 @@ class _FirstScanViewState extends State<_FirstScanView> {
   Widget _chooser(BuildContext context, int min, int tip) => SpScanStartSection(
     minBirthday: min,
     tip: tip,
+    initialHeight: widget.state.birthdayHeight,
     blocksPerDay: SpConfig.blocksPerDay,
-    onStart: (height) => context.read<SpCubit>().scan(startHeight: height),
+    onStart: (height) => unawaited(
+      context.read<SpCubit>().setAutoScanEnabled(
+        isEnabled: true,
+        startHeight: height,
+      ),
+    ),
   );
 }

@@ -5,8 +5,10 @@ import 'package:test/test.dart';
 
 import 'order_json_fixture.dart';
 
-Order _parse(Map<String, dynamic> json) =>
-    orderFromBbxApi(orderSummaryForTesting(json), isTestnet: false);
+Order _parse(Map<String, dynamic> json) => orderFromBbxApi(
+  orderSummaryForTesting(json),
+  environment: ExchangeEnvironment.mainnet,
+);
 
 void main() {
   group('orderFromBbxApi status parsing', () {

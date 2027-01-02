@@ -15,9 +15,13 @@ final class PricerApiDatasource {
 
   static const _timeout = Duration(seconds: 10);
 
-  const PricerApiDatasource();
+  /// Reads the login of Bull Bitcoin's regtest servers, as the value of an
+  /// `Authorization` header; null when none is saved.
+  final Future<String?> Function()? _readRegtestLogin;
 
-  /// Public price: no auth needed.
+  const PricerApiDatasource({this._readRegtestLogin});
+
+  /// Public price: no account needed.
   Future<PriceResponseModel> indexPrice(
     BitcoinNetwork network,
     SupportedCurrency currency,
@@ -63,9 +67,25 @@ final class PricerApiDatasource {
   static String _baseUrl(BitcoinNetwork network) => switch (network) {
     BitcoinNetwork.mainnet => _mainnetBaseUrl,
     BitcoinNetwork.testnet => _testnetBaseUrl,
-    BitcoinNetwork.signet ||
-    BitcoinNetwork.regtest => throw PricerUnsupportedNetworkException(network),
+    BitcoinNetwork.regtest =>
+      switch (RegtestProfile.fromBuildEnvironment()?.exchange) {
+        final exchange? => exchange.api.toString(),
+        null => throw PricerUnsupportedNetworkException(network),
+      },
+    BitcoinNetwork.signet => throw PricerUnsupportedNetworkException(network),
   };
+
+  /// The regtest login goes only to the servers it belongs to, and no redirect
+  /// carries it elsewhere.
+  Future<Options?> _login(Dio clientHttp) async {
+    if (!RegtestProfile.isBehindLogin(Uri.parse(clientHttp.options.baseUrl))) {
+      return null;
+    }
+    return Options(
+      headers: {'Authorization': ?await _readRegtestLogin?.call()},
+      followRedirects: false,
+    );
+  }
 
   Future<Object?> _request(
     Dio clientHttp,
@@ -81,6 +101,7 @@ final class PricerApiDatasource {
             'method': method,
             'params': {'element': params},
           },
+          options: await _login(clientHttp),
         )
         .timeout(_timeout);
     return response.data;
@@ -99,8 +120,7 @@ final class PricerApiDatasource {
   };
 }
 
-/// The price service only exists for mainnet and testnet: the request was
-/// never sent.
+/// This network has no price service: the request was never sent.
 final class PricerUnsupportedNetworkException implements Exception {
   final BitcoinNetwork network;
 
