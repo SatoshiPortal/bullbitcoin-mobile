@@ -228,7 +228,7 @@ final class _ScuttleSession
             scuttle.ScuttleVtxoState.spent => ArkVtxoState.spent,
             scuttle.ScuttleVtxoState.exited => ArkVtxoState.exited,
           },
-          anchor: vtxo.id,
+          anchor: vtxo.chainAnchor,
           pendingRound: pendingIds.contains(vtxo.id),
           refreshMissed: vtxo.refreshMissed,
           payout: switch (vtxo.expiryPayout) {

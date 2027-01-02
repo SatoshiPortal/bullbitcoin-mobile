@@ -174,6 +174,7 @@ class _ArkMovementDetailsViewState extends State<ArkMovementDetailsView> {
       ArkMovementDirection.unknown => null,
     };
     final board = movement.kind == ArkMovementKind.board;
+    final payout = movement.kind == ArkMovementKind.expiryPayout;
     final boardTotal = movement.boardTotal;
     // The transaction of a Board left before funding was never sent.
     final txid = movement.isUnfundedBoard ? null : movement.transactionId;
@@ -263,6 +264,10 @@ class _ArkMovementDetailsViewState extends State<ArkMovementDetailsView> {
             // names the wallet it reached, anything else the
             // wallet it left.
             ArkMovementWalletRow(incoming: incoming == true),
+            if (payout && movement.status != ArkMovementStatus.failed)
+              const ArkMovementDestinationWalletRow(),
+            if (movement.expiryHeight case final height?)
+              ArkMovementExpiryRow(height),
             if (board && !movement.isUnfundedBoard)
               ArkMovementSourceRow(sats: boardTotal?.value),
             if (address != null && address.isNotEmpty)
@@ -281,9 +286,10 @@ class _ArkMovementDetailsViewState extends State<ArkMovementDetailsView> {
                 kind: ArkMovementIdentifier.preimage,
                 value: preimage,
               ),
-            // Where money that came in sits now.
-            if (incoming == true && !board)
-              for (final vtxo in movement.outputVtxoIds)
+            // Where money that came in sits now, or what an expiry payout paid for.
+            if (payout || (incoming == true && !board))
+              for (final vtxo
+                  in payout ? movement.inputVtxoIds : movement.outputVtxoIds)
                 ArkMovementIdentifierRow(
                   kind: ArkMovementIdentifier.vtxo,
                   value: vtxo,

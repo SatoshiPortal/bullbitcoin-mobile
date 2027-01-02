@@ -3812,6 +3812,7 @@ impl SseDecode for crate::api::wallet::ScuttleVtxo {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
+        let mut var_chainAnchor = <String>::sse_decode(deserializer);
         let mut var_amountSats = <u64>::sse_decode(deserializer);
         let mut var_expiryHeight = <u32>::sse_decode(deserializer);
         let mut var_state = <crate::api::wallet::ScuttleVtxoState>::sse_decode(deserializer);
@@ -3823,6 +3824,7 @@ impl SseDecode for crate::api::wallet::ScuttleVtxo {
             <Option<crate::api::wallet::ScuttleCosignerVerdict>>::sse_decode(deserializer);
         return crate::api::wallet::ScuttleVtxo {
             id: var_id,
+            chain_anchor: var_chainAnchor,
             amount_sats: var_amountSats,
             expiry_height: var_expiryHeight,
             state: var_state,
@@ -4819,6 +4821,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::wallet::ScuttleVtxo {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
+            self.chain_anchor.into_into_dart().into_dart(),
             self.amount_sats.into_into_dart().into_dart(),
             self.expiry_height.into_into_dart().into_dart(),
             self.state.into_into_dart().into_dart(),
@@ -5637,6 +5640,7 @@ impl SseEncode for crate::api::wallet::ScuttleVtxo {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
+        <String>::sse_encode(self.chain_anchor, serializer);
         <u64>::sse_encode(self.amount_sats, serializer);
         <u32>::sse_encode(self.expiry_height, serializer);
         <crate::api::wallet::ScuttleVtxoState>::sse_encode(self.state, serializer);
@@ -6293,6 +6297,7 @@ mod io {
         fn cst_decode(self) -> crate::api::wallet::ScuttleVtxo {
             crate::api::wallet::ScuttleVtxo {
                 id: self.id.cst_decode(),
+                chain_anchor: self.chain_anchor.cst_decode(),
                 amount_sats: self.amount_sats.cst_decode(),
                 expiry_height: self.expiry_height.cst_decode(),
                 state: self.state.cst_decode(),
@@ -6710,6 +6715,7 @@ mod io {
         fn new_with_null_ptr() -> Self {
             Self {
                 id: core::ptr::null_mut(),
+                chain_anchor: core::ptr::null_mut(),
                 amount_sats: Default::default(),
                 expiry_height: Default::default(),
                 state: Default::default(),
@@ -7851,6 +7857,7 @@ mod io {
     #[derive(Clone, Copy)]
     pub struct wire_cst_scuttle_vtxo {
         id: *mut wire_cst_list_prim_u_8_strict,
+        chain_anchor: *mut wire_cst_list_prim_u_8_strict,
         amount_sats: u64,
         expiry_height: u32,
         state: i32,

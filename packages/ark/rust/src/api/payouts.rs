@@ -16,9 +16,6 @@ use flutter_rust_bridge::frb;
 use super::exit::{parse_destination, update_fee_rates, verify_confirmed_inputs};
 use super::wallet::ScuttleWallet;
 
-/// The depth at which the server counts an expiry payout as paid.
-const PAYOUT_CONFIRMATIONS: u32 = 6;
-
 /// A signed transaction that moves expiry payouts out of the child reserve. Not broadcast.
 pub struct ScuttleExpiryPayoutSweep {
     pub txid: String,
@@ -59,7 +56,7 @@ impl ScuttleWallet {
             .map_err(|_| "Cannot read payout address".into())
     }
 
-    /// Signs one transaction that sends the given outputs of the payout address to `destination`, at the chain source's regular fee rate. Each output is verified on-chain, unspent and as deep as a paid payout; a shallower one is left for a later call. `None` when none is deep enough or the fee would take the payouts. Neither records nor broadcasts the transaction, and spends nothing else from the reserve.
+    /// Signs one transaction that sends the given outputs of the payout address to `destination`, at the chain source's regular fee rate. Each output is verified on-chain, confirmed and unspent; an unconfirmed one is left for a later call. `None` when none is confirmed or the fee would take the payouts. Neither records nor broadcasts the transaction, and spends nothing else from the reserve.
     pub async fn prepare_expiry_payout_sweep(
         &self,
         outpoints: Vec<String>,
@@ -73,26 +70,14 @@ impl ScuttleWallet {
         let script = session.wallet.payout_script();
         let chain = session.chain();
         chain.invalidate_caches().await;
-        let tip = chain
-            .tip()
-            .await
-            .map_err(|_| "Cannot read payout chain")?
-            .to_u32();
         let mut coins = Vec::with_capacity(points.len());
         for point in points {
-            let Some(block) = chain
+            if chain
                 .tx_status(point.txid)
                 .await
                 .map_err(|_| "Cannot read payout status")?
                 .confirmed_in()
-            else {
-                continue;
-            };
-            if block
-                .height
-                .to_u32()
-                .saturating_add(PAYOUT_CONFIRMATIONS - 1)
-                > tip
+                .is_none()
             {
                 continue;
             }

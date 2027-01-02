@@ -164,7 +164,7 @@ abstract class ScuttleWallet implements RustOpaqueInterface {
     required BigInt maxFeeSats,
   });
 
-  /// Signs one transaction that sends the given outputs of the payout address to `destination`, at the chain source's regular fee rate. Each output is verified on-chain, unspent and as deep as a paid payout; a shallower one is left for a later call. `None` when none is deep enough or the fee would take the payouts. Neither records nor broadcasts the transaction, and spends nothing else from the reserve.
+  /// Signs one transaction that sends the given outputs of the payout address to `destination`, at the chain source's regular fee rate. Each output is verified on-chain, confirmed and unspent; an unconfirmed one is left for a later call. `None` when none is confirmed or the fee would take the payouts. Neither records nor broadcasts the transaction, and spends nothing else from the reserve.
   Future<ScuttleExpiryPayoutSweep?> prepareExpiryPayoutSweep({
     required List<String> outpoints,
     required String destination,
@@ -534,6 +534,9 @@ class ScuttleServerInfo {
 
 class ScuttleVtxo {
   final String id;
+
+  /// The on-chain output this VTXO comes from, as `txid:vout`.
+  final String chainAnchor;
   final BigInt amountSats;
   final int expiryHeight;
   final ScuttleVtxoState state;
@@ -552,6 +555,7 @@ class ScuttleVtxo {
 
   const ScuttleVtxo({
     required this.id,
+    required this.chainAnchor,
     required this.amountSats,
     required this.expiryHeight,
     required this.state,
@@ -564,6 +568,7 @@ class ScuttleVtxo {
   @override
   int get hashCode =>
       id.hashCode ^
+      chainAnchor.hashCode ^
       amountSats.hashCode ^
       expiryHeight.hashCode ^
       state.hashCode ^
@@ -578,6 +583,7 @@ class ScuttleVtxo {
       other is ScuttleVtxo &&
           runtimeType == other.runtimeType &&
           id == other.id &&
+          chainAnchor == other.chainAnchor &&
           amountSats == other.amountSats &&
           expiryHeight == other.expiryHeight &&
           state == other.state &&

@@ -1370,6 +1370,7 @@ abstract class ScuttleCoreApiImplPlatform extends BaseApiImpl<ScuttleCoreWire> {
     wire_cst_scuttle_vtxo wireObj,
   ) {
     wireObj.id = cst_encode_String(apiObj.id);
+    wireObj.chain_anchor = cst_encode_String(apiObj.chainAnchor);
     wireObj.amount_sats = cst_encode_u_64(apiObj.amountSats);
     wireObj.expiry_height = cst_encode_u_32(apiObj.expiryHeight);
     wireObj.state = cst_encode_scuttle_vtxo_state(apiObj.state);
@@ -4550,6 +4551,8 @@ final class wire_cst_scuttle_server_info extends ffi.Struct {
 final class wire_cst_scuttle_vtxo extends ffi.Struct {
   external ffi.Pointer<wire_cst_list_prim_u_8_strict> id;
 
+  external ffi.Pointer<wire_cst_list_prim_u_8_strict> chain_anchor;
+
   @ffi.Uint64()
   external int amount_sats;
 
@@ -4572,6 +4575,7 @@ final class wire_cst_scuttle_vtxo extends ffi.Struct {
   static ffi.Pointer<wire_cst_scuttle_vtxo> $allocate(
     ffi.Allocator $allocator, {
     required ffi.Pointer<wire_cst_list_prim_u_8_strict> id,
+    required ffi.Pointer<wire_cst_list_prim_u_8_strict> chain_anchor,
     required int amount_sats,
     required int expiry_height,
     required int state,
@@ -4581,6 +4585,7 @@ final class wire_cst_scuttle_vtxo extends ffi.Struct {
     required ffi.Pointer<ffi.Int32> cosigners,
   }) => $allocator<wire_cst_scuttle_vtxo>()
     ..ref.id = id
+    ..ref.chain_anchor = chain_anchor
     ..ref.amount_sats = amount_sats
     ..ref.expiry_height = expiry_height
     ..ref.state = state

@@ -192,6 +192,14 @@ class ArkMovementDetailsPage extends StatelessWidget {
         label: TransactionDetailsLabel.kind(incoming ? .toWallet : .fromWallet),
         value: loc.arkTitle,
       ),
+      ArkMovementDestinationWalletRow() => TransactionDetailsTextRow(
+        label: const TransactionDetailsLabel.kind(.toWallet),
+        value: loc.arkDefaultBitcoinWalletLabel,
+      ),
+      ArkMovementExpiryRow(:final height) => TransactionDetailsTextRow(
+        label: TransactionDetailsLabel.text(loc.arkVtxosExpired),
+        value: loc.arkVtxosBlockHeight('$height'),
+      ),
       ArkMovementSourceRow(:final sats) => switch (sats) {
         final sats? => TransactionDetailsAmountRow(
           label: TransactionDetailsLabel.fromNamedWallet(
@@ -271,6 +279,18 @@ final class ArkMovementWalletRow extends ArkMovementDetailRowData {
   final bool incoming;
 
   const ArkMovementWalletRow({required this.incoming});
+}
+
+/// The Secure Bitcoin wallet an expiry payout goes to.
+final class ArkMovementDestinationWalletRow extends ArkMovementDetailRowData {
+  const ArkMovementDestinationWalletRow();
+}
+
+/// The block the VTXO of an expiry payout expired at.
+final class ArkMovementExpiryRow extends ArkMovementDetailRowData {
+  final int height;
+
+  const ArkMovementExpiryRow(this.height);
 }
 
 /// The Secure Bitcoin wallet a Board came from, with the amount that left it when known.

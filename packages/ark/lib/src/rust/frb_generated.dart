@@ -3100,17 +3100,18 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   ScuttleVtxo dco_decode_scuttle_vtxo(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 8)
-      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
     return ScuttleVtxo(
       id: dco_decode_String(arr[0]),
-      amountSats: dco_decode_u_64(arr[1]),
-      expiryHeight: dco_decode_u_32(arr[2]),
-      state: dco_decode_scuttle_vtxo_state(arr[3]),
-      refreshMissed: dco_decode_bool(arr[4]),
-      exitWeightWu: dco_decode_u_64(arr[5]),
-      expiryPayout: dco_decode_opt_box_autoadd_scuttle_expiry_payout(arr[6]),
-      cosigners: dco_decode_opt_box_autoadd_scuttle_cosigner_verdict(arr[7]),
+      chainAnchor: dco_decode_String(arr[1]),
+      amountSats: dco_decode_u_64(arr[2]),
+      expiryHeight: dco_decode_u_32(arr[3]),
+      state: dco_decode_scuttle_vtxo_state(arr[4]),
+      refreshMissed: dco_decode_bool(arr[5]),
+      exitWeightWu: dco_decode_u_64(arr[6]),
+      expiryPayout: dco_decode_opt_box_autoadd_scuttle_expiry_payout(arr[7]),
+      cosigners: dco_decode_opt_box_autoadd_scuttle_cosigner_verdict(arr[8]),
     );
   }
 
@@ -4117,6 +4118,7 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   ScuttleVtxo sse_decode_scuttle_vtxo(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_id = sse_decode_String(deserializer);
+    var var_chainAnchor = sse_decode_String(deserializer);
     var var_amountSats = sse_decode_u_64(deserializer);
     var var_expiryHeight = sse_decode_u_32(deserializer);
     var var_state = sse_decode_scuttle_vtxo_state(deserializer);
@@ -4130,6 +4132,7 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
     );
     return ScuttleVtxo(
       id: var_id,
+      chainAnchor: var_chainAnchor,
       amountSats: var_amountSats,
       expiryHeight: var_expiryHeight,
       state: var_state,
@@ -5171,6 +5174,7 @@ class ScuttleCoreApiImpl extends ScuttleCoreApiImplPlatform
   void sse_encode_scuttle_vtxo(ScuttleVtxo self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.id, serializer);
+    sse_encode_String(self.chainAnchor, serializer);
     sse_encode_u_64(self.amountSats, serializer);
     sse_encode_u_32(self.expiryHeight, serializer);
     sse_encode_scuttle_vtxo_state(self.state, serializer);
@@ -5464,7 +5468,7 @@ class ScuttleWalletImpl extends RustOpaque implements ScuttleWallet {
     maxFeeSats: maxFeeSats,
   );
 
-  /// Signs one transaction that sends the given outputs of the payout address to `destination`, at the chain source's regular fee rate. Each output is verified on-chain, unspent and as deep as a paid payout; a shallower one is left for a later call. `None` when none is deep enough or the fee would take the payouts. Neither records nor broadcasts the transaction, and spends nothing else from the reserve.
+  /// Signs one transaction that sends the given outputs of the payout address to `destination`, at the chain source's regular fee rate. Each output is verified on-chain, confirmed and unspent; an unconfirmed one is left for a later call. `None` when none is confirmed or the fee would take the payouts. Neither records nor broadcasts the transaction, and spends nothing else from the reserve.
   Future<ScuttleExpiryPayoutSweep?> prepareExpiryPayoutSweep({
     required List<String> outpoints,
     required String destination,

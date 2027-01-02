@@ -64,8 +64,11 @@ final class ArkVtxo {
   /// What the server reports of the expiry payout it settled this expired VTXO with; null when there is none.
   final ArkExpiryPayout? payout;
 
-  /// When the expiry payout was made, as worked out when the wallet first saw it; null when nothing dates it yet.
+  /// When the expiry payout was made: the time of its block once seen on-chain, as worked out from the expiry height before that; null when nothing dates it yet.
   final DateTime? payoutAt;
+
+  /// The transaction that made the expiry payout, once seen on-chain.
+  final String? payoutTxid;
 
   /// What the wallet verified of the co-signers of the refresh that made this VTXO; null when there is nothing to verify.
   final ArkCosignerVerdict? cosigners;
@@ -84,6 +87,7 @@ final class ArkVtxo {
     this.refreshMissed = false,
     this.payout,
     this.payoutAt,
+    this.payoutTxid,
     this.cosigners,
     this.exitWeight = 0,
   }) {
@@ -103,11 +107,16 @@ final class ArkVtxo {
     refreshMissed: refreshMissed,
     payout: payout,
     payoutAt: payoutAt,
+    payoutTxid: payoutTxid,
     cosigners: cosigners,
     exitWeight: exitWeight,
   );
 
-  ArkVtxo withPayoutAt(DateTime? at) => ArkVtxo(
+  ArkVtxo withPayout(
+    ArkExpiryPayout? payout, {
+    required DateTime? at,
+    required String? txid,
+  }) => ArkVtxo(
     id: id,
     amount: amount,
     expiryHeight: expiryHeight,
@@ -118,6 +127,7 @@ final class ArkVtxo {
     refreshMissed: refreshMissed,
     payout: payout,
     payoutAt: at,
+    payoutTxid: txid,
     cosigners: cosigners,
     exitWeight: exitWeight,
   );
@@ -180,6 +190,9 @@ final class ArkMovement {
   /// How far a Board's funding is from what the server asks; null for anything else, or when unknown.
   final ArkConfirmations? confirmations;
 
+  /// The block the VTXO of an expiry payout expired at; null for anything else.
+  final int? expiryHeight;
+
   /// The hash of a Lightning payment; null for anything else.
   final String? paymentHash;
 
@@ -203,6 +216,7 @@ final class ArkMovement {
     List<String> receivedOn = const [],
     this.completedAt,
     this.confirmations,
+    this.expiryHeight,
     this.paymentHash,
     this.paymentPreimage,
   }) : inputVtxoIds = List.unmodifiable(inputVtxoIds),
@@ -229,6 +243,7 @@ final class ArkMovement {
         receivedOn: address == null ? receivedOn : [address],
         completedAt: completedAt,
         confirmations: confirmations,
+        expiryHeight: expiryHeight,
         paymentHash: paymentHash,
         paymentPreimage: paymentPreimage,
       );
@@ -491,6 +506,11 @@ final class ArkSnapshot {
         direction: ArkMovementDirection.outgoing,
         amount: v.amount,
         createdAt: _notBeforeArrival(v),
+        completedAt: payout == ArkExpiryPayout.paid && v.payoutTxid != null
+            ? _notBeforeArrival(v)
+            : null,
+        transactionId: v.payoutTxid,
+        expiryHeight: v.expiryHeight,
         inputVtxoIds: [v.id],
       );
     }

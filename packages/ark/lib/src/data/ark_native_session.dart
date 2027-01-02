@@ -116,7 +116,7 @@ abstract interface class ArkNativeExpiryPayoutSession
   /// The address those payouts go to, or null when it does not hold its key.
   Future<String?> expiryPayoutAddress();
 
-  /// Signs, without recording or broadcasting, one transaction that moves [outpoints] of the payout address to [destination]. Null when none is confirmed deeply enough or the fee would take them.
+  /// Signs, without recording or broadcasting, one transaction that moves [outpoints] of the payout address to [destination]. Null when none is confirmed or the fee would take them.
   Future<ArkExpiryPayoutSweep?> prepareExpiryPayoutSweep(
     List<String> outpoints,
     String destination,

@@ -61,6 +61,7 @@ ScuttleMovement _bitcoin(
 
 ScuttleVtxo _vtxo(String id, ScuttleVtxoState state) => ScuttleVtxo(
   id: id,
+  chainAnchor: '$id-anchor',
   amountSats: BigInt.from(1000),
   expiryHeight: 500,
   state: state,

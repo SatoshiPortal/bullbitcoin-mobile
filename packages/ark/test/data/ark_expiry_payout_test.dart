@@ -23,6 +23,7 @@ void main() {
   final posts = <String>[];
   final savedAtPost = <Map<String, Object?>?>[];
   var unspent = <Map<String, Object?>>[];
+  var payments = <Map<String, Object?>>[];
   var lookupStatus = 200;
   final account = ArkAccountId(
     parent: Fingerprint('12345678'),
@@ -65,6 +66,7 @@ void main() {
     posts.clear();
     savedAtPost.clear();
     unspent = [];
+    payments = [];
     lookupStatus = 200;
     temp = Directory.systemTemp.createTempSync('ark-expiry-payout-');
     esplora = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -72,7 +74,9 @@ void main() {
       if (request.method == 'GET') {
         lookups.add(request.uri.path);
         request.response.statusCode = lookupStatus;
-        request.response.write(jsonEncode(unspent));
+        request.response.write(
+          jsonEncode(request.uri.path.endsWith('/txs') ? payments : unspent),
+        );
       } else {
         expect(request.uri.path, '/api/tx');
         posts.add(await utf8.decoder.bind(request).join());
@@ -245,8 +249,16 @@ void main() {
     expect(stored(null).payoutAt, isNull);
     final at = DateTime.utc(2026, 11, 16, 23);
     expect(
-      vtxoFromJson(vtxoToJson(stored(null).withPayoutAt(at))).payoutAt,
+      vtxoFromJson(
+        vtxoToJson(stored(null).withPayout(null, at: at, txid: null)),
+      ).payoutAt,
       at,
+    );
+    expect(
+      vtxoFromJson(
+        vtxoToJson(stored(null).withPayout(null, at: at, txid: sweepTxid)),
+      ).payoutTxid,
+      sweepTxid,
     );
   });
 
@@ -276,6 +288,107 @@ void main() {
     await client.close();
     client = build(ArkExecutionMode.foreground);
     expect(await listedAt(), first);
+  });
+
+  group('on-chain', () {
+    final root = '${'d' * 64}:1', payoutTxid = 'e' * 64;
+    final block = DateTime.utc(2026, 11, 16, 23, 48);
+    void vtxo(ArkExpiryPayout payout) => native.inventoryOverride = [
+      ArkVtxo(
+        id: FakeOpener.firstId,
+        amount: Sats.fromInt(50000),
+        expiryHeight: 94,
+        state: ArkVtxoState.spent,
+        anchor: root,
+        payout: payout,
+      ),
+    ];
+    Map<String, Object?> payment({
+      String? spends,
+      String to = 'payout-address',
+      bool confirmed = true,
+    }) => {
+      'txid': payoutTxid,
+      'vin': [
+        {
+          'txid': (spends ?? root).split(':').first,
+          'vout': int.parse((spends ?? root).split(':').last),
+        },
+      ],
+      'vout': [
+        {'scriptpubkey_address': to, 'value': 49980},
+      ],
+      'status': {
+        'confirmed': confirmed,
+        if (confirmed) 'block_time': block.millisecondsSinceEpoch ~/ 1000,
+      },
+    };
+    Future<ArkMovement> listed() async =>
+        requireOk(await client.synchronize(account, renew: false))
+            .snapshot
+            .shownMovements
+            .singleWhere((m) => m.kind == ArkMovementKind.expiryPayout);
+    Iterable<String> asked() => lookups.where((path) => path.endsWith('/txs'));
+
+    setUp(() => native.tip = 100);
+
+    test('one confirmation completes a payout the server still calls '
+        'pending', () async {
+      vtxo(ArkExpiryPayout.pending);
+      payments = [payment(confirmed: false)];
+      final sent = await listed();
+      expect(sent.status, ArkMovementStatus.pending);
+      expect(sent.transactionId, payoutTxid);
+      expect(sent.expiryHeight, 94);
+      expect(sent.completedAt, isNull);
+
+      payments = [payment()];
+      final paid = await listed();
+      expect(paid.status, ArkMovementStatus.successful);
+      expect(paid.transactionId, payoutTxid);
+      expect(paid.completedAt, block);
+      final store = readStore();
+      expect(store.get('expiry-payout-paid'), isNotNull);
+      store.close();
+
+      // Kept, and not asked again, while the server still says pending.
+      payments = [];
+      expect((await listed()).status, ArkMovementStatus.successful);
+    });
+
+    test('only the transaction that spends the output of the VTXO and pays '
+        'this wallet is its payout', () async {
+      vtxo(ArkExpiryPayout.pending);
+      for (final other in [
+        payment(spends: '${'f' * 64}:1'),
+        payment(to: 'someone-else'),
+      ]) {
+        payments = [other];
+        final shown = await listed();
+        expect(shown.status, ArkMovementStatus.pending);
+        expect(shown.transactionId, isNull);
+      }
+    });
+
+    test('a refused lookup leaves the payout as the server reports '
+        'it', () async {
+      vtxo(ArkExpiryPayout.pending);
+      lookupStatus = 503;
+      expect((await listed()).status, ArkMovementStatus.pending);
+    });
+
+    test('a paid payout that is not found is looked for once', () async {
+      vtxo(ArkExpiryPayout.paid);
+      expect((await listed()).transactionId, isNull);
+      await listed();
+      expect(asked(), hasLength(1));
+    });
+
+    test('a forfeited payout asks nothing of the chain', () async {
+      vtxo(ArkExpiryPayout.forfeited);
+      await listed();
+      expect(asked(), isEmpty);
+    });
   });
 
   test('a payout accounts for its VTXO', () async {

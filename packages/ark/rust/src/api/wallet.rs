@@ -117,6 +117,8 @@ pub enum ScuttleExpiryPayout {
 
 pub struct ScuttleVtxo {
     pub id: String,
+    /// The on-chain output this VTXO comes from, as `txid:vout`.
+    pub chain_anchor: String,
     pub amount_sats: u64,
     pub expiry_height: u32,
     pub state: ScuttleVtxoState,
@@ -560,6 +562,7 @@ impl ScuttleWallet {
                 .into_iter()
                 .map(|vtxo| ScuttleVtxo {
                     id: vtxo.id().to_string(),
+                    chain_anchor: vtxo.chain_anchor().to_string(),
                     amount_sats: vtxo.amount().to_sat(),
                     expiry_height: vtxo.expiry_height().to_u32(),
                     state: match vtxo.state {

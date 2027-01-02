@@ -57,6 +57,7 @@ Map<String, Object?> vtxoToJson(ArkVtxo v) => {
   'missed': v.refreshMissed,
   'payout': v.payout?.name,
   'payoutAt': v.payoutAt?.toIso8601String(),
+  'payoutTxid': v.payoutTxid,
   'cosigners': v.cosigners?.name,
   'exitWeight': v.exitWeight,
 };
@@ -80,6 +81,7 @@ ArkVtxo vtxoFromJson(Map<String, Object?> m) => _decode(
       final String at => DateTime.parse(at),
       _ => null,
     },
+    payoutTxid: m['payoutTxid'] as String?,
     cosigners: switch (m['cosigners']) {
       final String name => ArkCosignerVerdict.values.byName(name),
       _ => null,

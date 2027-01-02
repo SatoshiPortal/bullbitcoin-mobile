@@ -276,6 +276,43 @@ void main() {
     expect(find.byType(BullIdentifierSheet), findsOneWidget);
   });
 
+  testWidgets('an expiry payout names its transaction, wallets, block and '
+      'VTXO', (tester) async {
+    final txid = '53${'b8' * 31}', vtxo = '${'f6' * 32}:0';
+    await tester.pumpWidget(
+      app(
+        ArkMovementDetailsView(
+          movement: ArkMovement(
+            id: 'payout',
+            kind: ArkMovementKind.expiryPayout,
+            direction: ArkMovementDirection.outgoing,
+            status: ArkMovementStatus.successful,
+            amount: Sats.fromInt(12992),
+            completedAt: DateTime.utc(2027, 1, 2, 0, 42),
+            transactionId: txid,
+            expiryHeight: 33461,
+            inputVtxoIds: [vtxo],
+          ),
+        ),
+      ),
+    );
+    for (final text in [
+      'Date',
+      'Transaction ID',
+      bullShortIdentifier(txid),
+      'From wallet',
+      'Ark',
+      'To wallet',
+      'Secure Bitcoin',
+      'Expired',
+      'Block 33461',
+      'VTXO',
+      bullShortIdentifier(vtxo),
+    ]) {
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
+  });
+
   testWidgets('a payment that just arrived opens on its status, details one '
       'tap away', (tester) async {
     var closed = 0;
@@ -956,7 +993,12 @@ void main() {
         );
       },
     )).single;
-    expect(row.map((item) => item.label), ['From wallet']);
+    expect(row.map((item) => item.label), [
+      'From wallet',
+      'To wallet',
+      'Expired',
+      'VTXO',
+    ]);
   });
 
   testWidgets('a Board left before funding is not listed', (tester) async {

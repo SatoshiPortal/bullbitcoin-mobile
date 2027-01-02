@@ -860,6 +860,62 @@ final class BarkArkClient implements ArkClient {
     );
   }
 
+  /// Finds on-chain the payouts [snapshot] has no confirmed transaction for: the transaction that spends the output a VTXO came from and pays the payout address. Its first confirmation makes the payout paid, before the server says so. A payout already paid that is not found is not looked for again.
+  Future<ArkSnapshot> _locatePayouts(
+    ArkStore store,
+    ArkNativeSession session,
+    Uri source,
+    ArkSnapshot snapshot,
+  ) async {
+    const key = 'expiry-payout-unlocated';
+    final given = store.get(key)?['ids'];
+    final unlocated = given is List ? strings(given).toSet() : <String>{};
+    final wanted = {
+      for (final v in snapshot.vtxos)
+        if (v.payout == ArkExpiryPayout.pending ||
+            (v.payout == ArkExpiryPayout.paid &&
+                v.payoutTxid == null &&
+                !unlocated.contains(v.id)))
+          v.id,
+    };
+    if (wanted.isEmpty || session is! ArkNativeExpiryPayoutSession) {
+      return snapshot;
+    }
+    final address = await session.expiryPayoutAddress();
+    if (address == null) return snapshot;
+    final payments = await addressLookup.payments(source, address);
+    final vtxos = [
+      for (final v in snapshot.vtxos)
+        if (wanted.contains(v.id))
+          switch (payments
+              .where((p) => p.spent.contains(v.anchor))
+              .firstOrNull) {
+            final payment? => v.withPayout(
+              payment.confirmedAt == null ? v.payout : ArkExpiryPayout.paid,
+              at: payment.confirmedAt ?? v.payoutAt,
+              txid: payment.txid,
+            ),
+            null => v,
+          }
+        else
+          v,
+    ];
+    final paid = vtxos.where((v) => v.payout == ArkExpiryPayout.paid);
+    if (paid.isNotEmpty && store.get('expiry-payout-paid') == null) {
+      store.put('expiry-payout-paid', const {});
+    }
+    final missing = {
+      for (final v in paid)
+        if (v.payoutTxid == null) v.id,
+    };
+    if (missing.difference(unlocated).isNotEmpty) {
+      store.put(key, {
+        'ids': {...unlocated, ...missing}.toList(),
+      });
+    }
+    return copySnapshot(snapshot, vtxos: vtxos);
+  }
+
   Future<ArkSnapshot> _observe(
     ArkStore store,
     ArkNativeSession session,
@@ -882,9 +938,10 @@ final class BarkArkClient implements ArkClient {
       previousRecovery: _storedRecovery(store, previous),
     );
     onNativeStaleness?.call(observed.stale);
-    // The wallet library keeps no time for an expiry payout. Each is dated when first observed, from the expiry height of its VTXO at ten minutes a block, and keeps that time: worked out again on every pass, it would move with the pace of the blocks.
-    final dated = {
-      for (final v in previous?.vtxos ?? const <ArkVtxo>[]) v.id: v.payoutAt,
+    // The wallet library keeps no time for an expiry payout. Each is dated when first observed, from the expiry height of its VTXO at ten minutes a block, and keeps that time: worked out again on every pass, it would move with the pace of the blocks. What [_locatePayouts] saw on-chain is kept too.
+    final seen = {
+      for (final v in previous?.vtxos ?? const <ArkVtxo>[])
+        if (v.expiryPayout) v.id: v,
     };
     final observedAt = observed.observedAt, tip = observed.tipHeight;
     observed = copySnapshot(
@@ -892,8 +949,14 @@ final class BarkArkClient implements ArkClient {
       vtxos: [
         for (final v in observed.vtxos)
           if (v.expiryPayout)
-            v.withPayoutAt(
-              dated[v.id] ??
+            v.withPayout(
+              v.payout == ArkExpiryPayout.pending &&
+                      seen[v.id]?.payout == ArkExpiryPayout.paid
+                  ? ArkExpiryPayout.paid
+                  : v.payout,
+              txid: seen[v.id]?.payoutTxid,
+              at:
+                  seen[v.id]?.payoutAt ??
                   (tip == null || tip < v.expiryHeight
                       ? null
                       : observedAt.subtract(
@@ -1187,6 +1250,13 @@ final class BarkArkClient implements ArkClient {
           successfulStages: successfulStages,
         );
         completed.add(ArkStage.vtxos);
+        if (_mayRun(account)) {
+          try {
+            snapshot = await _locatePayouts(store, session, source, snapshot);
+          } on Exception {
+            // The server's word still settles the payout; the next pass looks again.
+          }
+        }
       } on ArkStageDeferred {
         record('observe', false);
         final previous = store.snapshot;
