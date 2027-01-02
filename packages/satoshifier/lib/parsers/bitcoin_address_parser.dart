@@ -1,25 +1,18 @@
-import 'package:rust_bindings/bdk.dart' as bdk;
+import 'package:primitives/primitives.dart' show BitcoinNetwork, Ok;
 import 'package:satoshifier/satoshifier.dart';
+import 'package:sync/sync.dart' show parseBitcoinAddress;
 
 class BitcoinAddressParser {
   static Future<Satoshifier> parse(String data) async {
     // Classify from the address encoding, then validate against that one
-    // network. Previously this returned the first bdk.Network whose
-    // constructor did not throw, so the answer was decided by the order of
-    // bdk.Network.values rather than by the address: reordering that enum
-    // upstream would have silently changed the result.
+    // network, so the answer never depends on the order networks are tried in.
     final network = Network.fromBitcoinAddress(data);
-    if (network == null) {
-      throw 'Invalid bitcoin address';
+    if (network?.toPrimitives case final BitcoinNetwork chain) {
+      if (parseBitcoinAddress(data, chain) case Ok(:final value)) {
+        return Satoshifier.bitcoinAddress(address: value, network: network!);
+      }
     }
-
-    try {
-      bdk.Address(address: data, network: network.toBdk);
-    } catch (_) {
-      throw 'Invalid bitcoin address';
-    }
-
-    return Satoshifier.bitcoinAddress(address: data, network: network);
+    throw 'Invalid bitcoin address';
   }
 
   static Future<Satoshifier?> tryParse(String data) async {

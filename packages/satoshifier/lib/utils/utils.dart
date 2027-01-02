@@ -60,6 +60,17 @@ class Utils {
     }
   }
 
+  /// [data] without the one `lightning:` scheme it may carry, in any case.
+  static String withoutLightningScheme(String data) =>
+      data.replaceFirst(RegExp('^lightning:', caseSensitive: false), '');
+
+  /// Normalizes untrusted payment metadata before it reaches presentation or
+  /// transaction labeling. Keep this boundary shared by all payment parsers.
+  static String sanitizePaymentLabel(String value) {
+    final clean = value.replaceAll(RegExp(r'[\x00-\x1F\x7F]'), '').trim();
+    return clean.length > 256 ? clean.substring(0, 256) : clean;
+  }
+
   static String trimLastQuoteOrH(String string) {
     if (string.endsWith("'") || string.endsWith("h")) {
       return string.substring(0, string.length - 1);

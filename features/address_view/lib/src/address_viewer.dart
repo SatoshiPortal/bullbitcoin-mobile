@@ -4,7 +4,6 @@ import 'package:bull_ui/bull_ui.dart'
     show BullTypographyX, BullValueAction, BullValueLink, BullValueSheet;
 import 'package:material_ui/material_ui.dart';
 import 'package:primitives/primitives.dart' as primitives show Network;
-import 'package:primitives/primitives.dart' show BitcoinNetwork, LiquidNetwork;
 import 'package:satoshifier/satoshifier.dart';
 
 import 'address_identifier_sheet.dart';
@@ -55,17 +54,9 @@ class AddressViewer extends StatelessWidget {
       Bip21(:final address, :final network) => (address, network),
       _ => (null, null),
     };
-    final primitives.Network? concrete = switch (network) {
-      Network.bitcoinMainnet => BitcoinNetwork.mainnet,
-      Network.bitcoinTestnet => BitcoinNetwork.testnet,
-      Network.bitcoinSignet => BitcoinNetwork.signet,
-      Network.bitcoinRegtest => BitcoinNetwork.regtest,
-      Network.liquidMainnet => LiquidNetwork.mainnet,
-      Network.liquidTestnet => LiquidNetwork.testnet,
-      Network.liquidRegtest => LiquidNetwork.regtest,
-      null => null,
-    };
-    return address == null || concrete == null ? null : (address, concrete);
+    return address == null || network == null
+        ? null
+        : (address, network.toPrimitives);
   }
 
   /// Share and explorer actions for a recognised address shown by the kit.

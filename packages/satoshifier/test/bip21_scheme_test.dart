@@ -91,5 +91,20 @@ void main() {
       expect((parsed as Bip21).network, Network.bitcoinMainnet);
       expect(parsed.sats, 10000000);
     });
+
+    test('a payment link is never tried as another kind of payment', () {
+      for (final scheme in [
+        'bitcoin',
+        'BITCOIN',
+        'liquid',
+        'liquidnetwork',
+        'LiquidTestnet',
+      ]) {
+        expect(Bip21Parser.isPaymentLink('$scheme:anything'), isTrue);
+      }
+      for (final other in ['lightning:lnbc1', TestValue.mainnetBech32, '']) {
+        expect(Bip21Parser.isPaymentLink(other), isFalse);
+      }
+    });
   });
 }

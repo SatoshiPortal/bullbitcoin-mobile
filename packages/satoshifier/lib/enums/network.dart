@@ -1,6 +1,6 @@
-import 'package:primitives/primitives.dart' show XpubType;
-import 'package:rust_bindings/bdk.dart' as bdk;
-import 'package:rust_bindings/lwk.dart' as lwk;
+import 'package:primitives/primitives.dart' as primitives show Network;
+import 'package:primitives/primitives.dart'
+    show BitcoinNetwork, LiquidNetwork, XpubType;
 
 enum Network {
   bitcoinMainnet,
@@ -19,45 +19,22 @@ enum Network {
   bool get isLiquid =>
       this == liquidMainnet || this == liquidTestnet || this == liquidRegtest;
 
-  bdk.Network get toBdk {
-    switch (this) {
-      case Network.bitcoinMainnet:
-        return bdk.Network.bitcoin;
-      case Network.bitcoinTestnet:
-        return bdk.Network.testnet;
-      case Network.bitcoinSignet:
-        return bdk.Network.signet;
-      case Network.bitcoinRegtest:
-        return bdk.Network.regtest;
-      default:
-        throw 'Non bitcoin network: $this';
-    }
-  }
+  /// The same network as the rest of the app names it.
+  primitives.Network get toPrimitives => switch (this) {
+    bitcoinMainnet => BitcoinNetwork.mainnet,
+    bitcoinTestnet => BitcoinNetwork.testnet,
+    bitcoinSignet => BitcoinNetwork.signet,
+    bitcoinRegtest => BitcoinNetwork.regtest,
+    liquidMainnet => LiquidNetwork.mainnet,
+    liquidTestnet => LiquidNetwork.testnet,
+    liquidRegtest => LiquidNetwork.regtest,
+  };
 
-  static Network fromBdkNetwork(bdk.Network bdkNetwork) {
-    switch (bdkNetwork) {
-      case bdk.Network.bitcoin:
-        return Network.bitcoinMainnet;
-      case bdk.Network.testnet:
-      case bdk.Network.testnet4:
-        return Network.bitcoinTestnet;
-      case bdk.Network.signet:
-        return Network.bitcoinSignet;
-      case bdk.Network.regtest:
-        return Network.bitcoinRegtest;
-    }
-  }
-
-  static Network fromLwkNetwork(lwk.LiquidNetwork lwkNetwork) {
-    switch (lwkNetwork) {
-      case lwk.LiquidNetwork.mainnet:
-        return Network.liquidMainnet;
-      case lwk.LiquidNetwork.testnet:
-        return Network.liquidTestnet;
-      case lwk.LiquidNetwork.regtest:
-        return Network.liquidRegtest;
-    }
-  }
+  static Network fromLiquidNetwork(LiquidNetwork network) => switch (network) {
+    LiquidNetwork.mainnet => liquidMainnet,
+    LiquidNetwork.testnet => liquidTestnet,
+    LiquidNetwork.regtest => liquidRegtest,
+  };
 
   /// Classifies a Bitcoin address from its own encoding, or null if no known
   /// prefix matches. Performs no checksum or length validation — that stays

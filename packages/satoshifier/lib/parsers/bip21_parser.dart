@@ -2,26 +2,28 @@ import 'package:bip21_uri/bip21_uri.dart';
 import 'package:satoshifier/satoshifier.dart';
 
 class Bip21Parser {
+  static final _paymentLink = RegExp(
+    '^(bitcoin|liquid|liquidnetwork|liquidtestnet):',
+    caseSensitive: false,
+  );
+
+  static bool isPaymentLink(String data) => _paymentLink.hasMatch(data);
+
   static Future<Satoshifier> parse(String data) async {
     final uri = bip21.decode(data);
 
-    Network network;
-    switch (uri.scheme.toLowerCase()) {
-      case 'bitcoin':
-        final address = await BitcoinAddressParser.parse(uri.address);
-        network = (address as BitcoinAddress).network;
-      case 'liquid':
-        final address = await LiquidAddressParser.parse(uri.address);
-        network = (address as LiquidAddress).network;
-      case 'liquidnetwork':
-        final address = await LiquidAddressParser.parse(uri.address);
-        network = (address as LiquidAddress).network;
-      case 'liquidtestnet':
-        final address = await LiquidAddressParser.parse(uri.address);
-        network = (address as LiquidAddress).network;
-      default:
-        throw 'Unhandled BIP21 scheme: ${uri.scheme}';
-    }
+    final parsed = switch (uri.scheme.toLowerCase()) {
+      'bitcoin' => await BitcoinAddressParser.parse(uri.address),
+      'liquid' ||
+      'liquidnetwork' ||
+      'liquidtestnet' => await LiquidAddressParser.parse(uri.address),
+      _ => throw 'Unhandled BIP21 scheme: ${uri.scheme}',
+    };
+    final (address, network) = switch (parsed) {
+      BitcoinAddress(:final address, :final network) ||
+      LiquidAddress(:final address, :final network) => (address, network),
+      _ => throw 'Invalid BIP21 address',
+    };
 
     // The address decides the network, so a scheme that claims a different one
     // has to be refused rather than carried alongside it. Satoshifier.bip21
@@ -51,11 +53,11 @@ class Bip21Parser {
 
     return Satoshifier.bip21(
       scheme: uri.scheme,
-      address: uri.address,
+      address: address,
       uri: uri.toString(),
       network: network,
-      label: uri.label ?? '',
-      message: uri.message ?? '',
+      label: Utils.sanitizePaymentLabel(uri.label ?? ''),
+      message: Utils.sanitizePaymentLabel(uri.message ?? ''),
       sats: sats,
       lightning: uri.options['lightning'] as String? ?? '',
       pj: uri.options['pj'] as String? ?? '',
