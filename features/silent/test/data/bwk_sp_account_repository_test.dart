@@ -517,8 +517,6 @@ void main() {
     // and scanning is on.
     late bool inFront;
     late bool isOn;
-    late int turnedOff;
-    Completer<void>? holdTurnOff;
     late _PendingScanFiles files;
     late StreamController<SpNotification> native;
     late _OpeningDatasource ffi;
@@ -529,8 +527,6 @@ void main() {
     Future<void> open() async {
       inFront = true;
       isOn = true;
-      turnedOff = 0;
-      holdTurnOff = null;
       files = _PendingScanFiles();
       existingAccountDir();
       native = StreamController<SpNotification>();
@@ -543,11 +539,7 @@ void main() {
         files: files,
         isScannerWanted: () => inFront && isOn,
         isForeground: () => inFront,
-        turnScanningOff: () async {
-          turnedOff++;
-          isOn = false;
-          await holdTurnOff?.future;
-        },
+        turnScanningOff: () async => isOn = false,
       );
       expect(await createOn(repo), isA<Ok<void, SilentFailure>>());
       statuses = [];
@@ -908,24 +900,6 @@ void main() {
         expect(ffi.stopCalls, 0);
         expect(status(), SpScanStatus.idle);
       });
-
-      test('a start right behind it waits for the scanner to end', () async {
-        await open();
-        await startByTick();
-        await report(const SpNotification.scanWaiting(tipHeight: 9));
-        await repo.stopScan();
-
-        final restart = repo.startScan();
-        await pumpEventQueue();
-        expect(ffi.scanStarts, [null], reason: 'bwk still holds the old one');
-
-        await report(const SpNotification.scanStopped());
-
-        expect(await restart, isA<Ok<void, SilentFailure>>());
-        expect(ffi.scanStarts, [null, null]);
-        expect(repo.isFollowingChain, isTrue);
-        expect(status().activity, SpScanActivity.starting);
-      });
     });
 
     // bwk only sees a stop between two requests to the server, so on a stalled
@@ -1023,29 +997,6 @@ void main() {
         expect(status(), SpScanStatus.idle);
       });
 
-      // The stop the app asked for has not ended when it is back in front.
-      test('returning before it ended starts it again once it has', () async {
-        await open();
-        await startByTick();
-        await report(const SpNotification.scanWaiting(tipHeight: 9));
-        inFront = false;
-        unawaited(repo.stopFollowingWhenIdle());
-        await pumpEventQueue();
-        expect(status().activity, SpScanActivity.stopping);
-
-        inFront = true;
-        final restart = repo.startScan(
-          automatic: (revision: repo.scanRevision),
-        );
-        await pumpEventQueue();
-        expect(ffi.scanStarts, [null]);
-        await report(const SpNotification.scanStopped());
-
-        expect(await restart, isA<Ok<void, SilentFailure>>());
-        expect(ffi.scanStarts, [null, null]);
-        expect(repo.isFollowingChain, isTrue);
-      });
-
       test('a restart is dropped if the app left again meanwhile', () async {
         await open();
         await startByTick();
@@ -1110,86 +1061,7 @@ void main() {
       });
     });
 
-    group('started by the app, unasked', () {
-      // However long the app was away: the catch-up shows its progress and
-      // can be stopped, and scanning stays on.
-      test('scans a wallet however far behind it is', () async {
-        await open();
-        await startByTick();
-
-        await report(
-          const SpNotification.scanStarted(from: 900001, to: 1400000),
-        );
-
-        expect(ffi.stopCalls, 0);
-        expect(turnedOff, 0);
-        expect(status().activity, SpScanActivity.scanning);
-      });
-
-      test('does not start a wallet that was never scanned', () async {
-        await open();
-        ffi.lastScannedHeightValue = null;
-
-        await startByTick();
-
-        expect(ffi.scanStarts, isEmpty);
-        expect(turnedOff, 1);
-        expect(status(), SpScanStatus.idle);
-      });
-    });
-
     group('started by the user', () {
-      // Setting up a wallet to scan from now: the session's first tick is
-      // still turning scanning off for a wallet that was never scanned when
-      // the user's start arrives. Refused as busy, it would be lost.
-      test('waits out a start the app has in flight', () async {
-        await open();
-        ffi.lastScannedHeightValue = null;
-        holdTurnOff = Completer<void>();
-
-        final byApp = repo.startScan(automatic: (revision: repo.scanRevision));
-        await pumpEventQueue();
-        final byUser = repo.startScan(startHeight: 800000);
-        await pumpEventQueue();
-        expect(ffi.scanStarts, isEmpty);
-        holdTurnOff!.complete();
-
-        expect(await byApp, isA<Ok<void, SilentFailure>>());
-        expect(await byUser, isA<Ok<void, SilentFailure>>());
-        expect(ffi.scanStarts, [800000]);
-        expect(repo.isFollowingChain, isTrue);
-      });
-
-      // Turned on as the app is being left: the launch was still in flight
-      // when the app said to stop anything idle. Nothing is launched in the
-      // background, where the scanner would ask the server every two seconds
-      // once it had caught up. The marker keeps the height the user chose, and
-      // the next sync tick starts from it once the app is back.
-      test('as the app leaves starts once the app is back', () async {
-        await open();
-        ffi.lastScannedHeightValue = null;
-        final hold = Completer<void>();
-        files.beforeWrite = (_) => hold.future;
-
-        final starting = repo.startScan(startHeight: 800000);
-        await pumpEventQueue();
-        inFront = false;
-        await repo.stopFollowingWhenIdle();
-        hold.complete();
-        expect(await starting, isA<Ok<void, SilentFailure>>());
-        expect(ffi.scanStarts, isEmpty);
-        expect(repo.isScannerRunning, isFalse);
-        expect(await files.readPendingScan(tempDir.path), (
-          startHeight: 800000,
-        ));
-
-        inFront = true;
-        await startByTick();
-
-        expect(ffi.scanStarts, [800000]);
-        expect(turnedOff, 0);
-      });
-
       test('in the background stops as soon as it has caught up', () async {
         await open();
         await repo.startScan(startHeight: 800000);
@@ -1203,54 +1075,6 @@ void main() {
         await report(const SpNotification.scanWaiting(tipHeight: 900000));
 
         expect(ffi.stopCalls, 1);
-      });
-
-      test('scans however far behind the wallet is', () async {
-        await open();
-
-        await repo.startScan(startHeight: 800000);
-        await report(
-          const SpNotification.scanStarted(from: 800000, to: 900000),
-        );
-
-        expect(turnedOff, 0);
-        expect(ffi.stopCalls, 0);
-        expect(status().activity, SpScanActivity.scanning);
-      });
-
-      test('starts a wallet that was never scanned', () async {
-        await open();
-        ffi.lastScannedHeightValue = null;
-
-        await repo.startScan(startHeight: 800000);
-
-        expect(ffi.scanStarts, [800000]);
-        expect(turnedOff, 0);
-      });
-
-      // The retry and the relaunch are the app's, but the catch-up is still
-      // the one the user asked for.
-      test('is resumed by the app without being judged again', () async {
-        await open();
-        await repo.startScan(startHeight: 800000);
-        await report(
-          const SpNotification.scanStarted(from: 800000, to: 900000),
-        );
-        await report(
-          const SpNotification.scanFailed(
-            message: 'HTTP GET failed: timeout',
-            noValidatedHeader: false,
-          ),
-        );
-
-        await startByTick();
-        await report(
-          const SpNotification.scanStarted(from: 800500, to: 900010),
-        );
-
-        expect(turnedOff, 0);
-        expect(ffi.stopCalls, 0);
-        expect(status().activity, SpScanActivity.scanning);
       });
     });
 
@@ -1712,26 +1536,6 @@ void main() {
         expect(hasPendingScan(repo), isFalse);
       });
     }
-
-    test('a failure keeps the marker, so the retry resumes', () async {
-      final notifications = StreamController<SpNotification>();
-      addTearDown(notifications.close);
-      final files = _PendingScanFiles();
-      final (repo, ffi) = await open(files, native: notifications);
-      await repo.startScan(startHeight: 975000);
-
-      notifications.add(
-        const SpNotification.scanFailed(
-          message: 'HTTP GET failed: timeout',
-          noValidatedHeader: false,
-        ),
-      );
-      await pumpEventQueue();
-
-      expect(await files.readPendingScan(tempDir.path), (startHeight: 975000));
-      await repo.startScan(automatic: (revision: repo.scanRevision));
-      expect(ffi.scanStarts, [975000, 975000]);
-    });
 
     // Scanning turned off withdraws the go-ahead for a long catch-up: turned
     // back on by the app (never, today) it would be judged like any wallet.

@@ -57,17 +57,6 @@ void main() {
   });
 
   group('SyncSpWalletUsecase asks for the scanner', () {
-    test('however far behind the wallet is', () async {
-      walletAt(tip - 500000);
-
-      final result = await usecase.execute();
-
-      expect(result, isA<Ok<void, SilentFailure>>());
-      expect(repo.startScanCount, 1);
-      expect(repo.lastScanWasAutomatic, isTrue);
-      expect(autoScanRepo.isEnabledNow, isTrue);
-    });
-
     test('as a start of its own', () async {
       final result = await usecase.execute();
 

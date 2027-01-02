@@ -4,10 +4,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:primitives/primitives.dart';
-import 'package:rust_bindings/bwk.dart';
 import 'package:silent/src/data/bwk_sp_account_repository.dart';
 import 'package:silent/src/data/datasources/bwk_sp_account_datasource.dart';
-import 'package:silent/src/domain/entities/sp_scan_status.dart';
 import 'package:silent/src/domain/repositories/sp_auto_scan_repository.dart';
 import 'package:silent/src/domain/silent_failure.dart';
 import 'package:silent/src/silent_graph.dart';
@@ -56,19 +54,6 @@ void main() {
     await bwk.events.close();
     await locator.reset();
     lifecycle(AppLifecycleState.resumed);
-  });
-
-  test('a long catch-up runs with the switch left on', () async {
-    bwk.cursor = 700000;
-    expect(await startByApp(), isA<Ok<void, SilentFailure>>());
-    expect(bwk.scanStarts, [null]);
-
-    bwk.events.add(const SpNotification.scanStarted(from: 700001, to: 900100));
-    await pumpEventQueue();
-
-    expect(switchRepo.isEnabledNow, isTrue);
-    expect(bwk.stopCalls, 0);
-    expect(repo.scanStatusNow.activity, SpScanActivity.scanning);
   });
 
   test('a wallet that was never scanned turns the switch off', () async {

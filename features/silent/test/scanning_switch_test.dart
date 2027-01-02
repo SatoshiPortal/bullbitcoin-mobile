@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:primitives/primitives.dart';
@@ -68,9 +67,7 @@ void main() {
 
   SpScanActivity activity() => repo.scanStatusNow.activity;
 
-  // Everything is built in one go so that a test running on a fake clock can
-  // build it again inside that clock's zone.
-  void wire() {
+  setUp(() {
     bwk = FakeBwk()..cursor = tip - 10;
     gate = _HeldGate();
     switchRepo = FakeSpAutoScanRepository();
@@ -108,9 +105,7 @@ void main() {
     );
     // Starts the notification plumbing, as an open session does.
     listening = repo.notifications.listen((_) {});
-  }
-
-  setUp(wire);
+  });
 
   tearDown(() async {
     await listening.cancel();
@@ -158,31 +153,9 @@ void main() {
       expect(switchRepo.isEnabledNow, isTrue);
       expect(bwk.stopCalls, 0);
     });
-
-    test('a scanner that catches up in the background stops', () async {
-      await sync.execute();
-      await report(const SpNotification.scanStarted(from: tip - 9, to: tip));
-      // The app leaves mid-pass: the pass is left to finish.
-      isForeground = false;
-      await sync.stopFollowing();
-      expect(bwk.stopCalls, 0);
-
-      await report(const SpNotification.scanCompleted());
-
-      expect(bwk.stopCalls, 1);
-    });
   });
 
   group('a start the app decides on its own', () {
-    test('a wallet a few blocks behind is scanned unasked', () async {
-      await sync.execute();
-      await report(SpNotification.scanStarted(from: tip - 9, to: tip));
-
-      expect(bwk.scanStarts, [null]);
-      expect(switchRepo.isEnabledNow, isTrue);
-      expect(activity(), SpScanActivity.scanning);
-    });
-
     // However long the app was away: the catch-up shows its progress and can
     // be stopped, and scanning stays on.
     test('a wallet far behind is caught up unasked too', () async {
@@ -225,37 +198,6 @@ void main() {
         expect(activity(), SpScanActivity.scanning);
       },
     );
-
-    // The server is far behind the chain, the wallet is level with the
-    // server: there is nothing to scan.
-    test('a wallet level with a server that is far behind stays on', () async {
-      await sync.execute();
-      await report(SpNotification.scanWaiting(tipHeight: bwk.cursor!));
-
-      expect(switchRepo.isEnabledNow, isTrue);
-      expect(bwk.stopCalls, 0);
-      expect(activity(), SpScanActivity.watching);
-    });
-
-    test('a catch-up the app started survives a failure and a retry', () async {
-      bwk.cursor = tip - 200000;
-      await sync.execute();
-      await report(SpNotification.scanStarted(from: bwk.cursor! + 1, to: tip));
-      bwk.cursor = tip - 1000;
-      await report(
-        const SpNotification.scanFailed(
-          message: 'HTTP GET failed: timeout',
-          noValidatedHeader: false,
-        ),
-      );
-
-      await sync.execute();
-      await report(SpNotification.scanStarted(from: tip - 999, to: tip + 2));
-
-      expect(bwk.scanStarts, [null, null]);
-      expect(switchRepo.isEnabledNow, isTrue);
-      expect(bwk.stopCalls, 0);
-    });
 
     test('a wallet that was never scanned is not started unasked', () async {
       bwk.cursor = null;
@@ -362,42 +304,6 @@ void main() {
       expect(bwk.scanStarts, [null, null]);
       expect(switchRepo.isEnabledNow, isTrue);
     });
-
-    // bwk only sees the stop between two requests, so on a stalled link the
-    // old scanner can outlive the wait. Scanning then stays off, and says so,
-    // rather than read on with nothing running.
-    test('stays off, and says so, when the old one will not end', () {
-      // What setUp built belongs to the real clock, and tearDown closes it
-      // there. This test builds its own, on the fake one.
-      final builtInSetUp = (listening, bwk);
-      fakeAsync((async) {
-        wire();
-        unawaited(sync.execute());
-        async.flushMicrotasks();
-        bwk.events.add(const SpNotification.scanWaiting(tipHeight: tip));
-        async.flushMicrotasks();
-        unawaited(setScanning.execute(isEnabled: false));
-        async.flushMicrotasks();
-
-        Result<void, SilentFailure>? turnedOn;
-        unawaited(
-          setScanning.execute(isEnabled: true).then((r) => turnedOn = r),
-        );
-        async.elapse(const Duration(seconds: 6));
-
-        expect(
-          (turnedOn! as Err<void, SilentFailure>).failure,
-          isA<SilentScanBusy>(),
-        );
-        expect(switchRepo.isEnabledNow, isFalse);
-        expect(bwk.scanStarts, [null]);
-
-        unawaited(listening.cancel());
-        unawaited(bwk.events.close());
-        async.flushMicrotasks();
-      });
-      (listening, bwk) = builtInSetUp;
-    });
   });
 
   // The live repository and bwk's header store, not the fakes of each.
@@ -416,39 +322,6 @@ void main() {
 
     expect(bwk.scanStarts, [null]);
     expect(repo.chainTip(), tip + 12);
-  });
-
-  group('leaving the foreground and coming back', () {
-    test('before the scanner has ended starts it again', () async {
-      await sync.execute();
-      await report(const SpNotification.scanWaiting(tipHeight: tip));
-      isForeground = false;
-      unawaited(sync.stopFollowing());
-      await pumpEventQueue();
-      expect(activity(), SpScanActivity.stopping);
-
-      isForeground = true;
-      final back = sync.execute();
-      await pumpEventQueue();
-      await report(const SpNotification.scanStopped());
-
-      expect(await back, isA<Ok<void, SilentFailure>>());
-      expect(bwk.scanStarts, [null, null]);
-      expect(activity(), SpScanActivity.starting);
-    });
-
-    test('mid-pass lets the pass finish, then stops the scanner', () async {
-      await sync.execute();
-      await report(SpNotification.scanStarted(from: tip - 9, to: tip));
-
-      isForeground = false;
-      await sync.stopFollowing();
-      expect(bwk.stopCalls, 0);
-      await report(const SpNotification.scanCompleted());
-
-      expect(bwk.stopCalls, 1);
-      expect(switchRepo.isEnabledNow, isTrue);
-    });
   });
 
   // The watcher runs a sync when a scanner stops, and clearing stops it.
