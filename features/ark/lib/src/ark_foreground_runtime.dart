@@ -126,12 +126,21 @@ final class ArkForegroundRuntime {
     _maintaining = null;
   });
 
-  /// Synchronizes when home does, without the protective work of [maintain], which already synchronizes when it is running.
+  /// Synchronizes when home does, without the protective work of [maintain], which already synchronizes when it is running. A payout that completed since is sent on.
   Future<void> refresh() => _refreshing ??= () async {
     if (_maintaining != null || !await isCurrent()) return;
     final result = await feature.facade.synchronize(account, renew: false);
-    if (result case Err(:final failure)) {
-      log.warning('Ark refresh failed: ${failure.runtimeType}');
+    switch (result) {
+      case Err(:final failure):
+        log.warning('Ark refresh failed: ${failure.runtimeType}');
+      case Ok(:final value):
+        final swept = await _maintenance.sweepNewPayouts(
+          account,
+          value.snapshot,
+        );
+        if (swept case Err(:final failure)) {
+          log.warning('Ark payout sweep failed: ${failure.runtimeType}');
+        }
     }
   }().whenComplete(() => _refreshing = null);
 

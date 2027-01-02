@@ -178,6 +178,42 @@ void main() {
       );
     });
 
+    test('a payout that completes while the app is open is sent on '
+        'once', () async {
+      ArkSnapshot shown(List<ArkExpiryPayout> payouts) => ArkSnapshot(
+        account: account(),
+        revision: 1,
+        observedAt: DateTime.utc(2027),
+        spendable: Sats.zero,
+        pending: Sats.zero,
+        vtxos: [
+          for (final (i, payout) in payouts.indexed)
+            ArkVtxo(
+              id: '$i',
+              amount: Sats.fromInt(1000),
+              expiryHeight: 1,
+              state: ArkVtxoState.spent,
+              payout: payout,
+            ),
+        ],
+      );
+      final open = maintenance(payouts: wallet.destination);
+      int sweeps() =>
+          client.calls.where((c) => c == 'sweepExpiryPayouts').length;
+
+      await open.sweepNewPayouts(account(), shown([.pending]));
+      expect(sweeps(), 0);
+      final swept = client.swept;
+      client.swept = const Err(ArkUnavailableFailure());
+      await open.sweepNewPayouts(account(), shown([.paid]));
+      client.swept = swept;
+      await open.sweepNewPayouts(account(), shown([.paid]));
+      await open.sweepNewPayouts(account(), shown([.paid]));
+      expect(sweeps(), 2);
+      await open.sweepNewPayouts(account(), shown([.paid, .paid]));
+      expect(sweeps(), 3);
+    });
+
     test('a host that cannot receive payouts is asked nothing', () async {
       expect(
         await maintenance().runForeground(account()),

@@ -33,21 +33,24 @@ final class ArkForegroundMaintenance {
   );
 
   /// The caller retains the client and registry until this pass and close end.
-  Future<Result<void, ArkFailure>> run(ArkAccountId account) async {
-    if (_closing) return const Err(ArkServiceUnavailableFailure());
-    final pass = _maintenance.runForeground(account);
-    _active.add(pass);
-    try {
-      return await pass;
-    } finally {
-      _active.remove(pass);
-    }
-  }
+  Future<Result<void, ArkFailure>> run(ArkAccountId account) =>
+      _track(() => _maintenance.runForeground(account));
 
   /// The exit lane alone, for a host polling while an exit is under way.
-  Future<Result<void, ArkFailure>> runExits(ArkAccountId account) async {
+  Future<Result<void, ArkFailure>> runExits(ArkAccountId account) =>
+      _track(() => _maintenance.runExits(account));
+
+  /// The payouts that completed while the app stayed open.
+  Future<Result<void, ArkFailure>> sweepNewPayouts(
+    ArkAccountId account,
+    ArkSnapshot snapshot,
+  ) => _track(() => _maintenance.sweepNewPayouts(account, snapshot));
+
+  Future<Result<void, ArkFailure>> _track(
+    Future<Result<void, ArkFailure>> Function() start,
+  ) async {
     if (_closing) return const Err(ArkServiceUnavailableFailure());
-    final pass = _maintenance.runExits(account);
+    final pass = start();
     _active.add(pass);
     try {
       return await pass;

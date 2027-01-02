@@ -113,6 +113,23 @@ final class ArkMaintenance {
     return const Ok(null);
   }
 
+  // How many completed payouts the last sweep of this session looked at.
+  int _sweptPayouts = 0;
+
+  /// Sweeps the payouts [snapshot] shows completed since the last sweep, for a pass that keeps an open app up to date. Asks nothing when there is no new one.
+  Future<Result<void, ArkFailure>> sweepNewPayouts(
+    ArkAccountId account,
+    ArkSnapshot snapshot,
+  ) async {
+    final paid = snapshot.vtxos
+        .where((v) => v.payout == ArkExpiryPayout.paid)
+        .length;
+    if (paid == _sweptPayouts) return const Ok(null);
+    final swept = await _sweepPayouts(account);
+    if (swept is Ok) _sweptPayouts = paid;
+    return swept;
+  }
+
   Future<Result<void, ArkFailure>> _sweepPayouts(ArkAccountId account) async {
     final destination = _payoutDestination;
     if (destination == null) return const Ok(null);
