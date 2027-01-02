@@ -342,6 +342,16 @@
   "exitFeesApprove": "Approuver",
   "arkExitStuck": "Votre sortie d’urgence n’a pas pu continuer. Vérifiez votre connexion Internet et gardez BULL ouvert : une nouvelle tentative se fait d’elle-même.",
   "exitAttentionTitle": "Votre sortie d’urgence a besoin de vous",
+  "exitAttentionFunds": "Ajoutez au moins {amount} à votre portefeuille Secure Bitcoin pour qu’elle continue.",
+  "@exitAttentionFunds": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "exitAttentionFees": "Les frais du réseau ont augmenté. Vérifiez les nouveaux frais pour qu’elle continue.",
+  "@exitAttentionFees": {},
   "exitAttentionBody": "Touchez pour voir quoi faire pour qu’elle continue.",
   "exitOnlineTitle": "Le serveur Ark est en ligne",
   "exitOnlineNotNeeded": "Vous n’avez pas besoin d’une sortie d’urgence maintenant. Elle sert uniquement lorsque le serveur Ark est indisponible ou ne répond pas.",

@@ -658,7 +658,7 @@ void main() {
       final runtime =
           (await subject.current() as Ok<ArkForegroundRuntime, ArkFailure>)
               .value;
-      final seen = <ArkAccountId?>[];
+      final seen = <ArkExitAttention?>[];
       subject.exitAttention.addListener(
         () => seen.add(subject.exitAttention.value),
       );
@@ -670,7 +670,12 @@ void main() {
       await pumpEventQueue();
       // A retired runtime no longer speaks for the exits.
       subject.invalidate();
-      expect(seen, [runtime.account, null, runtime.account, null]);
+      final waits = (
+        account: runtime.account,
+        needed: Sats.fromInt(1000),
+        feesWentUp: false,
+      );
+      expect(seen, [waits, null, waits, null]);
     });
 
     test('a runtime still opening when invalidated is not published', () async {

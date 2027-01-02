@@ -112,6 +112,12 @@ class _ArkExitsViewState extends State<ArkExitsView> {
         if (mounted) widget.onRefresh?.call();
       });
     }
+    // Opened on an exit that waits for the user to accept new fees: ask at once.
+    if (widget.initialExit != null && widget.feesToApprove != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _reviewFees(widget.snapshot.account);
+      });
+    }
   }
 
   @override

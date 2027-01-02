@@ -4,6 +4,7 @@ import 'package:bull_ui/bull_ui.dart';
 import 'package:material_ui/material_ui.dart'
     show Icons, ValueListenableBuilder;
 
+import 'ark_amount.dart';
 import 'ark_foreground_host.dart';
 import 'ark_home_observation.dart';
 import 'domain/ark_exit_groups.dart';
@@ -29,8 +30,15 @@ class ArkHomeExits extends StatelessWidget {
       host: host,
       builder: (context, snapshot) => ValueListenableBuilder(
         valueListenable: host.exitAttention,
-        builder: (context, account, _) => account != null
-            ? builder(context, _ExitWarning(account: account), const [])
+        builder: (context, attention, _) => attention != null
+            ? builder(
+                context,
+                ArkHomeExitWarning(
+                  attention: attention,
+                  exit: _pendingExit(snapshot),
+                ),
+                const [],
+              )
             : builder(
                 context,
                 null,
@@ -40,6 +48,15 @@ class ArkHomeExits extends StatelessWidget {
     );
   }
 }
+
+/// The exit the warning is about; the first when several wait.
+String? _pendingExit(ArkSnapshot? snapshot) => snapshot == null
+    ? null
+    : arkExitGroups(snapshot)
+          .where((group) => group.exit.status == ArkExitStatus.pending)
+          .firstOrNull
+          ?.exit
+          .id;
 
 /// A notice for each exit of [snapshot] that is under way.
 List<Widget> arkExitNotices(ArkSnapshot snapshot) => [
@@ -82,19 +99,31 @@ class ArkHomeExitNotice extends StatelessWidget {
   }
 }
 
-class _ExitWarning extends StatelessWidget {
-  final ArkAccountId account;
-  const _ExitWarning({required this.account});
+/// What started emergency exits need from the user, and the way to the exit that needs it.
+class ArkHomeExitWarning extends StatelessWidget {
+  final ArkExitAttention attention;
+  final String? exit;
+  const ArkHomeExitWarning({
+    super.key,
+    required this.attention,
+    required this.exit,
+  });
 
   @override
   Widget build(BuildContext context) {
     final l10n = arkLocalizationsOf(context);
     return BullInfoCard(
       title: l10n.exitAttentionTitle,
-      description: l10n.exitAttentionBody,
+      description: switch (attention) {
+        (account: _, :final needed?, feesWentUp: _) => l10n.exitAttentionFunds(
+          formatArkObservedSats(context, needed),
+        ),
+        (account: _, needed: _, feesWentUp: true) => l10n.exitAttentionFees,
+        _ => l10n.exitAttentionBody,
+      },
       tagColor: context.bull.error,
       bgColor: context.bull.errorContainer,
-      onTap: () => ArkNavigation.exits(context, account),
+      onTap: () => ArkNavigation.exits(context, attention.account, exit: exit),
     );
   }
 }

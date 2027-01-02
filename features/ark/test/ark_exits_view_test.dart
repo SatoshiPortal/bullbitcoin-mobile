@@ -84,6 +84,7 @@ class Harness {
   final Sats? waitingForFunds;
   final bool stuck, unreached;
   final ArkExitFees? feesToApprove;
+  final String? initialExit;
   final approved = <Sats>[];
   final renewed = <List<String>>[];
 
@@ -94,6 +95,7 @@ class Harness {
     this.withSend = false,
     this.waitingForFunds,
     this.feesToApprove,
+    this.initialExit,
     this.stuck = false,
     this.unreached = false,
     this.readAnimations = _off,
@@ -101,6 +103,7 @@ class Harness {
   static Future<bool> _off() async => false;
   ArkExitsView get screen => ArkExitsView(
     snapshot: snapshot,
+    initialExit: initialExit,
     onReviewExit: () => exits++,
     onSendOnChain: withSend ? () => sends++ : null,
     onRenew: (ids) async {
@@ -305,6 +308,29 @@ void main() {
     expect(find.text('1,900 sats'), findsOneWidget);
     expect(find.text('Completed'), findsOneWidget);
     expect(find.textContaining('10:01'), findsOneWidget);
+  });
+
+  testWidgets('opened on an exit with new fees to accept, it asks at once', (
+    tester,
+  ) async {
+    final row = exitRow(status: ArkExitStatus.pending);
+    final h = Harness(
+      view(rows: [row]),
+      initialExit: row.id,
+      feesToApprove: ArkExitFees(
+        due: const [],
+        remaining: Sats.fromInt(9000),
+        accepted: Sats.fromInt(2000),
+      ),
+    );
+    await tester.pumpWidget(app(h.screen));
+    await tester.pumpAndSettle();
+    expect(find.text('Approve new fees'), findsOneWidget);
+    expect(h.approved, isEmpty);
+    await tester.tap(find.text('APPROVE'));
+    await tester.pumpAndSettle();
+    expect(h.approved, [Sats.fromInt(9000)]);
+    expect(find.text('Approve new fees'), findsNothing);
   });
 
   testWidgets('an exit waiting for fees says how much to add', (tester) async {

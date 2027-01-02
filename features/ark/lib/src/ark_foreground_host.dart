@@ -45,6 +45,13 @@ const arkHostPaths = [
   '/ark/lightning-address',
 ];
 
+/// What started emergency exits wait for: funds for their fees, new fees to accept, or neither when they just do not continue.
+typedef ArkExitAttention = ({
+  ArkAccountId account,
+  Sats? needed,
+  bool feesWentUp,
+});
+
 /// Root composition of the foreground Ark runtime for an admitted profile.
 ///
 /// The runtime is opened on first navigation and replaced when the selected
@@ -87,11 +94,11 @@ final class ArkForegroundHost {
   /// [homeObservation] again then, instead of waiting for a navigation.
   Stream<void> get homeChanges => _homeChanges.stream;
 
-  final _exitAttention = ValueNotifier<ArkAccountId?>(null);
+  final _exitAttention = ValueNotifier<ArkExitAttention?>(null);
   StreamSubscription<void>? _watchingExits;
 
-  /// The account whose emergency exits need the user, for home to say so.
-  ValueListenable<ArkAccountId?> get exitAttention => _exitAttention;
+  /// What the emergency exits need from the user, for home to say so.
+  ValueListenable<ArkExitAttention?> get exitAttention => _exitAttention;
 
   void _homeChanged() {
     if (!_homeChanges.isClosed) _homeChanges.add(null);
@@ -106,7 +113,11 @@ final class ArkForegroundHost {
     void exits() {
       if (_closed) return;
       _exitAttention.value = runtime != null && runtime.exitFunding.needsUser
-          ? runtime.account
+          ? (
+              account: runtime.account,
+              needed: runtime.exitFunding.needed,
+              feesWentUp: runtime.exitFunding.toApprove != null,
+            )
           : null;
     }
 

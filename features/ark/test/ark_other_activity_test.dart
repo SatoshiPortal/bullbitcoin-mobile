@@ -137,4 +137,34 @@ void main() {
     expect(find.byType(ArkHomeExitNotice), findsOneWidget);
     expect(find.textContaining('2,000'), findsOneWidget);
   });
+
+  testWidgets('home says what an exit needs from the user', (tester) async {
+    final account = _snapshot(exits: const []).account;
+    for (final (:needed, :feesWentUp, :text) in [
+      (
+        needed: Sats.fromInt(2115),
+        feesWentUp: false,
+        text: 'Add at least 2,115 sats',
+      ),
+      (needed: null, feesWentUp: true, text: 'Network fees went up'),
+      (needed: null, feesWentUp: false, text: 'Tap to see what to do'),
+    ]) {
+      await tester.pumpWidget(
+        app(
+          Material(
+            child: ArkHomeExitWarning(
+              attention: (
+                account: account,
+                needed: needed,
+                feesWentUp: feesWentUp,
+              ),
+              exit: 'a',
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining(text), findsOneWidget);
+    }
+  });
 }

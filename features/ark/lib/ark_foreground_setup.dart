@@ -3,7 +3,8 @@ library;
 
 export 'src/ark_app_services.dart';
 export 'src/ark_availability.dart' show ArkExperimental;
-export 'src/ark_foreground_host.dart' show ArkForegroundHost, arkHostPaths;
+export 'src/ark_foreground_host.dart'
+    show ArkExitAttention, ArkForegroundHost, arkHostPaths;
 export 'src/ark_foreground_runtime.dart'
     show
         ArkBoardFundingBinding,
